@@ -14,6 +14,8 @@ import '../widgets/bid_hourglass.dart';
 import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
+import '../widgets/pearl.dart';
+import '../widgets/sprites.dart';
 import 'result_screen.dart';
 
 /// Açık artırma oyun ekranı.
@@ -341,6 +343,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         body: DecoratedBox(
           decoration: const BoxDecoration(gradient: Emerald.background),
           child: Stack(key: _layerKey, children: [
+            const Positioned.fill(child: GrainOverlay(opacity: 0.85)),
             SafeArea(
               bottom: false,
               child: LayoutBuilder(builder: (context, box) {
@@ -348,7 +351,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 final compact = h < 700;
                 final plusSize = compact ? 76.0 : 88.0;
                 final rows = (seats.length + 1) ~/ 2;
-                final panelsH = rows * 62.0 + (rows - 1) * 8;
+                final showPicks = h >= 620 || seats.length <= 2;
+                final panelsH = rows * (showPicks ? 91.0 : 62.0) + (rows - 1) * 8;
                 final fixed = 48 + 52 + 46 + panelsH + 16 + 40 + plusSize * 1.35 + 40 + mq.padding.bottom;
                 final double heroH = (h - fixed - 90).clamp(64.0, max(64.0, h * 0.3)).toDouble();
                 return Column(children: [
@@ -374,7 +378,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   _priceRow(acting),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-                    child: _panels(box.maxWidth - 28),
+                    child: _panels(box.maxWidth - 28, showPicks),
                   ),
                   Expanded(child: _pile()),
                   _controls(acting, activeColor, plusSize),
@@ -414,7 +418,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         if (s.mystery)
           const Padding(
             padding: EdgeInsets.only(right: 6),
-            child: Tooltip(message: 'Gizemli mod', child: Icon(Icons.help_center_outlined, size: 19, color: Emerald.sheen)),
+            child: Tooltip(message: 'Gizemli mod', child: Sprite('mystery', size: 22, cells: 14, shadow: false)),
           ),
         if (secs != null)
           Padding(
@@ -499,7 +503,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     );
   }
 
-  Widget _panels(double width) {
+  Widget _panels(double width, bool showPicks) {
     final seats = s.seats;
     final w = seats.length == 1 ? width : (width - 8) / 2;
     return Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
@@ -518,6 +522,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               active: s.turn == i,
               leading: s.highBidder == i && s.price > 0,
               passed: s.passedSeats.contains(i),
+              items: s.picks(i),
+              showPicks: showPicks,
               onTap: () => _showCollection(i),
             ),
           ),

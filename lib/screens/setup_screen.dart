@@ -6,6 +6,8 @@ import '../core/catalog.dart';
 import '../game/bot.dart';
 import '../game/local_session.dart';
 import '../widgets/common.dart';
+import '../widgets/pearl.dart';
+import '../widgets/sprites.dart';
 import 'categories_screen.dart';
 import 'credits_screen.dart';
 import 'game_flow.dart';
@@ -104,13 +106,13 @@ class _SetupScreenState extends State<SetupScreen> {
                     IconButton(
                       tooltip: 'Nasıl oynanır?',
                       onPressed: _rules,
-                      icon: const Icon(Icons.help_outline_rounded),
+                      icon: const Sprite('mystery', size: 26, cells: 18),
                     ),
                     IconButton(
                       tooltip: 'Görsel kaynakları',
                       onPressed: () => Navigator.of(context)
                           .push(MaterialPageRoute(builder: (_) => CreditsScreen(catalog: widget.catalog))),
-                      icon: const Icon(Icons.photo_library_outlined),
+                      icon: const Sprite('gallery', size: 28, cells: 18),
                     ),
                   ]),
                   const SizedBox(height: 18),
@@ -129,7 +131,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   const SizedBox(height: 24),
                   const SectionLabel('Oynama şekli'),
                   ChoiceTile(
-                    icon: Icons.smart_toy_outlined,
+                    icon: 'robot',
                     title: 'Botlara karşı',
                     subtitle: 'Tek başına, bilgisayar rakiplerle.',
                     selected: g.type == PlayType.bots,
@@ -137,7 +139,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                   const SizedBox(height: 8),
                   ChoiceTile(
-                    icon: Icons.groups_2_outlined,
+                    icon: 'people',
                     title: 'Aynı telefonda',
                     subtitle: 'Telefonu sırayla elden ele verin.',
                     selected: g.type == PlayType.sameDevice,
@@ -145,7 +147,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                   const SizedBox(height: 8),
                   ChoiceTile(
-                    icon: Icons.public_rounded,
+                    icon: 'globe',
                     title: 'Online',
                     subtitle: 'Oda kur ya da arkadaşının odasına katıl.',
                     selected: g.type == PlayType.online,
@@ -161,7 +163,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     const SectionLabel('Açık artırma modu'),
                     Row(children: [
                       Expanded(child: _ModeCard(
-                        icon: Icons.visibility_outlined,
+                        icon: 'eye',
                         title: 'Normal',
                         text: 'Seçeneği gör, teklif ver.',
                         selected: !g.mystery,
@@ -169,7 +171,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       )),
                       const SizedBox(width: 10),
                       Expanded(child: _ModeCard(
-                        icon: Icons.help_center_outlined,
+                        icon: 'mystery',
                         title: 'Gizemli',
                         text: 'İpucunu gör, sürprizi satın al.',
                         selected: g.mystery,
@@ -309,7 +311,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
 class _ModeCard extends StatelessWidget {
   const _ModeCard({required this.icon, required this.title, required this.text, required this.selected, required this.onTap});
-  final IconData icon;
+  final String icon;
   final String title;
   final String text;
   final bool selected;
@@ -334,15 +336,20 @@ class _ModeCard extends StatelessWidget {
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(icon, color: selected ? EmuColors.goldSheen : const Color(0xFFD9D5E0)),
+                SizedBox.square(
+                  dimension: 44,
+                  child: Pearl(
+                    pal: selected ? Pal.redBand : Pal.onyx,
+                    radius: 13,
+                    shadowAlpha: selected ? 0.45 : 0.2,
+                    shadowBlur: 10,
+                    shadowY: 4,
+                    child: Center(child: Sprite(icon, size: 30, cells: 20, shadow: false)),
+                  ),
+                ),
                 const Spacer(),
                 if (selected)
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: const BoxDecoration(color: EmuColors.gold, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 14, color: EmuColors.bordoDark),
-                  ),
+                  const Sprite('check', size: 22, cells: 16, shadow: false),
               ]),
               const SizedBox(height: 10),
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),

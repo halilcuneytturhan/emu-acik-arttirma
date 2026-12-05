@@ -93,8 +93,15 @@ abstract final class Emerald {
 
 /// EmuAstro `Pal` paletleri (lib/theme.dart'tan birebir): light, base, dark, sheen.
 class Pal {
-  const Pal(this.light, this.base, this.dark, this.sheen);
+  const Pal(this.light, this.base, this.dark, this.sheen, {Color? shadow, this.sheenStrength = 0.4}) : _shadow = shadow;
   final Color light, base, dark, sheen;
+  final Color? _shadow;
+
+  /// Sedef yüzeyin zemine düşen renkli gölgesi (EmuAstro `Pal.shadow`).
+  Color get shadow => _shadow ?? sheen;
+
+  /// Sedef yansıma gücü (EmuAstro `Pal.sheenStrength`).
+  final double sheenStrength;
   LinearGradient get gradient => LinearGradient(
       begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, base, dark]);
 
@@ -113,6 +120,26 @@ class Pal {
   static const rose = Pal(Color(0xFFCB76A0), Color(0xFFAD517A), Color(0xFF6E2347), Color(0xFFEFB9D2));
   static const amber = Pal(Color(0xFFC79A55), Color(0xFFA8782E), Color(0xFF6A4410), Color(0xFFF0D8A5));
   static const plum = Pal(Color(0xFFB0587F), Color(0xFF8E3561), Color(0xFF5E1B3F), Color(0xFFEBB2CC));
+
+  /// Oniks: siyah inci yüzey (EmuAstro `Pal.onyx`).
+  static const onyx = Pal(Color(0xFF3A3640), Color(0xFF232027), Color(0xFF0E0C10), Color(0xFFB5ADC2),
+      shadow: Color(0xFF8C8794), sheenStrength: 0.32);
+  static const teal = Pal(Color(0xFF2A8A96), Color(0xFF1C5C68), Color(0xFF0D2733), Color(0xFFA8E3E6), sheenStrength: 0.3);
+  static const olive = Pal(Color(0xFF4F7A6E), Color(0xFF2C4B47), Color(0xFF18261F), Color(0xFFCFDDB0), sheenStrength: 0.3);
+  static const forest = Pal(Color(0xFF6B7F45), Color(0xFF3F5130), Color(0xFF1E2816), Color(0xFFEBD3A0), sheenStrength: 0.3);
+
+  /// Kategori grubunun tema anahtarına (catalog `palette`) göre iki sedef palet.
+  static List<Pal> forPalette(String key) => switch (key) {
+        'pitch' => const [greenBand, green],
+        'forest' => const [forest, ochre],
+        'night' => const [purple, navy],
+        'bordo' => const [redBand, red],
+        'olive' => const [olive, teal],
+        'graphite' => const [blue, navy],
+        'copper' => const [amber, goldBand],
+        'teal' => const [teal, blue],
+        _ => const [rose, purpleBand],
+      };
 
   /// Kartlarda sırayla kullanılan tüm paletler (yan yana iki kart aynı olmaz).
   static const all = [redBand, greenBand, purple, goldBand, blue, plum, ochre, navy, rose, green, lilac, amber];
@@ -168,6 +195,9 @@ class GroupTheme {
   static final Map<String, String> _groupPalette = {};
   static void registerGroup(String group, String palette) => _groupPalette[group] = palette;
   static GroupTheme forGroup(String group) => of(_groupPalette[group] ?? 'bordo');
+
+  /// Grubun tema anahtarı (pitch, forest, night...).
+  static String paletteKey(String group) => _groupPalette[group] ?? 'bordo';
 }
 
 ThemeData buildTheme() {

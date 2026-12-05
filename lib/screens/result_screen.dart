@@ -6,6 +6,7 @@ import '../game/local_session.dart';
 import '../game/session.dart';
 import '../widgets/arena.dart';
 import '../widgets/common.dart';
+import '../widgets/sprites.dart';
 import 'game_flow.dart';
 
 class ResultScreen extends StatefulWidget {
@@ -117,7 +118,7 @@ class _ResultScreenState extends State<ResultScreen> {
           const Text('Yapay zekâ hakemi kadroları değerlendiriyor…', textAlign: TextAlign.center,
               style: TextStyle(fontWeight: FontWeight.w700)),
         ] else ...[
-          const Icon(Icons.cloud_off_rounded, color: EmuColors.bordoSheen, size: 36),
+          const Sprite('cloud', size: 44, cells: 20),
           const SizedBox(height: 10),
           Text(s.judgeMessage ?? 'AI değerlendirmesi alınamadı.', textAlign: TextAlign.center),
           const SizedBox(height: 14),

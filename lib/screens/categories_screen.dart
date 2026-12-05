@@ -5,6 +5,7 @@ import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../widgets/common.dart';
+import '../widgets/sprites.dart';
 import 'game_flow.dart';
 
 /// Kategori seçimi: konu grupları, her grupta 2×2 dört kapak ve kendi
@@ -87,7 +88,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         Positioned(
           left: 16,
           bottom: 16 + pad.bottom,
-          child: _FloatButton(icon: Icons.search_rounded, label: 'Ara', onTap: () => setState(() => _searching = true)),
+          child: _FloatButton(sprite: 'search', label: 'Ara', onTap: () => setState(() => _searching = true)),
         ),
         if (_searching)
           Positioned.fill(
@@ -282,8 +283,11 @@ class GroupScreen extends StatelessWidget {
 }
 
 class _FloatButton extends StatelessWidget {
-  const _FloatButton({required this.icon, required this.label, required this.onTap});
-  final IconData icon;
+  const _FloatButton({this.icon, this.sprite, required this.label, required this.onTap});
+  final IconData? icon;
+
+  /// EmuAstro tarzı ikon (varsa [icon] yerine).
+  final String? sprite;
   final String label;
   final VoidCallback onTap;
 
@@ -299,7 +303,7 @@ class _FloatButton extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 9, 16, 9),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 22, color: EmuColors.gold),
+              if (sprite != null) Sprite(sprite!, size: 24, cells: 16, shadow: false) else Icon(icon, size: 22, color: EmuColors.gold),
               const SizedBox(width: 6),
               Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
             ]),

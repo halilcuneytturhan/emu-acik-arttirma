@@ -4,6 +4,8 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../game/session.dart';
+import 'pearl.dart';
+import 'sprites.dart';
 
 /// Onaylı EMU Açık Artırma logosu (PDF'ten çıkarılan orijinal görsel;
 /// yeniden çizilmez, oranı korunur: kare).
@@ -41,6 +43,7 @@ class TexturedSurface extends StatelessWidget {
           Positioned.fill(
             child: RepaintBoundary(child: CustomPaint(painter: _SheenPainter(theme.accent))),
           ),
+          const Positioned.fill(child: GrainOverlay(opacity: 0.8)),
           child,
         ]),
       );
@@ -61,12 +64,15 @@ class _SheenPainter extends CustomPainter {
             radius: 1.2,
             colors: [accent.withValues(alpha: 0.16), accent.withValues(alpha: 0)],
           ).createShader(r));
-    final p = Paint()
-      ..color = Colors.white.withValues(alpha: 0.018)
-      ..strokeWidth = 1;
-    for (double x = -size.height; x < size.width; x += 7) {
-      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), p);
-    }
+    // Altta hafif koyulaşma: içerik zemine oturur.
+    canvas.drawRect(
+        r,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x00000000), Color(0x33000000)],
+          ).createShader(r));
   }
 
   @override
@@ -126,10 +132,10 @@ class CategoryCover extends StatelessWidget {
                           gaplessPlayback: true,
                           errorBuilder: (_, e, __) {
                             debugPrint('Kapak yüklenemedi: ${cover.asset} ($e)');
-                            return _CoverFallback(theme: theme);
+                            return _CoverFallback(category: category);
                           })
                     else
-                      _CoverFallback(theme: theme),
+                      _CoverFallback(category: category),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -175,19 +181,27 @@ class CategoryCover extends StatelessWidget {
   }
 }
 
+/// Kapak fotoğrafı yoksa: grubun renginde sedef yüzey ve kategorinin
+/// arena türüne göre EmuAstro tarzı büyük ikon.
 class _CoverFallback extends StatelessWidget {
-  const _CoverFallback({required this.theme});
-  final GroupTheme theme;
+  const _CoverFallback({required this.category});
+  final Category category;
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color.lerp(theme.top, Colors.white, 0.12)!, theme.bottom],
-          ),
+  Widget build(BuildContext context) {
+    final pals = Pal.forPalette(GroupTheme.paletteKey(category.group));
+    final pal = pals[category.id.hashCode.abs() % pals.length];
+    return LayoutBuilder(builder: (context, c) {
+      final icon = (c.maxWidth * 0.5).clamp(40.0, 96.0);
+      return Stack(fit: StackFit.expand, children: [
+        Pearl(pal: pal, radius: 0, shadowAlpha: 0, sheenAt: const Alignment(-0.2, -0.5)),
+        Align(
+          alignment: const Alignment(0, -0.35),
+          child: Sprite(spriteForCategory(category.id, category.arena), size: icon, cells: 24),
         ),
-      );
+      ]);
+    });
+  }
 }
 
 /// Kurulum ekranındaki seçim satırı: ikon, başlık, tek satır açıklama ve
@@ -202,7 +216,8 @@ class ChoiceTile extends StatelessWidget {
     required this.onTap,
     this.compact = false,
   });
-  final IconData icon;
+  /// EmuAstro tarzı ikon türü (bkz. `sprites.dart`).
+  final String icon;
   final String title;
   final String subtitle;
   final bool selected;
@@ -235,14 +250,16 @@ class ChoiceTile extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: compact ? 12 : 14),
               child: Row(children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: selected ? EmuColors.bordoLight : const Color(0x1AFFFFFF),
-                    borderRadius: BorderRadius.circular(12),
+                SizedBox.square(
+                  dimension: 46,
+                  child: Pearl(
+                    pal: selected ? Pal.redBand : Pal.onyx,
+                    radius: 14,
+                    shadowAlpha: selected ? 0.45 : 0.2,
+                    shadowBlur: 10,
+                    shadowY: 4,
+                    child: Center(child: Sprite(icon, size: 32, cells: 20, shadow: false)),
                   ),
-                  child: Icon(icon, size: 22, color: selected ? EmuColors.goldSheen : fg),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -258,12 +275,7 @@ class ChoiceTile extends StatelessWidget {
                 AnimatedOpacity(
                   duration: const Duration(milliseconds: 150),
                   opacity: selected ? 1 : 0,
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: const BoxDecoration(color: EmuColors.gold, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 15, color: EmuColors.bordoDark),
-                  ),
+                  child: const Sprite('check', size: 24, cells: 16, shadow: false),
                 ),
               ]),
             ),

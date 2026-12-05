@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import 'emu_coin.dart';
+import 'sprites.dart';
 
 /// Oyuncu alanı: solda kalan kullanılabilir EMU, ortada isim ve renk, sağda bu
 /// açık artırmadaki toplam teklif; altında bütçeyi temsil eden bloklar.
@@ -18,6 +19,8 @@ class PlayerPanel extends StatelessWidget {
     required this.active,
     required this.leading,
     required this.passed,
+    this.items = const [],
+    this.showPicks = true,
     this.onTap,
   });
 
@@ -36,6 +39,12 @@ class PlayerPanel extends StatelessWidget {
   final bool active;
   final bool leading;
   final bool passed;
+
+  /// Bu oyuncunun satın aldığı ürünler (koleksiyon şeridi).
+  final List<Item> items;
+
+  /// Çok küçük ekranlarda koleksiyon şeridi gizlenir (alana dokununca açılır).
+  final bool showPicks;
   final VoidCallback? onTap;
 
   @override
@@ -144,6 +153,10 @@ class PlayerPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 7),
                   BudgetBlocks(total: blocks, filled: offer, color: color),
+                  if (showPicks) ...[
+                    const SizedBox(height: 7),
+                    PicksStrip(items: items, color: color),
+                  ],
                 ],
               ),
             ),
@@ -180,6 +193,83 @@ class _AnimatedNumberState extends State<_AnimatedNumber> {
             ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(a), child: FadeTransition(opacity: a, child: w)),
         child: Text('${widget.value}', key: ValueKey(_serial), style: widget.style),
       );
+}
+
+/// Oyuncunun koleksiyonu: 5 yuva; satın alınan ürün yuvasına pop
+/// animasyonuyla yerleşir (görsel varsa görsel, yoksa baş harfler).
+class PicksStrip extends StatelessWidget {
+  const PicksStrip({super.key, required this.items, required this.color, this.slots = 5});
+  final List<Item> items;
+  final Color color;
+  final int slots;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        const gap = 4.0;
+        final w = ((c.maxWidth - gap * (slots - 1)) / slots).clamp(14.0, 40.0);
+        const h = 22.0;
+        return SizedBox(
+          height: h,
+          child: Row(children: [
+            for (var i = 0; i < slots; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              i < items.length
+                  ? TweenAnimationBuilder<double>(
+                      key: ValueKey(items[i].id),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 520),
+                      curve: Curves.elasticOut,
+                      builder: (_, v, child) => Transform.scale(scale: 0.4 + 0.6 * v, child: child),
+                      child: _PickChip(item: items[i], color: color, width: w, height: h),
+                    )
+                  : Container(
+                      width: w,
+                      height: h,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        color: const Color(0x14FFFFFF),
+                        border: Border.all(color: const Color(0x1FFFFFFF)),
+                      ),
+                    ),
+            ],
+          ]),
+        );
+      });
+}
+
+class _PickChip extends StatelessWidget {
+  const _PickChip({required this.item, required this.color, required this.width, required this.height});
+  final Item item;
+  final Color color;
+  final double width, height;
+
+  @override
+  Widget build(BuildContext context) {
+    final img = item.image?.asset;
+    return Tooltip(
+      message: item.name,
+      child: Container(
+        width: width,
+        height: height,
+        clipBehavior: Clip.antiAlias,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(color, Colors.white, 0.25)!, Color.lerp(color, Colors.black, 0.3)!],
+          ),
+          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 6)],
+        ),
+        child: img != null
+            ? Image.asset(img, fit: BoxFit.cover, width: width, height: height)
+            : Text(LotArt.initialsOf(item.name),
+                style: TextStyle(
+                    fontFamily: 'InterTight', fontWeight: FontWeight.w900, fontSize: 9.5, color: EmuColors.onColor(color))),
+      ),
+    );
+  }
 }
 
 /// Bütçe blokları: her blok 1 EMU; teklif verildikçe soldan oyuncunun
@@ -413,6 +503,8 @@ class LotArt extends StatelessWidget {
             Image.asset(asset, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
           else
             CustomPaint(painter: _MonogramBackdrop()),
+          if (asset == null && !compact)
+            Positioned(left: 14, top: 12, child: Sprite(spriteForCategory(category.id, category.arena), size: 34, cells: 18)),
           if (asset == null || mystery)
             Padding(
               padding: const EdgeInsets.all(12),
@@ -458,6 +550,8 @@ class LotArt extends StatelessWidget {
       ),
     );
   }
+
+  static String initialsOf(String n) => _initials(n);
 
   static String _initials(String n) {
     final parts = n.replaceAll(RegExp(r'\(.*?\)'), '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
