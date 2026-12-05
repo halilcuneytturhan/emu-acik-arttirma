@@ -1,0 +1,225 @@
+@superheroes|Süper Kahramanlar|Kahramanlar ve Güçler|city|Şehri koruyacak beş kahramanlık ekibini kur.|power|Kahramanlar çizgi roman ve filmlerdeki en bilinen, ana akım sürümlerine göre değerlendirilir; geçici güç artışları ve özel olaylar dikkate alınmaz.
+!power|Güç|0.35|Saldırı ve yıkım gücü.
+!defense|Dayanıklılık|0.2|Hasar alma ve iyileşme.
+!smarts|Zekâ ve strateji|0.2|Plan, teknoloji ve liderlik.
+!*balance|Ekip uyumu|0.25|Farklı rollerin bir arada olması.
+Superman|Kriptonlu süper güçlü kahraman.|Başka bir gezegenden gelen, uçabilen ve çok güçlü bir kahraman.|Güç|10,10,6
+Wonder Woman|Amazon savaşçısı.|Gerçeği söyleten bir kementi olan Amazon prensesi.|Savaşçı|9,9,7
+Batman|Gotham'ın karanlık şövalyesi.|Süper gücü olmayan, zekâ ve teknolojiye güvenen zengin bir kahraman.|Strateji|5,6,10
+Örümcek Adam|Duvara tırmanan genç kahraman.|Ağ atabilen, "örümcek hissi" olan genç bir kahraman.|Çeviklik|7,7,8
+Demir Adam|Zırhlı dâhi mucit.|Kendi yaptığı zırhla uçan dâhi bir mucit.|Teknoloji|8,7,10
+Kaptan Amerika|Süper asker.|Kalkanını fırlatan, deneysel bir serumla güçlenmiş asker.|Lider|6,7,9
+Thor|Gök gürültüsü tanrısı.|Çekicini yalnızca layık olanların kaldırabildiği bir tanrı.|Güç|10,9,6
+Hulk|Öfkelenince devleşen bilim insanı.|Sinirlenince yeşil bir deve dönüşen bilim insanı.|Güç|10,10,3
+Flash|Dünyanın en hızlı insanı.|Işık hızına yaklaşabilen kırmızı kostümlü bir kahraman.|Hız|8,6,7
+Doktor Strange|Büyücü üstat.|Zamanı ve boyutları büküp büyü yapan eski bir cerrah.|Büyü|9,6,9
+Kara Panter|Wakanda'nın kralı.|Gizli bir Afrika ülkesinin kralı olan, vibranyum giysili kahraman.|Savaşçı|7,8,9
+Wolverine|Pençeli mutant.|Kemiklerinde metal olan, kendini hızla iyileştiren pençeli bir mutant.|Savaşçı|7,10,5
+Yeşil Fener|Güç yüzüğü taşıyıcısı.|İradesiyle istediği şeyi yaratan bir yüzük taşıyan kahraman.|Güç|9,7,6
+Aquaman|Denizlerin kralı.|Deniz canlılarıyla konuşabilen Atlantis kralı.|Savaşçı|8,8,6
+Kaptan Marvel|Kozmik enerjili kahraman.|Kozmik enerjiyi emip patlatabilen, uçabilen bir pilot.|Güç|10,9,6
+Scarlet Witch|Kaos büyüsü kullanan kahraman.|Gerçekliği değiştirebilen, kırmızı giysili bir büyücü.|Büyü|10,6,6
+Black Widow|Ajan ve casus.|Eski bir casus olan, dövüş ustası bir ajan.|Strateji|4,5,9
+Hawkeye|Usta okçu.|Hiç ıskalamayan, ok ve yayıyla dövüşen bir kahraman.|Destek|4,5,7
+Cyborg|Yarı makine kahraman.|Vücudunun bir kısmı makineyle değiştirilmiş genç bir kahraman.|Teknoloji|7,8,8
+Profesör X|Telepat mutant lider.|Tekerlekli sandalyede oturan, zihinleri okuyabilen bir lider.|Strateji|7,3,10
+Storm|Hava durumunu kontrol eden mutant.|Şimşek ve rüzgârı yönetebilen, beyaz saçlı bir mutant.|Element|8,6,7
+Vision|Androit kahraman.|Alnında parlayan bir taş olan sentetik bir varlık.|Teknoloji|8,8,9
+Karınca Adam|Küçülüp büyüyebilen kahraman.|Karınca boyutuna küçülebilen eski bir hırsız.|Destek|6,5,7
+Shazam|Bir kelimeyle kahramana dönüşen çocuk.|Sihirli bir kelimeyi söyleyince yetişkin kahramana dönüşen bir çocuk.|Güç|9,8,4
+
+@supervillains|Süper Kötüler|Kahramanlar ve Güçler|city|Dünyayı ele geçirecek beş kötüden oluşan çeteyi kur.|threat|Kötüler çizgi roman ve filmlerdeki en bilinen, ana akım sürümlerine göre değerlendirilir.
+!threat|Tehdit seviyesi|0.35|Yıkım ve güç.
+!cunning|Kurnazlık|0.25|Plan ve manipülasyon.
+!resources|Kaynaklar|0.15|Ordu, para ve teknoloji.
+!*balance|Çete uyumu|0.25|Farklı yeteneklerin uyumu.
+Thanos|Sonsuzluk Taşları'nın peşindeki titan.|Evrenin yarısını yok etmek isteyen mor tenli bir titan.|Güç|10,9,9
+Joker|Gotham'ın kaos prensi.|Gülümsemesi hiç kaybolmayan, kaos seven bir suç dehası.|Kaos|5,10,6
+Lex Luthor|Dâhi iş insanı.|Kel kafalı, milyarder bir dâhi ve Superman'in düşmanı.|Dâhi|5,10,10
+Magneto|Manyetizma ustası mutant.|Metali zihniyle kontrol eden, kask takan bir mutant lider.|Güç|9,8,7
+Doktor Doom|Latveria hükümdarı.|Metal maske takan, hem bilim hem büyü kullanan bir hükümdar.|Dâhi|9,9,9
+Loki|Hileler tanrısı.|Kılık değiştirmeyi seven, yaramaz bir tanrı.|Kaos|7,10,6
+Darkseid|Apokolips'in efendisi.|Gözlerinden ışın atan, taş yüzlü kozmik bir tiran.|Güç|10,8,10
+Ultron|Kontrolden çıkmış yapay zekâ.|İnsanlığı tehdit olarak gören robot bir yapay zekâ.|Teknoloji|8,8,8
+Venom|Simbiyot canavar.|Siyah yapışkan bir uzaylının insanla birleşmesinden doğan canavar.|Güç|7,5,4
+Yeşil Cin (Green Goblin)|Uçan kızakla saldıran kötü.|Kabak bombaları atan, uçan kızaklı bir kötü.|Kaos|6,7,8
+Doktor Ahtapot|Mekanik kollu bilim insanı.|Sırtında dört mekanik kol taşıyan bir bilim insanı.|Dâhi|6,8,6
+Bane|Güçlendirilmiş dev.|Maskesindeki tüplerden güç veren bir madde alan iri bir kötü.|Güç|7,8,6
+Harley Quinn|Kaotik palyaço.|Eski bir psikiyatr olan, beyzbol sopalı kaotik bir kötü.|Kaos|4,6,4
+Kızıl Kafatası|Gizli örgüt lideri.|Kırmızı kafatası yüzlü, bir gizli örgütün lideri.|Lider|5,8,8
+Avcı Kraven|Tehlikeli avların peşindeki avcı.|En tehlikeli avı yakalamayı tutku edinmiş bir avcı.|Savaşçı|5,6,5
+Galactus|Gezegen yiyen kozmik varlık.|Gezegenleri yiyerek beslenen dev bir kozmik varlık.|Güç|10,5,8
+Brainiac|Uzaylı yapay zekâ.|Şehirleri şişelere hapseden uzaylı bir zekâ.|Teknoloji|8,9,9
+Penguen|Gotham'ın suç babası.|Şemsiyeleri silaha dönüştüren kısa boylu bir suç babası.|Lider|3,8,8
+Mystique|Şekil değiştiren mutant.|Herkesin kılığına girebilen mavi tenli bir mutant.|Kaos|4,8,5
+Deathstroke|Paralı asker.|Tek gözlü, son derece yetenekli bir paralı asker.|Savaşçı|6,8,6
+Sinestro|Sarı yüzük taşıyıcısı.|Korkuyla güçlenen sarı bir yüzük taşıyan kötü.|Güç|8,8,7
+Kingpin|Suç dünyasının kralı.|İri cüssesi ve beyaz takımıyla bilinen bir suç lordu.|Lider|4,9,9
+
+@superpowers|Süper Güçler|Kahramanlar ve Güçler|power|Birlikte en etkili kombinasyonu oluşturacak beş süper gücü topla.|impact|Her güç kendi sınırları içinde tanımlanır: Hiçbir güç sınırsız değildir; açıklamadaki kapsam geçerlidir.
+!impact|Etki|0.3|Sonuç yaratma gücü.
+!defense|Koruma|0.2|Tehlikeden korunma.
+!mobility|Hareketlilik|0.2|Hareket ve kaçış.
+!*balance|Kombinasyon|0.3|Güçlerin birbirini tamamlaması.
+Uçma|Saatte yaklaşık 300 km hızla uçabilme.|Yerçekimine meydan okumanı sağlayan, hareket odaklı bir güç.|Hareket|6,4,9
+Görünmezlik|Kendini ve giysilerini görünmez yapma (ses ve iz kalır).|Göz önünde olmana rağmen fark edilmemeni sağlayan bir güç.|Gizlilik|6,7,5
+Işınlanma|Daha önce bulunduğun bir yere anında gitme.|Mesafeleri bir anda yok eden bir güç.|Hareket|7,6,10
+Zihin okuma|Yakındaki kişilerin yüzeysel düşüncelerini duyma.|Başkalarının aklından geçenleri öğrenmeni sağlayan bir güç.|Zihin|8,5,2
+Süper güç|Bir otomobili kaldırabilecek kas gücü.|Ağır cisimleri kaldırmanı sağlayan fiziksel bir güç.|Fizik|7,6,3
+Hızlı iyileşme|Yaralar dakikalar içinde kapanır (kayıp uzuv geri gelmez).|Vücudunun kendini çok hızla onarmasını sağlayan bir güç.|Koruma|5,9,2
+Zaman durdurma|Zamanı en fazla 10 saniye durdurma, günde 3 kez.|Etrafındaki her şeyi kısa süre dondurabilen bir güç.|Zaman|9,8,7
+Telekinezi|Görebildiğin 100 kg'a kadar nesneleri zihinle hareket ettirme.|Nesneleri dokunmadan hareket ettirmeni sağlayan bir güç.|Zihin|8,7,5
+Süper hız|Saatte 150 km koşabilme.|Ayaklarını çok hızlı hareket ettiren, koşu odaklı bir güç.|Hareket|6,6,9
+Şekil değiştirme|Gördüğün bir insanın görünüşüne bürünme (yetenekleri kopyalanmaz).|Başka birinin kılığına girmeni sağlayan bir güç.|Gizlilik|6,6,4
+Kuvvet kalkanı|Çevrende 1 dakikalık enerji kalkanı oluşturma.|Seni dış saldırılardan koruyan görünmez bir duvar.|Koruma|4,10,2
+Hayvanlarla konuşma|Hayvanlarla iletişim kurup basit ricada bulunma.|Doğanın dilini anlamanı sağlayan bir güç.|Doğa|5,4,3
+Geleceği görme|Önümüzdeki 1 dakikayı kısa anlar hâlinde görme.|Olacakları biraz önceden sezmeni sağlayan bir güç.|Zihin|8,8,4
+Süper zekâ|Bilgiyi çok hızlı öğrenme ve hesaplama.|Herkesten hızlı düşünmeni sağlayan zihinsel bir güç.|Zihin|8,5,3
+Kopyalanma|Kendinin en fazla 3 kopyasını çıkarma (kopyalar 10 dk yaşar).|Aynı anda birden fazla yerde olmanı sağlayan bir güç.|Fizik|7,6,6
+Duvardan geçme|Katı nesnelerin içinden geçebilme.|Engelleri yok sayıp içlerinden geçmeni sağlayan bir güç.|Gizlilik|5,8,7
+X-ışını görüşü|Duvarların arkasını görebilme (kurşundan geçemez).|Engellerin ardını görmeni sağlayan bir güç.|Algı|5,4,3
+Su altında nefes|Suyun altında sınırsız nefes alma ve hızlı yüzme.|Denizlerin derinliklerini keşfetmeni sağlayan bir güç.|Doğa|4,5,6
+Gece görüşü|Karanlıkta gündüz gibi görme.|Karanlığı aydınlığa çeviren bir algı gücü.|Algı|3,4,3
+Esneklik|Vücudunu lastik gibi uzatma (en fazla 10 metre).|Bedenini istediğin biçime sokmanı sağlayan bir güç.|Fizik|5,6,6
+Enerji emme|Sana yöneltilen enerjiyi emip güce dönüştürme.|Saldırıları güce dönüştüren bir koruma gücü.|Koruma|6,9,2
+Yaşlanmama|Yaşlanmazsın ama yaralanabilirsin.|Zamanın bedenine dokunmamasını sağlayan bir güç.|Koruma|3,5,1
+
+@element_powers|Element Güçleri|Kahramanlar ve Güçler|power|Beş element gücünden en uyumlu kombinasyonu oluştur.|impact|Her güç belirtilen ölçekte çalışır; doğal afet boyutunda sınırsız kontrol yoktur.
+!impact|Saldırı etkisi|0.3|Hasar ve kontrol.
+!defense|Savunma|0.25|Korunma ve engelleme.
+!utility|Günlük fayda|0.15|Saldırı dışındaki kullanım.
+!*balance|Element uyumu|0.3|Elementlerin birbirini tamamlaması.
+Ateş|Elinden alev çıkarma ve yangını yönlendirme.|Isı ve alevle ilgili klasik bir element.|Ateş|9,5,6
+Su|Yakındaki suyu hareket ettirme ve dalga oluşturma.|Akışkan ve yaşam veren klasik bir element.|Su|7,7,8
+Toprak|Taş ve toprağı kaldırma, duvar örme.|Ayaklarımızın altındaki klasik element.|Toprak|7,9,7
+Hava|Rüzgâr estirme ve hava akımlarıyla süzülme.|Görünmeyen ama hissedilen klasik element.|Hava|6,6,7
+Şimşek|Elektrik akımı oluşturma ve yıldırım çağırma.|Fırtınalarda gökyüzünü aydınlatan bir güç.|Enerji|9,4,6
+Buz|Suyu dondurma ve buz kalkanı oluşturma.|Soğukla şekil alan bir element.|Su|8,8,6
+Metal|Metal nesneleri bükme ve hareket ettirme.|Demir ve çelik üzerinde etkili bir element.|Toprak|7,7,7
+Işık|Göz alıcı ışık patlaması ve ışık bükerek gizlenme.|Karanlığı yenen bir element.|Enerji|6,6,7
+Gölge|Gölgelerin içinde kaybolma ve karanlık oluşturma.|Işığın tersi olan gizemli bir element.|Gizem|5,6,5
+Bitki|Bitkileri hızla büyütme ve sarmaşıklarla bağlama.|Doğanın büyüme gücüyle ilgili bir element.|Toprak|6,6,9
+Lav|Toprağı eritip lava dönüştürme.|Ateş ile toprağın birleşimi olan bir element.|Ateş|9,6,3
+Kum|Kumu hareket ettirme ve kum fırtınası oluşturma.|Çöllerin sonsuz parçacıklarıyla ilgili bir element.|Toprak|6,7,5
+Ses|Ses dalgalarını güçlendirme ve sesle sersemletme.|Titreşimlerle çalışan bir güç.|Enerji|7,5,6
+Manyetizma|Manyetik alanlar oluşturma.|Kuzeyi gösteren pusulayı da etkileyen bir güç.|Enerji|7,7,6
+Sis|Yoğun sis oluşturma ve sisle gizlenme.|Görüşü kapatan bir hava ve su birleşimi.|Hava|3,7,4
+Kristal|Sert kristaller oluşturma.|Parlak ve keskin yapılar üreten bir element.|Toprak|7,8,5
+Yerçekimi|Yakındaki nesnelerin ağırlığını artırma veya azaltma.|Her şeyi yere çeken kuvvetle ilgili bir güç.|Enerji|8,7,7
+Duman|Duman perdesi oluşturma.|Ateşin ardından gelen gri bir bulut.|Hava|3,6,3
+Plazma|Aşırı sıcak enerji topu oluşturma.|Maddenin dördüncü hâliyle ilgili bir güç.|Enerji|9,4,3
+Buhar|Sıcak buhar püskürtme.|Suyun ısıyla dönüştüğü hâl.|Su|5,5,5
+Zehir|Dokunduğu şeyi zayıflatan zehir üretme.|Doğadaki bazı canlıların savunma silahı.|Gizem|7,4,2
+Hava durumu|Küçük bir bölgede yağmur veya güneş çağırma.|Gökyüzündeki değişimleri yöneten bir güç.|Hava|6,5,9
+
+@daily_powers|Günlük Hayatı Kolaylaştıran Güçler|Kahramanlar ve Güçler|power|Günlük hayatını en çok kolaylaştıracak beş gücü seç.|usefulness|Güçler sıradan bir günde kullanılacak; dünyayı kurtarmak değil hayatı kolaylaştırmak ölçülür.
+!usefulness|Kullanışlılık|0.35|Günlük hayatta ne kadar işe yarar.
+!time|Zaman kazancı|0.25|Ne kadar vakit kazandırır.
+!fun|Keyif|0.15|Kullanması ne kadar keyifli.
+!*balance|Çeşitlilik|0.25|Hayatın farklı alanlarına fayda.
+Asla trafik|Gittiğin yolda trafik hep açık.|Yollarda hiç beklememeni sağlayan bir güç.|Ulaşım|8,10,7
+Anında temizlik|Bir el hareketiyle odayı toplama.|Dağınıklığı saniyeler içinde yok eden bir güç.|Ev|9,9,6
+Hiç kaybolmayan eşyalar|Anahtar, telefon ve cüzdanın hep yanında.|Bir daha hiçbir şeyi aramamanı sağlayan bir güç.|Düzen|8,8,5
+Mükemmel uyku|15 dakika uyku = 8 saat dinlenme.|Az uyuyup çok dinlenmeni sağlayan bir güç.|Sağlık|10,10,6
+Anında dil öğrenme|Duyduğun her dili anlama ve konuşma.|Dünyadaki herkesle anlaşmanı sağlayan bir güç.|Zihin|9,7,8
+Sınırsız şarj|Telefonunun şarjı hiç bitmez.|Prizi arama derdini bitiren bir güç.|Teknoloji|7,5,6
+Mükemmel yemek|Her yemeği ilk denemede harika pişirme.|Mutfakta hiç başarısız olmamanı sağlayan bir güç.|Ev|8,6,9
+Hızlı okuma|Bir kitabı on dakikada okuyup anlama.|Bilgiyi çok hızlı edinmeni sağlayan bir güç.|Zihin|8,8,6
+Park yeri bulma|Gittiğin yerde hep boş park yeri olur.|Araba park etmeyi stressiz hâle getiren bir güç.|Ulaşım|6,7,5
+Hava durumunu bilme|Bir sonraki saati %100 doğru tahmin etme.|Şemsiyeyi ne zaman alacağını hep bilmeni sağlayan bir güç.|Düzen|6,5,4
+Anında giyinme|Bir saniyede istediğin kıyafete bürünme.|Sabah hazırlanma süresini sıfırlayan bir güç.|Ev|7,8,7
+Kuyruk atlama|Hiçbir sırada beklememe (adil şekilde boş gişe açılır).|Beklemeyi hayatından çıkaran bir güç.|Ulaşım|7,9,6
+Unutmamak|Okuduğun ve duyduğun her şeyi hatırlama.|Hafızanı kusursuz yapan bir güç.|Zihin|9,7,5
+Sağlıklı kalmak|Soğuk algınlığına asla yakalanmamak.|Hastalık günlerini bitiren bir güç.|Sağlık|9,7,5
+Bitki yetiştirme|Dokunduğun bitki hemen sağlıklı büyür.|Balkonunu bahçeye çeviren bir güç.|Ev|5,4,7
+Anında ulaşım (5 km)|5 km içindeki bir yere anında gitme.|Kısa mesafeleri yok eden bir güç.|Ulaşım|9,9,9
+Hayvan dostu|Tüm evcil hayvanlar seni sever ve dinler.|Evcil hayvanlarla mükemmel anlaşmanı sağlayan bir güç.|Doğa|5,4,9
+Kusursuz yön bulma|Hiç kaybolmazsın.|Haritaya hiç ihtiyaç duymamanı sağlayan bir güç.|Düzen|6,6,4
+İkna yeteneği|Mantıklı fikirlerini herkese kolayca anlatma.|Konuşmalarda hep anlaşılmanı sağlayan bir güç.|Zihin|8,6,6
+Sessiz komşu|Evine hiçbir dış gürültü girmez.|Huzurlu bir evde yaşamanı sağlayan bir güç.|Ev|6,3,6
+Hızlı alışveriş|Market listesindeki her şey bir dakikada sepetinde.|Alışverişi bir dakikaya indiren bir güç.|Düzen|7,8,5
+Bulaşık yıkayan bakış|Bakınca bulaşıklar tertemiz olur.|Mutfağın en sevilmeyen işini bitiren bir güç.|Ev|7,7,5
+
+@flawed_powers|Bir Kusuru Olan Güçler|Kahramanlar ve Güçler|power|Kusurlarına rağmen en işe yarar beş güç kombinasyonunu kur.|value|Her güç belirtilen kusuruyla birlikte değerlendirilir; kusur aşılamaz.
+!value|Net fayda|0.35|Kusur sonrası kalan fayda.
+!flaw|Kusurun hafifliği|0.25|Kusur ne kadar az rahatsız eder (yüksek = hafif).
+!creative|Yaratıcı kullanım|0.15|Akıllıca kullanma potansiyeli.
+!*balance|Kombinasyon|0.25|Kusurların birbirini telafi etmesi.
+Sadece geceleri uçma|Uçabilirsin ama yalnızca gün batımından sonra.|Hareket gücü var ama güneş varken çalışmıyor.|Hareket|6,6,7
+Sadece gördüğün yere ışınlanma|Görüş alanındaki bir noktaya anında geçiş.|Anında yer değiştiriyorsun ama gözlerin sınır çiziyor.|Hareket|8,7,8
+Görünmezlik ama gölgen görünür|Sen görünmezsin ama gölgen kalır.|Fark edilmiyorsun... ışık yoksa.|Gizlilik|6,5,7
+Zihin okuma ama hep açık|Etrafındakilerin düşüncelerini kapatamadan duyma.|Başkalarını duymak istesen de istemesen de duyuyorsun.|Zihin|7,2,6
+Süper güç ama 10 saniye|Kas gücü sadece 10 saniye, saatte bir kez.|Kısa bir an için çok güçlüsün.|Fizik|5,6,7
+Zaman durdurma ama sen de yaşlanırsın|Durdurduğun süre kadar yaşlanırsın.|Zamanı durdurabilirsin ama bedeli var.|Zaman|8,4,8
+Hayvanlarla konuşma ama sadece böceklerle|Sadece böceklerle iletişim.|Doğayla konuşabiliyorsun ama yalnızca en küçükleriyle.|Doğa|4,6,8
+Geleceği görme ama sadece 5 saniye|5 saniye sonrasını görme.|Geleceğe kısa bir pencere açılıyor.|Zihin|7,8,7
+Hızlı koşma ama durması zor|Saatte 100 km koşu, durmak için 50 metre gerekir.|Çok hızlısın ama frenlerin zayıf.|Hareket|6,5,5
+Telekinezi ama sadece 1 kg|Zihinle 1 kg'a kadar nesne taşıma.|Nesneleri dokunmadan hareket ettirebiliyorsun ama sadece hafifleri.|Zihin|5,9,8
+Duvardan geçme ama giysiler geçmez|Katı cisimlerden geçersin, giysilerin geçemez.|Engellerden geçiyorsun ama arkanda bir şey kalıyor.|Gizlilik|5,3,5
+İyileşme ama acıyı iki kat hissetme|Hızla iyileşirsin ama acıyı daha çok hissedersin.|Bedenin kendini onarıyor ama bir bedeli var.|Koruma|7,3,4
+Uçma ama 1 metre yükseklik|Yerden en fazla bir metre yükselebilme.|Uçuyorsun ama gökyüzü çok uzak.|Hareket|4,8,6
+Kopyalanma ama kopyalar tembel|3 kopya çıkarırsın ama işi yarım yaparlar.|Birden fazla sen var ama pek çalışkan değiller.|Fizik|5,7,6
+Dil öğrenme ama aksanla|Her dili konuşursun ama komik bir aksanla.|Herkesle anlaşıyorsun ama herkes seni fark ediyor.|Zihin|8,8,5
+Su altında nefes ama karada nefes zor|Suda rahatsın, karada 1 saatte bir suya girmelisin.|Denizin çocuğu oldun ama karaya hasretsin.|Doğa|4,2,4
+Şekil değiştirme ama sadece hayvanlara|Bir hayvana dönüşebilirsin ama insanlara değil.|Başka bir bedene geçiyorsun ama insan bedenine değil.|Gizlilik|6,7,8
+Görmek için gözünü kapatma|Gözlerin kapalıyken duvarların arkasını görme.|Engellerin ardını görüyorsun ama önünü göremiyorsun.|Algı|5,5,6
+Şanslı olma ama her gün değil|Tek sayılı günlerde çok şanslısın.|Şans bazen yanında, bazen değil.|Şans|6,6,7
+Kuvvet kalkanı ama hareket edemezsin|Kalkanın varken kımıldayamazsın.|Mükemmel bir koruman var ama seni yerinde tutuyor.|Koruma|6,6,6
+Süper hafıza ama unutmak imkânsız|Her şeyi hatırlarsın, kötü anılar dahil.|Hafızan kusursuz ama silgisiz.|Zihin|7,4,5
+Anında uyku ama istemsiz|İstediğin an uyuyabilirsin; bazen istemeden de.|Uykuya dalmak kolay ama zamanlaması belirsiz.|Sağlık|4,3,3
+
+@spells|Büyüler ve Sihirler|Kahramanlar ve Güçler|power|Beş büyüden oluşan en güçlü büyü kitabını hazırla.|power|Büyüler belirtilen kapsamda çalışır; her büyü günde sınırlı sayıda kullanılabilir.
+!power|Güç|0.3|Büyünün etkisi.
+!versatility|Çok yönlülük|0.25|Farklı durumlarda işe yaraması.
+!safety|Güvenli kullanım|0.15|Ters tepme riski düşüklüğü.
+!*balance|Kitap dengesi|0.3|Saldırı, savunma ve destek dengesi.
+Kalkan büyüsü|Görünmez bir koruma kalkanı.|Saldırılara karşı görünmez bir duvar ören büyü.|Savunma|6,7,9
+İyileştirme büyüsü|Yaraları ve yorgunluğu iyileştirir.|Bedeni onaran şifalı bir büyü.|Destek|7,8,9
+Ateş topu|Hedefe alev topu fırlatır.|Elinden alevli bir küre fırlatan saldırı büyüsü.|Saldırı|8,4,5
+Görünmezlik pelerini büyüsü|Bir saatliğine görünmez olma.|Seni bakışlardan saklayan bir büyü.|Gizlilik|6,7,8
+Işınlanma büyüsü|Bildiğin bir yere geçiş.|Mesafeleri ortadan kaldıran bir büyü.|Hareket|8,8,7
+Zaman geri sarma|Son 10 saniyeyi geri sarma.|Az önce olanı tekrar yaşatan bir büyü.|Zaman|9,8,5
+Dondurma büyüsü|Hedefi kısa süre hareketsiz bırakır.|Rakibini olduğu yerde donduran bir büyü.|Kontrol|7,6,8
+Çağırma büyüsü|Uzaktaki bir nesneyi eline getirir.|Bir eşyayı bulunduğu yerden sana uçuran bir büyü.|Destek|5,8,9
+Uçma büyüsü|Bir süpürgeye veya halıya uçma gücü verir.|Bir eşyayı uçan araca dönüştüren bir büyü.|Hareket|6,7,7
+Dönüşüm büyüsü|Kısa süreliğine bir hayvana dönüşme.|Bedenini başka bir canlıya çeviren bir büyü.|Gizlilik|6,8,6
+Şimşek büyüsü|Gökten yıldırım indirir.|Göğün öfkesini hedefe indiren bir büyü.|Saldırı|9,3,4
+İllüzyon büyüsü|Gerçekçi bir yanılsama yaratır.|Olmayan bir şeyi varmış gibi gösteren bir büyü.|Kontrol|5,8,8
+Kilit açma büyüsü|Her kilidi açar.|Kapalı kapıları açan basit bir büyü.|Destek|3,7,10
+Işık büyüsü|Karanlığı aydınlatır.|Asanın ucunda ışık yakan bir büyü.|Destek|2,6,10
+Uyku büyüsü|Hedefi uyutur.|Rakibini derin bir uykuya daldıran bir büyü.|Kontrol|7,6,7
+Hız büyüsü|Bir dakikalığına iki kat hız.|Hareketlerini hızlandıran bir büyü.|Destek|6,7,8
+Gerçek söyletme büyüsü|Karşındakinin doğruyu söylemesini sağlar.|Yalanı imkânsız kılan bir büyü.|Kontrol|5,6,8
+Fırtına çağırma|Küçük bir alanda fırtına koparır.|Gökyüzünü karartıp rüzgâr estiren bir büyü.|Saldırı|8,5,4
+Taş deri|Derin taş kadar sertleşir.|Bedenini kayaya çeviren bir koruma büyüsü.|Savunma|5,5,8
+Kehanet büyüsü|Yakın gelecekten bir ipucu.|Belirsiz bir geleceği aralayan bir büyü.|Destek|6,6,6
+Bitki büyüsü|Sarmaşıkları hızla büyütür.|Doğayı yardıma çağıran bir büyü.|Kontrol|5,7,8
+Lanet kırma|Diğer büyüleri bozar.|Başka bir büyünün etkisini ortadan kaldıran bir büyü.|Savunma|7,7,9
+
+@legendary_items|Efsanevi Eşyalar|Kahramanlar ve Güçler|power|Bir maceraya götürmek için beş efsanevi eşya seç.|power|Eşyalar efsane ve masallardaki yaygın anlatılara göre, abartısız kapsamda değerlendirilir.
+!power|Güç|0.3|Eşyanın etkisi.
+!utility|Kullanışlılık|0.25|Maceradaki faydası.
+!risk|Güvenli kullanım|0.15|Laneti veya riski az olması.
+!*balance|Çanta dengesi|0.3|Saldırı, savunma ve yolculuk dengesi.
+Excalibur|Kral Arthur'un efsanevi kılıcı.|Taşa saplanmış hâlde bulunduğu anlatılan efsanevi bir kılıç.|Silah|9,6,8
+Uçan halı|Doğu masallarının uçan halısı.|Binbir Gece Masalları'nda yolcuları uçuran bir dokuma.|Yolculuk|5,9,8
+Sihirli lamba|İçinden cin çıkan lamba.|Ovulunca içinden dilek dileten bir varlık çıkan eski bir lamba.|Dilek|10,8,4
+Görünmezlik pelerini|Giyeni görünmez kılan pelerin.|Giyeni gözlerden saklayan bir giysi.|Gizlilik|6,9,8
+Thor'un çekici (Mjölnir)|Gök gürültüsü tanrısının çekici.|İskandinav efsanelerinde fırlatıldığında geri dönen bir çekiç.|Silah|9,6,7
+Yedi fersah çizmeleri|Bir adımda yedi fersah atlatan çizmeler.|Masallarda devlerin çizmesi olarak anlatılan bir giysi.|Yolculuk|5,9,8
+Kutsal Kâse|Efsanelerin aranan kadehi.|Şövalyelerin peşine düştüğü, şifa verdiğine inanılan bir kap.|Destek|7,6,7
+Aladdin'in yüzüğü|Hizmetkâr bir varlık çağıran yüzük.|Masalda ovulunca yardımcı çağıran bir takı.|Dilek|7,7,6
+Pandora'nın kutusu|Açılmaması gereken kutu.|Açıldığında dünyaya kötülükleri saçtığı anlatılan bir kutu.|Risk|8,3,1
+Hermes'in kanatlı sandaletleri|Uçmayı sağlayan sandaletler.|Yunan efsanelerinde haberci tanrıya ait kanatlı ayakkabılar.|Yolculuk|5,9,8
+Altın post|Argonotların aradığı post.|Bir gemi dolusu kahramanın peşine düştüğü değerli bir post.|Destek|5,4,7
+Aegis kalkanı|Athena'nın koruyucu kalkanı.|Yunan efsanelerinde bir tanrıçanın taşıdığı koruyucu kalkan.|Savunma|7,7,8
+Zülfikâr|Çatal uçlu efsanevi kılıç.|Ucu ikiye ayrılan, İslam tarihinde efsaneleşmiş bir kılıç.|Silah|8,6,9
+Kral Süleyman'ın mührü|Yaratıklara söz geçiren mühür.|Efsanelerde cinlere hükmettiği anlatılan bir yüzük mührü.|Dilek|8,7,6
+Dilek taşı|Tek bir dilek gerçekleştirir.|Bir kez kullanılabilen, dilek dileten bir taş.|Dilek|8,5,6
+Sihirli ayna|Her soruya doğru yanıt veren ayna.|Masallarda "Ayna ayna söyle bana" diye sorulan eşya.|Bilgi|5,7,7
+Gökkuşağı köprüsü (Bifröst) anahtarı|Diyarlar arası geçit açar.|İskandinav efsanelerinde dünyaları birbirine bağlayan renkli bir geçit.|Yolculuk|7,8,6
+Ölümsüzlük iksiri|İçeni yaşlanmaktan korur.|Simyacıların peşinden koştuğu efsanevi bir içecek.|Destek|7,5,5
+Medusa'nın başı|Bakanı taşa çeviren baş.|Bir kahramanın kalkanıyla kestiği, bakanı taşa çeviren bir baş.|Silah|9,5,3
+Sonsuz kese|İçi hiç boşalmayan kese.|Masallarda içinden hep altın çıkan bir para kesesi.|Destek|5,8,8
+Sihirli asa|Büyü gücünü artıran asa.|Büyücülerin elinden düşürmediği, gücü artıran bir değnek.|Silah|7,8,7
+Ariadne'nin ip yumağı|Labirentten çıkışı gösteren ip.|Bir kahramanın labirentten çıkmasını sağlayan basit bir yumak.|Bilgi|3,8,10

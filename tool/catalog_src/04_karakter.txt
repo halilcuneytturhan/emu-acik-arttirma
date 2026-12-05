@@ -1,0 +1,200 @@
+@tr_series|Türk Dizisi Karakterleri|Karakterler|team|Zorlu bir görevi başaracak beş Türk dizisi karakterinden ekip kur.|skill|Karakterler dizideki genel hikâyeleri ve yeteneklerine göre değerlendirilir. Senaryo: Ekip olarak zorlu bir görevi tamamlamak.
+!skill|Yetenek|0.3|Görevde işe yarayan beceriler.
+!charisma|Karizma|0.25|Liderlik ve ikna.
+!wits|Zekâ|0.2|Plan ve kurnazlık.
+!*balance|Ekip uyumu|0.25|Farklı rollerin bir arada olması.
+Polat Alemdar (Kurtlar Vadisi)|Mafyaya sızan istihbaratçı.|Yeni bir kimlikle yeraltı dünyasına sızan, sakin ve kararlı bir istihbaratçı.|Lider|9,10,9
+Memati Baş (Kurtlar Vadisi)|Sadık ve sert yoldaş.|Kardeşi bildiği arkadaşı için her şeyi göze alan sert bir adam.|Savaşçı|8,8,6
+Abdülhey Çoban (Kurtlar Vadisi)|Komik ve sadık ekip üyesi.|Bir aksiyon dizisinde esprileriyle gerginliği dağıtan sadık bir yardımcı.|Destek|6,7,5
+Behzat Ç. (Behzat Ç.)|Ankara'nın huysuz komiseri.|Kuralları sevmeyen, Ankara'da görev yapan bir cinayet büro amiri.|Dedektif|8,7,8
+Ertuğrul Bey (Diriliş: Ertuğrul)|Kayı obasının kahramanı.|Bir obanın beyi olan, kılıcıyla öne çıkan tarihî dizi kahramanı.|Lider|9,10,8
+Hürrem Sultan (Muhteşem Yüzyıl)|Saraydaki güçlü sultan.|Saraya cariye olarak girip en güçlü kadınlardan biri olan karakter.|Stratejist|7,9,10
+Kanuni Sultan Süleyman (Muhteşem Yüzyıl)|İmparatorluğun sultanı.|Bir imparatorluğun zirve dönemini temsil eden dizi karakteri.|Lider|8,10,9
+Ezel Bayraktar (Ezel)|İntikam peşindeki adam.|Yüzü değiştirilerek yeni bir kimlikle dönen, intikam peşindeki karakter.|Stratejist|8,8,10
+Ramiz Dayı (Ezel)|Ezel'in akıl hocası.|Genç bir adama satranç oynar gibi intikam öğreten yaşlı bilge.|Stratejist|7,9,10
+Mecnun (Leyla ile Mecnun)|Âşık ve hayalperest.|Bir komedi dizisinde aşkı uğruna maceralara atılan hayalperest genç.|Destek|4,7,5
+İsmail Abi (Leyla ile Mecnun)|Yeşilçam tutkunu kahveci.|Bir komedi dizisinde mahallede kahvehane işleten, Yeşilçam hayranı karakter.|Destek|4,8,5
+Erdal Bakkal (Leyla ile Mecnun)|Mahallenin bakkalı.|Bir komedi dizisinde dostlarının dertlerine ortak olan esnaf.|Destek|3,7,5
+Burhan Altıntop (Avrupa Yakası)|Kendini beğenmiş komik karakter.|Bir komedi dizisinin "kesinlikle" diyen, kendini beğenmiş karakteri.|Destek|3,6,5
+Kuzey Tekinoğlu (Kuzey Güney)|Asi ve cesur kardeş.|İki kardeşin hikâyesini anlatan dizinin öfkeli ama iyi kalpli kahramanı.|Savaşçı|7,8,5
+Yamaç Koçovalı (Çukur)|Mahalleye dönen kayıp oğul.|Ailesini korumak için mahallesine geri dönen sert bir adam.|Savaşçı|8,9,7
+Vartolu (Çukur)|Esprili ve sadık dost.|Şiir okuyan, esprili ve sadık bir yan karakter.|Destek|7,8,7
+Hüsnü Çoban (Arka Sokaklar)|Polis ekibinin amiri.|Yıllarca yayınlanan bir polis dizisinde ekibini yöneten amir.|Lider|7,8,7
+Feriha (Adını Feriha Koydum)|Kapıcı kızı üniversiteli.|Zengin çevreye kendini farklı tanıtan, kapıcının kızı bir öğrenci.|Destek|4,7,7
+Osman Bey (Kuruluş: Osman)|Bir beyliğin kurucusu.|Tarihî bir dizide babasının yolundan giderek beylik kuran kahraman.|Lider|9,9,8
+Bihter Ziyagil (Aşk-ı Memnu)|Zengin konağın gelini.|Bir edebiyat uyarlamasında büyük bir yalıya gelin giden genç kadın.|Stratejist|4,9,8
+@foreign_series|Yabancı Dizi Karakterleri|Karakterler|team|Hayatta kalma görevinde başarılı olacak beş yabancı dizi karakterinden ekip kur.|skill|Karakterler dizinin genelindeki yeteneklerine göre değerlendirilir. Senaryo: Zorlu bir görevden ekip olarak sağ çıkmak.
+!skill|Yetenek|0.3|Görevde işe yarayan beceriler.
+!charisma|Karizma|0.2|Liderlik ve ikna.
+!wits|Zekâ|0.25|Plan ve kurnazlık.
+!*balance|Ekip uyumu|0.25|Farklı rollerin bir arada olması.
+Walter White (Breaking Bad)|Kimya öğretmeninden suç dehasına.|Hasta olduğunu öğrenince yasa dışı işlere giren bir kimya öğretmeni.|Dâhi|7,8,10
+Sherlock Holmes (Sherlock)|Dâhi dedektif.|Londra'da yaşayan, gözlem gücüyle suç çözen bir danışman dedektif.|Dâhi|7,7,10
+Tyrion Lannister (Game of Thrones)|Zeki ve hazırcevap soylu.|Kısa boylu ama zekâsıyla ayakta kalan bir soylu.|Stratejist|5,9,10
+Arya Stark (Game of Thrones)|Yüzsüz savaşçı.|Yüzlerini değiştirmeyi öğrenmiş genç bir suikastçı.|Savaşçı|9,6,8
+Jon Snow (Game of Thrones)|Kuzeyin lideri.|Duvarda nöbet tutan, sonradan lider olan bir savaşçı.|Lider|8,9,6
+Daenerys Targaryen (Game of Thrones)|Ejderhaların annesi.|Ateşten yanmayan, üç ejderhası olan bir kraliçe.|Lider|9,9,7
+Eleven (Stranger Things)|Telekinetik güçlü kız.|Burnu kanayarak zihniyle nesneleri hareket ettiren bir kız.|Güç|10,6,6
+Jim Hopper (Stranger Things)|Kasabanın şerifi.|Küçük bir kasabanın sert ama iyi kalpli şerifi.|Savaşçı|7,7,6
+Professor (La Casa de Papel)|Soygun dehası.|Büyük bir soygunu adım adım planlayan sakin bir dâhi.|Stratejist|6,8,10
+Tokyo (La Casa de Papel)|Atılgan soyguncu.|Bir soygun ekibinin anlatıcısı olan atılgan bir kadın.|Savaşçı|7,7,5
+Michael Scofield (Prison Break)|Kaçış planlayıcısı.|Vücuduna dövme yaptırdığı planla hapishaneden kaçan bir mühendis.|Dâhi|7,7,10
+Rick Grimes (The Walking Dead)|Kıyamet sonrası lider.|Komadan uyanınca dünyayı değişmiş bulan bir şerif.|Lider|8,8,7
+Daryl Dixon (The Walking Dead)|Arbaletli iz sürücü.|Arbaletiyle avlanan, sessiz bir iz sürücü.|Savaşçı|9,6,6
+Geralt (The Witcher)|Canavar avcısı.|Beyaz saçlı, gümüş kılıç taşıyan bir canavar avcısı.|Savaşçı|10,6,7
+Ragnar Lothbrok (Vikings)|Efsanevi Viking lideri.|Batıya akınlar düzenleyen hırslı bir Viking.|Lider|8,9,8
+Thomas Shelby (Peaky Blinders)|Birmingham çetesi lideri.|Kasketinde jilet olan bir çetenin lideri.|Stratejist|7,9,9
+Mike Ehrmantraut (Breaking Bad)|Sessiz tamirci.|Eski bir polis olan, işini sessizce halleden bir "tamirci".|Savaşçı|8,6,8
+Saul Goodman (Better Call Saul)|Kurnaz avukat.|Müvekkillerini her yoldan kurtaran renkli bir avukat.|Destek|5,9,9
+Sheldon Cooper (The Big Bang Theory)|Dâhi fizikçi.|Koltuğundaki yerini kimseye vermeyen dâhi bir fizikçi.|Dâhi|5,3,10
+Joey Tribbiani (Friends)|Sevimli aktör.|"Naber?" diye selam veren, yemeğini paylaşmayan bir aktör.|Destek|3,8,3
+Lagertha (Vikings)|Kalkan bakiresi.|Kalkan ve kılıçla savaşan efsanevi bir kadın savaşçı.|Savaşçı|9,8,7
+Hannibal Lecter (Hannibal)|Tehlikeli psikiyatr.|Zarif ama son derece tehlikeli bir psikiyatr.|Dâhi|7,8,10
+Lucifer Morningstar (Lucifer)|Los Angeles'taki şeytan.|İnsanların arzularını açığa çıkaran, kulüp sahibi bir karakter.|Güç|8,9,7
+
+@movie_characters|Sinema Karakterleri|Karakterler|team|Büyük bir maceraya çıkacak beş sinema karakterinden ekip kur.|skill|Karakterler filmlerindeki genel yeteneklerine göre değerlendirilir. Senaryo: Ekip olarak tehlikeli bir maceradan başarıyla dönmek.
+!skill|Yetenek|0.3|Macerada işe yarayan beceriler.
+!courage|Cesaret|0.2|Tehlikeye göğüs germe.
+!wits|Zekâ|0.25|Plan ve kurnazlık.
+!*balance|Ekip uyumu|0.25|Farklı rollerin bir arada olması.
+Indiana Jones|Maceraperest arkeolog.|Kamçısı ve fötr şapkasıyla bilinen bir arkeolog.|Kaşif|8,9,8
+James Bond|Gizli ajan 007.|"Çalkalanmış, karıştırılmamış" içeceğiyle bilinen bir ajan.|Ajan|9,9,8
+John Wick|Emekli suikastçı.|Köpeği için intikam peşine düşen efsanevi bir tetikçi.|Savaşçı|10,9,6
+Ellen Ripley (Alien)|Uzaylı avcısı astronot.|Bir uzay gemisinde yaratıkla mücadele eden cesur bir subay.|Savaşçı|8,10,8
+Neo (Matrix)|Seçilmiş kişi.|Kırmızı hapı seçerek gerçekliği öğrenen bir hacker.|Güç|9,8,7
+Gandalf (Yüzüklerin Efendisi)|Bilge büyücü.|"Geçemezsin!" diye haykıran gri cübbeli bir büyücü.|Büyü|9,9,10
+Aragorn (Yüzüklerin Efendisi)|Sürgündeki kral.|Yolcu kılığında yaşayan, tahtın gerçek varisi olan bir savaşçı.|Lider|9,9,8
+Hermione Granger (Harry Potter)|Bilgili cadı.|Kütüphaneden çıkmayan, sınıfının en başarılı cadısı.|Büyü|7,7,10
+Harry Potter|Genç büyücü.|Alnında şimşek biçimli yara izi olan genç bir büyücü.|Büyü|7,9,7
+Darth Vader (Star Wars)|Karanlık tarafın lordu.|Siyah maskesi ve nefes sesiyle bilinen bir lord.|Güç|10,8,8
+Yoda (Star Wars)|Bilge Jedi ustası.|Cümleleri ters kuran, yeşil tenli küçük bir usta.|Bilge|9,8,10
+Han Solo (Star Wars)|Kaçakçı pilot.|Hızlı bir uzay gemisinin pilotu olan kaçakçı.|Pilot|7,9,7
+Jack Sparrow (Karayip Korsanları)|Kurnaz korsan kaptan.|Pusulası kuzeyi göstermeyen eksantrik bir korsan.|Destek|6,7,9
+Marty McFly (Geleceğe Dönüş)|Zaman yolcusu genç.|Bir zaman makinesiyle geçmişe giden genç.|Destek|5,8,6
+Doc Brown (Geleceğe Dönüş)|Çılgın mucit.|Bir arabadan zaman makinesi yapan çılgın bilim insanı.|Dâhi|5,6,10
+Lara Croft (Tomb Raider)|Akrobat kaşif.|Antik mezarları keşfeden, iki tabancalı bir kaşif.|Kaşif|9,9,8
+Terminatör (T-800)|Gelecekten gelen robot.|"Döneceğim" sözüyle ünlü bir makine.|Güç|10,10,5
+Rocky Balboa|Azimli boksör.|Merdivenleri koşarak çıkan azimli bir boksör.|Savaşçı|7,10,4
+Forrest Gump|Saf ama şanslı kahraman.|"Hayat bir kutu çikolataya benzer" diyen bir adam.|Destek|5,9,3
+Vito Corleone (Baba)|Mafya ailesinin reisi.|"Reddedemeyeceği bir teklif" yapan, sakin bir aile reisi.|Lider|6,7,9
+Tosun Paşa (Tosun Paşa)|Kılık değiştiren uşak.|Bir Yeşilçam komedisinde paşa kılığına sokulan uşak.|Destek|4,7,6
+Arif (G.O.R.A.)|Uzaya kaçırılan halı satıcısı.|Uzaylılarca kaçırılan, esprili bir Türk halı satıcısı.|Destek|5,8,7
+İnek Şaban (Hababam Sınıfı)|Okulun saf öğrencisi.|Ünlü bir okul komedisinin saf ama sevimli öğrencisi.|Destek|3,6,3
+Katniss Everdeen (Açlık Oyunları)|Usta okçu.|Kız kardeşinin yerine gönüllü olan usta bir okçu.|Savaşçı|8,10,7
+
+@anime_characters|Anime Karakterleri|Karakterler|team|Beş anime karakterinden en güçlü takımı kur.|power|Karakterler kendi serilerindeki en bilinen hâllerine göre değerlendirilir; seri sonu dönüşümler ve geçici güçlenmeler dikkate alınmaz.
+!power|Güç|0.35|Dövüş gücü.
+!technique|Teknik|0.2|Ustalık ve beceri.
+!wits|Strateji|0.2|Zekâ ve plan.
+!*balance|Takım uyumu|0.25|Farklı rollerin uyumu.
+Goku (Dragon Ball)|Saiyan savaşçısı.|Sürekli daha güçlü rakipler arayan, kuyruğu olan bir uzaylı savaşçı olarak doğmuş karakter.|Güç|10,9,4
+Vegeta (Dragon Ball)|Saiyanların prensi.|Gururlu, rakibini geçmeye çalışan bir uzaylı prens.|Güç|10,8,6
+Naruto Uzumaki|Hokage olmak isteyen ninja.|İçinde dokuz kuyruklu bir tilki taşıyan turuncu kıyafetli ninja.|Ninja|9,8,5
+Sasuke Uchiha|Kırmızı gözlü ninja.|Kırmızı göz tekniği olan, intikam peşindeki bir ninja.|Ninja|9,9,7
+Monkey D. Luffy (One Piece)|Lastik korsan.|Vücudu lastik gibi esneyen, hasır şapkalı bir korsan.|Güç|9,7,4
+Roronoa Zoro (One Piece)|Üç kılıçlı kılıç ustası.|Ağzında bile kılıç tutan, yön duygusu zayıf bir kılıç ustası.|Savaşçı|9,9,4
+Levi Ackerman (Attack on Titan)|İnsanlığın en güçlü askeri.|Dev avcısı birliklerin en yetenekli askeri.|Savaşçı|8,10,8
+Eren Yeager (Attack on Titan)|Deve dönüşen genç.|Dev bir yaratığa dönüşebilen öfkeli bir genç.|Güç|9,6,6
+Light Yagami (Death Note)|Ölüm defterinin sahibi.|İsim yazınca insanların öldüğü bir defter bulan dâhi öğrenci.|Dâhi|6,5,10
+L (Death Note)|Gizemli dedektif.|Ayakkabısız, çömelerek oturan dâhi bir dedektif.|Dâhi|3,6,10
+Saitama (One Punch Man)|Tek yumruk kahramanı.|Rakiplerini tek yumrukla yenen kel bir kahraman.|Güç|10,5,3
+Gon Freecss (Hunter x Hunter)|Genç avcı.|Babasını bulmak için avcı olmaya karar veren bir çocuk.|Savaşçı|8,7,5
+Killua Zoldyck (Hunter x Hunter)|Suikastçı aileden çocuk.|Elektrik kullanabilen, suikastçı bir aileden gelen çocuk.|Hız|8,9,8
+Edward Elric (Fullmetal Alchemist)|Genç simyacı.|Metal bir kolu olan genç bir simyacı.|Dâhi|7,9,9
+Tanjiro Kamado (Demon Slayer)|İblis avcısı.|Kız kardeşini kurtarmak için iblis avcısı olan iyi kalpli genç.|Savaşçı|8,8,6
+Gojo Satoru (Jujutsu Kaisen)|Gözlerini bağlayan büyücü.|Gözlerini bandajla kapatan, sonsuzluk tekniği olan bir öğretmen.|Güç|10,10,8
+Itachi Uchiha (Naruto)|Gizemli ninja.|Ailesinin trajedisinde rol oynamış, yetenekli bir ninja.|Ninja|9,10,10
+Sailor Moon|Ay'ın savaşçısı.|Dönüşerek kötülükle savaşan, sarı saçlı bir kız.|Destek|7,6,5
+All Might (My Hero Academia)|Barışın simgesi.|"Artık geldim!" diye ortaya çıkan efsanevi bir kahraman.|Güç|10,8,6
+Izuku Midoriya (My Hero Academia)|Gücü devralan genç.|Doğuştan gücü yokken büyük bir güç devralan genç kahraman.|Güç|8,7,8
+Spike Spiegel (Cowboy Bebop)|Ödül avcısı.|Uzayda ödül avcılığı yapan rahat tavırlı biri.|Savaşçı|7,9,7
+Lelouch (Code Geass)|Dâhi prens.|Emir verme gücü olan, satranç seven sürgün bir prens.|Dâhi|5,6,10
+Totoro|Orman ruhu.|Dev, yumuşak tüylü bir orman ruhu.|Destek|5,3,4
+
+@cartoon_characters|Çizgi Film Karakterleri|Karakterler|team|Beş çizgi film karakteriyle macera ekibini kur.|skill|Karakterler çizgi filmlerindeki genel özelliklerine göre değerlendirilir. Senaryo: Ekip olarak bir macerayı tamamlamak.
+!skill|Yetenek|0.3|Macerada işe yarayan beceri.
+!fun|Eğlence|0.2|Ekibe kattığı neşe.
+!wits|Zekâ|0.25|Plan ve kurnazlık.
+!*balance|Ekip uyumu|0.25|Farklı rollerin uyumu.
+Bugs Bunny|Kurnaz tavşan.|"Naber doktor?" diye soran, havuç yiyen kurnaz bir tavşan.|Kurnaz|7,10,9
+Mickey Mouse|Ünlü fare.|Kırmızı şortlu, büyük kulaklı neşeli bir fare.|Lider|6,8,7
+SpongeBob|Deniz altındaki sünger.|Ananas bir evde yaşayan, burger pişiren sarı bir sünger.|Destek|5,10,4
+Scooby-Doo|Korkak dedektif köpek.|Gizemleri çözen bir ekibin korkak ve aç köpeği.|Destek|4,9,3
+Homer Simpson|Sarı tenli baba.|Çörek seven, nükleer santralde çalışan bir baba.|Destek|3,10,2
+Bart Simpson|Yaramaz çocuk.|Kaykayıyla dolaşan yaramaz bir çocuk.|Kurnaz|4,9,6
+Shrek|Bataklıkta yaşayan dev.|Yeşil tenli, "soğan gibi katmanları olan" bir dev.|Güç|8,8,6
+Temel Reis|Ispanak yiyen denizci.|Ispanak yiyince güçlenen, piposu olan bir denizci.|Güç|8,7,4
+Pink Panther|Sessiz ve kurnaz pembe panter.|Hiç konuşmayan, kurnaz pembe bir hayvan.|Kurnaz|6,8,8
+Tom (Tom ve Jerry)|Fare kovalayan kedi.|Bir fareyi bitmeyen bir kovalamacayla izleyen kedi.|Güç|5,9,4
+Jerry (Tom ve Jerry)|Kurnaz fare.|Bir kediyi hep alt eden küçük ve kurnaz bir fare.|Kurnaz|6,9,9
+Rick Sanchez (Rick and Morty)|Dâhi bilim insanı.|Boyutlar arası yolculuk yapan huysuz bir dâhi.|Dâhi|9,8,10
+Aang (Avatar)|Son hava bükücü.|Tüm elementleri bükebilen, kel kafasında ok dövmesi olan genç.|Güç|9,7,7
+Kral Julien (Madagaskar)|Partici lemur kral.|Kendini kral ilan eden, dans etmeyi seven bir lemur.|Destek|3,10,3
+Keloğlan|Türk masallarının kahramanı.|Kurnazlığıyla zorlukları aşan kel bir masal kahramanı.|Kurnaz|5,8,8
+Pepee|Sevimli çocuk karakter.|Türk çocuklarının sevdiği, oyun oynamayı seven sevimli bir karakter.|Destek|2,8,3
+Hayri (Rafadan Tayfa)|Mahallenin hayalperest çocuğu.|Bir mahalle çocuk çetesinin hayalperest üyesi.|Destek|3,8,4
+Kral Şakir|Kendini kral sanan aslan baba.|Bir Türk çizgi dizisinde ailesiyle maceralar yaşayan, kendini kral sanan bir aslan.|Destek|3,9,5
+Woody (Oyuncak Hikâyesi)|Kovboy oyuncak.|Çekince konuşan kovboy bir oyuncak.|Lider|5,7,7
+Buzz Lightyear|Uzay korucusu oyuncak.|"Sonsuzluğa ve ötesine!" diyen bir oyuncak.|Güç|6,8,5
+Elsa (Karlar Ülkesi)|Buz kraliçesi.|Buz ve karı yönetebilen bir kraliçe.|Güç|9,6,7
+Simba (Aslan Kral)|Genç aslan kral.|Babasının tahtına dönen genç bir aslan.|Lider|7,6,6
+Garfield|Lazanya seven kedi.|Pazartesileri sevmeyen, turuncu ve tembel bir kedi.|Destek|2,9,6
+Ben 10|Uzaylıya dönüşen çocuk.|Kol saatiyle farklı uzaylılara dönüşen bir çocuk.|Güç|8,7,6
+
+@game_characters|Oyun Karakterleri|Karakterler|team|Beş video oyun karakterinden yenilmez bir parti kur.|power|Karakterler oyunlarındaki genel yeteneklerine göre değerlendirilir; hile ve mod içerikleri dikkate alınmaz.
+!power|Güç|0.3|Dövüş gücü.
+!skill|Beceri|0.25|Çeviklik ve ustalık.
+!wits|Zekâ|0.2|Strateji ve problem çözme.
+!*balance|Parti dengesi|0.25|Tank, hasar, destek dengesi.
+Mario|Bıyıklı tesisatçı.|Mantar yiyince büyüyen, kırmızı şapkalı bir tesisatçı.|Kahraman|6,8,6
+Link (Zelda)|Efsanevi kahraman.|Yeşil kıyafetli, kılıç ve kalkanla savaşan bir kahraman.|Savaşçı|8,9,8
+Master Chief (Halo)|Süper asker.|Yeşil zırhlı, yüzünü hiç göstermeyen bir asker.|Tank|9,8,7
+Kratos (God of War)|Tanrıların savaşçısı.|Tanrılara karşı savaşmış, kül rengi tenli bir savaşçı.|Tank|10,8,6
+Lara Croft (Tomb Raider)|Antik mezar kâşifi.|Antik mezarları keşfeden akrobat bir arkeolog.|Kaşif|7,9,9
+Sonic|Mavi hız canavarı.|Altın halkalar toplayan, çok hızlı mavi bir kirpi.|Hız|5,10,5
+Pikachu|Elektrikli Pokémon.|Yanaklarından elektrik çıkaran sarı bir yaratık.|Destek|6,8,5
+Solid Snake (Metal Gear)|Gizlilik ustası asker.|Karton kutuya saklanmasıyla bilinen bir asker.|Gizlilik|7,9,8
+Ezio Auditore (Assassin's Creed)|Rönesans suikastçısı.|İtalya'da çatılardan atlayan, gizli bıçaklı bir suikastçı.|Gizlilik|7,10,8
+Geralt (The Witcher 3)|Canavar avcısı.|Beyaz saçlı, iki kılıç taşıyan bir canavar avcısı.|Savaşçı|9,9,8
+Arthur Morgan (Red Dead Redemption 2)|Kanun kaçağı kovboy.|Bir çetede yaşayan, vicdanlı bir kanun kaçağı.|Savaşçı|8,8,7
+Doom Slayer (DOOM)|İblis avcısı.|İblislere karşı durmadan savaşan zırhlı bir asker.|Tank|10,9,4
+Samus Aran (Metroid)|Ödül avcısı.|Zırhının içinde kadın olduğu ilk oyunun sonunda ortaya çıkan bir avcı.|Savaşçı|9,9,8
+Steve (Minecraft)|Kare dünyanın kâşifi.|Bloklardan oluşan bir dünyada her şeyi inşa edebilen karakter.|Destek|5,7,8
+Pac-Man|Yuvarlak, sarı oyun karakteri.|Labirentte noktaları yiyip hayaletlerden kaçan yuvarlak bir karakter.|Destek|3,7,4
+Cloud Strife (Final Fantasy VII)|Dev kılıçlı paralı asker.|Kocaman kılıcı ve dikenli saçlarıyla bilinen eski bir asker.|Savaşçı|9,9,6
+Ryu (Street Fighter)|Gezgin dövüşçü.|"Hadouken!" diye enerji topu atan bir dövüşçü.|Savaşçı|8,9,6
+Nathan Drake (Uncharted)|Hazine avcısı.|Esprili, tırmanmayı seven bir hazine avcısı.|Kaşif|6,9,8
+Aloy (Horizon)|Makine avcısı.|Makine hayvanlarla dolu bir dünyada okla avlanan genç kadın.|Kaşif|7,9,9
+Gordon Freeman (Half-Life)|Levyeli fizikçi.|Hiç konuşmayan, levye taşıyan bir fizikçi.|Dâhi|7,7,9
+Ellie (The Last of Us)|Hayatta kalan genç kız.|Salgından etkilenmeyen, cesur bir genç kız.|Destek|6,8,8
+Zelda|Bilge prenses.|Bir krallığın bilgeliği taşıyan prensesi.|Destek|6,6,10
+Kirby|Pembe yutkunucu.|Düşmanlarını yutup yeteneklerini kopyalayan pembe bir yaratık.|Destek|6,7,4
+
+@horror_characters|Korku Karakterleri|Karakterler|haunted|Korku evinde en korkutucu beşliyi kur.|fear|Karakterler filmlerindeki genel tasvirlerine göre değerlendirilir. Puanlar korkutuculuk temelli eğlenceli bir değerlendirmedir.
+!fear|Korkutuculuk|0.4|Ne kadar ürkütücü.
+!power|Güç|0.25|Doğaüstü veya fiziksel güç.
+!legend|Efsane etkisi|0.15|Popüler kültürdeki yeri.
+!*balance|Çeşitlilik|0.2|Farklı korku türleri.
+Drakula|Efsanevi vampir.|Transilvanya şatosunda yaşayan, kan içen bir kont.|Doğaüstü|8,8,10
+Frankenstein'ın canavarı|Dikişli yaratık.|Bir bilim insanının parçalardan canlandırdığı yaratık.|Canavar|7,8,10
+Freddy Krueger|Rüya katili.|Rüyalarda ortaya çıkan, bıçaklı eldivenli bir karakter.|Doğaüstü|10,8,9
+Jason Voorhees|Hokey maskeli katil.|Kamp gölünde ortaya çıkan, hokey maskeli bir figür.|Katil|9,8,9
+Michael Myers|Beyaz maskeli sessiz katil.|Cadılar Bayramı'nda ortaya çıkan beyaz maskeli bir figür.|Katil|9,7,9
+Pennywise|Palyaço kılığında yaratık.|Lağımlarda yaşayan, palyaço kılığında bir yaratık.|Doğaüstü|10,8,9
+Samara (Halka)|Kuyudan çıkan kız.|Bir video kasetiyle lanet yayan, saçları yüzünü örten kız.|Doğaüstü|10,7,8
+Chucky|Ele geçirilmiş oyuncak bebek.|Bir seri katilin ruhunun girdiği oyuncak bebek.|Doğaüstü|8,5,8
+Annabelle|Lanetli oyuncak bebek.|Bir cam vitrinde saklanan lanetli bir bebek.|Doğaüstü|8,5,7
+Hannibal Lecter|Kuzuların Sessizliği'nin psikiyatrı.|Zarif ama son derece tehlikeli bir doktor.|Katil|9,6,9
+Ghostface (Çığlık)|Maskeli katil.|Telefonla kurbanlarını arayıp korku filmleri hakkında soru soran maskeli figür.|Katil|8,6,8
+Leatherface|Testereli katil.|Elektrikli testereyle dolaşan iri bir figür.|Katil|9,8,8
+Kurt Adam|Dolunayda dönüşen insan.|Dolunay gecelerinde dönüşen bir insan.|Canavar|7,8,9
+Mumya|Uyanmış antik firavun.|Sargılara sarılı, antik mezarından uyanmış bir figür.|Canavar|6,7,8
+Zombi|Yürüyen ölü.|Ağır ağır yürüyen, sürüyle gelen ölüler.|Canavar|7,6,9
+Xenomorph (Alien)|Uzaylı canavar.|Asit kanlı, iki çenesi olan uzaylı bir yaratık.|Canavar|10,9,9
+Pinhead (Hellraiser)|Çivili kafalı iblis.|Bir bulmaca kutusunun çağırdığı, kafası çivili figür.|Doğaüstü|9,8,7
+The Nun (Valak)|Rahibe kılığında iblis.|Rahibe kılığında görünen bir iblis.|Doğaüstü|9,7,7
+Jigsaw (Testere)|Ölümcül oyunlar kurgulayan.|Kurbanlarını ölümcül oyunlara sokan bir figür.|Katil|8,4,8
+Babadook|Kitaptan çıkan yaratık.|Bir çocuk kitabından çıkan, silindir şapkalı karanlık bir figür.|Doğaüstü|8,6,6
+Slender Man|Yüzsüz uzun adam.|Takım elbiseli, yüzü olmayan çok uzun bir figür.|Doğaüstü|8,6,7
+Siccîn'deki cin|Türk korku filmlerinden cin.|Bir Türk korku serisinde büyüyle çağrılan doğaüstü varlık.|Doğaüstü|8,7,6
+Regan (Şeytan / The Exorcist)|Ele geçirilmiş kız.|Başının döndüğü sahneyle akıllara kazınmış ele geçirilmiş bir kız.|Doğaüstü|10,7,9

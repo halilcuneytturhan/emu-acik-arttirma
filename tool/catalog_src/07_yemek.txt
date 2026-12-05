@@ -1,0 +1,170 @@
+@turkish_cuisine|Türk Mutfağı|Yemekler|table|Misafirlerini büyüleyecek beş parçalık Türk sofrasını kur.|harmony|Değerlendirme: Akşam yemeği sofrası. Lezzet puanları genel beğeni tahminidir; tatlar kişiden kişiye değişir.
+!taste|Lezzet|0.3|Genel beğeni tahmini.
+!harmony|Sofra uyumu|0.25|Birbirini tamamlama.
+!tradition|Gelenek|0.2|Mutfak kültüründeki yeri.
+!*balance|Çeşitlilik|0.25|Çorba, ana yemek, meze, tatlı dengesi.
+İskender kebap|Tereyağlı döner, yoğurt ve domates sosu.|Bursa ile özdeşleşmiş, tereyağı gezdirilen bir et yemeği.|Ana|10,8,9
+Mercimek çorbası|Sofraların vazgeçilmez çorbası.|Kırmızı baklagille yapılan, limonla servis edilen bir çorba.|Çorba|8,10,9
+Karnıyarık|Kıymalı patlıcan.|Ortası yarılıp kıymayla doldurulan bir sebze yemeği.|Ana|9,8,8
+Mantı|Yoğurtlu küçük hamur bohçaları.|Kayseri'yle anılan, yoğurt ve tereyağlı sosla yenen minik bohçalar.|Ana|9,7,9
+Lahmacun|İnce hamur üstünde kıymalı harç.|Limon sıkıp yeşillikle dürülerek yenen ince bir hamur işi.|Hamur|9,6,8
+Adana kebap|Acılı zırh kıyması kebabı.|Geniş şişe sarılan acılı bir kıyma kebabı.|Ana|10,7,9
+Zeytinyağlı yaprak sarma|Asma yaprağında pirinç.|Zeytinyağıyla pişen, soğuk yenen yaprak sarması.|Meze|8,9,9
+Baklava|Cevizli/fıstıklı şerbetli tatlı.|İnce yufka katmanları ve şerbetle yapılan, Gaziantep'le ünlü tatlı.|Tatlı|10,8,10
+Künefe|Peynirli kadayıf tatlısı.|Sıcak servis edilen, uzayan peynirli bir tatlı.|Tatlı|9,7,8
+Hünkâr beğendi|Patlıcan beğendi üstünde et.|Saray mutfağından gelen, köz patlıcanlı beğendi üstüne et.|Ana|9,8,9
+Cacık|Yoğurtlu salatalık.|Sarımsak ve naneyle hazırlanan, yoğurtlu serinletici bir yan lezzet.|Meze|7,10,8
+Pide|Fırında açık veya kapalı hamur işi.|Karadeniz'de de yaygın, kayık biçimli fırın hamur işi.|Hamur|9,7,8
+Ezogelin çorbası|Bulgurlu mercimek çorbası.|Adı bir gelin hikâyesine dayanan, naneli bir çorba.|Çorba|8,9,8
+Kuru fasulye ve pilav|Klasik esnaf ikilisi.|Pilavla yan yana yenen baklagil yemeği.|Ana|8,9,9
+İçli köfte|Bulgur kabuklu kıymalı köfte.|Dışı bulgur, içi kıymalı, kızartılan bir köfte.|Meze|9,8,8
+Menemen|Domates, biber ve yumurta.|Domatesli, biberli, sahanda yumurtalı bir yemek.|Ana|8,6,8
+Sütlaç|Fırında pirinçli sütlü tatlı.|Üstü fırında kızartılan sütlü bir tatlı.|Tatlı|8,8,8
+Hamsi tava|Karadeniz'in balığı.|Mısır ununa bulanıp kızartılan küçük Karadeniz balığı.|Ana|8,7,8
+Çiğ köfte (etsiz)|Baharatlı bulgur köftesi.|Marula sarılıp nar ekşisiyle yenen baharatlı bulgur yoğrusu.|Meze|8,7,8
+Kısır|Bulgur salatası.|İnce bulgur, salça ve yeşilliklerle yapılan bir salata.|Meze|7,9,7
+Tavuk göğsü|Tavuklu sütlü tatlı.|İçinde tavuk lifi olan şaşırtıcı bir saray tatlısı.|Tatlı|7,7,9
+Ali Nazik|Yoğurtlu patlıcan üstünde kebap.|Gaziantep'ten, köz patlıcanlı yoğurt üstünde kebap.|Ana|9,8,8
+Tarhana çorbası|Kurutulmuş hamur çorbası.|Yaz aylarında kurutulup kışın pişirilen bir çorba.|Çorba|7,8,9
+Midye dolma|Pirinçli midye.|Baharatlı pirinçle doldurulmuş, limonla yenen deniz ürünü.|Meze|8,6,8
+
+@world_cuisine|Dünya Mutfağı|Yemekler|table|Dünya mutfaklarından beş parçalık uluslararası bir sofra kur.|harmony|Değerlendirme: Dünya mutfakları gecesi. Lezzet puanları genel beğeni tahminidir.
+!taste|Lezzet|0.3|Genel beğeni tahmini.
+!harmony|Sofra uyumu|0.25|Birlikte servis uyumu.
+!fame|Dünya çapında ün|0.2|Bilinirliği.
+!*balance|Çeşitlilik|0.25|Farklı ülke ve yemek türleri.
+Pizza Margherita|İtalyan klasiği.|Domates, mozzarella ve fesleğenle bir İtalyan şehrinin simgesi olan yemek.|İtalya|9,7,10
+Sushi|Japon pirinci ve çiğ balık.|Sirkeli pirinç ve balıkla hazırlanan Japon lokmaları.|Japonya|9,7,10
+Ramen|Japon erişte çorbası.|Zengin bir et suyunda servis edilen Japon eriştesi.|Japonya|9,6,9
+Tacos|Meksika dürümü.|Mısır tortillasının içine et ve sos konan Meksika yemeği.|Meksika|8,7,9
+Paella|İspanyol pirinç yemeği.|Safranlı, deniz ürünlü geniş tavada pişen İspanyol pilavı.|İspanya|9,7,9
+Croissant|Fransız kahvaltı hamuru.|Tereyağlı katlarıyla hilal biçimli Fransız hamur işi.|Fransa|8,7,9
+Pad Thai|Tayland eriştesi.|Fıstıklı, tatlı-ekşi soslu Tay eriştesi.|Tayland|8,7,8
+Pekin ördeği|Çin'in fırında ördeği.|Çıtır derisiyle ince krepe sarılan Çin yemeği.|Çin|9,7,8
+Kimchi|Kore fermente lahanası.|Acılı ve fermente bir Kore turşusu.|Kore|7,8,8
+Butter chicken|Hint tereyağlı tavuğu.|Domatesli, kremalı sosta tavukla yapılan Hint yemeği.|Hindistan|9,7,9
+Hamburger|Amerikan klasiği.|İki ekmek arasında köfte; dünya çapında hızlı yemek simgesi.|ABD|8,6,10
+Falafel|Nohut köftesi.|Kızartılmış nohut köftesi; Ortadoğu sokaklarının lezzeti.|Ortadoğu|7,8,8
+Hummus|Nohut ezmesi.|Tahin ve limonla hazırlanan kremamsı nohut mezesi.|Ortadoğu|8,9,8
+Moussaka|Yunan patlıcan graten.|Patlıcan katmanları ve beşamelle fırınlanan Yunan yemeği.|Yunanistan|8,7,7
+Fish and chips|İngiliz balık-patates.|Kızarmış balık ve patates kızartması ikilisi.|İngiltere|7,6,8
+Wiener Schnitzel|Avusturya şinitzeli.|İnce dövülüp pane edilen dana eti.|Avusturya|8,7,7
+Ceviche|Limonla "pişirilmiş" balık.|Limon suyunda marine edilen Peru balık yemeği.|Peru|8,7,7
+Pho|Vietnam erişte çorbası.|Baharatlı et suyu, pirinç eriştesi ve taze otlarla Vietnam çorbası.|Vietnam|8,7,8
+Tiramisu|İtalyan kahveli tatlı.|Kahveye batırılmış bisküvi ve mascarpone ile İtalyan tatlısı.|İtalya|9,8,9
+Churros|İspanyol kızarmış hamur.|Çikolataya batırılan uzun kızarmış hamur tatlısı.|İspanya|8,6,8
+Feijoada|Brezilya fasulye güveci.|Siyah fasulye ve etle pişen Brezilya güveci.|Brezilya|8,7,6
+Bibimbap|Kore karışık pilavı.|Pirinç üstünde sebze, et ve yumurtayla karıştırılan Kore kasesi.|Kore|8,8,7
+Lazanya|Katmanlı İtalyan makarnası.|Kat kat makarna, kıyma ve beşamelle fırınlanan yemek.|İtalya|9,7,9
+
+@desserts|Tatlılar|Yemekler|dessert|Tatlı krizine birebir beş parçalık servis tepsisini hazırla.|taste|Lezzet puanları genel beğeni tahminidir. Değerlendirme: Kalabalık bir davet için tatlı servisi.
+!taste|Lezzet|0.35|Genel beğeni tahmini.
+!presentation|Sunum|0.2|Görsel çekicilik.
+!crowd|Herkese hitap|0.2|Farklı damaklara uygunluk.
+!*balance|Tepsi çeşitliliği|0.25|Şerbetli, sütlü, çikolatalı, meyveli denge.
+Baklava|Şerbetli yufka tatlısı.|Kat kat ince yufka ve fıstıkla yapılan şerbetli bir tatlı.|Şerbetli|10,8,8
+Künefe|Sıcak peynirli tatlı.|Tel kadayıf arasında peynirle yapılan sıcak bir tatlı.|Şerbetli|9,7,7
+Sütlaç|Sütlü pirinç tatlısı.|Fırında üstü kızaran sütlü bir tatlı.|Sütlü|8,6,9
+Kazandibi|Dibi yanık muhallebi.|Tabanı bilerek karamelize edilen bir muhallebi.|Sütlü|8,7,8
+Tiramisu|İtalyan kahveli tatlısı.|Kahveli bisküvi ve kremayla katman katman yapılan tatlı.|Kremalı|9,8,8
+Cheesecake|Peynirli kek.|Krem peynirle yapılan, bisküvi tabanlı bir pasta.|Kremalı|9,8,8
+Çikolatalı sufle|Akışkan içli kek.|Kaşıkla kesince içinden sıcak çikolata akan küçük bir kek.|Çikolatalı|9,8,9
+Profiterol|Çikolata soslu hamur topları.|Krema dolu küçük toplar üstüne çikolata sosu.|Çikolatalı|9,7,9
+Dondurma (Maraş usulü)|Sakızlı uzayan dondurma.|Satıcıların şov yaparak sunduğu, uzayan sakızlı soğuk bir tatlı.|Soğuk|9,8,10
+Makaron|Renkli Fransız kurabiyesi.|Badem unundan yapılan rengârenk minik tatlılar.|Kurabiye|8,10,7
+Lokma|Şerbetli hamur topları.|Kızartılıp şerbete batırılan küçük hamur topları.|Şerbetli|8,6,8
+Tulumba|Tırtıklı şerbetli tatlı.|Tırtıklı uzun biçimli kızarmış şerbetli tatlı.|Şerbetli|8,5,8
+Aşure|Bereket tatlısı.|Buğday, baklagil ve kuru meyvelerle yapılan paylaşım tatlısı.|Meyveli|7,7,7
+Güllaç|Ramazan'ın sütlü tatlısı.|Gül suyu ve sütle ıslatılan ince yapraklarla yapılan tatlı.|Sütlü|8,8,7
+Brownie|Yoğun çikolatalı kek.|Kare kesilen, yoğun çikolatalı bir kek.|Çikolatalı|9,6,9
+Meyveli tart|Meyve dolu tart.|Kurabiye hamuru üstünde krema ve taze meyveler.|Meyveli|8,9,8
+Krep|İnce Fransız gözlemesi.|İnce hamur içinde çikolata veya meyve.|Çikolatalı|8,6,9
+Revani|İrmikli şerbetli kek.|İrmikle yapılan şerbetli, yumuşak bir kek.|Şerbetli|7,6,8
+Kemalpaşa tatlısı|Peynirli şerbetli toplar.|Bursa yöresinden, peynirli hamurdan şerbetli toplar.|Şerbetli|7,6,7
+Trileçe|Üç sütlü kek.|Üç farklı sütle ıslatılmış, karamel soslu bir kek.|Sütlü|8,7,8
+Ayva tatlısı|Kaymaklı ayva.|Fırında pişen, kaymakla servis edilen meyve tatlısı.|Meyveli|8,8,7
+Lokum|Gül veya fıstıklı geleneksel şekerleme.|Pudra şekerine bulanmış, dünyaca bilinen geleneksel şekerleme.|Kurabiye|7,7,8
+
+@street_food|Sokak Lezzetleri|Yemekler|table|Bir sokak festivalinde en çok kuyruk oluşturacak beş tezgâhı kur.|taste|Değerlendirme: Ayakta yenebilen, hızlı ve uygun fiyatlı lezzetler. Lezzet puanları genel beğeni tahminidir.
+!taste|Lezzet|0.35|Genel beğeni tahmini.
+!portable|Ayakta yeme|0.2|Elde kolay yenmesi.
+!price|Uygun fiyat|0.2|Ucuz ve doyurucu olması.
+!*balance|Tezgâh çeşitliliği|0.25|Tuzlu, tatlı, içecek dengesi.
+Simit|Susamlı halka ekmek.|Sabahları çayın yanına alınan, susamlı halka biçimli ekmek.|Hamur|8,10,10
+Döner dürüm|Lavaşa sarılı döner.|Dikey şişte pişen etin lavaşa sarıldığı sokak lezzeti.|Et|10,9,7
+Islak hamburger|Sarımsaklı soslu buharda burger.|Taksim'le özdeşleşen, buharda bekletilen soslu bir burger.|Et|8,8,9
+Kokoreç|Baharatlı ızgara.|Şişe sarılıp közde pişen, baharatlı bir sokak lezzeti.|Et|9,8,7
+Midye dolma|Pirinçli midye.|Kabuğunu kaşık yapıp limonla yenen pirinçli deniz ürünü.|Deniz|9,8,8
+Balık ekmek|Izgara balık sandviç.|Kıyıda tekneden satılan, ekmek arası ızgara balık.|Deniz|9,8,8
+Kumpir|Doldurulmuş fırın patates.|İçi sayısız malzemeyle doldurulan iri fırın patatesi.|Sebze|8,6,7
+Çiğ köfte dürüm|Baharatlı bulgur dürüm.|Lavaşa sarılan baharatlı bulgur yoğrusu.|Sebze|8,9,10
+Tantuni|Mersin usulü et dürüm.|Sacda pişen ince doğranmış etin lavaşa sarıldığı lezzet.|Et|9,9,8
+Gözleme|Sacda pişen ince hamur.|İnce yufka içine peynir veya patates konup sacda pişirilen hamur işi.|Hamur|8,7,8
+Kestane kebap|Közde kestane.|Kış akşamları sokakta közde pişen bir yemiş.|Tatlı|7,9,7
+Mısır (haşlama/közleme)|Tezgâhta mısır.|Tuz serpilip elde yenen sarı taneli bir koçan.|Sebze|7,9,9
+Lokma|Şerbetli hamur topları.|Kızgın yağda pişip şerbete batırılan tatlı toplar.|Tatlı|8,8,9
+Waffle|Meyveli çikolatalı waffle.|Kare desenli hamurun üstüne meyve ve çikolata konan tatlı.|Tatlı|8,6,6
+Dondurma külahı|Külahta dondurma.|Yaz günlerinin vazgeçilmez soğuk tatlısı.|Tatlı|8,9,8
+Hot dog|Sosisli sandviç.|Uzun ekmeğe konan sosisli sokak klasiği.|Et|7,9,8
+Tacos|Meksika sokak dürümü.|Mısır tortillasında etli ve soslu Meksika lezzeti.|Et|9,8,7
+Bánh mì|Vietnam sandviçi.|Fransız ekmeğinde Vietnam usulü dolgu.|Et|8,8,7
+Pizza dilimi|Dilim pizza.|Elde katlanarak yenen üçgen bir dilim.|Hamur|8,8,7
+Salep|Tarçınlı sıcak içecek.|Kış soğuğunda içilen, üstüne tarçın serpilen sıcak içecek.|İçecek|8,8,8
+Ayran|Köpüklü yoğurt içeceği.|Döner ve kebabın en iyi arkadaşı olan köpüklü içecek.|İçecek|7,9,10
+Pamuk şeker|Şekerden bulut.|Çubuğa sarılı, bulut gibi şekerden tatlı.|Tatlı|6,9,9
+
+@breakfast|Kahvaltı Sofrası|Yemekler|table|Pazar sabahının en güzel beş parçalık kahvaltı sofrasını kur.|harmony|Değerlendirme: Uzun bir pazar kahvaltısı. Lezzet puanları genel beğeni tahminidir.
+!taste|Lezzet|0.3|Genel beğeni tahmini.
+!harmony|Sofra uyumu|0.3|Birbirini tamamlama.
+!energy|Doyuruculuk|0.15|Güne enerjiyle başlatma.
+!*balance|Çeşitlilik|0.25|Sıcak, soğuk, tatlı, tuzlu dengesi.
+Menemen|Domatesli yumurta.|Sahanda domates, biber ve yumurtayla yapılan sıcak yemek.|Sıcak|9,8,8
+Sucuklu yumurta|Sahanda sucuk ve yumurta.|Baharatlı bir et ürünüyle pişen sahan yumurtası.|Sıcak|9,7,9
+Beyaz peynir|Klasik peynir.|Kahvaltının değişmez tuzlu beyazı.|Peynir|8,10,6
+Kaşar peyniri|Sarı peynir.|Dilimlenen sarı renkli bir peynir.|Peynir|8,9,6
+Zeytin (siyah ve yeşil)|Kahvaltının olmazsa olmazı.|Ege ve Marmara'nın yağlı küçük meyvesi.|Soğuk|7,10,4
+Bal ve kaymak|Tatlı ikili.|Afyon'la ünlü süt ürünü ve arıların hediyesi bir arada.|Tatlı|10,9,7
+Simit|Susamlı halka.|Çayla yenen susamlı halka ekmek.|Hamur|8,9,7
+Poğaça|Peynirli yumuşak hamur.|Fırından çıkan, peynirli yumuşak hamur işi.|Hamur|8,8,7
+Börek|Kat kat yufka.|Peynirli veya ıspanaklı, fırında pişen yufka katmanları.|Hamur|9,8,8
+Gözleme|Sacda yufka.|Sacda pişen içi dolu ince yufka.|Hamur|8,7,8
+Domates ve salatalık|Taze sebze.|Kahvaltıya ferahlık katan dilimlenmiş taze sebzeler.|Soğuk|6,10,2
+Reçel çeşitleri|Ev yapımı reçel.|Meyvelerin şekerle kaynatılmasıyla yapılan tatlı.|Tatlı|7,8,4
+Tahin pekmez|Enerji ikilisi.|Susam ezmesi ve üzüm şurubunun karışımı.|Tatlı|8,7,8
+Pişi|Kızarmış hamur.|Kızgın yağda kabaran yumuşak hamur.|Hamur|8,7,7
+Kuymak / Mıhlama|Karadeniz'in uzayan peynirlisi.|Mısır unu ve peynirle yapılan, uzayan bir Karadeniz yemeği.|Sıcak|9,7,9
+Çay|Demli çay.|İnce belli bardakta sunulan koyu renkli sıcak içecek.|İçecek|8,10,2
+Türk kahvesi|Köpüklü kahve.|Kahvaltı sonrası fincanda içilen köpüklü kahve.|İçecek|8,8,2
+Taze sıkılmış portakal suyu|C vitamini.|Sabahın ferahlatıcı turuncu içeceği.|İçecek|8,8,3
+Pankek|Akçaağaç şuruplu pankek.|Üstüne şurup dökülen kabarık küçük krepler.|Tatlı|8,6,7
+Avokadolu tost|Modern kahvaltı.|Kızarmış ekmek üstünde ezilmiş yeşil meyve.|Hamur|7,6,6
+Haşlanmış yumurta|Rafadan veya kayısı kıvamı.|Kabuğuyla kaynatılan basit ama vazgeçilmez lezzet.|Sıcak|6,9,7
+Acuka / Muhammara|Cevizli biber ezmesi.|Biber, ceviz ve baharatla hazırlanan kahvaltılık ezme.|Soğuk|8,8,5
+
+@restaurant|Kendi Restoranını Kur|Yemekler|table|Kendi restoranının başarısını belirleyecek beş temel unsuru seç.|quality|Senaryo: Büyük bir şehirde yeni bir restoran; ilk yılda sadık müşteri kitlesi oluşturmak.
+!quality|Yemek kalitesi|0.3|Mutfağın seviyesi.
+!experience|Müşteri deneyimi|0.25|Servis ve atmosfer.
+!business|İşletme gücü|0.2|Kârlılık ve sürdürülebilirlik.
+!*balance|Restoran dengesi|0.25|Mutfak, salon ve işletme dengesi.
+Yıldızlı şef|Ödüllü, yaratıcı bir şef.|Ünlü rehberlerden ödül almış yaratıcı bir mutfak lideri.|Mutfak|10,6,6
+İşlek cadde konumu|Yoğun yaya trafiği.|Gün boyu kalabalık bir caddede, köşe başında bir yer.|Konum|5,6,9
+Deniz manzaralı teras|Manzaralı masalar.|Gün batımına karşı yemek yenen açık hava bölümü.|Konum|5,10,7
+Özel imza tarif|Sadece sizde olan lezzet.|Başka hiçbir yerde bulunmayan gizli bir tarif.|Mutfak|9,6,7
+Dekorasyon ve iç mimari|Fotoğraflık salon.|Misafirlerin fotoğraf çekmek isteyeceği şık bir iç mekân.|Salon|3,9,6
+Hızlı servis sistemi|Siparişler dakikalar içinde.|Masadan mutfağa anında ileten, akıcı bir düzen.|Salon|5,8,8
+Yerel çiftlik tedarikçisi|Taze ve mevsimlik malzeme.|Sebze ve etin her sabah taze geldiği bir tedarik zinciri.|Mutfak|9,5,6
+Deneyimli salon müdürü|Kusursuz misafirperverlik.|Misafirleri adlarıyla karşılayan tecrübeli bir yönetici.|Salon|4,10,7
+Sosyal medya pazarlaması|Görünürlük.|Yemeklerin internette paylaşılmasını sağlayan tanıtım.|İşletme|2,6,9
+Paket servis ağı|Eve sipariş.|Lezzetin evlere ulaştığı hızlı teslimat.|İşletme|4,5,9
+Şarap ve içecek uzmanı|İçecek eşleştirme.|Yemeğe uygun içeceği öneren uzman.|Salon|5,8,6
+Pastane bölümü|Kendi tatlıları.|Tatlıların restoranın içinde üretildiği bir köşe.|Mutfak|8,7,7
+Açık mutfak|Şovlu pişirme.|Misafirlerin pişirmeyi izleyebildiği şeffaf bir mutfak.|Salon|6,9,5
+Canlı müzik|Akşam atmosferi.|Hafta sonları sahne alan küçük bir grup.|Salon|1,8,5
+Muhasebe ve maliyet kontrolü|Kârlı işletme.|Her porsiyonun maliyetini hesaplayan düzenli bir sistem.|İşletme|2,3,10
+Sadakat programı|Düzenli müşteri.|Sık gelenleri ödüllendiren bir kart sistemi.|İşletme|2,6,8
+Mevsimlik menü|Sürekli yenilik.|Mevsime göre değişen, her gelişte yeni tatlar sunan menü.|Mutfak|8,7,6
+Odun ateşli fırın|Fırın lezzeti.|Pizza ve ekmeğe isli lezzet veren geleneksel bir fırın.|Mutfak|8,7,6
+Otopark ve vale|Kolay ulaşım.|Arabasıyla gelenlere sorunsuz park imkânı.|Konum|1,7,6
+Çocuk oyun alanı|Aile dostu.|Aileler yemeğini rahatça yerken çocukların oynadığı köşe.|Salon|1,7,7
+Rezervasyon uygulaması|Kolay masa ayırma.|Telefonla birkaç saniyede masa ayırtma imkânı.|İşletme|2,7,7
+Tadım menüsü|Şefin özel menüsü.|Birçok küçük tabaktan oluşan özel bir akşam deneyimi.|Mutfak|9,8,6

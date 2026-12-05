@@ -1,0 +1,167 @@
+@zombie_team|Zombi Kıyameti Ekibi|Senaryo ve Ekip Kurma|camp|Zombi kıyametinden sağ çıkacak beş kişilik ekibi kur.|survival|Senaryo: Şehirde başlayan salgından 30 gün sağ kalmak. Seçenekler meslek/beceri profilleri olarak değerlendirilir.
+!survival|Hayatta kalma|0.35|Tehlikede sağ kalma katkısı.
+!combat|Savunma|0.2|Ekibi koruma gücü.
+!support|Destek|0.2|Tedavi, yemek, tamir gibi katkı.
+!*balance|Ekip dengesi|0.25|Farklı becerilerin bir arada olması.
+Acil tıp doktoru|Yaraları ve enfeksiyonları tedavi eder.|Hastane koridorlarını iyi bilen, hayat kurtaran bir uzman.|Sağlık|8,3,10
+Askerî keskin nişancı|Uzaktan tehditleri etkisiz hâle getirir.|Uzak mesafeden isabetli atış yapabilen eğitimli biri.|Savaş|8,10,3
+Makine mühendisi|Araç ve jeneratör tamiri yapar.|Bozuk motorları çalıştırabilen teknik biri.|Teknik|7,4,9
+İtfaiyeci|Yangın, kurtarma ve fiziksel güç.|Yanan binalara girmeye alışkın, fiziği güçlü biri.|Kurtarma|9,7,7
+Avcı|Yiyecek bulur, iz sürer.|Ormanda iz sürmeyi bilen, sessiz hareket eden biri.|Doğa|9,7,7
+Aşçı|Kısıtlı malzemeyle besleyici yemek yapar.|Az malzemeden doyurucu yemek çıkarabilen biri.|Destek|6,2,8
+Elektrikçi|Enerji sistemlerini kurar.|Kabloları ve güneş panellerini bağlayabilen biri.|Teknik|6,2,8
+Dövüş sanatları hocası|Yakın dövüş ve eğitim.|Silahsız savunmayı başkalarına da öğretebilen biri.|Savaş|7,9,4
+Çiftçi|Tohumdan yiyecek yetiştirir.|Toprağı işleyip uzun vadede yiyecek üretebilen biri.|Doğa|7,3,9
+Pilot|Helikopter veya uçakla kaçış.|Bir hava aracını kullanıp ekibi uzaklara taşıyabilen biri.|Ulaşım|8,3,6
+Dağcı|Tırmanış ve zor arazide hareket.|İp ve tırmanış ekipmanıyla engelleri aşan biri.|Doğa|8,4,5
+Biyolog|Salgının yapısını anlar.|Virüs ve hastalıkları inceleyebilen bir bilim insanı.|Bilim|6,1,8
+Marangoz|Barikat ve barınak yapar.|Tahtadan sağlam yapılar kurabilen usta.|Teknik|7,5,8
+Polis memuru|Düzen, silah ve organizasyon.|Kriz anında grubu yönetmeye alışkın, silah eğitimli biri.|Savaş|7,8,5
+Hemşire|Bakım ve ilk yardım.|Yaralılara bakım veren, sakin ve dayanıklı bir sağlık çalışanı.|Sağlık|7,2,9
+Kamyon şoförü|Uzun yol ve büyük araç kullanımı.|Ağır araçlarla uzun yolları bilen biri.|Ulaşım|7,4,6
+Radyo amatörü|İletişim kurar, haber toplar.|Telsizle uzaktaki insanlarla bağlantı kurabilen biri.|İletişim|6,1,7
+Psikolog|Moral ve grup içi uyum.|Zor zamanlarda ekibin moralini ayakta tutan biri.|Destek|5,1,7
+Eczacı|İlaçları tanır ve hazırlar.|Rafındaki ilaçları en iyi bilen sağlık çalışanı.|Sağlık|6,1,8
+Paraşütçü asker|Özel harekât becerileri.|Zorlu görevlere alışkın, eğitimli bir asker.|Savaş|9,9,5
+Parkur sporcusu|Çatılardan kaçış ve keşif.|Binaların arasında hızla hareket edebilen çevik biri.|Keşif|8,4,3
+Kilit ustası|Kapalı kapıları açar.|Kilitli depo ve evlere girebilen usta.|Teknik|6,2,7
+
+@island_bag|Issız Ada Çantası|Senaryo ve Ekip Kurma|camp|Issız adada hayatta kalmak için çantana beş eşya seç.|water|Senaryo: Tropik bir adada 30 gün hayatta kalmak. Tatlı su kaynağı belirsiz, yakında yardım yok. Elektronik cihazlar için şarj imkânı yok.
+!water|Su|0.25|Temiz suya erişim katkısı.
+!shelter|Barınma ve ateş|0.25|Barınak, sıcaklık ve ateş.
+!food|Beslenme ve güvenlik|0.25|Yiyecek bulma ve korunma.
+!*balance|Çok yönlülük|0.25|Eşyaların farklı ihtiyaçları karşılaması.
+Su filtresi|Kirli suyu içilebilir hâle getirir.|Bulanık suyu güvenle içilebilir yapan küçük bir alet.|Su|10,1,2
+Çok amaçlı bıçak|Kesme, oyma, barınak yapma.|Yanında taşınan, birçok işe yarayan keskin bir alet.|Alet|5,8,8
+Çakmaktaşı|Islakken bile kıvılcım çıkarır.|Sürtünce kıvılcım çıkaran, yıllarca dayanan bir ateş aracı.|Ateş|5,10,5
+Çakmak|Hızlı ateş yakma.|Ateşi saniyeler içinde yakan ama gazı biten küçük bir alet.|Ateş|4,8,4
+Balık ağı|Balık yakalama.|Denizden yiyecek toplamaya yarayan örgü.|Yiyecek|1,2,9
+İp (30 m)|Barınak, tuzak ve tırmanış.|Bağlama ve tutturma için uzun ve sağlam bir malzeme.|Alet|3,8,6
+Branda|Yağmurdan korur, su toplar.|Hem çatı hem yağmur suyu toplayıcı olabilecek geniş bir örtü.|Barınak|8,9,2
+Tencere|Su kaynatma ve pişirme.|Suyu kaynatıp temizlemeye de yarayan metal bir kap.|Su|8,4,6
+Balta|Odun kesme ve barınak yapımı.|Ağaç kesmeye yarayan ağır bir alet.|Alet|2,9,5
+İlk yardım çantası|Yaraları tedavi eder.|Bandaj ve antiseptik içeren bir kutu.|Sağlık|1,3,7
+Olta takımı|Balık tutma.|İğne ve misinadan oluşan bir yiyecek bulma aracı.|Yiyecek|1,1,7
+Uyku tulumu|Gece sıcak tutar.|Soğuk gecelerde içine girilen bir yatak.|Barınak|1,7,1
+Pala|Bitki örtüsünü temizler.|Sık bitkileri biçen uzun bıçaklı bir alet.|Alet|3,8,6
+Güneş enerjili fener|Gece aydınlatma.|Gündüz güneşle dolup geceyi aydınlatan bir ışık.|Alet|1,4,3
+Pusula ve harita|Yön bulma.|Kuzeyi gösteren alet ve kâğıt rehber.|Keşif|2,2,3
+Su arıtma tableti (100 adet)|Suyu dezenfekte eder.|Suya atılınca mikropları öldüren küçük tabletler.|Su|9,1,1
+Sinyal aynası|Kurtarma ekiplerine sinyal.|Güneşi yansıtıp uzaklara işaret gönderen bir ayna.|Kurtarma|1,1,4
+Kürek|Kazma ve su kuyusu açma.|Toprağı kazmaya yarayan bir alet.|Alet|6,5,4
+Mızrak ucu|Balık ve av için mızrak yapma.|Bir sopaya takılınca avlanma aracına dönüşen sivri metal.|Yiyecek|1,2,7
+Böcek ilacı ve cibinlik|Sivrisinek ve hastalıklardan korur.|Tropiklerin küçük ama tehlikeli sakinlerine karşı koruma.|Sağlık|1,6,5
+Konserve stoku (10 kutu)|Kısa vadeli yiyecek.|Birkaç günlük garantili yiyecek.|Yiyecek|2,1,6
+Yağmurluk|Islanmayı önler.|Sağanakta seni kuru tutan bir giysi.|Barınak|2,6,1
+
+@space_mission|Uzay Görevi|Senaryo ve Ekip Kurma|space|Mars'a gidecek beş kişilik uzay görev ekibini kur.|mission|Senaryo: Mars'ta 6 ay sürecek bir araştırma görevi. Seçenekler uzmanlık profilleri olarak değerlendirilir.
+!mission|Görev katkısı|0.35|Bilimsel ve teknik katkı.
+!safety|Güvenlik|0.25|Kriz anında ekibi koruma.
+!team|Uyum|0.15|Uzun süre birlikte yaşama.
+!*balance|Uzmanlık dengesi|0.25|Farklı alanlardan uzmanlar.
+Komutan pilot|Aracı yönetir, kriz kararları verir.|Görevin son sözünü söyleyen tecrübeli bir pilot.|Pilot|8,9,8
+Uçuş mühendisi|Sistem bakımı ve onarım.|Uzay aracının her vidasını bilen mühendis.|Mühendis|9,9,7
+Uzay hekimi|Mürettebat sağlığı.|Sıfır yerçekiminin bedene etkilerini bilen doktor.|Sağlık|7,9,8
+Jeolog|Mars kayalarını inceler.|Kızıl gezegenin taşlarını yorumlayan bilim insanı.|Bilim|9,4,6
+Biyolog|Yaşam izi arar, sera kurar.|Mikroskop başında yaşam belirtisi arayan bilim insanı.|Bilim|9,5,7
+Robotik uzmanı|Gezgin robotları yönetir.|Uzaktan kumandalı araçları programlayan uzman.|Mühendis|8,6,6
+Botanikçi|Uzayda bitki yetiştirir.|Kapalı ortamda yiyecek yetiştirebilen bitki uzmanı.|Bilim|8,6,7
+Psikolog|Moral ve çatışma yönetimi.|Uzun yalnızlığın etkilerini yöneten uzman.|Destek|5,6,10
+Astrofizikçi|Gök cisimlerini inceler.|Yıldızları ve radyasyonu inceleyen bilim insanı.|Bilim|8,4,6
+Yazılım mühendisi|Bilgisayar sistemleri.|Aracın yazılımını yazan ve düzelten uzman.|Mühendis|8,7,6
+İletişim uzmanı|Dünya ile bağlantı.|Milyonlarca kilometre öteyle bağlantıyı sağlayan uzman.|Destek|7,7,7
+Aşçı / beslenme uzmanı|Dengeli ve moral veren yemek.|Sınırlı kaynaklarla sağlıklı menü hazırlayan uzman.|Destek|5,5,9
+Kimyager|Yakıt ve oksijen üretimi.|Mars atmosferinden faydalı madde üretebilen bilim insanı.|Bilim|9,7,6
+Elektrik mühendisi|Güneş panelleri ve enerji.|Üssün enerjisini kesintisiz tutan uzman.|Mühendis|8,8,6
+Meteorolog|Toz fırtınası tahmini.|Mars'taki toz fırtınalarını önceden sezen uzman.|Bilim|6,8,6
+Belgesel yönetmeni|Görevi kayda alır.|Tarihî anları dünyaya aktaracak kamera ustası.|Destek|3,2,8
+Ziraat mühendisi|Toprak ve hidroponik.|Topraksız tarımla yiyecek üreten uzman.|Bilim|8,6,7
+Acil durum teknisyeni|Kaza ve yangın müdahalesi.|Kapalı ortamdaki kazalara anında müdahale eden uzman.|Sağlık|6,9,7
+Navigasyon uzmanı|Rota ve yörünge hesabı.|Gezegenler arası rotayı hesaplayan uzman.|Pilot|8,7,6
+Malzeme bilimci|3D yazıcıyla parça üretimi.|Kırılan parçaları yerinde üretebilen uzman.|Mühendis|8,7,6
+Dilbilimci|İletişim ve kayıt düzeni.|Kayıtları ve iletişimi düzenleyen uzman.|Destek|3,3,7
+Astronot eğitmeni|Eğitim ve fiziksel hazırlık.|Ekibin formunu koruyan tecrübeli eğitmen.|Destek|6,7,8
+
+@medieval_army|Orta Çağ Ordusu|Senaryo ve Ekip Kurma|kingdom|Bir kale kuşatmasını kazanacak beş birimlik orduyu kur.|attack|Senaryo: Orta Çağ'da bir kaleyi kuşatmak veya savunmak. Birimler tarihî genel tasvirlerine göre değerlendirilir.
+!attack|Saldırı|0.3|Düşmana verdiği zarar.
+!defense|Savunma|0.25|Dayanıklılık ve koruma.
+!tactics|Taktik değer|0.2|Kuşatma ve manevra katkısı.
+!*balance|Ordu dengesi|0.25|Piyade, süvari, okçu ve kuşatma dengesi.
+Ağır zırhlı şövalye|Atlı, zırhlı seçkin savaşçı.|Baştan aşağı zırhlı, mızraklı atlı bir savaşçı.|Süvari|9,9,6
+Atlı okçu|Hızlı ve uzaktan saldıran süvari.|At üstünden dönerek ok atabilen hızlı bir savaşçı.|Süvari|8,5,9
+Uzun yaycı|Uzun menzilli okçu.|Boy uzunluğunda yayıyla çok uzağa ok atan bir okçu.|Okçu|8,3,7
+Arbaletçi|Zırh delen okçu.|Mekanik bir yayla zırhlıları delebilen asker.|Okçu|7,4,6
+Mızraklı piyade|Süvariye karşı duvar.|Uzun mızraklarıyla süvari saldırısını durduran asker.|Piyade|6,8,7
+Kalkanlı piyade|Sağlam savunma hattı.|Büyük kalkanlarıyla duvar oluşturan asker.|Piyade|5,10,6
+Mancınık ekibi|Kale surlarını yıkar.|Büyük taşları surlara fırlatan kuşatma makinesi.|Kuşatma|9,2,9
+Koçbaşı ekibi|Kale kapısını kırar.|Ağır bir kütükle kapıları kıran kuşatma ekibi.|Kuşatma|7,4,7
+Kuşatma kulesi|Surlara asker taşır.|Askerleri surların tepesine ulaştıran tekerlekli kule.|Kuşatma|6,6,8
+Yeniçeri|Disiplinli seçkin piyade.|Osmanlı ordusunun disiplinli piyade birliği.|Piyade|8,8,8
+Sipahi|Osmanlı atlı birliği.|Toprak karşılığı hizmet eden atlı asker.|Süvari|8,7,7
+Viking savaşçısı|Baltalı akıncı.|Kuzey denizlerinden gelen baltalı savaşçı.|Piyade|8,6,5
+Samuray|Japon savaşçı sınıfı.|Uzun kılıcıyla ün salmış disiplinli bir savaşçı.|Piyade|9,7,7
+Mühendis|Tünel ve tuzak kurar.|Surların altına tünel kazan uzman.|Destek|4,5,9
+Hekim|Yaralıları iyileştirir.|Savaş alanında yaraları saran şifacı.|Destek|1,6,6
+Casus|Düşman bilgisi toplar.|Düşman kampına gizlice sızan biri.|Destek|3,2,9
+Savaş fili|Dev hayvan birliği.|Düşman safları arasına dalan dev hayvanlar.|Süvari|9,8,5
+Rum ateşi ekibi|Yanıcı silah ekibi.|Suyla sönmediği anlatılan ateşi fırlatan ekip.|Kuşatma|9,3,8
+Akıncı|Hızlı keşif süvarisi.|Düşman topraklarına hızlı akınlar yapan atlı.|Süvari|7,5,8
+Okçu kulesi muhafızı|Surlardan ok yağdırır.|Kale burçlarından ok atan nöbetçi.|Okçu|6,8,6
+Haberci kuş ustası|Güvercinle iletişim.|Ordular arası mesajları güvercinle ileten usta.|Destek|1,1,7
+Ağır topçu (erken barut)|Surları döven top.|Erken dönem barutlu toplarla surları döven ekip.|Kuşatma|10,2,8
+
+@own_kingdom|Kendi Krallığını Kur|Senaryo ve Ekip Kurma|kingdom|Krallığını en güçlü kılacak beş temel unsuru seç.|power|Senaryo: Orta büyüklükte bir krallığı 50 yıl boyunca refah içinde yönetmek.
+!power|Güç ve güvenlik|0.3|Krallığı koruma.
+!prosperity|Refah|0.3|Halkın zenginliği ve mutluluğu.
+!legacy|Kalıcılık|0.15|Uzun vadeli etkisi.
+!*balance|Denge|0.25|Askerî, ekonomik ve kültürel denge.
+Güçlü ordu|Disiplinli ve eğitimli asker.|Sınırları koruyan iyi eğitimli bir güç.|Askerî|10,4,6
+Bilge danışman|Doğru kararlar için akıl.|Kralın kulağına doğruyu fısıldayan biri.|Yönetim|6,7,8
+Verimli tarım arazisi|Halkı doyurur.|Bereketli ve sulanabilen geniş topraklar.|Ekonomi|4,9,8
+Altın madeni|Hazineyi doldurur.|Toprağın altından değerli maden çıkan bir yer.|Ekonomi|5,8,5
+Sağlam kale|Saldırılara karşı korunak.|Kalın surları ve hendekleri olan bir yapı.|Askerî|9,3,8
+Ticaret limanı|Dış ticaret ve gelir.|Gemilerin yanaştığı işlek bir kıyı.|Ekonomi|4,10,8
+Adil yasa sistemi|Huzur ve güven.|Herkese eşit davranan kurallar bütünü.|Yönetim|5,8,10
+Kütüphane ve okul|Bilgi ve eğitim.|Bilginin toplandığı ve öğretildiği yerler.|Kültür|3,7,10
+Güçlü donanma|Denizlerde üstünlük.|Kıyıları ve ticaret yollarını koruyan gemiler.|Askerî|9,6,6
+İstihbarat ağı|Tehditleri önceden bilir.|Komşuların planlarını öğrenen gizli bir ağ.|Askerî|7,4,5
+Sağlık evleri|Salgınlara karşı koruma.|Hastaların tedavi edildiği yerler.|Kültür|4,8,8
+Ustalar loncası|Zanaat ve üretim.|Demirci, dokumacı ve marangozların birliği.|Ekonomi|5,8,7
+Su kemerleri|Şehre temiz su.|Suyu uzaklardan şehre taşıyan yapılar.|Yönetim|3,8,9
+Müttefik krallık|Dış destek.|Zor günde yardıma gelecek komşu dost.|Yönetim|8,6,5
+Pazar meydanı|Ticaretin kalbi.|Halkın alışveriş yaptığı, şehrin canlı merkezi.|Ekonomi|2,8,6
+Yol ağı|Ulaşım ve haberleşme.|Şehirleri birbirine bağlayan taş döşeli yollar.|Yönetim|6,8,9
+Sanatçılar ve şenlikler|Kültür ve mutluluk.|Halkı eğlendiren ozanlar ve festivaller.|Kültür|1,7,7
+Ambar ve erzak deposu|Kıtlığa karşı güvence.|Kötü yıllar için yiyecek saklanan yapılar.|Ekonomi|5,7,6
+Atlı haberciler|Hızlı iletişim.|Emirleri krallığın her köşesine ulaştıran atlılar.|Yönetim|5,5,5
+Gözcü kuleleri|Sınır gözetimi.|Uzaktan gelen tehlikeyi haber veren yüksek kuleler.|Askerî|7,2,6
+Veraset düzeni|Taht kavgasını önler.|Tahtın kime geçeceğini belirleyen açık kurallar.|Yönetim|6,5,9
+Bilim akademisi|İcat ve yenilik.|Yeni aletler ve fikirler üreten bilginler meclisi.|Kültür|5,7,10
+
+@city_building|Şehir Kurma|Senaryo ve Ekip Kurma|city|Yeni kuracağın şehrin en önemli beş yapısını seç.|livability|Senaryo: 100.000 kişilik yeni bir şehir. Bütçe sınırlı; ilk beş yapı şehrin kaderini belirler.
+!livability|Yaşanabilirlik|0.3|Halkın günlük yaşam kalitesi.
+!economy|Ekonomi|0.25|İş ve gelir yaratma.
+!resilience|Dayanıklılık|0.2|Afet ve krizlere hazırlık.
+!*balance|Şehir dengesi|0.25|Farklı ihtiyaçların karşılanması.
+Hastane|Sağlık hizmeti.|Hastaların tedavi edildiği, acil servisi olan bina.|Sağlık|9,4,8
+Okul|Eğitim.|Çocukların ders gördüğü bina.|Eğitim|8,5,5
+Üniversite|Yükseköğretim ve araştırma.|Gençleri ve araştırmacıları çeken bir kampüs.|Eğitim|7,8,5
+Metro hattı|Hızlı toplu taşıma.|Yerin altından şehri bağlayan raylı sistem.|Ulaşım|9,7,6
+Büyük park|Yeşil alan ve dinlenme.|Ağaçlarla dolu geniş bir dinlenme alanı.|Yeşil|9,3,6
+Su arıtma tesisi|Temiz içme suyu.|Musluklardan temiz su akmasını sağlayan tesis.|Altyapı|8,4,10
+Güneş enerji santrali|Temiz elektrik.|Elektriği güneşten üreten geniş paneller.|Altyapı|6,7,8
+İtfaiye merkezi|Yangın ve kurtarma.|Acil durumlarda kırmızı araçlarıyla yola çıkan ekip.|Güvenlik|7,2,10
+Teknoloji parkı|Yenilikçi şirketler.|Girişimcilerin ve yazılımcıların ofisleri.|Ekonomi|5,10,5
+Liman|Deniz ticareti.|Gemilerin yük boşalttığı kıyı tesisi.|Ekonomi|4,9,5
+Havalimanı|Dünyaya bağlantı.|Uçakların inip kalktığı tesis.|Ulaşım|5,9,5
+Kütüphane|Bilgi ve kültür.|Herkesin ücretsiz kitap okuyabildiği bina.|Kültür|7,3,4
+Stadyum|Spor ve etkinlik.|Maç ve konserlere ev sahipliği yapan arena.|Kültür|6,6,3
+Toplanma alanları ve sığınak|Afet hazırlığı.|Deprem gibi afetlerde halkın güvenle toplanacağı alanlar.|Güvenlik|6,2,10
+Halk pazarı|Taze ürün ve ticaret.|Üreticinin tezgâh açtığı haftalık alışveriş yeri.|Ekonomi|7,7,4
+Bisiklet yolu ağı|Sağlıklı ulaşım.|Şehri bisikletle dolaşmaya olanak tanıyan şeritler.|Ulaşım|7,4,5
+Geri dönüşüm tesisi|Atık yönetimi.|Çöpleri ayrıştırıp yeniden kullanan tesis.|Altyapı|6,5,7
+Müze|Tarih ve turizm.|Eserlerin sergilendiği ve turist çeken bina.|Kültür|5,6,3
+Sanayi bölgesi|Üretim ve iş.|Fabrikaların toplandığı bölge.|Ekonomi|3,10,5
+Polis merkezi|Güvenlik.|Şehrin güvenliğini sağlayan teşkilat binası.|Güvenlik|7,3,8
+Sosyal konut projesi|Uygun fiyatlı ev.|Herkesin ev sahibi olabilmesini sağlayan proje.|Yaşam|9,4,6
+Veri merkezi ve fiber altyapı|Hızlı internet.|Şehri hızlı internetle donatan altyapı.|Altyapı|6,8,6

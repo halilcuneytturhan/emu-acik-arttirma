@@ -1,0 +1,321 @@
+# Biçim:
+# @id|başlık|grup|alan|amaç|ana ölçüt|varsayımlar|sezon(ops.)|veri tarihi(ops.)
+# !anahtar|etiket|ağırlık|açıklama        (anahtar * ile başlarsa takımdan hesaplanır)
+# ad|kısa açıklama|gizemli ipucu|rol|ölçüt1,ölçüt2,ölçüt3   (1-10)
+
+@superlig_best|Süper Lig'in En İyileri|Futbol ve Spor|pitch|Süper Lig'in öne çıkan isimlerinden en güçlü beş kişilik kadroyu kur.|quality|Oyuncular 2024-25 sezonundaki Süper Lig performanslarına göre değerlendirilir. Mevki zorunluluğu yoktur.|2024-25|2025-06
+!quality|Oyuncu kalitesi|0.35|Oyuncunun o sezondaki genel seviyesi.
+!attack|Hücum|0.2|Gol, asist ve hücum katkısı.
+!defense|Savunma|0.2|Top kazanma, savunma ve kale güvenliği.
+!*balance|Kadro dengesi|0.25|Farklı mevkilerin bir arada olması.
+Victor Osimhen|Nijeryalı güçlü ve hızlı santrfor.|Hava toplarında da etkili, Afrikalı bir golcü.|FW|9,10,3
+Mauro Icardi|Ceza sahası içinde bitiriciliğiyle bilinen Arjantinli santrfor.|Rövaşatalarıyla da hatırlanan Güney Amerikalı bir golcü.|FW|8,9,2
+Edin Džeko|Tecrübeli, uzun boylu Bosnalı santrfor.|Kariyerini uzun yıllar Avrupa'nın büyük liglerinde geçirmiş, tecrübeli bir hedef forvet.|FW|8,9,3
+Youssef En-Nesyri|Hava hakimiyeti yüksek Faslı santrfor.|Kafa golleriyle öne çıkan Kuzey Afrikalı bir golcü.|FW|8,9,3
+Dries Mertens|Yaratıcı, tecrübeli Belçikalı ofansif oyuncu.|Kısa boyu ve yaratıcılığıyla bilinen Avrupalı bir oyun kurucu forvet.|AM|8,8,3
+Dušan Tadić|Sol ayağıyla asist üreten Sırp kanat/oyun kurucu.|Duran toplarda etkili, Balkanlı bir oyun kurucu.|AM|8,8,3
+Sebastian Szymański|Uzaktan şutlarıyla bilinen Polonyalı orta saha.|Orta Avrupalı, şutör bir ofansif orta saha.|AM|8,7,5
+Gabriel Sara|Pas kalitesi yüksek Brezilyalı merkez orta saha.|Duran topları iyi kullanan Güney Amerikalı bir orta saha.|CM|8,7,6
+Lucas Torreira|Top kapan, enerjik Uruguaylı orta saha.|Kısa boylu ama mücadelesiyle öne çıkan Güney Amerikalı bir orta saha.|DM|8,5,9
+Fred|Dinamik Brezilyalı merkez orta saha.|Hem top taşıyan hem pres yapan Güney Amerikalı bir orta saha.|CM|8,6,7
+İsmail Yüksek|Fiziği güçlü Türk ön libero.|Genç yaşta millî takıma yükselmiş, savunmacı bir Türk orta saha.|DM|7,4,8
+Barış Alper Yılmaz|Hızlı ve güçlü Türk kanat oyuncusu.|Fiziğiyle rakip savunmayı zorlayan Türk bir kanat.|W|8,8,5
+Rafa Silva|Çabuk ve teknik Portekizli ofansif oyuncu.|Dar alanda çabuk hareket eden İberyalı bir ofansif oyuncu.|AM|8,8,3
+Ciro Immobile|Gol sezgisi güçlü İtalyan santrfor.|İtalya liginde gol krallıkları yaşamış bir golcü.|FW|7,8,2
+Semih Kılıçsoy|Uzaktan şutlarıyla dikkat çeken genç Türk forvet.|Altyapıdan yetişmiş genç bir Türk golcü.|FW|7,8,2
+Uğurcan Çakır|Refleksleri güçlü Türk kaleci.|Takımının kaptanlığını da yapmış Türk bir kaleci.|GK|8,1,9
+Dominik Livaković|Penaltılarda başarılı Hırvat kaleci.|Bir Dünya Kupası'nda penaltı kurtarışlarıyla öne çıkan Balkanlı bir kaleci.|GK|8,1,9
+Fernando Muslera|Uzun yıllar Süper Lig'de oynamış Uruguaylı kaleci.|Süper Lig'de çok sayıda şampiyonluk yaşamış Güney Amerikalı bir kaleci.|GK|7,1,8
+Davinson Sánchez|Hızlı ve güçlü Kolombiyalı stoper.|Fiziğiyle öne çıkan Güney Amerikalı bir stoper.|CB|8,3,9
+Abdülkerim Bardakcı|Sol ayaklı, kafa golleri de atan Türk stoper.|Duran toplarda gol tehdidi oluşturan Türk bir stoper.|CB|7,4,8
+Milan Škriniar|Tecrübeli Slovak stoper.|İtalya'da şampiyonluk yaşamış Orta Avrupalı bir stoper.|CB|8,2,9
+Jayden Oosterwolde|Hızlı, sol ayaklı Hollandalı defans oyuncusu.|Sol bek ve stoper oynayabilen Avrupalı bir savunmacı.|CB|7,3,8
+Yunus Akgün|Çalımlarıyla öne çıkan Türk kanat.|Altyapıdan yetişmiş, sol ayaklı bir Türk kanat.|W|7,7,3
+Roland Sallai|Çalışkan Macar kanat oyuncusu.|Hem kanat hem bek oynayabilen Orta Avrupalı bir oyuncu.|W|7,7,6
+
+@superlig_legends|Süper Lig Efsaneleri|Futbol ve Spor|pitch|Süper Lig tarihinin efsanelerinden en güçlü kadroyu kur.|quality|Her oyuncu Süper Lig'deki en parlak dönemine göre değerlendirilir.
+!quality|Efsane seviyesi|0.35|Ligdeki etkisi ve kalıcılığı.
+!attack|Hücum|0.2|Gol ve asist katkısı.
+!defense|Savunma|0.2|Savunma ve kale güvenliği.
+!*balance|Kadro dengesi|0.25|Farklı mevkilerin uyumu.
+Hakan Şükür|Süper Lig'in en golcü oyuncularından santrfor.|Kafa golleri ve gol sezgisiyle bilinen, "Boğa" lakaplı bir golcü.|FW|10,10,2
+Metin Oktay|"Taçsız Kral" lakaplı efsane golcü.|Ağları yırttığı golüyle hatırlanan eski bir efsane.|FW|10,10,2
+Lefter Küçükandonyadis|"Ord. Prof." lakaplı efsane oyuncu.|Lakabı akademik bir unvan olan, İstanbullu efsane bir oyuncu.|AM|10,9,3
+Gheorghe Hagi|"Karpatların Maradonası" Rumen oyun kurucu.|Sol ayağıyla büyülediği hatırlanan, Doğu Avrupalı bir 10 numara.|AM|10,9,3
+Alex de Souza|Brezilyalı oyun kurucu, ligin efsane 10 numarası.|Serbest vuruşları ve asistleriyle hatırlanan Güney Amerikalı bir 10 numara.|AM|10,9,3
+Tanju Çolak|Avrupa'da Altın Ayakkabı kazanmış golcü.|Bir dönem Avrupa'nın en golcüsü olarak ödül almış Türk santrfor.|FW|9,10,1
+Rüştü Reçber|2002 Dünya Kupası'nın yıldız kalecisi.|Yüzündeki boyalarla hatırlanan Türk bir kaleci.|GK|9,1,10
+Volkan Demirel|Uzun yıllar ligde oynamış Türk kaleci.|Bir kulübün kalesini uzun süre koruyan, sert mizaçlı Türk kaleci.|GK|8,1,9
+Bülent Korkmaz|Sert ve lider Türk stoper.|Tek kulüpte uzun yıllar kaptanlık yapmış Türk bir stoper.|CB|9,2,10
+Alpay Özalan|Hava toplarında güçlü stoper.|2002 Dünya Kupası kadrosunda yer alan Türk bir stoper.|CB|8,2,9
+Ogün Temizkanoğlu|Çok yönlü Türk savunma oyuncusu.|Hem stoper hem orta sahada oynayabilen eski bir Türk millî oyuncu.|CB|8,3,9
+Tugay Kerimoğlu|Pas yeteneği yüksek Türk orta saha.|İngiltere'de de uzun süre oynamış, uzun saçlı Türk bir orta saha.|CM|9,6,7
+Emre Belözoğlu|Tekniği güçlü Türk orta saha.|Hem İtalya hem İspanya'da oynamış Türk bir oyun kurucu.|CM|9,7,6
+Sergen Yalçın|Teknik becerisiyle hatırlanan oyun kurucu.|Topla oynamasıyla efsaneleşmiş, sonradan teknik direktör olmuş bir Türk.|AM|9,8,3
+Arif Erdem|Hızlı ve çok yönlü forvet.|Kanatta ve forvette oynayabilen eski bir Türk millî oyuncu.|FW|8,8,3
+Feyyaz Uçar|Golcülüğüyle bilinen eski Türk forvet.|"Bu da Feyyaz'dan" diye anılan bir golcü.|FW|8,9,2
+Şenol Güneş|Efsane Türk kaleci, sonradan teknik direktör.|Bir Karadeniz kulübünün kalesini uzun yıllar koruyan kaleci.|GK|8,1,9
+Rıdvan Dilmen|Tekniğiyle bilinen eski Türk orta saha.|Sonradan yorumculuğuyla tanınan eski bir Türk ofansif oyuncu.|AM|8,8,3
+Pierre van Hooijdonk|Serbest vuruş uzmanı Hollandalı santrfor.|Serbest vuruşlarıyla gol atan uzun boylu Avrupalı bir golcü.|FW|8,9,2
+Gheorghe Popescu|Lider Rumen libero.|Avrupa kupası kazanan bir Türk takımının Doğu Avrupalı kaptanı.|CB|9,3,9
+Hami Mandıralı|Golcü Türk forvet.|Bir Karadeniz kulübünün efsane golcülerinden.|FW|8,9,2
+Oğuz Çetin|Zarif Türk orta saha.|Pas yeteneğiyle bilinen 1990'ların Türk orta sahası.|CM|8,6,6
+
+@world_best|Dünyanın En İyi Futbolcuları|Futbol ve Spor|pitch|Dünyanın en iyi futbolcularından rakiplerini yenecek kadroyu kur.|quality|Oyuncular 2024-25 sezonundaki seviyelerine göre değerlendirilir.|2024-25|2025-06
+!quality|Oyuncu kalitesi|0.35|Genel seviye.
+!attack|Hücum|0.2|Gol ve asist katkısı.
+!defense|Savunma|0.2|Savunma ve kale güvenliği.
+!*balance|Kadro dengesi|0.25|Mevki çeşitliliği.
+Kylian Mbappé|Çok hızlı Fransız forvet.|Genç yaşta Dünya Kupası kazanmış, hızıyla bilinen Avrupalı bir forvet.|FW|10,10,2
+Erling Haaland|İskandinav golcü santrfor.|Uzun boylu ve fiziği çok güçlü, rekor kıran bir İskandinav golcü.|FW|10,10,2
+Mohamed Salah|Mısırlı sol ayaklı kanat golcüsü.|Kuzey Afrikalı, sol ayaklı ve çok golcü bir kanat.|W|10,10,3
+Vinícius Júnior|Brezilyalı çalımcı sol kanat.|Hızı ve çalımlarıyla bilinen Güney Amerikalı bir sol kanat.|W|10,9,2
+Jude Bellingham|İngiliz box-to-box orta saha.|Genç yaşta büyük bir İspanyol kulübünün yıldızı olmuş Avrupalı bir orta saha.|CM|9,8,7
+Rodri|İspanyol ön libero, Ballon d'Or sahibi.|Oyunu kontrol eden, Altın Top kazanmış İberyalı bir orta saha.|DM|10,6,9
+Lamine Yamal|Genç İspanyol sağ kanat.|Çok genç yaşta Avrupa şampiyonu olmuş, sol ayaklı bir kanat.|W|9,9,2
+Harry Kane|İngiliz santrfor ve kaptan.|Hem gol atan hem oyun kuran Avrupalı bir santrfor.|FW|10,10,3
+Kevin De Bruyne|Belçikalı oyun kurucu.|Asist ustası, Avrupalı bir ofansif orta saha.|AM|9,9,4
+Virgil van Dijk|Hollandalı lider stoper.|Uzun boylu, liderliğiyle bilinen Avrupalı bir stoper.|CB|9,3,10
+William Saliba|Fransız stoper.|Hızlı ve sakin, Avrupalı genç bir stoper.|CB|9,2,9
+Achraf Hakimi|Faslı hızlı sağ bek.|Hücuma çok katkı veren Kuzey Afrikalı bir sağ bek.|FB|9,7,7
+Thibaut Courtois|Belçikalı uzun boylu kaleci.|Çok uzun boylu, Avrupalı bir kaleci.|GK|9,1,10
+Alisson Becker|Brezilyalı kaleci.|Ayağı iyi, Güney Amerikalı bir kaleci.|GK|9,1,9
+Gianluigi Donnarumma|İtalyan kaleci.|Genç yaşta Avrupa şampiyonu olmuş, çok uzun boylu bir kaleci.|GK|9,1,9
+Florian Wirtz|Alman ofansif orta saha.|Dar alanda yaratıcılığıyla bilinen genç bir Alman.|AM|9,9,4
+Jamal Musiala|Alman çalımcı ofansif oyuncu.|Dar alanda dripling ustası, genç bir Alman.|AM|9,9,3
+Pedri|İspanyol merkez orta saha.|Pas zekâsıyla bilinen genç bir Kanaryalı.|CM|9,7,6
+Bukayo Saka|İngiliz sağ kanat.|Sol ayaklı, Londra kulübünün genç yıldızı.|W|9,9,4
+Lautaro Martínez|Arjantinli santrfor.|Dünya kupası kazanmış, İtalya'da kaptanlık yapmış bir golcü.|FW|9,9,3
+Federico Valverde|Uruguaylı çok yönlü orta saha.|Uzaktan sert şutları ve dayanıklılığıyla bilinen bir orta saha.|CM|9,7,8
+Rúben Dias|Portekizli lider stoper.|Savunma organizasyonuyla bilinen İberyalı bir stoper.|CB|9,2,9
+Declan Rice|İngiliz orta saha.|Hem savunan hem duran toplarda etkili Avrupalı bir orta saha.|DM|9,6,9
+Ousmane Dembélé|Fransız çift ayaklı kanat/forvet.|İki ayağını da eşit kullanan Avrupalı bir hücumcu.|W|9,9,3
+
+@football_legends|Futbol Tarihinin Efsaneleri|Futbol ve Spor|pitch|Futbol tarihinin efsanelerinden rüya kadroyu kur.|quality|Her oyuncu kariyerinin zirve dönemine göre değerlendirilir.
+!quality|Efsane seviyesi|0.35|Kariyer zirvesindeki seviye.
+!attack|Hücum|0.2|Gol ve yaratıcılık.
+!defense|Savunma|0.2|Savunma ve kale güvenliği.
+!*balance|Kadro dengesi|0.25|Mevki çeşitliliği.
+Pelé|Üç Dünya Kupası kazanmış Brezilyalı efsane.|Üç kez dünya şampiyonu olan Güney Amerikalı bir forvet.|FW|10,10,3
+Diego Maradona|1986 Dünya Kupası'nın Arjantinli yıldızı.|"Tanrının eli" golüyle de hatırlanan bir 10 numara.|AM|10,10,2
+Lionel Messi|Rekor sayıda Ballon d'Or kazanmış Arjantinli.|Çok sayıda Altın Top kazanmış, sol ayaklı bir efsane.|FW|10,10,2
+Cristiano Ronaldo|Rekor golcü Portekizli forvet.|Uluslararası maçlarda rekor gol sayısına ulaşmış bir İberyalı.|FW|10,10,2
+Johan Cruyff|"Total futbol"un Hollandalı yıldızı.|Kendi adıyla anılan bir dönüş hareketi olan Avrupalı bir efsane.|AM|10,10,3
+Franz Beckenbauer|"Kaiser" lakaplı Alman libero.|Hem oyuncu hem teknik direktör olarak dünya şampiyonu olmuş Avrupalı.|CB|10,5,10
+Zinedine Zidane|Fransız oyun kurucu.|Bir Dünya Kupası finalinde iki kafa golü atmış Avrupalı bir 10 numara.|AM|10,9,5
+Ronaldo Nazário|"Fenômeno" lakaplı Brezilyalı santrfor.|2002'de dünya şampiyonu olan, lakabı "Olağanüstü" anlamına gelen bir golcü.|FW|10,10,1
+Paolo Maldini|İtalyan efsane sol bek/stoper.|Tek kulüpte yirmi yılı aşkın oynamış Avrupalı bir savunmacı.|CB|10,4,10
+Lev Yashin|Ballon d'Or kazanan tek kaleci.|"Kara Örümcek" lakaplı, Doğu Avrupalı bir kaleci.|GK|10,1,10
+Gianluigi Buffon|İtalyan efsane kaleci.|2006'da dünya şampiyonu olan uzun kariyerli bir kaleci.|GK|10,1,10
+Ronaldinho|Brezilyalı sihirbaz.|Gülüşü ve çalımlarıyla bilinen Güney Amerikalı bir yıldız.|AM|10,9,2
+Andrés Iniesta|İspanyol orta saha.|Bir Dünya Kupası finalinde uzatmada gol atmış İberyalı bir orta saha.|CM|10,8,6
+Xavi Hernández|İspanyol pas ustası.|Pas yüzdesiyle efsaneleşmiş İberyalı bir orta saha.|CM|10,7,6
+Thierry Henry|Fransız hızlı forvet.|Londra'da efsaneleşmiş Avrupalı bir golcü.|FW|10,10,2
+Marco van Basten|Hollandalı zarif santrfor.|Bir Avrupa şampiyonası finalinde dar açıdan vole golü atmış bir golcü.|FW|10,10,2
+Roberto Carlos|Brezilyalı sol bek.|Fizik kurallarını zorlayan serbest vuruşuyla bilinen bir sol bek.|FB|9,7,8
+Cafu|Brezilyalı sağ bek.|Üç Dünya Kupası finalinde oynamış bir sağ bek.|FB|9,6,9
+Franco Baresi|İtalyan libero.|Milano'da efsaneleşmiş, liderliğiyle bilinen bir savunmacı.|CB|10,3,10
+Gerd Müller|Alman golcü.|"Bombacı" lakaplı, rekor kıran bir golcü.|FW|10,10,1
+Alfredo Di Stéfano|Real Madrid'in efsane forveti.|Birden fazla ülkenin millî formasını giymiş efsane bir forvet.|FW|10,10,4
+Ferenc Puskás|Macar efsane golcü.|Adı FIFA'nın gol ödülüne verilmiş bir oyuncu.|FW|10,10,2
+Lothar Matthäus|Alman çok yönlü orta saha.|Çok sayıda Dünya Kupası maçına çıkmış Avrupalı bir orta saha.|CM|10,7,8
+Kaká|Brezilyalı ofansif orta saha.|2007'de Altın Top kazanmış, hızlı bir 10 numara.|AM|10,9,3
+
+@future_stars|Geleceğin Futbol Yıldızları|Futbol ve Spor|pitch|Genç yeteneklerden geleceğin en güçlü kadrosunu kur.|potential|Oyuncular 2024-25 sezonundaki yaşları ve gelişim potansiyellerine göre değerlendirilir. Potansiyel bir tahmindir.|2024-25|2025-06
+!potential|Potansiyel|0.35|Gelecekteki tahmini seviye.
+!attack|Hücum|0.2|Hücum katkısı.
+!defense|Savunma|0.2|Savunma katkısı.
+!*balance|Kadro dengesi|0.25|Mevki çeşitliliği.
+Lamine Yamal|Çok genç İspanyol kanat.|Henüz ergenlik yaşlarında Avrupa şampiyonu olmuş bir kanat.|W|10,9,2
+Arda Güler|Sol ayaklı Türk ofansif orta saha.|Genç yaşta büyük bir İspanyol kulübüne transfer olmuş Türk bir 10 numara.|AM|9,8,3
+Kenan Yıldız|Genç Türk hücum oyuncusu.|Almanya doğumlu, İtalya'da 10 numara giymiş genç bir Türk.|W|9,8,3
+Endrick|Genç Brezilyalı forvet.|Genç yaşta Avrupa'ya transfer olmuş, kısa boylu Güney Amerikalı bir golcü.|FW|9,8,1
+Pau Cubarsí|Genç İspanyol stoper.|Ergenlik yaşında A takımda oynamaya başlamış, pası iyi bir stoper.|CB|9,2,8
+Warren Zaïre-Emery|Genç Fransız orta saha.|Çok genç yaşta Fransa millî takımında oynamış bir orta saha.|CM|9,6,7
+Alejandro Garnacho|Arjantinli genç kanat.|Bir rövaşata golüyle ödül kazanmış genç bir kanat.|W|8,8,2
+Kobbie Mainoo|Genç İngiliz orta saha.|Bir kupa finalinde gol atmış genç bir İngiliz orta saha.|CM|8,6,6
+Désiré Doué|Genç Fransız ofansif oyuncu.|Bir Avrupa finalinde etkili olmuş genç bir Fransız hücumcu.|W|9,8,3
+Estêvão|Genç Brezilyalı kanat.|Sol ayaklı, "Messinho" diye anılan genç bir kanat.|W|9,8,2
+Leny Yoro|Genç Fransız stoper.|Genç yaşta İngiltere'ye pahalı bir transferle giden stoper.|CB|8,2,8
+Mathys Tel|Genç Fransız forvet.|Çok genç yaşta Bundesliga'da gol atmış bir Fransız.|FW|8,8,2
+Can Uzun|Genç Türk ofansif oyuncu.|Almanya'da forma giyen, uzun boylu genç bir Türk hücumcu.|AM|8,8,2
+Semih Kılıçsoy|Genç Türk forvet.|Uzaktan şut yeteneğiyle tanınan altyapı çıkışlı bir Türk.|FW|8,8,2
+Franco Mastantuono|Genç Arjantinli ofansif orta saha.|Genç yaşta Buenos Aires'ten büyük bir İspanyol kulübüne transfer olmuş bir 10 numara.|AM|9,8,3
+Lennart Karl|Genç Alman ofansif oyuncu.|Bavyera'da yetişmiş, sol ayaklı genç bir Alman.|AM|8,8,2
+Jorrel Hato|Genç Hollandalı sol bek/stoper.|Amsterdam altyapısından çıkmış, sol ayaklı genç bir savunmacı.|CB|8,4,8
+Xavi Simons|Hollandalı ofansif orta saha.|İspanya'da yetişmiş, uzun saçlı Hollandalı bir 10 numara.|AM|9,8,4
+Joško Gvardiol|Hırvat stoper/sol bek.|Genç yaşta dünyanın en pahalı savunmacılarından biri olmuş Balkanlı.|CB|9,4,9
+Michael Olise|Fransız sol ayaklı kanat.|Londra'da yetişip Münih'e transfer olmuş yaratıcı bir kanat.|W|9,9,3
+Archie Gray|Genç İngiliz orta saha/bek.|Futbolcu bir aileden gelen, çok yönlü genç bir İngiliz.|CM|8,5,7
+Rayan Cherki|Fransız yaratıcı ofansif oyuncu.|İki ayağını da kullanan, Lyon'da yetişmiş bir hücumcu.|AM|8,8,2
+
+@top_scorers|Gol Kralları|Futbol ve Spor|pitch|Tarihin gol krallarından en etkili hücum hattını kur.|goals|Golcüler kariyerlerinin en verimli dönemine göre değerlendirilir. Mevki zorunluluğu yoktur.
+!goals|Gol yeteneği|0.4|Bitiricilik ve gol sayısı.
+!link|Oyuna katkı|0.2|Pas, asist ve bağlantı oyunu.
+!big|Büyük maç etkisi|0.2|Finallerde ve kritik maçlarda performans.
+!*balance|Hat dengesi|0.2|Farklı golcü tiplerinin uyumu.
+Gerd Müller|Alman efsane golcü.|"Bombacı" lakaplı bir ceza sahası golcüsü.|Box|10,5,9
+Cristiano Ronaldo|Tüm zamanların en golcü oyuncularından.|Resmî maçlarda rekor gol sayısına ulaşmış bir İberyalı.|Complete|10,7,10
+Lionel Messi|Bir yılda rekor gol atmış Arjantinli.|Bir takvim yılında doksanı aşkın gol atmış bir efsane.|Complete|10,10,9
+Robert Lewandowski|Polonyalı santrfor.|Dokuz dakikada beş gol atmış bir golcü.|Box|10,7,8
+Hakan Şükür|Dünya Kupası tarihinin en hızlı golünü atan Türk.|Bir Dünya Kupası maçında saniyeler içinde gol atmış bir Türk.|Box|9,6,8
+Tanju Çolak|Altın Ayakkabı kazanmış Türk golcü.|Avrupa'nın en golcü oyuncusu ödülünü almış bir Türk.|Box|9,4,7
+Metin Oktay|Altı kez gol kralı olmuş Türk efsane.|"Taçsız Kral" lakaplı bir golcü.|Box|9,6,8
+Ferenc Puskás|Macar efsane golcü.|Adı yılın en güzel golü ödülüne verilmiş bir oyuncu.|Complete|10,8,9
+Pelé|Binin üzerinde gol attığı söylenen Brezilyalı.|Üç kez dünya şampiyonu olmuş bir golcü.|Complete|10,9,10
+Ronaldo Nazário|Brezilyalı "Fenômeno".|2002 Dünya Kupası'nda gol kralı olmuş bir golcü.|Complete|10,7,9
+Erling Haaland|Rekor kıran İskandinav golcü.|İngiltere'de bir sezonda rekor gol atmış genç bir golcü.|Box|10,5,8
+Harry Kane|İngiliz golcü ve oyun kurucu santrfor.|Ülkesinin millî takım gol rekorunu kırmış bir santrfor.|Complete|10,9,7
+Thierry Henry|Fransız hızlı golcü.|Londra kulübünün tüm zamanların golcüsü olmuş bir forvet.|Pace|10,8,8
+Romário|Brezilyalı ceza sahası ustası.|1994'te dünya şampiyonu olmuş kısa boylu bir golcü.|Box|10,6,9
+Eusébio|Portekizli efsane golcü.|"Kara Panter" lakaplı bir golcü.|Pace|10,6,9
+Miroslav Klose|Dünya Kupası rekortmeni Alman golcü.|Dünya kupalarında en çok gol atan oyuncu.|Box|9,6,10
+Luis Suárez|Uruguaylı golcü.|İki farklı ligde Altın Ayakkabı kazanmış Güney Amerikalı bir golcü.|Complete|10,8,8
+Zlatan Ibrahimović|İsveçli akrobatik santrfor.|Akrobatik golleriyle bilinen uzun boylu bir İskandinav.|Complete|9,8,7
+Karim Benzema|Fransız santrfor.|Ballon d'Or kazanmış, oyuna katkısı yüksek bir santrfor.|Complete|9,9,9
+Alan Shearer|Premier Lig'in rekortmen golcüsü.|İngiltere liginin tüm zamanların en golcüsü.|Box|9,6,7
+Kylian Mbappé|Fransız hızlı golcü.|Bir Dünya Kupası finalinde üç gol atmış genç bir forvet.|Pace|10,7,10
+Mauro Icardi|Arjantinli bitirici santrfor.|İtalya'da ve Türkiye'de gol krallığı yarışında öne çıkmış bir golcü.|Box|8,4,7
+
+@goalkeepers|Kaleciler|Futbol ve Spor|pitch|En güvenilir beş kaleciyi topla; ilk on bir rotasyonunu kur.|saves|Kaleciler kariyer zirvelerine göre değerlendirilir. Beş kalecilik bir kadro: rotasyon ve çok yönlülük önemlidir.
+!saves|Kurtarış|0.35|Refleks ve kurtarış yüzdesi.
+!command|Alan hakimiyeti|0.2|Hava topları ve savunma yönetimi.
+!feet|Ayakla oyun|0.2|Pas ve oyun kurulumuna katkı.
+!*balance|Profil çeşitliliği|0.25|Farklı kaleci tiplerinin bir arada olması.
+Lev Yashin|"Kara Örümcek".|Ballon d'Or kazanan tek kaleci.|Classic|10,10,5
+Gianluigi Buffon|İtalyan efsane.|Kırk yaşından sonra da üst düzeyde oynamış İtalyan.|Classic|10,9,6
+Manuel Neuer|Alman "libero kaleci".|Ceza sahası dışına çıkmasıyla bilinen Alman.|Sweeper|10,9,10
+Iker Casillas|İspanyol "San Iker".|Kariyerinin büyük kısmını Madrid'de geçirmiş, refleksleri güçlü bir kaleci.|Reflex|10,7,6
+Peter Schmeichel|Danimarkalı dev kaleci.|Yıldız açması pozisyonuyla bilinen İskandinav.|Classic|9,10,5
+Oliver Kahn|Alman "Titan".|2002 Dünya Kupası'nda turnuvanın oyuncusu seçilen kaleci.|Classic|10,9,5
+Thibaut Courtois|Belçikalı uzun boylu kaleci.|Bir Şampiyonlar Ligi finalinde rekor kurtarış yapmış uzun boylu kaleci.|Classic|10,9,6
+Alisson Becker|Brezilyalı kaleci.|Bir maçın son dakikasında kafa golü de atmış bir kaleci.|Sweeper|9,8,9
+Ederson|Brezilyalı ayağı çok iyi kaleci.|Uzun paslarıyla asist yapabilen bir kaleci.|Sweeper|8,7,10
+Rüştü Reçber|Türk efsane kaleci.|2002 Dünya Kupası'nın Türk kahramanı.|Reflex|9,8,6
+Volkan Demirel|Türk kaleci.|İstanbul kulübünde uzun yıllar forma giymiş Türk.|Reflex|8,7,5
+Uğurcan Çakır|Türk kaleci.|Trabzon'da yetişmiş, refleksleri güçlü Türk.|Reflex|8,7,6
+Mert Günok|Türk millî kaleci.|Avrupa Şampiyonası'nda son saniye kurtarışıyla hatırlanan Türk.|Reflex|8,7,6
+Fernando Muslera|Uruguaylı kaleci.|Türkiye'de çok sayıda şampiyonluk yaşamış Güney Amerikalı.|Reflex|8,7,6
+Dino Zoff|İtalyan efsane.|Kırk yaşında dünya şampiyonu olmuş bir kaleci.|Classic|9,9,4
+Gordon Banks|İngiliz efsane.|1970'te Pelé'nin kafasını çıkardığı kurtarışla hatırlanan kaleci.|Classic|9,8,4
+Jan Oblak|Sloven kaleci.|Madrid'de uzun yıllar en az gol yiyen kaleci ödülleri almış Balkanlı.|Reflex|10,8,5
+Emiliano Martínez|Arjantinli kaleci.|Dünya Kupası finalinde son dakika kurtarışı yapmış bir kaleci.|Reflex|9,8,6
+Marc-André ter Stegen|Alman kaleci.|Barselona'da uzun yıllar oynamış, ayağı iyi Alman.|Sweeper|9,7,9
+Gianluigi Donnarumma|İtalyan kaleci.|Bir Avrupa Şampiyonası'nda turnuvanın oyuncusu seçilen kaleci.|Classic|9,8,6
+Yassine Bounou|Faslı kaleci.|2022 Dünya Kupası'nda penaltılarda kahraman olan Kuzey Afrikalı.|Reflex|9,7,7
+Petr Čech|Çek kaleci.|Kaskıyla tanınan uzun boylu kaleci.|Classic|9,9,5
+
+@football_clubs|Futbol Takımları|Futbol ve Spor|tournament|Beş kulüplük turnuva grubunu kur; en güçlü grup kazanır.|strength|Kulüpler 2024-25 sezonu güçlerine ve tarihî başarılarına göre değerlendirilir.|2024-25|2025-06
+!strength|Güncel güç|0.35|Sezon kadrosu ve sonuçları.
+!history|Tarih|0.25|Kupa ve şampiyonluk geçmişi.
+!fans|Taraftar etkisi|0.15|Taraftar ve iç saha atmosferi.
+!*balance|Çeşitlilik|0.25|Farklı ülke liglerinden kulüpler.
+Real Madrid|İspanyol dev kulüp.|Avrupa Kupası'nı en çok kazanan beyaz formalı kulüp.|ESP|10,10,9
+FC Barcelona|Katalan kulüp.|"Bir kulüpten fazlası" sloganıyla bilinen Katalan kulüp.|ESP|9,10,9
+Manchester City|İngiliz kulüp.|Bir sezonda tarihî üçlemeyi yapmış açık mavi formalı İngiliz kulüp.|ENG|9,7,7
+Liverpool|İngiliz kulüp.|Marşı "Asla yalnız yürümeyeceksin" olan İngiliz kulüp.|ENG|10,9,10
+Arsenal|Londra kulübü.|Bir sezonu yenilgisiz tamamlamış Londra kulübü.|ENG|9,8,8
+Bayern Münih|Alman dev kulüp.|Ülkesinde rekor şampiyonluğu olan Bavyera kulübü.|GER|9,10,9
+Paris Saint-Germain|Fransız kulüp.|Başkentin kırmızı-lacivert formalı Fransız kulübü.|FRA|10,7,8
+Inter|İtalyan kulüp.|Milano'nun siyah-mavi formalı kulübü.|ITA|9,9,8
+AC Milan|İtalyan kulüp.|Milano'nun kırmızı-siyah formalı, çok sayıda Avrupa kupalı kulübü.|ITA|7,10,9
+Juventus|İtalyan kulüp.|Torino'nun siyah-beyaz çizgili formalı kulübü.|ITA|7,9,8
+Borussia Dortmund|Alman kulüp.|"Sarı duvar" tribünüyle ünlü Alman kulüp.|GER|7,8,10
+Atlético Madrid|İspanyol kulüp.|Madrid'in kırmızı-beyaz çizgili formalı kulübü.|ESP|8,7,8
+Galatasaray|Türk kulüp.|UEFA Kupası'nı kazanmış ilk Türk kulübü.|TUR|8,8,10
+Fenerbahçe|Türk kulüp.|Kadıköy'ün sarı-lacivert formalı kulübü.|TUR|7,7,10
+Beşiktaş|Türk kulüp.|İstanbul'un siyah-beyaz formalı, kartal simgeli kulübü.|TUR|6,7,10
+Trabzonspor|Türk kulüp.|İstanbul dışından şampiyon olan ilk Türk kulübü.|TUR|6,7,9
+Benfica|Portekiz kulübü.|Lizbon'un kırmızı formalı, kartal simgeli kulübü.|POR|7,8,9
+FC Porto|Portekiz kulübü.|Kuzey Portekiz'in mavi-beyaz formalı kulübü.|POR|7,8,8
+Ajax|Hollanda kulübü.|Amsterdam'ın efsane altyapısıyla bilinen kulübü.|NED|7,9,8
+Chelsea|Londra kulübü.|Mavi formalı, iki kez Avrupa şampiyonu olmuş Londra kulübü.|ENG|8,8,7
+Manchester United|İngiliz kulüp.|"Kırmızı Şeytanlar" lakaplı İngiliz kulüp.|ENG|7,10,9
+Napoli|İtalyan kulüp.|Maradona'nın efsaneleştiği güney İtalya kulübü.|ITA|8,6,10
+Bayer Leverkusen|Alman kulüp.|Bir sezonu ligde yenilgisiz bitirmiş Alman kulübü.|GER|8,5,7
+
+@national_teams|Millî Takımlar|Futbol ve Spor|tournament|Beş millî takımlık turnuva grubunu kur.|strength|Takımlar 2024-25 dönemindeki güçlerine ve tarihî başarılarına göre değerlendirilir.|2024-25|2025-06
+!strength|Güncel güç|0.35|Kadro kalitesi ve son sonuçlar.
+!history|Tarih|0.25|Dünya ve kıta şampiyonlukları.
+!depth|Kadro derinliği|0.15|Yedek kalitesi.
+!*balance|Kıta çeşitliliği|0.25|Farklı kıtalardan takımlar.
+Arjantin|Güney Amerika devi.|2022'de üçüncü kez dünya şampiyonu olan açık mavi-beyaz formalı takım.|SA|10,10,9
+Fransa|Avrupa devi.|1998 ve 2018'de dünya şampiyonu olan "Les Bleus".|EU|10,9,10
+İspanya|Avrupa devi.|Avrupa Şampiyonası'nı rekor sayıda kazanmış "La Roja".|EU|10,9,9
+İngiltere|Futbolun beşiği.|1966'da kendi evinde dünya şampiyonu olan takım.|EU|9,7,10
+Brezilya|Beş yıldızlı takım.|Dünya Kupası'nı en çok kazanmış sarı formalı takım.|SA|9,10,9
+Almanya|Avrupa devi.|Dört kez dünya şampiyonu olan takım.|EU|8,10,9
+Portekiz|İberya takımı.|2016'da Avrupa şampiyonu olan bordo formalı takım.|EU|9,6,9
+Hollanda|"Turuncular".|Üç Dünya Kupası finali kaybetmiş turuncu formalı takım.|EU|8,7,8
+İtalya|"Azzurri".|Dört kez dünya şampiyonu olan mavi formalı takım.|EU|7,10,8
+Belçika|"Kırmızı Şeytanlar".|Bir dönem FIFA sıralamasında uzun süre zirvede kalmış takım.|EU|7,4,7
+Hırvatistan|Balkan takımı.|Dama tahtası formasıyla ünlü, 2018'de finale çıkan takım.|EU|7,6,6
+Uruguay|"La Celeste".|İlk Dünya Kupası'nı kazanmış Güney Amerika takımı.|SA|7,9,6
+Türkiye|"Ay-Yıldızlılar".|2002 Dünya Kupası'nda üçüncü olan takım.|EU|7,5,7
+Fas|"Atlas Aslanları".|2022 Dünya Kupası'nda yarı finale yükselen ilk Afrika takımı.|AF|8,5,7
+Japonya|"Samuray Mavileri".|Asya Kupası'nı en çok kazanan takımlardan biri.|AS|7,5,7
+Kolombiya|"Los Cafeteros".|Sarı formalı, 2024 Copa América finalisti.|SA|7,4,7
+Senegal|"Teranga Aslanları".|2021 Afrika Uluslar Kupası şampiyonu.|AF|7,4,7
+ABD|Kuzey Amerika takımı.|1994 Dünya Kupası'na ev sahipliği yapmış takım.|NA|6,3,7
+Meksika|"El Tri".|İki kez Dünya Kupası'na ev sahipliği yapmış takım.|NA|6,4,6
+Güney Kore|Asya takımı.|2002'de ev sahibi olarak yarı finale çıkmış takım.|AS|6,5,6
+İsviçre|Alp takımı.|Büyük turnuvalarda istikrarlı, kırmızı formalı Avrupa takımı.|EU|7,3,7
+Danimarka|İskandinav takımı.|1992'de son anda katıldığı turnuvayı kazanmış takım.|EU|7,6,7
+
+@coaches|Teknik Direktörler|Futbol ve Spor|board|Beş teknik direktörlük bir teknik kurul oluştur.|tactics|Teknik direktörler kariyerlerinin tamamına göre değerlendirilir.
+!tactics|Taktik|0.35|Oyun planı ve yenilikçilik.
+!trophies|Kupalar|0.25|Kazanılan şampiyonluklar.
+!man|İnsan yönetimi|0.2|Takım ve yıldız yönetimi.
+!*balance|Ekol çeşitliliği|0.2|Farklı futbol ekolleri.
+Pep Guardiola|Katalan teknik direktör.|Pas oyunuyla birden fazla ülkede şampiyonluk kazanmış İspanyol.|Possession|10,10,8
+Sir Alex Ferguson|İskoç efsane.|Manchester'da yirmi yılı aşkın görev yapmış İskoç.|Manager|9,10,10
+José Mourinho|"Özel Biri".|İki farklı kulüple Şampiyonlar Ligi kazanmış Portekizli.|Defensive|9,10,8
+Carlo Ancelotti|İtalyan teknik direktör.|Rekor sayıda Şampiyonlar Ligi kazanmış, kaşıyla ünlü İtalyan.|Manager|9,10,10
+Jürgen Klopp|Alman "gegenpress" ustası.|Yoğun presiyle bilinen, gözlüklü Alman.|Pressing|9,8,10
+Fatih Terim|"İmparator".|UEFA Kupası kazanmış Türk teknik direktör.|Manager|8,8,9
+Arsène Wenger|Fransız "Profesör".|Londra'da yenilgisiz bir sezon yaşamış Fransız.|Possession|9,8,8
+Johan Cruyff|Total futbolun teknik direktörü.|Barselona'nın oyun kimliğini kurmuş Hollandalı.|Possession|10,8,7
+Arrigo Sacchi|İtalyan alan savunması ustası.|Milano'da efsane bir takım kurmuş İtalyan.|Pressing|10,7,7
+Diego Simeone|Arjantinli savaşçı teknik direktör.|Madrid'de uzun yıllar görev yapmış, siyah takım elbiseli Arjantinli.|Defensive|9,7,9
+Zinedine Zidane|Fransız teknik direktör.|Art arda üç Şampiyonlar Ligi kazanmış teknik direktör.|Manager|7,9,10
+Luis Enrique|İspanyol teknik direktör.|İki farklı kulüple üçleme yapmış İspanyol.|Possession|9,9,8
+Mircea Lucescu|Rumen tecrübeli hoca.|Türkiye'de iki büyük kulübü çalıştırmış Doğu Avrupalı.|Manager|8,8,8
+Şenol Güneş|Türk teknik direktör.|2002 Dünya Kupası'nda takımını üçüncülüğe taşımış teknik direktör.|Manager|8,7,8
+Marcelo Bielsa|"El Loco".|Birçok teknik direktöre ilham vermiş Arjantinli.|Pressing|10,5,7
+Antonio Conte|İtalyan teknik direktör.|Üçlü savunmasıyla birden fazla ülkede şampiyon olmuş İtalyan.|Defensive|9,8,7
+Mikel Arteta|İspanyol teknik direktör.|Guardiola'nın yardımcılığından Londra'ya geçmiş genç hoca.|Possession|8,5,8
+Rinus Michels|"Total futbol"un babası.|1988'de Avrupa şampiyonu olan Hollandalı.|Possession|10,8,7
+Vicente del Bosque|İspanyol teknik direktör.|Hem dünya hem Avrupa şampiyonluğu kazanmış İspanyol.|Manager|8,10,10
+Xabi Alonso|İspanyol genç teknik direktör.|Leverkusen'i yenilgisiz şampiyonluğa taşımış teknik direktör.|Possession|9,6,8
+Ernst Happel|Avusturyalı efsane hoca.|İki farklı kulüple Avrupa Kupası kazanmış Avusturyalı.|Pressing|9,9,7
+Mustafa Denizli|Türk teknik direktör.|Türkiye'nin üç büyük kulübünü de şampiyon yapmış teknik direktör.|Manager|7,7,8
+
+@other_sports|Diğer Sporların Yıldızları|Futbol ve Spor|team|Farklı sporların yıldızlarından en etkileyici beşli kadroyu kur.|greatness|Sporcular kendi branşlarındaki kariyer zirvelerine göre değerlendirilir; branşlar arası karşılaştırma eğlence amaçlıdır.
+!greatness|Branşındaki büyüklük|0.4|Kendi sporundaki etkisi.
+!titles|Başarılar|0.25|Şampiyonluk ve madalyalar.
+!icon|İkonik etki|0.15|Sporun ötesindeki etkisi.
+!*balance|Branş çeşitliliği|0.2|Farklı sporlardan sporcular.
+Michael Jordan|Basketbol efsanesi.|Altı NBA şampiyonluğunda finalin en değerli oyuncusu seçilmiş basketbolcu.|Basketbol|10,10,10
+LeBron James|Basketbol yıldızı.|NBA'in tüm zamanlar sayı rekorunu kırmış basketbolcu.|Basketbol|10,9,10
+Usain Bolt|Jamaikalı sprinter.|100 ve 200 metrede dünya rekorları kırmış sprinter.|Atletizm|10,10,10
+Michael Phelps|Amerikalı yüzücü.|En çok olimpiyat altını kazanmış sporcu.|Yüzme|10,10,9
+Serena Williams|Amerikalı tenisçi.|23 Grand Slam tekler şampiyonluğu kazanmış tenisçi.|Tenis|10,10,10
+Novak Đoković|Sırp tenisçi.|En çok Grand Slam tekler şampiyonluğu kazanmış erkek tenisçi.|Tenis|10,10,8
+Roger Federer|İsviçreli tenisçi.|Zarif oyunuyla tanınan, Wimbledon'ı sekiz kez kazanmış tenisçi.|Tenis|10,9,10
+Rafael Nadal|İspanyol tenisçi.|Roland Garros'u on dört kez kazanmış tenisçi.|Tenis|10,10,9
+Simone Biles|Amerikalı jimnastikçi.|Adını taşıyan birden çok hareketi olan jimnastikçi.|Jimnastik|10,10,9
+Lewis Hamilton|İngiliz Formula 1 pilotu.|Yedi kez dünya şampiyonu olmuş F1 pilotu.|Motor|10,10,9
+Ayrton Senna|Brezilyalı efsane F1 pilotu.|Yağmurda sürüşüyle efsaneleşmiş F1 pilotu.|Motor|10,8,10
+Muhammad Ali|Efsane boksör.|"Kelebek gibi uçar, arı gibi sokarım" diyen boksör.|Boks|10,9,10
+Naim Süleymanoğlu|"Cep Herkülü".|Üç olimpiyat altını kazanmış Türk halterci.|Halter|10,10,9
+Hidayet Türkoğlu|Türk basketbolcu.|NBA'de en gelişen oyuncu ödülünü almış Türk.|Basketbol|8,6,8
+Alperen Şengün|Türk basketbolcu.|NBA All-Star seçilmiş genç Türk pivot.|Basketbol|8,4,8
+Eda Erdem Dündar|Türk voleybolcu.|Millî takımın uzun yıllar kaptanlığını yapmış orta oyuncu.|Voleybol|9,8,8
+Melissa Vargas|Türk voleybolcu.|Küba doğumlu, çok güçlü smaçlarıyla bilinen pasör çaprazı.|Voleybol|9,8,7
+Yasemin Adar Yiğit|Türk güreşçi.|Dünya şampiyonu olmuş ilk Türk kadın güreşçi.|Güreş|9,8,8
+Hamza Yerlikaya|Türk güreşçi.|Grekoromen stilde iki olimpiyat altını kazanmış Türk güreşçi.|Güreş|10,9,8
+Tom Brady|Amerikan futbolu efsanesi.|Yedi Super Bowl kazanmış oyun kurucu.|Amerikan futbolu|10,10,9
+Wayne Gretzky|Buz hokeyi efsanesi.|"Büyük Olan" lakaplı buz hokeyi oyuncusu.|Hokey|10,10,9
+Valentino Rossi|İtalyan motosiklet pilotu.|46 numarasıyla tanınan dokuz kez dünya şampiyonu motosikletçi.|Motor|10,9,10
+Mete Gazoz|Türk okçu.|Olimpiyat altın madalyası kazanmış ilk Türk okçu.|Okçuluk|9,8,8
+Busenaz Sürmeneli|Türk boksör.|İki kez dünya şampiyonu olmuş Türk kadın boksör.|Boks|9,8,7

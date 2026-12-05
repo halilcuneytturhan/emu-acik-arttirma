@@ -1,0 +1,223 @@
+@strongest_animals|En Güçlü Hayvanlar|Hayvanlar ve Yaratıklar|wild|Vahşi bir arazide hayatta kalacak en güçlü beş hayvanlık ekibi kur.|power|Senaryo: Karışık arazide (orman, ova, su kenarı) bir ekip olarak hayatta kalma. Her hayvan türün yetişkin bireyi olarak değerlendirilir.
+!power|Güç|0.35|Kas gücü ve fiziksel üstünlük.
+!speed|Hız|0.15|Kaçma ve yakalama hızı.
+!endurance|Dayanıklılık|0.25|Zorlu koşullara direnç.
+!*balance|Tamamlayıcılık|0.25|Farklı ortamlara uyumlu bir ekip.
+Afrika fili|Karada yaşayan en büyük hayvan.|Hortumuyla ağır yükleri kaldırabilen dev bir otobur.|Kara|10,4,9
+Boz ayı|İri ve güçlü bir yırtıcı.|Kış uykusuna yatan, pençeleri çok güçlü bir memeli.|Kara|9,6,9
+Kutup ayısı|Buzullarda yaşayan dev yırtıcı.|Beyaz kürklü, buz denizinde avlanan bir memeli.|Kara|9,5,9
+Goril|En büyük primat.|Göğsünü yumruklamasıyla bilinen, ormanda yaşayan bir primat.|Kara|9,4,7
+Kaplan|En büyük kedi türü.|Çizgili kürküyle bilinen, yalnız avlanan Asyalı bir yırtıcı.|Kara|9,8,8
+Aslan|"Ormanların kralı".|Sürü hâlinde yaşayan, yeleli bir Afrika yırtıcısı.|Kara|8,8,7
+Su aygırı|Afrika nehirlerinin devi.|Gününün çoğunu suda geçiren, çok iri ve agresif bir otobur.|Su|9,5,8
+Gergedan|Boynuzlu dev otobur.|Burnunun üstünde boynuz taşıyan, kalın derili bir otobur.|Kara|9,6,9
+Tuzlu su timsahı|En büyük sürüngen.|Hem tatlı hem tuzlu suda yaşayabilen dev bir sürüngen.|Su|9,5,9
+Anakonda|Dev yılan.|Avını sıkarak etkisiz hâle getiren, Güney Amerika sularında yaşayan bir sürüngen.|Su|8,3,8
+Bizon|İri boynuzlu otobur.|Kuzey Amerika ovalarında sürüler hâlinde gezen dev bir otobur.|Kara|8,6,9
+Orka|"Katil balina".|Siyah-beyaz renkli, sürüyle avlanan deniz memelisi.|Deniz|10,9,9
+Kartal|Güçlü yırtıcı kuş.|Keskin gözleri ve pençeleriyle avlanan bir yırtıcı kuş.|Hava|5,9,7
+Jaguar|Güçlü Amerika kedisi.|Isırık gücü çok yüksek, benekli bir Amerika yırtıcısı.|Kara|8,8,7
+Kral kobra|En uzun zehirli yılan.|Başını kaldırıp boynunu genişleten, uzun bir zehirli yılan.|Kara|5,6,6
+Bok böceği|Kendi ağırlığının katlarını çekebilen böcek.|Vücut ağırlığına göre dünyanın en güçlü canlılarından olan küçük bir böcek.|Kara|6,3,8
+Yaban öküzü (Gaur)|Dünyanın en büyük sığır türü.|Asya ormanlarında yaşayan, çok iri bir yabani sığır.|Kara|9,6,8
+Komodo ejderi|En büyük kertenkele.|Endonezya adalarında yaşayan dev bir kertenkele.|Kara|7,4,8
+Kurt|Sürü avcısı.|Sürüyle avlanan, uluma sesiyle bilinen bir yırtıcı.|Kara|6,8,9
+Mors|Dişli kutup memelisi.|Uzun dişleriyle buzun üstüne tırmanabilen bir deniz memelisi.|Deniz|8,3,9
+Deve|Çöl dayanıklısı.|Günlerce susuz kalabilen, hörgüçlü bir memeli.|Kara|7,5,10
+Yaban domuzu|Güçlü ve inatçı memeli.|Dişleri ve kalın derisiyle bilinen, ormanda yaşayan bir memeli.|Kara|6,6,8
+
+@dangerous_animals|En Tehlikeli Hayvanlar|Hayvanlar ve Yaratıklar|wild|Rakip ekipleri korkutacak en tehlikeli beş hayvanı topla.|danger|Tehlike; zehir, saldırganlık ve fiziksel güç birlikte düşünülerek değerlendirilir. Bu bir oyundur; gerçek hayatta vahşi hayvanlardan uzak durun.
+!danger|Tehlike|0.4|Zarar verme potansiyeli.
+!stealth|Gizlilik|0.2|Fark edilmeden yaklaşma.
+!survival|Hayatta kalma|0.15|Dayanıklılık.
+!*balance|Çeşitlilik|0.25|Farklı tehdit türleri.
+Kutu denizanası|Çok güçlü zehirli denizanası.|Neredeyse saydam, dokunaçları çok zehirli bir deniz canlısı.|Zehir|10,10,6
+İç Tayvan taipanı|Zehri çok güçlü bir yılan.|Avustralya'nın iç kesimlerinde yaşayan, zehri çok güçlü bir yılan.|Zehir|10,7,7
+Kara mamba|Hızlı ve zehirli Afrika yılanı.|Ağzının içi koyu renkli olan, hızlı bir Afrika yılanı.|Zehir|9,7,7
+Altın ok kurbağası|Derisi zehirli küçük kurbağa.|Parlak renkli derisi çok zehirli küçük bir amfibi.|Zehir|9,4,5
+Sivrisinek|Hastalık taşıyıcı böcek.|Taşıdığı hastalıklar nedeniyle insanlara en çok zarar veren küçük bir canlı.|Hastalık|10,10,8
+Tuzlu su timsahı|Pusu ustası dev sürüngen.|Su kenarında pusuya yatan dev bir sürüngen.|Güç|9,9,9
+Su aygırı|Bölgesini sert koruyan dev otobur.|Otobur olmasına rağmen çok tehlikeli, nehirde yaşayan bir dev.|Güç|9,5,8
+Kutup ayısı|İnsanı av olarak görebilen yırtıcı.|Buzullarda yaşayan, beyaz kürklü dev bir yırtıcı.|Güç|9,6,9
+Afrika mandası|Saldırgan iri otobur.|Avcılar arasında "kara ölüm" diye anılan bir Afrika otoburu.|Güç|8,4,9
+Beyaz köpek balığı|Okyanusun büyük yırtıcısı.|Okyanuslarda yaşayan, sivri dişli büyük bir balık.|Güç|9,8,8
+Mavi halkalı ahtapot|Küçük ama çok zehirli ahtapot.|Tehlike anında parlak halkalar gösteren küçük bir deniz canlısı.|Zehir|9,9,5
+Taş balığı|Zehirli dikenli balık.|Kayalara çok benzeyen, dikenleri zehirli bir balık.|Zehir|8,10,7
+Brezilya gezgin örümceği|Zehirli iri örümcek.|Muz yüklerinde de görülebilen, zehirli iri bir örümcek.|Zehir|8,8,6
+Akrep (Deathstalker)|Zehirli çöl akrebi.|Sarımsı renkli, zehri güçlü bir çöl eklembacaklısı.|Zehir|7,8,8
+Kaplan|Pusu ustası büyük kedi.|Çizgili kürküyle ormanda gizlenen büyük bir yırtıcı.|Güç|9,9,8
+Aslan|Sürü avcısı yırtıcı.|Yeleli, sürü hâlinde avlanan bir Afrika yırtıcısı.|Güç|8,7,7
+Kral kobra|Uzun zehirli yılan.|Diğer yılanları da avlayan uzun bir zehirli yılan.|Zehir|8,7,7
+Komodo ejderi|Zehirli dev kertenkele.|Isırığında zehir bulunan dev bir kertenkele.|Güç|7,6,8
+Boz ayı|Güçlü pençeli yırtıcı.|Yavrusunu korurken çok saldırganlaşan iri bir memeli.|Güç|9,5,9
+Ateş karıncası|Sürü hâlinde sokan karınca.|Sokması yanma hissi veren, koloniler kuran küçük bir böcek.|Zehir|5,7,9
+Afrika arısı|Saldırgan arı türü.|Kovanına yaklaşanı sürüyle kovalayan bir böcek.|Zehir|7,6,8
+Kurt|Sürü yırtıcısı.|Gece uluyarak iletişim kuran bir sürü avcısı.|Güç|6,7,9
+
+@fastest_animals|En Hızlı Hayvanlar|Hayvanlar ve Yaratıklar|wild|Kara, hava ve suda yarışacak en hızlı beşli bayrak takımını kur.|speed|Senaryo: Kara, su ve hava etaplarından oluşan bayrak yarışı. Her canlı kendi ortamındaki en yüksek hızına göre değerlendirilir.
+!speed|En yüksek hız|0.4|Kendi ortamındaki azami hız.
+!accel|Hızlanma|0.2|Kısa mesafede ivmelenme.
+!stamina|Dayanıklılık|0.15|Hızı koruma süresi.
+!*balance|Etap çeşitliliği|0.25|Kara, su ve hava dengesi.
+Alaca doğan|Dalışta en hızlı canlı.|Avına dalış yaparken inanılmaz hızlara ulaşan bir yırtıcı kuş.|Hava|10,10,6
+Çita|Karadaki en hızlı hayvan.|Kısa mesafede karada en hızlı koşan benekli bir kedi.|Kara|10,10,3
+Yelken balığı|En hızlı balıklardan.|Sırtında yelken gibi büyük bir yüzgeci olan hızlı bir balık.|Su|9,9,6
+Kılıç balığı|Çok hızlı okyanus balığı.|Burnu uzun ve sivri olan hızlı bir okyanus balığı.|Su|9,8,7
+Pronghorn antilobu|Dayanıklı ve hızlı koşucu.|Kuzey Amerika ovalarında uzun mesafeyi hızla koşabilen bir otobur.|Kara|9,8,9
+Altın kartal|Hızlı dalış yapan kartal.|Dağlık bölgelerde avlanan, dalışta çok hızlanan büyük bir yırtıcı.|Hava|9,8,7
+Kutup sumrusu|Uzun göçleriyle bilinen kuş.|Her yıl çok uzun göç yolculukları yapan küçük bir deniz kuşu.|Hava|6,6,10
+Kara sürmeli (ebabil)|Havada çok hızlı uçan kuş.|Hayatının büyük kısmını havada geçiren hızlı küçük bir kuş.|Hava|8,8,9
+Marlin|Büyük ve hızlı okyanus balığı.|Sportif balıkçılıkta ünlü, sivri burunlu büyük bir balık.|Su|9,8,7
+Mako köpek balığı|En hızlı köpek balığı.|Sudan sıçrayabilen, çok hızlı bir köpek balığı.|Su|9,9,7
+Orka|Hızlı deniz memelisi.|Siyah-beyaz renkli, sürüyle avlanan bir deniz memelisi.|Su|7,7,9
+Yunus|Hızlı ve akıllı deniz memelisi.|Sudan zıplamayı seven, zeki bir deniz memelisi.|Su|7,7,8
+Safkan yarış atı|Hız için yetiştirilmiş at.|Hipodromlarda yarışan, hız için yetiştirilmiş bir binek hayvanı.|Kara|8,7,7
+Tazı (Greyhound)|En hızlı köpek ırkı.|İnce ve uzun bacaklı, yarışlarda koşan bir köpek ırkı.|Kara|8,9,5
+Devekuşu|En hızlı koşan kuş.|Uçamayan ama çok hızlı koşan dev bir kuş.|Kara|8,7,8
+Aslan|Kısa mesafe atağı güçlü yırtıcı.|Avına kısa ve hızlı bir atakla saldıran yeleli bir kedi.|Kara|7,8,3
+Springbok|Zıplayan Afrika ceylanı.|Havaya yüksek sıçrayışlarıyla bilinen bir Afrika ceylanı.|Kara|8,8,7
+Kaplumbağa|Yavaşlığın simgesi... ama denizde değil.|Denizde karadakinden çok daha hızlı hareket eden kabuklu bir sürüngen.|Su|3,2,10
+Yusufçuk|Havadaki çevik avcı böcek.|Dört kanadıyla havada ani manevralar yapan bir böcek.|Hava|6,9,6
+Kaplan böceği|Kendi boyuna göre en hızlı koşucu.|Vücut uzunluğuna oranla çok hızlı koşan küçük bir böcek.|Kara|5,9,4
+Tavşan|Zikzak çizerek kaçan memeli.|Uzun kulaklı, kaçarken zikzak çizen hızlı bir memeli.|Kara|7,8,5
+Mavi yüzgeçli orkinos|Hızlı ve uzun mesafeli balık.|Okyanusları geçebilen, sıcakkanlıya yakın büyük bir balık.|Su|8,7,10
+
+@sea_rulers|Denizlerin Hâkimleri|Hayvanlar ve Yaratıklar|ocean|Okyanusa hükmedecek beş deniz canlısından oluşan filoyu kur.|power|Senaryo: Açık okyanusta bölge hakimiyeti. Canlılar yetişkin birey olarak değerlendirilir.
+!power|Güç|0.35|Fiziksel güç ve av yeteneği.
+!speed|Sualtı hızı|0.2|Yüzme hızı ve çeviklik.
+!intel|Zekâ ve taktik|0.2|Strateji ve uyum.
+!*balance|Filo dengesi|0.25|Farklı rollerin uyumu.
+Orka|Okyanusun en tepedeki avcısı.|Siyah-beyaz renkli, sürüyle avlanan zeki bir deniz memelisi.|Avcı|10,8,10
+Beyaz köpek balığı|Büyük yırtıcı balık.|Sivri dişleriyle bilinen büyük bir okyanus yırtıcısı.|Avcı|9,8,5
+Mavi balina|Dünyanın en büyük hayvanı.|Bilinen en büyük canlı olan ve kril ile beslenen bir memeli.|Dev|10,4,7
+İspermeçet balinası|Derin dalış ustası dişli balina.|Büyük kare başlı, dev mürekkep balıklarını avlayan bir balina.|Dev|10,5,8
+Dev mürekkep balığı|Derinlerin gizemli devi.|Çok derinlerde yaşayan, gözleri dev boyutlu kollu bir canlı.|Gizem|8,6,6
+Kaplan köpek balığı|Her şeyi yiyebilen yırtıcı.|Gövdesindeki çizgilerle tanınan bir köpek balığı.|Avcı|8,7,5
+Çekiç başlı köpek balığı|Başı çekiç biçimli köpek balığı.|Başının iki yanında gözleri olan bir köpek balığı.|Avcı|7,8,6
+Yunus|Zeki deniz memelisi.|Gruplar hâlinde yaşayan, ıslık sesleriyle iletişim kuran bir memeli.|Destek|5,8,10
+Mavi halkalı ahtapot|Küçük ama zehirli.|Tehlikede parlak halkalar gösteren minik bir ahtapot.|Gizem|5,5,7
+Dev ahtapot|Kamuflaj ustası zeki canlı.|Renk değiştirerek gizlenen, sekiz kollu zeki bir canlı.|Gizem|6,6,9
+Kılıç balığı|Hızlı mızrak burunlu balık.|Uzun ve yassı burnuyla avını sersemleten hızlı bir balık.|Hız|6,9,4
+Yelken balığı|Okyanusun sprinteri.|Sırt yüzgeci yelken gibi açılan çok hızlı bir balık.|Hız|5,10,4
+Tuzlu su timsahı|Denize de açılan sürüngen.|Adalar arası yüzebilen dev bir sürüngen.|Avcı|9,5,5
+Leopar foku|Kutup sularının yırtıcı foku.|Antarktika'da penguen avlayan benekli bir fok.|Avcı|7,7,6
+Mors|Dişli kutup memelisi.|Uzun fildişi dişleri olan iri bir kutup memelisi.|Dev|7,3,5
+Vatoz (Manta)|Dev kanatlı vatoz.|Kanat gibi yüzgeçleriyle süzülen dev bir balık.|Destek|5,6,6
+Balina köpek balığı|En büyük balık.|Plankton yiyen, benekli dev bir köpek balığı.|Dev|8,3,4
+Kambur balina|Şarkı söyleyen balina.|Uzun yüzgeçleri ve "şarkıları" ile bilinen bir balina.|Dev|8,5,8
+Barakuda|Hızlı ve dişli balık.|Uzun gövdeli, sivri dişli bir avcı balık.|Hız|5,8,4
+Kutu denizanası|Zehirli deniz canlısı.|Saydam ve dokunaçları zehirli bir canlı.|Gizem|6,4,2
+Mürekkep balığı (Sepya)|Renk değiştiren yumuşakça.|Mürekkep püskürterek kaçan, renk değiştiren bir canlı.|Gizem|4,6,8
+Fok|Çevik deniz memelisi.|Karada sürünür, suda çevik yüzer; bıyıklı bir memeli.|Destek|4,7,7
+
+@sky_rulers|Gökyüzünün Hâkimleri|Hayvanlar ve Yaratıklar|sky|Gökyüzüne hükmedecek beş uçan canlıdan bir hava filosu kur.|power|Senaryo: Dağlar, ormanlar ve deniz üstünde hava hakimiyeti. Yalnızca uçabilen canlılar.
+!power|Avlanma gücü|0.3|Pençe, gaga ve avlanma becerisi.
+!flight|Uçuş yeteneği|0.3|Hız, manevra ve süzülme.
+!senses|Duyular|0.2|Görme, işitme ve yön bulma.
+!*balance|Filo dengesi|0.2|Gece/gündüz ve ortam çeşitliliği.
+Harpi kartalı|Pençeleri dev bir yağmur ormanı kartalı.|Ağaçlardaki maymunları avlayan dev pençeli bir kartal.|Avcı|10,7,9
+Altın kartal|Güçlü dağ kartalı.|Dağlık bölgelerde yaşayan, ense tüyleri altın rengi büyük bir kartal.|Avcı|9,9,10
+Alaca doğan|Dalış rekortmeni.|Dalış sırasında dünyanın en hızlı hayvanı olan yırtıcı.|Avcı|8,10,9
+Puhu|Büyük gece avcısı baykuş.|Turuncu gözleri ve kulak tüyleriyle bilinen büyük bir gece kuşu.|Gece|8,7,10
+Peçeli baykuş|Sessiz gece avcısı.|Kalp biçimli beyaz yüzüyle tanınan sessiz bir gece avcısı.|Gece|6,7,10
+And kondoru|Dev kanatlı leş kuşu.|Kanat açıklığı en büyük kara kuşlarından olan bir Güney Amerika kuşu.|Süzülme|6,9,8
+Gezgin albatros|En geniş kanat açıklığı.|Okyanus üzerinde kanat çırpmadan uzun süre süzülebilen bir deniz kuşu.|Süzülme|5,10,8
+Kel kartal|Beyaz başlı kartal.|Beyaz başı ve sarı gagasıyla ünlü bir Kuzey Amerika kartalı.|Avcı|9,8,9
+Atmaca|Çevik orman yırtıcısı.|Ağaçlar arasında çevik uçuşla küçük kuşları avlayan bir yırtıcı.|Avcı|6,9,8
+Sakallı akbaba|Kemik yiyen dağ kuşu.|Kemikleri yüksekten bırakıp kırarak yiyen bir dağ kuşu.|Süzülme|6,8,8
+Firkateyn kuşu|Havada korsanlık yapan kuş.|Diğer kuşların avını havada çalan, kırmızı boğaz keseli bir deniz kuşu.|Süzülme|6,9,8
+Sinek kuşu|Havada asılı kalabilen minik kuş.|Kanatlarını çok hızlı çırparak havada asılı kalabilen minik bir kuş.|Çeviklik|1,10,7
+Yarasa|Ekolokasyonla avlanan memeli.|Ses dalgalarıyla karanlıkta yön bulan uçabilen bir memeli.|Gece|3,8,10
+Leylek|Uzun göç yolcusu.|Uzun bacakları ve gagasıyla bilinen, kıtalar arası göç eden bir kuş.|Süzülme|4,8,7
+Pelikan|Gagası keseli deniz kuşu.|Gagasının altındaki keseyle balık avlayan büyük bir kuş.|Avcı|5,7,7
+Karga|Zeki siyah kuş.|Alet kullanabilen, çok zeki siyah bir kuş.|Çeviklik|3,7,9
+Martı|Kıyıların cesur kuşu.|Kıyılarda yaşayan, çığlıklarıyla bilinen bir deniz kuşu.|Çeviklik|3,8,7
+Kara sürmeli|Havada yaşayan kuş.|Aylarca hiç konmadan uçabildiği bilinen küçük bir kuş.|Çeviklik|2,10,7
+Kartal baykuşu (Blakiston)|Dev balık avcısı baykuş.|Uzak Doğu'nun nehirlerinde balık avlayan en büyük baykuşlardan biri.|Gece|8,6,9
+Balaban (Kızıl şahin)|Hızlı av şahini.|Avcılıkta eğitilen, açık arazide hızlı bir şahin.|Avcı|7,9,9
+Arı kuşu|Rengârenk böcek avcısı.|Uçarken arı ve böcek yakalayan rengârenk bir kuş.|Çeviklik|2,9,8
+Flamingo|Pembe renkli göçmen kuş.|Tek ayak üstünde durmasıyla bilinen pembe bir kuş.|Süzülme|2,7,6
+
+@cute_animals|En Sevimli Hayvanlar|Hayvanlar ve Yaratıklar|wild|Herkesin kalbini kazanacak en sevimli beşliyi kur.|cuteness|Sevimlilik öznel bir ölçüttür; puanlar genel beğeni tahminine dayanan eğlenceli bir değerlendirmedir.
+!cuteness|Sevimlilik|0.45|Görünüşün sevimliliği.
+!friendly|Uysallık|0.2|İnsanlarla geçinme.
+!charm|Karizma|0.15|Akılda kalıcılık.
+!*balance|Çeşitlilik|0.2|Farklı türlerden bir ekip.
+Kırmızı panda|Kızıl tüylü sevimli ağaç memelisi.|Halkalı kuyruklu, kızıl renkli bir Asya ağaç memelisi.|Memeli|10,6,9
+Dev panda|Bambu yiyen ayı.|Siyah-beyaz renkli, bambu yiyen bir ayı.|Memeli|10,6,10
+Quokka|"Dünyanın en mutlu hayvanı".|Gülümsüyor gibi görünen küçük bir Avustralya keselisi.|Memeli|10,8,9
+Koala|Okaliptüs yiyen keseli.|Günün çoğunu uyuyarak geçiren, ağaçta yaşayan bir keseli.|Memeli|9,6,9
+Deniz samuru|El ele uyuyan su memelisi.|Sırtüstü yüzerken taşla kabuk kıran bir su memelisi.|Su|10,7,9
+Fenek tilkisi|Kocaman kulaklı çöl tilkisi.|Kulakları vücuduna göre çok büyük olan küçük bir çöl tilkisi.|Memeli|9,5,8
+Penguen|Smokinli kutup kuşu.|Uçamayan, paytak yürüyüşüyle bilinen siyah-beyaz bir kuş.|Kuş|9,6,9
+Kirpi|Dikenli küçük memeli.|Tehlikede top gibi kıvrılan dikenli küçük bir memeli.|Memeli|8,6,8
+Tavşan|Uzun kulaklı memeli.|Havuç sevmesiyle ünlenen uzun kulaklı bir memeli.|Memeli|9,8,7
+Golden retriever|Dost canlısı köpek ırkı.|Altın renkli tüyleriyle bilinen, çok dost canlısı bir köpek ırkı.|Evcil|9,10,8
+Kedi yavrusu|Oyuncu kedicik.|Yün yumağıyla oynamayı seven küçük bir ev hayvanı.|Evcil|10,8,9
+Tembel hayvan|Çok yavaş hareket eden memeli.|Ağaçlarda baş aşağı asılı yaşayan çok yavaş bir memeli.|Memeli|8,7,9
+Aksolotl|Gülümseyen su semenderi.|Başının iki yanında tüy gibi solungaçları olan pembe bir amfibi.|Su|9,6,9
+Baykuş yavrusu|Kabarık tüylü yavru kuş.|Kocaman gözlü, kabarık tüylü bir gece kuşu yavrusu.|Kuş|8,4,7
+Hollanda cüce tavşanı|Çok küçük tavşan ırkı.|Avuç içine sığan, minik bir evcil tavşan ırkı.|Evcil|9,8,6
+Alpaka|Kabarık yünlü And hayvanı.|Yumuşak yünüyle bilinen, uzun boyunlu bir And memelisi.|Memeli|8,7,8
+Hamster|Yanakları dolu küçük kemirgen.|Yanaklarında yiyecek taşıyan küçük bir kemirgen.|Evcil|8,7,7
+Şeker planör|Uçabilen minik keseli.|Ağaçtan ağaca süzülebilen minik bir keseli.|Memeli|9,6,7
+Fil yavrusu|Hortumlu yavru dev.|Hortumuyla oynamayı seven, iri kulaklı bir yavru.|Memeli|9,6,8
+Çinçilla|Çok yumuşak kürklü kemirgen.|Dünyanın en yumuşak kürklerinden birine sahip bir kemirgen.|Evcil|8,6,6
+Pomeranian|Pofuduk küçük köpek.|Tilki yüzlü, pofuduk tüylü küçük bir köpek ırkı.|Evcil|9,8,7
+Yunus|Gülümseyen deniz memelisi.|Zıplayarak yüzen, zeki ve oyuncu bir deniz memelisi.|Su|8,8,9
+
+@dinosaurs|Dinozorlar|Hayvanlar ve Yaratıklar|wild|Tarih öncesi dünyada hüküm sürecek beş dinozorluk sürüyü kur.|power|Dinozorlar fosil kayıtlarına dayalı bilimsel tahminlerle değerlendirilir; bazı sınıflandırmalar tartışmalıdır. Uçan ve deniz sürüngenleri dinozor sayılmaz, bu kategoriye alınmamıştır.
+!power|Güç|0.35|Saldırı ve fiziksel güç.
+!defense|Savunma|0.25|Zırh, boynuz ve iri cüsse.
+!agility|Çeviklik|0.15|Hız ve manevra.
+!*balance|Sürü dengesi|0.25|Etçil/otçul ve rol çeşitliliği.
+Tyrannosaurus rex|En ünlü etçil dinozor.|Isırık gücü çok yüksek, kısa kollu dev bir etçil.|Etçil|10,6,5
+Spinosaurus|Sırtında yelken olan etçil.|Sırtında yelken benzeri çıkıntısı olan, suda da avlanan uzun bir etçil.|Etçil|9,5,5
+Giganotosaurus|Dev etçil dinozor.|Güney Amerika'da yaşamış, T. rex boyutunda bir etçil.|Etçil|9,5,5
+Velociraptor|Küçük ve zeki avcı.|Arka ayağında orak biçimli pençesi olan küçük bir avcı.|Etçil|5,3,10
+Allosaurus|Jura döneminin etçili.|Jura döneminin en yaygın büyük etçillerinden biri.|Etçil|8,5,6
+Utahraptor|İri orak pençeli avcı.|Orak pençeli avcıların en irilerinden biri.|Etçil|7,4,8
+Triceratops|Üç boynuzlu otçul.|Üç boynuzu ve büyük kemik yakasıyla bilinen bir otçul.|Otçul|7,9,4
+Ankylosaurus|Zırhlı tank dinozor.|Kuyruğunun ucunda kemik topuz olan zırhlı bir otçul.|Otçul|6,10,2
+Stegosaurus|Sırtı plakalı otçul.|Sırtında plakalar, kuyruğunda dikenler olan bir otçul.|Otçul|6,8,3
+Brachiosaurus|Uzun boyunlu dev.|Ön bacakları arka bacaklarından uzun, dev boyunlu bir otçul.|Dev|7,9,2
+Argentinosaurus|Bilinen en büyük dinozorlardan.|Güney Amerika'da yaşamış, bilinen en ağır kara hayvanlarından biri.|Dev|7,10,1
+Diplodocus|Çok uzun kuyruklu otçul.|Kamçı gibi çok uzun kuyruğu olan dev bir otçul.|Dev|6,8,2
+Parasaurolophus|Tepeli ördek gagalı.|Başında uzun boru biçiminde tepesi olan bir otçul.|Otçul|3,4,6
+Pachycephalosaurus|Kalın kafalı dinozor.|Kafatasının üstü çok kalın kemikten oluşan bir otçul.|Otçul|5,6,6
+Carnotaurus|Boynuzlu hızlı etçil.|Gözlerinin üstünde iki küçük boynuzu olan hızlı bir etçil.|Etçil|7,4,8
+Therizinosaurus|Dev pençeli tuhaf dinozor.|Bıçak gibi çok uzun pençeleri olan bir dinozor.|Otçul|6,7,4
+Iguanodon|Başparmağı dikenli otçul.|Başparmağında sivri bir diken olan otçul.|Otçul|5,6,5
+Gallimimus|Devekuşu benzeri koşucu.|Devekuşuna benzeyen, çok hızlı koşan bir dinozor.|Otçul|2,2,10
+Dilophosaurus|Çift tepeli etçil.|Başında iki ince tepe bulunan erken dönem etçil.|Etçil|6,4,7
+Styracosaurus|Dikenli yakalı otçul.|Kemik yakasında uzun dikenler olan boynuzlu bir otçul.|Otçul|6,8,4
+Baryonyx|Balık avcısı etçil.|Uzun timsah benzeri burnuyla balık avlayan bir etçil.|Etçil|7,4,6
+Edmontosaurus|Ördek gagalı otçul.|Sürüler hâlinde yaşamış ördek gagalı bir otçul.|Otçul|4,5,6
+
+@mythic_creatures|Mitolojik Yaratıklar|Hayvanlar ve Yaratıklar|realm|Efsanelerden beş yaratıklık bir ordu kur.|power|Yaratıklar ilgili mitolojideki yaygın anlatılara göre değerlendirilir; anlatılar arasında farklılıklar olabilir.
+!power|Güç|0.35|Saldırı ve doğaüstü güç.
+!magic|Büyü|0.25|Büyülü yetenekler.
+!wisdom|Zekâ|0.15|Akıl ve kurnazlık.
+!*balance|Ordu dengesi|0.25|Farklı yeteneklerin uyumu.
+Ejderha|Ateş püskürten kanatlı yaratık.|Birçok kültürün efsanesinde yer alan, kanatlı ve pullu dev bir yaratık.|Dev|10,8,7
+Anka kuşu|Küllerinden doğan kuş.|Öldükten sonra yeniden doğduğuna inanılan efsanevi bir kuş.|Uçan|7,10,7
+Zümrüdüanka|Kaf Dağı'nın kuşu.|Doğu efsanelerinde Kaf Dağı'nda yaşadığı anlatılan bilge kuş.|Uçan|7,9,10
+Kraken|Dev deniz canavarı.|İskandinav efsanelerinde gemileri batıran dev kollu bir canavar.|Deniz|10,4,4
+Hidra|Çok başlı yılan.|Bir başı kesilince yerine yenileri çıkan Yunan efsanesi canavarı.|Dev|9,6,4
+Minotor|Boğa başlı canavar.|Labirentte yaşadığı anlatılan, yarı insan yarı boğa bir yaratık.|Savaşçı|8,2,4
+Medusa|Bakışıyla taşa çeviren Gorgon.|Saçları yılan olan, bakışıyla insanları taşa çeviren bir yaratık.|Büyü|7,9,6
+Grifon|Aslan gövdeli kartal.|Kartal başı ve kanatları, aslan gövdesi olan bir yaratık.|Uçan|8,4,6
+Pegasus|Kanatlı at.|Yunan efsanelerinin beyaz kanatlı atı.|Uçan|5,6,6
+Tek boynuzlu at|Boynuzlu büyülü at.|Alnında tek bir boynuzu olan, iyileştirici güce sahip bir at.|Büyü|4,9,6
+Sfenks|Bilmece soran yaratık.|Yolculara bilmece sorup bilemeyeni yiyen aslan gövdeli yaratık.|Bilge|7,6,10
+Kerberos|Üç başlı bekçi köpek.|Yeraltı dünyasının kapısını bekleyen üç başlı köpek.|Savaşçı|8,4,4
+Tepegöz|Tek gözlü dev.|Dede Korkut hikâyelerinde yenilen tek gözlü bir dev.|Dev|9,2,3
+Şahmeran|Yılanların kraliçesi.|Anadolu efsanesinde yarı insan yarı yılan olan bilge kraliçe.|Bilge|5,9,10
+Kitsune|Dokuz kuyruklu tilki ruhu.|Japon efsanelerinde kuyruk sayısı arttıkça güçlenen bir tilki.|Büyü|5,9,9
+Golem|Topraktan canlandırılan dev.|Kilden yapılıp canlandırıldığı anlatılan bir koruyucu.|Savaşçı|8,3,2
+Behemot|Karanın dev canavarı.|Kadim metinlerde karanın en büyük canavarı olarak anlatılan yaratık.|Dev|10,3,3
+Leviathan|Denizin dev canavarı.|Kadim metinlerde denizin dev yılanı olarak anlatılan yaratık.|Deniz|10,5,4
+Kentaur|Yarı insan yarı at.|Belden aşağısı at olan, okçuluğuyla bilinen bir yaratık.|Savaşçı|6,3,7
+Harpi|Kuş gövdeli kadın yaratık.|Fırtınayla ilişkilendirilen, kanatlı ve pençeli bir yaratık.|Uçan|5,4,4
+Tulpar|Kanatlı Türk efsane atı.|Türk efsanelerinde kahramanları taşıyan kanatlı bir at.|Uçan|5,6,6
+Basilisk|Bakışı öldüren yılan.|Bakışıyla öldürdüğüne inanılan "yılanların kralı".|Büyü|8,8,4

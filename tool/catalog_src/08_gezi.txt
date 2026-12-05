@@ -1,0 +1,224 @@
+@world_tour|Dünya Turu|Gezi ve Diğer|map|Unutulmaz bir dünya turu için beş durak seç.|experience|Değerlendirme: Üç haftalık bir dünya turu. Deneyim puanları gezgin beğenisine dayalı tahminlerdir.
+!experience|Deneyim|0.35|Görülecek ve yaşanacaklar.
+!culture|Kültür|0.2|Tarih, sanat ve yemek.
+!nature|Doğa|0.2|Doğal güzellikler.
+!*balance|Rota çeşitliliği|0.25|Farklı kıtalar ve deneyimler.
+Tokyo|Japonya'nın başkenti.|Neon ışıkları ve tapınaklarıyla geleneği teknolojiyle birleştiren bir başkent.|Asya|10,9,5
+Paris|Fransa'nın başkenti.|Demir bir kuleyle özdeşleşmiş, "Işıklar Şehri" denen başkent.|Avrupa|9,10,4
+İstanbul|İki kıtaya yayılan şehir.|Bir boğazın iki yakasına kurulu, iki kıtalı bir şehir.|Avrupa|10,10,6
+New York|"Asla uyumayan şehir".|Gökdelenleri ve meşale tutan heykeliyle bilinen bir şehir.|Amerika|10,9,4
+Roma|"Ebedî şehir".|Antik bir arenası ve çeşmeleriyle bilinen başkent.|Avrupa|9,10,4
+Kyoto|Japonya'nın tapınak şehri.|Binlerce tapınağı ve geleneksel sokaklarıyla bilinen eski bir başkent.|Asya|9,10,7
+Rio de Janeiro|Karnaval şehri.|Kollarını açmış dev bir heykelin izlediği sahil şehri.|Amerika|9,7,9
+Kapadokya|Peri bacaları diyarı.|Sabahları sıcak hava balonlarıyla dolan, kaya oyma evleriyle ünlü bölge.|Avrupa|9,8,9
+İzlanda|Ateş ve buz ülkesi.|Gayzerleri, buzulları ve kuzey ışıklarıyla bilinen ada ülkesi.|Avrupa|9,5,10
+Machu Picchu|And Dağları'ndaki antik kent.|Dağların tepesinde, bulutların arasında kalmış antik bir İnka kenti.|Amerika|10,9,9
+Bali|Endonezya'nın tanrılar adası.|Pirinç terasları ve tapınaklarıyla tropik bir ada.|Asya|9,8,9
+Maldivler|Mercan adaları.|Su üstü bungalovlarıyla bilinen turkuaz adalar.|Asya|8,3,10
+Kahire ve Gize|Piramitlerin şehri.|Çöl kenarında antik piramitlere ev sahipliği yapan bir başkent.|Afrika|9,10,5
+Serengeti|Afrika safarisi.|Büyük göçe sahne olan uçsuz bucaksız bir Afrika ovası.|Afrika|10,3,10
+Barselona|Gaudí'nin şehri.|Bitmeyen bir bazilikası ve renkli mozaikleriyle bilinen sahil şehri.|Avrupa|9,9,6
+Sidney|Opera binasının şehri.|Yelken biçimli bir opera binasıyla ünlü liman şehri.|Okyanusya|8,7,7
+Dubai|Gökdelenler şehri.|Dünyanın en yüksek binasının yükseldiği çöl şehri.|Asya|8,5,4
+Yeni Zelanda|Doğa cenneti.|Fiyortları ve yeşil tepeleriyle bir film serisinin çekim yeri olan ülke.|Okyanusya|9,5,10
+Petra|Kayaya oyulmuş kent.|Pembe kayalara oyulmuş antik bir şehir.|Asya|9,9,7
+Venedik|Kanallar şehri.|Sokakları kanallardan oluşan, gondollarla gezilen şehir.|Avrupa|9,9,5
+Banff|Kanada Kayalık Dağları.|Turkuaz gölleri ve karlı dağlarıyla bir milli park.|Amerika|8,3,10
+Marakeş|Kızıl şehir.|Renkli çarşıları ve baharat kokulu meydanıyla bilinen Kuzey Afrika şehri.|Afrika|9,9,5
+
+@turkey_tour|Türkiye Turu|Gezi ve Diğer|map|Türkiye'yi en iyi tanıtacak beş duraklı rotayı kur.|experience|Değerlendirme: İki haftalık bir Türkiye turu. Deneyim puanları gezgin beğenisine dayalı tahminlerdir.
+!experience|Deneyim|0.35|Görülecek ve yaşanacaklar.
+!culture|Tarih ve kültür|0.2|Tarihî ve kültürel zenginlik.
+!nature|Doğa|0.2|Doğal güzellikler.
+!*balance|Rota çeşitliliği|0.25|Farklı bölgeler ve deneyimler.
+İstanbul|Tarihî yarımada ve Boğaz.|İki kıtayı birleştiren, imparatorluklara başkentlik yapmış şehir.|Marmara|10,10,6
+Kapadokya|Peri bacaları ve balonlar.|Kaya oyma kiliseleri ve yer altı şehirleriyle bilinen bölge.|İç Anadolu|10,9,9
+Pamukkale|Beyaz travertenler.|Bembeyaz kireç teraslarından sıcak su akan bölge.|Ege|9,8,10
+Efes|Antik kent.|Büyük kütüphanesinin cephesiyle ünlü antik bir liman kenti.|Ege|9,10,5
+Nemrut Dağı|Dev heykel başları.|Zirvesinde dev taş başların durduğu, gün doğumuyla ünlü dağ.|Güneydoğu|9,9,8
+Göbeklitepe|Dünyanın en eski tapınağı.|Tarih öncesinden kalma dev taş sütunların bulunduğu alan.|Güneydoğu|9,10,4
+Mardin|Taş evli tarihî şehir.|Mezopotamya ovasına bakan, taş evleriyle ünlü şehir.|Güneydoğu|9,9,6
+Antalya|Turkuaz sahiller.|Antik kentleri ve uzun plajlarıyla bilinen Akdeniz şehri.|Akdeniz|9,7,9
+Kaş ve Kalkan|Akdeniz'in incileri.|Berrak koyları ve dalış noktalarıyla bilinen küçük sahil kasabaları.|Akdeniz|8,6,10
+Ölüdeniz|Yamaç paraşütü ve lagün.|Tepeden yamaç paraşütüyle süzülünen turkuaz bir lagün.|Akdeniz|9,4,10
+Uzungöl|Karadeniz'in göl köyü.|Ormanlarla çevrili bir dağ gölü kıyısındaki köy.|Karadeniz|8,4,9
+Sümela Manastırı|Kayalara oyulmuş manastır.|Sarp bir kayalığın yamacına kurulu tarihî manastır.|Karadeniz|8,8,8
+Ayder Yaylası|Karadeniz yaylası.|Bulutların arasındaki yeşil yayla.|Karadeniz|8,5,10
+Safranbolu|Osmanlı konakları.|Ahşap konaklarıyla UNESCO listesindeki şehir.|Karadeniz|8,9,6
+Gaziantep|Gastronomi başkenti.|Baklavası ve mozaik müzesiyle ünlü şehir.|Güneydoğu|9,9,4
+Şanlıurfa|Peygamberler şehri.|Balıklı gölü ve tarihî çarşısıyla bilinen şehir.|Güneydoğu|8,9,5
+Van Gölü ve Akdamar|Türkiye'nin en büyük gölü.|Sodalı büyük gölün ortasındaki adada tarihî bir kilise.|Doğu|8,8,8
+Ani Harabeleri|Bin bir kilise şehri.|Sınırın kıyısında, yıkık kiliseleriyle bir orta çağ kenti.|Doğu|8,9,7
+Bozcaada|Rüzgârlı Ege adası.|Bağları ve kalesiyle bilinen küçük bir Ege adası.|Ege|8,6,8
+Ankara (Anıtkabir)|Başkent.|Cumhuriyetin başkentinde, kurucusunun anıt mezarı.|İç Anadolu|7,9,3
+Bursa ve Uludağ|Yeşil Bursa.|Tarihî çarşıları ve kayak merkezi olan dağıyla şehir.|Marmara|8,8,7
+Fethiye Kelebekler Vadisi|Saklı vadi.|Denizden ulaşılan, kelebekleriyle ünlü bir vadi.|Akdeniz|8,3,10
+
+@holiday_plan|Tatil Planı|Gezi ve Diğer|map|Bir haftalık kusursuz tatilin beş unsurunu seç.|enjoyment|Değerlendirme: Arkadaş grubuyla bir haftalık tatil.
+!enjoyment|Keyif|0.35|Tatilin eğlencesi.
+!relax|Dinlenme|0.2|Ne kadar dinlendirici.
+!memory|Unutulmazlık|0.2|Anı değeri.
+!*balance|Plan dengesi|0.25|Dinlenme, macera ve kültür dengesi.
+Her şey dahil otel|Rahat ve sınırsız.|Yemek ve içeceklerin dahil olduğu konforlu konaklama.|Konaklama|7,9,4
+Bungalov ve doğa|Orman içinde ev.|Ağaçların arasında ahşap küçük bir kulübe.|Konaklama|7,8,6
+Tekne turu|Koydan koya.|Gün boyu koyları dolaşan bir tekne.|Aktivite|9,8,8
+Dalış|Su altı dünyası.|Tüplerle denizin altını keşfetme.|Macera|9,4,9
+Yamaç paraşütü|Gökyüzünden manzara.|Bir tepeden süzülerek denize doğru uçma.|Macera|9,2,10
+Spa ve masaj|Tam dinlenme.|Sıcak taşlar ve kokulu yağlarla rahatlama.|Dinlenme|6,10,4
+Rafting|Köpüklü nehir macerası.|Botla coşkulu bir nehirden inme.|Macera|9,2,8
+Müze ve antik kent gezisi|Kültür.|Rehber eşliğinde tarihî bir yeri keşfetme.|Kültür|6,5,7
+Yerel yemek turu|Lezzet keşfi.|Yerel tatları bir rehberle deneme.|Kültür|8,6,7
+Kamp ateşi gecesi|Yıldızların altında.|Ateş başında sohbet ve gökyüzü seyri.|Doğa|8,7,8
+Plaj günü|Kum, güneş, deniz.|Şezlongda kitap ve serin bir içecek.|Dinlenme|7,9,4
+Safari turu|Vahşi yaşam.|Cip ile hayvanları doğal ortamında izleme.|Macera|9,3,10
+Kayak|Kar ve hız.|Karlı pistlerden kayarak inme.|Macera|9,3,8
+Konser veya festival|Müzik ve eğlence.|Açık havada sevilen grupları dinleme.|Eğlence|9,2,9
+Gün batımı yemeği|Romantik akşam.|Denize karşı, gün batarken yemek.|Dinlenme|8,8,7
+Bisiklet turu|Aktif keşif.|Şehri veya köyleri pedal çevirerek gezme.|Aktivite|7,4,6
+Sıcak hava balonu|Gün doğumunda uçuş.|Sabahın erken saatinde balonla süzülme.|Macera|9,5,10
+Yoga kampı|Zihin ve beden.|Sabah esneme ve meditasyon programı.|Dinlenme|5,9,5
+Fotoğraf turu|Anıları yakalamak.|Rehberle en güzel manzaraları fotoğraflama.|Kültür|6,6,7
+Termal kaplıca|Şifalı sular.|Sıcak, mineralli sularda dinlenme.|Dinlenme|6,10,5
+Doğa yürüyüşü|Patikalar ve şelaleler.|Ormanda işaretli bir parkurda yürüyüş.|Doğa|7,6,7
+Lunapark veya tema parkı|Adrenalin ve eğlence.|Hız trenleri ve oyun alanlarıyla eğlence parkı.|Eğlence|9,2,7
+
+@iconic_places|Dünyanın İkonik Yerleri|Gezi ve Diğer|map|Dünyanın en ikonik beş yerini koleksiyonuna ekle.|icon|Değerlendirme: Yerler bilinirlik, tarihî değer ve görsel etkiye göre değerlendirilir.
+!icon|İkonik değer|0.35|Dünya çapında tanınırlık.
+!history|Tarihî değer|0.25|Tarih ve kültür.
+!wow|Görsel etki|0.15|Görenleri etkileme.
+!*balance|Koleksiyon çeşitliliği|0.25|Farklı kıtalar ve türler.
+Çin Seddi|Binlerce kilometrelik sur.|Yüzyıllar boyunca inşa edilmiş, binlerce kilometre uzunluğunda savunma duvarı.|Asya|10,10,9
+Gize piramitleri|Antik dünyanın harikası.|Antik Dünyanın Yedi Harikası'ndan günümüze ulaşan tek yapı.|Afrika|10,10,9
+Eyfel Kulesi|Paris'in demir kulesi.|Bir dünya fuarı için yapılmış demir kafes kule.|Avrupa|10,7,8
+Taj Mahal|Beyaz mermer türbe.|Bir hükümdarın eşi için yaptırdığı beyaz mermer anıt mezar.|Asya|10,9,10
+Kolezyum|Roma'nın arenası.|Gladyatör dövüşlerinin yapıldığı antik bir arena.|Avrupa|10,10,8
+Ayasofya|Bin beş yüz yıllık yapı.|Kubbesiyle mimarlık tarihine damga vurmuş, İstanbul'daki yapı.|Avrupa|10,10,9
+Özgürlük Heykeli|Meşale tutan heykel.|Fransa'nın hediye ettiği, meşale tutan bakır heykel.|Amerika|10,7,7
+Machu Picchu|Bulutların arasındaki kent.|And Dağları'nda keşfedilen İnka kenti.|Amerika|10,9,10
+Petra|Kayaya oyulmuş hazine.|Pembe kayalara oyulmuş cepheleriyle antik kent.|Asya|9,9,9
+Angkor Wat|Dev tapınak kompleksi.|Ormanların içinde dünyanın en büyük dinî yapılarından biri.|Asya|9,10,9
+Stonehenge|Gizemli taş çember.|Tarih öncesinden kalma dev taşların oluşturduğu çember.|Avrupa|9,10,7
+Sidney Opera Binası|Yelken biçimli opera.|Limanın kıyısında yelkenlere benzeyen çatılarıyla bina.|Okyanusya|9,5,9
+Burj Khalifa|Dünyanın en yüksek binası.|Çölün ortasında gökyüzüne uzanan bir kule.|Asya|9,3,9
+Kurtarıcı İsa Heykeli|Rio'nun simgesi.|Bir dağın tepesinde kollarını açmış dev heykel.|Amerika|9,6,9
+Büyük Kanyon|Doğanın oyduğu kanyon.|Bir nehrin milyonlarca yılda oyduğu dev kanyon.|Amerika|9,5,10
+Niagara Şelaleleri|Dev şelaleler.|İki ülke sınırında yer alan güçlü şelaleler.|Amerika|9,4,10
+Sagrada Família|Bitmeyen bazilika.|Yüz yılı aşkın süredir yapımı süren bir bazilika.|Avrupa|9,8,10
+Big Ben|Londra'nın saat kulesi.|Parlamento binasının yanındaki ünlü saat kulesi.|Avrupa|9,8,7
+Neuschwanstein Şatosu|Masal şatosu.|Bir animasyon stüdyosunun logosuna ilham veren Bavyera şatosu.|Avrupa|8,7,10
+Moai heykelleri|Paskalya Adası'nın taş başları.|Pasifik'te uzak bir adada yan yana dizilmiş dev taş figürler.|Okyanusya|8,9,8
+Kremlin ve Kızıl Meydan|Moskova'nın kalbi.|Renkli soğan kubbeli bir katedralin süslediği meydan.|Avrupa|9,9,9
+Galata Kulesi|İstanbul'un orta çağ kulesi.|Haliç'e bakan, konik çatılı taş kule.|Avrupa|8,8,8
+
+@concert_lineup|Konser Kadronu Kur|Gezi ve Diğer|stage|Hayalindeki festival için beş sanatçılık sahne kadrosunu kur.|stage|Sanatçılar kariyerlerinin zirvesindeki sahne performanslarına göre değerlendirilir; müzik zevki kişiseldir.
+!stage|Sahne performansı|0.35|Canlı şovun gücü.
+!hits|Hit şarkılar|0.25|Herkesin bildiği şarkılar.
+!crowd|Kalabalığı coşturma|0.15|Seyirciyle bağ.
+!*balance|Tür çeşitliliği|0.25|Farklı müzik türleri.
+Queen (Freddie Mercury)|Efsane rock grubu.|Bir hayır konserinde tarihe geçen performansıyla bilinen İngiliz rock grubu.|Rock|10,10,10
+Michael Jackson|Pop'un kralı.|Ay yürüyüşü dans hareketiyle ünlenen "Pop'un Kralı".|Pop|10,10,10
+Beyoncé|Pop ve R&B yıldızı.|Güçlü vokali ve sahne şovlarıyla bilinen bir pop kraliçesi.|Pop|10,9,9
+Taylor Swift|Rekor kıran pop yıldızı.|Dönemlere ayrılmış dev bir turneyle rekor kıran şarkıcı.|Pop|9,10,9
+Tarkan|Türk pop'un megastarı.|"Şımarık" ile dünya listelerine girmiş Türk şarkıcı.|Pop|9,10,10
+Sezen Aksu|"Minik Serçe".|Türk pop müziğine yüzlerce şarkı kazandırmış söz yazarı ve şarkıcı.|Pop|8,10,9
+Barış Manço|Anadolu rock efsanesi.|Uzun saçları ve yüzükleriyle bilinen, çocuklara da program yapmış şarkıcı.|Rock|8,9,9
+Coldplay|Stadyum rock grubu.|Konserlerinde seyircilere ışıklı bileklikler dağıtan İngiliz grup.|Rock|9,9,10
+The Beatles|Liverpool'un efsanesi.|Dört kişilik, tarihin en etkili grubu kabul edilen İngiliz grup.|Rock|9,10,9
+Metallica|Metal devi.|Ağır gitar riffleriyle bilinen Amerikan metal grubu.|Metal|9,8,9
+AC/DC|Hard rock efsanesi.|Okul üniforması giyen gitaristiyle ünlü Avustralya grubu.|Rock|9,8,9
+Eminem|Rap efsanesi.|Hızlı kafiyeleriyle bilinen Detroitli rapçi.|Rap|9,9,8
+Ezhel|Türk rap'in yıldızı.|Türk rap sahnesinin genç ve popüler isimlerinden.|Rap|7,8,8
+Ed Sheeran|Gitarlı pop yıldızı.|Tek başına loop pedalıyla stadyum dolduran şarkıcı.|Pop|8,9,8
+Daft Punk|Kasklı elektronik ikili.|Robot kaskları takan Fransız elektronik müzik ikilisi.|Elektronik|9,9,9
+Bruno Mars|Funk ve pop showman.|Retro dans şovlarıyla bilinen enerjik şarkıcı.|Pop|9,9,9
+Adele|Güçlü vokal.|Duygusal baladlarıyla rekor satış yapan İngiliz şarkıcı.|Pop|8,9,7
+Manga|Türk rock grubu.|Eurovision'da ikinci olmuş Türk rock grubu.|Rock|7,7,8
+Duman|Türk rock grubu.|Kaan Tangöze'nin vokalliğini yaptığı Türk rock grubu.|Rock|8,8,9
+Müslüm Gürses|Arabesk efsanesi.|"Müslüm Baba" diye anılan arabesk şarkıcısı.|Arabesk|7,9,9
+Rammstein|Alman sanayi metal grubu.|Sahnede alev gösterileriyle bilinen Alman grup.|Metal|10,7,9
+BTS|K-pop fenomeni.|Dünya çapında hayran kitlesine sahip Güney Koreli grup.|Pop|9,9,10
+Shakira|Latin pop yıldızı.|"Kalçalar yalan söylemez" sözüyle ünlü Kolombiyalı şarkıcı.|Pop|9,9,9
+
+@profession_team|Mesleklerden Ekip Kur|Gezi ve Diğer|team|Bir yeni girişimi başarıya taşıyacak beş meslekten ekip kur.|impact|Senaryo: Sıfırdan bir teknoloji girişimi kurup ilk yılda büyütmek. Meslekler genel profiller olarak değerlendirilir.
+!impact|Girişime katkı|0.35|Ürün ve büyümeye katkı.
+!versatility|Çok yönlülük|0.25|Farklı işlere uyum.
+!team|Takım ruhu|0.15|Ekip içi uyum.
+!*balance|Ekip dengesi|0.25|Teknik, iş ve yaratıcı denge.
+Yazılım mühendisi|Ürünü geliştirir.|Kodu yazıp ürünü çalışır hâle getiren uzman.|Teknik|10,7,6
+Tasarımcı|Kullanıcı deneyimini kurar.|Ekranları ve markayı güzelleştiren yaratıcı biri.|Yaratıcı|8,6,7
+Pazarlamacı|Müşteriye ulaşır.|Ürünü doğru kitleyle buluşturan uzman.|İş|8,6,7
+Satış uzmanı|Gelir getirir.|Müşteriyi ikna edip anlaşma imzalatan biri.|İş|8,5,6
+Muhasebeci|Finansı düzenler.|Gelir-gideri ve vergiyi takip eden uzman.|İş|6,4,6
+Avukat|Sözleşme ve hukuk.|Şirketi hukuki risklerden koruyan uzman.|İş|6,4,5
+Veri bilimci|Veriden içgörü çıkarır.|Sayılardan anlamlı sonuçlar üreten analist.|Teknik|8,6,6
+Ürün yöneticisi|Yol haritasını çizer.|Neyin, ne zaman yapılacağına karar veren köprü.|İş|9,8,8
+İnsan kaynakları uzmanı|Doğru kişileri bulur.|Ekibe yetenekli insanlar katan uzman.|İş|5,5,9
+Psikolog|Ekip moralini korur.|Stres altındaki ekibin iyi oluşunu destekleyen uzman.|Destek|4,5,10
+Metin yazarı|İkna edici metinler.|Reklam ve web sitesi yazılarını kaleme alan kişi.|Yaratıcı|6,6,6
+Video prodüktörü|Tanıtım videoları.|Ürünü anlatan kısa filmler çeken yaratıcı.|Yaratıcı|6,6,6
+Siber güvenlik uzmanı|Sistemleri korur.|Saldırılara karşı sistemleri güvende tutan uzman.|Teknik|7,5,5
+Müşteri temsilcisi|Kullanıcıyı dinler.|Kullanıcıların sorunlarını çözen sabırlı kişi.|Destek|6,6,8
+Elektronik mühendisi|Donanım geliştirir.|Devre ve cihaz tasarlayan mühendis.|Teknik|7,6,6
+Yatırım uzmanı|Finansman bulur.|Girişime yatırımcı ve sermaye bulan kişi.|İş|8,5,6
+Sosyal medya yöneticisi|Topluluk kurar.|Markanın internetteki sesi olan kişi.|Yaratıcı|7,6,7
+Aşçı|Ekibi besler.|Ofiste herkesi mutlu eden yemekleri yapan kişi.|Destek|2,5,9
+Proje yöneticisi|Takvimi yönetir.|İşlerin zamanında bitmesini sağlayan düzenli biri.|İş|7,7,8
+Yapay zekâ mühendisi|Akıllı sistemler.|Makine öğrenimi modelleri geliştiren uzman.|Teknik|9,6,6
+Öğretmen|Eğitim içerikleri.|Karmaşık şeyleri basitçe anlatan kişi.|Destek|5,7,8
+Lojistik uzmanı|Tedarik ve teslimat.|Ürünlerin zamanında ulaşmasını sağlayan uzman.|İş|6,5,6
+
+@inventions|Dünyayı Değiştiren İcatlar|Gezi ve Diğer|board|Issız bir medeniyeti yeniden kurmak için beş icat seç.|impact|Senaryo: Sıfırdan bir topluluğu yeniden kurmak. İcatlar insanlık tarihine etkileri ve yeniden üretilebilirliklerine göre değerlendirilir.
+!impact|Tarihsel etki|0.35|İnsanlığa etkisi.
+!daily|Günlük fayda|0.25|Topluluğun hemen kullanabilmesi.
+!foundation|Temel olma|0.15|Başka icatlara zemin hazırlaması.
+!*balance|Alan çeşitliliği|0.25|Farklı alanlardan icatlar.
+Tekerlek|Taşımacılığın temeli.|Yuvarlak hâliyle taşımacılığı değiştiren kadim icat.|Ulaşım|10,9,10
+Ateşi kontrol etme|Pişirme ve ısınma.|İnsanlığın ilk büyük adımlarından; ısı ve ışık kaynağı.|Enerji|10,10,10
+Yazı|Bilgiyi kaydetme.|Konuşulanı kalıcı işaretlere dönüştüren icat.|İletişim|10,8,10
+Matbaa|Kitapların çoğaltılması.|Hareketli harflerle bilginin yayılmasını hızlandıran icat.|İletişim|10,7,9
+Elektrik|Modern dünyanın enerjisi.|Lambalardan bilgisayarlara her şeyi çalıştıran enerji.|Enerji|10,10,10
+Penisilin|İlk antibiyotik.|Küf mantarından keşfedilen ve milyonlarca hayat kurtaran ilaç.|Sağlık|10,9,7
+Aşı|Salgınlara karşı koruma.|Bağışıklık sistemini önceden eğiten tıbbi buluş.|Sağlık|10,8,8
+İnternet|Küresel ağ.|Dünyadaki bilgisayarları birbirine bağlayan ağ.|İletişim|10,9,8
+Telefon|Uzaktan konuşma.|Sesi kablolarla uzaklara ileten icat.|İletişim|9,9,7
+Buhar makinesi|Sanayi devrimi.|Isıyı harekete çeviren, fabrikaları başlatan makine.|Enerji|10,6,9
+Pusula|Yön bulma.|Mıknatıslı iğnesiyle kuzeyi gösteren alet.|Ulaşım|8,8,6
+Saban ve tarım aletleri|Tarım devrimi.|Toprağı işleyerek yerleşik hayatı başlatan aletler.|Tarım|10,10,9
+Ampul|Geceyi aydınlatmak.|Elektrikle ışık veren cam küre.|Enerji|8,9,5
+Mikroskop|Görünmeyeni görmek.|Küçük canlıları ve hücreleri gösteren alet.|Bilim|9,5,8
+Teleskop|Gökyüzünü keşif.|Uzaktaki gök cisimlerini yakına getiren alet.|Bilim|8,3,7
+Uçak|Gökyüzünde ulaşım.|İnsanı havada taşıyan motorlu araç.|Ulaşım|9,6,6
+Bilgisayar|Hesaplama makinesi.|Hesapları ve bilgiyi işleyen elektronik cihaz.|Bilim|10,8,9
+Buzdolabı|Yiyecek saklama.|Soğutarak yiyecekleri bozulmaktan koruyan cihaz.|Günlük|8,10,4
+Cam|Pencere ve mercek.|Kumdan üretilen saydam malzeme.|Malzeme|8,8,8
+Beton|Dayanıklı yapılar.|Kum, çakıl ve çimentoyla sağlam yapılar kuran malzeme.|Malzeme|8,8,7
+Kâğıt|Yazı malzemesi.|Bitki liflerinden üretilen ince yaprak.|İletişim|8,8,7
+Su kanalları ve kanalizasyon|Temiz su ve hijyen.|Şehirlere temiz su getirip atığı uzaklaştıran sistem.|Sağlık|10,10,7
+
+@dream_five|Hayalindeki Beş Şey|Gezi ve Diğer|house|Bir yıl boyunca sahip olmak istediğin beş şeyi seç.|happiness|Değerlendirme: Bir yıl boyunca mutluluğa katkı. Puanlar genel beğeni tahminidir; mutluluk kişiseldir.
+!happiness|Mutluluk|0.35|Günlük mutluluğa katkı.
+!experience|Deneyim|0.25|Unutulmaz anılar.
+!practical|Kullanışlılık|0.15|Hayatı kolaylaştırma.
+!*balance|Hayat dengesi|0.25|Farklı alanlara katkı.
+Dünya turu bileti|Bir yıl içinde 10 ülke.|Pasaportunu damgalarla dolduracak bir yolculuk.|Deneyim|9,10,3
+Sahil evi|Denize sıfır ev.|Her sabah dalga sesiyle uyanacağın bir ev.|Ev|9,7,6
+Hayalindeki araba|Garajında rüya otomobil.|Direksiyonuna geçince gülümsetecek bir araç.|Eşya|7,6,7
+Bir yıl izin|Çalışmadan bir yıl.|Takvimi tamamen senin olan bir yıl.|Zaman|9,8,5
+Köpek dostu|Sadık bir arkadaş.|Kapıda seni kuyruk sallayarak karşılayan bir dost.|Dost|10,7,4
+Kişisel şef|Her gün sağlıklı yemek.|Mutfağında her gün sana özel yemek yapan biri.|Hizmet|8,6,9
+Konser biletleri (yıl boyu)|Sınırsız konser.|Sevdiğin her sanatçıyı canlı izleme hakkı.|Deneyim|8,9,2
+Yeni bir yetenek|Bir enstrümanı ustaca çalma.|Bir yılda ustalaşacağın yeni bir beceri.|Gelişim|8,7,5
+Aile ve arkadaş tatili|Sevdiklerinle bir hafta.|Sevdiğin herkesin bir arada olduğu bir tatil.|Deneyim|10,9,3
+Ev kütüphanesi|Binlerce kitap.|Duvarları kitaplarla kaplı bir oda.|Ev|7,6,5
+Kişisel antrenör|Formda bir yıl.|Seni her hafta motive eden bir koç.|Sağlık|7,5,8
+Sınırsız uçuş kartı|Hafta sonları başka şehirler.|Bir yıl boyunca istediğin yere uçma hakkı.|Deneyim|8,9,6
+Ev sineması|Evde sinema keyfi.|Dev perdeli, rahat koltuklu bir oda.|Ev|7,6,5
+Bahçeli dağ evi|Doğa içinde kaçamak.|Ormanın içinde, şömineli bir kulübe.|Ev|8,7,4
+Gönüllülük projesi|Anlamlı bir iş.|Başkalarının hayatına dokunacağın bir proje.|Gelişim|8,8,3
+Tekne|Kendi teknen.|Koylara demir atabileceğin, sana ait küçük bir deniz aracı.|Eşya|8,8,3
+Kurs ve eğitim bursu|İstediğin eğitime katılma.|Merak ettiğin her alanda eğitim imkânı.|Gelişim|7,6,7
+Uzay yolculuğu bileti|Dünyayı yukarıdan görmek.|Atmosferin dışına kısa bir yolculuk.|Deneyim|8,10,1
+Evde temizlik hizmeti|Temiz ev, boş vakit.|Haftada birkaç kez evini toplayan yardımcı.|Hizmet|7,3,9
+Tam teknoloji seti|En yeni cihazlar.|Telefon, bilgisayar ve tabletin en yenileri.|Eşya|6,5,8
+Masaj ve spa üyeliği|Haftalık rahatlama.|Her hafta stresini alan bir bakım.|Sağlık|8,5,6
+Bahçe ve sebzelik|Kendi yetiştirdiğin sebzeler.|Toprağa dokunup ürün alabileceğin bir alan.|Ev|7,6,5

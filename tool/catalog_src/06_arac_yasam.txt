@@ -1,0 +1,167 @@
+@dream_garage|Rüya Garajı|Araçlar ve Yaşam|garage|Rüyalarındaki beş araçlık garajı kur.|performance|Araçlar fabrika çıkışı standart sürümlerine göre değerlendirilir. Amaç: Hem pistte hem günlük hayatta etkileyici bir garaj.
+!performance|Performans|0.35|Hız, hızlanma ve yol tutuş.
+!comfort|Konfor ve kullanım|0.2|Günlük kullanılabilirlik.
+!style|Tasarım|0.2|Görünüm ve karizma.
+!*balance|Garaj çeşitliliği|0.25|Farklı araç tiplerinin bir arada olması.
+Bugatti Chiron|Rekor hızlı hiper otomobil.|Sekiz litrelik W16 motoruyla hız rekorları kırmış bir hiper otomobil.|Hiper|10,5,9
+Ferrari SF90 Stradale|Hibrit İtalyan süper otomobil.|Kırmızı renkle özdeşleşmiş bir İtalyan markasının hibrit modeli.|Süper|10,5,9
+Lamborghini Revuelto|V12 hibrit İtalyan süper otomobil.|Boğa logolu bir markanın makas kapılı amiral gemisi.|Süper|10,4,10
+Porsche 911 Turbo S|Günlük kullanılabilir spor otomobil.|Kurbağa gözlü farlarıyla bilinen, arkadan motorlu efsane spor otomobil.|Spor|9,7,9
+McLaren 720S|İngiliz süper otomobil.|Formula 1 kökenli bir İngiliz markasının kelebek kapılı modeli.|Süper|10,5,9
+Rolls-Royce Phantom|Ultra lüks sedan.|Kapılarının içinde şemsiye saklanan ultra lüks bir sedan.|Lüks|5,10,9
+Mercedes-AMG G 63|İkonik lüks arazi aracı.|Kutu gibi tasarımıyla ünlü, askerî kökenli lüks bir arazi aracı.|SUV|7,8,9
+Range Rover|Lüks arazi aracı.|Asfaltta da arazide de rahat lüks bir İngiliz arazi aracı.|SUV|6,9,8
+Tesla Model S Plaid|Çok hızlı elektrikli sedan.|Sessiz ama çok hızlı hızlanan elektrikli bir sedan.|Elektrikli|9,8,7
+Toyota Land Cruiser|Dayanıklı arazi aracı.|Dünyanın en zorlu yollarında kullanılan, dayanıklılığıyla ünlü arazi aracı.|SUV|5,7,6
+Ford Mustang GT|Amerikan kas otomobili.|At logolu, V8 motorlu bir Amerikan klasiği.|Kas|7,6,8
+Chevrolet Corvette Z06|Amerikan süper otomobili.|Ortadan motorlu yeni nesil bir Amerikan spor otomobili.|Spor|9,6,8
+Audi R8|Alman süper otomobil.|Halka logolu bir markanın V10 motorlu spor otomobili.|Süper|9,6,8
+BMW M3|Spor sedan.|Dört kapılı ama pistte çok iddialı bir Alman sedanı.|Spor|8,8,7
+Toyota GR Supra|Japon spor otomobil.|Japon spor otomobil kültürünün sembol modellerinden birinin yeni nesli.|Spor|8,6,8
+Nissan GT-R|"Godzilla" lakaplı Japon spor otomobil.|Dört çeker sistemiyle hızlanması güçlü bir Japon spor otomobili.|Spor|9,6,8
+Volkswagen Golf GTI|Sıcak hatchback.|Günlük kullanımda pratik, sportif bir kompakt otomobil.|Kompakt|6,8,6
+Mazda MX-5|Hafif üstü açık roadster.|Hafifliğiyle sürüş keyfi sunan küçük bir üstü açık.|Spor|6,6,8
+Porsche Taycan|Elektrikli spor sedan.|Bir Alman spor markasının ilk elektrikli modeli.|Elektrikli|9,8,8
+Togg T10X|Türk elektrikli SUV.|Türkiye'de üretilen elektrikli bir SUV.|Elektrikli|6,8,7
+Aston Martin DB12|İngiliz grand tourer.|Bir gizli ajanın filmlerde kullandığı markanın modern GT'si.|GT|9,8,10
+Jeep Wrangler Rubicon|Arazi canavarı.|Kapıları sökülebilen, kayalıklarda tırmanan arazi aracı.|SUV|5,5,7
+
+@classic_cars|Klasik Otomobiller|Araçlar ve Yaşam|garage|Koleksiyonerleri kıskandıracak beş klasik otomobil topla.|icon|Otomobiller üretildikleri dönemin koşulları ve bugünkü koleksiyon değerine göre değerlendirilir.
+!icon|İkonik değer|0.35|Tarihteki yeri ve ünü.
+!design|Tasarım|0.25|Dönemine göre tasarım.
+!drive|Sürüş keyfi|0.15|Dönemine göre performans ve sürüş.
+!*balance|Koleksiyon çeşitliliği|0.25|Farklı ülke ve dönemlerden araçlar.
+Ford Model T|Otomobili halka ulaştıran model.|Seri üretim bandında üretilen ilk efsane otomobil.|ABD|10,5,3
+Volkswagen Beetle|"Vosvos".|Kaplumbağaya benzetilen, dünyanın en çok üretilen otomobillerinden biri.|Almanya|10,7,4
+Mini Cooper (klasik)|Küçük İngiliz efsanesi.|Ralli zaferleri kazanmış küçük bir İngiliz otomobili.|İngiltere|9,8,7
+Jaguar E-Type|"En güzel otomobil".|Uzun kaputu ve zarif hatlarıyla ünlü bir İngiliz spor otomobili.|İngiltere|9,10,8
+Mercedes-Benz 300 SL|Martı kanadı kapılı efsane.|Kapıları yukarı açılan 1950'lerin Alman spor otomobili.|Almanya|10,10,8
+Ferrari 250 GTO|En değerli klasiklerden.|Müzayedelerde rekor fiyatlara satılmış İtalyan yarış otomobili.|İtalya|10,10,10
+Porsche 911 (1964)|Uzun ömürlü efsanenin ilki.|Altmış yılı aşkın üretilen bir serinin ilk modeli.|Almanya|9,9,8
+Chevrolet Bel Air (1957)|Amerikan 50'ler klasiği.|Kuyruk kanatlarıyla 1950'lerin Amerika'sını simgeleyen otomobil.|ABD|8,9,5
+Ford Mustang (1965)|İlk "pony car".|Bir otomobil sınıfına adını veren Amerikan spor otomobili.|ABD|9,8,7
+Cadillac Eldorado (1959)|Dev kuyruk kanatlı lüks.|Sivri kuyruk kanatlarıyla ünlü Amerikan lüks otomobili.|ABD|8,9,4
+Citroën DS|"Tanrıça" lakaplı Fransız sedan.|Hidropnömatik süspansiyonuyla zamanının çok ötesinde Fransız sedan.|Fransa|9,10,6
+Fiat 500 (1957)|Küçük İtalyan şehir otomobili.|İtalyan şehirlerinin dar sokaklarına uygun minik otomobil.|İtalya|9,8,3
+Lamborghini Miura|İlk ortadan motorlu süper otomobil.|"Süper otomobil" kavramını başlattığı kabul edilen İtalyan.|İtalya|10,10,9
+Aston Martin DB5|Gizli ajanın otomobili.|Bir casus filminin ikonik aracı olan İngiliz GT.|İngiltere|10,9,7
+Anadol|İlk seri üretim Türk otomobili.|Gövdesi fiberglastan yapılan ilk seri üretim Türk otomobili.|Türkiye|8,5,3
+Devrim|İlk yerli Türk otomobili prototipi.|1961'de üretilen ve hikâyesi filme de konu olan yerli prototip.|Türkiye|8,5,2
+Tofaş Murat 131 "Şahin"|Türkiye'nin sevilen sedanı.|Türk yollarında yıllarca "Şahin" adıyla dolaşmış bir sedan.|Türkiye|7,4,3
+Shelby Cobra|Hafif gövdeli V8 canavarı.|Bir İngiliz gövdesine Amerikan V8 motoru takılarak doğan otomobil.|ABD|9,8,9
+Toyota 2000GT|Japonya'nın ilk süper otomobili.|1960'larda Japon otomobil sanayisinin gücünü gösteren zarif spor otomobil.|Japonya|9,9,7
+Lancia Stratos|Ralli efsanesi.|Kama biçimli tasarımıyla ralli şampiyonlukları kazanmış İtalyan.|İtalya|9,9,8
+DeLorean DMC-12|Paslanmaz çelik gövdeli.|Bir zaman yolculuğu filminde zaman makinesine dönüşen otomobil.|ABD|9,9,3
+Land Rover Series I|İlk arazi efsanelerinden.|Savaş sonrası çiftçiler için üretilen sade bir İngiliz arazi aracı.|İngiltere|8,6,4
+
+@all_terrain|Her Yola Uygun Araçlar|Araçlar ve Yaşam|garage|Kara, deniz, hava ve zorlu arazide işini görecek beş araçlık filo kur.|versatility|Senaryo: Bir keşif ekibi; çöl, kar, deniz ve dağ içeren bir rotayı tamamlayacak.
+!versatility|Çok yönlülük|0.3|Farklı koşullarda kullanılabilme.
+!capability|Arazi kabiliyeti|0.3|Zor koşullardaki performans.
+!practical|Pratiklik|0.15|Bakım, yakıt ve kullanım kolaylığı.
+!*balance|Filo dengesi|0.25|Farklı ortamlar için araçlar.
+Toyota Land Cruiser|Dayanıklı arazi aracı.|Zorlu coğrafyalarda dayanıklılığıyla ünlü arazi aracı.|Kara|8,9,8
+Jeep Wrangler|Arazi tırmanıcısı.|Kayalık parkurlarda tırmanabilen kısa şasili arazi aracı.|Kara|7,9,7
+Unimog|Çok amaçlı Alman kamyoneti.|Çiftçilikten itfaiyeye kadar kullanılan çok amaçlı bir araç.|Kara|9,10,6
+Kar motosikleti|Karda hızlı ulaşım.|Paletleri ve kayaklarıyla karda giden bir araç.|Kar|5,9,7
+Paletli kar aracı|Kutup ekspedisyonlarının aracı.|Kutup araştırmalarında kullanılan paletli bir araç.|Kar|6,10,4
+Hovercraft|Hava yastıklı araç.|Hem suda hem karada hava yastığı üstünde kayan bir araç.|Su|9,8,4
+Amfibi araç|Hem karada hem suda.|Tekerlekleriyle karadan suya girebilen bir araç.|Su|9,7,5
+Sürat teknesi|Hızlı deniz ulaşımı.|Dalgaların üstünde hızla giden bir tekne.|Su|4,6,7
+Yelkenli|Rüzgârla seyir.|Yakıtsız, rüzgârla yol alan bir tekne.|Su|4,6,8
+Helikopter|Her yere iniş.|Dikey kalkış ve inişle her yere ulaşan hava aracı.|Hava|9,9,4
+Hafif deniz uçağı|Suya inebilen uçak.|Göllere ve denize inebilen küçük bir uçak.|Hava|8,7,4
+Arazi motosikleti|Dar patikalarda çevik.|Dağ patikalarında çevik hareket eden iki tekerlekli araç.|Kara|6,8,9
+ATV (dört tekerli motosiklet)|Kum ve çamurda eğlenceli.|Kum tepelerinde ve çamurda dolaşan dört tekerli araç.|Kara|6,8,8
+Elektrikli dağ bisikleti|Sessiz ve hafif.|Pedal destekli, dağ yollarına uygun bir bisiklet.|Kara|5,6,9
+Kamp karavanı (4x4)|Yolda ev konforu.|İçinde yatağı ve mutfağı olan arazi kabiliyetli bir ev.|Kara|7,6,6
+Denizaltı (mini)|Su altı keşfi.|Okyanusun derinliklerine inebilen küçük bir araç.|Su|4,8,2
+Sıcak hava balonu|Gökyüzünden manzara.|Rüzgârla süzülen, sepetli bir hava aracı.|Hava|3,4,4
+Kızak ve köpek takımı|Kutup geleneği.|Köpeklerin çektiği, karda kayan geleneksel araç.|Kar|4,8,5
+Deve kervanı|Çölün gemisi.|Çölde günlerce yol alabilen hayvanlar.|Kara|4,8,6
+Kano|Nehirlerde hafif ulaşım.|Kürekle sürülen, nehirlerde hafif bir tekne.|Su|4,5,9
+Monster truck|Dev tekerlekli kamyonet.|Dev tekerlekleriyle arabaların üstünden geçebilen gösteri aracı.|Kara|5,7,3
+Pickup (çift kabin)|Yük ve yolcu bir arada.|Arkasında açık kasası olan, yük taşıyabilen bir araç.|Kara|7,7,8
+
+@dream_house|Hayalindeki Ev|Araçlar ve Yaşam|house|Hayalindeki evin olmazsa olmaz beş özelliğini seç.|comfort|Değerlendirme: Bir ailenin her gün yaşayacağı ev. Bütçe sınırsız değil; beş özellik birbirini tamamlamalı.
+!comfort|Konfor|0.3|Günlük yaşam keyfi.
+!practical|Kullanışlılık|0.25|Sık kullanım ve işlev.
+!wow|Etkileyicilik|0.2|"Vay be" dedirtme.
+!*balance|Ev dengesi|0.25|Farklı ihtiyaçlara hitap.
+Bahçe|Yeşillik ve açık hava.|Çiçekleri ve ağaçlarıyla evin dış yaşam alanı.|Dış|8,8,6
+Havuz|Yüzme keyfi.|Yazın serinlemek için evin yanında su dolu bir alan.|Dış|8,5,9
+Sinema odası|Evde film keyfi.|Büyük perdesi ve rahat koltuklarıyla bir oda.|Eğlence|8,5,9
+Deniz manzarası|Her sabah mavi.|Pencereden ufka kadar uzanan mavilik.|Konum|9,4,10
+Geniş mutfak|Aile sofrasının kalbi.|Adası ve geniş tezgâhı olan bir pişirme alanı.|İç|8,9,6
+Ev ofisi|Sessiz çalışma alanı.|Kapısı kapanan, masası ve kitaplığı olan bir oda.|İç|6,9,4
+Spor salonu|Evde antrenman.|Aletleri ve aynası olan bir egzersiz odası.|Sağlık|6,7,6
+Sauna ve hamam|Rahatlama.|Buhar ve sıcaklıkla dinlenilen bir köşe.|Sağlık|8,4,7
+Şömine|Kış akşamları sıcaklık.|Çıtırtısıyla salona sıcaklık veren bir ocak.|İç|8,4,7
+Çatı terası|Gün batımı ve gökyüzü.|Evin tepesinde oturma alanı olan açık bir teras.|Dış|8,6,8
+Akıllı ev sistemi|Her şey tek dokunuşla.|Işıkları ve ısıyı sesle yöneten bir sistem.|Teknoloji|7,8,7
+Güneş panelleri|Kendi enerjin.|Çatıda elektrik üreten paneller.|Teknoloji|5,8,5
+Giyinme odası|Düzenli dolap.|Raflarıyla geniş bir kıyafet odası.|İç|7,7,6
+Oyun odası|Eğlence köşesi.|Bilardo ve oyun konsollarının olduğu bir oda.|Eğlence|7,4,7
+Kütüphane|Kitap tutkunlarına.|Tavana kadar raflarla kaplı bir okuma odası.|İç|7,5,7
+Kış bahçesi|Camla çevrili yeşil alan.|Dört mevsim bitki yetiştirilen cam bir oda.|Dış|7,5,8
+Misafir dairesi|Ayrı misafir bölümü.|Misafirlerin rahat edeceği ayrı bir bölüm.|İç|6,7,5
+Garaj ve atölye|Araç ve hobi alanı.|Arabaların ve el aletlerinin yeri.|Pratik|5,8,5
+Sebze bahçesi|Kendi domatesin.|Taze sebze yetiştirilen küçük tarlalar.|Dış|6,7,5
+Jakuzi|Köpüklü dinlenme.|Sıcak suyla masaj yapan küvet.|Sağlık|8,3,7
+Asansör|Katlar arası kolaylık.|Katlar arasında taşıyan küçük bir kabin.|Pratik|6,7,6
+Orman manzarası|Doğanın içinde.|Pencereden yeşil ağaçların görüldüğü bir konum.|Konum|8,4,8
+
+@game_room|Oyun Odası Kur|Araçlar ve Yaşam|gameroom|Arkadaşlarınla en eğlenceli zamanı geçireceğin beş parçalık oyun odasını kur.|fun|Değerlendirme: 4-6 kişilik arkadaş grubuyla hafta sonu eğlencesi.
+!fun|Eğlence|0.35|Ne kadar eğlenceli.
+!social|Birlikte oynama|0.25|Kalabalık oynamaya uygunluk.
+!comfort|Konfor|0.15|Rahatlık ve atmosfer.
+!*balance|Çeşitlilik|0.25|Farklı eğlence türleri.
+PlayStation 5|Sony'nin oyun konsolu.|Japon bir teknoloji devinin beyaz tasarımlı oyun konsolu.|Konsol|9,7,6
+Nintendo Switch|Taşınabilir konsol.|Hem televizyona bağlanan hem elde oynanabilen bir konsol.|Konsol|8,9,6
+Xbox Series X|Microsoft'un oyun konsolu.|Siyah kule biçimli bir oyun konsolu.|Konsol|9,7,6
+Oyun bilgisayarı|Güçlü masaüstü PC.|Renkli ışıklı kasasıyla yüksek performanslı bir bilgisayar.|Konsol|9,4,6
+VR gözlüğü|Sanal gerçeklik.|Takınca başka dünyalara götüren bir başlık.|Konsol|9,3,5
+Bilardo masası|Klasik oyun.|Yeşil çuhalı, istekayla oynanan masa.|Masa|8,8,6
+Langırt|Masa futbolu.|Çubukları çevirerek oynanan masa futbolu.|Masa|8,9,4
+Masa tenisi|Hızlı refleks oyunu.|Raketlerle oynanan masa oyunu.|Masa|8,8,4
+Dart tahtası|İsabet oyunu.|Duvara asılan, ok atılan hedef tahtası.|Masa|6,7,3
+Kutu oyunu koleksiyonu|Strateji ve parti oyunları.|Rafta dizili, karton kutulu oyunlar.|Masa|8,10,5
+Retro arcade makinesi|Eski salon oyunları.|Joystick ve tuşlu, eski usul oyun dolabı.|Konsol|8,6,6
+Projeksiyon ve dev perde|Büyük ekran.|Duvara dev görüntü yansıtan cihaz.|Konfor|7,8,8
+Puf ve oyun koltukları|Rahat oturma.|İçine gömülerek oturulan rahat koltuklar.|Konfor|4,6,10
+Ses sistemi|Sürükleyici ses.|Odayı saran hoparlörler.|Konfor|6,6,8
+Karaoke seti|Şarkı söyleme.|Mikrofon ve ekranla şarkı söyleme düzeneği.|Parti|8,9,4
+Atari direksiyonu ve koltuk|Yarış simülatörü.|Pedallı direksiyonla yarış oyunu deneyimi.|Konsol|8,4,7
+Mini buzdolabı ve atıştırmalık köşesi|İkram alanı.|İçecek ve atıştırmalıklarla dolu küçük bir köşe.|Konfor|4,7,8
+Satranç takımı|Zekâ oyunu.|Siyah-beyaz karelerde oynanan klasik strateji oyunu.|Masa|6,4,5
+Air hockey masası|Hava hokeyi.|Hava üfleyen masada diskle oynanan oyun.|Masa|8,7,3
+Dans platformu|Ritim oyunu.|Ayaklarla oyna, ritme uy.|Parti|7,7,3
+Neon ışıklandırma|Atmosfer.|Odayı renkli ışıklarla süsleyen şeritler.|Konfor|3,3,8
+Kart oyunları masası|Okey ve kart keyfi.|Yeşil örtülü, istaka ve kart oyunlarına uygun masa.|Masa|7,9,5
+
+@tech_basket|Teknoloji Sepeti|Araçlar ve Yaşam|house|Hayatını en çok kolaylaştıracak beş teknolojik ürünü sepete ekle.|usefulness|Değerlendirme: Bir yıl boyunca günlük hayatta en çok fayda sağlayan sepet. Ürün kategorileri genel sınıflar olarak değerlendirilir.
+!usefulness|Kullanışlılık|0.35|Günlük fayda.
+!fun|Keyif|0.2|Kullanma keyfi.
+!value|Değer|0.2|Fiyatına göre katkı.
+!*balance|Sepet çeşitliliği|0.25|Farklı ihtiyaçlara hitap.
+Akıllı telefon|Cepteki bilgisayar.|İletişim, fotoğraf ve internet için cebindeki cihaz.|Mobil|10,8,8
+Dizüstü bilgisayar|Taşınabilir çalışma.|Katlanıp çantaya giren bir bilgisayar.|Bilgisayar|9,7,7
+Tablet|Okuma ve izleme.|Dokunmatik büyük ekranlı taşınabilir cihaz.|Mobil|7,8,6
+Akıllı saat|Bilekte sağlık takibi.|Nabız ve adımları ölçen bilek cihazı.|Giyilebilir|7,7,6
+Gürültü engelleyici kulaklık|Sessizlik ve müzik.|Dış sesleri kesen kablosuz kulaklık.|Ses|8,9,7
+Robot süpürge|Otomatik temizlik.|Evde kendi kendine dolaşıp yerleri temizleyen cihaz.|Ev|9,6,7
+Kahve makinesi|Her sabah taze kahve.|Tek tuşla kahve hazırlayan mutfak cihazı.|Ev|8,8,7
+Hava fritözü|Az yağlı pişirme.|Sıcak havayla yemekleri çıtır yapan mutfak cihazı.|Ev|8,7,9
+E-kitap okuyucu|Binlerce kitap cebinde.|Kâğıt gibi görünen ekranıyla kitap okuma cihazı.|Mobil|7,7,8
+Oyun konsolu|Eğlence.|Televizyona bağlanan oyun cihazı.|Eğlence|5,10,6
+Akıllı televizyon|İnternetli büyük ekran.|Uygulamaları çalıştıran büyük ekran.|Eğlence|7,9,6
+Taşınabilir şarj cihazı|Yolda enerji.|Telefonu dışarıda şarj eden küçük batarya.|Mobil|8,3,9
+Akıllı hoparlör|Sesli asistan.|Sesle müzik açan ve soruları yanıtlayan hoparlör.|Ses|6,7,7
+Elektrikli scooter|Kısa mesafe ulaşım.|Şehirde ayakta sürülen elektrikli araç.|Ulaşım|7,8,6
+Drone|Havadan fotoğraf.|Uzaktan kumandayla uçan kameralı cihaz.|Eğlence|4,9,4
+Aksiyon kamerası|Macera kayıtları.|Kaska takılabilen dayanıklı küçük kamera.|Kamera|5,8,5
+Aynasız fotoğraf makinesi|Profesyonel fotoğraf.|Değiştirilebilir lensli fotoğraf makinesi.|Kamera|6,8,5
+Akıllı ev güvenlik kamerası|Evi uzaktan izleme.|Telefona bildirim gönderen ev kamerası.|Ev|7,4,7
+Bulaşık makinesi|Zaman kazandırır.|Bulaşıkları yıkayan mutfak cihazı.|Ev|9,4,8
+3D yazıcı|Kendi parçanı üret.|Plastikten nesne basan cihaz.|Hobi|5,8,5
+Mekanik klavye|Keyifli yazım.|Tuş sesleriyle yazmayı keyifli hâle getiren klavye.|Bilgisayar|6,7,6
+Akıllı tartı|Vücut ölçümü.|Kilo ve vücut oranlarını telefona aktaran tartı.|Giyilebilir|5,4,6
