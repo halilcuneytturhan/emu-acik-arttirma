@@ -15,6 +15,8 @@ import io
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -93,10 +95,19 @@ QUERIES = {
 
 def api(params):
     params.update(format="json", formatversion="2")
-    req = urllib.request.Request(API + "?" + urllib.parse.urlencode(params),
-                                 headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    return json.loads(download(API + "?" + urllib.parse.urlencode(params)))
+
+
+def download(url, tries=8):
+    """upload.wikimedia.org hız sınırı (429) verirse bekleyip yeniden dene."""
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            return urllib.request.urlopen(req, timeout=60).read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or i == tries - 1:
+                raise
+            time.sleep(int(e.headers.get("Retry-After") or 0) or 10 * (i + 1))
 
 
 def strip_html(s):
@@ -120,7 +131,9 @@ def find(query):
             continue
         author = strip_html(meta.get("Artist", {}).get("value")) or "Bilinmiyor"
         return dict(
-            thumb=info["thumburl"],
+            # thumb.wikimedia.org yerine aynı yolu sunan upload.wikimedia.org kullan.
+            thumb=info["thumburl"].split("?")[0].replace(
+                "://thumb.wikimedia.org/", "://upload.wikimedia.org/"),
             source=info["descriptionurl"],
             author=author[:120],
             license=lic,
@@ -145,8 +158,12 @@ def main():
         if not hit:
             print(f"[{cid}] uygun lisanslı görsel bulunamadı ({q})")
             continue
-        req = urllib.request.Request(hit["thumb"], headers={"User-Agent": UA})
-        raw = urllib.request.urlopen(req, timeout=60).read()
+        try:
+            raw = download(hit["thumb"])
+        except Exception as e:
+            print(f"[{cid}] İNDİRME HATASI {e}")
+            continue
+        time.sleep(3)
         im = Image.open(io.BytesIO(raw)).convert("RGB")
         # 3:4 kapak oranına merkezden kırp, 600x800 kaydet.
         w, h = im.size
