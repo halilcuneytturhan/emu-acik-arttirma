@@ -25,6 +25,10 @@ Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oy
 - `supabase/migrations`: şema `emu_aa`, RLS politikaları ve atomik RPC'ler.
 - `supabase/functions/judge`: yapay zekâ hakemi (Edge Function).
 
+## Ekran akışı
+Açılış → **Oyun kurulumu** (oynama şekli, kişi sayısı, Normal/Gizemli) → **Kategoriler** (konu gruplarına ayrılmış 2×2 kapaklar) → gerekirse online bekleme odası → açık artırma → sonuç.
+Kategori grupları, sıraları, ana sayfada gösterilen dört kategori ve kısa kapak başlıkları `tool/catalog_src/groups.json` dosyasında tutulur; `python3 tool/build_catalog.py` bunları kataloğa yazar.
+
 ## Çalıştırma
 ```bash
 flutter pub get
@@ -35,7 +39,7 @@ flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ## Supabase kurulumu (online oyun ve yapay zekâ hakemi için)
 1. Ayrı bir Supabase projesi açın.
 2. Authentication → **Anonymous sign-ins** seçeneğini etkinleştirin.
-3. SQL'leri uygulayın: önce `supabase/migrations/20261205000000_emu_aa_init.sql`, ardından `supabase/seed/catalog.sql`.
+3. SQL'leri sırayla uygulayın: `supabase/migrations/20261205000000_emu_aa_init.sql`, `supabase/migrations/20261205010000_room_size.sql`, ardından `supabase/seed/catalog.sql`.
 4. Settings → API → **Exposed schemas** listesine `emu_aa` ekleyin.
 5. Hakem fonksiyonunu kurun:
    ```bash

@@ -65,7 +65,8 @@ def max_bid(budget, picks):
 def play_match(n, mode, seed):
     rng = random.Random(seed)
     users = [str(uuid.uuid4()) for _ in range(n)]
-    room = rpc(users[0], "create_room", "Oyuncu1", "island_bag", mode)
+    room = rpc(users[0], "create_room", "Oyuncu1", "island_bag", mode, n)
+    check(room.get("maxPlayers") == n, "oda boyutu kurulumdaki kişi sayısı")
     for i, u in enumerate(users[1:], 2):
         room = rpc(u, "join_room", room["code"].lower(), f"Oyuncu{i}")
     check(len(room["players"]) == n, f"{n} oyuncu odada")
@@ -156,7 +157,21 @@ def play_match(n, mode, seed):
     print(f"  {n} oyuncu / {mode}: {len(st['sales'])} satış, {steps} adım")
 
 
+def room_size_limit():
+    users = [str(uuid.uuid4()) for _ in range(3)]
+    room = rpc(users[0], "create_room", "Sahip", "island_bag", "normal", 2)
+    room = rpc(users[1], "join_room", room["code"], "İkinci")
+    check(room["maxPlayers"] == 2 and room["mode"] == "normal" and room["categoryId"] == "island_bag",
+          "katılan kişi oda ayarlarını sunucudan alır")
+    e = expect_error("2 kişilik odaya 3. oyuncu", lambda: rpc(users[2], "join_room", room["code"], "Üçüncü"))
+    check(e is not None and "dolu" in e, "2 kişilik oda dolunca katılım reddedilir")
+    e = expect_error("geçersiz oda boyutu", lambda: rpc(users[0], "create_room", "X", "island_bag", "normal", 5))
+    check(e is not None, "oda boyutu 2-4 dışında reddedilir")
+    print("  oda boyutu sınırı: tamam")
+
+
 def main():
+    room_size_limit()
     for i, (n, mode) in enumerate([(2, "normal"), (3, "mystery"), (4, "normal"), (4, "mystery"), (2, "mystery")]):
         play_match(n, mode, i)
     if FAILS:
