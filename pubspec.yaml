@@ -67,6 +67,7 @@ flutter:
     - assets/data/
     - assets/branding/
     - assets/covers/
+    - assets/items/
     - assets/sfx/
     - assets/fonts/OFL-Inter.txt
   fonts:

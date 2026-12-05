@@ -141,6 +141,14 @@ def main():
         cr = credits.get(c["id"])
         if cr and (ROOT / cr["asset"]).exists():
             c["cover"] = cr
+    # Ürün fotoğrafları: assets/items/credits.json (tool/fetch_item_photos.py üretir).
+    icredits_path = ROOT / "assets" / "items" / "credits.json"
+    icredits = json.loads(icredits_path.read_text(encoding="utf-8")) if icredits_path.exists() else {}
+    for c in cats:
+        for it in c["items"]:
+            cr = icredits.get(it["id"])
+            if cr and (ROOT / cr["asset"]).exists():
+                it["image"] = {k: cr[k] for k in ("asset", "source", "author", "license", "attribution")}
     gcfg = json.loads((SRC / "groups.json").read_text(encoding="utf-8"))
     names = {c["id"] for c in cats}
     gnames = {g["name"] for g in gcfg["groups"]}
@@ -179,7 +187,8 @@ def main():
     seed.write_text("\n".join(lines) + "\n", encoding="utf-8")
     total = sum(len(c["items"]) for c in cats)
     print(f"{len(cats)} kategori, {total} seçenek "
-          f"(en az {min(len(c['items']) for c in cats)}), kapaklı: {sum(1 for c in cats if 'cover' in c)}")
+          f"(en az {min(len(c['items']) for c in cats)}), kapaklı: {sum(1 for c in cats if 'cover' in c)}, "
+          f"fotoğraflı seçenek: {sum(1 for c in cats for it in c['items'] if 'image' in it)}")
 
 
 if __name__ == "__main__":
