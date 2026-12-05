@@ -5,7 +5,6 @@ import '../widgets/common.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
@@ -13,63 +12,6 @@ import '../online/online_session.dart';
 import 'auction_screen.dart';
 
 /// Kısa oda koduyla katılma.
-Future<void> showJoinDialog(BuildContext context, Catalog catalog) async {
-  if (!Backend.instance.available) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).')));
-    return;
-  }
-  final code = TextEditingController();
-  final nick = TextEditingController(text: AppSettings.instance.nickname);
-  final nav = Navigator.of(context);
-  final res = await showDialog<(String, String)>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Odaya katıl'),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(
-          controller: code,
-          autofocus: true,
-          textCapitalization: TextCapitalization.characters,
-          maxLength: 5,
-          decoration: const InputDecoration(hintText: 'Oda kodu', counterText: ''),
-          style: const TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, fontSize: 22),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: nick,
-          maxLength: 16,
-          decoration: const InputDecoration(hintText: 'Takma adın', counterText: ''),
-        ),
-      ]),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, (code.text.trim(), nick.text.trim())),
-          child: const Text('Katıl'),
-        ),
-      ],
-    ),
-  );
-  if (res == null || res.$1.length != 5 || res.$2.isEmpty) return;
-  AppSettings.instance.nickname = res.$2;
-  try {
-    final room = await Backend.instance.rpc('join_room', {'p_code': res.$1, 'p_nickname': res.$2});
-    if (room['status'] == 'playing' && room['matchId'] != null) {
-      // Yeniden bağlanma: maç sürüyorsa doğrudan maça dön.
-      final session = OnlineSession(catalog: catalog, matchId: room['matchId'] as String);
-      await session.connect();
-      await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
-      return;
-    }
-    await nav.push(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String)));
-  } catch (e) {
-    if (nav.context.mounted) {
-      ScaffoldMessenger.of(nav.context).showSnackBar(SnackBar(content: Text(friendlyError(e))));
-    }
-  }
-}
-
 /// Oda: kod, oyuncular, hazır durumu, kategori ve mod.
 class LobbyScreen extends StatefulWidget {
   const LobbyScreen({super.key, required this.catalog, required this.roomId});
@@ -175,7 +117,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Oda')),
-        body: WoodBackground(
+        body: TexturedSurface(
+          theme: GroupTheme.forGroup(cat?.group ?? ''),
           child: SafeArea(
             top: false,
             child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -208,7 +151,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 onTap: isHost ? () => _editSettings(r) : null,
               ),
               const SizedBox(height: 14),
-              Text('Oyuncular (${players.length}/4)', style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text('Oyuncular (${players.length}/${r['maxPlayers'] ?? 4})', style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               for (var i = 0; i < players.length; i++)
                 Card(

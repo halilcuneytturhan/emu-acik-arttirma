@@ -1,4 +1,4 @@
-@zombie_team|Zombi Kıyameti Ekibi|Senaryo ve Ekip Kurma|camp|Zombi kıyametinden sağ çıkacak beş kişilik ekibi kur.|survival|Senaryo: Şehirde başlayan salgından 30 gün sağ kalmak. Seçenekler meslek/beceri profilleri olarak değerlendirilir.
+@zombie_team|Zombi Kıyameti Ekibi|Hayatta Kalma ve Ekip Kurma|camp|Zombi kıyametinden sağ çıkacak beş kişilik ekibi kur.|survival|Senaryo: Şehirde başlayan salgından 30 gün sağ kalmak. Seçenekler meslek/beceri profilleri olarak değerlendirilir.
 !survival|Hayatta kalma|0.35|Tehlikede sağ kalma katkısı.
 !combat|Savunma|0.2|Ekibi koruma gücü.
 !support|Destek|0.2|Tedavi, yemek, tamir gibi katkı.
@@ -26,7 +26,7 @@ Paraşütçü asker|Özel harekât becerileri.|Zorlu görevlere alışkın, eği
 Parkur sporcusu|Çatılardan kaçış ve keşif.|Binaların arasında hızla hareket edebilen çevik biri.|Keşif|8,4,3
 Kilit ustası|Kapalı kapıları açar.|Kilitli depo ve evlere girebilen usta.|Teknik|6,2,7
 
-@island_bag|Issız Ada Çantası|Senaryo ve Ekip Kurma|camp|Issız adada hayatta kalmak için çantana beş eşya seç.|water|Senaryo: Tropik bir adada 30 gün hayatta kalmak. Tatlı su kaynağı belirsiz, yakında yardım yok. Elektronik cihazlar için şarj imkânı yok.
+@island_bag|Issız Ada Çantası|Hayatta Kalma ve Ekip Kurma|camp|Issız adada hayatta kalmak için çantana beş eşya seç.|water|Senaryo: Tropik bir adada 30 gün hayatta kalmak. Tatlı su kaynağı belirsiz, yakında yardım yok. Elektronik cihazlar için şarj imkânı yok.
 !water|Su|0.25|Temiz suya erişim katkısı.
 !shelter|Barınma ve ateş|0.25|Barınak, sıcaklık ve ateş.
 !food|Beslenme ve güvenlik|0.25|Yiyecek bulma ve korunma.
@@ -54,7 +54,7 @@ Böcek ilacı ve cibinlik|Sivrisinek ve hastalıklardan korur.|Tropiklerin küç
 Konserve stoku (10 kutu)|Kısa vadeli yiyecek.|Birkaç günlük garantili yiyecek.|Yiyecek|2,1,6
 Yağmurluk|Islanmayı önler.|Sağanakta seni kuru tutan bir giysi.|Barınak|2,6,1
 
-@space_mission|Uzay Görevi|Senaryo ve Ekip Kurma|space|Mars'a gidecek beş kişilik uzay görev ekibini kur.|mission|Senaryo: Mars'ta 6 ay sürecek bir araştırma görevi. Seçenekler uzmanlık profilleri olarak değerlendirilir.
+@space_mission|Uzay Görevi|Hayatta Kalma ve Ekip Kurma|space|Mars'a gidecek beş kişilik uzay görev ekibini kur.|mission|Senaryo: Mars'ta 6 ay sürecek bir araştırma görevi. Seçenekler uzmanlık profilleri olarak değerlendirilir.
 !mission|Görev katkısı|0.35|Bilimsel ve teknik katkı.
 !safety|Güvenlik|0.25|Kriz anında ekibi koruma.
 !team|Uyum|0.15|Uzun süre birlikte yaşama.
@@ -82,7 +82,7 @@ Malzeme bilimci|3D yazıcıyla parça üretimi.|Kırılan parçaları yerinde ü
 Dilbilimci|İletişim ve kayıt düzeni.|Kayıtları ve iletişimi düzenleyen uzman.|Destek|3,3,7
 Astronot eğitmeni|Eğitim ve fiziksel hazırlık.|Ekibin formunu koruyan tecrübeli eğitmen.|Destek|6,7,8
 
-@medieval_army|Orta Çağ Ordusu|Senaryo ve Ekip Kurma|kingdom|Bir kale kuşatmasını kazanacak beş birimlik orduyu kur.|attack|Senaryo: Orta Çağ'da bir kaleyi kuşatmak veya savunmak. Birimler tarihî genel tasvirlerine göre değerlendirilir.
+@medieval_army|Orta Çağ Ordusu|Hayatta Kalma ve Ekip Kurma|kingdom|Bir kale kuşatmasını kazanacak beş birimlik orduyu kur.|attack|Senaryo: Orta Çağ'da bir kaleyi kuşatmak veya savunmak. Birimler tarihî genel tasvirlerine göre değerlendirilir.
 !attack|Saldırı|0.3|Düşmana verdiği zarar.
 !defense|Savunma|0.25|Dayanıklılık ve koruma.
 !tactics|Taktik değer|0.2|Kuşatma ve manevra katkısı.
@@ -110,7 +110,7 @@ Okçu kulesi muhafızı|Surlardan ok yağdırır.|Kale burçlarından ok atan n�
 Haberci kuş ustası|Güvercinle iletişim.|Ordular arası mesajları güvercinle ileten usta.|Destek|1,1,7
 Ağır topçu (erken barut)|Surları döven top.|Erken dönem barutlu toplarla surları döven ekip.|Kuşatma|10,2,8
 
-@own_kingdom|Kendi Krallığını Kur|Senaryo ve Ekip Kurma|kingdom|Krallığını en güçlü kılacak beş temel unsuru seç.|power|Senaryo: Orta büyüklükte bir krallığı 50 yıl boyunca refah içinde yönetmek.
+@own_kingdom|Kendi Krallığını Kur|Hayatta Kalma ve Ekip Kurma|kingdom|Krallığını en güçlü kılacak beş temel unsuru seç.|power|Senaryo: Orta büyüklükte bir krallığı 50 yıl boyunca refah içinde yönetmek.
 !power|Güç ve güvenlik|0.3|Krallığı koruma.
 !prosperity|Refah|0.3|Halkın zenginliği ve mutluluğu.
 !legacy|Kalıcılık|0.15|Uzun vadeli etkisi.
@@ -138,7 +138,7 @@ Gözcü kuleleri|Sınır gözetimi.|Uzaktan gelen tehlikeyi haber veren yüksek 
 Veraset düzeni|Taht kavgasını önler.|Tahtın kime geçeceğini belirleyen açık kurallar.|Yönetim|6,5,9
 Bilim akademisi|İcat ve yenilik.|Yeni aletler ve fikirler üreten bilginler meclisi.|Kültür|5,7,10
 
-@city_building|Şehir Kurma|Senaryo ve Ekip Kurma|city|Yeni kuracağın şehrin en önemli beş yapısını seç.|livability|Senaryo: 100.000 kişilik yeni bir şehir. Bütçe sınırlı; ilk beş yapı şehrin kaderini belirler.
+@city_building|Şehir Kurma|Hayatta Kalma ve Ekip Kurma|city|Yeni kuracağın şehrin en önemli beş yapısını seç.|livability|Senaryo: 100.000 kişilik yeni bir şehir. Bütçe sınırlı; ilk beş yapı şehrin kaderini belirler.
 !livability|Yaşanabilirlik|0.3|Halkın günlük yaşam kalitesi.
 !economy|Ekonomi|0.25|İş ve gelir yaratma.
 !resilience|Dayanıklılık|0.2|Afet ve krizlere hazırlık.

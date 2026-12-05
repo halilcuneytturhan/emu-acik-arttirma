@@ -18,14 +18,14 @@ class ArenaSpec {
 
 enum ArenaMotif { pitch, board, wild, ocean, sky, city, power, haunted, camp, space, kingdom, garage, house, table, map, stage }
 
-const _cross = [Offset(.5, .2), Offset(.2, .45), Offset(.8, .45), Offset(.3, .78), Offset(.7, .78)];
+const _cross = [Offset(.5, .2), Offset(.18, .47), Offset(.82, .47), Offset(.32, .78), Offset(.68, .78)];
 const _row = [Offset(.14, .55), Offset(.32, .4), Offset(.5, .55), Offset(.68, .4), Offset(.86, .55)];
 const _ring = [Offset(.5, .2), Offset(.82, .42), Offset(.7, .8), Offset(.3, .8), Offset(.18, .42)];
 const _grid = [Offset(.22, .3), Offset(.5, .3), Offset(.78, .3), Offset(.35, .72), Offset(.65, .72)];
 const _route = [Offset(.12, .7), Offset(.32, .35), Offset(.52, .65), Offset(.72, .3), Offset(.88, .62)];
 
 ArenaSpec arenaFor(String type) => switch (type) {
-      'pitch' => const ArenaSpec('Futbol sahası', [Color(0xFF1F6B3F), Color(0xFF14512F)], _cross,
+      'pitch' => const ArenaSpec('Futbol sahası', [Color(0xFF2E8B4E), Color(0xFF17592F)], _cross,
           ['Yıldız', 'Sol kanat', 'Sağ kanat', 'Merkez', 'Arka hat'], ArenaMotif.pitch),
       'tournament' => const ArenaSpec('Turnuva panosu', [Color(0xFF34497A), Color(0xFF151F38)], _grid,
           ['1. torba', '2. torba', '3. torba', '4. torba', '5. torba'], ArenaMotif.board),
@@ -91,100 +91,182 @@ class ArenaView extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       final w = c.maxWidth;
       final h = c.maxHeight;
-      final slotW = (w / 3.6).clamp(64.0, 120.0);
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: spec.colors),
-              ),
-              child: CustomPaint(painter: _MotifPainter(spec.motif)),
-            ),
-          ),
-          for (var i = 0; i < 5; i++)
-            Positioned(
-              left: (spec.slots[i].dx * w - slotW / 2).clamp(4.0, w - slotW - 4),
-              top: (spec.slots[i].dy * h - 26).clamp(4.0, h - 56),
-              width: slotW,
-              child: _Slot(
-                label: spec.slotLabels[i],
-                item: i < items.length ? items[i] : null,
-                color: color,
-                fresh: highlightLast && i == items.length - 1,
+      final token = (h / 5.2).clamp(38.0, 56.0);
+      final slotW = (w / 3.4).clamp(76.0, 118.0);
+      final slotH = token + 34;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 6))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Stack(children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: spec.colors),
+                ),
+                child: RepaintBoundary(child: CustomPaint(painter: _MotifPainter(spec.motif))),
               ),
             ),
-        ]),
+            // Kontrollü ışık: üstten yumuşak aydınlık, kenarlarda gölge.
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(0, -0.7),
+                      radius: 1.15,
+                      colors: [Color(0x1FFFFFFF), Color(0x00000000), Color(0x59000000)],
+                      stops: [0, 0.55, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            for (var i = 0; i < 5; i++)
+              Positioned(
+                left: (spec.slots[i].dx * w - slotW / 2).clamp(4.0, w - slotW - 4),
+                top: (spec.slots[i].dy * h - slotH / 2).clamp(6.0, h - slotH - 4),
+                width: slotW,
+                child: _Slot(
+                  label: spec.slotLabels[i],
+                  item: i < items.length ? items[i] : null,
+                  color: color,
+                  token: token,
+                  fresh: highlightLast && i == items.length - 1,
+                ),
+              ),
+          ]),
+        ),
       );
     });
   }
 }
 
+/// Seçim yeri: yuvarlak işaret (boşken kesikli halka) + altında ad.
 class _Slot extends StatelessWidget {
-  const _Slot({required this.label, required this.item, required this.color, required this.fresh});
+  const _Slot({required this.label, required this.item, required this.color, required this.token, required this.fresh});
   final String label;
   final Item? item;
   final Color color;
+  final double token;
   final bool fresh;
+
+  static String _initials(String n) {
+    final parts = n.replaceAll(RegExp(r'\(.*?\)'), '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((p) => p.characters.first.toUpperCase()).join();
+  }
 
   @override
   Widget build(BuildContext context) {
     final filled = item != null;
-    final child = Container(
+    final img = item?.image;
+    final disc = filled
+        ? Container(
+            width: token,
+            height: token,
+            clipBehavior: Clip.antiAlias,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color.lerp(color, Colors.white, 0.25)!, Color.lerp(color, Colors.black, 0.25)!],
+              ),
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 3))],
+            ),
+            child: img != null
+                ? Image.asset(img.asset, fit: BoxFit.cover, width: token, height: token)
+                : Text(_initials(item!.name),
+                    style: TextStyle(
+                        fontFamily: 'InterTight', color: EmuColors.bordoDark, fontWeight: FontWeight.w900, fontSize: token * 0.36)),
+          )
+        : CustomPaint(
+            painter: _DashedRing(),
+            child: SizedBox(
+              width: token,
+              height: token,
+              child: Icon(Icons.add_rounded, size: token * 0.4, color: Colors.white.withValues(alpha: 0.45)),
+            ),
+          );
+    final child = Column(
       key: ValueKey(item?.id ?? 'empty-$label'),
-      constraints: const BoxConstraints(minHeight: 48),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-      decoration: BoxDecoration(
-        color: filled ? Colors.black.withValues(alpha: 0.55) : Colors.black.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: filled ? color : Colors.white.withValues(alpha: 0.35),
-          width: filled ? 1.6 : 1,
-        ),
-      ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(
-          filled ? item!.name : label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: filled ? EmuColors.ink : Colors.white70,
-            fontSize: filled ? 11.5 : 10.5,
-            fontWeight: filled ? FontWeight.w700 : FontWeight.w500,
-            height: 1.15,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        disc,
+        const SizedBox(height: 4),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: filled ? const Color(0xB3000000) : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            filled ? item!.name : label,
+            maxLines: filled ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: filled ? Colors.white : Colors.white.withValues(alpha: 0.6),
+              fontSize: filled ? 11.5 : 10.5,
+              fontWeight: filled ? FontWeight.w700 : FontWeight.w500,
+              height: 1.15,
+            ),
           ),
         ),
-        if (filled && item!.role != null)
-          Text(roleLabel(item!.role!), maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: color, fontSize: 9.5, fontWeight: FontWeight.w600)),
-      ]),
+      ],
     );
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 450),
-      transitionBuilder: (w, a) => ScaleTransition(
-        scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
-        child: FadeTransition(opacity: a, child: w),
-      ),
-      child: fresh
-          ? TweenAnimationBuilder<double>(
-              key: ValueKey('fresh-${item?.id}'),
-              tween: Tween(begin: 1, end: 0),
-              duration: const Duration(milliseconds: 1400),
-              builder: (_, v, ch) => DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: color.withValues(alpha: 0.7 * v), blurRadius: 18 * v)],
+    return Semantics(
+      label: filled ? '$label: ${item!.name}' : '$label: boş',
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 450),
+        transitionBuilder: (w, a) => ScaleTransition(
+          scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+          child: FadeTransition(opacity: a, child: w),
+        ),
+        child: fresh
+            ? TweenAnimationBuilder<double>(
+                key: ValueKey('fresh-${item?.id}'),
+                tween: Tween(begin: 1, end: 0),
+                duration: const Duration(milliseconds: 1400),
+                builder: (_, v, ch) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: color.withValues(alpha: 0.75 * v), blurRadius: 24 * v)],
+                  ),
+                  child: ch,
                 ),
-                child: ch,
-              ),
-              child: child,
-            )
-          : child,
+                child: child,
+              )
+            : child,
+      ),
     );
   }
+}
+
+class _DashedRing extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = Colors.white.withValues(alpha: 0.5)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    final r = Rect.fromLTWH(1, 1, size.width - 2, size.height - 2);
+    canvas.drawCircle(r.center, r.width / 2, Paint()..color = const Color(0x2E000000));
+    const n = 16;
+    for (var i = 0; i < n; i++) {
+      final a0 = i * 2 * 3.14159265 / n;
+      canvas.drawArc(r, a0, 3.14159265 / n, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _MotifPainter extends CustomPainter {
@@ -200,12 +282,35 @@ class _MotifPainter extends CustomPainter {
     final fill = Paint()..color = Colors.white.withValues(alpha: 0.06);
     switch (motif) {
       case ArenaMotif.pitch:
-        final r = Rect.fromLTWH(10, 10, s.width - 20, s.height - 20);
-        canvas.drawRect(r, line);
-        canvas.drawLine(Offset(r.left, r.center.dy), Offset(r.right, r.center.dy), line);
-        canvas.drawCircle(r.center, s.height * 0.14, line);
-        canvas.drawRect(Rect.fromCenter(center: Offset(r.center.dx, r.top + s.height * .08), width: s.width * .4, height: s.height * .16), line);
-        canvas.drawRect(Rect.fromCenter(center: Offset(r.center.dx, r.bottom - s.height * .08), width: s.width * .4, height: s.height * .16), line);
+        // Biçilmiş çim şeritleri
+        const bands = 9;
+        for (var i = 0; i < bands; i++) {
+          if (i.isEven) {
+            canvas.drawRect(Rect.fromLTWH(0, s.height * i / bands, s.width, s.height / bands),
+                Paint()..color = Colors.white.withValues(alpha: 0.035));
+          }
+        }
+        final pl = Paint()
+          ..color = Colors.white.withValues(alpha: 0.42)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2;
+        final r = Rect.fromLTWH(12, 12, s.width - 24, s.height - 24);
+        canvas.drawRect(r, pl);
+        canvas.drawLine(Offset(r.left, r.center.dy), Offset(r.right, r.center.dy), pl);
+        final cr = r.height * 0.13;
+        canvas.drawCircle(r.center, cr, pl);
+        canvas.drawCircle(r.center, 2.5, Paint()..color = Colors.white.withValues(alpha: 0.5));
+        final boxW = r.width * 0.5, boxH = r.height * 0.16;
+        final sixW = r.width * 0.24, sixH = r.height * 0.06;
+        for (final top in [true, false]) {
+          final y = top ? r.top : r.bottom;
+          final dir = top ? 1.0 : -1.0;
+          canvas.drawRect(Rect.fromLTRB(r.center.dx - boxW / 2, top ? y : y - boxH, r.center.dx + boxW / 2, top ? y + boxH : y), pl);
+          canvas.drawRect(Rect.fromLTRB(r.center.dx - sixW / 2, top ? y : y - sixH, r.center.dx + sixW / 2, top ? y + sixH : y), pl);
+          canvas.drawArc(Rect.fromCircle(center: Offset(r.center.dx, y + dir * boxH * 0.72), radius: cr * 0.8),
+              top ? 0.65 : 3.14159265 + 0.65, 3.14159265 - 1.3, false, pl);
+          canvas.drawCircle(Offset(r.center.dx, y + dir * boxH * 0.72), 2, Paint()..color = Colors.white.withValues(alpha: 0.5));
+        }
       case ArenaMotif.board || ArenaMotif.kingdom || ArenaMotif.haunted:
         for (var i = 1; i < 4; i++) {
           canvas.drawLine(Offset(0, s.height * i / 4), Offset(s.width, s.height * i / 4), line..color = Colors.white.withValues(alpha: 0.07));

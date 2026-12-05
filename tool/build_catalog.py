@@ -141,9 +141,22 @@ def main():
         cr = credits.get(c["id"])
         if cr and (ROOT / cr["asset"]).exists():
             c["cover"] = cr
+    gcfg = json.loads((SRC / "groups.json").read_text(encoding="utf-8"))
+    names = {c["id"] for c in cats}
+    gnames = {g["name"] for g in gcfg["groups"]}
+    for c in cats:
+        if c["group"] not in gnames:
+            fail(f"{c['id']} grubu groups.json'da yok: {c['group']}")
+        if c["id"] in gcfg["short"]:
+            c["short"] = gcfg["short"][c["id"]]
+    for g in gcfg["groups"]:
+        if len(g["featured"]) != 4 or any(f not in names for f in g["featured"]):
+            fail(f"{g['name']} için dört geçerli öne çıkan kategori gerekli")
+    if ERRORS:
+        sys.exit(1)
     out = ROOT / "assets" / "data" / "catalog.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"dataVersion": DATA_VERSION, "categories": cats},
+    out.write_text(json.dumps({"dataVersion": DATA_VERSION, "groups": gcfg["groups"], "categories": cats},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     seed = ROOT / "supabase" / "seed" / "catalog.sql"

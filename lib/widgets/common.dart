@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../game/session.dart';
@@ -24,107 +25,76 @@ class EmuLogo extends StatelessWidget {
       );
 }
 
-/// Ahşap masa zemini (videodaki masa görünümü). Tonlar EmuAstro amber
-/// paletinin koyu ucundan türetilir; görsel dosya gerekmez.
-class WoodBackground extends StatelessWidget {
-  const WoodBackground({super.key, required this.child});
+/// İnce dokulu yüzey: tema geçişi + üstten yumuşak ışık + çok hafif
+/// çapraz doku (EmuAstro yüzeylerindeki sheen yaklaşımı). Metni kirletmez;
+/// RepaintBoundary ile bir kez çizilir.
+class TexturedSurface extends StatelessWidget {
+  const TexturedSurface({super.key, required this.theme, required this.child, this.radius = 0});
+  final GroupTheme theme;
   final Widget child;
+  final double radius;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: const _WoodPainter(), child: child);
-}
-
-class _WoodPainter extends CustomPainter {
-  const _WoodPainter();
-  static const _planks = [Color(0xFF7A4322), Color(0xFF6E3B1D), Color(0xFF834A26), Color(0xFF733F1F)];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const plankW = 92.0;
-    final grain = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    var i = 0;
-    for (double x = 0; x < size.width; x += plankW, i++) {
-      final r = Rect.fromLTWH(x, 0, plankW, size.height);
-      canvas.drawRect(r, Paint()..color = _planks[i % _planks.length]);
-      // Damarlar: hafif dalgalı dikey çizgiler (sabit tohum, titreme yok).
-      for (var k = 0; k < 7; k++) {
-        final gx = x + 8 + k * 12.0 + ((i * 7 + k * 3) % 5);
-        grain.color = (k.isEven ? const Color(0xFF5A2E14) : const Color(0xFF94562E)).withValues(alpha: 0.35);
-        final path = Path()..moveTo(gx, 0);
-        for (double y = 0; y < size.height; y += 60) {
-          final dx = ((i + k + y ~/ 60) % 3 - 1) * 2.5;
-          path.quadraticBezierTo(gx + dx, y + 30, gx, y + 60);
-        }
-        canvas.drawPath(path, grain);
-      }
-      // Tahta aralığı.
-      canvas.drawRect(Rect.fromLTWH(x, 0, 2, size.height), Paint()..color = const Color(0xFF3E200D));
-    }
-    // Kenarlarda yumuşak gölge.
-    canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..shader = const RadialGradient(
-            radius: 1.1,
-            colors: [Color(0x00000000), Color(0x66000000)],
-          ).createShader(Offset.zero & size));
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Grup başlık bandı: grubun EmuAstro paletiyle.
-class GroupBand extends StatelessWidget {
-  const GroupBand({super.key, required this.title, required this.pal, required this.count});
-  final String title;
-  final Pal pal;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: BoxDecoration(
-          gradient: pal.gradient,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4))],
-        ),
-        child: Row(children: [
-          Expanded(
-            child: Text(title,
-                style: const TextStyle(
-                    fontFamily: 'InterTight', fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white)),
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(gradient: theme.gradient, borderRadius: BorderRadius.circular(radius)),
+        child: Stack(children: [
+          Positioned.fill(
+            child: RepaintBoundary(child: CustomPaint(painter: _SheenPainter(theme.accent))),
           ),
-          Text('$count deste', style: TextStyle(color: pal.sheen, fontWeight: FontWeight.w700)),
+          child,
         ]),
       );
 }
 
-/// Kategori kapağı: deste görünümü (arkada iki kart katmanı). Lisanslı
-/// fotoğraf varsa üstte gösterilir, yoksa grubun paletinde tipografik kapak.
+class _SheenPainter extends CustomPainter {
+  _SheenPainter(this.accent);
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    canvas.drawRect(
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.6, -1.1),
+            radius: 1.2,
+            colors: [accent.withValues(alpha: 0.16), accent.withValues(alpha: 0)],
+          ).createShader(r));
+    final p = Paint()
+      ..color = Colors.white.withValues(alpha: 0.018)
+      ..strokeWidth = 1;
+    for (double x = -size.height; x < size.width; x += 7) {
+      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SheenPainter o) => o.accent != accent;
+}
+
+/// Kategori kapağı: fotoğraf ana öğe; altta başlığı okutan kontrollü
+/// koyulaştırma; arkada ince deste katmanları. Fotoğraf yoksa grubun
+/// temasında sade yüzey (yükleme hatası gizlenmez, debug'da raporlanır).
 class CategoryCover extends StatelessWidget {
-  const CategoryCover({super.key, required this.category, this.onTap, this.index = 0});
+  const CategoryCover({super.key, required this.category, required this.theme, this.onTap});
   final Category category;
+  final GroupTheme theme;
   final VoidCallback? onTap;
-  final int index;
 
   @override
   Widget build(BuildContext context) {
-    final pal = Pal.all[index % Pal.all.length];
     final cover = category.cover;
     const r = 14.0;
-    Widget layer(double dy, Color c) => Positioned(
-          left: 4,
-          right: 4,
+    Widget layer(double inset, double dy, double a) => Positioned(
+          left: inset,
+          right: inset,
           top: dy,
           bottom: -dy,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: c,
+              color: Color.lerp(theme.bottom, Colors.white, 0.1)!.withValues(alpha: a),
               borderRadius: BorderRadius.circular(r),
-              border: Border.all(color: const Color(0x33000000)),
             ),
           ),
         );
@@ -132,57 +102,65 @@ class CategoryCover extends StatelessWidget {
       button: true,
       label: '${category.title}. ${category.goal}',
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: 6),
         child: Stack(clipBehavior: Clip.none, children: [
-          layer(8, const Color(0xFFD9D4CC)),
-          layer(4, const Color(0xFFEDE9E3)),
+          layer(8, 6, 0.55),
+          layer(4, 3, 0.85),
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(r),
-                boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 12, offset: Offset(0, 6))],
+                boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 10, offset: Offset(0, 5))],
               ),
               child: Material(
-                color: pal.base,
+                color: theme.surface,
                 borderRadius: BorderRadius.circular(r),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onTap,
                   child: Stack(fit: StackFit.expand, children: [
-                    DecoratedBox(decoration: BoxDecoration(gradient: pal.gradient)),
                     if (cover != null)
                       Image.asset(cover.asset,
                           fit: BoxFit.cover,
-                          cacheWidth: 600,
+                          cacheWidth: 480,
                           gaplessPlayback: true,
-                          errorBuilder: (_, __, ___) => const SizedBox()),
-                    if (cover == null) _Pattern(pal: pal),
-                    if (cover != null)
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, Color(0xD9000000)],
-                            stops: [0.45, 1],
-                          ),
+                          errorBuilder: (_, e, __) {
+                            debugPrint('Kapak yüklenemedi: ${cover.asset} ($e)');
+                            return _CoverFallback(theme: theme);
+                          })
+                    else
+                      _CoverFallback(theme: theme),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x00000000), Color(0x00000000), Color(0xCC000000)],
+                          stops: [0, 0.5, 1],
                         ),
                       ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(r),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                      ),
+                    ),
                     Positioned(
-                      left: 12,
-                      right: 12,
-                      bottom: 12,
+                      left: 11,
+                      right: 11,
+                      bottom: 10,
                       child: Text(
-                        category.title,
-                        maxLines: 3,
+                        category.coverTitle,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontFamily: 'InterTight',
                           color: Colors.white,
-                          fontSize: 19,
-                          height: 1.1,
-                          fontWeight: FontWeight.w900,
-                          shadows: [Shadow(blurRadius: 6, color: Colors.black45)],
+                          fontSize: 16,
+                          height: 1.12,
+                          fontWeight: FontWeight.w800,
+                          shadows: [Shadow(blurRadius: 6, color: Color(0x99000000))],
                         ),
                       ),
                     ),
@@ -197,29 +175,160 @@ class CategoryCover extends StatelessWidget {
   }
 }
 
-/// Fotoğraf yokken kapağı boş bırakmayan sade desen (çapraz şeritler).
-class _Pattern extends StatelessWidget {
-  const _Pattern({required this.pal});
-  final Pal pal;
+class _CoverFallback extends StatelessWidget {
+  const _CoverFallback({required this.theme});
+  final GroupTheme theme;
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _StripePainter(pal.sheen.withValues(alpha: 0.12)));
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(theme.top, Colors.white, 0.12)!, theme.bottom],
+          ),
+        ),
+      );
 }
 
-class _StripePainter extends CustomPainter {
-  _StripePainter(this.c);
-  final Color c;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = c
-      ..strokeWidth = 14;
-    for (double x = -size.height; x < size.width; x += 40) {
-      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), p);
-    }
-  }
+/// Kurulum ekranındaki seçim satırı: ikon, başlık, tek satır açıklama ve
+/// seçiliyken küçük onay işareti. Standart segmented control yerine.
+class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+    this.compact = false,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool compact;
 
   @override
-  bool shouldRepaint(covariant _StripePainter o) => o.c != c;
+  Widget build(BuildContext context) {
+    final fg = selected ? EmuColors.ink : const Color(0xFFD9D5E0);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0x33FFFFFF) : const Color(0x14FFFFFF),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+              color: selected ? EmuColors.bordoSheen.withValues(alpha: 0.9) : const Color(0x1FFFFFFF),
+              width: selected ? 1.4 : 1),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () {
+              AppSettings.instance.tap();
+              onTap();
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: compact ? 12 : 14),
+              child: Row(children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: selected ? EmuColors.bordoLight : const Color(0x1AFFFFFF),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 22, color: selected ? EmuColors.goldSheen : fg),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: fg)),
+                    const SizedBox(height: 2),
+                    Text(subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: fg.withValues(alpha: 0.72), fontSize: 12.5, height: 1.25)),
+                  ]),
+                ),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 150),
+                  opacity: selected ? 1 : 0,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: const BoxDecoration(color: EmuColors.gold, shape: BoxShape.circle),
+                    child: const Icon(Icons.check_rounded, size: 15, color: EmuColors.bordoDark),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Küçük, eşit genişlikli seçenek düğmeleri (1/2/3, Kolay/Normal/Zor...).
+class PillChoice<T> extends StatelessWidget {
+  const PillChoice({super.key, required this.values, required this.labelOf, required this.selected, required this.onChanged});
+  final List<T> values;
+  final String Function(T) labelOf;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: const Color(0x26000000), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          for (final v in values)
+            Expanded(
+              child: Semantics(
+                selected: v == selected,
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    AppSettings.instance.tap();
+                    onChanged(v);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: v == selected ? const Color(0x38FFFFFF) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(labelOf(v),
+                        style: TextStyle(
+                            fontWeight: v == selected ? FontWeight.w800 : FontWeight.w600,
+                            color: v == selected ? EmuColors.ink : const Color(0xFFBDB8C6))),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
+/// Bölüm etiketi: küçük, aralıklı büyük harf.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(text.toUpperCase(),
+            style: const TextStyle(
+                color: EmuColors.bordoSheen, fontSize: 12, letterSpacing: 1.3, fontWeight: FontWeight.w800)),
+      );
 }
 
 /// Oyuncu rozeti: renk + baş harf + isim (renk tek başına kimlik değildir).

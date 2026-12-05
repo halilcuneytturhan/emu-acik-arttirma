@@ -6,7 +6,7 @@ import '../game/local_session.dart';
 import '../game/session.dart';
 import '../widgets/arena.dart';
 import '../widgets/common.dart';
-import 'setup_sheet.dart';
+import 'game_flow.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -51,7 +51,8 @@ class _ResultScreenState extends State<ResultScreen> {
         automaticallyImplyLeading: false,
         title: Text(s.category.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: WoodBackground(
+      body: TexturedSurface(
+        theme: GroupTheme.forGroup(s.category.group),
         child: SafeArea(
           top: false,
           child: ListView(
@@ -88,15 +89,15 @@ class _ResultScreenState extends State<ResultScreen> {
                     final nav = Navigator.of(context);
                     final catalog = (s as LocalSession).catalog;
                     final category = s.category;
-                    nav.popUntil((r) => r.isFirst);
-                    showSetupSheet(nav.context, catalog, category);
+                    popToCategories(nav);
+                    startWithCategory(nav.context, catalog, category);
                   },
                   child: const Text('Tekrar oyna'),
                 ),
               const SizedBox(height: 10),
-              OutlinedButton(onPressed: _home, child: const Text('Kategori değiştir')),
+              OutlinedButton(onPressed: () => popToCategories(Navigator.of(context)), child: const Text('Kategori değiştir')),
               const SizedBox(height: 10),
-              TextButton(onPressed: _home, child: const Text('Ana menü')),
+              TextButton(onPressed: _home, child: const Text('Kuruluma dön')),
             ],
           ),
         ),

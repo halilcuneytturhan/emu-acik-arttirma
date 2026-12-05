@@ -1,4 +1,4 @@
-@tr_series|Türk Dizisi Karakterleri|Karakterler|team|Zorlu bir görevi başaracak beş Türk dizisi karakterinden ekip kur.|skill|Karakterler dizideki genel hikâyeleri ve yeteneklerine göre değerlendirilir. Senaryo: Ekip olarak zorlu bir görevi tamamlamak.
+@tr_series|Türk Dizisi Karakterleri|Dizi, Film ve Oyun Karakterleri|team|Zorlu bir görevi başaracak beş Türk dizisi karakterinden ekip kur.|skill|Karakterler dizideki genel hikâyeleri ve yeteneklerine göre değerlendirilir. Senaryo: Ekip olarak zorlu bir görevi tamamlamak.
 !skill|Yetenek|0.3|Görevde işe yarayan beceriler.
 !charisma|Karizma|0.25|Liderlik ve ikna.
 !wits|Zekâ|0.2|Plan ve kurnazlık.
@@ -23,7 +23,7 @@ Hüsnü Çoban (Arka Sokaklar)|Polis ekibinin amiri.|Yıllarca yayınlanan bir p
 Feriha (Adını Feriha Koydum)|Kapıcı kızı üniversiteli.|Zengin çevreye kendini farklı tanıtan, kapıcının kızı bir öğrenci.|Destek|4,7,7
 Osman Bey (Kuruluş: Osman)|Bir beyliğin kurucusu.|Tarihî bir dizide babasının yolundan giderek beylik kuran kahraman.|Lider|9,9,8
 Bihter Ziyagil (Aşk-ı Memnu)|Zengin konağın gelini.|Bir edebiyat uyarlamasında büyük bir yalıya gelin giden genç kadın.|Stratejist|4,9,8
-@foreign_series|Yabancı Dizi Karakterleri|Karakterler|team|Hayatta kalma görevinde başarılı olacak beş yabancı dizi karakterinden ekip kur.|skill|Karakterler dizinin genelindeki yeteneklerine göre değerlendirilir. Senaryo: Zorlu bir görevden ekip olarak sağ çıkmak.
+@foreign_series|Yabancı Dizi Karakterleri|Dizi, Film ve Oyun Karakterleri|team|Hayatta kalma görevinde başarılı olacak beş yabancı dizi karakterinden ekip kur.|skill|Karakterler dizinin genelindeki yeteneklerine göre değerlendirilir. Senaryo: Zorlu bir görevden ekip olarak sağ çıkmak.
 !skill|Yetenek|0.3|Görevde işe yarayan beceriler.
 !charisma|Karizma|0.2|Liderlik ve ikna.
 !wits|Zekâ|0.25|Plan ve kurnazlık.
@@ -52,7 +52,7 @@ Lagertha (Vikings)|Kalkan bakiresi.|Kalkan ve kılıçla savaşan efsanevi bir k
 Hannibal Lecter (Hannibal)|Tehlikeli psikiyatr.|Zarif ama son derece tehlikeli bir psikiyatr.|Dâhi|7,8,10
 Lucifer Morningstar (Lucifer)|Los Angeles'taki şeytan.|İnsanların arzularını açığa çıkaran, kulüp sahibi bir karakter.|Güç|8,9,7
 
-@movie_characters|Sinema Karakterleri|Karakterler|team|Büyük bir maceraya çıkacak beş sinema karakterinden ekip kur.|skill|Karakterler filmlerindeki genel yeteneklerine göre değerlendirilir. Senaryo: Ekip olarak tehlikeli bir maceradan başarıyla dönmek.
+@movie_characters|Sinema Karakterleri|Dizi, Film ve Oyun Karakterleri|team|Büyük bir maceraya çıkacak beş sinema karakterinden ekip kur.|skill|Karakterler filmlerindeki genel yeteneklerine göre değerlendirilir. Senaryo: Ekip olarak tehlikeli bir maceradan başarıyla dönmek.
 !skill|Yetenek|0.3|Macerada işe yarayan beceriler.
 !courage|Cesaret|0.2|Tehlikeye göğüs germe.
 !wits|Zekâ|0.25|Plan ve kurnazlık.
@@ -82,7 +82,7 @@ Arif (G.O.R.A.)|Uzaya kaçırılan halı satıcısı.|Uzaylılarca kaçırılan,
 İnek Şaban (Hababam Sınıfı)|Okulun saf öğrencisi.|Ünlü bir okul komedisinin saf ama sevimli öğrencisi.|Destek|3,6,3
 Katniss Everdeen (Açlık Oyunları)|Usta okçu.|Kız kardeşinin yerine gönüllü olan usta bir okçu.|Savaşçı|8,10,7
 
-@anime_characters|Anime Karakterleri|Karakterler|team|Beş anime karakterinden en güçlü takımı kur.|power|Karakterler kendi serilerindeki en bilinen hâllerine göre değerlendirilir; seri sonu dönüşümler ve geçici güçlenmeler dikkate alınmaz.
+@anime_characters|Anime Karakterleri|Dizi, Film ve Oyun Karakterleri|team|Beş anime karakterinden en güçlü takımı kur.|power|Karakterler kendi serilerindeki en bilinen hâllerine göre değerlendirilir; seri sonu dönüşümler ve geçici güçlenmeler dikkate alınmaz.
 !power|Güç|0.35|Dövüş gücü.
 !technique|Teknik|0.2|Ustalık ve beceri.
 !wits|Strateji|0.2|Zekâ ve plan.
@@ -111,7 +111,7 @@ Spike Spiegel (Cowboy Bebop)|Ödül avcısı.|Uzayda ödül avcılığı yapan r
 Lelouch (Code Geass)|Dâhi prens.|Emir verme gücü olan, satranç seven sürgün bir prens.|Dâhi|5,6,10
 Totoro|Orman ruhu.|Dev, yumuşak tüylü bir orman ruhu.|Destek|5,3,4
 
-@cartoon_characters|Çizgi Film Karakterleri|Karakterler|team|Beş çizgi film karakteriyle macera ekibini kur.|skill|Karakterler çizgi filmlerindeki genel özelliklerine göre değerlendirilir. Senaryo: Ekip olarak bir macerayı tamamlamak.
+@cartoon_characters|Çizgi Film Karakterleri|Dizi, Film ve Oyun Karakterleri|team|Beş çizgi film karakteriyle macera ekibini kur.|skill|Karakterler çizgi filmlerindeki genel özelliklerine göre değerlendirilir. Senaryo: Ekip olarak bir macerayı tamamlamak.
 !skill|Yetenek|0.3|Macerada işe yarayan beceri.
 !fun|Eğlence|0.2|Ekibe kattığı neşe.
 !wits|Zekâ|0.25|Plan ve kurnazlık.
@@ -141,7 +141,7 @@ Simba (Aslan Kral)|Genç aslan kral.|Babasının tahtına dönen genç bir aslan
 Garfield|Lazanya seven kedi.|Pazartesileri sevmeyen, turuncu ve tembel bir kedi.|Destek|2,9,6
 Ben 10|Uzaylıya dönüşen çocuk.|Kol saatiyle farklı uzaylılara dönüşen bir çocuk.|Güç|8,7,6
 
-@game_characters|Oyun Karakterleri|Karakterler|team|Beş video oyun karakterinden yenilmez bir parti kur.|power|Karakterler oyunlarındaki genel yeteneklerine göre değerlendirilir; hile ve mod içerikleri dikkate alınmaz.
+@game_characters|Oyun Karakterleri|Dizi, Film ve Oyun Karakterleri|team|Beş video oyun karakterinden yenilmez bir parti kur.|power|Karakterler oyunlarındaki genel yeteneklerine göre değerlendirilir; hile ve mod içerikleri dikkate alınmaz.
 !power|Güç|0.3|Dövüş gücü.
 !skill|Beceri|0.25|Çeviklik ve ustalık.
 !wits|Zekâ|0.2|Strateji ve problem çözme.
@@ -170,7 +170,7 @@ Ellie (The Last of Us)|Hayatta kalan genç kız.|Salgından etkilenmeyen, cesur 
 Zelda|Bilge prenses.|Bir krallığın bilgeliği taşıyan prensesi.|Destek|6,6,10
 Kirby|Pembe yutkunucu.|Düşmanlarını yutup yeteneklerini kopyalayan pembe bir yaratık.|Destek|6,7,4
 
-@horror_characters|Korku Karakterleri|Karakterler|haunted|Korku evinde en korkutucu beşliyi kur.|fear|Karakterler filmlerindeki genel tasvirlerine göre değerlendirilir. Puanlar korkutuculuk temelli eğlenceli bir değerlendirmedir.
+@horror_characters|Korku Karakterleri|Dizi, Film ve Oyun Karakterleri|haunted|Korku evinde en korkutucu beşliyi kur.|fear|Karakterler filmlerindeki genel tasvirlerine göre değerlendirilir. Puanlar korkutuculuk temelli eğlenceli bir değerlendirmedir.
 !fear|Korkutuculuk|0.4|Ne kadar ürkütücü.
 !power|Güç|0.25|Doğaüstü veya fiziksel güç.
 !legend|Efsane etkisi|0.15|Popüler kültürdeki yeri.

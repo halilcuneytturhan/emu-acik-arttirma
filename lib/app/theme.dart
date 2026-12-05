@@ -104,6 +104,46 @@ class Pal {
       };
 }
 
+/// Kategori grubunun yüzey teması: bölüm arka planı, oyun sahnesi ve vurgu.
+/// Tonlar EmuAstro paletlerinin (Pal.*) koyu uçlarından türetilir; bordo
+/// değerleri EmuAstro `Pal.red` ile birebirdir.
+class GroupTheme {
+  const GroupTheme(this.top, this.bottom, this.accent, this.surface);
+  final Color top, bottom, accent;
+
+  /// Bölüm içindeki kartlar/paneller için yarı saydam koyu yüzey.
+  final Color surface;
+
+  LinearGradient get gradient => LinearGradient(
+      begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]);
+
+  static const _byKey = {
+    // Zümrüt / koyu saha yeşili (Pal.green)
+    'pitch': GroupTheme(Color(0xFF0F6B4A), Color(0xFF063A28), Color(0xFF9FE3C6), Color(0xFF04291C)),
+    // Orman ve sıcak doğal tonlar (Pal.ochre ile)
+    'forest': GroupTheme(Color(0xFF3F5130), Color(0xFF1E2816), Color(0xFFEBD3A0), Color(0xFF161D10)),
+    // Mor / gece mavisi (Pal.purple → Pal.navy)
+    'night': GroupTheme(Color(0xFF4C3585), Color(0xFF151F38), Color(0xFFC6B4F2), Color(0xFF111A30)),
+    // Bordo / koyu erik (Pal.red → Pal.plum)
+    'bordo': GroupTheme(Color(0xFF6B1424), Color(0xFF3A0710), Color(0xFFE3A0AA), Color(0xFF2A050C)),
+    // Petrol / koyu zeytin
+    'olive': GroupTheme(Color(0xFF2C4B47), Color(0xFF18261F), Color(0xFFCFDDB0), Color(0xFF121D18)),
+    // Grafit / lacivert (Pal.charcoal → Pal.navy)
+    'graphite': GroupTheme(Color(0xFF34364A), Color(0xFF151F38), Color(0xFFB9C6E2), Color(0xFF10172A)),
+    // Sıcak bordo / bakır (Pal.amber → Pal.red)
+    'copper': GroupTheme(Color(0xFF7A3A1C), Color(0xFF3A0710), Color(0xFFF0D8A5), Color(0xFF2C0A0A)),
+    // Koyu turkuaz / mavi
+    'teal': GroupTheme(Color(0xFF1C5C68), Color(0xFF0D2733), Color(0xFFA8E3E6), Color(0xFF0A1F28)),
+  };
+
+  static GroupTheme of(String key) => _byKey[key] ?? _byKey['bordo']!;
+
+  /// Grup adı → tema anahtarı; katalog yüklenince veri dosyasından doldurulur.
+  static final Map<String, String> _groupPalette = {};
+  static void registerGroup(String group, String palette) => _groupPalette[group] = palette;
+  static GroupTheme forGroup(String group) => of(_groupPalette[group] ?? 'bordo');
+}
+
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,

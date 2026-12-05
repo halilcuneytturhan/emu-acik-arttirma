@@ -99,6 +99,22 @@ class Item {
       );
 }
 
+/// Ana sayfa grubu: sıra, açıklama, tema anahtarı ve öne çıkan dört kategori.
+class CategoryGroup {
+  const CategoryGroup({required this.name, required this.desc, required this.palette, required this.featured});
+  final String name;
+  final String desc;
+  final String palette;
+  final List<String> featured;
+
+  factory CategoryGroup.fromJson(Map<String, dynamic> j) => CategoryGroup(
+        name: j['name'] as String,
+        desc: j['desc'] as String? ?? '',
+        palette: j['palette'] as String? ?? 'bordo',
+        featured: (j['featured'] as List).cast<String>(),
+      );
+}
+
 class Category {
   const Category({
     required this.id,
@@ -115,10 +131,15 @@ class Category {
     this.season,
     this.dataUpdated,
     this.cover,
+    this.short,
   });
 
   final String id;
   final String title;
+
+  /// Kapakta gösterilen kısa başlık (yoksa [title]).
+  final String? short;
+  String get coverTitle => short ?? title;
   final String group;
 
   /// Satın alınanların yerleştiği alan türü (bkz. `arena.dart`).
@@ -147,6 +168,7 @@ class Category {
     return Category(
       id: id,
       title: j['title'] as String,
+      short: j['short'] as String?,
       group: j['group'] as String,
       arena: j['arena'] as String,
       goal: j['goal'] as String,

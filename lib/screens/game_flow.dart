@@ -1,0 +1,106 @@
+import 'package:flutter/material.dart';
+
+import '../app/game_setup.dart';
+import '../core/catalog.dart';
+import '../core/models.dart';
+import '../game/local_session.dart';
+import '../online/backend.dart';
+import '../online/online_session.dart';
+import 'auction_screen.dart';
+import 'online_screens.dart';
+
+/// Kategori ekranının rota adı: "Kategori değiştir" ve "Tekrar oyna" buraya döner.
+const categoriesRoute = '/categories';
+
+void popToCategories(NavigatorState nav) {
+  var found = false;
+  nav.popUntil((r) {
+    if (r.settings.name == categoriesRoute) found = true;
+    return found || r.isFirst;
+  });
+}
+
+void _snack(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+/// Kurulumdaki tercihlerle seçilen kategoride oyunu başlatır. Kurulum bir
+/// kez yapılır; burada yeniden sorulmaz.
+Future<void> startWithCategory(BuildContext context, Catalog catalog, Category category) async {
+  final setup = GameSetup.instance;
+  final nav = Navigator.of(context);
+  if (setup.type == PlayType.online) {
+    if (!Backend.instance.available) {
+      _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
+      return;
+    }
+    try {
+      final room = await Backend.instance.rpc('create_room', {
+        'p_nickname': setup.nickname,
+        'p_category': category.id,
+        'p_mode': setup.mystery ? 'mystery' : 'normal',
+        'p_max_players': setup.onlinePlayers,
+      });
+      await nav.push(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String)));
+    } catch (e) {
+      if (context.mounted) _snack(context, friendlyError(e));
+    }
+    return;
+  }
+  if (LocalSession.hasSaved()) {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Yarım kalan maç var'),
+        content: const Text('Yeni maç başlatırsan yarım kalan maç silinir.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yeni maç')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+  }
+  final players = <LocalPlayer>[];
+  if (setup.type == PlayType.bots) {
+    final me = setup.myName.trim();
+    players.add(LocalPlayer(name: me.isEmpty ? 'Sen' : me));
+    for (final n in LocalSession.botNames(setup.bots, DateTime.now().millisecond)) {
+      players.add(LocalPlayer(name: n, bot: setup.level));
+    }
+  } else {
+    for (final n in setup.resolvedHumanNames()) {
+      players.add(LocalPlayer(name: n));
+    }
+  }
+  final s = LocalSession.start(catalog: catalog, category: category, players: players, mystery: setup.mystery);
+  await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: s, isLocal: true)));
+}
+
+/// Kurulumdaki "Odaya katıl": kod + takma ad. Oda ayarları (kategori, mod,
+/// kişi sayısı) sunucudan gelir; katılan kişiye yeniden sorulmaz.
+Future<void> joinRoom(BuildContext context, Catalog catalog, String code, String nick) async {
+  final nav = Navigator.of(context);
+  if (!Backend.instance.available) {
+    _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
+    return;
+  }
+  try {
+    final room = await Backend.instance.rpc('join_room', {'p_code': code, 'p_nickname': nick});
+    if (room['status'] == 'playing' && room['matchId'] != null) {
+      // Yeniden bağlanma: maç sürüyorsa doğrudan maça dön.
+      final session = OnlineSession(catalog: catalog, matchId: room['matchId'] as String);
+      await session.connect();
+      await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
+      return;
+    }
+    await nav.push(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String)));
+  } catch (e) {
+    if (context.mounted) _snack(context, friendlyError(e));
+  }
+}
+
+Future<void> resumeSaved(BuildContext context, Catalog catalog) async {
+  final s = LocalSession.restore(catalog);
+  if (s == null) return;
+  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AuctionScreen(session: s, isLocal: true)));
+}

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/catalog.dart';
-import '../screens/home_screen.dart';
+import '../screens/setup_screen.dart';
 import '../screens/intro_screen.dart';
 import 'theme.dart';
 
@@ -69,7 +69,7 @@ class _AppGateState extends State<AppGate> {
     } else if (_catalog == null) {
       child = const ColoredBox(key: ValueKey('wait'), color: IntroScreen.background);
     } else {
-      child = HomeScreen(key: const ValueKey('home'), catalog: _catalog!);
+      child = SetupScreen(key: const ValueKey('setup'), catalog: _catalog!);
     }
     return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: child);
   }
