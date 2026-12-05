@@ -65,10 +65,50 @@ abstract final class EmuColors {
   ];
 }
 
+/// EmuAstro `Pal` paletleri (lib/theme.dart'tan birebir): light, base, dark, sheen.
+class Pal {
+  const Pal(this.light, this.base, this.dark, this.sheen);
+  final Color light, base, dark, sheen;
+  LinearGradient get gradient => LinearGradient(
+      begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, base, dark]);
+
+  static const red = Pal(Color(0xFF8A2234), Color(0xFF6B1424), Color(0xFF3A0710), Color(0xFFE3A0AA));
+  static const redBand = Pal(Color(0xFFA3293F), Color(0xFF861C31), Color(0xFF5E1022), Color(0xFFF2B3BD));
+  static const purple = Pal(Color(0xFF6C51A8), Color(0xFF554090), Color(0xFF34245E), Color(0xFFC6B4F2));
+  static const purpleBand = Pal(Color(0xFF6A51A0), Color(0xFF4C3585), Color(0xFF3A2770), Color(0xFFB9A6F0));
+  static const gold = Pal(Color(0xFFC79A45), Color(0xFFA47A3A), Color(0xFF452D0E), Color(0xFFF2DDB1));
+  static const goldBand = Pal(Color(0xFFE6B53A), Color(0xFFD4A12E), Color(0xFFB0832A), Color(0xFFFFE9A8));
+  static const greenBand = Pal(Color(0xFF23A275), Color(0xFF138A60), Color(0xFF0B6646), Color(0xFFB5F0D6));
+  static const green = Pal(Color(0xFF1F8A63), Color(0xFF0F6B4A), Color(0xFF063A28), Color(0xFF9FE3C6));
+  static const blue = Pal(Color(0xFF7487B5), Color(0xFF5D6F9F), Color(0xFF39466E), Color(0xFFB9C6E2));
+  static const navy = Pal(Color(0xFF34497A), Color(0xFF26365A), Color(0xFF151F38), Color(0xFF7D90C0));
+  static const lilac = Pal(Color(0xFF8E6BC9), Color(0xFF6C51B0), Color(0xFF4A378A), Color(0xFFCDBBF5));
+  static const ochre = Pal(Color(0xFFC79A4E), Color(0xFFA9803E), Color(0xFF805C26), Color(0xFFEBD3A0));
+  static const rose = Pal(Color(0xFFCB76A0), Color(0xFFAD517A), Color(0xFF6E2347), Color(0xFFEFB9D2));
+  static const amber = Pal(Color(0xFFC79A55), Color(0xFFA8782E), Color(0xFF6A4410), Color(0xFFF0D8A5));
+  static const plum = Pal(Color(0xFFB0587F), Color(0xFF8E3561), Color(0xFF5E1B3F), Color(0xFFEBB2CC));
+
+  /// Kartlarda sırayla kullanılan tüm paletler (yan yana iki kart aynı olmaz).
+  static const all = [redBand, greenBand, purple, goldBand, blue, plum, ochre, navy, rose, green, lilac, amber];
+
+  /// Her grubun bandı ve kartlarında dönüşümlü kullanılan iki palet.
+  static List<Pal> forGroup(String group) => switch (group) {
+        'Futbol ve Spor' => const [greenBand, green],
+        'Hayvanlar ve Yaratıklar' => const [ochre, amber],
+        'Kahramanlar ve Güçler' => const [redBand, red],
+        'Karakterler' => const [purple, lilac],
+        'Senaryo ve Ekip Kurma' => const [blue, navy],
+        'Araçlar ve Yaşam' => const [plum, rose],
+        'Yemekler' => const [goldBand, gold],
+        _ => const [rose, purpleBand],
+      };
+}
+
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
+    fontFamily: 'Figtree',
     colorScheme: const ColorScheme.dark(
       primary: EmuColors.gold,
       onPrimary: EmuColors.bordoDark,

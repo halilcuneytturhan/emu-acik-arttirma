@@ -57,8 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final width = MediaQuery.sizeOf(context).width;
     final cols = width >= 900 ? 4 : width >= 600 ? 3 : 2;
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: EmuColors.pageGradient),
+      body: WoodBackground(
         child: SafeArea(
           bottom: false,
           child: CustomScrollView(
@@ -145,19 +144,35 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Center(child: Text('Bu aramayla eşleşen kategori yok.', style: TextStyle(color: EmuColors.grey))),
                 )
               else
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
-                  sliver: SliverGrid.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: cols,
-                      mainAxisSpacing: 14,
-                      crossAxisSpacing: 14,
-                      childAspectRatio: 3 / 4,
+                for (final g in widget.catalog.groups)
+                  if (cats.any((c) => c.group == g)) ...[
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+                      sliver: SliverToBoxAdapter(
+                        child: GroupBand(
+                            title: g,
+                            pal: Pal.forGroup(g).first,
+                            count: cats.where((c) => c.group == g).length),
+                      ),
                     ),
-                    itemCount: cats.length,
-                    itemBuilder: (_, i) => CategoryCover(category: cats[i], onTap: () => _open(cats[i])),
-                  ),
-                ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 34),
+                      sliver: SliverGrid.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: cols,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 26,
+                          childAspectRatio: 0.7,
+                        ),
+                        itemCount: cats.where((c) => c.group == g).length,
+                        itemBuilder: (_, i) {
+                          final c = cats.where((c) => c.group == g).elementAt(i);
+                          return CategoryCover(category: c, index: widget.catalog.categories.indexOf(c), onTap: () => _open(c));
+                        },
+                      ),
+                    ),
+                  ],
+              SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
             ],
           ),
         ),

@@ -51,8 +51,7 @@ class _ResultScreenState extends State<ResultScreen> {
         automaticallyImplyLeading: false,
         title: Text(s.category.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: EmuColors.pageGradient),
+      body: WoodBackground(
         child: SafeArea(
           top: false,
           child: ListView(

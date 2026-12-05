@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/common.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -174,8 +175,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Oda')),
-        body: DecoratedBox(
-          decoration: const BoxDecoration(gradient: EmuColors.pageGradient),
+        body: WoodBackground(
           child: SafeArea(
             top: false,
             child: ListView(padding: const EdgeInsets.all(16), children: [

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
+import '../core/models.dart';
 import '../game/session.dart';
 import '../widgets/arena.dart';
 import '../widgets/common.dart';
@@ -125,8 +126,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           ],
         ),
         body: Stack(children: [
-          DecoratedBox(
-            decoration: const BoxDecoration(gradient: EmuColors.pageGradient),
+          WoodBackground(
             child: SafeArea(
               top: false,
               child: ListView(
@@ -157,7 +157,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             PlayerBadge(seat: st, size: 18),
                             const SizedBox(width: 6),
-                            Flexible(child: Text(st.isMe ? '${st.name} (sen)' : st.name, overflow: TextOverflow.ellipsis)),
+                            Flexible(child: Text(st.isMe && st.name.toLowerCase() != 'sen' ? '${st.name} (sen)' : st.name, overflow: TextOverflow.ellipsis)),
                           ]),
                         ),
                     ],
@@ -262,7 +262,7 @@ class _LotCard extends StatelessWidget {
           if (item?.role != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(item!.role!, style: const TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w700)),
+              child: Text(roleLabel(item!.role!), style: const TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w700)),
             ),
           const SizedBox(height: 6),
           Text(item?.description ?? '', style: const TextStyle(color: Color(0xE6FFFFFF), height: 1.35)),

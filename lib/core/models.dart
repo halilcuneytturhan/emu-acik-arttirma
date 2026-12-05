@@ -185,3 +185,12 @@ String normalizeTr(String s) {
       .replaceAll('î', 'i')
       .replaceAll('û', 'u');
 }
+
+/// Katalogdaki kısa rol kodlarının ekranda gösterilen Türkçe karşılığı.
+String roleLabel(String role) => const {
+      'FW': 'Forvet', 'AM': 'Ofansif orta saha', 'CM': 'Orta saha', 'DM': 'Ön libero',
+      'W': 'Kanat', 'CB': 'Stoper', 'FB': 'Bek', 'GK': 'Kaleci',
+      'EU': 'Avrupa', 'NA': 'Kuzey Amerika', 'SA': 'Güney Amerika', 'AF': 'Afrika', 'AS': 'Asya',
+      'ENG': 'İngiltere', 'ITA': 'İtalya', 'TUR': 'Türkiye', 'ESP': 'İspanya', 'GER': 'Almanya',
+      'POR': 'Portekiz', 'FRA': 'Fransa', 'NED': 'Hollanda',
+    }[role] ?? role;
