@@ -40,6 +40,7 @@ dependencies:
   shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.3
   crypto: ^3.0.8
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +67,7 @@ flutter:
     - assets/data/
     - assets/branding/
     - assets/covers/
+    - assets/sfx/
   fonts:
     - family: Figtree
       fonts:

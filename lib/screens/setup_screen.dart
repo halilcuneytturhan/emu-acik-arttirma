@@ -246,7 +246,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       radius: 11,
                       backgroundColor: EmuColors.players[i],
                       child: Text('${i + 1}',
-                          style: const TextStyle(fontSize: 11, color: EmuColors.bordoDark, fontWeight: FontWeight.w900)),
+                          style: TextStyle(fontSize: 11, color: EmuColors.onColor(EmuColors.players[i]), fontWeight: FontWeight.w900)),
                     ),
                   ),
                 ),

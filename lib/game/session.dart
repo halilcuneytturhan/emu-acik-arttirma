@@ -68,6 +68,9 @@ abstract class AuctionSession extends ChangeNotifier {
 
   SoldEvent? get lastSold;
 
+  /// Kimse teklif vermediği için satılmadan geçilen açık artırma sayısı.
+  int get unsoldCount => 0;
+
   Future<void> bid(int amount);
   Future<void> pass();
 

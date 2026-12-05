@@ -218,6 +218,8 @@ class LocalSession extends AuctionSession {
   String? get lastError => _error;
   @override
   SoldEvent? get lastSold => _lastSold;
+  @override
+  int get unsoldCount => _state.unsold.length;
 
   @override
   Future<void> bid(int amount) async => _act(() => _engine.bid(_state, _state.turn!, amount,

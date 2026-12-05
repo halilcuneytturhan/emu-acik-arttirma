@@ -10,9 +10,18 @@ Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oy
 
 ## Kurallar (motor, arayüz ve sunucuda aynı)
 - **Lot sayısı:** oyuncu sayısı × 5 (2 oyuncu → 10, 3 → 15, 4 → 20). Öğeler kategoriden tekrarsız seçilir.
-- **Açılış:** açılış sırası oyuncular arasında döner; kimin kazandığı sırayı etkilemez. 5 öğesi dolan oyuncu atlanır. Açan oyuncu adına 1 jetonluk teklif otomatik verilir.
-- **Pas:** yalnızca o lot için geçerlidir.
+- **Açılış:** ilk açan oyuncu rastgele seçilir, sonra sıra döner; kimin kazandığı sırayı etkilemez. 5 öğesi dolan oyuncu atlanır. Otomatik açılış teklifi yoktur: açan oyuncu 1 EMU ile açar ya da pas geçer.
+- **Teklif:** sonraki teklif mevcut en yüksek tekliften büyük olmalıdır. Yalnızca kazanan öder; diğerlerinin teklifi bütçelerine döner.
+- **Pas:** yalnızca o lot için geçerlidir; pas geçen oyuncunun o lotta sırası tekrar gelmez.
+- **Satılmadı:** kimse teklif vermezse öğe satılmadan geçilir ve kuyruğun sonuna bir kez geri konur.
 - **Azami teklif:** kalan jeton − (kalan boş yer − 1).
+
+## Oyun ekranı (dokunarak teklif)
+- Zümrüt yeşili tema; oyuncu renkleri 1 kırmızı `#EF4444`, 2 mavi `#3B82F6`, 3 sarı `#EAB308`, 4 turuncu `#F97316`.
+- Sırası gelen oyuncu büyük artı butonuna her dokunduğunda teklifine 1 EMU eklenir: renkli EMU parası masaya fırlar, bütçe bloklarından biri dolar.
+- Her dokunuş 3 saniyelik kum saatini yeniden başlatır. 3 saniye dokunulmazsa ve teklif geçerliyse kendiliğinden kesinleşir; ayrı onay butonu yoktur. Geçersizse uyarı gösterilir, oyuncu artırır ya da pas geçer.
+- Etkileşim katmanı `lib/game/bid_table.dart`, para çizimi `lib/widgets/emu_coin.dart`, para animasyonları `lib/widgets/coin_layer.dart`, kum saati `lib/widgets/bid_hourglass.dart`.
+- Ses efektleri özgündür ve `python3 tool/make_sfx.py` ile `assets/sfx/` altına sentezlenir.
 
 ## Proje yapısı
 - `lib/game/`: deterministik motor (`engine.dart`), bot, yerel değerlendirme ve oturumlar.

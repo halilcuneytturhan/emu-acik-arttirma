@@ -86,7 +86,10 @@ class GameState {
     required this.turn,
     required this.version,
     required this.sales,
-  });
+    List<int>? unsold,
+    Set<String>? requeued,
+  })  : unsold = unsold ?? [],
+        requeued = requeued ?? {};
 
   final List<PlayerState> players;
 
@@ -109,8 +112,16 @@ class GameState {
   int version;
   final List<Sale> sales;
 
+  /// Kimsenin teklif vermediği (satılmadan geçilen) açık artırmaların sırası.
+  final List<int> unsold;
+
+  /// Satılmayıp kuyruğun sonuna bir kez geri konmuş seçenekler.
+  final Set<String> requeued;
+
   int get playerCount => players.length;
-  Phase get phase => lotIndex >= lots.length ? Phase.finished : Phase.bidding;
+  Phase get phase => lotIndex >= lots.length || players.every((p) => p.full)
+      ? Phase.finished
+      : Phase.bidding;
   bool get finished => phase == Phase.finished;
   String? get currentItemId => finished ? null : lots[lotIndex];
 
@@ -126,6 +137,8 @@ class GameState {
         'turn': turn,
         'version': version,
         'sales': sales.map((s) => s.toJson()).toList(),
+        'unsold': unsold,
+        'requeued': requeued.toList()..sort(),
       };
 
   factory GameState.fromJson(Map<String, dynamic> j) => GameState(
@@ -144,10 +157,13 @@ class GameState {
         sales: (j['sales'] as List)
             .map((e) => Sale.fromJson(e as Map<String, dynamic>))
             .toList(),
+        unsold: (j['unsold'] as List?)?.cast<int>() ?? [],
+        requeued: (j['requeued'] as List?)?.cast<String>().toSet() ?? {},
       );
 }
 
-/// Bir işlemin sonucu: satış olduysa [sale] doludur.
+/// Bir işlemin sonucu: satış olduysa [sale] doludur; kimse teklif
+/// vermediyse seçenek satılmadan geçilir ([GameState.unsold]).
 class StepResult {
   const StepResult(this.state, {this.sale});
   final GameState state;
@@ -157,8 +173,8 @@ class StepResult {
 class AuctionEngine {
   const AuctionEngine();
 
-  /// Havuzdan tekrarsız [playerCount]×5 seçenek seçer ve ilk açık
-  /// artırmayı başlatır.
+  /// Havuzdan tekrarsız [playerCount]×5 seçenek seçer, ilk açacak oyuncuyu
+  /// rastgele belirler ve ilk açık artırmayı başlatır.
   GameState start({
     required int playerCount,
     required List<String> pool,
@@ -173,12 +189,14 @@ class AuctionEngine {
       throw RuleError('Kategori havuzu yetersiz: ${unique.length} < $need');
     }
     unique.shuffle(Random(seed));
+    // İlk açılış rastgele; sonraki seçeneklerde sırayla döner.
+    final first = Random(seed ^ 0x2545F491).nextInt(playerCount);
     final s = GameState(
       players: List.generate(playerCount, (_) => PlayerState(budget: kStartBudget)),
       lots: unique.take(need).toList(),
       lotIndex: 0,
-      nextOpener: 0,
-      opener: 0,
+      nextOpener: first,
+      opener: first,
       price: 0,
       highBidder: -1,
       passed: {},
@@ -263,10 +281,10 @@ class AuctionEngine {
     s.opener = o;
     s.nextOpener = (o + 1) % s.playerCount;
     s.passed.clear();
-    // Açılıştaki uygun oyuncu adına otomatik 1 paralık başlangıç teklifi.
-    s.price = 1;
-    s.highBidder = o;
-    s.turn = _nextTurn(s, o);
+    // Otomatik başlangıç teklifi yok: açan oyuncu 1 ile açar ya da pas geçer.
+    s.price = 0;
+    s.highBidder = -1;
+    s.turn = _eligible(s, o) ? o : _nextTurn(s, o);
   }
 
   StepResult _advance(GameState n, {required int from}) {
@@ -276,11 +294,20 @@ class AuctionEngine {
   }
 
   /// Satışı kesinleştirir (tek sefer) ve sıradaki açık artırmayı açar.
-  /// Teklif veremeyecek tek kişi kaldığında zincirleme satışlar da burada
-  /// işlenir; böylece oyun gereksiz yere beklemez.
+  /// Kimse teklif vermediyse seçenek satılmadan geçilir; aynı seçenek
+  /// kuyruğun sonuna yalnızca bir kez geri konur (sonsuz döngü olmaz).
+  /// Yalnızca kazanan öder; diğerlerinin teklifleri bütçelerinden hiç düşmez.
   StepResult _settle(GameState n) {
     Sale? first;
     while (!n.finished && n.turn == null) {
+      if (n.highBidder < 0) {
+        final item = n.lots[n.lotIndex];
+        n.unsold.add(n.lotIndex);
+        if (n.requeued.add(item)) n.lots.add(item);
+        n.lotIndex++;
+        _openLot(n);
+        continue;
+      }
       final w = n.players[n.highBidder];
       final sale = Sale(
         lot: n.lotIndex,

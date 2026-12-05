@@ -27,6 +27,9 @@ class AppSettings {
   bool get haptics => _prefs.getBool('haptics') ?? true;
   set haptics(bool v) => _prefs.setBool('haptics', v);
 
+  bool get sound => _prefs.getBool('sound') ?? true;
+  set sound(bool v) => _prefs.setBool('sound', v);
+
   String get nickname => _prefs.getString('nickname') ?? '';
   set nickname(String v) => _prefs.setString('nickname', v);
 

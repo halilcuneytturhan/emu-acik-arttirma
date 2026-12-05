@@ -55,14 +55,40 @@ abstract final class EmuColors {
     stops: [0, 0.55],
   );
 
-  /// Oyuncu renkleri: bordo zeminde ayırt edilebilir. Renk tek başına kimlik
-  /// değildir; her yerde isim ve harf rozetiyle birlikte gösterilir.
+  /// Oyuncu renkleri (1 kırmızı, 2 mavi, 3 sarı, 4 turuncu). Paralar, bütçe
+  /// blokları, sıra göstergesi ve animasyonlar bu renkleri kullanır. Renk tek
+  /// başına kimlik değildir; her yerde isim ve harf rozetiyle birlikte gösterilir.
   static const players = [
-    Color(0xFFE6B53A), // altın
-    Color(0xFF9FE3C6), // zümrüt açığı (EmuAstro green sheen)
-    Color(0xFFB9C6E2), // safir açığı (EmuAstro blue sheen)
-    Color(0xFFF2B3BD), // gül (redBand sheen)
+    Color(0xFFEF4444), // kırmızı
+    Color(0xFF3B82F6), // mavi
+    Color(0xFFEAB308), // sarı
+    Color(0xFFF97316), // turuncu
   ];
+
+  /// Renk üzerinde okunaklı metin rengi.
+  static Color onColor(Color c) =>
+      c.computeLuminance() > 0.42 ? const Color(0xFF1A1405) : Colors.white;
+}
+
+/// Oyun ekranının zümrüt yeşili paleti (EmuAstro `Pal.green` tonlarından).
+abstract final class Emerald {
+  static const deep = Color(0xFF03140E);
+  static const base = Color(0xFF063A28);
+  static const mid = Color(0xFF0F6B4A);
+  static const bright = Color(0xFF1F8A63);
+  static const glow = Color(0xFF34D399);
+  static const sheen = Color(0xFF9FE3C6);
+  static const card = Color(0xFF0A2B1F);
+  static const cardHi = Color(0xFF0E3627);
+  static const line = Color(0x2E9FE3C6);
+  static const mute = Color(0xFF8DB5A5);
+
+  static const background = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF0B4A33), base, deep],
+    stops: [0, 0.45, 1],
+  );
 }
 
 /// EmuAstro `Pal` paletleri (lib/theme.dart'tan birebir): light, base, dark, sheen.

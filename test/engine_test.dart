@@ -33,12 +33,24 @@ GameState playRandom(int players, int seed, {void Function(GameState)? onStep}) 
 void main() {
   group('Satış sayısı ve bitiş', () {
     for (final n in [2, 3, 4]) {
-      test('$n oyuncu: tam ${n * 5} satış, herkes 5 seçim', () {
-        final s = playRandom(n, 42);
+      test('$n oyuncu: herkes açarsa tam ${n * 5} satış, herkes 5 seçim', () {
+        var s = engine.start(playerCount: n, pool: pool(60), seed: 42);
+        while (!s.finished) {
+          final p = s.turn!;
+          final r = engine.bidRange(s, p);
+          s = (r.max >= r.min ? engine.bid(s, p, r.min) : engine.pass(s, p)).state;
+        }
         expect(s.sales.length, n * 5);
-        expect(s.lots.length, n * 5);
+        expect(s.unsold, isEmpty);
         for (final p in s.players) {
           expect(p.picks.length, 5);
+        }
+      });
+      test('$n oyuncu: rastgele maçta en fazla ${n * 5} satış', () {
+        final s = playRandom(n, 42);
+        expect(s.sales.length, lessThanOrEqualTo(n * 5));
+        for (final p in s.players) {
+          expect(p.picks.length, lessThanOrEqualTo(5));
         }
       });
     }
@@ -82,8 +94,11 @@ void main() {
   });
 
   test('Eşit veya düşük teklif kabul edilmez', () {
-    final s = engine.start(playerCount: 3, pool: pool(20), seed: 2);
-    expect(() => engine.bid(s, s.turn!, 1), throwsA(isA<RuleError>()));
+    var s = engine.start(playerCount: 3, pool: pool(20), seed: 2);
+    expect(() => engine.bid(s, s.turn!, 0), throwsA(isA<RuleError>()));
+    s = engine.bid(s, s.turn!, 3).state;
+    expect(() => engine.bid(s, s.turn!, 3), throwsA(isA<RuleError>()));
+    expect(engine.bidRange(s, s.turn!).min, 4);
   });
 
   test('Sırası olmayan oyuncu işlem yapamaz', () {
@@ -102,36 +117,89 @@ void main() {
         throwsA(isA<RuleError>()));
   });
 
+  /// Açan oyuncu 1 verir, diğerleri pas geçer.
+  GameState openerTakesAll(GameState s, {int lots = 1 << 30}) {
+    final stop = s.lotIndex + lots;
+    while (!s.finished && s.lotIndex < stop) {
+      final p = s.turn!;
+      s = (p == s.opener && s.highBidder < 0 ? engine.bid(s, p, 1) : engine.pass(s, p)).state;
+    }
+    return s;
+  }
+
   test('Açılış sırası dönüşümlü; kazanana göre değişmez', () {
     var s = engine.start(playerCount: 3, pool: pool(30), seed: 5);
-    final openers = <int>[s.opener];
-    // Herkes pas: açan oyuncu 1'e alır.
+    final o = s.opener;
+    final openers = <int>[o];
     for (var lot = 0; lot < 3; lot++) {
-      while (s.lotIndex == lot) {
-        s = engine.pass(s, s.turn!).state;
-      }
+      s = openerTakesAll(s, lots: 1);
       openers.add(s.opener);
     }
-    expect(openers.take(4).toList(), [0, 1, 2, 0]);
-    expect(s.sales.take(3).map((x) => x.winner).toList(), [0, 1, 2]);
+    expect(openers, [o, (o + 1) % 3, (o + 2) % 3, o]);
+    expect(s.sales.map((x) => x.winner).toList(), [o, (o + 1) % 3, (o + 2) % 3]);
   });
 
-  test('Açılış teklifi: açan oyuncu adına 1 para', () {
+  test('İlk açılış rastgele: her koltuk açabiliyor', () {
+    final seen = <int>{};
+    for (var seed = 0; seed < 64; seed++) {
+      seen.add(engine.start(playerCount: 4, pool: pool(20), seed: seed).opener);
+    }
+    expect(seen, {0, 1, 2, 3});
+  });
+
+  test('Otomatik açılış teklifi yok: sıra açan oyuncuda, en düşük teklif 1', () {
     final s = engine.start(playerCount: 4, pool: pool(20), seed: 6);
-    expect(s.price, 1);
-    expect(s.highBidder, s.opener);
-    expect(s.turn, isNot(s.opener));
+    expect(s.price, 0);
+    expect(s.highBidder, -1);
+    expect(s.turn, s.opener);
+    expect(engine.bidRange(s, s.opener).min, 1);
+  });
+
+  test('Kimse teklif vermezse satılmaz; seçenek sona bir kez eklenir', () {
+    var s = engine.start(playerCount: 3, pool: pool(15), seed: 9);
+    final item = s.currentItemId!;
+    final before = s.lots.length;
+    for (var k = 0; k < 3; k++) {
+      s = engine.pass(s, s.turn!).state;
+    }
+    expect(s.lotIndex, 1);
+    expect(s.sales, isEmpty);
+    expect(s.unsold, [0]);
+    expect(s.lots.length, before + 1);
+    expect(s.lots.last, item);
+    for (final p in s.players) {
+      expect(p.budget, kStartBudget, reason: 'Satılmayan seçenekte kimse ödemez');
+    }
+    // Herkes hep pas geçse de maç biter (her seçenek en fazla bir kez döner).
+    var guard = 0;
+    while (!s.finished) {
+      expect(++guard, lessThan(1000));
+      s = engine.pass(s, s.turn!).state;
+    }
+    expect(s.lotIndex, before * 2);
+    expect(s.sales, isEmpty);
+  });
+
+  test('Yalnızca kazanan öder; pas geçenin teklifi geri döner', () {
+    var s = engine.start(playerCount: 3, pool: pool(15), seed: 10);
+    final a = s.turn!;
+    s = engine.bid(s, a, 2).state;
+    final b = s.turn!;
+    s = engine.bid(s, b, 5).state;
+    while (s.lotIndex == 0) {
+      s = engine.pass(s, s.turn!).state;
+    }
+    expect(s.sales.single.winner, b);
+    expect(s.players[b].budget, 15);
+    expect(s.players[a].budget, kStartBudget);
   });
 
   test('Dolan oyuncu açılışta atlanır ve satın alamaz', () {
     var s = engine.start(playerCount: 2, pool: pool(20), seed: 7);
-    // Oyuncu 1 her şeye pas: oyuncu 0 kendi açtıklarını, oyuncu 1 kendi
-    // açtıklarını 1 paraya alır.
-    while (!s.finished) {
-      s = engine.pass(s, s.turn ?? 0).state;
-    }
+    s = openerTakesAll(s);
     expect(s.players[0].picks.length, 5);
     expect(s.players[1].picks.length, 5);
+    expect(s.finished, isTrue);
   });
 
   test('Pas yalnızca mevcut açık artırmayı etkiler', () {

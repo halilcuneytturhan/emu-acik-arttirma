@@ -159,7 +159,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   child: ListTile(
                     leading: CircleAvatar(backgroundColor: EmuColors.players[i], child: Text(
                         (players[i]['nickname'] as String).characters.first.toUpperCase(),
-                        style: const TextStyle(color: EmuColors.bordoDark, fontWeight: FontWeight.w900))),
+                        style: TextStyle(color: EmuColors.onColor(EmuColors.players[i]), fontWeight: FontWeight.w900))),
                     title: Text('${players[i]['nickname']}${players[i]['user'] == me ? ' (sen)' : ''}'),
                     subtitle: Text(players[i]['user'] == r['host'] ? 'Oda sahibi' : (players[i]['ready'] == true ? 'Hazır' : 'Bekliyor')),
                     trailing: Icon(

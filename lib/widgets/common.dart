@@ -347,7 +347,7 @@ class PlayerBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       child: Text(initial,
-          style: TextStyle(color: EmuColors.bordoDark, fontWeight: FontWeight.w900, fontSize: size * 0.45)),
+          style: TextStyle(color: EmuColors.onColor(color), fontWeight: FontWeight.w900, fontSize: size * 0.45)),
     );
   }
 }
@@ -364,9 +364,10 @@ class RulesSummary extends StatelessWidget {
     const st = TextStyle(color: EmuColors.ink, height: 1.4, fontSize: 14);
     final n = playerCount * 5;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('• Herkes 20 oyun parasıyla başlar ve tam 5 seçim yapar ($n seçenek satışa çıkar).', style: st),
-      const Text('• Açık artırmayı sırayla biri açar; açan kişi adına otomatik 1 paralık başlangıç teklifi verilir.', style: st),
-      const Text('• Sıran gelince artır ya da pas geç. Pas yalnızca o seçenek için geçerlidir.', style: st),
+      Text('• Herkes 20 EMU ile başlar ve 5 seçim yapar ($n seçenek satışa çıkar).', style: st),
+      const Text('• İlk açan oyuncu rastgele seçilir, sonra sırayla döner. Açan oyuncu 1 EMU ile açar ya da pas geçer.', style: st),
+      const Text('• Sıran gelince artıya dokun: her dokunuş 1 EMU. 3 saniye dokunmazsan teklifin kesinleşir; en yüksek tekliften fazla olmalı.', style: st),
+      const Text('• Pas yalnızca o seçenek için geçerlidir. Yalnızca kazanan öder; diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.', style: st),
       const Text('• Kalan boş yerlerin için para ayırman gerekir. Örnek: 20 paran ve 5 boş yerin varsa en fazla 16 verebilirsin.', style: st),
       const Text('• Herkes 5 seçimini tamamlayınca kadrolar değerlendirilir.', style: st),
     ]);

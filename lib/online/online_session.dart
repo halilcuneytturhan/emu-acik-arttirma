@@ -175,6 +175,8 @@ class OnlineSession extends AuctionSession {
   String? get lastError => _error;
   @override
   SoldEvent? get lastSold => _lastSold;
+  @override
+  int get unsoldCount => (_s?['unsold'] as List?)?.length ?? 0;
 
   Future<void> _send(String fn, Map<String, dynamic> extra) async {
     if (!canAct) return;

@@ -119,6 +119,7 @@ double weightedTotal(Category c, Map<String, double> scores) {
 /// Takım-düzeyi hesaplanan ölçüt: rol/etiket çeşitliliği ve dengesizlik
 /// cezası. 0..10.
 double computedScore(Category c, List<Item> team) {
+  if (team.isEmpty) return 0;
   final roles = team.map((i) => i.role ?? i.tags.firstOrNull ?? i.id).toSet();
   final diversity = roles.length / team.length; // 0.2..1
   final base = c.criteria.where((cr) => !cr.computed).toList();
@@ -154,7 +155,8 @@ class LocalEvaluator {
             sum += vals[k] * w;
             wsum += w;
           }
-          m[cr.key] = round1(sum / wsum);
+          // Satılmayan seçenekler yüzünden takım eksik/boş kalabilir.
+          m[cr.key] = wsum == 0 ? 0 : round1(sum / wsum);
         }
       }
       final sorted = c.criteria.toList()

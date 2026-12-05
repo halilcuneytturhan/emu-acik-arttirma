@@ -144,7 +144,10 @@ class BotBrain {
       // Kolay bot bazen dürtüsel davranır ama yine de kurallar içindedir.
       if (_rng.nextDouble() < 0.1) willing += 2;
     }
-    final cap = min(maxBid, willing.floor());
+    var cap = min(maxBid, willing.floor());
+    // Açılışta (henüz teklif yokken) 1 EMU her zaman değer: boş yeri olan bot
+    // seçeneği satılmadan geçirmez, rakipler yine de üstüne çıkabilir.
+    if (v.price == 0) cap = max(cap, 1);
     if (cap < minBid) return BotPass();
     // Zor bot bazen 2-3 artırarak rakibi eler.
     var step = 1;
