@@ -21,6 +21,9 @@ class CoinTones {
 /// alt kenarda kalınlık (üç boyut hissi). Tamamen vektörel çizilir; gerçek
 /// para görseli veya emoji kullanılmaz.
 ///
+/// Paranın kendisi (iç disk, simge, yazı) her zaman altındır; dış halka,
+/// tırtıklar ve kalınlık oynayan oyuncunun renginde ([color]) çizilir.
+///
 /// [size] paranın yüz çapıdır; kalınlık için altta `size * 0.1` ek yer kaplar.
 class EmuCoinPainter extends CustomPainter {
   EmuCoinPainter(this.color, {this.label = true});
@@ -29,12 +32,16 @@ class EmuCoinPainter extends CustomPainter {
 
   static const thickness = 0.1;
 
+  /// Paranın sabit altın yüzü.
+  static const gold = Color(0xFFE2B03A);
+
   @override
   void paint(Canvas canvas, Size size) => paintCoin(canvas, Offset.zero, size.width, color, label: label);
 
   /// [topLeft] noktasından başlayarak [d] çaplı parayı çizer.
   static void paintCoin(Canvas canvas, Offset topLeft, double d, Color color, {bool label = true}) {
-    final t = CoinTones(color);
+    final t = CoinTones(color); // oyuncu rengi: halka, tırtık, kalınlık
+    final g = CoinTones(gold); // altın: iç disk, simge, yazı
     final r = d / 2;
     final c = topLeft + Offset(r, r);
     final depth = d * thickness;
@@ -89,10 +96,10 @@ class EmuCoinPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = max(1, d * 0.035)
-          ..color = t.light);
+          ..color = g.light);
 
     // İç disk (biraz çökük): üstte gölge, altta ışık.
-    final innerR = ringR * 0.9;
+    final innerR = ringR * 0.94;
     final innerRect = Rect.fromCircle(center: c, radius: innerR);
     canvas.drawCircle(
       c,
@@ -101,8 +108,8 @@ class EmuCoinPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [t.shade, t.inner, t.face],
-          stops: const [0, 0.35, 1],
+          colors: [g.shade, g.inner, g.rim],
+          stops: const [0, 0.4, 1],
         ).createShader(innerRect),
     );
 
@@ -119,7 +126,7 @@ class EmuCoinPainter extends CustomPainter {
         ..addRect(Rect.fromLTWH(x, y + u * 5.9, u * 5.2, u * 1.7)); // alt kol
     }
 
-    canvas.drawPath(glyph(Offset(-u * 0.35, u * 0.45)), Paint()..color = t.edge.withValues(alpha: 0.9));
+    canvas.drawPath(glyph(Offset(-u * 0.35, u * 0.45)), Paint()..color = g.edge.withValues(alpha: 0.9));
     final face = glyph(Offset.zero);
     canvas.drawPath(
       face,
@@ -127,7 +134,7 @@ class EmuCoinPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color.lerp(t.light, Colors.white, 0.35)!, t.light],
+          colors: [Color.lerp(g.light, Colors.white, 0.45)!, g.light],
         ).createShader(face.getBounds()),
     );
 
@@ -136,7 +143,7 @@ class EmuCoinPainter extends CustomPainter {
         text: TextSpan(
           text: 'EMU',
           style: TextStyle(
-            color: t.light,
+            color: g.edge,
             fontSize: d * 0.085,
             fontWeight: FontWeight.w800,
             letterSpacing: d * 0.02,
