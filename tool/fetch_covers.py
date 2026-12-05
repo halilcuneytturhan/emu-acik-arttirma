@@ -30,12 +30,12 @@ UA = "EmuAcikArtirmaCoverFetcher/1.0 (educational game asset pipeline)"
 OK_LICENSE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?)", re.I)
 
 QUERIES = {
-    "superlig_best": "football stadium night crowd",
+    "superlig_best": "soccer stadium pitch floodlights",
     "superlig_legends": "vintage leather football ball",
     "world_best": "football match stadium aerial",
-    "football_legends": "old football trophy",
+    "football_legends": "old football boots",
     "future_stars": "youth football training",
-    "top_scorers": "football goal net ball",
+    "top_scorers": "soccer ball goal net",
     "goalkeepers": "goalkeeper gloves",
     "football_clubs": "football stadium stands",
     "national_teams": "flags stadium football fans",
@@ -65,7 +65,7 @@ QUERIES = {
     "game_characters": "game controller",
     "horror_characters": "abandoned house night",
     "zombie_team": "abandoned city street",
-    "island_bag": "deserted island beach",
+    "island_bag": "tropical island beach palm",
     "space_mission": "mars surface",
     "medieval_army": "medieval castle",
     "own_kingdom": "castle throne room",
@@ -150,6 +150,7 @@ def main():
     for cid, q in QUERIES.items():
         if cid in credits and (ROOT / credits[cid]["asset"]).exists():
             continue
+        time.sleep(2)  # Commons API hız sınırı
         try:
             hit = find(q)
         except Exception as e:  # ağ hatası: devam et, eksik olarak raporla
