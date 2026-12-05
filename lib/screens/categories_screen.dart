@@ -125,7 +125,7 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 10),
               const Expanded(
                 child: Text('Kategoriler',
-                    style: TextStyle(fontFamily: 'InterTight', fontSize: 22, fontWeight: FontWeight.w900)),
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               ),
             ]),
             const SizedBox(height: 12),
@@ -190,7 +190,7 @@ class _GroupSection extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(group.name.toUpperCase(),
                     style: const TextStyle(
-                        fontFamily: 'InterTight', fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+                        fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
                 if (group.desc.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
@@ -262,7 +262,7 @@ class GroupScreen extends StatelessWidget {
       backgroundColor: theme.bottom,
       appBar: AppBar(
         backgroundColor: theme.top,
-        title: Text(group.name, style: const TextStyle(fontFamily: 'InterTight', fontWeight: FontWeight.w900, fontSize: 19)),
+        title: Text(group.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
       ),
       body: TexturedSurface(
         theme: theme,

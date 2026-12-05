@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'app/app.dart';
@@ -8,6 +9,10 @@ import 'widgets/pearl.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Inter font lisansı (OFL 1.1): lisanslar sayfasında gösterilir.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Inter'], await rootBundle.loadString('assets/fonts/OFL-Inter.txt'));
+  });
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await AppSettings.init();
   await Grain.init();

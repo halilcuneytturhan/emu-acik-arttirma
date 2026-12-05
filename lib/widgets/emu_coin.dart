@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../app/fonts.dart';
+
 /// Bir renkten türetilen para tonları.
 class CoinTones {
   CoinTones(Color base)
@@ -147,7 +149,7 @@ class EmuCoinPainter extends CustomPainter {
             fontSize: d * 0.085,
             fontWeight: FontWeight.w800,
             letterSpacing: d * 0.02,
-            fontFamily: 'InterTight',
+            fontFamily: AppFonts.family,
           ),
         ),
         textDirection: TextDirection.ltr,

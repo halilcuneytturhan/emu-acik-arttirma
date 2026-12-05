@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'fonts.dart';
+
 /// Uygulamanın tek merkezi renk kaynağı.
 ///
 /// Bordo değerleri EmuAstro deposundaki `lib/theme.dart` dosyasından birebir
@@ -204,7 +206,7 @@ ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    fontFamily: 'Figtree',
+    fontFamily: AppFonts.family,
     colorScheme: const ColorScheme.dark(
       primary: EmuColors.gold,
       onPrimary: EmuColors.bordoDark,
@@ -229,7 +231,7 @@ ThemeData buildTheme() {
         disabledBackgroundColor: EmuColors.button,
         disabledForegroundColor: EmuColors.greyLight,
         minimumSize: const Size(48, 52),
-        textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+        textStyle: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w800, fontSize: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
@@ -239,7 +241,7 @@ ThemeData buildTheme() {
         minimumSize: const Size(48, 52),
         side: const BorderSide(color: EmuColors.bordoSheen, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        textStyle: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w700, fontSize: 15),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

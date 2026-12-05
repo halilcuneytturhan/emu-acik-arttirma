@@ -184,7 +184,7 @@ class _Slot extends StatelessWidget {
                 ? Image.asset(img.asset, fit: BoxFit.cover, width: token, height: token)
                 : Text(_initials(item!.name),
                     style: TextStyle(
-                        fontFamily: 'InterTight', color: EmuColors.bordoDark, fontWeight: FontWeight.w900, fontSize: token * 0.36)),
+                        color: EmuColors.bordoDark, fontWeight: FontWeight.w900, fontSize: token * 0.36)),
           )
         : CustomPaint(
             painter: _DashedRing(),

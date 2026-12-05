@@ -117,7 +117,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   ]),
                   const SizedBox(height: 18),
                   const Text('Nasıl oynayalım?',
-                      style: TextStyle(fontFamily: 'InterTight', fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)),
+                      style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)),
                   const SizedBox(height: 6),
                   const Text('Rakiplerini seç, kategoriyi sonra belirle.',
                       style: TextStyle(color: Color(0xCCF2F0F7), fontSize: 15)),

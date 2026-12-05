@@ -49,7 +49,7 @@ class PlayerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final numStyle = const TextStyle(fontFamily: 'InterTight', fontWeight: FontWeight.w900, fontSize: 17, height: 1);
+    final numStyle = const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, height: 1);
     return Semantics(
       button: onTap != null,
       label:
@@ -266,7 +266,7 @@ class _PickChip extends StatelessWidget {
             ? Image.asset(img, fit: BoxFit.cover, width: width, height: height)
             : Text(LotArt.initialsOf(item.name),
                 style: TextStyle(
-                    fontFamily: 'InterTight', fontWeight: FontWeight.w900, fontSize: 9.5, color: EmuColors.onColor(color))),
+                    fontWeight: FontWeight.w900, fontSize: 9.5, color: EmuColors.onColor(color))),
       ),
     );
   }
@@ -518,7 +518,6 @@ class LotArt extends StatelessWidget {
                       Text(
                         mystery ? '?' : _initials(item?.name ?? '—'),
                         style: TextStyle(
-                          fontFamily: 'InterTight',
                           fontWeight: FontWeight.w900,
                           fontSize: compact ? 26 : 64,
                           height: 1,

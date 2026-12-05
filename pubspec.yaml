@@ -68,25 +68,22 @@ flutter:
     - assets/branding/
     - assets/covers/
     - assets/sfx/
+    - assets/fonts/OFL-Inter.txt
   fonts:
-    - family: Figtree
+    # Inter: SF Pro görünümüne en yakın açık lisanslı font (OFL 1.1).
+    # iOS'ta sistemin kendi SF fontu kullanılır (bkz. lib/app/fonts.dart).
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Figtree-400.ttf
-        - asset: assets/fonts/Figtree-500.ttf
+        - asset: assets/fonts/Inter-400.ttf
+        - asset: assets/fonts/Inter-500.ttf
           weight: 500
-        - asset: assets/fonts/Figtree-600.ttf
+        - asset: assets/fonts/Inter-600.ttf
           weight: 600
-        - asset: assets/fonts/Figtree-700.ttf
+        - asset: assets/fonts/Inter-700.ttf
           weight: 700
-        - asset: assets/fonts/Figtree-800.ttf
+        - asset: assets/fonts/Inter-800.ttf
           weight: 800
-    - family: InterTight
-      fonts:
-        - asset: assets/fonts/InterTight-700.ttf
-          weight: 700
-        - asset: assets/fonts/InterTight-800.ttf
-          weight: 800
-        - asset: assets/fonts/InterTight-900.ttf
+        - asset: assets/fonts/Inter-900.ttf
           weight: 900
 
   # To add assets to your application, add an assets section, like this:

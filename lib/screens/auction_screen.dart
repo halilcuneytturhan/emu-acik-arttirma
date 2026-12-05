@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../app/fonts.dart';
 import '../app/sfx.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
@@ -413,7 +414,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           child: Text(s.category.coverTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: 'InterTight', fontWeight: FontWeight.w900, fontSize: 17, color: EmuColors.ink)),
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: EmuColors.ink)),
         ),
         if (s.mystery)
           const Padding(
@@ -461,7 +462,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontFamily: 'InterTight', fontSize: 21, fontWeight: FontWeight.w900, height: 1.1, color: EmuColors.ink)),
+                    fontSize: 21, fontWeight: FontWeight.w900, height: 1.1, color: EmuColors.ink)),
             if (sub != null)
               Text(sub, style: const TextStyle(fontSize: 11.5, color: Emerald.mute, fontWeight: FontWeight.w600)),
           ]),
@@ -484,7 +485,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           transitionBuilder: (w, a) => ScaleTransition(scale: a, child: w),
           child: Text(has ? '${s.price}' : '—',
               key: ValueKey('${s.lotIndex}-${s.price}'),
-              style: const TextStyle(fontFamily: 'InterTight', fontSize: 30, fontWeight: FontWeight.w900, height: 1, color: Colors.white)),
+              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, height: 1, color: Colors.white)),
         ),
         const SizedBox(width: 10),
         Flexible(
@@ -577,7 +578,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         height: 18,
         child: AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 200),
-          style: TextStyle(fontFamily: 'Figtree', fontSize: 12.5, fontWeight: FontWeight.w700, color: statusColor),
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: statusColor),
           child: Text(status, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
@@ -608,7 +609,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             disabledForegroundColor: const Color(0x44FFFFFF),
             disabledBackgroundColor: Colors.transparent,
             minimumSize: const Size(96, 36),
-            textStyle: const TextStyle(fontFamily: 'InterTight', fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 13),
+            textStyle: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 13),
           ),
           child: const Text('PAS'),
         ),
