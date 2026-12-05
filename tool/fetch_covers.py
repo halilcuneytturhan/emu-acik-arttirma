@@ -30,15 +30,15 @@ UA = "EmuAcikArtirmaCoverFetcher/1.0 (educational game asset pipeline)"
 OK_LICENSE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?)", re.I)
 
 QUERIES = {
-    "superlig_best": "soccer stadium pitch floodlights",
-    "superlig_legends": "vintage leather football ball",
-    "world_best": "football match stadium aerial",
+    "superlig_best": "football pitch grass ball",
+    "superlig_legends": "old leather football",
+    "world_best": "soccer ball on grass",
     "football_legends": "old football boots",
     "future_stars": "youth football training",
     "top_scorers": "soccer ball goal net",
     "goalkeepers": "goalkeeper gloves",
     "football_clubs": "football stadium stands",
-    "national_teams": "flags stadium football fans",
+    "national_teams": "national flags row",
     "coaches": "tactics board football",
     "other_sports": "basketball hoop sunset",
     "strongest_animals": "african elephant",
@@ -61,7 +61,7 @@ QUERIES = {
     "foreign_series": "television studio",
     "movie_characters": "cinema theater seats",
     "anime_characters": "tokyo akihabara street",
-    "cartoon_characters": "colorful crayons",
+    "cartoon_characters": "colored pencils",
     "game_characters": "game controller",
     "horror_characters": "abandoned house night",
     "zombie_team": "abandoned city street",
@@ -93,6 +93,19 @@ QUERIES = {
 }
 
 
+# Gözden geçirmede reddedilen dosyalar (marka/logo, tanınabilir kişi, konu
+# uyuşmazlığı): yeniden çalıştırınca tekrar seçilmezler.
+REJECT = {
+    "File:Spectators at Ralph Wilson Stadium 11-16-08.JPG",
+    "File:The redevelopment of Lansdowne Road Stadium (3776696420).jpg",
+    "File:CrayonLogs.jpg",
+    "File:Torcida do cruzeiro no mineir\u00e3o.JPG",
+    "File:Frederic Edwin Church - Mt. Desert Island ?, landscape - Google Art Project.jpg",
+    "File:StateLibQld 1 122742 Winners of the Rovers Cup football trophy, Eidsvold, 1914.jpg",
+}
+REJECT_PREFIX = ("File:YSU 870 Neoplan", "File:Aerial view of Albert Park Lake")
+
+
 def api(params):
     params.update(format="json", formatversion="2")
     return json.loads(download(API + "?" + urllib.parse.urlencode(params)))
@@ -119,6 +132,8 @@ def find(query):
                     gsrnamespace="6", gsrlimit="20", prop="imageinfo",
                     iiprop="url|extmetadata|size", iiurlwidth="900"))
     for page in data.get("query", {}).get("pages", []):
+        if page["title"] in REJECT or page["title"].startswith(REJECT_PREFIX):
+            continue
         info = (page.get("imageinfo") or [{}])[0]
         meta = info.get("extmetadata", {})
         lic = strip_html(meta.get("LicenseShortName", {}).get("value"))

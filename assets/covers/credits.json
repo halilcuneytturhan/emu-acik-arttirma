@@ -1,11 +1,4 @@
 {
- "national_teams": {
-  "asset": "assets/covers/national_teams.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Torcida_do_cruzeiro_no_mineir%C3%A3o.JPG",
-  "author": "Raphaelrsc",
-  "license": "Public domain",
-  "attribution": "Torcida do cruzeiro no mineirão.JPG — Raphaelrsc, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "strongest_animals": {
   "asset": "assets/covers/strongest_animals.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Elephant_Kruger_2003.jpg",
@@ -47,26 +40,5 @@
   "author": "Katie Gieratz, U.S. Air Force",
   "license": "Public domain",
   "attribution": "Camera set - Army wives.JPG — Katie Gieratz, U.S. Air Force, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "cartoon_characters": {
-  "asset": "assets/covers/cartoon_characters.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:CrayonLogs.jpg",
-  "author": "Chris Metcalf",
-  "license": "CC BY 2.0",
-  "attribution": "CrayonLogs.jpg — Chris Metcalf, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "world_best": {
-  "asset": "assets/covers/world_best.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Albert_Park_Lake_and_the_South_Melbourne_Cricket_Ground_in_the_foreground_with_a_football_match_in_progress.jpeg",
-  "author": "W. Garrett Sir 1900-1994",
-  "license": "Public domain",
-  "attribution": "Aerial view of Albert Park Lake and the South Melbourne Cricket Ground in the foreground with a football match in progress.jpeg — W. Garrett Sir 1900-1994, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "superlig_best": {
-  "asset": "assets/covers/superlig_best.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:The_redevelopment_of_Lansdowne_Road_Stadium_(3776696420).jpg",
-  "author": "William Murphy from Dublin, Ireland",
-  "license": "CC BY-SA 2.0",
-  "attribution": "The redevelopment of Lansdowne Road Stadium (3776696420).jpg — William Murphy from Dublin, Ireland, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
