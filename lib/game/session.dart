@@ -1,0 +1,83 @@
+import 'package:flutter/foundation.dart' hide Category;
+
+import '../core/models.dart';
+import 'engine.dart';
+import 'evaluator.dart';
+
+/// Açık artırma ekranının okuduğu ortak arayüz. Yerel (bot / aynı telefon)
+/// ve online oturumlar bunu uygular; ekran kodu tek kalır.
+class Seat {
+  const Seat({required this.name, required this.color, this.isBot = false, this.isMe = false});
+  final String name;
+  final int color;
+  final bool isBot;
+  final bool isMe;
+}
+
+/// Kesinleşmiş bir satışın ekranda gösterimi.
+class SoldEvent {
+  const SoldEvent({required this.item, required this.winner, required this.price, required this.serial});
+  final Item item;
+  final int winner;
+  final int price;
+
+  /// Aynı satış iki kez canlandırılmasın diye artan sayaç.
+  final int serial;
+}
+
+enum JudgeState { idle, loading, done, failed }
+
+abstract class AuctionSession extends ChangeNotifier {
+  Category get category;
+  bool get mystery;
+  List<Seat> get seats;
+
+  int budget(int seat);
+  List<Item> picks(int seat);
+  int maxBid(int seat) => maxBidFor(budget: budget(seat), picks: picks(seat).length);
+
+  int get lotIndex;
+  int get totalLots;
+  int get price;
+  int get highBidder;
+  int? get turn;
+  Set<int> get passedSeats;
+
+  /// Normal modda satıştaki seçenek; gizemli modda null.
+  Item? get currentItem;
+
+  /// Gizemli modda ipucu.
+  String? get currentHint;
+
+  bool get finished;
+
+  /// Bu cihazın şu an işlem yapıp yapamayacağı.
+  bool get canAct;
+
+  /// Aynı telefonda: sıra başka bir insana geçti, cihaz el değiştirmeli.
+  bool get needsHandoff => false;
+  void confirmHandoff() {}
+
+  /// Online teklif süresi.
+  DateTime? get deadline => null;
+  Duration get serverOffset => Duration.zero;
+
+  /// Bağlantı durumu (online).
+  bool get connected => true;
+  String? get lastError;
+
+  SoldEvent? get lastSold;
+
+  Future<void> bid(int amount);
+  Future<void> pass();
+
+  // ---- değerlendirme ----
+  JudgeState get judgeState;
+  Verdict? get verdict;
+  String? get judgeMessage;
+  Future<void> requestJudge();
+
+  /// Yerel maçta AI yokken kullanıcı açıkça isterse yerel değerlendirme.
+  bool get canUseLocalEvaluation => false;
+  void useLocalEvaluation() {}
+}

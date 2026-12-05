@@ -1,0 +1,40 @@
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Derleme zamanı yapılandırması (sır içermez):
+///   flutter run --dart-define=SUPABASE_URL=https://xxx.supabase.co \
+///               --dart-define=SUPABASE_ANON_KEY=sb_publishable_...
+/// Anahtar yoksa online oyun ve AI hakemi devre dışı kalır; uygulama bunu
+/// açıkça söyler, sahte online ekran göstermez.
+abstract final class AppConfig {
+  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static bool get onlineConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+}
+
+/// Hafif kullanıcı ayarları.
+class AppSettings {
+  AppSettings._(this._prefs);
+  final SharedPreferences _prefs;
+  static late AppSettings instance;
+
+  static Future<void> init() async {
+    instance = AppSettings._(await SharedPreferences.getInstance());
+  }
+
+  SharedPreferences get prefs => _prefs;
+
+  bool get haptics => _prefs.getBool('haptics') ?? true;
+  set haptics(bool v) => _prefs.setBool('haptics', v);
+
+  String get nickname => _prefs.getString('nickname') ?? '';
+  set nickname(String v) => _prefs.setString('nickname', v);
+
+  void tap() {
+    if (haptics) HapticFeedback.selectionClick();
+  }
+
+  void success() {
+    if (haptics) HapticFeedback.mediumImpact();
+  }
+}

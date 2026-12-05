@@ -1,0 +1,352 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import '../app/config.dart';
+import '../core/catalog.dart';
+import '../core/models.dart';
+import '../online/backend.dart';
+import 'bot.dart';
+import 'engine.dart';
+import 'evaluator.dart';
+import 'session.dart';
+
+class LocalPlayer {
+  const LocalPlayer({required this.name, this.bot});
+  final String name;
+
+  /// null ise insan oyuncu.
+  final BotLevel? bot;
+
+  Map<String, dynamic> toJson() => {'name': name, 'bot': bot?.name};
+  factory LocalPlayer.fromJson(Map<String, dynamic> j) => LocalPlayer(
+      name: j['name'] as String,
+      bot: j['bot'] == null ? null : BotLevel.values.byName(j['bot'] as String));
+}
+
+/// Cihazda oynanan maç (botlara karşı veya aynı telefonda). İnternet
+/// gerekmez; her işlemden sonra kaydedilir, arka plana alınınca kaybolmaz.
+class LocalSession extends AuctionSession {
+  LocalSession._({
+    required this.catalog,
+    required Category category,
+    required this.players,
+    required bool mystery,
+    required GameState state,
+    required this.seed,
+  })  : _category = category,
+        _mystery = mystery,
+        _state = state {
+    _bots = [
+      for (var i = 0; i < players.length; i++)
+        players[i].bot == null ? null : BotBrain(players[i].bot!, seed * 31 + i),
+    ];
+    _firstHumanTurn();
+  }
+
+  static const _saveKey = 'local_match_v1';
+  static const _engine = AuctionEngine();
+
+  final Catalog catalog;
+  final Category _category;
+  final List<LocalPlayer> players;
+  final bool _mystery;
+  final int seed;
+  GameState _state;
+  late final List<BotBrain?> _bots;
+  Timer? _botTimer;
+  int? _confirmedSeat;
+  SoldEvent? _lastSold;
+  int _soldSerial = 0;
+  String? _error;
+  bool _busy = false;
+
+  JudgeState _judgeState = JudgeState.idle;
+  Verdict? _verdict;
+  String? _judgeMessage;
+
+  factory LocalSession.start({
+    required Catalog catalog,
+    required Category category,
+    required List<LocalPlayer> players,
+    required bool mystery,
+  }) {
+    final seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
+    final state = _engine.start(
+      playerCount: players.length,
+      pool: category.items.map((i) => i.id).toList(),
+      seed: seed,
+    );
+    final s = LocalSession._(
+        catalog: catalog, category: category, players: players,
+        mystery: mystery, state: state, seed: seed);
+    s._save();
+    s._scheduleBot();
+    return s;
+  }
+
+  // ---- kayıt / devam ----
+
+  static bool hasSaved() => AppSettings.instance.prefs.containsKey(_saveKey);
+
+  static String? savedTitle(Catalog catalog) {
+    final raw = AppSettings.instance.prefs.getString(_saveKey);
+    if (raw == null) return null;
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      return catalog.category(j['category'] as String)?.title;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static LocalSession? restore(Catalog catalog) {
+    final raw = AppSettings.instance.prefs.getString(_saveKey);
+    if (raw == null) return null;
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final cat = catalog.category(j['category'] as String);
+      if (cat == null) return null;
+      final s = LocalSession._(
+        catalog: catalog,
+        category: cat,
+        players: (j['players'] as List)
+            .map((e) => LocalPlayer.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        mystery: j['mystery'] as bool,
+        state: GameState.fromJson(j['state'] as Map<String, dynamic>),
+        seed: j['seed'] as int,
+      );
+      if (j['verdict'] != null) {
+        s._verdict = Verdict.fromJson(j['verdict'] as Map<String, dynamic>);
+        s._judgeState = JudgeState.done;
+      }
+      s._scheduleBot();
+      return s;
+    } catch (_) {
+      clearSaved();
+      return null;
+    }
+  }
+
+  static void clearSaved() => AppSettings.instance.prefs.remove(_saveKey);
+
+  void _save() {
+    AppSettings.instance.prefs.setString(
+        _saveKey,
+        jsonEncode({
+          'category': _category.id,
+          'players': players.map((p) => p.toJson()).toList(),
+          'mystery': _mystery,
+          'state': _state.toJson(),
+          'seed': seed,
+          'verdict': _verdict?.toJson(),
+        }));
+  }
+
+  // ---- AuctionSession ----
+
+  @override
+  Category get category => _category;
+  @override
+  bool get mystery => _mystery;
+  @override
+  List<Seat> get seats => [
+        for (var i = 0; i < players.length; i++)
+          Seat(
+            name: players[i].name,
+            color: i,
+            isBot: players[i].bot != null,
+            isMe: players[i].bot == null && _humanCount == 1,
+          ),
+      ];
+
+  int get _humanCount => players.where((p) => p.bot == null).length;
+
+  @override
+  int budget(int seat) => _state.players[seat].budget;
+  @override
+  List<Item> picks(int seat) =>
+      _state.players[seat].picks.map((id) => catalog.item(id)!).toList();
+  @override
+  int get lotIndex => _state.lotIndex;
+  @override
+  int get totalLots => _state.lots.length;
+  @override
+  int get price => _state.price;
+  @override
+  int get highBidder => _state.highBidder;
+  @override
+  int? get turn => _state.turn;
+  @override
+  Set<int> get passedSeats => _state.passed;
+  @override
+  bool get finished => _state.finished;
+
+  @override
+  Item? get currentItem {
+    final id = _state.currentItemId;
+    if (id == null || _mystery) return null;
+    return catalog.item(id);
+  }
+
+  @override
+  String? get currentHint {
+    final id = _state.currentItemId;
+    if (id == null || !_mystery) return null;
+    return catalog.item(id)?.hint;
+  }
+
+  bool _isHuman(int? seat) => seat != null && players[seat].bot == null;
+
+  int? _firstHumanTurn() => _isHuman(_state.turn) ? _state.turn : null;
+
+  @override
+  bool get needsHandoff =>
+      _humanCount > 1 && _isHuman(_state.turn) && _confirmedSeat != _state.turn;
+
+  @override
+  void confirmHandoff() {
+    _confirmedSeat = _state.turn;
+    notifyListeners();
+  }
+
+  @override
+  bool get canAct => !_busy && !finished && _isHuman(_state.turn) && !needsHandoff;
+
+  @override
+  String? get lastError => _error;
+  @override
+  SoldEvent? get lastSold => _lastSold;
+
+  @override
+  Future<void> bid(int amount) async => _act(() => _engine.bid(_state, _state.turn!, amount,
+      expectedVersion: _state.version));
+
+  @override
+  Future<void> pass() async =>
+      _act(() => _engine.pass(_state, _state.turn!, expectedVersion: _state.version));
+
+  void _act(StepResult Function() f) {
+    if (!canAct) return;
+    _busy = true;
+    try {
+      _apply(f());
+      _error = null;
+    } on RuleError catch (e) {
+      _error = e.message;
+    } finally {
+      _busy = false;
+    }
+    notifyListeners();
+    _scheduleBot();
+  }
+
+  void _apply(StepResult r) {
+    final before = _state.sales.length;
+    _state = r.state;
+    // Önce durum kaydedilir; animasyon kaydı beklemez.
+    _save();
+    if (_state.sales.length > before) {
+      final sale = _state.sales[before];
+      _lastSold = SoldEvent(
+          item: catalog.item(sale.itemId)!, winner: sale.winner, price: sale.price,
+          serial: ++_soldSerial);
+      if (_humanCount > 1) _confirmedSeat = null;
+    }
+    if (_state.finished) unawaited(requestJudge());
+  }
+
+  void _scheduleBot() {
+    _botTimer?.cancel();
+    final t = _state.turn;
+    if (finished || t == null || players[t].bot == null) return;
+    final brain = _bots[t]!;
+    // Doğal düşünme süresi; satış animasyonu sırasında biraz daha bekler.
+    final extra = _lastSold != null && _lastSold!.serial == _soldSerial ? 600 : 0;
+    _botTimer = Timer(brain.thinkTime() + Duration(milliseconds: extra), () {
+      final itemId = _state.currentItemId;
+      if (itemId == null || _state.turn != t) return;
+      final item = catalog.item(itemId)!;
+      // Bilgi ayrımı: gizemli modda bota yalnızca ipucu verilir.
+      final view = TableView(
+        category: _category,
+        lot: _mystery ? PublicLot.mystery(item.hint) : PublicLot.visible(item),
+        price: _state.price,
+        me: t,
+        budgets: _state.players.map((p) => p.budget).toList(),
+        revealedPicks: [for (var i = 0; i < players.length; i++) picks(i)],
+        lotsLeft: _state.lots.length - _state.lotIndex,
+      );
+      final a = brain.decide(view);
+      try {
+        _apply(switch (a) {
+          BotBid(:final amount) => _engine.bid(_state, t, amount),
+          BotPass() => _engine.pass(_state, t),
+        });
+      } on RuleError {
+        _apply(_engine.pass(_state, t));
+      }
+      notifyListeners();
+      _scheduleBot();
+    });
+  }
+
+  // ---- değerlendirme ----
+
+  @override
+  JudgeState get judgeState => _judgeState;
+  @override
+  Verdict? get verdict => _verdict;
+  @override
+  String? get judgeMessage => _judgeMessage;
+
+  @override
+  Future<void> requestJudge() async {
+    if (!finished || _judgeState == JudgeState.loading) return;
+    if (_verdict?.source == JudgeSource.ai) return;
+    _judgeState = JudgeState.loading;
+    _judgeMessage = null;
+    notifyListeners();
+    try {
+      final v = await Backend.instance.judgeTeams(
+          _category.id, [for (final p in _state.players) p.picks]);
+      _verdict = v;
+      _judgeState = JudgeState.done;
+      _save();
+    } catch (e) {
+      // Sahte AI sonucu yok: kullanıcıya durum söylenir, yerel kural
+      // değerlendirmesi ancak açıkça etiketlenerek sunulur.
+      _judgeState = _verdict == null ? JudgeState.failed : JudgeState.done;
+      _judgeMessage = e is BackendUnavailable
+          ? 'AI hakemi bu sürümde etkin değil.'
+          : 'AI hakemine şu an ulaşılamıyor. Bağlantı gelince tekrar deneyebilirsin.';
+    }
+    notifyListeners();
+  }
+
+  @override
+  bool get canUseLocalEvaluation => finished && _verdict == null;
+
+  @override
+  void useLocalEvaluation() {
+    _verdict = const LocalEvaluator().evaluate(
+        _category, [for (var i = 0; i < players.length; i++) picks(i)]);
+    _judgeState = JudgeState.done;
+    _save();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _botTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Test ve önizleme için rastgele isimler.
+  static List<String> botNames(int n, int seed) {
+    const pool = ['Bot Aslı', 'Bot Kerem', 'Bot Deniz', 'Bot Ece', 'Bot Mert', 'Bot Selin'];
+    final l = [...pool]..shuffle(Random(seed));
+    return l.take(n).toList();
+  }
+}

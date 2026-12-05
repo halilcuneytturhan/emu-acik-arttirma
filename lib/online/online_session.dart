@@ -1,0 +1,257 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/catalog.dart';
+import '../core/models.dart';
+import '../game/evaluator.dart';
+import '../game/session.dart';
+import 'backend.dart';
+
+/// Online maç istemcisi. Tek yetkili durum sunucudadır: bu sınıf yalnızca
+/// sunucunun döndürdüğü herkese açık snapshot'ı gösterir ve işlem isteği
+/// gönderir. Her istek açık artırma kimliği, durum sürümü ve benzersiz işlem
+/// kimliği taşır; eski ekran durumuyla teklif sunucuda reddedilir.
+class OnlineSession extends AuctionSession {
+  OnlineSession({required this.catalog, required this.matchId});
+
+  final Catalog catalog;
+  final String matchId;
+  final _b = Backend.instance;
+
+  Map<String, dynamic>? _s;
+  RealtimeChannel? _channel;
+  Timer? _ticker;
+  Timer? _poll;
+  bool _connected = false;
+  bool _sending = false;
+  String? _error;
+  SoldEvent? _lastSold;
+  int _seenSales = -1;
+  Duration _offset = Duration.zero;
+
+  JudgeState _judgeState = JudgeState.idle;
+  Verdict? _verdict;
+  String? _judgeMessage;
+
+  bool get loaded => _s != null;
+
+  /// Yeniden bağlanma sırası: önce snapshot, sonra olay dinleme.
+  Future<void> connect() async {
+    await _b.ensureSession();
+    await _refresh();
+    _channel?.unsubscribe();
+    _channel = _b.client
+        .channel('match:$matchId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'emu_aa',
+          table: 'matches',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'id', value: matchId),
+          callback: (_) => _refresh(),
+        )
+        .subscribe((status, _) {
+          final ok = status == RealtimeSubscribeStatus.subscribed;
+          if (ok && !_connected) _refresh(); // kopukluktan dönüşte kaçırılanlar
+          _connected = ok;
+          notifyListeners();
+        });
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(milliseconds: 500), (_) => _onTick());
+    // Realtime gecikirse veya koparsa güvenlik ağı.
+    _poll?.cancel();
+    _poll = Timer.periodic(const Duration(seconds: 4), (_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    try {
+      final s = await _b.rpc('get_match', {'p_match': matchId});
+      _accept(s);
+      _error = null;
+    } catch (e) {
+      _error = friendlyError(e);
+      notifyListeners();
+    }
+  }
+
+  void _accept(Map<String, dynamic> s) {
+    final cur = _s;
+    // Gecikmiş/eski yanıt yeni durumu ezmez.
+    if (cur != null && (s['version'] as int) < (cur['version'] as int)) return;
+    final now = DateTime.now();
+    final server = DateTime.parse(s['serverNow'] as String);
+    _offset = server.difference(now);
+    final sales = (s['sales'] as List);
+    if (_seenSales >= 0 && sales.length > _seenSales) {
+      final last = Map<String, dynamic>.from(sales[_seenSales] as Map);
+      final item = catalog.item(last['item'] as String);
+      if (item != null) {
+        _lastSold = SoldEvent(
+            item: item, winner: last['winner'] as int, price: last['price'] as int,
+            serial: _seenSales + 1);
+      }
+    }
+    _seenSales = sales.length;
+    _s = s;
+    if (finished && _judgeState == JudgeState.idle) unawaited(requestJudge());
+    notifyListeners();
+  }
+
+  void _onTick() {
+    final d = deadline;
+    if (d == null || finished) return;
+    final serverNow = DateTime.now().add(_offset);
+    if (serverNow.isAfter(d.add(const Duration(milliseconds: 800)))) {
+      // Süreyi sunucu yönetir: tick yalnızca sunucuya "kontrol et" der.
+      _b.rpc('tick', {'p_match': matchId}).then(_accept).catchError((_) {});
+    }
+    notifyListeners(); // geri sayım
+  }
+
+  Map<String, dynamic> get _st => _s!;
+  List<Map<String, dynamic>> get _players =>
+      (_st['players'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+
+  int? get mySeat {
+    final me = _b.userId;
+    for (final p in _players) {
+      if (p['user'] == me) return p['seat'] as int;
+    }
+    return null;
+  }
+
+  @override
+  Category get category => catalog.category(_st['categoryId'] as String)!;
+  @override
+  bool get mystery => _st['mode'] == 'mystery';
+  @override
+  List<Seat> get seats => [
+        for (final p in _players)
+          Seat(name: p['nickname'] as String, color: p['seat'] as int, isMe: p['seat'] == mySeat),
+      ];
+  @override
+  int budget(int seat) => _players[seat]['budget'] as int;
+  @override
+  List<Item> picks(int seat) => (_players[seat]['picks'] as List)
+      .map((id) => catalog.item(id as String))
+      .whereType<Item>()
+      .toList();
+  @override
+  int get lotIndex => _st['lotIndex'] as int;
+  @override
+  int get totalLots => _st['totalLots'] as int;
+  @override
+  int get price => _st['price'] as int;
+  @override
+  int get highBidder => _st['highBidder'] as int;
+  @override
+  int? get turn => _st['turn'] as int?;
+  @override
+  Set<int> get passedSeats => (_st['passed'] as List).cast<int>().toSet();
+  @override
+  Item? get currentItem {
+    final id = _st['currentItem'] as String?;
+    return id == null ? null : catalog.item(id);
+  }
+
+  @override
+  String? get currentHint => _st['currentHint'] as String?;
+  @override
+  bool get finished => _st['status'] == 'finished';
+  @override
+  DateTime? get deadline {
+    final d = _st['deadline'] as String?;
+    return d == null ? null : DateTime.parse(d);
+  }
+
+  @override
+  Duration get serverOffset => _offset;
+  @override
+  bool get connected => _connected;
+  @override
+  bool get canAct => !_sending && !finished && turn != null && turn == mySeat;
+  @override
+  String? get lastError => _error;
+  @override
+  SoldEvent? get lastSold => _lastSold;
+
+  Future<void> _send(String fn, Map<String, dynamic> extra) async {
+    if (!canAct) return;
+    _sending = true;
+    notifyListeners();
+    final action = _uuid();
+    final params = {
+      'p_match': matchId,
+      'p_action': action,
+      'p_lot': _st['lotId'],
+      'p_version': _st['version'],
+      ...extra,
+    };
+    try {
+      _accept(await _b.rpc(fn, params));
+      _error = null;
+    } catch (e) {
+      // Ağ kesintisinde aynı işlem kimliğiyle bir kez daha denenir: sunucu
+      // aynı işlemi iki kez uygulamaz.
+      try {
+        _accept(await _b.rpc(fn, params));
+        _error = null;
+      } catch (e2) {
+        _error = friendlyError(e2);
+        await _refresh();
+      }
+    } finally {
+      _sending = false;
+      notifyListeners();
+    }
+  }
+
+  @override
+  Future<void> bid(int amount) => _send('place_bid', {'p_amount': amount});
+  @override
+  Future<void> pass() => _send('pass_bid', {});
+
+  @override
+  JudgeState get judgeState => _judgeState;
+  @override
+  Verdict? get verdict => _verdict;
+  @override
+  String? get judgeMessage => _judgeMessage;
+
+  @override
+  Future<void> requestJudge() async {
+    if (!loaded || !finished || _judgeState == JudgeState.loading) return;
+    _judgeState = JudgeState.loading;
+    _judgeMessage = null;
+    notifyListeners();
+    try {
+      // Tüm cihazlara sunucudaki tek kesin sonuç döner.
+      _verdict = await _b.judgeMatch(matchId);
+      _judgeState = JudgeState.done;
+    } catch (e) {
+      _judgeState = JudgeState.failed;
+      _judgeMessage = 'AI hakemine şu an ulaşılamıyor. Sonuç sunucuda hazırlanınca herkes aynı sonucu görecek; tekrar dene.';
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _poll?.cancel();
+    _channel?.unsubscribe();
+    super.dispose();
+  }
+}
+
+final _rng = Random.secure();
+
+/// Rastgele (v4) işlem kimliği.
+String _uuid() {
+  final b = List<int>.generate(16, (_) => _rng.nextInt(256));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  final s = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+  return '${s.substring(0, 8)}-${s.substring(8, 12)}-${s.substring(12, 16)}-${s.substring(16, 20)}-${s.substring(20)}';
+}

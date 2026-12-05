@@ -1,1 +1,63 @@
-# emu-acik-arttirma
+# EMU Açık Artırma
+
+Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oyuncunun 20 jetonu var ve her oyuncu tam 5 öğe alır. Satın alınan öğeler kategoriye özgü arenaya yerleşir. Oyun sonunda kadroları sunucudaki yapay zekâ hakemi, önceden ilan edilen ölçütlere göre puanlar.
+
+## Modlar
+- **Botlara karşı:** 1–3 bot, Kolay/Normal/Zor. Botlar yalnızca herkese açık bilgiyi görür.
+- **Aynı telefon:** 2–4 oyuncu. Sıra değişiminde telefonu devretme ekranı çıkar. İnternet gerekmez, uygulama arka plana alınınca maç kaldığı yerden devam eder.
+- **Online:** 2–4 oyuncu, oda koduyla. Anonim oturum ve takma ad kullanılır. Hamle süresi sunucuda 20 saniyedir ve bağlantı koparsa yeniden bağlanılabilir.
+- **Normal / Gizemli:** Gizemli modda yalnızca ipucu ve "?" görünür. Gerçek kimlik online maçta sunucudaki gizli tabloda (`match_secrets`) tutulur.
+
+## Kurallar (motor, arayüz ve sunucuda aynı)
+- **Lot sayısı:** oyuncu sayısı × 5 (2 oyuncu → 10, 3 → 15, 4 → 20). Öğeler kategoriden tekrarsız seçilir.
+- **Açılış:** açılış sırası oyuncular arasında döner; kimin kazandığı sırayı etkilemez. 5 öğesi dolan oyuncu atlanır. Açan oyuncu adına 1 jetonluk teklif otomatik verilir.
+- **Pas:** yalnızca o lot için geçerlidir.
+- **Azami teklif:** kalan jeton − (kalan boş yer − 1).
+
+## Proje yapısı
+- `lib/game/`: deterministik motor (`engine.dart`), bot, yerel değerlendirme ve oturumlar.
+- `lib/online/`: Supabase istemcisi ve online oturum.
+- `lib/screens`, `lib/widgets`: arayüz. Renkler yalnızca `lib/app/theme.dart` içinde tanımlıdır.
+- `tool/catalog_src/*.txt`: 60 kategori ve 1341 öğenin kaynak verisi. `python3 tool/build_catalog.py` bu kaynağı doğrular ve şu dosyaları üretir:
+  - `assets/data/catalog.json`
+  - `supabase/seed/catalog.sql`
+- `tool/fetch_covers.py`: Wikimedia Commons'tan yalnızca CC0/PD/CC BY/CC BY-SA lisanslı kapakları indirir ve `assets/covers/credits.json` dosyasına kaynak, yazar ve lisans bilgisini yazar.
+- `supabase/migrations`: şema `emu_aa`, RLS politikaları ve atomik RPC'ler.
+- `supabase/functions/judge`: yapay zekâ hakemi (Edge Function).
+
+## Çalıştırma
+```bash
+flutter pub get
+flutter run                                   # online kapalı; bot ve aynı telefon modları çalışır
+flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+```
+
+## Supabase kurulumu (online oyun ve yapay zekâ hakemi için)
+1. Ayrı bir Supabase projesi açın.
+2. Authentication → **Anonymous sign-ins** seçeneğini etkinleştirin.
+3. SQL'leri uygulayın: önce `supabase/migrations/20261205000000_emu_aa_init.sql`, ardından `supabase/seed/catalog.sql`.
+4. Settings → API → **Exposed schemas** listesine `emu_aa` ekleyin.
+5. Hakem fonksiyonunu kurun:
+   ```bash
+   supabase functions deploy judge
+   supabase secrets set ANTHROPIC_API_KEY=...
+   ```
+   İsterseniz `ANTHROPIC_MODEL` değişkenini de ayarlayın. Değişkenlerin listesi `supabase/.env.example` dosyasındadır.
+6. Uygulamayı `SUPABASE_URL` ve `SUPABASE_ANON_KEY` dart-define değerleriyle derleyin (örnek: `.env.example`).
+
+API anahtarı yalnızca sunucuda bulunur. Hakem kullanılamazsa sahte sonuç gösterilmez. Yerel maçlarda oyuncuya "Yerel kural değerlendirmesi" seçeneği sunulur; bu seçenek açıkça yapay zekâ olmadığı belirtilerek gösterilir.
+
+## Testler
+```bash
+flutter test                                              # motor, bot, katalog ve küçük ekran testleri
+node --experimental-strip-types supabase/functions/judge/judge_core.test.ts
+python3 supabase/tests/online_flow_test.py                # yerel PostgreSQL ile online akış testi
+```
+
+## Bilinen sınırlamalar
+- Yerel modlar çevrimdışı çalışabilsin diye ipucu ile isim eşleşmesi uygulama paketindeki katalogda bulunur. Uygulamayı açıp inceleyen kararlı bir kullanıcı bu eşleşmeyi görebilir. Online maçta ağ yanıtları gizli kimliği taşımaz.
+- Futbol verileri 2024-25 sezonuna aittir (veri tarihi 2025-06). Güncel kadrolar için yeniden doğrulanmalıdır.
+- Kapak fotoğrafları henüz indirilmedi, bu yüzden kapaklar metin tabanlı gösteriliyor. Fotoğrafları eklemek için Wikimedia erişimi olan bir ortamda şunları çalıştırın:
+  ```bash
+  python3 tool/fetch_covers.py && python3 tool/build_catalog.py
+  ```
