@@ -31,7 +31,7 @@ OK_LICENSE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?)", re.I)
 
 QUERIES = {
     "superlig_best": "football pitch grass ball",
-    "superlig_legends": "old leather football",
+    "superlig_legends": "antique football ball museum",
     "world_best": "soccer ball on grass",
     "football_legends": "old football boots",
     "future_stars": "youth football training",
@@ -103,7 +103,7 @@ REJECT = {
     "File:Frederic Edwin Church - Mt. Desert Island ?, landscape - Google Art Project.jpg",
     "File:StateLibQld 1 122742 Winners of the Rovers Cup football trophy, Eidsvold, 1914.jpg",
 }
-REJECT_PREFIX = ("File:YSU 870 Neoplan", "File:Aerial view of Albert Park Lake")
+REJECT_PREFIX = ("File:YSU 870 Neoplan", "File:Aerial view of Albert Park Lake", "File:Adidas", "File:1976 campaign hat")
 
 
 def api(params):
