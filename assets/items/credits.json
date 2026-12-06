@@ -1,18 +1,4 @@
 {
- "superlig_best.victor_osimhen": {
-  "asset": "assets/items/victor_osimhen.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Victor_Osimhen.png",
-  "author": "AhmetSaidKaylan",
-  "license": "CC BY 4.0",
-  "attribution": "Victor Osimhen.png — AhmetSaidKaylan, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "superlig_best.mauro_icardi": {
-  "asset": "assets/items/mauro_icardi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Mauro_%C4%B0cardi.png",
-  "author": "AhmetSaidKaylan",
-  "license": "CC BY 4.0",
-  "attribution": "Mauro İcardi.png — AhmetSaidKaylan, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "superlig_best.edin_dzeko": {
   "asset": "assets/items/edin_dzeko.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Edin_D%C5%BEeko.jpg",
@@ -167,5 +153,19 @@
   "author": "Екатерина Лаут",
   "license": "CC BY-SA 3.0",
   "attribution": "Dušan Tadić 2018.jpg — Екатерина Лаут, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_best.victor_osimhen": {
+  "asset": "assets/items/victor_osimhen.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:0K8A7975_(53451429413)_(cropped).jpg",
+  "author": "Fédération Guinéenne Football",
+  "license": "Public domain",
+  "attribution": "0K8A7975 (53451429413) (cropped).jpg — Fédération Guinéenne Football, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_best.mauro_icardi": {
+  "asset": "assets/items/mauro_icardi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mauro_Icardi_en_2025.jpg",
+  "author": "Telefe",
+  "license": "CC BY 3.0",
+  "attribution": "Mauro Icardi en 2025.jpg — Telefe, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
