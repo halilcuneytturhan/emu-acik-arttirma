@@ -50,7 +50,7 @@ flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ## Supabase kurulumu (online oyun ve yapay zekâ hakemi için)
 1. Ayrı bir Supabase projesi açın.
 2. Authentication → **Anonymous sign-ins** seçeneğini etkinleştirin.
-3. SQL'leri sırayla uygulayın: `supabase/migrations/20261205000000_emu_aa_init.sql`, `supabase/migrations/20261205010000_room_size.sql`, ardından `supabase/seed/catalog.sql`.
+3. SQL'leri sırayla uygulayın: `supabase/migrations/20261205000000_emu_aa_init.sql`, `supabase/migrations/20261205010000_room_size.sql`, `supabase/migrations/20261205020000_tap_bidding.sql`, ardından `supabase/seed/catalog.sql`.
 4. Settings → API → **Exposed schemas** listesine `emu_aa` ekleyin.
 5. Hakem fonksiyonunu kurun:
    ```bash
@@ -76,3 +76,8 @@ python3 supabase/tests/online_flow_test.py                # yerel PostgreSQL ile
   ```bash
   python3 tool/fetch_covers.py && python3 tool/build_catalog.py
   ```
+
+## Telefonda test (APK)
+`main`'e her push'ta GitHub Actions APK derler ve **Releases → Son test sürümü** sayfasına koyar:
+https://github.com/halilcuneytturhan/emu-acik-arttirma/releases/download/test-surumu/emu-acik-artirma.apk
+Online mod için repo **Settings → Secrets and variables → Actions** altına `SUPABASE_URL` ve `SUPABASE_ANON_KEY` (publishable anahtar) eklenir; yoksa APK bot ve aynı telefon modlarıyla çalışır.
