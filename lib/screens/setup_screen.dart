@@ -5,6 +5,7 @@ import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/nickname.dart';
 import '../online/invite_links.dart';
+import 'stats_screen.dart';
 import '../game/bot.dart';
 import '../game/local_session.dart';
 import '../widgets/common.dart';
@@ -131,6 +132,12 @@ class _SetupScreenState extends State<SetupScreen> {
                       tooltip: 'Nasıl oynanır?',
                       onPressed: _rules,
                       icon: const Sprite('mystery', size: 26, cells: 18),
+                    ),
+                    IconButton(
+                      tooltip: 'İstatistikler',
+                      onPressed: () =>
+                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
+                      icon: const Icon(Icons.bar_chart_rounded, color: EmuColors.gold, size: 28),
                     ),
                     IconButton(
                       tooltip: 'Hakkında',

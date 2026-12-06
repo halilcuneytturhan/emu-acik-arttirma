@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
+import '../core/history.dart';
 import '../game/evaluator.dart';
 import '../game/local_session.dart';
 import '../game/session.dart';
 import '../widgets/arena.dart';
 import '../widgets/common.dart';
+import '../widgets/result_card.dart';
 import '../widgets/sprites.dart';
+import '../online/backend.dart';
+import '../online/online_session.dart';
 import 'game_flow.dart';
+import 'online_screens.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -28,10 +33,22 @@ class _ResultScreenState extends State<ResultScreen> {
     super.initState();
     s.addListener(_on);
     if (s.verdict == null) s.requestJudge();
+    _record();
   }
 
   void _on() {
+    _record();
     if (mounted) setState(() {});
+  }
+
+  /// Sonuç belli olunca maç bir kez geçmişe yazılır (yalnızca bu telefonda).
+  bool _recorded = false;
+  void _record() {
+    final v = s.verdict;
+    if (_recorded || v == null) return;
+    _recorded = true;
+    final kind = !widget.isLocal ? 'online' : (s.seats.any((x) => x.isBot) ? 'bots' : 'local');
+    MatchHistory.add(MatchRecord.from(s, v, kind: kind));
   }
 
   @override
@@ -40,6 +57,24 @@ class _ResultScreenState extends State<ResultScreen> {
     s.dispose();
     if (widget.isLocal && s.verdict != null) LocalSession.clearSaved();
     super.dispose();
+  }
+
+  bool _rematchBusy = false;
+
+  /// Online rövanş: oda lobiye döner, aynı oyuncular yeniden hazır olur.
+  Future<void> _rematch() async {
+    final online = s as OnlineSession;
+    final roomId = online.roomId!;
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _rematchBusy = true);
+    try {
+      await Backend.instance.rpc('rematch', {'p_room': roomId});
+      nav.pushReplacement(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: online.catalog, roomId: roomId)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(friendlyError(e))));
+      if (mounted) setState(() => _rematchBusy = false);
+    }
   }
 
   void _home() => Navigator.of(context).popUntil((r) => r.isFirst);
@@ -64,6 +99,12 @@ class _ResultScreenState extends State<ResultScreen> {
               const SizedBox(height: 16),
               if (v != null) ...[
                 _scores(v),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => showResultCard(context, s, v),
+                  icon: const Icon(Icons.ios_share_rounded, size: 18),
+                  label: const Text('Sonucu paylaş'),
+                ),
                 const SizedBox(height: 16),
               ],
               SegmentedButton<int>(
@@ -95,6 +136,12 @@ class _ResultScreenState extends State<ResultScreen> {
                     startWithCategory(nav.context, catalog, category);
                   },
                   child: const Text('Tekrar oyna'),
+                )
+              else if (s is OnlineSession && (s as OnlineSession).roomId != null)
+                FilledButton.icon(
+                  onPressed: _rematchBusy ? null : _rematch,
+                  icon: const Icon(Icons.replay_rounded, size: 20),
+                  label: const Text('Rövanş: aynı odada tekrar oyna'),
                 ),
               const SizedBox(height: 10),
               OutlinedButton(onPressed: () => popToCategories(Navigator.of(context)), child: const Text('Kategori değiştir')),

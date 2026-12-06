@@ -16,7 +16,7 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     (
       'Hesap gerekmez; çevrimdışı modlarda bilgiler cihazında kalır',
-      'Uygulamayı kullanmak için ad, e-posta veya telefon numarasıyla hesap açman gerekmez.\n\n• "Botlara karşı" ve "Aynı telefonda" modlarında yazdığın oyuncu adları, oyun ayarları (ses, titreşim) ve yarım kalan maç yalnızca cihazında saklanır; hiçbir sunucuya gönderilmez.\n\n• Bu bilgiler Uygulamayı sildiğinde cihazından silinir. Cihazının işletim sistemi yedekleme hizmeti (iCloud, Google) bu bilgileri kendi ayarlarına göre senin bulut hesabına yedekleyebilir; bu yedeklere erişimimiz yoktur.',
+      'Uygulamayı kullanmak için ad, e-posta veya telefon numarasıyla hesap açman gerekmez.\n\n• "Botlara karşı" ve "Aynı telefonda" modlarında yazdığın oyuncu adları, oyun ayarları (ses, titreşim), yarım kalan maç ve maç geçmişin yalnızca cihazında saklanır; hiçbir sunucuya gönderilmez.\n\n• Bu bilgiler Uygulamayı sildiğinde cihazından silinir. Cihazının işletim sistemi yedekleme hizmeti (iCloud, Google) bu bilgileri kendi ayarlarına göre senin bulut hesabına yedekleyebilir; bu yedeklere erişimimiz yoktur.',
     ),
     (
       'Online modda bize ulaşan bilgiler',
@@ -32,7 +32,7 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     (
       'Saklama ve silme',
-      '• Online odalar ve maç kayıtları oluşturulduktan 30 gün sonra otomatik olarak silinir.\n\n• Şikâyet kayıtları incelendikten sonra, en geç oluşturulmalarından 30 gün sonra silinir.\n\n• 30 gün boyunca kullanılmayan anonim kullanıcı kimlikleri otomatik olarak silinir.\n\n• Hakkında > "Online verilerimi sil" seçeneği, bulunduğun odaları, bu odalardaki maç kayıtlarını ve anonim kimliğini derhal siler. Odalar arkadaşlar arasında geçici oyunlar için kurulduğundan, aynı odadaki maç kaydı diğer oyuncular için de silinir.\n\n• Cihazındaki bilgiler (oyuncu adları, ayarlar, yarım kalan maç) Uygulamayı sildiğinde silinir.\n\n• Sunucu erişim kayıtları hizmet sağlayıcının güvenlik amacıyla tuttuğu kısa süre boyunca saklanır.',
+      '• Online odalar ve maç kayıtları oluşturulduktan 30 gün sonra otomatik olarak silinir.\n\n• Şikâyet kayıtları incelendikten sonra, en geç oluşturulmalarından 30 gün sonra silinir.\n\n• 30 gün boyunca kullanılmayan anonim kullanıcı kimlikleri otomatik olarak silinir.\n\n• Hakkında > "Online verilerimi sil" seçeneği, bulunduğun odaları, bu odalardaki maç kayıtlarını ve anonim kimliğini derhal siler. Odalar arkadaşlar arasında geçici oyunlar için kurulduğundan, aynı odadaki maç kaydı diğer oyuncular için de silinir.\n\n• Cihazındaki bilgiler (oyuncu adları, ayarlar, yarım kalan maç, maç geçmişi ve istatistikler, engellediğin oyuncular) Uygulamayı sildiğinde silinir.\n\n• Sunucu erişim kayıtları hizmet sağlayıcının güvenlik amacıyla tuttuğu kısa süre boyunca saklanır.',
     ),
     (
       'Güvenlik',
