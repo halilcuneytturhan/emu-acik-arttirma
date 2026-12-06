@@ -5,5 +5,20 @@
   "author": "AhmetSaidKaylan",
   "license": "CC BY 4.0",
   "attribution": "Victor Osimhen.png — AhmetSaidKaylan, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_best.edin_dzeko": {
+  "asset": "assets/items/edin_dzeko.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Edin_D%C5%BEeko.jpg",
+  "author": "funky1opti from Wolfsburg, Deutschland",
+  "license": "CC BY 2.0",
+  "attribution": "Edin Džeko.jpg — funky1opti from Wolfsburg, Deutschland, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "superlig_best.youssef_en_nesyri": {
+  "asset": "assets/items/youssef_en_nesyri.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ennesyri.jpg",
+  "author": "Nawfel Ajari",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ennesyri.jpg — Nawfel Ajari, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
