@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/config.dart';
 import '../app/theme.dart';
 import '../game/evaluator.dart';
 import '../game/local_session.dart';
@@ -146,7 +147,7 @@ class _ResultScreenState extends State<ResultScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(ai ? 'YAPAY ZEKÂ DEĞERLENDİRMESİ' : 'YEREL KURAL DEĞERLENDİRMESİ',
+        Text(ai ? 'YAPAY ZEKÂ DEĞERLENDİRMESİ' : (AppConfig.aiJudge ? 'YEREL KURAL DEĞERLENDİRMESİ' : 'SONUÇ'),
             style: const TextStyle(color: EmuColors.bordoSheen, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Text(
@@ -154,7 +155,7 @@ class _ResultScreenState extends State<ResultScreen> {
               ? 'Berabere: $names'
               : ai
                   ? 'Yapay zekâ değerlendirmesine göre kazanan: $names'
-                  : 'Yerel değerlendirmeye göre kazanan: $names',
+                  : 'Kazanan: $names',
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.2),
         ),
         if (v.tieBrokenBy != null && !v.isDraw)
@@ -166,7 +167,7 @@ class _ResultScreenState extends State<ResultScreen> {
         const SizedBox(height: 6),
         const Text('Puanlar ilan edilen oyun ölçütlerine göre eğlence amaçlıdır.',
             style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5)),
-        if (!ai && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
+        if (!ai && AppConfig.aiJudge && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(onPressed: s.requestJudge, child: const Text('AI değerlendirmesini dene')),

@@ -1,0 +1,253 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../app/config.dart';
+import '../app/theme.dart';
+import '../core/catalog.dart';
+import '../online/backend.dart';
+import '../screens/credits_screen.dart';
+import '../widgets/common.dart';
+import 'legal_config.dart';
+import 'legal_document.dart';
+import 'legal_texts.dart';
+
+/// Yasal onayın cihazda saklandığı anahtar: "sürüm|UTC zamanı".
+const _acceptedKey = 'legal.accepted';
+
+bool legalAccepted() =>
+    (AppSettings.instance.prefs.getString(_acceptedKey) ?? '').split('|').first == legalTextsVersion;
+
+Future<void> _saveAcceptance() => AppSettings.instance.prefs
+    .setString(_acceptedKey, '$legalTextsVersion|${DateTime.now().toUtc().toIso8601String()}');
+
+/// İlk açılışta (ve metin sürümü değişince) gösterilen onay ekranı.
+class LegalConsentScreen extends StatefulWidget {
+  const LegalConsentScreen({super.key, required this.onAccepted});
+  final VoidCallback onAccepted;
+
+  @override
+  State<LegalConsentScreen> createState() => _LegalConsentScreenState();
+}
+
+class _LegalConsentScreenState extends State<LegalConsentScreen> {
+  bool _checked = false;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+            children: [
+              const Center(child: EmuLogo(size: 88)),
+              const SizedBox(height: 22),
+              const Text('Hoş geldin!',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 10),
+              const Text(
+                'Oynamaya başlamadan önce kullanım koşullarını ve gizlilik politikasını gözden geçir. '
+                'Hesap gerekmez; çevrimdışı modlarda bilgiler yalnızca telefonunda kalır.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: EmuColors.grey, height: 1.4),
+              ),
+              const SizedBox(height: 22),
+              _DocTile(doc: termsOfUse, label: 'Kullanım Koşulları'),
+              const SizedBox(height: 10),
+              _DocTile(doc: privacyPolicy, label: 'Gizlilik Politikası ve KVKK Aydınlatma Metni'),
+              const SizedBox(height: 18),
+              CheckboxListTile(
+                value: _checked,
+                onChanged: (v) => setState(() => _checked = v ?? false),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                activeColor: EmuColors.gold,
+                checkColor: EmuColors.page,
+                title: const Text(
+                  'Kullanım Koşulları\'nı kabul ediyorum; Gizlilik Politikası ve KVKK Aydınlatma Metni\'ni okudum.',
+                  style: TextStyle(fontSize: 14, height: 1.35),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _checked
+                    ? () async {
+                        await _saveAcceptance();
+                        widget.onAccepted();
+                      }
+                    : null,
+                child: const Text('Devam et'),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _DocTile extends StatelessWidget {
+  const _DocTile({required this.doc, required this.label});
+  final LegalDocument doc;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: EmuColors.panel,
+        borderRadius: BorderRadius.circular(16),
+        child: ListTile(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          leading: const Icon(Icons.description_outlined, color: EmuColors.gold),
+          title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => LegalDocumentScreen.open(context, doc),
+        ),
+      );
+}
+
+/// Yasal metnin uygulama içi tam hâli (internetsiz de açılır).
+class LegalDocumentScreen extends StatelessWidget {
+  const LegalDocumentScreen({super.key, required this.document});
+  final LegalDocument document;
+
+  static Future<void> open(BuildContext context, LegalDocument document) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LegalDocumentScreen(document: document)));
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(identical(document, privacyPolicy) ? 'Gizlilik' : 'Kullanım Koşulları')),
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.paddingOf(context).bottom + 24),
+          children: [
+            Text(document.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.25)),
+            const SizedBox(height: 4),
+            Text(document.version, style: const TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+            for (final (title, body) in document.sections) ...[
+              const SizedBox(height: 18),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              const SizedBox(height: 6),
+              for (final para in body.split('\n\n')) _Paragraph(text: para),
+            ],
+          ],
+        ),
+      );
+}
+
+class _Paragraph extends StatelessWidget {
+  const _Paragraph({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final bullet = text.startsWith('• ');
+    final body = Text(bullet ? text.substring(2) : text, style: const TextStyle(height: 1.45, fontSize: 14.5));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: bullet
+          ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 8, right: 10),
+                child: Icon(Icons.circle, size: 6, color: EmuColors.gold),
+              ),
+              Expanded(child: body),
+            ])
+          : body,
+    );
+  }
+}
+
+/// Hakkında: yasal metinler, görsel kaynakları, lisanslar, iletişim ve veri silme.
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key, required this.catalog});
+  final Catalog catalog;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(IconData icon, String title, VoidCallback onTap, {String? subtitle, Color? color}) => ListTile(
+          leading: Icon(icon, color: color ?? EmuColors.gold),
+          title: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: color)),
+          subtitle: subtitle == null ? null : Text(subtitle, style: const TextStyle(color: EmuColors.grey)),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: onTap,
+        );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Hakkında')),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: Row(children: [
+              EmuLogo(size: 52),
+              SizedBox(width: 14),
+              Expanded(
+                child: Text('EMU Açık Artırma\nSürüm 1.0',
+                    style: TextStyle(fontWeight: FontWeight.w800, height: 1.35)),
+              ),
+            ]),
+          ),
+          tile(Icons.gavel_rounded, 'Kullanım Koşulları', () => LegalDocumentScreen.open(context, termsOfUse)),
+          tile(Icons.privacy_tip_outlined, 'Gizlilik Politikası ve KVKK',
+              () => LegalDocumentScreen.open(context, privacyPolicy)),
+          tile(Icons.photo_library_outlined, 'Görsel kaynakları',
+              () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreditsScreen(catalog: catalog)))),
+          tile(Icons.article_outlined, 'Lisanslar',
+              () => showLicensePage(context: context, applicationName: 'EMU Açık Artırma', applicationVersion: '1.0')),
+          tile(Icons.mail_outline_rounded, 'İletişim ve bildirim', () => _contact(context),
+              subtitle: LegalConfig.contactEmail),
+          if (AppConfig.onlineConfigured)
+            tile(Icons.delete_forever_outlined, 'Online verilerimi sil', () => _deleteOnline(context),
+                subtitle: 'Odalarını, maç kayıtlarını ve anonim kimliğini siler', color: const Color(0xFFFF8A8A)),
+        ],
+      ),
+    );
+  }
+
+  void _contact(BuildContext context) => showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('İletişim ve bildirim'),
+          content: const Text(
+            'Soru, öneri, KVKK başvurusu veya uygunsuz bir takma adı bildirmek için e-posta gönderebilirsin:\n\n'
+            '${LegalConfig.contactEmail}\n\n'
+            'Bildirimde oda kodunu ve takma adı yazman yeterli; en kısa sürede inceleriz.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Clipboard.setData(const ClipboardData(text: LegalConfig.contactEmail));
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('E-posta adresi kopyalandı.')));
+              },
+              child: const Text('Adresi kopyala'),
+            ),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Kapat')),
+          ],
+        ),
+      );
+
+  Future<void> _deleteOnline(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Online verilerini sil'),
+        content: const Text(
+            'Bulunduğun online odalar, bu odalardaki maç kayıtları ve anonim kimliğin sunucudan kalıcı olarak silinir. '
+            'Bu işlem geri alınamaz. Çevrimdışı modlar etkilenmez.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sil', style: TextStyle(color: Color(0xFFFF8A8A))),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await Backend.instance.deleteMyData();
+      messenger.showSnackBar(const SnackBar(content: Text('Online verilerin silindi.')));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Silinemedi. İnternet bağlantını kontrol edip tekrar dene ya da bize e-posta gönder.')));
+    }
+  }
+}

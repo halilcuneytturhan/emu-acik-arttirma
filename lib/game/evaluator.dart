@@ -175,8 +175,7 @@ class LocalEvaluator {
       teams: scores,
       winners: w.winners,
       tieBrokenBy: w.tieBrokenBy,
-      summary: 'Bu sonuç yapay zekâ değil, kategorinin ilan edilmiş ölçütleriyle '
-          'cihazda hesaplanan yerel kural değerlendirmesidir.',
+      summary: 'Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.',
     );
   }
 }

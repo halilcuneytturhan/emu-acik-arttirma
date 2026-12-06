@@ -10,6 +10,11 @@ abstract final class AppConfig {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static bool get onlineConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  /// Yapay zekâ hakemi (Supabase `judge` fonksiyonu) kurulu mu?
+  /// Kapalıyken sonuç doğrudan cihazdaki kural değerlendirmesiyle hesaplanır ve
+  /// arayüzde yapay zekâdan hiç söz edilmez. Açmak için: --dart-define=AI_JUDGE=true
+  static const aiJudge = bool.fromEnvironment('AI_JUDGE');
 }
 
 /// Hafif kullanıcı ayarları.

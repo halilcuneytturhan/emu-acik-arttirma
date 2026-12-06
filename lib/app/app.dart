@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/catalog.dart';
+import '../legal/legal_screens.dart';
 import '../screens/setup_screen.dart';
 import '../screens/intro_screen.dart';
 import 'theme.dart';
@@ -31,8 +32,11 @@ class EmuApp extends StatelessWidget {
 
 /// Açılış animasyonu -> ana menü. Katalog açılış sırasında yüklenir.
 class AppGate extends StatefulWidget {
-  const AppGate({super.key, this.skipIntro = false, this.catalog});
+  const AppGate({super.key, this.skipIntro = false, this.catalog, this.skipLegal = false});
   final bool skipIntro;
+
+  /// Widget testlerinde yasal onay ekranını atlamak için.
+  final bool skipLegal;
   final Catalog? catalog;
 
   @override
@@ -41,6 +45,7 @@ class AppGate extends StatefulWidget {
 
 class _AppGateState extends State<AppGate> {
   late bool _introDone = widget.skipIntro;
+  late bool _legalOk = widget.skipLegal || widget.skipIntro || legalAccepted();
   Catalog? _catalog;
 
   @override
@@ -66,6 +71,8 @@ class _AppGateState extends State<AppGate> {
         },
         onFinished: () => setState(() => _introDone = true),
       );
+    } else if (!_legalOk) {
+      child = LegalConsentScreen(key: const ValueKey('legal'), onAccepted: () => setState(() => _legalOk = true));
     } else if (_catalog == null) {
       child = const ColoredBox(key: ValueKey('wait'), color: IntroScreen.background);
     } else {

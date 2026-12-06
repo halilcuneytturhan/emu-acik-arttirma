@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../app/game_setup.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
+import '../core/nickname.dart';
 import '../game/bot.dart';
 import '../game/local_session.dart';
 import '../widgets/common.dart';
 import '../widgets/pearl.dart';
 import '../widgets/sprites.dart';
 import 'categories_screen.dart';
-import 'credits_screen.dart';
+import '../legal/legal_screens.dart';
 import 'game_flow.dart';
 
 /// Oyuna giriş: önce nasıl ve kaç kişi oynanacağı, sonra açık artırma modu.
@@ -60,8 +61,9 @@ class _SetupScreenState extends State<SetupScreen> {
     FocusScope.of(context).unfocus();
     if (g.type == PlayType.online) {
       final nick = _nick.text.trim();
-      if (nick.isEmpty) {
-        _snack('Takma adını yaz.');
+      final problem = nicknameProblem(nick);
+      if (problem != null) {
+        _snack(problem);
         return;
       }
       g.nickname = nick;
@@ -109,10 +111,10 @@ class _SetupScreenState extends State<SetupScreen> {
                       icon: const Sprite('mystery', size: 26, cells: 18),
                     ),
                     IconButton(
-                      tooltip: 'Görsel kaynakları',
+                      tooltip: 'Hakkında',
                       onPressed: () => Navigator.of(context)
-                          .push(MaterialPageRoute(builder: (_) => CreditsScreen(catalog: widget.catalog))),
-                      icon: const Sprite('gallery', size: 28, cells: 18),
+                          .push(MaterialPageRoute(builder: (_) => AboutScreen(catalog: widget.catalog))),
+                      icon: const Icon(Icons.info_outline_rounded, color: EmuColors.gold, size: 28),
                     ),
                   ]),
                   const SizedBox(height: 18),

@@ -322,6 +322,10 @@ class LocalSession extends AuctionSession {
   Future<void> requestJudge() async {
     if (!finished || _judgeState == JudgeState.loading) return;
     if (_verdict?.source == JudgeSource.ai) return;
+    if (!AppConfig.aiJudge) {
+      if (_verdict == null) useLocalEvaluation();
+      return;
+    }
     _judgeState = JudgeState.loading;
     _judgeMessage = null;
     notifyListeners();
@@ -334,10 +338,16 @@ class LocalSession extends AuctionSession {
     } catch (e) {
       // Sahte AI sonucu yok: kullanıcıya durum söylenir, yerel kural
       // değerlendirmesi ancak açıkça etiketlenerek sunulur.
-      _judgeState = _verdict == null ? JudgeState.failed : JudgeState.done;
+      // Yapay zekâya ulaşılamazsa sonuç bekletilmez: cihazdaki kural
+      // değerlendirmesi açıkça etiketlenerek gösterilir.
       _judgeMessage = e is BackendUnavailable
-          ? 'AI hakemi bu sürümde etkin değil.'
-          : 'AI hakemine şu an ulaşılamıyor. Bağlantı gelince tekrar deneyebilirsin.';
+          ? 'Yapay zekâ hakemi bu sürümde etkin değil.'
+          : 'Yapay zekâ hakemine ulaşılamadı; sonuç cihazda hesaplandı.';
+      if (_verdict == null) {
+        useLocalEvaluation();
+        return;
+      }
+      _judgeState = JudgeState.done;
     }
     notifyListeners();
   }

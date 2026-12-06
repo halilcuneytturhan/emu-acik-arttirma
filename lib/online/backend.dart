@@ -44,6 +44,16 @@ class Backend {
     return Map<String, dynamic>.from(res as Map);
   }
 
+  /// Bu cihazın online verilerini (odalar, maçlar, anonim hesap) sunucudan siler.
+  /// Daha önce hiç online oynanmadıysa sunucuda veri yoktur; yalnız yerel oturum kapanır.
+  Future<void> deleteMyData() async {
+    if (!available) throw const BackendUnavailable();
+    if (client.auth.currentUser != null) {
+      await db.rpc('delete_my_data');
+    }
+    await client.auth.signOut();
+  }
+
   /// Gerçek AI hakemi. Başarısız olursa istisna fırlatır; çağıran taraf
   /// sahte AI sonucu üretmez.
   Future<Verdict> judgeTeams(String categoryId, List<List<String>> teams) async {

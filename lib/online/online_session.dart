@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../app/config.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../game/evaluator.dart';
@@ -226,6 +227,11 @@ class OnlineSession extends AuctionSession {
   @override
   Future<void> requestJudge() async {
     if (!loaded || !finished || _judgeState == JudgeState.loading) return;
+    if (_verdict?.source == JudgeSource.ai) return;
+    if (!AppConfig.aiJudge) {
+      if (_verdict == null) useLocalEvaluation();
+      return;
+    }
     _judgeState = JudgeState.loading;
     _judgeMessage = null;
     notifyListeners();
@@ -234,9 +240,24 @@ class OnlineSession extends AuctionSession {
       _verdict = await _b.judgeMatch(matchId);
       _judgeState = JudgeState.done;
     } catch (e) {
-      _judgeState = JudgeState.failed;
-      _judgeMessage = 'AI hakemine şu an ulaşılamıyor. Sonuç sunucuda hazırlanınca herkes aynı sonucu görecek; tekrar dene.';
+      // Yerel değerlendirme deterministiktir: herkes aynı kadrolarla aynı sonucu görür.
+      _judgeMessage = 'Yapay zekâ hakemine ulaşılamadı; sonuç cihazda hesaplandı.';
+      if (_verdict == null) {
+        useLocalEvaluation();
+        return;
+      }
+      _judgeState = JudgeState.done;
     }
+    notifyListeners();
+  }
+
+  @override
+  bool get canUseLocalEvaluation => finished && _verdict == null;
+
+  @override
+  void useLocalEvaluation() {
+    _verdict = const LocalEvaluator().evaluate(category, [for (var i = 0; i < seats.length; i++) picks(i)]);
+    _judgeState = JudgeState.done;
     notifyListeners();
   }
 
