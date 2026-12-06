@@ -175,7 +175,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       Expanded(child: _ModeCard(
                         icon: 'mystery',
                         title: 'Gizemli',
-                        text: 'İpucunu gör, sürprizi satın al.',
+                        text: 'İpucunu gör, sürprize teklif ver.',
                         selected: g.mystery,
                         onTap: () => g.mystery = true,
                       )),
