@@ -500,7 +500,13 @@ class LotArt extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (asset != null)
-            Image.asset(asset, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
+            Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              // Öğe fotoğrafları kare portre: yatay bantta baş kesilmesin diye üst kısma hizala.
+              alignment: item?.image != null ? const Alignment(0, -0.75) : Alignment.center,
+              errorBuilder: (_, _, _) => const SizedBox(),
+            )
           else
             CustomPaint(painter: _MonogramBackdrop()),
           if (asset == null && !compact)
