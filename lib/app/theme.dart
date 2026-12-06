@@ -57,18 +57,18 @@ abstract final class EmuColors {
     stops: [0, 0.55],
   );
 
-  /// Oyuncu renkleri (1 kırmızı, 2 sarı, 3 siyah, 4 yeşil). Bölgeler, para
+  /// Oyuncu renkleri (1 kırmızı, 2 sarı, 3 mavi, 4 yeşil). Bölgeler, para
   /// halkaları, sıra göstergesi ve animasyonlar bu renkleri kullanır. Renk tek
   /// başına kimlik değildir; her yerde isimle birlikte gösterilir.
   static const players = [
     Color(0xFFA83240), // kırmızı
     Color(0xFFE5C345), // sarı
-    Color(0xFF242628), // siyah
+    Color(0xFF2F72D6), // mavi (siyah koyu zeminde kayboluyordu)
     Color(0xFF28764A), // yeşil
   ];
 
   /// Oyuncu rengi adları (ör. "SIRA SARI OYUNCUDA").
-  static const playerColorNames = ['KIRMIZI', 'SARI', 'SİYAH', 'YEŞİL'];
+  static const playerColorNames = ['KIRMIZI', 'SARI', 'MAVİ', 'YEŞİL'];
 
   /// Renk üzerinde okunaklı metin rengi.
   static Color onColor(Color c) =>
