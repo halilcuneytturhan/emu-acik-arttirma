@@ -6,6 +6,13 @@ Eklenmesi düşünülen özellikler. Sıra öneridir; yapılan madde işaretleni
 - [ ] **Turnuva modu:** 3 ya da 5 maçlık seri; her maçta kategori değişir, toplam puanı en yüksek olan kazanır.
 - [ ] **İlk maç rehberi:** ilk maçta 3 adımlık ipucu ("teklif vermek için buraya dokun" gibi).
 
+## Ücretsiz / Premium (abonelik)
+- [ ] **Ücretsiz:** günde 3 maç. Hak yalnızca kendi açtığın ve bitirdiğin maçta düşer; arkadaşın odasına katılmak ve yarıda kalan maç saymaz. Gece yarısı yenilenir.
+- [ ] **Limit dolunca:** kibar ekran ("Bugünkü maçların bitti, yarın yenilenir") + premium seçeneği.
+- [ ] **Reklam (ücretsiz):** yalnızca maç sonunda, sonuç ekranından önce, 2 maçta bir. Maç içinde reklam yok.
+- [ ] **Premium:** sınırsız maç, reklamsız; ek olarak turnuva modu, kendi kategorini yaz, online oda ayarları, para/masa temaları (karar verilecek).
+- [ ] **Mağaza kuralları:** satın alma ekranında "Satın alımları geri yükle", abonelik koşulları ve gizlilik bağlantısı; reklam eklenince gizlilik metni ve App Privacy / Veri güvenliği formları güncellenir; abonelik mağazada canlı olana kadar uygulamada "premium" yazısı görünmez.
+
 ## Oynanış
 - [ ] **Kendi kategorini yaz:** oyuncu kendi listesini yazıp onunla oynar (EmuKim'deki "kendi kartını yaz" gibi).
 - [ ] **Online ayarları:** oda sahibi tur süresini (10/20/30 sn) ve başlangıç bütçesini seçer.
