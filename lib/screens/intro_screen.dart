@@ -69,7 +69,11 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
     if (_done || !_warm || !_anim || !mounted) return;
     _done = true;
     _safety?.cancel();
-    widget.onFinished();
+    // Çubuk %100'e dolmuş hâliyle kısa bir an görünsün, sonra geçilsin.
+    setState(() {});
+    Future<void>.delayed(const Duration(milliseconds: 350), () {
+      if (mounted) widget.onFinished();
+    });
   }
 
   @override
@@ -140,7 +144,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                   ),
                 ),
                 const SizedBox(height: 36),
-                _Bar(width: w * 0.55, value: bar),
+                _Bar(width: w * 0.85, value: bar),
               ]);
             },
           ),
@@ -167,13 +171,19 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         label: 'Yükleniyor',
         value: '${(value * 100).round()}%',
-        child: SizedBox(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
           width: width,
-          height: 3,
+          height: 10,
+          padding: const EdgeInsets.all(1.5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: EmuColors.gold.withValues(alpha: 0.45)),
+          ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(8),
             child: ColoredBox(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withValues(alpha: 0.10),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: AnimatedFractionallySizedBox(
@@ -190,5 +200,16 @@ class _Bar extends StatelessWidget {
             ),
           ),
         ),
+          const SizedBox(height: 10),
+          Text('Yükleniyor %${(value.clamp(0.0, 1.0) * 100).round()}',
+              style: TextStyle(
+                  decoration: TextDecoration.none,
+                  fontFamily: 'Inter',
+                  color: EmuColors.gold.withValues(alpha: 0.85),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+        ]),
       );
 }
