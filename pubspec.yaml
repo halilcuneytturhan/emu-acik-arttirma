@@ -54,6 +54,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -119,3 +120,14 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Telefonun kendi açılış ekranı (EmuEzan ile aynı düzen): uygulama zemini
+# rengi + kutusuz logo. Değiştirince: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#0E0D12"
+  image: assets/branding/splash_logo.png
+  android_12:
+    color: "#0E0D12"
+    image: assets/branding/splash_logo_android12.png
+  ios_content_mode: center
+  fullscreen: false

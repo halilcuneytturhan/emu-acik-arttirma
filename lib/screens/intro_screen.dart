@@ -18,8 +18,9 @@ class IntroScreen extends StatefulWidget {
   final Future<void> Function() warmUp;
   final VoidCallback onFinished;
 
-  /// Native açılış ekranıyla aynı zemin (EmuAstro koyu bordo).
-  static const background = EmuColors.bordoDark;
+  /// Native açılış ekranıyla ve uygulamanın zeminiyle aynı koyu renk;
+  /// geçişte renk sıçraması olmaz (EmuEzan'daki gibi).
+  static const background = EmuColors.page;
 
   @override
   State<IntroScreen> createState() => _IntroScreenState();
@@ -27,7 +28,7 @@ class IntroScreen extends StatefulWidget {
 
 class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
   bool _warm = false, _anim = false, _done = false;
   Timer? _safety;
 
@@ -89,7 +90,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final w = (size.shortestSide * 0.62).clamp(180.0, 320.0);
+    final w = (size.shortestSide * 0.52).clamp(150.0, 260.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: ColoredBox(
@@ -99,52 +100,43 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
             animation: _c,
             builder: (context, _) {
               final t = _c.value;
-              final plate = _phase(t, 0, .18);
-              final emu = _phase(t, .12, .42);
-              final arc = _phase(t, .36, .72, Curves.easeInOutCubic);
-              final word = _phase(t, .66, .88);
-              final bar = _warm && _anim ? 1.0 : Curves.easeOutCubic.transform(t) * 0.92;
+              final emu = _phase(t, 0, .32);
+              final arc = _phase(t, .26, .66, Curves.easeInOutCubic);
+              final word = _phase(t, .6, .84);
+              final bar = _done || (_warm && _anim) ? 1.0 : Curves.easeOutCubic.transform(t) * 0.92;
               return Column(mainAxisSize: MainAxisSize.min, children: [
                 Semantics(
                   label: 'Emu Açık Artırma',
                   image: true,
                   child: SizedBox(
                     width: w,
-                    height: w,
-                    child: Opacity(
-                      opacity: plate,
-                      child: Transform.scale(
-                        scale: 0.96 + 0.04 * plate,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(w * 0.12),
-                          child: Stack(fit: StackFit.expand, children: [
-                            Image.asset('assets/branding/logo_plate.png', fit: BoxFit.contain),
-                            Opacity(
-                              opacity: emu,
-                              child: Transform.scale(
-                                scale: 0.94 + 0.06 * emu,
-                                child: Image.asset('assets/branding/logo_layer_emu.png', fit: BoxFit.contain),
-                              ),
-                            ),
-                            ClipRect(
-                              clipper: _Wipe(arc),
-                              child: Image.asset('assets/branding/logo_layer_arc.png', fit: BoxFit.contain),
-                            ),
-                            Opacity(
-                              opacity: word,
-                              child: Transform.translate(
-                                offset: Offset(0, 10 * (1 - word)),
-                                child: Image.asset('assets/branding/logo_layer_word.png', fit: BoxFit.contain),
-                              ),
-                            ),
-                          ]),
+                    child: AspectRatio(
+                      aspectRatio: 406 / 395,
+                      child: Stack(fit: StackFit.expand, children: [
+                        Opacity(
+                          opacity: emu,
+                          child: Transform.scale(
+                            scale: 0.94 + 0.06 * emu,
+                            child: Image.asset('assets/branding/logo_layer_emu.png', fit: BoxFit.contain),
+                          ),
                         ),
-                      ),
+                        ClipRect(
+                          clipper: _Wipe(arc),
+                          child: Image.asset('assets/branding/logo_layer_arc.png', fit: BoxFit.contain),
+                        ),
+                        Opacity(
+                          opacity: word,
+                          child: Transform.translate(
+                            offset: Offset(0, 10 * (1 - word)),
+                            child: Image.asset('assets/branding/logo_layer_word.png', fit: BoxFit.contain),
+                          ),
+                        ),
+                      ]),
                     ),
                   ),
                 ),
                 const SizedBox(height: 36),
-                _Bar(width: w * 0.85, value: bar),
+                _Bar(width: w * 0.62, value: bar),
               ]);
             },
           ),
@@ -168,48 +160,34 @@ class _Bar extends StatelessWidget {
   final double width, value;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        label: 'Yükleniyor',
-        value: '${(value * 100).round()}%',
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-          width: width,
-          height: 10,
-          padding: const EdgeInsets.all(1.5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: EmuColors.gold.withValues(alpha: 0.45)),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: ColoredBox(
-              color: Colors.white.withValues(alpha: 0.10),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: AnimatedFractionallySizedBox(
-                  duration: const Duration(milliseconds: 200),
-                  widthFactor: value.clamp(0.0, 1.0),
-                  heightFactor: 1,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [EmuColors.goldDeep, EmuColors.gold]),
-                    ),
+  Widget build(BuildContext context) {
+    const height = 3.0;
+    return Semantics(
+      label: 'Yükleniyor',
+      value: '${(value * 100).round()}%',
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(height),
+          child: ColoredBox(
+            color: Colors.white.withValues(alpha: 0.12),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: AnimatedFractionallySizedBox(
+                duration: const Duration(milliseconds: 200),
+                widthFactor: value.clamp(0.0, 1.0),
+                heightFactor: 1,
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [EmuColors.goldDeep, EmuColors.gold]),
                   ),
                 ),
               ),
             ),
           ),
         ),
-          const SizedBox(height: 10),
-          Text('Yükleniyor %${(value.clamp(0.0, 1.0) * 100).round()}',
-              style: TextStyle(
-                  decoration: TextDecoration.none,
-                  fontFamily: 'Inter',
-                  color: EmuColors.gold.withValues(alpha: 0.85),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  fontFeatures: const [FontFeature.tabularFigures()])),
-        ]),
-      );
+      ),
+    );
+  }
 }

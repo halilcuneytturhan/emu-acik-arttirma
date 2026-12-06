@@ -35,7 +35,8 @@ emu = ~arc & ~word
 def layer(sel, name):
     alpha = (m * sel).clip(0, 1)
     rgba = np.dstack([a, alpha * 255]).astype(np.uint8)
-    Image.fromarray(rgba, "RGBA").resize((627, 627), Image.LANCZOS).save(out / name, optimize=True)
+    # Açılış ekranı katmanları logonun ortak sınırına kırpılır (yeşil kutu yok).
+    Image.fromarray(rgba, "RGBA").resize((627, 627), Image.LANCZOS).crop((112, 135, 518, 530)).save(out / name, optimize=True)
 
 layer(emu, "logo_layer_emu.png")
 layer(arc, "logo_layer_arc.png")
