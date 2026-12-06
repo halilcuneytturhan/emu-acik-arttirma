@@ -11,7 +11,7 @@ import 'bid_hourglass.dart';
 import 'emu_coin.dart';
 
 /// Oyun para birimi.
-const kCoin = 'Ǝ';
+const kCoin = 'EMU';
 String coins(int n) => '$n $kCoin';
 
 /// Değer değişince yumuşak geçişle güncellenen sayı/metin.
@@ -36,13 +36,13 @@ class _AnimatedValueState extends State<AnimatedValue> {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        transitionBuilder: (w, a) => ScaleTransition(
-          scale: Tween(begin: 0.7, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
-          child: FadeTransition(opacity: a, child: w),
-        ),
-        child: Text(widget.text, key: ValueKey(_serial), style: widget.style, maxLines: 1),
-      );
+    duration: const Duration(milliseconds: 200),
+    transitionBuilder: (w, a) => ScaleTransition(
+      scale: Tween(begin: 0.7, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+      child: FadeTransition(opacity: a, child: w),
+    ),
+    child: Text(widget.text, key: ValueKey(_serial), style: widget.style, maxLines: 1),
+  );
 }
 
 /// Üst bilgi kutusu (KALAN SÜRE / KALAN PARA).
@@ -54,23 +54,28 @@ class InfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 9),
-        decoration: BoxDecoration(
-          color: Board.panel,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border ?? Board.line),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6))],
-        ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          FittedBox(
-            child: Text(label,
-                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, letterSpacing: 1, color: Board.mute)),
+    duration: const Duration(milliseconds: 250),
+    padding: const EdgeInsets.fromLTRB(8, 8, 8, 9),
+    decoration: BoxDecoration(
+      color: Board.panel,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: border ?? Board.line),
+      boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6))],
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, letterSpacing: 1, color: Board.mute),
           ),
-          const SizedBox(height: 4),
-          child,
-        ]),
-      );
+        ),
+        const SizedBox(height: 4),
+        child,
+      ],
+    ),
+  );
 }
 
 /// Geri sayım: 3.0 → 0.0 (0,1 sn hassasiyet) ve dönen kum saati. Son saniyede
@@ -126,34 +131,44 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
     return InfoBox(
       label: 'KALAN SÜRE',
       border: warn ? const Color(0xFFE5484D) : null,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        BidHourglass(epoch: t.epoch, running: t.timing, duration: t.span, color: widget.color, size: 28),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Transform.scale(
-            scale: pulse,
-            child: FittedBox(
-              child: Text(
-                secs == null ? '—' : secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  color: warn ? const Color(0xFFFF6B6B) : Board.ink,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BidHourglass(epoch: t.epoch, running: t.timing, duration: t.span, color: widget.color, size: 28),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Transform.scale(
+              scale: pulse,
+              child: FittedBox(
+                child: Text(
+                  secs == null ? '—' : secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    height: 1,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: warn ? const Color(0xFFFF6B6B) : Board.ink,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
 
 /// Ortadaki ürün kartı (fotoğraf + ad).
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.item, required this.category, required this.mystery, this.hint, this.artKey});
+  const ProductCard({
+    super.key,
+    required this.item,
+    required this.category,
+    required this.mystery,
+    this.hint,
+    this.artKey,
+  });
   final Item? item;
   final Category category;
   final bool mystery;
@@ -171,28 +186,33 @@ class ProductCard extends StatelessWidget {
         border: Border.all(color: const Color(0x55D8B65C)),
         boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 20, offset: Offset(0, 8))],
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Expanded(
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              key: artKey,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3A3424)),
-              clipBehavior: Clip.antiAlias,
-              child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Container(
+                key: artKey,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3A3424)),
+                clipBehavior: Clip.antiAlias,
+                child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 18,
-          child: FittedBox(
-            child: Text(name,
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 18,
+            child: FittedBox(
+              child: Text(
+                name,
                 maxLines: 1,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: Board.ink)),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: Board.ink),
+              ),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -207,44 +227,54 @@ class MoneyBlocks extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        const perRow = 10;
-        const gap = 2.0;
-        final rows = (total / perRow).ceil();
-        final w = ((c.maxWidth - gap * (perRow - 1)) / perRow).clamp(2.0, 9.0);
-        const h = 5.0;
-        final fill = Color.lerp(Board.accentOf(color), Board.gold, 0.35)!;
-        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      const perRow = 10;
+      const gap = 2.0;
+      final rows = (total / perRow).ceil();
+      final w = ((c.maxWidth - gap * (perRow - 1)) / perRow).clamp(2.0, 9.0);
+      const h = 5.0;
+      final fill = Color.lerp(Board.accentOf(color), Board.gold, 0.35)!;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           for (var r = 0; r < rows; r++) ...[
             if (r > 0) const SizedBox(height: gap),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (var k = r * perRow; k < min(total, (r + 1) * perRow); k++) ...[
-                if (k > r * perRow) const SizedBox(width: gap),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 260),
-                  width: w,
-                  height: h,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(1.5),
-                    color: k >= budget
-                        ? const Color(0x14FFFFFF) // harcandı
-                        : k >= budget - offer
-                            ? Board.gold // teklife ayrıldı (geçici)
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var k = r * perRow; k < min(total, (r + 1) * perRow); k++) ...[
+                    if (k > r * perRow) const SizedBox(width: gap),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      width: w,
+                      height: h,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(1.5),
+                        color: k >= budget
+                            ? const Color(0x14FFFFFF) // harcandı
+                            : k >= budget - offer
+                            ? Board
+                                  .gold // teklife ayrıldı (geçici)
                             : fill,
-                    boxShadow: k < budget && k >= budget - offer
-                        ? const [BoxShadow(color: Color(0xAAD8B65C), blurRadius: 4)]
-                        : null,
-                  ),
-                ),
-              ],
-            ]),
+                        boxShadow: k < budget && k >= budget - offer
+                            ? const [BoxShadow(color: Color(0xAAD8B65C), blurRadius: 4)]
+                            : null,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ],
-        ]);
-      });
+        ],
+      );
+    },
+  );
 }
 
 /// Oyuncu bölgesi: ad, kalan bütçe, para blokları, kazanılan ürünlerin
@@ -324,117 +354,207 @@ class PlayerRegion extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                  color: accent.withValues(alpha: 0.45 * glow + 0.7 * flash), blurRadius: 18 + 18 * flash, spreadRadius: -2),
+                color: accent.withValues(alpha: 0.45 * glow + 0.7 * flash),
+                blurRadius: 18 + 18 * flash,
+                spreadRadius: -2,
+              ),
             ],
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10).add(reserve),
-            child: LayoutBuilder(builder: (context, c) {
-              final header = Row(children: [
-                Expanded(
-                  child: Text(name.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final header = Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        name.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.8,
-                          color: Color.lerp(accent, Colors.white, 0.45))),
-                ),
-                if (passed)
-                  Container(
-                    margin: const EdgeInsets.only(right: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: Board.mute)),
-                    child: const Text('PAS',
-                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: Board.mute)),
-                  ),
-                AnimatedValue(coins(max(0, budget - offer)),
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Board.ink)),
-              ]);
-              final blocks = MoneyBlocks(total: 20, budget: budget, offer: offer, color: color);
-              final top = contentAlign.y <= 0;
-              final left = contentAlign.x <= 0;
-              final grid = Expanded(
-                child: LayoutBuilder(builder: (context, g) {
-                  // Kalan alana sığan en büyük kare yuvalar.
-                  const gap = 6.0;
-                  const label = 13.0;
-                  var best = 0.0, cols = 3;
-                  for (var k = 1; k <= slots; k++) {
-                    final rows = (slots / k).ceil();
-                    final cell = min((g.maxWidth - gap * (k - 1)) / k, (g.maxHeight - gap * (rows - 1)) / rows - label);
-                    if (cell > best) {
-                      best = cell;
-                      cols = k;
-                    }
-                  }
-                  final cell = best.clamp(0.0, 64.0);
-                  if (cell < 12) return const SizedBox.shrink();
-                  return Align(
-                    alignment: contentAlign,
-                    child: SizedBox(
-                      width: cols * cell + (cols - 1) * gap,
-                      child: Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (var i = 0; i < slots; i++)
-                            SizedBox(
-                              width: cell,
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                Container(
-                                  key: slotKey(i),
-                                  width: cell,
-                                  height: cell,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: const Color(0x1A000000),
-                                    border: Border.all(color: const Color(0x33FFFFFF)),
-                                  ),
-                                  child: i < items.length && i != hiddenPick
-                                      ? TweenAnimationBuilder<double>(
-                                          key: ValueKey(items[i].id),
-                                          tween: Tween(begin: 0.6, end: 1),
-                                          duration: const Duration(milliseconds: 420),
-                                          curve: Curves.easeOutBack,
-                                          builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                                          child: LotArt(
-                                              item: items[i], category: category, mystery: false, compact: true, radius: 9),
-                                        )
-                                      : null,
-                                ),
-                                SizedBox(
-                                  height: label,
-                                  child: i < items.length && i != hiddenPick && i < prices.length
-                                      ? FittedBox(
-                                          child: Text(coins(prices[i]),
-                                              style: const TextStyle(
-                                                  fontSize: 10.5, fontWeight: FontWeight.w800, color: Board.goldLight)),
-                                        )
-                                      : null,
-                                ),
-                              ]),
-                            ),
-                        ],
+                          color: Color.lerp(accent, Colors.white, 0.45),
+                        ),
                       ),
                     ),
-                  );
-                }),
-              );
-              final info = <Widget>[header, const SizedBox(height: 6), blocks];
-              return Column(
-                crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: top
-                    ? [...info, const SizedBox(height: 8), grid]
-                    : [grid, const SizedBox(height: 8), ...info],
-              );
-            }),
+                    if (passed)
+                      Container(
+                        margin: const EdgeInsets.only(right: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Board.mute),
+                        ),
+                        child: const Text(
+                          'PAS',
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.8,
+                            color: Board.mute,
+                          ),
+                        ),
+                      ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: c.maxWidth * 0.6),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: AnimatedValue(
+                          coins(max(0, budget - offer)),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Board.ink),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+                final blocks = MoneyBlocks(total: 20, budget: budget, offer: offer, color: color);
+                final top = contentAlign.y <= 0;
+                final left = contentAlign.x <= 0;
+                final grid = Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, g) {
+                      // Kalan alana sığan en büyük kare yuvalar.
+                      const gap = 6.0;
+                      const label = 13.0;
+                      var best = 0.0, cols = 3;
+                      for (var k = 1; k <= slots; k++) {
+                        final rows = (slots / k).ceil();
+                        final cell = min(
+                          (g.maxWidth - gap * (k - 1)) / k,
+                          (g.maxHeight - gap * (rows - 1)) / rows - label,
+                        );
+                        if (cell > best) {
+                          best = cell;
+                          cols = k;
+                        }
+                      }
+                      final cell = best.clamp(0.0, 64.0);
+                      if (cell < 12) return const SizedBox.shrink();
+                      return Align(
+                        alignment: contentAlign,
+                        child: SizedBox(
+                          width: cols * cell + (cols - 1) * gap,
+                          child: Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              for (var i = 0; i < slots; i++)
+                                SizedBox(
+                                  width: cell,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      CustomPaint(
+                                        key: slotKey(i),
+                                        // Boş yuva: kesik çizgili çerçeve; ürün kazanılınca dolar.
+                                        foregroundPainter: i < items.length && i != hiddenPick
+                                            ? null
+                                            : DashedSlotPainter(
+                                                color: Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.6),
+                                              ),
+                                        child: SizedBox(
+                                          width: cell,
+                                          height: cell,
+                                          child: i < items.length && i != hiddenPick
+                                              ? TweenAnimationBuilder<double>(
+                                                  key: ValueKey(items[i].id),
+                                                  tween: Tween(begin: 0.6, end: 1),
+                                                  duration: const Duration(milliseconds: 420),
+                                                  curve: Curves.easeOutBack,
+                                                  builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                                                  child: DecoratedBox(
+                                                    position: DecorationPosition.foreground,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      border: Border.all(
+                                                        color: accent.withValues(alpha: 0.8),
+                                                        width: 1.5,
+                                                      ),
+                                                    ),
+                                                    child: LotArt(
+                                                      item: items[i],
+                                                      category: category,
+                                                      mystery: false,
+                                                      compact: true,
+                                                      radius: 10,
+                                                    ),
+                                                  ),
+                                                )
+                                              : const DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0x1F000000),
+                                                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                                                  ),
+                                                ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: label,
+                                        child: i < items.length && i != hiddenPick && i < prices.length
+                                            ? FittedBox(
+                                                child: Text(
+                                                  coins(prices[i]),
+                                                  style: const TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Board.goldLight,
+                                                  ),
+                                                ),
+                                              )
+                                            : null,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+                final info = <Widget>[header, const SizedBox(height: 6), blocks];
+                return Column(
+                  crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                  children: top
+                      ? [...info, const SizedBox(height: 8), grid]
+                      : [grid, const SizedBox(height: 8), ...info],
+                );
+              },
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Boş ürün yuvasının kesik çizgili çerçevesi.
+class DashedSlotPainter extends CustomPainter {
+  DashedSlotPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), const Radius.circular(10)));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = color;
+    const dash = 5.0, gap = 4.0;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += dash + gap) {
+        canvas.drawPath(m.extractPath(d, min(d + dash, m.length)), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(DashedSlotPainter o) => o.color != color;
 }
 
 /// Oyuncu bölgelerinin birleşim noktasındaki ortak açık artırma havuzu.
@@ -469,63 +589,101 @@ class AuctionPool extends StatelessWidget {
         final rc = c ?? Board.gold;
         return SizedBox.square(
           dimension: s,
-          child: Stack(alignment: Alignment.center, children: [
-            // Işık halkası (teklif sahibinin renginde).
-            Container(
-              width: s,
-              height: s,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Board.background,
-                boxShadow: [
-                  BoxShadow(color: rc.withValues(alpha: 0.55 + 0.4 * celebrate), blurRadius: 18 + 26 * celebrate, spreadRadius: 1 + 6 * celebrate),
-                ],
-              ),
-            ),
-            Container(
-              width: s - 10,
-              height: s - 10,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const RadialGradient(colors: [Color(0xFF283028), Color(0xFF161A16)]),
-                border: Border.all(color: Color.lerp(Board.gold, rc, 0.55)!, width: 3),
-              ),
-            ),
-            Container(
-              width: s - 26,
-              height: s - 26,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0x40D8B65C), width: 1),
-              ),
-            ),
-            // Paraların indiği iç alan.
-            SizedBox.square(key: coinKey, dimension: s * 0.42),
-            Transform.scale(
-              scale: 1 + 0.12 * sin(celebrate * pi),
-              child: Padding(
-                padding: EdgeInsets.all(s * 0.14),
-                child: FittedBox(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(celebrate > 0 ? 'SATILDI' : 'EN YÜKSEK TEKLİF',
-                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: Board.goldLight)),
-                    const SizedBox(height: 2),
-                    AnimatedValue(amount > 0 ? coins(amount) : '—',
-                        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, height: 1.05, color: Colors.white)),
-                    const SizedBox(height: 4),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (leader != null) ...[
-                        Container(width: 8, height: 8, decoration: BoxDecoration(color: rc, shape: BoxShape.circle)),
-                        const SizedBox(width: 5),
-                      ],
-                      Text(leader?.toUpperCase() ?? 'TEKLİF BEKLENİYOR',
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: leader != null ? Color.lerp(rc, Colors.white, 0.35) : Board.mute)),
-                    ]),
-                  ]),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Işık halkası (teklif sahibinin renginde).
+              Container(
+                width: s,
+                height: s,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Board.background,
+                  boxShadow: [
+                    BoxShadow(
+                      color: rc.withValues(alpha: 0.55 + 0.4 * celebrate),
+                      blurRadius: 18 + 26 * celebrate,
+                      spreadRadius: 1 + 6 * celebrate,
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ]),
+              Container(
+                width: s - 10,
+                height: s - 10,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const RadialGradient(colors: [Color(0xFF283028), Color(0xFF161A16)]),
+                  border: Border.all(color: Color.lerp(Board.gold, rc, 0.55)!, width: 3),
+                ),
+              ),
+              Container(
+                width: s - 26,
+                height: s - 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0x40D8B65C), width: 1),
+                ),
+              ),
+              // Paraların indiği iç alan.
+              SizedBox.square(key: coinKey, dimension: s * 0.42),
+              Transform.scale(
+                scale: 1 + 0.12 * sin(celebrate * pi),
+                child: Padding(
+                  padding: EdgeInsets.all(s * 0.14),
+                  child: FittedBox(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          celebrate > 0 ? 'SATILDI' : 'EN YÜKSEK TEKLİF',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.6,
+                            color: Board.goldLight,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        AnimatedValue(
+                          amount > 0 ? coins(amount) : '—',
+                          style: const TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w900,
+                            height: 1.05,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (leader != null) ...[
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(color: rc, shape: BoxShape.circle),
+                              ),
+                              const SizedBox(width: 5),
+                            ],
+                            Text(
+                              leader?.toUpperCase() ?? 'TEKLİF BEKLENİYOR',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                                color: leader != null ? Color.lerp(rc, Colors.white, 0.35) : Board.mute,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -554,14 +712,14 @@ List<Rect> regionRects(Size area, int n, {double gap = 10}) {
 
 /// Bölge içeriğinin yaslanacağı dış köşe.
 Alignment regionAlign(int n, int i) => switch ((n, i)) {
-      (2, 0) => Alignment.topLeft,
-      (2, _) => Alignment.topRight,
-      (3, 2) => Alignment.bottomLeft,
-      (_, 0) => Alignment.topLeft,
-      (_, 1) => Alignment.topRight,
-      (_, 2) => Alignment.bottomLeft,
-      _ => Alignment.bottomRight,
-    };
+  (2, 0) => Alignment.topLeft,
+  (2, _) => Alignment.topRight,
+  (3, 2) => Alignment.bottomLeft,
+  (_, 0) => Alignment.topLeft,
+  (_, 1) => Alignment.topRight,
+  (_, 2) => Alignment.bottomLeft,
+  _ => Alignment.bottomRight,
+};
 
 /// Altın para ikonu (küçük).
 class CoinIcon extends StatelessWidget {

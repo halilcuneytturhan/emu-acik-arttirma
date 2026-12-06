@@ -22,10 +22,10 @@ import 'result_screen.dart';
 /// Yukarıdan aşağıya: EMU AÇIK ARTIRMA başlığı ve tur; solda geri sayım ve kum
 /// saati, ortada ürün fotoğrafı ve adı, sağda aktif oyuncunun kalan parası;
 /// oyuncuların renkli bölgeleri ve birleşim noktasında ortak açık artırma
-/// havuzu; en altta PAS GEÇ, büyük artı butonu ve +1 Ǝ.
+/// havuzu; en altta PAS GEÇ, büyük artı butonu ve +1 EMU.
 ///
 /// Akış: ürün tanıtımı (büyük → üstteki yerine küçülür) → teklifler (her
-/// dokunuş +1 Ǝ, 3 sn) → kazanma (tokmak, ürün kazananın yuvasına uçar) →
+/// dokunuş +1 EMU, 3 sn) → kazanma (tokmak, ürün kazananın yuvasına uçar) →
 /// sıradaki ürünün tanıtımı. Tanıtım ve kazanma sırasında sayaçlar durur.
 class AuctionScreen extends StatefulWidget {
   const AuctionScreen({super.key, required this.session, required this.isLocal});

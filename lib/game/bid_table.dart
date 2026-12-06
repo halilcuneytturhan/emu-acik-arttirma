@@ -22,8 +22,8 @@ class LotClosed {
 
 /// Dokunarak teklif verme mekaniği (oyun kuralları değil, etkileşim katmanı).
 ///
-/// * Sırası gelen oyuncunun ilk dokunuşu mevcut en yüksek teklifi 1 Ǝ artırır
-///   (açılışta 1 Ǝ); sonraki her dokunuş +1 Ǝ.
+/// * Sırası gelen oyuncunun ilk dokunuşu mevcut en yüksek teklifi 1 EMU artırır
+///   (açılışta 1 EMU); sonraki her dokunuş +1 EMU.
 /// * Her dokunuş [window] (3 sn) sayacını yeniden başlatır. Yeni dokunuş
 ///   gelmezse teklif [AuctionSession.bid] ile TEK SEFER gönderilir.
 /// * Sıra gelince hiç dokunulmazsa [decisionWindow] sonunda pas sayılır.

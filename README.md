@@ -17,10 +17,10 @@ Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oy
 - **Azami teklif:** kalan jeton − (kalan boş yer − 1).
 
 ## Oyun ekranı (tek sayfa)
-- Yerleşim: üstte EMU AÇIK ARTIRMA ve tur; solda geri sayım ve kum saati, ortada ürün fotoğrafı ve adı, sağda aktif oyuncunun kalan parası; oyuncuların renkli bölgeleri (2: iki dikey, 3: üstte iki altta geniş, 4: 2x2) ve birleşim noktasında ortak açık artırma havuzu; altta PAS GEÇ, büyük artı ve +1 Ǝ.
-- Renkler: kırmızı `#A83240`, sarı `#E5C345`, siyah `#242628`, yeşil `#28764A`, zemin `#101310`, altın `#D8B65C`. Para birimi Ǝ.
+- Yerleşim: üstte EMU AÇIK ARTIRMA ve tur; solda geri sayım ve kum saati, ortada ürün fotoğrafı ve adı, sağda aktif oyuncunun kalan parası; oyuncuların renkli bölgeleri (2: iki dikey, 3: üstte iki altta geniş, 4: 2x2) ve birleşim noktasında ortak açık artırma havuzu; altta PAS GEÇ, büyük artı ve +1 EMU.
+- Renkler: kırmızı `#A83240`, sarı `#E5C345`, siyah `#242628`, yeşil `#28764A`, zemin `#101310`, altın `#D8B65C`. Para birimi EMU.
 - Her ürün önce ortada büyük tanıtılır, sonra üstteki yerine küçülür; bu sırada ve kazanma animasyonunda sayaçlar ve botlar bekler.
-- Teklif: ilk dokunuş en yüksek teklifi 1 Ǝ artırır (açılış 1 Ǝ), her dokunuş +1 Ǝ ve 3 sn sayacı baştan başlatır; dokunulmazsa teklif kesinleşir. Sıra gelince 5 sn içinde hiç dokunulmazsa pas sayılır.
+- Teklif: ilk dokunuş en yüksek teklifi 1 EMU artırır (açılış 1 EMU), her dokunuş +1 EMU ve 3 sn sayacı baştan başlatır; dokunulmazsa teklif kesinleşir. Sıra gelince 5 sn içinde hiç dokunulmazsa pas sayılır.
 - Kazanan ürün üstteki karttan kazananın ilk boş yuvasına uçar, altında fiyatı yazar; yalnızca kazanan öder.
 - Etkileşim katmanı `lib/game/bid_table.dart`, ekran `lib/screens/auction_screen.dart`, bileşenler `lib/widgets/auction_board.dart`, para animasyonları `lib/widgets/coin_layer.dart`, kum saati `lib/widgets/bid_hourglass.dart`.
 - Ses efektleri özgündür ve `python3 tool/make_sfx.py` ile `assets/sfx/` altına sentezlenir (para, tokmak, tanıtım, sıra, uyarı).

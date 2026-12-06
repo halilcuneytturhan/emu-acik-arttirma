@@ -375,9 +375,9 @@ class RulesSummary extends StatelessWidget {
     const st = TextStyle(color: EmuColors.ink, height: 1.4, fontSize: 14);
     final n = playerCount * 5;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('• Herkes 20 Ǝ ile başlar ve 5 seçim yapar ($n seçenek satışa çıkar).', style: st),
-      const Text('• İlk açan oyuncu rastgele seçilir, sonra sırayla döner. Açan oyuncu 1 Ǝ ile açar ya da pas geçer.', style: st),
-      const Text('• Sıran gelince artıya dokun: ilk dokunuş en yüksek teklifi 1 Ǝ artırır, her yeni dokunuş +1 Ǝ. 3 saniye dokunmazsan teklifin kesinleşir.', style: st),
+      Text('• Herkes 20 EMU ile başlar ve 5 seçim yapar ($n seçenek satışa çıkar).', style: st),
+      const Text('• İlk açan oyuncu rastgele seçilir, sonra sırayla döner. Açan oyuncu 1 EMU ile açar ya da pas geçer.', style: st),
+      const Text('• Sıran gelince artıya dokun: ilk dokunuş en yüksek teklifi 1 EMU artırır, her yeni dokunuş +1 EMU. 3 saniye dokunmazsan teklifin kesinleşir.', style: st),
       const Text('• Sıran geldiğinde hiç dokunmazsan süre dolunca pas geçmiş sayılırsın.', style: st),
       const Text('• Pas yalnızca o seçenek için geçerlidir. Yalnızca kazanan öder; diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.', style: st),
       const Text('• Kalan boş yerlerin için para ayırman gerekir. Örnek: 20 paran ve 5 boş yerin varsa en fazla 16 verebilirsin.', style: st),
