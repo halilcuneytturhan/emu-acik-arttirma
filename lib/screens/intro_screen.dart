@@ -7,7 +7,7 @@ import '../app/theme.dart';
 
 /// Açılış ekranı: EmuEzan'daki açılış yaklaşımının bu uygulamaya uyarlaması.
 /// Önce EMU harfleri, ardından altın kemer çizgisi soldan sağa tamamlanır,
-/// en son "Açık Artırma" yazısı belirir; altında ince bir yükleme çubuğu
+/// "Açık Artırma" yazısı EMU harfleriyle hemen hemen aynı anda belirir; altında ince bir yükleme çubuğu
 /// uygulama verileri hazırlanırken dolar. Animasyonlar kapalıysa logo sabit
 /// gösterilir; hazırlık takılırsa en geç 6 sn'de ana ekrana geçilir.
 /// Katmanlar orijinal logonun piksellerinden üretilmiştir
@@ -102,7 +102,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
               final t = _c.value;
               final emu = _phase(t, 0, .32);
               final arc = _phase(t, .26, .66, Curves.easeInOutCubic);
-              final word = _phase(t, .6, .84);
+              final word = _phase(t, .12, .40);
               final bar = _done || (_warm && _anim) ? 1.0 : Curves.easeOutCubic.transform(t) * 0.92;
               return Column(mainAxisSize: MainAxisSize.min, children: [
                 Semantics(
