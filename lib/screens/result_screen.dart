@@ -196,7 +196,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   },
                   child: const Text('Kategori değiştir')),
               const SizedBox(height: 10),
-              TextButton.icon(
+              OutlinedButton.icon(
                   onPressed: _home, icon: const Icon(Icons.home_rounded, size: 20), label: const Text('Anasayfa')),
             ],
           ),

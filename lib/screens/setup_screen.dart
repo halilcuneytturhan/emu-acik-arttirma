@@ -436,7 +436,7 @@ class _ResumeCard extends StatelessWidget {
               const Text('Devam et', style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800)),
               const SizedBox(width: 4),
               IconButton(
-                tooltip: 'Tamamen ayrıl (beyaz bayrak)',
+                tooltip: 'Tamamen ayrıl',
                 onPressed: onSurrender,
                 icon: const Icon(Icons.flag_rounded, color: Colors.white, size: 24),
               ),
