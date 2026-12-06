@@ -38,7 +38,7 @@ Roland Sallai|Çalışkan Macar kanat oyuncusu.|Hem kanat hem bek oynayabilen Or
 !attack|Hücum|0.2|Gol ve asist katkısı.
 !defense|Savunma|0.2|Savunma ve kale güvenliği.
 !*balance|Kadro dengesi|0.25|Farklı mevkilerin uyumu.
-Hakan Şükür|Süper Lig'in en golcü oyuncularından santrfor.|Kafa golleri ve gol sezgisiyle bilinen, "Boğa" lakaplı bir golcü.|FW|10,10,2
+Mário Jardel|Süper Lig'de bir sezona damga vuran Brezilyalı santrfor.|Ceza sahasında kafa golleriyle ünlü, Avrupa'da gol krallığı yaşamış bir Brezilyalı.|FW|9,10,1
 Metin Oktay|"Taçsız Kral" lakaplı efsane golcü.|Ağları yırttığı golüyle hatırlanan eski bir efsane.|FW|10,10,2
 Lefter Küçükandonyadis|"Ord. Prof." lakaplı efsane oyuncu.|Lakabı akademik bir unvan olan, İstanbullu efsane bir oyuncu.|AM|10,9,3
 Gheorghe Hagi|"Karpatların Maradonası" Rumen oyun kurucu.|Sol ayağıyla büyülediği hatırlanan, Doğu Avrupalı bir 10 numara.|AM|10,9,3
@@ -158,7 +158,7 @@ Gerd Müller|Alman efsane golcü.|"Bombacı" lakaplı bir ceza sahası golcüsü
 Cristiano Ronaldo|Tüm zamanların en golcü oyuncularından.|Resmî maçlarda rekor gol sayısına ulaşmış bir İberyalı.|Complete|10,7,10
 Lionel Messi|Bir yılda rekor gol atmış Arjantinli.|Bir takvim yılında doksanı aşkın gol atmış bir efsane.|Complete|10,10,9
 Robert Lewandowski|Polonyalı santrfor.|Dokuz dakikada beş gol atmış bir golcü.|Box|10,7,8
-Hakan Şükür|Dünya Kupası tarihinin en hızlı golünü atan Türk.|Bir Dünya Kupası maçında saniyeler içinde gol atmış bir Türk.|Box|9,6,8
+Marco van Basten|Zarif vuruşlarıyla bilinen Hollandalı golcü.|Bir Avrupa Şampiyonası finalinde dar açıdan vole golü atmış bir golcü.|Complete|10,7,9
 Tanju Çolak|Altın Ayakkabı kazanmış Türk golcü.|Avrupa'nın en golcü oyuncusu ödülünü almış bir Türk.|Box|9,4,7
 Metin Oktay|Altı kez gol kralı olmuş Türk efsane.|"Taçsız Kral" lakaplı bir golcü.|Box|9,6,8
 Ferenc Puskás|Macar efsane golcü.|Adı yılın en güzel golü ödülüne verilmiş bir oyuncu.|Complete|10,8,9
