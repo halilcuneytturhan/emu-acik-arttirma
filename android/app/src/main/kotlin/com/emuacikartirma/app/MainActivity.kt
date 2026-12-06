@@ -1,4 +1,4 @@
-package com.emu.emu_acik_artirma
+package com.emuacikartirma.app
 
 import io.flutter.embedding.android.FlutterActivity
 

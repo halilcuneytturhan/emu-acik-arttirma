@@ -1,0 +1,57 @@
+# ====================================================================
+# EMU AÇIK ARTIRMA — iOS App Store build (Codemagic, Mac gerekmez)
+#
+# Diğer Emu uygulamalarıyla aynı düzen:
+#   1. App Store Connect anahtarı Codemagic'te zaten kayıtlı: "EmuFit ASC".
+#   2. App Store Connect'te com.emuacikartirma.app paket kimliğiyle uygulama kaydı aç.
+#   3. Team settings → codemagic.yaml settings → Code signing identities:
+#      com.emuacikartirma.app için App Store profilini getir (Fetch profiles).
+#   4. Workflow'u başlat: IPA TestFlight'a yüklenir.
+#
+# Build numarası Codemagic'in kendi sayacıdır ($BUILD_NUMBER).
+#
+# Notlar:
+#   * Proje Dart ^3.14.2 istiyor; Flutter "stable" kullanılır
+#     (GitHub Actions APK derlemesiyle aynı).
+#   * Supabase adresi ve herkese açık anahtar supabase_config.json'dan gelir;
+#     gizli anahtarlar (Anthropic vb.) yalnız Supabase'de durur.
+#   * Uygulama yalnız iPhone (TARGETED_DEVICE_FAMILY = 1).
+# ====================================================================
+
+workflows:
+  ios-app-store:
+    name: iOS App Store (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: EmuFit ASC
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.emuacikartirma.app
+    scripts:
+      - name: Paketleri yükle
+        script: flutter pub get
+      - name: Testler
+        script: flutter test
+      - name: İmzalama profillerini uygula
+        script: xcode-project use-profiles
+      - name: IPA oluştur
+        script: |
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --obfuscate \
+            --split-debug-info=build/symbols \
+            --dart-define-from-file=supabase_config.json \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/symbols/**
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
