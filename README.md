@@ -1,4 +1,4 @@
-# EMU Açık Artırma
+# Emu Açık Artırma
 
 Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oyuncunun 20 jetonu var ve her oyuncu tam 5 öğe alır. Satın alınan öğeler kategoriye özgü arenaya yerleşir. Oyun sonunda kadroları sunucudaki yapay zekâ hakemi, önceden ilan edilen ölçütlere göre puanlar.
 

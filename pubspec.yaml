@@ -1,5 +1,5 @@
 name: emu_acik_artirma
-description: "EMU Açık Artırma - Türkçe kategori açık artırma oyunu"
+description: "Emu Açık Artırma - Türkçe kategori açık artırma oyunu"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

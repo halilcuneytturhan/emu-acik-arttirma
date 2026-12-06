@@ -102,7 +102,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
               final bar = _warm && _anim ? 1.0 : Curves.easeOutCubic.transform(t) * 0.92;
               return Column(mainAxisSize: MainAxisSize.min, children: [
                 Semantics(
-                  label: 'EMU Açık Artırma',
+                  label: 'Emu Açık Artırma',
                   image: true,
                   child: SizedBox(
                     width: w,

@@ -16,7 +16,7 @@ class EmuApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'EMU Açık Artırma',
+        title: 'Emu Açık Artırma',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('tr', 'TR'),

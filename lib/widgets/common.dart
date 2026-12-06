@@ -7,7 +7,7 @@ import '../game/session.dart';
 import 'pearl.dart';
 import 'sprites.dart';
 
-/// Onaylı EMU Açık Artırma logosu (PDF'ten çıkarılan orijinal görsel;
+/// Onaylı Emu Açık Artırma logosu (PDF'ten çıkarılan orijinal görsel;
 /// yeniden çizilmez, oranı korunur: kare).
 class EmuLogo extends StatelessWidget {
   const EmuLogo({super.key, this.size = 44});
@@ -22,7 +22,7 @@ class EmuLogo extends StatelessWidget {
           height: size,
           fit: BoxFit.contain,
           filterQuality: FilterQuality.medium,
-          semanticLabel: 'EMU Açık Artırma',
+          semanticLabel: 'Emu Açık Artırma',
         ),
       );
 }

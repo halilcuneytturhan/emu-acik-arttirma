@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  EMU Açık Artırma gizlilik bildirimi (Apple privacy manifest).
+  Emu Açık Artırma gizlilik bildirimi (Apple privacy manifest).
   Yalnız online oyun için; takip (tracking) yok, reklam yok.
   App Store Connect'teki "App Privacy" cevaplarıyla uyumlu tutulmalı.
 -->

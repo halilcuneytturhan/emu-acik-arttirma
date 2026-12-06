@@ -1,4 +1,4 @@
-/// EMU Açık Artırma oyun motoru.
+/// Emu Açık Artırma oyun motoru.
 ///
 /// Saf Dart, deterministik: aynı tohum ve aynı işlem dizisi her zaman aynı
 /// durumu üretir. Bütçe, sıra, pas, satış ve maç bitişi kuralları burada

@@ -7,12 +7,12 @@ import 'legal_document.dart';
 const legalTextsVersion = '1.0';
 
 const LegalDocument privacyPolicy = LegalDocument(
-  title: 'EMU Açık Artırma Gizlilik Politikası ve KVKK Aydınlatma Metni',
+  title: 'Emu Açık Artırma Gizlilik Politikası ve KVKK Aydınlatma Metni',
   version: 'Sürüm 1.0 · Yürürlük tarihi: 6 Aralık 2026',
   sections: [
     (
       'Giriş',
-      'Bu metin, EMU Açık Artırma uygulamasını ("Uygulama") kullanırken hangi bilgilerin işlendiğini, nerede saklandığını, hangi amaçla ve hangi hukuki sebeple işlendiğini, kimlere aktarıldığını ve 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamındaki haklarını açıklar. Veri sorumlusu, Uygulamanın geliştiricisi ve yayıncısı Emrullah Memduhoğlu\'dur.\n\nUygulamanın kullanılması veya bu metnin okunması tek başına açık rıza anlamına gelmez.',
+      'Bu metin, Emu Açık Artırma uygulamasını ("Uygulama") kullanırken hangi bilgilerin işlendiğini, nerede saklandığını, hangi amaçla ve hangi hukuki sebeple işlendiğini, kimlere aktarıldığını ve 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamındaki haklarını açıklar. Veri sorumlusu, Uygulamanın geliştiricisi ve yayıncısı Emrullah Memduhoğlu\'dur.\n\nUygulamanın kullanılması veya bu metnin okunması tek başına açık rıza anlamına gelmez.',
     ),
     (
       'Hesap gerekmez; çevrimdışı modlarda bilgiler cihazında kalır',
@@ -58,16 +58,16 @@ const LegalDocument privacyPolicy = LegalDocument(
 );
 
 const LegalDocument termsOfUse = LegalDocument(
-  title: 'EMU Açık Artırma Kullanım Koşulları',
+  title: 'Emu Açık Artırma Kullanım Koşulları',
   version: 'Sürüm 1.0 · Yürürlük tarihi: 6 Aralık 2026',
   sections: [
     (
       'Giriş',
-      'Bu Kullanım Koşulları ("Koşullar"), EMU Açık Artırma mobil uygulamasının ("Uygulama") kullanımını düzenler. Koşullar, Uygulamayı sunan Emrullah Memduhoğlu ("biz") ile Uygulamayı kullanan kişi ("sen") arasında, ilk açılışta onay vermenle kurulur.',
+      'Bu Kullanım Koşulları ("Koşullar"), Emu Açık Artırma mobil uygulamasının ("Uygulama") kullanımını düzenler. Koşullar, Uygulamayı sunan Emrullah Memduhoğlu ("biz") ile Uygulamayı kullanan kişi ("sen") arasında, ilk açılışta onay vermenle kurulur.',
     ),
     (
       'Hizmetin kapsamı',
-      'EMU Açık Artırma; oyuncuların sanal "EMU" jetonlarıyla bir kategorinin öğeleri için açık artırmaya girdiği ve kadro kurduğu bir eğlence oyunudur. Botlara karşı, aynı telefonda veya oda koduyla online oynanabilir.\n\n• EMU jetonlarının gerçek para karşılığı yoktur; satın alınamaz, satılamaz, çekilemez ve hiçbir ödüle dönüştürülemez. Uygulama kumar veya bahis içermez.\n\n• Maç sonundaki puanlar, her kategori için önceden ilan edilen ölçütlere göre eğlence amacıyla hesaplanır; herhangi bir kişi, takım, ürün veya marka hakkında gerçek bir değerlendirme veya tavsiye değildir.',
+      'Emu Açık Artırma; oyuncuların sanal "EMU" jetonlarıyla bir kategorinin öğeleri için açık artırmaya girdiği ve kadro kurduğu bir eğlence oyunudur. Botlara karşı, aynı telefonda veya oda koduyla online oynanabilir.\n\n• EMU jetonlarının gerçek para karşılığı yoktur; satın alınamaz, satılamaz, çekilemez ve hiçbir ödüle dönüştürülemez. Uygulama kumar veya bahis içermez.\n\n• Maç sonundaki puanlar, her kategori için önceden ilan edilen ölçütlere göre eğlence amacıyla hesaplanır; herhangi bir kişi, takım, ürün veya marka hakkında gerçek bir değerlendirme veya tavsiye değildir.',
     ),
     (
       'Kategoriler, isimler ve görseller',

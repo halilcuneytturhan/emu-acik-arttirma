@@ -177,7 +177,7 @@ class AboutScreen extends StatelessWidget {
               EmuLogo(size: 52),
               SizedBox(width: 14),
               Expanded(
-                child: Text('EMU Açık Artırma\nSürüm 1.0',
+                child: Text('Emu Açık Artırma\nSürüm 1.0',
                     style: TextStyle(fontWeight: FontWeight.w800, height: 1.35)),
               ),
             ]),
@@ -188,7 +188,7 @@ class AboutScreen extends StatelessWidget {
           tile(Icons.photo_library_outlined, 'Görsel kaynakları',
               () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreditsScreen(catalog: catalog)))),
           tile(Icons.article_outlined, 'Lisanslar',
-              () => showLicensePage(context: context, applicationName: 'EMU Açık Artırma', applicationVersion: '1.0')),
+              () => showLicensePage(context: context, applicationName: 'Emu Açık Artırma', applicationVersion: '1.0')),
           tile(Icons.mail_outline_rounded, 'İletişim ve bildirim', () => _contact(context),
               subtitle: LegalConfig.contactEmail),
           if (AppConfig.onlineConfigured)
