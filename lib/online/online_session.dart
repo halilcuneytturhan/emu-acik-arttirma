@@ -8,6 +8,7 @@ import 'moderation.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../game/evaluator.dart';
+import '../game/lineup.dart';
 import '../game/session.dart';
 import 'backend.dart';
 
@@ -26,6 +27,9 @@ class OnlineSession extends AuctionSession {
   RealtimeChannel? _channel;
   Timer? _ticker;
   Timer? _poll;
+  Timer? _beat;
+  List<int>? _myLineup; // gönderilen ama sunucudan henüz dönmemiş diziliş
+  bool _left = false;
   bool _connected = false;
   bool _sending = false;
   String? _error;
@@ -64,6 +68,16 @@ class OnlineSession extends AuctionSession {
     // Realtime gecikirse veya koparsa güvenlik ağı.
     _poll?.cancel();
     _poll = Timer.periodic(const Duration(seconds: 4), (_) => _refresh());
+    // Varlık sinyali: kesilirse diğer oyuncular "ayrıldı" görür.
+    _beat?.cancel();
+    _heartbeat();
+    _beat = Timer.periodic(const Duration(seconds: 6), (_) => _heartbeat());
+  }
+
+  void _heartbeat() {
+    final r = roomId;
+    if (r == null || _left) return;
+    _b.rpc('heartbeat', {'p_room': r}).catchError((_) => <String, dynamic>{});
   }
 
   Future<void> _refresh() async {
@@ -144,6 +158,53 @@ class OnlineSession extends AuctionSession {
           for (final p in _players)
             if (p['user'] != _b.userId) (user: p['user'] as String, nickname: p['nickname'] as String),
         ];
+  @override
+  Set<int> get leftSeats => ((_s?['left'] as List?) ?? const []).cast<int>().toSet();
+  @override
+  Set<int> get rematchSeats => ((_s?['rematch'] as List?) ?? const []).cast<int>().toSet();
+  @override
+  String? get nextMatchId => _s?['nextMatch'] as String?;
+
+  @override
+  void leave() {
+    final r = roomId;
+    if (r == null || _left) return;
+    _left = true;
+    _b.rpc('leave_match', {'p_room': r}).catchError((_) => <String, dynamic>{});
+  }
+
+  /// Maç sonu "Tekrar oyna" oyu; herkes basınca sunucu yeni maçı açar.
+  Future<void> voteRematch() async {
+    final r = roomId;
+    if (r == null) return;
+    _left = false;
+    await _b.rpc('vote_rematch', {'p_room': r});
+    await _refresh();
+  }
+
+  @override
+  List<int> lineup(int seat) {
+    final mine = seat == mySeat && _myLineup != null && !finished;
+    final raw = mine ? _myLineup : (_players[seat]['lineup'] as List?)?.cast<int>();
+    return resolveLineup(category, picks(seat), raw);
+  }
+
+  @override
+  bool canArrange(int seat) => loaded && !finished && seat == mySeat;
+
+  @override
+  Future<void> setLineup(int seat, List<int> lineup) async {
+    if (!canArrange(seat)) return;
+    _myLineup = lineup;
+    notifyListeners();
+    try {
+      await _b.rpc('set_lineup', {'p_match': matchId, 'p_lineup': lineup});
+    } catch (e) {
+      _error = friendlyError(e);
+      notifyListeners();
+    }
+  }
+
   @override
   int budget(int seat) => _players[seat]['budget'] as int;
   @override
@@ -269,7 +330,10 @@ class OnlineSession extends AuctionSession {
 
   @override
   void useLocalEvaluation() {
-    _verdict = const LocalEvaluator().evaluate(category, [for (var i = 0; i < seats.length; i++) picks(i)]);
+    // Maç bitince herkes sunucudaki dizilişlerle aynı sonucu hesaplar.
+    _myLineup = null;
+    _verdict = const LocalEvaluator()
+        .evaluate(category, [for (var i = 0; i < seats.length; i++) picks(i)], lineups: allLineups);
     _judgeState = JudgeState.done;
     notifyListeners();
   }
@@ -278,6 +342,7 @@ class OnlineSession extends AuctionSession {
   void dispose() {
     _ticker?.cancel();
     _poll?.cancel();
+    _beat?.cancel();
     _channel?.unsubscribe();
     super.dispose();
   }

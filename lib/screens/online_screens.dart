@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../widgets/common.dart';
+import '../widgets/pearl.dart';
+import '../widgets/sprites.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -168,20 +170,22 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   ]),
                 ]),
               ),
-              const SizedBox(height: 14),
-              ListTile(
-                tileColor: EmuColors.panel,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                title: Text(cat?.title ?? '—', style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: Text(r['mode'] == 'mystery' ? 'Gizemli mod' : 'Normal mod'),
-                trailing: isHost ? const Icon(Icons.edit_rounded) : null,
-                onTap: isHost ? () => _editSettings(r) : null,
+              const SizedBox(height: 18),
+              _RoomHeader(
+                title: cat?.title ?? '—',
+                sprite: cat == null ? 'star' : spriteForCategory(cat.id, cat.arena),
+                mystery: r['mode'] == 'mystery',
+                onEdit: isHost ? () => _editSettings(r) : null,
               ),
               const SizedBox(height: 14),
               Text('Oyuncular (${players.length}/${r['maxPlayers'] ?? 4})', style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               for (var i = 0; i < players.length; i++)
-                Card(
+                // Hazır olan oyuncu hafif soluk: "ben tamamım" hissi.
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 250),
+                  opacity: players[i]['user'] != r['host'] && players[i]['ready'] == true ? 0.55 : 1,
+                  child: Card(
                   color: EmuColors.panel,
                   child: ListTile(
                     leading: CircleAvatar(backgroundColor: EmuColors.players[i], child: Text(
@@ -211,6 +215,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ),
                     ]),
                   ),
+                ),
                 ),
               const SizedBox(height: 18),
               if (isHost)
@@ -278,4 +283,75 @@ class _LobbyScreenState extends State<LobbyScreen> {
       await _call('update_room', {'p_room': widget.roomId, 'p_category': cat, 'p_mode': mystery ? 'mystery' : 'normal'});
     }
   }
+}
+
+/// Odanın kategorisi ve modu: büyük, ortalı, görselli. Mod rozeti kurulumdaki
+/// Normal/Gizemli kartlarıyla aynı görünümdedir.
+class _RoomHeader extends StatelessWidget {
+  const _RoomHeader({required this.title, required this.sprite, required this.mystery, this.onEdit});
+  final String title;
+  final String sprite;
+  final bool mystery;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onEdit,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(children: [
+            SizedBox.square(
+              dimension: 76,
+              child: Pearl(
+                pal: Pal.goldBand,
+                radius: 22,
+                shadowAlpha: 0.45,
+                shadowBlur: 14,
+                shadowY: 6,
+                child: Center(child: Sprite(sprite, size: 50, cells: 20, shadow: false)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, height: 1.1)),
+            const SizedBox(height: 10),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+                decoration: BoxDecoration(
+                  color: const Color(0x33FFFFFF),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: EmuColors.bordoSheen.withValues(alpha: 0.9), width: 1.4),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox.square(
+                    dimension: 36,
+                    child: Pearl(
+                      pal: Pal.redBand,
+                      radius: 11,
+                      shadowAlpha: 0.45,
+                      shadowBlur: 8,
+                      shadowY: 3,
+                      child: Center(child: Sprite(mystery ? 'mystery' : 'eye', size: 24, cells: 20, shadow: false)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(mystery ? 'Gizemli mod' : 'Normal mod',
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(mystery ? 'İpucunu gör, sürprize teklif ver.' : 'Seçeneği gör, teklif ver.',
+                        style: const TextStyle(color: Color(0xB8F2F0F7), fontSize: 12)),
+                  ]),
+                ]),
+              ),
+              if (onEdit != null) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.edit_rounded, color: EmuColors.grey, size: 20),
+              ],
+            ]),
+          ]),
+        ),
+      );
 }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' hide Category;
 import '../core/models.dart';
 import 'engine.dart';
 import 'evaluator.dart';
+import 'lineup.dart';
 
 /// Açık artırma ekranının okuduğu ortak arayüz. Yerel (bot / aynı telefon)
 /// ve online oturumlar bunu uygular; ekran kodu tek kalır.
@@ -85,6 +86,31 @@ abstract class AuctionSession extends ChangeNotifier {
   Verdict? get verdict;
   String? get judgeMessage;
   Future<void> requestJudge();
+
+  // ---- kadro dizilişi ----
+
+  /// Oyuncunun dizilişi: yuva → seçim sırası (-1 boş). Bkz. [resolveLineup].
+  List<int> lineup(int seat) => resolveLineup(category, picks(seat));
+
+  /// Bu cihaz [seat] oyuncusunun dizilişini değiştirebilir mi?
+  bool canArrange(int seat) => false;
+  Future<void> setLineup(int seat, List<int> lineup) async {}
+
+  List<List<int>> get allLineups => [for (var i = 0; i < seats.length; i++) lineup(i)];
+
+  // ---- online oda durumu ----
+
+  /// Odadan ayrılan (bağlantısı kopan ya da çıkan) oyuncular.
+  Set<int> get leftSeats => const {};
+
+  /// Maç sonu "Tekrar oyna"ya basan oyuncular (online).
+  Set<int> get rematchSeats => const {};
+
+  /// Herkes "Tekrar oyna" deyince sunucunun açtığı yeni maç (online).
+  String? get nextMatchId => null;
+
+  /// Oyuncu maçtan/sonuçtan çıkıyor (online: diğerleri "ayrıldı" görür).
+  void leave() {}
 
   /// Yerel maçta AI yokken kullanıcı açıkça isterse yerel değerlendirme.
   bool get canUseLocalEvaluation => false;

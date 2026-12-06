@@ -9,6 +9,7 @@ import '../online/backend.dart';
 import 'bot.dart';
 import 'engine.dart';
 import 'evaluator.dart';
+import 'lineup.dart';
 import 'session.dart';
 
 class LocalPlayer {
@@ -61,6 +62,7 @@ class LocalSession extends AuctionSession {
   String? _error;
   bool _busy = false;
   Timer? _holdTimer;
+  final Map<int, List<int>> _lineups = {};
 
   JudgeState _judgeState = JudgeState.idle;
   Verdict? _verdict;
@@ -118,6 +120,8 @@ class LocalSession extends AuctionSession {
         state: GameState.fromJson(j['state'] as Map<String, dynamic>),
         seed: j['seed'] as int,
       );
+      final lu = j['lineups'] as Map<String, dynamic>?;
+      lu?.forEach((k, v) => s._lineups[int.parse(k)] = (v as List).cast<int>());
       if (j['verdict'] != null) {
         s._verdict = Verdict.fromJson(j['verdict'] as Map<String, dynamic>);
         s._judgeState = JudgeState.done;
@@ -142,6 +146,7 @@ class LocalSession extends AuctionSession {
           'state': _state.toJson(),
           'seed': seed,
           'verdict': _verdict?.toJson(),
+          'lineups': {for (final e in _lineups.entries) '${e.key}': e.value},
         }));
   }
 
@@ -309,6 +314,22 @@ class LocalSession extends AuctionSession {
     });
   }
 
+  // ---- kadro dizilişi ----
+
+  @override
+  List<int> lineup(int seat) => resolveLineup(_category, picks(seat), _lineups[seat]);
+
+  @override
+  bool canArrange(int seat) => !finished && _isHuman(seat);
+
+  @override
+  Future<void> setLineup(int seat, List<int> lineup) async {
+    if (!canArrange(seat)) return;
+    _lineups[seat] = lineup;
+    _save();
+    notifyListeners();
+  }
+
   // ---- değerlendirme ----
 
   @override
@@ -358,7 +379,7 @@ class LocalSession extends AuctionSession {
   @override
   void useLocalEvaluation() {
     _verdict = const LocalEvaluator().evaluate(
-        _category, [for (var i = 0; i < players.length; i++) picks(i)]);
+        _category, [for (var i = 0; i < players.length; i++) picks(i)], lineups: allLineups);
     _judgeState = JudgeState.done;
     _save();
     notifyListeners();

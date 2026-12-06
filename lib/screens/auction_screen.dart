@@ -8,6 +8,7 @@ import '../app/sfx.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../game/bid_table.dart';
+import '../game/lineup.dart';
 import '../game/session.dart';
 import '../online/moderation.dart';
 import '../online/online_session.dart';
@@ -51,19 +52,27 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   late final BidTable table = BidTable(s);
   final CoinFx fx = CoinFx(coinSize: 26);
 
-  static const _introDur = Duration(milliseconds: 2500);
+  /// Ürün tanıtımı süresi. Gizemli modda ipucu okunabilsin diye daha uzun.
+  Duration get _introDur => Duration(milliseconds: s.mystery ? 5200 : 2500);
   static const _winDur = Duration(milliseconds: 1500);
 
   final _layerKey = GlobalKey();
   final _poolCoinKey = GlobalKey();
   final _plusKey = GlobalKey();
   final _artKey = GlobalKey();
+  final _kasaKey = GlobalKey();
   final List<GlobalKey> _regionKeys = [];
   final Map<String, GlobalKey> _slotKeys = {};
 
   late final AnimationController _introC = AnimationController(vsync: this, duration: _introDur);
   late final AnimationController _winC = AnimationController(vsync: this, duration: _winDur);
+  late final AnimationController _pulseC =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
 
+  /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
+  int? _countdown;
+  Timer? _countTimer;
+  Set<int> _knownLeft = {};
   // Üstteki kartın gösterdiği ürün (oturum bir sonraki ürüne geçse bile
   // kazanma animasyonu bitene kadar eskisi görünür).
   Item? _shownItem;
@@ -83,7 +92,6 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   bool _reconcileQueued = false;
   int? _lastTurn;
   double _lastLandSound = 0;
-  late Random _poolRng = Random(s.lotIndex * 7919 + 1);
 
   @override
   void initState() {
@@ -104,10 +112,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     };
     unawaited(Sfx.instance.warmUp());
     table.paused = true;
+    _knownLeft = s.leftSeats;
+    final fresh = !s.finished && s.lotIndex == 0 && [for (var i = 0; i < s.seats.length; i++) s.picks(i).length].every((n) => n == 0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _reconcile();
-      if (!s.finished) _startIntro();
+      if (!s.finished) fresh ? _startCountdown() : _startIntro();
       _onSession();
     });
   }
@@ -120,6 +130,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     fx.dispose();
     _introC.dispose();
     _winC.dispose();
+    _pulseC.dispose();
+    _countTimer?.cancel();
     _toastTimer?.cancel();
     _seqTimer?.cancel();
     if (!_navigatedToResult) s.dispose();
@@ -127,6 +139,25 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   }
 
   // ---------------------------------------------------------------- akış
+
+  /// Maç başı: 3-2-1-BAŞLA. Katılan herkes ekrana yerleşmeden ilk ürün açılmaz.
+  void _startCountdown() {
+    s.holdFor(const Duration(milliseconds: 3600) + _introDur + const Duration(milliseconds: 200));
+    setState(() => _countdown = 3);
+    Sfx.instance.turn();
+    _countTimer = Timer.periodic(const Duration(milliseconds: 850), (t) {
+      if (!mounted) return t.cancel();
+      final next = (_countdown ?? 0) - 1;
+      if (next < 0) {
+        t.cancel();
+        setState(() => _countdown = null);
+        _startIntro();
+        return;
+      }
+      setState(() => _countdown = next);
+      next == 0 ? Sfx.instance.intro() : Sfx.instance.turn();
+    });
+  }
 
   /// Ürün tanıtımı: büyük belirir, ~1,6 sn sonra üstteki yerine küçülür.
   void _startIntro() {
@@ -161,26 +192,30 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       final from = _center(_regionKey(seat));
       if (missing > 0 && from != null) {
         extra = true;
+        final have = fx.pileCount(seat);
         for (var k = 0; k < missing; k++) {
-          fx.launch(seat: seat, color: Board.gold, from: from, to: _poolSlot(), delay: k * 0.05, duration: 0.4);
+          fx.launch(seat: seat, color: _color(seat), from: from, to: _poolSlot(seat, have + k), delay: k * 0.05, duration: 0.4);
         }
       }
     });
     final sweepDelay = extra ? 0.5 : 0.3;
-    // Kazananın paraları onun bölgesine (harcandı), diğerleri sahiplerine döner.
-    fx.sweep((c) => _center(_regionKey(c.seat)) ?? c.to, delay: sweepDelay);
-    _poolRng = Random(s.lotIndex * 7919 + 1);
+    // Kazananın paraları kasaya girer ve orada kalır; diğerleri sahiplerine döner.
+    final kasa = _center(_kasaKey);
+    fx.sweep(
+        (c) => (sold != null && c.seat == sold.winner && kasa != null) ? kasa : (_center(_regionKey(c.seat)) ?? c.to),
+        delay: sweepDelay);
 
     final total = (sold != null ? _winDur : const Duration(milliseconds: 900)) + _introDur;
     s.holdFor(total + const Duration(milliseconds: 300));
 
     if (sold != null) {
-      final slot = s.picks(sold.winner).length - 1;
+      final pick = s.picks(sold.winner).length - 1;
+      final slot = max(0, s.lineup(sold.winner).indexOf(pick));
       final from = _rect(_artKey);
       setState(() {
         _winSeat = sold.winner;
         _hiddenSeat = sold.winner;
-        _hiddenIndex = slot;
+        _hiddenIndex = pick;
         if (from != null) _flight = _Flight(item: sold.item, from: from, seat: sold.winner, slot: slot);
       });
       Sfx.instance.gavel();
@@ -242,6 +277,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   void _onSession() {
     if (!mounted) return;
+    final left = s.leftSeats;
+    for (final i in left.difference(_knownLeft)) {
+      if (i < s.seats.length) _showToast('${s.seats[i].name.toUpperCase()} AYRILDI');
+    }
+    _knownLeft = left;
     if (s.turn != _lastTurn) {
       _lastTurn = s.turn;
       if (s.turn != null && !_introActive && _winSeat == null) Sfx.instance.turn();
@@ -257,7 +297,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (seat == null) return;
     if (table.tap()) {
       final from = _center(_plusKey);
-      if (from != null) fx.launch(seat: seat, color: Board.gold, from: from, to: _poolSlot(), duration: 0.55);
+      if (from != null) {
+        fx.launch(seat: seat, color: _color(seat), from: from, to: _poolSlot(seat, fx.pileCount(seat)), duration: 0.55);
+      }
       Sfx.instance.toss();
     } else {
       Sfx.instance.deny();
@@ -297,15 +339,17 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   Offset? _center(GlobalKey k) => _rect(k)?.center;
 
-  /// Havuzda rastgele bir düşüş noktası. Paralar ortadaki teklif yazısını
-  /// örtmesin diye dairenin üst ve alt kenarındaki yaylara iner.
-  Offset _poolSlot() {
+  /// Oyuncunun havuzdaki dilimi: paraları kendi renginde, kendi bölgesine
+  /// bakan dilimde üst üste birikir. [k] o oyuncunun kaçıncı parası.
+  Offset _poolSlot(int seat, int k) {
     final r = _rect(_poolCoinKey) ?? Rect.fromCenter(center: const Offset(200, 400), width: 150, height: 150);
-    final ring = r.width / 2 - fx.coinSize / 2 - 7;
-    final top = _poolRng.nextBool();
-    final a = (top ? -pi / 2 : pi / 2) + (_poolRng.nextDouble() - 0.5) * (pi / 2.6);
-    final d = ring - _poolRng.nextDouble() * 4;
-    return r.center + Offset(cos(a) * d, sin(a) * d);
+    final home = _center(_regionKey(seat)) ?? r.center.translate(0, 1);
+    final v = home - r.center;
+    final dir = v.distance == 0 ? const Offset(0, 1) : v / v.distance;
+    final base = r.center + dir * (r.width / 2 * 0.74);
+    final col = k ~/ 7, row = k % 7;
+    final side = dir.dx >= 0 ? 1.0 : -1.0;
+    return base + Offset(col * 7.0 * side, 8 - row * 3.4);
   }
 
   /// Havuzdaki para sayısını tekliflerle eşitler: rakip teklifleri
@@ -319,7 +363,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       if (home == null) continue;
       if (want > have) {
         for (var k = 0; k < want - have; k++) {
-          fx.launch(seat: i, color: Board.gold, from: home, to: _poolSlot(), delay: k * 0.07, duration: 0.5);
+          fx.launch(seat: i, color: _color(i), from: home, to: _poolSlot(i, have + k), delay: k * 0.07, duration: 0.5);
         }
       } else if (want < have) {
         fx.recall(i, have - want, home);
@@ -337,7 +381,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         title: const Text('Maçtan çık?'),
         content: Text(widget.isLocal
             ? 'Maç kaydedildi. Ana menüden "Devam et" ile kaldığın yerden sürdürebilirsin.'
-            : 'Maç sen yokken de sürer; sıran gelince süre dolarsa pas geçmiş sayılırsın. Aynı oda koduyla geri dönebilirsin.'),
+            : 'Diğer oyuncular ayrıldığını görür. Maç sen yokken de sürer; sıran gelince süre dolarsa pas geçmiş sayılırsın. Aynı oda koduyla geri dönebilirsin.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Kal')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Çık')),
@@ -349,7 +393,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   Future<void> _tryExit() async {
     final nav = Navigator.of(context);
-    if (await _confirmExit()) nav.pop();
+    if (await _confirmExit()) {
+      s.leave();
+      nav.pop();
+    }
   }
 
   void _showCollection(int seat) {
@@ -358,15 +405,36 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       context: context,
       backgroundColor: Board.panel,
       showDragHandle: true,
+      enableDrag: false,
       builder: (ctx) => SizedBox(
-        height: MediaQuery.sizeOf(ctx).height * 0.55,
+        height: MediaQuery.sizeOf(ctx).height * 0.6,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${st.name} · ${s.picks(seat).length}/5', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            const SizedBox(height: 10),
-            Expanded(child: ArenaView(category: s.category, items: s.picks(seat), color: _accent(seat))),
-          ]),
+          child: ListenableBuilder(
+            listenable: s,
+            builder: (_, _) {
+              final can = s.canArrange(seat);
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${st.name} · ${s.picks(seat).length}/5',
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                if (can) ...[
+                  const SizedBox(height: 4),
+                  const Text('Bir seçimi basılı tut, başka yere sürükle: yerleri değişir.',
+                      style: TextStyle(color: Board.mute, fontSize: 12.5)),
+                ],
+                const SizedBox(height: 10),
+                Expanded(
+                  child: ArenaView(
+                    category: s.category,
+                    items: s.picks(seat),
+                    color: _accent(seat),
+                    lineup: s.lineup(seat),
+                    onSwap: can ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b)) : null,
+                  ),
+                ),
+              ]);
+            },
+          ),
         ),
       ),
     );
@@ -425,6 +493,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           if (_flight != null) Positioned.fill(child: IgnorePointer(child: _flightView())),
           if (_introActive) Positioned.fill(child: _introView()),
           if (_toast != null) _toastView(),
+          if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
           if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
         ]),
       ),
@@ -506,6 +575,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   Widget _topRow(Color accent) {
     final turn = s.turn;
     final money = turn == null ? null : table.available(turn);
+    final mine = turn != null && s.seats[turn].isMe;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -514,7 +584,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         Expanded(
           flex: 12,
           child: Opacity(
-            opacity: _introActive ? 0 : 1,
+            opacity: _introActive || _countdown != null ? 0 : 1,
             child: ProductCard(
               item: _shownItem,
               category: s.category,
@@ -527,12 +597,19 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         const SizedBox(width: 10),
         Expanded(
           flex: 10,
+          // Sıradaki oyuncunun kalan parası, onun renginde: kimin parası olduğu
+          // yazıdan değil renkten de belli.
           child: InfoBox(
-            label: 'KALAN PARA',
-            border: turn == null ? null : accent.withValues(alpha: 0.6),
+            label: turn == null ? 'KALAN PARA' : (mine ? 'KALAN PARAN' : 'RAKİBİN PARASI'),
+            border: turn == null ? null : accent,
+            fill: turn == null ? null : Color.alphaBlend(accent.withValues(alpha: 0.16), Board.panel),
             child: FittedBox(
               child: AnimatedValue(money == null ? '—' : coins(money),
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, color: Board.ink)),
+                  style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                      color: turn == null ? Board.ink : Color.lerp(accent, Colors.white, 0.3))),
             ),
           ),
         ),
@@ -549,6 +626,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         final center = n == 2
             ? Offset(area.width / 2, area.height / 2)
             : Offset(area.width / 2, rects[0].bottom + 5);
+        final sectors = [
+          for (var i = 0; i < n; i++)
+            (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
+        ];
+        final left = s.leftSeats;
         return Stack(clipBehavior: Clip.none, children: [
           for (var i = 0; i < n; i++)
             Positioned.fromRect(
@@ -556,7 +638,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               child: KeyedSubtree(
                 key: _regionKey(i),
                 child: AnimatedBuilder(
-                  animation: _winC,
+                  animation: Listenable.merge([_winC, _pulseC]),
                   builder: (_, _) => PlayerRegion(
                     name: s.seats[i].name,
                     color: _color(i),
@@ -574,6 +656,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     reserve: _reserve(n, i, r, rects[i].size),
                     hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
                     onTap: () => _showCollection(i),
+                    left: left.contains(i),
+                    pulse: Curves.easeInOut.transform(_pulseC.value),
+                    slotOrder: s.lineup(i),
                   ),
                 ),
               ),
@@ -594,6 +679,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   leaderColor: hb == null || amount == 0 ? null : _color(hb),
                   celebrate: _winSeat != null ? sin(_winC.value * pi) : 0,
                   coinKey: _poolCoinKey,
+                  sectors: sectors,
                 );
               },
             ),
@@ -638,13 +724,32 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         text = 'SIRA $cname OYUNCUDA';
       }
     }
-    return SizedBox(
-      height: 24,
-      child: AnimatedDefaultTextStyle(
-        duration: const Duration(milliseconds: 220),
-        style: TextStyle(
-            fontFamily: AppFonts.family, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: color),
-        child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+    var kasa = 0;
+    for (var i = 0; i < s.seats.length; i++) {
+      for (final p in s.pickPrices(i)) {
+        kasa += p;
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: SizedBox(
+        height: 32,
+        child: Row(children: [
+          TreasuryBox(total: kasa, boxKey: _kasaKey),
+          const SizedBox(width: 10),
+          Expanded(
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 220),
+              style: TextStyle(
+                  fontFamily: AppFonts.family, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: color),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(text, maxLines: 1),
+              ),
+            ),
+          ),
+        ]),
       ),
     );
   }

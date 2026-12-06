@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/history.dart';
 import '../game/evaluator.dart';
+import '../game/lineup.dart';
 import '../game/local_session.dart';
 import '../game/session.dart';
 import '../widgets/arena.dart';
@@ -13,7 +16,7 @@ import '../widgets/sprites.dart';
 import '../online/backend.dart';
 import '../online/online_session.dart';
 import 'game_flow.dart';
-import 'online_screens.dart';
+import 'auction_screen.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -38,6 +41,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
   void _on() {
     _record();
+    _maybeCountdown();
     if (mounted) setState(() {});
   }
 
@@ -54,30 +58,81 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   void dispose() {
     s.removeListener(_on);
+    _countTimer?.cancel();
     s.dispose();
     if (widget.isLocal && s.verdict != null) LocalSession.clearSaved();
     super.dispose();
   }
 
-  bool _rematchBusy = false;
+  // ---------------------------------------------------------------- tekrar oyna
 
-  /// Online rövanş: oda lobiye döner, aynı oyuncular yeniden hazır olur.
-  Future<void> _rematch() async {
-    final online = s as OnlineSession;
-    final roomId = online.roomId!;
-    final nav = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _rematchBusy = true);
-    try {
-      await Backend.instance.rpc('rematch', {'p_room': roomId});
-      nav.pushReplacement(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: online.catalog, roomId: roomId)));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(friendlyError(e))));
-      if (mounted) setState(() => _rematchBusy = false);
+  bool _voted = false;
+  bool _voteBusy = false;
+  int? _count; // 5 → 1 geri sayım; null ise yok
+  Timer? _countTimer;
+
+  /// Tekrar oyna: yerelde hemen, online'da odadaki herkes basınca 5 sn geri
+  /// sayımla yeni maç başlar.
+  Future<void> _playAgain() async {
+    if (s is OnlineSession) {
+      final online = s as OnlineSession;
+      setState(() => _voteBusy = true);
+      try {
+        await online.voteRematch();
+        _voted = true;
+      } catch (e) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e))));
+      } finally {
+        if (mounted) setState(() => _voteBusy = false);
+      }
+      _maybeCountdown();
+    } else {
+      _beginCountdown();
     }
   }
 
-  void _home() => Navigator.of(context).popUntil((r) => r.isFirst);
+  void _maybeCountdown() {
+    if (_voted && _count == null && s.nextMatchId != null) _beginCountdown();
+  }
+
+  void _beginCountdown() {
+    if (_count != null) return;
+    setState(() => _count = 5);
+    _countTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      if (_count! <= 1) {
+        t.cancel();
+        _launch();
+        return;
+      }
+      setState(() => _count = _count! - 1);
+    });
+  }
+
+  void _cancelCountdown() {
+    _countTimer?.cancel();
+    setState(() => _count = null);
+  }
+
+  Future<void> _launch() async {
+    final nav = Navigator.of(context);
+    if (s is OnlineSession) {
+      final online = s as OnlineSession;
+      final next = OnlineSession(catalog: online.catalog, matchId: s.nextMatchId!);
+      await next.connect();
+      nav.pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: next, isLocal: false)));
+      return;
+    }
+    final catalog = (s as LocalSession).catalog;
+    final category = s.category;
+    popToCategories(nav);
+    startWithCategory(nav.context, catalog, category);
+  }
+
+  void _home() {
+    s.leave();
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +165,9 @@ class _ResultScreenState extends State<ResultScreen> {
               SegmentedButton<int>(
                 segments: [
                   for (var i = 0; i < seats.length; i++)
-                    ButtonSegment(value: i, label: Text(seats[i].name, overflow: TextOverflow.ellipsis)),
+                    ButtonSegment(
+                        value: i,
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(seats[i].name, maxLines: 1))),
                 ],
                 selected: {_view},
                 showSelectedIcon: false,
@@ -119,38 +176,87 @@ class _ResultScreenState extends State<ResultScreen> {
               const SizedBox(height: 10),
               SizedBox(
                 height: 250,
-                child: ArenaView(category: s.category, items: s.picks(_view), color: seatColor(seats[_view])),
+                child: ArenaView(
+                    category: s.category,
+                    items: s.picks(_view),
+                    color: seatColor(seats[_view]),
+                    lineup: s.lineup(_view)),
               ),
               if (v != null) ...[
                 const SizedBox(height: 10),
                 _teamNotes(v.teams.firstWhere((t) => t.team == _view, orElse: () => v.teams.first)),
               ],
               const SizedBox(height: 22),
-              if (widget.isLocal)
-                FilledButton(
+              _playAgainButton(),
+              const SizedBox(height: 10),
+              OutlinedButton(
                   onPressed: () {
-                    final nav = Navigator.of(context);
-                    final catalog = (s as LocalSession).catalog;
-                    final category = s.category;
-                    popToCategories(nav);
-                    startWithCategory(nav.context, catalog, category);
+                    s.leave();
+                    popToCategories(Navigator.of(context));
                   },
-                  child: const Text('Tekrar oyna'),
-                )
-              else if (s is OnlineSession && (s as OnlineSession).roomId != null)
-                FilledButton.icon(
-                  onPressed: _rematchBusy ? null : _rematch,
-                  icon: const Icon(Icons.replay_rounded, size: 20),
-                  label: const Text('Rövanş: aynı odada tekrar oyna'),
-                ),
+                  child: const Text('Kategori değiştir')),
               const SizedBox(height: 10),
-              OutlinedButton(onPressed: () => popToCategories(Navigator.of(context)), child: const Text('Kategori değiştir')),
-              const SizedBox(height: 10),
-              TextButton(onPressed: _home, child: const Text('Kuruluma dön')),
+              TextButton.icon(
+                  onPressed: _home, icon: const Icon(Icons.home_rounded, size: 20), label: const Text('Anasayfa')),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _playAgainButton() {
+    if (_count != null) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+        decoration: BoxDecoration(
+          color: EmuColors.panel,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: EmuColors.gold, width: 1.4),
+        ),
+        child: Row(children: [
+          TweenAnimationBuilder<double>(
+            key: ValueKey(_count),
+            tween: Tween(begin: 1.4, end: 1),
+            duration: const Duration(milliseconds: 380),
+            curve: Curves.easeOutBack,
+            builder: (_, v, ch) => Transform.scale(scale: v, child: ch),
+            child: CircleAvatar(
+              radius: 22,
+              backgroundColor: EmuColors.gold,
+              child: Text('$_count',
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+            ),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Text('Yeni maç başlıyor…', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          ),
+          if (s is! OnlineSession) TextButton(onPressed: _cancelCountdown, child: const Text('Vazgeç')),
+        ]),
+      );
+    }
+    if (s is! OnlineSession) {
+      return FilledButton.icon(
+        onPressed: _playAgain,
+        icon: const Icon(Icons.replay_rounded, size: 20),
+        label: const Text('Tekrar oyna'),
+      );
+    }
+    final present = s.seats.length - s.leftSeats.length;
+    final votes = s.rematchSeats.length;
+    final alone = present < 2;
+    final label = alone
+        ? 'Rakiplerin ayrıldı'
+        : _voted
+            ? 'Diğerleri bekleniyor ($votes/$present)'
+            : votes > 0
+                ? 'Tekrar oyna ($votes)'
+                : 'Tekrar oyna';
+    return FilledButton.icon(
+      onPressed: alone || _voted || _voteBusy ? null : _playAgain,
+      icon: Icon(_voted ? Icons.hourglass_top_rounded : Icons.replay_rounded, size: 20),
+      label: Text(label),
     );
   }
 
@@ -195,16 +301,19 @@ class _ResultScreenState extends State<ResultScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(ai ? 'YAPAY ZEKÂ DEĞERLENDİRMESİ' : (AppConfig.aiJudge ? 'YEREL KURAL DEĞERLENDİRMESİ' : 'SONUÇ'),
+        Text(ai ? 'YAPAY ZEKÂ HAKEMİ' : (AppConfig.aiJudge ? 'YEREL KURAL DEĞERLENDİRMESİ' : 'HAKEMİN KARARI'),
             style: const TextStyle(color: EmuColors.bordoSheen, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Text(
           v.isDraw
-              ? 'Berabere: $names'
-              : ai
-                  ? 'Yapay zekâ değerlendirmesine göre kazanan: $names'
-                  : 'Kazanan: $names',
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.2),
+              ? (ai ? 'Yapay zekâ hakemine sorduk; kafası karıştı, seçemedi' : 'Hakeme sorduk; uzun uzun düşündü, seçemedi')
+              : (ai ? 'Yapay zekâ hakemine sorduk, gözünü bile kırpmadan söyledi' : 'Hakeme sorduk, hiç düşünmeden söyledi'),
+          style: const TextStyle(fontSize: 14.5, height: 1.3, color: Color(0xE6F2F0F7)),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          v.isDraw ? '$names berabere! 🤝' : 'Kazanan $names! 🏆',
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
         ),
         if (v.tieBrokenBy != null && !v.isDraw)
           Text('Eşitlik "${v.tieBrokenBy}" ölçütüyle bozuldu.', style: const TextStyle(color: EmuColors.bordoSheen, fontSize: 13)),
@@ -239,7 +348,8 @@ class _ResultScreenState extends State<ResultScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(seats[t.team].name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text('${seats[t.team].name}${s.leftSeats.contains(t.team) ? '  · ayrıldı' : ''}',
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
@@ -260,17 +370,70 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
-  Widget _teamNotes(TeamScore t) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 8, runSpacing: 6, children: [
-            for (final cr in s.category.criteria)
-              Chip(label: Text('${cr.label}: ${(t.criteria[cr.key] ?? 0).toStringAsFixed(1)}')),
-          ]),
-          const SizedBox(height: 8),
-          if (t.strength.isNotEmpty) Text('Güçlü yön: ${t.strength}'),
-          if (t.weakness.isNotEmpty) Text('Zayıf yön: ${t.weakness}', style: const TextStyle(color: EmuColors.grey)),
+  /// Seçili oyuncunun performans kartı: her ölçüt bir satır (ad, çubuk, puan).
+  Widget _teamNotes(TeamScore t) {
+    final color = seatColor(s.seats[t.team]);
+    final fit = lineupFit(s.category, s.picks(t.team), s.lineup(t.team));
+    final positional = isPositional(s.category);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Text('PERFORMANS',
+              style: TextStyle(color: EmuColors.grey, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+          const Spacer(),
+          Text(t.total.toStringAsFixed(1),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+          const Text(' / 100', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+        ]),
+        const SizedBox(height: 12),
+        for (final cr in s.category.criteria)
+          _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
+        if (positional) _criterionRow('Mevki uyumu', fit * 10, color),
+        const Divider(height: 22, color: EmuColors.line),
+        if (t.strength.isNotEmpty) _noteRow(Icons.trending_up_rounded, const Color(0xFF5FD39A), t.strength),
+        if (t.weakness.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          _noteRow(Icons.trending_down_rounded, const Color(0xFFFF9B9B), t.weakness),
+        ],
+      ]),
+    );
+  }
+
+  Widget _criterionRow(String label, double value, Color color) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(children: [
+          SizedBox(
+            width: 118,
+            child: Text(label, maxLines: 2, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.15)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: (value / 10).clamp(0, 1),
+                minHeight: 8,
+                backgroundColor: EmuColors.line,
+                color: Color.lerp(color, Colors.white, 0.15),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 34,
+            child: Text(value.toStringAsFixed(1),
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                    fontSize: 14, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+          ),
         ]),
       );
+
+  Widget _noteRow(IconData icon, Color color, String text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.3))),
+      ]);
 }

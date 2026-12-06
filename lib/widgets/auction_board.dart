@@ -47,19 +47,20 @@ class _AnimatedValueState extends State<AnimatedValue> {
 
 /// Üst bilgi kutusu (KALAN SÜRE / KALAN PARA).
 class InfoBox extends StatelessWidget {
-  const InfoBox({super.key, required this.label, required this.child, this.border});
+  const InfoBox({super.key, required this.label, required this.child, this.border, this.fill});
   final String label;
   final Widget child;
   final Color? border;
+  final Color? fill;
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 250),
     padding: const EdgeInsets.fromLTRB(8, 8, 8, 9),
     decoration: BoxDecoration(
-      color: Board.panel,
+      color: fill ?? Board.panel,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: border ?? Board.line),
+      border: Border.all(color: border ?? Board.line, width: border == null ? 1 : 1.6),
       boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6))],
     ),
     child: Column(
@@ -132,7 +133,7 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
       label: 'KALAN SÜRE',
       border: warn ? const Color(0xFFE5484D) : null,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           BidHourglass(epoch: t.epoch, running: t.timing, duration: t.span, color: widget.color, size: 28),
           const SizedBox(width: 4),
@@ -141,7 +142,8 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
               scale: pulse,
               child: FittedBox(
                 child: Text(
-                  secs == null ? '—' : secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
+                  secs == null ? '–.–' : secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
@@ -298,7 +300,19 @@ class PlayerRegion extends StatelessWidget {
     required this.reserve,
     this.hiddenPick,
     this.onTap,
+    this.left = false,
+    this.pulse = 0,
+    this.slotOrder,
   });
+
+  /// Oyuncu odadan ayrıldı (online).
+  final bool left;
+
+  /// Sıra bu oyuncudayken fosforlu parıltının nabzı (0..1).
+  final double pulse;
+
+  /// Yuva → seçim sırası (kadro dizilişi); verilmezse alınış sırası.
+  final List<int>? slotOrder;
 
   final String name;
   final Color color;
@@ -330,11 +344,17 @@ class PlayerRegion extends StatelessWidget {
     final accent = Board.accentOf(color);
     final base = color.computeLuminance() < 0.03 ? const Color(0xFF26292C) : Color.lerp(color, Board.background, 0.52)!;
     final glow = active ? 1.0 : 0.0;
+    // Fosforlu sıra vurgusu: oyuncu renginin parlak, nabız atan hâli.
+    final neon = Color.lerp(accent, Colors.white, 0.18)!;
+    final order = slotOrder ?? [for (var i = 0; i < slots; i++) i < items.length ? i : -1];
+    Item? at(int i) => order[i] >= 0 && order[i] < items.length ? items[order[i]] : null;
+    int? priceAt(int i) => order[i] >= 0 && order[i] < prices.length ? prices[order[i]] : null;
+    bool hidden(int i) => hiddenPick != null && order[i] == hiddenPick;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 260),
-        opacity: passed ? 0.55 : 1,
+        opacity: left ? 0.4 : (passed ? 0.55 : 1),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
@@ -344,20 +364,24 @@ class PlayerRegion extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.lerp(base, Colors.white, 0.06 + 0.12 * flash)!,
+                Color.lerp(active ? Color.lerp(base, accent, 0.35)! : base, Colors.white, 0.06 + 0.12 * flash)!,
                 Color.lerp(base, Colors.black, 0.18 - 0.1 * flash)!,
               ],
             ),
             border: Border.all(
-              color: Color.lerp(accent.withValues(alpha: active ? 0.95 : 0.35), Colors.white, flash * 0.6)!,
-              width: active ? 2.2 : 1.2,
+              color: active
+                  ? Color.lerp(neon, Colors.white, 0.25 * pulse + flash * 0.6)!
+                  : Color.lerp(accent.withValues(alpha: 0.35), Colors.white, flash * 0.6)!,
+              width: active ? 3 : 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: accent.withValues(alpha: 0.45 * glow + 0.7 * flash),
-                blurRadius: 18 + 18 * flash,
-                spreadRadius: -2,
+                color: neon.withValues(alpha: (0.55 + 0.35 * pulse) * glow + 0.7 * flash),
+                blurRadius: 16 + 16 * pulse * glow + 18 * flash,
+                spreadRadius: 1 + 3 * pulse * glow,
               ),
+              if (active)
+                BoxShadow(color: neon.withValues(alpha: 0.35 + 0.25 * pulse), blurRadius: 4, spreadRadius: 0.5),
             ],
           ),
           child: Padding(
@@ -367,19 +391,25 @@ class PlayerRegion extends StatelessWidget {
                 final header = Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        name.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
-                          color: Color.lerp(accent, Colors.white, 0.45),
+                      // Ad hiçbir zaman "EM…" diye kesilmez; sığmazsa küçülür.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          name.toUpperCase(),
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                            color: active ? neon : Color.lerp(accent, Colors.white, 0.45),
+                          ),
                         ),
                       ),
                     ),
-                    if (passed)
+                    if (left)
+                      _tag('AYRILDI', const Color(0xFFFF8A8A))
+                    else if (passed)
                       Container(
                         margin: const EdgeInsets.only(right: 6),
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
@@ -398,7 +428,7 @@ class PlayerRegion extends StatelessWidget {
                         ),
                       ),
                     ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: c.maxWidth * 0.6),
+                      constraints: BoxConstraints(maxWidth: c.maxWidth * 0.42),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
@@ -412,7 +442,7 @@ class PlayerRegion extends StatelessWidget {
                 );
                 final blocks = MoneyBlocks(total: 20, budget: budget, offer: offer, color: color);
                 final top = contentAlign.y <= 0;
-                final left = contentAlign.x <= 0;
+                final leftSide = contentAlign.x <= 0;
                 final grid = Expanded(
                   child: LayoutBuilder(
                     builder: (context, g) {
@@ -450,7 +480,7 @@ class PlayerRegion extends StatelessWidget {
                                       CustomPaint(
                                         key: slotKey(i),
                                         // Boş yuva: kesik çizgili çerçeve; ürün kazanılınca dolar.
-                                        foregroundPainter: i < items.length && i != hiddenPick
+                                        foregroundPainter: at(i) != null && !hidden(i)
                                             ? null
                                             : DashedSlotPainter(
                                                 color: Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.6),
@@ -458,9 +488,9 @@ class PlayerRegion extends StatelessWidget {
                                         child: SizedBox(
                                           width: cell,
                                           height: cell,
-                                          child: i < items.length && i != hiddenPick
+                                          child: at(i) != null && !hidden(i)
                                               ? TweenAnimationBuilder<double>(
-                                                  key: ValueKey(items[i].id),
+                                                  key: ValueKey(at(i)!.id),
                                                   tween: Tween(begin: 0.6, end: 1),
                                                   duration: const Duration(milliseconds: 420),
                                                   curve: Curves.easeOutBack,
@@ -475,7 +505,7 @@ class PlayerRegion extends StatelessWidget {
                                                       ),
                                                     ),
                                                     child: LotArt(
-                                                      item: items[i],
+                                                      item: at(i),
                                                       category: category,
                                                       mystery: false,
                                                       compact: true,
@@ -493,10 +523,10 @@ class PlayerRegion extends StatelessWidget {
                                       ),
                                       SizedBox(
                                         height: label,
-                                        child: i < items.length && i != hiddenPick && i < prices.length
+                                        child: at(i) != null && !hidden(i) && priceAt(i) != null
                                             ? FittedBox(
                                                 child: Text(
-                                                  coins(prices[i]),
+                                                  coins(priceAt(i)!),
                                                   style: const TextStyle(
                                                     fontSize: 10.5,
                                                     fontWeight: FontWeight.w800,
@@ -518,7 +548,7 @@ class PlayerRegion extends StatelessWidget {
                 );
                 final info = <Widget>[header, const SizedBox(height: 6), blocks];
                 return Column(
-                  crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                  crossAxisAlignment: leftSide ? CrossAxisAlignment.start : CrossAxisAlignment.end,
                   children: top
                       ? [...info, const SizedBox(height: 8), grid]
                       : [grid, const SizedBox(height: 8), ...info],
@@ -531,6 +561,13 @@ class PlayerRegion extends StatelessWidget {
     );
   }
 }
+
+Widget _tag(String text, Color color) => Container(
+      margin: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: color)),
+      child: Text(text, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: color)),
+    );
 
 /// Boş ürün yuvasının kesik çizgili çerçevesi.
 class DashedSlotPainter extends CustomPainter {
@@ -567,7 +604,12 @@ class AuctionPool extends StatelessWidget {
     required this.leaderColor,
     required this.celebrate,
     required this.coinKey,
+    this.sectors = const [],
   });
+
+  /// Masa ortası oyuncu sayısı kadar dilime bölünür; her dilim o oyuncunun
+  /// bölgesine bakar ve onun renginde olur. Açı radyandır.
+  final List<({double angle, Color color})> sectors;
 
   final double size;
   final int amount;
@@ -617,6 +659,11 @@ class AuctionPool extends StatelessWidget {
                   border: Border.all(color: Color.lerp(Board.gold, rc, 0.55)!, width: 3),
                 ),
               ),
+              if (sectors.length > 1)
+                SizedBox.square(
+                  dimension: s - 16,
+                  child: CustomPaint(painter: PoolSectorPainter(sectors)),
+                ),
               Container(
                 width: s - 26,
                 height: s - 26,
@@ -690,6 +737,66 @@ class AuctionPool extends StatelessWidget {
   }
 }
 
+/// Havuz dilimleri: her oyuncunun yönünde, komşu yönlerin ortasından bölünmüş.
+class PoolSectorPainter extends CustomPainter {
+  PoolSectorPainter(this.sectors);
+  final List<({double angle, Color color})> sectors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final list = [...sectors]..sort((a, b) => a.angle.compareTo(b.angle));
+    final n = list.length;
+    final rect = Offset.zero & size;
+    final c = rect.center;
+    final r = size.width / 2;
+    for (var k = 0; k < n; k++) {
+      final prev = list[(k - 1 + n) % n].angle - (k == 0 ? 2 * pi : 0);
+      final next = list[(k + 1) % n].angle + (k == n - 1 ? 2 * pi : 0);
+      final a = list[k].angle;
+      final start = (prev + a) / 2;
+      final end = (a + next) / 2;
+      final col = Board.accentOf(list[k].color);
+      canvas.drawArc(rect, start, end - start, true,
+          Paint()..shader = RadialGradient(colors: [col.withValues(alpha: 0.10), col.withValues(alpha: 0.34)])
+              .createShader(rect));
+      canvas.drawLine(c, c + Offset(cos(start), sin(start)) * r,
+          Paint()
+            ..color = const Color(0x55FFFFFF)
+            ..strokeWidth = 1.2);
+    }
+  }
+
+  @override
+  bool shouldRepaint(PoolSectorPainter old) => true;
+}
+
+/// Masada biriken paraların gittiği kasa: açık artırması kapanan paralar
+/// buraya girer ve orada kalır.
+class TreasuryBox extends StatelessWidget {
+  const TreasuryBox({super.key, required this.total, this.boxKey});
+  final int total;
+  final Key? boxKey;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFF5A3F14), Color(0xFF2E200A)]),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: Board.gold.withValues(alpha: 0.7), width: 1.2),
+          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(key: boxKey, width: 18, height: 18, child: const Icon(Icons.inventory_2_rounded, size: 18, color: Board.goldLight)),
+          const SizedBox(width: 6),
+          Text('KASA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1, color: Board.goldLight.withValues(alpha: 0.85))),
+          const SizedBox(width: 6),
+          AnimatedValue('$total', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
+        ]),
+      );
+}
+
 /// Oyuncu sayısına göre bölge yerleşimi (2: iki dikey, 3: üstte iki altta
 /// geniş, 4: 2x2). Dönen dikdörtgenler [area] içindedir; havuz merkezdedir.
 List<Rect> regionRects(Size area, int n, {double gap = 10}) {
@@ -728,4 +835,58 @@ class CoinIcon extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => EmuCoin(color: color, size: size, label: false);
+}
+
+/// Maç başı 3-2-1 geri sayımı: EMU parası üzerinde büyük rakam, sonra BAŞLA.
+class StartCountdown extends StatelessWidget {
+  const StartCountdown({super.key, required this.value});
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: ColoredBox(
+          color: const Color(0xB3000000),
+          child: Center(
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey(value),
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 520),
+              curve: Curves.easeOutBack,
+              builder: (_, v, child) => Opacity(
+                opacity: v.clamp(0.0, 1.0),
+                child: Transform.scale(scale: 0.4 + 0.6 * v, child: child),
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(
+                  value > 0 ? 'MAÇ BAŞLIYOR' : 'HAZIR OL',
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 3, color: Board.goldLight),
+                ),
+                const SizedBox(height: 16),
+                SizedBox.square(
+                  dimension: 170,
+                  child: Stack(alignment: Alignment.center, children: [
+                    const EmuCoin(color: Board.gold, size: 170, label: false),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: FittedBox(
+                        child: Text(
+                          value > 0 ? '$value' : 'BAŞLA!',
+                          style: TextStyle(
+                            fontSize: value > 0 ? 96 : 36,
+                            fontWeight: FontWeight.w900,
+                            height: 1,
+                            color: const Color(0xFF5A3A08),
+                            shadows: const [Shadow(color: Color(0x88FFF2C0), offset: Offset(0, 2))],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
 }

@@ -27,3 +27,6 @@ Eklenmesi düşünülen özellikler. Sıra öneridir; yapılan madde işaretleni
 - [x] Sonuç kartı paylaşma
 - [x] Şikâyet, engelleme, oyuncu çıkarma
 - [x] Açılış ekranı (EmuEzan düzeni)
+- [x] Fosforlu sıra, "ayrıldı" etiketi, renkli havuz dilimleri ve kasa, 3-2-1 başlangıç
+- [x] Ortak "Tekrar oyna" (5 sn geri sayım), sempatik hakem yazısı, düzenli performans kartı
+- [x] Sahada tutup sürükleyerek diziliş (futbolda mevki uyumu puanı etkiler), beyaz bayrak

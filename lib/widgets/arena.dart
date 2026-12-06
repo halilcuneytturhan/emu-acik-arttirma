@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../core/models.dart';
+import '../game/lineup.dart';
 
 /// Satın alınan seçeneklerin yerleştiği hafif, kategoriye uygun alanlar.
 /// 3D motor yok: degrade zemin + sade çizim + beş yuva.
@@ -18,7 +19,8 @@ class ArenaSpec {
 
 enum ArenaMotif { pitch, board, wild, ocean, sky, city, power, haunted, camp, space, kingdom, garage, house, table, map, stage }
 
-const _cross = [Offset(.5, .2), Offset(.18, .47), Offset(.82, .47), Offset(.32, .78), Offset(.68, .78)];
+// Halısaha: forvet, iki kanat, defans, kaleci.
+const _cross = [Offset(.5, .17), Offset(.2, .42), Offset(.8, .42), Offset(.5, .62), Offset(.5, .86)];
 const _row = [Offset(.14, .55), Offset(.32, .4), Offset(.5, .55), Offset(.68, .4), Offset(.86, .55)];
 const _ring = [Offset(.5, .2), Offset(.82, .42), Offset(.7, .8), Offset(.3, .8), Offset(.18, .42)];
 const _grid = [Offset(.22, .3), Offset(.5, .3), Offset(.78, .3), Offset(.35, .72), Offset(.65, .72)];
@@ -78,6 +80,8 @@ class ArenaView extends StatelessWidget {
     required this.items,
     required this.color,
     this.highlightLast = false,
+    this.lineup,
+    this.onSwap,
   });
 
   final Category category;
@@ -85,15 +89,25 @@ class ArenaView extends StatelessWidget {
   final Color color;
   final bool highlightLast;
 
+  /// Yuva → seçim sırası (bkz. [resolveLineup]); verilmezse kendiliğinden.
+  final List<int>? lineup;
+
+  /// Verilirse seçimler tutulup başka yuvaya sürüklenebilir.
+  final void Function(int from, int to)? onSwap;
+
   @override
   Widget build(BuildContext context) {
     final spec = arenaFor(category.arena);
+    final labels = lineupLabels(category) ?? spec.slotLabels;
+    final order = lineup ?? resolveLineup(category, items);
+    final placed = slotItems(items, order);
+    final fresh = highlightLast && items.isNotEmpty ? items.last : null;
     return LayoutBuilder(builder: (context, c) {
       final w = c.maxWidth;
       final h = c.maxHeight;
       final token = (h / 5.2).clamp(38.0, 56.0);
       final slotW = (w / 3.4).clamp(76.0, 118.0);
-      final slotH = token + 34;
+      final slotH = token + 48;
       return DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
@@ -130,12 +144,18 @@ class ArenaView extends StatelessWidget {
                 left: (spec.slots[i].dx * w - slotW / 2).clamp(4.0, w - slotW - 4),
                 top: (spec.slots[i].dy * h - slotH / 2).clamp(6.0, h - slotH - 4),
                 width: slotW,
-                child: _Slot(
-                  label: spec.slotLabels[i],
-                  item: i < items.length ? items[i] : null,
-                  color: color,
-                  token: token,
-                  fresh: highlightLast && i == items.length - 1,
+                child: _dragSlot(
+                  i,
+                  _Slot(
+                    label: labels[i],
+                    item: placed[i],
+                    color: color,
+                    token: token,
+                    fresh: fresh != null && placed[i] == fresh,
+                    fit: placed[i] == null ? null : slotFit(category, placed[i]!, i),
+                  ),
+                  placed[i] != null,
+                  slotW,
                 ),
               ),
           ]),
@@ -145,14 +165,55 @@ class ArenaView extends StatelessWidget {
   }
 }
 
+extension on ArenaView {
+  /// Sürükle-bırak: dolu yuva tutulup başka yuvaya bırakılınca yer değişir.
+  Widget _dragSlot(int i, Widget slot, bool filled, double width) {
+    final swap = onSwap;
+    if (swap == null) return slot;
+    return DragTarget<int>(
+      onWillAcceptWithDetails: (d) => d.data != i,
+      onAcceptWithDetails: (d) => swap(d.data, i),
+      builder: (context, cand, _) {
+        final hover = cand.isNotEmpty;
+        final body = AnimatedScale(
+          duration: const Duration(milliseconds: 150),
+          scale: hover ? 1.12 : 1,
+          child: slot,
+        );
+        if (!filled) return body;
+        return LongPressDraggable<int>(
+          data: i,
+          delay: const Duration(milliseconds: 160),
+          feedback: Material(
+            type: MaterialType.transparency,
+            child: SizedBox(width: width, child: Transform.scale(scale: 1.1, child: slot)),
+          ),
+          childWhenDragging: Opacity(opacity: 0.3, child: slot),
+          child: body,
+        );
+      },
+    );
+  }
+}
+
 /// Seçim yeri: yuvarlak işaret (boşken kesikli halka) + altında ad.
 class _Slot extends StatelessWidget {
-  const _Slot({required this.label, required this.item, required this.color, required this.token, required this.fresh});
+  const _Slot({
+    required this.label,
+    required this.item,
+    required this.color,
+    required this.token,
+    required this.fresh,
+    this.fit,
+  });
   final String label;
   final Item? item;
   final Color color;
   final double token;
   final bool fresh;
+
+  /// Mevki uyumu (0..1); düşükse yuvada uyarı görünür.
+  final double? fit;
 
   static String _initials(String n) {
     final parts = n.replaceAll(RegExp(r'\(.*?\)'), '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
@@ -221,6 +282,23 @@ class _Slot extends StatelessWidget {
         ),
       ],
     );
+    final badFit = filled && fit != null && fit! < 0.6;
+    final labelled = !filled
+        ? child
+        : Column(key: ValueKey('${item!.id}-$label'), mainAxisSize: MainAxisSize.min, children: [
+            child,
+            const SizedBox(height: 2),
+            Text(
+              badFit ? '$label · uyumsuz' : label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                color: badFit ? const Color(0xFFFF9B9B) : Colors.white.withValues(alpha: 0.55),
+              ),
+            ),
+          ]);
     return Semantics(
       label: filled ? '$label: ${item!.name}' : '$label: boş',
       child: AnimatedSwitcher(
@@ -241,9 +319,9 @@ class _Slot extends StatelessWidget {
                   ),
                   child: ch,
                 ),
-                child: child,
+                child: labelled,
               )
-            : child,
+            : labelled,
       ),
     );
   }

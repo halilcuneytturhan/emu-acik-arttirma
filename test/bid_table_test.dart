@@ -170,7 +170,8 @@ void main() {
         expect(t.takeException(), isNull);
         expect(find.byType(PlayerRegion), findsNWidgets(n));
         expect(find.byType(AuctionPool), findsOneWidget);
-        // Ürün tanıtımı biter, el değiştirme onaylanır.
+        // 3-2-1 geri sayımı ve ürün tanıtımı biter, el değiştirme onaylanır.
+        await t.pump(const Duration(milliseconds: 3600));
         await t.pump(const Duration(seconds: 3));
         await t.tap(find.textContaining('devam'));
         await t.pump(const Duration(milliseconds: 300));

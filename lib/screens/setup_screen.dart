@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app/game_setup.dart';
 import '../app/theme.dart';
@@ -11,6 +12,7 @@ import '../game/local_session.dart';
 import '../widgets/common.dart';
 import '../widgets/pearl.dart';
 import '../widgets/sprites.dart';
+import '../widgets/white_flag.dart';
 import 'categories_screen.dart';
 import '../legal/legal_screens.dart';
 import 'game_flow.dart';
@@ -154,10 +156,18 @@ class _SetupScreenState extends State<SetupScreen> {
                       style: TextStyle(color: Color(0xCCF2F0F7), fontSize: 15)),
                   if (saved != null) ...[
                     const SizedBox(height: 16),
-                    _ResumeCard(title: saved, onTap: () async {
-                      await resumeSaved(context, widget.catalog);
-                      if (mounted) setState(() {});
-                    }),
+                    _ResumeCard(
+                      title: saved,
+                      onTap: () async {
+                        await resumeSaved(context, widget.catalog);
+                        if (mounted) setState(() {});
+                      },
+                      onSurrender: () async {
+                        LocalSession.clearSaved();
+                        setState(() {});
+                        await showWhiteFlag(context);
+                      },
+                    ),
                   ],
                   const SizedBox(height: 24),
                   const SectionLabel('Oynama şekli'),
@@ -303,6 +313,8 @@ class _SetupScreenState extends State<SetupScreen> {
               maxLength: 5,
               onChanged: (v) => g.joinCode = v,
               textCapitalization: TextCapitalization.characters,
+              // Küçük harf yazılsa da kod hep BÜYÜK harfle görünür.
+              inputFormatters: [_UpperCase()],
               textAlign: TextAlign.center,
               style: const TextStyle(letterSpacing: 8, fontWeight: FontWeight.w900, fontSize: 22),
               decoration: const InputDecoration(hintText: 'ODA KODU', counterText: ''),
@@ -392,10 +404,17 @@ class _ModeCard extends StatelessWidget {
       );
 }
 
+class _UpperCase extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
+      newValue.copyWith(text: newValue.text.toUpperCase());
+}
+
 class _ResumeCard extends StatelessWidget {
-  const _ResumeCard({required this.title, required this.onTap});
+  const _ResumeCard({required this.title, required this.onTap, required this.onSurrender});
   final String title;
   final VoidCallback onTap;
+  final VoidCallback onSurrender;
   @override
   Widget build(BuildContext context) => Material(
         color: const Color(0x26000000),
@@ -415,6 +434,12 @@ class _ResumeCard extends StatelessWidget {
                 ]),
               ),
               const Text('Devam et', style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800)),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Tamamen ayrıl (beyaz bayrak)',
+                onPressed: onSurrender,
+                icon: const Icon(Icons.flag_rounded, color: Colors.white, size: 24),
+              ),
             ]),
           ),
         ),

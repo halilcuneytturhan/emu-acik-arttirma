@@ -8,6 +8,7 @@ library;
 import 'dart:math';
 
 import '../core/models.dart';
+import 'lineup.dart';
 
 enum JudgeSource { ai, local }
 
@@ -137,10 +138,14 @@ double computedScore(Category c, List<Item> team) {
 class LocalEvaluator {
   const LocalEvaluator();
 
-  Verdict evaluate(Category c, List<List<Item>> teams) {
+  /// [lineups]: oyuncuların kadro dizilişi ([resolveLineup]). Futbol
+  /// kadrolarında mevkisi dışında oynayan oyuncu puanı düşürür.
+  Verdict evaluate(Category c, List<List<Item>> teams, {List<List<int>>? lineups}) {
     final scores = <TeamScore>[];
     for (var t = 0; t < teams.length; t++) {
       final team = teams[t];
+      final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team);
+      final fit = lineupFit(c, team, lineup);
       final m = <String, double>{};
       for (final cr in c.criteria) {
         if (cr.computed) {
@@ -158,6 +163,8 @@ class LocalEvaluator {
           // Satılmayan seçenekler yüzünden takım eksik/boş kalabilir.
           m[cr.key] = wsum == 0 ? 0 : round1(sum / wsum);
         }
+        // Mevki uyumu: yanlış yerdeki oyuncu takımı zayıflatır.
+        if (fit < 1) m[cr.key] = round1(m[cr.key]! * (cr.computed ? 0.4 + 0.6 * fit : 0.7 + 0.3 * fit));
       }
       final sorted = c.criteria.toList()
         ..sort((a, b) => (m[b.key]!).compareTo(m[a.key]!));
@@ -166,7 +173,9 @@ class LocalEvaluator {
         criteria: m,
         total: weightedTotal(c, m),
         strength: '${sorted.first.label} öne çıkıyor.',
-        weakness: '${sorted.last.label} görece zayıf.',
+        weakness: fit < 0.8
+            ? 'Bazı oyuncular mevkisi dışında oynuyor.'
+            : '${sorted.last.label} görece zayıf.',
       ));
     }
     final w = pickWinners(c, scores);
