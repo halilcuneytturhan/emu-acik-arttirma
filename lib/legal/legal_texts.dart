@@ -16,7 +16,7 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     (
       'Hesap gerekmez; çevrimdışı modlarda bilgiler cihazında kalır',
-      'Uygulamayı kullanmak için ad, e-posta veya telefon numarasıyla hesap açman gerekmez.\n\n• "Botlara karşı" ve "Aynı telefonda" modlarında yazdığın oyuncu adları, oyun ayarları (ses, titreşim), yarım kalan maç ve maç geçmişin yalnızca cihazında saklanır; hiçbir sunucuya gönderilmez.\n\n• Bu bilgiler Uygulamayı sildiğinde cihazından silinir. Cihazının işletim sistemi yedekleme hizmeti (iCloud, Google) bu bilgileri kendi ayarlarına göre senin bulut hesabına yedekleyebilir; bu yedeklere erişimimiz yoktur.',
+      'Uygulamayı kullanmak için ad, e-posta veya telefon numarasıyla hesap açman gerekmez.\n\n• "Botlara karşı" ve "Aynı telefonda" modlarında yazdığın oyuncu adları, oyun ayarları (ses, titreşim), yarım kalan maç ve maç geçmişin yalnızca cihazında saklanır; hiçbir sunucuya gönderilmez.\n\n• Bu bilgiler Uygulamayı sildiğinde cihazından silinir. Cihazının işletim sistemi yedekleme hizmeti bu bilgileri kendi ayarlarına göre senin bulut hesabına yedekleyebilir; bu yedeklere erişimimiz yoktur.',
     ),
     (
       'Online modda bize ulaşan bilgiler',

@@ -45,7 +45,7 @@ Gheorghe Hagi|"Karpatların Maradonası" Rumen oyun kurucu.|Sol ayağıyla büy�
 Alex de Souza|Brezilyalı oyun kurucu, ligin efsane 10 numarası.|Serbest vuruşları ve asistleriyle hatırlanan Güney Amerikalı bir 10 numara.|AM|10,9,3
 Tanju Çolak|Avrupa'da Altın Ayakkabı kazanmış golcü.|Bir dönem Avrupa'nın en golcüsü olarak ödül almış Türk santrfor.|FW|9,10,1
 Rüştü Reçber|2002 Dünya Kupası'nın yıldız kalecisi.|Yüzündeki boyalarla hatırlanan Türk bir kaleci.|GK|9,1,10
-Volkan Demirel|Uzun yıllar ligde oynamış Türk kaleci.|Bir kulübün kalesini uzun süre koruyan, sert mizaçlı Türk kaleci.|GK|8,1,9
+Volkan Demirel|Uzun yıllar ligde oynamış Türk kaleci.|Bir kulübün kalesini uzun süre koruyan, tecrübeli bir Türk kaleci.|GK|8,1,9
 Bülent Korkmaz|Sert ve lider Türk stoper.|Tek kulüpte uzun yıllar kaptanlık yapmış Türk bir stoper.|CB|9,2,10
 Alpay Özalan|Hava toplarında güçlü stoper.|2002 Dünya Kupası kadrosunda yer alan Türk bir stoper.|CB|8,2,9
 Ogün Temizkanoğlu|Çok yönlü Türk savunma oyuncusu.|Hem stoper hem orta sahada oynayabilen eski bir Türk millî oyuncu.|CB|8,3,9

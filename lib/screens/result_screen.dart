@@ -163,8 +163,9 @@ class _ResultScreenState extends State<ResultScreen> {
         if (loading) ...[
           const CircularProgressIndicator(color: EmuColors.gold),
           const SizedBox(height: 14),
-          const Text('Yapay zekâ hakemi kadroları değerlendiriyor…', textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(AppConfig.aiJudge ? 'Yapay zekâ hakemi kadroları değerlendiriyor…' : 'Puanlar hesaplanıyor…',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
         ] else ...[
           const Sprite('cloud', size: 44, cells: 20),
           const SizedBox(height: 10),
