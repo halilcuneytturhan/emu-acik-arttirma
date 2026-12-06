@@ -1,0 +1,65 @@
+name: Android APK
+
+# main'e her push'ta (veya Actions sekmesinden elle) APK derler ve
+# "Son test sürümü" adlı GitHub Release'e koyar. Telefondan indirip kurulur.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter test
+
+      # Online mod için Supabase bilgileri depo sırlarında varsa kullanılır;
+      # yoksa uygulama bot ve aynı telefon modlarıyla çalışır.
+      - name: APK derle
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          cp build/app/outputs/flutter-apk/app-release.apk emu-acik-artirma.apk
+
+      # Etiketi en son commit'e taşı ki Release her zaman güncel olsun.
+      - name: Etiketi güncelle
+        run: |
+          git tag -f test-surumu
+          git push -f origin test-surumu
+
+      - name: Release'e koy
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-surumu
+          name: Son test sürümü
+          prerelease: true
+          make_latest: false
+          body: |
+            main'deki son commit'ten otomatik derlendi: ${{ github.sha }}
+            Telefonda indirip açın; "bilinmeyen kaynaklardan yükleme" izni istenebilir.
+          files: emu-acik-artirma.apk
+
