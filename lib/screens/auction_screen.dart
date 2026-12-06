@@ -9,6 +9,8 @@ import '../app/theme.dart';
 import '../core/models.dart';
 import '../game/bid_table.dart';
 import '../game/session.dart';
+import '../online/moderation.dart';
+import '../online/online_session.dart';
 import '../widgets/arena.dart';
 import '../widgets/auction_board.dart';
 import '../widgets/auction_widgets.dart';
@@ -440,6 +442,36 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         ]),
       );
 
+  /// Online maçta bir oyuncuyu şikâyet etme / engelleme.
+  Future<void> _playerSafety() async {
+    final online = s as OnlineSession;
+    final roomId = online.roomId;
+    final others = online.otherPlayers;
+    if (roomId == null || others.isEmpty) return;
+    final picked = await showModalBottomSheet<({String user, String nickname})>(
+      context: context,
+      backgroundColor: EmuColors.page,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
+            child: Text('Hangi oyuncu?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          ),
+          for (final p in others)
+            ListTile(
+              leading: const Icon(Icons.person_outline_rounded),
+              title: Text(Blocklist.display(p.user, p.nickname)),
+              onTap: () => Navigator.pop(ctx, p),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    await showPlayerActions(context,
+        roomId: roomId, user: picked.user, nickname: picked.nickname, onChanged: () => setState(() {}));
+  }
+
   Widget _header() => SizedBox(
         height: 52,
         width: double.infinity,
@@ -452,6 +484,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               icon: const Icon(Icons.close_rounded, color: Board.mute, size: 22),
             ),
           ),
+          if (s is OnlineSession)
+            Positioned(
+              right: 4,
+              child: IconButton(
+                tooltip: 'Şikâyet et / engelle',
+                onPressed: _playerSafety,
+                icon: const Icon(Icons.flag_outlined, color: Board.mute, size: 22),
+              ),
+            ),
           Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('EMU AÇIK ARTIRMA',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 3.2, color: Board.ink)),

@@ -206,7 +206,8 @@ class AboutScreen extends StatelessWidget {
           content: const Text(
             'Soru, öneri, KVKK başvurusu veya uygunsuz bir takma adı bildirmek için e-posta gönderebilirsin:\n\n'
             '${LegalConfig.contactEmail}\n\n'
-            'Bildirimde oda kodunu ve takma adı yazman yeterli; en kısa sürede inceleriz.',
+            'Bildirimde oda kodunu ve takma adı yazman yeterli; en kısa sürede inceleriz. '
+            'Online odada oyuncunun yanındaki bayrak simgesiyle de şikâyet edip engelleyebilirsin.',
           ),
           actions: [
             TextButton(

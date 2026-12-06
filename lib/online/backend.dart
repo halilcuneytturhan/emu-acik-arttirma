@@ -41,7 +41,7 @@ class Backend {
   Future<Map<String, dynamic>> rpc(String fn, Map<String, dynamic> params) async {
     await ensureSession();
     final res = await db.rpc(fn, params: params);
-    return Map<String, dynamic>.from(res as Map);
+    return res is Map ? Map<String, dynamic>.from(res) : const <String, dynamic>{};
   }
 
   /// Bu cihazın online verilerini (odalar, maçlar, anonim hesap) sunucudan siler.

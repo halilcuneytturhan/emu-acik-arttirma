@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
+import '../online/moderation.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
 
@@ -53,6 +54,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     try {
       final r = await _b.rpc('get_room', {'p_room': widget.roomId});
       if (!mounted) return;
+      if (_wasKicked(r)) return;
       setState(() {
         _room = r;
         _error = null;
@@ -61,6 +63,19 @@ class _LobbyScreenState extends State<LobbyScreen> {
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
     }
+  }
+
+  /// Oda sahibi bu oyuncuyu çıkardıysa lobiden çıkılır.
+  bool _seenSelf = false;
+  bool _wasKicked(Map<String, dynamic> r) {
+    final inRoom = (r['players'] as List? ?? const []).any((p) => (p as Map)['user'] == _b.userId);
+    if (inRoom) _seenSelf = true;
+    if (!_seenSelf || inRoom || r['status'] != 'lobby' || _entered) return false;
+    _entered = true; // ayrılma çağrısı yapılmasın
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Oda sahibi seni odadan çıkardı.')));
+    Navigator.of(context).pop();
+    return true;
   }
 
   Future<void> _enterMatch(String id) async {
@@ -79,7 +94,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       if (fn == 'start_match') {
         await _enterMatch(r['id'] as String);
       } else {
-        setState(() => _room = r);
+        if (r.isNotEmpty) setState(() => _room = r);
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e))));
@@ -158,14 +173,31 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   color: EmuColors.panel,
                   child: ListTile(
                     leading: CircleAvatar(backgroundColor: EmuColors.players[i], child: Text(
-                        (players[i]['nickname'] as String).characters.first.toUpperCase(),
+                        Blocklist.display(players[i]['user'] as String?, players[i]['nickname'] as String)
+                            .characters.first.toUpperCase(),
                         style: TextStyle(color: EmuColors.onColor(EmuColors.players[i]), fontWeight: FontWeight.w900))),
-                    title: Text('${players[i]['nickname']}${players[i]['user'] == me ? ' (sen)' : ''}'),
+                    title: Text('${Blocklist.display(players[i]['user'] as String?, players[i]['nickname'] as String)}'
+                        '${players[i]['user'] == me ? ' (sen)' : ''}'),
                     subtitle: Text(players[i]['user'] == r['host'] ? 'Oda sahibi' : (players[i]['ready'] == true ? 'Hazır' : 'Bekliyor')),
-                    trailing: Icon(
-                      players[i]['user'] == r['host'] || players[i]['ready'] == true ? Icons.check_circle_rounded : Icons.hourglass_empty_rounded,
-                      color: players[i]['user'] == r['host'] || players[i]['ready'] == true ? EmuColors.gold : EmuColors.grey,
-                    ),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(
+                        players[i]['user'] == r['host'] || players[i]['ready'] == true ? Icons.check_circle_rounded : Icons.hourglass_empty_rounded,
+                        color: players[i]['user'] == r['host'] || players[i]['ready'] == true ? EmuColors.gold : EmuColors.grey,
+                      ),
+                      if (players[i]['user'] != me)
+                        IconButton(
+                          tooltip: 'Şikâyet et / engelle',
+                          icon: const Icon(Icons.flag_outlined, color: EmuColors.grey),
+                          onPressed: () => showPlayerActions(
+                            context,
+                            roomId: widget.roomId,
+                            user: players[i]['user'] as String,
+                            nickname: players[i]['nickname'] as String,
+                            canKick: isHost,
+                            onChanged: _refresh,
+                          ),
+                        ),
+                    ]),
                   ),
                 ),
               const SizedBox(height: 18),

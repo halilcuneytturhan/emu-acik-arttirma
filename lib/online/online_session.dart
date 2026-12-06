@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/config.dart';
+import 'moderation.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../game/evaluator.dart';
@@ -129,8 +130,20 @@ class OnlineSession extends AuctionSession {
   @override
   List<Seat> get seats => [
         for (final p in _players)
-          Seat(name: p['nickname'] as String, color: p['seat'] as int, isMe: p['seat'] == mySeat),
+          Seat(
+              name: Blocklist.display(p['user'] as String?, p['nickname'] as String),
+              color: p['seat'] as int,
+              isMe: p['seat'] == mySeat),
       ];
+
+  /// Şikâyet/engelleme menüsü için odanın kimliği ve diğer oyuncular.
+  String? get roomId => _s == null ? null : _st['roomId'] as String?;
+  List<({String user, String nickname})> get otherPlayers => _s == null
+      ? const []
+      : [
+          for (final p in _players)
+            if (p['user'] != _b.userId) (user: p['user'] as String, nickname: p['nickname'] as String),
+        ];
   @override
   int budget(int seat) => _players[seat]['budget'] as int;
   @override
