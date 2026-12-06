@@ -60,6 +60,7 @@ class LocalSession extends AuctionSession {
   int _soldSerial = 0;
   String? _error;
   bool _busy = false;
+  Timer? _holdTimer;
 
   JudgeState _judgeState = JudgeState.idle;
   Verdict? _verdict;
@@ -169,6 +170,8 @@ class LocalSession extends AuctionSession {
   List<Item> picks(int seat) =>
       _state.players[seat].picks.map((id) => catalog.item(id)!).toList();
   @override
+  List<int> pickPrices(int seat) => List.unmodifiable(_state.players[seat].prices);
+  @override
   int get lotIndex => _state.lotIndex;
   @override
   int get totalLots => _state.lots.length;
@@ -259,6 +262,16 @@ class LocalSession extends AuctionSession {
     if (_state.finished) unawaited(requestJudge());
   }
 
+  @override
+  void holdFor(Duration d) {
+    _holdTimer?.cancel();
+    _botTimer?.cancel();
+    _holdTimer = Timer(d, () {
+      _holdTimer = null;
+      _scheduleBot();
+    });
+  }
+
   void _scheduleBot() {
     _botTimer?.cancel();
     final t = _state.turn;
@@ -266,6 +279,8 @@ class LocalSession extends AuctionSession {
     final brain = _bots[t]!;
     // Doğal düşünme süresi; satış animasyonu sırasında biraz daha bekler.
     final extra = _lastSold != null && _lastSold!.serial == _soldSerial ? 600 : 0;
+    // Ekran animasyonu sürüyorsa bot onun bitmesini bekler.
+    if (_holdTimer != null) return;
     _botTimer = Timer(brain.thinkTime() + Duration(milliseconds: extra), () {
       final itemId = _state.currentItemId;
       if (itemId == null || _state.turn != t) return;
@@ -342,6 +357,7 @@ class LocalSession extends AuctionSession {
   @override
   void dispose() {
     _botTimer?.cancel();
+    _holdTimer?.cancel();
     super.dispose();
   }
 

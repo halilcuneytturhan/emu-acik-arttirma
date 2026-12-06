@@ -57,19 +57,37 @@ abstract final class EmuColors {
     stops: [0, 0.55],
   );
 
-  /// Oyuncu renkleri (1 kırmızı, 2 mavi, 3 sarı, 4 turuncu). Paralar, bütçe
-  /// blokları, sıra göstergesi ve animasyonlar bu renkleri kullanır. Renk tek
-  /// başına kimlik değildir; her yerde isim ve harf rozetiyle birlikte gösterilir.
+  /// Oyuncu renkleri (1 kırmızı, 2 sarı, 3 siyah, 4 yeşil). Bölgeler, para
+  /// halkaları, sıra göstergesi ve animasyonlar bu renkleri kullanır. Renk tek
+  /// başına kimlik değildir; her yerde isimle birlikte gösterilir.
   static const players = [
-    Color(0xFFEF4444), // kırmızı
-    Color(0xFF3B82F6), // mavi
-    Color(0xFFEAB308), // sarı
-    Color(0xFFF97316), // turuncu
+    Color(0xFFA83240), // kırmızı
+    Color(0xFFE5C345), // sarı
+    Color(0xFF242628), // siyah
+    Color(0xFF28764A), // yeşil
   ];
+
+  /// Oyuncu rengi adları (ör. "SIRA SARI OYUNCUDA").
+  static const playerColorNames = ['KIRMIZI', 'SARI', 'SİYAH', 'YEŞİL'];
 
   /// Renk üzerinde okunaklı metin rengi.
   static Color onColor(Color c) =>
       c.computeLuminance() > 0.42 ? const Color(0xFF1A1405) : Colors.white;
+}
+
+/// Açık artırma masası (ana oyun ekranı) paleti.
+abstract final class Board {
+  static const background = Color(0xFF101310);
+  static const gold = Color(0xFFD8B65C);
+  static const goldLight = Color(0xFFF3DC95);
+  static const panel = Color(0xFF1A1E1A);
+  static const panelHi = Color(0xFF222822);
+  static const line = Color(0x26FFFFFF);
+  static const mute = Color(0xFF9AA39A);
+  static const ink = Color(0xFFF4F2EA);
+
+  /// Siyah oyuncu koyu zeminde kaybolmasın: çerçeve/ışık için açık ton.
+  static Color accentOf(Color c) => c.computeLuminance() < 0.03 ? const Color(0xFFB8BCC2) : c;
 }
 
 /// Oyun ekranının zümrüt yeşili paleti (EmuAstro `Pal.green` tonlarından).

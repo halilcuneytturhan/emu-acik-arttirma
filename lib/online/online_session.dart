@@ -138,6 +138,8 @@ class OnlineSession extends AuctionSession {
       .whereType<Item>()
       .toList();
   @override
+  List<int> pickPrices(int seat) => ((_players[seat]['prices'] as List?) ?? const []).cast<int>();
+  @override
   int get lotIndex => _st['lotIndex'] as int;
   @override
   int get totalLots => _st['totalLots'] as int;

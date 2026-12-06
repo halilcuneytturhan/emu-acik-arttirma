@@ -43,3 +43,20 @@ write("timer_done", mix(strike(0.35, [(1318.5, 1, 9, 0), (2637, .25, 14, 0)], to
 tracks = [strike(0.18, [(2000 + 400 * k, 0.6, 35, k), (3300 + 500 * k, 0.3, 50, k)], t0=0.045 * k, noise=0.5, total=0.9, seed=10 + k) for k in range(6)]
 tracks += [strike(0.5, [(f, 0.8, 6, 0)], t0=0.28 + 0.07 * j, total=0.9) for j, f in enumerate([1046.5, 1318.5, 1568])]
 write("win", mix(*tracks))
+
+# Açık artırma tokmağı: düşük, tok ahşap vuruşu + kısa yankı.
+gavel = mix(strike(0.35, [(180, 1.0, 16, 0), (360, 0.5, 22, 1), (720, 0.25, 35, 2), (1450, 0.12, 60, 0)], noise=1.6, total=0.7, seed=21),
+            strike(0.3, [(175, 0.35, 18, 0), (350, 0.15, 25, 1)], t0=0.18, noise=0.6, total=0.7, seed=22))
+write("gavel", gavel)
+# Ürün tanıtımı: yumuşak yükselen "shimmer".
+shimmer = [0.0] * int(0.7 * SR)
+for i in range(len(shimmer)):
+    t = i / SR
+    env = math.sin(math.pi * min(1, t / 0.7)) ** 2
+    f = 600 + 900 * t
+    shimmer[i] = env * (0.6 * math.sin(2 * math.pi * f * t) + 0.3 * math.sin(2 * math.pi * f * 1.5 * t) + 0.15 * math.sin(2 * math.pi * f * 2.01 * t))
+write("intro", shimmer)
+# Sıra değişimi: tek kısa yumuşak tık.
+write("turn", strike(0.12, [(1760, 1.0, 40, 0), (2640, 0.3, 60, 0)], total=0.15))
+# Süre uyarısı: iki kısa alçak bip.
+write("warn", mix(strike(0.09, [(880, 1.0, 30, 0)], total=0.3), strike(0.09, [(880, 1.0, 30, 0)], t0=0.14, total=0.3)))
