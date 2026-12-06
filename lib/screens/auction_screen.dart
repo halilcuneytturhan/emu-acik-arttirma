@@ -295,12 +295,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   Offset? _center(GlobalKey k) => _rect(k)?.center;
 
-  /// Havuzun içinde rastgele bir düşüş noktası.
+  /// Havuzda rastgele bir düşüş noktası. Paralar ortadaki teklif yazısını
+  /// örtmesin diye dairenin üst ve alt kenarındaki yaylara iner.
   Offset _poolSlot() {
-    final r = _rect(_poolCoinKey) ?? Rect.fromCenter(center: const Offset(200, 400), width: 60, height: 60);
-    final a = _poolRng.nextDouble() * 2 * pi;
-    final d = sqrt(_poolRng.nextDouble()) * r.width / 2;
-    return r.center + Offset(cos(a) * d, sin(a) * d * 0.8);
+    final r = _rect(_poolCoinKey) ?? Rect.fromCenter(center: const Offset(200, 400), width: 150, height: 150);
+    final ring = r.width / 2 - fx.coinSize / 2 - 7;
+    final top = _poolRng.nextBool();
+    final a = (top ? -pi / 2 : pi / 2) + (_poolRng.nextDouble() - 0.5) * (pi / 2.6);
+    final d = ring - _poolRng.nextDouble() * 4;
+    return r.center + Offset(cos(a) * d, sin(a) * d);
   }
 
   /// Havuzdaki para sayısını tekliflerle eşitler: rakip teklifleri
@@ -587,6 +590,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         color = const Color(0xFFFF8A8A);
       } else if (s.seats[t].isBot) {
         text = 'SIRA $cname OYUNCUDA · DÜŞÜNÜYOR';
+      } else if (s.seats[t].isMe) {
+        // Botlara karşı ya da online oynarken sıra bu cihazdaki oyuncudaysa doğrudan seslen.
+        text = 'SIRA SENDE';
       } else {
         text = 'SIRA $cname OYUNCUDA';
       }

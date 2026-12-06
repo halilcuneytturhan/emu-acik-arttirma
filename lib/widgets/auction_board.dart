@@ -625,8 +625,8 @@ class AuctionPool extends StatelessWidget {
                   border: Border.all(color: const Color(0x40D8B65C), width: 1),
                 ),
               ),
-              // Paraların indiği iç alan.
-              SizedBox.square(key: coinKey, dimension: s * 0.42),
+              // Paraların indiği alan: tüm havuz; paralar yazının üst/alt kenarındaki halkaya iner.
+              SizedBox.square(key: coinKey, dimension: s),
               Transform.scale(
                 scale: 1 + 0.12 * sin(celebrate * pi),
                 child: Padding(
