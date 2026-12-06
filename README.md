@@ -16,12 +16,14 @@ Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oy
 - **Satılmadı:** kimse teklif vermezse öğe satılmadan geçilir ve kuyruğun sonuna bir kez geri konur.
 - **Azami teklif:** kalan jeton − (kalan boş yer − 1).
 
-## Oyun ekranı (dokunarak teklif)
-- Zümrüt yeşili tema; oyuncu renkleri 1 kırmızı `#EF4444`, 2 mavi `#3B82F6`, 3 sarı `#EAB308`, 4 turuncu `#F97316`.
-- Sırası gelen oyuncu büyük artı butonuna her dokunduğunda teklifine 1 EMU eklenir: renkli EMU parası masaya fırlar, bütçe bloklarından biri dolar.
-- Her dokunuş 3 saniyelik kum saatini yeniden başlatır. 3 saniye dokunulmazsa ve teklif geçerliyse kendiliğinden kesinleşir; ayrı onay butonu yoktur. Geçersizse uyarı gösterilir, oyuncu artırır ya da pas geçer.
-- Etkileşim katmanı `lib/game/bid_table.dart`, para çizimi `lib/widgets/emu_coin.dart`, para animasyonları `lib/widgets/coin_layer.dart`, kum saati `lib/widgets/bid_hourglass.dart`.
-- Ses efektleri özgündür ve `python3 tool/make_sfx.py` ile `assets/sfx/` altına sentezlenir.
+## Oyun ekranı (tek sayfa)
+- Yerleşim: üstte EMU AÇIK ARTIRMA ve tur; solda geri sayım ve kum saati, ortada ürün fotoğrafı ve adı, sağda aktif oyuncunun kalan parası; oyuncuların renkli bölgeleri (2: iki dikey, 3: üstte iki altta geniş, 4: 2x2) ve birleşim noktasında ortak açık artırma havuzu; altta PAS GEÇ, büyük artı ve +1 EMU.
+- Renkler: kırmızı `#A83240`, sarı `#E5C345`, siyah `#242628`, yeşil `#28764A`, zemin `#101310`, altın `#D8B65C`. Para birimi EMU.
+- Her ürün önce ortada büyük tanıtılır, sonra üstteki yerine küçülür; bu sırada ve kazanma animasyonunda sayaçlar ve botlar bekler.
+- Teklif: ilk dokunuş en yüksek teklifi 1 EMU artırır (açılış 1 EMU), her dokunuş +1 EMU ve 3 sn sayacı baştan başlatır; dokunulmazsa teklif kesinleşir. Sıra gelince 5 sn içinde hiç dokunulmazsa pas sayılır.
+- Kazanan ürün üstteki karttan kazananın ilk boş yuvasına uçar, altında fiyatı yazar; yalnızca kazanan öder.
+- Etkileşim katmanı `lib/game/bid_table.dart`, ekran `lib/screens/auction_screen.dart`, bileşenler `lib/widgets/auction_board.dart`, para animasyonları `lib/widgets/coin_layer.dart`, kum saati `lib/widgets/bid_hourglass.dart`.
+- Ses efektleri özgündür ve `python3 tool/make_sfx.py` ile `assets/sfx/` altına sentezlenir (para, tokmak, tanıtım, sıra, uyarı).
 
 ## Proje yapısı
 - `lib/game/`: deterministik motor (`engine.dart`), bot, yerel değerlendirme ve oturumlar.

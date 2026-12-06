@@ -34,6 +34,9 @@ abstract class AuctionSession extends ChangeNotifier {
 
   int budget(int seat);
   List<Item> picks(int seat);
+
+  /// Seçimlerin satın alındığı fiyatlar ([picks] ile aynı sırada).
+  List<int> pickPrices(int seat) => const [];
   int maxBid(int seat) => maxBidFor(budget: budget(seat), picks: picks(seat).length);
 
   int get lotIndex;
@@ -67,6 +70,9 @@ abstract class AuctionSession extends ChangeNotifier {
   String? get lastError;
 
   SoldEvent? get lastSold;
+
+  /// Ekran animasyonu (ürün tanıtımı, kazanma) bitene kadar botları bekletir.
+  void holdFor(Duration d) {}
 
   /// Kimse teklif vermediği için satılmadan geçilen açık artırma sayısı.
   int get unsoldCount => 0;

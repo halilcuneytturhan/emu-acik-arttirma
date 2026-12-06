@@ -25,6 +25,10 @@ class Sfx {
     'land': ('sfx/coin_land.wav', 6),
     'done': ('sfx/timer_done.wav', 2),
     'win': ('sfx/win.wav', 1),
+    'gavel': ('sfx/gavel.wav', 1),
+    'intro': ('sfx/intro.wav', 1),
+    'turn': ('sfx/turn.wav', 2),
+    'warn': ('sfx/warn.wav', 1),
   };
 
   bool get _soundOn {
@@ -87,6 +91,24 @@ class Sfx {
   /// Bütçe sınırı / geçersiz teklif uyarısı.
   void deny() {
     if (_hapticsOn) HapticFeedback.heavyImpact();
+  }
+
+  /// Açık artırma tokmağı (ürün kazanıldı).
+  void gavel() {
+    _play('gavel', volume: 0.9);
+    if (_hapticsOn) HapticFeedback.heavyImpact();
+  }
+
+  /// Ürün tanıtımı geçişi.
+  void intro() => _play('intro', volume: 0.35);
+
+  /// Sıra başka oyuncuya geçti.
+  void turn() => _play('turn', volume: 0.35);
+
+  /// Süre bitmek üzere.
+  void warn() {
+    _play('warn', volume: 0.4);
+    if (_hapticsOn) HapticFeedback.selectionClick();
   }
 
   /// Tur kazanıldı.

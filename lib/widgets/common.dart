@@ -377,7 +377,8 @@ class RulesSummary extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('• Herkes 20 EMU ile başlar ve 5 seçim yapar ($n seçenek satışa çıkar).', style: st),
       const Text('• İlk açan oyuncu rastgele seçilir, sonra sırayla döner. Açan oyuncu 1 EMU ile açar ya da pas geçer.', style: st),
-      const Text('• Sıran gelince artıya dokun: her dokunuş 1 EMU. 3 saniye dokunmazsan teklifin kesinleşir; en yüksek tekliften fazla olmalı.', style: st),
+      const Text('• Sıran gelince artıya dokun: ilk dokunuş en yüksek teklifi 1 EMU artırır, her yeni dokunuş +1 EMU. 3 saniye dokunmazsan teklifin kesinleşir.', style: st),
+      const Text('• Sıran geldiğinde hiç dokunmazsan süre dolunca pas geçmiş sayılırsın.', style: st),
       const Text('• Pas yalnızca o seçenek için geçerlidir. Yalnızca kazanan öder; diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.', style: st),
       const Text('• Kalan boş yerlerin için para ayırman gerekir. Örnek: 20 paran ve 5 boş yerin varsa en fazla 16 verebilirsin.', style: st),
       const Text('• Herkes 5 seçimini tamamlayınca kadrolar değerlendirilir.', style: st),
