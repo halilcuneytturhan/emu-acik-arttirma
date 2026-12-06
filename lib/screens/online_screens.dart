@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/common.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
+import '../online/invite_links.dart';
 import '../online/moderation.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
@@ -146,14 +148,24 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   SelectableText(r['code'] as String,
                       style: const TextStyle(fontSize: 40, letterSpacing: 8, fontWeight: FontWeight.w900, color: EmuColors.gold)),
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: r['code'] as String));
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Oda kodu kopyalandı')));
-                    },
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Kodu kopyala'),
-                  ),
+                  Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+                    FilledButton.icon(
+                      onPressed: () => SharePlus.instance.share(ShareParams(
+                        text: InviteLinks.shareText(r['code'] as String),
+                        subject: 'Emu Açık Artırma daveti',
+                      )),
+                      icon: const Icon(Icons.ios_share_rounded, size: 18),
+                      label: const Text('Arkadaşını davet et'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: r['code'] as String));
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Oda kodu kopyalandı')));
+                      },
+                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      label: const Text('Kodu kopyala'),
+                    ),
+                  ]),
                 ]),
               ),
               const SizedBox(height: 14),

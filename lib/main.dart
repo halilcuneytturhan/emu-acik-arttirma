@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'app/app.dart';
 import 'app/config.dart';
 import 'online/backend.dart';
+import 'online/invite_links.dart';
 import 'widgets/pearl.dart';
 
 Future<void> main() async {
@@ -18,4 +19,5 @@ Future<void> main() async {
   await Grain.init();
   await Backend.init();
   runApp(const EmuApp());
+  InviteLinks.init();
 }

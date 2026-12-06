@@ -4,6 +4,7 @@ import '../app/game_setup.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/nickname.dart';
+import '../online/invite_links.dart';
 import '../game/bot.dart';
 import '../game/local_session.dart';
 import '../widgets/common.dart';
@@ -37,6 +38,26 @@ class _SetupScreenState extends State<SetupScreen> {
   void initState() {
     super.initState();
     g.addListener(_rebuild);
+    InviteLinks.pendingCode.addListener(_onInvite);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onInvite());
+  }
+
+  /// Davet bağlantısıyla açıldı: "Odaya katıl" kodu dolu gelir. Takma ad
+  /// daha önce yazılmışsa doğrudan katılınır.
+  Future<void> _onInvite() async {
+    final code = InviteLinks.pendingCode.value;
+    if (code == null || !mounted) return;
+    InviteLinks.pendingCode.value = null;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    g.type = PlayType.online;
+    g.onlineAction = OnlineAction.join;
+    g.joinCode = code;
+    _code.text = code;
+    if (nicknameProblem(_nick.text.trim()) == null && !_busy) {
+      await _continue();
+    } else {
+      _snack('Davet: oda $code. Takma adını yazıp "Odaya katıl"a bas.');
+    }
   }
 
   void _rebuild() => setState(() {});
@@ -44,6 +65,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   void dispose() {
     g.removeListener(_rebuild);
+    InviteLinks.pendingCode.removeListener(_onInvite);
     _me.dispose();
     for (final c in _humans) {
       c.dispose();
