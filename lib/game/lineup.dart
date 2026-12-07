@@ -296,7 +296,7 @@ const _route = FieldLayout(
 );
 // Kale: kral ortada, iki kule, iki sur.
 const _castle = FieldLayout(
-  [(.5, .25), (.06, .05), (.94, .05), (.22, 1), (.78, 1)],
+  [(.5, .5), (.06, 0), (.94, 0), (.22, 1), (.78, 1)],
   _nums,
   [(0, 1), (0, 2), (0, 3), (0, 4), (3, 4)],
 );
