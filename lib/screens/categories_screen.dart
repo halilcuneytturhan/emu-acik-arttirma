@@ -129,6 +129,16 @@ class _Header extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
+              Material(
+                color: const Color(0x33000000),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Geri',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                ),
+              ),
+              const SizedBox(width: 10),
               const EmuLogo(size: 34),
               const SizedBox(width: 10),
               Expanded(

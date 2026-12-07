@@ -25,6 +25,7 @@ import '../game/local_session.dart';
 import '../widgets/common.dart';
 import '../widgets/sprites.dart';
 import '../widgets/white_flag.dart';
+import '../widgets/name_sheet.dart';
 import 'categories_screen.dart';
 import 'game_flow.dart';
 
@@ -83,54 +84,11 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _rebuild() => setState(() {});
 
-  /// Oyuncunun tek adı: online takma ad, yoksa bot maçındaki ad.
-  String get _displayName => g.nickname.isNotEmpty ? g.nickname : g.myName.trim();
-
-  /// Ana ekrandaki ad etiketi: ad bir kez yazılır, her modda kullanılır.
-  Future<void> _editName() async {
-    final c = TextEditingController(text: _displayName);
-    String? error;
-    final name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) {
-          void save() {
-            final v = c.text.trim();
-            final p = nicknameProblem(v);
-            if (p != null) return set(() => error = p);
-            Navigator.of(ctx).pop(v);
-          }
-
-          return AlertDialog(
-            title: const Text('Adın'),
-            content: TextField(
-              controller: c,
-              autofocus: true,
-              maxLength: 16,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => save(),
-              decoration: InputDecoration(
-                hintText: 'Takma adın',
-                errorText: error,
-                prefixIcon: const PixelIcon(Icons.person_outline_rounded),
-              ),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Vazgeç')),
-              FilledButton(onPressed: save, child: const Text('Kaydet')),
-            ],
-          );
-        },
-      ),
-    );
-    c.dispose();
-    if (name == null || !mounted) return;
-    g.nickname = name;
-    g.myName = name;
-    g.setHumanName(0, name);
-    _nick.text = name;
-    _me.text = name;
-    _humans[0].text = name;
+  /// Profilde ad değişmiş olabilir: kurulum kutularını eşitle.
+  void _syncNames() {
+    _nick.text = g.nickname;
+    _me.text = g.myName;
+    _humans[0].text = g.humanName(0);
     setState(() {});
   }
 
@@ -387,8 +345,10 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  void _openProfile() =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfileScreen(catalog: widget.catalog)));
+  Future<void> _openProfile() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfileScreen(catalog: widget.catalog)));
+    if (mounted) _syncNames();
+  }
 
   String get _opponentLabel => g.type == PlayType.sameDevice
       ? '${g.humans} kişi · aynı telefon'
@@ -448,8 +408,6 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 const SizedBox(height: 12),
               ],
-              _NamePill(name: _displayName, onTap: _editName),
-              const SizedBox(height: 12),
               _CategoriesCard(catalog: widget.catalog, onOpenAll: _openCategories, onPick: _pick),
               const SizedBox(height: 18),
               Row(children: [
@@ -524,12 +482,9 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seçerek oyna', onTap: _openCategories),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('•', style: TextStyle(color: Color(0x88FFFFFF))),
-                ),
+              Row(children: [
+                _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seç', onTap: _openCategories),
+                const SizedBox(width: 10),
                 _LinkText(icon: Icons.help_outline_rounded, text: 'Nasıl oynanır?', onTap: _rules),
               ]),
 
@@ -943,87 +898,6 @@ class _BigTile extends StatelessWidget {
 }
 
 /// Çekim modu: arkada ön kamera, önde küçük oyun (TikTok videoları için).
-/// Ana ekranın üstündeki ad etiketi. Ad yoksa "Adını yaz" diye yanıp söner.
-class _NamePill extends StatefulWidget {
-  const _NamePill({required this.name, required this.onTap});
-  final String name;
-  final VoidCallback onTap;
-  @override
-  State<_NamePill> createState() => _NamePillState();
-}
-
-class _NamePillState extends State<_NamePill> with SingleTickerProviderStateMixin {
-  late final _blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-
-  @override
-  void initState() {
-    super.initState();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(_NamePill old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  void _sync() {
-    if (widget.name.isEmpty) {
-      if (!_blink.isAnimating) _blink.repeat(reverse: true);
-    } else {
-      _blink
-        ..stop()
-        ..value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _blink.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final empty = widget.name.isEmpty;
-    return Center(
-      child: Semantics(
-        button: true,
-        label: empty ? 'Adını yaz' : 'Adın: ${widget.name}, değiştir',
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedBuilder(
-            animation: _blink,
-            builder: (context, child) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0x55000000),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: EmuColors.gold.withValues(alpha: empty ? 0.45 + 0.55 * _blink.value : 0.6),
-                  width: empty ? 2 : 1.4,
-                ),
-              ),
-              child: child,
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.person_rounded, size: 18),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(empty ? 'Adını yaz' : widget.name,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 0.4)),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.edit_rounded, size: 16, color: EmuColors.gold.withValues(alpha: 0.9)),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _CreatorPill extends StatelessWidget {
   const _CreatorPill({required this.onTap});
   final VoidCallback onTap;
@@ -1184,19 +1058,30 @@ class _LinkText extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Flexible(
-        child: GestureDetector(
-          onTap: onTap,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            PixelIcon(icon, color: EmuColors.gold, size: 18),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+  Widget build(BuildContext context) => Expanded(
+        child: Material(
+          color: const Color(0x33000000),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: EmuColors.gold.withValues(alpha: 0.35)),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: SizedBox(
+              height: 44,
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                PixelIcon(icon, color: EmuColors.gold, size: 18),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ]),
             ),
-          ]),
+          ),
         ),
       );
 }
@@ -1311,7 +1196,8 @@ class _TopBar extends StatelessWidget {
     return Row(children: [
       GestureDetector(
         onTap: onProfile,
-        child: Container(
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
           width: 46,
           height: 46,
           decoration: BoxDecoration(
@@ -1321,6 +1207,22 @@ class _TopBar extends StatelessWidget {
           ),
           child: Center(child: CharacterAvatar(me, size: 40)),
         ),
+          // Ad yazılmamışsa profilde yazması için küçük uyarı noktası.
+          if (playerDisplayName().isEmpty)
+            Positioned(
+              right: -2,
+              top: -2,
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: EmuColors.gold,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black, width: 2),
+                ),
+              ),
+            ),
+        ]),
       ),
       const SizedBox(width: 8),
       _counter('bolt', w.pro ? '∞' : '${w.tokens}/${Wallet.dailyTokens}', onTokens),

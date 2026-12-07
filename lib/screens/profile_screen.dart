@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import '../widgets/sprites.dart';
 
-import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/emu_coin.dart';
+import '../widgets/name_sheet.dart';
 import '../core/currency.dart';
 import '../core/history.dart';
 import '../core/store.dart';
@@ -114,9 +114,21 @@ class _SheetRow extends StatelessWidget {
 }
 
 /// Profil: karakter sahnesi, cüzdan, Pro ve karakter mağazası.
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.catalog});
   final Catalog catalog;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Catalog get catalog => widget.catalog;
+
+  Future<void> _editName() async {
+    await showNameSheet(context);
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +139,7 @@ class ProfileScreen extends StatelessWidget {
         listenable: w,
         builder: (context, _) {
           final me = characterById(w.selected) ?? characters.first;
-          final nick = AppSettings.instance.nickname;
+          final nick = playerDisplayName();
           final col = Color(me.pack.color);
           final ownedCount = characters.where((c) => w.owns(c.id)).length;
           return CustomScrollView(slivers: [
@@ -165,14 +177,33 @@ class ProfileScreen extends StatelessWidget {
                     ]),
                     CharacterAvatar(me, size: 140),
                     const SizedBox(height: 8),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(nick.isEmpty ? 'Oyuncu' : nick,
-                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
-                      if (w.pro) ...[
-                        const SizedBox(width: 8),
-                        const Sprite('crown', size: 26, cells: 16, shadow: false),
-                      ],
-                    ]),
+                    Semantics(
+                      button: true,
+                      label: nick.isEmpty ? 'Adını yaz' : 'Adın: $nick, değiştir',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: _editName,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Flexible(
+                              child: Text(nick.isEmpty ? 'Adını yaz' : nick,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w900,
+                                      color: nick.isEmpty ? EmuColors.gold : Colors.white)),
+                            ),
+                            if (w.pro) ...[
+                              const SizedBox(width: 8),
+                              const Sprite('crown', size: 26, cells: 16, shadow: false),
+                            ],
+                            const SizedBox(width: 8),
+                            Icon(Icons.edit_rounded, size: 20, color: EmuColors.gold.withValues(alpha: 0.9)),
+                          ]),
+                        ),
+                      ),
+                    ),
                     Text('${me.name} · ${me.pack.name} seti',
                         style: TextStyle(color: Color.lerp(col, Colors.white, 0.55), fontWeight: FontWeight.w700)),
                     const SizedBox(height: 18),
