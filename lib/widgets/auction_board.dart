@@ -507,17 +507,16 @@ class PlayerRegion extends StatelessWidget {
                                   child: at(i) != null && !hidden(i)
                                       ? Row(children: [
                                           Expanded(
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                at(i)!.name,
-                                                maxLines: 1,
-                                                style: TextStyle(
-                                                  fontSize: min(13.0, row * 0.42),
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Colors.white,
-                                                ),
+                                            // Hepsi aynı boyda; sığmayan ad "…" ile kısalır.
+                                            child: Text(
+                                              at(i)!.name,
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: min(13.0, row * 0.42),
+                                                fontWeight: FontWeight.w800,
+                                                color: Colors.white,
                                               ),
                                             ),
                                           ),
