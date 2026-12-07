@@ -352,6 +352,128 @@ List<_Layer> _layers(String kind) {
             rampGold,
             pillow: .2),
       ];
+    case 'play':
+      return [
+        _Layer((x, y) => _circle(x, y, 0, 0, .9), rampRed, pillow: .3),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.3, -.52), Offset(.56, 0), Offset(-.3, .52)]), rampWhite, pillow: .1),
+      ];
+    case 'tri':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(-.62, -.86), Offset(.82, 0), Offset(-.62, .86)]), rampWhite, pillow: .3),
+      ];
+    case 'plus':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, 0, 0, .8, .26, .08), _box(x, y, 0, 0, .26, .8, .08)), rampGreen, pillow: .3),
+      ];
+    case 'hash':
+      return [
+        _Layer((x, y) {
+          var d = _uni(_box(x, y, 0, -.3, .8, .13, .03), _box(x, y, 0, .3, .8, .13, .03));
+          d = _uni(d, _box(x - y * .18, y, -.3, 0, .13, .82, .03));
+          return _uni(d, _box(x - y * .18, y, .3, 0, .13, .82, .03));
+        }, rampGold, pillow: .25),
+      ];
+    case 'share':
+      return [
+        _Layer((x, y) => _uni(_sub(_box(x, y, 0, .32, .7, .52, .1), _box(x, y, 0, .16, .44, .52, .04)),
+                _uni(_box(x, y, 0, -.12, .18, .56, .03), _poly(x, y, const [Offset(0, -.96), Offset(.52, -.42), Offset(-.52, -.42)]))),
+            rampGold, pillow: .25),
+      ];
+    case 'copy':
+      return [
+        _Layer((x, y) => _box(x, y, -.16, -.16, .5, .6, .1), rampSteel, pillow: .25),
+        _Layer((x, y) => _box(x, y, .18, .2, .5, .6, .1), rampWhite, pillow: .25),
+      ];
+    case 'ok':
+      return [
+        _Layer((x, y) => _circle(x, y, 0, 0, .9), rampGreen, pillow: .3),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.58, -.02), Offset(-.36, -.24), Offset(-.14, -.02), Offset(.36, -.5), Offset(.58, -.28), Offset(-.14, .44)]),
+            rampWhite, pillow: .1),
+      ];
+    case 'hourglass':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, 0, -.82, .62, .1, .04), _box(x, y, 0, .82, .62, .1, .04)), rampBrown, pillow: .25),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.48, -.72), Offset(.48, -.72), Offset(.08, 0), Offset(.48, .72), Offset(-.48, .72), Offset(-.08, 0)]),
+            rampWhite, pillow: .3),
+        _Layer((x, y) => _uni(_poly(x, y, const [Offset(-.3, -.42), Offset(.3, -.42), Offset(0, -.08)]),
+                _poly(x, y, const [Offset(0, .3), Offset(.38, .66), Offset(-.38, .66)])),
+            rampGold, pillow: .1),
+      ];
+    case 'info':
+      return [
+        _Layer((x, y) => _circle(x, y, 0, 0, .9), rampBlue, pillow: .3),
+        _Layer((x, y) => _uni(_circle(x, y, 0, -.44, .14), _box(x, y, 0, .2, .13, .4, .04)), rampWhite, pillow: .1),
+      ];
+    case 'question':
+      return [
+        _Layer((x, y) => _circle(x, y, 0, 0, .9), rampGold, pillow: .3),
+        _Layer((x, y) {
+          final ring = (y < -.22 || x > 0) && y < .05 ? _sub(_circle(x, y, 0, -.22, .36), _circle(x, y, 0, -.22, .16)) : 1.0;
+          return _uni(_uni(ring, _box(x, y, 0, .16, .1, .14, .02)), _circle(x, y, 0, .5, .12));
+        }, rampDark, pillow: .05),
+      ];
+    case 'smile':
+      return [
+        _Layer((x, y) => _circle(x, y, 0, 0, .88), rampGold, pillow: .35),
+        _Layer((x, y) => _uni(_uni(_ellipse(x, y, -.3, -.2, .1, .15), _ellipse(x, y, .3, -.2, .1, .15)),
+                (y > .12 ? _sub(_circle(x, y, 0, .06, .5), _circle(x, y, 0, .06, .36)) : 1.0)),
+            rampDark, pillow: .05),
+      ];
+    case 'lock':
+      return [
+        _Layer((x, y) => _uni(y < -.3 ? _sub(_circle(x, y, 0, -.3, .44), _circle(x, y, 0, -.3, .26)) : 1.0,
+            _uni(_box(x, y, -.35, -.15, .09, .17, 0), _box(x, y, .35, -.15, .09, .17, 0))), rampSteel, pillow: .25),
+        _Layer((x, y) => _box(x, y, 0, .36, .62, .48, .1), rampGold, pillow: .3),
+        _Layer((x, y) => _uni(_circle(x, y, 0, .28, .11), _box(x, y, 0, .46, .05, .14, 0)), rampDark, pillow: .05),
+      ];
+    case 'replay':
+      return [
+        _Layer((x, y) => _uni(!(x < 0 && y < 0) ? _sub(_circle(x, y, 0, .06, .76), _circle(x, y, 0, .06, .46)) : 1.0,
+                _poly(x, y, const [Offset(-.98, -.12), Offset(-.24, -.12), Offset(-.61, .34)])),
+            rampGreen, pillow: .25),
+      ];
+    case 'dice':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .78, .78, .2), rampWhite, pillow: .35),
+        _Layer((x, y) => _uni(_uni(_circle(x, y, -.4, -.4, .2), _circle(x, y, 0, 0, .2)), _circle(x, y, .4, .4, .2)),
+            rampRed, pillow: .05),
+      ];
+    case 'coin':
+      return [
+        _sph(rampGold, .86),
+        _Layer((x, y) => _sub(_circle(x, y, 0, 0, .6), _circle(x, y, 0, 0, .46)), rampOrange, pillow: .05),
+      ];
+    case 'swap':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, -.12, -.36, .54, .17, .03), _poly(x, y, const [Offset(.34, -.76), Offset(.92, -.36), Offset(.34, .04)])),
+            rampGold, pillow: .25),
+        _Layer((x, y) => _uni(_box(x, y, .12, .36, .54, .17, .03), _poly(x, y, const [Offset(-.34, -.04), Offset(-.92, .36), Offset(-.34, .76)])),
+            rampBlue, pillow: .25),
+      ];
+    case 'mail':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .84, .58, .08), rampWhite, pillow: .3),
+        _Layer((x, y) => _sub(_poly(x, y, const [Offset(-.84, -.58), Offset(.84, -.58), Offset(0, .12)]),
+                _poly(x, y, const [Offset(-.6, -.58), Offset(.6, -.58), Offset(0, -.06)])),
+            rampRed, pillow: .05),
+      ];
+    case 'trash':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, 0, -.62, .7, .1, .03), _box(x, y, 0, -.78, .22, .1, .03)), rampSteel, pillow: .2),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.56, -.46), Offset(.56, -.46), Offset(.44, .88), Offset(-.44, .88)]), rampRed, pillow: .3),
+      ];
+    case 'block':
+      return [
+        _Layer((x, y) => _uni(_sub(_circle(x, y, 0, 0, .86), _circle(x, y, 0, 0, .6)),
+                _int(_box((x + y) * .7071, (y - x) * .7071, 0, 0, .7, .13, 0), _circle(x, y, 0, 0, .7))),
+            rampRed, pillow: .25),
+      ];
+    case 'chest':
+      return [
+        _Layer((x, y) => _box(x, y, 0, .18, .84, .56, .1), rampBrown, pillow: .3),
+        _Layer((x, y) => _box(x, y, 0, -.5, .84, .22, .14), rampOrange, pillow: .3),
+        _Layer((x, y) => _box(x, y, 0, -.08, .14, .2, .04), rampGold, pillow: .1),
+      ];
     case 'chart':
       return [
         _Layer((x, y) => _box(x, y, -.56, .3, .25, .58, .06), rampRed, pillow: .25),
@@ -1030,4 +1152,83 @@ class _ImagePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ImagePainter o) => o.img != img;
+}
+
+
+/// Uygulama ikonlarının piksel karşılığı; eşi yoksa normal Icon çizilir.
+class PixelIcon extends StatelessWidget {
+  const PixelIcon(this.icon, {super.key, this.size = 24, this.color});
+  final IconData icon;
+  final double size;
+  final Color? color;
+
+  static final Map<int, String> _map = {
+    Icons.play_arrow_rounded.codePoint: 'play',
+    Icons.play_circle_fill_rounded.codePoint: 'play',
+    Icons.add_rounded.codePoint: 'plus',
+    Icons.add_circle_rounded.codePoint: 'plus',
+    Icons.tag_rounded.codePoint: 'hash',
+    Icons.ios_share_rounded.codePoint: 'share',
+    Icons.copy_rounded.codePoint: 'copy',
+    Icons.check_circle_rounded.codePoint: 'ok',
+    Icons.hourglass_top_rounded.codePoint: 'hourglass',
+    Icons.hourglass_empty_rounded.codePoint: 'hourglass',
+    Icons.info_outline_rounded.codePoint: 'info',
+    Icons.help_outline_rounded.codePoint: 'question',
+    Icons.emoji_emotions_outlined.codePoint: 'smile',
+    Icons.lock_rounded.codePoint: 'lock',
+    Icons.lock_open_rounded.codePoint: 'lock',
+    Icons.replay_rounded.codePoint: 'replay',
+    Icons.casino_rounded.codePoint: 'dice',
+    Icons.payments_rounded.codePoint: 'coin',
+    Icons.savings_rounded.codePoint: 'coin',
+    Icons.account_balance_wallet_rounded.codePoint: 'coin',
+    Icons.swap_horiz_rounded.codePoint: 'swap',
+    Icons.mail_outline_rounded.codePoint: 'mail',
+    Icons.delete_outline_rounded.codePoint: 'trash',
+    Icons.delete_forever_outlined.codePoint: 'trash',
+    Icons.block_rounded.codePoint: 'block',
+    Icons.person_remove_outlined.codePoint: 'block',
+    Icons.inventory_2_rounded.codePoint: 'chest',
+    Icons.public_rounded.codePoint: 'globe',
+    Icons.emoji_events_rounded.codePoint: 'trophy',
+    Icons.workspace_premium_rounded.codePoint: 'crown',
+    Icons.flag_outlined.codePoint: 'flag',
+    Icons.flag_rounded.codePoint: 'flag',
+    Icons.edit_rounded.codePoint: 'pencil',
+    Icons.timer_rounded.codePoint: 'clock',
+    Icons.timer_off_rounded.codePoint: 'clock',
+    Icons.person_outline_rounded.codePoint: 'person',
+    Icons.groups_rounded.codePoint: 'people',
+    Icons.search_rounded.codePoint: 'search',
+    Icons.home_rounded.codePoint: 'house',
+    Icons.grid_view_rounded.codePoint: 'grid',
+    Icons.bar_chart_rounded.codePoint: 'chart',
+    Icons.tune_rounded.codePoint: 'gear',
+    Icons.auto_awesome_rounded.codePoint: 'star',
+    Icons.ondemand_video_rounded.codePoint: 'tv',
+    Icons.wifi_off_rounded.codePoint: 'cloud',
+    Icons.trending_up_rounded.codePoint: 'ok',
+    Icons.trending_down_rounded.codePoint: 'block',
+    Icons.gavel_rounded.codePoint: 'clipboard',
+    Icons.description_outlined.codePoint: 'clipboard',
+    Icons.article_outlined.codePoint: 'book',
+    Icons.privacy_tip_outlined.codePoint: 'shield',
+    Icons.photo_library_outlined.codePoint: 'gallery',
+    Icons.alternate_email_rounded.codePoint: 'person',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final k = _map[icon.codePoint];
+    final sz = size;
+    if (k == null) return Icon(icon, size: size, color: color);
+    return Center(
+        widthFactor: 1, heightFactor: 1, child: SizedBox.square(
+          dimension: sz,
+          // Sprite tuvalinin kenar payını telafi et: ikon kutusunu doldursun.
+          child: OverflowBox(
+              maxWidth: sz * 1.3, maxHeight: sz * 1.3, child: Sprite(k, size: sz * 1.3, cells: 16, shadow: false)),
+        ));
+  }
 }

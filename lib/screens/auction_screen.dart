@@ -554,7 +554,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(color: const Color(0x8C000000), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          Icon(icon, size: 17, color: Board.goldLight),
+          PixelIcon(icon, size: 17, color: Board.goldLight),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
         ]),
@@ -624,7 +624,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           ),
           for (final p in others)
             ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
+              leading: const PixelIcon(Icons.person_outline_rounded),
               title: Text(Blocklist.display(p.user, p.nickname)),
               onTap: () => Navigator.pop(ctx, p),
             ),
@@ -647,7 +647,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               child: IconButton(
                 tooltip: 'Tepki gönder',
                 onPressed: _reactionPicker,
-                icon: const Icon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
+                icon: const PixelIcon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
               ),
             ),
           Positioned(
@@ -664,7 +664,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               child: IconButton(
                 tooltip: 'Şikâyet et / engelle',
                 onPressed: _playerSafety,
-                icon: const Icon(Icons.flag_outlined, color: Board.mute, size: 22),
+                icon: const PixelIcon(Icons.flag_outlined, color: Board.mute, size: 22),
               ),
             ),
           Column(mainAxisSize: MainAxisSize.min, children: [

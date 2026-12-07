@@ -94,7 +94,7 @@ class _SheetRow extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
           child: Row(children: [
-            sprite != null ? Sprite(sprite!, size: 30, cells: 16) : Icon(icon, color: iconColor, size: 30),
+            sprite != null ? Sprite(sprite!, size: 30, cells: 16) : PixelIcon(icon, color: iconColor, size: 30),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -125,12 +125,12 @@ class ProfileScreen extends StatelessWidget {
           IconButton(
             tooltip: 'İstatistikler',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
-            icon: const Icon(Icons.bar_chart_rounded, color: EmuColors.gold),
+            icon: const PixelIcon(Icons.bar_chart_rounded, color: EmuColors.gold),
           ),
           IconButton(
             tooltip: 'Hakkında',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AboutScreen(catalog: catalog))),
-            icon: const Icon(Icons.info_outline_rounded, color: EmuColors.gold),
+            icon: const PixelIcon(Icons.info_outline_rounded, color: EmuColors.gold),
           ),
         ],
       ),
@@ -176,7 +176,7 @@ class ProfileScreen extends StatelessWidget {
                     child: const Padding(
                       padding: EdgeInsets.all(14),
                       child: Row(children: [
-                        Icon(Icons.workspace_premium_rounded, color: EmuColors.gold, size: 36),
+                        PixelIcon(Icons.workspace_premium_rounded, color: EmuColors.gold, size: 36),
                         SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -256,9 +256,9 @@ class _PackTabsState extends State<_PackTabs> {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       if (w.ownsPack(p))
-                        const Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF2FBF86))
+                        const PixelIcon(Icons.check_circle_rounded, size: 14, color: Color(0xFF2FBF86))
                       else
-                        Icon(p.pro ? Icons.workspace_premium_rounded : Icons.lock_rounded, size: 14, color: Color(p.color)),
+                        PixelIcon(p.pro ? Icons.workspace_premium_rounded : Icons.lock_rounded, size: 14, color: Color(p.color)),
                       const SizedBox(width: 4),
                       Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                     ]),
@@ -296,7 +296,7 @@ class _PackSection extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(color: const Color(0x332FBF86), borderRadius: BorderRadius.circular(12)),
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.check_circle_rounded, color: Color(0xFF2FBF86), size: 18),
+          PixelIcon(Icons.check_circle_rounded, color: Color(0xFF2FBF86), size: 18),
           SizedBox(width: 4),
           Text('SENİN', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2FBF86))),
         ]),
@@ -305,7 +305,7 @@ class _PackSection extends StatelessWidget {
       action = FilledButton.icon(
         style: FilledButton.styleFrom(backgroundColor: EmuColors.gold),
         onPressed: () => _comingSoon(context, 'EMU Pro'),
-        icon: const Icon(Icons.workspace_premium_rounded, size: 18),
+        icon: const PixelIcon(Icons.workspace_premium_rounded, size: 18),
         label: const Text('Pro ile aç'),
       );
     } else {
@@ -383,7 +383,7 @@ class _PackSection extends StatelessWidget {
                             child: CircleAvatar(
                               radius: 11,
                               backgroundColor: Color(0xCC000000),
-                              child: Icon(Icons.lock_rounded, size: 14, color: Colors.white),
+                              child: PixelIcon(Icons.lock_rounded, size: 14, color: Colors.white),
                             ),
                           ),
                       ]),
@@ -404,7 +404,7 @@ class _PackSection extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Row(children: [
-                    Icon(Icons.auto_awesome_rounded, size: 14, color: col),
+                    PixelIcon(Icons.auto_awesome_rounded, size: 14, color: col),
                     const SizedBox(width: 6),
                     Expanded(child: Text(p, style: const TextStyle(fontSize: 12.5, color: Color(0xCCF2F0F7)))),
                   ]),

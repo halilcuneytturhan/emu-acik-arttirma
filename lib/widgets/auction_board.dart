@@ -805,7 +805,7 @@ class TreasuryBox extends StatelessWidget {
           boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox(key: boxKey, width: 18, height: 18, child: const Icon(Icons.inventory_2_rounded, size: 18, color: Board.goldLight)),
+          SizedBox(key: boxKey, width: 18, height: 18, child: const PixelIcon(Icons.inventory_2_rounded, size: 18, color: Board.goldLight)),
           const SizedBox(width: 6),
           Text('HARCANAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1, color: Board.goldLight.withValues(alpha: 0.85))),
           const SizedBox(width: 6),

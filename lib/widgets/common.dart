@@ -434,7 +434,7 @@ class _RuleStep extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(color: EmuColors.gold.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
-            child: Icon(icon, size: 20, color: EmuColors.gold),
+            child: PixelIcon(icon, size: 20, color: EmuColors.gold),
           ),
           const SizedBox(width: 12),
           Expanded(

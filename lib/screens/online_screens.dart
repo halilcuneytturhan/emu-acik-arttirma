@@ -156,7 +156,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         text: InviteLinks.shareText(r['code'] as String),
                         subject: 'Emu Açık Artırma daveti',
                       )),
-                      icon: const Icon(Icons.ios_share_rounded, size: 18),
+                      icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
                       label: const Text('Arkadaşını davet et'),
                     ),
                     OutlinedButton.icon(
@@ -164,7 +164,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         Clipboard.setData(ClipboardData(text: r['code'] as String));
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Oda kodu kopyalandı')));
                       },
-                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      icon: const PixelIcon(Icons.copy_rounded, size: 18),
                       label: const Text('Kodu kopyala'),
                     ),
                   ]),
@@ -196,14 +196,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         '${players[i]['user'] == me ? ' (sen)' : ''}'),
                     subtitle: Text(players[i]['user'] == r['host'] ? 'Oda sahibi' : (players[i]['ready'] == true ? 'Hazır' : 'Bekliyor')),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(
+                      PixelIcon(
                         players[i]['user'] == r['host'] || players[i]['ready'] == true ? Icons.check_circle_rounded : Icons.hourglass_empty_rounded,
                         color: players[i]['user'] == r['host'] || players[i]['ready'] == true ? EmuColors.gold : EmuColors.grey,
                       ),
                       if (players[i]['user'] != me)
                         IconButton(
                           tooltip: 'Şikâyet et / engelle',
-                          icon: const Icon(Icons.flag_outlined, color: EmuColors.grey),
+                          icon: const PixelIcon(Icons.flag_outlined, color: EmuColors.grey),
                           onPressed: () => showPlayerActions(
                             context,
                             roomId: widget.roomId,
@@ -360,7 +360,7 @@ class _RoomHeader extends StatelessWidget {
               ),
               if (onEdit != null) ...[
                 const SizedBox(width: 8),
-                const Icon(Icons.edit_rounded, color: EmuColors.grey, size: 20),
+                const PixelIcon(Icons.edit_rounded, color: EmuColors.grey, size: 20),
               ],
             ]),
           ]),
@@ -474,7 +474,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
               padding: const EdgeInsets.all(24),
               child: _error != null
                   ? Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.timer_off_rounded, color: EmuColors.gold, size: 54),
+                      const PixelIcon(Icons.timer_off_rounded, color: EmuColors.gold, size: 54),
                       const SizedBox(height: 12),
                       Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
                       const SizedBox(height: 18),
@@ -502,7 +502,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                                       Blocklist.display((players[i] as Map)['user'] as String?, players[i]['nickname'] as String)
                                           .characters.first.toUpperCase(),
                                       style: TextStyle(color: EmuColors.onColor(EmuColors.players[i]), fontWeight: FontWeight.w900))
-                                  : const Icon(Icons.person_outline_rounded, color: Color(0x88FFFFFF)),
+                                  : const PixelIcon(Icons.person_outline_rounded, color: Color(0x88FFFFFF)),
                             ),
                           ),
                       ]),

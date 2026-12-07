@@ -95,7 +95,7 @@ class _PlusButtonState extends State<PlusButton> with TickerProviderStateMixin {
                           ),
                         ],
                       ),
-                      child: Icon(
+                      child: PixelIcon(
                         Icons.add_rounded,
                         size: s * 0.52,
                         color: widget.enabled ? EmuColors.onColor(c) : const Color(0x66FFFFFF),

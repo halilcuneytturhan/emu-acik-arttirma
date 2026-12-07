@@ -141,7 +141,7 @@ class _Header extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.tune_rounded, size: 17, color: EmuColors.bordoSheen),
+                      const PixelIcon(Icons.tune_rounded, size: 17, color: EmuColors.bordoSheen),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(g.summary,
@@ -303,7 +303,7 @@ class _FloatButton extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 9, 16, 9),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (sprite != null) Sprite(sprite!, size: 24, cells: 16, shadow: false) else Icon(icon, size: 22, color: EmuColors.gold),
+              if (sprite != null) Sprite(sprite!, size: 24, cells: 16, shadow: false) else PixelIcon(icon!, size: 22, color: EmuColors.gold),
               const SizedBox(width: 6),
               Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
             ]),
@@ -354,7 +354,7 @@ class _SearchOverlayState extends State<_SearchOverlay> {
                     textInputAction: TextInputAction.search,
                     decoration: const InputDecoration(
                       hintText: 'Kategori ara',
-                      prefixIcon: Icon(Icons.search_rounded, color: EmuColors.gold),
+                      prefixIcon: PixelIcon(Icons.search_rounded, color: EmuColors.gold),
                       isDense: true,
                     ),
                   ),

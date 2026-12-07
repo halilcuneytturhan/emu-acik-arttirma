@@ -346,7 +346,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       border: Border.all(color: const Color(0x66E6B53A), width: 1.2),
                     ),
                     child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.public_rounded, color: EmuColors.gold, size: 18),
+                      PixelIcon(Icons.public_rounded, color: EmuColors.gold, size: 18),
                       SizedBox(width: 8),
                       Text('Rastgele rakip bul',
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
@@ -392,7 +392,7 @@ class _SetupScreenState extends State<SetupScreen> {
             onChanged: (v) => g.myName = v,
             textInputAction: TextInputAction.done,
             decoration: const InputDecoration(
-                hintText: 'Adın (isteğe bağlı)', counterText: '', prefixIcon: Icon(Icons.person_outline_rounded)),
+                hintText: 'Adın (isteğe bağlı)', counterText: '', prefixIcon: PixelIcon(Icons.person_outline_rounded)),
           ),
         ]);
       case PlayType.sameDevice:
@@ -458,7 +458,7 @@ class _SetupScreenState extends State<SetupScreen> {
             maxLength: 16,
             onChanged: (v) => g.nickname = v.trim(),
             decoration: const InputDecoration(
-                hintText: 'Takma adın', counterText: '', prefixIcon: Icon(Icons.alternate_email_rounded)),
+                hintText: 'Takma adın', counterText: '', prefixIcon: PixelIcon(Icons.alternate_email_rounded)),
           ),
         ]);
     }
@@ -510,7 +510,7 @@ class _ResumeCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(children: [
-              const Icon(Icons.play_circle_fill_rounded, color: EmuColors.gold, size: 30),
+              const PixelIcon(Icons.play_circle_fill_rounded, color: EmuColors.gold, size: 30),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -523,7 +523,7 @@ class _ResumeCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Tamamen ayrıl',
                 onPressed: onSurrender,
-                icon: const Icon(Icons.flag_rounded, color: Colors.white, size: 24),
+                icon: const PixelIcon(Icons.flag_rounded, color: Colors.white, size: 24),
               ),
             ]),
           ),
@@ -640,7 +640,7 @@ class _CategoriesCard extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(children: [
-                const Icon(Icons.grid_view_rounded, color: EmuColors.gold, size: 22),
+                const PixelIcon(Icons.grid_view_rounded, color: EmuColors.gold, size: 22),
                 const SizedBox(width: 8),
                 Expanded(
                   child: FittedBox(
@@ -774,7 +774,7 @@ class _BigTile extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
-              child: Icon(icon, color: EmuColors.gold, size: 24),
+              child: PixelIcon(icon, color: EmuColors.gold, size: 22),
             ),
             const SizedBox(height: 8),
             FittedBox(
@@ -818,7 +818,7 @@ class _ModePill extends StatelessWidget {
               const Text('Mod: ', style: TextStyle(fontSize: 14, color: Color(0xCCF2F0F7), fontWeight: FontWeight.w600)),
               Text(mystery ? 'GİZEMLİ' : 'NORMAL', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
               const SizedBox(width: 10),
-              const Icon(Icons.swap_horiz_rounded, color: EmuColors.gold, size: 22),
+              const PixelIcon(Icons.swap_horiz_rounded, color: EmuColors.gold, size: 22),
             ]),
           ),
         ),
@@ -858,7 +858,7 @@ class _PlayButton extends StatelessWidget {
                 color: const Color(0xFF6B1424),
                 border: Border.all(color: Colors.white, width: 4),
               ),
-              child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 46),
+              child: const Center(child: Padding(padding: EdgeInsets.only(left: 5), child: Sprite('tri', size: 40, cells: 16))),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -890,7 +890,7 @@ class _LinkText extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: EmuColors.gold, size: 18),
+            PixelIcon(icon, color: EmuColors.gold, size: 18),
             const SizedBox(width: 6),
             Flexible(
               child: Text(text,
@@ -1000,12 +1000,7 @@ class _TopBar extends StatelessWidget {
                   child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 ),
               ),
-              Container(
-                width: 22,
-                height: 22,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2FBF86)),
-                child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
-              ),
+              const Padding(padding: EdgeInsets.only(right: 4), child: Sprite('plus', size: 20, cells: 16)),
             ]),
           ),
         ),

@@ -159,7 +159,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => showResultCard(context, s, v),
-                  icon: const Icon(Icons.ios_share_rounded, size: 18),
+                  icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
                   label: const Text('Sonucu paylaş'),
                 ),
                 const SizedBox(height: 16),
@@ -199,7 +199,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   child: const Text('Kategori değiştir')),
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                  onPressed: _home, icon: const Icon(Icons.home_rounded, size: 20), label: const Text('Anasayfa')),
+                  onPressed: _home, icon: const PixelIcon(Icons.home_rounded, size: 20), label: const Text('Anasayfa')),
             ],
           ),
         ),
@@ -241,7 +241,7 @@ class _ResultScreenState extends State<ResultScreen> {
     if (s is! OnlineSession) {
       return FilledButton.icon(
         onPressed: _playAgain,
-        icon: const Icon(Icons.replay_rounded, size: 20),
+        icon: const PixelIcon(Icons.replay_rounded, size: 20),
         label: const Text('Tekrar oyna'),
       );
     }
@@ -254,7 +254,7 @@ class _ResultScreenState extends State<ResultScreen> {
           nav.popUntil((r) => r.isFirst);
           quickMatch(nav.context, catalog);
         },
-        icon: const Icon(Icons.public_rounded, size: 20),
+        icon: const PixelIcon(Icons.public_rounded, size: 20),
         label: const Text('Yeni rakip bul'),
       );
     }
@@ -270,7 +270,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 : 'Tekrar oyna';
     return FilledButton.icon(
       onPressed: alone || _voted || _voteBusy ? null : _playAgain,
-      icon: Icon(_voted ? Icons.hourglass_top_rounded : Icons.replay_rounded, size: 20),
+      icon: PixelIcon(_voted ? Icons.hourglass_top_rounded : Icons.replay_rounded, size: 20),
       label: Text(label),
     );
   }
@@ -464,7 +464,7 @@ class _ResultScreenState extends State<ResultScreen> {
       );
 
   Widget _noteRow(IconData icon, Color color, String text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 18, color: color),
+        PixelIcon(icon, size: 18, color: color),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.3))),
       ]);

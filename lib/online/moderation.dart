@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/sprites.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
@@ -51,13 +52,13 @@ Future<void> showPlayerActions(
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         ),
         ListTile(
-          leading: const Icon(Icons.flag_outlined, color: Color(0xFFFF8A8A)),
+          leading: const PixelIcon(Icons.flag_outlined, color: Color(0xFFFF8A8A)),
           title: const Text('Şikâyet et'),
           subtitle: const Text('Uygunsuz takma ad veya davranışı bildir'),
           onTap: () => Navigator.pop(ctx, 'report'),
         ),
         ListTile(
-          leading: Icon(blocked ? Icons.lock_open_rounded : Icons.block_rounded, color: EmuColors.gold),
+          leading: PixelIcon(blocked ? Icons.lock_open_rounded : Icons.block_rounded, color: EmuColors.gold),
           title: Text(blocked ? 'Engeli kaldır' : 'Engelle'),
           subtitle: Text(blocked
               ? 'Takma adı yeniden görünür'
@@ -66,7 +67,7 @@ Future<void> showPlayerActions(
         ),
         if (canKick)
           ListTile(
-            leading: const Icon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
+            leading: const PixelIcon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
             title: const Text('Odadan çıkar'),
             subtitle: const Text('Bu odaya tekrar katılamaz'),
             onTap: () => Navigator.pop(ctx, 'kick'),
