@@ -1631,5 +1631,228 @@
   "file": "File:Morris-canoe-600.jpg"
  },
  "all_terrain.monster_truck": {},
- "all_terrain.pickup_cift_kabin": {}
+ "all_terrain.pickup_cift_kabin": {},
+ "island_bag.su_filtresi": {
+  "wiki": "tr:Su filtresi",
+  "file": "File:Usine_Bret_MG_1643.jpg"
+ },
+ "island_bag.cok_amacli_bicak": {
+  "wiki": "tr:Sustalı bıçak",
+  "file": "File:2014_Nóż_sprężynowy.jpg"
+ },
+ "island_bag.cakmaktasi": {
+  "wiki": "tr:Çakmak taşı",
+  "file": "File:Miorcani_flint.jpg"
+ },
+ "island_bag.cakmak": {
+  "wiki": "tr:Çakmak",
+  "file": "File:100_Yen_lighter.JPG"
+ },
+ "island_bag.balik_agi": {
+  "wiki": "tr:Balık ağı",
+  "file": "File:Heraklion_old_harbour_in_Crete,_Greece_002.jpg"
+ },
+ "island_bag.ip_30_m": {},
+ "island_bag.branda": {
+  "wiki": "tr:Kanvas",
+  "file": "File:Sjömanssäck_-_1991.jpg"
+ },
+ "island_bag.tencere": {
+  "wiki": "tr:Tencere",
+  "file": "File:Cazuela.JPG"
+ },
+ "island_bag.balta": {
+  "wiki": "tr:Balta",
+  "file": "File:Hachas_artesanales-vallgorguina-2013.JPG"
+ },
+ "island_bag.ilk_yardim_cantasi": {
+  "wiki": "tr:İlk yardım",
+  "file": "File:Checking_respiration2.jpg"
+ },
+ "island_bag.olta_takimi": {},
+ "island_bag.uyku_tulumu": {
+  "wiki": "tr:Uyku tulumu",
+  "file": "File:Mummy_bag.jpg"
+ },
+ "island_bag.pala": {},
+ "island_bag.gunes_enerjili_fener": {},
+ "island_bag.pusula_ve_harita": {
+  "wiki": "tr:Pusula",
+  "file": "File:Kompas_Sofia.JPG"
+ },
+ "island_bag.su_aritma_tableti_100_adet": {
+  "wiki": "tr:Su filtresi",
+  "file": "File:Usine_Bret_MG_1643.jpg"
+ },
+ "island_bag.sinyal_aynasi": {
+  "wiki": "tr:Elektrikli yan dikiz aynası",
+  "file": "File:Mirror_control.JPG"
+ },
+ "island_bag.kurek": {
+  "wiki": "tr:Kürek",
+  "file": "File:Three_shovels.JPG"
+ },
+ "island_bag.mizrak_ucu": {},
+ "island_bag.bocek_ilaci_ve_cibinlik": {
+  "wiki": "tr:Sıtmanın eradikasyonu",
+  "file": "File:Malaria-death-rates.png"
+ },
+ "island_bag.konserve_stoku_10_kutu": {
+  "wiki": "tr:Raf ömrü",
+  "file": "File:Expiration.jpg"
+ },
+ "island_bag.yagmurluk": {
+  "wiki": "tr:Yağmurluk",
+  "file": "File:David_Julian_Kirchner_(cropped).jpg"
+ },
+ "medieval_army.agir_zirhli_sovalye": {
+  "wiki": "tr:Şövalye",
+  "file": "File:Edmund_blair_leighton_accolade.jpg"
+ },
+ "medieval_army.atli_okcu": {
+  "wiki": "tr:Atlı okçuluk",
+  "file": "File:People_of_Tibet54.jpg"
+ },
+ "medieval_army.uzun_yayci": {
+  "wiki": "en:Şebinkarahisar District",
+  "file": "File:Giresun_location_Şebinkarahisar.png"
+ },
+ "medieval_army.arbaletci": {
+  "wiki": "tr:Crécy Muharebesi",
+  "file": "File:Battle_of_crecy_froissart.jpg"
+ },
+ "medieval_army.mizrakli_piyade": {
+  "wiki": "tr:Vistül Lejyonu",
+  "file": "File:Legia_Nadwiślańska.jpg"
+ },
+ "medieval_army.kalkanli_piyade": {
+  "wiki": "tr:L6 Wombat",
+  "file": "File:Wombat_Recoilless_Weapon.JPG"
+ },
+ "medieval_army.mancinik_ekibi": {
+  "wiki": "tr:Anadolu beylikleri",
+  "file": "File:W._&_A.K._Johnston._Asia_Minor._1911_A.jpg"
+ },
+ "medieval_army.kocbasi_ekibi": {},
+ "medieval_army.kusatma_kulesi": {
+  "wiki": "tr:Kuşatma kulesi",
+  "file": "File:Siege_of_Lisbon_by_Roque_Gameiro.jpg"
+ },
+ "medieval_army.yeniceri": {
+  "wiki": "tr:Yeniçeri",
+  "file": "File:Lambert_Wyts_-_Agha_of_the_Janissaries_and_a_Bölük_of_the_Janissaries.jpg"
+ },
+ "medieval_army.sipahi": {
+  "wiki": "en:Sipahi",
+  "file": "File:Secaatname_0179_(cropped).jpg"
+ },
+ "medieval_army.viking_savascisi": {},
+ "medieval_army.samuray": {
+  "wiki": "tr:Samuray",
+  "file": "File:Samurai_with_sword.jpg"
+ },
+ "medieval_army.muhendis": {
+  "wiki": "tr:Mühendis",
+  "file": "File:MarCO_CubeSat.jpg"
+ },
+ "medieval_army.hekim": {
+  "wiki": "tr:Doktor",
+  "file": "File:The_Doctor_-_Joseph_Tomanek,_after_Luke_Fildes.jpg"
+ },
+ "medieval_army.casus": {
+  "wiki": "tr:Casusluk",
+  "file": "File:L'espion_-_Alphonse_de_Neuville_-_1880.jpg"
+ },
+ "medieval_army.savas_fili": {},
+ "medieval_army.rum_atesi_ekibi": {},
+ "medieval_army.akinci": {
+  "wiki": "tr:Akıncı",
+  "file": "File:Sueleymanname_Akinci-Beys.png"
+ },
+ "medieval_army.okcu_kulesi_muhafizi": {},
+ "medieval_army.haberci_kus_ustasi": {
+  "wiki": "tr:Argonautika",
+  "file": "File:Lorenzo_Costa_001.jpg"
+ },
+ "medieval_army.agir_topcu_erken_barut": {
+  "wiki": "tr:Ağır silah",
+  "file": "File:155fire.jpg"
+ },
+ "city_building.hastane": {
+  "wiki": "tr:Hastane",
+  "file": "File:BaşakşehirCityHospital_(1).jpg"
+ },
+ "city_building.okul": {
+  "wiki": "tr:Okul",
+  "file": "File:Bayridgehighschool1920.jpg"
+ },
+ "city_building.universite": {
+  "wiki": "tr:Üniversite",
+  "file": "File:Laurentius_de_Voltolina_001.jpg"
+ },
+ "city_building.metro_hatti": {
+  "wiki": "tr:M1 (Kocaeli Metrosu)",
+  "file": "File:Gebze-Darıca_Metro_Hattı’nda_kullanılacak_aracın_maketi.jpg"
+ },
+ "city_building.buyuk_park": {
+  "wiki": "tr:Hyde Park",
+  "file": "File:Rotten_Row_by_James_Valentine_1894.jpg"
+ },
+ "city_building.su_aritma_tesisi": {
+  "wiki": "tr:İSKİ",
+  "file": "File:Aksaray_Kanalizasyon_idaresi.jpg"
+ },
+ "city_building.gunes_enerji_santrali": {
+  "wiki": "tr:Güneş enerji kulesi",
+  "file": "File:PS10_solar_power_tower_2.jpg"
+ },
+ "city_building.itfaiye_merkezi": {
+  "wiki": "tr:İtfaiye",
+  "file": "File:Itfaiye_yangın.jpg"
+ },
+ "city_building.teknoloji_parki": {
+  "wiki": "en:Ankara Music and Fine Arts University",
+  "file": "File:İpek_Üniversitesi_01.jpg"
+ },
+ "city_building.liman": {
+  "wiki": "tr:Liman",
+  "file": "File:Ambarlı_Limanı.JPG"
+ },
+ "city_building.havalimani": {
+  "wiki": "tr:Havaalanı",
+  "file": "File:Airport_infrastructure.png"
+ },
+ "city_building.kutuphane": {
+  "wiki": "tr:Kütüphane",
+  "file": "File:LIS_SidebarPicture.png"
+ },
+ "city_building.stadyum": {
+  "wiki": "en:Samsun 19 May Stadium",
+  "file": "File:Samsun_19_Mayıs_Stadyumu_(cropped).jpg"
+ },
+ "city_building.toplanma_alanlari_ve_siginak": {
+  "wiki": "tr:Platycnemis pennipes",
+  "file": "File:White-legged_damselfly_(Platycnemis_pennipes)_male.jpg"
+ },
+ "city_building.halk_pazari": {
+  "wiki": "tr:Malgaca Pazarı",
+  "file": "File:Malgaca_Pazarı.png"
+ },
+ "city_building.bisiklet_yolu_agi": {
+  "wiki": "tr:Bisiklet yolu",
+  "file": "File:Ciclovia_Adriatica_ad_Alba_Adriatica_(Teramo).JPG"
+ },
+ "city_building.geri_donusum_tesisi": {
+  "wiki": "tr:Geri dönüşüm",
+  "file": "File:Air_pollution3.jpg"
+ },
+ "city_building.muze": {
+  "wiki": "tr:Müze",
+  "file": "File:World_museums.png"
+ },
+ "city_building.sanayi_bolgesi": {},
+ "city_building.polis_merkezi": {
+  "wiki": "tr:Polis karakolu",
+  "file": "File:9ª_Delegacia_do_Rio.jpg"
+ }
 }
