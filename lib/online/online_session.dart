@@ -32,6 +32,7 @@ class OnlineSession extends AuctionSession {
   Timer? _poll;
   Timer? _beat;
   List<int>? _myLineup; // gönderilen ama sunucudan henüz dönmemiş diziliş
+  String? _myFormation; // gönderilen ama henüz dönmemiş halısaha dizilişi
   bool _left = false;
   bool _connected = false;
   bool _sending = false;
@@ -273,6 +274,31 @@ class OnlineSession extends AuctionSession {
   bool canArrange(int seat) => loaded && !finished && seat == mySeat;
 
   @override
+  Formation formation(int seat) {
+    if (_s == null || seat >= _players.length) return Formation.diamond;
+    final mine = seat == mySeat && _myFormation != null && !finished;
+    return Formation.byId(mine ? _myFormation : _players[seat]['formation'] as String?);
+  }
+
+  @override
+  bool canSetFormation(int seat) => canArrange(seat);
+
+  @override
+  Future<void> setFormation(int seat, Formation f) async {
+    if (!canSetFormation(seat)) return;
+    _myFormation = f.id;
+    _myLineup = null; // yeni dizilişte oyuncular kendiliğinden yerleşir
+    notifyListeners();
+    try {
+      await _b.rpc('set_formation', {'p_match': matchId, 'p_formation': f.id});
+    } catch (e) {
+      _myFormation = null;
+      _error = friendlyError(e);
+      notifyListeners();
+    }
+  }
+
+  @override
   Future<void> setLineup(int seat, List<int> lineup) async {
     if (!canArrange(seat)) return;
     _myLineup = lineup;
@@ -412,6 +438,7 @@ class OnlineSession extends AuctionSession {
   void useLocalEvaluation() {
     // Maç bitince herkes sunucudaki dizilişlerle aynı sonucu hesaplar.
     _myLineup = null;
+    _myFormation = null;
     _verdict = const LocalEvaluator()
         .evaluate(category, [for (var i = 0; i < seats.length; i++) picks(i)], lineups: allLineups, formations: allFormations);
     _judgeState = JudgeState.done;
