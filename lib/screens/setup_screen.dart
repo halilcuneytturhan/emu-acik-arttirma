@@ -133,144 +133,174 @@ class _SetupScreenState extends State<SetupScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Hemen oyna: rastgele bir kategoriyle, seçili rakiplerle maç hemen başlar.
+  Future<void> _quickPlay() async {
+    if (g.type == PlayType.online) g.type = PlayType.bots;
+    final cats = widget.catalog.categories;
+    final c = cats[DateTime.now().microsecond % cats.length];
+    await _pick(c);
+  }
+
+  /// Oda kur / Kodla katıl / Rakipler: ilgili ayarlar alttan açılan pencerede.
+  Future<void> _sheet({required String title, required Widget Function() body, String? action, VoidCallback? onAction}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: EmuColors.panel,
+        showDragHandle: true,
+        builder: (ctx) => Padding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
+          child: ListenableBuilder(
+            listenable: g,
+            builder: (_, _) => SingleChildScrollView(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 16),
+                body(),
+                if (action != null) ...[
+                  const SizedBox(height: 18),
+                  FilledButton(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      onAction?.call();
+                    },
+                    child: Text(action),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  void _createRoom() {
+    g.type = PlayType.online;
+    g.onlineAction = OnlineAction.create;
+    _sheet(title: 'Oda kur', body: _players, action: 'Kategori seç', onAction: _continue);
+  }
+
+  void _joinWithCode() {
+    g.type = PlayType.online;
+    g.onlineAction = OnlineAction.join;
+    _sheet(title: 'Kodla katıl', body: _players, action: 'Odaya katıl', onAction: _continue);
+  }
+
+  void _opponents() {
+    if (g.type == PlayType.online) g.type = PlayType.bots;
+    _sheet(
+      title: 'Rakipler',
+      body: () => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ChoiceTile(
+          icon: 'robot',
+          title: 'Botlara karşı',
+          subtitle: 'Tek başına, bilgisayar rakiplerle.',
+          selected: g.type == PlayType.bots,
+          onTap: () => g.type = PlayType.bots,
+        ),
+        const SizedBox(height: 8),
+        ChoiceTile(
+          icon: 'people',
+          title: 'Aynı telefonda',
+          subtitle: 'Telefonu sırayla elden ele verin.',
+          selected: g.type == PlayType.sameDevice,
+          onTap: () => g.type = PlayType.sameDevice,
+        ),
+        const SizedBox(height: 18),
+        _players(),
+      ]),
+      action: 'Tamam',
+    );
+  }
+
+  String get _opponentLabel => g.type == PlayType.sameDevice
+      ? '${g.humans} kişi · aynı telefon'
+      : '${g.bots} bot · ${g.level.label}';
+
   @override
   Widget build(BuildContext context) {
     final saved = LocalSession.savedTitle(widget.catalog);
-    final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: _theme.bottom,
+      bottomNavigationBar: _BottomBar(
+        onStats: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
+        onRules: _rules,
+        onCategories: _openCategories,
+        onAbout: () =>
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => AboutScreen(catalog: widget.catalog))),
+      ),
       body: TexturedSurface(
         theme: _theme,
         child: SafeArea(
           bottom: false,
-          child: Column(children: [
-            Expanded(
-              child: ListView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                children: [
-                  Row(children: [
-                    const EmuLogo(size: 52),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Nasıl oynanır?',
-                      onPressed: _rules,
-                      icon: const Sprite('mystery', size: 26, cells: 18),
-                    ),
-                    IconButton(
-                      tooltip: 'İstatistikler',
-                      onPressed: () =>
-                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
-                      icon: const Icon(Icons.bar_chart_rounded, color: EmuColors.gold, size: 28),
-                    ),
-                    IconButton(
-                      tooltip: 'Hakkında',
-                      onPressed: () => Navigator.of(context)
-                          .push(MaterialPageRoute(builder: (_) => AboutScreen(catalog: widget.catalog))),
-                      icon: const Icon(Icons.info_outline_rounded, color: EmuColors.gold, size: 28),
-                    ),
-                  ]),
-                  const SizedBox(height: 14),
-                  _CategoriesCard(
-                    catalog: widget.catalog,
-                    onOpenAll: _openCategories,
-                    onPick: _pick,
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            children: [
+              Row(children: [
+                const EmuLogo(size: 46),
+                const Spacer(),
+                _RoundIcon(icon: Icons.tune_rounded, tooltip: 'Rakipler', onTap: _opponents),
+              ]),
+              const SizedBox(height: 12),
+              if (saved != null) ...[
+                _ResumeCard(
+                  title: saved,
+                  onTap: () async {
+                    await resumeSaved(context, widget.catalog);
+                    if (mounted) setState(() {});
+                  },
+                  onSurrender: () async {
+                    LocalSession.clearSaved();
+                    setState(() {});
+                    await showWhiteFlag(context);
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+              _CategoriesCard(catalog: widget.catalog, onOpenAll: _openCategories, onPick: _pick),
+              const SizedBox(height: 18),
+              Row(children: [
+                Expanded(
+                  child: _BigTile(
+                    icon: Icons.add_rounded,
+                    title: 'ODA KUR',
+                    subtitle: 'Arkadaşlarını davet et',
+                    top: const Color(0xFFB8344B),
+                    bottom: const Color(0xFF7A1628),
+                    edge: const Color(0xFF4A0B17),
+                    onTap: _createRoom,
                   ),
-                  const SizedBox(height: 22),
-                  const Text('Nasıl oynayalım?',
-                      style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)),
-                  const SizedBox(height: 6),
-                  const Text('Rakiplerini seç, kategoriyi sonra belirle.',
-                      style: TextStyle(color: Color(0xCCF2F0F7), fontSize: 15)),
-                  if (saved != null) ...[
-                    const SizedBox(height: 16),
-                    _ResumeCard(
-                      title: saved,
-                      onTap: () async {
-                        await resumeSaved(context, widget.catalog);
-                        if (mounted) setState(() {});
-                      },
-                      onSurrender: () async {
-                        LocalSession.clearSaved();
-                        setState(() {});
-                        await showWhiteFlag(context);
-                      },
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  const SectionLabel('Oynama şekli'),
-                  ChoiceTile(
-                    icon: 'robot',
-                    title: 'Botlara karşı',
-                    subtitle: 'Tek başına, bilgisayar rakiplerle.',
-                    selected: g.type == PlayType.bots,
-                    onTap: () => g.type = PlayType.bots,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _BigTile(
+                    icon: Icons.tag_rounded,
+                    title: 'KODLA KATIL',
+                    subtitle: 'Arkadaşının odasına gir',
+                    top: const Color(0xFF3A3742),
+                    bottom: const Color(0xFF26242D),
+                    edge: const Color(0xFF121116),
+                    onTap: _joinWithCode,
                   ),
-                  const SizedBox(height: 8),
-                  ChoiceTile(
-                    icon: 'people',
-                    title: 'Aynı telefonda',
-                    subtitle: 'Telefonu sırayla elden ele verin.',
-                    selected: g.type == PlayType.sameDevice,
-                    onTap: () => g.type = PlayType.sameDevice,
-                  ),
-                  const SizedBox(height: 8),
-                  ChoiceTile(
-                    icon: 'globe',
-                    title: 'Online',
-                    subtitle: 'Oda kur ya da arkadaşının odasına katıl.',
-                    selected: g.type == PlayType.online,
-                    onTap: () => g.type = PlayType.online,
-                  ),
-                  const SizedBox(height: 26),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    child: KeyedSubtree(key: ValueKey('${g.type}-${g.onlineAction}'), child: _players()),
-                  ),
-                  if (!_joining) ...[
-                    const SizedBox(height: 26),
-                    const SectionLabel('Açık artırma modu'),
-                    Row(children: [
-                      Expanded(child: _ModeCard(
-                        icon: 'eye',
-                        title: 'Normal',
-                        text: 'Seçeneği gör, teklif ver.',
-                        selected: !g.mystery,
-                        onTap: () => g.mystery = false,
-                      )),
-                      const SizedBox(width: 10),
-                      Expanded(child: _ModeCard(
-                        icon: 'mystery',
-                        title: 'Gizemli',
-                        text: 'İpucunu gör, sürprize teklif ver.',
-                        selected: g.mystery,
-                        onTap: () => g.mystery = true,
-                      )),
-                    ]),
-                  ],
-                ],
-              ),
-            ),
-            Container(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + bottom),
-              decoration: BoxDecoration(
-                color: _theme.bottom.withValues(alpha: 0.92),
-                border: const Border(top: BorderSide(color: Color(0x1FFFFFFF))),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(_joining ? 'Oda ayarları sunucudan gelir' : g.summary,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Color(0xCCF2F0F7), fontSize: 13)),
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: _busy ? null : _continue,
-                  iconAlignment: IconAlignment.end,
-                  icon: Icon(_joining ? Icons.login_rounded : Icons.arrow_forward_rounded, size: 20),
-                  label: Text(_joining ? 'Odaya katıl' : 'Kategorilere geç'),
                 ),
               ]),
-            ),
-          ]),
+              const SizedBox(height: 14),
+              Center(
+                child: _ModePill(mystery: g.mystery, onTap: () => g.mystery = !g.mystery),
+              ),
+              const SizedBox(height: 14),
+              _PlayButton(busy: _busy, subtitle: 'Rakipler: $_opponentLabel', onTap: _quickPlay),
+              const SizedBox(height: 14),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seçerek oyna', onTap: _openCategories),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Text('•', style: TextStyle(color: Color(0x88FFFFFF))),
+                ),
+                _LinkText(icon: Icons.help_outline_rounded, text: 'Nasıl oynanır?', onTap: _rules),
+              ]),
+            ],
+          ),
         ),
       ),
     );
@@ -492,16 +522,44 @@ class _CategoriesCard extends StatelessWidget {
   final VoidCallback onOpenAll;
   final ValueChanged<Category> onPick;
 
+  Widget _tile(int i, List<Category> picks, int rest) => i < picks.length && i < 7
+      ? CategoryCover(
+          category: picks[i],
+          theme: GroupTheme.of(catalog.groupOf(picks[i].group)?.palette ?? 'bordo'),
+          titleSize: 11,
+          onTap: () => onPick(picks[i]),
+        )
+      : GestureDetector(
+          onTap: onOpenAll,
+          child: Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: const Color(0x26FFFFFF),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0x1FFFFFFF)),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('+$rest', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+                const SizedBox(height: 2),
+                const Text('HEPSİ', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1)),
+              ]),
+            ),
+          ),
+        );
+
   @override
   Widget build(BuildContext context) {
     final picks = <Category>[];
     for (final gr in catalog.groupInfo) {
       for (final c in catalog.featured(gr)) {
-        if (picks.length < 3 && !picks.contains(c)) picks.add(c);
+        if (picks.length < 7 && !picks.contains(c)) picks.add(c);
       }
     }
     for (final c in catalog.categories) {
-      if (picks.length < 3 && !picks.contains(c)) picks.add(c);
+      if (picks.length < 7 && !picks.contains(c)) picks.add(c);
     }
     final rest = catalog.categories.length - picks.length;
     return Container(
@@ -537,42 +595,293 @@ class _CategoriesCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        Row(children: [
-          for (var i = 0; i < 4; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: AspectRatio(
-                aspectRatio: 0.8,
-                child: i < picks.length
-                    ? CategoryCover(
-                        category: picks[i],
-                        theme: GroupTheme.of(catalog.groupOf(picks[i].group)?.palette ?? 'bordo'),
-                        titleSize: 11,
-                        onTap: () => onPick(picks[i]),
-                      )
-                    : GestureDetector(
-                        onTap: onOpenAll,
-                        child: Container(
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: const Color(0x26FFFFFF),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0x1FFFFFFF)),
-                          ),
-                          padding: const EdgeInsets.all(4),
-                          child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            Text('+$rest',
-                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: EmuColors.gold)),
-                            const SizedBox(height: 2),
-                            const Text('HEPSİ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1)),
-                          ])),
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        ]),
+        for (var row = 0; row < 2; row++) ...[
+          if (row > 0) const SizedBox(height: 10),
+          Row(children: [
+            for (var col = 0; col < 4; col++) ...[
+              if (col > 0) const SizedBox(width: 8),
+              Expanded(child: AspectRatio(aspectRatio: 0.78, child: _tile(row * 4 + col, picks, rest))),
+            ],
+          ]),
+        ],
       ]),
     );
   }
+}
+
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({required this.icon, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0x33000000),
+              border: Border.all(color: const Color(0x33FFFFFF)),
+            ),
+            child: Icon(icon, color: EmuColors.gold, size: 24),
+          ),
+        ),
+      );
+}
+
+/// Üstten açık, alttan koyu kenarlı "basılabilir" oyun düğmesi.
+class _Pressable extends StatefulWidget {
+  const _Pressable({required this.child, required this.edge, required this.radius, this.onTap, this.depth = 5});
+  final Widget child;
+  final Color edge;
+  final double radius;
+  final double depth;
+  final VoidCallback? onTap;
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _down ? 1.0 : widget.depth;
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 70),
+        margin: EdgeInsets.only(top: widget.depth - d),
+        decoration: BoxDecoration(
+          color: widget.edge,
+          borderRadius: BorderRadius.circular(widget.radius),
+          boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 6))],
+        ),
+        padding: EdgeInsets.only(bottom: d),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+class _BigTile extends StatelessWidget {
+  const _BigTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.top,
+    required this.bottom,
+    required this.edge,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color top, bottom, edge;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _Pressable(
+        edge: edge,
+        radius: 20,
+        onTap: onTap,
+        child: Container(
+          height: 116,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]),
+            border: Border.all(color: const Color(0x33FFFFFF)),
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
+              child: Icon(icon, color: EmuColors.gold, size: 24),
+            ),
+            const SizedBox(height: 8),
+            FittedBox(
+              child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              child: Text(subtitle, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xCCF2F0F7))),
+            ),
+          ]),
+        ),
+      );
+}
+
+class _ModePill extends StatelessWidget {
+  const _ModePill({required this.mystery, required this.onTap});
+  final bool mystery;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Modu değiştir',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+            decoration: BoxDecoration(
+              color: const Color(0x55000000),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
+                child: Center(child: Sprite(mystery ? 'mystery' : 'eye', size: 22, cells: 16, shadow: false)),
+              ),
+              const SizedBox(width: 10),
+              const Text('Mod: ', style: TextStyle(fontSize: 14, color: Color(0xCCF2F0F7), fontWeight: FontWeight.w600)),
+              Text(mystery ? 'GİZEMLİ' : 'NORMAL', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+              const SizedBox(width: 10),
+              const Icon(Icons.swap_horiz_rounded, color: EmuColors.gold, size: 22),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _PlayButton extends StatelessWidget {
+  const _PlayButton({required this.busy, required this.subtitle, required this.onTap});
+  final bool busy;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _Pressable(
+        edge: const Color(0xFF8A6210),
+        radius: 26,
+        depth: 7,
+        onTap: busy ? null : onTap,
+        child: Container(
+          height: 104,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFFFDA6B), Color(0xFFE6B53A)],
+            ),
+            border: Border.all(color: const Color(0x88FFF4C8), width: 1.4),
+          ),
+          child: Row(children: [
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF6B1424),
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 46),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                const FittedBox(
+                  child: Text('HEMEN OYNA',
+                      style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Color(0xFF3A0710), height: 1)),
+                ),
+                const SizedBox(height: 4),
+                FittedBox(
+                  child: Text(subtitle,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF5A300F))),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+      );
+}
+
+class _LinkText extends StatelessWidget {
+  const _LinkText({required this.icon, required this.text, required this.onTap});
+  final IconData icon;
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Flexible(
+        child: GestureDetector(
+          onTap: onTap,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: EmuColors.gold, size: 18),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// Alt menü: ortadaki "Oyna" bu ekran.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onAbout});
+  final VoidCallback onStats, onRules, onCategories, onAbout;
+
+  Widget _item(IconData icon, String label, VoidCallback? onTap, {bool active = false}) => Expanded(
+        child: InkWell(
+          onTap: onTap,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            active
+                ? Container(
+                    width: 52,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: EmuColors.gold,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: const [BoxShadow(color: Color(0xFF8A6210), offset: Offset(0, 3))],
+                    ),
+                    child: Icon(icon, color: const Color(0xFF3A0710), size: 30),
+                  )
+                : Icon(icon, color: const Color(0x99F2F0F7), size: 26),
+            const SizedBox(height: 4),
+            Text(label,
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: active ? FontWeight.w900 : FontWeight.w600,
+                    color: active ? Colors.white : const Color(0x99F2F0F7))),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.fromLTRB(4, 10, 4, 8 + MediaQuery.paddingOf(context).bottom),
+        decoration: const BoxDecoration(
+          color: Color(0xFF1A0408),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          _item(Icons.bar_chart_rounded, 'İstatistik', onStats),
+          _item(Icons.menu_book_rounded, 'Kurallar', onRules),
+          _item(Icons.play_arrow_rounded, 'Oyna', null, active: true),
+          _item(Icons.grid_view_rounded, 'Kategoriler', onCategories),
+          _item(Icons.info_outline_rounded, 'Hakkında', onAbout),
+        ]),
+      );
 }
