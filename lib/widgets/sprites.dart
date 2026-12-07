@@ -838,7 +838,6 @@ class PixelText extends StatelessWidget {
   final List<Color> outline;
 
   static const _k = 4; // bitmap pikseli başına hücre
-  static const _rows = 10; // 8 satır + 1 kenar boşluğu üst/alt
 
   static const _glyphs = <String, List<String>>{
     '1': ['..##..', '.###..', '####..', '..##..', '..##..', '..##..', '######', '......'],
@@ -870,15 +869,19 @@ class PixelText extends StatelessWidget {
       }
       col += w + 1;
     }
-    return out..add(Offset(col.toDouble(), -99)); // son eleman: toplam genişlik
+    // Boş satır/sütunları kırp: yazı görüntünün tam ortasında dursun.
+    final minX = out.map((o) => o.dx).reduce(math.min), minY = out.map((o) => o.dy).reduce(math.min);
+    final maxX = out.map((o) => o.dx).reduce(math.max), maxY = out.map((o) => o.dy).reduce(math.max);
+    final moved = [for (final o in out) Offset(o.dx - minX + 1, o.dy - minY + 1)];
+    return moved..add(Offset(maxX - minX + 3, maxY - minY + 3)); // son eleman: genişlik, yükseklik
   }
 
   static final Map<String, ui.Image> _imgs = {};
 
   static ui.Image _raster(String text, List<Color> ramp, List<Color> outline) {
     final all = _cells(text);
-    final cols = all.removeLast().dx.toInt();
-    final w = cols * _k, h = _rows * _k;
+    final dim = all.removeLast();
+    final w = dim.dx.toInt() * _k, h = dim.dy.toInt() * _k;
     // Bitmap birimlerinde, birleşik kare piksellerin işaretli uzaklığı.
     double sdf(double u, double v, double grow) {
       var d = 1e9;

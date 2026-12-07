@@ -874,11 +874,11 @@ class StartCountdown extends StatelessWidget {
                   dimension: 170,
                   child: Stack(alignment: Alignment.center, children: [
                     const EmuCoin(color: Board.gold, size: 170, label: false, glyph: false),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
+                    // Paranın yüzü 170'lik karenin tam ortasında; yazı da oraya.
+                    Center(
                       child: value > 0
-                          ? PixelText('$value', height: 128, ramp: rampCream)
-                          : const SizedBox(width: 142, child: FittedBox(child: PixelText('BAŞLA!', height: 64, ramp: rampCream))),
+                          ? PixelText('$value', height: 80, ramp: rampCream)
+                          : const SizedBox(width: 112, child: FittedBox(child: PixelText('BAŞLA!', height: 40, ramp: rampCream))),
                     ),
                   ]),
                 ),
