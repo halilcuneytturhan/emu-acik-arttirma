@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../app/game_setup.dart';
 import '../app/theme.dart';
+import '../creator/creator_layout.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
@@ -335,6 +336,8 @@ class _SetupScreenState extends State<SetupScreen> {
                     _ModePill(mystery: g.mystery, onTap: () => g.mystery = !g.mystery),
                     const SizedBox(width: 8),
                     _PalettePill(onTap: () => showPaletteSheet(context)),
+                    const SizedBox(width: 8),
+                    _CreatorPill(onTap: () => CreatorMode.instance.on = true),
                   ]),
                 ),
               ),
@@ -802,6 +805,34 @@ class _BigTile extends StatelessWidget {
                       color: EmuColors.onColor(top).withValues(alpha: 0.8))),
             ),
           ]),
+        ),
+      );
+}
+
+/// Çekim modu: arkada ön kamera, önde küçük oyun (TikTok videoları için).
+class _CreatorPill extends StatelessWidget {
+  const _CreatorPill({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Çekim modu',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: const Color(0x55000000),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
+            ),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.videocam_rounded, size: 18),
+              SizedBox(width: 6),
+              Text('Çekim', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+            ]),
+          ),
         ),
       );
 }

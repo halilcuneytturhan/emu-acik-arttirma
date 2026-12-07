@@ -76,5 +76,7 @@
 	</array>
 	<key>UIRequiresFullScreen</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Çekim modunda oyunun arkasında seni göstermek için ön kamera kullanılır.</string>
 </dict>
 </plist>

@@ -6,6 +6,7 @@ import '../legal/legal_screens.dart';
 import '../screens/setup_screen.dart';
 import '../screens/intro_screen.dart';
 import 'theme.dart';
+import '../creator/creator_layout.dart';
 
 class EmuApp extends StatelessWidget {
   const EmuApp({super.key, this.skipIntro = false, this.catalog});
@@ -21,6 +22,7 @@ class EmuApp extends StatelessWidget {
           child: MaterialApp(
         title: 'Emu Açık Artırma',
         debugShowCheckedModeBanner: false,
+        builder: (context, child) => CreatorLayout(child: child ?? const SizedBox()),
         theme: buildTheme(),
         locale: const Locale('tr', 'TR'),
         supportedLocales: const [Locale('tr', 'TR')],

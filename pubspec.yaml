@@ -42,6 +42,7 @@ dependencies:
   crypto: ^3.0.8
   audioplayers: ^6.8.1
   share_plus: ^13.3.1
+  camera: ^0.12.2
   app_links: ^7.2.2
   in_app_purchase: ^3.3.1
 

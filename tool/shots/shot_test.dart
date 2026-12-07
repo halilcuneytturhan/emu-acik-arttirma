@@ -9,6 +9,7 @@ import 'package:emu_acik_artirma/app/theme.dart';
 import 'package:emu_acik_artirma/core/catalog.dart';
 import 'package:emu_acik_artirma/game/local_session.dart';
 import 'package:emu_acik_artirma/screens/auction_screen.dart';
+import 'package:emu_acik_artirma/creator/creator_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,12 +28,16 @@ Future<void> _fonts() async {
   await l.load();
 }
 
+const _creator = bool.fromEnvironment('CREATOR');
+
 void main() {
   testWidgets('shot $_cat', (t) async {
     await t.runAsync(_fonts);
     SharedPreferences.setMockInitialValues({});
     await AppSettings.init();
     Sfx.disabled = true;
+    CreatorMode.useCamera = false;
+    CreatorMode.instance.on = _creator;
     final catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
     final cat = catalog.category(_cat)!;
     final s0 = LocalSession.start(
@@ -61,6 +66,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      builder: _creator ? (c, ch) => CreatorLayout(child: ch!) : null,
       theme: buildTheme().copyWith(textTheme: buildTheme().textTheme.apply(fontFamily: 'Inter')),
       home: AuctionScreen(session: s, isLocal: true),
     ));
@@ -79,7 +85,7 @@ void main() {
     if (s.needsHandoff) s.confirmHandoff();
     await t.pump(const Duration(milliseconds: 400));
     await t.pump(const Duration(milliseconds: 400));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$_cat.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(_creator ? 'out/${_cat}_cekim.png' : 'out/$_cat.png'));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
     s0.dispose();
