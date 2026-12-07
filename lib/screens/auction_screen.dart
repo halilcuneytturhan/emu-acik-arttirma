@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/currency.dart';
+
 import '../app/fonts.dart';
 import '../app/sfx.dart';
 import '../app/theme.dart';
@@ -694,7 +696,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   }
 
   Widget _header() => SizedBox(
-        height: 52,
+        height: 56,
         width: double.infinity,
         child: Stack(alignment: Alignment.center, children: [
           if (s is OnlineSession)
@@ -729,6 +731,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             const SizedBox(height: 3),
             Text('TUR ${(s.lotIndex + 1).clamp(1, max(1, s.totalLots))} / ${s.totalLots}${s.mystery ? ' · GİZEMLİ' : ''}',
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1, color: Board.mute)),
+            if (Currency.instance.matchOwner case final o?)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text('Para: $o · ${Currency.instance.name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Board.gold)),
+              ),
           ]),
         ]),
       );

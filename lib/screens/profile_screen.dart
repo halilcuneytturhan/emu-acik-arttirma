@@ -9,6 +9,7 @@ import '../legal/legal_screens.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/emu_coin.dart';
 import '../core/currency.dart';
+import '../core/history.dart';
 import '../core/store.dart';
 import 'pro_screen.dart';
 import 'stats_screen.dart';
@@ -198,6 +199,10 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 const _MyCharacters(),
                 const SizedBox(height: 24),
+                const _SectionTitle('RÜTBEN', 'Kazandıkça yüksel; maçta en yüksek rütbelinin parası kullanılır.'),
+                const SizedBox(height: 10),
+                const _RankCard(),
+                const SizedBox(height: 24),
                 const _SectionTitle('PARA BİRİMİN', 'Maçta paranın nasıl görüneceğini seç.'),
                 const SizedBox(height: 10),
                 const _CurrencyPicker(),
@@ -300,6 +305,22 @@ class _ProBanner extends StatelessWidget {
 class _CurrencyPicker extends StatelessWidget {
   const _CurrencyPicker();
 
+  static const _kinds = [CurrencyKind.emu, CurrencyKind.tl, CurrencyKind.usd, CurrencyKind.eur, CurrencyKind.custom];
+
+  static CurrencyStyle _styleFor(CurrencyKind k) {
+    final cur = Currency.instance;
+    return switch (k) {
+      CurrencyKind.custom => CurrencyStyle(k,
+          name: cur.customName.isEmpty ? 'Senin' : cur.customName,
+          symbol: cur.customSymbol.isEmpty ? '?' : cur.customSymbol,
+          color: cur.customColor,
+          note: cur.customNote),
+      CurrencyKind.tl => CurrencyStyle(k, note: cur.tlNote),
+      CurrencyKind.usd || CurrencyKind.eur => CurrencyStyle(k, note: true),
+      CurrencyKind.emu => const CurrencyStyle(CurrencyKind.emu),
+    };
+  }
+
   Future<void> _editCustom(BuildContext context) async {
     final cur = Currency.instance;
     final name = TextEditingController(text: cur.customName);
@@ -310,92 +331,86 @@ class _CurrencyPicker extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1A1216),
+      backgroundColor: const Color(0xFF15100F),
       showDragHandle: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
+      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+        final style = CurrencyStyle(CurrencyKind.custom,
+            name: name.text, symbol: sym.text.trim().isEmpty ? '?' : sym.text.trim().toUpperCase(), color: color, note: note);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(22, 0, 22, 22 + MediaQuery.viewInsetsOf(ctx).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Sprite('coin', size: 28, cells: 16, shadow: false),
-              SizedBox(width: 8),
-              Text('KENDİ PARAN', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold)),
-            ]),
-            const SizedBox(height: 4),
-            const Text('Maçta yalnızca sen görürsün.', textAlign: TextAlign.center, style: TextStyle(color: Color(0x99FFFFFF))),
-            const SizedBox(height: 14),
-            Center(
-              child: SizedBox(
-                width: 120,
-                height: 132,
-                child: CustomPaint(painter: _PreviewCoin(sym.text.trim().toUpperCase(), color, note)),
-              ),
-            ),
-            const SizedBox(height: 10),
+            const Text('KENDİ PARAN',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold)),
+            const SizedBox(height: 18),
             Container(
-              height: 44,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(14)),
-              child: Row(children: [
-                for (final n in [false, true])
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => set(() => note = n),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: note == n ? EmuColors.gold : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(n ? 'Kağıt para' : 'Madeni para',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w900, color: note == n ? EmuColors.bordoDark : Colors.white)),
+              height: 150,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: RadialGradient(colors: [Color(color).withValues(alpha: 0.22), const Color(0x00000000)], radius: 0.8),
+              ),
+              child: Center(child: SizedBox(width: 118, height: 130, child: CustomPaint(painter: _PreviewCoin(style)))),
+            ),
+            const SizedBox(height: 16),
+            _Segment(
+              labels: const ['Madeni', 'Kağıt'],
+              index: note ? 1 : 0,
+              onChanged: (i) => set(() => note = i == 1),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 34,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final c in Currency.palette)
+                  GestureDetector(
+                    onTap: () => set(() => color = c),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      margin: const EdgeInsets.only(right: 10),
+                      width: 34,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(c),
+                        border: Border.all(color: color == c ? Colors.white : Colors.transparent, width: 2.5),
                       ),
                     ),
                   ),
               ]),
             ),
-            const SizedBox(height: 10),
-            Wrap(alignment: WrapAlignment.center, runSpacing: 8, children: [
-              for (final c in Currency.palette)
-                GestureDetector(
-                  onTap: () => set(() => color = c),
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(c),
-                      border: Border.all(color: color == c ? Colors.white : const Color(0x33FFFFFF), width: color == c ? 3 : 1),
-                    ),
-                  ),
+            const SizedBox(height: 16),
+            Row(children: [
+              Expanded(
+                flex: 3,
+                child: TextField(
+                  controller: name,
+                  maxLength: Currency.maxName,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(labelText: 'Adı', hintText: 'Kemal Lirası', counterText: ''),
                 ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: sym,
+                  maxLength: Currency.maxSymbol,
+                  textCapitalization: TextCapitalization.characters,
+                  onChanged: (_) => set(() {}),
+                  decoration: const InputDecoration(labelText: 'Simge', hintText: 'KL', counterText: ''),
+                ),
+              ),
             ]),
-            const SizedBox(height: 14),
-            TextField(
-              controller: name,
-              maxLength: Currency.maxName,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Paranın adı', hintText: 'ör. Kemal Lirası', counterText: ''),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: sym,
-              maxLength: Currency.maxSymbol,
-              textCapitalization: TextCapitalization.characters,
-              onChanged: (_) => set(() {}),
-              decoration: const InputDecoration(labelText: 'Paranın üstündeki simge (1-3 harf)', hintText: 'ör. KL', counterText: ''),
-            ),
             if (err != null) ...[
               const SizedBox(height: 8),
               Text(err!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: EmuColors.gold, foregroundColor: EmuColors.bordoDark, minimumSize: const Size.fromHeight(50)),
+                  backgroundColor: EmuColors.gold,
+                  foregroundColor: EmuColors.bordoDark,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
               onPressed: () {
                 final e = cur.setCustom(name.text, sym.text, color: color, note: note);
                 if (e != null) {
@@ -404,92 +419,205 @@ class _CurrencyPicker extends StatelessWidget {
                   Navigator.pop(ctx);
                 }
               },
-              child: const Text('KAYDET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+              child: const Text('KAYDET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
             ),
           ]),
-        ),
-      ),
+        );
+      }),
     );
+  }
+
+  void _tap(BuildContext context, CurrencyKind k) {
+    final cur = Currency.instance;
+    if (k != CurrencyKind.custom) {
+      cur.kind = k;
+    } else if (!Wallet.instance.pro) {
+      showPro(context);
+    } else if (cur.customName.isEmpty || cur.ownKind == CurrencyKind.custom) {
+      _editCustom(context);
+    } else {
+      cur.kind = CurrencyKind.custom;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final cur = Currency.instance;
-    final pro = Wallet.instance.pro;
     return ListenableBuilder(
       listenable: cur,
       builder: (context, _) {
-        final k = cur.kind;
-        Widget chip(String text, bool sel, VoidCallback onTap, {String? sprite}) => GestureDetector(
-              onTap: onTap,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                height: 42,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
-                  color: sel ? const Color(0x33E6B53A) : const Color(0x14FFFFFF),
-                  border: Border.all(color: sel ? EmuColors.gold : const Color(0x26FFFFFF), width: sel ? 2 : 1),
+        final k = cur.ownKind;
+        final pro = Wallet.instance.pro;
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            color: const Color(0x0FFFFFFF),
+            border: Border.all(color: const Color(0x1AFFFFFF)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              for (final e in _kinds)
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _tap(context, e),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: k == e ? const Color(0x22E6B53A) : Colors.transparent,
+                        border: Border.all(color: k == e ? EmuColors.gold : Colors.transparent, width: 1.5),
+                      ),
+                      child: Column(children: [
+                        SizedBox(
+                          width: 38,
+                          height: 42,
+                          child: Stack(clipBehavior: Clip.none, children: [
+                            Positioned.fill(child: CustomPaint(painter: _PreviewCoin(_styleFor(e)))),
+                            if (e == CurrencyKind.custom && !pro)
+                              const Positioned(right: -6, top: -6, child: Sprite('crown', size: 16, cells: 16, shadow: false)),
+                          ]),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          e == CurrencyKind.custom && cur.customName.isNotEmpty && pro ? cur.customSymbol : Currency.label(e),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: k == e ? EmuColors.gold : const Color(0xB3FFFFFF)),
+                        ),
+                      ]),
+                    ),
+                  ),
                 ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (sprite != null) ...[Sprite(sprite, size: 18, cells: 16, shadow: false), const SizedBox(width: 6)],
-                  Text(text,
-                      style: TextStyle(fontWeight: FontWeight.w900, color: sel ? EmuColors.gold : Colors.white)),
-                ]),
-              ),
-            );
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final e in [CurrencyKind.emu, CurrencyKind.tl, CurrencyKind.usd, CurrencyKind.eur])
-              chip(Currency.label(e), k == e, () => cur.kind = e),
-            chip(
-              k == CurrencyKind.custom ? cur.customName : 'Kendi paran',
-              k == CurrencyKind.custom,
-              () {
-                if (!pro) {
-                  showPro(context);
-                } else if (cur.customName.isEmpty || k == CurrencyKind.custom) {
-                  _editCustom(context);
-                } else {
-                  cur.kind = CurrencyKind.custom;
-                }
-              },
-              sprite: 'crown',
+            ]),
+            if (k == CurrencyKind.tl || k == CurrencyKind.custom) ...[
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: _Segment(
+                    labels: const ['Madeni', 'Kağıt'],
+                    index: (k == CurrencyKind.tl ? cur.tlNote : cur.customNote) ? 1 : 0,
+                    onChanged: (i) => k == CurrencyKind.tl ? cur.tlNote = i == 1 : cur.customNote = i == 1,
+                  ),
+                ),
+                if (k == CurrencyKind.custom) ...[
+                  const SizedBox(width: 8),
+                  GestureDetector(onTap: () => _editCustom(context), child: const _Pill(text: 'Düzenle', icon: 'gear')),
+                ],
+              ]),
+            ],
+            const SizedBox(height: 12),
+            Text(
+              'Örnek: ${cur.amount(20)} bütçe · Maçta en yüksek rütbelinin parası herkese görünür.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF), fontWeight: FontWeight.w600),
             ),
           ]),
-          const SizedBox(height: 12),
-          Row(children: [
-            const EmuCoin(color: Color(0xFFB8344B), size: 44, label: false),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text('Örnek: ${cur.amount(20)} bütçe, +${cur.amount(1)} teklif',
-                  style: const TextStyle(fontSize: 13, color: Color(0xB3FFFFFF), fontWeight: FontWeight.w600)),
-            ),
-          ]),
-        ]);
+        );
       },
     );
   }
 }
 
-/// Kaydetmeden önceki önizleme: seçilen renk ve simgeyle para.
+/// Sade iki/üç seçenekli bölmeli düğme.
+class _Segment extends StatelessWidget {
+  const _Segment({required this.labels, required this.index, required this.onChanged});
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 40,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(13)),
+        child: Row(children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: index == i ? const Color(0x33FFFFFF) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(labels[i],
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: index == i ? Colors.white : const Color(0x99FFFFFF))),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
+/// Rütbe kartı: unvan ve bir sonraki rütbeye ilerleme.
+class _RankCard extends StatelessWidget {
+  const _RankCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final (p, left) = PlayerRank.progress();
+    final title = PlayerRank.title();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(colors: [Color(0x26E6B53A), Color(0x0AE6B53A)]),
+        border: Border.all(color: const Color(0x40E6B53A)),
+      ),
+      child: Row(children: [
+        const Sprite('crown', size: 34, cells: 16),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text(title.toUpperCase(),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.6, color: EmuColors.gold)),
+              const Spacer(),
+              Text(left == 0 ? 'En yüksek rütbe' : '$left puan kaldı',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF))),
+            ]),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: p,
+                minHeight: 6,
+                backgroundColor: const Color(0x1FFFFFFF),
+                valueColor: const AlwaysStoppedAnimation(EmuColors.gold),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
 class _PreviewCoin extends CustomPainter {
-  _PreviewCoin(this.symbol, this.color, this.note);
-  final String symbol;
-  final int color;
-  final bool note;
+  _PreviewCoin(this.style);
+  final CurrencyStyle style;
 
   @override
   void paint(Canvas canvas, Size size) {
     final cur = Currency.instance;
-    // Önizleme için geçici olarak kendi para tasarımını çiz.
-    cur.preview = (symbol.isEmpty ? '?' : symbol, color, note);
+    cur.preview = style;
     EmuCoinPainter.paintCoin(canvas, Offset.zero, size.width, const Color(0xFFB8344B), label: false);
     cur.preview = null;
   }
 
   @override
-  bool shouldRepaint(_PreviewCoin o) => o.symbol != symbol || o.color != color || o.note != note;
+  bool shouldRepaint(_PreviewCoin o) => o.style.toJson().toString() != style.toJson().toString();
 }
 
 /// Sahip olunan karakterler: yatay şerit, seçili olan altın halkalı.

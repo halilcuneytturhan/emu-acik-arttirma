@@ -6,10 +6,38 @@ import '../app/config.dart';
 import 'nickname.dart';
 import 'wallet.dart';
 
-/// Oyun içi paranın görünen adı. Yalnızca etiket değişir; sayılar aynıdır.
-/// Online maçta herkes kendi seçtiği birimi görür (başkasının yazdığı isim
-/// kimsenin ekranına düşmez).
+/// Oyun içi paranın görünümü. Yalnızca etiket ve tasarım değişir; sayılar aynıdır.
+/// Online maçta herkes, maçtaki en yüksek rütbeli oyuncunun parasını görür.
 enum CurrencyKind { emu, tl, usd, eur, custom }
+
+/// Bir para tasarımı: tür, ad, simge, renk, kağıt mı.
+class CurrencyStyle {
+  const CurrencyStyle(this.kind, {this.name = '', this.symbol = '', this.color = 0xFFE2B03A, this.note = false});
+  final CurrencyKind kind;
+  final String name, symbol;
+  final int color;
+  final bool note;
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind.name,
+        'note': note,
+        if (kind == CurrencyKind.custom) ...{'name': name, 'symbol': symbol, 'color': color},
+      };
+
+  static CurrencyStyle? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final k = CurrencyKind.values.where((e) => e.name == j['kind']).firstOrNull;
+    if (k == null) return null;
+    final note = j['note'] == true;
+    if (k != CurrencyKind.custom) return CurrencyStyle(k, note: note);
+    final n = '${j['name'] ?? ''}'.trim(), s = '${j['symbol'] ?? ''}'.trim().toUpperCase();
+    // Başkasının yazdığı ad yine de süzülür; uygun değilse EMU gösterilir.
+    if (n.isEmpty || s.isEmpty || n.length > Currency.maxName || s.length > Currency.maxSymbol) return null;
+    if (nicknameProblem(n) != null || nicknameProblem(s) != null) return null;
+    final c = j['color'];
+    return CurrencyStyle(k, name: n, symbol: s, color: c is num ? c.toInt() : 0xFFE2B03A, note: note);
+  }
+}
 
 class Currency extends ChangeNotifier {
   Currency._();
@@ -20,9 +48,21 @@ class Currency extends ChangeNotifier {
 
   SharedPreferences get _p => AppSettings.instance.prefs;
 
-  CurrencyKind get kind {
+  /// Online maçta geçerli tasarım (en yüksek rütbeli oyuncunun) ve sahibinin adı.
+  CurrencyStyle? _match;
+  String? matchOwner;
+
+  void setMatch(CurrencyStyle? s, String? owner) {
+    if (s?.toJson().toString() == _match?.toJson().toString() && owner == matchOwner) return;
+    _match = s;
+    matchOwner = s == null ? null : owner;
+    notifyListeners();
+  }
+
+  /// Kullanıcının kendi seçimi.
+  CurrencyKind get ownKind {
     final k = CurrencyKind.values.where((e) => e.name == _p.getString('cur_kind')).firstOrNull ?? CurrencyKind.emu;
-    // Kendi para adı Pro'ya özel; Pro bitince EMU'ya döner.
+    // Kendi para Pro'ya özel; Pro bitince EMU'ya döner.
     if (k == CurrencyKind.custom && (!Wallet.instance.pro || customName.isEmpty)) return CurrencyKind.emu;
     return k;
   }
@@ -32,10 +72,24 @@ class Currency extends ChangeNotifier {
     notifyListeners();
   }
 
+  CurrencyStyle get own => CurrencyStyle(ownKind,
+      name: customName,
+      symbol: customSymbol,
+      color: customColor,
+      note: switch (ownKind) {
+        CurrencyKind.usd || CurrencyKind.eur => true,
+        CurrencyKind.tl => tlNote,
+        CurrencyKind.custom => customNote,
+        CurrencyKind.emu => false,
+      });
+
+  CurrencyStyle get _s => preview ?? _match ?? own;
+  CurrencyKind get kind => _s.kind;
+
   String get customName => _p.getString('cur_name') ?? '';
   String get customSymbol => _p.getString('cur_symbol') ?? '';
 
-  /// Kendi paranın metal rengi (Pro).
+  /// Kendi paranın rengi (Pro).
   static const palette = <int>[
     0xFFE2B03A, // altın
     0xFFC0C6CE, // gümüş
@@ -51,41 +105,41 @@ class Currency extends ChangeNotifier {
     0xFFEDE6D6, // inci
   ];
   int get customColor => _p.getInt('cur_color') ?? palette.first;
-  set customColor(int v) {
-    _p.setInt('cur_color', v);
+  bool get customNote => _p.getBool('cur_note') ?? false;
+  set customNote(bool v) {
+    _p.setBool('cur_note', v);
     notifyListeners();
   }
 
-  /// Kaydetmeden önce önizleme (simge, renk); yalnızca çizim sırasında.
-  (String, int, bool)? preview;
+  /// TL madeni mi kağıt mı.
+  bool get tlNote => _p.getBool('cur_tl_note') ?? false;
+  set tlNote(bool v) {
+    _p.setBool('cur_tl_note', v);
+    notifyListeners();
+  }
+
+  /// Önizleme tasarımı; yalnızca çizim sırasında geçici olarak atanır.
+  CurrencyStyle? preview;
 
   // ---- Para tasarımı ----
-  /// İç diskin metali.
-  Color get coinFace => Color(preview?.$2 ?? switch (kind) {
+  Color get coinFace => Color(switch (kind) {
         CurrencyKind.emu => 0xFFE2B03A,
-        CurrencyKind.tl => 0xFFD2A750,
-        CurrencyKind.usd => 0xFF86AE7E, // yeşil banknot
-        CurrencyKind.eur => 0xFF6F9BD8, // mavi banknot
-        CurrencyKind.custom => customColor,
+        CurrencyKind.tl => _s.note ? 0xFFC98B6B : 0xFFD2A750, // kağıt TL: kızıl-kahve
+        CurrencyKind.usd => 0xFF86AE7E,
+        CurrencyKind.eur => 0xFF6F9BD8,
+        CurrencyKind.custom => _s.color,
       });
 
-  /// İç disk çevresindeki halkanın metali (euro iki renkli).
-  Color get coinRing => preview == null && (kind == CurrencyKind.eur || kind == CurrencyKind.tl) ? const Color(0xFFC9CED6) : coinFace;
+  /// İç disk çevresindeki halka (euro ve TL iki renkli).
+  Color get coinRing => (kind == CurrencyKind.eur || kind == CurrencyKind.tl) ? const Color(0xFFC9CED6) : coinFace;
 
   /// Paranın üstündeki simge; null ise EMU'nun "Ǝ" kabartması.
-  String? get coinGlyph => preview?.$1 ?? (kind == CurrencyKind.emu ? null : short);
+  String? get coinGlyph => (kind == CurrencyKind.emu ? null : short);
 
   /// Önbellek anahtarı: tasarım değişince paralar yeniden çizilir.
-  int get styleKey => Object.hash(kind, customSymbol, customColor, customNote);
+  int get styleKey => Object.hash(kind, _s.symbol, _s.color, _s.note);
 
-  /// Kağıt para mı (banknot)? Dolar ve euro banknot; kendi paranda seçilir.
-  bool get isNote =>
-      preview?.$3 ?? switch (kind) {
-        CurrencyKind.usd || CurrencyKind.eur => true,
-        CurrencyKind.custom => customNote,
-        _ => false,
-      };
-  bool get customNote => _p.getBool('cur_note') ?? false;
+  bool get isNote => _s.note;
 
   /// Uygunsa kaydeder ve null döner; değilse kullanıcıya gösterilecek mesaj.
   String? setCustom(String name, String symbol, {int? color, bool? note}) {
@@ -94,6 +148,7 @@ class Currency extends ChangeNotifier {
     if (n.length > maxName) return 'Ad en fazla $maxName karakter olabilir.';
     if (s.isEmpty) return 'Kısa simgeyi yaz (1-$maxSymbol harf).';
     if (s.length > maxSymbol) return 'Simge en fazla $maxSymbol karakter olabilir.';
+    if (!RegExp(r'^[A-Za-zÇĞİÖŞÜçğıöşü0-9]+$').hasMatch(s)) return 'Simgede yalnızca harf ve rakam olabilir.';
     if (nicknameProblem(n) != null || nicknameProblem(s) != null) return 'Bu ad uygun değil, başka bir ad seç.';
     _p.setString('cur_name', n);
     _p.setString('cur_symbol', s);
@@ -104,22 +159,20 @@ class Currency extends ChangeNotifier {
     return null;
   }
 
-  /// Oyun ekranındaki kısa etiket.
   String get short => switch (kind) {
         CurrencyKind.emu => 'EMU',
         CurrencyKind.tl => '₺',
         CurrencyKind.usd => '\$',
         CurrencyKind.eur => '€',
-        CurrencyKind.custom => customSymbol,
+        CurrencyKind.custom => _s.symbol,
       };
 
-  /// Cümle içindeki ad (kurallar vb.).
   String get name => switch (kind) {
         CurrencyKind.emu => 'EMU',
         CurrencyKind.tl => 'TL',
         CurrencyKind.usd => 'dolar',
         CurrencyKind.eur => 'euro',
-        CurrencyKind.custom => customName,
+        CurrencyKind.custom => _s.name,
       };
 
   /// "20 EMU", "20 ₺", "$20", "€20".
@@ -130,9 +183,9 @@ class Currency extends ChangeNotifier {
 
   static String label(CurrencyKind k) => switch (k) {
         CurrencyKind.emu => 'EMU',
-        CurrencyKind.tl => '₺ TL',
-        CurrencyKind.usd => '\$ Dolar',
-        CurrencyKind.eur => '€ Euro',
-        CurrencyKind.custom => 'Kendi param',
+        CurrencyKind.tl => 'TL',
+        CurrencyKind.usd => 'Dolar',
+        CurrencyKind.eur => 'Euro',
+        CurrencyKind.custom => 'Özel',
       };
 }
