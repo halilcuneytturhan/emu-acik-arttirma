@@ -30,7 +30,7 @@ LIST = ROOT / "tool" / "item_photos.json"
 API = "https://commons.wikimedia.org/w/api.php"
 UA = "EmuAcikArtirmaPhotoFetcher/1.0 (educational game asset pipeline)"
 OK_LICENSE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?|attribution)", re.I)
-SIZE = 512
+SIZE = 384  # uygulama boyutu için; ekranda en büyük gösterim ~300 px
 
 
 def download(url, tries=8):
@@ -97,7 +97,7 @@ def main():
         except Exception as e:
             print(f"[{iid}] İNDİRME HATASI {e}")
             continue
-        img.save(ROOT / asset, quality=85, optimize=True, progressive=True)
+        img.save(ROOT / asset, quality=80, optimize=True, progressive=True)
         credits[iid] = dict(
             asset=asset, source=m["source"], author=m["author"], license=m["license"],
             attribution=f"{title.removeprefix('File:')} — {m['author']}, {m['license']}"
