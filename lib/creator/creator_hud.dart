@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../app/fonts.dart';
@@ -6,6 +8,7 @@ import '../game/bid_table.dart';
 import '../game/session.dart';
 import '../widgets/auction_board.dart';
 import '../widgets/sprites.dart';
+import 'creator_layout.dart';
 
 /// Kalın beyaz yazı + siyah dış çizgi (video altyazısı gibi).
 class OutlinedLabel extends StatelessWidget {
@@ -29,13 +32,13 @@ class OutlinedLabel extends StatelessWidget {
     );
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size * 0.16
+      ..strokeWidth = (size * 0.2).clamp(2.5, 6.0)
       ..strokeJoin = StrokeJoin.round
       ..color = Colors.black;
     return Stack(
       children: [
-        Text(text, textAlign: align, maxLines: 1, overflow: TextOverflow.clip, style: st(stroke)),
-        Text(text, textAlign: align, maxLines: 1, overflow: TextOverflow.clip, style: st(null)),
+        Text(text, textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(stroke)),
+        Text(text, textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(null)),
       ],
     );
   }
@@ -71,149 +74,167 @@ class CreatorHud extends StatelessWidget {
     final n = s.seats.length;
     final acting = table.actingSeat;
     final turn = s.turn;
-    final price = table.poolHigh;
     final photo = s.mystery ? null : item?.image?.asset;
-    final imgSize = (w * 0.36).clamp(110.0, 190.0);
-    final colSize = n <= 2 ? 30.0 : (n == 3 ? 23.0 : 19.0);
+    final imgSize = (w * 0.24).clamp(80.0, 130.0);
+    final m = CreatorMode.instance;
 
     Widget column(int i) {
       final picks = s.picks(i);
       final active = turn == i;
       final c = colorOf(i);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: colSize * 0.42,
-                height: colSize * 0.42,
-                decoration: BoxDecoration(
-                  color: c,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black, width: 2),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedLabel(s.seats[i].name, size: colSize * 0.62, color: active ? c : Colors.white),
-                ),
-              ),
-            ],
+      Widget line(String t, double size, {Color color = Colors.white}) => OutlinedLabel(t, size: size, color: color);
+      return Container(
+        padding: const EdgeInsets.only(left: 9),
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(color: c, width: active ? 4 : 2.5),
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: OutlinedLabel(
-              'Bütçe: ${coins(table.available(i))}',
-              size: colSize,
-              color: active ? c : Colors.white,
-            ),
-          ),
-          for (var k = 0; k < 5; k++)
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: OutlinedLabel('${k + 1}.${k < picks.length ? picks[k].name : ''}', size: colSize),
-            ),
-        ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            line(s.seats[i].name.toUpperCase(), 11, color: active ? c : const Color(0xDDFFFFFF)),
+            const SizedBox(height: 1),
+            line('Bütçe: ${coins(table.available(i))}', 16, color: active ? c : Colors.white),
+            const SizedBox(height: 2),
+            for (var k = 0; k < 5; k++) line('${k + 1}. ${k < picks.length ? picks[k].name : ''}', 14),
+          ],
+        ),
       );
     }
 
-    final cols = [for (var i = 0; i < n; i++) Expanded(child: column(i))];
-    return Padding(
-      padding: EdgeInsets.fromLTRB(18, mq.padding.top + 64, 18, mq.padding.bottom + 14),
-      child: Column(
-        children: [
-          // Ürün ve fiyat
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(width: imgSize * 0.5),
-              Container(
-                width: imgSize,
-                height: imgSize,
-                decoration: BoxDecoration(
-                  color: const Color(0x66000000),
-                  boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6))],
-                ),
-                child: photo != null
-                    ? Image.asset(photo, fit: BoxFit.cover)
-                    : const Center(child: OutlinedLabel('?', size: 64)),
+    // Ürün bloğu: görsel + fiyat + ad (sürüklenebilir).
+    final itemBlock = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: imgSize,
+              height: imgSize,
+              decoration: BoxDecoration(
+                color: const Color(0x66000000),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4))],
               ),
-              SizedBox(
-                width: imgSize * 0.5,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedLabel(coins(price), size: 40),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: w * 0.8,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: OutlinedLabel(
-                s.mystery ? 'GİZEMLİ ÜRÜN · $lot/${s.totalLots}' : '${item?.name ?? ''} · $lot/${s.totalLots}',
-                size: 20,
-              ),
+              clipBehavior: Clip.antiAlias,
+              child: photo != null
+                  ? Image.asset(photo, fit: BoxFit.cover)
+                  : const Center(child: OutlinedLabel('?', size: 40)),
             ),
-          ),
-          const Spacer(),
-          if (n <= 2)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < n; i++) ...[if (i > 0) const SizedBox(width: 14), cols[i]],
-              ],
-            )
-          else
+            const SizedBox(width: 10),
             Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [cols[0], const SizedBox(width: 14), cols[1]],
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [cols[2], const SizedBox(width: 14), if (n > 3) cols[3] else const Spacer()],
-                ),
+                OutlinedLabel(coins(table.poolHigh), size: 24),
+                OutlinedLabel('$lot/${s.totalLots}', size: 12, color: const Color(0xDDFFFFFF)),
               ],
             ),
-          const SizedBox(height: 16),
-          // Teklif düğmeleri
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _HudButton(label: 'PAS', onTap: acting != null ? onPass : null),
-              const SizedBox(width: 14),
-              _HudButton(
-                label: '+1',
-                icon: Icons.add_rounded,
-                color: turn != null ? colorOf(turn) : null,
-                onTap: acting != null && !table.atCap ? onPlus : null,
-                big: true,
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
+        const SizedBox(height: 5),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: w * 0.7),
+          child: OutlinedLabel(s.mystery ? 'GİZEMLİ ÜRÜN' : (item?.name ?? ''), size: 14, align: TextAlign.center),
+        ),
+      ],
+    );
+
+    // Liste bloğu: 2 oyuncu yan yana, 3-4 oyuncu 2x2.
+    final colW = (w - 36 - 14) / 2;
+    final listBlock = SizedBox(
+      width: w - 36,
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 10,
+        children: [for (var i = 0; i < n; i++) SizedBox(width: colW, child: column(i))],
       ),
     );
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final top = mq.padding.top + 56;
+        final bottomBar = mq.padding.bottom + 90;
+        final area = Rect.fromLTRB(0, top, box.maxWidth, box.maxHeight - bottomBar);
+        Widget draggable({
+          required Offset pos,
+          required ValueChanged<Offset> onMove,
+          required Widget child,
+          required Alignment anchor,
+        }) {
+          // pos: alan içinde 0..1; anchor bloğun hangi noktası.
+          return Positioned.fill(
+            child: CustomSingleChildLayout(
+              delegate: _At(area, pos, anchor),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanUpdate: (d) => onMove(
+                  Offset(
+                    (pos.dx + d.delta.dx / area.width).clamp(0.0, 1.0),
+                    (pos.dy + d.delta.dy / area.height).clamp(0.0, 1.0),
+                  ),
+                ),
+                child: child,
+              ),
+            ),
+          );
+        }
+
+        return Stack(
+          children: [
+            draggable(pos: m.itemPos, onMove: (o) => m.itemPos = o, child: itemBlock, anchor: Alignment.topCenter),
+            draggable(pos: m.listPos, onMove: (o) => m.listPos = o, child: listBlock, anchor: Alignment.bottomCenter),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: mq.padding.bottom + 14,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _HudButton(label: 'PAS', onTap: acting != null ? onPass : null),
+                  const SizedBox(width: 14),
+                  _HudButton(
+                    label: '+1',
+                    icon: Icons.add_rounded,
+                    color: turn != null ? colorOf(turn) : null,
+                    onTap: acting != null && !table.atCap ? onPlus : null,
+                    big: true,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
+}
+
+/// Bloğu alan içinde verilen orana yerleştirir, ekrandan taşırmaz.
+class _At extends SingleChildLayoutDelegate {
+  _At(this.area, this.pos, this.anchor);
+  final Rect area;
+  final Offset pos;
+  final Alignment anchor;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints c) => c.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final p = Offset(area.left + area.width * pos.dx, area.top + area.height * pos.dy);
+    final a = anchor.alongSize(child);
+    final x = (p.dx - a.dx).clamp(8.0, max(8.0, size.width - child.width - 8));
+    final y = (p.dy - a.dy).clamp(area.top, max(area.top, area.bottom - child.height));
+    return Offset(x.toDouble(), y.toDouble());
+  }
+
+  @override
+  bool shouldRelayout(_At o) => o.area != area || o.pos != pos || o.anchor != anchor;
 }
 
 class _HudButton extends StatelessWidget {

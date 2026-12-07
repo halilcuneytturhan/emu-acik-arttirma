@@ -30,6 +30,19 @@ class CreatorMode extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Çekim katmanındaki blokların yeri (0..1); yüzü kapatmasın diye sürüklenir.
+  Offset _pos(String k, Offset d) => Offset(_p.getDouble('${k}_x') ?? d.dx, _p.getDouble('${k}_y') ?? d.dy);
+  void _setPos(String k, Offset o) {
+    _p.setDouble('${k}_x', o.dx);
+    _p.setDouble('${k}_y', o.dy);
+    notifyListeners();
+  }
+
+  Offset get itemPos => _pos('creator_item', const Offset(0.5, 0));
+  set itemPos(Offset o) => _setPos('creator_item', o);
+  Offset get listPos => _pos('creator_list', const Offset(0.5, 1));
+  set listPos(Offset o) => _setPos('creator_list', o);
+
   int get sizeIndex => (_p.getInt('creator_size') ?? 1).clamp(0, sizes.length - 1);
   double get scale => sizes[sizeIndex];
   void nextSize() {
