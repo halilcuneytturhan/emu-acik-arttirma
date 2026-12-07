@@ -1594,7 +1594,10 @@ class _PitchStats extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(info.formation,
                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6, color: Colors.white)),
-              if (info.onFormation != null) const Icon(Icons.expand_more_rounded, size: 13, color: Colors.white),
+              if (info.onFormation != null) ...[
+                const SizedBox(width: 4),
+                const CustomPaint(size: Size(8, 5), painter: _PixelChevron(Colors.white)),
+              ],
             ]),
           ),
         ),
@@ -2227,4 +2230,26 @@ class _ArenaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ArenaPainter o) => o.arena != arena;
+}
+
+
+/// Piksel tarzı küçük aşağı ok (diziliş seçimi).
+class _PixelChevron extends CustomPainter {
+  const _PixelChevron(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = color;
+    final u = size.width / 8;
+    // 8x5 piksel: üstten daralan V.
+    const rows = [[0, 1, 6, 7], [1, 2, 5, 6], [2, 3, 4, 5], [3, 4]];
+    for (var y = 0; y < rows.length; y++) {
+      for (final x in rows[y]) {
+        canvas.drawRect(Rect.fromLTWH(x * u, y * u * 1.2, u, u * 1.2), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PixelChevron o) => o.color != color;
 }
