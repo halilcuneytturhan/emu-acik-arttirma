@@ -42,7 +42,8 @@ jobs:
         run: |
           flutter build apk --release \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=AI_JUDGE=true
           cp build/app/outputs/flutter-apk/app-release.apk emu-acik-artirma.apk
 
       # Etiketi en son commit'e taşı ki Release her zaman güncel olsun.

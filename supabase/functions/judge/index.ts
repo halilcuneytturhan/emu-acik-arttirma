@@ -4,8 +4,8 @@
 //   { "matchId": "<uuid>" }                          -> online maç
 //   { "categoryId": "...", "teams": [["id",...],...] } -> yerel/botlu maç
 // Gerekli sırlar (Supabase > Edge Functions > Secrets):
-//   GEMINI_API_KEY  (ana hakem)      GEMINI_MODEL (isteğe bağlı)
-//   GROQ_API_KEY    (yedek hakem)    GROQ_MODEL   (isteğe bağlı)
+//   GEMINI_API_KEY  (ana hakem)      GEMINI_MODEL (isteğe bağlı; yoksa en yeni flash seçilir)
+//   GROQ_API_KEY    (yedek hakem)    GROQ_MODEL   (isteğe bağlı; yoksa listeden seçilir)
 // En az biri yoksa 503 döner; sahte sonuç ÜRETİLMEZ (uygulama yerel kurallara düşer).
 // SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY platformca sağlanır.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
@@ -28,7 +28,7 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-interface Provider { name: string; url: string; key: string; model: string }
+interface Provider { name: string; url: string; models: string; key: string; preferred: RegExp[] }
 
 function providers(): Provider[] {
   const list: Provider[] = [];
@@ -36,29 +36,79 @@ function providers(): Provider[] {
   if (g) list.push({
     name: "gemini", key: g,
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model: Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash",
+    models: "https://generativelanguage.googleapis.com/v1beta/openai/models",
+    preferred: [
+      ...(Deno.env.get("GEMINI_MODEL") ? [new RegExp(`^(models/)?${Deno.env.get("GEMINI_MODEL")}$`)] : []),
+      /^(models\/)?gemini-[\d.]+-flash-lite$/, /^(models\/)?gemini-[\d.]+-flash$/, /^(models\/)?gemini-.*flash/,
+    ],
   });
   const q = Deno.env.get("GROQ_API_KEY");
   if (q) list.push({
     name: "groq", key: q,
     url: "https://api.groq.com/openai/v1/chat/completions",
-    model: Deno.env.get("GROQ_MODEL") ?? "llama-3.3-70b-versatile",
+    models: "https://api.groq.com/openai/v1/models",
+    preferred: [
+      ...(Deno.env.get("GROQ_MODEL") ? [new RegExp(`^${Deno.env.get("GROQ_MODEL")}$`)] : []),
+      /gpt-oss-120b/, /llama-4.*maverick/, /llama.*70b/, /qwen/, /llama/,
+    ],
   });
   return list;
+}
+
+// Sağlayıcılar model adlarını zamanla kaldırıyor: elde olan modeller
+// listelenir, tercih sırasına göre en yenisi seçilir (örneğe kadar bellekte).
+const modelCache = new Map<string, string[]>();
+async function pickModels(p: Provider): Promise<string[]> {
+  const hit = modelCache.get(p.name);
+  if (hit) return hit;
+  const res = await fetch(p.models, { headers: { Authorization: `Bearer ${p.key}` }, signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`${p.name} modeller ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const ids: string[] = ((await res.json()).data ?? []).map((m: any) => String(m.id))
+    .filter((id: string) => !/preview|exp|tts|audio|image|embed|guard|whisper|vision|live/i.test(id))
+    .sort().reverse(); // yüksek sürüm önce
+  // Her tercih kalıbından ilk eşleşen; en fazla iki model (yoğunsa ikincisine geçilir).
+  const picked: string[] = [];
+  for (const re of p.preferred) {
+    const id = ids.find((x) => re.test(x));
+    const model = id?.replace(/^models\//, "");
+    if (model && !picked.includes(model)) picked.push(model);
+    if (picked.length === 2) break;
+  }
+  if (picked.length) {
+    modelCache.set(p.name, picked);
+    return picked;
+  }
+  throw new Error(`${p.name}: uygun model yok (${ids.slice(0, 8).join(", ")})`);
 }
 
 // Gemini ve Groq ikisi de OpenAI uyumlu uç nokta sunar; aynı istek biçimi.
 async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][]) {
   const { system, user } = buildPrompt(cat, teams);
   const tool = verdictTool(cat, teams.length);
+  let last: unknown;
+  for (const model of await pickModels(p)) {
+    try {
+      return await callModel(p, model, system, user, tool, cat, teams.length);
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
+}
+
+async function callModel(
+  p: Provider, model: string, system: string, user: string,
+  tool: ReturnType<typeof verdictTool>, cat: CategoryRow, teamCount: number,
+) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(p.url, {
       method: "POST",
       headers: { Authorization: `Bearer ${p.key}`, "content-type": "application/json" },
       body: JSON.stringify({
-        model: p.model,
+        model,
         max_tokens: 1500,
         temperature: 0.2,
+        reasoning_effort: "low", // hakem kararı uzun düşünme istemez; yanıt hızlı gelsin
         messages: [
           { role: "system", content: system },
           {
@@ -71,14 +121,15 @@ async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][]) {
         tools: [{ type: "function", function: { name: tool.name, description: tool.description, parameters: tool.input_schema } }],
         tool_choice: { type: "function", function: { name: tool.name } },
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(12000),
     });
+    if (res.status === 404) modelCache.delete(p.name); // model kalktıysa bir dahakinde yeniden seç
     if (!res.ok) throw new Error(`${p.name} ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const body = await res.json();
     const call = body.choices?.[0]?.message?.tool_calls?.[0];
     try {
       const input = typeof call?.function?.arguments === "string" ? JSON.parse(call.function.arguments) : call?.function?.arguments;
-      return validateVerdict(cat, teams.length, input, `${p.name}:${p.model}`);
+      return validateVerdict(cat, teamCount, input, `${p.name}:${model}`);
     } catch (e) {
       if (attempt === 1) throw e; // toplam/ölçüt çelişkisi: bir kez yeniden değerlendirme
     }
@@ -86,15 +137,26 @@ async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][]) {
   throw new Error("unreachable");
 }
 
+/** Model talimata uymayıp takım kodu (T1, T2) yazarsa oyuncuya görünmesin. */
+function tidy<V extends { summary?: string; teams?: { strength?: string; weakness?: string }[] }>(v: V): V {
+  const fix = (t?: string) => t?.replace(/\bT\d\b('?[a-zçğıöşü]*)?/g, "takım").replace(/\s{2,}/g, " ").trim();
+  v.summary = fix(v.summary);
+  for (const t of v.teams ?? []) {
+    t.strength = fix(t.strength);
+    t.weakness = fix(t.weakness);
+  }
+  return v;
+}
+
 /** Sırayla dener: Gemini, olmazsa Groq. */
 async function judge(cat: CategoryRow, teams: ItemRow[][], list: Provider[]) {
   let last: unknown;
   for (const p of list) {
     try {
-      return await callProvider(p, cat, teams);
+      return tidy(await callProvider(p, cat, teams));
     } catch (e) {
       console.error(e);
-      last = e;
+      last = last ? new Error(`${last} || ${e}`) : e;
     }
   }
   throw last;

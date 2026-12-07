@@ -46,6 +46,7 @@ workflows:
             --obfuscate \
             --split-debug-info=build/symbols \
             --dart-define-from-file=supabase_config.json \
+            --dart-define=AI_JUDGE=true \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
