@@ -338,15 +338,24 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _rules() => showModalBottomSheet<void>(
         context: context,
+        isScrollControlled: true,
         backgroundColor: EmuColors.panel,
-        builder: (_) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Nasıl oynanır?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 12),
-              RulesSummary(playerCount: g.playerCount),
-            ]),
+        showDragHandle: true,
+        builder: (ctx) => SizedBox(
+          height: MediaQuery.sizeOf(ctx).height * 0.85,
+          child: SafeArea(
+            top: false,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              children: [
+                const Text('Nasıl oynanır?', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 4),
+                const Text("Açık artırmayla en güçlü 5'liyi kur.",
+                    style: TextStyle(color: EmuColors.grey, fontSize: 14)),
+                const SizedBox(height: 18),
+                RulesSummary(playerCount: g.playerCount),
+              ],
+            ),
           ),
         ),
       );

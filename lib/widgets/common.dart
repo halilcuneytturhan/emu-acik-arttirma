@@ -372,16 +372,77 @@ class RulesSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const st = TextStyle(color: EmuColors.ink, height: 1.4, fontSize: 14);
     final n = playerCount * 5;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('• Herkes 20 EMU ile başlar ve 5 seçim yapar ($n seçenek satışa çıkar).', style: st),
-      const Text('• İlk açan oyuncu rastgele seçilir, sonra sırayla döner. Açan oyuncu 1 EMU ile açar ya da pas geçer.', style: st),
-      const Text('• Sıran gelince artıya dokun: ilk dokunuş en yüksek teklifi 1 EMU artırır, her yeni dokunuş +1 EMU. 3 saniye dokunmazsan teklifin kesinleşir.', style: st),
-      const Text('• Sıran geldiğinde hiç dokunmazsan süre dolunca pas geçmiş sayılırsın.', style: st),
-      const Text('• Pas yalnızca o seçenek için geçerlidir. Yalnızca kazanan öder; diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.', style: st),
-      const Text('• Kalan boş yerlerin için para ayırman gerekir. Örnek: 20 paran ve 5 boş yerin varsa en fazla 16 verebilirsin.', style: st),
-      const Text('• Herkes 5 seçimini tamamlayınca kadrolar değerlendirilir.', style: st),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const _RulesHeading('Başlangıç'),
+      _RuleStep(1, Icons.account_balance_wallet_rounded, 'Herkes 20 EMU ile başlar',
+          'Her oyuncu 5 seçim yapar; toplam $n seçenek sırayla satışa çıkar.'),
+      const _RuleStep(2, Icons.casino_rounded, 'İlk açan rastgele seçilir',
+          'Sonra sıra döner. Açan oyuncu 1 EMU ile açar ya da pas geçer.'),
+      const SizedBox(height: 10),
+      const _RulesHeading('Teklif verme'),
+      const _RuleStep(3, Icons.add_circle_rounded, 'Sıran gelince artıya dokun',
+          'Her dokunuş en yüksek teklifi +1 EMU artırır. 3 saniye dokunmazsan teklifin kesinleşir.'),
+      const _RuleStep(4, Icons.timer_rounded, 'Süre dolarsa pas sayılırsın',
+          'Pas yalnızca o seçenek için geçerlidir; sonraki seçenekte yine teklif verebilirsin.'),
+      const _RuleStep(5, Icons.payments_rounded, 'Yalnızca kazanan öder',
+          'Diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.'),
+      const _RuleStep(6, Icons.savings_rounded, 'Boş yerlerin için para ayır',
+          'Her boş yer için en az 1 EMU kalmalı. Örnek: 20 EMU ve 5 boş yerin varsa en fazla 16 verebilirsin.'),
+      const SizedBox(height: 10),
+      const _RulesHeading('Sonuç'),
+      const _RuleStep(7, Icons.swap_horiz_rounded, 'Kadronu diz',
+          'Kendi bölgene dokun, seçimi basılı tutup sürükle. Futbolda oyuncuyu kendi mevkisine koymak puan kazandırır.'),
+      const _RuleStep(8, Icons.emoji_events_rounded, 'En güçlü kadro kazanır',
+          'Herkes 5 seçimini tamamlayınca kadrolar kategorinin ölçütlerine göre puanlanır.'),
     ]);
   }
+}
+
+class _RulesHeading extends StatelessWidget {
+  const _RulesHeading(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8, top: 2),
+        child: Text(text.toUpperCase(),
+            style: const TextStyle(
+                color: EmuColors.gold, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+      );
+}
+
+class _RuleStep extends StatelessWidget {
+  const _RuleStep(this.no, this.icon, this.title, this.text);
+  final int no;
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: const Color(0x14FFFFFF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x1AFFFFFF)),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(color: EmuColors.gold.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
+            child: Icon(icon, size: 20, color: EmuColors.gold),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('$no. $title', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, height: 1.2)),
+              const SizedBox(height: 3),
+              Text(text, style: const TextStyle(color: Color(0xCCF2F0F7), fontSize: 13.5, height: 1.35)),
+            ]),
+          ),
+        ]),
+      );
 }
