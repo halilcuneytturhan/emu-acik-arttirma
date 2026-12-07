@@ -44,10 +44,23 @@ tracks = [strike(0.18, [(2000 + 400 * k, 0.6, 35, k), (3300 + 500 * k, 0.3, 50, 
 tracks += [strike(0.5, [(f, 0.8, 6, 0)], t0=0.28 + 0.07 * j, total=0.9) for j, f in enumerate([1046.5, 1318.5, 1568])]
 write("win", mix(*tracks))
 
-# Açık artırma tokmağı: düşük, tok ahşap vuruşu + kısa yankı.
-gavel = mix(strike(0.35, [(180, 1.0, 16, 0), (360, 0.5, 22, 1), (720, 0.25, 35, 2), (1450, 0.12, 60, 0)], noise=1.6, total=0.7, seed=21),
-            strike(0.3, [(175, 0.35, 18, 0), (350, 0.15, 25, 1)], t0=0.18, noise=0.6, total=0.7, seed=22))
-write("gavel", gavel)
+# Hakim tokmağı: sert ahşap darbe (gövde rezonansı + çarpma gürültüsü),
+# ardından küçük sekme ve salon yankısı. "SATILDI" anında çalar.
+def knock(t0, amp, seed, total):
+    return strike(0.45, [(118, amp, 11, 0), (236, amp * 0.7, 15, 1), (472, amp * 0.45, 24, 2),
+                         (930, amp * 0.3, 40, 0.5), (1870, amp * 0.18, 70, 1.3)],
+                  t0=t0, noise=2.4 * amp, total=total, seed=seed)
+gavel = mix(knock(0.0, 1.0, 21, 1.1), knock(0.11, 0.28, 22, 1.1))
+echo = [0.0] * len(gavel)
+for i in range(len(gavel)):
+    for d, g in ((0.09, 0.22), (0.19, 0.12), (0.31, 0.06)):
+        j = i - int(d * SR)
+        if j >= 0:
+            echo[i] += gavel[j] * g
+write("gavel", mix(gavel, echo))
+# Saat tıkırtısı: süre azalırken çalar, son anda daha tiz.
+write("tick", strike(0.06, [(1900, 1.0, 90, 0), (3400, 0.5, 120, 1), (5200, 0.25, 160, 2)], noise=0.8, total=0.08, seed=31))
+write("tick_hi", strike(0.06, [(2600, 1.0, 90, 0), (4300, 0.55, 120, 1), (6400, 0.3, 160, 2)], noise=0.8, total=0.08, seed=32))
 # Ürün tanıtımı: yumuşak yükselen "shimmer".
 shimmer = [0.0] * int(0.7 * SR)
 for i in range(len(shimmer)):

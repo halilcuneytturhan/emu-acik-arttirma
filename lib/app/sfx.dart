@@ -29,6 +29,8 @@ class Sfx {
     'intro': ('sfx/intro.wav', 1),
     'turn': ('sfx/turn.wav', 2),
     'warn': ('sfx/warn.wav', 1),
+    'tick': ('sfx/tick.wav', 3),
+    'tick_hi': ('sfx/tick_hi.wav', 3),
   };
 
   bool get _soundOn {
@@ -95,7 +97,7 @@ class Sfx {
 
   /// Açık artırma tokmağı (ürün kazanıldı).
   void gavel() {
-    _play('gavel', volume: 0.9);
+    _play('gavel', volume: 1);
     if (_hapticsOn) HapticFeedback.heavyImpact();
   }
 
@@ -109,6 +111,12 @@ class Sfx {
   void warn() {
     _play('warn', volume: 0.4);
     if (_hapticsOn) HapticFeedback.selectionClick();
+  }
+
+  /// Süre azalıyor: saat tıkırtısı; [urgent] son anlarda daha tiz ve titreşimli.
+  void tick({bool urgent = false}) {
+    _play(urgent ? 'tick_hi' : 'tick', volume: urgent ? 0.75 : 0.5);
+    if (urgent && _hapticsOn) HapticFeedback.selectionClick();
   }
 
   /// Tur kazanıldı.

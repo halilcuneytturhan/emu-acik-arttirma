@@ -594,18 +594,15 @@ class DashedSlotPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), const Radius.circular(10)));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = color;
-    const dash = 5.0, gap = 4.0;
-    for (final m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += dash + gap) {
-        canvas.drawPath(m.extractPath(d, min(d + dash, m.length)), paint);
-      }
-    }
+    // Sade boş yuva: hafif dolgu ve ince düz çerçeve (kesik çizgi kalabalığı yok).
+    final rr = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), const Radius.circular(10));
+    canvas.drawRRect(rr, Paint()..color = color.withValues(alpha: color.a * 0.18));
+    canvas.drawRRect(
+        rr,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = color.withValues(alpha: color.a * 0.45));
   }
 
   @override
@@ -898,4 +895,310 @@ class StartCountdown extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Havuzun çevresinde azalan süre halkası. Süre azaldıkça saat tıkırdar,
+/// son saniyede halka kırmızıya döner ve nabız gibi atar.
+class PoolTimer extends StatefulWidget {
+  const PoolTimer({super.key, required this.table, required this.size, required this.color, required this.child, this.onTick});
+  final BidTable table;
+  final double size;
+  final Color color;
+  final Widget child;
+
+  /// Tıkırtı anı; urgent = son saniye.
+  final void Function(bool urgent)? onTick;
+
+  @override
+  State<PoolTimer> createState() => _PoolTimerState();
+}
+
+class _PoolTimerState extends State<PoolTimer> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker((_) => _frame());
+  // Kalan süre eşikleri (sn): giderek sıklaşan tıkırtı.
+  static const _marks = [2.0, 1.5, 1.0, 0.75, 0.5, 0.25];
+  int _epoch = -1;
+  int _next = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.table.addListener(_sync);
+    _sync();
+  }
+
+  void _sync() {
+    if (widget.table.timing) {
+      if (!_ticker.isActive) _ticker.start();
+    } else if (_ticker.isActive) {
+      _ticker.stop();
+    }
+    if (mounted) setState(() {});
+  }
+
+  void _frame() {
+    final t = widget.table;
+    if (t.epoch != _epoch) {
+      _epoch = t.epoch;
+      _next = 0;
+    }
+    final r = t.remaining;
+    if (r != null && t.timing && !t.paused) {
+      final secs = r.inMilliseconds / 1000;
+      while (_next < _marks.length && secs <= _marks[_next]) {
+        // Kaçırılan eşikler (ör. yeni başlayan kısa süre) sessizce atlanır; yalnızca sonuncusu çalar.
+        final last = _next + 1 >= _marks.length || secs > _marks[_next + 1];
+        if (last) widget.onTick?.call(_marks[_next] <= 1.0);
+        _next++;
+      }
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    widget.table.removeListener(_sync);
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.table;
+    final r = t.remaining;
+    final span = t.span.inMilliseconds;
+    final frac = r == null || span == 0 || !t.timing ? null : (r.inMilliseconds / span).clamp(0.0, 1.0);
+    final secs = r == null ? 99.0 : r.inMilliseconds / 1000;
+    final urgent = frac != null && secs < 1.0;
+    final pulse = urgent ? 1 + 0.035 * sin(DateTime.now().millisecondsSinceEpoch / 55) : 1.0;
+    final ring = widget.size + 16;
+    return SizedBox.square(
+      dimension: ring,
+      child: Transform.scale(
+        scale: pulse,
+        child: Stack(alignment: Alignment.center, children: [
+          widget.child,
+          IgnorePointer(
+            child: SizedBox.square(
+              dimension: ring,
+              child: CustomPaint(
+                painter: _TimerRingPainter(
+                  frac: frac,
+                  color: urgent ? const Color(0xFFFF4D4F) : (secs < 2 ? const Color(0xFFFFB648) : widget.color),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _TimerRingPainter extends CustomPainter {
+  _TimerRingPainter({required this.frac, required this.color});
+  final double? frac;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 3;
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..color = const Color(0x1FFFFFFF));
+    final f = frac;
+    if (f == null || f <= 0) return;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    canvas.drawArc(
+        rect,
+        -pi / 2,
+        2 * pi * f,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 7
+          ..strokeCap = StrokeCap.round
+          ..color = color.withValues(alpha: 0.35)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    canvas.drawArc(
+        rect,
+        -pi / 2,
+        2 * pi * f,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4.5
+          ..strokeCap = StrokeCap.round
+          ..color = color);
+    // Uçtaki parlak nokta.
+    final a = -pi / 2 + 2 * pi * f;
+    canvas.drawCircle(c + Offset(cos(a), sin(a)) * r, 4.2, Paint()..color = Color.lerp(color, Colors.white, 0.6)!);
+  }
+
+  @override
+  bool shouldRepaint(_TimerRingPainter o) => o.frac != frac || o.color != color;
+}
+
+/// Ürün sahnesi: büyük görsel ve ad, yatay geniş kart.
+class ProductStage extends StatelessWidget {
+  const ProductStage({
+    super.key,
+    required this.item,
+    required this.category,
+    required this.mystery,
+    required this.lot,
+    required this.total,
+    this.hint,
+    this.artKey,
+  });
+  final Item? item;
+  final Category category;
+  final bool mystery;
+  final int lot, total;
+  final String? hint;
+  final Key? artKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = mystery ? 'GİZEMLİ ÜRÜN' : (item?.name ?? '');
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2A3329), Color(0xFF171C17)],
+        ),
+        border: Border.all(color: const Color(0x50D8B65C)),
+        boxShadow: const [BoxShadow(color: Color(0x90000000), blurRadius: 24, offset: Offset(0, 10))],
+      ),
+      child: Row(children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: Container(
+            key: artKey,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF3A3424),
+              border: Border.all(color: const Color(0x80D8B65C), width: 2),
+              boxShadow: const [BoxShadow(color: Color(0x40D8B65C), blurRadius: 18)],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('ÜRÜN $lot / $total',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 2, color: Board.gold)),
+            const SizedBox(height: 4),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(name.toUpperCase(),
+                    maxLines: 2,
+                    style: const TextStyle(fontSize: 22, height: 1.1, fontWeight: FontWeight.w900, color: Colors.white)),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(mystery ? (hint == null ? 'İpucu için dokun' : 'İpucunu görmek için dokun') : category.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// "SATILDI" mührü: büyükten küçülerek masaya vurulur.
+class SoldStamp extends StatelessWidget {
+  const SoldStamp({super.key, required this.t, required this.color});
+
+  /// Animasyon (0..1).
+  final double t;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final hit = (t / 0.07).clamp(0.0, 1.0);
+    final scale = 2.4 - 1.4 * Curves.easeIn.transform(hit) + (hit >= 1 ? 0.06 * sin(min(1, (t - 0.07) / 0.12) * pi) : 0);
+    final fade = t > 0.8 ? (1 - (t - 0.8) / 0.2) : 1.0;
+    return Opacity(
+      opacity: (hit * fade).clamp(0.0, 1.0),
+      child: Transform.rotate(
+        angle: -0.18,
+        child: Transform.scale(
+          scale: scale,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              border: Border.all(color: color, width: 4),
+              borderRadius: BorderRadius.circular(10),
+              color: const Color(0xCC120E0E),
+            ),
+            child: Text('SATILDI',
+                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 4, color: color, height: 1.1)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Masa zemini: koyu yeşil keçe, üstten salon ışığı, kenarlarda gölge ve
+/// ince doku.
+class FeltBackdrop extends StatelessWidget {
+  const FeltBackdrop({super.key});
+  @override
+  Widget build(BuildContext context) => const RepaintBoundary(child: CustomPaint(painter: _FeltPainter()));
+}
+
+class _FeltPainter extends CustomPainter {
+  const _FeltPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = Board.background);
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(0, -0.15),
+            radius: 0.95,
+            colors: [Color(0xFF1F2A1F), Color(0xFF141A14), Color(0x00000000)],
+            stops: [0, 0.55, 1],
+          ).createShader(rect));
+    // Keçe dokusu: sabit tohumlu ince noktalar.
+    final rnd = Random(7);
+    final light = Paint()..color = const Color(0x0AFFFFFF);
+    final dark = Paint()..color = const Color(0x14000000);
+    final n = (size.width * size.height / 90).round();
+    for (var i = 0; i < n; i++) {
+      final o = Offset(rnd.nextDouble() * size.width, rnd.nextDouble() * size.height);
+      canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, 1, 1), i.isEven ? light : dark);
+    }
+    // Kenar gölgesi.
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const RadialGradient(
+            radius: 1.0,
+            colors: [Color(0x00000000), Color(0x8C000000)],
+            stops: [0.6, 1],
+          ).createShader(rect));
+  }
+
+  @override
+  bool shouldRepaint(_FeltPainter o) => false;
 }
