@@ -1,25 +1,4 @@
 {
- "superlig_best.victor_osimhen": {
-  "name": "Victor Osimhen",
-  "category": "superlig_best",
-  "qid": "Q25253293",
-  "ambiguous": false,
-  "nationality": "Nijerya",
-  "nat_candidates": [
-   "Nijerya"
-  ]
- },
- "superlig_best.mauro_icardi": {
-  "name": "Mauro Icardi",
-  "category": "superlig_best",
-  "qid": "Q136986",
-  "ambiguous": false,
-  "nationality": null,
-  "nat_candidates": [
-   "Arjantin",
-   "İtalya"
-  ]
- },
  "top_scorers.mauro_icardi": {
   "name": "Mauro Icardi",
   "category": "top_scorers",
@@ -31,150 +10,10 @@
    "İtalya"
   ]
  },
- "superlig_best.edin_dzeko": {
-  "name": "Edin Džeko",
-  "category": "superlig_best",
-  "qid": "Q153786",
-  "ambiguous": false,
-  "nationality": "Bosna Hersek",
-  "nat_candidates": [
-   "Bosna Hersek"
-  ]
- },
- "superlig_best.youssef_en_nesyri": {
-  "name": "Youssef En-Nesyri",
-  "category": "superlig_best",
-  "qid": "Q26262219",
-  "ambiguous": false,
-  "nationality": "Fas",
-  "nat_candidates": [
-   "Fas"
-  ]
- },
- "superlig_best.dries_mertens": {
-  "name": "Dries Mertens",
-  "category": "superlig_best",
-  "qid": "Q11954",
-  "ambiguous": false,
-  "nationality": "Belçika",
-  "nat_candidates": [
-   "Belçika"
-  ]
- },
- "superlig_best.dusan_tadic": {
-  "name": "Dušan Tadić",
-  "category": "superlig_best",
-  "qid": "Q713895",
-  "ambiguous": false,
-  "nationality": "Sırbistan",
-  "nat_candidates": [
-   "Sırbistan"
-  ]
- },
- "superlig_best.sebastian_szymanski": {
-  "name": "Sebastian Szymański",
-  "category": "superlig_best",
-  "qid": "Q25935553",
-  "ambiguous": false,
-  "nationality": "Polonya",
-  "nat_candidates": [
-   "Polonya"
-  ]
- },
- "superlig_best.gabriel_sara": {
-  "name": "Gabriel Sara",
-  "category": "superlig_best",
-  "qid": "Q86493810",
-  "ambiguous": false,
-  "nationality": "Brezilya",
-  "nat_candidates": [
-   "Brezilya"
-  ]
- },
- "superlig_best.lucas_torreira": {
-  "name": "Lucas Torreira",
-  "category": "superlig_best",
-  "qid": "Q16302330",
-  "ambiguous": false,
-  "nationality": "Uruguay",
-  "nat_candidates": [
-   "Uruguay"
-  ]
- },
- "superlig_best.fred": {
-  "name": "Fred",
-  "category": "superlig_best",
-  "qid": "Q312772",
-  "ambiguous": true,
-  "nationality": "Brezilya",
-  "nat_candidates": [
-   "Brezilya"
-  ]
- },
- "superlig_best.ismail_yuksek": {
-  "name": "İsmail Yüksek",
-  "category": "superlig_best",
-  "qid": "Q97320541",
-  "ambiguous": false,
-  "nationality": "Türkiye",
-  "nat_candidates": [
-   "Türkiye"
-  ]
- },
- "superlig_best.baris_alper_yilmaz": {
-  "name": "Barış Alper Yılmaz",
-  "category": "superlig_best",
-  "qid": "Q107352615",
-  "ambiguous": false,
-  "nationality": "Türkiye",
-  "nat_candidates": [
-   "Türkiye"
-  ]
- },
- "superlig_best.rafa_silva": {
-  "name": "Rafa Silva",
-  "category": "superlig_best",
-  "qid": "Q15907851",
-  "ambiguous": false,
-  "nationality": "Portekiz",
-  "nat_candidates": [
-   "Portekiz"
-  ]
- },
- "superlig_best.ciro_immobile": {
-  "name": "Ciro Immobile",
-  "category": "superlig_best",
-  "qid": "Q458101",
-  "ambiguous": false,
-  "nationality": "İtalya",
-  "nat_candidates": [
-   "İtalya"
-  ]
- },
- "superlig_best.semih_kilicsoy": {
-  "name": "Semih Kılıçsoy",
-  "category": "superlig_best",
-  "qid": "Q116920755",
-  "ambiguous": false,
-  "nationality": "Türkiye",
-  "nat_candidates": [
-   "Türkiye"
-  ]
- },
  "future_stars.semih_kilicsoy": {
   "name": "Semih Kılıçsoy",
   "category": "future_stars",
   "qid": "Q116920755",
-  "ambiguous": false,
-  "nationality": "Türkiye",
-  "nat_candidates": [
-   "Türkiye"
-  ]
- },
- "superlig_best.ugurcan_cakir": {
-  "name": "Uğurcan Çakır",
-  "category": "superlig_best",
-  "qid": "Q19610875",
   "ambiguous": false,
   "nationality": "Türkiye",
   "nat_candidates": [
@@ -191,26 +30,6 @@
    "Türkiye"
   ]
  },
- "superlig_best.dominik_livakovic": {
-  "name": "Dominik Livaković",
-  "category": "superlig_best",
-  "qid": "Q18207229",
-  "ambiguous": false,
-  "nationality": "Hırvatistan",
-  "nat_candidates": [
-   "Hırvatistan"
-  ]
- },
- "superlig_best.fernando_muslera": {
-  "name": "Fernando Muslera",
-  "category": "superlig_best",
-  "qid": "Q203749",
-  "ambiguous": false,
-  "nationality": "Uruguay",
-  "nat_candidates": [
-   "Uruguay"
-  ]
- },
  "goalkeepers.fernando_muslera": {
   "name": "Fernando Muslera",
   "category": "goalkeepers",
@@ -219,64 +38,6 @@
   "nationality": "Uruguay",
   "nat_candidates": [
    "Uruguay"
-  ]
- },
- "superlig_best.davinson_sanchez": {
-  "name": "Davinson Sánchez",
-  "category": "superlig_best",
-  "qid": "Q20737387",
-  "ambiguous": false,
-  "nationality": "Kolombiya",
-  "nat_candidates": [
-   "Kolombiya"
-  ]
- },
- "superlig_best.abdulkerim_bardakci": {
-  "name": "Abdülkerim Bardakcı",
-  "category": "superlig_best",
-  "qid": null,
-  "ambiguous": false,
-  "nationality": null,
-  "nat_candidates": []
- },
- "superlig_best.milan_skriniar": {
-  "name": "Milan Škriniar",
-  "category": "superlig_best",
-  "qid": "Q891520",
-  "ambiguous": false,
-  "nationality": "Slovakya",
-  "nat_candidates": [
-   "Slovakya"
-  ]
- },
- "superlig_best.jayden_oosterwolde": {
-  "name": "Jayden Oosterwolde",
-  "category": "superlig_best",
-  "qid": "Q99243784",
-  "ambiguous": false,
-  "nationality": "Hollanda",
-  "nat_candidates": [
-   "Hollanda"
-  ]
- },
- "superlig_best.yunus_akgun": {
-  "name": "Yunus Akgün",
-  "category": "superlig_best",
-  "qid": "Q56043430",
-  "ambiguous": false,
-  "nationality": "Türkiye",
-  "nat_candidates": [
-   "Türkiye"
-  ]
- },
- "superlig_best.roland_sallai": {
-  "name": "Roland Sallai",
-  "category": "superlig_best",
-  "qid": "Q18217954",
-  "ambiguous": false,
-  "nationality": "Macaristan",
-  "nat_candidates": [
-   "Macaristan"
   ]
  },
  "superlig_legends.mario_jardel": {
@@ -1601,6 +1362,343 @@
   "nationality": "Çekya",
   "nat_candidates": [
    "Çekya"
+  ]
+ },
+ "superlig_best.victor_osimhen": {
+  "name": "Victor Osimhen",
+  "category": "superlig_best",
+  "qid": "Q25253293",
+  "ambiguous": false,
+  "nationality": "Nijerya",
+  "nat_candidates": [
+   "Nijerya"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.rafael_leao": {
+  "name": "Rafael Leão",
+  "category": "superlig_best",
+  "qid": "Q30055335",
+  "ambiguous": false,
+  "nationality": "Portekiz",
+  "nat_candidates": [
+   "Portekiz"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.leroy_sane": {
+  "name": "Leroy Sané",
+  "category": "superlig_best",
+  "qid": "Q16499882",
+  "ambiguous": false,
+  "nationality": "Almanya",
+  "nat_candidates": [
+   "Almanya"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.ilkay_gundogan": {
+  "name": "İlkay Gündoğan",
+  "category": "superlig_best",
+  "qid": "Q161089",
+  "ambiguous": false,
+  "nationality": "Almanya",
+  "nat_candidates": [
+   "Almanya"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.lucas_torreira": {
+  "name": "Lucas Torreira",
+  "category": "superlig_best",
+  "qid": "Q16302330",
+  "ambiguous": false,
+  "nationality": "Uruguay",
+  "nat_candidates": [
+   "Uruguay"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.mario_lemina": {
+  "name": "Mario Lemina",
+  "category": "superlig_best",
+  "qid": "Q13780454",
+  "ambiguous": false,
+  "nationality": "Gabon",
+  "nat_candidates": [
+   "Gabon"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.baris_alper_yilmaz": {
+  "name": "Barış Alper Yılmaz",
+  "category": "superlig_best",
+  "qid": "Q107352615",
+  "ambiguous": false,
+  "nationality": "Türkiye",
+  "nat_candidates": [
+   "Türkiye"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.ugurcan_cakir": {
+  "name": "Uğurcan Çakır",
+  "category": "superlig_best",
+  "qid": "Q19610875",
+  "ambiguous": false,
+  "nationality": "Türkiye",
+  "nat_candidates": [
+   "Türkiye"
+  ],
+  "club": "Galatasaray",
+  "club_candidates": [
+   "Galatasaray"
+  ]
+ },
+ "superlig_best.romelu_lukaku": {
+  "name": "Romelu Lukaku",
+  "category": "superlig_best",
+  "qid": "Q313316",
+  "ambiguous": false,
+  "nationality": "Belçika",
+  "nat_candidates": [
+   "Belçika"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.n_golo_kante": {
+  "name": "N'Golo Kanté",
+  "category": "superlig_best",
+  "qid": "Q16665941",
+  "ambiguous": false,
+  "nationality": "Fransa",
+  "nat_candidates": [
+   "Fransa"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.marco_asensio": {
+  "name": "Marco Asensio",
+  "category": "superlig_best",
+  "qid": "Q16148978",
+  "ambiguous": false,
+  "nationality": "İspanya",
+  "nat_candidates": [
+   "İspanya"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.ederson": {
+  "name": "Ederson",
+  "category": "superlig_best",
+  "qid": "Q17074511",
+  "ambiguous": false,
+  "nationality": "Brezilya",
+  "nat_candidates": [
+   "Brezilya"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.nathan_ake": {
+  "name": "Nathan Aké",
+  "category": "superlig_best",
+  "qid": "Q1755683",
+  "ambiguous": false,
+  "nationality": "Hollanda",
+  "nat_candidates": [
+   "Hollanda"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.mason_greenwood": {
+  "name": "Mason Greenwood",
+  "category": "superlig_best",
+  "qid": "Q61986758",
+  "ambiguous": false,
+  "nationality": "İngiltere",
+  "nat_candidates": [
+   "İngiltere"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.matteo_guendouzi": {
+  "name": "Matteo Guendouzi",
+  "category": "superlig_best",
+  "qid": "Q27663808",
+  "ambiguous": false,
+  "nationality": "Fransa",
+  "nat_candidates": [
+   "Fransa"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.milan_skriniar": {
+  "name": "Milan Škriniar",
+  "category": "superlig_best",
+  "qid": "Q891520",
+  "ambiguous": false,
+  "nationality": "Slovakya",
+  "nat_candidates": [
+   "Slovakya"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.kerem_akturkoglu": {
+  "name": "Kerem Aktürkoğlu",
+  "category": "superlig_best",
+  "qid": "Q97725322",
+  "ambiguous": false,
+  "nationality": "Türkiye",
+  "nat_candidates": [
+   "Türkiye"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.nelson_semedo": {
+  "name": "Nélson Semedo",
+  "category": "superlig_best",
+  "qid": "Q16235823",
+  "ambiguous": false,
+  "nationality": "Portekiz",
+  "nat_candidates": [
+   "Portekiz"
+  ],
+  "club": "Fenerbahçe",
+  "club_candidates": [
+   "Fenerbahçe"
+  ]
+ },
+ "superlig_best.dusan_vlahovic": {
+  "name": "Dušan Vlahović",
+  "category": "superlig_best",
+  "qid": "Q23762815",
+  "ambiguous": false,
+  "nationality": "Sırbistan",
+  "nat_candidates": [
+   "Sırbistan"
+  ],
+  "club": "Beşiktaş",
+  "club_candidates": [
+   "Beşiktaş"
+  ]
+ },
+ "superlig_best.leandro_trossard": {
+  "name": "Leandro Trossard",
+  "category": "superlig_best",
+  "qid": "Q6509762",
+  "ambiguous": false,
+  "nationality": "Belçika",
+  "nat_candidates": [
+   "Belçika"
+  ],
+  "club": "Beşiktaş",
+  "club_candidates": [
+   "Beşiktaş"
+  ]
+ },
+ "superlig_best.orkun_kokcu": {
+  "name": "Orkun Kökçü",
+  "category": "superlig_best",
+  "qid": "Q56788302",
+  "ambiguous": false,
+  "nationality": null,
+  "nat_candidates": [
+   "Hollanda Krallığı",
+   "Türkiye"
+  ],
+  "club": "Beşiktaş",
+  "club_candidates": [
+   "Beşiktaş"
+  ]
+ },
+ "superlig_best.wilfred_ndidi": {
+  "name": "Wilfred Ndidi",
+  "category": "superlig_best",
+  "qid": "Q19587938",
+  "ambiguous": false,
+  "nationality": "Nijerya",
+  "nat_candidates": [
+   "Nijerya"
+  ],
+  "club": "Beşiktaş",
+  "club_candidates": [
+   "Beşiktaş"
+  ]
+ },
+ "superlig_best.alexander_nubel": {
+  "name": "Alexander Nübel",
+  "category": "superlig_best",
+  "qid": "Q20435178",
+  "ambiguous": false,
+  "nationality": "Almanya",
+  "nat_candidates": [
+   "Almanya"
+  ],
+  "club": "Beşiktaş",
+  "club_candidates": [
+   "Beşiktaş"
+  ]
+ },
+ "superlig_best.abbosbek_fayzullaev": {
+  "name": "Abbosbek Fayzullaev",
+  "category": "superlig_best",
+  "qid": "Q117280421",
+  "ambiguous": false,
+  "nationality": "Özbekistan",
+  "nat_candidates": [
+   "Özbekistan"
+  ],
+  "club": "İstanbul Başakşehir FK",
+  "club_candidates": [
+   "İstanbul Başakşehir FK"
   ]
  }
 }

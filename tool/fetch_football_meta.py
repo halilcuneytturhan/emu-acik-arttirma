@@ -13,6 +13,8 @@ import json, re, sys, time, urllib.parse, urllib.request
 UA = {"User-Agent": "emu-catalog-check/1.0 (catalog data validation)", "Accept": "application/sparql-results+json"}
 CURRENT = {"superlig_best", "world_best", "future_stars"}
 DATE = "2025-03-01T00:00:00Z"
+# Sezonu güncellenen kategoriler kendi tarihindeki kulübü kullanır.
+DATES = {"superlig_best": "2026-12-01T00:00:00Z"}
 
 
 def sparql(q):
@@ -65,21 +67,30 @@ def main():
         q = r["p"]["value"].rsplit("/", 1)[1]
         if "sLabel" in r: sport.setdefault(q, set()).add(r["sLabel"]["value"])
         if "cLabel" in r: cit.setdefault(q, set()).add(r["cLabel"]["value"])
-    clubs = sparql(f"""SELECT ?p ?tLabel WHERE {{ VALUES ?p {{ {allq} }}
+    def club_at(qs, date):
+        rows = sparql(f"""SELECT ?p ?tLabel WHERE {{ VALUES ?p {{ {qs} }}
       ?p p:P54 ?s . ?s ps:P54 ?t . ?s pq:P580 ?a . OPTIONAL {{ ?s pq:P582 ?b }}
       FILTER NOT EXISTS {{ ?t wdt:P31/wdt:P279* wd:Q6979593 }}
-      FILTER(?a <= "{DATE}"^^xsd:dateTime && (!BOUND(?b) || ?b >= "{DATE}"^^xsd:dateTime))
+      FILTER(?a <= "{date}"^^xsd:dateTime && (!BOUND(?b) || ?b >= "{date}"^^xsd:dateTime))
       SERVICE wikibase:label {{ bd:serviceParam wikibase:language "tr,en". }} }}""")
-    club = {}
-    for r in clubs:
-        club.setdefault(r["p"]["value"].rsplit("/", 1)[1], set()).add(r["tLabel"]["value"])
+        d = {}
+        for r in rows:
+            d.setdefault(r["p"]["value"].rsplit("/", 1)[1], set()).add(r["tLabel"]["value"])
+        return d
+
+    club = club_at(allq, DATE)
+    club_by_cat = {}
+    for cat_id, date in DATES.items():
+        qs = " ".join("wd:" + qids[n][0] for n, lst in names.items() if n in qids and any(c == cat_id for c, _ in lst))
+        if qs:
+            club_by_cat[cat_id] = club_at(qs, date)
     out = {}
     for n, lst in names.items():
         q, amb = qids.get(n, (None, False))
         sp, ci = sorted(sport.get(q, [])), sorted(cit.get(q, []))
         nationality = sp[0] if len(sp) == 1 else (ci[0] if not sp and len(ci) == 1 else None)
-        cl = sorted(club.get(q, []))
         for cid, it in lst:
+            cl = sorted(club_by_cat.get(cid, club).get(q, []))
             out[it["id"]] = {
                 "name": it["name"], "category": cid, "qid": q, "ambiguous": amb,
                 "nationality": nationality, "nat_candidates": sp or ci,

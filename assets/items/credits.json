@@ -1099,26 +1099,19 @@
   "license": "CC BY-SA 3.0",
   "attribution": "Edmontosaurusskel.jpg — Ballista at English Wikipedia, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "turkish_cuisine.iskender_kebap": {
-  "asset": "assets/items/iskender_kebap.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:%C4%B0skender_Kebap.jpg",
-  "author": "Garrett Ziegler",
-  "license": "CC BY-SA 4.0",
-  "attribution": "İskender_Kebap.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "turkish_cuisine.mercimek_corbasi": {
   "asset": "assets/items/mercimek_corbasi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Mercimek_soup_Istanbul.jpg",
-  "author": "Stolbovsky",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Mercimek_soup_Istanbul.jpg — Stolbovsky, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/25977089@N00/6939096996",
+  "author": "goblinbox_(queen_of_ad_hoc_bento)",
+  "license": "CC BY 2.0",
+  "attribution": "Ezogelin çorbası — goblinbox_(queen_of_ad_hoc_bento), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.karniyarik": {
   "asset": "assets/items/karniyarik.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Karn%C4%B1yar%C4%B1k_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421044715).jpg",
-  "author": "William Neuheisel from DC, US",
-  "license": "CC BY 2.0",
-  "attribution": "Karnıyarık_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421044715).jpg — William Neuheisel from DC, US, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/3061205576",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Karniyarik Eggplant stufed with Minced Lamb - degustation - Ottoman Cuisine — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.manti": {
   "asset": "assets/items/manti.jpg",
@@ -1129,24 +1122,17 @@
  },
  "turkish_cuisine.lahmacun": {
   "asset": "assets/items/lahmacun.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Lahmacun.jpg",
-  "author": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Lahmacun.jpg — No machine-readable author provided. Rainer Zenz assumed (based on copyright claims)., CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/47038415@N00/3923276992",
+  "author": "Augapfel",
+  "license": "CC BY 2.0",
+  "attribution": "Lahmacun (Turkish Pizza) — Augapfel, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.adana_kebap": {
   "asset": "assets/items/adana_kebap.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Adana_Kebap.jpg",
-  "author": "Garrett Ziegler",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Adana_Kebap.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "turkish_cuisine.zeytinyagli_yaprak_sarma": {
-  "asset": "assets/items/zeytinyagli_yaprak_sarma.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Vi%C5%9Fneli_Yaprak_Sarma.jpg",
-  "author": "Garrett Ziegler",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Vişneli_Yaprak_Sarma.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/55768440@N00/3675510765",
+  "author": "TheGirlsNY",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Adana Kebab (chopped beef & lamb seasoned with spicy red bell peppers and char grilled) — TheGirlsNY, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.baklava": {
   "asset": "assets/items/baklava.jpg",
@@ -3538,13 +3524,6 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Roasted Chestnuts - Squirrel's Nuts, Oakleigh AUD8.99 per kg — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "fruits.karpuz": {
-  "asset": "assets/items/karpuz.jpg",
-  "source": "https://www.flickr.com/photos/34746026@N03/7219937936",
-  "author": "borispumps",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Swarovski Watermelon Slice Nail Art — borispumps, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "fruits.kiraz": {
   "asset": "assets/items/kiraz.jpg",
   "source": "https://www.flickr.com/photos/26170836@N05/7522149906",
@@ -3580,11 +3559,67 @@
   "license": "CC BY 2.0",
   "attribution": "Grape bunches and out-of-focus leaves — winecountrymedia, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "fruits.incir": {
-  "asset": "assets/items/incir.jpg",
-  "source": "https://www.flickr.com/photos/75921150@N00/3842166721",
-  "author": "AVID Vines",
+ "fruits.seftali": {
+  "asset": "assets/items/seftali.jpg",
+  "source": "https://www.flickr.com/photos/126288307@N05/27060075575",
+  "author": "watts_photos",
   "license": "CC BY 2.0",
-  "attribution": "Fresh Fig & Melon Salad — AVID Vines, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "attribution": "peach tree peaches fruit — watts_photos, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.nar": {
+  "asset": "assets/items/nar.jpg",
+  "source": "https://www.flickr.com/photos/32066472@N03/6782974205",
+  "author": "Anton Photos",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Pomegranate — Anton Photos, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.ananas": {
+  "asset": "assets/items/ananas.jpg",
+  "source": "https://www.flickr.com/photos/18909356@N00/1420343003",
+  "author": "derek7272",
+  "license": "CC BY 2.0",
+  "attribution": "pineapple — derek7272, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.mango": {
+  "asset": "assets/items/mango.jpg",
+  "source": "https://www.flickr.com/photos/40994455@N06/3780443807",
+  "author": "nutrilover",
+  "license": "CC BY 2.0",
+  "attribution": "Mango-fruit — nutrilover, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.kivi": {
+  "asset": "assets/items/kivi.jpg",
+  "source": "https://www.flickr.com/photos/60417477@N00/5941766050",
+  "author": "whologwhy",
+  "license": "CC BY 2.0",
+  "attribution": "KIWI FRUIT — whologwhy, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.armut": {
+  "asset": "assets/items/armut.jpg",
+  "source": "https://www.flickr.com/photos/28958738@N06/4791921361",
+  "author": "Public Domain Photos",
+  "license": "CC BY 2.0",
+  "attribution": "Pears-Fruit-Long-Cut_15889-480x360 — Public Domain Photos, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.hindistan_cevizi": {
+  "asset": "assets/items/hindistan_cevizi.jpg",
+  "source": "https://www.flickr.com/photos/35832540@N03/3330701660",
+  "author": "SingChan",
+  "license": "CC BY 2.0",
+  "attribution": "Coconut (halved) — SingChan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkish_cuisine.zeytinyagli_yaprak_sarma": {
+  "asset": "assets/items/zeytinyagli_yaprak_sarma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Vi%C5%9Fneli_Yaprak_Sarma.jpg",
+  "author": "Garrett Ziegler",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Vişneli_Yaprak_Sarma.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkish_cuisine.iskender_kebap": {
+  "asset": "assets/items/iskender_kebap.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:%C4%B0skender_Kebap.jpg",
+  "author": "Garrett Ziegler",
+  "license": "CC BY-SA 4.0",
+  "attribution": "İskender_Kebap.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
