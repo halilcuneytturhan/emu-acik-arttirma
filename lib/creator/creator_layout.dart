@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:camera/camera.dart';
+import 'package:flutter_screen_recording/flutter_screen_recording.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -64,6 +69,71 @@ class CreatorMode extends ChangeNotifier {
     WidgetsBinding.instance.addPostFrameCallback((_) => notifyListeners());
   }
 
+  /// Ön/arka kamera.
+  bool _front = true;
+  bool get front => _front;
+  void flipCamera() {
+    _front = !_front;
+    notifyListeners();
+  }
+
+  // ---- ekran kaydı ----
+  DateTime? _recStart;
+  Timer? _tick;
+  bool get recording => _recStart != null;
+  Duration get elapsed => _recStart == null ? Duration.zero : DateTime.now().difference(_recStart!);
+
+  /// Son kaydın yolu (paylaş kartı için) ya da hata metni.
+  String? lastVideo, recordError;
+
+  Future<void> toggleRecording() async {
+    recordError = null;
+    if (!recording) {
+      lastVideo = null;
+      try {
+        final ok = await FlutterScreenRecording.startRecordScreenAndAudio(
+          'emu_${DateTime.now().millisecondsSinceEpoch}',
+          titleNotification: 'EMU Açık Artırma',
+          messageNotification: 'Ekran kaydı sürüyor',
+        );
+        if (!ok) {
+          recordError = 'Kayıt başlatılamadı. İzinleri kontrol et.';
+        } else {
+          _recStart = DateTime.now();
+          _tick = Timer.periodic(const Duration(seconds: 1), (_) => notifyListeners());
+        }
+      } catch (_) {
+        recordError = 'Bu cihazda ekran kaydı desteklenmiyor.';
+      }
+      notifyListeners();
+      return;
+    }
+    _tick?.cancel();
+    String path = '';
+    try {
+      path = await FlutterScreenRecording.stopRecordScreen;
+    } catch (_) {}
+    _recStart = null;
+    if (path.isNotEmpty && File(path).existsSync()) {
+      lastVideo = path;
+    } else {
+      recordError = 'Kayıt kaydedilemedi.';
+    }
+    notifyListeners();
+  }
+
+  void shareLast() {
+    final p = lastVideo;
+    if (p == null) return;
+    SharePlus.instance.share(ShareParams(files: [XFile(p)], text: 'EMU Açık Artırma oynadık! #EmuAcikArtirma'));
+  }
+
+  void dismissRecordResult() {
+    lastVideo = null;
+    recordError = null;
+    notifyListeners();
+  }
+
   /// Testlerde kamera açılmaz, yerine koyu zemin çizilir.
   static bool useCamera = true;
 }
@@ -94,7 +164,7 @@ class CreatorLayout extends StatelessWidget {
           color: Colors.black,
           child: Stack(
             children: [
-              const Positioned.fill(child: _CameraBackdrop()),
+              Positioned.fill(child: _CameraBackdrop(key: ValueKey(m.front))),
               Positioned.fill(child: child),
               Positioned(top: mq.padding.top + 10, left: 12, right: 12, child: const _Controls(hud: true)),
             ],
@@ -105,7 +175,7 @@ class CreatorLayout extends StatelessWidget {
         color: Colors.black,
         child: Stack(
           children: [
-            const Positioned.fill(child: _CameraBackdrop()),
+            Positioned.fill(child: _CameraBackdrop(key: ValueKey(m.front))),
             Positioned.fill(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(14, 0, 14, mq.padding.bottom + 18),
@@ -166,7 +236,10 @@ class _Controls extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[Icon(icon, size: 15, color: Colors.white), const SizedBox(width: 5)],
+            if (icon != null) ...[
+              Icon(icon, size: 15, color: Colors.white),
+              if (label.isNotEmpty) const SizedBox(width: 5),
+            ],
             Text(
               label,
               style: const TextStyle(
@@ -181,14 +254,101 @@ class _Controls extends StatelessWidget {
       ),
     );
     final nextSide = CreatorSide.values[(m.side.index + 1) % 3];
-    return Row(
+    final rec = m.recording;
+    final secs = m.elapsed.inSeconds;
+    final time = '${(secs ~/ 60).toString().padLeft(2, '0')}:${(secs % 60).toString().padLeft(2, '0')}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        btn('ÇIK', () => m.on = false, icon: Icons.close_rounded),
-        const Spacer(),
-        if (!hud) ...[
-          btn('YER', () => m.side = nextSide, icon: Icons.swap_horiz_rounded),
-          const SizedBox(width: 8),
-          btn('BOYUT', m.nextSize, icon: Icons.photo_size_select_large_rounded),
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Row(
+              children: [
+                if (!rec) btn('ÇIK', () => m.on = false, icon: Icons.close_rounded),
+                const Spacer(),
+                if (!hud && !rec) ...[
+                  btn('YER', () => m.side = nextSide, icon: Icons.swap_horiz_rounded),
+                  const SizedBox(width: 8),
+                  btn('BOYUT', m.nextSize, icon: Icons.photo_size_select_large_rounded),
+                ],
+              ],
+            ),
+            // Ortada: kamera çevir + kayıt
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!rec) ...[btn('', m.flipCamera, icon: Icons.cameraswitch_rounded), const SizedBox(width: 8)],
+                GestureDetector(
+                  onTap: m.toggleRecording,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: rec ? const Color(0xE6D32F2F) : const Color(0x80000000),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: rec ? Colors.white : const Color(0x40FFFFFF), width: rec ? 1.6 : 1),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 11,
+                          height: 11,
+                          decoration: BoxDecoration(
+                            color: rec ? Colors.white : const Color(0xFFFF4D4D),
+                            shape: rec ? BoxShape.rectangle : BoxShape.circle,
+                            borderRadius: rec ? BorderRadius.circular(2) : null,
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          rec ? time : 'KAYDET',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 0.6,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        if (m.lastVideo != null || m.recordError != null) ...[
+          const SizedBox(height: 10),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+              decoration: BoxDecoration(
+                color: const Color(0xE6000000),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: EmuColors.gold.withValues(alpha: 0.7)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    m.recordError ?? 'Kayıt galeriye hazır',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
+                  ),
+                  if (m.lastVideo != null) ...[
+                    const SizedBox(width: 10),
+                    btn('PAYLAŞ', m.shareLast, icon: Icons.ios_share_rounded),
+                  ],
+                  IconButton(
+                    onPressed: m.dismissRecordResult,
+                    icon: const Icon(Icons.close_rounded, size: 18, color: Colors.white70),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ],
     );
@@ -197,7 +357,7 @@ class _Controls extends StatelessWidget {
 
 /// Tam ekran ön kamera; açılamazsa koyu bir zemin ve kısa açıklama.
 class _CameraBackdrop extends StatefulWidget {
-  const _CameraBackdrop();
+  const _CameraBackdrop({super.key});
   @override
   State<_CameraBackdrop> createState() => _CameraBackdropState();
 }
@@ -216,7 +376,10 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
     try {
       final cams = await availableCameras();
       if (cams.isEmpty) throw 'Kamera bulunamadı';
-      final front = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.front, orElse: () => cams.first);
+      final front = cams.firstWhere(
+        (c) => c.lensDirection == (CreatorMode.instance.front ? CameraLensDirection.front : CameraLensDirection.back),
+        orElse: () => cams.first,
+      );
       final c = CameraController(front, ResolutionPreset.high, enableAudio: false);
       await c.initialize();
       if (!mounted) {

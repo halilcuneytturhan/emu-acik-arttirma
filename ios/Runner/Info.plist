@@ -76,6 +76,10 @@
 	</array>
 	<key>UIRequiresFullScreen</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Çekim modu kaydına sesinin eklenmesi için mikrofon kullanılır.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Çekim modu kayıtlarını galerine kaydetmek için.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Çekim modunda oyunun arkasında seni göstermek için ön kamera kullanılır.</string>
 </dict>

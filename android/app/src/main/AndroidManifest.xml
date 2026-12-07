@@ -2,6 +2,9 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Çekim modu: arka planda ön kamera -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Çekim modu: sesli ekran kaydı -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Emu Açık Artırma"
         android:name="${applicationName}"

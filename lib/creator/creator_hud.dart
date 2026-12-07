@@ -84,20 +84,29 @@ class CreatorHud extends StatelessWidget {
       final active = turn == i;
       final c = colorOf(i);
       Widget line(String t, double size, {Color color = Colors.white}) => OutlinedLabel(t, size: size, color: color);
-      return Container(
-        padding: const EdgeInsets.only(left: 9),
+      final light = Color.lerp(c, Colors.white, 0.35)!;
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.fromLTRB(10, 6, 8, 7),
         decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              c.withValues(alpha: active ? 0.55 : 0.38),
+              c.withValues(alpha: 0.06),
+            ],
+          ),
+          borderRadius: const BorderRadius.horizontal(right: Radius.circular(12)),
           border: Border(
-            left: BorderSide(color: c, width: active ? 4 : 2.5),
+            left: BorderSide(color: light, width: active ? 5 : 4),
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            line(s.seats[i].name.toUpperCase(), 11, color: active ? c : const Color(0xDDFFFFFF)),
+            line(s.seats[i].name.toUpperCase(), 11, color: light),
             const SizedBox(height: 1),
-            line('Bütçe: ${coins(table.available(i))}', 16, color: active ? c : Colors.white),
+            line('Bütçe: ${coins(table.available(i))}', 16, color: light),
             const SizedBox(height: 2),
             for (var k = 0; k < 5; k++)
               SizedBox(
