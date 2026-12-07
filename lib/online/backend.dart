@@ -56,10 +56,15 @@ class Backend {
 
   /// Gerçek AI hakemi. Başarısız olursa istisna fırlatır; çağıran taraf
   /// sahte AI sonucu üretmez.
-  Future<Verdict> judgeTeams(String categoryId, List<List<String>> teams) async {
+  Future<Verdict> judgeTeams(String categoryId, List<List<String>> teams,
+      {List<List<int>>? lineups, List<String>? formations}) async {
     await ensureSession();
-    final res = await client.functions.invoke('judge',
-        body: {'categoryId': categoryId, 'teams': teams});
+    final res = await client.functions.invoke('judge', body: {
+      'categoryId': categoryId,
+      'teams': teams,
+      'lineups': ?lineups,
+      'formations': ?formations,
+    });
     return _verdict(res);
   }
 

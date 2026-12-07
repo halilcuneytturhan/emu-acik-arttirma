@@ -17,6 +17,7 @@ import {
   validateVerdict,
   verdictTool,
 } from "./judge_core.ts";
+import { applyLineup } from "./lineup.ts";
 
 const MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5";
 const cors = {
@@ -79,6 +80,7 @@ Deno.serve(async (req) => {
     let categoryId: string;
     let teamIds: string[][];
     let matchId: string | null = null;
+    let arrangement: { lineup?: number[] | null; formation?: string | null }[] = [];
 
     if (body.matchId) {
       matchId = String(body.matchId);
@@ -89,10 +91,18 @@ Deno.serve(async (req) => {
       const { data: done } = await admin.from("match_results").select("verdict").eq("match_id", matchId).maybeSingle();
       if (done) return json(done.verdict); // tüm cihazlara aynı kesin sonuç
       categoryId = m.category_id;
-      teamIds = (m.players as any[]).sort((a, b) => a.seat - b.seat).map((p) => p.picks as string[]);
+      const seats = (m.players as any[]).sort((a, b) => a.seat - b.seat);
+      teamIds = seats.map((p) => p.picks as string[]);
+      arrangement = seats.map((p) => ({ lineup: p.lineup ?? null, formation: p.formation ?? null }));
     } else {
       categoryId = String(body.categoryId ?? "");
       teamIds = (body.teams ?? []) as string[][];
+      const lus = Array.isArray(body.lineups) ? body.lineups : [];
+      const fs = Array.isArray(body.formations) ? body.formations : [];
+      arrangement = teamIds.map((_, i) => ({
+        lineup: Array.isArray(lus[i]) ? (lus[i] as unknown[]).map(Number) : null,
+        formation: typeof fs[i] === "string" ? fs[i] : null,
+      }));
       if (!Array.isArray(teamIds) || teamIds.length < 2 || teamIds.length > 4 ||
         teamIds.some((t) => !Array.isArray(t) || t.length !== 5)) {
         return json({ error: "Geçersiz takımlar" }, 400);
@@ -121,7 +131,8 @@ Deno.serve(async (req) => {
       canonical = v;
       await admin.from("judge_cache").upsert({ key, verdict: v, model: v.model });
     }
-    const verdict = remap(canonical, teamIds);
+    // Diziliş, mevki uyumu ve kimya/ekosistem cihazdaki hakemle aynı çarpanlarla uygulanır.
+    const verdict = applyLineup(cat as CategoryRow, remap(canonical, teamIds), teams, arrangement);
     if (matchId) {
       // İlk yazan kazanır; eşzamanlı isteklerde de tek kesin sonuç.
       await admin.from("match_results").upsert({ match_id: matchId, verdict }, { onConflict: "match_id", ignoreDuplicates: true });

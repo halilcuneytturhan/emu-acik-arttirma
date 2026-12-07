@@ -371,7 +371,8 @@ class LocalSession extends AuctionSession {
     notifyListeners();
     try {
       final v = await Backend.instance.judgeTeams(
-          _category.id, [for (final p in _state.players) p.picks]);
+          _category.id, [for (final p in _state.players) p.picks],
+          lineups: allLineups, formations: [for (final f in allFormations) f.id]);
       _verdict = v;
       _judgeState = JudgeState.done;
       _save();

@@ -1,0 +1,40 @@
+// node --experimental-strip-types supabase/functions/judge/lineup.test.ts
+import assert from "node:assert/strict";
+import type { CategoryRow, ItemRow, Verdict } from "./judge_core.ts";
+import { applyLineup, lineupScores, resolveLineup } from "./lineup.ts";
+
+const crit = [
+  { key: "q", label: "Kalite", weight: 0.75, desc: "" },
+  { key: "balance", label: "Denge", weight: 0.25, desc: "", computed: true },
+];
+const pitch: CategoryRow = {
+  id: "f", rule_version: 1, data_version: "1", primary_criterion: "q", criteria: crit,
+  meta: { title: "", goal: "", assumptions: "", arena: "pitch" } as any,
+};
+const it = (id: string, role: string, q = 8): ItemRow => ({ id, name: id, description: "", role, scores: { q } });
+const team = [it("gk", "GK"), it("cb", "CB"), it("w1", "W"), it("w2", "W"), it("fw", "FW")];
+
+// Otomatik yerleşim herkesi yerine koyar: uyum tam, kimya 10.
+const auto = resolveLineup(true, "1-2-1", team);
+assert.deepEqual(lineupScores(pitch, true, "1-2-1", team, auto), { fit: 1, chem: 10 });
+// Kaleci forvette: uyum ve kimya düşer, puan da.
+const bad = [0, 2, 3, 1, 4];
+const s = lineupScores(pitch, true, "1-2-1", team, bad);
+assert.ok(s.fit < 0.8 && s.chem < 10);
+
+const v: Verdict = {
+  source: "ai", model: "m", summary: "", tieBrokenBy: null, corrected: false, winners: [0, 1],
+  teams: [0, 1].map((t) => ({ team: t, criteria: { q: 8, balance: 8 }, total: 80, strength: "", weakness: "" })),
+};
+const r = applyLineup(pitch, v, [team, team], [{ lineup: null }, { lineup: bad }]);
+assert.equal(r.teams[0].total, 80);
+assert.ok(r.teams[1].total < 80);
+assert.deepEqual(r.winners, [0]);
+
+// Hayvanlar: aynı tür yan yana ekosistemi düşürür.
+const wild: CategoryRow = { ...pitch, meta: { ...pitch.meta, arena: "wild" } as any };
+const same = [it("a", "Kara"), it("b", "Kara"), it("c", "Kara")];
+const mixed = [it("a", "Kara"), it("b", "Su"), it("c", "Hava")];
+const lu = resolveLineup(false, "1-2-1", same);
+assert.ok(lineupScores(wild, false, "", mixed, lu).chem > lineupScores(wild, false, "", same, lu).chem);
+console.log("lineup.ts: tamam");
