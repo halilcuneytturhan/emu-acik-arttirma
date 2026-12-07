@@ -121,18 +121,7 @@ class EmuCoinPainter extends CustomPainter {
         ).createShader(innerRect),
     );
 
-    // Kabartmalı "Ǝ": dikey gövde sağda, üç kol sola (ortadaki kısa).
     final u = d * 0.05;
-    final gx = c.dx - u * 2.6;
-    final gy = c.dy - u * 4.4;
-    Path glyphPath(Offset o) {
-      final x = gx + o.dx, y = gy + o.dy;
-      return Path()
-        ..addRect(Rect.fromLTWH(x + u * 3.4, y, u * 1.8, u * 7.6)) // gövde
-        ..addRect(Rect.fromLTWH(x, y, u * 5.2, u * 1.7)) // üst kol
-        ..addRect(Rect.fromLTWH(x + u * 1.2, y + u * 2.95, u * 4.0, u * 1.7)) // orta kol
-        ..addRect(Rect.fromLTWH(x, y + u * 5.9, u * 5.2, u * 1.7)); // alt kol
-    }
 
     if (glyph && symbol != null) {
       // Para biriminin simgesi kabartma olarak (₺, $, € ya da kendi simgen).
@@ -154,34 +143,7 @@ class EmuCoinPainter extends CustomPainter {
       sh.paint(canvas, o + Offset(-u * 0.35, u * 0.45));
       tp(Color.lerp(g.light, Colors.white, 0.35)!).paint(canvas, o);
     } else if (glyph) {
-    canvas.drawPath(glyphPath(Offset(-u * 0.35, u * 0.45)), Paint()..color = g.edge.withValues(alpha: 0.9));
-    final face = glyphPath(Offset.zero);
-    canvas.drawPath(
-      face,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color.lerp(g.light, Colors.white, 0.45)!, g.light],
-        ).createShader(face.getBounds()),
-    );
-    }
-
-    if (glyph && symbol == null && label && d >= 40) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: Currency.instance.short,
-          style: TextStyle(
-            color: g.edge,
-            fontSize: d * 0.085,
-            fontWeight: FontWeight.w800,
-            letterSpacing: d * 0.02,
-            fontFamily: AppFonts.family,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(c.dx - tp.width / 2 + d * 0.01, c.dy + u * 4.0));
+      _paintEmuFace(canvas, c, innerR, d, g);
     }
 
     // Parlama.
@@ -196,13 +158,92 @@ class EmuCoinPainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// EMU'nun kendine has yüzü: güneş ışınları, inci halka, ortada
+  /// kurdele üzerinde "EMU" yazısı, üstte ve altta küçük yıldızlar.
+  static void _paintEmuFace(Canvas canvas, Offset c, double innerR, double d, CoinTones g) {
+    // Güneş ışınları.
+    canvas.save();
+    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: innerR)));
+    final ray = Paint()..color = g.light.withValues(alpha: 0.22);
+    const n = 16;
+    for (var k = 0; k < n; k++) {
+      final a0 = 2 * pi * k / n, a1 = a0 + pi / n * 0.55;
+      canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy)
+            ..lineTo(c.dx + cos(a0) * innerR, c.dy + sin(a0) * innerR)
+            ..lineTo(c.dx + cos(a1) * innerR, c.dy + sin(a1) * innerR)
+            ..close(),
+          ray);
+    }
+    canvas.restore();
+    // İnci halka.
+    if (d >= 22) {
+      final dot = Paint()..color = Color.lerp(g.light, Colors.white, 0.4)!.withValues(alpha: 0.85);
+      final br = innerR * 0.86;
+      const m = 20;
+      for (var k = 0; k < m; k++) {
+        final a = 2 * pi * k / m;
+        canvas.drawCircle(c + Offset(cos(a), sin(a)) * br, max(0.5, d * 0.011), dot);
+      }
+    }
+    // Kurdele.
+    final w = innerR * 1.78, h = d * 0.2;
+    final band = RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: w, height: h), Radius.circular(h * 0.22));
+    canvas.drawRRect(band.shift(Offset(0, d * 0.018)), Paint()..color = g.edge.withValues(alpha: 0.6));
+    canvas.drawRRect(
+        band,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.lerp(g.edge, Colors.black, 0.05)!, Color.lerp(g.edge, Colors.black, 0.35)!],
+          ).createShader(band.outerRect));
+    canvas.drawRRect(
+        band.deflate(max(0.6, d * 0.012)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(0.5, d * 0.01)
+          ..color = g.light.withValues(alpha: 0.55));
+    final tp = TextPainter(
+      text: TextSpan(
+        text: 'EMU',
+        style: TextStyle(
+          color: Color.lerp(g.light, Colors.white, 0.5),
+          fontSize: h * 0.78,
+          fontWeight: FontWeight.w900,
+          letterSpacing: h * 0.08,
+          fontFamily: AppFonts.family,
+          height: 1,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, c - Offset(tp.width / 2 - h * 0.04, tp.height / 2));
+    // Yıldızlar.
+    void star(Offset o, double s) {
+      final p = Path();
+      for (var k = 0; k < 8; k++) {
+        final rr = k.isEven ? s : s * 0.42;
+        final a = -pi / 2 + pi * k / 4;
+        final pt = o + Offset(cos(a), sin(a)) * rr;
+        k == 0 ? p.moveTo(pt.dx, pt.dy) : p.lineTo(pt.dx, pt.dy);
+      }
+      canvas.drawPath(p..close(), Paint()..color = g.edge.withValues(alpha: 0.85));
+      canvas.drawPath(p.shift(Offset(0, -d * 0.008)), Paint()..color = Color.lerp(g.light, Colors.white, 0.45)!);
+    }
+
+    star(c - Offset(0, innerR * 0.52), d * 0.075);
+    star(c + Offset(0, innerR * 0.52), d * 0.075);
+  }
+
   /// Kağıt para: oyuncu renginde çerçeve, para biriminin renginde kâğıt,
   /// guilloche çizgileri, ortada madalyon içinde simge, köşelerde küçük simge.
   static void paintNote(Canvas canvas, Offset topLeft, double d, Color color) {
     final cur = Currency.instance;
     final t = CoinTones(color);
     final p = CoinTones(cur.coinFace);
-    final symbol = cur.coinGlyph ?? 'E';
+    final symbol = cur.coinGlyph ?? 'EMU';
     final w = d * 1.0, h = d * 0.6;
     final total = d * (1 + thickness);
     final o = topLeft + Offset(0, (total - h) / 2);
