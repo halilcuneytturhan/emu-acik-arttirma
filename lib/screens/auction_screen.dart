@@ -229,8 +229,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
     if (sold != null) {
       final pick = s.picks(sold.winner).length - 1;
-      // Futbol kadrosunda mevkisine, diğerlerinde listenin ilk boş satırına iner.
-      final slot = isPositional(s.category) ? max(0, s.lineup(sold.winner).indexOf(pick)) : pick;
+      // Kadronun mini alanında yerleştiği yuvaya iner.
+      final slot = max(0, s.lineup(sold.winner).indexOf(pick));
       final from = _rect(_artKey);
       setState(() {
         _winSeat = sold.winner;
@@ -794,11 +794,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         final n = s.seats.length;
         final area = Size(c.maxWidth, c.maxHeight);
         final rects = regionRects(area, n);
-        final positional = isPositional(s.category);
-        // Futbolda sahalar ortada kalsın diye havuz biraz daha küçük.
-        final pool = positional
-            ? (min(area.width, area.height) * 0.3).clamp(96.0, 132.0)
-            : (min(area.width, area.height) * 0.4).clamp(116.0, 172.0);
+        // Mini alanlar ortada kalsın diye havuz küçük tutulur.
+        final pool = (min(area.width, area.height) * 0.3).clamp(96.0, 132.0);
         final r = pool / 2;
         final center = n == 2
             ? Offset(area.width / 2, area.height / 2)
@@ -838,11 +835,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     contentAlign: regionAlign(n, i),
                     reserve: _reserve(n, i, r, rects[i].size),
                     poolRadius: n == 4 || (n == 3 && i < 2) ? r : 0,
-                    slotOrder: isPositional(s.category) ? s.lineup(i) : null,
-                    pitch: isPositional(s.category) ? _pitchInfo(i) : null,
-                    pack: isPack(s.category)
-                        ? PackInfo(stats: packStats(s.category, s.picks(i)), eco: ecosystem(s.category, s.picks(i)))
-                        : null,
+                    slotOrder: s.lineup(i),
+                    pitch: _pitchInfo(i),
+                    pack: isPositional(s.category)
+                        ? null
+                        : PackInfo(
+                            stats: packStats(s.category, s.picks(i)),
+                            eco: chemistry(s.category, s.picks(i), s.lineup(i), s.formation(i)),
+                            label: synergyName(s.category),
+                          ),
                     hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
                     onTap: () => _showCollection(i),
                     left: left.contains(i),
@@ -913,16 +914,19 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final f = s.formation(seat);
     final items = slotItems(picks, lineup);
     final mine = s.seats[seat].isMe || widget.isLocal;
+    final lay = fieldLayout(c, f);
+    final football = isPositional(c);
     return PitchInfo(
+      arena: football ? 'pitch' : c.arena,
       fits: [for (var k = 0; k < kSlots; k++) items[k] == null ? null : slotFit(c, items[k]!, k, f)],
       links: linkStrengths(c, picks, lineup, f),
       power: teamPower(c, picks),
       chem: chemistry(c, picks, lineup, f),
-      positions: f.positions,
-      short: f.short,
-      pairs: f.links,
-      formation: f.id,
-      onFormation: s.canSetFormation(seat) && mine ? () => _pickFormation(seat) : null,
+      positions: lay.positions,
+      short: lay.short,
+      pairs: lay.pairs,
+      formation: football ? f.id : '',
+      onFormation: football && s.canSetFormation(seat) && mine ? () => _pickFormation(seat) : null,
       onSwap: s.canArrange(seat) && (s.seats[seat].isMe || widget.isLocal)
           ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b))
           : null,
@@ -992,12 +996,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       final d = min((r - 2) * 0.75, region.width * 0.3);
       return i == 0 ? EdgeInsets.only(right: d) : EdgeInsets.only(left: d);
     }
-    // Futbol sahasında yuvalar daireden yana kaçar; dikey pay gerekmez.
-    if (isPositional(s.category)) return EdgeInsets.zero;
-    // Küçük ekranda içerik sığsın diye pay bölge yüksekliğinin %30'unu aşmaz.
-    final d = min(r - 2, region.height * 0.2);
-    if (n == 3 && i == 2) return EdgeInsets.only(top: d);
-    return i < 2 ? EdgeInsets.only(bottom: d) : EdgeInsets.only(top: d);
+    // Mini alanda yuvalar daireden yana kaçar; dikey pay gerekmez.
+    return EdgeInsets.zero;
   }
 
   Widget _status(int? acting) {

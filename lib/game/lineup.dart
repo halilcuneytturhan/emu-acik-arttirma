@@ -147,6 +147,12 @@ double lineupFit(Category c, List<Item> picks, List<int> lineup, [Formation f = 
 /// yerinde oynuyorsa bağ tam, biri mevkisi dışındaysa zayıflar.
 List<double?> linkStrengths(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) {
   final items = slotItems(picks, lineup);
+  if (!isPositional(c)) {
+    return [
+      for (final (a, b) in fieldLayout(c, f).pairs)
+        if (items[a] == null || items[b] == null) null else packBond(c, items[a]!, items[b]!),
+    ];
+  }
   return [
     for (final (a, b) in f.links)
       if (items[a] == null || items[b] == null)
@@ -162,7 +168,6 @@ List<double?> linkStrengths(Category c, List<Item> picks, List<int> lineup, [For
 
 /// Takım kimyası (0..10). Dolu bağların ortalaması; bağ yoksa 10.
 double chemistry(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) {
-  if (!isPositional(c)) return 10;
   final l = linkStrengths(c, picks, lineup, f).whereType<double>().toList();
   if (l.isEmpty) return 10;
   return (l.reduce((a, b) => a + b) / l.length * 10).clamp(0.0, 10.0);
@@ -211,19 +216,9 @@ double packBond(Category c, Item a, Item b) {
   return 0.6 * role + 0.4 * stat;
 }
 
-/// Ekosistem puanı (0..10): tüm hayvan çiftlerinin uyum ortalaması.
-/// Mevkili ya da hayvan dışı kategorilerde 10.
-double ecosystem(Category c, List<Item> picks) {
-  if (!isPack(c) || picks.length < 2) return 10;
-  var sum = 0.0, n = 0;
-  for (var i = 0; i < picks.length; i++) {
-    for (var j = i + 1; j < picks.length; j++) {
-      sum += packBond(c, picks[i], picks[j]);
-      n++;
-    }
-  }
-  return (sum / n * 10).clamp(0.0, 10.0);
-}
+/// Ekosistem / uyum puanı (0..10): yan yana duran seçimlerin bağ ortalaması.
+double ecosystem(Category c, List<Item> picks, [List<int>? lineup]) =>
+    chemistry(c, picks, lineup ?? resolveLineup(c, picks));
 
 /// Hayvanın türü takımda tek mi? (Kartta rozet rengi.)
 bool uniqueRole(List<Item> picks, Item i) => picks.where((p) => _packRole(p) == _packRole(i)).length == 1;
@@ -242,4 +237,81 @@ List<({String label, double value})> packStats(Category c, List<Item> picks) => 
 
 /// Takım uyumu: futbolda kimya, hayvanlarda ekosistem, diğerlerinde 10.
 double teamSynergy(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) =>
-    isPositional(c) ? chemistry(c, picks, lineup, f) : ecosystem(c, picks);
+    chemistry(c, picks, lineup, f);
+
+/// Bağın adı: futbolda kimya, hayvanlarda ekosistem, diğerlerinde uyum.
+String synergyName(Category c) => isPositional(c) ? 'KİMYA' : (isPack(c) ? 'EKO' : 'UYUM');
+
+/// Kartın mini alanı: yuva yerleri (0..1), boş yuva kısaltmaları, bağlar.
+class FieldLayout {
+  const FieldLayout(this.positions, this.short, this.pairs);
+  final List<(double, double)> positions;
+  final List<String> short;
+  final List<(int, int)> pairs;
+}
+
+const _nums = ['1', '2', '3', '4', '5'];
+
+// Beşgen: sürü, masa, meclis gibi halka düzeni.
+const _ring = FieldLayout(
+  [(.5, 0), (.08, .36), (.92, .36), (.24, 1), (.76, 1)],
+  _nums,
+  [(0, 1), (0, 2), (1, 3), (2, 4), (3, 4)],
+);
+// Dalga: okyanusta inip çıkan bir sıra.
+const _wave = FieldLayout(
+  [(0, .2), (.25, .95), (.5, .2), (.75, .95), (1, .2)],
+  _nums,
+  [(0, 1), (1, 2), (2, 3), (3, 4)],
+);
+// V düzeni: gökyüzünde kuş sürüsü / filo.
+const _vee = FieldLayout(
+  [(.5, 1), (.27, .55), (.73, .55), (.04, .1), (.96, .1)],
+  _nums,
+  [(0, 1), (0, 2), (1, 3), (2, 4), (1, 2)],
+);
+// Yörünge: uzayda merkez ve çevresi.
+const _orbit = FieldLayout(
+  [(.5, .5), (.1, .05), (.9, .05), (.1, .95), (.9, .95)],
+  _nums,
+  [(0, 1), (0, 2), (0, 3), (0, 4)],
+);
+// Sahne: önde yıldız, arkada sıra.
+const _stage = FieldLayout(
+  [(.5, 1), (.12, .55), (.88, .55), (.3, .05), (.7, .05)],
+  _nums,
+  [(0, 1), (0, 2), (1, 3), (2, 4), (3, 4)],
+);
+// Izgara: garaj, şehir blokları, ev odaları (2 + 1 + 2).
+const _grid = FieldLayout(
+  [(.1, 0), (.9, 0), (.5, .5), (.1, 1), (.9, 1)],
+  _nums,
+  [(0, 2), (1, 2), (2, 3), (2, 4), (0, 1), (3, 4)],
+);
+// Rota: haritada duraklar sırayla.
+const _route = FieldLayout(
+  [(.05, .05), (.5, .15), (.95, .45), (.45, .7), (.05, 1)],
+  _nums,
+  [(0, 1), (1, 2), (2, 3), (3, 4)],
+);
+// Kale: kral ortada, iki kule, iki sur.
+const _castle = FieldLayout(
+  [(.5, .25), (.06, .05), (.94, .05), (.22, 1), (.78, 1)],
+  _nums,
+  [(0, 1), (0, 2), (0, 3), (0, 4), (3, 4)],
+);
+
+/// Kategorinin mini alan düzeni.
+FieldLayout fieldLayout(Category c, [Formation f = Formation.diamond]) {
+  if (isPositional(c)) return FieldLayout(f.positions, f.short, f.links);
+  return switch (c.arena) {
+    'ocean' => _wave,
+    'sky' => _vee,
+    'space' => _orbit,
+    'stage' => _stage,
+    'garage' || 'city' || 'house' || 'gameroom' => _grid,
+    'map' => _route,
+    'kingdom' || 'realm' || 'haunted' => _castle,
+    _ => _ring,
+  };
+}

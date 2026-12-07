@@ -621,7 +621,7 @@ class PlayerRegion extends StatelessWidget {
                 );
                 final info = <Widget>[
                   header,
-                  if (pi0 != null) ...[const SizedBox(height: 4), _PitchStats(info: pi0, alignLeft: leftSide)],
+                  if (pi0 != null && pack == null) ...[const SizedBox(height: 4), _PitchStats(info: pi0, alignLeft: leftSide)],
                   if (pack != null) ...[const SizedBox(height: 4), _PackStats(info: pack!, alignLeft: leftSide)],
                 ];
                 final body = pitchView ?? grid;
@@ -1448,9 +1448,10 @@ class _SavannaPainter extends CustomPainter {
 
 /// Hayvan kadrosu için hesaplanmış bilgi: takım özellikleri ve ekosistem.
 class PackInfo {
-  const PackInfo({required this.stats, required this.eco});
+  const PackInfo({required this.stats, required this.eco, this.label = 'EKO'});
   final List<({String label, double value})> stats;
   final double eco;
+  final String label;
 }
 
 /// Türün takımda tek olup olmadığını gösteren küçük rozet.
@@ -1522,7 +1523,7 @@ class _PackStats extends StatelessWidget {
           decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(6)),
           child: Text.rich(
               TextSpan(children: [
-                const TextSpan(text: 'EKO ', style: TextStyle(color: Board.mute)),
+                TextSpan(text: '${info.label} ', style: const TextStyle(color: Board.mute)),
                 TextSpan(text: info.eco.toStringAsFixed(1), style: TextStyle(color: _fitColor(info.eco / 10))),
               ]),
               style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
@@ -1535,6 +1536,7 @@ class _PackStats extends StatelessWidget {
 /// Mini saha için hesaplanmış kadro bilgisi.
 class PitchInfo {
   const PitchInfo({
+    this.arena = 'pitch',
     required this.fits,
     required this.links,
     required this.power,
@@ -1546,6 +1548,9 @@ class PitchInfo {
     this.onSwap,
     this.onFormation,
   });
+
+  /// Mini alanın teması (kategori arenası; futbolda 'pitch').
+  final String arena;
 
   /// Dizilişin yuva yerleri (0..1), kısaltmaları, bağ çiftleri ve adı ("1-2-1").
   final List<(double, double)> positions;
@@ -1716,6 +1721,7 @@ class _MiniPitch extends StatelessWidget {
       Positioned.fill(
         child: CustomPaint(
           painter: _MiniPitchPainter(
+            arena: info.arena,
             centers: centers,
             links: info.links,
             pairs: info.pairs,
@@ -1754,7 +1760,8 @@ class _MiniPitch extends StatelessWidget {
 }
 
 class _MiniPitchPainter extends CustomPainter {
-  _MiniPitchPainter({required this.centers, required this.links, required this.pairs, required this.line});
+  _MiniPitchPainter({required this.arena, required this.centers, required this.links, required this.pairs, required this.line});
+  final String arena;
   final List<Offset> centers;
   final List<double?> links;
   final List<(int, int)> pairs;
@@ -1762,18 +1769,11 @@ class _MiniPitchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Hafif saha çizgileri.
     final lp = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = line;
-    final r = Offset.zero & size;
-    canvas.drawRRect(RRect.fromRectAndRadius(r.deflate(2), const Radius.circular(6)), lp);
-    canvas.drawLine(Offset(2, size.height / 2), Offset(size.width - 2, size.height / 2), lp);
-    canvas.drawCircle(r.center, size.shortestSide * 0.16, lp);
-    final bw = size.width * 0.44, bh = size.height * 0.12;
-    canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, 2, bw, bh), lp);
-    canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, size.height - 2 - bh, bw, bh), lp);
+    _fieldDecor(canvas, size, arena, lp);
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
       final (a, b) = pairs[k];
@@ -1790,4 +1790,116 @@ class _MiniPitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MiniPitchPainter o) => true;
+}
+
+
+/// Mini alanın hafif tema çizgileri: kategoriye göre saha, savan, dalga, yörünge...
+void _fieldDecor(Canvas canvas, Size size, String arena, Paint lp) {
+  final r = Offset.zero & size;
+  final w = size.width, h = size.height;
+  final fill = Paint()..color = lp.color.withValues(alpha: lp.color.a * 0.6);
+  switch (arena) {
+    case 'pitch' || 'tournament':
+      canvas.drawRRect(RRect.fromRectAndRadius(r.deflate(2), const Radius.circular(6)), lp);
+      canvas.drawLine(Offset(2, h / 2), Offset(w - 2, h / 2), lp);
+      canvas.drawCircle(r.center, size.shortestSide * 0.16, lp);
+      final bw = w * 0.44, bh = h * 0.12;
+      canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, 2, bw, bh), lp);
+      canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, h - 2 - bh, bw, bh), lp);
+    case 'wild':
+      // Su birikintisi ve çevresinde patika halkası.
+      canvas.drawOval(Rect.fromCenter(center: r.center, width: w * 0.42, height: h * 0.26), lp);
+      canvas.drawOval(Rect.fromCenter(center: r.center, width: w * 0.86, height: h * 0.8), lp..strokeWidth = 0.8);
+      for (var k = 0; k < 6; k++) {
+        final x = w * (0.15 + 0.14 * k);
+        canvas.drawLine(Offset(x, h - 3), Offset(x - 2, h - 9), lp);
+        canvas.drawLine(Offset(x, h - 3), Offset(x + 2, h - 8), lp);
+      }
+    case 'ocean':
+      for (var row = 0; row < 3; row++) {
+        final y = h * (0.25 + 0.25 * row);
+        final p = Path()..moveTo(0, y);
+        for (var x = 0.0; x <= w; x += 4) {
+          p.lineTo(x, y + sin(x / w * pi * 4 + row) * h * 0.04);
+        }
+        canvas.drawPath(p, lp);
+      }
+    case 'sky':
+      for (final (cx, cy, s) in [(0.2, 0.3, 1.0), (0.78, 0.7, 0.8), (0.5, 0.08, 0.6)]) {
+        final c = Offset(w * cx, h * cy);
+        final u = w * 0.07 * s;
+        canvas.drawArc(Rect.fromCircle(center: c, radius: u), pi, pi, false, lp);
+        canvas.drawArc(Rect.fromCircle(center: c + Offset(u * 1.3, u * 0.3), radius: u * 0.7), pi, pi, false, lp);
+        canvas.drawLine(c + Offset(-u, 0), c + Offset(u * 2, u * 0.3), lp);
+      }
+    case 'space':
+      canvas.drawOval(Rect.fromCenter(center: r.center, width: w * 0.9, height: h * 0.55), lp);
+      canvas.drawOval(Rect.fromCenter(center: r.center, width: w * 0.5, height: h * 0.3), lp);
+      final rnd = Random(3);
+      for (var k = 0; k < 18; k++) {
+        canvas.drawCircle(Offset(rnd.nextDouble() * w, rnd.nextDouble() * h), rnd.nextDouble() * 1.1 + 0.4, fill);
+      }
+    case 'stage':
+      canvas.drawLine(Offset(0, h * 0.82), Offset(w, h * 0.82), lp);
+      for (final x in [0.2, 0.5, 0.8]) {
+        final p = Path()
+          ..moveTo(w * x, 0)
+          ..lineTo(w * (x - 0.12), h * 0.82)
+          ..lineTo(w * (x + 0.12), h * 0.82)
+          ..close();
+        canvas.drawPath(p, Paint()..color = lp.color.withValues(alpha: lp.color.a * 0.35));
+      }
+    case 'city':
+      final base = h - 2;
+      final p = Path()..moveTo(0, base);
+      final rnd = Random(5);
+      var x = 0.0;
+      while (x < w) {
+        final bw = w * (0.06 + rnd.nextDouble() * 0.08), bh = h * (0.1 + rnd.nextDouble() * 0.22);
+        p
+          ..lineTo(x, base - bh)
+          ..lineTo(x + bw, base - bh)
+          ..lineTo(x + bw, base);
+        x += bw;
+      }
+      canvas.drawPath(p, lp);
+      canvas.drawLine(Offset(0, h / 2), Offset(w, h / 2), lp..strokeWidth = 0.8);
+      canvas.drawLine(Offset(w / 2, 0), Offset(w / 2, h), lp);
+    case 'garage' || 'house' || 'gameroom':
+      // Park yeri / oda çizgileri.
+      canvas.drawRRect(RRect.fromRectAndRadius(r.deflate(2), const Radius.circular(6)), lp);
+      for (final fx in [0.33, 0.67]) {
+        canvas.drawLine(Offset(w * fx, 2), Offset(w * fx, h * 0.3), lp);
+        canvas.drawLine(Offset(w * fx, h * 0.7), Offset(w * fx, h - 2), lp);
+      }
+    case 'kingdom' || 'realm' || 'haunted':
+      // Sur ve mazgallar.
+      final y = h * 0.62;
+      final p = Path()..moveTo(2, y);
+      for (var x = 2.0; x < w - 2; x += w / 12) {
+        p
+          ..lineTo(x, y - h * 0.05)
+          ..lineTo(x + w / 24, y - h * 0.05)
+          ..lineTo(x + w / 24, y)
+          ..lineTo(x + w / 12, y);
+      }
+      canvas.drawPath(p, lp);
+      canvas.drawRect(Rect.fromLTRB(2, y, w - 2, h - 2), lp);
+    case 'map':
+      final p = Path()
+        ..moveTo(w * 0.05, h * 0.05)
+        ..quadraticBezierTo(w * 0.9, 0, w * 0.95, h * 0.45)
+        ..quadraticBezierTo(w * 0.6, h * 0.8, w * 0.05, h);
+      for (final m in p.computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 9) {
+          canvas.drawPath(m.extractPath(d, d + 4), lp);
+        }
+      }
+    case 'table' || 'dessert':
+      canvas.drawOval(Rect.fromCenter(center: r.center, width: w * 0.92, height: h * 0.86), lp);
+      canvas.drawOval(Rect.fromCenter(center: r.center, width: w * 0.3, height: h * 0.24), lp);
+    default:
+      canvas.drawRRect(RRect.fromRectAndRadius(r.deflate(2), const Radius.circular(10)), lp);
+      canvas.drawCircle(r.center, size.shortestSide * 0.2, lp);
+  }
 }

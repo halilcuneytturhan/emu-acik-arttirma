@@ -180,9 +180,11 @@ class LocalEvaluator {
         weakness: fit < 0.8
             ? 'Bazı oyuncular mevkisi dışında oynuyor.'
             : chem < 7
-            ? (isPack(c)
-                ? 'Ekosistem dengesiz: aynı türden ya da aynı güçte hayvanlar çakışıyor.'
-                : 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.')
+            ? (isPositional(c)
+                ? 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.'
+                : isPack(c)
+                ? 'Ekosistem dengesiz: yan yana aynı türden ya da aynı güçte hayvanlar var.'
+                : 'Uyum zayıf: yan yana duranlar birbirini tamamlamıyor.')
             : '${sorted.last.label} görece zayıf.',
       ));
     }
