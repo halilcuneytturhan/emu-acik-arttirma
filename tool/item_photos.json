@@ -1498,5 +1498,217 @@
  {
   "item": "world_cuisine.pekin_ordegi",
   "file": "File:Peking_Duck,_2014_(02).jpg"
+ },
+ {
+  "item": "national_teams.arjantin",
+  "file": "File:Flag of Argentina.svg"
+ },
+ {
+  "item": "national_teams.fransa",
+  "file": "File:Flag of France.svg"
+ },
+ {
+  "item": "national_teams.ispanya",
+  "file": "File:Flag of Spain.svg"
+ },
+ {
+  "item": "national_teams.ingiltere",
+  "file": "File:Flag of England.svg"
+ },
+ {
+  "item": "national_teams.brezilya",
+  "file": "File:Flag of Brazil.svg"
+ },
+ {
+  "item": "national_teams.almanya",
+  "file": "File:Flag of Germany.svg"
+ },
+ {
+  "item": "national_teams.portekiz",
+  "file": "File:Flag of Portugal.svg"
+ },
+ {
+  "item": "national_teams.hollanda",
+  "file": "File:Flag of the Netherlands.svg"
+ },
+ {
+  "item": "national_teams.italya",
+  "file": "File:Flag of Italy.svg"
+ },
+ {
+  "item": "national_teams.belcika",
+  "file": "File:Flag of Belgium.svg"
+ },
+ {
+  "item": "national_teams.hirvatistan",
+  "file": "File:Flag of Croatia.svg"
+ },
+ {
+  "item": "national_teams.uruguay",
+  "file": "File:Flag of Uruguay.svg"
+ },
+ {
+  "item": "national_teams.turkiye",
+  "file": "File:Flag of Turkey.svg"
+ },
+ {
+  "item": "national_teams.fas",
+  "file": "File:Flag of Morocco.svg"
+ },
+ {
+  "item": "national_teams.japonya",
+  "file": "File:Flag of Japan.svg"
+ },
+ {
+  "item": "national_teams.kolombiya",
+  "file": "File:Flag of Colombia.svg"
+ },
+ {
+  "item": "national_teams.senegal",
+  "file": "File:Flag of Senegal.svg"
+ },
+ {
+  "item": "national_teams.abd",
+  "file": "File:Flag of the United States.svg"
+ },
+ {
+  "item": "national_teams.meksika",
+  "file": "File:Flag of Mexico.svg"
+ },
+ {
+  "item": "national_teams.guney_kore",
+  "file": "File:Flag of South Korea.svg"
+ },
+ {
+  "item": "national_teams.isvicre",
+  "file": "File:Flag of Switzerland.svg"
+ },
+ {
+  "item": "national_teams.danimarka",
+  "file": "File:Flag of Denmark.svg"
+ },
+ {
+  "item": "mythic_creatures.ejderha",
+  "file": "File:Friedrich-Johann-Justin-Bertuch_Mythical-Creature-Dragon_1806.jpg"
+ },
+ {
+  "item": "mythic_creatures.kraken",
+  "file": "File:Le_Poulpe_Colossal.jpg"
+ },
+ {
+  "item": "mythic_creatures.hidra",
+  "file": "File:Lernaean_Hydra_Getty_Villa_83.AE.346.jpg"
+ },
+ {
+  "item": "mythic_creatures.minotor",
+  "file": "File:Tondo_Minotaur_London_E4_MAN.jpg"
+ },
+ {
+  "item": "mythic_creatures.medusa",
+  "file": "File:Gorgona_pushkin.jpg"
+ },
+ {
+  "item": "mythic_creatures.grifon",
+  "file": "File:Knossos_fresco_in_throne_palace.JPG"
+ },
+ {
+  "item": "mythic_creatures.pegasus",
+  "file": "File:Lakonian_Black-Figure_Kylix;_detached_fragments.jpg"
+ },
+ {
+  "item": "mythic_creatures.tek_boynuzlu_at",
+  "file": "File:Oftheunicorn.jpg"
+ },
+ {
+  "item": "mythic_creatures.sfenks",
+  "file": "File:Sphinx_CdM_Paris_DeRidder865_n2.jpg"
+ },
+ {
+  "item": "mythic_creatures.kerberos",
+  "file": "File:Herakles_Kerberos_Eurystheus_Louvre_E701.jpg"
+ },
+ {
+  "item": "mythic_creatures.tepegoz",
+  "file": "File:Head_of_a_Cyclops_Colosseum.jpg"
+ },
+ {
+  "item": "mythic_creatures.sahmeran",
+  "file": "File:Şahmaran.jpg"
+ },
+ {
+  "item": "mythic_creatures.kitsune",
+  "file": "File:Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg"
+ },
+ {
+  "item": "mythic_creatures.golem",
+  "file": "File:Golem_–_Mikoláš_Aleš_(Staré_pověsti_české).jpg"
+ },
+ {
+  "item": "mythic_creatures.behemot",
+  "file": "File:Ill_dict_infernal_p0100-86_behemoth.jpg"
+ },
+ {
+  "item": "mythic_creatures.leviathan",
+  "file": "File:Destruction_of_Leviathan.png"
+ },
+ {
+  "item": "mythic_creatures.kentaur",
+  "file": "File:Terracotta_lekythos_(oil_flask)_with_centaur_battling_a_warrior_MET_DP161810.jpg"
+ },
+ {
+  "item": "mythic_creatures.basilisk",
+  "file": "File:Basilisk_aldrovandi.jpg"
+ },
+ {
+  "item": "all_terrain.kar_motosikleti",
+  "file": "File:SnowmobilesYellowstone.jpg"
+ },
+ {
+  "item": "all_terrain.paletli_kar_araci",
+  "file": "File:LMC1500.jpg"
+ },
+ {
+  "item": "all_terrain.hovercraft",
+  "file": "File:Formel1_hovercraft.jpg"
+ },
+ {
+  "item": "all_terrain.surat_teknesi",
+  "file": "File:Motorboat_at_Kankaria_lake.JPG"
+ },
+ {
+  "item": "all_terrain.helikopter",
+  "file": "File:VH-SUF_Taking_Off.jpg"
+ },
+ {
+  "item": "all_terrain.hafif_deniz_ucagi",
+  "file": "File:Grumman_HU-16D_Albatross_Chalks_MIA_03.87.jpg"
+ },
+ {
+  "item": "all_terrain.arazi_motosikleti",
+  "file": "File:Mundial_de_motocross.JPG"
+ },
+ {
+  "item": "all_terrain.atv_dort_tekerli_motosiklet",
+  "file": "File:Four_wheeler.jpg"
+ },
+ {
+  "item": "all_terrain.denizalti_mini",
+  "file": "File:Kure_midget_subs1.jpg"
+ },
+ {
+  "item": "all_terrain.sicak_hava_balonu",
+  "file": "File:2006_Ojiya_balloon_festival_011.jpg"
+ },
+ {
+  "item": "all_terrain.kizak_ve_kopek_takimi",
+  "file": "File:Trond_Hansen_(8436514576).jpg"
+ },
+ {
+  "item": "all_terrain.deve_kervani",
+  "file": "File:Salt_transport_by_a_camel_train_on_Lake_Assale_(Karum)_in_Ethiopia.jpg"
+ },
+ {
+  "item": "all_terrain.kano",
+  "file": "File:Morris-canoe-600.jpg"
  }
 ]

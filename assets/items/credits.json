@@ -2591,5 +2591,391 @@
   "author": "City Foodsters",
   "license": "CC BY 2.0",
   "attribution": "Peking_Duck,_2014_(02).jpg — City Foodsters, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "national_teams.arjantin": {
+  "asset": "assets/items/arjantin.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg",
+  "author": "Manuel Belgrano",
+  "license": "Public domain",
+  "attribution": "Flag of Argentina.svg — Manuel Belgrano, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.fransa": {
+  "asset": "assets/items/fransa.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg",
+  "author": "Original: Unknown Vector:  SKopp",
+  "license": "Public domain",
+  "attribution": "Flag of France.svg — Original: Unknown Vector:  SKopp, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.ispanya": {
+  "asset": "assets/items/ispanya.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg",
+  "author": "RelShot 263, Echando una mano; earlier version was Pedro A. Gracia Fajardo, escudo de Manual de Imagen Institucional de ",
+  "license": "Public domain",
+  "attribution": "Flag of Spain.svg — RelShot 263, Echando una mano; earlier version was Pedro A. Gracia Fajardo, escudo de Manual de Imagen Institucional de , Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.ingiltere": {
+  "asset": "assets/items/ingiltere.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_England.svg",
+  "author": "Original: traditional Vector:  Nicholas Shanks",
+  "license": "Public domain",
+  "attribution": "Flag of England.svg — Original: traditional Vector:  Nicholas Shanks, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.brezilya": {
+  "asset": "assets/items/brezilya.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg",
+  "author": "Raimundo Teixeira Mendes",
+  "license": "Public domain",
+  "attribution": "Flag of Brazil.svg — Raimundo Teixeira Mendes, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.almanya": {
+  "asset": "assets/items/almanya.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg",
+  "author": "User:SKopp, User:Madden, and other users",
+  "license": "Public domain",
+  "attribution": "Flag of Germany.svg — User:SKopp, User:Madden, and other users, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.portekiz": {
+  "asset": "assets/items/portekiz.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg",
+  "author": "Original: Columbano Bordalo Pinheiro (1910; generic design) Vector:  Vítor Luís Rodrigues; António Martins-Tuválkin (200",
+  "license": "Public domain",
+  "attribution": "Flag of Portugal.svg — Original: Columbano Bordalo Pinheiro (1910; generic design) Vector:  Vítor Luís Rodrigues; António Martins-Tuválkin (200, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.hollanda": {
+  "asset": "assets/items/hollanda.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg",
+  "author": "Zscout370",
+  "license": "Public domain",
+  "attribution": "Flag of the Netherlands.svg — Zscout370, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.italya": {
+  "asset": "assets/items/italya.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg",
+  "author": "See below.",
+  "license": "Public domain",
+  "attribution": "Flag of Italy.svg — See below., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.belcika": {
+  "asset": "assets/items/belcika.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg",
+  "author": "Dbenbenn and others",
+  "license": "Public domain",
+  "attribution": "Flag of Belgium.svg — Dbenbenn and others, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.hirvatistan": {
+  "asset": "assets/items/hirvatistan.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Croatia.svg",
+  "author": "Nightstallion, Elephantus, Neoneo13, Denelson83, Rainman, R-41, Minestrone, Lupo, Zscout370,MaGa (based on Decision of t",
+  "license": "Public domain",
+  "attribution": "Flag of Croatia.svg — Nightstallion, Elephantus, Neoneo13, Denelson83, Rainman, R-41, Minestrone, Lupo, Zscout370,MaGa (based on Decision of t, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.uruguay": {
+  "asset": "assets/items/uruguay.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Uruguay.svg",
+  "author": "See File history below for details.",
+  "license": "Public domain",
+  "attribution": "Flag of Uruguay.svg — See File history below for details., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.turkiye": {
+  "asset": "assets/items/turkiye.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg",
+  "author": "David Benbennick (original author)",
+  "license": "Public domain",
+  "attribution": "Flag of Turkey.svg — David Benbennick (original author), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.fas": {
+  "asset": "assets/items/fas.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco.svg",
+  "author": "Denelson83, Zscout370",
+  "license": "Public domain",
+  "attribution": "Flag of Morocco.svg — Denelson83, Zscout370, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.japonya": {
+  "asset": "assets/items/japonya.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg",
+  "author": "Various",
+  "license": "Public domain",
+  "attribution": "Flag of Japan.svg — Various, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.kolombiya": {
+  "asset": "assets/items/kolombiya.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Colombia.svg",
+  "author": "See File history below for details.",
+  "license": "Public domain",
+  "attribution": "Flag of Colombia.svg — See File history below for details., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.senegal": {
+  "asset": "assets/items/senegal.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg",
+  "author": "Original upload by Nightstallion",
+  "license": "Public domain",
+  "attribution": "Flag of Senegal.svg — Original upload by Nightstallion, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.abd": {
+  "asset": "assets/items/abd.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg",
+  "author": "Uploaded by Dbenbenn; edited by users such as Zscout370, Jacobolus, Indolences, and Technion.",
+  "license": "Public domain",
+  "attribution": "Flag of the United States.svg — Uploaded by Dbenbenn; edited by users such as Zscout370, Jacobolus, Indolences, and Technion., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.meksika": {
+  "asset": "assets/items/meksika.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg",
+  "author": "Omar Alejandro Covarrubias Neri, 9 April 2006. Based on the 1968 arms by Francisco Eppens Helguera and Juan Manuel Gabin",
+  "license": "Public domain",
+  "attribution": "Flag of Mexico.svg — Omar Alejandro Covarrubias Neri, 9 April 2006. Based on the 1968 arms by Francisco Eppens Helguera and Juan Manuel Gabin, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.guney_kore": {
+  "asset": "assets/items/guney_kore.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg",
+  "author": "Original: Government of the Republic of Korea Vector:  Great Brightstar and others",
+  "license": "Public domain",
+  "attribution": "Flag of South Korea.svg — Original: Government of the Republic of Korea Vector:  Great Brightstar and others, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.isvicre": {
+  "asset": "assets/items/isvicre.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg",
+  "author": "Original: Unknown\nVector:\nUser:Marc Mongenet\nCredits:\n\nUser:-xfi-\nUser:Zscout370",
+  "license": "Public domain",
+  "attribution": "Flag of Switzerland.svg — Original: Unknown\nVector:\nUser:Marc Mongenet\nCredits:\n\nUser:-xfi-\nUser:Zscout370, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "national_teams.danimarka": {
+  "asset": "assets/items/danimarka.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg",
+  "author": "Madden and others",
+  "license": "Public domain",
+  "attribution": "Flag of Denmark.svg — Madden and others, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "insignia"
+ },
+ "mythic_creatures.ejderha": {
+  "asset": "assets/items/ejderha.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Friedrich-Johann-Justin-Bertuch_Mythical-Creature-Dragon_1806.jpg",
+  "author": "Friedrich-Johann-Justin-Bertuch",
+  "license": "Public domain",
+  "attribution": "Friedrich-Johann-Justin-Bertuch_Mythical-Creature-Dragon_1806.jpg — Friedrich-Johann-Justin-Bertuch, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.kraken": {
+  "asset": "assets/items/kraken.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Le_Poulpe_Colossal.jpg",
+  "author": "Pierre Denys de Montfort (1766–1820) / Étienne Claude Voysard (1746–1812.)",
+  "license": "Public domain",
+  "attribution": "Le_Poulpe_Colossal.jpg — Pierre Denys de Montfort (1766–1820) / Étienne Claude Voysard (1746–1812.), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.hidra": {
+  "asset": "assets/items/hidra.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lernaean_Hydra_Getty_Villa_83.AE.346.jpg",
+  "author": "Wolfgang Sauber (User:Xenophon). Image renamed from Image:Herakles gegen Hydra.jpg",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Lernaean_Hydra_Getty_Villa_83.AE.346.jpg — Wolfgang Sauber (User:Xenophon). Image renamed from Image:Herakles gegen Hydra.jpg, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.minotor": {
+  "asset": "assets/items/minotor.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tondo_Minotaur_London_E4_MAN.jpg",
+  "author": "Painter of London E 4",
+  "license": "CC BY 2.5",
+  "attribution": "Tondo_Minotaur_London_E4_MAN.jpg — Painter of London E 4, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.medusa": {
+  "asset": "assets/items/medusa.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gorgona_pushkin.jpg",
+  "author": "user:shakko",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Gorgona_pushkin.jpg — user:shakko, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.grifon": {
+  "asset": "assets/items/grifon.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Knossos_fresco_in_throne_palace.JPG",
+  "author": "Bilinmiyor",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Knossos_fresco_in_throne_palace.JPG — Bilinmiyor, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.pegasus": {
+  "asset": "assets/items/pegasus.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lakonian_Black-Figure_Kylix;_detached_fragments.jpg",
+  "author": "The J. Paul Getty Museum, Villa Collection, Malibu, California\n\nDigital image courtesy of the Getty's Open Content Progr",
+  "license": "Public domain",
+  "attribution": "Lakonian_Black-Figure_Kylix;_detached_fragments.jpg — The J. Paul Getty Museum, Villa Collection, Malibu, California\n\nDigital image courtesy of the Getty's Open Content Progr, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.tek_boynuzlu_at": {
+  "asset": "assets/items/tek_boynuzlu_at.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Oftheunicorn.jpg",
+  "author": "Conrad Gessner",
+  "license": "Public domain",
+  "attribution": "Oftheunicorn.jpg — Conrad Gessner, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.sfenks": {
+  "asset": "assets/items/sfenks.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sphinx_CdM_Paris_DeRidder865_n2.jpg",
+  "author": "Bilinmiyor",
+  "license": "CC BY 2.5",
+  "attribution": "Sphinx_CdM_Paris_DeRidder865_n2.jpg — Bilinmiyor, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.kerberos": {
+  "asset": "assets/items/kerberos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Herakles_Kerberos_Eurystheus_Louvre_E701.jpg",
+  "author": "Eagle Painter",
+  "license": "Public domain",
+  "attribution": "Herakles_Kerberos_Eurystheus_Louvre_E701.jpg — Eagle Painter, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.tepegoz": {
+  "asset": "assets/items/tepegoz.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Head_of_a_Cyclops_Colosseum.jpg",
+  "author": "Steven Lek",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Head_of_a_Cyclops_Colosseum.jpg — Steven Lek, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.sahmeran": {
+  "asset": "assets/items/sahmeran.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:%C5%9Eahmaran.jpg",
+  "author": "MikaelF \n\nderivative work:Gomada",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Şahmaran.jpg — MikaelF \n\nderivative work:Gomada, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.kitsune": {
+  "asset": "assets/items/kitsune.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg",
+  "author": "Yoshitoshi",
+  "license": "Public domain",
+  "attribution": "Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg — Yoshitoshi, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.golem": {
+  "asset": "assets/items/golem.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Golem_%E2%80%93_Mikol%C3%A1%C5%A1_Ale%C5%A1_(Star%C3%A9_pov%C4%9Bsti_%C4%8Desk%C3%A9).jpg",
+  "author": "Mikoláš Aleš",
+  "license": "Public domain",
+  "attribution": "Golem_–_Mikoláš_Aleš_(Staré_pověsti_české).jpg — Mikoláš Aleš, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.behemot": {
+  "asset": "assets/items/behemot.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ill_dict_infernal_p0100-86_behemoth.jpg",
+  "author": "Louis Le Breton",
+  "license": "Public domain",
+  "attribution": "Ill_dict_infernal_p0100-86_behemoth.jpg — Louis Le Breton, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.leviathan": {
+  "asset": "assets/items/leviathan.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Destruction_of_Leviathan.png",
+  "author": "Gustave Doré",
+  "license": "Public domain",
+  "attribution": "Destruction_of_Leviathan.png — Gustave Doré, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.kentaur": {
+  "asset": "assets/items/kentaur.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Terracotta_lekythos_(oil_flask)_with_centaur_battling_a_warrior_MET_DP161810.jpg",
+  "author": "Creator:Painter of London B 31",
+  "license": "CC0",
+  "attribution": "Terracotta_lekythos_(oil_flask)_with_centaur_battling_a_warrior_MET_DP161810.jpg — Creator:Painter of London B 31, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.basilisk": {
+  "asset": "assets/items/basilisk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Basilisk_aldrovandi.jpg",
+  "author": "User Male1979 on en.wikipedia",
+  "license": "Public domain",
+  "attribution": "Basilisk_aldrovandi.jpg — User Male1979 on en.wikipedia, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.kar_motosikleti": {
+  "asset": "assets/items/kar_motosikleti.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:SnowmobilesYellowstone.jpg",
+  "author": "(NPS Photo), uploaded by en:User:Great Scott.",
+  "license": "Public domain",
+  "attribution": "SnowmobilesYellowstone.jpg — (NPS Photo), uploaded by en:User:Great Scott., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.paletli_kar_araci": {
+  "asset": "assets/items/paletli_kar_araci.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:LMC1500.jpg",
+  "author": "Melensdad at English Wikipedia",
+  "license": "CC BY 2.5",
+  "attribution": "LMC1500.jpg — Melensdad at English Wikipedia, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.hovercraft": {
+  "asset": "assets/items/hovercraft.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Formel1_hovercraft.jpg",
+  "author": "Thomas Philipp",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Formel1_hovercraft.jpg — Thomas Philipp, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.surat_teknesi": {
+  "asset": "assets/items/surat_teknesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Motorboat_at_Kankaria_lake.JPG",
+  "author": "Kondicherry",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Motorboat_at_Kankaria_lake.JPG — Kondicherry, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.helikopter": {
+  "asset": "assets/items/helikopter.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:VH-SUF_Taking_Off.jpg",
+  "author": "Fly45yt",
+  "license": "CC BY 4.0",
+  "attribution": "VH-SUF_Taking_Off.jpg — Fly45yt, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.hafif_deniz_ucagi": {
+  "asset": "assets/items/hafif_deniz_ucagi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Grumman_HU-16D_Albatross_Chalks_MIA_03.87.jpg",
+  "author": "RuthAS",
+  "license": "CC BY 3.0",
+  "attribution": "Grumman_HU-16D_Albatross_Chalks_MIA_03.87.jpg — RuthAS, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.arazi_motosikleti": {
+  "asset": "assets/items/arazi_motosikleti.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mundial_de_motocross.JPG",
+  "author": "Adriskala",
+  "license": "Public domain",
+  "attribution": "Mundial_de_motocross.JPG — Adriskala, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.denizalti_mini": {
+  "asset": "assets/items/denizalti_mini.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kure_midget_subs1.jpg",
+  "author": "Official U.S. Navy Photograph, now in the collections of the National Archives.",
+  "license": "Public domain",
+  "attribution": "Kure_midget_subs1.jpg — Official U.S. Navy Photograph, now in the collections of the National Archives., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.sicak_hava_balonu": {
+  "asset": "assets/items/sicak_hava_balonu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg",
+  "author": "Kropsoq",
+  "license": "CC BY-SA 3.0",
+  "attribution": "2006_Ojiya_balloon_festival_011.jpg — Kropsoq, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.kizak_ve_kopek_takimi": {
+  "asset": "assets/items/kizak_ve_kopek_takimi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Trond_Hansen_(8436514576).jpg",
+  "author": "Femundløpet Presse from Røros, Norge",
+  "license": "CC BY 2.0",
+  "attribution": "Trond_Hansen_(8436514576).jpg — Femundløpet Presse from Røros, Norge, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.deve_kervani": {
+  "asset": "assets/items/deve_kervani.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Salt_transport_by_a_camel_train_on_Lake_Assale_(Karum)_in_Ethiopia.jpg",
+  "author": "LeFnake",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Salt_transport_by_a_camel_train_on_Lake_Assale_(Karum)_in_Ethiopia.jpg — LeFnake, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.kano": {
+  "asset": "assets/items/kano.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Morris-canoe-600.jpg",
+  "author": "Motorrad-67 at English Wikipedia",
+  "license": "Attribution",
+  "attribution": "Morris-canoe-600.jpg — Motorrad-67 at English Wikipedia, Attribution, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }

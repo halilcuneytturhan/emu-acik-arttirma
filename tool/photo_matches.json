@@ -1409,5 +1409,227 @@
  "inventions.su_kanallari_ve_kanalizasyon": {
   "wiki": "tr:Su kanalı ve kanalizasyon (İçerişehir)",
   "file": "File:Kanalizasiya_və_su_kanalları.jpg"
- }
+ },
+ "national_teams.arjantin": {
+  "wiki": "manual",
+  "file": "File:Flag of Argentina.svg"
+ },
+ "national_teams.fransa": {
+  "wiki": "manual",
+  "file": "File:Flag of France.svg"
+ },
+ "national_teams.ispanya": {
+  "wiki": "manual",
+  "file": "File:Flag of Spain.svg"
+ },
+ "national_teams.ingiltere": {
+  "wiki": "manual",
+  "file": "File:Flag of England.svg"
+ },
+ "national_teams.brezilya": {
+  "wiki": "manual",
+  "file": "File:Flag of Brazil.svg"
+ },
+ "national_teams.almanya": {
+  "wiki": "manual",
+  "file": "File:Flag of Germany.svg"
+ },
+ "national_teams.portekiz": {
+  "wiki": "manual",
+  "file": "File:Flag of Portugal.svg"
+ },
+ "national_teams.hollanda": {
+  "wiki": "manual",
+  "file": "File:Flag of the Netherlands.svg"
+ },
+ "national_teams.italya": {
+  "wiki": "manual",
+  "file": "File:Flag of Italy.svg"
+ },
+ "national_teams.belcika": {
+  "wiki": "manual",
+  "file": "File:Flag of Belgium.svg"
+ },
+ "national_teams.hirvatistan": {
+  "wiki": "manual",
+  "file": "File:Flag of Croatia.svg"
+ },
+ "national_teams.uruguay": {
+  "wiki": "manual",
+  "file": "File:Flag of Uruguay.svg"
+ },
+ "national_teams.turkiye": {
+  "wiki": "manual",
+  "file": "File:Flag of Turkey.svg"
+ },
+ "national_teams.fas": {
+  "wiki": "manual",
+  "file": "File:Flag of Morocco.svg"
+ },
+ "national_teams.japonya": {
+  "wiki": "manual",
+  "file": "File:Flag of Japan.svg"
+ },
+ "national_teams.kolombiya": {
+  "wiki": "manual",
+  "file": "File:Flag of Colombia.svg"
+ },
+ "national_teams.senegal": {
+  "wiki": "manual",
+  "file": "File:Flag of Senegal.svg"
+ },
+ "national_teams.abd": {
+  "wiki": "manual",
+  "file": "File:Flag of the United States.svg"
+ },
+ "national_teams.meksika": {
+  "wiki": "manual",
+  "file": "File:Flag of Mexico.svg"
+ },
+ "national_teams.guney_kore": {
+  "wiki": "manual",
+  "file": "File:Flag of South Korea.svg"
+ },
+ "national_teams.isvicre": {
+  "wiki": "manual",
+  "file": "File:Flag of Switzerland.svg"
+ },
+ "national_teams.danimarka": {
+  "wiki": "manual",
+  "file": "File:Flag of Denmark.svg"
+ },
+ "mythic_creatures.ejderha": {
+  "wiki": "manual",
+  "file": "File:Friedrich-Johann-Justin-Bertuch_Mythical-Creature-Dragon_1806.jpg"
+ },
+ "mythic_creatures.anka_kusu": {},
+ "mythic_creatures.zumruduanka": {},
+ "mythic_creatures.kraken": {
+  "wiki": "manual",
+  "file": "File:Le_Poulpe_Colossal.jpg"
+ },
+ "mythic_creatures.hidra": {
+  "wiki": "manual",
+  "file": "File:Lernaean_Hydra_Getty_Villa_83.AE.346.jpg"
+ },
+ "mythic_creatures.minotor": {
+  "wiki": "manual",
+  "file": "File:Tondo_Minotaur_London_E4_MAN.jpg"
+ },
+ "mythic_creatures.medusa": {
+  "wiki": "manual",
+  "file": "File:Gorgona_pushkin.jpg"
+ },
+ "mythic_creatures.grifon": {
+  "wiki": "manual",
+  "file": "File:Knossos_fresco_in_throne_palace.JPG"
+ },
+ "mythic_creatures.pegasus": {
+  "wiki": "manual",
+  "file": "File:Lakonian_Black-Figure_Kylix;_detached_fragments.jpg"
+ },
+ "mythic_creatures.tek_boynuzlu_at": {
+  "wiki": "manual",
+  "file": "File:Oftheunicorn.jpg"
+ },
+ "mythic_creatures.sfenks": {
+  "wiki": "manual",
+  "file": "File:Sphinx_CdM_Paris_DeRidder865_n2.jpg"
+ },
+ "mythic_creatures.kerberos": {
+  "wiki": "manual",
+  "file": "File:Herakles_Kerberos_Eurystheus_Louvre_E701.jpg"
+ },
+ "mythic_creatures.tepegoz": {
+  "wiki": "manual",
+  "file": "File:Head_of_a_Cyclops_Colosseum.jpg"
+ },
+ "mythic_creatures.sahmeran": {
+  "wiki": "manual",
+  "file": "File:Şahmaran.jpg"
+ },
+ "mythic_creatures.kitsune": {
+  "wiki": "manual",
+  "file": "File:Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg"
+ },
+ "mythic_creatures.golem": {
+  "wiki": "manual",
+  "file": "File:Golem_–_Mikoláš_Aleš_(Staré_pověsti_české).jpg"
+ },
+ "mythic_creatures.behemot": {
+  "wiki": "manual",
+  "file": "File:Ill_dict_infernal_p0100-86_behemoth.jpg"
+ },
+ "mythic_creatures.leviathan": {
+  "wiki": "manual",
+  "file": "File:Destruction_of_Leviathan.png"
+ },
+ "mythic_creatures.kentaur": {
+  "wiki": "manual",
+  "file": "File:Terracotta_lekythos_(oil_flask)_with_centaur_battling_a_warrior_MET_DP161810.jpg"
+ },
+ "mythic_creatures.harpi": {},
+ "mythic_creatures.tulpar": {},
+ "mythic_creatures.basilisk": {
+  "wiki": "manual",
+  "file": "File:Basilisk_aldrovandi.jpg"
+ },
+ "all_terrain.kar_motosikleti": {
+  "wiki": "manual",
+  "file": "File:SnowmobilesYellowstone.jpg"
+ },
+ "all_terrain.paletli_kar_araci": {
+  "wiki": "manual",
+  "file": "File:LMC1500.jpg"
+ },
+ "all_terrain.hovercraft": {
+  "wiki": "manual",
+  "file": "File:Formel1_hovercraft.jpg"
+ },
+ "all_terrain.amfibi_arac": {},
+ "all_terrain.surat_teknesi": {
+  "wiki": "manual",
+  "file": "File:Motorboat_at_Kankaria_lake.JPG"
+ },
+ "all_terrain.yelkenli": {},
+ "all_terrain.helikopter": {
+  "wiki": "manual",
+  "file": "File:VH-SUF_Taking_Off.jpg"
+ },
+ "all_terrain.hafif_deniz_ucagi": {
+  "wiki": "manual",
+  "file": "File:Grumman_HU-16D_Albatross_Chalks_MIA_03.87.jpg"
+ },
+ "all_terrain.arazi_motosikleti": {
+  "wiki": "manual",
+  "file": "File:Mundial_de_motocross.JPG"
+ },
+ "all_terrain.atv_dort_tekerli_motosiklet": {
+  "wiki": "manual",
+  "file": "File:Four_wheeler.jpg"
+ },
+ "all_terrain.elektrikli_dag_bisikleti": {},
+ "all_terrain.kamp_karavani_4x4": {},
+ "all_terrain.denizalti_mini": {
+  "wiki": "manual",
+  "file": "File:Kure_midget_subs1.jpg"
+ },
+ "all_terrain.sicak_hava_balonu": {
+  "wiki": "manual",
+  "file": "File:2006_Ojiya_balloon_festival_011.jpg"
+ },
+ "all_terrain.kizak_ve_kopek_takimi": {
+  "wiki": "manual",
+  "file": "File:Trond_Hansen_(8436514576).jpg"
+ },
+ "all_terrain.deve_kervani": {
+  "wiki": "manual",
+  "file": "File:Salt_transport_by_a_camel_train_on_Lake_Assale_(Karum)_in_Ethiopia.jpg"
+ },
+ "all_terrain.kano": {
+  "wiki": "manual",
+  "file": "File:Morris-canoe-600.jpg"
+ },
+ "all_terrain.monster_truck": {},
+ "all_terrain.pickup_cift_kabin": {}
 }
