@@ -540,11 +540,17 @@ class _CategoriesCard extends StatelessWidget {
         builder: (_) => GroupScreen(catalog: catalog, group: g, onOpen: onPick),
       ));
 
+  static String _groupSprite(String group, Category lead) {
+    final n = group.toLowerCase();
+    if (n.contains('hayvan')) return 'paw';
+    if (n.contains('dizi') || n.contains('film')) return 'film';
+    return spriteForCategory(lead.id, lead.arena);
+  }
+
   Widget _groupTile(BuildContext context, CategoryGroup g) {
     final theme = GroupTheme.of(g.palette);
     final cats = catalog.inGroup(g.name);
     final lead = catalog.featured(g).isNotEmpty ? catalog.featured(g).first : (cats.isNotEmpty ? cats.first : null);
-    final cover = lead?.cover;
     return Semantics(
       button: true,
       label: '${g.name}, ${cats.length} kategori',
@@ -556,13 +562,12 @@ class _CategoriesCard extends StatelessWidget {
         child: InkWell(
           onTap: () => _openGroup(context, g),
           child: Stack(fit: StackFit.expand, children: [
-            if (cover != null)
-              Image.asset(cover.asset, fit: BoxFit.cover, cacheWidth: 300, errorBuilder: (_, _, _) => const SizedBox())
-            else if (lead != null)
+            // Ana ekranda hepsi aynı piksel ikon tarzında (fotoğraf kapağı yok).
+            if (lead != null)
               LayoutBuilder(
                 builder: (_, c) => Align(
                   alignment: const Alignment(0, -0.45),
-                  child: Sprite(spriteForCategory(lead.id, lead.arena), size: c.maxWidth * 0.55, cells: 24),
+                  child: Sprite(_groupSprite(g.name, lead), size: c.maxWidth * 0.55, cells: 24),
                 ),
               ),
             const DecoratedBox(
