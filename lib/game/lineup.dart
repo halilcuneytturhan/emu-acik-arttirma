@@ -72,6 +72,11 @@ class Formation {
 const pitchLabels = ['Forvet', 'Sol kanat', 'Sağ kanat', 'Defans', 'Kaleci'];
 const kLinks = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (1, 2)];
 
+/// Aynı milli takımdan iki oyuncu yan yana: bağ gücüne eklenen pay.
+const kNationBonus = 0.15;
+
+bool sameNation(Item a, Item b) => a.nation != null && a.nation == b.nation;
+
 /// Kategoride mevki uyumu puanı etkiliyor mu? (Futbolcu kadroları.)
 bool isPositional(Category c) =>
     c.arena == 'pitch' && c.items.isNotEmpty && c.items.every((i) => _footballRoles.contains(i.role));
@@ -204,7 +209,9 @@ List<double?> linkStrengths(Category c, List<Item> picks, List<int> lineup, [For
         () {
           final fa = slotFit(c, items[a]!, a, f), fb = slotFit(c, items[b]!, b, f);
           // Zayıf halka belirleyici: kötü yerdeki oyuncu bağı koparır.
-          return (0.65 * min(fa, fb) + 0.35 * (fa + fb) / 2).clamp(0.0, 1.0);
+          // Aynı ülkeden yan yana oynayanlar bağı güçlendirir.
+          return (0.65 * min(fa, fb) + 0.35 * (fa + fb) / 2 + (sameNation(items[a]!, items[b]!) ? kNationBonus : 0))
+              .clamp(0.0, 1.0);
         }(),
   ];
 }

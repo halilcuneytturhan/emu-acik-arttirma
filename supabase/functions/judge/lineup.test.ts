@@ -43,4 +43,10 @@ const good = lineupScores(wild, false, "", mixed, lu, roles);
 assert.equal(good.fit, 1);
 const wrong = lineupScores(wild, false, "", mixed, [1, 2, 0, -1, -1], roles);
 assert.ok(wrong.fit < good.fit && wrong.chem < good.chem);
+// Aynı ülkeden yan yana oynayanlar kimyayı artırır.
+const tr = (id: string, role: string): ItemRow => ({ ...it(id, role), nation: "Türkiye" });
+const wrongFw = [0, 2, 3, 1, 4];
+const plain = lineupScores(pitch, true, "1-2-1", team, wrongFw).chem;
+const national = lineupScores(pitch, true, "1-2-1", team.map((x) => tr(x.id, x.role!)), wrongFw).chem;
+assert.ok(national > plain);
 console.log("lineup.ts: tamam");

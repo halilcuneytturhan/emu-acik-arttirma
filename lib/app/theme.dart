@@ -39,6 +39,7 @@ class AppPalette {
     required this.card,
     required this.tileA,
     required this.tileB,
+    required this.play,
     this.bright = false,
   });
 
@@ -46,6 +47,9 @@ class AppPalette {
   /// (ODA KUR / KODLA KATIL: üst, alt, kenar).
   final Color homeTop, homeBottom, card;
   final List<Color> tileA, tileB;
+
+  /// HEMEN OYNA düğmesi: üst, alt, kenar, oynat dairesi, başlık, alt yazı.
+  final List<Color> play;
   final String id, name;
   final Color bordo, bordoLight, bordoDark, bordoSheen, bordoShadow;
   final Color bandLight, band, bandDark, bandSheen;
@@ -71,7 +75,7 @@ class AppPalette {
     line: Color(0xFF2A2931),
     button: Color(0xFF34313F),
     grey: Color(0xFF9D9AA8),
-    homeTop: Color(0xFF6B1424), homeBottom: Color(0xFF1A0408), card: Color(0x33000000), tileA: [Color(0xFFB8344B), Color(0xFF7A1628), Color(0xFF4A0B17)], tileB: [Color(0xFF3A3742), Color(0xFF26242D), Color(0xFF121116)],
+    homeTop: Color(0xFF6B1424), homeBottom: Color(0xFF1A0408), card: Color(0x33000000), tileA: [Color(0xFFB8344B), Color(0xFF7A1628), Color(0xFF4A0B17)], tileB: [Color(0xFF3A3742), Color(0xFF26242D), Color(0xFF121116)], play: [Color(0xFFFFDA6B), Color(0xFFE6B53A), Color(0xFF8A6210), Color(0xFF6B1424), Color(0xFF3A0710), Color(0xFF5A300F)],
   );
 
   /// Aydınlık mavi: canlı mavi zemin, mor paneller.
@@ -93,7 +97,7 @@ class AppPalette {
     line: Color(0xFF4F5FC4),
     button: Color(0xFF4A3FB0),
     grey: Color(0xFFC3CEFF),
-    homeTop: Color(0xFF3B7BF0), homeBottom: Color(0xFF1A3C9E), card: Color(0xE65A2FB4), tileA: [Color(0xFFC77DF5), Color(0xFF9B4FE0), Color(0xFF6A2BB0)], tileB: [Color(0xFF8FE6F7), Color(0xFF4FC3E8), Color(0xFF2287B8)],
+    homeTop: Color(0xFF3B7BF0), homeBottom: Color(0xFF1A3C9E), card: Color(0xE65A2FB4), tileA: [Color(0xFFC77DF5), Color(0xFF9B4FE0), Color(0xFF6A2BB0)], tileB: [Color(0xFF8FE6F7), Color(0xFF4FC3E8), Color(0xFF2287B8)], play: [Color(0xFF8BEA5C), Color(0xFF4CC22E), Color(0xFF2A8A1A), Color(0xFF2E8A22), Colors.white, Color(0xFF1C5A12)],
   );
 
   static const night = AppPalette(
@@ -113,7 +117,7 @@ class AppPalette {
     line: Color(0xFF2B2545),
     button: Color(0xFF332C52),
     grey: Color(0xFFA7A0C4),
-    homeTop: Color(0xFF3A2770), homeBottom: Color(0xFF0D0B18), card: Color(0x40000000), tileA: [Color(0xFF8A62E0), Color(0xFF5B40A0), Color(0xFF2E1F5C)], tileB: [Color(0xFF3A3560), Color(0xFF262242), Color(0xFF121022)],
+    homeTop: Color(0xFF3A2770), homeBottom: Color(0xFF0D0B18), card: Color(0x40000000), tileA: [Color(0xFF8A62E0), Color(0xFF5B40A0), Color(0xFF2E1F5C)], tileB: [Color(0xFF3A3560), Color(0xFF262242), Color(0xFF121022)], play: [Color(0xFFFFDA6B), Color(0xFFE6B53A), Color(0xFF8A6210), Color(0xFF4C3585), Color(0xFF241A48), Color(0xFF4A3A10)],
   );
 
   static const emerald = AppPalette(
@@ -134,7 +138,7 @@ class AppPalette {
     line: Color(0xFF1C6E55),
     button: Color(0xFF1A634C),
     grey: Color(0xFFB4E3D0),
-    homeTop: Color(0xFF1FA06F), homeBottom: Color(0xFF063A2A), card: Color(0xCC0B5E44), tileA: [Color(0xFFF2C14E), Color(0xFFD99A22), Color(0xFF8A5E0A)], tileB: [Color(0xFF7FE3C0), Color(0xFF34B88A), Color(0xFF16785A)],
+    homeTop: Color(0xFF1FA06F), homeBottom: Color(0xFF063A2A), card: Color(0xCC0B5E44), tileA: [Color(0xFFF2C14E), Color(0xFFD99A22), Color(0xFF8A5E0A)], tileB: [Color(0xFF7FE3C0), Color(0xFF34B88A), Color(0xFF16785A)], play: [Color(0xFFFFE07A), Color(0xFFF2B93A), Color(0xFF9A6A0A), Color(0xFF0F7A55), Color(0xFF063A2A), Color(0xFF5A3F0A)],
   );
 
   static const ocean = AppPalette(
@@ -155,7 +159,7 @@ class AppPalette {
     line: Color(0xFF2A78A0),
     button: Color(0xFF1C6A92),
     grey: Color(0xFFB8DFF0),
-    homeTop: Color(0xFF19A3C6), homeBottom: Color(0xFF0A3F66), card: Color(0xCC0E5A82), tileA: [Color(0xFFFF9A7A), Color(0xFFF0684A), Color(0xFFA83A22)], tileB: [Color(0xFF9FF0FF), Color(0xFF4FCFEA), Color(0xFF1A8AAE)],
+    homeTop: Color(0xFF19A3C6), homeBottom: Color(0xFF0A3F66), card: Color(0xCC0E5A82), tileA: [Color(0xFFFF9A7A), Color(0xFFF0684A), Color(0xFFA83A22)], tileB: [Color(0xFF9FF0FF), Color(0xFF4FCFEA), Color(0xFF1A8AAE)], play: [Color(0xFFFFE07A), Color(0xFFF2B93A), Color(0xFF9A6A0A), Color(0xFF0E7C9C), Color(0xFF0A3F66), Color(0xFF5A3F0A)],
   );
 
   static const sunset = AppPalette(
@@ -176,7 +180,7 @@ class AppPalette {
     line: Color(0xFFA2476F),
     button: Color(0xFF9A3A68),
     grey: Color(0xFFFFD2E0),
-    homeTop: Color(0xFFF07A3A), homeBottom: Color(0xFF6E1F4E), card: Color(0xCC8A2D5E), tileA: [Color(0xFFFFD36B), Color(0xFFF2A93A), Color(0xFFA86A12)], tileB: [Color(0xFFB98BFF), Color(0xFF8A5CE6), Color(0xFF5A33A8)],
+    homeTop: Color(0xFFF07A3A), homeBottom: Color(0xFF6E1F4E), card: Color(0xCC8A2D5E), tileA: [Color(0xFFFFD36B), Color(0xFFF2A93A), Color(0xFFA86A12)], tileB: [Color(0xFFB98BFF), Color(0xFF8A5CE6), Color(0xFF5A33A8)], play: [Color(0xFF7FF0D8), Color(0xFF2FCFAE), Color(0xFF13806A), Color(0xFFC2416B), Color(0xFF0B3F34), Color(0xFF0E5446)],
   );
 
   static const all = [classic, brightBlue, night, emerald, ocean, sunset];

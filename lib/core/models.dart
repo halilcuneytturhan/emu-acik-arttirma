@@ -67,7 +67,11 @@ class Item {
     this.role,
     this.tags = const [],
     this.image,
+    this.nation,
   });
+
+  /// Futbolcunun milli takım ülkesi (Wikidata; doğrulanmadıysa null).
+  final String? nation;
 
   final String id;
   final String categoryId;
@@ -90,6 +94,7 @@ class Item {
         description: j['desc'] as String,
         hint: j['hint'] as String,
         role: j['role'] as String?,
+        nation: j['nation'] as String?,
         tags: (j['tags'] as List?)?.cast<String>() ?? const [],
         scores: (j['s'] as Map<String, dynamic>)
             .map((k, v) => MapEntry(k, (v as num).toInt())),

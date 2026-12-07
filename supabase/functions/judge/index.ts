@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     const { data: cat } = await admin.from("catalog_categories").select("*").eq("id", categoryId).maybeSingle();
     if (!cat) return json({ error: "Kategori bulunamadı" }, 404);
     const allIds = [...new Set(teamIds.flat().map(String))];
-    const { data: items } = await admin.from("catalog_items").select("id,name,description,role,scores,category_id").in("id", allIds);
+    const { data: items } = await admin.from("catalog_items").select("id,name,description,role,scores,category_id,nation").in("id", allIds);
     const byId = new Map((items ?? []).map((i: any) => [i.id, i]));
     if (allIds.some((id) => byId.get(id)?.category_id !== categoryId)) {
       return json({ error: "Seçenekler kategoriyle uyuşmuyor" }, 400);

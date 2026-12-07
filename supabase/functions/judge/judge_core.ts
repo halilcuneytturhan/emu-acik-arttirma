@@ -27,6 +27,7 @@ export interface ItemRow {
   description: string;
   role: string | null;
   scores: Record<string, number>;
+  nation?: string | null;
 }
 
 export interface TeamVerdict {

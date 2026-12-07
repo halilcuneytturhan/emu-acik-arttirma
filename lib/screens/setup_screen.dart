@@ -881,7 +881,7 @@ class _PlayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Pressable(
-        edge: const Color(0xFF8A6210),
+        edge: appPalette.value.play[2],
         radius: 26,
         depth: 7,
         onTap: busy ? null : onTap,
@@ -890,10 +890,10 @@ class _PlayButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFDA6B), Color(0xFFE6B53A)],
+              colors: [appPalette.value.play[0], appPalette.value.play[1]],
             ),
             border: Border.all(color: const Color(0x88FFF4C8), width: 1.4),
           ),
@@ -903,7 +903,7 @@ class _PlayButton extends StatelessWidget {
               height: 70,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF6B1424),
+                color: appPalette.value.play[3],
                 border: Border.all(color: Colors.white, width: 4),
               ),
               child: const Center(child: Padding(padding: EdgeInsets.only(left: 5), child: Sprite('tri', size: 40, cells: 16))),
@@ -911,14 +911,15 @@ class _PlayButton extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                const FittedBox(
+                FittedBox(
                   child: Text('HEMEN OYNA',
-                      style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Color(0xFF3A0710), height: 1)),
+                      style: TextStyle(
+                          fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: appPalette.value.play[4], height: 1)),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(
                   child: Text(subtitle,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF5A300F))),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: appPalette.value.play[5])),
                 ),
               ]),
             ),

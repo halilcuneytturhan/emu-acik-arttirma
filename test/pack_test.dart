@@ -44,4 +44,13 @@ void main() {
       expect(slotRoles(cat).whereType<String>().length, 4, reason: cat.id);
     }
   });
+
+  test('aynı ülkeden yan yana oynayanlar kimyayı artırır; uyruk verisi katalogda', () {
+    final f = catalog.category('superlig_best')!;
+    final withNation = f.items.where((i) => i.nation != null).length;
+    expect(withNation, greaterThan(20));
+    final tr = f.items.where((i) => i.nation == 'Türkiye').toList();
+    expect(tr.length, greaterThanOrEqualTo(2));
+    expect(sameNation(tr[0], tr[1]), isTrue);
+  });
 }

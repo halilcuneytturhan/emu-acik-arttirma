@@ -149,6 +149,15 @@ def main():
             cr = icredits.get(it["id"])
             if cr and (ROOT / cr["asset"]).exists():
                 it["image"] = {k: cr[k] for k in ("asset", "source", "author", "license", "attribution")}
+    # Futbolcu uyrukları: tool/football_meta.json (tool/fetch_football_meta.py,
+    # Wikidata). Yalnızca doğrulanan (tek ülke) kayıtlar eklenir.
+    meta_path = ROOT / "tool" / "football_meta.json"
+    fmeta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    for c in cats:
+        for it in c["items"]:
+            nat = (fmeta.get(it["id"]) or {}).get("nationality")
+            if nat:
+                it["nation"] = nat
     gcfg = json.loads((SRC / "groups.json").read_text(encoding="utf-8"))
     names = {c["id"] for c in cats}
     gnames = {g["name"] for g in gcfg["groups"]}
@@ -180,9 +189,10 @@ def main():
             f"{sql_str(json.dumps(c['criteria'], ensure_ascii=False))}::jsonb, {sql_str(json.dumps(meta, ensure_ascii=False))}::jsonb);")
         for it in c["items"]:
             lines.append(
-                "insert into emu_aa.catalog_items(id, category_id, name, description, hint, role, scores) values ("
+                "insert into emu_aa.catalog_items(id, category_id, name, description, hint, role, scores, nation) values ("
                 f"{sql_str(it['id'])}, {sql_str(c['id'])}, {sql_str(it['name'])}, {sql_str(it['desc'])}, "
-                f"{sql_str(it['hint'])}, {sql_str(it['role'])}, {sql_str(json.dumps(it['s']))}::jsonb);")
+                f"{sql_str(it['hint'])}, {sql_str(it['role'])}, {sql_str(json.dumps(it['s']))}::jsonb, "
+                f"{sql_str(it.get('nation'))});")
     lines.append("commit;")
     seed.write_text("\n".join(lines) + "\n", encoding="utf-8")
     total = sum(len(c["items"]) for c in cats)

@@ -39,6 +39,7 @@ export function isPositional(c: CategoryRow, items: ItemRow[]): boolean {
 }
 export const isPack = (c: CategoryRow, pos: boolean) => !pos && ["wild", "ocean", "sky"].includes(arenaOf(c));
 
+export const NATION_BONUS = 0.15;
 export const JOKER_FIT = 0.85, OFF_ROLE_FIT = 0.45;
 
 /** Futbol dışı yuva türleri (lineup.dart slotRoles ile aynı): en sık 4 tür,
@@ -126,7 +127,8 @@ export function lineupScores(c: CategoryRow, pos: boolean, f: string, picks: Ite
     if (!x || !y) continue;
     if (pos) {
       const fa = slotFit(pos, f, x, a), fb = slotFit(pos, f, y, b);
-      links.push(Math.min(1, Math.max(0, 0.65 * Math.min(fa, fb) + 0.35 * (fa + fb) / 2)));
+      const nation = x.nation != null && x.nation === y.nation ? NATION_BONUS : 0;
+      links.push(Math.min(1, Math.max(0, 0.65 * Math.min(fa, fb) + 0.35 * (fa + fb) / 2 + nation)));
     } else {
       const fa = slotFit(pos, f, x, a), fb = slotFit(pos, f, y, b);
       const place = 0.65 * Math.min(fa, fb) + 0.35 * (fa + fb) / 2;
