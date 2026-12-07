@@ -1667,15 +1667,66 @@ class _MiniPitch extends StatelessWidget {
       }
       centers.add(Offset(x, y));
     }
-    // Ad genişliği: aynı hizadaki komşu yuvaya taşmaz.
-    double nameW(int i) {
-      var wv = b * 2.4;
-      for (var j = 0; j < centers.length; j++) {
-        if (j != i && (centers[j].dy - centers[i].dy).abs() < b) {
-          wv = min(wv, (centers[j].dx - centers[i].dx).abs() - 4);
+    // Çakışma çözümü: her yuvanın kutu + ad alanı ayrı kalsın; önce dikey,
+    // sığmazsa yatay itilir. Ad genişliği hedefi b * 1.9.
+    final fw = b * 1.9, fh = b + label + 3;
+    final minY = b / 2, maxY = max(b / 2, h - b / 2 - label);
+    final minX = b / 2, maxX = max(b / 2, w - b / 2);
+    for (var it = 0; it < 40; it++) {
+      var moved = false;
+      for (var i = 0; i < centers.length; i++) {
+        for (var j = i + 1; j < centers.length; j++) {
+          final a = centers[i], c = centers[j];
+          final ox = fw - (a.dx - c.dx).abs(), oy = fh - (a.dy - c.dy).abs();
+          if (ox <= 0.5 || oy <= 0.5) continue;
+          moved = true;
+          // Yatay kaydırma daha azsa ve yer varsa yana, yoksa dikeye.
+          final sy = a.dy <= c.dy ? -1.0 : 1.0, sx = a.dx <= c.dx ? -1.0 : 1.0;
+          if (oy <= ox) {
+            centers[i] = Offset(a.dx, (a.dy + sy * oy / 2).clamp(minY, maxY));
+            centers[j] = Offset(c.dx, (c.dy - sy * oy / 2).clamp(minY, maxY));
+          } else {
+            centers[i] = Offset((a.dx + sx * ox / 2).clamp(minX, maxX), a.dy);
+            centers[j] = Offset((c.dx - sx * ox / 2).clamp(minX, maxX), c.dy);
+          }
         }
       }
+      if (!moved) break;
+    }
+    // Ad genişliği: ad satırıyla aynı hizadaki komşu yuvaya (kutu ya da ad) taşmaz.
+    double nameW(int i) {
+      var wv = fw;
+      for (var j = 0; j < centers.length; j++) {
+        if (j == i) continue;
+        // Bu yuvanın ad satırı ile komşunun kutusu / ad satırı aynı yükseklikte mi?
+        final rowTop = centers[i].dy + b / 2, rowBot = rowTop + label;
+        final dx = (centers[j].dx - centers[i].dx).abs();
+        final boxTop = centers[j].dy - b / 2, boxBot = centers[j].dy + b / 2;
+        if (rowBot > boxTop && rowTop < boxBot) wv = min(wv, 2 * (dx - b / 2 - 3));
+        if (rowBot > boxBot && rowTop < boxBot + label) wv = min(wv, dx - 4);
+      }
+      // Kart kenarı.
+      wv = min(wv, 2 * min(centers[i].dx, w - centers[i].dx) + 8);
       return max(wv, b);
+    }
+
+    /// Ad: önce yazı küçülür (en fazla 7 pt'ye), yine sığmazsa "…" ile kısalır.
+    Widget nameText(String name, double width) {
+      const style = TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
+      final tp = TextPainter(text: TextSpan(text: name, style: style), textDirection: TextDirection.ltr, maxLines: 1)
+        ..layout();
+      final avail = width - 6;
+      final size = tp.width <= avail ? 9.0 : max(7.0, 9 * avail / tp.width);
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(4)),
+        child: Text(name,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: style.copyWith(fontSize: size)),
+      );
     }
 
     Widget box(int i) {
@@ -1734,6 +1785,7 @@ class _MiniPitch extends StatelessWidget {
       Positioned.fill(
         child: CustomPaint(
           painter: _MiniPitchPainter(
+            box: b,
             arena: info.arena,
             centers: centers,
             links: info.links,
@@ -1753,11 +1805,7 @@ class _MiniPitch extends StatelessWidget {
             SizedBox(
               height: label - 2,
               child: items[i] != null
-                  ? Text(items[i]!.name,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1))
+                  ? Center(child: nameText(items[i]!.name, nameW(i)))
                   : Center(
                       child: SizedBox(
                         width: b * 1.4,
@@ -1773,7 +1821,8 @@ class _MiniPitch extends StatelessWidget {
 }
 
 class _MiniPitchPainter extends CustomPainter {
-  _MiniPitchPainter({required this.arena, required this.centers, required this.links, required this.pairs, required this.line});
+  _MiniPitchPainter({required this.arena, required this.centers, required this.links, required this.pairs, required this.line, required this.box});
+  final double box;
   final String arena;
   final List<Offset> centers;
   final List<double?> links;
@@ -1791,9 +1840,15 @@ class _MiniPitchPainter extends CustomPainter {
     for (var k = 0; k < pairs.length && k < links.length; k++) {
       final (a, b) = pairs[k];
       final v = links[k];
+      // Çizgi kutuların kenarından başlar; ad satırının üstünden geçmez.
+      final d = centers[b] - centers[a];
+      final len = d.distance;
+      if (len < box * 1.2) continue;
+      final u = d / len;
+      double edge(Offset dir) => box / 2 / max(dir.dx.abs(), dir.dy.abs()) + 2;
       canvas.drawLine(
-          centers[a],
-          centers[b],
+          centers[a] + u * edge(u),
+          centers[b] - u * edge(u),
           Paint()
             ..strokeWidth = v == null ? 1 : 2.4
             ..strokeCap = StrokeCap.round
