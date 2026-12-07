@@ -48,3 +48,4 @@ app.*.map.json
 .widget_preview/
 supabase/.temp/
 tool/shots/out/
+tool/item_photo_candidates.json
