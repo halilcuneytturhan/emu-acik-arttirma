@@ -7,6 +7,7 @@ import '../core/catalog.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
 import '../widgets/character_avatar.dart';
+import '../core/store.dart';
 import 'pro_screen.dart';
 import 'stats_screen.dart';
 
@@ -348,7 +349,7 @@ class _PackTile extends StatelessWidget {
         ? const _Pill(text: 'Senin', icon: 'ok')
         : pack.pro
             ? const _Pill(text: 'Pro', icon: 'crown', gold: true)
-            : _Pill(text: pack.tl ?? '${pack.price}', gold: true);
+            : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? pack.tl ?? '${pack.price}', gold: true);
     return GestureDetector(
       onTap: () => _showPack(context, pack),
       child: Container(
@@ -472,9 +473,24 @@ Future<void> _showPack(BuildContext context, CharacterPack pack) => showModalBot
                 else ...[
                   if (pack.tl != null)
                     _BigBuy(
-                      label: '${pack.tl} ile satın al',
+                      label: '${Store.instance.price(Store.idForPack(pack) ?? '') ?? pack.tl} ile satın al',
                       gold: true,
-                      onTap: () => _snack(ctx, 'TL ile satın alma yakında: mağaza ödemeleri henüz bağlanmadı.'),
+                      onTap: () async {
+                        final id = Store.idForPack(pack);
+                        if (id == null) return;
+                        final st = Store.instance;
+                        void done() {
+                          final m = st.message;
+                          if (m != null && ctx.mounted) {
+                            st.message = null;
+                            _snack(ctx, m);
+                          }
+                        }
+                        st.addListener(done);
+                        await st.buy(id);
+                        done();
+                        Future.delayed(const Duration(minutes: 2), () => st.removeListener(done));
+                      },
                     ),
                   const SizedBox(height: 8),
                   _BigBuy(

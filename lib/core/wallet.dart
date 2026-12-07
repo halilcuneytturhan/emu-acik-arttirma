@@ -108,8 +108,7 @@ class Wallet extends ChangeNotifier {
   }
 
   // ---- Pro (abonelik) ----
-  // Gerçek ödeme altyapısı (App Store / Google Play) bağlanana kadar yalnızca
-  // bayrak olarak durur; arayüz satın alma yapılamadığını açıkça söyler.
+  // Store (App Store / Google Play) satın alma ya da geri yüklemede açar.
   set pro(bool v) {
     _p.setBool('w_pro', v);
     notifyListeners();
@@ -172,6 +171,14 @@ class Wallet extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  /// Mağazadan (gerçek para ile) alınan seti açar.
+  void unlockPack(CharacterPack pack) {
+    for (final c in characters.where((c) => c.pack == pack)) {
+      _own(c.id);
+    }
+    notifyListeners();
   }
 
   bool ownsPack(CharacterPack pack) => characters.where((c) => c.pack == pack).every((c) => owns(c.id));

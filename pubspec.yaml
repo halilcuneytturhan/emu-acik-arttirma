@@ -43,6 +43,7 @@ dependencies:
   audioplayers: ^6.8.1
   share_plus: ^13.3.1
   app_links: ^7.2.2
+  in_app_purchase: ^3.3.1
 
 dev_dependencies:
   flutter_test:

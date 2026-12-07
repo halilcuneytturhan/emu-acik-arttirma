@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'app/app.dart';
 import 'app/config.dart';
+import 'core/store.dart';
 import 'online/backend.dart';
 import 'online/invite_links.dart';
 import 'widgets/pearl.dart';
@@ -20,4 +23,5 @@ Future<void> main() async {
   await Backend.init();
   runApp(const EmuApp());
   InviteLinks.init();
+  unawaited(Store.instance.init());
 }

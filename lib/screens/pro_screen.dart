@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import '../core/store.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
 import '../legal/legal_texts.dart';
@@ -21,9 +22,9 @@ class _Plan {
 
 // Fiyatlar mağaza ürünleri bağlanınca mağazadan gelecek; şimdilik örnek.
 const _plans = [
-  _Plan('weekly', 'Haftalık', '₺29,99', '/ hafta'),
-  _Plan('monthly', 'Aylık', '₺79,99', '/ ay', note: 'Haftalığa göre %38 ucuz'),
-  _Plan('yearly', 'Yıllık', '₺399,99', '/ yıl', note: 'Ayda yalnızca ₺33,33', badge: '%58 İNDİRİM'),
+  _Plan(Store.proWeekly, 'Haftalık', '₺29,99', '/ hafta'),
+  _Plan(Store.proMonthly, 'Aylık', '₺79,99', '/ ay', note: 'Haftalığa göre %38 ucuz'),
+  _Plan(Store.proYearly, 'Yıllık', '₺399,99', '/ yıl', note: 'Ayda yalnızca ₺33,33', badge: '%58 İNDİRİM'),
 ];
 
 class ProScreen extends StatefulWidget {
@@ -34,14 +35,33 @@ class ProScreen extends StatefulWidget {
 }
 
 class _ProScreenState extends State<ProScreen> {
-  String _sel = 'yearly';
+  String _sel = Store.proYearly;
+  final _store = Store.instance;
 
-  void _subscribe() {
-    // Gerçek ödeme (App Store / Google Play) bağlanınca burada satın alma başlar.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Abonelik çok yakında: mağaza ödemeleri henüz bağlanmadı.')),
-    );
+  @override
+  void initState() {
+    super.initState();
+    _store.message = null;
+    _store.addListener(_onStore);
   }
+
+  @override
+  void dispose() {
+    _store.removeListener(_onStore);
+    super.dispose();
+  }
+
+  void _onStore() {
+    if (!mounted) return;
+    final m = _store.message;
+    if (m != null) {
+      _store.message = null;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+    }
+    setState(() {});
+  }
+
+  void _subscribe() => _store.buy(_sel);
 
   @override
   Widget build(BuildContext context) {
@@ -113,14 +133,17 @@ class _ProScreenState extends State<ProScreen> {
                   width: double.infinity,
                   height: 58,
                   child: FilledButton(
-                    onPressed: _subscribe,
+                    onPressed: _store.busy ? null : _subscribe,
                     style: FilledButton.styleFrom(
                       backgroundColor: EmuColors.gold,
                       foregroundColor: EmuColors.bordoDark,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     ),
-                    child: const Text('ABONE OL',
-                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                    child: _store.busy
+                        ? const SizedBox(
+                            width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.bordoDark))
+                        : const Text('ABONE OL',
+                            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
                   ),
                 ),
               ),
@@ -134,11 +157,7 @@ class _ProScreenState extends State<ProScreen> {
                 ),
               ),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              _Link('Geri yükle', () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Geri yüklenecek satın alma bulunamadı.')),
-                );
-              }),
+              _Link('Geri yükle', _store.restore),
               const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
               _Link('Koşullar', () => LegalDocumentScreen.open(context, termsOfUse)),
               const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
@@ -177,6 +196,30 @@ class _Perk extends StatelessWidget {
       );
 }
 
+String _fmt(double v, String cur) => '$cur${v.toStringAsFixed(2).replaceAll('.', ',')}';
+
+/// Notlar mağaza fiyatlarından hesaplanır; yüklenmediyse örnek metin.
+String? _note(_Plan p) {
+  final st = Store.instance;
+  final w = st.rawPrice(Store.proWeekly), m = st.rawPrice(Store.proMonthly), y = st.rawPrice(Store.proYearly);
+  if (w == null || m == null || y == null) return p.note;
+  if (p.id == Store.proMonthly) {
+    final pct = (100 * (1 - m / (w * 52 / 12))).round();
+    return pct > 0 ? 'Haftalığa göre %$pct ucuz' : null;
+  }
+  if (p.id == Store.proYearly) return 'Ayda yalnızca ${_fmt(y / 12, st.currency(p.id))}';
+  return null;
+}
+
+String? _badge(_Plan p) {
+  final st = Store.instance;
+  final m = st.rawPrice(Store.proMonthly), y = st.rawPrice(Store.proYearly);
+  if (p.id != Store.proYearly) return null;
+  if (m == null || y == null) return p.badge;
+  final pct = (100 * (1 - y / (m * 12))).round();
+  return pct > 0 ? '%$pct İNDİRİM' : 'EN AVANTAJLI';
+}
+
 class _PlanTile extends StatelessWidget {
   const _PlanTile({required this.plan, required this.selected, required this.onTap});
   final _Plan plan;
@@ -213,23 +256,23 @@ class _PlanTile extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(plan.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
-                    if (plan.note != null)
-                      Text(plan.note!, style: const TextStyle(fontSize: 12.5, color: EmuColors.gold, fontWeight: FontWeight.w700)),
+                    if (_note(plan) != null)
+                      Text(_note(plan)!, style: const TextStyle(fontSize: 12.5, color: EmuColors.gold, fontWeight: FontWeight.w700)),
                   ]),
                 ),
-                Text(plan.price, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
+                Text(Store.instance.price(plan.id) ?? plan.price, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
                 const SizedBox(width: 4),
                 Text(plan.per, style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
               ]),
             ),
-            if (plan.badge != null)
+            if (_badge(plan) != null)
               Positioned(
                 right: 14,
                 top: -10,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: EmuColors.gold, borderRadius: BorderRadius.circular(8)),
-                  child: Text(plan.badge!,
+                  child: Text(_badge(plan)!,
                       style: const TextStyle(
                           fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: EmuColors.bordoDark)),
                 ),
