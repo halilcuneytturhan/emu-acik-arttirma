@@ -861,7 +861,7 @@ class _LinkText extends StatelessWidget {
 
 /// Alt menü: ortadaki "Oyna" bu ekran.
 /// EmuFit tarzı yüzen alt bar: buzlu cam hap, yalnızca simgeler. Ortadaki
-/// "Oyna" daha büyük ve vurgulu (bu ekran).
+/// Ana sayfa (bu ekran) vurgulu.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onProfile});
   final VoidCallback onStats, onRules, onCategories, onProfile;
@@ -897,34 +897,21 @@ class _BottomBar extends StatelessWidget {
             child: Row(children: [
               _item(Icons.bar_chart_rounded, 'İstatistik', onStats),
               _item(Icons.menu_book_rounded, 'Kurallar', onRules),
-              // Etkin sekme: açık renkli yuvarlak hap; Oyna diğerlerinden büyük.
+              // Etkin sekme (bu ekran): EmuFit'teki gibi açık renkli yuvarlak hap.
               Expanded(
                 flex: 2,
                 child: Semantics(
                   selected: true,
-                  label: 'Oyna',
+                  label: 'Ana sayfa',
                   child: Container(
                     height: 64,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
+                      color: const Color(0x2EFFFFFF),
                       borderRadius: BorderRadius.circular(32),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFFFDA6B), Color(0xFFE6B53A)],
-                      ),
-                      border: Border.all(color: const Color(0x66FFFFFF)),
-                      boxShadow: const [BoxShadow(color: Color(0x66E6B53A), blurRadius: 16)],
+                      border: Border.all(color: const Color(0x33FFFFFF)),
                     ),
-                    child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(Icons.play_arrow_rounded, color: Color(0xFF3A0710), size: 38),
-                      SizedBox(width: 2),
-                      Flexible(
-                        child: FittedBox(
-                          child: Text('OYNA',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFF3A0710))),
-                        ),
-                      ),
-                    ]),
+                    child: const Icon(Icons.home_rounded, color: Colors.white, size: 34),
                   ),
                 ),
               ),
