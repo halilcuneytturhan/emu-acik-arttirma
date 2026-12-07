@@ -22,8 +22,8 @@ class _Plan {
 // Fiyatlar mağaza ürünleri bağlanınca mağazadan gelecek; şimdilik örnek.
 const _plans = [
   _Plan('weekly', 'Haftalık', '₺29,99', '/ hafta'),
-  _Plan('yearly', 'Yıllık', '₺399,99', '/ yıl', note: 'Ayda yalnızca ₺33,33', badge: 'EN AVANTAJLI'),
-  _Plan('monthly', 'Aylık', '₺79,99', '/ ay'),
+  _Plan('monthly', 'Aylık', '₺79,99', '/ ay', note: 'Haftalığa göre %38 ucuz'),
+  _Plan('yearly', 'Yıllık', '₺399,99', '/ yıl', note: 'Ayda yalnızca ₺33,33', badge: '%58 İNDİRİM'),
 ];
 
 class ProScreen extends StatefulWidget {
