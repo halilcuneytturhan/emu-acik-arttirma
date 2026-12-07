@@ -7,6 +7,7 @@ import '../app/game_setup.dart';
 import '../app/theme.dart';
 import '../creator/creator_layout.dart';
 import '../modes/play_mode.dart';
+import 'rules_screen.dart';
 import '../modes/rank_screen.dart';
 import '../modes/solo_modes_screen.dart';
 import '../core/catalog.dart';
@@ -579,29 +580,8 @@ class _SetupScreenState extends State<SetupScreen> {
     }
   }
 
-  void _rules() => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: EmuColors.panel,
-        showDragHandle: true,
-        builder: (ctx) => SizedBox(
-          height: MediaQuery.sizeOf(ctx).height * 0.85,
-          child: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              children: [
-                const Text('Nasıl oynanır?', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 4),
-                Text("Açık artırmayla en güçlü 5'liyi kur.",
-                    style: TextStyle(color: EmuColors.grey, fontSize: 14)),
-                const SizedBox(height: 18),
-                RulesSummary(playerCount: g.playerCount),
-              ],
-            ),
-          ),
-        ),
-      );
+  void _rules() => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => RulesScreen(playerCount: g.playerCount)));
 }
 
 class _UpperCase extends TextInputFormatter {

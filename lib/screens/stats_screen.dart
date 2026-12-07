@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../widgets/sprites.dart';
 
 import '../app/theme.dart';
 import '../core/history.dart';
+import '../modes/mode_scaffold.dart';
+import '../widgets/common.dart';
+import '../widgets/sprites.dart';
 
 /// Maç geçmişi ve istatistikler (yalnızca bu telefondaki maçlar).
 class StatsScreen extends StatefulWidget {
@@ -26,8 +28,9 @@ class _StatsScreenState extends State<StatsScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Sil', style: TextStyle(color: Color(0xFFFF8A8A)))),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sil', style: TextStyle(color: Color(0xFFFF8A8A))),
+          ),
         ],
       ),
     );
@@ -38,131 +41,238 @@ class _StatsScreenState extends State<StatsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final counted = _list.where((r) => r.counted).toList();
-    final wins = counted.where((r) => r.won).length;
-    final rate = counted.isEmpty ? 0 : (wins * 100 / counted.length).round();
-    final cats = MatchHistory.byCategory(_list);
-    final best = (cats.where((c) => c.wins > 0).toList()..sort((a, b) => b.wins.compareTo(a.wins))).firstOrNull;
+    final pad = MediaQuery.paddingOf(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('İstatistikler'),
-        actions: [
-          if (_list.isNotEmpty)
-            IconButton(tooltip: 'Geçmişi sil', onPressed: _clear, icon: const PixelIcon(Icons.delete_outline_rounded)),
-        ],
-      ),
-      body: _list.isEmpty
-          ? Center(
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Text('Henüz biten maç yok.\nİlk maçını oyna, istatistiklerin burada görünsün.',
-                    textAlign: TextAlign.center, style: TextStyle(color: EmuColors.grey, height: 1.4)),
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      backgroundColor: homeTheme.bottom,
+      body: TexturedSurface(
+        theme: homeTheme,
+        child: Column(
+          children: [
+            SizedBox(height: pad.top + 4),
+            Row(
               children: [
-                Row(children: [
-                  _Tile(value: '${_list.length}', label: 'Maç'),
-                  const SizedBox(width: 10),
-                  _Tile(value: '$wins', label: 'Galibiyet'),
-                  const SizedBox(width: 10),
-                  _Tile(value: '%$rate', label: 'Kazanma'),
-                  const SizedBox(width: 10),
-                  _Tile(value: '${MatchHistory.currentStreak(_list)}', label: 'Seri'),
-                ]),
-                if (counted.length < _list.length)
+                const Expanded(
+                  child: ModeHeader(title: 'İstatistikler', subtitle: 'Bu telefondaki maçlar'),
+                ),
+                if (_list.isNotEmpty)
                   Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Text('Aynı telefonda oynanan maçlar galibiyet oranına katılmaz.',
-                        style: TextStyle(color: EmuColors.grey, fontSize: 12)),
-                  ),
-                if (best != null) ...[
-                  const SizedBox(height: 14),
-                  _Panel(
-                    child: Row(children: [
-                      const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold),
-                      const SizedBox(width: 10),
-                      Expanded(
-                          child: Text('En başarılı kategorin: ${best.title} (${best.wins} galibiyet)',
-                              style: const TextStyle(fontWeight: FontWeight.w700))),
-                    ]),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                const Text('Kategoriler', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                const SizedBox(height: 8),
-                for (final c in cats.take(8))
-                  _Panel(
-                    child: Row(children: [
-                      Expanded(child: Text(c.title, style: const TextStyle(fontWeight: FontWeight.w700))),
-                      Text('${c.played} maç · ${c.wins} galibiyet', style: TextStyle(color: EmuColors.grey)),
-                    ]),
-                  ),
-                const SizedBox(height: 18),
-                const Text('Son maçlar', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                const SizedBox(height: 8),
-                for (final r in _list.take(30))
-                  _Panel(
-                    child: Row(children: [
-                      PixelIcon(
-                        !r.counted
-                            ? Icons.groups_rounded
-                            : (r.won ? Icons.emoji_events_rounded : Icons.close_rounded),
-                        color: r.won ? EmuColors.gold : EmuColors.grey,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(r.categoryTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          Text(
-                            '${_kinds[r.kind] ?? r.kind} · ${r.players} oyuncu · Kazanan: ${r.winners.join(', ')}',
-                            style: TextStyle(color: EmuColors.grey, fontSize: 12.5),
-                          ),
-                        ]),
-                      ),
-                      Text(_date(r.at), style: TextStyle(color: EmuColors.grey, fontSize: 12)),
-                    ]),
+                    padding: const EdgeInsets.only(right: 12),
+                    child: IconButton(
+                      tooltip: 'Geçmişi sil',
+                      onPressed: _clear,
+                      icon: const PixelIcon(Icons.delete_outline_rounded, color: Color(0xCCFFFFFF), size: 22),
+                    ),
                   ),
               ],
             ),
+            Expanded(child: _list.isEmpty ? _empty() : _content(pad.bottom)),
+          ],
+        ),
+      ),
     );
   }
 
-  static String _date(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
-}
+  Widget _empty() => Center(
+    child: Container(
+      margin: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(24),
+      decoration: cardDecoration(),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PixelIcon(Icons.bar_chart_rounded, color: EmuColors.gold, size: 40),
+          SizedBox(height: 12),
+          Text('Henüz biten maç yok', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          SizedBox(height: 4),
+          Text(
+            'İlk maçını oyna, istatistiklerin burada görünsün.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xCCFFFFFF), height: 1.35),
+          ),
+        ],
+      ),
+    ),
+  );
 
-class _Tile extends StatelessWidget {
-  const _Tile({required this.value, required this.label});
-  final String value, label;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(16)),
-          child: Column(children: [
-            FittedBox(
-              child: Text(value,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: EmuColors.gold)),
-            ),
-            const SizedBox(height: 2),
-            Text(label, style: TextStyle(color: EmuColors.grey, fontSize: 12)),
-          ]),
+  Widget _content(double bottom) {
+    final counted = _list.where((r) => r.counted).toList();
+    final wins = counted.where((r) => r.won).length;
+    final rate = counted.isEmpty ? 0.0 : wins / counted.length;
+    final cats = MatchHistory.byCategory(_list);
+    return ListView(
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 20 + bottom),
+      children: [
+        // Özet
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          decoration: cardDecoration(),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  _metric('${_list.length}', 'Maç'),
+                  _divider(),
+                  _metric('$wins', 'Galibiyet'),
+                  _divider(),
+                  _metric('${MatchHistory.currentStreak(_list)}', 'Seri'),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Text('Kazanma oranı', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  Text(
+                    '%${(rate * 100).round()}',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: EmuColors.gold),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              _bar(rate, 8),
+              if (counted.length < _list.length)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Aynı telefonda oynanan maçlar orana katılmaz.',
+                    style: TextStyle(color: Color(0x99FFFFFF), fontSize: 11.5),
+                  ),
+                ),
+            ],
+          ),
         ),
-      );
-}
+        const SizedBox(height: 12),
+        _card(Icons.grid_view_rounded, 'KATEGORİLER', [
+          for (final c in cats.take(8))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          c.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      Text(
+                        '${c.wins}/${c.played}',
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xCCFFFFFF)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  _bar(c.played == 0 ? 0 : c.wins / c.played, 5),
+                ],
+              ),
+            ),
+        ]),
+        const SizedBox(height: 12),
+        _card(Icons.history_rounded, 'SON MAÇLAR', [
+          for (final (i, r) in _list.take(30).indexed)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                border: i == 0 ? null : const Border(top: BorderSide(color: Color(0x14FFFFFF))),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: !r.counted ? const Color(0x33FFFFFF) : (r.won ? EmuColors.gold : const Color(0x33000000)),
+                      border: Border.all(color: const Color(0x33FFFFFF)),
+                    ),
+                    child: Text(
+                      !r.counted ? '–' : (r.won ? 'G' : 'M'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: r.won ? const Color(0xFF1A1400) : Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          r.categoryTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          '${_kinds[r.kind] ?? r.kind} · ${r.players} oyuncu',
+                          style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(_date(r.at), style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 11.5)),
+                ],
+              ),
+            ),
+        ]),
+      ],
+    );
+  }
 
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
-  final Widget child;
+  Widget _metric(String v, String label) => Expanded(
+    child: Column(
+      children: [
+        FittedBox(
+          child: Text(
+            v,
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: EmuColors.gold),
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF)),
+        ),
+      ],
+    ),
+  );
 
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(14)),
-        child: child,
-      );
+  Widget _divider() => Container(width: 1, height: 36, color: const Color(0x1FFFFFFF));
+
+  Widget _bar(double v, double h) => ClipRRect(
+    borderRadius: BorderRadius.circular(h),
+    child: LinearProgressIndicator(
+      value: v.clamp(0.0, 1.0),
+      minHeight: h,
+      backgroundColor: const Color(0x33000000),
+      color: EmuColors.gold,
+    ),
+  );
+
+  Widget _card(IconData icon, String title, List<Widget> children) => Container(
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+    decoration: cardDecoration(),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            PixelIcon(icon, color: EmuColors.gold, size: 20),
+            const SizedBox(width: 8),
+            Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ...children,
+      ],
+    ),
+  );
+
+  static String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}';
 }

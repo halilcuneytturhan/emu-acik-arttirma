@@ -1,90 +1,76 @@
-"""Seçeneklere Wikimedia Commons görseli önerir (tool/item_photos.json'a ekler).
+"""Fotoğrafı olmayan seçenekler için Wikidata'dan aday görsel bulur.
 
-  python tool/find_item_photos.py            # güvenli kategorilerde eksikleri ara
-  python tool/fetch_item_photos.py           # lisansı doğrula ve indir
-  python tool/build_catalog.py               # kataloğa bağla
+  python3 tool/find_item_photos.py [kategori ...]
+Çıktı: tool/item_photo_candidates.json  ({"<öğe kimliği>": {"file": "File:...", "qid": "Q..", "desc": ".."}})
 
-Her seçenek için önce Türkçe, bulunamazsa İngilizce Vikipedi'de arar ve
-maddenin *serbest lisanslı* ana görselini (pageimages, pilicense=free) alır.
-Bulunan madde adı tool/photo_matches.json'a yazılır: yanlış eşleşmeler elle
-gözden geçirilip item_photos.json'dan çıkarılır.
-
-Yalnızca telif / kişilik hakkı / marka riski düşük kategoriler aranır
-(hayvanlar, yemekler, yerler, icatlar). Kurgusal karakterler, gerçek kişiler
-ve markalar bilerek dışarıda bırakılır.
+Aynı ada (tr/en etiket ya da diğer ad) sahip varlıklardan görseli (P18) olan
+ve en çok vikide maddesi bulunan seçilir. Adaylar elle (temas sayfasıyla)
+gözden geçirilip tool/item_photos.json'a eklenir; lisans indirirken
+tool/fetch_item_photos.py tarafından ayrıca doğrulanır.
 """
 import json
 import re
+import sys
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIST = ROOT / "tool" / "item_photos.json"
-MATCHES = ROOT / "tool" / "photo_matches.json"
 UA = "EmuAcikArtirmaPhotoFetcher/1.0 (educational game asset pipeline)"
-
-SAFE = [
-    "strongest_animals", "dangerous_animals", "fastest_animals", "sea_rulers", "sky_rulers",
-    "cute_animals", "dinosaurs", "turkish_cuisine", "world_cuisine", "desserts", "street_food",
-    "breakfast", "world_tour", "turkey_tour", "iconic_places", "inventions",
-    "island_bag", "medieval_army", "city_building", "dream_house", "game_room", "tech_basket", "holiday_plan",
-]
+OUT = ROOT / "tool" / "item_photo_candidates.json"
 
 
-def get(url, tries=6):
-    for i in range(tries):
+def sparql(q):
+    url = "https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"})
+    for i in range(6):
         try:
-            return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40).read())
-        except urllib.error.HTTPError as e:
-            if e.code != 429 or i == tries - 1:
-                raise
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
+            return json.loads(urllib.request.urlopen(req, timeout=90).read())["results"]["bindings"]
+        except Exception as e:  # noqa: BLE001
+            print("  tekrar:", e)
             time.sleep(10 * (i + 1))
+    return []
 
 
-def lookup(lang, name):
-    api = f"https://{lang}.wikipedia.org/w/api.php?"
-    q = urllib.parse.urlencode(dict(
-        action="query", format="json", formatversion="2", generator="search", gsrsearch=name,
-        gsrlimit="1", gsrnamespace="0", prop="pageimages", piprop="name", pilicense="free", redirects="1"))
-    pages = get(api + q).get("query", {}).get("pages", [])
-    if not pages:
-        return None
-    p = pages[0]
-    img = p.get("pageimage")
-    if not img or not re.search(r"\.(jpe?g|png)$", img, re.I):
-        return None
-    return {"wiki": f"{lang}:{p['title']}", "file": "File:" + img}
+def clean(name):
+    return re.sub(r"\s*\(.*?\)", "", name).strip()
 
 
 def main():
-    cat = json.loads((ROOT / "assets" / "data" / "catalog.json").read_text(encoding="utf-8"))
-    wanted = json.loads(LIST.read_text(encoding="utf-8"))
-    have = {w["item"] for w in wanted}
-    matches = json.loads(MATCHES.read_text(encoding="utf-8")) if MATCHES.exists() else {}
-    for c in cat["categories"]:
-        if c["id"] not in SAFE:
-            continue
-        for it in c["items"]:
-            iid = it["id"]
-            if iid in have or iid in matches:
-                continue
-            name = re.sub(r"\s*\(.*?\)", "", it["name"]).strip()
-            hit = None
-            try:
-                hit = lookup("tr", name) or lookup("en", name)
-            except Exception as e:
-                print(f"[{iid}] HATA {e}")
-            matches[iid] = hit or {}
-            if hit:
-                wanted.append({"item": iid, "file": hit["file"]})
-                have.add(iid)
-            print(f"[{iid}] {name} -> {hit['wiki'] + ' | ' + hit['file'] if hit else 'yok'}")
-            MATCHES.write_text(json.dumps(matches, ensure_ascii=False, indent=1), encoding="utf-8")
-            LIST.write_text(json.dumps(wanted, ensure_ascii=False, indent=1), encoding="utf-8")
-            time.sleep(0.4)
+    cat = json.loads((ROOT / "assets/data/catalog.json").read_text(encoding="utf-8"))
+    only = set(sys.argv[1:])
+    cands = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    todo = [(c["id"], it) for c in cat["categories"] if not only or c["id"] in only
+            for it in c["items"] if "image" not in it and it["id"] not in cands]
+    print(len(todo), "seçenek aranacak")
+    for i in range(0, len(todo), 40):
+        batch = todo[i:i + 40]
+        labels = {}
+        for _, it in batch:
+            labels.setdefault(clean(it["name"]), []).append(it["id"])
+        vals = " ".join(f'"{n.replace(chr(34), "")}"@{lang}' for n in labels for lang in ("tr", "en"))
+        q = f"""SELECT ?l ?item ?img ?links ?d WHERE {{
+  VALUES ?l {{ {vals} }}
+  {{ ?item rdfs:label ?l }} UNION {{ ?item skos:altLabel ?l }}
+  ?item wdt:P18 ?img ; wikibase:sitelinks ?links .
+  OPTIONAL {{ ?item schema:description ?d FILTER(lang(?d)="en") }}
+}}"""
+        best = {}
+        for r in sparql(q):
+            n = r["l"]["value"]
+            links = int(r["links"]["value"])
+            if n not in best or links > best[n][0]:
+                f = urllib.parse.unquote(r["img"]["value"].rsplit("/", 1)[1])
+                best[n] = (links, dict(file="File:" + f, qid=r["item"]["value"].rsplit("/", 1)[1],
+                                       desc=r.get("d", {}).get("value", "")))
+        for n, ids in labels.items():
+            for iid in ids:
+                if n in best:
+                    cands[iid] = best[n][1]
+        OUT.write_text(json.dumps(cands, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"{i + len(batch)}/{len(todo)} · aday: {len(cands)}")
+        time.sleep(2)
 
 
 if __name__ == "__main__":

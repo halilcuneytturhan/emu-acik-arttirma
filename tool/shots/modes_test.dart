@@ -9,6 +9,9 @@ import 'package:emu_acik_artirma/creator/creator_layout.dart';
 import 'package:emu_acik_artirma/modes/rank_screen.dart';
 import 'package:emu_acik_artirma/modes/solo_modes_screen.dart';
 import 'package:emu_acik_artirma/modes/versus_screen.dart';
+import 'package:emu_acik_artirma/core/history.dart';
+import 'package:emu_acik_artirma/screens/rules_screen.dart';
+import 'package:emu_acik_artirma/screens/stats_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,6 +99,26 @@ void main() {
       await t.tap(find.text('PAYLAŞ').first);
       await t.pump(const Duration(milliseconds: 500));
     });
+  });
+  testWidgets('rules', (t) async {
+    await t.runAsync(_fonts);
+    await _shot(t, const RulesScreen(playerCount: 3), 'rules', null);
+  });
+  testWidgets('stats', (t) async {
+    await t.runAsync(_fonts);
+    final cats = catalog.categories;
+    for (var i = 0; i < 9; i++) {
+      await MatchHistory.add(MatchRecord(
+        at: DateTime(2026, 12, 7 - i),
+        categoryId: cats[i % 4].id,
+        categoryTitle: cats[i % 4].title,
+        kind: i.isEven ? 'bots' : 'online',
+        players: 3,
+        winners: const ['Ben'],
+        myResult: i % 3 == 0 ? 'loss' : 'win',
+      ));
+    }
+    await _shot(t, const StatsScreen(), 'stats', null);
   });
   testWidgets('versus', (t) async {
     await t.runAsync(_fonts);
