@@ -42,4 +42,18 @@ void main() {
     expect(w.owns('kral'), isFalse);
     expect(w.ownsPack(packLegend), isFalse);
   });
+
+  test('Pro yalnız doğrulanan bitiş anına kadar açık', () {
+    final w = Wallet.instance..refresh();
+    expect(w.pro, isFalse);
+    w.proUntil = DateTime.now().add(const Duration(days: 7));
+    expect(w.pro, isTrue);
+    final before = w.tokens;
+    expect(w.spendToken(), isTrue);
+    expect(w.tokens, before);
+    w.proUntil = DateTime.now().subtract(const Duration(minutes: 1));
+    expect(w.pro, isFalse);
+    w.proUntil = null;
+    expect(w.pro, isFalse);
+  });
 }

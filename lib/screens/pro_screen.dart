@@ -15,16 +15,16 @@ Future<void> showPro(BuildContext context) => Navigator.of(context).push(Materia
     ));
 
 class _Plan {
-  const _Plan(this.id, this.title, this.price, this.per, {this.note, this.badge});
-  final String id, title, price, per;
-  final String? note, badge;
+  const _Plan(this.id, this.title, this.per);
+  final String id, title, per;
 }
 
-// Fiyatlar mağaza ürünleri bağlanınca mağazadan gelecek; şimdilik örnek.
+// Fiyat, indirim ve notlar yalnızca mağazadan gelen fiyatlarla gösterilir
+// (mağaza yüklenemezse fiyat yerine "—").
 const _plans = [
-  _Plan(Store.proWeekly, 'Haftalık', '₺29,99', '/ hafta'),
-  _Plan(Store.proMonthly, 'Aylık', '₺79,99', '/ ay', note: 'Haftalığa göre %38 ucuz'),
-  _Plan(Store.proYearly, 'Yıllık', '₺399,99', '/ yıl', note: 'Ayda yalnızca ₺33,33', badge: '%58 İNDİRİM'),
+  _Plan(Store.proWeekly, 'Haftalık', '/ hafta'),
+  _Plan(Store.proMonthly, 'Aylık', '/ ay'),
+  _Plan(Store.proYearly, 'Yıllık', '/ yıl'),
 ];
 
 class ProScreen extends StatefulWidget {
@@ -203,7 +203,7 @@ String _fmt(double v, String cur) => '$cur${v.toStringAsFixed(2).replaceAll('.',
 String? _note(_Plan p) {
   final st = Store.instance;
   final w = st.rawPrice(Store.proWeekly), m = st.rawPrice(Store.proMonthly), y = st.rawPrice(Store.proYearly);
-  if (w == null || m == null || y == null) return p.note;
+  if (w == null || m == null || y == null) return null;
   if (p.id == Store.proMonthly) {
     final pct = (100 * (1 - m / (w * 52 / 12))).round();
     return pct > 0 ? 'Haftalığa göre %$pct ucuz' : null;
@@ -216,7 +216,7 @@ String? _badge(_Plan p) {
   final st = Store.instance;
   final m = st.rawPrice(Store.proMonthly), y = st.rawPrice(Store.proYearly);
   if (p.id != Store.proYearly) return null;
-  if (m == null || y == null) return p.badge;
+  if (m == null || y == null) return null;
   final pct = (100 * (1 - y / (m * 12))).round();
   return pct > 0 ? '%$pct İNDİRİM' : 'EN AVANTAJLI';
 }
@@ -261,7 +261,7 @@ class _PlanTile extends StatelessWidget {
                       Text(_note(plan)!, style: const TextStyle(fontSize: 12.5, color: EmuColors.gold, fontWeight: FontWeight.w700)),
                   ]),
                 ),
-                Text(Store.instance.price(plan.id) ?? plan.price, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
+                Text(Store.instance.price(plan.id) ?? '—', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
                 const SizedBox(width: 4),
                 Text(plan.per, style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
               ]),

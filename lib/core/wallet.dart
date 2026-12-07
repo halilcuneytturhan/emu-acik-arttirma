@@ -61,7 +61,13 @@ class Wallet extends ChangeNotifier {
 
   int get tokens => _p.getInt('w_tokens') ?? dailyTokens;
   int get gems => _p.getInt('w_gems') ?? startGems;
-  bool get pro => _p.getBool('w_pro') ?? false;
+  /// Pro, sunucunun doğruladığı bitiş anına kadar açıktır.
+  bool get pro => proUntil != null && proUntil!.isAfter(DateTime.now());
+
+  DateTime? get proUntil {
+    final ms = _p.getInt('w_pro_until');
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
 
   void _setTokens(int v) => _p.setInt('w_tokens', v.clamp(0, maxTokens));
   void _setGems(int v) => _p.setInt('w_gems', max(0, v));
@@ -108,9 +114,13 @@ class Wallet extends ChangeNotifier {
   }
 
   // ---- Pro (abonelik) ----
-  // Store (App Store / Google Play) satın alma ya da geri yüklemede açar.
-  set pro(bool v) {
-    _p.setBool('w_pro', v);
+  // Store, mağaza doğrulamasından gelen bitiş anını yazar; null Pro'yu kapatır.
+  set proUntil(DateTime? v) {
+    if (v == null) {
+      _p.remove('w_pro_until');
+    } else {
+      _p.setInt('w_pro_until', v.millisecondsSinceEpoch);
+    }
     notifyListeners();
   }
 

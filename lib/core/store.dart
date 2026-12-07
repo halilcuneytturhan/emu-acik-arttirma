@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import '../app/config.dart';
+import '../online/backend.dart';
 import 'wallet.dart';
 
 /// App Store / Google Play satın alımları.
@@ -66,6 +69,7 @@ class Store extends ChangeNotifier {
       }
       available = _products.isNotEmpty;
       notifyListeners();
+      unawaited(recheck());
     } catch (_) {
       available = false;
     }
@@ -120,9 +124,13 @@ class Store extends ChangeNotifier {
           busy = true;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          _deliver(p.productID);
+          final ok = await _deliver(p);
           busy = false;
-          message = p.status == PurchaseStatus.restored ? 'Satın alımların geri yüklendi.' : 'Satın alma tamamlandı. Teşekkürler!';
+          message = !ok
+              ? (p.status == PurchaseStatus.restored ? null : 'Aboneliğin doğrulanamadı. Biraz sonra "Geri yükle"yi dene.')
+              : p.status == PurchaseStatus.restored
+                  ? 'Satın alımların geri yüklendi.'
+                  : 'Satın alma tamamlandı. Teşekkürler!';
         case PurchaseStatus.error:
           busy = false;
           message = 'Satın alma tamamlanamadı.';
@@ -138,16 +146,80 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _deliver(String id) {
+  Future<bool> _deliver(PurchaseDetails p) async {
     final w = Wallet.instance;
+    final id = p.productID;
     if (proIds.contains(id)) {
-      w.pro = true;
-      return;
+      final receipt = {
+        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+        if (defaultTargetPlatform == TargetPlatform.iOS)
+          'transactionId': p.purchaseID ?? ''
+        else
+          'purchaseToken': p.verificationData.serverVerificationData,
+      };
+      final r = await _verify(receipt, fresh: true);
+      if (r == _Verdict.pro || r == _Verdict.unknown) {
+        AppSettings.instance.prefs.setString(_receiptKey, jsonEncode(receipt));
+      }
+      // Geri yüklemede eski (bitmiş) bir makbuz hâlihazırda açık Pro'yu kapatmasın.
+      return r != _Verdict.notPro || w.pro;
     }
     final name = _packIds[id];
-    if (name == null) return;
+    if (name == null) return false;
     for (final pack in packs) {
       if (pack.name == name) w.unlockPack(pack);
+    }
+    return true;
+  }
+
+  static const _receiptKey = 'w_pro_receipt';
+  static const _checkedKey = 'w_pro_checked';
+
+  /// Sunucuya ulaşılamazsa satın alan kişi mağdur olmasın diye verilen geçici süre.
+  static const _grace = Duration(hours: 24);
+
+  /// Kayıtlı makbuzu günde en çok bir kez (ya da Pro bittiyse hemen) yeniden
+  /// doğrular: iptal edilen abonelik kapanır, yenilenen uzar.
+  Future<void> recheck() async {
+    final prefs = AppSettings.instance.prefs;
+    final raw = prefs.getString(_receiptKey);
+    if (raw == null) return;
+    final last = DateTime.fromMillisecondsSinceEpoch(prefs.getInt(_checkedKey) ?? 0);
+    final w = Wallet.instance;
+    if (w.pro && DateTime.now().difference(last) < const Duration(days: 1)) return;
+    final r = await _verify(Map<String, dynamic>.from(jsonDecode(raw) as Map));
+    if (r == _Verdict.notPro) prefs.remove(_receiptKey);
+  }
+
+  /// [fresh]: yeni satın alım/geri yükleme. Sunucuya ulaşılamazsa yalnız o
+  /// zaman geçici süre verilir; günlük kontrol hatası süreyi uzatmaz.
+  Future<_Verdict> _verify(Map<String, dynamic> receipt, {bool fresh = false}) async {
+    final w = Wallet.instance;
+    final prefs = AppSettings.instance.prefs;
+    try {
+      final b = Backend.instance;
+      if (!b.available) throw const BackendUnavailable();
+      await b.ensureSession();
+      final res = await b.client.functions.invoke('verify-purchase', body: receipt);
+      final data = res.data;
+      if (res.status != 200 || data is! Map) throw Exception('verify ${res.status}');
+      prefs.setInt(_checkedKey, DateTime.now().millisecondsSinceEpoch);
+      final exp = data['expiresAt'] == null ? null : DateTime.tryParse('${data['expiresAt']}');
+      if (data['pro'] == true && exp != null) {
+        w.proUntil = exp;
+        return _Verdict.pro;
+      }
+      // Pro'yu yalnız onu açan makbuz (ya da kayıtlı makbuz yoksa) kapatır;
+      // geri yüklemede gelen eski makbuzlar açık aboneliği bozmaz.
+      final stored = prefs.getString(_receiptKey);
+      if (stored == null || stored == jsonEncode(receipt)) w.proUntil = null;
+      return _Verdict.notPro;
+    } catch (_) {
+      if (fresh) {
+        final until = DateTime.now().add(_grace);
+        if (!w.pro || w.proUntil!.isBefore(until)) w.proUntil = until;
+      }
+      return _Verdict.unknown;
     }
   }
 
@@ -157,3 +229,5 @@ class Store extends ChangeNotifier {
     super.dispose();
   }
 }
+
+enum _Verdict { pro, notPro, unknown }
