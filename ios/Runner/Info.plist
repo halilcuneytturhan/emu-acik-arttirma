@@ -2,12 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSCameraUsageDescription</key>
-	<string>Yayıncı modunda yüzünün kayda ve yayına eklenmesi için ön kamera kullanılır.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Yayıncı modu kaydına sesinin eklenmesi için mikrofon kullanılır.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Yayıncı modu kayıtlarını galerine kaydetmek için.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

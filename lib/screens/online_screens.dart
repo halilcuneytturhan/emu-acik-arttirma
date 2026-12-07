@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/theme.dart';
-import '../streamer/hidden_code.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
@@ -148,8 +147,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 child: Column(children: [
                   Text('ODA KODU', style: TextStyle(color: EmuColors.bordoSheen, letterSpacing: 1.2, fontWeight: FontWeight.w800, fontSize: 12)),
                   const SizedBox(height: 6),
-                  // Yayıncı modunda kod yayında görünmez; basılı tutunca açılır.
-                  HiddenCode(code: r['code'] as String),
+                  SelectableText(r['code'] as String,
+                      style: const TextStyle(fontSize: 40, letterSpacing: 8, fontWeight: FontWeight.w900, color: EmuColors.gold)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
                     FilledButton.icon(

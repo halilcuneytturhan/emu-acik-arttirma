@@ -6,10 +6,6 @@ import '../legal/legal_screens.dart';
 import '../screens/setup_screen.dart';
 import '../screens/intro_screen.dart';
 import 'theme.dart';
-import '../streamer/overlay.dart';
-
-/// Uygulama gezgini (yayıncı katmanı diyalogları için).
-final appNavigatorKey = GlobalKey<NavigatorState>();
 
 class EmuApp extends StatelessWidget {
   const EmuApp({super.key, this.skipIntro = false, this.catalog});
@@ -24,8 +20,6 @@ class EmuApp extends StatelessWidget {
         builder: (context, _, _) => _PaletteRefresh(
           child: MaterialApp(
         title: 'Emu Açık Artırma',
-        navigatorKey: appNavigatorKey,
-        builder: (context, child) => StreamerOverlay(navigatorKey: appNavigatorKey, child: child ?? const SizedBox()),
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('tr', 'TR'),
