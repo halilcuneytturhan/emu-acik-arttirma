@@ -244,3 +244,29 @@ EmuCharacter? characterById(String id) {
   }
   return null;
 }
+
+/// Maçtaki her koltuğun karakteri: sen seçtiğin karakterle görünürsün;
+/// diğerleri adlarına göre (her maçta aynı kalan) farklı karakterler alır.
+/// Efsane (Pro) karakterler yalnızca sahibinde görünür.
+List<EmuCharacter> seatCharacters(List<({String name, bool me})> seats) {
+  final mine = characterById(Wallet.instance.selected) ?? characters.first;
+  final pool = characters.where((c) => !c.pack.pro && c != mine).toList();
+  final used = <EmuCharacter>{mine};
+  return [
+    for (final s in seats)
+      if (s.me)
+        mine
+      else
+        () {
+          var h = 0;
+          for (final u in s.name.codeUnits) {
+            h = (h * 31 + u) & 0x7fffffff;
+          }
+          for (var k = 0; k < pool.length; k++) {
+            final c = pool[(h + k) % pool.length];
+            if (used.add(c)) return c;
+          }
+          return pool[h % pool.length];
+        }(),
+  ];
+}

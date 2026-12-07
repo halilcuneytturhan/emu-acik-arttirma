@@ -7,6 +7,7 @@ import '../app/fonts.dart';
 import '../app/sfx.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
+import '../core/wallet.dart';
 import '../game/bid_table.dart';
 import '../game/lineup.dart';
 import '../game/session.dart';
@@ -72,6 +73,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
   int? _countdown;
+
+  /// Koltuk karakterleri: maç boyunca sabit.
+  late final List<EmuCharacter> _chars =
+      seatCharacters([for (final st in s.seats) (name: st.name, me: st.isMe)]);
   Timer? _countTimer;
   Set<int> _knownLeft = {};
   // Üstteki kartın gösterdiği ürün (oturum bir sonraki ürüne geçse bile
@@ -688,6 +693,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 child: AnimatedBuilder(
                   animation: Listenable.merge([_winC, _pulseC]),
                   builder: (_, _) => PlayerRegion(
+                    character: _chars[i],
                     name: s.seats[i].name,
                     color: _color(i),
                     budget: s.budget(i),

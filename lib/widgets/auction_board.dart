@@ -10,6 +10,8 @@ import 'auction_widgets.dart';
 import 'bid_hourglass.dart';
 import 'emu_coin.dart';
 import 'sprites.dart';
+import 'character_avatar.dart';
+import '../core/wallet.dart';
 
 /// Oyun para birimi.
 const kCoin = 'EMU';
@@ -313,7 +315,11 @@ class PlayerRegion extends StatelessWidget {
     this.left = false,
     this.pulse = 0,
     this.slotOrder,
+    this.character,
   });
+
+  /// Oyuncunun karakteri (ad kısmının yanında).
+  final EmuCharacter? character;
 
   /// Oyuncu odadan ayrıldı (online).
   final bool left;
@@ -400,6 +406,10 @@ class PlayerRegion extends StatelessWidget {
               builder: (context, c) {
                 final header = Row(
                   children: [
+                    if (character != null) ...[
+                      CharacterAvatar(character!, size: 30, aura: false),
+                      const SizedBox(width: 4),
+                    ],
                     Expanded(
                       // Ad hiçbir zaman "EM…" diye kesilmez; sığmazsa küçülür.
                       child: FittedBox(
