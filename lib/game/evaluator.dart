@@ -147,7 +147,7 @@ class LocalEvaluator {
       final f = formations != null && t < formations.length ? formations[t] : Formation.diamond;
       final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team, null, f);
       final fit = lineupFit(c, team, lineup, f);
-      final chem = chemistry(c, team, lineup, f);
+      final chem = teamSynergy(c, team, lineup, f);
       final m = <String, double>{};
       for (final cr in c.criteria) {
         if (cr.computed) {
@@ -167,7 +167,7 @@ class LocalEvaluator {
         }
         // Mevki uyumu: yanlış yerdeki oyuncu takımı zayıflatır.
         if (fit < 1) m[cr.key] = round1(m[cr.key]! * (cr.computed ? 0.4 + 0.6 * fit : 0.7 + 0.3 * fit));
-        // Kimya: yan yana oynayanlar yerindeyse takım daha iyi işler.
+        // Kimya / ekosistem: uyumlu takım daha iyi işler.
         if (chem < 10) m[cr.key] = round1(m[cr.key]! * (0.88 + 0.012 * chem));
       }
       final sorted = c.criteria.toList()
@@ -180,7 +180,9 @@ class LocalEvaluator {
         weakness: fit < 0.8
             ? 'Bazı oyuncular mevkisi dışında oynuyor.'
             : chem < 7
-            ? 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.'
+            ? (isPack(c)
+                ? 'Ekosistem dengesiz: aynı türden ya da aynı güçte hayvanlar çakışıyor.'
+                : 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.')
             : '${sorted.last.label} görece zayıf.',
       ));
     }

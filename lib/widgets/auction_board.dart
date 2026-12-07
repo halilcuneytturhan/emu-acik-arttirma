@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../game/bid_table.dart';
+import '../game/lineup.dart';
 import 'auction_widgets.dart';
 import 'bid_hourglass.dart';
 import 'emu_coin.dart';
@@ -319,7 +320,11 @@ class PlayerRegion extends StatelessWidget {
     this.character,
     this.poolRadius = 0,
     this.pitch,
+    this.pack,
   });
+
+  /// Hayvan kadrosu: özellik çubukları ve ekosistem puanı.
+  final PackInfo? pack;
 
   /// Futbol kadrosu: mevkili mini saha (yoksa düz liste).
   final PitchInfo? pitch;
@@ -458,6 +463,7 @@ class PlayerRegion extends StatelessWidget {
                           ),
                         ),
                       ),
+                    const SizedBox(width: 8),
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: c.maxWidth * 0.42),
                       child: FittedBox(
@@ -546,6 +552,14 @@ class PlayerRegion extends StatelessWidget {
                                               ),
                                             ),
                                           ),
+                                          if (pack != null && row >= 15 && indent(i) < 24) ...[
+                                            const SizedBox(width: 4),
+                                            _RoleBadge(
+                                              text: at(i)!.role ?? at(i)!.tags.firstOrNull ?? '',
+                                              unique: uniqueRole(items, at(i)!),
+                                              size: min(9.5, row * 0.3),
+                                            ),
+                                          ],
                                           if (priceAt(i) != null) ...[
                                             const SizedBox(width: 4),
                                             Text(
@@ -608,6 +622,7 @@ class PlayerRegion extends StatelessWidget {
                 final info = <Widget>[
                   header,
                   if (pi0 != null) ...[const SizedBox(height: 4), _PitchStats(info: pi0, alignLeft: leftSide)],
+                  if (pack != null) ...[const SizedBox(height: 4), _PackStats(info: pack!, alignLeft: leftSide)],
                 ];
                 final body = pitchView ?? grid;
                 return Column(
@@ -1430,6 +1445,92 @@ class _SavannaPainter extends CustomPainter {
   bool shouldRepaint(_SavannaPainter o) => false;
 }
 
+
+/// Hayvan kadrosu için hesaplanmış bilgi: takım özellikleri ve ekosistem.
+class PackInfo {
+  const PackInfo({required this.stats, required this.eco});
+  final List<({String label, double value})> stats;
+  final double eco;
+}
+
+/// Türün takımda tek olup olmadığını gösteren küçük rozet.
+class _RoleBadge extends StatelessWidget {
+  const _RoleBadge({required this.text, required this.unique, required this.size});
+  final String text;
+  final bool unique;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    if (text.isEmpty) return const SizedBox.shrink();
+    final c = unique ? const Color(0xFF4ADE80) : const Color(0xFFFACC15);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: c.withValues(alpha: 0.6), width: 0.8),
+      ),
+      child: Text(text.toUpperCase(),
+          style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, letterSpacing: 0.4, color: c)),
+    );
+  }
+}
+
+/// Ölçüt adının kısa hâli: "En yüksek hız" → "HIZ", "Zekâ ve taktik" → "ZEKÂ".
+String _shortLabel(String label) {
+  final w = label.split(' ').where((x) => x.length > 2 && x.toLowerCase() != 'yüksek').toList();
+  final pick = w.isEmpty ? label : (label.toLowerCase().startsWith('en ') ? w.last : w.first);
+  return pick.toUpperCase();
+}
+
+/// Üç özellik çubuğu (takım ortalaması) ve EKO puanı.
+class _PackStats extends StatelessWidget {
+  const _PackStats({required this.info, required this.alignLeft});
+  final PackInfo info;
+  final bool alignLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget bar(String label, double v) => Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text('${_shortLabel(label)} ${v.toStringAsFixed(1)}',
+                style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Board.mute)),
+            const SizedBox(height: 2),
+            Container(
+              width: 58,
+              height: 5,
+              decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(2)),
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: (v / 10).clamp(0.0, 1.0),
+                child: Container(
+                  decoration: BoxDecoration(color: Board.goldLight, borderRadius: BorderRadius.circular(2)),
+                ),
+              ),
+            ),
+          ]),
+        );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        for (final st in info.stats) bar(st.label, st.value),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(6)),
+          child: Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: 'EKO ', style: TextStyle(color: Board.mute)),
+                TextSpan(text: info.eco.toStringAsFixed(1), style: TextStyle(color: _fitColor(info.eco / 10))),
+              ]),
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+        ),
+      ]),
+    );
+  }
+}
 
 /// Mini saha için hesaplanmış kadro bilgisi.
 class PitchInfo {

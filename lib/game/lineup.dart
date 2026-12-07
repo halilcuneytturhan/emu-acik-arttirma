@@ -181,3 +181,65 @@ int teamPower(Category c, List<Item> picks) {
   }
   return n == 0 ? 0 : (sum / n * 10).round();
 }
+
+/// Hayvan kategorileri (savan, okyanus, gökyüzü): mevki yerine özellikler
+/// ve ekosistem dengesi öne çıkar.
+bool isPack(Category c) => const {'wild', 'ocean', 'sky'}.contains(c.arena) && !isPositional(c);
+
+String _packRole(Item i) => i.role ?? i.tags.firstOrNull ?? i.id;
+
+/// Hayvanın en güçlü özelliği (elle puanlanan ölçütler arasından).
+String? _bestStat(Category c, Item i) {
+  String? best;
+  var v = -1;
+  for (final cr in c.criteria) {
+    if (cr.computed) continue;
+    final s = i.scores[cr.key] ?? 5;
+    if (s > v) {
+      v = s;
+      best = cr.key;
+    }
+  }
+  return best;
+}
+
+/// İki hayvan arasındaki ekosistem uyumu (0..1): farklı türler ve farklı
+/// güçlü yanlar birbirini tamamlar; aynı tür, aynı güçlü yan çakışır.
+double packBond(Category c, Item a, Item b) {
+  final role = _packRole(a) != _packRole(b) ? 1.0 : 0.35;
+  final stat = _bestStat(c, a) != _bestStat(c, b) ? 1.0 : 0.4;
+  return 0.6 * role + 0.4 * stat;
+}
+
+/// Ekosistem puanı (0..10): tüm hayvan çiftlerinin uyum ortalaması.
+/// Mevkili ya da hayvan dışı kategorilerde 10.
+double ecosystem(Category c, List<Item> picks) {
+  if (!isPack(c) || picks.length < 2) return 10;
+  var sum = 0.0, n = 0;
+  for (var i = 0; i < picks.length; i++) {
+    for (var j = i + 1; j < picks.length; j++) {
+      sum += packBond(c, picks[i], picks[j]);
+      n++;
+    }
+  }
+  return (sum / n * 10).clamp(0.0, 10.0);
+}
+
+/// Hayvanın türü takımda tek mi? (Kartta rozet rengi.)
+bool uniqueRole(List<Item> picks, Item i) => picks.where((p) => _packRole(p) == _packRole(i)).length == 1;
+
+/// Takımın özellik ortalamaları (0..10), elle puanlanan ölçüt sırasıyla.
+List<({String label, double value})> packStats(Category c, List<Item> picks) => [
+      for (final cr in c.criteria)
+        if (!cr.computed)
+          (
+            label: cr.label,
+            value: picks.isEmpty
+                ? 0.0
+                : picks.map((i) => (i.scores[cr.key] ?? 5).toDouble()).reduce((a, b) => a + b) / picks.length,
+          ),
+    ];
+
+/// Takım uyumu: futbolda kimya, hayvanlarda ekosistem, diğerlerinde 10.
+double teamSynergy(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) =>
+    isPositional(c) ? chemistry(c, picks, lineup, f) : ecosystem(c, picks);

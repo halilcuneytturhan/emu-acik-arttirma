@@ -424,6 +424,7 @@ class _ResultScreenState extends State<ResultScreen> {
         for (final cr in s.category.criteria)
           _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
         if (positional) _criterionRow('Mevki uyumu', fit * 10, color),
+        if (isPack(s.category)) _criterionRow('Ekosistem', ecosystem(s.category, s.picks(t.team)), color),
         const Divider(height: 22, color: EmuColors.line),
         if (t.strength.isNotEmpty) _noteRow(Icons.trending_up_rounded, const Color(0xFF5FD39A), t.strength),
         if (t.weakness.isNotEmpty) ...[

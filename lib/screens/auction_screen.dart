@@ -840,6 +840,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     poolRadius: n == 4 || (n == 3 && i < 2) ? r : 0,
                     slotOrder: isPositional(s.category) ? s.lineup(i) : null,
                     pitch: isPositional(s.category) ? _pitchInfo(i) : null,
+                    pack: isPack(s.category)
+                        ? PackInfo(stats: packStats(s.category, s.picks(i)), eco: ecosystem(s.category, s.picks(i)))
+                        : null,
                     hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
                     onTap: () => _showCollection(i),
                     left: left.contains(i),
