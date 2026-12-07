@@ -121,8 +121,47 @@ class OnlineSession extends AuctionSession {
     if (serverNow.isAfter(d.add(const Duration(milliseconds: 800)))) {
       // Süreyi sunucu yönetir: tick yalnızca sunucuya "kontrol et" der.
       _b.rpc('tick', {'p_match': matchId}).then(_accept).catchError((_) {});
+    } else if (_botTurn(d, serverNow)) {
+      // Sunucu botu sırası gelince ~1,5 sn düşünüp oynar; bunu tick tetikler.
+      _lastBotTick = DateTime.now();
+      _b.rpc('tick', {'p_match': matchId}).then(_accept).catchError((_) {});
     }
     notifyListeners(); // geri sayım
+  }
+
+  DateTime? _lastBotTick;
+
+  bool _botTurn(DateTime d, DateTime serverNow) {
+    final t = turn;
+    if (t == null || t >= _players.length || _players[t]['bot'] != true) return false;
+    final secs = (_st['turnSeconds'] as num?)?.toInt() ?? 10;
+    final started = d.subtract(Duration(seconds: secs));
+    if (serverNow.difference(started) < const Duration(milliseconds: 1500)) return false;
+    final last = _lastBotTick;
+    return last == null || DateTime.now().difference(last) > const Duration(milliseconds: 900);
+  }
+
+  /// Herkese açık (yabancılarla) maç mı.
+  bool get isPublic => _s?['isPublic'] == true;
+
+  static const reactionEmojis = ['👏', '😂', '😱', '🔥', '😎', '🙈'];
+
+  /// Son tepkiler: koltuk, emoji ve sunucu zamanı.
+  List<({int id, int seat, String emoji})> get reactions => [
+        for (final r in ((_s?['reactions'] as List?) ?? const []))
+          (
+            id: (r as Map)['id'] as int,
+            seat: r['seat'] as int,
+            emoji: r['emoji'] as String,
+          ),
+      ];
+
+  Future<void> react(String emoji) async {
+    try {
+      final s = await _b.rpc('react', {'p_match': matchId, 'p_emoji': emoji});
+      _s = {...?_s, 'reactions': s['reactions']};
+      notifyListeners();
+    } catch (_) {}
   }
 
   Map<String, dynamic> get _st => _s!;
@@ -147,6 +186,7 @@ class OnlineSession extends AuctionSession {
           Seat(
               name: Blocklist.display(p['user'] as String?, p['nickname'] as String),
               color: p['seat'] as int,
+              isBot: p['bot'] == true,
               isMe: p['seat'] == mySeat),
       ];
 
@@ -156,7 +196,7 @@ class OnlineSession extends AuctionSession {
       ? const []
       : [
           for (final p in _players)
-            if (p['user'] != _b.userId) (user: p['user'] as String, nickname: p['nickname'] as String),
+            if (p['user'] != null && p['user'] != _b.userId) (user: p['user'] as String, nickname: p['nickname'] as String),
         ];
   @override
   Set<int> get leftSeats => ((_s?['left'] as List?) ?? const []).cast<int>().toSet();

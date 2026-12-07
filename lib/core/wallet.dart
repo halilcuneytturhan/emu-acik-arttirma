@@ -83,6 +83,15 @@ class Wallet extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Herkese açık maç galibiyeti ödülü; aynı maç için bir kez verilir.
+  bool claimMatchReward(String matchId) {
+    final done = _p.getStringList('w_rewarded') ?? const [];
+    if (done.contains(matchId)) return false;
+    _p.setStringList('w_rewarded', [...done.skip(done.length > 50 ? done.length - 50 : 0), matchId]);
+    addGems(5);
+    return true;
+  }
+
   void addGems(int n) {
     _setGems(gems + n);
     notifyListeners();

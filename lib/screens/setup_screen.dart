@@ -17,11 +17,9 @@ import 'stats_screen.dart';
 import '../game/bot.dart';
 import '../game/local_session.dart';
 import '../widgets/common.dart';
-import '../widgets/pearl.dart';
 import '../widgets/sprites.dart';
 import '../widgets/white_flag.dart';
 import 'categories_screen.dart';
-import '../legal/legal_screens.dart';
 import 'game_flow.dart';
 
 /// Oyuna giriş: önce nasıl ve kaç kişi oynanacağı, sonra açık artırma modu.
@@ -149,6 +147,20 @@ class _SetupScreenState extends State<SetupScreen> {
     final cats = widget.catalog.categories;
     final c = cats[DateTime.now().microsecond % cats.length];
     await _pick(c);
+  }
+
+  /// Yabancılarla oyna: hızlı eşleşme (takma ad gerekir).
+  Future<void> _strangers() async {
+    FocusScope.of(context).unfocus();
+    final nick = _nick.text.trim();
+    final problem = nicknameProblem(nick);
+    if (problem != null) {
+      _snack('Önce takma ad belirle: $problem');
+      return;
+    }
+    g.nickname = nick;
+    await quickMatch(context, widget.catalog);
+    if (mounted) setState(() {});
   }
 
   /// Oda kur / Kodla katıl / Rakipler: ilgili ayarlar alttan açılan pencerede.
@@ -316,6 +328,29 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
               const SizedBox(height: 14),
               _PlayButton(busy: _busy, subtitle: 'Rakipler: $_opponentLabel', onTap: _quickPlay),
+              const SizedBox(height: 10),
+              _Pressable(
+                edge: const Color(0x55000000),
+                radius: 16,
+                depth: 3,
+                onTap: _strangers,
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0x2EFFFFFF),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0x55E6B53A), width: 1.5),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: const FittedBox(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.public_rounded, color: EmuColors.gold, size: 20),
+                    SizedBox(width: 8),
+                    Text('RASTGELE RAKİP BUL',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                  ])),
+                ),
+              ),
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seçerek oyna', onTap: _openCategories),

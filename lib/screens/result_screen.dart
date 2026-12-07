@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/wallet.dart';
+
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/history.dart';
@@ -243,6 +245,19 @@ class _ResultScreenState extends State<ResultScreen> {
         label: const Text('Tekrar oyna'),
       );
     }
+    if ((s as OnlineSession).isPublic) {
+      return FilledButton.icon(
+        onPressed: () {
+          final catalog = (s as OnlineSession).catalog;
+          final nav = Navigator.of(context);
+          s.leave();
+          nav.popUntil((r) => r.isFirst);
+          quickMatch(nav.context, catalog);
+        },
+        icon: const Icon(Icons.public_rounded, size: 20),
+        label: const Text('Yeni rakip bul'),
+      );
+    }
     final present = s.seats.length - s.leftSeats.length;
     final votes = s.rematchSeats.length;
     final alone = present < 2;
@@ -293,7 +308,24 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  /// Herkese açık maçı kazanan +5 elmas alır (maç başına bir kez).
+  void _reward(Verdict v) {
+    final s = this.s;
+    if (s is! OnlineSession || !s.isPublic) return;
+    final me = s.mySeat;
+    if (me == null || !v.winners.contains(me)) return;
+    if (Wallet.instance.claimMatchReward(s.matchId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Herkese açık maçı kazandın: +5 elmas 💎')));
+        }
+      });
+    }
+  }
+
   Widget _winner(Verdict v) {
+    _reward(v);
     final seats = s.seats;
     final names = v.winners.map((i) => seats[i].name).join(' ve ');
     final ai = v.source == JudgeSource.ai;

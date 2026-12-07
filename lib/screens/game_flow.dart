@@ -121,3 +121,17 @@ Future<void> resumeSaved(BuildContext context, Catalog catalog) async {
   if (s == null) return;
   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AuctionScreen(session: s, isLocal: true)));
 }
+
+/// Yabancılarla hızlı eşleşme (1 jeton).
+Future<void> quickMatch(BuildContext context, Catalog catalog) async {
+  final setup = GameSetup.instance;
+  if (!Backend.instance.available) {
+    _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
+    return;
+  }
+  if (!await _needToken(context)) return;
+  if (!context.mounted) return;
+  Wallet.instance.spendToken();
+  await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => QuickMatchScreen(catalog: catalog, nickname: setup.nickname, mystery: setup.mystery)));
+}

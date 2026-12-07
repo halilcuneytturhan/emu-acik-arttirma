@@ -560,6 +560,53 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         ]),
       );
 
+  /// Gelen tepkileri ilk görüldükleri anla tutar; 2,4 sn ekranda kalır.
+  final Map<int, DateTime> _reactSeen = {};
+  bool _reactPrimed = false;
+
+  List<({int id, int seat, String emoji})> _bubbles() {
+    if (s is! OnlineSession) return const [];
+    final all = (s as OnlineSession).reactions;
+    final now = DateTime.now();
+    for (final r in all) {
+      // Ekrana girişte eski tepkiler yeniden oynatılmaz.
+      _reactSeen.putIfAbsent(r.id, () => _reactPrimed ? now : now.subtract(const Duration(minutes: 1)));
+    }
+    _reactPrimed = true;
+    final live = [
+      for (final r in all)
+        if (now.difference(_reactSeen[r.id]!) < const Duration(milliseconds: 2400)) r,
+    ];
+    // Koltuk başına yalnızca en sonuncusu.
+    final bySeat = <int, ({int id, int seat, String emoji})>{};
+    for (final r in live) {
+      bySeat[r.seat] = r;
+    }
+    return bySeat.values.toList();
+  }
+
+  Future<void> _reactionPicker() async {
+    final online = s as OnlineSession;
+    final e = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: EmuColors.page,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            for (final em in OnlineSession.reactionEmojis)
+              InkWell(
+                borderRadius: BorderRadius.circular(30),
+                onTap: () => Navigator.pop(ctx, em),
+                child: Padding(padding: const EdgeInsets.all(8), child: Text(em, style: const TextStyle(fontSize: 34))),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (e != null) await online.react(e);
+  }
+
   /// Online maçta bir oyuncuyu şikâyet etme / engelleme.
   Future<void> _playerSafety() async {
     final online = s as OnlineSession;
@@ -594,6 +641,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         height: 52,
         width: double.infinity,
         child: Stack(alignment: Alignment.center, children: [
+          if (s is OnlineSession)
+            Positioned(
+              right: 48,
+              child: IconButton(
+                tooltip: 'Tepki gönder',
+                onPressed: _reactionPicker,
+                icon: const Icon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
+              ),
+            ),
           Positioned(
             left: 4,
             child: IconButton(
@@ -684,6 +740,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
         ];
         final left = s.leftSeats;
+        final bubbles = _bubbles();
         return Stack(clipBehavior: Clip.none, children: [
           for (var i = 0; i < n; i++)
             Positioned.fromRect(
@@ -717,6 +774,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 ),
               ),
             ),
+          for (final b in bubbles)
+            if (b.seat < n)
+              Positioned(
+                left: rects[b.seat].center.dx - 22,
+                top: rects[b.seat].top - 6,
+                child: IgnorePointer(child: _ReactionBubble(key: ValueKey('r${b.id}'), emoji: b.emoji)),
+              ),
           Positioned(
             left: center.dx - r,
             top: center.dy - r,
@@ -1082,6 +1146,37 @@ class _ExitSheet extends StatelessWidget {
               ]),
             ]),
           ),
+        ),
+      );
+}
+
+
+/// Oyuncu panelinin üstünde yükselip kaybolan emoji tepkisi.
+class _ReactionBubble extends StatelessWidget {
+  const _ReactionBubble({super.key, required this.emoji});
+  final String emoji;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 2400),
+        builder: (_, t, child) => Transform.translate(
+          offset: Offset(0, -28 * t),
+          child: Opacity(
+            opacity: t < 0.75 ? 1 : (1 - (t - 0.75) / 0.25),
+            child: Transform.scale(scale: t < 0.12 ? 0.4 + 5 * t : 1, child: child),
+          ),
+        ),
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
+          ),
+          child: Text(emoji, style: const TextStyle(fontSize: 24)),
         ),
       );
 }

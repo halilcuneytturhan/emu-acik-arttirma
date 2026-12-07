@@ -217,6 +217,18 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   ),
                 ),
                 ),
+              if (isHost && r['fillAt'] == null) ...[
+                const SizedBox(height: 8),
+                Card(
+                  color: EmuColors.panel,
+                  child: SwitchListTile(
+                    value: r['isPublic'] == true,
+                    onChanged: _busy ? null : (v) => _call('set_room_public', {'p_room': widget.roomId, 'p_public': v}),
+                    title: const Text('Herkese açık oda'),
+                    subtitle: const Text('Açıksa "Rastgele rakip bul" diyenler de bu odaya katılabilir.'),
+                  ),
+                ),
+              ],
               const SizedBox(height: 18),
               if (isHost)
                 FilledButton(
@@ -354,4 +366,157 @@ class _RoomHeader extends StatelessWidget {
           ]),
         ),
       );
+}
+
+
+/// "Rastgele rakip bul": sunucu oyuncuyu bekleyen bir herkese açık odaya
+/// koyar ya da yenisini açar. Süre dolunca boş koltuklar botlarla dolar.
+class QuickMatchScreen extends StatefulWidget {
+  const QuickMatchScreen({super.key, required this.catalog, required this.nickname, required this.mystery});
+  final Catalog catalog;
+  final String nickname;
+  final bool mystery;
+
+  @override
+  State<QuickMatchScreen> createState() => _QuickMatchScreenState();
+}
+
+class _QuickMatchScreenState extends State<QuickMatchScreen> {
+  final _b = Backend.instance;
+  Map<String, dynamic>? _room;
+  Timer? _poll;
+  Timer? _clock;
+  bool _entered = false;
+  String? _error;
+  Duration _offset = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+    _clock = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  Future<void> _start() async {
+    try {
+      await _b.ensureSession();
+      final r = await _b.rpc('quick_match', {'p_nickname': widget.nickname, 'p_mode': widget.mystery ? 'mystery' : 'normal'});
+      _accept(r);
+      _poll = Timer.periodic(const Duration(seconds: 2), (_) => _tick());
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
+    }
+  }
+
+  Future<void> _tick() async {
+    final id = _room?['id'];
+    if (id == null || _entered) return;
+    try {
+      _accept(await _b.rpc('poll_quick', {'p_room': id}));
+    } catch (_) {}
+  }
+
+  void _accept(Map<String, dynamic> r) {
+    if (!mounted) return;
+    final now = r['serverNow'] as String?;
+    if (now != null) _offset = DateTime.parse(now).difference(DateTime.now());
+    setState(() => _room = r);
+    final m = r['matchId'] as String?;
+    if (r['status'] == 'playing' && m != null) _enter(m);
+  }
+
+  Future<void> _enter(String id) async {
+    if (_entered) return;
+    _entered = true;
+    _poll?.cancel();
+    final session = OnlineSession(catalog: widget.catalog, matchId: id);
+    await session.connect();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    _clock?.cancel();
+    final id = _room?['id'];
+    if (!_entered && id != null) _b.rpc('leave_room', {'p_room': id}).catchError((_) => <String, dynamic>{});
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = _room;
+    final players = (r?['players'] as List? ?? const []);
+    final max = (r?['maxPlayers'] as int?) ?? 4;
+    final fill = r?['fillAt'] as String?;
+    int? left;
+    if (fill != null) {
+      left = DateTime.parse(fill).difference(DateTime.now().add(_offset)).inSeconds.clamp(0, 99);
+    }
+    final cat = r == null ? null : widget.catalog.category(r['categoryId'] as String);
+    return Scaffold(
+      backgroundColor: EmuColors.bordoDark,
+      body: SafeArea(
+        child: Stack(children: [
+          Positioned(
+            left: 8,
+            top: 8,
+            child: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
+            ),
+          ),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: _error != null
+                  ? Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.timer_off_rounded, color: EmuColors.gold, size: 54),
+                      const SizedBox(height: 12),
+                      Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
+                      const SizedBox(height: 18),
+                      FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Tamam')),
+                    ])
+                  : Column(mainAxisSize: MainAxisSize.min, children: [
+                      const SizedBox(width: 64, height: 64, child: CircularProgressIndicator(color: EmuColors.gold, strokeWidth: 5)),
+                      const SizedBox(height: 22),
+                      Text(r == null ? 'Rakip aranıyor…' : 'Rakip aranıyor… ${players.length}/$max',
+                          style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 8),
+                      if (cat != null)
+                        Text('${cat.title}${widget.mystery ? ' · Gizemli' : ''}',
+                            style: const TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 18),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (var i = 0; i < max; i++)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: CircleAvatar(
+                              radius: 22,
+                              backgroundColor: i < players.length ? EmuColors.players[i] : const Color(0x33FFFFFF),
+                              child: i < players.length
+                                  ? Text(
+                                      Blocklist.display((players[i] as Map)['user'] as String?, players[i]['nickname'] as String)
+                                          .characters.first.toUpperCase(),
+                                      style: TextStyle(color: EmuColors.onColor(EmuColors.players[i]), fontWeight: FontWeight.w900))
+                                  : const Icon(Icons.person_outline_rounded, color: Color(0x88FFFFFF)),
+                            ),
+                          ),
+                      ]),
+                      const SizedBox(height: 18),
+                      if (left != null)
+                        Text(left > 0 ? 'Boş koltuklar $left sn sonra botlarla dolacak' : 'Maç başlıyor…',
+                            style: const TextStyle(color: Color(0xB3FFFFFF))),
+                      const SizedBox(height: 26),
+                      OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+                    ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
 }
