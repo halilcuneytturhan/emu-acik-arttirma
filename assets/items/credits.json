@@ -3355,5 +3355,166 @@
   "author": "Esteban869",
   "license": "CC BY-SA 3.0",
   "attribution": "Rustu Recber 2010.jpg — Esteban869, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "football_clubs.real_madrid": {
+  "asset": "assets/items/club_real_madrid.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.fc_barcelona": {
+  "asset": "assets/items/club_fc_barcelona.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.manchester_city": {
+  "asset": "assets/items/club_manchester_city.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.liverpool": {
+  "asset": "assets/items/club_liverpool.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.arsenal": {
+  "asset": "assets/items/club_arsenal.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.bayern_munih": {
+  "asset": "assets/items/club_bayern_munih.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.paris_saint_germain": {
+  "asset": "assets/items/club_paris_saint_germain.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.inter": {
+  "asset": "assets/items/club_inter.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.ac_milan": {
+  "asset": "assets/items/club_ac_milan.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.juventus": {
+  "asset": "assets/items/club_juventus.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.borussia_dortmund": {
+  "asset": "assets/items/club_borussia_dortmund.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.atletico_madrid": {
+  "asset": "assets/items/club_atletico_madrid.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.galatasaray": {
+  "asset": "assets/items/club_galatasaray.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.fenerbahce": {
+  "asset": "assets/items/club_fenerbahce.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.besiktas": {
+  "asset": "assets/items/club_besiktas.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.trabzonspor": {
+  "asset": "assets/items/club_trabzonspor.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.benfica": {
+  "asset": "assets/items/club_benfica.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.fc_porto": {
+  "asset": "assets/items/club_fc_porto.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.ajax": {
+  "asset": "assets/items/club_ajax.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.chelsea": {
+  "asset": "assets/items/club_chelsea.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.manchester_united": {
+  "asset": "assets/items/club_manchester_united.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.napoli": {
+  "asset": "assets/items/club_napoli.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "football_clubs.bayer_leverkusen": {
+  "asset": "assets/items/club_bayer_leverkusen.png",
+  "source": "",
+  "author": "EMU Açık Artırma",
+  "license": "Özgün çizim",
+  "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
  }
 }
