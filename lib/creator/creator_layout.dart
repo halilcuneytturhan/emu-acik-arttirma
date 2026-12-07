@@ -368,7 +368,7 @@ class _QrBadge extends StatelessWidget {
     final mq = MediaQuery.of(context);
     return LayoutBuilder(
       builder: (context, box) {
-        const size = 74.0; // QR + kenar + yazı
+        const size = 50.0; // QR + kenar
         final area = Rect.fromLTRB(8, mq.padding.top + 58, box.maxWidth - 8, box.maxHeight - mq.padding.bottom - 8);
         final p = m.pos('creator_qr', const Offset(1, 0.36));
         final left = area.left + (area.width - size) * p.dx;
@@ -386,7 +386,7 @@ class _QrBadge extends StatelessWidget {
                     (p.dy + d.delta.dy / (area.height - size - 16)).clamp(0.0, 1.0),
                   ),
                 ),
-                child: const AppQr(size: 58),
+                child: const AppQr(size: 40, label: null),
               ),
             ),
           ],
