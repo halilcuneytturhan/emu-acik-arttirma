@@ -29,7 +29,7 @@ def sparql(q):
             return json.loads(urllib.request.urlopen(req, timeout=90).read())["results"]["bindings"]
         except Exception as e:  # noqa: BLE001
             print("  tekrar:", e)
-            time.sleep(10 * (i + 1))
+            time.sleep(65)
     return []
 
 
@@ -52,7 +52,7 @@ def main():
         vals = " ".join(f'"{n.replace(chr(34), "")}"@{lang}' for n in labels for lang in ("tr", "en"))
         q = f"""SELECT ?l ?item ?img ?links ?d WHERE {{
   VALUES ?l {{ {vals} }}
-  {{ ?item rdfs:label ?l }} UNION {{ ?item skos:altLabel ?l }}
+  ?item rdfs:label ?l .
   ?item wdt:P18 ?img ; wikibase:sitelinks ?links .
   OPTIONAL {{ ?item schema:description ?d FILTER(lang(?d)="en") }}
 }}"""
@@ -70,7 +70,7 @@ def main():
                     cands[iid] = best[n][1]
         OUT.write_text(json.dumps(cands, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{i + len(batch)}/{len(todo)} · aday: {len(cands)}")
-        time.sleep(2)
+        time.sleep(62)
 
 
 if __name__ == "__main__":
