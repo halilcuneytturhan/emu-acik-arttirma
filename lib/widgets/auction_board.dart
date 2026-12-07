@@ -461,7 +461,6 @@ class PlayerRegion extends StatelessWidget {
                     ),
                   ],
                 );
-                final blocks = MoneyBlocks(total: 20, budget: budget, offer: offer, color: color);
                 final top = contentAlign.y <= 0;
                 final leftSide = contentAlign.x <= 0;
                 // Kadro listesi: her satırda ad çizgisi ve sağda kare yuva.
@@ -469,10 +468,10 @@ class PlayerRegion extends StatelessWidget {
                 final grid = Expanded(
                   child: LayoutBuilder(
                     builder: (context, g) {
-                      const gap = 4.0;
-                      final row = ((g.maxHeight - gap * (slots - 1)) / slots).clamp(0.0, 40.0);
+                      const gap = 3.0;
+                      final row = ((g.maxHeight - gap * (slots - 1)) / slots).clamp(0.0, 50.0);
                       if (row < 10) return const SizedBox.shrink();
-                      final line = Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.45);
+                      final line = Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.35);
                       return Align(
                         alignment: Alignment(0, contentAlign.y),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -522,7 +521,7 @@ class PlayerRegion extends StatelessWidget {
                                           ),
                                         ),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 10),
                                 CustomPaint(
                                   key: slotKey(i),
                                   foregroundPainter: at(i) != null && !hidden(i) ? null : DashedSlotPainter(color: line),
@@ -557,7 +556,7 @@ class PlayerRegion extends StatelessWidget {
                     },
                   ),
                 );
-                final info = <Widget>[header, const SizedBox(height: 6), blocks];
+                final info = <Widget>[header];
                 return Column(
                   crossAxisAlignment: leftSide ? CrossAxisAlignment.start : CrossAxisAlignment.end,
                   children: top
@@ -590,7 +589,7 @@ class _DashLinePainter extends CustomPainter {
       ..color = color
       ..strokeWidth = size.height
       ..strokeCap = StrokeCap.round;
-    const dash = 7.0, gap = 5.0;
+    const dash = 16.0, gap = 12.0;
     for (var x = 0.0; x < size.width; x += dash + gap) {
       canvas.drawLine(Offset(x, size.height / 2), Offset(min(x + dash, size.width), size.height / 2), p);
     }

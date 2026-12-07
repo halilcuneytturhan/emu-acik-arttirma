@@ -228,7 +228,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
     if (sold != null) {
       final pick = s.picks(sold.winner).length - 1;
-      final slot = max(0, s.lineup(sold.winner).indexOf(pick));
+      final slot = pick; // kartta alınış sırasıyla yukarıdan dolar
       final from = _rect(_artKey);
       setState(() {
         _winSeat = sold.winner;
@@ -828,7 +828,6 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     onTap: () => _showCollection(i),
                     left: left.contains(i),
                     pulse: Curves.easeInOut.transform(_pulseC.value),
-                    slotOrder: s.lineup(i),
                   ),
                   ),
                 ),
@@ -895,7 +894,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       return i == 0 ? EdgeInsets.only(right: d) : EdgeInsets.only(left: d);
     }
     // Küçük ekranda içerik sığsın diye pay bölge yüksekliğinin %30'unu aşmaz.
-    final d = min(r - 2, region.height * 0.3);
+    final d = min(r - 2, region.height * 0.2);
     if (n == 3 && i == 2) return EdgeInsets.only(top: d);
     return i < 2 ? EdgeInsets.only(bottom: d) : EdgeInsets.only(top: d);
   }
