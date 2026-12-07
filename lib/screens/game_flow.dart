@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../app/game_setup.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
+import '../core/wallet.dart';
 import '../game/local_session.dart';
 import '../online/backend.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
 import 'online_screens.dart';
+import 'profile_screen.dart';
 
 /// Kategori ekranının rota adı: "Kategori değiştir" ve "Tekrar oyna" buraya döner.
 const categoriesRoute = '/categories';
@@ -25,9 +27,19 @@ void _snack(BuildContext context, String text) =>
 
 /// Kurulumdaki tercihlerle seçilen kategoride oyunu başlatır. Kurulum bir
 /// kez yapılır; burada yeniden sorulmaz.
+/// Maç 1 jeton ister; jeton yoksa jeton penceresi açılır.
+Future<bool> _needToken(BuildContext context) async {
+  Wallet.instance.refresh();
+  if (Wallet.instance.canPlay) return true;
+  await showTokenSheet(context);
+  return Wallet.instance.canPlay;
+}
+
 Future<void> startWithCategory(BuildContext context, Catalog catalog, Category category) async {
   final setup = GameSetup.instance;
   final nav = Navigator.of(context);
+  if (!await _needToken(context)) return;
+  if (!context.mounted) return;
   if (setup.type == PlayType.online) {
     if (!Backend.instance.available) {
       _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
@@ -40,6 +52,7 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
         'p_mode': setup.mystery ? 'mystery' : 'normal',
         'p_max_players': setup.onlinePlayers,
       });
+      Wallet.instance.spendToken();
       await nav.push(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String)));
     } catch (e) {
       if (context.mounted) _snack(context, friendlyError(e));
@@ -72,6 +85,7 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
       players.add(LocalPlayer(name: n));
     }
   }
+  Wallet.instance.spendToken();
   final s = LocalSession.start(catalog: catalog, category: category, players: players, mystery: setup.mystery);
   await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: s, isLocal: true)));
 }
@@ -80,12 +94,15 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
 /// kişi sayısı) sunucudan gelir; katılan kişiye yeniden sorulmaz.
 Future<void> joinRoom(BuildContext context, Catalog catalog, String code, String nick) async {
   final nav = Navigator.of(context);
+  if (!await _needToken(context)) return;
+  if (!context.mounted) return;
   if (!Backend.instance.available) {
     _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
     return;
   }
   try {
     final room = await Backend.instance.rpc('join_room', {'p_code': code, 'p_nickname': nick});
+    if (room['status'] != 'playing') Wallet.instance.spendToken();
     if (room['status'] == 'playing' && room['matchId'] != null) {
       // Yeniden bağlanma: maç sürüyorsa doğrudan maça dön.
       final session = OnlineSession(catalog: catalog, matchId: room['matchId'] as String);

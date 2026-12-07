@@ -5,6 +5,10 @@ import '../app/game_setup.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
+import '../core/wallet.dart';
+import '../widgets/character_avatar.dart';
+import 'profile_screen.dart';
+import 'wheel_screen.dart';
 import '../core/nickname.dart';
 import '../online/invite_links.dart';
 import 'stats_screen.dart';
@@ -42,6 +46,9 @@ class _SetupScreenState extends State<SetupScreen> {
   void initState() {
     super.initState();
     g.addListener(_rebuild);
+    Wallet.instance
+      ..refresh()
+      ..addListener(_rebuild);
     InviteLinks.pendingCode.addListener(_onInvite);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onInvite());
   }
@@ -69,6 +76,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   void dispose() {
     g.removeListener(_rebuild);
+    Wallet.instance.removeListener(_rebuild);
     InviteLinks.pendingCode.removeListener(_onInvite);
     _me.dispose();
     for (final c in _humans) {
@@ -212,6 +220,9 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
+  void _openProfile() =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfileScreen(catalog: widget.catalog)));
+
   String get _opponentLabel => g.type == PlayType.sameDevice
       ? '${g.humans} kişi · aynı telefon'
       : '${g.bots} bot · ${g.level.label}';
@@ -225,8 +236,7 @@ class _SetupScreenState extends State<SetupScreen> {
         onStats: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
         onRules: _rules,
         onCategories: _openCategories,
-        onAbout: () =>
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => AboutScreen(catalog: widget.catalog))),
+        onProfile: _openProfile,
       ),
       body: TexturedSurface(
         theme: _theme,
@@ -236,12 +246,14 @@ class _SetupScreenState extends State<SetupScreen> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
             children: [
-              Row(children: [
-                const EmuLogo(size: 46),
-                const Spacer(),
-                _RoundIcon(icon: Icons.tune_rounded, tooltip: 'Rakipler', onTap: _opponents),
-              ]),
-              const SizedBox(height: 12),
+              _TopBar(
+                onProfile: _openProfile,
+                onTokens: () => showTokenSheet(context),
+                onGems: () => showTokenSheet(context),
+                onWheel: () => showWheel(context),
+                onSettings: _opponents,
+              ),
+              const SizedBox(height: 22),
               if (saved != null) ...[
                 _ResumeCard(
                   title: saved,
@@ -830,8 +842,8 @@ class _LinkText extends StatelessWidget {
 
 /// Alt menü: ortadaki "Oyna" bu ekran.
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onAbout});
-  final VoidCallback onStats, onRules, onCategories, onAbout;
+  const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onProfile});
+  final VoidCallback onStats, onRules, onCategories, onProfile;
 
   Widget _item(IconData icon, String label, VoidCallback? onTap, {bool active = false}) => Expanded(
         child: InkWell(
@@ -873,7 +885,119 @@ class _BottomBar extends StatelessWidget {
           _item(Icons.menu_book_rounded, 'Kurallar', onRules),
           _item(Icons.play_arrow_rounded, 'Oyna', null, active: true),
           _item(Icons.grid_view_rounded, 'Kategoriler', onCategories),
-          _item(Icons.info_outline_rounded, 'Hakkında', onAbout),
+          _item(Icons.person_rounded, 'Profil', onProfile),
         ]),
       );
+}
+
+
+/// Üst bar: karakter (profil), jeton, elmas, günlük çark, ayarlar.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.onProfile,
+    required this.onTokens,
+    required this.onGems,
+    required this.onWheel,
+    required this.onSettings,
+  });
+  final VoidCallback onProfile, onTokens, onGems, onWheel, onSettings;
+
+  Widget _counter(IconData icon, Color color, String text, VoidCallback onTap) => Expanded(
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            height: 38,
+            padding: const EdgeInsets.only(left: 2, right: 3),
+            decoration: BoxDecoration(
+              color: const Color(0x66000000),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0x22FFFFFF)),
+            ),
+            child: Row(children: [
+              Icon(icon, color: color, size: 28),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                ),
+              ),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2FBF86)),
+                child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+              ),
+            ]),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final w = Wallet.instance;
+    final me = characterById(w.selected) ?? characters.first;
+    return Row(children: [
+      GestureDetector(
+        onTap: onProfile,
+        child: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0x33000000),
+            border: Border.all(color: EmuColors.gold.withValues(alpha: 0.7), width: 2),
+          ),
+          child: Center(child: CharacterAvatar(me, size: 40)),
+        ),
+      ),
+      const SizedBox(width: 8),
+      _counter(Icons.bolt_rounded, EmuColors.gold, w.pro ? '∞' : '${w.tokens}/${Wallet.dailyTokens}', onTokens),
+      const SizedBox(width: 6),
+      _counter(Icons.diamond_rounded, const Color(0xFF7FD8FF), '${w.gems}', onGems),
+      const SizedBox(width: 8),
+      Tooltip(
+        message: 'Günlük çark',
+        child: GestureDetector(
+          onTap: onWheel,
+          child: Stack(clipBehavior: Clip.none, children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const SweepGradient(colors: [
+                  Color(0xFFB8344B), Color(0xFFE6B53A), Color(0xFF2FBF86), Color(0xFF5B8AF5),
+                  Color(0xFF7C6CF0), Color(0xFFB8344B),
+                ]),
+                border: Border.all(color: Colors.white, width: 3),
+              ),
+              child: Center(
+                child: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: EmuColors.gold),
+                ),
+              ),
+            ),
+            if (w.canSpin)
+              Positioned(
+                right: -2,
+                top: -2,
+                child: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFE5484D),
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
+      const SizedBox(width: 6),
+      _RoundIcon(icon: Icons.tune_rounded, tooltip: 'Rakipler', onTap: onSettings),
+    ]);
+  }
 }

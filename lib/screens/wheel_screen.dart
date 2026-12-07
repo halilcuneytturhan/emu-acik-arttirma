@@ -1,0 +1,214 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../app/fonts.dart';
+import '../app/theme.dart';
+import '../core/wallet.dart';
+import '../widgets/character_avatar.dart';
+
+/// Günlük ücretsiz çark: dilimler jeton, elmas veya karakter verir.
+Future<void> showWheel(BuildContext context) => Navigator.of(context).push(PageRouteBuilder<void>(
+      opaque: false,
+      barrierDismissible: true,
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, _, _) => const _WheelScreen(),
+      transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+    ));
+
+class _WheelScreen extends StatefulWidget {
+  const _WheelScreen();
+
+  @override
+  State<_WheelScreen> createState() => _WheelScreenState();
+}
+
+class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderStateMixin {
+  final w = Wallet.instance;
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+  double _from = 0, _to = 0;
+  int? _won;
+
+  static const _colors = [
+    Color(0xFFB8344B), Color(0xFFE6B53A), Color(0xFF7A1628), Color(0xFF2FBF86),
+    Color(0xFFB8344B), Color(0xFF7C6CF0), Color(0xFF7A1628), Color(0xFF5B8AF5),
+  ];
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _spin() {
+    if (!w.canSpin || _c.isAnimating) return;
+    final i = w.spin();
+    final n = Wallet.prizes.length;
+    final seg = 2 * pi / n;
+    // Kazanan dilimin ortası üstteki oka gelsin.
+    final target = -(i * seg + seg / 2);
+    final base = _to - (_to % (2 * pi));
+    _from = _to;
+    _to = base + 6 * 2 * pi + (target % (2 * pi));
+    setState(() => _won = null);
+    _c.forward(from: 0).then((_) {
+      if (mounted) setState(() => _won = i);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prize = _won == null ? null : Wallet.prizes[_won!];
+    return Material(
+      color: const Color(0xE60E0D12),
+      child: SafeArea(
+        child: Stack(children: [
+          Positioned(
+            right: 8,
+            top: 8,
+            child: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
+            ),
+          ),
+          Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('GÜNLÜK ÇARK',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold)),
+              const SizedBox(height: 4),
+              Text(w.pro ? 'Pro: günde 2 ücretsiz çevirme' : 'Günde 1 ücretsiz çevirme',
+                  style: const TextStyle(color: Color(0xB3FFFFFF))),
+              const SizedBox(height: 20),
+              SizedBox.square(
+                dimension: 300,
+                child: Stack(alignment: Alignment.center, children: [
+                  AnimatedBuilder(
+                    animation: _c,
+                    builder: (_, _) {
+                      final t = Curves.easeOutQuart.transform(_c.value);
+                      return Transform.rotate(
+                        angle: _from + (_to - _from) * t,
+                        child: CustomPaint(size: const Size.square(290), painter: _WheelPainter(_colors)),
+                      );
+                    },
+                  ),
+                  // Orta göbek
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: EmuColors.bordoDark,
+                      border: Border.all(color: EmuColors.gold, width: 4),
+                    ),
+                    child: const Center(
+                      child: Text('EMU', style: TextStyle(fontWeight: FontWeight.w900, color: EmuColors.gold, fontSize: 15)),
+                    ),
+                  ),
+                  // Ok (üstte)
+                  Positioned(
+                    top: 0,
+                    child: CustomPaint(size: const Size(34, 34), painter: _PointerPainter()),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 22),
+              SizedBox(
+                height: 90,
+                child: prize == null
+                    ? null
+                    : Column(children: [
+                        if (prize.character != null)
+                          CharacterAvatar(characterById(prize.character!)!, size: 52)
+                        else
+                          Icon(prize.tokens > 0 ? Icons.bolt_rounded : Icons.diamond_rounded,
+                              color: prize.tokens > 0 ? EmuColors.gold : const Color(0xFF7FD8FF), size: 44),
+                        const SizedBox(height: 6),
+                        Text(
+                          prize.character != null ? 'Yeni karakter: ${characterById(prize.character!)!.name}!' : 'Kazandın: ${prize.label}',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                        ),
+                      ]),
+              ),
+              const SizedBox(height: 10),
+              ListenableBuilder(
+                listenable: w,
+                builder: (_, _) => FilledButton(
+                  onPressed: w.canSpin && !_c.isAnimating ? _spin : null,
+                  style: FilledButton.styleFrom(minimumSize: const Size(220, 54)),
+                  child: Text(w.canSpin ? 'ÇEVİR' : 'Yarın tekrar gel',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _WheelPainter extends CustomPainter {
+  _WheelPainter(this.colors);
+  final List<Color> colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    final n = Wallet.prizes.length;
+    final seg = 2 * pi / n;
+    canvas.drawCircle(c, r, Paint()..color = EmuColors.gold);
+    for (var i = 0; i < n; i++) {
+      // Dilim i, üstten (−π/2) başlayarak saat yönünde.
+      final start = -pi / 2 + i * seg;
+      canvas.drawArc(Rect.fromCircle(center: c, radius: r - 8), start, seg, true, Paint()..color = colors[i % colors.length]);
+      canvas.drawLine(c, c + Offset(cos(start), sin(start)) * (r - 8), Paint()
+        ..color = const Color(0x55FFFFFF)
+        ..strokeWidth = 2);
+      final mid = start + seg / 2;
+      canvas.save();
+      canvas.translate(c.dx + cos(mid) * r * 0.62, c.dy + sin(mid) * r * 0.62);
+      canvas.rotate(mid + pi / 2);
+      final tp = TextPainter(
+        text: TextSpan(
+          text: Wallet.prizes[i].label.replaceAll(' ', '\n'),
+          style: TextStyle(
+              fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white, height: 1.05, fontFamily: AppFonts.family),
+        ),
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+    }
+    // Kenardaki ışıklar
+    for (var k = 0; k < n * 2; k++) {
+      final a = k * pi / n;
+      canvas.drawCircle(c + Offset(cos(a), sin(a)) * (r - 4), 3, Paint()..color = const Color(0xFFFFF4C8));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WheelPainter o) => false;
+}
+
+class _PointerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Path()
+      ..moveTo(0, 0)
+      ..lineTo(s.width, 0)
+      ..lineTo(s.width / 2, s.height)
+      ..close();
+    canvas.drawShadow(p, Colors.black, 4, false);
+    canvas.drawPath(p, Paint()..color = Colors.white);
+    canvas.drawPath(p, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = EmuColors.bordoDark);
+  }
+
+  @override
+  bool shouldRepaint(_PointerPainter o) => false;
+}

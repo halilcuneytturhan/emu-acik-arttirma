@@ -1,0 +1,221 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../app/config.dart';
+
+/// Günlük çarkın bir dilimi.
+class WheelPrize {
+  const WheelPrize(this.label, {this.tokens = 0, this.gems = 0, this.character});
+  final String label;
+  final int tokens;
+  final int gems;
+
+  /// Kazanılabilecek ücretsiz/ücretli karakter (zaten sahipse yerine elmas verilir).
+  final String? character;
+}
+
+/// Oyuncunun cüzdanı: jeton (oynama hakkı), elmas, günlük çark, karakterler.
+///
+/// * Her maç 1 jeton harcar. Günde en fazla [dailyTokens] jetona kadar
+///   ücretsiz dolar; fazlası çark, reklam ya da Pro ile gelir.
+/// * Pro üyelikte jeton harcanmaz.
+/// Tüm durum cihazda saklanır.
+class Wallet extends ChangeNotifier {
+  Wallet._();
+  static final Wallet instance = Wallet._();
+
+  static const dailyTokens = 5;
+  static const maxTokens = 99;
+  static const startGems = 20;
+
+  static const prizes = <WheelPrize>[
+    WheelPrize('+1 Jeton', tokens: 1),
+    WheelPrize('+5 Elmas', gems: 5),
+    WheelPrize('+2 Jeton', tokens: 2),
+    WheelPrize('+10 Elmas', gems: 10),
+    WheelPrize('+1 Jeton', tokens: 1),
+    WheelPrize('Karakter', character: 'roket'),
+    WheelPrize('+3 Jeton', tokens: 3),
+    WheelPrize('+25 Elmas', gems: 25),
+  ];
+
+  /// Dilim olasılık ağırlıkları (büyük ödüller daha nadir).
+  static const _weights = [22, 20, 14, 12, 18, 4, 7, 3];
+
+  SharedPreferences get _p => AppSettings.instance.prefs;
+
+  static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
+  String get _today => _day(DateTime.now());
+
+  /// Gün değiştiyse ücretsiz jetonları tamamla.
+  void refresh() {
+    if (_p.getString('w_refill_day') != _today) {
+      _p.setString('w_refill_day', _today);
+      if (tokens < dailyTokens) _p.setInt('w_tokens', dailyTokens);
+      notifyListeners();
+    }
+  }
+
+  int get tokens => _p.getInt('w_tokens') ?? dailyTokens;
+  int get gems => _p.getInt('w_gems') ?? startGems;
+  bool get pro => _p.getBool('w_pro') ?? false;
+
+  void _setTokens(int v) => _p.setInt('w_tokens', v.clamp(0, maxTokens));
+  void _setGems(int v) => _p.setInt('w_gems', max(0, v));
+
+  bool get canPlay => pro || tokens > 0;
+
+  /// Maç başlarken 1 jeton harcar. Jeton yoksa false.
+  bool spendToken() {
+    refresh();
+    if (pro) return true;
+    if (tokens <= 0) return false;
+    _setTokens(tokens - 1);
+    notifyListeners();
+    return true;
+  }
+
+  void addTokens(int n) {
+    _setTokens(tokens + n);
+    notifyListeners();
+  }
+
+  void addGems(int n) {
+    _setGems(gems + n);
+    notifyListeners();
+  }
+
+  /// 10 elmas = 1 jeton.
+  static const gemsPerToken = 10;
+  bool buyTokenWithGems() {
+    if (gems < gemsPerToken) return false;
+    _setGems(gems - gemsPerToken);
+    _setTokens(tokens + 1);
+    notifyListeners();
+    return true;
+  }
+
+  // ---- Pro (abonelik) ----
+  // Gerçek ödeme altyapısı (App Store / Google Play) bağlanana kadar yalnızca
+  // bayrak olarak durur; arayüz satın alma yapılamadığını açıkça söyler.
+  set pro(bool v) {
+    _p.setBool('w_pro', v);
+    notifyListeners();
+  }
+
+  // ---- Günlük çark ----
+  /// Günde 1 ücretsiz çevirme; Pro'da 2.
+  bool get canSpin => (_p.getInt('w_spins_$_today') ?? 0) < (pro ? 2 : 1);
+
+  /// Çarkı çevirir: kazanılan dilimin sırasını döndürür ve ödülü verir.
+  int spin([Random? rng]) {
+    final r = rng ?? Random();
+    final total = _weights.reduce((a, b) => a + b);
+    var x = r.nextInt(total);
+    var i = 0;
+    while (x >= _weights[i]) {
+      x -= _weights[i];
+      i++;
+    }
+    _p.setInt('w_spins_$_today', (_p.getInt('w_spins_$_today') ?? 0) + 1);
+    final prize = prizes[i];
+    if (prize.tokens > 0) _setTokens(tokens + prize.tokens);
+    if (prize.gems > 0) _setGems(gems + prize.gems);
+    if (prize.character != null) {
+      if (owns(prize.character!)) {
+        _setGems(gems + 15);
+      } else {
+        _own(prize.character!);
+      }
+    }
+    notifyListeners();
+    return i;
+  }
+
+  // ---- Karakterler ----
+  Set<String> get owned {
+    final raw = _p.getString('w_chars');
+    final base = {for (final c in characters) if (c.pack.price == 0) c.id};
+    if (raw == null) return base;
+    return {...base, ...(jsonDecode(raw) as List).cast<String>()};
+  }
+
+  bool owns(String id) => owned.contains(id) || (pro && characterById(id)?.pack.pro == true);
+
+  void _own(String id) => _p.setString('w_chars', jsonEncode([...owned, id]));
+
+  String get selected => _p.getString('w_char') ?? characters.first.id;
+  set selected(String id) {
+    if (!owns(id)) return;
+    _p.setString('w_char', id);
+    notifyListeners();
+  }
+
+  /// Paketi elmasla açar. Pro paketleri elmasla açılmaz.
+  bool buyPack(CharacterPack pack) {
+    if (pack.pro || gems < pack.price) return false;
+    _setGems(gems - pack.price);
+    for (final c in characters.where((c) => c.pack == pack)) {
+      _own(c.id);
+    }
+    notifyListeners();
+    return true;
+  }
+
+  bool ownsPack(CharacterPack pack) => characters.where((c) => c.pack == pack).every((c) => owns(c.id));
+}
+
+/// Karakter paketi.
+class CharacterPack {
+  const CharacterPack(this.name, {this.price = 0, this.pro = false});
+  final String name;
+
+  /// Elmas fiyatı; 0 ise ücretsiz.
+  final int price;
+
+  /// Yalnızca Pro üyelere açık.
+  final bool pro;
+}
+
+const packStarter = CharacterPack('Başlangıç');
+const packForest = CharacterPack('Orman', price: 60);
+const packSpace = CharacterPack('Uzay', price: 120);
+const packLegend = CharacterPack('Efsane', pro: true);
+const packs = [packStarter, packForest, packSpace, packLegend];
+
+/// Tatlı, yuvarlak karakter: gövde rengi, kulak/aksesuar türü.
+class EmuCharacter {
+  const EmuCharacter(this.id, this.name, this.pack, this.body, this.belly, this.kind);
+  final String id;
+  final String name;
+  final CharacterPack pack;
+  final int body;
+  final int belly;
+
+  /// Kulak/aksesuar: cat, bear, bunny, frog, chick, alien, robot, crown, roket.
+  final String kind;
+}
+
+const characters = <EmuCharacter>[
+  EmuCharacter('pamuk', 'Pamuk', packStarter, 0xFFF6F1E7, 0xFFFFFFFF, 'bunny'),
+  EmuCharacter('tarcin', 'Tarçın', packStarter, 0xFFE0A15E, 0xFFF7D9B0, 'bear'),
+  EmuCharacter('mirnav', 'Mırnav', packStarter, 0xFF9AA0AE, 0xFFE4E6EC, 'cat'),
+  EmuCharacter('vak', 'Vak', packForest, 0xFFFFD447, 0xFFFFF0A8, 'chick'),
+  EmuCharacter('vrak', 'Vrak', packForest, 0xFF6CCB6F, 0xFFC9F2B5, 'frog'),
+  EmuCharacter('kizil', 'Kızıl', packForest, 0xFFEF7B3D, 0xFFFFE2C8, 'cat'),
+  EmuCharacter('zibo', 'Zibo', packSpace, 0xFF8BE0D4, 0xFFDDFBF6, 'alien'),
+  EmuCharacter('bip', 'Bip', packSpace, 0xFFB7C3D6, 0xFFEFF3F9, 'robot'),
+  EmuCharacter('roket', 'Roket', packSpace, 0xFF7C6CF0, 0xFFD9D3FF, 'roket'),
+  EmuCharacter('kral', 'Kral Emu', packLegend, 0xFFE6B53A, 0xFFFFF0C2, 'crown'),
+  EmuCharacter('gece', 'Gece', packLegend, 0xFF2E2A4F, 0xFF6C66A8, 'cat'),
+];
+
+EmuCharacter? characterById(String id) {
+  for (final c in characters) {
+    if (c.id == id) return c;
+  }
+  return null;
+}
