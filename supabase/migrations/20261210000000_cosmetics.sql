@@ -23,7 +23,7 @@ begin
   if k not in ('emu', 'tl', 'usd', 'eur', 'custom') then raise exception 'Geçersiz para birimi'; end if;
   v := jsonb_build_object('kind', k, 'note', coalesce((p_currency->>'note')::boolean, false));
   if k = 'custom' then
-    if char_length(coalesce(p_currency->>'name', '')) not between 1 and 14
+    if char_length(coalesce(p_currency->>'name', '')) not between 1 and 24
        or coalesce(p_currency->>'symbol', '') !~ '^[A-Za-zÇĞİÖŞÜçğıöşü0-9]{1,3}$' then
       raise exception 'Geçersiz para adı';
     end if;

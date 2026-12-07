@@ -328,6 +328,8 @@ class _CurrencyPicker extends StatelessWidget {
     String? err;
     var color = cur.customColor;
     var note = cur.customNote;
+    // Kısa ad, elle değiştirilene kadar tam addan otomatik doldurulur.
+    var symTouched = cur.customSymbol.isNotEmpty && cur.customSymbol != Currency.shortFrom(cur.customName);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -335,7 +337,7 @@ class _CurrencyPicker extends StatelessWidget {
       showDragHandle: true,
       builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
         final style = CurrencyStyle(CurrencyKind.custom,
-            name: name.text, symbol: sym.text.trim().isEmpty ? '?' : sym.text.trim().toUpperCase(), color: color, note: note);
+            name: name.text, symbol: sym.text.trim().isEmpty ? '?' : Currency.shortFrom(sym.text), color: color, note: note);
         return Padding(
           padding: EdgeInsets.fromLTRB(22, 0, 22, 22 + MediaQuery.viewInsetsOf(ctx).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -378,28 +380,24 @@ class _CurrencyPicker extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: name,
-                  maxLength: Currency.maxName,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Adı', hintText: 'Kemal Lirası', counterText: ''),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: sym,
-                  maxLength: Currency.maxSymbol,
-                  textCapitalization: TextCapitalization.characters,
-                  onChanged: (_) => set(() {}),
-                  decoration: const InputDecoration(labelText: 'Simge', hintText: 'KL', counterText: ''),
-                ),
-              ),
-            ]),
+            TextField(
+              controller: name,
+              maxLength: Currency.maxName,
+              textCapitalization: TextCapitalization.words,
+              onChanged: (v) => set(() {
+                if (!symTouched) sym.text = Currency.shortFrom(v);
+              }),
+              decoration: const InputDecoration(labelText: 'Paranın tam adı', hintText: 'Kemal Lirası', counterText: ''),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: sym,
+              maxLength: Currency.maxSymbol,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (_) => set(() => symTouched = true),
+              decoration: const InputDecoration(
+                  labelText: 'Görünen kısa ad (3 harf)', hintText: 'KEM', helperText: 'Maçta EMU gibi bu görünür.', counterText: ''),
+            ),
             if (err != null) ...[
               const SizedBox(height: 8),
               Text(err!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),

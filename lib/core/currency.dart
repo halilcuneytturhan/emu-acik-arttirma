@@ -43,7 +43,7 @@ class Currency extends ChangeNotifier {
   Currency._();
   static final Currency instance = Currency._();
 
-  static const maxName = 14;
+  static const maxName = 24;
   static const maxSymbol = 3;
 
   SharedPreferences get _p => AppSettings.instance.prefs;
@@ -141,9 +141,17 @@ class Currency extends ChangeNotifier {
 
   bool get isNote => _s.note;
 
+  /// Tam addan 3 harfli kısa ad: "Kemal Lirası" → "KEM" (EMU gibi).
+  static String shortFrom(String name) {
+    final up = name.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+    final letters = up.replaceAll(RegExp(r'[^A-ZÇĞİÖŞÜ0-9]'), '');
+    return letters.length <= maxSymbol ? letters : letters.substring(0, maxSymbol);
+  }
+
   /// Uygunsa kaydeder ve null döner; değilse kullanıcıya gösterilecek mesaj.
   String? setCustom(String name, String symbol, {int? color, bool? note}) {
-    final n = name.trim(), s = symbol.trim().toUpperCase();
+    final n = name.trim();
+    final s = shortFrom(symbol.trim().isEmpty ? n : symbol);
     if (n.isEmpty) return 'Paranın adını yaz.';
     if (n.length > maxName) return 'Ad en fazla $maxName karakter olabilir.';
     if (s.isEmpty) return 'Kısa simgeyi yaz (1-$maxSymbol harf).';
