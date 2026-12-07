@@ -30,6 +30,7 @@ SAFE = [
     "strongest_animals", "dangerous_animals", "fastest_animals", "sea_rulers", "sky_rulers",
     "cute_animals", "dinosaurs", "turkish_cuisine", "world_cuisine", "desserts", "street_food",
     "breakfast", "world_tour", "turkey_tour", "iconic_places", "inventions",
+    "island_bag", "medieval_army", "city_building", "dream_house", "game_room", "tech_basket", "holiday_plan",
 ]
 
 
