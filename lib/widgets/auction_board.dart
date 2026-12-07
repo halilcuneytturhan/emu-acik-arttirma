@@ -1328,57 +1328,31 @@ class _PitchPainter extends CustomPainter {
   const _PitchPainter(this.focus);
   final Offset? focus;
 
+  /// Futbol zemini: saha çizimi yok; sade, koyu yeşil ve üstten yumuşak ışık.
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    // Çim şeritleri (koyu, düşük kontrast).
-    const a = Color(0xFF15301D), b = Color(0xFF122A19);
-    final band = size.height / 14;
-    for (var i = 0; i < 14; i++) {
-      canvas.drawRect(Rect.fromLTWH(0, i * band, size.width, band + 1), Paint()..color = i.isEven ? a : b);
-    }
-    // Üstten stadyum ışığı.
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF122619), Color(0xFF0E1E14), Color(0xFF09120C)],
+          ).createShader(rect));
     canvas.drawRect(
         rect,
         Paint()
           ..shader = const RadialGradient(
-            center: Alignment(0, -0.2),
+            center: Alignment(0, -0.3),
             radius: 0.9,
-            colors: [Color(0x2266FF99), Color(0x00000000)],
+            colors: [Color(0x1A66FF99), Color(0x00000000)],
           ).createShader(rect));
-    final c = focus ?? Offset(size.width / 2, size.height * 0.52);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = const Color(0x2EFFFFFF);
-    final m = 10.0;
-    final field = Rect.fromLTRB(m, m + 4, size.width - m, size.height - m);
-    canvas.drawRRect(RRect.fromRectAndRadius(field, const Radius.circular(4)), line);
-    // Orta çizgi ve santra dairesi havuzun merkezinden geçer.
-    canvas.drawLine(Offset(field.left, c.dy), Offset(field.right, c.dy), line);
-    canvas.drawCircle(c, min(size.width * 0.3, 128), line);
-    canvas.drawCircle(c, 3, Paint()..color = const Color(0x40FFFFFF));
-    // Ceza sahaları ve kaleler (üst ve alt).
-    final pw = size.width * 0.56, ph = size.height * 0.11;
-    final gw = size.width * 0.28, gh = size.height * 0.045;
-    for (final top in [true, false]) {
-      final y = top ? field.top : field.bottom;
-      final dir = top ? 1.0 : -1.0;
-      canvas.drawRect(Rect.fromLTRB(c.dx - pw / 2, min(y, y + dir * ph), c.dx + pw / 2, max(y, y + dir * ph)), line);
-      canvas.drawRect(Rect.fromLTRB(c.dx - gw / 2, min(y, y + dir * gh), c.dx + gw / 2, max(y, y + dir * gh)), line);
-      final arcC = Offset(c.dx, y + dir * ph);
-      canvas.drawArc(Rect.fromCircle(center: arcC, radius: size.width * 0.12), top ? 0.15 * pi : 1.15 * pi, 0.7 * pi, false, line);
-      canvas.drawCircle(Offset(c.dx, y + dir * ph * 0.7), 2.5, Paint()..color = const Color(0x40FFFFFF));
-    }
-    // Korner yayları.
-    for (final p in [field.topLeft, field.topRight, field.bottomLeft, field.bottomRight]) {
-      canvas.drawCircle(p, 12, line);
-    }
     _vignette(canvas, rect, 0.7);
   }
 
   @override
-  bool shouldRepaint(_PitchPainter o) => o.focus != focus;
+  bool shouldRepaint(_PitchPainter o) => false;
 }
 
 class _SavannaPainter extends CustomPainter {
