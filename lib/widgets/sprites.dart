@@ -352,6 +352,33 @@ List<_Layer> _layers(String kind) {
             rampGold,
             pillow: .2),
       ];
+    case 'wheel':
+      double wedge(double x, double y, int k) {
+        final a = (math.atan2(y, x) + math.pi * 2.25) % (math.pi * 2);
+        final seg = (a / (math.pi / 4)).floor() % 4;
+        return seg == k ? _circle(x, y, 0, 0, .74) : 1;
+      }
+      return [
+        _Layer((x, y) => _circle(x, y, 0, 0, .94), rampGold, pillow: .3),
+        _Layer((x, y) => wedge(x, y, 0), rampRed, pillow: .15),
+        _Layer((x, y) => wedge(x, y, 1), rampGold, pillow: .15),
+        _Layer((x, y) => wedge(x, y, 2), rampGreen, pillow: .15),
+        _Layer((x, y) => wedge(x, y, 3), rampBlue, pillow: .15),
+        _Layer((x, y) => _circle(x, y, 0, 0, .2), rampWhite, pillow: .3),
+      ];
+    case 'gear':
+      return [
+        _Layer((x, y) {
+          var d = _circle(x, y, 0, 0, .6);
+          for (var k = 0; k < 8; k++) {
+            final a = k * math.pi / 4;
+            final c = math.cos(a), sn = math.sin(a);
+            final rx = x * c + y * sn, ry = -x * sn + y * c;
+            d = _uni(d, _box(rx, ry, .7, 0, .2, .16, .04));
+          }
+          return _sub(d, _circle(x, y, 0, 0, .26));
+        }, rampGold, pillow: .3),
+      ];
     case 'gem':
       return [
         _Layer(

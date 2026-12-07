@@ -677,8 +677,8 @@ class _CategoriesCard extends StatelessWidget {
 
 
 class _RoundIcon extends StatelessWidget {
-  const _RoundIcon({required this.icon, required this.tooltip, required this.onTap});
-  final IconData icon;
+  const _RoundIcon({required this.sprite, required this.tooltip, required this.onTap});
+  final String sprite;
   final String tooltip;
   final VoidCallback onTap;
 
@@ -695,7 +695,7 @@ class _RoundIcon extends StatelessWidget {
               color: const Color(0x33000000),
               border: Border.all(color: const Color(0x33FFFFFF)),
             ),
-            child: Icon(icon, color: EmuColors.gold, size: 24),
+            child: Center(child: Sprite(sprite, size: 28, cells: 16)),
           ),
         ),
       );
@@ -1044,19 +1044,10 @@ class _TopBar extends StatelessWidget {
               height: 46,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const SweepGradient(colors: [
-                  Color(0xFFB8344B), Color(0xFFE6B53A), Color(0xFF2FBF86), Color(0xFF5B8AF5),
-                  Color(0xFF7C6CF0), Color(0xFFB8344B),
-                ]),
-                border: Border.all(color: Colors.white, width: 3),
+                color: const Color(0x33000000),
+                border: Border.all(color: const Color(0x33FFFFFF)),
               ),
-              child: Center(
-                child: Container(
-                  width: 14,
-                  height: 14,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: EmuColors.gold),
-                ),
-              ),
+              child: const Center(child: Sprite('wheel', size: 34, cells: 20)),
             ),
             if (w.canSpin)
               Positioned(
@@ -1076,7 +1067,7 @@ class _TopBar extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 6),
-      _RoundIcon(icon: Icons.tune_rounded, tooltip: 'Rakipler', onTap: onSettings),
+      _RoundIcon(sprite: 'gear', tooltip: 'Rakipler', onTap: onSettings),
     ]);
   }
 }
