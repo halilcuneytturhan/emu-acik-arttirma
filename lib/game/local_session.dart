@@ -78,15 +78,38 @@ class LocalSession extends AuctionSession {
     final seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
     final state = _engine.start(
       playerCount: players.length,
-      pool: category.items.map((i) => i.id).toList(),
+      pool: freshPool(category, lotsFor(players.length)),
       seed: seed,
     );
+    markSeen(category.id, state.lots);
     final s = LocalSession._(
         catalog: catalog, category: category, players: players,
         mystery: mystery, state: state, seed: seed);
     s._save();
     s._scheduleBot();
     return s;
+  }
+
+  // ---- çeşitlilik: çıkan seçenekler havuz bitene kadar tekrar gelmez ----
+
+  static String _seenKey(String categoryId) => 'seen_$categoryId';
+
+  /// Kategoride daha önce çıkmamış seçenekler; yetmiyorsa liste sıfırlanır
+  /// ve tüm kategori yeniden havuza girer.
+  static List<String> freshPool(Category category, int need) {
+    final prefs = AppSettings.instance.prefs;
+    final seen = (prefs.getStringList(_seenKey(category.id)) ?? const <String>[]).toSet();
+    final all = category.items.map((i) => i.id).toList();
+    final fresh = all.where((id) => !seen.contains(id)).toList();
+    if (fresh.length >= need) return fresh;
+    prefs.remove(_seenKey(category.id));
+    return all;
+  }
+
+  static void markSeen(String categoryId, List<String> ids) {
+    final prefs = AppSettings.instance.prefs;
+    final seen = {...?prefs.getStringList(_seenKey(categoryId)), ...ids};
+    prefs.setStringList(_seenKey(categoryId), seen.toList());
   }
 
   // ---- kayıt / devam ----
@@ -183,6 +206,9 @@ class LocalSession extends AuctionSession {
   int get lotIndex => _state.lotIndex;
   @override
   int get totalLots => _state.lots.length;
+
+  /// Bu oyunda açık artırmaya çıkacak seçenekler (sırasıyla).
+  List<String> get lots => List.unmodifiable(_state.lots);
   @override
   int get price => _state.price;
   @override
