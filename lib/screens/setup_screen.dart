@@ -419,58 +419,6 @@ class _SetupScreenState extends State<SetupScreen> {
       );
 }
 
-class _ModeCard extends StatelessWidget {
-  const _ModeCard({required this.icon, required this.title, required this.text, required this.selected, required this.onTap});
-  final String icon;
-  final String title;
-  final String text;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        selected: selected,
-        button: true,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            constraints: const BoxConstraints(minHeight: 112),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: selected ? const Color(0x33FFFFFF) : const Color(0x14FFFFFF),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: selected ? EmuColors.bordoSheen.withValues(alpha: 0.9) : const Color(0x1FFFFFFF),
-                  width: selected ? 1.4 : 1),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                SizedBox.square(
-                  dimension: 44,
-                  child: Pearl(
-                    pal: selected ? Pal.redBand : Pal.onyx,
-                    radius: 13,
-                    shadowAlpha: selected ? 0.45 : 0.2,
-                    shadowBlur: 10,
-                    shadowY: 4,
-                    child: Center(child: Sprite(icon, size: 30, cells: 20, shadow: false)),
-                  ),
-                ),
-                const Spacer(),
-                if (selected)
-                  const Sprite('check', size: 22, cells: 16, shadow: false),
-              ]),
-              const SizedBox(height: 10),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              const SizedBox(height: 2),
-              Text(text, style: const TextStyle(color: Color(0xB8F2F0F7), fontSize: 12.5, height: 1.25)),
-            ]),
-          ),
-        ),
-      );
-}
-
 class _UpperCase extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
@@ -522,46 +470,84 @@ class _CategoriesCard extends StatelessWidget {
   final VoidCallback onOpenAll;
   final ValueChanged<Category> onPick;
 
-  Widget _tile(int i, List<Category> picks, int rest) => i < picks.length && i < 7
-      ? CategoryCover(
-          category: picks[i],
-          theme: GroupTheme.of(catalog.groupOf(picks[i].group)?.palette ?? 'bordo'),
-          titleSize: 11,
-          onTap: () => onPick(picks[i]),
-        )
-      : GestureDetector(
-          onTap: onOpenAll,
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: const Color(0x26FFFFFF),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0x1FFFFFFF)),
+  void _openGroup(BuildContext context, CategoryGroup g) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => GroupScreen(catalog: catalog, group: g, onOpen: onPick),
+      ));
+
+  Widget _groupTile(BuildContext context, CategoryGroup g) {
+    final theme = GroupTheme.of(g.palette);
+    final cats = catalog.inGroup(g.name);
+    final lead = catalog.featured(g).isNotEmpty ? catalog.featured(g).first : (cats.isNotEmpty ? cats.first : null);
+    final cover = lead?.cover;
+    return Semantics(
+      button: true,
+      label: '${g.name}, ${cats.length} kategori',
+      child: Material(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        elevation: 3,
+        child: InkWell(
+          onTap: () => _openGroup(context, g),
+          child: Stack(fit: StackFit.expand, children: [
+            if (cover != null)
+              Image.asset(cover.asset, fit: BoxFit.cover, cacheWidth: 300, errorBuilder: (_, _, _) => const SizedBox())
+            else if (lead != null)
+              LayoutBuilder(
+                builder: (_, c) => Align(
+                  alignment: const Alignment(0, -0.45),
+                  child: Sprite(spriteForCategory(lead.id, lead.arena), size: c.maxWidth * 0.55, cells: 24),
+                ),
+              ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0x22000000), Color(0xDD000000)],
+                  stops: [0, 0.45, 1],
+                ),
+              ),
             ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('+$rest', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+            Positioned(
+              left: 6,
+              right: 6,
+              bottom: 6,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                // Kelime ortasından bölünmesin: her kelime grubu kendi satırında, sığmazsa küçülür.
+                for (final line in _short(g.name).replaceAll(' & ', '\u00A0&\n').split(RegExp(r'\n| ')))
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(line,
+                        maxLines: 1,
+                        style: const TextStyle(fontSize: 11.5, height: 1.1, fontWeight: FontWeight.w900, color: Colors.white)),
+                  ),
                 const SizedBox(height: 2),
-                const Text('HEPSİ', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                Text('${cats.length} kategori',
+                    style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: theme.accent)),
               ]),
             ),
-          ),
-        );
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// Grup adının kısa, kutuya sığan hâli: "Futbol ve Spor" -> "FUTBOL VE SPOR".
+  static String _short(String n) => switch (n) {
+        'Hayvanlar ve Yaratıklar' => 'HAYVANLAR',
+        'Kahramanlar ve Güçler' => 'KAHRAMANLAR',
+        'Dizi, Film ve Oyun Karakterleri' => 'DİZİ & FİLM',
+        'Hayatta Kalma ve Ekip Kurma' => 'HAYATTA KALMA',
+        'Araçlar ve Yaşam' => 'ARAÇLAR',
+        'Gezi ve Diğer' => 'GEZİ & DİĞER',
+        _ => n.replaceAll(' ve ', ' & ').toUpperCase(),
+      };
 
   @override
   Widget build(BuildContext context) {
-    final picks = <Category>[];
-    for (final gr in catalog.groupInfo) {
-      for (final c in catalog.featured(gr)) {
-        if (picks.length < 7 && !picks.contains(c)) picks.add(c);
-      }
-    }
-    for (final c in catalog.categories) {
-      if (picks.length < 7 && !picks.contains(c)) picks.add(c);
-    }
-    final rest = catalog.categories.length - picks.length;
+    final groups = catalog.groupInfo.take(8).toList();
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
@@ -595,12 +581,17 @@ class _CategoriesCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        for (var row = 0; row < 2; row++) ...[
+        for (var row = 0; row < (groups.length / 4).ceil(); row++) ...[
           if (row > 0) const SizedBox(height: 10),
           Row(children: [
             for (var col = 0; col < 4; col++) ...[
               if (col > 0) const SizedBox(width: 8),
-              Expanded(child: AspectRatio(aspectRatio: 0.78, child: _tile(row * 4 + col, picks, rest))),
+              Expanded(
+                child: AspectRatio(
+                  aspectRatio: 0.78,
+                  child: row * 4 + col < groups.length ? _groupTile(context, groups[row * 4 + col]) : const SizedBox(),
+                ),
+              ),
             ],
           ]),
         ],
