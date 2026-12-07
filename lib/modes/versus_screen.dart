@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../app/sfx.dart';
 import '../app/theme.dart';
@@ -9,6 +8,7 @@ import '../core/catalog.dart';
 import '../core/models.dart';
 import '../widgets/auction_widgets.dart';
 import 'mode_scaffold.dart';
+import 'share_card.dart';
 import '../creator/creator_layout.dart';
 import '../creator/draggable_blocks.dart';
 import 'rank_screen.dart';
@@ -103,9 +103,37 @@ class _VersusScreenState extends State<VersusScreen> {
 
   void _share() {
     final c = _champion!;
-    SharePlus.instance.share(
-      ShareParams(
-        text: '${widget.title} — ${widget.size}\'lik O mu bu mu turnuvamın şampiyonu: ${c.name} 🏆\n#EmuAcikArtirma',
+    final runnerUp = _history.isNotEmpty ? _history.last.firstWhere((x) => x != c) : null;
+    showShareCard(
+      context,
+      title: 'O mu bu mu · ${widget.size}',
+      subtitle: widget.title,
+      caption: '${widget.size}\'lik O mu bu mu turnuvamın şampiyonu: ${c.name} 🏆 Seninki kim? #EmuAcikArtirma',
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 18),
+              SizedBox(width: 6),
+              Text(
+                'ŞAMPİYON',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: EmuColors.gold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Expanded(child: AspectRatio(aspectRatio: 0.8, child: _card(c, gold: true))),
+          if (runnerUp != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Finalde ${runnerUp.name} elendi',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF)),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -85,6 +85,18 @@ void main() {
       }
     });
   });
+  testWidgets('share', (t) async {
+    await t.runAsync(_fonts);
+    final cat = catalog.category('superlig_best')!;
+    await _shot(t, RankScreen(category: cat, seed: 3), 'share', () async {
+      for (var r = 1; r <= 10; r++) {
+        await t.tap(find.text('$r').first, warnIfMissed: false);
+        await t.pump(const Duration(milliseconds: 400));
+      }
+      await t.tap(find.text('PAYLAŞ').first);
+      await t.pump(const Duration(milliseconds: 500));
+    });
+  });
   testWidgets('versus', (t) async {
     await t.runAsync(_fonts);
     await _shot(t, VersusScreen(catalog: catalog, pool: versusPool(catalog, 'Futbol ve Spor'), size: 64, title: 'Futbol ve Spor', seed: 4), 'versus', null);

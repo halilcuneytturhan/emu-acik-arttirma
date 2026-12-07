@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
+import 'app_qr.dart';
 
 /// Oyun kartının ekrandaki yeri.
 enum CreatorSide { left, center, right }
@@ -166,6 +167,7 @@ class CreatorLayout extends StatelessWidget {
             children: [
               Positioned.fill(child: _CameraBackdrop(key: ValueKey(m.front))),
               Positioned.fill(child: child),
+              const Positioned.fill(child: _QrBadge()),
               Positioned(top: mq.padding.top + 10, left: 12, right: 12, child: const _Controls(hud: true)),
             ],
           ),
@@ -209,6 +211,7 @@ class CreatorLayout extends StatelessWidget {
                 ),
               ),
             ),
+            const Positioned.fill(child: _QrBadge()),
             Positioned(top: mq.padding.top + 10, left: 12, right: 12, child: const _Controls()),
           ],
         ),
@@ -351,6 +354,44 @@ class _Controls extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Kameranın bir köşesinde küçük uygulama karekodu; sürüklenebilir.
+class _QrBadge extends StatelessWidget {
+  const _QrBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final m = CreatorMode.instance;
+    final mq = MediaQuery.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        const size = 74.0; // QR + kenar + yazı
+        final area = Rect.fromLTRB(8, mq.padding.top + 58, box.maxWidth - 8, box.maxHeight - mq.padding.bottom - 8);
+        final p = m.pos('creator_qr', const Offset(1, 0.36));
+        final left = area.left + (area.width - size) * p.dx;
+        final top = area.top + (area.height - size - 16) * p.dy;
+        return Stack(
+          children: [
+            Positioned(
+              left: left,
+              top: top,
+              child: GestureDetector(
+                onPanUpdate: (d) => m.setPos(
+                  'creator_qr',
+                  Offset(
+                    (p.dx + d.delta.dx / (area.width - size)).clamp(0.0, 1.0),
+                    (p.dy + d.delta.dy / (area.height - size - 16)).clamp(0.0, 1.0),
+                  ),
+                ),
+                child: const AppQr(size: 58),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

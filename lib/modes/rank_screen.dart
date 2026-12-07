@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../app/sfx.dart';
 import '../app/theme.dart';
@@ -11,6 +10,7 @@ import '../creator/creator_layout.dart';
 import '../creator/draggable_blocks.dart';
 import '../widgets/auction_widgets.dart';
 import 'mode_scaffold.dart';
+import 'share_card.dart';
 
 /// Çekim modunda dış çizgili video yazısı, normalde sade metin.
 Widget modeText(
@@ -81,15 +81,44 @@ class _RankScreenState extends State<RankScreen> {
     });
   }
 
-  void _share() {
-    final lines = [
-      '${widget.category.title}: 1\'den 10\'a sıralamam',
-      for (var i = 0; i < RankScreen.slots; i++) '${i + 1}. ${_placed[i]?.name ?? '-'}',
-      '',
-      '#EmuAcikArtirma',
-    ];
-    SharePlus.instance.share(ShareParams(text: lines.join('\n')));
-  }
+  void _share() => showShareCard(
+    context,
+    title: '1\'den 10\'a',
+    subtitle: widget.category.title,
+    caption: '${widget.category.title}: benim 1\'den 10\'a sıralamam. Sen olsan nasıl sıralardın? #EmuAcikArtirma',
+    body: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < RankScreen.slots; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: EmuColors.gold),
+                  child: Text(
+                    '${i + 1}',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF1A1400)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _placed[i]?.name ?? '-',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
