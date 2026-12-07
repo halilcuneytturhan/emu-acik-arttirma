@@ -179,14 +179,16 @@ def main():
     seed = ROOT / "supabase" / "seed" / "catalog.sql"
     seed.parent.mkdir(parents=True, exist_ok=True)
     lines = ["-- Otomatik üretildi: python3 tool/build_catalog.py", "begin;",
-             "delete from emu_aa.catalog_items;", "delete from emu_aa.catalog_categories;"]
+             "delete from emu_aa.catalog_items;"]  # kategoriler odalardan referanslı: silinmez, güncellenir
     for c in cats:
         meta = {k: c[k] for k in ("title", "group", "arena", "goal", "assumptions",
                                    "season", "dataUpdated")}
         lines.append(
             "insert into emu_aa.catalog_categories(id, rule_version, data_version, primary_criterion, criteria, meta) values ("
             f"{sql_str(c['id'])}, {c['ruleVersion']}, {sql_str(c['dataVersion'])}, {sql_str(c['primary'])}, "
-            f"{sql_str(json.dumps(c['criteria'], ensure_ascii=False))}::jsonb, {sql_str(json.dumps(meta, ensure_ascii=False))}::jsonb);")
+            f"{sql_str(json.dumps(c['criteria'], ensure_ascii=False))}::jsonb, {sql_str(json.dumps(meta, ensure_ascii=False))}::jsonb) "
+            "on conflict (id) do update set rule_version = excluded.rule_version, data_version = excluded.data_version, "
+            "primary_criterion = excluded.primary_criterion, criteria = excluded.criteria, meta = excluded.meta;")
         for it in c["items"]:
             lines.append(
                 "insert into emu_aa.catalog_items(id, category_id, name, description, hint, role, scores, nation) values ("
