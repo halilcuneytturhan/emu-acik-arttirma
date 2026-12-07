@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../app/game_setup.dart';
 import '../app/theme.dart';
 import '../creator/creator_layout.dart';
+import '../modes/solo_modes_screen.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
@@ -379,6 +380,15 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 _LinkText(icon: Icons.help_outline_rounded, text: 'Nasıl oynanır?', onTap: _rules),
               ]),
+              const SizedBox(height: 10),
+              Center(
+                child: _LinkText(
+                  icon: Icons.emoji_events_rounded,
+                  text: 'Tekli modlar: 1\'den 10\'a · O mu bu mu',
+                  onTap: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => SoloModesScreen(catalog: widget.catalog))),
+                ),
+              ),
                       ],
                     ),
                   ),
