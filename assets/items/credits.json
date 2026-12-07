@@ -3621,5 +3621,33 @@
   "author": "Garrett Ziegler",
   "license": "CC BY-SA 4.0",
   "attribution": "İskender_Kebap.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "breakfast.domates_ve_salatalik": {
+  "asset": "assets/items/domates_ve_salatalik.jpg",
+  "source": "https://www.flickr.com/photos/10361931@N06/4268973832",
+  "author": "Horia Varlan",
+  "license": "CC BY 2.0",
+  "attribution": "Tomatoes, cucumbers and homemade bread — Horia Varlan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.karpuz": {
+  "asset": "assets/items/karpuz.jpg",
+  "source": "https://www.flickr.com/photos/34746026@N03/7219937936",
+  "author": "borispumps",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Swarovski Watermelon Slice Nail Art — borispumps, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.bogurtlen": {
+  "asset": "assets/items/bogurtlen.jpg",
+  "source": "https://www.flickr.com/photos/64401168@N00/3604928038",
+  "author": "Average Jane",
+  "license": "CC BY 2.0",
+  "attribution": "Fruit, yogurt and honey — Average Jane, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.kavun": {
+  "asset": "assets/items/kavun.jpg",
+  "source": "https://www.flickr.com/photos/16405999@N00/74503976",
+  "author": "Bruno Girin",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Sliced Open — Bruno Girin, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
