@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../core/currency.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../app/theme.dart';
@@ -14,8 +15,8 @@ import 'character_avatar.dart';
 import '../core/wallet.dart';
 
 /// Oyun para birimi.
-const kCoin = 'EMU';
-String coins(int n) => '$n $kCoin';
+String get kCoin => Currency.instance.short;
+String coins(int n) => Currency.instance.amount(n);
 
 /// Değer değişince yumuşak geçişle güncellenen sayı/metin.
 class AnimatedValue extends StatefulWidget {

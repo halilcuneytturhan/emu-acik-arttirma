@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/currency.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
@@ -374,22 +375,23 @@ class RulesSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = playerCount * 5;
+    final c = Currency.instance.amount;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const _RulesHeading('Başlangıç'),
-      _RuleStep(1, Icons.account_balance_wallet_rounded, 'Herkes 20 EMU ile başlar',
+      _RuleStep(1, Icons.account_balance_wallet_rounded, 'Herkes ${c(20)} ile başlar',
           'Her oyuncu 5 seçim yapar; toplam $n seçenek sırayla satışa çıkar.'),
-      const _RuleStep(2, Icons.casino_rounded, 'İlk açan rastgele seçilir',
-          'Sonra sıra döner. Açan oyuncu 1 EMU ile açar ya da pas geçer.'),
-      const SizedBox(height: 10),
-      const _RulesHeading('Teklif verme'),
-      const _RuleStep(3, Icons.add_circle_rounded, 'Sıran gelince artıya dokun',
-          'Her dokunuş en yüksek teklifi +1 EMU artırır. 3 saniye dokunmazsan teklifin kesinleşir.'),
-      const _RuleStep(4, Icons.timer_rounded, 'Süre dolarsa pas sayılırsın',
+      _RuleStep(2, Icons.casino_rounded, 'İlk açan rastgele seçilir',
+          'Sonra sıra döner. Açan oyuncu ${c(1)} ile açar ya da pas geçer.'),
+      SizedBox(height: 10),
+      _RulesHeading('Teklif verme'),
+      _RuleStep(3, Icons.add_circle_rounded, 'Sıran gelince artıya dokun',
+          'Her dokunuş en yüksek teklifi +${c(1)} artırır. 3 saniye dokunmazsan teklifin kesinleşir.'),
+      _RuleStep(4, Icons.timer_rounded, 'Süre dolarsa pas sayılırsın',
           'Pas yalnızca o seçenek için geçerlidir; sonraki seçenekte yine teklif verebilirsin.'),
-      const _RuleStep(5, Icons.payments_rounded, 'Yalnızca kazanan öder',
+      _RuleStep(5, Icons.payments_rounded, 'Yalnızca kazanan öder',
           'Diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.'),
-      const _RuleStep(6, Icons.savings_rounded, 'Boş yerlerin için para ayır',
-          'Her boş yer için en az 1 EMU kalmalı. Örnek: 20 EMU ve 5 boş yerin varsa en fazla 16 verebilirsin.'),
+      _RuleStep(6, Icons.savings_rounded, 'Boş yerlerin için para ayır',
+          'Her boş yer için en az ${c(1)} kalmalı. Örnek: ${c(20)} ve 5 boş yerin varsa en fazla 16 verebilirsin.'),
       const SizedBox(height: 10),
       const _RulesHeading('Sonuç'),
       const _RuleStep(7, Icons.swap_horiz_rounded, 'Kadronu diz',

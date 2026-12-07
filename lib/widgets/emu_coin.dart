@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import '../core/currency.dart';
 
 import '../app/fonts.dart';
 
@@ -146,7 +147,7 @@ class EmuCoinPainter extends CustomPainter {
     if (glyph && label && d >= 40) {
       final tp = TextPainter(
         text: TextSpan(
-          text: 'EMU',
+          text: Currency.instance.short,
           style: TextStyle(
             color: g.edge,
             fontSize: d * 0.085,

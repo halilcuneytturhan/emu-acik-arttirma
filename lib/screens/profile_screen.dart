@@ -7,6 +7,7 @@ import '../core/catalog.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
 import '../widgets/character_avatar.dart';
+import '../core/currency.dart';
 import '../core/store.dart';
 import 'pro_screen.dart';
 import 'stats_screen.dart';
@@ -196,6 +197,10 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 const _MyCharacters(),
                 const SizedBox(height: 24),
+                const _SectionTitle('PARA BİRİMİN', 'Maçta paranın nasıl görüneceğini seç.'),
+                const SizedBox(height: 10),
+                const _CurrencyPicker(),
+                const SizedBox(height: 24),
                 const _SectionTitle('KARAKTER MAĞAZASI', 'Setler tek seferlik alınır, sonsuza kadar senin.'),
                 const SizedBox(height: 12),
                 GridView.count(
@@ -288,6 +293,123 @@ class _ProBanner extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// Para birimi: EMU / ₺ / $ / € ücretsiz, kendi para adı Pro'ya özel.
+class _CurrencyPicker extends StatelessWidget {
+  const _CurrencyPicker();
+
+  Future<void> _editCustom(BuildContext context) async {
+    final cur = Currency.instance;
+    final name = TextEditingController(text: cur.customName);
+    final sym = TextEditingController(text: cur.customSymbol);
+    String? err;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1A1216),
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => Padding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Sprite('coin', size: 28, cells: 16, shadow: false),
+              SizedBox(width: 8),
+              Text('KENDİ PARAN', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold)),
+            ]),
+            const SizedBox(height: 4),
+            const Text('Maçta yalnızca sen görürsün.', textAlign: TextAlign.center, style: TextStyle(color: Color(0x99FFFFFF))),
+            const SizedBox(height: 16),
+            TextField(
+              controller: name,
+              maxLength: Currency.maxName,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Paranın adı', hintText: 'ör. Kemal Lirası', counterText: ''),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: sym,
+              maxLength: Currency.maxSymbol,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(labelText: 'Kısa simge (1-3 harf)', hintText: 'ör. KL', counterText: ''),
+            ),
+            if (err != null) ...[
+              const SizedBox(height: 8),
+              Text(err!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
+            ],
+            const SizedBox(height: 16),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: EmuColors.gold, foregroundColor: EmuColors.bordoDark, minimumSize: const Size.fromHeight(50)),
+              onPressed: () {
+                final e = cur.setCustom(name.text, sym.text);
+                if (e != null) {
+                  set(() => err = e);
+                } else {
+                  Navigator.pop(ctx);
+                }
+              },
+              child: const Text('KAYDET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cur = Currency.instance;
+    final pro = Wallet.instance.pro;
+    return ListenableBuilder(
+      listenable: cur,
+      builder: (context, _) {
+        final k = cur.kind;
+        Widget chip(String text, bool sel, VoidCallback onTap, {String? sprite}) => GestureDetector(
+              onTap: onTap,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  color: sel ? const Color(0x33E6B53A) : const Color(0x14FFFFFF),
+                  border: Border.all(color: sel ? EmuColors.gold : const Color(0x26FFFFFF), width: sel ? 2 : 1),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (sprite != null) ...[Sprite(sprite, size: 18, cells: 16, shadow: false), const SizedBox(width: 6)],
+                  Text(text,
+                      style: TextStyle(fontWeight: FontWeight.w900, color: sel ? EmuColors.gold : Colors.white)),
+                ]),
+              ),
+            );
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final e in [CurrencyKind.emu, CurrencyKind.tl, CurrencyKind.usd, CurrencyKind.eur])
+              chip(Currency.label(e), k == e, () => cur.kind = e),
+            chip(
+              k == CurrencyKind.custom ? cur.customName : 'Kendi paran',
+              k == CurrencyKind.custom,
+              () {
+                if (!pro) {
+                  showPro(context);
+                } else if (cur.customName.isEmpty || k == CurrencyKind.custom) {
+                  _editCustom(context);
+                } else {
+                  cur.kind = CurrencyKind.custom;
+                }
+              },
+              sprite: 'crown',
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Text('Örnek: ${cur.amount(20)} bütçe, +${cur.amount(1)} teklif',
+              style: const TextStyle(fontSize: 12.5, color: Color(0x99FFFFFF))),
+        ]);
+      },
+    );
+  }
 }
 
 /// Sahip olunan karakterler: yatay şerit, seçili olan altın halkalı.

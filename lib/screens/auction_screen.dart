@@ -911,7 +911,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 ),
                 const SizedBox(height: 2),
                 FittedBox(
-                  child: Text('+1 $kCoin',
+                  child: Text('+${coins(1)}',
                       style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
