@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -858,25 +860,19 @@ class _LinkText extends StatelessWidget {
 }
 
 /// Alt menü: ortadaki "Oyna" bu ekran.
+/// EmuFit tarzı yüzen alt bar: buzlu cam hap, yalnızca simgeler. Ortadaki
+/// "Oyna" daha büyük ve vurgulu (bu ekran).
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onProfile});
   final VoidCallback onStats, onRules, onCategories, onProfile;
 
-  Widget _item(IconData icon, String label, VoidCallback onTap) => Expanded(
-        child: InkResponse(
-          onTap: onTap,
-          radius: 34,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, color: const Color(0xB3F2F0F7), size: 26),
-              const SizedBox(height: 3),
-              FittedBox(
-                child: Text(label,
-                    maxLines: 1,
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xB3F2F0F7))),
-              ),
-            ]),
+  Widget _item(IconData icon, String tip, VoidCallback onTap) => Expanded(
+        child: Tooltip(
+          message: tip,
+          child: InkResponse(
+            onTap: onTap,
+            radius: 30,
+            child: SizedBox(height: 64, child: Icon(icon, color: Colors.white, size: 30)),
           ),
         ),
       );
@@ -884,52 +880,60 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    // Ortadaki büyük "Oyna" düğmesi barın üstüne taşar.
-    return SizedBox(
-      height: 74 + bottom + 26,
-      child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
-        Container(
-          height: 74 + bottom,
-          padding: EdgeInsets.fromLTRB(6, 6, 6, bottom + 4),
-          decoration: const BoxDecoration(
-            color: Color(0xFF1A0408),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Color(0x26FFFFFF))),
-            boxShadow: [BoxShadow(color: Color(0x80000000), blurRadius: 18, offset: Offset(0, -4))],
-          ),
-          child: Row(children: [
-            _item(Icons.bar_chart_rounded, 'İstatistik', onStats),
-            _item(Icons.menu_book_rounded, 'Kurallar', onRules),
-            const SizedBox(width: 92),
-            _item(Icons.grid_view_rounded, 'Kategoriler', onCategories),
-            _item(Icons.person_rounded, 'Profil', onProfile),
-          ]),
-        ),
-        Positioned(
-          top: 0,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 78,
-              height: 78,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFFFDA6B), Color(0xFFE6B53A)],
-                ),
-                border: Border.all(color: const Color(0xFF1A0408), width: 5),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x99E6B53A), blurRadius: 18),
-                  BoxShadow(color: Color(0xFF8A6210), offset: Offset(0, 4)),
-                ],
-              ),
-              child: const Icon(Icons.play_arrow_rounded, color: Color(0xFF3A0710), size: 46),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(40),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            height: 80,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0x8C1A0E12),
+              borderRadius: BorderRadius.circular(40),
+              border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
             ),
-            const Text('Oyna', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: Colors.white)),
-          ]),
+            child: Row(children: [
+              _item(Icons.bar_chart_rounded, 'İstatistik', onStats),
+              _item(Icons.menu_book_rounded, 'Kurallar', onRules),
+              // Etkin sekme: açık renkli yuvarlak hap; Oyna diğerlerinden büyük.
+              Expanded(
+                flex: 2,
+                child: Semantics(
+                  selected: true,
+                  label: 'Oyna',
+                  child: Container(
+                    height: 64,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(32),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFDA6B), Color(0xFFE6B53A)],
+                      ),
+                      border: Border.all(color: const Color(0x66FFFFFF)),
+                      boxShadow: const [BoxShadow(color: Color(0x66E6B53A), blurRadius: 16)],
+                    ),
+                    child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(Icons.play_arrow_rounded, color: Color(0xFF3A0710), size: 38),
+                      SizedBox(width: 2),
+                      Flexible(
+                        child: FittedBox(
+                          child: Text('OYNA',
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFF3A0710))),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+              _item(Icons.grid_view_rounded, 'Kategoriler', onCategories),
+              _item(Icons.person_rounded, 'Profil', onProfile),
+            ]),
+          ),
         ),
-      ]),
+      ),
     );
   }
 }
