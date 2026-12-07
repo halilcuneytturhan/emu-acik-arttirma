@@ -62,6 +62,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   final _poolCoinKey = GlobalKey();
   final _plusKey = GlobalKey();
   final _artKey = GlobalKey();
+  final _cardKey = GlobalKey();
+  NavigatorState? _zoomNav; // büyütülmüş ürün açıkken
   final _kasaKey = GlobalKey();
   final List<GlobalKey> _regionKeys = [];
   final Map<String, GlobalKey> _slotKeys = {};
@@ -170,6 +172,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     s.holdFor(_introDur + const Duration(milliseconds: 200));
     setState(() {
       _introActive = true;
+      _closeZoom();
       _introItem = s.currentItem;
       _introHint = s.currentHint;
     });
@@ -393,6 +396,59 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       pageBuilder: (ctx, _, _) => _ExitSheet(local: widget.isLocal),
     );
     return r == true;
+  }
+
+  void _closeZoom() {
+    final nav = _zoomNav;
+    _zoomNav = null;
+    if (nav != null && nav.canPop()) nav.pop();
+  }
+
+  /// Ürün kartına dokununca kart yerinden büyüyerek ortaya gelir; tekrar
+  /// dokununca (ya da ürün satılınca) eski yerine küçülerek döner.
+  void _zoomProduct() {
+    final item = _shownItem;
+    final box = _cardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (item == null || box == null || !box.hasSize) return;
+    final from = box.localToGlobal(Offset.zero) & box.size;
+    final screen = MediaQuery.sizeOf(context);
+    final w = min(screen.width * 0.82, 360.0);
+    final h = w * from.height / from.width;
+    final to = Rect.fromCenter(center: screen.center(Offset.zero), width: w, height: h);
+    setState(() => _zoomNav = Navigator.of(context));
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Kapat',
+      barrierColor: const Color(0xC0000000),
+      transitionDuration: const Duration(milliseconds: 280),
+      pageBuilder: (ctx, _, _) => const SizedBox.shrink(),
+      transitionBuilder: (ctx, a, _, _) {
+        final t = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic).value;
+        final r = Rect.lerp(from, to, t)!;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.pop(ctx),
+          child: Stack(children: [
+            Positioned.fromRect(
+              rect: r,
+              child: Material(
+                type: MaterialType.transparency,
+                child: FittedBox(
+                  child: SizedBox(
+                    width: from.width,
+                    height: from.height,
+                    child: ProductCard(item: item, category: s.category, mystery: false),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        );
+      },
+    ).whenComplete(() {
+      if (mounted) setState(() => _zoomNav = null);
+    });
   }
 
   /// Gizemli üründe karta dokununca ipucu tekrar gösterilir.
@@ -689,11 +745,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         Expanded(
           flex: 12,
           child: Opacity(
-            opacity: _introActive || _countdown != null ? 0 : 1,
+            opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: s.mystery && _shownHint != null ? _showHint : null,
+              onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
               child: ProductCard(
+                key: _cardKey,
                 item: _shownItem,
                 category: s.category,
                 mystery: s.mystery,
