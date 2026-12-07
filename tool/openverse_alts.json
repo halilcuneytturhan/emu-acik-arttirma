@@ -4860,5 +4860,747 @@
    "related_url": "https://api.openverse.org/v1/images/c45db956-8be1-456b-9179-2ea907c20643/related/",
    "unstable__sensitivity": []
   }
+ ],
+ "fruits.elma": [
+  {
+   "id": "bd5e8d51-1376-43bd-829b-11c3f62899f4",
+   "title": "Green and red apples reflection on glass",
+   "indexed_on": "2020-04-18T03:01:29.208108Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/65798313@N06/6404975957",
+   "url": "https://live.staticflickr.com/7144/6404975957_02a6cc0a40_b.jpg",
+   "creator": "Picdrome Public Domain Pictures",
+   "creator_url": "https://www.flickr.com/photos/65798313@N06",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "apple",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "glass",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "green",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "red",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "reflection",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Green and red apples reflection on glass\" by Picdrome Public Domain Pictures is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+   "fields_matched": [
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 683,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/bd5e8d51-1376-43bd-829b-11c3f62899f4/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/bd5e8d51-1376-43bd-829b-11c3f62899f4/",
+   "related_url": "https://api.openverse.org/v1/images/bd5e8d51-1376-43bd-829b-11c3f62899f4/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "a9e55651-ca05-4528-a18c-5fddaa9e3172",
+   "title": "Red Apple 2",
+   "indexed_on": "2016-11-16T20:34:51.051944Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/18672081@N00/147883143",
+   "url": "https://live.staticflickr.com/45/147883143_bc336d8f38_b.jpg",
+   "creator": "Andreas Kollegger",
+   "creator_url": "https://www.flickr.com/photos/18672081@N00",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "apple",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "canon",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "colorblind",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "green",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "macro",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "ps2is",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "red",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "still",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "apple",
+     "accuracy": 0.9992,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "color",
+     "accuracy": 0.9357,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "farming",
+     "accuracy": 0.9036,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "food",
+     "accuracy": 0.99513,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "fruit",
+     "accuracy": 0.99404,
+     "unstable__provider": "clarifai"
+    }
+   ],
+   "attribution": "\"Red Apple 2\" by Andreas Kollegger is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 768,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/a9e55651-ca05-4528-a18c-5fddaa9e3172/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/a9e55651-ca05-4528-a18c-5fddaa9e3172/",
+   "related_url": "https://api.openverse.org/v1/images/a9e55651-ca05-4528-a18c-5fddaa9e3172/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "b8b33881-688d-4c10-b016-0d71ad19b66a",
+   "title": "Red Apples",
+   "indexed_on": "2020-04-14T02:37:18.377744Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/23008537@N05/8250633862",
+   "url": "https://live.staticflickr.com/8066/8250633862_ff32af48f7_b.jpg",
+   "creator": "mari27454 (Marialba Italia)",
+   "creator_url": "https://www.flickr.com/photos/23008537@N05",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "alimento",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "apple",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "beautiful",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "bello",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "cibo",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "colore",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "crudo",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "food",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "intatto",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "lucido",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "mela",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "nourishment",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "raw",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "red",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "renetta",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "rosso",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "stilllife",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "top20foodmmmm",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "whole",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "apple",
+     "accuracy": 0.99959,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "confection",
+     "accuracy": 0.95206,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "delicious",
+     "accuracy": 0.98398,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "diet",
+     "accuracy": 0.91783,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "farming",
+     "accuracy": 0.94555,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "food",
+     "accuracy": 0.99231,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "fruit",
+     "accuracy": 0.99609,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "grow",
+     "accuracy": 0.92412,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "health",
+     "accuracy": 0.9899,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "healthy",
+     "accuracy": 0.94535,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "juicy",
+     "accuracy": 0.9897,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "nutrition",
+     "accuracy": 0.98114,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "pasture",
+     "accuracy": 0.92193,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "sweet",
+     "accuracy": 0.91741,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "taste",
+     "accuracy": 0.90977,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "vitamin",
+     "accuracy": 0.93279,
+     "unstable__provider": "clarifai"
+    }
+   ],
+   "attribution": "\"Red Apples\" by mari27454 (Marialba Italia) is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 715,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/b8b33881-688d-4c10-b016-0d71ad19b66a/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/b8b33881-688d-4c10-b016-0d71ad19b66a/",
+   "related_url": "https://api.openverse.org/v1/images/b8b33881-688d-4c10-b016-0d71ad19b66a/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "fb583727-e8b7-4d31-b5d7-bacab4d889d9",
+   "title": "Red Apple",
+   "indexed_on": "2020-04-29T01:19:32.224531Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/18922948@N08/2889603259",
+   "url": "https://live.staticflickr.com/3195/2889603259_3ec9bc2f89_b.jpg",
+   "creator": "Turinboy",
+   "creator_url": "https://www.flickr.com/photos/18922948@N08",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "apple",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "color",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "colore",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "colori",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "colors",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "coolpix4300",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "food",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "frame",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "framed",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "mela",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "naturamorta",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "naturemort",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "nikon",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "nikoncoolpix4300",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "pomme",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "red",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "stilllife",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "writing",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Red Apple\" by Turinboy is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 768,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/fb583727-e8b7-4d31-b5d7-bacab4d889d9/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/fb583727-e8b7-4d31-b5d7-bacab4d889d9/",
+   "related_url": "https://api.openverse.org/v1/images/fb583727-e8b7-4d31-b5d7-bacab4d889d9/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "0a71716c-8d43-44c9-9031-fe19642abe6e",
+   "title": "Red Apple",
+   "indexed_on": "2020-04-13T22:25:28.992212Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/67579364@N00/8181532101",
+   "url": "https://live.staticflickr.com/8477/8181532101_db537bfa1f.jpg",
+   "creator": "mistykari",
+   "creator_url": "https://www.flickr.com/photos/67579364@N00",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "apple",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fly",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "life",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "nice",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "outside",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "still",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Red Apple\" by mistykari is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 333,
+   "width": 500,
+   "thumbnail": "https://api.openverse.org/v1/images/0a71716c-8d43-44c9-9031-fe19642abe6e/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/0a71716c-8d43-44c9-9031-fe19642abe6e/",
+   "related_url": "https://api.openverse.org/v1/images/0a71716c-8d43-44c9-9031-fe19642abe6e/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "91baf338-9013-4b6b-95dc-a4e0a6feb146",
+   "title": "Red Apple",
+   "indexed_on": "2020-04-27T16:18:21.491122Z",
+   "foreign_landing_url": "https://commons.wikimedia.org/w/index.php?curid=7823406",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg",
+   "creator": "Abhijit Tembhekar from Mumbai, India",
+   "creator_url": "https://www.flickr.com/people/24340456@N03",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "wikimedia",
+   "source": "wikimedia",
+   "category": null,
+   "filesize": 576216,
+   "filetype": "jpg",
+   "tags": [],
+   "attribution": "\"Red Apple\" by Abhijit Tembhekar from Mumbai, India is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title"
+   ],
+   "mature": false,
+   "height": 2192,
+   "width": 2418,
+   "thumbnail": "https://api.openverse.org/v1/images/91baf338-9013-4b6b-95dc-a4e0a6feb146/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/91baf338-9013-4b6b-95dc-a4e0a6feb146/",
+   "related_url": "https://api.openverse.org/v1/images/91baf338-9013-4b6b-95dc-a4e0a6feb146/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "8efd0e23-cc17-4cfc-8de3-ab30bca40f37",
+   "title": "Red apple with spots and patches",
+   "indexed_on": "2020-04-20T19:35:29.350514Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/10361931@N06/4268970128",
+   "url": "https://live.staticflickr.com/4011/4268970128_2088b4809e_b.jpg",
+   "creator": "Horia Varlan",
+   "creator_url": "https://www.flickr.com/photos/10361931@N06",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "apple",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "apron",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "autumn",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "spots",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "stem",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "apple",
+     "accuracy": 0.98109,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "delicious",
+     "accuracy": 0.95752,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "food",
+     "accuracy": 0.98249,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "fruit",
+     "accuracy": 0.97522,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "health",
+     "accuracy": 0.95696,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "juicy",
+     "accuracy": 0.9534,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "leaf",
+     "accuracy": 0.92998,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "nature",
+     "accuracy": 0.93514,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "nutrition",
+     "accuracy": 0.94999,
+     "unstable__provider": "clarifai"
+    }
+   ],
+   "attribution": "\"Red apple with spots and patches\" by Horia Varlan is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 1024,
+   "width": 683,
+   "thumbnail": "https://api.openverse.org/v1/images/8efd0e23-cc17-4cfc-8de3-ab30bca40f37/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/8efd0e23-cc17-4cfc-8de3-ab30bca40f37/",
+   "related_url": "https://api.openverse.org/v1/images/8efd0e23-cc17-4cfc-8de3-ab30bca40f37/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "ff3c85c9-8e4d-4cfc-a2af-7b055aeed137",
+   "title": "red apple",
+   "indexed_on": "2018-11-08T17:31:32.467511Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/14529257@N03/5219194771",
+   "url": "https://live.staticflickr.com/5125/5219194771_57d74da916_b.jpg",
+   "creator": "Steve A Johnson",
+   "creator_url": "https://www.flickr.com/photos/14529257@N03",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "autumnharvestsoupvegetablesfruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "apple",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "highkey",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"red apple\" by Steve A Johnson is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 685,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/ff3c85c9-8e4d-4cfc-a2af-7b055aeed137/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/ff3c85c9-8e4d-4cfc-a2af-7b055aeed137/",
+   "related_url": "https://api.openverse.org/v1/images/ff3c85c9-8e4d-4cfc-a2af-7b055aeed137/related/",
+   "unstable__sensitivity": []
+  }
  ]
 }

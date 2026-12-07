@@ -3558,5 +3558,12 @@
   "author": "24oranges.nl",
   "license": "CC BY-SA 2.0",
   "attribution": "Bananas (edited) — 24oranges.nl, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.elma": {
+  "asset": "assets/items/elma.jpg",
+  "source": "https://www.flickr.com/photos/65798313@N06/6404975957",
+  "author": "Picdrome Public Domain Pictures",
+  "license": "CC0",
+  "attribution": "Green and red apples reflection on glass — Picdrome Public Domain Pictures, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
