@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../app/game_setup.dart';
 import '../app/theme.dart';
 import '../creator/creator_layout.dart';
+import '../modes/play_mode.dart';
+import '../modes/rank_screen.dart';
 import '../modes/solo_modes_screen.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
@@ -123,9 +125,90 @@ class _SetupScreenState extends State<SetupScreen> {
     await _openCategories();
   }
 
+  PlayMode get _mode => SoloModeSetting.value ?? (g.mystery ? PlayMode.mystery : PlayMode.normal);
+
+  void _setMode(PlayMode m) {
+    SoloModeSetting.value = m;
+    if (!m.solo) g.mystery = m == PlayMode.mystery;
+    setState(() {});
+  }
+
+  Future<void> _chooseMode() => showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: EmuColors.panel,
+        showDragHandle: true,
+        builder: (ctx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('OYUN MODU',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3)),
+              ),
+              for (final m in PlayMode.values)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Material(
+                    color: m == _mode ? EmuColors.gold.withValues(alpha: 0.16) : const Color(0x14FFFFFF),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(color: m == _mode ? EmuColors.gold : const Color(0x1FFFFFFF), width: 1.4),
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        _setMode(m);
+                        Navigator.of(ctx).pop();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        child: Row(children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x26FFFFFF)),
+                            child: PixelIcon(m.icon, color: EmuColors.gold, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(m.label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                              Text(m.desc, style: const TextStyle(fontSize: 12.5, color: Color(0xB3FFFFFF))),
+                            ]),
+                          ),
+                          if (m == _mode) const PixelIcon(Icons.check_rounded, color: EmuColors.gold, size: 20),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      );
+
+  /// Tek kişilik mod seçiliyse kategori o modla açılır.
+  bool _openSolo(Category? c) {
+    switch (_mode) {
+      case PlayMode.rank:
+        final cat = c ?? (widget.catalog.categories.toList()..shuffle()).first;
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RankScreen(category: cat)));
+        return true;
+      case PlayMode.versus:
+        Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => VersusSetupScreen(catalog: widget.catalog, initialGroup: c?.group)));
+        return true;
+      default:
+        return false;
+    }
+  }
+
   /// Ana ekrandaki kategori kartından doğrudan bir kategori seçildi.
   Future<void> _pick(Category c) async {
     FocusScope.of(context).unfocus();
+    if (_openSolo(c)) return;
     if (_joining) return _continue();
     if (g.type == PlayType.online) {
       final nick = _nick.text.trim();
@@ -141,15 +224,26 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   Future<void> _openCategories() async {
+    if (_mode == PlayMode.versus) {
+      _openSolo(null);
+      return;
+    }
     await Navigator.of(context).push(MaterialPageRoute(
       settings: const RouteSettings(name: categoriesRoute),
-      builder: (_) => CategoriesScreen(catalog: widget.catalog),
+      builder: (_) => _mode == PlayMode.rank
+          ? CategoriesScreen(
+              catalog: widget.catalog,
+              title: '1\'den 10\'a',
+              subtitle: 'Bir kategori seç: 10 seçenek tek tek gelecek.',
+              onPick: _pick)
+          : CategoriesScreen(catalog: widget.catalog),
     ));
     if (mounted) setState(() {});
   }
 
   /// Hemen oyna: rastgele bir kategoriyle, seçili rakiplerle maç hemen başlar.
   Future<void> _quickPlay() async {
+    if (_openSolo(null)) return;
     if (g.type == PlayType.online) g.type = PlayType.bots;
     final cats = widget.catalog.categories;
     final c = cats[DateTime.now().microsecond % cats.length];
@@ -329,12 +423,13 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
               ]),
+
               const SizedBox(height: 14),
               Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    _ModePill(mystery: g.mystery, onTap: () => g.mystery = !g.mystery),
+                    _ModePill(mode: _mode, onTap: _chooseMode),
                     const SizedBox(width: 8),
                     _PalettePill(onTap: () => showPaletteSheet(context)),
                     const SizedBox(width: 8),
@@ -343,7 +438,10 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              _PlayButton(busy: _busy, subtitle: 'Rakipler: $_opponentLabel', onTap: _quickPlay),
+              _PlayButton(
+                  busy: _busy,
+                  subtitle: _mode.solo ? 'Tek kişilik · ${_mode.label}' : 'Rakipler: $_opponentLabel',
+                  onTap: _quickPlay),
               const SizedBox(height: 10),
               Center(
                 child: FittedBox(
@@ -380,15 +478,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 _LinkText(icon: Icons.help_outline_rounded, text: 'Nasıl oynanır?', onTap: _rules),
               ]),
-              const SizedBox(height: 10),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                _LinkText(
-                  icon: Icons.emoji_events_rounded,
-                  text: 'Tekli modlar: 1\'den 10\'a · O mu bu mu',
-                  onTap: () => Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: (_) => SoloModesScreen(catalog: widget.catalog))),
-                ),
-              ]),
+
                       ],
                     ),
                   ),
@@ -879,8 +969,8 @@ class _PalettePill extends StatelessWidget {
 }
 
 class _ModePill extends StatelessWidget {
-  const _ModePill({required this.mystery, required this.onTap});
-  final bool mystery;
+  const _ModePill({required this.mode, required this.onTap});
+  final PlayMode mode;
   final VoidCallback onTap;
 
   @override
@@ -901,11 +991,15 @@ class _ModePill extends StatelessWidget {
                 width: 30,
                 height: 30,
                 decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
-                child: Center(child: Sprite(mystery ? 'mystery' : 'eye', size: 22, cells: 16, shadow: false)),
+                child: Center(
+                  child: mode.solo
+                      ? PixelIcon(mode.icon, size: 18, color: EmuColors.gold)
+                      : Sprite(mode == PlayMode.mystery ? 'mystery' : 'eye', size: 22, cells: 16, shadow: false),
+                ),
               ),
               const SizedBox(width: 10),
               const Text('Mod: ', style: TextStyle(fontSize: 14, color: Color(0xCCF2F0F7), fontWeight: FontWeight.w600)),
-              Text(mystery ? 'GİZEMLİ' : 'NORMAL', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+              Text(mode.label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
               const SizedBox(width: 10),
               const PixelIcon(Icons.swap_horiz_rounded, color: EmuColors.gold, size: 22),
             ]),

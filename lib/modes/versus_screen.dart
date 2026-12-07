@@ -7,10 +7,10 @@ import '../app/sfx.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
-import '../creator/creator_hud.dart';
 import '../widgets/auction_widgets.dart';
 import 'mode_scaffold.dart';
 import 'rank_screen.dart';
+import '../widgets/sprites.dart';
 
 /// Turnuva havuzu: bir grubun ya da tüm kataloğun seçenekleri, aynı isim
 /// bir kez sayılır.
@@ -111,10 +111,12 @@ class _VersusScreenState extends State<VersusScreen> {
   @override
   Widget build(BuildContext context) {
     final champ = _champion;
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return ModeScaffold(
-      title: 'O MU BU MU',
+      title: 'O mu bu mu',
+      subtitle: champ != null ? widget.title : '${roundName(_round.length)} · ${widget.title}',
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 14 + bottom),
         child: champ != null ? _championView(champ) : _duel(),
       ),
     );
@@ -125,33 +127,111 @@ class _VersusScreenState extends State<VersusScreen> {
     final total = _round.length ~/ 2;
     return Column(
       children: [
-        OutlinedLabel('${roundName(_round.length)} · ${_pair + 1}/$total', size: 18, align: TextAlign.center),
-        const SizedBox(height: 4),
-        OutlinedLabel(widget.title, size: 12, color: const Color(0xBBFFFFFF), align: TextAlign.center),
-        const SizedBox(height: 4),
-        // İlerleme çubuğu
+        Row(
+          children: [
+            modeText('Eşleşme ${_pair + 1} / $total', 13, color: const Color(0xCCFFFFFF), weight: FontWeight.w700),
+            const Spacer(),
+            modeText('${_round.length} kaldı', 13, color: EmuColors.gold, weight: FontWeight.w800),
+          ],
+        ),
+        const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(3),
           child: LinearProgressIndicator(
-            value: _pair / total,
-            minHeight: 4,
-            backgroundColor: const Color(0x33FFFFFF),
+            value: (_pair) / total,
+            minHeight: 5,
+            backgroundColor: const Color(0x33000000),
             color: EmuColors.gold,
           ),
         ),
-        const Spacer(),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: _option(a, 0)),
-            const SizedBox(width: 12),
-            Expanded(child: _option(b, 1)),
-          ],
+        Expanded(
+          child: Center(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _option(a, 0)),
+                    const SizedBox(width: 14),
+                    Expanded(child: _option(b, 1)),
+                  ],
+                ),
+                IgnorePointer(
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: appPalette.value.play[3],
+                      border: Border.all(color: EmuColors.gold, width: 2.5),
+                      boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 10)],
+                    ),
+                    child: const Text(
+                      'VS',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        const Spacer(),
+        modeText('Birini seç', 13, color: const Color(0xB3FFFFFF), align: TextAlign.center),
       ],
     );
   }
+
+  Widget _card(Item it, {required bool gold, double radius = 18}) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: gold ? EmuColors.gold : const Color(0x33FFFFFF), width: gold ? 3 : 1),
+      boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6))],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(radius - 1),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          LotArt(item: it, category: _cat(it), mystery: false, radius: radius - 1),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00000000), Color(0xE6000000)],
+                stops: [0.5, 1],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 10,
+            right: 10,
+            bottom: 10,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  it.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, height: 1.1, fontWeight: FontWeight.w900, color: Colors.white),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _cat(it).coverTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: EmuColors.gold),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _option(Item it, int side) {
     final chosen = _picked == side, lost = _picked != null && _picked != side;
@@ -159,28 +239,12 @@ class _VersusScreenState extends State<VersusScreen> {
       onTap: () => _choose(side),
       child: AnimatedScale(
         duration: const Duration(milliseconds: 220),
-        scale: chosen ? 1.06 : (lost ? 0.92 : 1),
+        curve: Curves.easeOutBack,
+        scale: chosen ? 1.04 : (lost ? 0.94 : 1),
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 220),
-          opacity: lost ? 0.35 : 1,
-          child: Column(
-            children: [
-              AspectRatio(
-                aspectRatio: 0.82,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: chosen ? EmuColors.gold : Colors.white, width: chosen ? 3.5 : 2),
-                    boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 5))],
-                  ),
-                  child: LotArt(item: it, category: _cat(it), mystery: false, radius: 12),
-                ),
-              ),
-              const SizedBox(height: 8),
-              OutlinedLabel(it.name, size: 16, align: TextAlign.center),
-              OutlinedLabel(_cat(it).coverTitle, size: 11, color: const Color(0xAAFFFFFF), align: TextAlign.center),
-            ],
-          ),
+          opacity: lost ? 0.3 : 1,
+          child: AspectRatio(aspectRatio: 0.72, child: _card(it, gold: chosen)),
         ),
       ),
     );
@@ -188,43 +252,47 @@ class _VersusScreenState extends State<VersusScreen> {
 
   Widget _championView(Item c) {
     final w = MediaQuery.sizeOf(context).width;
+    final runnerUp = _history.isNotEmpty ? _history.last.firstWhere((x) => x != c) : null;
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const OutlinedLabel('ŞAMPİYON', size: 28, color: Color(0xFFF2C94C), align: TextAlign.center),
-        const SizedBox(height: 14),
-        SizedBox(
-          width: w * 0.55,
-          child: AspectRatio(
-            aspectRatio: 0.82,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: EmuColors.gold, width: 3.5),
-                boxShadow: [BoxShadow(color: EmuColors.gold.withValues(alpha: 0.45), blurRadius: 30)],
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 22),
+                  const SizedBox(width: 8),
+                  modeText('ŞAMPİYON', 18, color: EmuColors.gold, weight: FontWeight.w900),
+                ],
               ),
-              child: LotArt(item: c, category: _cat(c), mystery: false, radius: 13),
-            ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: w * 0.56,
+                child: AspectRatio(aspectRatio: 0.72, child: _card(c, gold: true, radius: 22)),
+              ),
+              if (runnerUp != null) ...[
+                const SizedBox(height: 14),
+                modeText(
+                  'Finalde ${runnerUp.name} elendi',
+                  13,
+                  color: const Color(0xB3FFFFFF),
+                  align: TextAlign.center,
+                ),
+              ],
+            ],
           ),
         ),
-        const SizedBox(height: 12),
-        OutlinedLabel(c.name, size: 24, align: TextAlign.center),
-        if (_history.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          OutlinedLabel(
-            'Finalde: ${_history.last.firstWhere((x) => x != c).name}',
-            size: 13,
-            color: const Color(0xBBFFFFFF),
-            align: TextAlign.center,
-          ),
-        ],
-        const SizedBox(height: 18),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ModePill(label: 'TEKRAR', onTap: () => setState(_start)),
+            Expanded(
+              child: ModeButton(label: 'TEKRAR', onTap: () => setState(_start)),
+            ),
             const SizedBox(width: 10),
-            ModePill(label: 'PAYLAŞ', onTap: _share, gold: true),
+            Expanded(
+              child: ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+            ),
           ],
         ),
       ],

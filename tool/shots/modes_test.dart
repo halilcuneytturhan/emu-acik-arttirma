@@ -60,17 +60,27 @@ void main() {
 
   testWidgets('menu', (t) async {
     await t.runAsync(_fonts);
-    await _shot(t, SoloModesScreen(catalog: catalog), 'menu', () async {
-      await t.tap(find.text('O mu bu mu'));
-      await t.pump(const Duration(milliseconds: 300));
-    });
+    await _shot(t, VersusSetupScreen(catalog: catalog), 'menu', null);
   });
   testWidgets('rank', (t) async {
     await t.runAsync(_fonts);
     final cat = catalog.category('superlig_best')!;
     await _shot(t, RankScreen(category: cat, seed: 3), 'rank', () async {
       for (final r in [3, 1, 7, 9]) {
-        await t.tap(find.text('$r.').first, warnIfMissed: false);
+        await t.tap(find.text('$r').first, warnIfMissed: false);
+        await t.pump(const Duration(milliseconds: 400));
+      }
+    });
+  });
+  testWidgets('home', (t) async {
+    await t.runAsync(_fonts);
+    await _shot(t, Builder(builder: (c) => const SizedBox()), 'unused', null);
+  }, skip: true);
+  testWidgets('champ', (t) async {
+    await t.runAsync(_fonts);
+    await _shot(t, VersusScreen(catalog: catalog, pool: versusPool(catalog, 'Futbol ve Spor'), size: 32, title: 'Futbol ve Spor', seed: 4), 'champ', () async {
+      for (var i = 0; i < 31; i++) {
+        await t.tapAt(const Offset(110, 420));
         await t.pump(const Duration(milliseconds: 400));
       }
     });

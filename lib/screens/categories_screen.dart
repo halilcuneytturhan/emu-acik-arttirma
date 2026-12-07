@@ -12,8 +12,12 @@ import 'game_flow.dart';
 /// yüzey rengi. Arama, referans videodaki gibi sol altta yüzen "Ara"
 /// düğmesiyle açılır; aşağı inince sağ üstte "Başa dön" belirir.
 class CategoriesScreen extends StatefulWidget {
-  const CategoriesScreen({super.key, required this.catalog});
+  const CategoriesScreen({super.key, required this.catalog, this.onPick, this.title, this.subtitle});
   final Catalog catalog;
+
+  /// Verilirse kategori seçimi oyun başlatmak yerine buna gider (tekli modlar).
+  final ValueChanged<Category>? onPick;
+  final String? title, subtitle;
 
   @override
   State<CategoriesScreen> createState() => _CategoriesScreenState();
@@ -39,7 +43,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     super.dispose();
   }
 
-  void _open(Category c) => startWithCategory(context, widget.catalog, c);
+  void _open(Category c) =>
+      widget.onPick != null ? widget.onPick!(c) : startWithCategory(context, widget.catalog, c);
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +56,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         CustomScrollView(
           controller: _scroll,
           slivers: [
-            SliverToBoxAdapter(child: _Header(onEdit: () => Navigator.of(context).pop())),
+            SliverToBoxAdapter(
+                child: _Header(
+                    onEdit: () => Navigator.of(context).pop(), title: widget.title, subtitle: widget.subtitle)),
             for (final g in cat.groupInfo)
               SliverToBoxAdapter(
                 child: _GroupSection(
@@ -107,8 +114,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onEdit});
+  const _Header({required this.onEdit, this.title, this.subtitle});
   final VoidCallback onEdit;
+  final String? title, subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -123,12 +131,15 @@ class _Header extends StatelessWidget {
             Row(children: [
               const EmuLogo(size: 34),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Kategoriler',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              Expanded(
+                child: Text(title ?? 'Kategoriler',
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               ),
             ]),
             const SizedBox(height: 12),
+            if (subtitle != null)
+              Text(subtitle!, style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13.5, fontWeight: FontWeight.w600))
+            else
             Semantics(
               button: true,
               label: 'Kurulumu düzenle: ${g.summary}',

@@ -51,9 +51,9 @@ void main() {
     final cat = catalog.categories.first;
     await t.pumpWidget(MaterialApp(home: RankScreen(category: cat, seed: 2)));
     for (var i = 0; i < 10; i++) {
-      await t.tap(find.text('${10 - i}.').first, warnIfMissed: false);
+      await t.tap(find.text('${10 - i}').first, warnIfMissed: false);
       await t.pump(const Duration(milliseconds: 400));
     }
-    expect(find.text('SIRALAMA TAMAM'), findsWidgets);
+    expect(find.text('Sıralama tamam'), findsWidgets);
   });
 }
