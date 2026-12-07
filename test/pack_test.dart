@@ -30,4 +30,18 @@ void main() {
     final v = const LocalEvaluator().evaluate(c, [kara, kara]);
     expect(v.teams[0].total, v.teams[1].total);
   });
+
+  test('yuva türleri: en sık 4 tür + Joker; yerinde olan tam uyum', () {
+    final roles = slotRoles(c);
+    expect(roles.length, 5);
+    expect(roles.last, isNull);
+    expect(roles.first, 'Kara');
+    final kara = c.items.firstWhere((i) => i.role == 'Kara');
+    expect(slotFit(c, kara, 0), 1);
+    expect(slotFit(c, kara, 4), kJokerFit);
+    expect(slotFit(c, kara, roles.indexOf('Hava')), kOffRoleFit);
+    for (final cat in cats.where((x) => !isPositional(x))) {
+      expect(slotRoles(cat).whereType<String>().length, 4, reason: cat.id);
+    }
+  });
 }

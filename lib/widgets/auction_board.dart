@@ -1694,9 +1694,19 @@ class _MiniPitch extends StatelessWidget {
               )
             : CustomPaint(
                 painter: DashedSlotPainter(color: Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.4)),
-                child: Center(
-                  child: Text(info.short[i],
-                      style: TextStyle(fontSize: b * (info.short[i].length > 2 ? 0.24 : 0.3), fontWeight: FontWeight.w900, color: const Color(0x66FFFFFF))),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(info.short[i],
+                          maxLines: 1,
+                          style: TextStyle(
+                              fontSize: b * (info.short[i].length > 2 ? 0.22 : 0.3),
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0x99FFFFFF))),
+                    ),
+                  ),
                 ),
               ),
       );

@@ -1,7 +1,7 @@
 // node --experimental-strip-types supabase/functions/judge/lineup.test.ts
 import assert from "node:assert/strict";
 import type { CategoryRow, ItemRow, Verdict } from "./judge_core.ts";
-import { applyLineup, lineupScores, resolveLineup } from "./lineup.ts";
+import { applyLineup, lineupScores, resolveLineup, slotRoles } from "./lineup.ts";
 
 const crit = [
   { key: "q", label: "Kalite", weight: 0.75, desc: "" },
@@ -26,7 +26,7 @@ const v: Verdict = {
   source: "ai", model: "m", summary: "", tieBrokenBy: null, corrected: false, winners: [0, 1],
   teams: [0, 1].map((t) => ({ team: t, criteria: { q: 8, balance: 8 }, total: 80, strength: "", weakness: "" })),
 };
-const r = applyLineup(pitch, v, [team, team], [{ lineup: null }, { lineup: bad }]);
+const r = applyLineup(pitch, v, [team, team], [{ lineup: null }, { lineup: bad }], []);
 assert.equal(r.teams[0].total, 80);
 assert.ok(r.teams[1].total < 80);
 assert.deepEqual(r.winners, [0]);
@@ -35,6 +35,12 @@ assert.deepEqual(r.winners, [0]);
 const wild: CategoryRow = { ...pitch, meta: { ...pitch.meta, arena: "wild" } as any };
 const same = [it("a", "Kara"), it("b", "Kara"), it("c", "Kara")];
 const mixed = [it("a", "Kara"), it("b", "Su"), it("c", "Hava")];
-const lu = resolveLineup(false, "1-2-1", same);
-assert.ok(lineupScores(wild, false, "", mixed, lu).chem > lineupScores(wild, false, "", same, lu).chem);
+const roles = ["Kara", "Kara", "Kara", "Su", "Su", "Hava"];
+assert.deepEqual(slotRoles(roles), ["Kara", "Su", "Hava", "Kara", null]);
+const lu = resolveLineup(false, "1-2-1", mixed, null, roles);
+assert.deepEqual(lu, [0, 1, 2, -1, -1]);
+const good = lineupScores(wild, false, "", mixed, lu, roles);
+assert.equal(good.fit, 1);
+const wrong = lineupScores(wild, false, "", mixed, [1, 2, 0, -1, -1], roles);
+assert.ok(wrong.fit < good.fit && wrong.chem < good.chem);
 console.log("lineup.ts: tamam");

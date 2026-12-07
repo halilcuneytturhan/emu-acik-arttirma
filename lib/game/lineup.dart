@@ -79,9 +79,45 @@ bool isPositional(Category c) =>
 /// [item] seçimi [slot] yuvasında ne kadar uyumlu (0..1). Mevkisiz
 /// kategorilerde her yer eşittir (1).
 double slotFit(Category c, Item item, int slot, [Formation f = Formation.diamond]) {
-  if (!isPositional(c)) return 1;
+  if (!isPositional(c)) {
+    final want = slotRoles(c)[slot];
+    if (want == null) return kJokerFit;
+    return item.role == want ? 1 : kOffRoleFit;
+  }
   return f.fits[slot][item.role] ?? .5;
 }
+
+/// Joker yuvası her türü kabul eder ama tam uyum vermez.
+const kJokerFit = 0.85;
+const kOffRoleFit = 0.45;
+
+final _slotRoleCache = <String, List<String?>>{};
+
+/// Futbol dışı kategorilerde yuvaların türleri: katalogdaki en sık 4 tür
+/// (az türlü kategoride en sık olan tekrar eder) ve sonda Joker (null).
+/// Eşit sayıda tür ada göre sıralanır; sunucudaki hakem de aynısını yapar.
+List<String?> slotRoles(Category c) => _slotRoleCache.putIfAbsent(c.id, () {
+      final count = <String, int>{};
+      for (final i in c.items) {
+        final r = i.role;
+        if (r != null) count[r] = (count[r] ?? 0) + 1;
+      }
+      final roles = count.keys.toList()
+        ..sort((a, b) {
+          final d = count[b]!.compareTo(count[a]!);
+          return d != 0 ? d : a.compareTo(b);
+        });
+      if (roles.isEmpty) return List<String?>.filled(kSlots, null);
+      final out = <String?>[...roles.take(kSlots - 1)];
+      for (var k = 0; out.length < kSlots - 1; k++) {
+        out.add(roles[k % roles.length]);
+      }
+      // Aynı türler yan yana dursun diye sıralanır (tekrarlar bitişik).
+      return [...out, null];
+    });
+
+/// Yuvanın kısa adı (boş kutuda görünür).
+String slotRoleLabel(String? r) => r == null ? 'JOKER' : r.toUpperCase();
 
 /// Yuva adları (futbol kadrosunda halısaha mevkileri).
 List<String>? lineupLabels(Category c, [Formation f = Formation.diamond]) => isPositional(c) ? f.labels : null;
@@ -131,7 +167,7 @@ List<Item?> slotItems(List<Item> picks, List<int> lineup) =>
 
 /// Takımın ortalama mevki uyumu (0..1). Boş kadroda 1.
 double lineupFit(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) {
-  if (!isPositional(c) || picks.isEmpty) return 1;
+  if (picks.isEmpty) return 1;
   var sum = 0.0, n = 0;
   for (var s = 0; s < kSlots; s++) {
     final p = lineup[s];
@@ -150,7 +186,14 @@ List<double?> linkStrengths(Category c, List<Item> picks, List<int> lineup, [For
   if (!isPositional(c)) {
     return [
       for (final (a, b) in fieldLayout(c, f).pairs)
-        if (items[a] == null || items[b] == null) null else packBond(c, items[a]!, items[b]!),
+        if (items[a] == null || items[b] == null)
+          null
+        else
+          () {
+            final fa = slotFit(c, items[a]!, a, f), fb = slotFit(c, items[b]!, b, f);
+            final place = 0.65 * min(fa, fb) + 0.35 * (fa + fb) / 2;
+            return (0.5 * place + 0.5 * packBond(c, items[a]!, items[b]!)).clamp(0.0, 1.0);
+          }(),
     ];
   }
   return [
@@ -304,7 +347,7 @@ const _castle = FieldLayout(
 /// Kategorinin mini alan düzeni.
 FieldLayout fieldLayout(Category c, [Formation f = Formation.diamond]) {
   if (isPositional(c)) return FieldLayout(f.positions, f.short, f.links);
-  return switch (c.arena) {
+  final base = switch (c.arena) {
     'ocean' => _wave,
     'sky' => _vee,
     'space' => _orbit,
@@ -314,4 +357,5 @@ FieldLayout fieldLayout(Category c, [Formation f = Formation.diamond]) {
     'kingdom' || 'realm' || 'haunted' => _castle,
     _ => _ring,
   };
+  return FieldLayout(base.positions, [for (final r in slotRoles(c)) slotRoleLabel(r)], base.pairs);
 }

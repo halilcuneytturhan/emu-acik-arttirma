@@ -132,7 +132,9 @@ Deno.serve(async (req) => {
       await admin.from("judge_cache").upsert({ key, verdict: v, model: v.model });
     }
     // Diziliş, mevki uyumu ve kimya/ekosistem cihazdaki hakemle aynı çarpanlarla uygulanır.
-    const verdict = applyLineup(cat as CategoryRow, remap(canonical, teamIds), teams, arrangement);
+    const { data: roleRows } = await admin.from("catalog_items").select("role").eq("category_id", categoryId);
+    const catRoles = (roleRows ?? []).map((r: any) => (r.role ?? null) as string | null);
+    const verdict = applyLineup(cat as CategoryRow, remap(canonical, teamIds), teams, arrangement, catRoles);
     if (matchId) {
       // İlk yazan kazanır; eşzamanlı isteklerde de tek kesin sonuç.
       await admin.from("match_results").upsert({ match_id: matchId, verdict }, { onConflict: "match_id", ignoreDuplicates: true });

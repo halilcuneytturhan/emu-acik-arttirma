@@ -39,12 +39,36 @@ export function isPositional(c: CategoryRow, items: ItemRow[]): boolean {
 }
 export const isPack = (c: CategoryRow, pos: boolean) => !pos && ["wild", "ocean", "sky"].includes(arenaOf(c));
 
+export const JOKER_FIT = 0.85, OFF_ROLE_FIT = 0.45;
+
+/** Futbol dışı yuva türleri (lineup.dart slotRoles ile aynı): en sık 4 tür,
+ *  eşitlikte ada göre; az türlüde en sık olan tekrar eder; sonda Joker. */
+export function slotRoles(catRoles: (string | null)[]): (string | null)[] {
+  const count = new Map<string, number>();
+  for (const r of catRoles) if (r != null) count.set(r, (count.get(r) ?? 0) + 1);
+  const roles = [...count.keys()].sort((a, b) => {
+    const d = count.get(b)! - count.get(a)!;
+    return d !== 0 ? d : a < b ? -1 : a > b ? 1 : 0;
+  });
+  if (!roles.length) return new Array(SLOTS).fill(null);
+  const out: (string | null)[] = roles.slice(0, SLOTS - 1);
+  for (let k = 0; out.length < SLOTS - 1; k++) out.push(roles[k % roles.length]);
+  return [...out, null];
+}
+
+let currentSlots: (string | null)[] = new Array(SLOTS).fill(null);
+
 function slotFit(pos: boolean, f: string, item: ItemRow, slot: number): number {
-  if (!pos) return 1;
+  if (!pos) {
+    const want = currentSlots[slot];
+    if (want == null) return JOKER_FIT;
+    return item.role === want ? 1 : OFF_ROLE_FIT;
+  }
   return (FORMATIONS[f] ?? FORMATIONS["1-2-1"]).fits[slot][item.role ?? ""] ?? .5;
 }
 
-export function resolveLineup(pos: boolean, f: string, picks: ItemRow[], manual?: number[] | null): number[] {
+export function resolveLineup(pos: boolean, f: string, picks: ItemRow[], manual?: number[] | null, catRoles?: (string | null)[]): number[] {
+  if (catRoles) currentSlots = slotRoles(catRoles);
   const out = new Array(SLOTS).fill(-1);
   const used = new Set<number>();
   if (manual && manual.length === SLOTS) {
@@ -86,10 +110,11 @@ function packBond(c: CategoryRow, a: ItemRow, b: ItemRow): number {
 }
 
 /** Mevki uyumu (0..1) ve kimya/uyum (0..10). */
-export function lineupScores(c: CategoryRow, pos: boolean, f: string, picks: ItemRow[], lineup: number[]) {
+export function lineupScores(c: CategoryRow, pos: boolean, f: string, picks: ItemRow[], lineup: number[], catRoles?: (string | null)[]) {
+  if (catRoles) currentSlots = slotRoles(catRoles);
   const at = lineup.map((p) => (p >= 0 && p < picks.length ? picks[p] : null));
   let fit = 1;
-  if (pos && picks.length) {
+  if (picks.length) {
     let sum = 0, n = 0;
     at.forEach((it, s) => { if (it) { sum += slotFit(pos, f, it, s); n++; } });
     fit = n ? sum / n : 1;
@@ -103,7 +128,9 @@ export function lineupScores(c: CategoryRow, pos: boolean, f: string, picks: Ite
       const fa = slotFit(pos, f, x, a), fb = slotFit(pos, f, y, b);
       links.push(Math.min(1, Math.max(0, 0.65 * Math.min(fa, fb) + 0.35 * (fa + fb) / 2)));
     } else {
-      links.push(packBond(c, x, y));
+      const fa = slotFit(pos, f, x, a), fb = slotFit(pos, f, y, b);
+      const place = 0.65 * Math.min(fa, fb) + 0.35 * (fa + fb) / 2;
+      links.push(Math.min(1, Math.max(0, 0.5 * place + 0.5 * packBond(c, x, y))));
     }
   }
   const chem = links.length ? Math.min(10, Math.max(0, links.reduce((s, v) => s + v, 0) / links.length * 10)) : 10;
@@ -119,6 +146,7 @@ export function applyLineup(
   v: Verdict,
   teams: ItemRow[][],
   arrangement: { lineup?: number[] | null; formation?: string | null }[],
+  catRoles: (string | null)[],
 ): Verdict {
   const all = teams.flat();
   const pos = isPositional(c, all);
@@ -126,8 +154,8 @@ export function applyLineup(
   const out = v.teams.map((t) => {
     const picks = teams[t.team] ?? [];
     const f = pos ? (arrangement[t.team]?.formation ?? "1-2-1") : "1-2-1";
-    const lu = resolveLineup(pos, f, picks, arrangement[t.team]?.lineup);
-    const { fit, chem } = lineupScores(c, pos, f, picks, lu);
+    const lu = resolveLineup(pos, f, picks, arrangement[t.team]?.lineup, catRoles);
+    const { fit, chem } = lineupScores(c, pos, f, picks, lu, catRoles);
     const crit: Record<string, number> = {};
     let total = 0;
     for (const cr of c.criteria) {
@@ -138,7 +166,7 @@ export function applyLineup(
       total += Math.min(10, Math.max(0, x)) * cr.weight * 10;
     }
     const weakness = fit < 0.8
-      ? "Bazı oyuncular mevkisi dışında oynuyor."
+      ? (pos ? "Bazı oyuncular mevkisi dışında oynuyor." : "Bazı seçimler kendi yuvasında değil.")
       : chem < 7
       ? (pos
         ? "Takım kimyası zayıf: yan yana oynayanlar uyumsuz."

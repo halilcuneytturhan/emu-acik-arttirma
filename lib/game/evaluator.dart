@@ -178,7 +178,7 @@ class LocalEvaluator {
         total: weightedTotal(c, m),
         strength: '${sorted.first.label} öne çıkıyor.',
         weakness: fit < 0.8
-            ? 'Bazı oyuncular mevkisi dışında oynuyor.'
+            ? (isPositional(c) ? 'Bazı oyuncular mevkisi dışında oynuyor.' : 'Bazı seçimler kendi yuvasında değil.')
             : chem < 7
             ? (isPositional(c)
                 ? 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.'
