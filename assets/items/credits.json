@@ -3523,5 +3523,40 @@
   "author": "Mark Freeman from Hornchurch, UK",
   "license": "CC BY 2.0",
   "attribution": "Volkan demirel.jpg — Mark Freeman from Hornchurch, UK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "world_cuisine.croissant": {
+  "asset": "assets/items/croissant.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/2570402918",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Smoked Salmon and Avocado Croissant - Marmalade — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "street_food.kestane_kebap": {
+  "asset": "assets/items/kestane_kebap.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/4589113944",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Roasted Chestnuts - Squirrel's Nuts, Oakleigh AUD8.99 per kg — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.karpuz": {
+  "asset": "assets/items/karpuz.jpg",
+  "source": "https://www.flickr.com/photos/34746026@N03/7219937936",
+  "author": "borispumps",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Swarovski Watermelon Slice Nail Art — borispumps, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.kiraz": {
+  "asset": "assets/items/kiraz.jpg",
+  "source": "https://www.flickr.com/photos/26170836@N05/7522149906",
+  "author": "sk8geek",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cherries — sk8geek, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.muz": {
+  "asset": "assets/items/muz.jpg",
+  "source": "https://www.flickr.com/photos/30091649@N06/6612824761",
+  "author": "24oranges.nl",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Bananas (edited) — 24oranges.nl, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
