@@ -1136,6 +1136,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
 /// Aynı telefonda sıra başka oyuncuya geçince cihaz el değiştirir; aynı kişi
 /// yanlışlıkla peş peşe iki oyuncu adına işlem yapamaz.
+/// Aynı telefonda sıra değişimi: oyun arkada görünür kalır, ekranın her
+/// yerine tek dokunuş yeter. Sıradaki oyuncunun renginde hızlı bir perde.
 class _Handoff extends StatelessWidget {
   const _Handoff({required this.session});
   final AuctionSession session;
@@ -1145,32 +1147,52 @@ class _Handoff extends StatelessWidget {
     final seat = session.seats[session.turn!];
     final color = Board.accentOf(seatColor(seat));
     return Positioned.fill(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, -0.2),
-            radius: 1.1,
-            colors: [Color.alphaBlend(color.withValues(alpha: 0.16), Board.panel), Board.background],
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: session.confirmHandoff,
+        child: TweenAnimationBuilder<double>(
+          key: ValueKey(session.turn),
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          builder: (_, v, child) => Opacity(
+            opacity: v,
+            child: Transform.translate(offset: Offset(0, 24 * (1 - v)), child: child),
           ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                EmuCoin(color: seatColor(seat), size: 96),
-                const SizedBox(height: 18),
-                Text('Sıra ${seat.name} oyuncusunda',
-                    textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 8),
-                const Text('Telefonu ona ver.', style: TextStyle(color: Board.mute, fontSize: 16)),
-                const SizedBox(height: 26),
-                FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: EmuColors.onColor(color)),
-                  onPressed: session.confirmHandoff,
-                  child: Text('Ben ${seat.name}, devam'),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [const Color(0xB3000000), color.withValues(alpha: 0.22), const Color(0xCC000000)],
+              ),
+            ),
+            child: SafeArea(
+              child: Center(
+                child: Container(
+                  width: 280,
+                  padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xF2141814),
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: color, width: 2),
+                    boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 36)],
+                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    CharacterBadge(seat: seat, size: 64),
+                    const SizedBox(height: 12),
+                    const Text('SIRA',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 3, color: Board.mute)),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      child: Text(seat.name.toUpperCase(),
+                          style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: color)),
+                    ),
+                    const SizedBox(height: 12),
+                    const _BlinkText('Oynamak için ekrana dokun'),
+                  ]),
                 ),
-              ]),
+              ),
             ),
           ),
         ),
@@ -1179,6 +1201,37 @@ class _Handoff extends StatelessWidget {
   }
 }
 
+class CharacterBadge extends StatelessWidget {
+  const CharacterBadge({super.key, required this.seat, required this.size});
+  final Seat seat;
+  final double size;
+  @override
+  Widget build(BuildContext context) => EmuCoin(color: seatColor(seat), size: size);
+}
+
+class _BlinkText extends StatefulWidget {
+  const _BlinkText(this.text);
+  final String text;
+  @override
+  State<_BlinkText> createState() => _BlinkTextState();
+}
+
+class _BlinkTextState extends State<_BlinkText> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: Tween(begin: 0.45, end: 1.0).animate(_c),
+        child: Text(widget.text,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.5)),
+      );
+}
 
 /// Oyunun kendi tarzında çıkış penceresi: kum saati simgesi, kısa metin,
 /// iki büyük oyun düğmesi.

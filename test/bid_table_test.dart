@@ -173,7 +173,7 @@ void main() {
         // 3-2-1 geri sayımı ve ürün tanıtımı biter, el değiştirme onaylanır.
         await t.pump(const Duration(milliseconds: 3600));
         await t.pump(const Duration(seconds: 3));
-        await t.tap(find.textContaining('devam'));
+        await t.tap(find.textContaining('ekrana dokun'));
         await t.pump(const Duration(milliseconds: 300));
         final first = s.turn!;
         for (var k = 0; k < 3; k++) {
