@@ -361,6 +361,10 @@ List<_Layer> _layers(String kind) {
       return [
         _Layer((x, y) => _poly(x, y, const [Offset(-.62, -.86), Offset(.82, 0), Offset(-.62, .86)]), rampWhite, pillow: .3),
       ];
+    case 'plusw':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, 0, 0, .8, .26, .08), _box(x, y, 0, 0, .26, .8, .08)), rampWhite, pillow: .3),
+      ];
     case 'plus':
       return [
         _Layer((x, y) => _uni(_box(x, y, 0, 0, .8, .26, .08), _box(x, y, 0, 0, .26, .8, .08)), rampGreen, pillow: .3),
