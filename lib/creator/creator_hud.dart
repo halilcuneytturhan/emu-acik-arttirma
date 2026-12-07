@@ -24,17 +24,18 @@ class OutlinedLabel extends StatelessWidget {
       fontFamily: AppFonts.family,
       fontSize: size,
       height: 1.12,
-      fontWeight: FontWeight.w900,
-      letterSpacing: -0.3,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.1,
+      fontFeatures: const [FontFeature.tabularFigures()],
       foreground: p,
       color: p == null ? color : null,
       shadows: p == null ? null : const [Shadow(color: Color(0x99000000), blurRadius: 6, offset: Offset(0, 2))],
     );
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (size * 0.2).clamp(2.5, 6.0)
+      ..strokeWidth = (size * 0.16).clamp(2.0, 5.0)
       ..strokeJoin = StrokeJoin.round
-      ..color = Colors.black;
+      ..color = const Color(0xE6000000);
     return Stack(
       children: [
         Text(text, textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(stroke)),
@@ -98,7 +99,21 @@ class CreatorHud extends StatelessWidget {
             const SizedBox(height: 1),
             line('Bütçe: ${coins(table.available(i))}', 16, color: active ? c : Colors.white),
             const SizedBox(height: 2),
-            for (var k = 0; k < 5; k++) line('${k + 1}. ${k < picks.length ? picks[k].name : ''}', 14),
+            for (var k = 0; k < 5; k++)
+              SizedBox(
+                height: 19,
+                child: Row(
+                  children: [
+                    SizedBox(width: 17, child: OutlinedLabel('${k + 1}.', size: 14, align: TextAlign.right)),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: k < picks.length
+                          ? OutlinedLabel(picks[k].name, size: 14)
+                          : const Align(alignment: Alignment.centerLeft, child: _EmptyDashes()),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       );
@@ -235,6 +250,29 @@ class _At extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_At o) => o.area != area || o.pos != pos || o.anchor != anchor;
+}
+
+/// Alınmamış yer: dört kısa çizgi.
+class _EmptyDashes extends StatelessWidget {
+  const _EmptyDashes();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < 4; i++)
+        Container(
+          width: 9,
+          height: 3,
+          margin: const EdgeInsets.only(right: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xCCFFFFFF),
+            borderRadius: BorderRadius.circular(2),
+            boxShadow: const [BoxShadow(color: Color(0xAA000000), blurRadius: 2, spreadRadius: 0.6)],
+          ),
+        ),
+    ],
+  );
 }
 
 class _HudButton extends StatelessWidget {
