@@ -824,6 +824,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     slotKey: (k) => _slotKey(i, k),
                     contentAlign: regionAlign(n, i),
                     reserve: _reserve(n, i, r, rects[i].size),
+                    poolRadius: n == 4 || (n == 3 && i < 2) ? r : 0,
                     hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
                     onTap: () => _showCollection(i),
                     left: left.contains(i),

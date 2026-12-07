@@ -317,7 +317,12 @@ class PlayerRegion extends StatelessWidget {
     this.pulse = 0,
     this.slotOrder,
     this.character,
+    this.poolRadius = 0,
   });
+
+  /// Ortadaki havuzun yarıçapı: satırlar dairenin altında kalmasın diye
+  /// her satırın iç kenarı dairenin girdiği kadar içeri çekilir.
+  final double poolRadius;
 
   /// Oyuncunun karakteri (ad kısmının yanında).
   final EmuCharacter? character;
@@ -472,6 +477,18 @@ class PlayerRegion extends StatelessWidget {
                       final row = ((g.maxHeight - gap * (slots - 1)) / slots).clamp(0.0, 50.0);
                       if (row < 10) return const SizedBox.shrink();
                       final line = Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.35);
+                      final total = slots * row + (slots - 1) * gap;
+                      final top0 = top ? 0.0 : g.maxHeight - total;
+                      // Daire merkezi: liste alanının iç köşesinin hemen dışında.
+                      final cy = top ? g.maxHeight + 12 + reserve.vertical : -(12 + reserve.vertical);
+                      final pr = poolRadius + 14;
+                      double indent(int i) {
+                        if (poolRadius <= 0 || reserve.horizontal > 0) return 0;
+                        final dy = cy - (top0 + i * (row + gap) + row / 2);
+                        final d2 = pr * pr - dy * dy;
+                        if (d2 <= 0) return 0;
+                        return max(0.0, sqrt(d2) - 19).clamp(0.0, g.maxWidth - row - 30);
+                      }
                       return Align(
                         alignment: Alignment(0, contentAlign.y),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -479,7 +496,13 @@ class PlayerRegion extends StatelessWidget {
                             if (i > 0) const SizedBox(height: gap),
                             SizedBox(
                               height: row,
-                              child: Row(children: [
+                              child: Padding(
+                                padding: leftSide
+                                    ? EdgeInsets.only(right: indent(i))
+                                    : EdgeInsets.only(left: indent(i)),
+                                child: Row(
+                                  textDirection: leftSide ? TextDirection.rtl : TextDirection.ltr,
+                                  children: [
                                 Expanded(
                                   child: at(i) != null && !hidden(i)
                                       ? Row(children: [
@@ -549,6 +572,7 @@ class PlayerRegion extends StatelessWidget {
                                   ),
                                 ),
                               ]),
+                              ),
                             ),
                           ],
                         ]),
