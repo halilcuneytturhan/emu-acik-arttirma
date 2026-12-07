@@ -3516,5 +3516,12 @@
   "author": "EMU Açık Artırma",
   "license": "Özgün çizim",
   "attribution": "Oyun için çizilmiş özgün piksel arma; kulübün resmî arması değildir."
+ },
+ "superlig_legends.volkan_demirel": {
+  "asset": "assets/items/volkan_demirel.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Volkan_demirel.jpg",
+  "author": "Mark Freeman from Hornchurch, UK",
+  "license": "CC BY 2.0",
+  "attribution": "Volkan demirel.jpg — Mark Freeman from Hornchurch, UK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
