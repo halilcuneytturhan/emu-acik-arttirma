@@ -1712,28 +1712,12 @@
   "file": "File:Morris-canoe-600.jpg"
  },
  {
-  "item": "island_bag.su_filtresi",
-  "file": "File:Usine_Bret_MG_1643.jpg"
- },
- {
-  "item": "island_bag.cok_amacli_bicak",
-  "file": "File:2014_Nóż_sprężynowy.jpg"
- },
- {
   "item": "island_bag.cakmaktasi",
   "file": "File:Miorcani_flint.jpg"
  },
  {
   "item": "island_bag.cakmak",
   "file": "File:100_Yen_lighter.JPG"
- },
- {
-  "item": "island_bag.balik_agi",
-  "file": "File:Heraklion_old_harbour_in_Crete,_Greece_002.jpg"
- },
- {
-  "item": "island_bag.branda",
-  "file": "File:Sjömanssäck_-_1991.jpg"
  },
  {
   "item": "island_bag.tencere",
@@ -1744,10 +1728,6 @@
   "file": "File:Hachas_artesanales-vallgorguina-2013.JPG"
  },
  {
-  "item": "island_bag.ilk_yardim_cantasi",
-  "file": "File:Checking_respiration2.jpg"
- },
- {
   "item": "island_bag.uyku_tulumu",
   "file": "File:Mummy_bag.jpg"
  },
@@ -1756,56 +1736,16 @@
   "file": "File:Kompas_Sofia.JPG"
  },
  {
-  "item": "island_bag.su_aritma_tableti_100_adet",
-  "file": "File:Usine_Bret_MG_1643.jpg"
- },
- {
-  "item": "island_bag.sinyal_aynasi",
-  "file": "File:Mirror_control.JPG"
- },
- {
   "item": "island_bag.kurek",
   "file": "File:Three_shovels.JPG"
- },
- {
-  "item": "island_bag.bocek_ilaci_ve_cibinlik",
-  "file": "File:Malaria-death-rates.png"
- },
- {
-  "item": "island_bag.konserve_stoku_10_kutu",
-  "file": "File:Expiration.jpg"
- },
- {
-  "item": "island_bag.yagmurluk",
-  "file": "File:David_Julian_Kirchner_(cropped).jpg"
  },
  {
   "item": "medieval_army.agir_zirhli_sovalye",
   "file": "File:Edmund_blair_leighton_accolade.jpg"
  },
  {
-  "item": "medieval_army.atli_okcu",
-  "file": "File:People_of_Tibet54.jpg"
- },
- {
-  "item": "medieval_army.uzun_yayci",
-  "file": "File:Giresun_location_Şebinkarahisar.png"
- },
- {
   "item": "medieval_army.arbaletci",
   "file": "File:Battle_of_crecy_froissart.jpg"
- },
- {
-  "item": "medieval_army.mizrakli_piyade",
-  "file": "File:Legia_Nadwiślańska.jpg"
- },
- {
-  "item": "medieval_army.kalkanli_piyade",
-  "file": "File:Wombat_Recoilless_Weapon.JPG"
- },
- {
-  "item": "medieval_army.mancinik_ekibi",
-  "file": "File:W._&_A.K._Johnston._Asia_Minor._1911_A.jpg"
  },
  {
   "item": "medieval_army.kusatma_kulesi",
@@ -1824,10 +1764,6 @@
   "file": "File:Samurai_with_sword.jpg"
  },
  {
-  "item": "medieval_army.muhendis",
-  "file": "File:MarCO_CubeSat.jpg"
- },
- {
   "item": "medieval_army.hekim",
   "file": "File:The_Doctor_-_Joseph_Tomanek,_after_Luke_Fildes.jpg"
  },
@@ -1840,87 +1776,127 @@
   "file": "File:Sueleymanname_Akinci-Beys.png"
  },
  {
-  "item": "medieval_army.haberci_kus_ustasi",
-  "file": "File:Lorenzo_Costa_001.jpg"
- },
- {
-  "item": "medieval_army.agir_topcu_erken_barut",
-  "file": "File:155fire.jpg"
- },
- {
   "item": "city_building.hastane",
   "file": "File:BaşakşehirCityHospital_(1).jpg"
- },
- {
-  "item": "city_building.okul",
-  "file": "File:Bayridgehighschool1920.jpg"
- },
- {
-  "item": "city_building.universite",
-  "file": "File:Laurentius_de_Voltolina_001.jpg"
- },
- {
-  "item": "city_building.metro_hatti",
-  "file": "File:Gebze-Darıca_Metro_Hattı’nda_kullanılacak_aracın_maketi.jpg"
- },
- {
-  "item": "city_building.buyuk_park",
-  "file": "File:Rotten_Row_by_James_Valentine_1894.jpg"
- },
- {
-  "item": "city_building.su_aritma_tesisi",
-  "file": "File:Aksaray_Kanalizasyon_idaresi.jpg"
  },
  {
   "item": "city_building.gunes_enerji_santrali",
   "file": "File:PS10_solar_power_tower_2.jpg"
  },
  {
-  "item": "city_building.itfaiye_merkezi",
-  "file": "File:Itfaiye_yangın.jpg"
- },
- {
-  "item": "city_building.teknoloji_parki",
-  "file": "File:İpek_Üniversitesi_01.jpg"
- },
- {
   "item": "city_building.liman",
   "file": "File:Ambarlı_Limanı.JPG"
- },
- {
-  "item": "city_building.havalimani",
-  "file": "File:Airport_infrastructure.png"
- },
- {
-  "item": "city_building.kutuphane",
-  "file": "File:LIS_SidebarPicture.png"
- },
- {
-  "item": "city_building.stadyum",
-  "file": "File:Samsun_19_Mayıs_Stadyumu_(cropped).jpg"
- },
- {
-  "item": "city_building.toplanma_alanlari_ve_siginak",
-  "file": "File:White-legged_damselfly_(Platycnemis_pennipes)_male.jpg"
- },
- {
-  "item": "city_building.halk_pazari",
-  "file": "File:Malgaca_Pazarı.png"
  },
  {
   "item": "city_building.bisiklet_yolu_agi",
   "file": "File:Ciclovia_Adriatica_ad_Alba_Adriatica_(Teramo).JPG"
  },
  {
-  "item": "city_building.geri_donusum_tesisi",
-  "file": "File:Air_pollution3.jpg"
+  "item": "dream_house.havuz",
+  "file": "File:CarolusThermen04.jpg"
  },
  {
-  "item": "city_building.muze",
-  "file": "File:World_museums.png"
+  "item": "dream_house.genis_mutfak",
+  "file": "File:Keuken.jpg"
  },
  {
-  "item": "city_building.polis_merkezi",
-  "file": "File:9ª_Delegacia_do_Rio.jpg"
+  "item": "dream_house.sauna_ve_hamam",
+  "file": "File:Sauna_2.jpg"
+ },
+ {
+  "item": "dream_house.somine",
+  "file": "File:Kominek.JPG"
+ },
+ {
+  "item": "dream_house.gunes_panelleri",
+  "file": "File:Photovoltaik_Dachanlage_Hannover_-_Schwarze_Heide_-_1_MW.jpg"
+ },
+ {
+  "item": "dream_house.sebze_bahcesi",
+  "file": "File:Jardin_potager_001.JPG"
+ },
+ {
+  "item": "dream_house.asansor",
+  "file": "File:Interior_of_a_vintage_Montgomery_elevator_with_a_modified_controller.jpg"
+ },
+ {
+  "item": "dream_house.orman_manzarasi",
+  "file": "File:Sonbaharyapraklari.jpg"
+ },
+ {
+  "item": "game_room.bilardo_masasi",
+  "file": "File:Carom_table_small.jpg"
+ },
+ {
+  "item": "game_room.dart_tahtasi",
+  "file": "File:Darts_in_a_dartboard.jpg"
+ },
+ {
+  "item": "game_room.satranc_takimi",
+  "file": "File:Chess_board_with_chess_set_in_opening_position_2012_PD_04.jpg"
+ },
+ {
+  "item": "tech_basket.akilli_saat",
+  "file": "File:Smartwatch-828786.jpg"
+ },
+ {
+  "item": "tech_basket.elektrikli_scooter",
+  "file": "File:Columbus_electric_scooters.jpg"
+ },
+ {
+  "item": "tech_basket.drone",
+  "file": "File:Autumn_Drone_(cropped).jpg"
+ },
+ {
+  "item": "tech_basket.3d_yazici",
+  "file": "File:RepRap_v2_Mendel.jpg"
+ },
+ {
+  "item": "tech_basket.mekanik_klavye",
+  "file": "File:Mekanikklavyevebilekdestegi.jpg"
+ },
+ {
+  "item": "holiday_plan.bungalov_ve_doga",
+  "file": "File:Gökçetepe_Tabiat_Parkı.jpg"
+ },
+ {
+  "item": "holiday_plan.yamac_parasutu",
+  "file": "File:Parapentistes_sur_le_puy_de_dome.jpg"
+ },
+ {
+  "item": "holiday_plan.rafting",
+  "file": "File:Fun_Rafting_Elo_River_Magelang.jpg"
+ },
+ {
+  "item": "holiday_plan.muze_ve_antik_kent_gezisi",
+  "file": "File:KaratepeNord5.jpg"
+ },
+ {
+  "item": "holiday_plan.plaj_gunu",
+  "file": "File:Beach_at_Fort_Lauderdale.jpg"
+ },
+ {
+  "item": "holiday_plan.safari_turu",
+  "file": "File:Big_five_gam.jpg"
+ },
+ {
+  "item": "holiday_plan.kayak",
+  "file": "File:SkiCollection.jpg"
+ },
+ {
+  "item": "holiday_plan.bisiklet_turu",
+  "file": "File:027_Cycling_Torres_del_Paine.jpg"
+ },
+ {
+  "item": "holiday_plan.sicak_hava_balonu",
+  "file": "File:Hotair_balloons_amk.jpg"
+ },
+ {
+  "item": "holiday_plan.termal_kaplica",
+  "file": "File:Pamukkale_30.jpg"
+ },
+ {
+  "item": "holiday_plan.doga_yuruyusu",
+  "file": "File:Hiking_to_the_Ice_Lakes._San_Juan_National_Forest,_Colorado.jpg"
  }
 ]

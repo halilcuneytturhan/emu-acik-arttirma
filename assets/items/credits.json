@@ -2977,5 +2977,334 @@
   "author": "Motorrad-67 at English Wikipedia",
   "license": "Attribution",
   "attribution": "Morris-canoe-600.jpg — Motorrad-67 at English Wikipedia, Attribution, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.cakmaktasi": {
+  "asset": "assets/items/cakmaktasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Miorcani_flint.jpg",
+  "author": "Otis Crandell",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Miorcani_flint.jpg — Otis Crandell, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.cakmak": {
+  "asset": "assets/items/cakmak.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:100_Yen_lighter.JPG",
+  "author": "Haragayato",
+  "license": "CC BY-SA 3.0",
+  "attribution": "100_Yen_lighter.JPG — Haragayato, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.tencere": {
+  "asset": "assets/items/tencere.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cazuela.JPG",
+  "author": "Bilinmiyor",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Cazuela.JPG — Bilinmiyor, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.balta": {
+  "asset": "assets/items/balta.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hachas_artesanales-vallgorguina-2013.JPG",
+  "author": "Alberto-g-rovi",
+  "license": "CC BY 3.0",
+  "attribution": "Hachas_artesanales-vallgorguina-2013.JPG — Alberto-g-rovi, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.uyku_tulumu": {
+  "asset": "assets/items/uyku_tulumu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mummy_bag.jpg",
+  "author": "Smack (talk)",
+  "license": "Public domain",
+  "attribution": "Mummy_bag.jpg — Smack (talk), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.pusula_ve_harita": {
+  "asset": "assets/items/pusula_ve_harita.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kompas_Sofia.JPG",
+  "author": "User:Bios~commonswiki",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Kompas_Sofia.JPG — User:Bios~commonswiki, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.kurek": {
+  "asset": "assets/items/kurek.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Three_shovels.JPG",
+  "author": "Alupus",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Three_shovels.JPG — Alupus, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.agir_zirhli_sovalye": {
+  "asset": "assets/items/agir_zirhli_sovalye.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Edmund_blair_leighton_accolade.jpg",
+  "author": "Edmund Blair Leighton",
+  "license": "Public domain",
+  "attribution": "Edmund_blair_leighton_accolade.jpg — Edmund Blair Leighton, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.arbaletci": {
+  "asset": "assets/items/arbaletci.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Battle_of_crecy_froissart.jpg",
+  "author": "Loyset Liédet",
+  "license": "Public domain",
+  "attribution": "Battle_of_crecy_froissart.jpg — Loyset Liédet, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.kusatma_kulesi": {
+  "asset": "assets/items/kusatma_kulesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Siege_of_Lisbon_by_Roque_Gameiro.jpg",
+  "author": "Roque Gameiro",
+  "license": "Public domain",
+  "attribution": "Siege_of_Lisbon_by_Roque_Gameiro.jpg — Roque Gameiro, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.yeniceri": {
+  "asset": "assets/items/yeniceri.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lambert_Wyts_-_Agha_of_the_Janissaries_and_a_B%C3%B6l%C3%BCk_of_the_Janissaries.jpg",
+  "author": "Lambert Wyts",
+  "license": "CC0",
+  "attribution": "Lambert_Wyts_-_Agha_of_the_Janissaries_and_a_Bölük_of_the_Janissaries.jpg — Lambert Wyts, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.sipahi": {
+  "asset": "assets/items/sipahi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Secaatname_0179_(cropped).jpg",
+  "author": "Dal Mehmed Çelebi (Asafi)",
+  "license": "Public domain",
+  "attribution": "Secaatname_0179_(cropped).jpg — Dal Mehmed Çelebi (Asafi), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.samuray": {
+  "asset": "assets/items/samuray.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Samurai_with_sword.jpg",
+  "author": "Felice Beato",
+  "license": "Public domain",
+  "attribution": "Samurai_with_sword.jpg — Felice Beato, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.hekim": {
+  "asset": "assets/items/hekim.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Doctor_-_Joseph_Tomanek,_after_Luke_Fildes.jpg",
+  "author": "Joseph Tomanek, reproduction of original by Luke Fildes",
+  "license": "Public domain",
+  "attribution": "The_Doctor_-_Joseph_Tomanek,_after_Luke_Fildes.jpg — Joseph Tomanek, reproduction of original by Luke Fildes, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.casus": {
+  "asset": "assets/items/casus.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:L%27espion_-_Alphonse_de_Neuville_-_1880.jpg",
+  "author": "Alphonse de Neuville",
+  "license": "Public domain",
+  "attribution": "L'espion_-_Alphonse_de_Neuville_-_1880.jpg — Alphonse de Neuville, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.akinci": {
+  "asset": "assets/items/akinci.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sueleymanname_Akinci-Beys.png",
+  "author": "A painter of the Ottoman Nakkaşhane",
+  "license": "Public domain",
+  "attribution": "Sueleymanname_Akinci-Beys.png — A painter of the Ottoman Nakkaşhane, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.hastane": {
+  "asset": "assets/items/hastane.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ba%C5%9Fak%C5%9FehirCityHospital_(1).jpg",
+  "author": "CeeGee",
+  "license": "CC BY-SA 4.0",
+  "attribution": "BaşakşehirCityHospital_(1).jpg — CeeGee, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.gunes_enerji_santrali": {
+  "asset": "assets/items/gunes_enerji_santrali.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:PS10_solar_power_tower_2.jpg",
+  "author": "afloresm",
+  "license": "CC BY 2.0",
+  "attribution": "PS10_solar_power_tower_2.jpg — afloresm, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.liman": {
+  "asset": "assets/items/liman.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ambarl%C4%B1_Liman%C4%B1.JPG",
+  "author": "Maderibeyza",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Ambarlı_Limanı.JPG — Maderibeyza, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.bisiklet_yolu_agi": {
+  "asset": "assets/items/bisiklet_yolu_agi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ciclovia_Adriatica_ad_Alba_Adriatica_(Teramo).JPG",
+  "author": "Luciodem at Italian Wikipedia",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ciclovia_Adriatica_ad_Alba_Adriatica_(Teramo).JPG — Luciodem at Italian Wikipedia, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.havuz": {
+  "asset": "assets/items/havuz.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:CarolusThermen04.jpg",
+  "author": "Wi1234",
+  "license": "CC BY-SA 3.0",
+  "attribution": "CarolusThermen04.jpg — Wi1234, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.genis_mutfak": {
+  "asset": "assets/items/genis_mutfak.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Keuken.jpg",
+  "author": "M.Minderhoud",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Keuken.jpg — M.Minderhoud, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.sauna_ve_hamam": {
+  "asset": "assets/items/sauna_ve_hamam.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sauna_2.jpg",
+  "author": "Bleiglass~enwiki",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Sauna_2.jpg — Bleiglass~enwiki, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.somine": {
+  "asset": "assets/items/somine.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kominek.JPG",
+  "author": "kirq (Tomasz Halszka)",
+  "license": "CC BY-SA 2.5",
+  "attribution": "Kominek.JPG — kirq (Tomasz Halszka), CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.gunes_panelleri": {
+  "asset": "assets/items/gunes_panelleri.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Photovoltaik_Dachanlage_Hannover_-_Schwarze_Heide_-_1_MW.jpg",
+  "author": "AleSpa",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Photovoltaik_Dachanlage_Hannover_-_Schwarze_Heide_-_1_MW.jpg — AleSpa, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.sebze_bahcesi": {
+  "asset": "assets/items/sebze_bahcesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jardin_potager_001.JPG",
+  "author": "Arnaud 25",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Jardin_potager_001.JPG — Arnaud 25, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.asansor": {
+  "asset": "assets/items/asansor.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Interior_of_a_vintage_Montgomery_elevator_with_a_modified_controller.jpg",
+  "author": "Baron Maddock",
+  "license": "CC BY 4.0",
+  "attribution": "Interior_of_a_vintage_Montgomery_elevator_with_a_modified_controller.jpg — Baron Maddock, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.orman_manzarasi": {
+  "asset": "assets/items/orman_manzarasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sonbaharyapraklari.jpg",
+  "author": "Ahzaryamed",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Sonbaharyapraklari.jpg — Ahzaryamed, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.bilardo_masasi": {
+  "asset": "assets/items/bilardo_masasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Carom_table_small.jpg",
+  "author": "SMcCandlish",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Carom_table_small.jpg — SMcCandlish, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.dart_tahtasi": {
+  "asset": "assets/items/dart_tahtasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Darts_in_a_dartboard.jpg",
+  "author": "PeterPan23",
+  "license": "Public domain",
+  "attribution": "Darts_in_a_dartboard.jpg — PeterPan23, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.satranc_takimi": {
+  "asset": "assets/items/satranc_takimi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Chess_board_with_chess_set_in_opening_position_2012_PD_04.jpg",
+  "author": "Bin im Garten",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Chess_board_with_chess_set_in_opening_position_2012_PD_04.jpg — Bin im Garten, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.akilli_saat": {
+  "asset": "assets/items/akilli_saat.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Smartwatch-828786.jpg",
+  "author": "Crew",
+  "license": "CC0",
+  "attribution": "Smartwatch-828786.jpg — Crew, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.elektrikli_scooter": {
+  "asset": "assets/items/elektrikli_scooter.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Columbus_electric_scooters.jpg",
+  "author": "Ɱ",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Columbus_electric_scooters.jpg — Ɱ, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.drone": {
+  "asset": "assets/items/drone.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Autumn_Drone_(cropped).jpg",
+  "author": "Alejandro Pena, Air Force",
+  "license": "Public domain",
+  "attribution": "Autumn_Drone_(cropped).jpg — Alejandro Pena, Air Force, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.3d_yazici": {
+  "asset": "assets/items/3d_yazici.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:RepRap_v2_Mendel.jpg",
+  "author": "RepRap Project (http://reprap.org/bin/view/Main/WebHome)",
+  "license": "CC BY-SA 4.0",
+  "attribution": "RepRap_v2_Mendel.jpg — RepRap Project (http://reprap.org/bin/view/Main/WebHome), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.mekanik_klavye": {
+  "asset": "assets/items/mekanik_klavye.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mekanikklavyevebilekdestegi.jpg",
+  "author": "Rationalkeys",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Mekanikklavyevebilekdestegi.jpg — Rationalkeys, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.bungalov_ve_doga": {
+  "asset": "assets/items/bungalov_ve_doga.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:G%C3%B6k%C3%A7etepe_Tabiat_Park%C4%B1.jpg",
+  "author": "FurkanHaliloglu",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Gökçetepe_Tabiat_Parkı.jpg — FurkanHaliloglu, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.yamac_parasutu": {
+  "asset": "assets/items/yamac_parasutu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Parapentistes_sur_le_puy_de_dome.jpg",
+  "author": "Fabien1309",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Parapentistes_sur_le_puy_de_dome.jpg — Fabien1309, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.rafting": {
+  "asset": "assets/items/rafting.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fun_Rafting_Elo_River_Magelang.jpg",
+  "author": "Heri nugroho",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Fun_Rafting_Elo_River_Magelang.jpg — Heri nugroho, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.muze_ve_antik_kent_gezisi": {
+  "asset": "assets/items/muze_ve_antik_kent_gezisi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:KaratepeNord5.jpg",
+  "author": "Klaus-Peter Simon",
+  "license": "CC BY-SA 3.0",
+  "attribution": "KaratepeNord5.jpg — Klaus-Peter Simon, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.plaj_gunu": {
+  "asset": "assets/items/plaj_gunu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Beach_at_Fort_Lauderdale.jpg",
+  "author": "Daniel Dudek",
+  "license": "CC BY 2.0",
+  "attribution": "Beach_at_Fort_Lauderdale.jpg — Daniel Dudek, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.safari_turu": {
+  "asset": "assets/items/safari_turu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Big_five_gam.jpg",
+  "author": "User:מנחם.אל",
+  "license": "CC BY 4.0",
+  "attribution": "Big_five_gam.jpg — User:מנחם.אל, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.kayak": {
+  "asset": "assets/items/kayak.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:SkiCollection.jpg",
+  "author": "Fancy-cats-are-happy-cats",
+  "license": "Attribution",
+  "attribution": "SkiCollection.jpg — Fancy-cats-are-happy-cats, Attribution, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.bisiklet_turu": {
+  "asset": "assets/items/bisiklet_turu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:027_Cycling_Torres_del_Paine.jpg",
+  "author": "https://www.flickr.com/photos/magical-world/",
+  "license": "CC BY-SA 2.0",
+  "attribution": "027_Cycling_Torres_del_Paine.jpg — https://www.flickr.com/photos/magical-world/, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.sicak_hava_balonu": {
+  "asset": "assets/items/sicak_hava_balonu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hotair_balloons_amk.jpg",
+  "author": "user:AngMoKio",
+  "license": "CC BY-SA 2.5",
+  "attribution": "Hotair_balloons_amk.jpg — user:AngMoKio, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.termal_kaplica": {
+  "asset": "assets/items/termal_kaplica.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pamukkale_30.jpg",
+  "author": "Antoine Taveneaux",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Pamukkale_30.jpg — Antoine Taveneaux, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.doga_yuruyusu": {
+  "asset": "assets/items/doga_yuruyusu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hiking_to_the_Ice_Lakes._San_Juan_National_Forest,_Colorado.jpg",
+  "author": "Paxson Woelber",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Hiking_to_the_Ice_Lakes._San_Juan_National_Forest,_Colorado.jpg — Paxson Woelber, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }

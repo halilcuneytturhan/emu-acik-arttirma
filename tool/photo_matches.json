@@ -1632,14 +1632,8 @@
  },
  "all_terrain.monster_truck": {},
  "all_terrain.pickup_cift_kabin": {},
- "island_bag.su_filtresi": {
-  "wiki": "tr:Su filtresi",
-  "file": "File:Usine_Bret_MG_1643.jpg"
- },
- "island_bag.cok_amacli_bicak": {
-  "wiki": "tr:Sustalı bıçak",
-  "file": "File:2014_Nóż_sprężynowy.jpg"
- },
+ "island_bag.su_filtresi": {},
+ "island_bag.cok_amacli_bicak": {},
  "island_bag.cakmaktasi": {
   "wiki": "tr:Çakmak taşı",
   "file": "File:Miorcani_flint.jpg"
@@ -1648,15 +1642,9 @@
   "wiki": "tr:Çakmak",
   "file": "File:100_Yen_lighter.JPG"
  },
- "island_bag.balik_agi": {
-  "wiki": "tr:Balık ağı",
-  "file": "File:Heraklion_old_harbour_in_Crete,_Greece_002.jpg"
- },
+ "island_bag.balik_agi": {},
  "island_bag.ip_30_m": {},
- "island_bag.branda": {
-  "wiki": "tr:Kanvas",
-  "file": "File:Sjömanssäck_-_1991.jpg"
- },
+ "island_bag.branda": {},
  "island_bag.tencere": {
   "wiki": "tr:Tencere",
   "file": "File:Cazuela.JPG"
@@ -1665,10 +1653,7 @@
   "wiki": "tr:Balta",
   "file": "File:Hachas_artesanales-vallgorguina-2013.JPG"
  },
- "island_bag.ilk_yardim_cantasi": {
-  "wiki": "tr:İlk yardım",
-  "file": "File:Checking_respiration2.jpg"
- },
+ "island_bag.ilk_yardim_cantasi": {},
  "island_bag.olta_takimi": {},
  "island_bag.uyku_tulumu": {
   "wiki": "tr:Uyku tulumu",
@@ -1680,59 +1665,29 @@
   "wiki": "tr:Pusula",
   "file": "File:Kompas_Sofia.JPG"
  },
- "island_bag.su_aritma_tableti_100_adet": {
-  "wiki": "tr:Su filtresi",
-  "file": "File:Usine_Bret_MG_1643.jpg"
- },
- "island_bag.sinyal_aynasi": {
-  "wiki": "tr:Elektrikli yan dikiz aynası",
-  "file": "File:Mirror_control.JPG"
- },
+ "island_bag.su_aritma_tableti_100_adet": {},
+ "island_bag.sinyal_aynasi": {},
  "island_bag.kurek": {
   "wiki": "tr:Kürek",
   "file": "File:Three_shovels.JPG"
  },
  "island_bag.mizrak_ucu": {},
- "island_bag.bocek_ilaci_ve_cibinlik": {
-  "wiki": "tr:Sıtmanın eradikasyonu",
-  "file": "File:Malaria-death-rates.png"
- },
- "island_bag.konserve_stoku_10_kutu": {
-  "wiki": "tr:Raf ömrü",
-  "file": "File:Expiration.jpg"
- },
- "island_bag.yagmurluk": {
-  "wiki": "tr:Yağmurluk",
-  "file": "File:David_Julian_Kirchner_(cropped).jpg"
- },
+ "island_bag.bocek_ilaci_ve_cibinlik": {},
+ "island_bag.konserve_stoku_10_kutu": {},
+ "island_bag.yagmurluk": {},
  "medieval_army.agir_zirhli_sovalye": {
   "wiki": "tr:Şövalye",
   "file": "File:Edmund_blair_leighton_accolade.jpg"
  },
- "medieval_army.atli_okcu": {
-  "wiki": "tr:Atlı okçuluk",
-  "file": "File:People_of_Tibet54.jpg"
- },
- "medieval_army.uzun_yayci": {
-  "wiki": "en:Şebinkarahisar District",
-  "file": "File:Giresun_location_Şebinkarahisar.png"
- },
+ "medieval_army.atli_okcu": {},
+ "medieval_army.uzun_yayci": {},
  "medieval_army.arbaletci": {
   "wiki": "tr:Crécy Muharebesi",
   "file": "File:Battle_of_crecy_froissart.jpg"
  },
- "medieval_army.mizrakli_piyade": {
-  "wiki": "tr:Vistül Lejyonu",
-  "file": "File:Legia_Nadwiślańska.jpg"
- },
- "medieval_army.kalkanli_piyade": {
-  "wiki": "tr:L6 Wombat",
-  "file": "File:Wombat_Recoilless_Weapon.JPG"
- },
- "medieval_army.mancinik_ekibi": {
-  "wiki": "tr:Anadolu beylikleri",
-  "file": "File:W._&_A.K._Johnston._Asia_Minor._1911_A.jpg"
- },
+ "medieval_army.mizrakli_piyade": {},
+ "medieval_army.kalkanli_piyade": {},
+ "medieval_army.mancinik_ekibi": {},
  "medieval_army.kocbasi_ekibi": {},
  "medieval_army.kusatma_kulesi": {
   "wiki": "tr:Kuşatma kulesi",
@@ -1751,10 +1706,7 @@
   "wiki": "tr:Samuray",
   "file": "File:Samurai_with_sword.jpg"
  },
- "medieval_army.muhendis": {
-  "wiki": "tr:Mühendis",
-  "file": "File:MarCO_CubeSat.jpg"
- },
+ "medieval_army.muhendis": {},
  "medieval_army.hekim": {
   "wiki": "tr:Doktor",
   "file": "File:The_Doctor_-_Joseph_Tomanek,_after_Luke_Fildes.jpg"
@@ -1770,89 +1722,209 @@
   "file": "File:Sueleymanname_Akinci-Beys.png"
  },
  "medieval_army.okcu_kulesi_muhafizi": {},
- "medieval_army.haberci_kus_ustasi": {
-  "wiki": "tr:Argonautika",
-  "file": "File:Lorenzo_Costa_001.jpg"
- },
- "medieval_army.agir_topcu_erken_barut": {
-  "wiki": "tr:Ağır silah",
-  "file": "File:155fire.jpg"
- },
+ "medieval_army.haberci_kus_ustasi": {},
+ "medieval_army.agir_topcu_erken_barut": {},
  "city_building.hastane": {
   "wiki": "tr:Hastane",
   "file": "File:BaşakşehirCityHospital_(1).jpg"
  },
- "city_building.okul": {
-  "wiki": "tr:Okul",
-  "file": "File:Bayridgehighschool1920.jpg"
- },
- "city_building.universite": {
-  "wiki": "tr:Üniversite",
-  "file": "File:Laurentius_de_Voltolina_001.jpg"
- },
- "city_building.metro_hatti": {
-  "wiki": "tr:M1 (Kocaeli Metrosu)",
-  "file": "File:Gebze-Darıca_Metro_Hattı’nda_kullanılacak_aracın_maketi.jpg"
- },
- "city_building.buyuk_park": {
-  "wiki": "tr:Hyde Park",
-  "file": "File:Rotten_Row_by_James_Valentine_1894.jpg"
- },
- "city_building.su_aritma_tesisi": {
-  "wiki": "tr:İSKİ",
-  "file": "File:Aksaray_Kanalizasyon_idaresi.jpg"
- },
+ "city_building.okul": {},
+ "city_building.universite": {},
+ "city_building.metro_hatti": {},
+ "city_building.buyuk_park": {},
+ "city_building.su_aritma_tesisi": {},
  "city_building.gunes_enerji_santrali": {
   "wiki": "tr:Güneş enerji kulesi",
   "file": "File:PS10_solar_power_tower_2.jpg"
  },
- "city_building.itfaiye_merkezi": {
-  "wiki": "tr:İtfaiye",
-  "file": "File:Itfaiye_yangın.jpg"
- },
- "city_building.teknoloji_parki": {
-  "wiki": "en:Ankara Music and Fine Arts University",
-  "file": "File:İpek_Üniversitesi_01.jpg"
- },
+ "city_building.itfaiye_merkezi": {},
+ "city_building.teknoloji_parki": {},
  "city_building.liman": {
   "wiki": "tr:Liman",
   "file": "File:Ambarlı_Limanı.JPG"
  },
- "city_building.havalimani": {
-  "wiki": "tr:Havaalanı",
-  "file": "File:Airport_infrastructure.png"
- },
- "city_building.kutuphane": {
-  "wiki": "tr:Kütüphane",
-  "file": "File:LIS_SidebarPicture.png"
- },
- "city_building.stadyum": {
-  "wiki": "en:Samsun 19 May Stadium",
-  "file": "File:Samsun_19_Mayıs_Stadyumu_(cropped).jpg"
- },
- "city_building.toplanma_alanlari_ve_siginak": {
-  "wiki": "tr:Platycnemis pennipes",
-  "file": "File:White-legged_damselfly_(Platycnemis_pennipes)_male.jpg"
- },
- "city_building.halk_pazari": {
-  "wiki": "tr:Malgaca Pazarı",
-  "file": "File:Malgaca_Pazarı.png"
- },
+ "city_building.havalimani": {},
+ "city_building.kutuphane": {},
+ "city_building.stadyum": {},
+ "city_building.toplanma_alanlari_ve_siginak": {},
+ "city_building.halk_pazari": {},
  "city_building.bisiklet_yolu_agi": {
   "wiki": "tr:Bisiklet yolu",
   "file": "File:Ciclovia_Adriatica_ad_Alba_Adriatica_(Teramo).JPG"
  },
- "city_building.geri_donusum_tesisi": {
-  "wiki": "tr:Geri dönüşüm",
-  "file": "File:Air_pollution3.jpg"
- },
- "city_building.muze": {
-  "wiki": "tr:Müze",
-  "file": "File:World_museums.png"
- },
+ "city_building.geri_donusum_tesisi": {},
+ "city_building.muze": {},
  "city_building.sanayi_bolgesi": {},
- "city_building.polis_merkezi": {
-  "wiki": "tr:Polis karakolu",
-  "file": "File:9ª_Delegacia_do_Rio.jpg"
- }
+ "city_building.polis_merkezi": {},
+ "city_building.sosyal_konut_projesi": {},
+ "city_building.veri_merkezi_ve_fiber_altyapi": {},
+ "dream_house.bahce": {},
+ "dream_house.havuz": {
+  "wiki": "tr:Havuz",
+  "file": "File:CarolusThermen04.jpg"
+ },
+ "dream_house.sinema_odasi": {},
+ "dream_house.deniz_manzarasi": {},
+ "dream_house.genis_mutfak": {
+  "wiki": "tr:Mutfak",
+  "file": "File:Keuken.jpg"
+ },
+ "dream_house.ev_ofisi": {},
+ "dream_house.spor_salonu": {},
+ "dream_house.sauna_ve_hamam": {
+  "wiki": "tr:Sauna",
+  "file": "File:Sauna_2.jpg"
+ },
+ "dream_house.somine": {
+  "wiki": "tr:Şömine",
+  "file": "File:Kominek.JPG"
+ },
+ "dream_house.cati_terasi": {},
+ "dream_house.akilli_ev_sistemi": {},
+ "dream_house.gunes_panelleri": {
+  "wiki": "tr:Güneş paneli",
+  "file": "File:Photovoltaik_Dachanlage_Hannover_-_Schwarze_Heide_-_1_MW.jpg"
+ },
+ "dream_house.giyinme_odasi": {},
+ "dream_house.oyun_odasi": {},
+ "dream_house.kutuphane": {},
+ "dream_house.kis_bahcesi": {},
+ "dream_house.misafir_dairesi": {},
+ "dream_house.garaj_ve_atolye": {},
+ "dream_house.sebze_bahcesi": {
+  "wiki": "tr:Sebze bahçesi",
+  "file": "File:Jardin_potager_001.JPG"
+ },
+ "dream_house.jakuzi": {},
+ "dream_house.asansor": {
+  "wiki": "tr:Asansör",
+  "file": "File:Interior_of_a_vintage_Montgomery_elevator_with_a_modified_controller.jpg"
+ },
+ "dream_house.orman_manzarasi": {
+  "wiki": "tr:Sonbahar",
+  "file": "File:Sonbaharyapraklari.jpg"
+ },
+ "game_room.playstation_5": {},
+ "game_room.nintendo_switch": {},
+ "game_room.xbox_series_x": {},
+ "game_room.oyun_bilgisayari": {},
+ "game_room.vr_gozlugu": {},
+ "game_room.bilardo_masasi": {
+  "wiki": "tr:Üç bant bilardo",
+  "file": "File:Carom_table_small.jpg"
+ },
+ "game_room.langirt": {},
+ "game_room.masa_tenisi": {},
+ "game_room.dart_tahtasi": {
+  "wiki": "tr:Dart",
+  "file": "File:Darts_in_a_dartboard.jpg"
+ },
+ "game_room.kutu_oyunu_koleksiyonu": {},
+ "game_room.retro_arcade_makinesi": {},
+ "game_room.projeksiyon_ve_dev_perde": {},
+ "game_room.puf_ve_oyun_koltuklari": {},
+ "game_room.ses_sistemi": {},
+ "game_room.karaoke_seti": {},
+ "game_room.atari_direksiyonu_ve_koltuk": {},
+ "game_room.mini_buzdolabi_ve_atistirmalik_kosesi": {},
+ "game_room.satranc_takimi": {
+  "wiki": "tr:Satranç takımı",
+  "file": "File:Chess_board_with_chess_set_in_opening_position_2012_PD_04.jpg"
+ },
+ "game_room.air_hockey_masasi": {},
+ "game_room.dans_platformu": {},
+ "game_room.neon_isiklandirma": {},
+ "game_room.kart_oyunlari_masasi": {},
+ "tech_basket.akilli_telefon": {},
+ "tech_basket.dizustu_bilgisayar": {},
+ "tech_basket.tablet": {},
+ "tech_basket.akilli_saat": {
+  "wiki": "tr:Akıllı saat",
+  "file": "File:Smartwatch-828786.jpg"
+ },
+ "tech_basket.gurultu_engelleyici_kulaklik": {},
+ "tech_basket.robot_supurge": {},
+ "tech_basket.kahve_makinesi": {},
+ "tech_basket.hava_fritozu": {},
+ "tech_basket.e_kitap_okuyucu": {},
+ "tech_basket.oyun_konsolu": {},
+ "tech_basket.akilli_televizyon": {},
+ "tech_basket.tasinabilir_sarj_cihazi": {},
+ "tech_basket.akilli_hoparlor": {},
+ "tech_basket.elektrikli_scooter": {
+  "wiki": "tr:Scooter paylaşım sistemi",
+  "file": "File:Columbus_electric_scooters.jpg"
+ },
+ "tech_basket.drone": {
+  "wiki": "tr:İnsansız hava aracı",
+  "file": "File:Autumn_Drone_(cropped).jpg"
+ },
+ "tech_basket.aksiyon_kamerasi": {},
+ "tech_basket.aynasiz_fotograf_makinesi": {},
+ "tech_basket.akilli_ev_guvenlik_kamerasi": {},
+ "tech_basket.bulasik_makinesi": {},
+ "tech_basket.3d_yazici": {
+  "wiki": "tr:Üç boyutlu baskı",
+  "file": "File:RepRap_v2_Mendel.jpg"
+ },
+ "tech_basket.mekanik_klavye": {
+  "wiki": "tr:Mekanik klavye",
+  "file": "File:Mekanikklavyevebilekdestegi.jpg"
+ },
+ "tech_basket.akilli_tarti": {},
+ "holiday_plan.her_sey_dahil_otel": {},
+ "holiday_plan.bungalov_ve_doga": {
+  "wiki": "tr:Gökçetepe Tabiat Parkı",
+  "file": "File:Gökçetepe_Tabiat_Parkı.jpg"
+ },
+ "holiday_plan.tekne_turu": {},
+ "holiday_plan.dalis": {},
+ "holiday_plan.yamac_parasutu": {
+  "wiki": "tr:Yamaç paraşütü",
+  "file": "File:Parapentistes_sur_le_puy_de_dome.jpg"
+ },
+ "holiday_plan.spa_ve_masaj": {},
+ "holiday_plan.rafting": {
+  "wiki": "tr:Rafting",
+  "file": "File:Fun_Rafting_Elo_River_Magelang.jpg"
+ },
+ "holiday_plan.muze_ve_antik_kent_gezisi": {
+  "wiki": "tr:Karatepe (antik kent)",
+  "file": "File:KaratepeNord5.jpg"
+ },
+ "holiday_plan.yerel_yemek_turu": {},
+ "holiday_plan.kamp_atesi_gecesi": {},
+ "holiday_plan.plaj_gunu": {
+  "wiki": "tr:Plaj",
+  "file": "File:Beach_at_Fort_Lauderdale.jpg"
+ },
+ "holiday_plan.safari_turu": {
+  "wiki": "tr:Afrika'nın beş büyükleri",
+  "file": "File:Big_five_gam.jpg"
+ },
+ "holiday_plan.kayak": {
+  "wiki": "tr:Kayak",
+  "file": "File:SkiCollection.jpg"
+ },
+ "holiday_plan.konser_veya_festival": {},
+ "holiday_plan.gun_batimi_yemegi": {},
+ "holiday_plan.bisiklet_turu": {
+  "wiki": "tr:Bisiklet turu",
+  "file": "File:027_Cycling_Torres_del_Paine.jpg"
+ },
+ "holiday_plan.sicak_hava_balonu": {
+  "wiki": "tr:Balon (hava taşıtı)",
+  "file": "File:Hotair_balloons_amk.jpg"
+ },
+ "holiday_plan.yoga_kampi": {},
+ "holiday_plan.fotograf_turu": {},
+ "holiday_plan.termal_kaplica": {
+  "wiki": "tr:Kaplıca",
+  "file": "File:Pamukkale_30.jpg"
+ },
+ "holiday_plan.doga_yuruyusu": {
+  "wiki": "tr:Doğa yürüyüşü",
+  "file": "File:Hiking_to_the_Ice_Lakes._San_Juan_National_Forest,_Colorado.jpg"
+ },
+ "holiday_plan.lunapark_veya_tema_parki": {}
 }
