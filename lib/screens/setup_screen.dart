@@ -381,14 +381,14 @@ class _SetupScreenState extends State<SetupScreen> {
                 _LinkText(icon: Icons.help_outline_rounded, text: 'Nasıl oynanır?', onTap: _rules),
               ]),
               const SizedBox(height: 10),
-              Center(
-                child: _LinkText(
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                _LinkText(
                   icon: Icons.emoji_events_rounded,
                   text: 'Tekli modlar: 1\'den 10\'a · O mu bu mu',
                   onTap: () => Navigator.of(context)
                       .push(MaterialPageRoute<void>(builder: (_) => SoloModesScreen(catalog: widget.catalog))),
                 ),
-              ),
+              ]),
                       ],
                     ),
                   ),
