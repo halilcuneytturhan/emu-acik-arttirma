@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/sprites.dart';
 
 import '../app/fonts.dart';
 import '../app/theme.dart';
@@ -121,8 +122,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                         if (prize.character != null)
                           CharacterAvatar(characterById(prize.character!)!, size: 52)
                         else
-                          Icon(prize.tokens > 0 ? Icons.bolt_rounded : Icons.diamond_rounded,
-                              color: prize.tokens > 0 ? EmuColors.gold : const Color(0xFF7FD8FF), size: 44),
+                          Sprite(prize.tokens > 0 ? 'bolt' : 'gem', size: 48, cells: 16),
                         const SizedBox(height: 6),
                         Text(
                           prize.character != null ? 'Yeni karakter: ${characterById(prize.character!)!.name}!' : 'Kazandın: ${prize.label}',

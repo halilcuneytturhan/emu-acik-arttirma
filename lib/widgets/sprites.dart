@@ -347,10 +347,23 @@ List<_Layer> _layers(String kind) {
       return [
         _Layer(
             (x, y) => _poly(x, y, const [
-                  Offset(.18, -.92), Offset(-.48, .12), Offset(-.04, .12), Offset(-.2, .92), Offset(.5, -.18), Offset(.06, -.18),
+                  Offset(.3, -.95), Offset(-.66, .16), Offset(-.08, .16), Offset(-.3, .95), Offset(.68, -.22), Offset(.1, -.22),
                 ]),
             rampGold,
             pillow: .2),
+      ];
+    case 'gem':
+      return [
+        _Layer(
+            (x, y) => _poly(x, y, const [
+                  Offset(-.42, -.62), Offset(.42, -.62), Offset(.86, -.16), Offset(0, .86), Offset(-.86, -.16),
+                ]),
+            rampBlue,
+            pillow: .3),
+        _Layer(
+            (x, y) => _poly(x, y, const [Offset(-.3, -.5), Offset(.3, -.5), Offset(.5, -.2), Offset(-.5, -.2)]),
+            rampWhite,
+            pillow: .1),
       ];
     case 'ghost':
       return [

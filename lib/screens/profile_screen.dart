@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/sprites.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
@@ -29,7 +30,7 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  const Icon(Icons.bolt_rounded, color: EmuColors.gold, size: 30),
+                  const Sprite('bolt', size: 30, cells: 16),
                   const SizedBox(width: 6),
                   Text(w.pro ? 'Sınırsız jeton' : '${w.tokens} jeton',
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
@@ -41,6 +42,7 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                 _SheetRow(
                   icon: Icons.diamond_rounded,
                   iconColor: const Color(0xFF7FD8FF),
+                  sprite: 'gem',
                   title: '${Wallet.gemsPerToken} elmas → 1 jeton',
                   subtitle: 'Elmasın: ${w.gems}',
                   action: 'Al',
@@ -73,6 +75,7 @@ class _SheetRow extends StatelessWidget {
   const _SheetRow({
     required this.icon,
     required this.iconColor,
+    this.sprite,
     required this.title,
     required this.subtitle,
     required this.action,
@@ -80,6 +83,7 @@ class _SheetRow extends StatelessWidget {
   });
   final IconData icon;
   final Color iconColor;
+  final String? sprite;
   final String title, subtitle, action;
   final VoidCallback? onTap;
 
@@ -90,7 +94,7 @@ class _SheetRow extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
           child: Row(children: [
-            Icon(icon, color: iconColor, size: 30),
+            sprite != null ? Sprite(sprite!, size: 30, cells: 16) : Icon(icon, color: iconColor, size: 30),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -153,9 +157,9 @@ class ProfileScreen extends StatelessWidget {
                       Text('${me.name} · ${me.pack.name} seti', style: const TextStyle(color: EmuColors.bordoSheen, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 10),
                       Wrap(spacing: 8, runSpacing: 6, children: [
-                        _Chip(icon: Icons.bolt_rounded, color: EmuColors.gold, text: w.pro ? '∞' : '${w.tokens}'),
-                        _Chip(icon: Icons.diamond_rounded, color: const Color(0xFF7FD8FF), text: '${w.gems}'),
-                        if (w.pro) const _Chip(icon: Icons.workspace_premium_rounded, color: EmuColors.gold, text: 'PRO'),
+                        _Chip(sprite: 'bolt', text: w.pro ? '∞' : '${w.tokens}'),
+                        _Chip(sprite: 'gem', text: '${w.gems}'),
+                        if (w.pro) const _Chip(sprite: 'crown', text: 'PRO'),
                       ]),
                     ]),
                   ),
@@ -200,9 +204,8 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.color, required this.text});
-  final IconData icon;
-  final Color color;
+  const _Chip({required this.sprite, required this.text});
+  final String sprite;
   final String text;
 
   @override
@@ -210,7 +213,7 @@ class _Chip extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(6, 3, 10, 3),
         decoration: BoxDecoration(color: const Color(0x44000000), borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: color, size: 18),
+          Sprite(sprite, size: 18, cells: 16, shadow: false),
           const SizedBox(width: 3),
           Text(text, style: const TextStyle(fontWeight: FontWeight.w900)),
         ]),
@@ -314,7 +317,7 @@ class _PackSection extends StatelessWidget {
             _snack(context, 'Yeterli elmasın yok (${w.gems}/${pack.price}). Günlük çarktan elmas kazanabilirsin.');
           }
         },
-        icon: const Icon(Icons.diamond_rounded, size: 16),
+        icon: const Sprite('gem', size: 18, cells: 16, shadow: false),
         label: Text('${pack.price} · Seti al'),
       );
     }

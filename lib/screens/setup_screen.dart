@@ -981,7 +981,7 @@ class _TopBar extends StatelessWidget {
   });
   final VoidCallback onProfile, onTokens, onGems, onWheel, onSettings;
 
-  Widget _counter(IconData icon, Color color, String text, VoidCallback onTap) => Expanded(
+  Widget _counter(String sprite, String text, VoidCallback onTap) => Expanded(
         child: GestureDetector(
           onTap: onTap,
           child: Container(
@@ -993,7 +993,7 @@ class _TopBar extends StatelessWidget {
               border: Border.all(color: const Color(0x22FFFFFF)),
             ),
             child: Row(children: [
-              Icon(icon, color: color, size: 28),
+              Padding(padding: const EdgeInsets.only(left: 3), child: Sprite(sprite, size: 26, cells: 16)),
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -1030,9 +1030,9 @@ class _TopBar extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 8),
-      _counter(Icons.bolt_rounded, EmuColors.gold, w.pro ? '∞' : '${w.tokens}/${Wallet.dailyTokens}', onTokens),
+      _counter('bolt', w.pro ? '∞' : '${w.tokens}/${Wallet.dailyTokens}', onTokens),
       const SizedBox(width: 6),
-      _counter(Icons.diamond_rounded, const Color(0xFF7FD8FF), '${w.gems}', onGems),
+      _counter('gem', '${w.gems}', onGems),
       const SizedBox(width: 8),
       Tooltip(
         message: 'Günlük çark',
