@@ -82,7 +82,11 @@ class ArenaView extends StatelessWidget {
     this.highlightLast = false,
     this.lineup,
     this.onSwap,
+    this.formation = Formation.diamond,
   });
+
+  /// Futbol kadrosunda halısaha dizilişi.
+  final Formation formation;
 
   final Category category;
   final List<Item> items;
@@ -98,8 +102,12 @@ class ArenaView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spec = arenaFor(category.arena);
-    final labels = lineupLabels(category) ?? spec.slotLabels;
-    final order = lineup ?? resolveLineup(category, items);
+    final labels = lineupLabels(category, formation) ?? spec.slotLabels;
+    final order = lineup ?? resolveLineup(category, items, null, formation);
+    final positional = isPositional(category);
+    final slots = positional
+        ? [for (final (x, y) in formation.positions) Offset(0.12 + 0.76 * x, 0.15 + 0.72 * y)]
+        : spec.slots;
     final placed = slotItems(items, order);
     final fresh = highlightLast && items.isNotEmpty ? items.last : null;
     return LayoutBuilder(builder: (context, c) {
@@ -141,8 +149,8 @@ class ArenaView extends StatelessWidget {
             ),
             for (var i = 0; i < 5; i++)
               Positioned(
-                left: (spec.slots[i].dx * w - slotW / 2).clamp(4.0, w - slotW - 4),
-                top: (spec.slots[i].dy * h - slotH / 2).clamp(6.0, h - slotH - 4),
+                left: (slots[i].dx * w - slotW / 2).clamp(4.0, w - slotW - 4),
+                top: (slots[i].dy * h - slotH / 2).clamp(6.0, h - slotH - 4),
                 width: slotW,
                 child: _dragSlot(
                   i,
@@ -152,7 +160,7 @@ class ArenaView extends StatelessWidget {
                     color: color,
                     token: token,
                     fresh: fresh != null && placed[i] == fresh,
-                    fit: placed[i] == null ? null : slotFit(category, placed[i]!, i),
+                    fit: placed[i] == null ? null : slotFit(category, placed[i]!, i, formation),
                   ),
                   placed[i] != null,
                   slotW,

@@ -266,7 +266,7 @@ class OnlineSession extends AuctionSession {
   List<int> lineup(int seat) {
     final mine = seat == mySeat && _myLineup != null && !finished;
     final raw = mine ? _myLineup : (_players[seat]['lineup'] as List?)?.cast<int>();
-    return resolveLineup(category, picks(seat), raw);
+    return resolveLineup(category, picks(seat), raw, formation(seat));
   }
 
   @override
@@ -413,7 +413,7 @@ class OnlineSession extends AuctionSession {
     // Maç bitince herkes sunucudaki dizilişlerle aynı sonucu hesaplar.
     _myLineup = null;
     _verdict = const LocalEvaluator()
-        .evaluate(category, [for (var i = 0; i < seats.length; i++) picks(i)], lineups: allLineups);
+        .evaluate(category, [for (var i = 0; i < seats.length; i++) picks(i)], lineups: allLineups, formations: allFormations);
     _judgeState = JudgeState.done;
     notifyListeners();
   }

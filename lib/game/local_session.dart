@@ -63,6 +63,7 @@ class LocalSession extends AuctionSession {
   bool _busy = false;
   Timer? _holdTimer;
   final Map<int, List<int>> _lineups = {};
+  final Map<int, String> _formations = {};
 
   JudgeState _judgeState = JudgeState.idle;
   Verdict? _verdict;
@@ -122,6 +123,7 @@ class LocalSession extends AuctionSession {
       );
       final lu = j['lineups'] as Map<String, dynamic>?;
       lu?.forEach((k, v) => s._lineups[int.parse(k)] = (v as List).cast<int>());
+      (j['formations'] as Map<String, dynamic>?)?.forEach((k, v) => s._formations[int.parse(k)] = v as String);
       if (j['verdict'] != null) {
         s._verdict = Verdict.fromJson(j['verdict'] as Map<String, dynamic>);
         s._judgeState = JudgeState.done;
@@ -147,6 +149,7 @@ class LocalSession extends AuctionSession {
           'seed': seed,
           'verdict': _verdict?.toJson(),
           'lineups': {for (final e in _lineups.entries) '${e.key}': e.value},
+          'formations': {for (final e in _formations.entries) '${e.key}': e.value},
         }));
   }
 
@@ -317,7 +320,23 @@ class LocalSession extends AuctionSession {
   // ---- kadro dizilişi ----
 
   @override
-  List<int> lineup(int seat) => resolveLineup(_category, picks(seat), _lineups[seat]);
+  List<int> lineup(int seat) => resolveLineup(_category, picks(seat), _lineups[seat], formation(seat));
+
+  @override
+  Formation formation(int seat) => Formation.byId(_formations[seat]);
+
+  @override
+  bool canSetFormation(int seat) => canArrange(seat);
+
+  /// Diziliş değişince oyuncular yeni mevkilere en uygun şekilde yeniden yerleşir.
+  @override
+  Future<void> setFormation(int seat, Formation f) async {
+    if (!canSetFormation(seat)) return;
+    _formations[seat] = f.id;
+    _lineups.remove(seat);
+    _save();
+    notifyListeners();
+  }
 
   @override
   bool canArrange(int seat) => !finished && _isHuman(seat);
@@ -379,7 +398,7 @@ class LocalSession extends AuctionSession {
   @override
   void useLocalEvaluation() {
     _verdict = const LocalEvaluator().evaluate(
-        _category, [for (var i = 0; i < players.length; i++) picks(i)], lineups: allLineups);
+        _category, [for (var i = 0; i < players.length; i++) picks(i)], lineups: allLineups, formations: allFormations);
     _judgeState = JudgeState.done;
     _save();
     notifyListeners();

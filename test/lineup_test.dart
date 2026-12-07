@@ -34,4 +34,15 @@ void main() {
     expect(v.winners, [0]);
     expect(v.teams[1].total, lessThan(v.teams[0].total));
   });
+
+  test('diziliş: iki stoperli kadroda 2-1-1 daha iyi kimya ve uyum verir', () {
+    final cbs = cat.items.where((i) => i.role == 'CB').take(2).toList();
+    final picks = [fw, ...cbs, gk];
+    double chemOf(Formation f) => chemistry(cat, picks, resolveLineup(cat, picks, null, f), f);
+    double fitOf(Formation f) => lineupFit(cat, picks, resolveLineup(cat, picks, null, f), f);
+    final solid = resolveLineup(cat, picks, null, Formation.solid);
+    expect({solid[2], solid[3]}, {1, 2}, reason: 'Stoperler stoper yuvalarına');
+    expect(fitOf(Formation.solid), greaterThan(fitOf(Formation.diamond)));
+    expect(chemOf(Formation.solid), greaterThanOrEqualTo(chemOf(Formation.diamond)));
+  });
 }

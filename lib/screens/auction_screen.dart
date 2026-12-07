@@ -564,6 +564,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     items: s.picks(seat),
                     color: _accent(seat),
                     lineup: s.lineup(seat),
+                    formation: s.formation(seat),
                     onSwap: can ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b)) : null,
                   ),
                 ),
@@ -793,7 +794,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         final n = s.seats.length;
         final area = Size(c.maxWidth, c.maxHeight);
         final rects = regionRects(area, n);
-        final pool = (min(area.width, area.height) * 0.4).clamp(116.0, 172.0);
+        final positional = isPositional(s.category);
+        // Futbolda sahalar ortada kalsın diye havuz biraz daha küçük.
+        final pool = positional
+            ? (min(area.width, area.height) * 0.3).clamp(96.0, 132.0)
+            : (min(area.width, area.height) * 0.4).clamp(116.0, 172.0);
         final r = pool / 2;
         final center = n == 2
             ? Offset(area.width / 2, area.height / 2)
@@ -902,15 +907,79 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final c = s.category;
     final picks = s.picks(seat);
     final lineup = s.lineup(seat);
+    final f = s.formation(seat);
     final items = slotItems(picks, lineup);
+    final mine = s.seats[seat].isMe || widget.isLocal;
     return PitchInfo(
-      fits: [for (var k = 0; k < kSlots; k++) items[k] == null ? null : slotFit(c, items[k]!, k)],
-      links: linkStrengths(c, picks, lineup),
+      fits: [for (var k = 0; k < kSlots; k++) items[k] == null ? null : slotFit(c, items[k]!, k, f)],
+      links: linkStrengths(c, picks, lineup, f),
       power: teamPower(c, picks),
-      chem: chemistry(c, picks, lineup),
+      chem: chemistry(c, picks, lineup, f),
+      positions: f.positions,
+      short: f.short,
+      pairs: f.links,
+      formation: f.id,
+      onFormation: s.canSetFormation(seat) && mine ? () => _pickFormation(seat) : null,
       onSwap: s.canArrange(seat) && (s.seats[seat].isMe || widget.isLocal)
           ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b))
           : null,
+    );
+  }
+
+  /// Diziliş seçimi: üç halısaha dizilişi, mini önizleme ve anlık kimya.
+  void _pickFormation(int seat) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Board.panel,
+      showDragHandle: true,
+      builder: (ctx) => ListenableBuilder(
+        listenable: s,
+        builder: (_, _) {
+          final cur = s.formation(seat);
+          final picks = s.picks(seat);
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('DİZİLİŞ',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.gold)),
+              const SizedBox(height: 4),
+              const Text('Oyuncular yeni mevkilere en uygun şekilde yerleşir.',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Board.mute)),
+              const SizedBox(height: 14),
+              Row(children: [
+                for (final f in Formation.all)
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => s.setFormation(seat, f),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+                        decoration: BoxDecoration(
+                          color: f.id == cur.id ? const Color(0x2EE6B53A) : const Color(0x12FFFFFF),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: f.id == cur.id ? Board.gold : const Color(0x22FFFFFF), width: 1.5),
+                        ),
+                        child: Column(children: [
+                          SizedBox(height: 92, child: CustomPaint(painter: _FormationPreview(f), size: Size.infinite)),
+                          const SizedBox(height: 8),
+                          Text(f.id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                          Text(f.name, style: const TextStyle(fontSize: 11.5, color: Board.mute, fontWeight: FontWeight.w700)),
+                          if (picks.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                                'Kimya ${chemistry(s.category, picks, resolveLineup(s.category, picks, null, f), f).toStringAsFixed(1)}',
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Board.goldLight)),
+                          ],
+                        ]),
+                      ),
+                    ),
+                  ),
+              ]),
+            ]),
+          );
+        },
+      ),
     );
   }
 
@@ -1361,4 +1430,34 @@ class _ReactionBubble extends StatelessWidget {
           child: Text(emoji, style: const TextStyle(fontSize: 24)),
         ),
       );
+}
+
+
+/// Diziliş önizlemesi: küçük saha ve yuva noktaları.
+class _FormationPreview extends CustomPainter {
+  _FormationPreview(this.f);
+  final Formation f;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(8)), Paint()..color = const Color(0xFF1E4A2C));
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x40FFFFFF);
+    canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2), line);
+    canvas.drawCircle(r.center, size.shortestSide * 0.16, line);
+    const m = 12.0;
+    Offset at(int i) => Offset(m + (size.width - 2 * m) * f.positions[i].$1, m + (size.height - 2 * m) * f.positions[i].$2);
+    for (final (a, b) in f.links) {
+      canvas.drawLine(at(a), at(b), Paint()..color = const Color(0x664ADE80)..strokeWidth = 1.5);
+    }
+    for (var i = 0; i < 5; i++) {
+      canvas.drawCircle(at(i), 5.5, Paint()..color = Colors.white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FormationPreview o) => o.f.id != f.id;
 }

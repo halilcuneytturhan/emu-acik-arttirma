@@ -1433,7 +1433,27 @@ class _SavannaPainter extends CustomPainter {
 
 /// Mini saha için hesaplanmış kadro bilgisi.
 class PitchInfo {
-  const PitchInfo({required this.fits, required this.links, required this.power, required this.chem, this.onSwap});
+  const PitchInfo({
+    required this.fits,
+    required this.links,
+    required this.power,
+    required this.chem,
+    required this.positions,
+    required this.short,
+    required this.pairs,
+    required this.formation,
+    this.onSwap,
+    this.onFormation,
+  });
+
+  /// Dizilişin yuva yerleri (0..1), kısaltmaları, bağ çiftleri ve adı ("1-2-1").
+  final List<(double, double)> positions;
+  final List<String> short;
+  final List<(int, int)> pairs;
+  final String formation;
+
+  /// Dizilişe dokununca (yalnızca kendi kadron) seçim penceresi.
+  final VoidCallback? onFormation;
 
   /// Yuva başına mevki uyumu (boşsa null).
   final List<double?> fits;
@@ -1447,8 +1467,6 @@ class PitchInfo {
   final void Function(int a, int b)? onSwap;
 }
 
-const _pitchLinks = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (1, 2)];
-const _posShort = ['FV', 'SL', 'SĞ', 'DF', 'KL'];
 
 Color _fitColor(double v) =>
     v >= 0.85 ? const Color(0xFF4ADE80) : (v >= 0.6 ? const Color(0xFFFACC15) : const Color(0xFFF87171));
@@ -1472,6 +1490,23 @@ class _PitchStats extends StatelessWidget {
       fit: BoxFit.scaleDown,
       alignment: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
+        GestureDetector(
+          onTap: info.onFormation,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: const Color(0x33000000),
+              borderRadius: BorderRadius.circular(6),
+              border: info.onFormation == null ? null : Border.all(color: const Color(0x66FFFFFF)),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(info.formation,
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6, color: Colors.white)),
+              if (info.onFormation != null) const Icon(Icons.expand_more_rounded, size: 13, color: Colors.white),
+            ]),
+          ),
+        ),
+        const SizedBox(width: 6),
         chip('GÜÇ', '${info.power}', Colors.white),
         const SizedBox(width: 6),
         chip('KİMYA', info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
@@ -1502,8 +1537,6 @@ class _MiniPitch extends StatelessWidget {
   final Offset? poolCenter;
   final double poolRadius;
 
-  static const _pos = [Offset(.5, 0), Offset(.16, .34), Offset(.84, .34), Offset(.5, .67), Offset(.5, 1)];
-
   @override
   Widget build(BuildContext context) {
     final w = size.width, h = size.height;
@@ -1512,9 +1545,10 @@ class _MiniPitch extends StatelessWidget {
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
-    for (final p in _pos) {
-      var x = b / 2 + (w - b) * (outerLeft ? p.dx * 0.86 : 0.14 + p.dx * 0.86);
-      final y = b / 2 + (h - b - label) * p.dy;
+    for (final (px, py) in info.positions) {
+      // Saha kartın tam ortasında; yalnızca daireye değen yuva dışa kaçar.
+      var x = b / 2 + (w - b) * px;
+      final y = b / 2 + (h - b - label) * py;
       final pc = poolCenter;
       if (pc != null) {
         for (var k = 0; k < 40 && (Offset(x, y + label / 2) - pc).distance < poolRadius + b * 0.75; k++) {
@@ -1524,6 +1558,17 @@ class _MiniPitch extends StatelessWidget {
       }
       centers.add(Offset(x, y));
     }
+    // Ad genişliği: aynı hizadaki komşu yuvaya taşmaz.
+    double nameW(int i) {
+      var wv = b * 2.4;
+      for (var j = 0; j < centers.length; j++) {
+        if (j != i && (centers[j].dy - centers[i].dy).abs() < b) {
+          wv = min(wv, (centers[j].dx - centers[i].dx).abs() - 4);
+        }
+      }
+      return max(wv, b);
+    }
+
     Widget box(int i) {
       final it = items[i];
       final fit = info.fits[i];
@@ -1541,8 +1586,8 @@ class _MiniPitch extends StatelessWidget {
             : CustomPaint(
                 painter: DashedSlotPainter(color: Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.4)),
                 child: Center(
-                  child: Text(_posShort[i],
-                      style: TextStyle(fontSize: b * 0.3, fontWeight: FontWeight.w900, color: const Color(0x66FFFFFF))),
+                  child: Text(info.short[i],
+                      style: TextStyle(fontSize: b * (info.short[i].length > 2 ? 0.24 : 0.3), fontWeight: FontWeight.w900, color: const Color(0x66FFFFFF))),
                 ),
               ),
       );
@@ -1572,15 +1617,16 @@ class _MiniPitch extends StatelessWidget {
           painter: _MiniPitchPainter(
             centers: centers,
             links: info.links,
+            pairs: info.pairs,
             line: Color.lerp(accent, Colors.white, 0.6)!.withValues(alpha: 0.14),
           ),
         ),
       ),
       for (var i = 0; i < 5; i++)
         Positioned(
-          left: centers[i].dx - b * 1.2,
+          left: centers[i].dx - nameW(i) / 2,
           top: centers[i].dy - b / 2,
-          width: b * 2.4,
+          width: nameW(i),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             box(i),
             const SizedBox(height: 2),
@@ -1607,9 +1653,10 @@ class _MiniPitch extends StatelessWidget {
 }
 
 class _MiniPitchPainter extends CustomPainter {
-  _MiniPitchPainter({required this.centers, required this.links, required this.line});
+  _MiniPitchPainter({required this.centers, required this.links, required this.pairs, required this.line});
   final List<Offset> centers;
   final List<double?> links;
+  final List<(int, int)> pairs;
   final Color line;
 
   @override
@@ -1627,8 +1674,8 @@ class _MiniPitchPainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, 2, bw, bh), lp);
     canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, size.height - 2 - bh, bw, bh), lp);
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
-    for (var k = 0; k < _pitchLinks.length && k < links.length; k++) {
-      final (a, b) = _pitchLinks[k];
+    for (var k = 0; k < pairs.length && k < links.length; k++) {
+      final (a, b) = pairs[k];
       final v = links[k];
       canvas.drawLine(
           centers[a],

@@ -182,7 +182,8 @@ class _ResultScreenState extends State<ResultScreen> {
                     category: s.category,
                     items: s.picks(_view),
                     color: seatColor(seats[_view]),
-                    lineup: s.lineup(_view)),
+                    lineup: s.lineup(_view),
+                    formation: s.formation(_view)),
               ),
               if (v != null) ...[
                 const SizedBox(height: 10),
@@ -405,7 +406,7 @@ class _ResultScreenState extends State<ResultScreen> {
   /// Seçili oyuncunun performans kartı: her ölçüt bir satır (ad, çubuk, puan).
   Widget _teamNotes(TeamScore t) {
     final color = seatColor(s.seats[t.team]);
-    final fit = lineupFit(s.category, s.picks(t.team), s.lineup(t.team));
+    final fit = lineupFit(s.category, s.picks(t.team), s.lineup(t.team), s.formation(t.team));
     final positional = isPositional(s.category);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),

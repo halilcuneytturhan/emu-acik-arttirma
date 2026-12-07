@@ -140,13 +140,14 @@ class LocalEvaluator {
 
   /// [lineups]: oyuncuların kadro dizilişi ([resolveLineup]). Futbol
   /// kadrolarında mevkisi dışında oynayan oyuncu puanı düşürür.
-  Verdict evaluate(Category c, List<List<Item>> teams, {List<List<int>>? lineups}) {
+  Verdict evaluate(Category c, List<List<Item>> teams, {List<List<int>>? lineups, List<Formation>? formations}) {
     final scores = <TeamScore>[];
     for (var t = 0; t < teams.length; t++) {
       final team = teams[t];
-      final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team);
-      final fit = lineupFit(c, team, lineup);
-      final chem = chemistry(c, team, lineup);
+      final f = formations != null && t < formations.length ? formations[t] : Formation.diamond;
+      final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team, null, f);
+      final fit = lineupFit(c, team, lineup, f);
+      final chem = chemistry(c, team, lineup, f);
       final m = <String, double>{};
       for (final cr in c.criteria) {
         if (cr.computed) {

@@ -90,7 +90,13 @@ abstract class AuctionSession extends ChangeNotifier {
   // ---- kadro dizilişi ----
 
   /// Oyuncunun dizilişi: yuva → seçim sırası (-1 boş). Bkz. [resolveLineup].
-  List<int> lineup(int seat) => resolveLineup(category, picks(seat));
+  List<int> lineup(int seat) => resolveLineup(category, picks(seat), null, formation(seat));
+
+  /// Oyuncunun halısaha dizilişi (futbol kadrolarında).
+  Formation formation(int seat) => Formation.diamond;
+  bool canSetFormation(int seat) => false;
+  Future<void> setFormation(int seat, Formation f) async {}
+  List<Formation> get allFormations => [for (var i = 0; i < seats.length; i++) formation(i)];
 
   /// Bu cihaz [seat] oyuncusunun dizilişini değiştirebilir mi?
   bool canArrange(int seat) => false;
