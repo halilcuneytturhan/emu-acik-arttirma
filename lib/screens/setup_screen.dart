@@ -859,11 +859,12 @@ class _BottomBar extends StatelessWidget {
                   )
                 : Icon(icon, color: const Color(0x99F2F0F7), size: 26),
             const SizedBox(height: 4),
-            Text(label,
+            FittedBox(child: Text(label,
+                maxLines: 1,
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-                    color: active ? Colors.white : const Color(0x99F2F0F7))),
+                    color: active ? Colors.white : const Color(0x99F2F0F7)))),
           ]),
         ),
       );
