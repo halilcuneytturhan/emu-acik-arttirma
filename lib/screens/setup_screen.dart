@@ -910,13 +910,13 @@ class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onProfile});
   final VoidCallback onStats, onRules, onCategories, onProfile;
 
-  Widget _item(IconData icon, String tip, VoidCallback onTap) => Expanded(
+  Widget _item(String sprite, String tip, VoidCallback onTap) => Expanded(
         child: Tooltip(
           message: tip,
           child: InkResponse(
             onTap: onTap,
             radius: 30,
-            child: SizedBox(height: 64, child: Icon(icon, color: Colors.white, size: 30)),
+            child: SizedBox(height: 64, child: Center(child: Sprite(sprite, size: 30, cells: 16))),
           ),
         ),
       );
@@ -939,8 +939,8 @@ class _BottomBar extends StatelessWidget {
               border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
             ),
             child: Row(children: [
-              _item(Icons.bar_chart_rounded, 'İstatistik', onStats),
-              _item(Icons.menu_book_rounded, 'Kurallar', onRules),
+              _item('chart', 'İstatistik', onStats),
+              _item('book', 'Kurallar', onRules),
               // Etkin sekme (bu ekran): EmuFit'teki gibi açık renkli yuvarlak hap.
               Expanded(
                 flex: 2,
@@ -955,12 +955,12 @@ class _BottomBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(32),
                       border: Border.all(color: const Color(0x33FFFFFF)),
                     ),
-                    child: const Icon(Icons.home_rounded, color: Colors.white, size: 34),
+                    child: const Center(child: Sprite('house', size: 40, cells: 16)),
                   ),
                 ),
               ),
-              _item(Icons.grid_view_rounded, 'Kategoriler', onCategories),
-              _item(Icons.person_rounded, 'Profil', onProfile),
+              _item('grid', 'Kategoriler', onCategories),
+              _item('person', 'Profil', onProfile),
             ]),
           ),
         ),

@@ -352,6 +352,38 @@ List<_Layer> _layers(String kind) {
             rampGold,
             pillow: .2),
       ];
+    case 'chart':
+      return [
+        _Layer((x, y) => _box(x, y, -.56, .3, .25, .58, .06), rampRed, pillow: .25),
+        _Layer((x, y) => _box(x, y, 0, .02, .25, .88, .06), rampGold, pillow: .25),
+        _Layer((x, y) => _box(x, y, .56, .4, .25, .48, .06), rampGreen, pillow: .25),
+      ];
+    case 'book':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, -.42, 0, .4, .62, .06), _box(x, y, .42, 0, .4, .62, .06)), rampRed, pillow: .25),
+        _Layer((x, y) => _uni(_box(x, y, -.4, -.04, .32, .52, .03), _box(x, y, .4, -.04, .32, .52, .03)), rampCream,
+            pillow: .2),
+        _Layer((x, y) {
+          var d = 1.0;
+          for (var k = 0; k < 3; k++) {
+            d = _uni(d, _box(x, y, -.4, -.3 + k * .24, .2, .035, 0));
+            d = _uni(d, _box(x, y, .4, -.3 + k * .24, .2, .035, 0));
+          }
+          return d;
+        }, rampBrown, pillow: 0),
+      ];
+    case 'grid':
+      return [
+        _Layer((x, y) => _box(x, y, -.47, -.47, .42, .42, .12), rampRed, pillow: .3),
+        _Layer((x, y) => _box(x, y, .47, -.47, .42, .42, .12), rampGold, pillow: .3),
+        _Layer((x, y) => _box(x, y, -.47, .47, .42, .42, .12), rampGreen, pillow: .3),
+        _Layer((x, y) => _box(x, y, .47, .47, .42, .42, .12), rampBlue, pillow: .3),
+      ];
+    case 'person':
+      return [
+        _Layer((x, y) => _uni(_circle(x, y, 0, -.42, .42), _int(_ellipse(x, y, 0, .7, .86, .62), y - .92)), rampWhite,
+            pillow: .35),
+      ];
     case 'wheel':
       double wedge(double x, double y, int k) {
         final a = (math.atan2(y, x) + math.pi * 2.25) % (math.pi * 2);
