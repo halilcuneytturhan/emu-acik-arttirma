@@ -191,9 +191,21 @@ class ProfileScreen extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               sliver: SliverList.list(children: [
                 if (!w.pro) ...[_ProBanner(onTap: () => showPro(context)), const SizedBox(height: 24)],
+                const _SectionTitle('KARAKTERLERİM', 'Dokunarak maçta görüneceğin karakteri seç.'),
+                const SizedBox(height: 10),
+                const _MyCharacters(),
+                const SizedBox(height: 24),
                 const _SectionTitle('KARAKTER MAĞAZASI', 'Setler tek seferlik alınır, sonsuza kadar senin.'),
                 const SizedBox(height: 12),
-                for (final p in packs) _ShopCard(pack: p),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.86,
+                  children: [for (final p in packs) _PackTile(pack: p)],
+                ),
               ]),
             ),
           ]);
@@ -277,22 +289,53 @@ class _ProBanner extends StatelessWidget {
       );
 }
 
-/// Mağaza kartı: setin sahnesi, karakterleri (dokununca seçilir) ve fiyat.
-class _ShopCard extends StatelessWidget {
-  const _ShopCard({required this.pack});
-  final CharacterPack pack;
+/// Sahip olunan karakterler: yatay şerit, seçili olan altın halkalı.
+class _MyCharacters extends StatelessWidget {
+  const _MyCharacters();
 
-  void _buyTl(BuildContext context) =>
-      _snack(context, '${pack.tl} ile satın alma yakında: mağaza ödemeleri henüz bağlanmadı. Şimdilik elmasla alabilirsin.');
-
-  void _buyGems(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final w = Wallet.instance;
-    if (w.buyPack(pack)) {
-      _snack(context, '${pack.name} seti senin! Bir karaktere dokunup seç.');
-    } else {
-      _snack(context, 'Yeterli elmasın yok (${w.gems}/${pack.price}). Günlük çarktan elmas kazanabilirsin.');
-    }
+    final mine = [for (final c in characters) if (w.owns(c.id)) c];
+    return SizedBox(
+      height: 96,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: mine.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (_, i) {
+          final c = mine[i];
+          final sel = w.selected == c.id;
+          return GestureDetector(
+            onTap: () => w.selected = c.id,
+            child: Column(children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 70,
+                height: 70,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: sel ? const Color(0x33E6B53A) : const Color(0x14FFFFFF),
+                  border: Border.all(color: sel ? EmuColors.gold : const Color(0x22FFFFFF), width: sel ? 2.5 : 1),
+                ),
+                child: Center(child: CharacterAvatar(c, size: 58, aura: false)),
+              ),
+              const SizedBox(height: 4),
+              Text(c.name,
+                  style: TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w800, color: sel ? EmuColors.gold : const Color(0xCCFFFFFF))),
+            ]),
+          );
+        },
+      ),
+    );
   }
+}
+
+/// Mağazadaki set kutucuğu: hepsi aynı boyda; dokununca ayrıntı açılır.
+class _PackTile extends StatelessWidget {
+  const _PackTile({required this.pack});
+  final CharacterPack pack;
 
   @override
   Widget build(BuildContext context) {
@@ -301,157 +344,180 @@ class _ShopCard extends StatelessWidget {
     final owned = w.ownsPack(pack);
     final col = Color(pack.color);
     final free = pack.price == 0 && !pack.pro;
-
-    Widget actions;
-    if (owned) {
-      actions = Row(mainAxisSize: MainAxisSize.min, children: [
-        const PixelIcon(Icons.check_circle_rounded, size: 18),
-        const SizedBox(width: 6),
-        Text(free ? 'Ücretsiz · Senin' : 'Senin',
-            style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF5FE0A6))),
-      ]);
-    } else if (pack.pro) {
-      actions = _PriceButton(
-        label: 'Pro ile aç',
-        leading: const Sprite('crown', size: 18, cells: 16, shadow: false),
-        gold: true,
-        onTap: () => showPro(context),
-      );
-    } else {
-      actions = Row(mainAxisSize: MainAxisSize.min, children: [
-        _PriceButton(
-          label: '${pack.price}',
-          leading: const Sprite('gem', size: 16, cells: 16, shadow: false),
-          onTap: () => _buyGems(context),
+    final Widget price = owned
+        ? const _Pill(text: 'Senin', icon: 'ok')
+        : pack.pro
+            ? const _Pill(text: 'Pro', icon: 'crown', gold: true)
+            : _Pill(text: pack.tl ?? '${pack.price}', gold: true);
+    return GestureDetector(
+      onTap: () => _showPack(context, pack),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.lerp(col, Colors.black, free ? 0.68 : 0.42)!, Color.lerp(col, Colors.black, 0.86)!],
+          ),
+          border: Border.all(color: col.withValues(alpha: free ? 0.3 : 0.7), width: 1.4),
         ),
-        if (pack.tl != null) ...[
-          const SizedBox(width: 8),
-          _PriceButton(label: pack.tl!, gold: true, onTap: () => _buyTl(context)),
-        ],
-      ]);
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color.lerp(col, Colors.black, free ? 0.72 : 0.5)!, Color.lerp(col, Colors.black, 0.88)!],
-        ),
-        border: Border.all(color: col.withValues(alpha: free ? 0.25 : 0.65), width: 1.4),
-        boxShadow: free ? null : [BoxShadow(color: col.withValues(alpha: 0.22), blurRadius: 20, offset: const Offset(0, 6))],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Text(pack.name.toUpperCase(),
-                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 2, color: Colors.white)),
-            const SizedBox(width: 8),
-            if (pack.pro)
-              const _Tag('PRO', EmuColors.gold)
-            else if (!free)
-              _Tag('${chars.length} KARAKTER', Color.lerp(col, Colors.white, 0.4)!),
-            const Spacer(),
-          ]),
-          Text(pack.tagline, style: const TextStyle(fontSize: 13, color: Color(0xCCFFFFFF), fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            for (final c in chars)
-              GestureDetector(
-                onTap: () {
-                  if (w.owns(c.id)) {
-                    w.selected = c.id;
-                  } else {
-                    _snack(context, '${c.name}, ${pack.name} setiyle açılır.');
-                  }
-                },
-                child: Column(children: [
-                  Stack(clipBehavior: Clip.none, children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: w.selected == c.id ? const Color(0x33E6B53A) : Colors.transparent,
-                        border: Border.all(color: w.selected == c.id ? EmuColors.gold : Colors.transparent, width: 2.5),
-                      ),
-                      child: Opacity(opacity: w.owns(c.id) ? 1 : 0.85, child: CharacterAvatar(c, size: 76)),
-                    ),
-                    if (!w.owns(c.id))
-                      const Positioned(right: 0, bottom: 2, child: PixelIcon(Icons.lock_rounded, size: 20)),
-                  ]),
-                  const SizedBox(height: 2),
-                  Text(c.name, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.white)),
-                ]),
-              ),
-          ]),
-          if (pack.perks.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final p in pack.perks)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: const Color(0x2EFFFFFF), borderRadius: BorderRadius.circular(10)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Sprite('star', size: 12, cells: 12, shadow: false),
-                    const SizedBox(width: 4),
-                    Text(p, style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w600)),
-                  ]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(pack.name.toUpperCase(),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Colors.white)),
+          Text('${chars.length} karakter',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color.lerp(col, Colors.white, 0.55))),
+          const Spacer(),
+          // Karakterler üst üste binmiş küçük bir grup.
+          SizedBox(
+            height: 64,
+            child: Stack(alignment: Alignment.center, children: [
+              for (var i = 0; i < chars.length; i++)
+                Align(
+                  alignment: Alignment(chars.length == 1 ? 0 : (chars.length == 2 ? -0.4 + 0.8 * i : -0.85 + 1.7 * i / (chars.length - 1)), 0),
+                  child: CharacterAvatar(chars[i], size: 58, animate: false, aura: false),
                 ),
             ]),
-          ],
-          const SizedBox(height: 12),
-          Align(alignment: Alignment.centerRight, child: actions),
+          ),
+          const Spacer(),
+          Align(alignment: Alignment.center, child: price),
         ]),
       ),
     );
   }
 }
 
-class _Tag extends StatelessWidget {
-  const _Tag(this.text, this.color);
+class _Pill extends StatelessWidget {
+  const _Pill({required this.text, this.icon, this.gold = false});
   final String text;
-  final Color color;
+  final String? icon;
+  final bool gold;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: color.withValues(alpha: 0.8)),
+          borderRadius: BorderRadius.circular(11),
+          gradient: gold ? const LinearGradient(colors: [Color(0xFFF3CF5E), Color(0xFFD9A12A)]) : null,
+          color: gold ? null : const Color(0x332FBF86),
         ),
-        child: Text(text, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, color: color)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Sprite(icon!, size: 16, cells: 16, shadow: false), const SizedBox(width: 5)],
+          Text(text,
+              style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w900, color: gold ? EmuColors.bordoDark : const Color(0xFF5FE0A6))),
+        ]),
       );
 }
 
-class _PriceButton extends StatelessWidget {
-  const _PriceButton({required this.label, required this.onTap, this.leading, this.gold = false});
+/// Set ayrıntısı: karakterler, özellikler ve satın alma seçenekleri.
+Future<void> _showPack(BuildContext context, CharacterPack pack) => showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF1A1216),
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => ListenableBuilder(
+        listenable: Wallet.instance,
+        builder: (ctx, _) {
+          final w = Wallet.instance;
+          final chars = characters.where((c) => c.pack == pack).toList();
+          final owned = w.ownsPack(pack);
+          final col = Color(pack.color);
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(pack.name.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color.lerp(col, Colors.white, 0.3))),
+                Text(pack.tagline, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xB3FFFFFF))),
+                const SizedBox(height: 14),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                  for (final c in chars)
+                    GestureDetector(
+                      onTap: () {
+                        if (w.owns(c.id)) w.selected = c.id;
+                      },
+                      child: Column(children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: w.selected == c.id ? EmuColors.gold : Colors.transparent, width: 2.5),
+                          ),
+                          child: CharacterAvatar(c, size: 80),
+                        ),
+                        Text(c.name, style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+                      ]),
+                    ),
+                ]),
+                if (pack.perks.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  for (final p in pack.perks)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        const Sprite('star', size: 16, cells: 12, shadow: false),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(p, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+                      ]),
+                    ),
+                ],
+                const SizedBox(height: 14),
+                if (owned)
+                  const Center(child: _Pill(text: 'Bu set senin', icon: 'ok'))
+                else if (pack.pro)
+                  _BigBuy(label: 'Pro ile aç', gold: true, onTap: () => showPro(ctx))
+                else ...[
+                  if (pack.tl != null)
+                    _BigBuy(
+                      label: '${pack.tl} ile satın al',
+                      gold: true,
+                      onTap: () => _snack(ctx, 'TL ile satın alma yakında: mağaza ödemeleri henüz bağlanmadı.'),
+                    ),
+                  const SizedBox(height: 8),
+                  _BigBuy(
+                    label: '${pack.price} elmas ile al  (elmasın: ${w.gems})',
+                    sprite: 'gem',
+                    onTap: () {
+                      if (w.buyPack(pack)) {
+                        _snack(ctx, '${pack.name} seti senin!');
+                      } else {
+                        _snack(ctx, 'Yeterli elmasın yok (${w.gems}/${pack.price}).');
+                      }
+                    },
+                  ),
+                ],
+              ]),
+            ),
+          );
+        },
+      ),
+    );
+
+class _BigBuy extends StatelessWidget {
+  const _BigBuy({required this.label, required this.onTap, this.gold = false, this.sprite});
   final String label;
-  final Widget? leading;
-  final bool gold;
   final VoidCallback onTap;
+  final bool gold;
+  final String? sprite;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          height: 52,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(16),
             gradient: gold ? const LinearGradient(colors: [Color(0xFFF3CF5E), Color(0xFFD9A12A)]) : null,
-            color: gold ? null : const Color(0x33FFFFFF),
-            border: gold ? null : Border.all(color: const Color(0x55FFFFFF)),
+            color: gold ? null : const Color(0x22FFFFFF),
+            border: gold ? null : Border.all(color: const Color(0x44FFFFFF)),
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 6)],
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            if (sprite != null) ...[Sprite(sprite!, size: 20, cells: 16, shadow: false), const SizedBox(width: 8)],
             Text(label,
-                style: TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w900, color: gold ? EmuColors.bordoDark : Colors.white)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: gold ? EmuColors.bordoDark : Colors.white)),
           ]),
         ),
       );
