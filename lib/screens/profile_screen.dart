@@ -306,6 +306,7 @@ class _CurrencyPicker extends StatelessWidget {
     final sym = TextEditingController(text: cur.customSymbol);
     String? err;
     var color = cur.customColor;
+    var note = cur.customNote;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -325,13 +326,38 @@ class _CurrencyPicker extends StatelessWidget {
             const SizedBox(height: 14),
             Center(
               child: SizedBox(
-                width: 96,
-                height: 106,
-                child: CustomPaint(painter: _PreviewCoin(sym.text.trim().toUpperCase(), color)),
+                width: 120,
+                height: 132,
+                child: CustomPaint(painter: _PreviewCoin(sym.text.trim().toUpperCase(), color, note)),
               ),
             ),
-            const SizedBox(height: 12),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const SizedBox(height: 10),
+            Container(
+              height: 44,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(14)),
+              child: Row(children: [
+                for (final n in [false, true])
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => set(() => note = n),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: note == n ? EmuColors.gold : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(n ? 'Kağıt para' : 'Madeni para',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w900, color: note == n ? EmuColors.bordoDark : Colors.white)),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 10),
+            Wrap(alignment: WrapAlignment.center, runSpacing: 8, children: [
               for (final c in Currency.palette)
                 GestureDetector(
                   onTap: () => set(() => color = c),
@@ -371,7 +397,7 @@ class _CurrencyPicker extends StatelessWidget {
               style: FilledButton.styleFrom(
                   backgroundColor: EmuColors.gold, foregroundColor: EmuColors.bordoDark, minimumSize: const Size.fromHeight(50)),
               onPressed: () {
-                final e = cur.setCustom(name.text, sym.text, color: color);
+                final e = cur.setCustom(name.text, sym.text, color: color, note: note);
                 if (e != null) {
                   set(() => err = e);
                 } else {
@@ -448,21 +474,22 @@ class _CurrencyPicker extends StatelessWidget {
 
 /// Kaydetmeden önceki önizleme: seçilen renk ve simgeyle para.
 class _PreviewCoin extends CustomPainter {
-  _PreviewCoin(this.symbol, this.color);
+  _PreviewCoin(this.symbol, this.color, this.note);
   final String symbol;
   final int color;
+  final bool note;
 
   @override
   void paint(Canvas canvas, Size size) {
     final cur = Currency.instance;
     // Önizleme için geçici olarak kendi para tasarımını çiz.
-    cur.preview = (symbol.isEmpty ? '?' : symbol, color);
+    cur.preview = (symbol.isEmpty ? '?' : symbol, color, note);
     EmuCoinPainter.paintCoin(canvas, Offset.zero, size.width, const Color(0xFFB8344B), label: false);
     cur.preview = null;
   }
 
   @override
-  bool shouldRepaint(_PreviewCoin o) => o.symbol != symbol || o.color != color;
+  bool shouldRepaint(_PreviewCoin o) => o.symbol != symbol || o.color != color || o.note != note;
 }
 
 /// Sahip olunan karakterler: yatay şerit, seçili olan altın halkalı.

@@ -45,6 +45,10 @@ class Currency extends ChangeNotifier {
     0xFF4F8DF0, // safir
     0xFF8E6CF0, // mor
     0xFF3A3842, // obsidyen
+    0xFFD9534F, // yakut
+    0xFF2EC4C4, // turkuaz
+    0xFFF08A3C, // turuncu
+    0xFFEDE6D6, // inci
   ];
   int get customColor => _p.getInt('cur_color') ?? palette.first;
   set customColor(int v) {
@@ -53,15 +57,15 @@ class Currency extends ChangeNotifier {
   }
 
   /// Kaydetmeden önce önizleme (simge, renk); yalnızca çizim sırasında.
-  (String, int)? preview;
+  (String, int, bool)? preview;
 
   // ---- Para tasarımı ----
   /// İç diskin metali.
   Color get coinFace => Color(preview?.$2 ?? switch (kind) {
         CurrencyKind.emu => 0xFFE2B03A,
         CurrencyKind.tl => 0xFFD2A750,
-        CurrencyKind.usd => 0xFFBFC6CD,
-        CurrencyKind.eur => 0xFFE2B03A,
+        CurrencyKind.usd => 0xFF86AE7E, // yeşil banknot
+        CurrencyKind.eur => 0xFF6F9BD8, // mavi banknot
         CurrencyKind.custom => customColor,
       });
 
@@ -72,10 +76,19 @@ class Currency extends ChangeNotifier {
   String? get coinGlyph => preview?.$1 ?? (kind == CurrencyKind.emu ? null : short);
 
   /// Önbellek anahtarı: tasarım değişince paralar yeniden çizilir.
-  int get styleKey => Object.hash(kind, customSymbol, customColor);
+  int get styleKey => Object.hash(kind, customSymbol, customColor, customNote);
+
+  /// Kağıt para mı (banknot)? Dolar ve euro banknot; kendi paranda seçilir.
+  bool get isNote =>
+      preview?.$3 ?? switch (kind) {
+        CurrencyKind.usd || CurrencyKind.eur => true,
+        CurrencyKind.custom => customNote,
+        _ => false,
+      };
+  bool get customNote => _p.getBool('cur_note') ?? false;
 
   /// Uygunsa kaydeder ve null döner; değilse kullanıcıya gösterilecek mesaj.
-  String? setCustom(String name, String symbol, {int? color}) {
+  String? setCustom(String name, String symbol, {int? color, bool? note}) {
     final n = name.trim(), s = symbol.trim().toUpperCase();
     if (n.isEmpty) return 'Paranın adını yaz.';
     if (n.length > maxName) return 'Ad en fazla $maxName karakter olabilir.';
@@ -85,6 +98,7 @@ class Currency extends ChangeNotifier {
     _p.setString('cur_name', n);
     _p.setString('cur_symbol', s);
     if (color != null) _p.setInt('cur_color', color);
+    if (note != null) _p.setBool('cur_note', note);
     _p.setString('cur_kind', CurrencyKind.custom.name);
     notifyListeners();
     return null;

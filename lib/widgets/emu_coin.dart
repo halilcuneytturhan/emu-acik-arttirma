@@ -44,8 +44,9 @@ class EmuCoinPainter extends CustomPainter {
 
   /// [topLeft] noktasından başlayarak [d] çaplı parayı çizer.
   static void paintCoin(Canvas canvas, Offset topLeft, double d, Color color, {bool label = true, bool glyph = true}) {
-    final t = CoinTones(color); // oyuncu rengi: halka, tırtık, kalınlık
     final cur = Currency.instance;
+    if (glyph && cur.isNote) return paintNote(canvas, topLeft, d, color);
+    final t = CoinTones(color); // oyuncu rengi: halka, tırtık, kalınlık
     final g = CoinTones(cur.coinFace); // para birimine göre metal: iç disk, simge
     final ringTone = CoinTones(cur.coinRing);
     final symbol = cur.coinGlyph;
@@ -193,6 +194,89 @@ class EmuCoinPainter extends CustomPainter {
             .createShader(Rect.fromLTWH(c.dx - r * 0.95, c.dy - r * 1.05, r * 1.3, r * 0.9)),
     );
     canvas.restore();
+  }
+
+  /// Kağıt para: oyuncu renginde çerçeve, para biriminin renginde kâğıt,
+  /// guilloche çizgileri, ortada madalyon içinde simge, köşelerde küçük simge.
+  static void paintNote(Canvas canvas, Offset topLeft, double d, Color color) {
+    final cur = Currency.instance;
+    final t = CoinTones(color);
+    final p = CoinTones(cur.coinFace);
+    final symbol = cur.coinGlyph ?? 'E';
+    final w = d * 1.0, h = d * 0.6;
+    final total = d * (1 + thickness);
+    final o = topLeft + Offset(0, (total - h) / 2);
+    final outer = RRect.fromRectAndRadius(o & Size(w, h), Radius.circular(d * 0.05));
+
+    // Gölge ve hafif kalınlık (üst üste kâğıt).
+    canvas.drawRRect(outer.shift(Offset(0, d * 0.05)), Paint()..color = t.edgeDeep.withValues(alpha: 0.85));
+    canvas.drawRRect(outer, Paint()..color = t.face);
+    final inner = outer.deflate(d * 0.045);
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [p.light, p.face, p.inner],
+          stops: const [0, 0.5, 1],
+        ).createShader(inner.outerRect),
+    );
+
+    // Guilloche: ince dalgalı çizgiler.
+    canvas.save();
+    canvas.clipRRect(inner);
+    final wave = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(0.5, d * 0.006)
+      ..color = p.edge.withValues(alpha: 0.28);
+    final ir = inner.outerRect;
+    for (var k = 0; k < 7; k++) {
+      final path = Path();
+      final y0 = ir.top + ir.height * (k + 0.5) / 7;
+      for (var x = 0.0; x <= ir.width; x += ir.width / 40) {
+        final y = y0 + sin(x / ir.width * pi * 4 + k) * ir.height * 0.05;
+        if (x == 0) {
+          path.moveTo(ir.left + x, y);
+        } else {
+          path.lineTo(ir.left + x, y);
+        }
+      }
+      canvas.drawPath(path, wave);
+    }
+    canvas.restore();
+    canvas.drawRRect(
+        inner,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(0.6, d * 0.012)
+          ..color = p.edge.withValues(alpha: 0.6));
+
+    // Ortada madalyon.
+    final c = ir.center;
+    final med = Rect.fromCenter(center: c, width: h * 0.78, height: h * 0.66);
+    canvas.drawOval(med, Paint()..color = p.light.withValues(alpha: 0.9));
+    canvas.drawOval(
+        med,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(0.6, d * 0.014)
+          ..color = p.edge.withValues(alpha: 0.7));
+
+    TextPainter text(String s, double size, Color col) => TextPainter(
+          text: TextSpan(
+              text: s,
+              style: TextStyle(color: col, fontSize: size, fontWeight: FontWeight.w900, fontFamily: AppFonts.family, height: 1)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+    final big = text(symbol, h * (symbol.length == 1 ? 0.5 : (symbol.length == 2 ? 0.36 : 0.27)), p.edgeDeep);
+    big.paint(canvas, c - Offset(big.width / 2, big.height / 2));
+    if (d >= 28) {
+      final small = text(symbol, h * 0.16, p.edge);
+      final m = d * 0.07;
+      small.paint(canvas, Offset(ir.left + m * 0.6, ir.top + m * 0.4));
+      small.paint(canvas, Offset(ir.right - small.width - m * 0.6, ir.bottom - small.height - m * 0.4));
+    }
   }
 
   @override
