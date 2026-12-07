@@ -318,7 +318,11 @@ class PlayerRegion extends StatelessWidget {
     this.slotOrder,
     this.character,
     this.poolRadius = 0,
+    this.pitch,
   });
+
+  /// Futbol kadrosu: mevkili mini saha (yoksa düz liste).
+  final PitchInfo? pitch;
 
   /// Ortadaki havuzun yarıçapı: satırlar dairenin altında kalmasın diye
   /// her satırın iç kenarı dairenin girdiği kadar içeri çekilir.
@@ -469,6 +473,27 @@ class PlayerRegion extends StatelessWidget {
                 );
                 final top = contentAlign.y <= 0;
                 final leftSide = contentAlign.x <= 0;
+                final pi0 = pitch;
+                final pitchView = pi0 == null
+                    ? null
+                    : Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, g) => _MiniPitch(
+                            size: g.biggest,
+                            info: pi0,
+                            accent: accent,
+                            items: [for (var i = 0; i < slots; i++) hidden(i) ? null : at(i)],
+                            category: category,
+                            slotKey: slotKey,
+                            outerLeft: leftSide,
+                            poolCenter: poolRadius <= 0 || reserve.horizontal > 0
+                                ? null
+                                : Offset(leftSide ? g.maxWidth + 19 : -19,
+                                    top ? g.maxHeight + 12 + reserve.vertical : -(12 + reserve.vertical)),
+                            poolRadius: poolRadius + 14,
+                          ),
+                        ),
+                      );
                 // Kadro listesi: her satırda ad çizgisi ve sağda kare yuva.
                 // Ürün alınınca çizginin yerine adı, kutuya fotoğrafı gelir.
                 final grid = Expanded(
@@ -580,12 +605,16 @@ class PlayerRegion extends StatelessWidget {
                     },
                   ),
                 );
-                final info = <Widget>[header];
+                final info = <Widget>[
+                  header,
+                  if (pi0 != null) ...[const SizedBox(height: 4), _PitchStats(info: pi0, alignLeft: leftSide)],
+                ];
+                final body = pitchView ?? grid;
                 return Column(
                   crossAxisAlignment: leftSide ? CrossAxisAlignment.start : CrossAxisAlignment.end,
                   children: top
-                      ? [...info, const SizedBox(height: 8), grid]
-                      : [grid, const SizedBox(height: 8), ...info],
+                      ? [...info, const SizedBox(height: 6), body]
+                      : [body, const SizedBox(height: 6), ...info],
                 );
               },
             ),
@@ -1399,4 +1428,218 @@ class _SavannaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SavannaPainter o) => false;
+}
+
+
+/// Mini saha için hesaplanmış kadro bilgisi.
+class PitchInfo {
+  const PitchInfo({required this.fits, required this.links, required this.power, required this.chem, this.onSwap});
+
+  /// Yuva başına mevki uyumu (boşsa null).
+  final List<double?> fits;
+
+  /// [kLinks] sırasıyla bağ gücü (boşsa null).
+  final List<double?> links;
+  final int power;
+  final double chem;
+
+  /// Basılı tutup sürükleyerek iki yuvayı değiştirir (yalnızca kendi kadron).
+  final void Function(int a, int b)? onSwap;
+}
+
+const _pitchLinks = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (1, 2)];
+const _posShort = ['FV', 'SL', 'SĞ', 'DF', 'KL'];
+
+Color _fitColor(double v) =>
+    v >= 0.85 ? const Color(0xFF4ADE80) : (v >= 0.6 ? const Color(0xFFFACC15) : const Color(0xFFF87171));
+
+class _PitchStats extends StatelessWidget {
+  const _PitchStats({required this.info, required this.alignLeft});
+  final PitchInfo info;
+  final bool alignLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String k, String v, Color c) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(6)),
+          child: Text.rich(TextSpan(children: [
+            TextSpan(text: '$k ', style: const TextStyle(color: Board.mute)),
+            TextSpan(text: v, style: TextStyle(color: c)),
+          ]), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+        );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        chip('GÜÇ', '${info.power}', Colors.white),
+        const SizedBox(width: 6),
+        chip('KİMYA', info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
+      ]),
+    );
+  }
+}
+
+class _MiniPitch extends StatelessWidget {
+  const _MiniPitch({
+    required this.size,
+    required this.info,
+    required this.accent,
+    required this.items,
+    required this.category,
+    required this.slotKey,
+    required this.outerLeft,
+    required this.poolCenter,
+    required this.poolRadius,
+  });
+  final Size size;
+  final PitchInfo info;
+  final Color accent;
+  final List<Item?> items;
+  final Category category;
+  final GlobalKey Function(int) slotKey;
+  final bool outerLeft;
+  final Offset? poolCenter;
+  final double poolRadius;
+
+  static const _pos = [Offset(.5, 0), Offset(.16, .34), Offset(.84, .34), Offset(.5, .67), Offset(.5, 1)];
+
+  @override
+  Widget build(BuildContext context) {
+    final w = size.width, h = size.height;
+    if (w < 60 || h < 60) return const SizedBox.shrink();
+    final b = min(w * 0.22, (h - 4 * 12) / 4).clamp(18.0, 40.0);
+    const label = 12.0;
+    // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
+    final centers = <Offset>[];
+    for (final p in _pos) {
+      var x = b / 2 + (w - b) * (outerLeft ? p.dx * 0.86 : 0.14 + p.dx * 0.86);
+      final y = b / 2 + (h - b - label) * p.dy;
+      final pc = poolCenter;
+      if (pc != null) {
+        for (var k = 0; k < 40 && (Offset(x, y + label / 2) - pc).distance < poolRadius + b * 0.75; k++) {
+          x += outerLeft ? -3 : 3;
+        }
+        x = x.clamp(b / 2, w - b / 2);
+      }
+      centers.add(Offset(x, y));
+    }
+    Widget box(int i) {
+      final it = items[i];
+      final fit = info.fits[i];
+      final content = SizedBox.square(
+        dimension: b,
+        child: it != null
+            ? DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: fit == null ? accent : _fitColor(fit), width: 1.8),
+                ),
+                child: LotArt(item: it, category: category, mystery: false, compact: true, radius: 8),
+              )
+            : CustomPaint(
+                painter: DashedSlotPainter(color: Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.4)),
+                child: Center(
+                  child: Text(_posShort[i],
+                      style: TextStyle(fontSize: b * 0.3, fontWeight: FontWeight.w900, color: const Color(0x66FFFFFF))),
+                ),
+              ),
+      );
+      final keyed = KeyedSubtree(key: slotKey(i), child: content);
+      final swap = info.onSwap;
+      if (swap == null) return keyed;
+      return DragTarget<int>(
+        onWillAcceptWithDetails: (d) => d.data != i,
+        onAcceptWithDetails: (d) => swap(d.data, i),
+        builder: (_, cand, _) {
+          final hl = cand.isNotEmpty;
+          final child = AnimatedScale(scale: hl ? 1.12 : 1, duration: const Duration(milliseconds: 120), child: keyed);
+          if (it == null) return child;
+          return LongPressDraggable<int>(
+            data: i,
+            feedback: Material(type: MaterialType.transparency, child: Transform.scale(scale: 1.2, child: content)),
+            childWhenDragging: Opacity(opacity: 0.3, child: content),
+            child: child,
+          );
+        },
+      );
+    }
+
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned.fill(
+        child: CustomPaint(
+          painter: _MiniPitchPainter(
+            centers: centers,
+            links: info.links,
+            line: Color.lerp(accent, Colors.white, 0.6)!.withValues(alpha: 0.14),
+          ),
+        ),
+      ),
+      for (var i = 0; i < 5; i++)
+        Positioned(
+          left: centers[i].dx - b * 1.2,
+          top: centers[i].dy - b / 2,
+          width: b * 2.4,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            box(i),
+            const SizedBox(height: 2),
+            SizedBox(
+              height: label - 2,
+              child: items[i] != null
+                  ? Text(items[i]!.name,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1))
+                  : Center(
+                      child: SizedBox(
+                        width: b * 1.4,
+                        height: 1.5,
+                        child: CustomPaint(painter: _DashLinePainter(const Color(0x40FFFFFF))),
+                      ),
+                    ),
+            ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _MiniPitchPainter extends CustomPainter {
+  _MiniPitchPainter({required this.centers, required this.links, required this.line});
+  final List<Offset> centers;
+  final List<double?> links;
+  final Color line;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Hafif saha çizgileri.
+    final lp = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = line;
+    final r = Offset.zero & size;
+    canvas.drawRRect(RRect.fromRectAndRadius(r.deflate(2), const Radius.circular(6)), lp);
+    canvas.drawLine(Offset(2, size.height / 2), Offset(size.width - 2, size.height / 2), lp);
+    canvas.drawCircle(r.center, size.shortestSide * 0.16, lp);
+    final bw = size.width * 0.44, bh = size.height * 0.12;
+    canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, 2, bw, bh), lp);
+    canvas.drawRect(Rect.fromLTWH(r.center.dx - bw / 2, size.height - 2 - bh, bw, bh), lp);
+    // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
+    for (var k = 0; k < _pitchLinks.length && k < links.length; k++) {
+      final (a, b) = _pitchLinks[k];
+      final v = links[k];
+      canvas.drawLine(
+          centers[a],
+          centers[b],
+          Paint()
+            ..strokeWidth = v == null ? 1 : 2.4
+            ..strokeCap = StrokeCap.round
+            ..color = v == null ? const Color(0x1FFFFFFF) : _fitColor(v).withValues(alpha: 0.75));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MiniPitchPainter o) => true;
 }

@@ -229,7 +229,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
     if (sold != null) {
       final pick = s.picks(sold.winner).length - 1;
-      final slot = pick; // kartta alınış sırasıyla yukarıdan dolar
+      // Futbol kadrosunda mevkisine, diğerlerinde listenin ilk boş satırına iner.
+      final slot = isPositional(s.category) ? max(0, s.lineup(sold.winner).indexOf(pick)) : pick;
       final from = _rect(_artKey);
       setState(() {
         _winSeat = sold.winner;
@@ -832,6 +833,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     contentAlign: regionAlign(n, i),
                     reserve: _reserve(n, i, r, rects[i].size),
                     poolRadius: n == 4 || (n == 3 && i < 2) ? r : 0,
+                    slotOrder: isPositional(s.category) ? s.lineup(i) : null,
+                    pitch: isPositional(s.category) ? _pitchInfo(i) : null,
                     hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
                     onTap: () => _showCollection(i),
                     left: left.contains(i),
@@ -895,12 +898,30 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         ]);
       });
 
+  PitchInfo _pitchInfo(int seat) {
+    final c = s.category;
+    final picks = s.picks(seat);
+    final lineup = s.lineup(seat);
+    final items = slotItems(picks, lineup);
+    return PitchInfo(
+      fits: [for (var k = 0; k < kSlots; k++) items[k] == null ? null : slotFit(c, items[k]!, k)],
+      links: linkStrengths(c, picks, lineup),
+      power: teamPower(c, picks),
+      chem: chemistry(c, picks, lineup),
+      onSwap: s.canArrange(seat) && (s.seats[seat].isMe || widget.isLocal)
+          ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b))
+          : null,
+    );
+  }
+
   /// Havuzun örttüğü iç köşe payı.
   EdgeInsets _reserve(int n, int i, double r, Size region) {
     if (n == 2) {
       final d = min((r - 2) * 0.75, region.width * 0.3);
       return i == 0 ? EdgeInsets.only(right: d) : EdgeInsets.only(left: d);
     }
+    // Futbol sahasında yuvalar daireden yana kaçar; dikey pay gerekmez.
+    if (isPositional(s.category)) return EdgeInsets.zero;
     // Küçük ekranda içerik sığsın diye pay bölge yüksekliğinin %30'unu aşmaz.
     final d = min(r - 2, region.height * 0.2);
     if (n == 3 && i == 2) return EdgeInsets.only(top: d);

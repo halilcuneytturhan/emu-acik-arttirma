@@ -146,6 +146,7 @@ class LocalEvaluator {
       final team = teams[t];
       final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team);
       final fit = lineupFit(c, team, lineup);
+      final chem = chemistry(c, team, lineup);
       final m = <String, double>{};
       for (final cr in c.criteria) {
         if (cr.computed) {
@@ -165,6 +166,8 @@ class LocalEvaluator {
         }
         // Mevki uyumu: yanlış yerdeki oyuncu takımı zayıflatır.
         if (fit < 1) m[cr.key] = round1(m[cr.key]! * (cr.computed ? 0.4 + 0.6 * fit : 0.7 + 0.3 * fit));
+        // Kimya: yan yana oynayanlar yerindeyse takım daha iyi işler.
+        if (chem < 10) m[cr.key] = round1(m[cr.key]! * (0.88 + 0.012 * chem));
       }
       final sorted = c.criteria.toList()
         ..sort((a, b) => (m[b.key]!).compareTo(m[a.key]!));
@@ -175,6 +178,8 @@ class LocalEvaluator {
         strength: '${sorted.first.label} öne çıkıyor.',
         weakness: fit < 0.8
             ? 'Bazı oyuncular mevkisi dışında oynuyor.'
+            : chem < 7
+            ? 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.'
             : '${sorted.last.label} görece zayıf.',
       ));
     }

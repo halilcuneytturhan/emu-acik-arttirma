@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../core/models.dart';
 
 /// Kadro dizilişi: beş yuvanın her birinde hangi seçimin durduğu.
@@ -95,4 +97,47 @@ double lineupFit(Category c, List<Item> picks, List<int> lineup) {
     n++;
   }
   return n == 0 ? 1 : sum / n;
+}
+
+/// Halısahada yan yana oynayan yuvalar (kimya bağları):
+/// forvet–kanatlar, kanatlar–defans, defans–kaleci, kanat–kanat.
+const kLinks = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (1, 2)];
+
+/// Her bağın gücü (0..1); iki ucundan biri boşsa null. İki oyuncu da
+/// yerinde oynuyorsa bağ tam, biri mevkisi dışındaysa zayıflar.
+List<double?> linkStrengths(Category c, List<Item> picks, List<int> lineup) {
+  final items = slotItems(picks, lineup);
+  return [
+    for (final (a, b) in kLinks)
+      if (items[a] == null || items[b] == null)
+        null
+      else
+        () {
+          final fa = slotFit(c, items[a]!, a), fb = slotFit(c, items[b]!, b);
+          // Zayıf halka belirleyici: kötü yerdeki oyuncu bağı koparır.
+          return (0.65 * min(fa, fb) + 0.35 * (fa + fb) / 2).clamp(0.0, 1.0);
+        }(),
+  ];
+}
+
+/// Takım kimyası (0..10). Dolu bağların ortalaması; bağ yoksa 10.
+double chemistry(Category c, List<Item> picks, List<int> lineup) {
+  if (!isPositional(c)) return 10;
+  final l = linkStrengths(c, picks, lineup).whereType<double>().toList();
+  if (l.isEmpty) return 10;
+  return (l.reduce((a, b) => a + b) / l.length * 10).clamp(0.0, 10.0);
+}
+
+/// Takım gücü (0..100): seçimlerin elle puanlanan ölçütlerinin ortalaması.
+int teamPower(Category c, List<Item> picks) {
+  if (picks.isEmpty) return 0;
+  var sum = 0.0, n = 0;
+  for (final i in picks) {
+    for (final cr in c.criteria) {
+      if (cr.computed) continue;
+      sum += (i.scores[cr.key] ?? 5).toDouble();
+      n++;
+    }
+  }
+  return n == 0 ? 0 : (sum / n * 10).round();
 }
