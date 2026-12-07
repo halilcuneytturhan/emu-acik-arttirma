@@ -423,8 +423,17 @@ class PlayerRegion extends StatelessWidget {
                 final header = Row(
                   children: [
                     if (character != null) ...[
-                      CharacterAvatar(character!, size: 30, aura: false),
-                      const SizedBox(width: 4),
+                      // Oyuncunun karakteri: kartın kimliği, belirgin ve renkli halkalı.
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.black.withValues(alpha: 0.25),
+                          border: Border.all(color: active ? neon : accent.withValues(alpha: 0.7), width: active ? 2.5 : 1.5),
+                        ),
+                        child: CharacterAvatar(character!, size: min(c.maxHeight * 0.14, c.maxWidth * 0.14).clamp(18.0, 44.0), aura: false),
+                      ),
+                      const SizedBox(width: 6),
                     ],
                     Expanded(
                       // Ad hiçbir zaman "EM…" diye kesilmez; sığmazsa küçülür.
