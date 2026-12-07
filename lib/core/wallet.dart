@@ -138,7 +138,7 @@ class Wallet extends ChangeNotifier {
   // ---- Karakterler ----
   Set<String> get owned {
     final raw = _p.getString('w_chars');
-    final base = {for (final c in characters) if (c.pack.price == 0) c.id};
+    final base = {for (final c in characters) if (c.pack.price == 0 && !c.pack.pro) c.id};
     if (raw == null) return base;
     return {...base, ...(jsonDecode(raw) as List).cast<String>()};
   }

@@ -190,7 +190,7 @@ class ProfileScreen extends StatelessWidget {
               const Text('KARAKTERLER',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.bordoSheen)),
               const SizedBox(height: 8),
-              for (final pack in packs) _PackSection(pack: pack),
+              const _PackTabs(),
             ],
           );
         },
@@ -217,8 +217,66 @@ class _Chip extends StatelessWidget {
       );
 }
 
+/// Setler alt alta uzamasın: üstte set seçici, altında seçili setin vitrini.
+class _PackTabs extends StatefulWidget {
+  const _PackTabs();
+
+  @override
+  State<_PackTabs> createState() => _PackTabsState();
+}
+
+class _PackTabsState extends State<_PackTabs> {
+  late CharacterPack _pack = characterById(Wallet.instance.selected)?.pack ?? packs.first;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = Wallet.instance;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        for (final p in packs) ...[
+          if (p != packs.first) const SizedBox(width: 6),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _pack = p),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _pack == p ? Color(p.color).withValues(alpha: 0.3) : EmuColors.panel,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: _pack == p ? Color(p.color) : EmuColors.line, width: _pack == p ? 1.6 : 1),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (w.ownsPack(p))
+                        const Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF2FBF86))
+                      else
+                        Icon(p.pro ? Icons.workspace_premium_rounded : Icons.lock_rounded, size: 14, color: Color(p.color)),
+                      const SizedBox(width: 4),
+                      Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
+      const SizedBox(height: 12),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: _PackSection(key: ValueKey(_pack.name), pack: _pack),
+      ),
+    ]);
+  }
+}
+
 class _PackSection extends StatelessWidget {
-  const _PackSection({required this.pack});
+  const _PackSection({super.key, required this.pack});
   final CharacterPack pack;
 
   @override

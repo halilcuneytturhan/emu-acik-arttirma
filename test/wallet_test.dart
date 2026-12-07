@@ -39,5 +39,7 @@ void main() {
     expect(w.buyPack(packForest), isTrue);
     expect(w.owns('vak'), isTrue);
     expect(w.buyPack(packLegend), isFalse);
+    expect(w.owns('kral'), isFalse);
+    expect(w.ownsPack(packLegend), isFalse);
   });
 }
