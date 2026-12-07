@@ -30,7 +30,7 @@ void main() {
     testWidgets('Kurulum ${size.width.toInt()}px ekranda taşmadan açılır', (t) async {
       await pumpAt(t, size, SetupScreen(catalog: catalog));
       expect(t.takeException(), isNull);
-      expect(find.text('Nasıl oynayalım?'), findsOneWidget);
+      expect(find.text('ODA KUR'), findsOneWidget);
       for (final type in PlayType.values) {
         GameSetup.instance.type = type;
         await t.pump(const Duration(milliseconds: 300));

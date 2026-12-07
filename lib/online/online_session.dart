@@ -6,6 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../app/config.dart';
 import 'moderation.dart';
 import '../core/catalog.dart';
+import '../core/currency.dart';
+import '../core/history.dart';
+import '../core/wallet.dart';
 import '../core/models.dart';
 import '../game/evaluator.dart';
 import '../game/lineup.dart';
@@ -46,6 +49,7 @@ class OnlineSession extends AuctionSession {
   /// Yeniden bağlanma sırası: önce snapshot, sonra olay dinleme.
   Future<void> connect() async {
     await _b.ensureSession();
+    await pushCosmetics();
     await _refresh();
     _channel?.unsubscribe();
     _channel = _b.client
@@ -110,6 +114,7 @@ class OnlineSession extends AuctionSession {
     }
     _seenSales = sales.length;
     _s = s;
+    _applyCosmetics();
     if (finished && _judgeState == JudgeState.idle) unawaited(requestJudge());
     notifyListeners();
   }
@@ -121,8 +126,82 @@ class OnlineSession extends AuctionSession {
     if (serverNow.isAfter(d.add(const Duration(milliseconds: 800)))) {
       // Süreyi sunucu yönetir: tick yalnızca sunucuya "kontrol et" der.
       _b.rpc('tick', {'p_match': matchId}).then(_accept).catchError((_) {});
+    } else if (_botTurn(d, serverNow)) {
+      // Sunucu botu sırası gelince ~1,5 sn düşünüp oynar; bunu tick tetikler.
+      _lastBotTick = DateTime.now();
+      _b.rpc('tick', {'p_match': matchId}).then(_accept).catchError((_) {});
     }
     notifyListeners(); // geri sayım
+  }
+
+  DateTime? _lastBotTick;
+
+  bool _botTurn(DateTime d, DateTime serverNow) {
+    final t = turn;
+    if (t == null || t >= _players.length || _players[t]['bot'] != true) return false;
+    final secs = (_st['turnSeconds'] as num?)?.toInt() ?? 10;
+    final started = d.subtract(Duration(seconds: secs));
+    if (serverNow.difference(started) < const Duration(milliseconds: 1500)) return false;
+    final last = _lastBotTick;
+    return last == null || DateTime.now().difference(last) > const Duration(milliseconds: 900);
+  }
+
+  /// Herkese açık (yabancılarla) maç mı.
+  /// Kendi para seçimini ve rütbeni sunucuya bildirir (hata önemsiz).
+  static Future<void> pushCosmetics() async {
+    try {
+      await Backend.instance.rpc('set_cosmetics', {
+        'p_currency': Currency.instance.own.toJson(),
+        'p_rank': PlayerRank.level(),
+        'p_pro': Wallet.instance.pro,
+      });
+    } catch (_) {}
+  }
+
+  /// Maçın parası: en yüksek rütbeli oyuncunun (eşitlikte Pro, sonra koltuk).
+  /// Engellenen oyuncunun seçimi gösterilmez.
+  void _applyCosmetics() {
+    final list = [
+      for (final c in (_st['cosmetics'] as List? ?? const []))
+        Map<String, dynamic>.from(c as Map),
+    ];
+    final users = {for (final p in _players) p['seat'] as int: p};
+    list.removeWhere((c) => Blocklist.isBlocked(users[c['seat']]?['user'] as String?));
+    if (list.isEmpty) return Currency.instance.setMatch(null, null);
+    list.sort((a, b) {
+      final r = ((b['rank'] as num?) ?? 0).compareTo((a['rank'] as num?) ?? 0);
+      if (r != 0) return r;
+      final p = (b['pro'] == true ? 1 : 0) - (a['pro'] == true ? 1 : 0);
+      if (p != 0) return p;
+      return (a['seat'] as int).compareTo(b['seat'] as int);
+    });
+    final top = list.first;
+    final style = CurrencyStyle.fromJson(top['currency']) ?? const CurrencyStyle(CurrencyKind.emu);
+    final seat = top['seat'] as int;
+    final owner = seat == mySeat ? null : users[seat]?['nickname'] as String?;
+    Currency.instance.setMatch(style, owner);
+  }
+
+  bool get isPublic => _s?['isPublic'] == true;
+
+  static const reactionEmojis = ['👏', '😂', '😱', '🔥', '😎', '🙈'];
+
+  /// Son tepkiler: koltuk, emoji ve sunucu zamanı.
+  List<({int id, int seat, String emoji})> get reactions => [
+        for (final r in ((_s?['reactions'] as List?) ?? const []))
+          (
+            id: (r as Map)['id'] as int,
+            seat: r['seat'] as int,
+            emoji: r['emoji'] as String,
+          ),
+      ];
+
+  Future<void> react(String emoji) async {
+    try {
+      final s = await _b.rpc('react', {'p_match': matchId, 'p_emoji': emoji});
+      _s = {...?_s, 'reactions': s['reactions']};
+      notifyListeners();
+    } catch (_) {}
   }
 
   Map<String, dynamic> get _st => _s!;
@@ -147,6 +226,7 @@ class OnlineSession extends AuctionSession {
           Seat(
               name: Blocklist.display(p['user'] as String?, p['nickname'] as String),
               color: p['seat'] as int,
+              isBot: p['bot'] == true,
               isMe: p['seat'] == mySeat),
       ];
 
@@ -156,7 +236,7 @@ class OnlineSession extends AuctionSession {
       ? const []
       : [
           for (final p in _players)
-            if (p['user'] != _b.userId) (user: p['user'] as String, nickname: p['nickname'] as String),
+            if (p['user'] != null && p['user'] != _b.userId) (user: p['user'] as String, nickname: p['nickname'] as String),
         ];
   @override
   Set<int> get leftSeats => ((_s?['left'] as List?) ?? const []).cast<int>().toSet();
@@ -344,6 +424,7 @@ class OnlineSession extends AuctionSession {
     _poll?.cancel();
     _beat?.cancel();
     _channel?.unsubscribe();
+    Currency.instance.setMatch(null, null);
     super.dispose();
   }
 }

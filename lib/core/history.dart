@@ -128,3 +128,36 @@ abstract final class MatchHistory {
     return n;
   }
 }
+
+/// Rütbe: online ve tek başına oynanan maçlardan kazanılan puan.
+/// Kazanılan maç 3, kaybedilen 1 puan. Maçta en yüksek rütbelinin parası görünür.
+abstract final class PlayerRank {
+  static const titles = ['Çaylak', 'Tüccar', 'Koleksiyoner', 'Müzayedeci', 'Usta', 'Efsane'];
+  static const _need = [0, 10, 30, 60, 100, 160];
+
+  static int points([List<MatchRecord>? list]) =>
+      (list ?? MatchHistory.all()).where((r) => r.counted).fold(0, (a, r) => a + (r.won ? 3 : 1));
+
+  /// 0..99 arası seviye (sunucuya gönderilen).
+  static int level([List<MatchRecord>? list]) => (points(list) ~/ 4).clamp(0, 99);
+
+  static int tierOfLevel(int level) {
+    final p = level * 4;
+    var t = 0;
+    for (var i = 0; i < _need.length; i++) {
+      if (p >= _need[i]) t = i;
+    }
+    return t;
+  }
+
+  static String title([List<MatchRecord>? list]) => titles[tierOfLevel(level(list))];
+
+  /// Bir sonraki rütbeye ilerleme (0..1) ve kalan puan.
+  static (double, int) progress([List<MatchRecord>? list]) {
+    final p = points(list);
+    final t = tierOfLevel(level(list));
+    if (t == _need.length - 1) return (1, 0);
+    final a = _need[t], b = _need[t + 1];
+    return (((p - a) / (b - a)).clamp(0, 1).toDouble(), b - p);
+  }
+}

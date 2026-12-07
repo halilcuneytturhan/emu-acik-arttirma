@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../core/models.dart';
+import 'auction_board.dart' show coins;
 import 'sprites.dart';
 
 /// Büyük yuvarlak artı butonu. Basma anında (parmak kalkmadan) tepki verir;
@@ -42,7 +43,7 @@ class _PlusButtonState extends State<PlusButton> with TickerProviderStateMixin {
     return Semantics(
       button: true,
       enabled: widget.enabled,
-      label: '1 EMU ekle',
+      label: '${coins(1)} ekle',
       onTap: widget.enabled ? widget.onPress : null,
       child: Listener(
         onPointerDown: _down,
@@ -95,10 +96,11 @@ class _PlusButtonState extends State<PlusButton> with TickerProviderStateMixin {
                           ),
                         ],
                       ),
-                      child: Icon(
-                        Icons.add_rounded,
-                        size: s * 0.52,
-                        color: widget.enabled ? EmuColors.onColor(c) : const Color(0x66FFFFFF),
+                      child: Center(
+                        child: Opacity(
+                          opacity: widget.enabled ? 1 : 0.4,
+                          child: Sprite('plusw', size: s * 0.62, cells: 16),
+                        ),
                       ),
                     ),
                   ),

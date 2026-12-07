@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/sprites.dart';
 import 'package:flutter/services.dart';
 
 import '../app/config.dart';
@@ -93,7 +94,7 @@ class _DocTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: ListTile(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          leading: const Icon(Icons.description_outlined, color: EmuColors.gold),
+          leading: const PixelIcon(Icons.description_outlined, color: EmuColors.gold),
           title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => LegalDocumentScreen.open(context, doc),
@@ -160,7 +161,7 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget tile(IconData icon, String title, VoidCallback onTap, {String? subtitle, Color? color}) => ListTile(
-          leading: Icon(icon, color: color ?? EmuColors.gold),
+          leading: PixelIcon(icon, color: color ?? EmuColors.gold),
           title: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: color)),
           subtitle: subtitle == null ? null : Text(subtitle, style: const TextStyle(color: EmuColors.grey)),
           trailing: const Icon(Icons.chevron_right_rounded),

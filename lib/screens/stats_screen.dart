@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/sprites.dart';
 
 import '../app/theme.dart';
 import '../core/history.dart';
@@ -47,7 +48,7 @@ class _StatsScreenState extends State<StatsScreen> {
         title: const Text('İstatistikler'),
         actions: [
           if (_list.isNotEmpty)
-            IconButton(tooltip: 'Geçmişi sil', onPressed: _clear, icon: const Icon(Icons.delete_outline_rounded)),
+            IconButton(tooltip: 'Geçmişi sil', onPressed: _clear, icon: const PixelIcon(Icons.delete_outline_rounded)),
         ],
       ),
       body: _list.isEmpty
@@ -80,7 +81,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   const SizedBox(height: 14),
                   _Panel(
                     child: Row(children: [
-                      const Icon(Icons.emoji_events_rounded, color: EmuColors.gold),
+                      const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold),
                       const SizedBox(width: 10),
                       Expanded(
                           child: Text('En başarılı kategorin: ${best.title} (${best.wins} galibiyet)',
@@ -104,7 +105,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 for (final r in _list.take(30))
                   _Panel(
                     child: Row(children: [
-                      Icon(
+                      PixelIcon(
                         !r.counted
                             ? Icons.groups_rounded
                             : (r.won ? Icons.emoji_events_rounded : Icons.close_rounded),

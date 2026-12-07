@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/wallet.dart';
+
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/history.dart';
@@ -157,7 +159,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => showResultCard(context, s, v),
-                  icon: const Icon(Icons.ios_share_rounded, size: 18),
+                  icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
                   label: const Text('Sonucu paylaş'),
                 ),
                 const SizedBox(height: 16),
@@ -197,7 +199,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   child: const Text('Kategori değiştir')),
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                  onPressed: _home, icon: const Icon(Icons.home_rounded, size: 20), label: const Text('Anasayfa')),
+                  onPressed: _home, icon: const PixelIcon(Icons.home_rounded, size: 20), label: const Text('Anasayfa')),
             ],
           ),
         ),
@@ -239,8 +241,21 @@ class _ResultScreenState extends State<ResultScreen> {
     if (s is! OnlineSession) {
       return FilledButton.icon(
         onPressed: _playAgain,
-        icon: const Icon(Icons.replay_rounded, size: 20),
+        icon: const PixelIcon(Icons.replay_rounded, size: 20),
         label: const Text('Tekrar oyna'),
+      );
+    }
+    if ((s as OnlineSession).isPublic) {
+      return FilledButton.icon(
+        onPressed: () {
+          final catalog = (s as OnlineSession).catalog;
+          final nav = Navigator.of(context);
+          s.leave();
+          nav.popUntil((r) => r.isFirst);
+          quickMatch(nav.context, catalog);
+        },
+        icon: const PixelIcon(Icons.public_rounded, size: 20),
+        label: const Text('Yeni rakip bul'),
       );
     }
     final present = s.seats.length - s.leftSeats.length;
@@ -255,7 +270,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 : 'Tekrar oyna';
     return FilledButton.icon(
       onPressed: alone || _voted || _voteBusy ? null : _playAgain,
-      icon: Icon(_voted ? Icons.hourglass_top_rounded : Icons.replay_rounded, size: 20),
+      icon: PixelIcon(_voted ? Icons.hourglass_top_rounded : Icons.replay_rounded, size: 20),
       label: Text(label),
     );
   }
@@ -293,7 +308,24 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  /// Herkese açık maçı kazanan +5 elmas alır (maç başına bir kez).
+  void _reward(Verdict v) {
+    final s = this.s;
+    if (s is! OnlineSession || !s.isPublic) return;
+    final me = s.mySeat;
+    if (me == null || !v.winners.contains(me)) return;
+    if (Wallet.instance.claimMatchReward(s.matchId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Herkese açık maçı kazandın: +5 elmas 💎')));
+        }
+      });
+    }
+  }
+
   Widget _winner(Verdict v) {
+    _reward(v);
     final seats = s.seats;
     final names = v.winners.map((i) => seats[i].name).join(' ve ');
     final ai = v.source == JudgeSource.ai;
@@ -432,7 +464,7 @@ class _ResultScreenState extends State<ResultScreen> {
       );
 
   Widget _noteRow(IconData icon, Color color, String text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 18, color: color),
+        PixelIcon(icon, size: 18, color: color),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.3))),
       ]);

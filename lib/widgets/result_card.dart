@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'sprites.dart';
 import 'package:flutter/rendering.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -72,7 +73,7 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
             Expanded(
               child: FilledButton.icon(
                 onPressed: _busy ? null : _share,
-                icon: const Icon(Icons.ios_share_rounded, size: 18),
+                icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
                 label: const Text('Paylaş'),
               ),
             ),
@@ -113,7 +114,7 @@ class ResultCard extends StatelessWidget {
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            const Icon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 30),
+            const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 30),
             const SizedBox(width: 8),
             Expanded(
               child: Text(verdict.isDraw ? 'Berabere: $names' : 'Kazanan: $names',

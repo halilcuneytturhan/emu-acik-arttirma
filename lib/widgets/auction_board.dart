@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../core/currency.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../app/theme.dart';
@@ -9,10 +10,13 @@ import '../game/bid_table.dart';
 import 'auction_widgets.dart';
 import 'bid_hourglass.dart';
 import 'emu_coin.dart';
+import 'sprites.dart';
+import 'character_avatar.dart';
+import '../core/wallet.dart';
 
 /// Oyun para birimi.
-const kCoin = 'EMU';
-String coins(int n) => '$n $kCoin';
+String get kCoin => Currency.instance.short;
+String coins(int n) => Currency.instance.amount(n);
 
 /// Değer değişince yumuşak geçişle güncellenen sayı/metin.
 class AnimatedValue extends StatefulWidget {
@@ -132,7 +136,16 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
     return InfoBox(
       label: 'KALAN SÜRE',
       border: warn ? const Color(0xFFE5484D) : null,
-      child: Row(
+      child: secs == null
+          ? const SizedBox(
+              height: 28,
+              child: Center(
+                child: Text('–.–',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, color: Board.ink)),
+              ),
+            )
+          : Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           BidHourglass(epoch: t.epoch, running: t.timing, duration: t.span, color: widget.color, size: 28),
@@ -142,7 +155,7 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
               scale: pulse,
               child: FittedBox(
                 child: Text(
-                  secs == null ? '–.–' : secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
+                  secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 26,
@@ -303,7 +316,11 @@ class PlayerRegion extends StatelessWidget {
     this.left = false,
     this.pulse = 0,
     this.slotOrder,
+    this.character,
   });
+
+  /// Oyuncunun karakteri (ad kısmının yanında).
+  final EmuCharacter? character;
 
   /// Oyuncu odadan ayrıldı (online).
   final bool left;
@@ -390,6 +407,10 @@ class PlayerRegion extends StatelessWidget {
               builder: (context, c) {
                 final header = Row(
                   children: [
+                    if (character != null) ...[
+                      CharacterAvatar(character!, size: 30, aura: false),
+                      const SizedBox(width: 4),
+                    ],
                     Expanded(
                       // Ad hiçbir zaman "EM…" diye kesilmez; sığmazsa küçülür.
                       child: FittedBox(
@@ -489,12 +510,9 @@ class PlayerRegion extends StatelessWidget {
                                           width: cell,
                                           height: cell,
                                           child: at(i) != null && !hidden(i)
-                                              ? TweenAnimationBuilder<double>(
+                                              ? KeyedSubtree(
                                                   key: ValueKey(at(i)!.id),
-                                                  tween: Tween(begin: 0.6, end: 1),
-                                                  duration: const Duration(milliseconds: 420),
-                                                  curve: Curves.easeOutBack,
-                                                  builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                                                  // Kart yuvaya oturduktan sonra sabit kalır: boyut/şekil animasyonu yok.
                                                   child: DecoratedBox(
                                                     position: DecorationPosition.foreground,
                                                     decoration: BoxDecoration(
@@ -788,7 +806,7 @@ class TreasuryBox extends StatelessWidget {
           boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox(key: boxKey, width: 18, height: 18, child: const Icon(Icons.inventory_2_rounded, size: 18, color: Board.goldLight)),
+          SizedBox(key: boxKey, width: 18, height: 18, child: const PixelIcon(Icons.inventory_2_rounded, size: 18, color: Board.goldLight)),
           const SizedBox(width: 6),
           Text('HARCANAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1, color: Board.goldLight.withValues(alpha: 0.85))),
           const SizedBox(width: 6),
@@ -866,21 +884,12 @@ class StartCountdown extends StatelessWidget {
                 SizedBox.square(
                   dimension: 170,
                   child: Stack(alignment: Alignment.center, children: [
-                    const EmuCoin(color: Board.gold, size: 170, label: false),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: FittedBox(
-                        child: Text(
-                          value > 0 ? '$value' : 'BAŞLA!',
-                          style: TextStyle(
-                            fontSize: value > 0 ? 96 : 36,
-                            fontWeight: FontWeight.w900,
-                            height: 1,
-                            color: const Color(0xFF5A3A08),
-                            shadows: const [Shadow(color: Color(0x88FFF2C0), offset: Offset(0, 2))],
-                          ),
-                        ),
-                      ),
+                    const EmuCoin(color: Board.gold, size: 170, label: false, glyph: false),
+                    // Paranın yüzü 170'lik karenin tam ortasında; yazı da oraya.
+                    Center(
+                      child: value > 0
+                          ? PixelText('$value', height: 80, ramp: rampCream)
+                          : const SizedBox(width: 112, child: FittedBox(child: PixelText('BAŞLA!', height: 40, ramp: rampCream))),
                     ),
                   ]),
                 ),

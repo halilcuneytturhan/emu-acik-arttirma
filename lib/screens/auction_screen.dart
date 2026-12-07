@@ -3,10 +3,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/currency.dart';
+
 import '../app/fonts.dart';
 import '../app/sfx.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
+import '../core/wallet.dart';
 import '../game/bid_table.dart';
 import '../game/lineup.dart';
 import '../game/session.dart';
@@ -18,6 +21,7 @@ import '../widgets/auction_widgets.dart';
 import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
+import '../widgets/sprites.dart';
 import 'result_screen.dart';
 
 /// Açık artırma ana oyun ekranı (tek sayfa).
@@ -60,6 +64,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   final _poolCoinKey = GlobalKey();
   final _plusKey = GlobalKey();
   final _artKey = GlobalKey();
+  final _cardKey = GlobalKey();
+  NavigatorState? _zoomNav; // büyütülmüş ürün açıkken
   final _kasaKey = GlobalKey();
   final List<GlobalKey> _regionKeys = [];
   final Map<String, GlobalKey> _slotKeys = {};
@@ -71,6 +77,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
   int? _countdown;
+
+  /// Koltuk karakterleri: maç boyunca sabit.
+  late final List<EmuCharacter> _chars =
+      seatCharacters([for (final st in s.seats) (name: st.name, me: st.isMe)]);
   Timer? _countTimer;
   Set<int> _knownLeft = {};
   // Üstteki kartın gösterdiği ürün (oturum bir sonraki ürüne geçse bile
@@ -164,6 +174,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     s.holdFor(_introDur + const Duration(milliseconds: 200));
     setState(() {
       _introActive = true;
+      _closeZoom();
       _introItem = s.currentItem;
       _introHint = s.currentHint;
     });
@@ -374,21 +385,117 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   // ---------------------------------------------------------------- çıkış
 
   Future<bool> _confirmExit() async {
-    final r = await showDialog<bool>(
+    final r = await showGeneralDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Board.panel,
-        title: const Text('Maçtan çık?'),
-        content: Text(widget.isLocal
-            ? 'Maç kaydedildi. Ana menüden "Devam et" ile kaldığın yerden sürdürebilirsin.'
-            : 'Diğer oyuncular ayrıldığını görür. Maç sen yokken de sürer; sıran gelince süre dolarsa pas geçmiş sayılırsın. Aynı oda koduyla geri dönebilirsin.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Kal')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Çık')),
-        ],
+      barrierDismissible: true,
+      barrierLabel: 'Kapat',
+      barrierColor: const Color(0xCC000000),
+      transitionDuration: const Duration(milliseconds: 220),
+      transitionBuilder: (_, a, _, child) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
       ),
+      pageBuilder: (ctx, _, _) => _ExitSheet(local: widget.isLocal),
     );
     return r == true;
+  }
+
+  void _closeZoom() {
+    final nav = _zoomNav;
+    _zoomNav = null;
+    if (nav != null && nav.canPop()) nav.pop();
+  }
+
+  /// Ürün kartına dokununca kart yerinden büyüyerek ortaya gelir; tekrar
+  /// dokununca (ya da ürün satılınca) eski yerine küçülerek döner.
+  void _zoomProduct() {
+    final item = _shownItem;
+    final box = _cardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (item == null || box == null || !box.hasSize) return;
+    final from = box.localToGlobal(Offset.zero) & box.size;
+    final screen = MediaQuery.sizeOf(context);
+    final w = min(screen.width * 0.82, 360.0);
+    final h = w * from.height / from.width;
+    final to = Rect.fromCenter(center: screen.center(Offset.zero), width: w, height: h);
+    setState(() => _zoomNav = Navigator.of(context));
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Kapat',
+      barrierColor: const Color(0xC0000000),
+      transitionDuration: const Duration(milliseconds: 280),
+      pageBuilder: (ctx, _, _) => const SizedBox.shrink(),
+      transitionBuilder: (ctx, a, _, _) {
+        final t = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic).value;
+        final r = Rect.lerp(from, to, t)!;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.pop(ctx),
+          child: Stack(children: [
+            Positioned.fromRect(
+              rect: r,
+              child: Material(
+                type: MaterialType.transparency,
+                child: FittedBox(
+                  child: SizedBox(
+                    width: from.width,
+                    height: from.height,
+                    child: ProductCard(item: item, category: s.category, mystery: false),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        );
+      },
+    ).whenComplete(() {
+      if (mounted) setState(() => _zoomNav = null);
+    });
+  }
+
+  /// Gizemli üründe karta dokununca ipucu tekrar gösterilir.
+  void _showHint() {
+    final hint = _shownHint;
+    if (hint == null) return;
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Kapat',
+      barrierColor: const Color(0xB3000000),
+      transitionDuration: const Duration(milliseconds: 200),
+      transitionBuilder: (_, a, _, child) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
+      ),
+      pageBuilder: (ctx, _, _) => GestureDetector(
+        onTap: () => Navigator.pop(ctx),
+        child: Center(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Container(
+              width: 300,
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+              decoration: BoxDecoration(
+                color: Board.panel,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
+                boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('?', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w900, height: 1, color: Board.gold)),
+                const SizedBox(height: 8),
+                const Text('İPUCU',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.mute)),
+                const SizedBox(height: 10),
+                Text(hint,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w700, color: Board.goldLight)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _tryExit() async {
@@ -505,11 +612,58 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(color: const Color(0x8C000000), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          Icon(icon, size: 17, color: Board.goldLight),
+          PixelIcon(icon, size: 17, color: Board.goldLight),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
         ]),
       );
+
+  /// Gelen tepkileri ilk görüldükleri anla tutar; 2,4 sn ekranda kalır.
+  final Map<int, DateTime> _reactSeen = {};
+  bool _reactPrimed = false;
+
+  List<({int id, int seat, String emoji})> _bubbles() {
+    if (s is! OnlineSession) return const [];
+    final all = (s as OnlineSession).reactions;
+    final now = DateTime.now();
+    for (final r in all) {
+      // Ekrana girişte eski tepkiler yeniden oynatılmaz.
+      _reactSeen.putIfAbsent(r.id, () => _reactPrimed ? now : now.subtract(const Duration(minutes: 1)));
+    }
+    _reactPrimed = true;
+    final live = [
+      for (final r in all)
+        if (now.difference(_reactSeen[r.id]!) < const Duration(milliseconds: 2400)) r,
+    ];
+    // Koltuk başına yalnızca en sonuncusu.
+    final bySeat = <int, ({int id, int seat, String emoji})>{};
+    for (final r in live) {
+      bySeat[r.seat] = r;
+    }
+    return bySeat.values.toList();
+  }
+
+  Future<void> _reactionPicker() async {
+    final online = s as OnlineSession;
+    final e = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: EmuColors.page,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            for (final em in OnlineSession.reactionEmojis)
+              InkWell(
+                borderRadius: BorderRadius.circular(30),
+                onTap: () => Navigator.pop(ctx, em),
+                child: Padding(padding: const EdgeInsets.all(8), child: Text(em, style: const TextStyle(fontSize: 34))),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (e != null) await online.react(e);
+  }
 
   /// Online maçta bir oyuncuyu şikâyet etme / engelleme.
   Future<void> _playerSafety() async {
@@ -528,7 +682,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           ),
           for (final p in others)
             ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
+              leading: const PixelIcon(Icons.person_outline_rounded),
               title: Text(Blocklist.display(p.user, p.nickname)),
               onTap: () => Navigator.pop(ctx, p),
             ),
@@ -542,9 +696,18 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   }
 
   Widget _header() => SizedBox(
-        height: 52,
+        height: 56,
         width: double.infinity,
         child: Stack(alignment: Alignment.center, children: [
+          if (s is OnlineSession)
+            Positioned(
+              right: 48,
+              child: IconButton(
+                tooltip: 'Tepki gönder',
+                onPressed: _reactionPicker,
+                icon: const PixelIcon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
+              ),
+            ),
           Positioned(
             left: 4,
             child: IconButton(
@@ -559,7 +722,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               child: IconButton(
                 tooltip: 'Şikâyet et / engelle',
                 onPressed: _playerSafety,
-                icon: const Icon(Icons.flag_outlined, color: Board.mute, size: 22),
+                icon: const PixelIcon(Icons.flag_outlined, color: Board.mute, size: 22),
               ),
             ),
           Column(mainAxisSize: MainAxisSize.min, children: [
@@ -568,6 +731,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             const SizedBox(height: 3),
             Text('TUR ${(s.lotIndex + 1).clamp(1, max(1, s.totalLots))} / ${s.totalLots}${s.mystery ? ' · GİZEMLİ' : ''}',
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1, color: Board.mute)),
+            if (Currency.instance.matchOwner case final o?)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text('Para: $o · ${Currency.instance.name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Board.gold)),
+              ),
           ]),
         ]),
       );
@@ -584,13 +755,18 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         Expanded(
           flex: 12,
           child: Opacity(
-            opacity: _introActive || _countdown != null ? 0 : 1,
-            child: ProductCard(
-              item: _shownItem,
-              category: s.category,
-              mystery: s.mystery,
-              hint: _shownHint,
-              artKey: _artKey,
+            opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
+              child: ProductCard(
+                key: _cardKey,
+                item: _shownItem,
+                category: s.category,
+                mystery: s.mystery,
+                hint: _shownHint,
+                artKey: _artKey,
+              ),
             ),
           ),
         ),
@@ -631,6 +807,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
         ];
         final left = s.leftSeats;
+        final bubbles = _bubbles();
         return Stack(clipBehavior: Clip.none, children: [
           for (var i = 0; i < n; i++)
             Positioned.fromRect(
@@ -640,6 +817,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 child: AnimatedBuilder(
                   animation: Listenable.merge([_winC, _pulseC]),
                   builder: (_, _) => PlayerRegion(
+                    character: _chars[i],
                     name: s.seats[i].name,
                     color: _color(i),
                     budget: s.budget(i),
@@ -663,6 +841,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 ),
               ),
             ),
+          for (final b in bubbles)
+            if (b.seat < n)
+              Positioned(
+                left: rects[b.seat].center.dx - 22,
+                top: rects[b.seat].top - 6,
+                child: IgnorePointer(child: _ReactionBubble(key: ValueKey('r${b.id}'), emoji: b.emoji)),
+              ),
           Positioned(
             left: center.dx - r,
             top: center.dy - r,
@@ -793,7 +978,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 ),
                 const SizedBox(height: 2),
                 FittedBox(
-                  child: Text('+1 $kCoin',
+                  child: Text('+${coins(1)}',
                       style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
@@ -886,7 +1071,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 borderRadius: BorderRadius.circular(999 * (1 - t) + 9),
                 boxShadow: [BoxShadow(color: _accent(f.seat).withValues(alpha: 0.6), blurRadius: 20)],
               ),
-              child: LotArt(item: f.item, category: s.category, mystery: false, radius: 999 * (1 - t) + 9, compact: t > 0.5),
+              child: LotArt(item: f.item, category: s.category, mystery: false, radius: 999 * (1 - t) + 9, compact: true),
             ),
           ),
         ]);
@@ -958,4 +1143,107 @@ class _Handoff extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Oyunun kendi tarzında çıkış penceresi: kum saati simgesi, kısa metin,
+/// iki büyük oyun düğmesi.
+class _ExitSheet extends StatelessWidget {
+  const _ExitSheet({required this.local});
+  final bool local;
+
+  Widget _btn(BuildContext ctx, String text, bool primary, bool value) => Expanded(
+        child: GestureDetector(
+          onTap: () => Navigator.pop(ctx, value),
+          child: Container(
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: primary ? const Color(0xFFC0283D) : Board.panelHi,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: primary ? const Color(0xFFE5677A) : Board.line, width: 1.4),
+              boxShadow: [
+                BoxShadow(color: primary ? const Color(0xFF6B1424) : Colors.black, offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Text(text,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Board.ink)),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Container(
+            width: 300,
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+            decoration: BoxDecoration(
+              color: Board.panel,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
+              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Board.panelHi,
+                  border: Border.all(color: Board.gold.withValues(alpha: 0.5), width: 1.4),
+                ),
+                child: const Center(child: Sprite('flag', size: 34, cells: 20, shadow: false)),
+              ),
+              const SizedBox(height: 14),
+              const Text('ÇIKIYOR MUSUN?',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: Board.goldLight)),
+              const SizedBox(height: 8),
+              Text(
+                local ? 'Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.' : 'Maç sen yokken sürer. Oda koduyla geri dönebilirsin.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.35, color: Board.mute),
+              ),
+              const SizedBox(height: 20),
+              Row(children: [
+                _btn(context, 'KAL', false, false),
+                const SizedBox(width: 10),
+                _btn(context, 'ÇIK', true, true),
+              ]),
+            ]),
+          ),
+        ),
+      );
+}
+
+
+/// Oyuncu panelinin üstünde yükselip kaybolan emoji tepkisi.
+class _ReactionBubble extends StatelessWidget {
+  const _ReactionBubble({super.key, required this.emoji});
+  final String emoji;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 2400),
+        builder: (_, t, child) => Transform.translate(
+          offset: Offset(0, -28 * t),
+          child: Opacity(
+            opacity: t < 0.75 ? 1 : (1 - (t - 0.75) / 0.25),
+            child: Transform.scale(scale: t < 0.12 ? 0.4 + 5 * t : 1, child: child),
+          ),
+        ),
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
+          ),
+          child: Text(emoji, style: const TextStyle(fontSize: 24)),
+        ),
+      );
 }
