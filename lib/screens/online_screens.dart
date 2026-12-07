@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/theme.dart';
+import '../core/wallet.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
@@ -387,7 +388,8 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
   Timer? _poll;
   Timer? _clock;
   bool _entered = false;
-  String? _error;
+  Timer? _retry;
+  final _since = DateTime.now();
   Duration _offset = Duration.zero;
 
   @override
@@ -405,8 +407,9 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
       final r = await _b.rpc('quick_match', {'p_nickname': widget.nickname, 'p_mode': widget.mystery ? 'mystery' : 'normal'});
       _accept(r);
       _poll = Timer.periodic(const Duration(seconds: 2), (_) => _tick());
-    } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+    } catch (_) {
+      // Hata gösterilmez: arama sürer, birkaç saniye sonra yeniden denenir.
+      if (mounted) _retry = Timer(const Duration(seconds: 3), _start);
     }
   }
 
@@ -431,6 +434,8 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
     if (_entered) return;
     _entered = true;
     _poll?.cancel();
+    _retry?.cancel();
+    Wallet.instance.spendToken(); // jeton yalnızca eşleşince harcanır
     final session = OnlineSession(catalog: widget.catalog, matchId: id);
     await session.connect();
     if (!mounted) return;
@@ -441,6 +446,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
   void dispose() {
     _poll?.cancel();
     _clock?.cancel();
+    _retry?.cancel();
     final id = _room?['id'];
     if (!_entered && id != null) _b.rpc('leave_room', {'p_room': id}).catchError((_) => <String, dynamic>{});
     super.dispose();
@@ -472,25 +478,20 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
           Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: _error != null
-                  ? Column(mainAxisSize: MainAxisSize.min, children: [
-                      const PixelIcon(Icons.timer_off_rounded, color: EmuColors.gold, size: 54),
-                      const SizedBox(height: 12),
-                      Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
-                      const SizedBox(height: 18),
-                      FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Tamam')),
-                    ])
-                  : Column(mainAxisSize: MainAxisSize.min, children: [
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const SizedBox(width: 64, height: 64, child: CircularProgressIndicator(color: EmuColors.gold, strokeWidth: 5)),
                       const SizedBox(height: 22),
                       Text(r == null ? 'Rakip aranıyor…' : 'Rakip aranıyor… ${players.length}/$max',
+                          textAlign: TextAlign.center,
                           style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       if (cat != null)
                         Text('${cat.title}${widget.mystery ? ' · Gizemli' : ''}',
                             style: const TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 18),
-                      Row(mainAxisSize: MainAxisSize.min, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
                         for (var i = 0; i < max; i++)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -506,10 +507,28 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                             ),
                           ),
                       ]),
+                      ),
                       const SizedBox(height: 18),
                       if (left != null)
                         Text(left > 0 ? 'Boş koltuklar $left sn sonra botlarla dolacak' : 'Maç başlıyor…',
                             style: const TextStyle(color: Color(0xB3FFFFFF))),
+                      if (DateTime.now().difference(_since).inSeconds >= 15 && left == null) ...[
+                        const SizedBox(height: 14),
+                        const Text.rich(
+                          TextSpan(children: [
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding: EdgeInsets.only(right: 8),
+                                child: PixelIcon(Icons.search_rounded, color: EmuColors.gold, size: 20),
+                              ),
+                            ),
+                            TextSpan(text: 'Daha geniş kapsamlı rakipler aranıyor'),
+                          ]),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xD9FFFFFF), fontWeight: FontWeight.w700),
+                        ),
+                      ],
                       const SizedBox(height: 26),
                       OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
                     ]),

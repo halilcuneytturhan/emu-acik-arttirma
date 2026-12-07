@@ -53,12 +53,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return Scaffold(
       backgroundColor: EmuColors.page,
       body: Stack(children: [
-        CustomScrollView(
-          controller: _scroll,
-          slivers: [
-            SliverToBoxAdapter(
-                child: _Header(
-                    onEdit: () => Navigator.of(context).pop(), title: widget.title, subtitle: widget.subtitle)),
+        // Üstteki kırmızı başlık sabit; yalnızca altındaki liste kayar.
+        Column(children: [
+          _Header(onEdit: () => Navigator.of(context).pop(), title: widget.title, subtitle: widget.subtitle),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: CustomScrollView(
+                controller: _scroll,
+                slivers: [
             for (final g in cat.groupInfo)
               SliverToBoxAdapter(
                 child: _GroupSection(
@@ -71,11 +75,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 ),
               ),
             SliverToBoxAdapter(child: SizedBox(height: 90 + pad.bottom)),
-          ],
-        ),
+                ],
+              ),
+            ),
+          ),
+        ]),
         // Başa dön (sağ üst)
         Positioned(
-          top: pad.top + 10,
+          top: pad.top + 64,
           right: 14,
           child: AnimatedSlide(
             duration: const Duration(milliseconds: 220),

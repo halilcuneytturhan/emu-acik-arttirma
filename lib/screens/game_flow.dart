@@ -131,7 +131,6 @@ Future<void> quickMatch(BuildContext context, Catalog catalog) async {
   }
   if (!await _needToken(context)) return;
   if (!context.mounted) return;
-  Wallet.instance.spendToken();
   await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => QuickMatchScreen(catalog: catalog, nickname: setup.nickname, mystery: setup.mystery)));
 }

@@ -270,13 +270,13 @@ class _SetupScreenState extends State<SetupScreen> {
   /// Yabancılarla oyna: hızlı eşleşme (takma ad gerekir).
   Future<void> _strangers() async {
     FocusScope.of(context).unfocus();
-    final nick = _nick.text.trim();
-    final problem = nicknameProblem(nick);
-    if (problem != null) {
-      _snack('Önce takma ad belirle: $problem');
-      return;
+    // Ad yoksa önce ad penceresi; kaydedilince arama doğrudan başlar.
+    if (nicknameProblem(playerDisplayName()) != null) {
+      final name = await showNameSheet(context);
+      if (name == null || !mounted) return;
+      _syncNames();
     }
-    g.nickname = nick;
+    g.nickname = playerDisplayName();
     await quickMatch(context, widget.catalog);
     if (mounted) setState(() {});
   }
