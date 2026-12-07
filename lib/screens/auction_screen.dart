@@ -16,6 +16,8 @@ import '../game/session.dart';
 import '../online/moderation.dart';
 import '../online/online_session.dart';
 import '../widgets/arena.dart';
+import '../streamer/stream_hub.dart';
+import '../streamer/streamer.dart';
 import '../widgets/auction_board.dart';
 import '../widgets/auction_widgets.dart';
 import '../widgets/coin_layer.dart';
@@ -228,6 +230,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     s.holdFor(total + const Duration(milliseconds: 300));
 
     if (sold != null) {
+      // Yayıncı modu: izleyicilere sonuç, kayda heyecanlı an.
+      final hub = StreamHub.instance;
+      hub.publishSold(hub.state?.lot ?? max(0, s.lotIndex - 1), sold.winner);
+      Streamer.instance.mark('${s.seats[sold.winner].name} · ${sold.item.name} · ${coins(sold.price)}'
+          '${sold.price >= 8 ? ' 🔥' : ''}');
       final pick = s.picks(sold.winner).length - 1;
       // Kadronun mini alanında yerleştiği yuvaya iner.
       final slot = max(0, s.lineup(sold.winner).indexOf(pick));
@@ -304,8 +311,29 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     }
   }
 
+  int? _pubLot;
+  bool _pubFinished = false;
+
+  /// Yayıncı modunda izleyicilere güncel ürünü gönderir.
+  void _publishStream() {
+    final hub = StreamHub.instance;
+    if (!hub.hosting) return;
+    if (_pubLot == s.lotIndex && _pubFinished == s.finished && hub.state != null) return;
+    _pubLot = s.lotIndex;
+    _pubFinished = s.finished;
+    hub.publish(StreamState(
+      category: s.category.title,
+      lot: s.lotIndex,
+      total: s.totalLots,
+      item: s.mystery ? (s.currentHint ?? 'Gizemli ürün') : (s.currentItem?.name ?? ''),
+      seats: [for (final x in s.seats) (name: x.name, color: x.color)],
+      finished: s.finished,
+    ));
+  }
+
   void _onSession() {
     if (!mounted) return;
+    _publishStream();
     final left = s.leftSeats;
     for (final i in left.difference(_knownLeft)) {
       if (i < s.seats.length) _showToast('${s.seats[i].name.toUpperCase()} AYRILDI');

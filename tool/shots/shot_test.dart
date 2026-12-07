@@ -9,6 +9,7 @@ import 'package:emu_acik_artirma/app/theme.dart';
 import 'package:emu_acik_artirma/core/catalog.dart';
 import 'package:emu_acik_artirma/game/local_session.dart';
 import 'package:emu_acik_artirma/screens/auction_screen.dart';
+import 'package:emu_acik_artirma/streamer/overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,10 +28,13 @@ Future<void> _fonts() async {
   await l.load();
 }
 
+const _streamer = bool.fromEnvironment('STREAMER');
+final _nav = GlobalKey<NavigatorState>();
+
 void main() {
   testWidgets('shot $_cat', (t) async {
     await t.runAsync(_fonts);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({if (_streamer) 'streamer_on': true});
     await AppSettings.init();
     Sfx.disabled = true;
     final catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
@@ -61,6 +65,8 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorKey: _nav,
+      builder: _streamer ? (c, ch) => StreamerOverlay(navigatorKey: _nav, child: ch!) : null,
       theme: buildTheme().copyWith(textTheme: buildTheme().textTheme.apply(fontFamily: 'Inter')),
       home: AuctionScreen(session: s, isLocal: true),
     ));
@@ -79,7 +85,7 @@ void main() {
     if (s.needsHandoff) s.confirmHandoff();
     await t.pump(const Duration(milliseconds: 400));
     await t.pump(const Duration(milliseconds: 400));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$_cat.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(_streamer ? 'out/${_cat}_yayinci.png' : 'out/$_cat.png'));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
     s0.dispose();

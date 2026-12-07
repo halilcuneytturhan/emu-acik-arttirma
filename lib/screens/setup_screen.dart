@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../app/game_setup.dart';
 import '../app/theme.dart';
+import '../streamer/streamer_screens.dart';
+import '../streamer/streamer.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
@@ -55,6 +57,7 @@ class _SetupScreenState extends State<SetupScreen> {
       ..refresh()
       ..addListener(_rebuild);
     InviteLinks.pendingCode.addListener(_onInvite);
+    InviteLinks.pendingWatch.addListener(_onWatch);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onInvite());
   }
 
@@ -76,6 +79,13 @@ class _SetupScreenState extends State<SetupScreen> {
     }
   }
 
+  void _onWatch() {
+    final c = InviteLinks.pendingWatch.value;
+    if (c == null || !mounted) return;
+    InviteLinks.pendingWatch.value = null;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WatchScreen(code: c)));
+  }
+
   void _rebuild() => setState(() {});
 
   @override
@@ -83,6 +93,7 @@ class _SetupScreenState extends State<SetupScreen> {
     g.removeListener(_rebuild);
     Wallet.instance.removeListener(_rebuild);
     InviteLinks.pendingCode.removeListener(_onInvite);
+    InviteLinks.pendingWatch.removeListener(_onWatch);
     _me.dispose();
     for (final c in _humans) {
       c.dispose();
@@ -335,6 +346,10 @@ class _SetupScreenState extends State<SetupScreen> {
                     _ModePill(mystery: g.mystery, onTap: () => g.mystery = !g.mystery),
                     const SizedBox(width: 8),
                     _PalettePill(onTap: () => showPaletteSheet(context)),
+                    const SizedBox(width: 8),
+                    _StreamerPill(
+                        onTap: () => Navigator.of(context)
+                            .push(MaterialPageRoute<void>(builder: (_) => const StreamerScreen()))),
                   ]),
                 ),
               ),
@@ -802,6 +817,44 @@ class _BigTile extends StatelessWidget {
                       color: EmuColors.onColor(top).withValues(alpha: 0.8))),
             ),
           ]),
+        ),
+      );
+}
+
+/// Yayıncı modu düğmesi.
+class _StreamerPill extends StatelessWidget {
+  const _StreamerPill({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Yayıncı modu',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: const Color(0x55000000),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
+            ),
+            child: ListenableBuilder(
+              listenable: Streamer.instance,
+              builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Streamer.instance.enabled ? const Color(0xFFE53935) : Colors.white38,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Text('Yayıncı', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+              ]),
+            ),
+          ),
         ),
       );
 }
