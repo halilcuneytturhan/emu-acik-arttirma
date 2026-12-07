@@ -826,3 +826,133 @@ const spriteKinds = [
   'clock', 'potion', 'sword', 'tv', 'film', 'pencil', 'palm', 'phone', 'pizza', 'egg', 'balloon', 'sun', //
   'briefcase', 'bulb',
 ];
+
+/// İkonlarla aynı piksel motoruyla çizilen yazı (geri sayım: 3-2-1, BAŞLA!).
+/// Her harf 5x8'lik bir bitmap; her bitmap pikseli [k] ikon hücresine bölünür,
+/// böylece ikonlardaki hacim, ışık ve dither aynen görünür.
+class PixelText extends StatelessWidget {
+  const PixelText(this.text, {super.key, required this.height, this.ramp = rampGold, this.outline = rampBrown});
+  final String text;
+  final double height;
+  final List<Color> ramp;
+  final List<Color> outline;
+
+  static const _k = 4; // bitmap pikseli başına hücre
+  static const _rows = 10; // 8 satır + 1 kenar boşluğu üst/alt
+
+  static const _glyphs = <String, List<String>>{
+    '1': ['..##..', '.###..', '####..', '..##..', '..##..', '..##..', '######', '......'],
+    '2': ['.####.', '##..##', '....##', '...##.', '..##..', '.##...', '######', '......'],
+    '3': ['#####.', '....##', '....##', '.####.', '....##', '....##', '#####.', '......'],
+    'B': ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.', '.....'],
+    'A': ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#', '.....'],
+    'Ş': ['.####', '#....', '#....', '.###.', '....#', '....#', '####.', '..#..'],
+    'L': ['#....', '#....', '#....', '#....', '#....', '#....', '#####', '.....'],
+    '!': ['..#..', '..#..', '..#..', '..#..', '..#..', '.....', '..#..', '.....'],
+  };
+
+  static List<Offset> _cells(String text) {
+    final out = <Offset>[];
+    var col = 1;
+    for (final ch in text.characters) {
+      final g = _glyphs[ch];
+      if (g == null) {
+        col += 4;
+        continue;
+      }
+      final gw = g.first.length;
+      final w = ch == '!' ? 3 : gw;
+      final off = ch == '!' ? -1 : 0;
+      for (var r = 0; r < g.length; r++) {
+        for (var c = 0; c < gw; c++) {
+          if (g[r][c] == '#') out.add(Offset((col + c + off).toDouble(), (r + 1).toDouble()));
+        }
+      }
+      col += w + 1;
+    }
+    return out..add(Offset(col.toDouble(), -99)); // son eleman: toplam genişlik
+  }
+
+  static final Map<String, ui.Image> _imgs = {};
+
+  static ui.Image _raster(String text, List<Color> ramp, List<Color> outline) {
+    final all = _cells(text);
+    final cols = all.removeLast().dx.toInt();
+    final w = cols * _k, h = _rows * _k;
+    // Bitmap birimlerinde, birleşik kare piksellerin işaretli uzaklığı.
+    double sdf(double u, double v, double grow) {
+      var d = 1e9;
+      for (final c in all) {
+        final qx = (u - (c.dx + .5)).abs() - .5 - grow;
+        final qy = (v - (c.dy + .5)).abs() - .5 - grow;
+        final o = math.sqrt(math.pow(math.max(qx, 0.0), 2) + math.pow(math.max(qy, 0.0), 2)) + math.min(math.max(qx, qy), 0.0);
+        if (o < d) d = o;
+      }
+      return d;
+    }
+
+    const l = [-0.55, -0.65, 0.52];
+    final ll = math.sqrt(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]);
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec);
+    final paint = Paint();
+    for (var j = 0; j < h; j++) {
+      for (var i = 0; i < w; i++) {
+        final u = (i + .5) / _k, v = (j + .5) / _k;
+        Color? col;
+        for (final layer in [(outline, .55, .5, -0.2), (ramp, 0.0, .6, 0.05)]) {
+          final (rmp, grow, pillow, bias) = layer;
+          if (sdf(u, v, grow) > 0) continue;
+          double hgt(double a, double b) => math.sqrt((-sdf(a, b, grow) / pillow).clamp(0.0, 1.0));
+          const e = .12;
+          var nx = -(hgt(u + e, v) - hgt(u - e, v)) / (2 * e) * .35;
+          var ny = -(hgt(u, v + e) - hgt(u, v - e)) / (2 * e) * .35;
+          var nz = 1.0;
+          final m = math.sqrt(nx * nx + ny * ny + nz * nz);
+          nx /= m;
+          ny /= m;
+          nz /= m;
+          var lv = (nx * l[0] + ny * l[1] + nz * l[2]) / ll;
+          final spec = math.pow(math.max(lv, 0.0), 18).toDouble();
+          lv = (lv * .5 + .5) * .85 + spec * .5 + bias;
+          if (ny > .6) lv += .06;
+          final steps = rmp.length;
+          final t = (_bayer[j % 4][i % 4] / 16.0 - .5) * 0.5;
+          col = rmp[(lv * (steps - 1) + t).round().clamp(0, steps - 1)];
+        }
+        if (col == null) continue;
+        paint.color = col;
+        canvas.drawRect(Rect.fromLTWH(i.toDouble(), j.toDouble(), 1, 1), paint);
+      }
+    }
+    final pic = rec.endRecording();
+    final img = pic.toImageSync(w, h);
+    pic.dispose();
+    return img;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final img = _imgs.putIfAbsent('$text/${ramp.first.toARGB32()}/${outline.first.toARGB32()}', () => _raster(text, ramp, outline));
+    final width = height * img.width / img.height;
+    return RepaintBoundary(
+      child: CustomPaint(size: Size(width, height), painter: _ImagePainter(img)),
+    );
+  }
+}
+
+class _ImagePainter extends CustomPainter {
+  _ImagePainter(this.img);
+  final ui.Image img;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
+        img,
+        Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+        Offset.zero & size,
+        Paint()..filterQuality = FilterQuality.none,
+      );
+
+  @override
+  bool shouldRepaint(_ImagePainter o) => o.img != img;
+}

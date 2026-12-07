@@ -9,6 +9,7 @@ import '../game/bid_table.dart';
 import 'auction_widgets.dart';
 import 'bid_hourglass.dart';
 import 'emu_coin.dart';
+import 'sprites.dart';
 
 /// Oyun para birimi.
 const kCoin = 'EMU';
@@ -875,18 +876,9 @@ class StartCountdown extends StatelessWidget {
                     const EmuCoin(color: Board.gold, size: 170, label: false, glyph: false),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14),
-                      child: FittedBox(
-                        child: Text(
-                          value > 0 ? '$value' : 'BAŞLA!',
-                          style: TextStyle(
-                            fontSize: value > 0 ? 96 : 36,
-                            fontWeight: FontWeight.w900,
-                            height: 1,
-                            color: const Color(0xFF5A3A08),
-                            shadows: const [Shadow(color: Color(0x88FFF2C0), offset: Offset(0, 2))],
-                          ),
-                        ),
-                      ),
+                      child: value > 0
+                          ? PixelText('$value', height: 128, ramp: rampCream)
+                          : const SizedBox(width: 142, child: FittedBox(child: PixelText('BAŞLA!', height: 64, ramp: rampCream))),
                     ),
                   ]),
                 ),
