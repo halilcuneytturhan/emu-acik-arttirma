@@ -232,6 +232,7 @@ class _SetupScreenState extends State<SetupScreen> {
     final saved = LocalSession.savedTitle(widget.catalog);
     return Scaffold(
       backgroundColor: _theme.bottom,
+      extendBody: true,
       bottomNavigationBar: _BottomBar(
         onStats: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
         onRules: _rules,
@@ -242,18 +243,29 @@ class _SetupScreenState extends State<SetupScreen> {
         theme: _theme,
         child: SafeArea(
           bottom: false,
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-            children: [
-              _TopBar(
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: _TopBar(
                 onProfile: _openProfile,
                 onTokens: () => showTokenSheet(context),
                 onGems: () => showTokenSheet(context),
                 onWheel: () => showWheel(context),
                 onSettings: _opponents,
               ),
-              const SizedBox(height: 22),
+            ),
+            // Ekran uzunsa içerik dikeyde ortalanır; kısaysa kaydırılır.
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => SingleChildScrollView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight - 32 - MediaQuery.paddingOf(context).bottom),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
               if (saved != null) ...[
                 _ResumeCard(
                   title: saved,
@@ -311,8 +323,13 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 _LinkText(icon: Icons.help_outline_rounded, text: 'Nasıl oynanır?', onTap: _rules),
               ]),
-            ],
-          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ]),
         ),
       ),
     );
@@ -845,49 +862,76 @@ class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onProfile});
   final VoidCallback onStats, onRules, onCategories, onProfile;
 
-  Widget _item(IconData icon, String label, VoidCallback? onTap, {bool active = false}) => Expanded(
-        child: InkWell(
+  Widget _item(IconData icon, String label, VoidCallback onTap) => Expanded(
+        child: InkResponse(
           onTap: onTap,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            active
-                ? Container(
-                    width: 52,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: EmuColors.gold,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: const [BoxShadow(color: Color(0xFF8A6210), offset: Offset(0, 3))],
-                    ),
-                    child: Icon(icon, color: const Color(0xFF3A0710), size: 30),
-                  )
-                : Icon(icon, color: const Color(0x99F2F0F7), size: 26),
-            const SizedBox(height: 4),
-            FittedBox(child: Text(label,
-                maxLines: 1,
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-                    color: active ? Colors.white : const Color(0x99F2F0F7)))),
-          ]),
+          radius: 34,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, color: const Color(0xB3F2F0F7), size: 26),
+              const SizedBox(height: 3),
+              FittedBox(
+                child: Text(label,
+                    maxLines: 1,
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xB3F2F0F7))),
+              ),
+            ]),
+          ),
         ),
       );
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.fromLTRB(4, 10, 4, 8 + MediaQuery.paddingOf(context).bottom),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1A0408),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    // Ortadaki büyük "Oyna" düğmesi barın üstüne taşar.
+    return SizedBox(
+      height: 74 + bottom + 26,
+      child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
+        Container(
+          height: 74 + bottom,
+          padding: EdgeInsets.fromLTRB(6, 6, 6, bottom + 4),
+          decoration: const BoxDecoration(
+            color: Color(0xFF1A0408),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: Color(0x26FFFFFF))),
+            boxShadow: [BoxShadow(color: Color(0x80000000), blurRadius: 18, offset: Offset(0, -4))],
+          ),
+          child: Row(children: [
+            _item(Icons.bar_chart_rounded, 'İstatistik', onStats),
+            _item(Icons.menu_book_rounded, 'Kurallar', onRules),
+            const SizedBox(width: 92),
+            _item(Icons.grid_view_rounded, 'Kategoriler', onCategories),
+            _item(Icons.person_rounded, 'Profil', onProfile),
+          ]),
         ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          _item(Icons.bar_chart_rounded, 'İstatistik', onStats),
-          _item(Icons.menu_book_rounded, 'Kurallar', onRules),
-          _item(Icons.play_arrow_rounded, 'Oyna', null, active: true),
-          _item(Icons.grid_view_rounded, 'Kategoriler', onCategories),
-          _item(Icons.person_rounded, 'Profil', onProfile),
-        ]),
-      );
+        Positioned(
+          top: 0,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 78,
+              height: 78,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFDA6B), Color(0xFFE6B53A)],
+                ),
+                border: Border.all(color: const Color(0xFF1A0408), width: 5),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x99E6B53A), blurRadius: 18),
+                  BoxShadow(color: Color(0xFF8A6210), offset: Offset(0, 4)),
+                ],
+              ),
+              child: const Icon(Icons.play_arrow_rounded, color: Color(0xFF3A0710), size: 46),
+            ),
+            const Text('Oyna', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: Colors.white)),
+          ]),
+        ),
+      ]),
+    );
+  }
 }
 
 
