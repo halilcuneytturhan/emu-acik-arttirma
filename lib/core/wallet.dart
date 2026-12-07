@@ -179,11 +179,14 @@ class Wallet extends ChangeNotifier {
 
 /// Karakter seti. Karakterler tek tek değil, set olarak açılır.
 class CharacterPack {
-  const CharacterPack(this.name, {this.price = 0, this.pro = false, required this.color, required this.tagline, this.perks = const []});
+  const CharacterPack(this.name, {this.price = 0, this.tl, this.pro = false, required this.color, required this.tagline, this.perks = const []});
   final String name;
 
   /// Elmas fiyatı; 0 ise ücretsiz.
   final int price;
+
+  /// Mağazada gerçek para fiyatı (ör. '₺24,99'); null ise yalnızca elmasla.
+  final String? tl;
 
   /// Yalnızca Pro üyelere açık.
   final bool pro;
@@ -200,6 +203,7 @@ const packStarter = CharacterPack('Başlangıç', color: 0xFF9D9AA8, tagline: 'H
 const packForest = CharacterPack(
   'Orman',
   price: 60,
+  tl: '₺24,99',
   color: 0xFF4CC26A,
   tagline: 'Ormandan üç yaramaz dost.',
   perks: ['Yeşil set parıltısı', 'Renkli gözler', 'Kendine özel aksesuarlar'],
@@ -207,6 +211,7 @@ const packForest = CharacterPack(
 const packSpace = CharacterPack(
   'Uzay',
   price: 120,
+  tl: '₺39,99',
   color: 0xFF7C6CF0,
   tagline: 'Galaksiden gelen tayfa.',
   perks: ['Mor set parıltısı', 'Hareketli ışıklar ve jet alevi', 'Astronot kaskı'],
