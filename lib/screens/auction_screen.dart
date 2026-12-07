@@ -18,6 +18,7 @@ import '../widgets/auction_widgets.dart';
 import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
+import '../widgets/sprites.dart';
 import 'result_screen.dart';
 
 /// Açık artırma ana oyun ekranı (tek sayfa).
@@ -374,21 +375,64 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   // ---------------------------------------------------------------- çıkış
 
   Future<bool> _confirmExit() async {
-    final r = await showDialog<bool>(
+    final r = await showGeneralDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Board.panel,
-        title: const Text('Maçtan çık?'),
-        content: Text(widget.isLocal
-            ? 'Maç kaydedildi. Ana menüden "Devam et" ile kaldığın yerden sürdürebilirsin.'
-            : 'Diğer oyuncular ayrıldığını görür. Maç sen yokken de sürer; sıran gelince süre dolarsa pas geçmiş sayılırsın. Aynı oda koduyla geri dönebilirsin.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Kal')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Çık')),
-        ],
+      barrierDismissible: true,
+      barrierLabel: 'Kapat',
+      barrierColor: const Color(0xCC000000),
+      transitionDuration: const Duration(milliseconds: 220),
+      transitionBuilder: (_, a, _, child) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
       ),
+      pageBuilder: (ctx, _, _) => _ExitSheet(local: widget.isLocal),
     );
     return r == true;
+  }
+
+  /// Gizemli üründe karta dokununca ipucu tekrar gösterilir.
+  void _showHint() {
+    final hint = _shownHint;
+    if (hint == null) return;
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Kapat',
+      barrierColor: const Color(0xB3000000),
+      transitionDuration: const Duration(milliseconds: 200),
+      transitionBuilder: (_, a, _, child) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
+      ),
+      pageBuilder: (ctx, _, _) => GestureDetector(
+        onTap: () => Navigator.pop(ctx),
+        child: Center(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Container(
+              width: 300,
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+              decoration: BoxDecoration(
+                color: Board.panel,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
+                boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('?', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w900, height: 1, color: Board.gold)),
+                const SizedBox(height: 8),
+                const Text('İPUCU',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.mute)),
+                const SizedBox(height: 10),
+                Text(hint,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w700, color: Board.goldLight)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _tryExit() async {
@@ -585,12 +629,16 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           flex: 12,
           child: Opacity(
             opacity: _introActive || _countdown != null ? 0 : 1,
-            child: ProductCard(
-              item: _shownItem,
-              category: s.category,
-              mystery: s.mystery,
-              hint: _shownHint,
-              artKey: _artKey,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: s.mystery && _shownHint != null ? _showHint : null,
+              child: ProductCard(
+                item: _shownItem,
+                category: s.category,
+                mystery: s.mystery,
+                hint: _shownHint,
+                artKey: _artKey,
+              ),
             ),
           ),
         ),
@@ -886,7 +934,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 borderRadius: BorderRadius.circular(999 * (1 - t) + 9),
                 boxShadow: [BoxShadow(color: _accent(f.seat).withValues(alpha: 0.6), blurRadius: 20)],
               ),
-              child: LotArt(item: f.item, category: s.category, mystery: false, radius: 999 * (1 - t) + 9, compact: t > 0.5),
+              child: LotArt(item: f.item, category: s.category, mystery: false, radius: 999 * (1 - t) + 9, compact: true),
             ),
           ),
         ]);
@@ -958,4 +1006,76 @@ class _Handoff extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Oyunun kendi tarzında çıkış penceresi: kum saati simgesi, kısa metin,
+/// iki büyük oyun düğmesi.
+class _ExitSheet extends StatelessWidget {
+  const _ExitSheet({required this.local});
+  final bool local;
+
+  Widget _btn(BuildContext ctx, String text, bool primary, bool value) => Expanded(
+        child: GestureDetector(
+          onTap: () => Navigator.pop(ctx, value),
+          child: Container(
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: primary ? const Color(0xFFC0283D) : Board.panelHi,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: primary ? const Color(0xFFE5677A) : Board.line, width: 1.4),
+              boxShadow: [
+                BoxShadow(color: primary ? const Color(0xFF6B1424) : Colors.black, offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Text(text,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Board.ink)),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Container(
+            width: 300,
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+            decoration: BoxDecoration(
+              color: Board.panel,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
+              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Board.panelHi,
+                  border: Border.all(color: Board.gold.withValues(alpha: 0.5), width: 1.4),
+                ),
+                child: const Center(child: Sprite('flag', size: 34, cells: 20, shadow: false)),
+              ),
+              const SizedBox(height: 14),
+              const Text('ÇIKIYOR MUSUN?',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: Board.goldLight)),
+              const SizedBox(height: 8),
+              Text(
+                local ? 'Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.' : 'Maç sen yokken sürer. Oda koduyla geri dönebilirsin.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.35, color: Board.mute),
+              ),
+              const SizedBox(height: 20),
+              Row(children: [
+                _btn(context, 'KAL', false, false),
+                const SizedBox(width: 10),
+                _btn(context, 'ÇIK', true, true),
+              ]),
+            ]),
+          ),
+        ),
+      );
 }

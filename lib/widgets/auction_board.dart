@@ -132,7 +132,16 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
     return InfoBox(
       label: 'KALAN SÜRE',
       border: warn ? const Color(0xFFE5484D) : null,
-      child: Row(
+      child: secs == null
+          ? const SizedBox(
+              height: 28,
+              child: Center(
+                child: Text('–.–',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, color: Board.ink)),
+              ),
+            )
+          : Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           BidHourglass(epoch: t.epoch, running: t.timing, duration: t.span, color: widget.color, size: 28),
@@ -142,7 +151,7 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
               scale: pulse,
               child: FittedBox(
                 child: Text(
-                  secs == null ? '–.–' : secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
+                  secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 26,
@@ -489,12 +498,9 @@ class PlayerRegion extends StatelessWidget {
                                           width: cell,
                                           height: cell,
                                           child: at(i) != null && !hidden(i)
-                                              ? TweenAnimationBuilder<double>(
+                                              ? KeyedSubtree(
                                                   key: ValueKey(at(i)!.id),
-                                                  tween: Tween(begin: 0.6, end: 1),
-                                                  duration: const Duration(milliseconds: 420),
-                                                  curve: Curves.easeOutBack,
-                                                  builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                                                  // Kart yuvaya oturduktan sonra sabit kalır: boyut/şekil animasyonu yok.
                                                   child: DecoratedBox(
                                                     position: DecorationPosition.foreground,
                                                     decoration: BoxDecoration(
@@ -866,7 +872,7 @@ class StartCountdown extends StatelessWidget {
                 SizedBox.square(
                   dimension: 170,
                   child: Stack(alignment: Alignment.center, children: [
-                    const EmuCoin(color: Board.gold, size: 170, label: false),
+                    const EmuCoin(color: Board.gold, size: 170, label: false, glyph: false),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14),
                       child: FittedBox(

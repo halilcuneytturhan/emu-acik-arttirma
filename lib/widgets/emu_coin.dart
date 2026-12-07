@@ -28,9 +28,10 @@ class CoinTones {
 ///
 /// [size] paranın yüz çapıdır; kalınlık için altta `size * 0.1` ek yer kaplar.
 class EmuCoinPainter extends CustomPainter {
-  EmuCoinPainter(this.color, {this.label = true});
+  EmuCoinPainter(this.color, {this.label = true, this.glyph = true});
   final Color color;
   final bool label;
+  final bool glyph;
 
   static const thickness = 0.1;
 
@@ -38,10 +39,10 @@ class EmuCoinPainter extends CustomPainter {
   static const gold = Color(0xFFE2B03A);
 
   @override
-  void paint(Canvas canvas, Size size) => paintCoin(canvas, Offset.zero, size.width, color, label: label);
+  void paint(Canvas canvas, Size size) => paintCoin(canvas, Offset.zero, size.width, color, label: label, glyph: glyph);
 
   /// [topLeft] noktasından başlayarak [d] çaplı parayı çizer.
-  static void paintCoin(Canvas canvas, Offset topLeft, double d, Color color, {bool label = true}) {
+  static void paintCoin(Canvas canvas, Offset topLeft, double d, Color color, {bool label = true, bool glyph = true}) {
     final t = CoinTones(color); // oyuncu rengi: halka, tırtık, kalınlık
     final g = CoinTones(gold); // altın: iç disk, simge, yazı
     final r = d / 2;
@@ -119,7 +120,7 @@ class EmuCoinPainter extends CustomPainter {
     final u = d * 0.05;
     final gx = c.dx - u * 2.6;
     final gy = c.dy - u * 4.4;
-    Path glyph(Offset o) {
+    Path glyphPath(Offset o) {
       final x = gx + o.dx, y = gy + o.dy;
       return Path()
         ..addRect(Rect.fromLTWH(x + u * 3.4, y, u * 1.8, u * 7.6)) // gövde
@@ -128,8 +129,9 @@ class EmuCoinPainter extends CustomPainter {
         ..addRect(Rect.fromLTWH(x, y + u * 5.9, u * 5.2, u * 1.7)); // alt kol
     }
 
-    canvas.drawPath(glyph(Offset(-u * 0.35, u * 0.45)), Paint()..color = g.edge.withValues(alpha: 0.9));
-    final face = glyph(Offset.zero);
+    if (glyph) {
+    canvas.drawPath(glyphPath(Offset(-u * 0.35, u * 0.45)), Paint()..color = g.edge.withValues(alpha: 0.9));
+    final face = glyphPath(Offset.zero);
     canvas.drawPath(
       face,
       Paint()
@@ -139,8 +141,9 @@ class EmuCoinPainter extends CustomPainter {
           colors: [Color.lerp(g.light, Colors.white, 0.45)!, g.light],
         ).createShader(face.getBounds()),
     );
+    }
 
-    if (label && d >= 40) {
+    if (glyph && label && d >= 40) {
       final tp = TextPainter(
         text: TextSpan(
           text: 'EMU',
@@ -170,21 +173,22 @@ class EmuCoinPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(EmuCoinPainter old) => old.color != color || old.label != label;
+  bool shouldRepaint(EmuCoinPainter old) => old.color != color || old.label != label || old.glyph != glyph;
 }
 
 /// Tek bir para (statik). Çok sayıda hareketli para için [CoinSprites] kullanılır.
 class EmuCoin extends StatelessWidget {
-  const EmuCoin({super.key, required this.color, this.size = 32, this.label});
+  const EmuCoin({super.key, required this.color, this.size = 32, this.label, this.glyph = true});
   final Color color;
   final double size;
   final bool? label;
+  final bool glyph;
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
         child: CustomPaint(
           size: Size(size, size * (1 + EmuCoinPainter.thickness)),
-          painter: EmuCoinPainter(color, label: label ?? size >= 40),
+          painter: EmuCoinPainter(color, label: label ?? size >= 40, glyph: glyph),
         ),
       );
 }

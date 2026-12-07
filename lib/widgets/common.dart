@@ -83,10 +83,11 @@ class _SheenPainter extends CustomPainter {
 /// koyulaştırma; arkada ince deste katmanları. Fotoğraf yoksa grubun
 /// temasında sade yüzey (yükleme hatası gizlenmez, debug'da raporlanır).
 class CategoryCover extends StatelessWidget {
-  const CategoryCover({super.key, required this.category, required this.theme, this.onTap});
+  const CategoryCover({super.key, required this.category, required this.theme, this.onTap, this.titleSize = 16});
   final Category category;
   final GroupTheme theme;
   final VoidCallback? onTap;
+  final double titleSize;
 
   @override
   Widget build(BuildContext context) {
@@ -153,19 +154,19 @@ class CategoryCover extends StatelessWidget {
                       ),
                     ),
                     Positioned(
-                      left: 11,
-                      right: 11,
-                      bottom: 10,
+                      left: titleSize < 16 ? 6 : 11,
+                      right: titleSize < 16 ? 6 : 11,
+                      bottom: titleSize < 16 ? 6 : 10,
                       child: Text(
                         category.coverTitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: titleSize,
                           height: 1.12,
                           fontWeight: FontWeight.w800,
-                          shadows: [Shadow(blurRadius: 6, color: Color(0x99000000))],
+                          shadows: const [Shadow(blurRadius: 6, color: Color(0x99000000))],
                         ),
                       ),
                     ),

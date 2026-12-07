@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../app/game_setup.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
+import '../core/models.dart';
 import '../core/nickname.dart';
 import '../online/invite_links.dart';
 import 'stats_screen.dart';
@@ -104,6 +105,27 @@ class _SetupScreenState extends State<SetupScreen> {
         return;
       }
     }
+    await _openCategories();
+  }
+
+  /// Ana ekrandaki kategori kartından doğrudan bir kategori seçildi.
+  Future<void> _pick(Category c) async {
+    FocusScope.of(context).unfocus();
+    if (_joining) return _continue();
+    if (g.type == PlayType.online) {
+      final nick = _nick.text.trim();
+      final problem = nicknameProblem(nick);
+      if (problem != null) {
+        _snack(problem);
+        return;
+      }
+      g.nickname = nick;
+    }
+    await startWithCategory(context, widget.catalog, c);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openCategories() async {
     await Navigator.of(context).push(MaterialPageRoute(
       settings: const RouteSettings(name: categoriesRoute),
       builder: (_) => CategoriesScreen(catalog: widget.catalog),
@@ -148,7 +170,13 @@ class _SetupScreenState extends State<SetupScreen> {
                       icon: const Icon(Icons.info_outline_rounded, color: EmuColors.gold, size: 28),
                     ),
                   ]),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
+                  _CategoriesCard(
+                    catalog: widget.catalog,
+                    onOpenAll: _openCategories,
+                    onPick: _pick,
+                  ),
+                  const SizedBox(height: 22),
                   const Text('Nasıl oynayalım?',
                       style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)),
                   const SizedBox(height: 6),
@@ -453,4 +481,98 @@ class _ResumeCard extends StatelessWidget {
           ),
         ),
       );
+}
+
+
+/// Ana ekranın üstündeki kategori kartı: başlığa basınca tüm kategoriler
+/// açılır; dörtlü sıradaki kapaklara basınca o kategoriyle maç başlar.
+class _CategoriesCard extends StatelessWidget {
+  const _CategoriesCard({required this.catalog, required this.onOpenAll, required this.onPick});
+  final Catalog catalog;
+  final VoidCallback onOpenAll;
+  final ValueChanged<Category> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final picks = <Category>[];
+    for (final gr in catalog.groupInfo) {
+      for (final c in catalog.featured(gr)) {
+        if (picks.length < 3 && !picks.contains(c)) picks.add(c);
+      }
+    }
+    for (final c in catalog.categories) {
+      if (picks.length < 3 && !picks.contains(c)) picks.add(c);
+    }
+    final rest = catalog.categories.length - picks.length;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: const Color(0x33000000),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0x1FFFFFFF)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          button: true,
+          label: 'Tüm kategoriler',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpenAll,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                const Icon(Icons.grid_view_rounded, color: EmuColors.gold, size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text('KATEGORİLER · ${catalog.categories.length}',
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: EmuColors.gold, size: 26),
+              ]),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(children: [
+          for (var i = 0; i < 4; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: AspectRatio(
+                aspectRatio: 0.8,
+                child: i < picks.length
+                    ? CategoryCover(
+                        category: picks[i],
+                        theme: GroupTheme.of(catalog.groupOf(picks[i].group)?.palette ?? 'bordo'),
+                        titleSize: 11,
+                        onTap: () => onPick(picks[i]),
+                      )
+                    : GestureDetector(
+                        onTap: onOpenAll,
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0x26FFFFFF),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0x1FFFFFFF)),
+                          ),
+                          padding: const EdgeInsets.all(4),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            Text('+$rest',
+                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+                            const SizedBox(height: 2),
+                            const Text('HEPSİ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                          ])),
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ]),
+      ]),
+    );
+  }
 }
