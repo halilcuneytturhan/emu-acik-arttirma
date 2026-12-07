@@ -7,6 +7,7 @@ import '../core/catalog.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
 import '../widgets/character_avatar.dart';
+import 'pro_screen.dart';
 import 'stats_screen.dart';
 
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
@@ -62,7 +63,7 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                   title: 'EMU Pro',
                   subtitle: 'Sınırsız jeton, günde 2 çark, Efsane paketi',
                   action: 'Pro ol',
-                  onTap: () => _comingSoon(ctx, 'EMU Pro'),
+                  onTap: () => showPro(ctx),
                 ),
               ]),
             ),
@@ -167,27 +168,31 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               if (!w.pro)
-                Material(
-                  color: const Color(0xFF2A2210),
-                  borderRadius: BorderRadius.circular(18),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => _comingSoon(context, 'EMU Pro'),
-                    child: const Padding(
-                      padding: EdgeInsets.all(14),
-                      child: Row(children: [
-                        PixelIcon(Icons.workspace_premium_rounded, color: EmuColors.gold, size: 36),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('EMU Pro', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: EmuColors.gold)),
-                            Text('Sınırsız jeton · günde 2 çark · Efsane paketi · reklamsız',
-                                style: TextStyle(fontSize: 12.5, color: Color(0xCCF2F0F7))),
-                          ]),
-                        ),
-                        Icon(Icons.chevron_right_rounded, color: EmuColors.gold),
-                      ]),
+                GestureDetector(
+                  onTap: () => showPro(context),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      gradient: const LinearGradient(colors: [Color(0xFFF3CF5E), Color(0xFFD9A12A)]),
+                      boxShadow: const [BoxShadow(color: Color(0x40E6B53A), blurRadius: 16, offset: Offset(0, 6))],
                     ),
+                    child: Row(children: [
+                      const Sprite('crown', size: 40, cells: 16),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('EMU PRO', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: EmuColors.bordoDark)),
+                          Text('Sınırsız jeton ve efsane karakterler',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xB3420A16))),
+                        ]),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(color: EmuColors.bordoDark, borderRadius: BorderRadius.circular(12)),
+                        child: const Text('İncele', style: TextStyle(fontWeight: FontWeight.w900, color: EmuColors.gold)),
+                      ),
+                    ]),
                   ),
                 ),
               const SizedBox(height: 20),
@@ -304,7 +309,7 @@ class _PackSection extends StatelessWidget {
     } else if (pack.pro) {
       action = FilledButton.icon(
         style: FilledButton.styleFrom(backgroundColor: EmuColors.gold),
-        onPressed: () => _comingSoon(context, 'EMU Pro'),
+        onPressed: () => showPro(context),
         icon: const PixelIcon(Icons.workspace_premium_rounded, size: 18),
         label: const Text('Pro ile aç'),
       );
