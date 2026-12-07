@@ -23,6 +23,8 @@ import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
 import '../widgets/sprites.dart';
 import 'result_screen.dart';
+import '../creator/creator_hud.dart';
+import '../creator/creator_layout.dart';
 
 /// Açık artırma ana oyun ekranı (tek sayfa).
 ///
@@ -119,6 +121,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     table.onTimeoutPass = Sfx.instance.warn;
     table.addListener(_onTable);
     s.addListener(_onSession);
+    CreatorMode.instance.enterHud();
+    CreatorMode.instance.addListener(_onCreator);
     fx.onLand = () {
       if (fx.now - _lastLandSound > 0.05) {
         _lastLandSound = fx.now;
@@ -141,6 +145,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   void dispose() {
     table.removeListener(_onTable);
     s.removeListener(_onSession);
+    CreatorMode.instance.leaveHud();
+    CreatorMode.instance.removeListener(_onCreator);
     table.dispose();
     fx.dispose();
     _introC.dispose();
@@ -302,6 +308,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         if (mounted) _reconcile();
       });
     }
+  }
+
+  void _onCreator() {
+    if (mounted) setState(() {});
   }
 
   void _onSession() {
@@ -597,7 +607,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _tryExit();
       },
-      child: Scaffold(
+      child: CreatorMode.instance.on ? _creatorScaffold() : Scaffold(
         backgroundColor: Board.background,
         body: Stack(key: _layerKey, children: [
           Positioned.fill(child: ThemedBackdrop(arena: s.category.arena, focus: _poolFocus)),
@@ -631,6 +641,32 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       ),
     );
   }
+
+  /// Çekim modu: kameranın üstüne saydam, video altyazısı tarzı katman.
+  Widget _creatorScaffold() => Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Stack(children: [
+          Positioned.fill(
+            child: CreatorHud(
+              session: s,
+              table: table,
+              item: _shownItem,
+              lot: (_shownLot + 1).clamp(1, max(1, s.totalLots)),
+              colorOf: _color,
+              onPlus: () {
+                if (table.tap()) {
+                  Sfx.instance.toss();
+                } else {
+                  Sfx.instance.deny();
+                }
+              },
+              onPass: _onPass,
+            ),
+          ),
+          if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
+          if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
+        ]),
+      );
 
   Widget _notice(IconData icon, String text) => Container(
         margin: const EdgeInsets.fromLTRB(14, 0, 14, 6),
