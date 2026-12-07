@@ -464,102 +464,95 @@ class PlayerRegion extends StatelessWidget {
                 final blocks = MoneyBlocks(total: 20, budget: budget, offer: offer, color: color);
                 final top = contentAlign.y <= 0;
                 final leftSide = contentAlign.x <= 0;
+                // Kadro listesi: her satırda ad çizgisi ve sağda kare yuva.
+                // Ürün alınınca çizginin yerine adı, kutuya fotoğrafı gelir.
                 final grid = Expanded(
                   child: LayoutBuilder(
                     builder: (context, g) {
-                      // Kalan alana sığan en büyük kare yuvalar.
-                      const gap = 6.0;
-                      const label = 13.0;
-                      var best = 0.0, cols = 3;
-                      for (var k = 1; k <= slots; k++) {
-                        final rows = (slots / k).ceil();
-                        final cell = min(
-                          (g.maxWidth - gap * (k - 1)) / k,
-                          (g.maxHeight - gap * (rows - 1)) / rows - label,
-                        );
-                        if (cell > best) {
-                          best = cell;
-                          cols = k;
-                        }
-                      }
-                      final cell = best.clamp(0.0, 64.0);
-                      if (cell < 12) return const SizedBox.shrink();
+                      const gap = 4.0;
+                      final row = ((g.maxHeight - gap * (slots - 1)) / slots).clamp(0.0, 40.0);
+                      if (row < 10) return const SizedBox.shrink();
+                      final line = Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.45);
                       return Align(
-                        alignment: contentAlign,
-                        child: SizedBox(
-                          width: cols * cell + (cols - 1) * gap,
-                          child: Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
-                            children: [
-                              for (var i = 0; i < slots; i++)
-                                SizedBox(
-                                  width: cell,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      CustomPaint(
-                                        key: slotKey(i),
-                                        // Boş yuva: kesik çizgili çerçeve; ürün kazanılınca dolar.
-                                        foregroundPainter: at(i) != null && !hidden(i)
-                                            ? null
-                                            : DashedSlotPainter(
-                                                color: Color.lerp(accent, Colors.white, 0.55)!.withValues(alpha: 0.6),
+                        alignment: Alignment(0, contentAlign.y),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          for (var i = 0; i < slots; i++) ...[
+                            if (i > 0) const SizedBox(height: gap),
+                            SizedBox(
+                              height: row,
+                              child: Row(children: [
+                                Expanded(
+                                  child: at(i) != null && !hidden(i)
+                                      ? Row(children: [
+                                          Expanded(
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                at(i)!.name,
+                                                maxLines: 1,
+                                                style: TextStyle(
+                                                  fontSize: min(13.0, row * 0.42),
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Colors.white,
+                                                ),
                                               ),
-                                        child: SizedBox(
-                                          width: cell,
-                                          height: cell,
-                                          child: at(i) != null && !hidden(i)
-                                              ? KeyedSubtree(
-                                                  key: ValueKey(at(i)!.id),
-                                                  // Kart yuvaya oturduktan sonra sabit kalır: boyut/şekil animasyonu yok.
-                                                  child: DecoratedBox(
-                                                    position: DecorationPosition.foreground,
-                                                    decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(10),
-                                                      border: Border.all(
-                                                        color: accent.withValues(alpha: 0.8),
-                                                        width: 1.5,
-                                                      ),
-                                                    ),
-                                                    child: LotArt(
-                                                      item: at(i),
-                                                      category: category,
-                                                      mystery: false,
-                                                      compact: true,
-                                                      radius: 10,
-                                                    ),
-                                                  ),
-                                                )
-                                              : const DecoratedBox(
-                                                  decoration: BoxDecoration(
-                                                    color: Color(0x1F000000),
-                                                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                                                  ),
-                                                ),
+                                            ),
+                                          ),
+                                          if (priceAt(i) != null) ...[
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              coins(priceAt(i)!),
+                                              style: TextStyle(
+                                                fontSize: min(10.5, row * 0.34),
+                                                fontWeight: FontWeight.w800,
+                                                color: Board.goldLight,
+                                              ),
+                                            ),
+                                          ],
+                                        ])
+                                      : Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child: Padding(
+                                            padding: EdgeInsets.only(bottom: row * 0.28),
+                                            child: SizedBox(
+                                              height: 1.5,
+                                              child: CustomPaint(painter: _DashLinePainter(line), size: Size.infinite),
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        height: label,
-                                        child: at(i) != null && !hidden(i) && priceAt(i) != null
-                                            ? FittedBox(
-                                                child: Text(
-                                                  coins(priceAt(i)!),
-                                                  style: const TextStyle(
-                                                    fontSize: 10.5,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: Board.goldLight,
-                                                  ),
-                                                ),
-                                              )
-                                            : null,
-                                      ),
-                                    ],
+                                ),
+                                const SizedBox(width: 8),
+                                CustomPaint(
+                                  key: slotKey(i),
+                                  foregroundPainter: at(i) != null && !hidden(i) ? null : DashedSlotPainter(color: line),
+                                  child: SizedBox.square(
+                                    dimension: row,
+                                    child: at(i) != null && !hidden(i)
+                                        ? KeyedSubtree(
+                                            key: ValueKey(at(i)!.id),
+                                            child: DecoratedBox(
+                                              position: DecorationPosition.foreground,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(color: accent.withValues(alpha: 0.85), width: 1.5),
+                                              ),
+                                              child: LotArt(
+                                                item: at(i),
+                                                category: category,
+                                                mystery: false,
+                                                compact: true,
+                                                radius: 8,
+                                              ),
+                                            ),
+                                          )
+                                        : null,
                                   ),
                                 ),
-                            ],
-                          ),
-                        ),
+                              ]),
+                            ),
+                          ],
+                        ]),
                       );
                     },
                   ),
@@ -587,7 +580,27 @@ Widget _tag(String text, Color color) => Container(
       child: Text(text, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: color)),
     );
 
-/// Boş ürün yuvasının kesik çizgili çerçevesi.
+/// Ad yerine geçen kesik çizgi.
+class _DashLinePainter extends CustomPainter {
+  _DashLinePainter(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = size.height
+      ..strokeCap = StrokeCap.round;
+    const dash = 7.0, gap = 5.0;
+    for (var x = 0.0; x < size.width; x += dash + gap) {
+      canvas.drawLine(Offset(x, size.height / 2), Offset(min(x + dash, size.width), size.height / 2), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashLinePainter o) => o.color != color;
+}
+
+/// Boş ürün yuvasının çerçevesi.
 class DashedSlotPainter extends CustomPainter {
   DashedSlotPainter({required this.color});
   final Color color;
@@ -595,7 +608,7 @@ class DashedSlotPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Sade boş yuva: hafif dolgu ve ince düz çerçeve (kesik çizgi kalabalığı yok).
-    final rr = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), const Radius.circular(10));
+    final rr = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), Radius.circular(min(10, size.shortestSide * 0.22)));
     canvas.drawRRect(rr, Paint()..color = color.withValues(alpha: color.a * 0.18));
     canvas.drawRRect(
         rr,
