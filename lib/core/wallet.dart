@@ -168,9 +168,9 @@ class Wallet extends ChangeNotifier {
   bool ownsPack(CharacterPack pack) => characters.where((c) => c.pack == pack).every((c) => owns(c.id));
 }
 
-/// Karakter paketi.
+/// Karakter seti. Karakterler tek tek değil, set olarak açılır.
 class CharacterPack {
-  const CharacterPack(this.name, {this.price = 0, this.pro = false});
+  const CharacterPack(this.name, {this.price = 0, this.pro = false, required this.color, required this.tagline, this.perks = const []});
   final String name;
 
   /// Elmas fiyatı; 0 ise ücretsiz.
@@ -178,12 +178,37 @@ class CharacterPack {
 
   /// Yalnızca Pro üyelere açık.
   final bool pro;
+
+  /// Setin rengi: parıltı, iris ve vitrin kartı.
+  final int color;
+  final String tagline;
+
+  /// Setle gelen ekstralar (karakterlerin yanında).
+  final List<String> perks;
 }
 
-const packStarter = CharacterPack('Başlangıç');
-const packForest = CharacterPack('Orman', price: 60);
-const packSpace = CharacterPack('Uzay', price: 120);
-const packLegend = CharacterPack('Efsane', pro: true);
+const packStarter = CharacterPack('Başlangıç', color: 0xFF9D9AA8, tagline: 'Herkesin ilk dostları.');
+const packForest = CharacterPack(
+  'Orman',
+  price: 60,
+  color: 0xFF4CC26A,
+  tagline: 'Ormandan üç yaramaz dost.',
+  perks: ['Yeşil set parıltısı', 'Renkli gözler', 'Kendine özel aksesuarlar'],
+);
+const packSpace = CharacterPack(
+  'Uzay',
+  price: 120,
+  color: 0xFF7C6CF0,
+  tagline: 'Galaksiden gelen tayfa.',
+  perks: ['Mor set parıltısı', 'Hareketli ışıklar ve jet alevi', 'Astronot kaskı'],
+);
+const packLegend = CharacterPack(
+  'Efsane',
+  pro: true,
+  color: 0xFFE6B53A,
+  tagline: 'Sadece Pro üyelere özel.',
+  perks: ['Etrafında dönen altın parıltılar', 'Taç ve pelerin', 'Gece gibi parlayan gözler'],
+);
 const packs = [packStarter, packForest, packSpace, packLegend];
 
 /// Tatlı, yuvarlak karakter: gövde rengi, kulak/aksesuar türü.
