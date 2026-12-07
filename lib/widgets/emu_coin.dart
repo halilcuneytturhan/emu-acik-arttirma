@@ -45,7 +45,10 @@ class EmuCoinPainter extends CustomPainter {
   /// [topLeft] noktasından başlayarak [d] çaplı parayı çizer.
   static void paintCoin(Canvas canvas, Offset topLeft, double d, Color color, {bool label = true, bool glyph = true}) {
     final t = CoinTones(color); // oyuncu rengi: halka, tırtık, kalınlık
-    final g = CoinTones(gold); // altın: iç disk, simge, yazı
+    final cur = Currency.instance;
+    final g = CoinTones(cur.coinFace); // para birimine göre metal: iç disk, simge
+    final ringTone = CoinTones(cur.coinRing);
+    final symbol = cur.coinGlyph;
     final r = d / 2;
     final c = topLeft + Offset(r, r);
     final depth = d * thickness;
@@ -100,7 +103,7 @@ class EmuCoinPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = max(1, d * 0.035)
-          ..color = g.light);
+          ..color = ringTone.light);
 
     // İç disk (biraz çökük): üstte gölge, altta ışık.
     final innerR = ringR * 0.94;
@@ -130,7 +133,26 @@ class EmuCoinPainter extends CustomPainter {
         ..addRect(Rect.fromLTWH(x, y + u * 5.9, u * 5.2, u * 1.7)); // alt kol
     }
 
-    if (glyph) {
+    if (glyph && symbol != null) {
+      // Para biriminin simgesi kabartma olarak (₺, $, € ya da kendi simgen).
+      TextPainter tp(Color col) => TextPainter(
+            text: TextSpan(
+              text: symbol,
+              style: TextStyle(
+                color: col,
+                fontSize: d * (symbol.length == 1 ? 0.44 : (symbol.length == 2 ? 0.3 : 0.22)),
+                fontWeight: FontWeight.w900,
+                fontFamily: AppFonts.family,
+                height: 1,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+      final sh = tp(g.edge.withValues(alpha: 0.9));
+      final o = c - Offset(sh.width / 2, sh.height / 2);
+      sh.paint(canvas, o + Offset(-u * 0.35, u * 0.45));
+      tp(Color.lerp(g.light, Colors.white, 0.35)!).paint(canvas, o);
+    } else if (glyph) {
     canvas.drawPath(glyphPath(Offset(-u * 0.35, u * 0.45)), Paint()..color = g.edge.withValues(alpha: 0.9));
     final face = glyphPath(Offset.zero);
     canvas.drawPath(
@@ -144,7 +166,7 @@ class EmuCoinPainter extends CustomPainter {
     );
     }
 
-    if (glyph && label && d >= 40) {
+    if (glyph && symbol == null && label && d >= 40) {
       final tp = TextPainter(
         text: TextSpan(
           text: Currency.instance.short,
@@ -204,7 +226,7 @@ class CoinSprites {
 
   Size get logicalSize => Size(size, size * (1 + EmuCoinPainter.thickness));
 
-  ui.Image of(Color color) => _cache.putIfAbsent(color.toARGB32(), () {
+  ui.Image of(Color color) => _cache.putIfAbsent(Object.hash(color.toARGB32(), Currency.instance.styleKey), () {
         final rec = ui.PictureRecorder();
         final canvas = Canvas(rec);
         canvas.scale(pixelRatio);

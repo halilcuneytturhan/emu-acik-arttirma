@@ -7,6 +7,7 @@ import '../core/catalog.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
 import '../widgets/character_avatar.dart';
+import '../widgets/emu_coin.dart';
 import '../core/currency.dart';
 import '../core/store.dart';
 import 'pro_screen.dart';
@@ -304,6 +305,7 @@ class _CurrencyPicker extends StatelessWidget {
     final name = TextEditingController(text: cur.customName);
     final sym = TextEditingController(text: cur.customSymbol);
     String? err;
+    var color = cur.customColor;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -320,7 +322,32 @@ class _CurrencyPicker extends StatelessWidget {
             ]),
             const SizedBox(height: 4),
             const Text('Maçta yalnızca sen görürsün.', textAlign: TextAlign.center, style: TextStyle(color: Color(0x99FFFFFF))),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            Center(
+              child: SizedBox(
+                width: 96,
+                height: 106,
+                child: CustomPaint(painter: _PreviewCoin(sym.text.trim().toUpperCase(), color)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (final c in Currency.palette)
+                GestureDetector(
+                  onTap: () => set(() => color = c),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(c),
+                      border: Border.all(color: color == c ? Colors.white : const Color(0x33FFFFFF), width: color == c ? 3 : 1),
+                    ),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 14),
             TextField(
               controller: name,
               maxLength: Currency.maxName,
@@ -332,7 +359,8 @@ class _CurrencyPicker extends StatelessWidget {
               controller: sym,
               maxLength: Currency.maxSymbol,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: 'Kısa simge (1-3 harf)', hintText: 'ör. KL', counterText: ''),
+              onChanged: (_) => set(() {}),
+              decoration: const InputDecoration(labelText: 'Paranın üstündeki simge (1-3 harf)', hintText: 'ör. KL', counterText: ''),
             ),
             if (err != null) ...[
               const SizedBox(height: 8),
@@ -343,7 +371,7 @@ class _CurrencyPicker extends StatelessWidget {
               style: FilledButton.styleFrom(
                   backgroundColor: EmuColors.gold, foregroundColor: EmuColors.bordoDark, minimumSize: const Size.fromHeight(50)),
               onPressed: () {
-                final e = cur.setCustom(name.text, sym.text);
+                final e = cur.setCustom(name.text, sym.text, color: color);
                 if (e != null) {
                   set(() => err = e);
                 } else {
@@ -403,13 +431,38 @@ class _CurrencyPicker extends StatelessWidget {
               sprite: 'crown',
             ),
           ]),
-          const SizedBox(height: 8),
-          Text('Örnek: ${cur.amount(20)} bütçe, +${cur.amount(1)} teklif',
-              style: const TextStyle(fontSize: 12.5, color: Color(0x99FFFFFF))),
+          const SizedBox(height: 12),
+          Row(children: [
+            const EmuCoin(color: Color(0xFFB8344B), size: 44, label: false),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Örnek: ${cur.amount(20)} bütçe, +${cur.amount(1)} teklif',
+                  style: const TextStyle(fontSize: 13, color: Color(0xB3FFFFFF), fontWeight: FontWeight.w600)),
+            ),
+          ]),
         ]);
       },
     );
   }
+}
+
+/// Kaydetmeden önceki önizleme: seçilen renk ve simgeyle para.
+class _PreviewCoin extends CustomPainter {
+  _PreviewCoin(this.symbol, this.color);
+  final String symbol;
+  final int color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cur = Currency.instance;
+    // Önizleme için geçici olarak kendi para tasarımını çiz.
+    cur.preview = (symbol.isEmpty ? '?' : symbol, color);
+    EmuCoinPainter.paintCoin(canvas, Offset.zero, size.width, const Color(0xFFB8344B), label: false);
+    cur.preview = null;
+  }
+
+  @override
+  bool shouldRepaint(_PreviewCoin o) => o.symbol != symbol || o.color != color;
 }
 
 /// Sahip olunan karakterler: yatay şerit, seçili olan altın halkalı.
