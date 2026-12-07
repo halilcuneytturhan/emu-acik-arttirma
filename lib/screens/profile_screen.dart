@@ -41,7 +41,7 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                 ]),
                 const SizedBox(height: 4),
-                const Text('Her maç 1 jeton. Her gün ${Wallet.dailyTokens} jetona kadar ücretsiz dolar.',
+                Text('Her maç 1 jeton. Her gün ${Wallet.dailyTokens} jetona kadar ücretsiz dolar.',
                     style: TextStyle(color: EmuColors.grey)),
                 const SizedBox(height: 16),
                 _SheetRow(
@@ -104,7 +104,7 @@ class _SheetRow extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                Text(subtitle, style: const TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+                Text(subtitle, style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
               ]),
             ),
             FilledButton(onPressed: onTap, child: Text(action)),
@@ -283,7 +283,7 @@ class _ProBanner extends StatelessWidget {
           child: Row(children: [
             const Sprite('crown', size: 40, cells: 16),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('EMU PRO',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: EmuColors.bordoDark)),

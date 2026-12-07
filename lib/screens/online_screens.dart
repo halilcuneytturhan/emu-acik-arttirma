@@ -145,7 +145,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(22)),
                 child: Column(children: [
-                  const Text('ODA KODU', style: TextStyle(color: EmuColors.bordoSheen, letterSpacing: 1.2, fontWeight: FontWeight.w800, fontSize: 12)),
+                  Text('ODA KODU', style: TextStyle(color: EmuColors.bordoSheen, letterSpacing: 1.2, fontWeight: FontWeight.w800, fontSize: 12)),
                   const SizedBox(height: 6),
                   SelectableText(r['code'] as String,
                       style: const TextStyle(fontSize: 40, letterSpacing: 8, fontWeight: FontWeight.w900, color: EmuColors.gold)),
@@ -203,7 +203,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       if (players[i]['user'] != me)
                         IconButton(
                           tooltip: 'Şikâyet et / engelle',
-                          icon: const PixelIcon(Icons.flag_outlined, color: EmuColors.grey),
+                          icon: PixelIcon(Icons.flag_outlined, color: EmuColors.grey),
                           onPressed: () => showPlayerActions(
                             context,
                             roomId: widget.roomId,
@@ -277,7 +277,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       value: c.id,
                       groupValue: cat,
                       title: Text(c.title),
-                      subtitle: Text(c.group, style: const TextStyle(color: EmuColors.grey, fontSize: 12)),
+                      subtitle: Text(c.group, style: TextStyle(color: EmuColors.grey, fontSize: 12)),
                       onChanged: (v) => set(() => cat = v!),
                     ),
                 ]),
@@ -360,7 +360,7 @@ class _RoomHeader extends StatelessWidget {
               ),
               if (onEdit != null) ...[
                 const SizedBox(width: 8),
-                const PixelIcon(Icons.edit_rounded, color: EmuColors.grey, size: 20),
+                PixelIcon(Icons.edit_rounded, color: EmuColors.grey, size: 20),
               ],
             ]),
           ]),

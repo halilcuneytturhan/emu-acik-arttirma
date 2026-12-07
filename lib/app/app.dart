@@ -15,7 +15,10 @@ class EmuApp extends StatelessWidget {
   final Catalog? catalog;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<AppPalette>(
+        valueListenable: appPalette,
+        builder: (context, _, _) => _PaletteRefresh(
+          child: MaterialApp(
         title: 'Emu Açık Artırma',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
@@ -27,7 +30,38 @@ class EmuApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         home: AppGate(skipIntro: skipIntro, catalog: catalog),
+          ),
+        ),
       );
+}
+
+/// Palet değişince açık tüm ekranlar (sabit widget'lar dahil) yeni
+/// renklerle yeniden çizilir; ekran durumu ve gezinme korunur.
+class _PaletteRefresh extends StatefulWidget {
+  const _PaletteRefresh({required this.child});
+  final Widget child;
+  @override
+  State<_PaletteRefresh> createState() => _PaletteRefreshState();
+}
+
+class _PaletteRefreshState extends State<_PaletteRefresh> {
+  String _id = appPalette.value.id;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_id != appPalette.value.id) {
+      _id = appPalette.value.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        void rebuild(Element e) {
+          e.markNeedsBuild();
+          e.visitChildren(rebuild);
+        }
+        (context as Element).visitChildren(rebuild);
+      });
+    }
+    return widget.child;
+  }
 }
 
 /// Açılış animasyonu -> ana menü. Katalog açılış sırasında yüklenir.
@@ -74,7 +108,7 @@ class _AppGateState extends State<AppGate> {
     } else if (!_legalOk) {
       child = LegalConsentScreen(key: const ValueKey('legal'), onAccepted: () => setState(() => _legalOk = true));
     } else if (_catalog == null) {
-      child = const ColoredBox(key: ValueKey('wait'), color: IntroScreen.background);
+      child = ColoredBox(key: const ValueKey('wait'), color: IntroScreen.background);
     } else {
       child = SetupScreen(key: const ValueKey('setup'), catalog: _catalog!);
     }

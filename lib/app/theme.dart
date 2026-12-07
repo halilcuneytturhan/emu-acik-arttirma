@@ -14,43 +14,216 @@ import 'fonts.dart';
 ///                 grey 0xFF9D9AA8, panel/surface 0xFF1C1B22, line 0xFF2A2931
 ///   Uyumlu vurgu: Pal.goldBand light 0xFFE6B53A, base 0xFFD4A12E
 /// EmuAstro'da yüzey gradyanı [light, base, dark] sırasıyla çizilir.
+/// Uygulama içi renk paleti: yerleşim aynı kalır, yalnızca renkler değişir.
+/// Metin rengi her palette açık kalır (koyu ya da canlı zeminler).
+class AppPalette {
+  const AppPalette({
+    required this.id,
+    required this.name,
+    required this.bordo,
+    required this.bordoLight,
+    required this.bordoDark,
+    required this.bordoSheen,
+    required this.bordoShadow,
+    required this.bandLight,
+    required this.band,
+    required this.bandDark,
+    required this.bandSheen,
+    required this.page,
+    required this.panel,
+    required this.line,
+    required this.button,
+    required this.grey,
+    required this.homeTop,
+    required this.homeBottom,
+    required this.card,
+    required this.tileA,
+    required this.tileB,
+    this.bright = false,
+  });
+
+  /// Ana ekran zemini (üst → alt), kategori kartı ve iki büyük düğme
+  /// (ODA KUR / KODLA KATIL: üst, alt, kenar).
+  final Color homeTop, homeBottom, card;
+  final List<Color> tileA, tileB;
+  final String id, name;
+  final Color bordo, bordoLight, bordoDark, bordoSheen, bordoShadow;
+  final Color bandLight, band, bandDark, bandSheen;
+  final Color page, panel, line, button, grey;
+
+  /// Aydınlık (canlı) palet mi?
+  final bool bright;
+
+  static const classic = AppPalette(
+    id: 'bordo',
+    name: 'Bordo',
+    bordo: Color(0xFF6B1424),
+    bordoLight: Color(0xFF8A2234),
+    bordoDark: Color(0xFF3A0710),
+    bordoSheen: Color(0xFFE3A0AA),
+    bordoShadow: Color(0xFFD9A0A8),
+    bandLight: Color(0xFFA3293F),
+    band: Color(0xFF861C31),
+    bandDark: Color(0xFF5E1022),
+    bandSheen: Color(0xFFF2B3BD),
+    page: Color(0xFF0E0D12),
+    panel: Color(0xFF1C1B22),
+    line: Color(0xFF2A2931),
+    button: Color(0xFF34313F),
+    grey: Color(0xFF9D9AA8),
+    homeTop: Color(0xFF6B1424), homeBottom: Color(0xFF1A0408), card: Color(0x33000000), tileA: [Color(0xFFB8344B), Color(0xFF7A1628), Color(0xFF4A0B17)], tileB: [Color(0xFF3A3742), Color(0xFF26242D), Color(0xFF121116)],
+  );
+
+  /// Aydınlık mavi: canlı mavi zemin, mor paneller.
+  static const brightBlue = AppPalette(
+    id: 'mavi',
+    name: 'Aydınlık Mavi',
+    bright: true,
+    bordo: Color(0xFF5A2FC0),
+    bordoLight: Color(0xFF7A4BE6),
+    bordoDark: Color(0xFF2F6FE8),
+    bordoSheen: Color(0xFFCDBBFF),
+    bordoShadow: Color(0xFF9FB8FF),
+    bandLight: Color(0xFF9A63F2),
+    band: Color(0xFF7440DC),
+    bandDark: Color(0xFF4E26AE),
+    bandSheen: Color(0xFFE2D4FF),
+    page: Color(0xFF1A3C9E),
+    panel: Color(0xFF3B2E9E),
+    line: Color(0xFF4F5FC4),
+    button: Color(0xFF4A3FB0),
+    grey: Color(0xFFC3CEFF),
+    homeTop: Color(0xFF3B7BF0), homeBottom: Color(0xFF1A3C9E), card: Color(0xE65A2FB4), tileA: [Color(0xFFC77DF5), Color(0xFF9B4FE0), Color(0xFF6A2BB0)], tileB: [Color(0xFF8FE6F7), Color(0xFF4FC3E8), Color(0xFF2287B8)],
+  );
+
+  static const night = AppPalette(
+    id: 'gece',
+    name: 'Gece Moru',
+    bordo: Color(0xFF4C3585),
+    bordoLight: Color(0xFF6C51A8),
+    bordoDark: Color(0xFF241A48),
+    bordoSheen: Color(0xFFC6B4F2),
+    bordoShadow: Color(0xFFB9A6F0),
+    bandLight: Color(0xFF7A5CC4),
+    band: Color(0xFF5B40A0),
+    bandDark: Color(0xFF3A2770),
+    bandSheen: Color(0xFFD6C8FA),
+    page: Color(0xFF0D0B18),
+    panel: Color(0xFF1B1730),
+    line: Color(0xFF2B2545),
+    button: Color(0xFF332C52),
+    grey: Color(0xFFA7A0C4),
+    homeTop: Color(0xFF3A2770), homeBottom: Color(0xFF0D0B18), card: Color(0x40000000), tileA: [Color(0xFF8A62E0), Color(0xFF5B40A0), Color(0xFF2E1F5C)], tileB: [Color(0xFF3A3560), Color(0xFF262242), Color(0xFF121022)],
+  );
+
+  static const emerald = AppPalette(
+    id: 'zumrut',
+    name: 'Zümrüt',
+    bright: true,
+    bordo: Color(0xFF0F7A55),
+    bordoLight: Color(0xFF1FA06F),
+    bordoDark: Color(0xFF0C5E43),
+    bordoSheen: Color(0xFFB5F0D6),
+    bordoShadow: Color(0xFF9FE3C6),
+    bandLight: Color(0xFF2BB884),
+    band: Color(0xFF16956A),
+    bandDark: Color(0xFF0B6646),
+    bandSheen: Color(0xFFCFF7E6),
+    page: Color(0xFF063A2A),
+    panel: Color(0xFF0E5440),
+    line: Color(0xFF1C6E55),
+    button: Color(0xFF1A634C),
+    grey: Color(0xFFB4E3D0),
+    homeTop: Color(0xFF1FA06F), homeBottom: Color(0xFF063A2A), card: Color(0xCC0B5E44), tileA: [Color(0xFFF2C14E), Color(0xFFD99A22), Color(0xFF8A5E0A)], tileB: [Color(0xFF7FE3C0), Color(0xFF34B88A), Color(0xFF16785A)],
+  );
+
+  static const ocean = AppPalette(
+    id: 'okyanus',
+    name: 'Okyanus',
+    bright: true,
+    bordo: Color(0xFF0E7C9C),
+    bordoLight: Color(0xFF19A3C6),
+    bordoDark: Color(0xFF13A0C8),
+    bordoSheen: Color(0xFFB8F0FF),
+    bordoShadow: Color(0xFF9FE0F2),
+    bandLight: Color(0xFF2FC2E0),
+    band: Color(0xFF1597BA),
+    bandDark: Color(0xFF0A6E8C),
+    bandSheen: Color(0xFFD2F6FF),
+    page: Color(0xFF0A3F66),
+    panel: Color(0xFF0F5A82),
+    line: Color(0xFF2A78A0),
+    button: Color(0xFF1C6A92),
+    grey: Color(0xFFB8DFF0),
+    homeTop: Color(0xFF19A3C6), homeBottom: Color(0xFF0A3F66), card: Color(0xCC0E5A82), tileA: [Color(0xFFFF9A7A), Color(0xFFF0684A), Color(0xFFA83A22)], tileB: [Color(0xFF9FF0FF), Color(0xFF4FCFEA), Color(0xFF1A8AAE)],
+  );
+
+  static const sunset = AppPalette(
+    id: 'gunbatimi',
+    name: 'Gün Batımı',
+    bright: true,
+    bordo: Color(0xFFC2416B),
+    bordoLight: Color(0xFFE65C86),
+    bordoDark: Color(0xFFF07A3A),
+    bordoSheen: Color(0xFFFFD0DE),
+    bordoShadow: Color(0xFFFFB9A0),
+    bandLight: Color(0xFFF2709A),
+    band: Color(0xFFD8507E),
+    bandDark: Color(0xFFA8325C),
+    bandSheen: Color(0xFFFFE0EA),
+    page: Color(0xFF6E1F4E),
+    panel: Color(0xFF8A2D5E),
+    line: Color(0xFFA2476F),
+    button: Color(0xFF9A3A68),
+    grey: Color(0xFFFFD2E0),
+    homeTop: Color(0xFFF07A3A), homeBottom: Color(0xFF6E1F4E), card: Color(0xCC8A2D5E), tileA: [Color(0xFFFFD36B), Color(0xFFF2A93A), Color(0xFFA86A12)], tileB: [Color(0xFFB98BFF), Color(0xFF8A5CE6), Color(0xFF5A33A8)],
+  );
+
+  static const all = [classic, brightBlue, night, emerald, ocean, sunset];
+  static AppPalette byId(String? id) => all.where((p) => p.id == id).firstOrNull ?? classic;
+}
+
+/// Seçili palet; değişince uygulama yeniden çizilir (bkz. app.dart).
+final appPalette = ValueNotifier<AppPalette>(AppPalette.classic);
+
 abstract final class EmuColors {
+  static AppPalette get _p => appPalette.value;
   // Pal.red
-  static const bordo = Color(0xFF6B1424);
-  static const bordoLight = Color(0xFF8A2234);
-  static const bordoDark = Color(0xFF3A0710);
-  static const bordoSheen = Color(0xFFE3A0AA);
-  static const bordoShadow = Color(0xFFD9A0A8);
+  static Color get bordo => _p.bordo;
+  static Color get bordoLight => _p.bordoLight;
+  static Color get bordoDark => _p.bordoDark;
+  static Color get bordoSheen => _p.bordoSheen;
+  static Color get bordoShadow => _p.bordoShadow;
   // Pal.redBand
-  static const bandLight = Color(0xFFA3293F);
-  static const band = Color(0xFF861C31);
-  static const bandDark = Color(0xFF5E1022);
-  static const bandSheen = Color(0xFFF2B3BD);
-  // Karanlık tema zeminleri
-  static const page = Color(0xFF0E0D12);
-  static const panel = Color(0xFF1C1B22);
-  static const line = Color(0xFF2A2931);
-  static const button = Color(0xFF34313F);
+  static Color get bandLight => _p.bandLight;
+  static Color get band => _p.band;
+  static Color get bandDark => _p.bandDark;
+  static Color get bandSheen => _p.bandSheen;
+  // Zeminler
+  static Color get page => _p.page;
+  static Color get panel => _p.panel;
+  static Color get line => _p.line;
+  static Color get button => _p.button;
   // Metin
   static const ink = Color(0xFFF2F0F7);
-  static const grey = Color(0xFF9D9AA8);
+  static Color get grey => _p.grey;
   static const greyLight = Color(0xFF6E6B78);
   // Vurgu (Pal.goldBand)
   static const gold = Color(0xFFE6B53A);
   static const goldDeep = Color(0xFFD4A12E);
   static const goldSheen = Color(0xFFFFE9A8);
 
-  static const bordoGradient = LinearGradient(
+  static LinearGradient get bordoGradient => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [bordoLight, bordo, bordoDark],
   );
-  static const bandGradient = LinearGradient(
+  static LinearGradient get bandGradient => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [bandLight, band, bandDark],
   );
-  static const pageGradient = LinearGradient(
+  static LinearGradient get pageGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [bordoDark, page],
@@ -225,7 +398,7 @@ ThemeData buildTheme() {
     useMaterial3: true,
     brightness: Brightness.dark,
     fontFamily: AppFonts.family,
-    colorScheme: const ColorScheme.dark(
+    colorScheme: ColorScheme.dark(
       primary: EmuColors.gold,
       onPrimary: EmuColors.bordoDark,
       secondary: EmuColors.bordoSheen,
@@ -257,7 +430,7 @@ ThemeData buildTheme() {
       style: OutlinedButton.styleFrom(
         foregroundColor: EmuColors.ink,
         minimumSize: const Size(48, 52),
-        side: const BorderSide(color: EmuColors.bordoSheen, width: 1.2),
+        side: BorderSide(color: EmuColors.bordoSheen, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w700, fontSize: 15),
       ),
@@ -269,7 +442,7 @@ ThemeData buildTheme() {
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
       ),
-      hintStyle: const TextStyle(color: EmuColors.grey),
+      hintStyle: TextStyle(color: EmuColors.grey),
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: EmuColors.panel,
@@ -278,7 +451,7 @@ ThemeData buildTheme() {
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
-    snackBarTheme: const SnackBarThemeData(
+    snackBarTheme: SnackBarThemeData(
       backgroundColor: EmuColors.panel,
       contentTextStyle: TextStyle(color: EmuColors.ink),
       behavior: SnackBarBehavior.floating,

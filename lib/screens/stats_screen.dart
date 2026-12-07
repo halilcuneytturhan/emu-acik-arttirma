@@ -52,7 +52,7 @@ class _StatsScreenState extends State<StatsScreen> {
         ],
       ),
       body: _list.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text('Henüz biten maç yok.\nİlk maçını oyna, istatistiklerin burada görünsün.',
@@ -72,7 +72,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   _Tile(value: '${MatchHistory.currentStreak(_list)}', label: 'Seri'),
                 ]),
                 if (counted.length < _list.length)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text('Aynı telefonda oynanan maçlar galibiyet oranına katılmaz.',
                         style: TextStyle(color: EmuColors.grey, fontSize: 12)),
@@ -96,7 +96,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   _Panel(
                     child: Row(children: [
                       Expanded(child: Text(c.title, style: const TextStyle(fontWeight: FontWeight.w700))),
-                      Text('${c.played} maç · ${c.wins} galibiyet', style: const TextStyle(color: EmuColors.grey)),
+                      Text('${c.played} maç · ${c.wins} galibiyet', style: TextStyle(color: EmuColors.grey)),
                     ]),
                   ),
                 const SizedBox(height: 18),
@@ -117,11 +117,11 @@ class _StatsScreenState extends State<StatsScreen> {
                           Text(r.categoryTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
                           Text(
                             '${_kinds[r.kind] ?? r.kind} · ${r.players} oyuncu · Kazanan: ${r.winners.join(', ')}',
-                            style: const TextStyle(color: EmuColors.grey, fontSize: 12.5),
+                            style: TextStyle(color: EmuColors.grey, fontSize: 12.5),
                           ),
                         ]),
                       ),
-                      Text(_date(r.at), style: const TextStyle(color: EmuColors.grey, fontSize: 12)),
+                      Text(_date(r.at), style: TextStyle(color: EmuColors.grey, fontSize: 12)),
                     ]),
                   ),
               ],
@@ -148,7 +148,7 @@ class _Tile extends StatelessWidget {
                   style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: EmuColors.gold)),
             ),
             const SizedBox(height: 2),
-            Text(label, style: const TextStyle(color: EmuColors.grey, fontSize: 12)),
+            Text(label, style: TextStyle(color: EmuColors.grey, fontSize: 12)),
           ]),
         ),
       );

@@ -69,7 +69,7 @@ ArenaSpec arenaFor(String type) => switch (type) {
           ['1. durak', '2. durak', '3. durak', '4. durak', '5. durak'], ArenaMotif.map),
       'stage' => const ArenaSpec('Sahne', [Color(0xFF5E1022), Color(0xFF0E0D12)], _row,
           ['Açılış', 'İkinci', 'Ana sahne', 'Dördüncü', 'Kapanış'], ArenaMotif.stage),
-      _ => const ArenaSpec('Alan', [EmuColors.band, EmuColors.bordoDark], _ring,
+      _ => ArenaSpec('Alan', [EmuColors.band, EmuColors.bordoDark], _ring,
           ['1', '2', '3', '4', '5'], ArenaMotif.board),
     };
 

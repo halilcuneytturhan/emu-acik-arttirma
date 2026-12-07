@@ -8,6 +8,7 @@ import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
+import '../widgets/palette_sheet.dart';
 import '../widgets/character_avatar.dart';
 import 'profile_screen.dart';
 import 'wheel_screen.dart';
@@ -40,7 +41,11 @@ class _SetupScreenState extends State<SetupScreen> {
   late final _code = TextEditingController(text: g.joinCode);
   bool _busy = false;
 
-  static const _theme = GroupTheme(Color(0xFF6B1424), Color(0xFF1A0408), Color(0xFFE3A0AA), Color(0xFF2A050C));
+  /// Ana ekran zemini seçili renk paletinden gelir.
+  static GroupTheme get _theme {
+    final p = appPalette.value;
+    return GroupTheme(p.homeTop, p.homeBottom, p.bordoSheen, p.bordoDark);
+  }
 
   @override
   void initState() {
@@ -303,9 +308,9 @@ class _SetupScreenState extends State<SetupScreen> {
                     icon: Icons.add_rounded,
                     title: 'ODA KUR',
                     subtitle: 'Arkadaşlarını davet et',
-                    top: const Color(0xFFB8344B),
-                    bottom: const Color(0xFF7A1628),
-                    edge: const Color(0xFF4A0B17),
+                    top: appPalette.value.tileA[0],
+                    bottom: appPalette.value.tileA[1],
+                    edge: appPalette.value.tileA[2],
                     onTap: _createRoom,
                   ),
                 ),
@@ -315,16 +320,23 @@ class _SetupScreenState extends State<SetupScreen> {
                     icon: Icons.tag_rounded,
                     title: 'KODLA KATIL',
                     subtitle: 'Arkadaşının odasına gir',
-                    top: const Color(0xFF3A3742),
-                    bottom: const Color(0xFF26242D),
-                    edge: const Color(0xFF121116),
+                    top: appPalette.value.tileB[0],
+                    bottom: appPalette.value.tileB[1],
+                    edge: appPalette.value.tileB[2],
                     onTap: _joinWithCode,
                   ),
                 ),
               ]),
               const SizedBox(height: 14),
               Center(
-                child: _ModePill(mystery: g.mystery, onTap: () => g.mystery = !g.mystery),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    _ModePill(mystery: g.mystery, onTap: () => g.mystery = !g.mystery),
+                    const SizedBox(width: 8),
+                    _PalettePill(onTap: () => showPaletteSheet(context)),
+                  ]),
+                ),
               ),
               const SizedBox(height: 14),
               _PlayButton(busy: _busy, subtitle: 'Rakipler: $_opponentLabel', onTap: _quickPlay),
@@ -478,7 +490,7 @@ class _SetupScreenState extends State<SetupScreen> {
               children: [
                 const Text('Nasıl oynanır?', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
-                const Text("Açık artırmayla en güçlü 5'liyi kur.",
+                Text("Açık artırmayla en güçlü 5'liyi kur.",
                     style: TextStyle(color: EmuColors.grey, fontSize: 14)),
                 const SizedBox(height: 18),
                 RulesSummary(playerCount: g.playerCount),
@@ -515,7 +527,7 @@ class _ResumeCard extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Yarım kalan maç', style: TextStyle(fontWeight: FontWeight.w800)),
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: EmuColors.grey, fontSize: 13)),
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: EmuColors.grey, fontSize: 13)),
                 ]),
               ),
               const Text('Devam et', style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800)),
@@ -626,7 +638,7 @@ class _CategoriesCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
-        color: const Color(0x33000000),
+        color: appPalette.value.card,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0x1FFFFFFF)),
       ),
@@ -778,15 +790,51 @@ class _BigTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             FittedBox(
-              child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+              child: Text(title,
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 0.6, color: EmuColors.onColor(top))),
             ),
             const SizedBox(height: 2),
             FittedBox(
-              child: Text(subtitle, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xCCF2F0F7))),
+              child: Text(subtitle,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: EmuColors.onColor(top).withValues(alpha: 0.8))),
             ),
           ]),
         ),
       );
+}
+
+/// Renk paleti düğmesi: seçili paletin üç rengi ve "Renk" yazısı.
+class _PalettePill extends StatelessWidget {
+  const _PalettePill({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = appPalette.value;
+    return Semantics(
+      button: true,
+      label: 'Renk paleti',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
+          decoration: BoxDecoration(
+            color: const Color(0x55000000),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            PaletteDots(p, size: 30),
+            const SizedBox(width: 8),
+            const Text('Renk', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 class _ModePill extends StatelessWidget {

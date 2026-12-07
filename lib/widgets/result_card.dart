@@ -105,7 +105,7 @@ class ResultCard extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('EMU AÇIK ARTIRMA',
+                Text('EMU AÇIK ARTIRMA',
                     style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
                 Text(session.category.title,
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900), maxLines: 2),
@@ -143,12 +143,12 @@ class ResultCard extends StatelessWidget {
                 ]),
                 const SizedBox(height: 6),
                 Text(session.picks(t.team).map((i) => i.name).join(' · '),
-                    style: const TextStyle(fontSize: 12.5, height: 1.35, color: EmuColors.bordoSheen)),
+                    style: TextStyle(fontSize: 12.5, height: 1.35, color: EmuColors.bordoSheen)),
               ]),
             ),
           ],
           const SizedBox(height: 4),
-          const Center(
+          Center(
             child: Text('Sen de kadronu kur: Emu Açık Artırma',
                 style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5, fontWeight: FontWeight.w600)),
           ),

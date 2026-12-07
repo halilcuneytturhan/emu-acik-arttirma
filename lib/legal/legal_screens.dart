@@ -44,7 +44,7 @@ class _LegalConsentScreenState extends State<LegalConsentScreen> {
               const Text('Hoş geldin!',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Oynamaya başlamadan önce kullanım koşullarını ve gizlilik politikasını gözden geçir. '
                 'Hesap gerekmez; çevrimdışı modlarda bilgiler yalnızca telefonunda kalır.',
                 textAlign: TextAlign.center,
@@ -118,7 +118,7 @@ class LegalDocumentScreen extends StatelessWidget {
           children: [
             Text(document.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.25)),
             const SizedBox(height: 4),
-            Text(document.version, style: const TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+            Text(document.version, style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
             for (final (title, body) in document.sections) ...[
               const SizedBox(height: 18),
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
@@ -163,7 +163,7 @@ class AboutScreen extends StatelessWidget {
     Widget tile(IconData icon, String title, VoidCallback onTap, {String? subtitle, Color? color}) => ListTile(
           leading: PixelIcon(icon, color: color ?? EmuColors.gold),
           title: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: color)),
-          subtitle: subtitle == null ? null : Text(subtitle, style: const TextStyle(color: EmuColors.grey)),
+          subtitle: subtitle == null ? null : Text(subtitle, style: TextStyle(color: EmuColors.grey)),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: onTap,
         );

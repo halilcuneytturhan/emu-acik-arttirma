@@ -339,7 +339,7 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(text.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
                 color: EmuColors.bordoSheen, fontSize: 12, letterSpacing: 1.3, fontWeight: FontWeight.w800)),
       );
 }

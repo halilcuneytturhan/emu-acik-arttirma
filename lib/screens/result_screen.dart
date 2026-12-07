@@ -228,7 +228,7 @@ class _ResultScreenState extends State<ResultScreen> {
               radius: 22,
               backgroundColor: EmuColors.gold,
               child: Text('$_count',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
             ),
           ),
           const SizedBox(width: 14),
@@ -301,7 +301,7 @@ class _ResultScreenState extends State<ResultScreen> {
               child: const Text('Yerel kural değerlendirmesini göster'),
             ),
             const SizedBox(height: 6),
-            const Text('Yerel değerlendirme yapay zekâ değildir; ilan edilen ölçütlerle cihazda hesaplanır.',
+            Text('Yerel değerlendirme yapay zekâ değildir; ilan edilen ölçütlerle cihazda hesaplanır.',
                 textAlign: TextAlign.center, style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12)),
           ],
         ],
@@ -335,7 +335,7 @@ class _ResultScreenState extends State<ResultScreen> {
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(ai ? 'YAPAY ZEKÂ HAKEMİ' : (AppConfig.aiJudge ? 'YEREL KURAL DEĞERLENDİRMESİ' : 'HAKEMİN KARARI'),
-            style: const TextStyle(color: EmuColors.bordoSheen, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
+            style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Text(
           v.isDraw
@@ -349,13 +349,13 @@ class _ResultScreenState extends State<ResultScreen> {
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
         ),
         if (v.tieBrokenBy != null && !v.isDraw)
-          Text('Eşitlik "${v.tieBrokenBy}" ölçütüyle bozuldu.', style: const TextStyle(color: EmuColors.bordoSheen, fontSize: 13)),
+          Text('Eşitlik "${v.tieBrokenBy}" ölçütüyle bozuldu.', style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13)),
         if (v.tieBrokenBy != null && v.isDraw)
-          Text('"${v.tieBrokenBy}" ölçütünde de eşitlik var.', style: const TextStyle(color: EmuColors.bordoSheen, fontSize: 13)),
+          Text('"${v.tieBrokenBy}" ölçütünde de eşitlik var.', style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13)),
         const SizedBox(height: 8),
         Text(v.summary, style: const TextStyle(height: 1.35)),
         const SizedBox(height: 6),
-        const Text('Puanlar ilan edilen oyun ölçütlerine göre eğlence amaçlıdır.',
+        Text('Puanlar ilan edilen oyun ölçütlerine göre eğlence amaçlıdır.',
             style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5)),
         if (!ai && AppConfig.aiJudge && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
           Align(
@@ -413,19 +413,19 @@ class _ResultScreenState extends State<ResultScreen> {
       decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text('PERFORMANS',
+          Text('PERFORMANS',
               style: TextStyle(color: EmuColors.grey, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
           const Spacer(),
           Text(t.total.toStringAsFixed(1),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold)),
-          const Text(' / 100', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+          Text(' / 100', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
         ]),
         const SizedBox(height: 12),
         for (final cr in s.category.criteria)
           _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
         _criterionRow(positional ? 'Mevki uyumu' : 'Yuva uyumu', fit * 10, color),
         if (!positional) _criterionRow(isPack(s.category) ? 'Ekosistem' : 'Uyum', ecosystem(s.category, s.picks(t.team), s.lineup(t.team)), color),
-        const Divider(height: 22, color: EmuColors.line),
+        Divider(height: 22, color: EmuColors.line),
         if (t.strength.isNotEmpty) _noteRow(Icons.trending_up_rounded, const Color(0xFF5FD39A), t.strength),
         if (t.weakness.isNotEmpty) ...[
           const SizedBox(height: 6),

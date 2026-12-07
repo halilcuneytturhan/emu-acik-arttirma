@@ -141,7 +141,7 @@ class _Header extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const PixelIcon(Icons.tune_rounded, size: 17, color: EmuColors.bordoSheen),
+                      PixelIcon(Icons.tune_rounded, size: 17, color: EmuColors.bordoSheen),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(g.summary,
@@ -149,7 +149,7 @@ class _Header extends StatelessWidget {
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
                       ),
                       const SizedBox(width: 8),
-                      const Text('Düzenle', style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      Text('Düzenle', style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     ]),
                   ),
                 ),
@@ -364,10 +364,10 @@ class _SearchOverlayState extends State<_SearchOverlay> {
             ),
             Expanded(
               child: q.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text('Kategori ya da konu adı yaz.', style: TextStyle(color: EmuColors.grey)))
                   : res.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text('Bu aramayla eşleşen kategori yok.', style: TextStyle(color: EmuColors.grey)))
                       : ListView(
                           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -375,7 +375,7 @@ class _SearchOverlayState extends State<_SearchOverlay> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
-                              child: Text('${res.length} sonuç', style: const TextStyle(color: EmuColors.grey)),
+                              child: Text('${res.length} sonuç', style: TextStyle(color: EmuColors.grey)),
                             ),
                             CoverGrid(categories: res, catalog: widget.catalog, onOpen: widget.onOpen),
                           ],

@@ -13,14 +13,14 @@ import '../app/theme.dart';
 /// Katmanlar orijinal logonun piksellerinden üretilmiştir
 /// (tool/make_logo_assets.py), logo yeniden çizilmez.
 class IntroScreen extends StatefulWidget {
-  const IntroScreen({super.key, required this.warmUp, required this.onFinished});
+  IntroScreen({super.key, required this.warmUp, required this.onFinished});
 
   final Future<void> Function() warmUp;
   final VoidCallback onFinished;
 
   /// Native açılış ekranıyla ve uygulamanın zeminiyle aynı koyu renk;
   /// geçişte renk sıçraması olmaz (EmuEzan'daki gibi).
-  static const background = EmuColors.page;
+  static Color get background => EmuColors.page;
 
   @override
   State<IntroScreen> createState() => _IntroScreenState();

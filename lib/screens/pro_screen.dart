@@ -141,7 +141,7 @@ class _ProScreenState extends State<ProScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     ),
                     child: _store.busy
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.bordoDark))
                         : const Text('ABONE OL',
                             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
@@ -251,7 +251,7 @@ class _PlanTile extends StatelessWidget {
                     color: selected ? EmuColors.gold : Colors.transparent,
                     border: Border.all(color: selected ? EmuColors.gold : const Color(0x66FFFFFF), width: 2),
                   ),
-                  child: selected ? const Icon(Icons.check_rounded, size: 15, color: EmuColors.bordoDark) : null,
+                  child: selected ? Icon(Icons.check_rounded, size: 15, color: EmuColors.bordoDark) : null,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -274,7 +274,7 @@ class _PlanTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: EmuColors.gold, borderRadius: BorderRadius.circular(8)),
                   child: Text(_badge(plan)!,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: EmuColors.bordoDark)),
                 ),
               ),

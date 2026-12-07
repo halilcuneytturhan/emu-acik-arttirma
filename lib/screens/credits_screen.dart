@@ -21,7 +21,7 @@ class CreditsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Görsel kaynakları')),
       body: rows.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text('Bu sürümde lisanslı fotoğraf bulunmuyor; kapaklar metin tabanlıdır.',
@@ -31,14 +31,14 @@ class CreditsScreen extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: rows.length,
-              separatorBuilder: (_, _) => const Divider(color: EmuColors.line),
+              separatorBuilder: (_, _) => Divider(color: EmuColors.line),
               itemBuilder: (_, i) {
                 final (title, cr) = rows[i];
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  SelectableText(cr.attribution, style: const TextStyle(color: EmuColors.grey, fontSize: 13)),
-                  SelectableText(cr.source, style: const TextStyle(color: EmuColors.bordoSheen, fontSize: 12)),
+                  SelectableText(cr.attribution, style: TextStyle(color: EmuColors.grey, fontSize: 13)),
+                  SelectableText(cr.source, style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12)),
                 ]);
               },
             ),

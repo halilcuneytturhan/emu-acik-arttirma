@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'theme.dart';
+
 /// Derleme zamanı yapılandırması (sır içermez):
 ///   flutter run --dart-define=SUPABASE_URL=https://xxx.supabase.co \
 ///               --dart-define=SUPABASE_ANON_KEY=sb_publishable_...
@@ -25,6 +27,13 @@ class AppSettings {
 
   static Future<void> init() async {
     instance = AppSettings._(await SharedPreferences.getInstance());
+    appPalette.value = AppPalette.byId(instance._prefs.getString('palette'));
+  }
+
+  /// Uygulama renk paleti (yalnızca renkler; yerleşim aynı kalır).
+  void setPalette(AppPalette p) {
+    _prefs.setString('palette', p.id);
+    appPalette.value = p;
   }
 
   SharedPreferences get prefs => _prefs;
