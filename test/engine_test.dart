@@ -223,8 +223,8 @@ void main() {
     final catalog = Catalog.fromJsonString(
         File('assets/data/catalog.json').readAsStringSync());
 
-    test('60 kategori, her birinde en az 20 benzersiz seçenek', () {
-      expect(catalog.categories.length, 60);
+    test('67 kategori, her birinde en az 20 benzersiz seçenek', () {
+      expect(catalog.categories.length, 67);
       for (final c in catalog.categories) {
         expect(c.items.length, greaterThanOrEqualTo(20), reason: c.id);
         expect(c.items.map((i) => i.name).toSet().length, c.items.length, reason: c.id);
