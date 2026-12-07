@@ -84,6 +84,13 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _rebuild() => setState(() {});
 
+  String get _myName => playerDisplayName();
+
+  Future<void> _editName() async {
+    await showNameSheet(context);
+    if (mounted) _syncNames();
+  }
+
   /// Profilde ad değişmiş olabilir: kurulum kutularını eşitle.
   void _syncNames() {
     _nick.text = g.nickname;
@@ -455,32 +462,35 @@ class _SetupScreenState extends State<SetupScreen> {
                   subtitle: _mode.solo ? 'Tek kişilik · ${_mode.label}' : 'Rakipler: $_opponentLabel',
                   onTap: _quickPlay),
               const SizedBox(height: 10),
-              Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
+              Row(children: [
+                Expanded(
                   child: _Pressable(
-                  edge: const Color(0x55000000),
-                  radius: 22,
-                  depth: 3,
-                  onTap: _strangers,
-                  child: Container(
-                    height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    decoration: BoxDecoration(
-                      color: const Color(0x26FFFFFF),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: const Color(0x66E6B53A), width: 1.2),
+                    edge: const Color(0x55000000),
+                    radius: 22,
+                    depth: 3,
+                    onTap: _strangers,
+                    child: _PillBox(
+                      icon: Icons.public_rounded,
+                      text: 'Rakip bul',
                     ),
-                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      PixelIcon(Icons.public_rounded, color: EmuColors.gold, size: 18),
-                      SizedBox(width: 8),
-                      Text('Rastgele rakip bul',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
-                    ]),
                   ),
                 ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _Pressable(
+                    edge: const Color(0x55000000),
+                    radius: 22,
+                    depth: 3,
+                    onTap: _editName,
+                    child: _PillBox(
+                      icon: Icons.person_rounded,
+                      text: _myName.isEmpty ? 'Adını yaz' : _myName,
+                      highlight: _myName.isEmpty,
+                      trailing: Icons.edit_rounded,
+                    ),
+                  ),
                 ),
-              ),
+              ]),
               const SizedBox(height: 14),
               Row(children: [
                 _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seç', onTap: _openCategories),
@@ -1048,6 +1058,40 @@ class _PlayButton extends StatelessWidget {
             ),
           ]),
         ),
+      );
+}
+
+/// Ana ekrandaki küçük hap kutu (Rastgele rakip bul, takma ad).
+class _PillBox extends StatelessWidget {
+  const _PillBox({required this.icon, required this.text, this.highlight = false, this.trailing});
+  final IconData icon;
+  final String text;
+  final bool highlight;
+  final IconData? trailing;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: highlight ? const Color(0x33E6B53A) : const Color(0x26FFFFFF),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: highlight ? EmuColors.gold : const Color(0x66E6B53A), width: highlight ? 1.6 : 1.2),
+        ),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          PixelIcon(icon, color: EmuColors.gold, size: 18),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5)),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: 6),
+            Icon(trailing, size: 15, color: EmuColors.gold),
+          ],
+        ]),
       );
 }
 
