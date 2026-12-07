@@ -329,26 +329,30 @@ class _SetupScreenState extends State<SetupScreen> {
               const SizedBox(height: 14),
               _PlayButton(busy: _busy, subtitle: 'Rakipler: $_opponentLabel', onTap: _quickPlay),
               const SizedBox(height: 10),
-              _Pressable(
-                edge: const Color(0x55000000),
-                radius: 16,
-                depth: 3,
-                onTap: _strangers,
-                child: Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: const Color(0x2EFFFFFF),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0x55E6B53A), width: 1.5),
+              Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _Pressable(
+                  edge: const Color(0x55000000),
+                  radius: 22,
+                  depth: 3,
+                  onTap: _strangers,
+                  child: Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    decoration: BoxDecoration(
+                      color: const Color(0x26FFFFFF),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: const Color(0x66E6B53A), width: 1.2),
+                    ),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.public_rounded, color: EmuColors.gold, size: 18),
+                      SizedBox(width: 8),
+                      Text('Rastgele rakip bul',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+                    ]),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: const FittedBox(
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.public_rounded, color: EmuColors.gold, size: 20),
-                    SizedBox(width: 8),
-                    Text('RASTGELE RAKİP BUL',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-                  ])),
+                ),
                 ),
               ),
               const SizedBox(height: 14),
