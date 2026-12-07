@@ -589,9 +589,12 @@ class _DashLinePainter extends CustomPainter {
       ..color = color
       ..strokeWidth = size.height
       ..strokeCap = StrokeCap.round;
-    const dash = 16.0, gap = 12.0;
-    for (var x = 0.0; x < size.width; x += dash + gap) {
-      canvas.drawLine(Offset(x, size.height / 2), Offset(min(x + dash, size.width), size.height / 2), p);
+    // Her satırda tam 4 çizgi: genişlik ne olursa olsun düzenli.
+    const n = 4;
+    final unit = size.width / (n + (n - 1) * 0.6);
+    for (var k = 0; k < n; k++) {
+      final x = k * unit * 1.6;
+      canvas.drawLine(Offset(x, size.height / 2), Offset(x + unit, size.height / 2), p);
     }
   }
 
