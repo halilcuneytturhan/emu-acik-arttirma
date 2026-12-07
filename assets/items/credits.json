@@ -3565,5 +3565,26 @@
   "author": "Picdrome Public Domain Pictures",
   "license": "CC0",
   "attribution": "Green and red apples reflection on glass — Picdrome Public Domain Pictures, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.portakal": {
+  "asset": "assets/items/portakal.jpg",
+  "source": "https://www.flickr.com/photos/65630793@N05/16477263453",
+  "author": "piropiro3",
+  "license": "CC BY 2.0",
+  "attribution": "Orange fruit — piropiro3, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.uzum": {
+  "asset": "assets/items/uzum.jpg",
+  "source": "https://www.flickr.com/photos/136394702@N02/23044212709",
+  "author": "winecountrymedia",
+  "license": "CC BY 2.0",
+  "attribution": "Grape bunches and out-of-focus leaves — winecountrymedia, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.incir": {
+  "asset": "assets/items/incir.jpg",
+  "source": "https://www.flickr.com/photos/75921150@N00/3842166721",
+  "author": "AVID Vines",
+  "license": "CC BY 2.0",
+  "attribution": "Fresh Fig & Melon Salad — AVID Vines, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
