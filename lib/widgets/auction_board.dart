@@ -386,8 +386,9 @@ class PlayerRegion extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.lerp(active ? Color.lerp(base, accent, 0.35)! : base, Colors.white, 0.06 + 0.12 * flash)!,
-                Color.lerp(base, Colors.black, 0.18 - 0.1 * flash)!,
+                Color.lerp(active ? Color.lerp(base, accent, 0.35)! : base, Colors.white, 0.06 + 0.12 * flash)!
+                    .withValues(alpha: 0.88),
+                Color.lerp(base, Colors.black, 0.18 - 0.1 * flash)!.withValues(alpha: 0.88),
               ],
             ),
             border: Border.all(
@@ -1239,4 +1240,163 @@ class _FeltPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FeltPainter o) => false;
+}
+
+/// Kategoriye göre masa zemini: futbolda saha, hayvanlarda savan; diğerleri keçe.
+/// Kartlar okunur kalsın diye koyu ve sade çizilir. [focus] havuzun merkezi.
+class ThemedBackdrop extends StatelessWidget {
+  const ThemedBackdrop({super.key, required this.arena, this.focus});
+  final String arena;
+  final Offset? focus;
+
+  @override
+  Widget build(BuildContext context) => switch (arena) {
+        'pitch' || 'tournament' => RepaintBoundary(child: CustomPaint(painter: _PitchPainter(focus))),
+        'wild' => const RepaintBoundary(child: CustomPaint(painter: _SavannaPainter())),
+        _ => const FeltBackdrop(),
+      };
+}
+
+void _vignette(Canvas canvas, Rect rect, [double a = 0.6]) {
+  canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          radius: 1.0,
+          colors: [const Color(0x00000000), Color.fromRGBO(0, 0, 0, a)],
+          stops: const [0.55, 1],
+        ).createShader(rect));
+}
+
+class _PitchPainter extends CustomPainter {
+  const _PitchPainter(this.focus);
+  final Offset? focus;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    // Çim şeritleri (koyu, düşük kontrast).
+    const a = Color(0xFF15301D), b = Color(0xFF122A19);
+    final band = size.height / 14;
+    for (var i = 0; i < 14; i++) {
+      canvas.drawRect(Rect.fromLTWH(0, i * band, size.width, band + 1), Paint()..color = i.isEven ? a : b);
+    }
+    // Üstten stadyum ışığı.
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(0, -0.2),
+            radius: 0.9,
+            colors: [Color(0x2266FF99), Color(0x00000000)],
+          ).createShader(rect));
+    final c = focus ?? Offset(size.width / 2, size.height * 0.52);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = const Color(0x2EFFFFFF);
+    final m = 10.0;
+    final field = Rect.fromLTRB(m, m + 4, size.width - m, size.height - m);
+    canvas.drawRRect(RRect.fromRectAndRadius(field, const Radius.circular(4)), line);
+    // Orta çizgi ve santra dairesi havuzun merkezinden geçer.
+    canvas.drawLine(Offset(field.left, c.dy), Offset(field.right, c.dy), line);
+    canvas.drawCircle(c, min(size.width * 0.3, 128), line);
+    canvas.drawCircle(c, 3, Paint()..color = const Color(0x40FFFFFF));
+    // Ceza sahaları ve kaleler (üst ve alt).
+    final pw = size.width * 0.56, ph = size.height * 0.11;
+    final gw = size.width * 0.28, gh = size.height * 0.045;
+    for (final top in [true, false]) {
+      final y = top ? field.top : field.bottom;
+      final dir = top ? 1.0 : -1.0;
+      canvas.drawRect(Rect.fromLTRB(c.dx - pw / 2, min(y, y + dir * ph), c.dx + pw / 2, max(y, y + dir * ph)), line);
+      canvas.drawRect(Rect.fromLTRB(c.dx - gw / 2, min(y, y + dir * gh), c.dx + gw / 2, max(y, y + dir * gh)), line);
+      final arcC = Offset(c.dx, y + dir * ph);
+      canvas.drawArc(Rect.fromCircle(center: arcC, radius: size.width * 0.12), top ? 0.15 * pi : 1.15 * pi, 0.7 * pi, false, line);
+      canvas.drawCircle(Offset(c.dx, y + dir * ph * 0.7), 2.5, Paint()..color = const Color(0x40FFFFFF));
+    }
+    // Korner yayları.
+    for (final p in [field.topLeft, field.topRight, field.bottomLeft, field.bottomRight]) {
+      canvas.drawCircle(p, 12, line);
+    }
+    _vignette(canvas, rect, 0.7);
+  }
+
+  @override
+  bool shouldRepaint(_PitchPainter o) => o.focus != focus;
+}
+
+class _SavannaPainter extends CustomPainter {
+  const _SavannaPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    // Gün batımı gökyüzünden toprağa.
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF2B1A12), Color(0xFF3A2414), Color(0xFF1E2412), Color(0xFF141A0E)],
+            stops: [0, 0.22, 0.55, 1],
+          ).createShader(rect));
+    // Batan güneş: başlığın yanında, görünen üst boşlukta.
+    final sun = Offset(size.width * 0.84, size.height * 0.05);
+    canvas.drawCircle(
+        sun,
+        size.width * 0.45,
+        Paint()
+          ..shader = RadialGradient(colors: const [Color(0x55FFA040), Color(0x00FFA040)])
+              .createShader(Rect.fromCircle(center: sun, radius: size.width * 0.45)));
+    canvas.drawCircle(sun, size.width * 0.07, Paint()..color = const Color(0x88FFB35C));
+    // Ufuk: alt kısımda, butonların arkasında tepe silüeti ve akasyalar.
+    final hy = size.height * 0.86;
+    final hills = Path()..moveTo(0, hy);
+    for (var x = 0.0; x <= size.width; x += 8) {
+      hills.lineTo(x, hy - size.height * (0.012 * sin(x / 37) + 0.008 * sin(x / 13) + 0.01));
+    }
+    hills
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(hills, Paint()..color = const Color(0xAA0E0A06));
+    void acacia(Offset base, double s) {
+      final p = Paint()..color = const Color(0xEE0E0A06);
+      canvas.drawRect(Rect.fromCenter(center: base - Offset(0, s * 0.45), width: s * 0.07, height: s * 0.9), p);
+      canvas.drawLine(base - Offset(0, s * 0.6), base - Offset(s * 0.28, s * 0.9), p..strokeWidth = s * 0.05);
+      canvas.drawLine(base - Offset(0, s * 0.55), base - Offset(-s * 0.3, s * 0.88), p);
+      canvas.drawOval(Rect.fromCenter(center: base - Offset(0, s * 0.98), width: s * 1.5, height: s * 0.28), p);
+      canvas.drawOval(Rect.fromCenter(center: base - Offset(s * 0.3, s * 1.06), width: s * 0.8, height: s * 0.2), p);
+    }
+
+    acacia(Offset(size.width * 0.1, hy), size.width * 0.17);
+    acacia(Offset(size.width * 0.93, hy - 2), size.width * 0.13);
+    // Çimen tutamları (sabit tohum).
+    final rnd = Random(11);
+    final grass = Paint()
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 260; i++) {
+      final x = rnd.nextDouble() * size.width;
+      final y = size.height * (0.24 + 0.76 * rnd.nextDouble());
+      final h = 4 + rnd.nextDouble() * 7 * (y / size.height);
+      grass.color = Color.lerp(const Color(0x40C8A860), const Color(0x4090B060), rnd.nextDouble())!;
+      canvas.drawLine(Offset(x, y), Offset(x - 2, y - h), grass);
+      canvas.drawLine(Offset(x, y), Offset(x + 2, y - h * 0.8), grass);
+    }
+    // Pati izleri, alt köşede.
+    final paw = Paint()..color = const Color(0x18E8D2A0);
+    for (var k = 0; k < 4; k++) {
+      final o = Offset(size.width * (0.08 + 0.07 * k), size.height * (0.93 - 0.035 * k));
+      canvas.drawOval(Rect.fromCenter(center: o, width: 9, height: 7), paw);
+      for (var t = -1; t <= 1; t++) {
+        canvas.drawCircle(o + Offset(t * 4.5, -6 - (t == 0 ? 1.5 : 0)), 2, paw);
+      }
+    }
+    _vignette(canvas, rect, 0.65);
+  }
+
+  @override
+  bool shouldRepaint(_SavannaPainter o) => false;
 }

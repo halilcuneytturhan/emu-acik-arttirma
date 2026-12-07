@@ -75,6 +75,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   late final AnimationController _shakeC = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
   int _lastLeader = -1;
   int _shownLot = 0, _introLot = 0;
+  Offset? _poolFocus;
   late final AnimationController _pulseC =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
 
@@ -579,6 +580,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    // Zemindeki saha çizgileri havuzun merkezinden geçsin.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final c = _center(_poolCoinKey);
+      if (c != null && (_poolFocus == null || (c - _poolFocus!).distance > 1)) setState(() => _poolFocus = c);
+    });
     final mq = MediaQuery.of(context);
     final turn = s.turn;
     final acting = table.actingSeat;
@@ -591,7 +598,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       child: Scaffold(
         backgroundColor: Board.background,
         body: Stack(key: _layerKey, children: [
-          const Positioned.fill(child: FeltBackdrop()),
+          Positioned.fill(child: ThemedBackdrop(arena: s.category.arena, focus: _poolFocus)),
           SafeArea(
             bottom: false,
             child: LayoutBuilder(builder: (context, box) {
