@@ -80,7 +80,7 @@ void main() {
     await t.runAsync(_fonts);
     await _shot(t, VersusScreen(catalog: catalog, pool: versusPool(catalog, 'Futbol ve Spor'), size: 32, title: 'Futbol ve Spor', seed: 4), 'champ', () async {
       for (var i = 0; i < 31; i++) {
-        await t.tapAt(const Offset(110, 420));
+        await t.tap(find.byType(AspectRatio).first, warnIfMissed: false);
         await t.pump(const Duration(milliseconds: 400));
       }
     });

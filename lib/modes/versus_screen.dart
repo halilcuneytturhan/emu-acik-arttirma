@@ -9,6 +9,8 @@ import '../core/catalog.dart';
 import '../core/models.dart';
 import '../widgets/auction_widgets.dart';
 import 'mode_scaffold.dart';
+import '../creator/creator_layout.dart';
+import '../creator/draggable_blocks.dart';
 import 'rank_screen.dart';
 import '../widgets/sprites.dart';
 
@@ -112,6 +114,13 @@ class _VersusScreenState extends State<VersusScreen> {
   Widget build(BuildContext context) {
     final champ = _champion;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    if (CreatorMode.instance.on) {
+      return ModeScaffold(
+        title: 'O mu bu mu',
+        subtitle: champ != null ? widget.title : '${roundName(_round.length)} · ${widget.title}',
+        child: _camLayout(champ, bottom),
+      );
+    }
     return ModeScaffold(
       title: 'O mu bu mu',
       subtitle: champ != null ? widget.title : '${roundName(_round.length)} · ${widget.title}',
@@ -119,6 +128,101 @@ class _VersusScreenState extends State<VersusScreen> {
         padding: EdgeInsets.fromLTRB(16, 4, 16, 14 + bottom),
         child: champ != null ? _championView(champ) : _duel(),
       ),
+    );
+  }
+
+  /// Çekim düzeni: orta boş kalır (yüz görünsün); seçenekler altta küçük
+  /// kartlar, ilerleme üstte. Bloklar sürüklenebilir.
+  Widget _camLayout(Item? champ, double bottom) {
+    final w = MediaQuery.sizeOf(context).width;
+    final cardW = (w * 0.34).clamp(110.0, 170.0);
+    final Widget top;
+    final Widget low;
+    if (champ != null) {
+      top = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 20),
+          const SizedBox(width: 6),
+          modeText('ŞAMPİYON', 18, color: EmuColors.gold, weight: FontWeight.w900),
+        ],
+      );
+      low = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: cardW,
+            child: AspectRatio(aspectRatio: 0.8, child: _card(champ, gold: true)),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ModeButton(label: 'TEKRAR', onTap: () => setState(_start)),
+              const SizedBox(width: 10),
+              ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+            ],
+          ),
+        ],
+      );
+    } else {
+      final a = _round[_pair * 2], b = _round[_pair * 2 + 1];
+      final total = _round.length ~/ 2;
+      top = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          modeText('Eşleşme ${_pair + 1} / $total · ${_round.length} kaldı', 13, weight: FontWeight.w800),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: w * 0.6,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: _pair / total,
+                minHeight: 4,
+                backgroundColor: const Color(0x55000000),
+                color: EmuColors.gold,
+              ),
+            ),
+          ),
+        ],
+      );
+      low = Stack(
+        alignment: Alignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: cardW, child: _option(a, 0)),
+              const SizedBox(width: 16),
+              SizedBox(width: cardW, child: _option(b, 1)),
+            ],
+          ),
+          IgnorePointer(
+            child: Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: appPalette.value.play[3],
+                border: Border.all(color: EmuColors.gold, width: 2),
+              ),
+              child: const Text(
+                'VS',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return DraggableBlocks(
+      padding: EdgeInsets.fromLTRB(12, 4, 12, 12 + bottom),
+      blocks: [
+        StageBlock('vs_top', top, initial: const Offset(0.5, 0), anchor: Alignment.topCenter),
+        StageBlock('vs_low', low, initial: const Offset(0.5, 1), anchor: Alignment.bottomCenter),
+      ],
     );
   }
 

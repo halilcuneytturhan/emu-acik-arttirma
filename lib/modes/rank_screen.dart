@@ -8,6 +8,7 @@ import '../app/theme.dart';
 import '../core/models.dart';
 import '../creator/creator_hud.dart';
 import '../creator/creator_layout.dart';
+import '../creator/draggable_blocks.dart';
 import '../widgets/auction_widgets.dart';
 import 'mode_scaffold.dart';
 
@@ -96,6 +97,9 @@ class _RankScreenState extends State<RankScreen> {
     final w = MediaQuery.sizeOf(context).width;
     final art = (w * 0.26).clamp(84.0, 120.0);
     final bottom = MediaQuery.paddingOf(context).bottom;
+    if (CreatorMode.instance.on) {
+      return ModeScaffold(title: '1\'den 10\'a', subtitle: widget.category.title, child: _camLayout(bottom));
+    }
     return ModeScaffold(
       title: '1\'den 10\'a',
       subtitle: widget.category.title,
@@ -209,6 +213,90 @@ class _RankScreenState extends State<RankScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Çekim düzeni: orta boş kalır (yüz görünsün). Üstte gelen seçenek,
+  /// altta iki sütunlu 1-10 listesi; ikisi de sürüklenebilir.
+  Widget _camLayout(double bottom) {
+    final cur = _current;
+    final w = MediaQuery.sizeOf(context).width;
+    final top = cur == null
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [modeText('Sıralama tamam', 18, weight: FontWeight.w900)],
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.white, width: 1.6),
+                  ),
+                  child: LotArt(item: cur, category: widget.category, mystery: false, radius: 9),
+                ),
+              ),
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: w * 0.55),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    modeText('${_index + 1} / ${_queue.length}', 12, color: EmuColors.gold),
+                    modeText(cur.name, 17, weight: FontWeight.w900),
+                  ],
+                ),
+              ),
+            ],
+          );
+    Widget col(int from) => Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = from; i < from + 5; i++)
+            _RankRow(
+              height: 30,
+              rank: i + 1,
+              item: _placed[i],
+              open: cur != null && _placed[i] == null,
+              flash: _flash == i,
+              last: true,
+              onTap: () => _place(i),
+            ),
+        ],
+      ),
+    );
+    final list = SizedBox(
+      width: w - 24,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [col(0), col(5)]),
+          if (cur == null) ...[
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ModeButton(label: 'TEKRAR', onTap: () => setState(_deal)),
+                const SizedBox(width: 10),
+                ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+    return DraggableBlocks(
+      padding: EdgeInsets.fromLTRB(12, 4, 12, 10 + bottom),
+      blocks: [
+        StageBlock('rank_top', top, initial: const Offset(0.5, 0), anchor: Alignment.topCenter),
+        StageBlock('rank_list', list, initial: const Offset(0.5, 1), anchor: Alignment.bottomCenter),
+      ],
     );
   }
 }
