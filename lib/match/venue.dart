@@ -51,6 +51,83 @@ void paintStands(
   }
 }
 
+/// Salon/kort tribünü: basamaklı sıralar, koltuklar ve oturan seyirciler.
+/// Sıralar sahaya paralel uzanır; alt ve üst kısımlar tam genişlikte dolar.
+void paintSeatedStands(
+  Canvas canvas,
+  Size size,
+  Rect field,
+  double unit, {
+  required Color c0,
+  required Color c1,
+  required double time,
+  double excite = 0,
+  Color floor = const Color(0xFF17141E),
+  Color seat = const Color(0xFF7A1F2B),
+  Color stepNear = const Color(0xFF2A2633),
+  Color stepFar = const Color(0xFF15121B),
+}) {
+  canvas.drawRect(Offset.zero & size, Paint()..color = floor);
+  final row = max(7.0, unit * 0.9);
+  final seatColor = seat;
+  final seatW = max(5.0, unit * 0.62);
+  final palette = [c0, c1, const Color(0xFFE8E2D6), const Color(0xFF3A3F4C), const Color(0xFFE6B53A), c0, c1];
+  final skins = [const Color(0xFFE8C39E), const Color(0xFFC68E5E), const Color(0xFF8D5A3B), const Color(0xFFF1D2B6)];
+  // Her yön için sıralar: sahadan dışa doğru.
+  void band(Rect area, bool horizontal, int seed) {
+    if (area.width <= 2 || area.height <= 2) return;
+    final r = Random(seed);
+    final depth = horizontal ? area.height : area.width;
+    final rows = (depth / row).floor();
+    for (var k = 0; k < rows; k++) {
+      // Basamak zemini (dışa doğru koyulaşır)
+      final shade = Color.lerp(stepNear, stepFar, k / max(1, rows))!;
+      final stripe = horizontal
+          ? Rect.fromLTWH(area.left, area.top + (area.top < field.top ? depth - (k + 1) * row : k * row), area.width, row)
+          : Rect.fromLTWH(area.left + (area.left < field.left ? depth - (k + 1) * row : k * row), area.top, row, area.height);
+      canvas.drawRect(stripe, Paint()..color = shade);
+      canvas.drawRect(
+        horizontal ? Rect.fromLTWH(stripe.left, stripe.top, stripe.width, 1) : Rect.fromLTWH(stripe.left, stripe.top, 1, stripe.height),
+        Paint()..color = const Color(0x22FFFFFF),
+      );
+      final len = horizontal ? area.width : area.height;
+      final n = (len / seatW).floor();
+      for (var i = 0; i < n; i++) {
+        final along0 = i * seatW + seatW / 2;
+        final chairC = horizontal ? Offset(area.left + along0, stripe.center.dy) : Offset(stripe.center.dx, area.top + along0);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromCenter(center: chairC + Offset(0, row * 0.12), width: seatW * 0.86, height: row * 0.62), Radius.circular(seatW * 0.15)),
+          Paint()..color = seatColor,
+        );
+        if (r.nextDouble() < 0.12) continue; // boş koltuk
+        final col = palette[r.nextInt(palette.length)];
+        final skin = skins[r.nextInt(skins.length)];
+        final phase = r.nextDouble() * pi * 2;
+        final jump = excite > 0.05 ? max(0.0, sin(time * (7 + r.nextDouble() * 3) + phase)) * excite * seatW * 0.5 : 0.0;
+        final along = i * seatW + seatW / 2 + (r.nextDouble() - 0.5) * 1.5;
+        final c = horizontal ? Offset(area.left + along, stripe.center.dy - jump) : Offset(stripe.center.dx, area.top + along - jump);
+        final bw = seatW * 0.78, bh = row * 0.42;
+        canvas.drawRect(Rect.fromCenter(center: c + Offset(0, bh * 0.35), width: bw, height: bh), Paint()..color = col);
+        canvas.drawCircle(c - Offset(0, bh * 0.25), seatW * 0.27, Paint()..color = skin);
+        // Coşkuda kollar havada
+        if (jump > seatW * 0.15) {
+          final arm = Paint()
+            ..color = skin
+            ..strokeWidth = max(1.0, seatW * 0.14);
+          canvas.drawLine(c + Offset(-bw * 0.45, 0), c + Offset(-bw * 0.6, -bh * 0.9), arm);
+          canvas.drawLine(c + Offset(bw * 0.45, 0), c + Offset(bw * 0.6, -bh * 0.9), arm);
+        }
+      }
+    }
+  }
+
+  band(Rect.fromLTRB(0, 0, size.width, field.top), true, 11);
+  band(Rect.fromLTRB(0, field.bottom, size.width, size.height), true, 12);
+  band(Rect.fromLTRB(0, field.top, field.left, field.bottom), false, 13);
+  band(Rect.fromLTRB(field.right, field.top, size.width, field.bottom), false, 14);
+}
+
+
 /// Panoların yerleşimi: [inner] (saha) çevresinde, [gap] kadar dışarıda.
 /// [skip] verilen bölgeler (ör. pota arkası) boş bırakılır.
 List<(Offset, double, double)> adRing(Rect inner, double gap, {int perLong = 4, int perShort = 2}) {

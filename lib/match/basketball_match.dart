@@ -771,7 +771,7 @@ class _CourtPainter extends CustomPainter {
     Offset w2s(Offset p) => o + p * s;
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
     final boardGap = 1.35 * s;
-    paintStands(
+    paintSeatedStands(
       canvas,
       size,
       courtRect.inflate(boardGap + s * 0.6),
@@ -780,6 +780,10 @@ class _CourtPainter extends CustomPainter {
       c1: c1,
       time: sim.time,
       excite: sim.banner > 0 ? 1.0 : 0.0,
+      floor: const Color(0xFF120E16),
+      seat: const Color(0xFF6E1A26),
+      stepNear: const Color(0xFF2B2230),
+      stepFar: const Color(0xFF140F18),
     );
     // Saha çevresi (koyu parke şerit)
     canvas.drawRect(courtRect.inflate(boardGap + s * 0.55), Paint()..color = const Color(0xFF5A2C16));

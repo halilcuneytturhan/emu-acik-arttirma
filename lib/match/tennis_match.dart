@@ -332,7 +332,7 @@ class _TSim {
       me.vel = mv * me.speed * (run ? 1.35 : 1);
       me.pos += me.vel * dt;
     }
-    me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(_net + 0.6, _cl + 1.9));
+    me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(_net + 0.6, _cl + 1.4));
 
     // Rakip
     _bot(dt);
@@ -791,7 +791,7 @@ class _CourtPainter extends CustomPainter {
     Offset w(Offset p) => o + p * s;
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
     final run = Rect.fromLTRB(o.dx - 1.7 * s, o.dy - 2.7 * s, o.dx + (_cw + 1.7) * s, o.dy + (_cl + 2.7) * s);
-    paintStands(
+    paintSeatedStands(
       canvas,
       size,
       run.inflate(s * 0.55),
@@ -800,7 +800,10 @@ class _CourtPainter extends CustomPainter {
       c1: c1,
       time: sim.time,
       excite: sim.banner > 0 ? 0.8 : 0.0,
-      floor: const Color(0xFF14201A),
+      floor: const Color(0xFF0F1A14),
+      seat: const Color(0xFF1F6B40),
+      stepNear: const Color(0xFF26402F),
+      stepFar: const Color(0xFF122019),
     );
     canvas.drawRect(run, Paint()..color = const Color(0xFF3E8E5E));
     // Panolar kortu çevreler (dip çizgilerin arkasında ve yanlarda)
