@@ -148,7 +148,7 @@ class _ShopScreenState extends State<ShopScreen> {
               _Row(
                 leading: const PixelIcon(Icons.workspace_premium_rounded, color: EmuColors.gold, size: 30),
                 title: 'EMU Pro',
-                subtitle: 'Sınırsız jeton, günde 2 çark, Efsane seti',
+                subtitle: 'Sınırsız jeton, günde 2 çark, Efsane seti, özel forma',
                 action: w.pro ? 'Aktif' : 'İncele',
                 onTap: () => showPro(context),
               ),

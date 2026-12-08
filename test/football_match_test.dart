@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:emu_acik_artirma/match/kit.dart';
+import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
@@ -28,9 +30,10 @@ void main() {
         await ic.load();
       });
     }
+    Sfx.disabled = true;
     await t.binding.setSurfaceSize(const Size(390, 844));
     final f = Formation.all.first;
-    final me = MatchTeam(name: 'Sen', color: Colors.amber, formation: f, items: [
+    final me = MatchTeam(name: 'Sen', color: Colors.amber, formation: f, kit: const Kit(primary: Color(0xFF1F4FD1), secondary: Color(0xFFF4F4F6), pattern: KitPattern.stripes, number: Color(0xFFE6B53A)), items: [
       _p('Victor Osimhen', 9, 3), _p('Ronaldinho', 9, 4), _p('Erling Haaland', 9, 3), _p('Virgil van Dijk', 4, 9), _p('Rüştü Reçber', 2, 8)
     ]);
     final rival = MatchTeam(name: 'Bot', color: Colors.redAccent, formation: f, items: [

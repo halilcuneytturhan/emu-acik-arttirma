@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+
+import '../app/config.dart';
+import '../core/wallet.dart';
+
+/// Kişiye özel forma (Pro). Maçta senin takımın bu formayla çıkar.
+enum KitPattern { plain, stripes, hoops, halves, sash, pinstripe, checker }
+
+const kitPatternNames = {
+  KitPattern.plain: 'Düz',
+  KitPattern.stripes: 'Dikey çizgi',
+  KitPattern.hoops: 'Yatay çizgi',
+  KitPattern.halves: 'İki renk',
+  KitPattern.sash: 'Çapraz bant',
+  KitPattern.pinstripe: 'İnce çizgi',
+  KitPattern.checker: 'Dama',
+};
+
+const kitColors = [
+  Color(0xFFE6B53A), Color(0xFFFFE15A), Color(0xFFF08A24), Color(0xFFD7262E), Color(0xFF8E1B2B),
+  Color(0xFFE85AA0), Color(0xFF7B3FD0), Color(0xFF1F4FD1), Color(0xFF3FA9F5), Color(0xFF13A86B),
+  Color(0xFF0B5E36), Color(0xFFF4F4F6), Color(0xFF9EA3AD), Color(0xFF2A2C33), Color(0xFF0C0C0F),
+];
+
+class Kit {
+  const Kit({required this.primary, required this.secondary, required this.pattern, required this.number});
+  final Color primary, secondary, number;
+  final KitPattern pattern;
+
+  Kit copyWith({Color? primary, Color? secondary, KitPattern? pattern, Color? number}) => Kit(
+        primary: primary ?? this.primary,
+        secondary: secondary ?? this.secondary,
+        pattern: pattern ?? this.pattern,
+        number: number ?? this.number,
+      );
+
+  /// Takım renginden düz forma (varsayılan, herkes).
+  factory Kit.plain(Color c) => Kit(
+      primary: c,
+      secondary: Color.lerp(c, Colors.black, 0.35)!,
+      pattern: KitPattern.plain,
+      number: c.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white);
+
+  String encode() =>
+      '${primary.toARGB32()},${secondary.toARGB32()},${pattern.index},${number.toARGB32()}';
+
+  static Kit? decode(String? s) {
+    if (s == null) return null;
+    final p = s.split(',');
+    if (p.length != 4) return null;
+    final v = p.map(int.tryParse).toList();
+    if (v.contains(null)) return null;
+    return Kit(
+        primary: Color(v[0]!),
+        secondary: Color(v[1]!),
+        pattern: KitPattern.values[v[2]!.clamp(0, KitPattern.values.length - 1)],
+        number: Color(v[3]!));
+  }
+
+  /// Formanın gövdesini [r] içine boyar (desen dahil).
+  void paintTorso(Canvas canvas, RRect r) => paintClipped(canvas, Path()..addRRect(r), r.outerRect);
+
+  /// Ön yüz forma silüeti (kollu tişört), vitrin önizlemesi için.
+  void paintShirt(Canvas canvas, Rect b, {String? numberText}) {
+    final w = b.width, h = b.height;
+    Offset q(double x, double y) => Offset(b.left + w * x, b.top + h * y);
+    final path = Path()..moveTo(q(.36, .02).dx, q(.36, .02).dy);
+    for (final pt in [
+      q(.5, .1), q(.64, .02), q(.86, .1), q(1, .34), q(.84, .44), q(.8, .36), q(.8, 1), q(.2, 1), q(.2, .36),
+      q(.16, .44), q(0, .34), q(.14, .1),
+    ]) {
+      path.lineTo(pt.dx, pt.dy);
+    }
+    path.close();
+    canvas.drawPath(path.shift(Offset(w * .02, h * .03)), Paint()..color = const Color(0x66000000));
+    paintClipped(canvas, path, b);
+    // Yaka ve kol uçları ikinci renkte
+    final trim = Paint()
+      ..color = secondary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * .035;
+    canvas.drawPath(Path()..moveTo(q(.36, .02).dx, q(.36, .02).dy)..lineTo(q(.5, .1).dx, q(.5, .1).dy)..lineTo(q(.64, .02).dx, q(.64, .02).dy), trim);
+    canvas.drawLine(q(1, .34), q(.84, .44), trim);
+    canvas.drawLine(q(0, .34), q(.16, .44), trim);
+    canvas.drawPath(path, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * .012
+      ..color = const Color(0xFF0B0A0E));
+    if (numberText != null) {
+      final tp = TextPainter(
+        text: TextSpan(
+            text: numberText,
+            style: TextStyle(fontSize: h * .34, fontWeight: FontWeight.w900, color: number, shadows: [
+              Shadow(color: Colors.black.withValues(alpha: .35), offset: Offset(w * .01, h * .01)),
+            ])),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, q(.5, .58) - Offset(tp.width / 2, tp.height / 2));
+    }
+  }
+
+  void paintClipped(Canvas canvas, Path clip, Rect rect) {
+    canvas.save();
+    canvas.clipPath(clip);
+    canvas.drawRect(rect, Paint()..color = primary);
+    final p = Paint()..color = secondary;
+    final w = rect.width, h = rect.height;
+    switch (pattern) {
+      case KitPattern.plain:
+        break;
+      case KitPattern.stripes:
+        for (var i = 1; i < 6; i += 2) {
+          canvas.drawRect(Rect.fromLTWH(rect.left + w * i / 6, rect.top, w / 6, h), p);
+        }
+      case KitPattern.hoops:
+        for (var i = 1; i < 6; i += 2) {
+          canvas.drawRect(Rect.fromLTWH(rect.left, rect.top + h * i / 6, w, h / 6), p);
+        }
+      case KitPattern.halves:
+        canvas.drawRect(Rect.fromLTWH(rect.left + w / 2, rect.top, w / 2, h), p);
+      case KitPattern.sash:
+        final path = Path()
+          ..moveTo(rect.left, rect.top + h * 0.15)
+          ..lineTo(rect.left + w * 0.3, rect.top)
+          ..lineTo(rect.right, rect.top + h * 0.85)
+          ..lineTo(rect.right - w * 0.3, rect.bottom)
+          ..close();
+        canvas.drawPath(path, p);
+      case KitPattern.pinstripe:
+        for (var i = 1; i < 10; i++) {
+          canvas.drawRect(Rect.fromLTWH(rect.left + w * i / 10 - w * 0.015, rect.top, w * 0.03, h), p);
+        }
+      case KitPattern.checker:
+        for (var y = 0; y < 4; y++) {
+          for (var x = 0; x < 4; x++) {
+            if ((x + y).isOdd) canvas.drawRect(Rect.fromLTWH(rect.left + w * x / 4, rect.top + h * y / 4, w / 4, h / 4), p);
+          }
+        }
+    }
+    // Hafif hacim: soldan ışık, sağda gölge
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const LinearGradient(colors: [Color(0x33FFFFFF), Color(0x00000000), Color(0x55000000)])
+              .createShader(rect));
+    canvas.restore();
+  }
+}
+
+/// Kayıtlı forma. Yalnızca Pro üyelerde maça yansır.
+class KitStore extends ChangeNotifier {
+  KitStore._();
+  static final instance = KitStore._();
+  static const _key = 'custom_kit_v1';
+
+  Kit? _kit;
+  bool _loaded = false;
+
+  Kit? get saved {
+    if (!_loaded) {
+      _loaded = true;
+      try {
+        _kit = Kit.decode(AppSettings.instance.prefs.getString(_key));
+      } catch (_) {}
+    }
+    return _kit;
+  }
+
+  set saved(Kit? k) {
+    _kit = k;
+    _loaded = true;
+    try {
+      if (k == null) {
+        AppSettings.instance.prefs.remove(_key);
+      } else {
+        AppSettings.instance.prefs.setString(_key, k.encode());
+      }
+    } catch (_) {}
+    notifyListeners();
+  }
+
+  /// Maçta kullanılacak forma: Pro ve kayıtlı tasarım varsa o, yoksa null.
+  Kit? get active {
+    try {
+      if (!Wallet.instance.pro) return null;
+    } catch (_) {
+      return null;
+    }
+    return saved;
+  }
+}

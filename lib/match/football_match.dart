@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' show PointMode;
 
@@ -8,6 +9,8 @@ import 'package:flutter/services.dart';
 import '../core/models.dart';
 import '../game/lineup.dart';
 import '../widgets/sprites.dart';
+import 'kit.dart';
+import 'match_audio.dart';
 import 'player_look.dart';
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
@@ -16,7 +19,11 @@ import 'player_look.dart';
 /// Oyuncuların gücü seçimlerinden gelir: hız (hücum + form), şut (hücum +
 /// kalite), top kapma (savunma), kalecide kurtarış (savunma + kalite).
 class MatchTeam {
-  const MatchTeam({required this.name, required this.color, required this.items, required this.formation});
+  const MatchTeam(
+      {required this.name, required this.color, required this.items, required this.formation, this.kit});
+
+  /// Kişiye özel forma (Pro); yoksa takım renginde düz forma.
+  final Kit? kit;
   final String name;
   final Color color;
 
@@ -254,6 +261,7 @@ class _Sim {
     if (bannerT > 0) bannerT -= dt;
     if (intro > 0) {
       intro -= dt;
+      if (intro <= 0) events.add('whistle');
       return;
     }
     if (over) return;
@@ -266,6 +274,7 @@ class _Sim {
       return;
     }
     time += dt;
+    if (time >= _matchSeconds) events.add('whistle_end');
     noPickup = max(0, noPickup - dt);
     for (final p in players) {
       p.tackleCd = max(0, p.tackleCd - dt);
@@ -458,11 +467,16 @@ class _Sim {
         // Üstten auta: top kaleciye.
         owner = players.firstWhere((p) => p.gk && p.team == (b.dy < 1 ? 1 : 0));
         _flash('Üstten dışarı', null);
+        events.add('ooh');
         aiThink = 0.8;
         ballZ = ballVz = 0;
         return;
       }
       if (!mouth) {
+        if (v.distance > 12 && (b.dx - kW / 2).abs() < kGoal / 2 + 4) {
+          events.add('ooh');
+          _flash('Az farkla dışarı!', null);
+        }
         v = Offset(v.dx, -v.dy * 0.7);
         b = Offset(b.dx, b.dy.clamp(0.5, kH - 0.5));
       }
@@ -550,6 +564,7 @@ class FootballMatchScreen extends StatefulWidget {
 class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTickerProviderStateMixin {
   late _Sim sim = _Sim(widget.me, widget.rival);
   late final Ticker _ticker = createTicker(_tick);
+  final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
   bool _pass = false, _sprint = false;
@@ -560,11 +575,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   void initState() {
     super.initState();
     _ticker.start();
+    unawaited(_audio.start());
   }
 
   @override
   void dispose() {
     _ticker.dispose();
+    unawaited(_audio.dispose());
     super.dispose();
   }
 
@@ -581,14 +598,32 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     _release = null;
     for (final e in sim.events) {
       switch (e) {
-        case 'goal' || 'conceded':
+        case 'goal':
           HapticFeedback.heavyImpact();
-        case 'save' || 'tackle':
+          _audio.play('goal');
+        case 'conceded':
+          HapticFeedback.heavyImpact();
+          _audio.play('groan');
+          _audio.play('goal', volume: 0.35); // rakip tribünü
+        case 'save':
           HapticFeedback.mediumImpact();
-        default:
+          _audio.play('ooh');
+        case 'ooh':
+          _audio.play('ooh', volume: 0.8);
+        case 'tackle':
+          HapticFeedback.mediumImpact();
+        case 'whistle':
+          _audio.play('whistle', volume: 0.7);
+        case 'whistle_end':
+          _audio.play('whistle_end', volume: 0.8);
+        case 'kick':
           HapticFeedback.selectionClick();
+          _audio.play('kick', volume: 0.5);
       }
     }
+    // Top kaleye yaklaştıkça tribün coşar.
+    final dGoal = min((sim.ball - const Offset(kW / 2, 0)).distance, (sim.ball - const Offset(kW / 2, kH)).distance);
+    _audio.intensity(sim.over ? 0.2 : 1 - dGoal / 26);
     sim.events.clear();
     setState(() {});
   }
@@ -604,7 +639,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     return Scaffold(
       backgroundColor: const Color(0xFF07080A),
       body: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color))),
+        Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit]))),
         SafeArea(
           child: Stack(children: [
             Align(alignment: Alignment.topCenter, child: _scoreboard()),
@@ -617,7 +652,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
               ),
             ),
-            Positioned(top: 8, right: 10, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
+            Positioned(top: 132, right: 10, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
             if (sim.banner != null && sim.bannerT > 0) _bannerView(),
           ]),
         ),
@@ -627,7 +662,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           right: 0,
           bottom: 0,
           child: Container(
-            height: 128 + bottomInset,
+            height: 150 + bottomInset,
             padding: EdgeInsets.fromLTRB(12, 18, 12, 8 + bottomInset),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -640,9 +675,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
               Expanded(
                 child: LayoutBuilder(builder: (context, box) {
-                  final center = Offset(min(56, box.maxWidth / 2), box.maxHeight / 2);
+                  final center = Offset(min(66, box.maxWidth / 2), box.maxHeight / 2);
                   void update(Offset local) => setState(() {
-                        final v = (local - center) / 38;
+                        final v = (local - center) / 44;
                         _joy = v.distance > 1 ? v / v.distance : v;
                       });
                   return GestureDetector(
@@ -659,27 +694,27 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 _HoldBtn(
                   label: 'KOŞ',
                   sprite: 'bolt',
-                  size: 62,
+                  size: 76,
                   ramp: rampGreen,
                   charge: sim.stamina,
                   barRamp: rampGreen,
                   onDown: () => setState(() => _sprint = true),
                   onUp: () => setState(() => _sprint = false),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 _HoldBtn(
                   label: mine ? 'PAS' : 'KAP',
                   sprite: mine ? 'swap' : 'shield',
-                  size: 62,
+                  size: 76,
                   ramp: mine ? rampBlue : rampRed,
                   onDown: () => _pass = true,
                   onUp: () {},
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 _HoldBtn(
                   label: 'ŞUT',
                   sprite: 'ball',
-                  size: 74,
+                  size: 94,
                   ramp: rampGold,
                   barRamp: rampRed,
                   charge: _charge ?? 0,
@@ -700,56 +735,131 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   }
 
   Widget _scoreboard() {
-    Widget code(MatchTeam t) => Container(
-          width: 52,
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [t.color, Color.lerp(t.color, Colors.black, 0.35)!]),
-          ),
-          child: Text(teamCode(t.name),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                  letterSpacing: 1,
-                  color: t.color.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white)),
-        );
     final last = sim.goals.isEmpty ? null : sim.goals.last;
+    final total = sim.poss[0] + sim.poss[1];
+    final p0 = total == 0 ? 0.5 : sim.poss[0] / total;
+    Widget crest(MatchTeam t, bool left) {
+      final fg = t.color.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white;
+      final badge = Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color.lerp(t.color, Colors.white, 0.25)!, Color.lerp(t.color, Colors.black, 0.3)!]),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.5),
+        ),
+        child: Text(teamCode(t.name).substring(0, 1),
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: fg)),
+      );
+      final code = Text(teamCode(t.name),
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.2, color: Colors.white));
+      return Row(mainAxisSize: MainAxisSize.min, children: left
+          ? [badge, const SizedBox(width: 7), code]
+          : [code, const SizedBox(width: 7), badge]);
+    }
+
+    Widget digit(int v) => Container(
+          width: 30,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFF0A0A0D),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0x22FFFFFF)),
+          ),
+          child: Text('$v', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Colors.white)),
+        );
+
+    final live = (sim.time * 2).floor().isEven;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            color: const Color(0xEE111318),
-            child: IntrinsicHeight(
-              child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                code(widget.me),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  alignment: Alignment.center,
-                  child: Text('${sim.score0}  -  ${sim.score1}',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1)),
-                ),
-                code(widget.rival),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  alignment: Alignment.center,
-                  color: _gold,
-                  child: Text("${sim.minute.toString().padLeft(2, '0')}'",
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Color(0xFF15110A))),
-                ),
-              ]),
-            ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(8, 7, 8, 0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xE61B1C22), Color(0xE60D0D11)]),
+            border: Border.all(color: const Color(0x33FFFFFF)),
+            boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 16, offset: Offset(0, 6))],
           ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              crest(widget.me, true),
+              const SizedBox(width: 10),
+              digit(sim.score0),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text("${sim.minute}'",
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: _goldLight)),
+                  const SizedBox(height: 2),
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: sim.over ? const Color(0xFF777777) : (live ? const Color(0xFFFF3B3B) : const Color(0x55FF3B3B))),
+                    ),
+                    const SizedBox(width: 3),
+                    Text(sim.over ? 'MS' : 'CANLI',
+                        style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xAAFFFFFF))),
+                  ]),
+                ]),
+              ),
+              digit(sim.score1),
+              const SizedBox(width: 10),
+              crest(widget.rival, false),
+            ]),
+            const SizedBox(height: 7),
+            // Topla oynama çubuğu (takım renkleri)
+            SizedBox(
+              width: 200,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: Row(children: [
+                  Expanded(flex: max(1, (p0 * 100).round()), child: Container(height: 3, color: widget.me.color)),
+                  Expanded(flex: max(1, ((1 - p0) * 100).round()), child: Container(height: 3, color: widget.rival.color)),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 4),
+            // Maç süresi
+            SizedBox(
+              width: 200,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  value: (sim.time / _matchSeconds).clamp(0.0, 1.0),
+                  minHeight: 2,
+                  color: _gold,
+                  backgroundColor: const Color(0x22FFFFFF),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+          ]),
         ),
         if (last != null)
           Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-            decoration: BoxDecoration(color: const Color(0xAA000000), borderRadius: BorderRadius.circular(6)),
-            child: Text("⚽ ${last.name} ${last.minute}'",
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+            margin: const EdgeInsets.only(top: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xCC0D0D11),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: (last.team == 0 ? widget.me.color : widget.rival.color).withValues(alpha: 0.7)),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Sprite('ball', size: 14, cells: 12, shadow: false),
+              const SizedBox(width: 5),
+              Text("${last.name} ${last.minute}'",
+                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+            ]),
           ),
       ]),
     );
@@ -1175,7 +1285,7 @@ class _JoyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const u = 4.0;
+    const u = 5.0;
     final raw = origin ?? Offset(70, size.height / 2);
     final o = Offset((raw.dx / u).roundToDouble() * u, (raw.dy / u).roundToDouble() * u);
     _disc(canvas, o, 12, u, const Color(0x44000000));
@@ -1187,7 +1297,7 @@ class _JoyPainter extends CustomPainter {
       final c = o + d * 8.5 * u;
       canvas.drawRect(Rect.fromCenter(center: c, width: u * 2, height: u * 2), tick);
     }
-    var k = o + joy * 32;
+    var k = o + joy * 40;
     k = Offset((k.dx / u).roundToDouble() * u, (k.dy / u).roundToDouble() * u);
     _disc(canvas, k + const Offset(0, u), 6, u, const Color(0x88000000));
     _disc(canvas, k, 6, u, const Color(0xFF0B0A0E));
@@ -1201,9 +1311,10 @@ class _JoyPainter extends CustomPainter {
 }
 
 class _PitchPainter extends CustomPainter {
-  _PitchPainter(this.sim, this.c0, this.c1);
+  _PitchPainter(this.sim, this.c0, this.c1, this.kits);
   final _Sim sim;
   final Color c0, c1;
+  final List<Kit?> kits;
 
   static List<(Offset, int)>? _crowd;
 
@@ -1432,25 +1543,16 @@ class _PitchPainter extends CustomPainter {
       canvas.drawCircle(foot, scale * 0.26, sock);
     }
 
-    // Gövde: omuzlar yöne dik
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate(atan2(f.dy, f.dx));
-    final torso = Rect.fromCenter(center: Offset.zero, width: scale * 1.05, height: scale * 1.9);
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(torso, Radius.circular(scale * 0.5)),
-        Paint()
-          ..shader = LinearGradient(colors: [Color.lerp(kit, Colors.white, 0.18)!, kit, dark], stops: const [0, .55, 1])
-              .createShader(torso));
-    final arm = Paint()..color = p.skin;
-    canvas.drawCircle(Offset(-swing * 0.4, -scale * 1.0), scale * 0.24, arm);
-    canvas.drawCircle(Offset(swing * 0.4, scale * 1.0), scale * 0.24, arm);
-    canvas.restore();
+    // Gövde: kameraya dönük mini forma (kişiye özel desen dahil)
+    final shirtKit = p.gk ? Kit.plain(kit) : (kits[p.team] ?? Kit.plain(base));
+    final sw = scale * 2.1, sh = scale * 1.7;
+    final bob = p.moved > 0 ? sin(p.run * 2).abs() * -scale * 0.12 : 0.0;
+    shirtKit.paintShirt(canvas, Rect.fromLTWH(c.dx - sw / 2, c.dy - sh * 0.35 + bob, sw, sh));
 
     // Kafa: kameraya bakan piksel yüz (oyuncunun gerçek görünümü)
     final head = scale * 2.3;
     canvas.save();
-    canvas.translate(c.dx - head / 2, c.dy - head * 0.78 + (p.moved > 0 ? sin(p.run * 2).abs() * -scale * 0.12 : 0));
+    canvas.translate(c.dx - head / 2, c.dy - sh * 0.35 - head * 0.82 + bob);
     canvas.scale(head / 13);
     canvas.drawPicture(p.pix.picture);
     canvas.restore();
@@ -1463,7 +1565,7 @@ class _PitchPainter extends CustomPainter {
           style: TextStyle(fontSize: max(9.5, scale * 1.0), fontWeight: FontWeight.w900, color: Colors.white));
       tp.layout();
       final pill = Rect.fromCenter(
-          center: c + Offset(0, -scale * 3.0), width: tp.width + scale * 1.2, height: tp.height + scale * 0.3);
+          center: c + Offset(0, -scale * 3.6), width: tp.width + scale * 1.2, height: tp.height + scale * 0.3);
       final rr = RRect.fromRectAndRadius(pill, Radius.circular(scale));
       canvas.drawRRect(rr, Paint()..color = (ctrl ? const Color(0xDD15110A) : Color.lerp(base, Colors.black, 0.3)!));
       if (ctrl) {

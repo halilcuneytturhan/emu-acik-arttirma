@@ -118,6 +118,7 @@ class _ProScreenState extends State<ProScreen> {
                 const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
                 const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
                 const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
+                const _Perk('shield', 'Kendi formanı tasarla', 'Renk ve desen seç, maçta takımın senin formanla çıksın'),
                 const SizedBox(height: 18),
                 if (pro)
                   const _ActiveBadge()

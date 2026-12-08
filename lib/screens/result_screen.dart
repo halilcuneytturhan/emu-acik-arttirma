@@ -20,6 +20,8 @@ import '../online/online_session.dart';
 import 'game_flow.dart';
 import 'auction_screen.dart';
 import '../match/football_match.dart';
+import '../match/kit.dart';
+import '../match/kit_screen.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -198,6 +200,12 @@ class _ResultScreenState extends State<ResultScreen> {
                   icon: const Icon(Icons.sports_soccer_rounded),
                   label: const Text('Maçı oyna', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => showKitDesigner(context),
+                  icon: const KitBadge(size: 22),
+                  label: const Text('Formanı tasarla · Pro'),
+                ),
               ],
               const SizedBox(height: 22),
               _playAgainButton(),
@@ -230,7 +238,8 @@ class _ResultScreenState extends State<ResultScreen> {
         name: seats[i].name,
         color: seatColor(seats[i]),
         items: slotItems(s.picks(i), s.lineup(i)),
-        formation: s.formation(i));
+        formation: s.formation(i),
+        kit: i == _view ? KitStore.instance.active : null);
     showFootballMatch(context, me: team(_view), rival: team(r));
   }
 
