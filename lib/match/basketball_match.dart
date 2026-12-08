@@ -531,7 +531,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         children: [
           Positioned.fill(
             top: pad.top + 74,
-            bottom: 212 + pad.bottom,
+            bottom: pad.bottom + 8,
             child: CustomPaint(painter: _CourtPainter(sim, widget.me.color, widget.rival.color)),
           ),
           // Skor tablosu
@@ -578,7 +578,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0xAA000000)],
+                  colors: [Color(0x00000000), Color(0x33000000)],
                 ),
               ),
               child: Row(
@@ -752,6 +752,9 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
 /// ideal bırakma bölgesini yeşil gösterir.
 // ======================================================================= saha
 
+/// Ekranın altında tuşlara ayrılan pay (piksel).
+const _reserve = 120.0;
+
 class _CourtPainter extends CustomPainter {
   _CourtPainter(this.sim, this.c0, this.c1);
   final _BSim sim;
@@ -761,8 +764,10 @@ class _CourtPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Salon: saha + 1 m kenar + panolar, dışında basamaklı tribün
     const margin = 2.3;
-    final s = min(size.width / (_w + margin * 2), size.height / (_l + margin * 2));
-    final o = Offset((size.width - _w * s) / 2, (size.height - _l * s) / 2);
+    // Alt kısım tuşların arkasında kalır: saha onun üstüne yerleşir, tribün tüm ekranı doldurur.
+    final avail = size.height - _reserve;
+    final s = min(size.width / (_w + margin * 2), avail / (_l + margin * 2));
+    final o = Offset((size.width - _w * s) / 2, (avail - _l * s) / 2);
     Offset w2s(Offset p) => o + p * s;
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
     final boardGap = 1.35 * s;

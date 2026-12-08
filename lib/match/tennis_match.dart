@@ -556,7 +556,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
         children: [
           Positioned.fill(
             top: pad.top + 74,
-            bottom: 212 + pad.bottom,
+            bottom: pad.bottom + 8,
             child: CustomPaint(painter: _CourtPainter(sim, widget.me.color, widget.rival.color)),
           ),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
@@ -601,7 +601,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0xAA000000)],
+                  colors: [Color(0x00000000), Color(0x33000000)],
                 ),
               ),
               child: Row(
@@ -773,6 +773,9 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
 
 // ======================================================================= kort
 
+/// Ekranın altında tuşlara ayrılan pay (piksel).
+const _reserve = 120.0;
+
 class _CourtPainter extends CustomPainter {
   _CourtPainter(this.sim, this.c0, this.c1);
   final _TSim sim;
@@ -781,8 +784,10 @@ class _CourtPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const mx = 2.6, my = 3.4; // kort dışı pay + panolar (metre)
-    final s = min(size.width / (_cw + mx * 2), size.height / (_cl + my * 2));
-    final o = Offset((size.width - _cw * s) / 2, (size.height - _cl * s) / 2);
+    // Alt kısım tuşların arkasında kalır: kort onun üstüne yerleşir, tribün tüm ekranı doldurur.
+    final avail = size.height - _reserve;
+    final s = min(size.width / (_cw + mx * 2), avail / (_cl + my * 2));
+    final o = Offset((size.width - _cw * s) / 2, (avail - _cl * s) / 2);
     Offset w(Offset p) => o + p * s;
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
     final run = Rect.fromLTRB(o.dx - 1.7 * s, o.dy - 2.7 * s, o.dx + (_cw + 1.7) * s, o.dy + (_cl + 2.7) * s);
