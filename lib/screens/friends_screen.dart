@@ -146,56 +146,99 @@ class FriendsScreen extends StatelessWidget {
     listenable: Friends.instance,
     builder: (context, _) {
       final list = Friends.instance.all;
+      final bottom = MediaQuery.paddingOf(context).bottom;
       return Scaffold(
-        backgroundColor: EmuColors.page,
+        backgroundColor: const Color(0xFF0B0A0F),
         appBar: AppBar(
-          backgroundColor: EmuColors.page,
+          backgroundColor: const Color(0xFF0B0A0F),
+          surfaceTintColor: Colors.transparent,
           title: Text(
             roomCode == null ? 'ARKADAŞLAR' : 'ODAYA DAVET ET',
-            style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2),
+            style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 18),
           ),
           centerTitle: true,
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          backgroundColor: EmuColors.gold,
-          foregroundColor: const Color(0xFF17120A),
-          onPressed: () => _add(context),
-          icon: const Icon(Icons.person_add_alt_1_rounded),
-          label: const Text('Arkadaş ekle', style: TextStyle(fontWeight: FontWeight.w900)),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + bottom),
+          child: _GoldButton(
+            icon: Icons.person_add_alt_1_rounded,
+            label: 'Arkadaş ekle',
+            onTap: () => _add(context),
+          ),
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
           children: [
-            // Listede olmayan biri: WhatsApp'ta kişi seçerek davet.
-            _InviteButton(
-              icon: Icons.chat_rounded,
-              color: const Color(0xFF25D366),
-              label: 'WhatsApp\'tan herhangi birini davet et',
-              onTap: () => Friends.inviteWhatsApp(_text),
+            _InviteHero(
+              roomCode: roomCode,
+              onWhatsApp: () async {
+                if (!await Friends.inviteWhatsApp(_text) && context.mounted) _snack(context, 'WhatsApp açılamadı.');
+              },
+              onShare: () => Friends.shareOther(_text),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
+            Padding(
+              padding: const EdgeInsets.only(left: 2, bottom: 12),
+              child: Text(
+                list.isEmpty ? 'ARKADAŞ LİSTEN' : 'ARKADAŞ LİSTEN · ${list.length}',
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
+              ),
+            ),
             if (list.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
-                child: Text(
-                  'Henüz arkadaş eklemedin.\n"Arkadaş ekle" ile ad ve numarasını kaydet, tek dokunuşla davet et.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0x99FFFFFF), height: 1.4),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 24),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF16151C),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0x1FFFFFFF)),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: [EmuColors.gold.withValues(alpha: 0.3), EmuColors.gold.withValues(alpha: 0.06)],
+                        ),
+                      ),
+                      child: const Icon(Icons.group_rounded, size: 32, color: EmuColors.gold),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text('Listen henüz boş', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Arkadaşının adını ve numarasını bir kez kaydet,\nsonra tek dokunuşla maça çağır.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0x8CFFFFFF), height: 1.45, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ],
                 ),
               ),
             for (final f in list)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-                  decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF16151C),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0x1FFFFFFF)),
+                  ),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        backgroundColor: EmuColors.gold,
+                      Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFC98E1F)]),
+                        ),
                         child: Text(
                           f.name.characters.first.toUpperCase(),
-                          style: const TextStyle(color: Color(0xFF17120A), fontWeight: FontWeight.w900),
+                          style: const TextStyle(color: Color(0xFF1A1206), fontWeight: FontWeight.w900, fontSize: 18),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -203,17 +246,20 @@ class FriendsScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(f.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                            Text(f.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                             if (f.phone.isNotEmpty)
-                              Text('+${f.phone}', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+                              Text(
+                                '+${f.phone}',
+                                style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
+                              ),
                           ],
                         ),
                       ),
-                      FilledButton(onPressed: () => _invite(context, f), child: const Text('Davet et')),
+                      _SmallGold(label: 'Davet et', onTap: () => _invite(context, f)),
                       IconButton(
                         tooltip: 'Sil',
                         onPressed: () => Friends.instance.remove(f),
-                        icon: const Icon(Icons.close_rounded, color: Color(0x88FFFFFF)),
+                        icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
                       ),
                     ],
                   ),
@@ -223,6 +269,136 @@ class FriendsScreen extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// Üstteki davet kartı: kısa başlık, WhatsApp ve paylaş düğmeleri yan yana.
+class _InviteHero extends StatelessWidget {
+  const _InviteHero({required this.roomCode, required this.onWhatsApp, required this.onShare});
+  final String? roomCode;
+  final VoidCallback onWhatsApp, onShare;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF2B2140), Color(0xFF16121F)],
+      ),
+      border: Border.all(color: const Color(0x337F6BFF)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: const Color(0x337F6BFF), borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.sports_esports_rounded, color: Color(0xFFB9AEFF)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    roomCode == null ? 'Arkadaşlarını oyuna çağır' : 'Odana arkadaş çağır',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    roomCode == null ? 'Davet linki tek dokunuşla gider' : 'Oda kodu: $roomCode',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: roomCode == null ? const Color(0x99FFFFFF) : EmuColors.gold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: _InviteButton(
+                icon: Icons.chat_rounded,
+                color: const Color(0xFF25D366),
+                label: 'WhatsApp',
+                onTap: onWhatsApp,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: _InviteButton(
+                icon: Icons.ios_share_rounded,
+                color: const Color(0x26FFFFFF),
+                label: 'Paylaş',
+                onTap: onShare,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _GoldButton extends StatelessWidget {
+  const _GoldButton({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: Ink(
+      height: 56,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFE6B53A), Color(0xFFC98E1F)]),
+        boxShadow: const [BoxShadow(color: Color(0x55E6B53A), blurRadius: 18, spreadRadius: -6, offset: Offset(0, 6))],
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: const Color(0xFF1A1206)),
+            const SizedBox(width: 8),
+            Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1A1206))),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _SmallGold extends StatelessWidget {
+  const _SmallGold({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        gradient: const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFC98E1F)]),
+      ),
+      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: Color(0xFF1A1206))),
+    ),
   );
 }
 
@@ -238,20 +414,24 @@ class _InviteButton extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Material(
       color: color,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: SizedBox(
-          height: 52,
+          height: 48,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: Colors.white),
+              Icon(icon, color: Colors.white, size: 20),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white),
+                ),
               ),
             ],
           ),

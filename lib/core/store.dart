@@ -26,6 +26,11 @@ class Store extends ChangeNotifier {
   /// Elmas paketleri (tüketilebilir): ürün kimliği → elmas.
   static const gemBundles = {'emu_gems_50': 50, 'emu_gems_150': 150, 'emu_gems_400': 400};
 
+  /// Elmas paketlerinin liste fiyatı (App Store / Play Console'da bu
+  /// kademelere ayarlanır). Mağaza fiyatı yüklenince onun yerine yerel fiyat
+  /// gösterilir. 1 maç (1 jeton) = 10 elmas ≈ ₺10; büyük paket daha avantajlı.
+  static const listPrices = {'emu_gems_50': '₺49,99', 'emu_gems_150': '₺129,99', 'emu_gems_400': '₺299,99'};
+
   /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
   static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
   static Set<String> get characterIds => {
@@ -58,6 +63,9 @@ class Store extends ChangeNotifier {
 
   /// Mağazadaki yerel fiyat (ör. "₺24,99"); yüklenmediyse null.
   String? price(String id) => _products[id]?.price ?? _debugPrices[id]?.$1;
+
+  /// Ekranda gösterilecek fiyat: mağaza fiyatı, yoksa liste fiyatı.
+  String displayPrice(String id) => price(id) ?? listPrices[id] ?? '—';
 
   /// Sayısal fiyat ve para birimi simgesi (indirim hesapları için).
   double? rawPrice(String id) => _products[id]?.rawPrice ?? _debugPrices[id]?.$2;
