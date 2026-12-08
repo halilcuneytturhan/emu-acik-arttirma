@@ -1548,11 +1548,11 @@
   "attribution": "Tantuni_sokak_yemeği.jpg — Joquee, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.gozleme": {
-  "asset": "assets/items/street_food__gozleme.jpg",
-  "source": "https://www.flickr.com/photos/10559879@N00/2986596248",
-  "author": "avlxyz",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Turkish Cheese and Spinach Gozleme - Boorondara Farmers Market AUD7 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/gozleme.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Yufka-opening_the_dough.jpg",
+  "author": "Mussklprozz",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Yufka-opening_the_dough.jpg — Mussklprozz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.lokma": {
   "asset": "assets/items/lokma.jpg",
@@ -1668,10 +1668,10 @@
  },
  "breakfast.gozleme": {
   "asset": "assets/items/gozleme.jpg",
-  "source": "https://www.flickr.com/photos/10559879@N00/2986596248",
-  "author": "avlxyz",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Turkish Cheese and Spinach Gozleme - Boorondara Farmers Market AUD7 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:Yufka-opening_the_dough.jpg",
+  "author": "Mussklprozz",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Yufka-opening_the_dough.jpg — Mussklprozz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.recel_cesitleri": {
   "asset": "assets/items/recel_cesitleri.jpg",
@@ -1703,10 +1703,10 @@
  },
  "breakfast.turk_kahvesi": {
   "asset": "assets/items/turk_kahvesi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Turkish_coffee_in_Istanbul.jpg",
-  "author": "Tema",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Turkish_coffee_in_Istanbul.jpg — Tema, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/12536177@N06/2361118537",
+  "author": "twentymindsomething",
+  "license": "CC BY 2.0",
+  "attribution": "Turkish Coffee — twentymindsomething, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.pankek": {
   "asset": "assets/items/pankek.jpg",
@@ -3894,5 +3894,537 @@
   "author": "The Dilly Lama",
   "license": "CC BY 2.0",
   "attribution": "Brad's useful but unused high-tech tarp shelter — The Dilly Lama, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cute_animals.baykus_yavrusu": {
+  "asset": "assets/items/baykus_yavrusu.jpg",
+  "source": "https://www.flickr.com/photos/122259497@N03/13983299345",
+  "author": "nature80020",
+  "license": "CC BY 2.0",
+  "attribution": "Nest of Fluffy Great Horned Owlets (Baby Owls) — nature80020, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.golden_retriever": {
+  "asset": "assets/items/pets__golden_retriever.jpg",
+  "source": "https://www.flickr.com/photos/38867588@N05/5343609748",
+  "author": "Magnus Bråth",
+  "license": "CC BY 2.0",
+  "attribution": "Golden Retriever — Magnus Bråth, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.muhabbet_kusu": {
+  "asset": "assets/items/muhabbet_kusu.jpg",
+  "source": "https://www.flickr.com/photos/35597202@N02/4424721413",
+  "author": "PuppiesAreProzac",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cockatiel vs English Budgie — PuppiesAreProzac, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.robot_supurge": {
+  "asset": "assets/items/home_appliances__robot_supurge.jpg",
+  "source": "https://www.flickr.com/photos/16105436@N00/176405578",
+  "author": "Kai Hendry",
+  "license": "CC BY 2.0",
+  "attribution": "Robot vacuum in charge dock — Kai Hendry, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.dizustu_bilgisayar": {
+  "asset": "assets/items/dizustu_bilgisayar.jpg",
+  "source": "https://www.flickr.com/photos/132795455@N08/17783465600",
+  "author": "Image Catalog",
+  "license": "CC0",
+  "attribution": "Man Holding Laptop Computer Typing While Dog Watches — Image Catalog, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.ses_sistemi": {
+  "asset": "assets/items/ses_sistemi.jpg",
+  "source": "https://www.flickr.com/photos/80682954@N00/4233580183",
+  "author": "Nesster",
+  "license": "CC BY-SA 2.0",
+  "attribution": "JBL Lancer 44 — Nesster, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.konserve_stoku_10_kutu": {
+  "asset": "assets/items/konserve_stoku_10_kutu.jpg",
+  "source": "https://www.flickr.com/photos/36323811@N07/8508069576",
+  "author": "Salvation Army USA West",
+  "license": "CC BY 2.0",
+  "attribution": "Collection of canned food items in the pantry — Salvation Army USA West, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.atli_okcu": {
+  "asset": "assets/items/atli_okcu.jpg",
+  "source": "https://www.flickr.com/photos/26344495@N05/48981036266",
+  "author": "Ivan Radic",
+  "license": "CC BY 2.0",
+  "attribution": "Horse archer in garb — Ivan Radic, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.uzun_yayci": {
+  "asset": "assets/items/uzun_yayci.jpg",
+  "source": "https://www.flickr.com/photos/51434786@N06/51438919354",
+  "author": "crudmucosa",
+  "license": "CC BY 2.0",
+  "attribution": "Longbow Archers at the Line — crudmucosa, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.viking_savascisi": {
+  "asset": "assets/items/viking_savascisi.jpg",
+  "source": "https://commons.wikimedia.org/w/index.php?curid=17881320",
+  "author": "Rept0n1x",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Viking reenactment at Arrowe Park 4 — Rept0n1x, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), wikimedia (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.haberci_kus_ustasi": {
+  "asset": "assets/items/haberci_kus_ustasi.jpg",
+  "source": "https://www.flickr.com/photos/7629400@N07/3562560794",
+  "author": "ksyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "homing pigeon 1 — ksyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.agir_topcu_erken_barut": {
+  "asset": "assets/items/agir_topcu_erken_barut.jpg",
+  "source": "https://www.flickr.com/photos/25554263@N04/30912277830",
+  "author": "Peer.Gynt",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Mons Meg Bombard, Edinburgh — Peer.Gynt, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.buyuk_park": {
+  "asset": "assets/items/buyuk_park.jpg",
+  "source": "https://www.flickr.com/photos/34608255@N08/12326413103",
+  "author": "The City of Toronto",
+  "license": "CC BY 2.0",
+  "attribution": "Toronto: City park during winter — The City of Toronto, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.itfaiye_merkezi": {
+  "asset": "assets/items/itfaiye_merkezi.jpg",
+  "source": "https://www.flickr.com/photos/27406286@N05/5429255818",
+  "author": "Mike Cattell",
+  "license": "CC BY 2.0",
+  "attribution": "The Old Fire Station, Alresford, Hampshire — Mike Cattell, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.kutuphane": {
+  "asset": "assets/items/kutuphane.jpg",
+  "source": "https://www.flickr.com/photos/89206003@N00/395110954",
+  "author": "Harmenszoon van Rijn",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Central Library Interior #2 — Harmenszoon van Rijn, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.toplanma_alanlari_ve_siginak": {
+  "asset": "assets/items/toplanma_alanlari_ve_siginak.jpg",
+  "source": "https://www.flickr.com/photos/46635911@N00/548629042",
+  "author": "jonolist",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Emergency Shelters: In Transition — jonolist, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.geri_donusum_tesisi": {
+  "asset": "assets/items/geri_donusum_tesisi.jpg",
+  "source": "https://www.flickr.com/photos/9904636@N02/15135753800",
+  "author": "Rep. Keith Ellison",
+  "license": "CC BY 2.0",
+  "attribution": "Eureka Recycling Plant Visit 9.12.14 — Rep. Keith Ellison, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.sosyal_konut_projesi": {
+  "asset": "assets/items/sosyal_konut_projesi.jpg",
+  "source": "https://www.flickr.com/photos/94852245@N00/6941331593",
+  "author": "seier+seier",
+  "license": "CC BY 2.0",
+  "attribution": "auguste perret, architect: 25 bis rue franklin apartment building, paris 1903-1904 — seier+seier, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.lamborghini_revuelto": {
+  "asset": "assets/items/lamborghini_revuelto.jpg",
+  "source": "https://www.flickr.com/photos/83468718@N06/54013719934",
+  "author": "Rutger van der Maar",
+  "license": "CC BY 2.0",
+  "attribution": "2024 Lamborghini Revuelto — Rutger van der Maar, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.porsche_911_turbo_s": {
+  "asset": "assets/items/porsche_911_turbo_s.jpg",
+  "source": "https://www.flickr.com/photos/128326674@N06/15129743743",
+  "author": "Pandamera1",
+  "license": "CC BY 2.0",
+  "attribution": "Porsche 911 Turbo S (991) — Pandamera1, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.rolls_royce_phantom": {
+  "asset": "assets/items/rolls_royce_phantom.jpg",
+  "source": "https://www.flickr.com/photos/39302751@N06/8884004914",
+  "author": "Spanish Coches",
+  "license": "CC BY 2.0",
+  "attribution": "Rolls Royce Phantom Drophead Coupé — Spanish Coches, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.mercedes_amg_g_63": {
+  "asset": "assets/items/mercedes_amg_g_63.jpg",
+  "source": "https://www.flickr.com/photos/93592003@N04/26320550030",
+  "author": "Falcon_33",
+  "license": "CC BY-SA 2.0",
+  "attribution": "MERCEDES G63 AMG — Falcon_33, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.range_rover": {
+  "asset": "assets/items/range_rover.jpg",
+  "source": "https://www.flickr.com/photos/56682936@N03/9552309383",
+  "author": "landrovermena",
+  "license": "CC BY 2.0",
+  "attribution": "2014 Range Rover Evoque — landrovermena, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.tesla_model_s_plaid": {
+  "asset": "assets/items/tesla_model_s_plaid.jpg",
+  "source": "https://www.flickr.com/photos/123760891@N03/16107441688",
+  "author": "automobileitalia",
+  "license": "CC BY 2.0",
+  "attribution": "Galleria fotografica di Tesla Model S sottoposta a tuning! — automobileitalia, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.toyota_land_cruiser": {
+  "asset": "assets/items/toyota_land_cruiser.jpg",
+  "source": "https://www.flickr.com/photos/83468718@N06/52592234509",
+  "author": "Rutger van der Maar",
+  "license": "CC BY 2.0",
+  "attribution": "Toyota Land Cruiser — Rutger van der Maar, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.ford_mustang_gt": {
+  "asset": "assets/items/ford_mustang_gt.jpg",
+  "source": "https://www.flickr.com/photos/21612624@N00/4781335265",
+  "author": "dave_7",
+  "license": "CC BY 2.0",
+  "attribution": "Ford Mustang GT — dave_7, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.chevrolet_corvette_z06": {
+  "asset": "assets/items/chevrolet_corvette_z06.jpg",
+  "source": "https://www.flickr.com/photos/84502900@N00/4042693976",
+  "author": "tokyosucks",
+  "license": "CC BY 2.0",
+  "attribution": "Corvette Z06 — tokyosucks, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.audi_r8": {
+  "asset": "assets/items/audi_r8.jpg",
+  "source": "https://www.flickr.com/photos/65883307@N00/2188796759",
+  "author": "leunix",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Audi R8 — leunix, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.toyota_gr_supra": {
+  "asset": "assets/items/toyota_gr_supra.jpg",
+  "source": "https://www.flickr.com/photos/99610616@N02/49300585388",
+  "author": "Alang7™",
+  "license": "CC BY 2.0",
+  "attribution": "Render - Toyota GR Supra '19 By Alang7™ — Alang7™, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.nissan_gt_r": {
+  "asset": "assets/items/nissan_gt_r.jpg",
+  "source": "https://www.flickr.com/photos/34698467@N03/8711680062",
+  "author": "David Villarreal Fernández",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Nissan GT-R Track Pack — David Villarreal Fernández, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.mazda_mx_5": {
+  "asset": "assets/items/mazda_mx_5.jpg",
+  "source": "https://www.flickr.com/photos/9639178@N08/16050384811",
+  "author": "dave.see",
+  "license": "CC BY 2.0",
+  "attribution": "Mazda MX-5 Miata NA8 — dave.see, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage.porsche_taycan": {
+  "asset": "assets/items/porsche_taycan.jpg",
+  "source": "https://www.flickr.com/photos/83468718@N06/48769445271",
+  "author": "rvandermaar",
+  "license": "CC BY 2.0",
+  "attribution": "Porsche Taycan Turbo — rvandermaar, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.ford_model_t": {
+  "asset": "assets/items/ford_model_t.jpg",
+  "source": "https://www.flickr.com/photos/88645472@N00/4711798085",
+  "author": "crackdog",
+  "license": "CC BY 2.0",
+  "attribution": "Family in a Ford Model T c1920 — crackdog, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.jaguar_e_type": {
+  "asset": "assets/items/jaguar_e_type.jpg",
+  "source": "https://www.flickr.com/photos/13907834@N00/4857488877",
+  "author": "MSVG",
+  "license": "CC BY 2.0",
+  "attribution": "Jaguar E-Type 4.2 — MSVG, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.mercedes_benz_300_sl": {
+  "asset": "assets/items/mercedes_benz_300_sl.jpg",
+  "source": "https://www.flickr.com/photos/14265068@N00/15206422391",
+  "author": "Dave Hamster",
+  "license": "CC BY 2.0",
+  "attribution": "1955 Mercedes 300 SL 'Gullwing' — Dave Hamster, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.ferrari_250_gto": {
+  "asset": "assets/items/ferrari_250_gto.jpg",
+  "source": "https://www.flickr.com/photos/30352243@N00/4812805891",
+  "author": "Daniel Dionne",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Ferrari 250 GTO - 24h Le Mans — Daniel Dionne, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.chevrolet_bel_air_1957": {
+  "asset": "assets/items/chevrolet_bel_air_1957.jpg",
+  "source": "https://www.flickr.com/photos/91591049@N00/12989167963",
+  "author": "SenseiAlan",
+  "license": "CC BY 2.0",
+  "attribution": "1957 Chevrolet Bel Air Sport Sedan Advertisement Readers Digest December 1956 — SenseiAlan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.cadillac_eldorado_1959": {
+  "asset": "assets/items/cadillac_eldorado_1959.jpg",
+  "source": "https://www.flickr.com/photos/31411679@N08/30871165222",
+  "author": "aldenjewell",
+  "license": "CC BY 2.0",
+  "attribution": "1959 Cadillac Eldorado Convertible — aldenjewell, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.citroen_ds": {
+  "asset": "assets/items/citroen_ds.jpg",
+  "source": "https://www.flickr.com/photos/152930510@N02/49726941091",
+  "author": "crash71100",
+  "license": "CC0",
+  "attribution": "Citroen DS 21 — crash71100, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.fiat_500_1957": {
+  "asset": "assets/items/fiat_500_1957.jpg",
+  "source": "https://www.flickr.com/photos/31136597@N00/8706548899",
+  "author": "deejayqueue",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Classic Fiat 500 — deejayqueue, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.lamborghini_miura": {
+  "asset": "assets/items/lamborghini_miura.jpg",
+  "source": "https://www.flickr.com/photos/8179007@N02/8014529246",
+  "author": "contri",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Lamborghini Miura SV — contri, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.aston_martin_db5": {
+  "asset": "assets/items/aston_martin_db5.jpg",
+  "source": "https://www.flickr.com/photos/84012662@N00/2687247462",
+  "author": "pyntofmyld",
+  "license": "CC BY 2.0",
+  "attribution": "Aston Martin DB5 — pyntofmyld, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.tofas_murat_131_sahin": {
+  "asset": "assets/items/tofas_murat_131_sahin.jpg",
+  "source": "https://www.flickr.com/photos/83468718@N06/11908118586",
+  "author": "rvandermaar",
+  "license": "CC BY 2.0",
+  "attribution": "Nasr Sahin S 1.4 i.e. — rvandermaar, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.shelby_cobra": {
+  "asset": "assets/items/shelby_cobra.jpg",
+  "source": "https://www.flickr.com/photos/31411679@N08/16897948797",
+  "author": "aldenjewell",
+  "license": "CC BY 2.0",
+  "attribution": "1963 Shelby Cobra Ad — aldenjewell, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.toyota_2000gt": {
+  "asset": "assets/items/toyota_2000gt.jpg",
+  "source": "https://www.flickr.com/photos/20741443@N00/230673600",
+  "author": "Ian Muttoo",
+  "license": "CC BY-SA 2.0",
+  "attribution": "1967 Toyota 2000GT MF12 at History Garage — Ian Muttoo, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.lancia_stratos": {
+  "asset": "assets/items/lancia_stratos.jpg",
+  "source": "https://www.flickr.com/photos/32109282@N00/3026894036",
+  "author": "Hugo-90",
+  "license": "CC BY 2.0",
+  "attribution": "Lancia Stratos — Hugo-90, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.delorean_dmc_12": {
+  "asset": "assets/items/delorean_dmc_12.jpg",
+  "source": "https://www.flickr.com/photos/84012662@N00/2797480899",
+  "author": "pyntofmyld",
+  "license": "CC BY 2.0",
+  "attribution": "DeLorean DMC 12 — pyntofmyld, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.land_rover_series_i": {
+  "asset": "assets/items/land_rover_series_i.jpg",
+  "source": "https://www.flickr.com/photos/27665395@N05/32008541358",
+  "author": "JLaw45",
+  "license": "CC BY 2.0",
+  "attribution": "Land Rover Series I — JLaw45, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.toyota_land_cruiser": {
+  "asset": "assets/items/all_terrain__toyota_land_cruiser.jpg",
+  "source": "https://www.flickr.com/photos/65517846@N03/8080700069",
+  "author": "photobeppus",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Toyota Land Cruiser station wagon (old type) — photobeppus, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.unimog": {
+  "asset": "assets/items/unimog.jpg",
+  "source": "https://www.flickr.com/photos/13910409@N05/1679702617",
+  "author": "TANAKA Juuyoh (田中十洋)",
+  "license": "CC BY 2.0",
+  "attribution": "Tokyo Trams inspection car(Mercedes-Benz UNIMOG) / 都電(とでん)の応急作業車(おうきゅうさぎょうしゃ) — TANAKA Juuyoh (田中十洋), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.yelkenli": {
+  "asset": "assets/items/yelkenli.jpg",
+  "source": "https://www.flickr.com/photos/36494823@N03/3367861409",
+  "author": "dejablu916",
+  "license": "CC BY 2.0",
+  "attribution": "SAILBOAT — dejablu916, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.atv_dort_tekerli_motosiklet": {
+  "asset": "assets/items/atv_dort_tekerli_motosiklet.jpg",
+  "source": "https://www.flickr.com/photos/83542829@N00/3505925716",
+  "author": "William Hook",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Quad Biking / ATVing — William Hook, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.elektrikli_dag_bisikleti": {
+  "asset": "assets/items/elektrikli_dag_bisikleti.jpg",
+  "source": "https://www.flickr.com/photos/99247795@N00/13861772945",
+  "author": "Richard Masoner / Cyclelicious",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Full suspension electric mountain bike from Felt Bicycles — Richard Masoner / Cyclelicious, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.kamp_karavani_4x4": {
+  "asset": "assets/items/kamp_karavani_4x4.jpg",
+  "source": "https://www.flickr.com/photos/55280400@N05/5314161058",
+  "author": "sub35089",
+  "license": "CC BY-SA 2.0",
+  "attribution": "89 suburban & 69 trotwood travel trailer — sub35089, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain.monster_truck": {
+  "asset": "assets/items/monster_truck.jpg",
+  "source": "https://www.flickr.com/photos/74488297@N00/385705610",
+  "author": "snorp",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Monster Truck Lloyd — snorp, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.ev_ofisi": {
+  "asset": "assets/items/ev_ofisi.jpg",
+  "source": "https://www.flickr.com/photos/18090920@N07/11893291293",
+  "author": "Sean MacEntee",
+  "license": "CC BY 2.0",
+  "attribution": "Home Office Desk — Sean MacEntee, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.spor_salonu": {
+  "asset": "assets/items/spor_salonu.jpg",
+  "source": "https://www.flickr.com/photos/22521564@N08/2358274320",
+  "author": "TineyHo",
+  "license": "CC BY-SA 2.0",
+  "attribution": "3-23-08 - In-Home Gym — TineyHo, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.giyinme_odasi": {
+  "asset": "assets/items/giyinme_odasi.jpg",
+  "source": "https://www.flickr.com/photos/26542961@N07/4294827129",
+  "author": "cletch",
+  "license": "CC BY 2.0",
+  "attribution": "Master Walk-in Closet — cletch, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.oyun_odasi": {
+  "asset": "assets/items/oyun_odasi.jpg",
+  "source": "https://www.flickr.com/photos/92461652@N07/18580008505",
+  "author": "AntMan3001",
+  "license": "CC BY-SA 2.0",
+  "attribution": "New Game Room! — AntMan3001, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.kutuphane": {
+  "asset": "assets/items/dream_house__kutuphane.jpg",
+  "source": "https://www.flickr.com/photos/71365354@N00/173587829",
+  "author": "Gail Frederick",
+  "license": "CC BY 2.0",
+  "attribution": "P6190016-Our living room — Gail Frederick, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.kis_bahcesi": {
+  "asset": "assets/items/kis_bahcesi.jpg",
+  "source": "https://www.flickr.com/photos/10058483@N00/5087571574",
+  "author": "puroticorico",
+  "license": "CC BY 2.0",
+  "attribution": "Franklin Park Conservatory Greenhouse — puroticorico, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.misafir_dairesi": {
+  "asset": "assets/items/misafir_dairesi.jpg",
+  "source": "https://www.flickr.com/photos/89484852@N06/8142732222",
+  "author": "EcoIslandLife",
+  "license": "CC BY 2.0",
+  "attribution": "Double Guest Bedroom Linens — EcoIslandLife, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.garaj_ve_atolye": {
+  "asset": "assets/items/garaj_ve_atolye.jpg",
+  "source": "https://www.flickr.com/photos/66078914@N00/1234049007",
+  "author": "bragadocchio",
+  "license": "CC BY 2.0",
+  "attribution": "The Original HP Garage Workshop — bragadocchio, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.her_sey_dahil_otel": {
+  "asset": "assets/items/her_sey_dahil_otel.jpg",
+  "source": "https://www.flickr.com/photos/94824271@N00/13367620",
+  "author": "lynch",
+  "license": "CC BY 2.0",
+  "attribution": "The resort hotel pool — lynch, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.dalis": {
+  "asset": "assets/items/dalis.jpg",
+  "source": "https://www.flickr.com/photos/39891373@N07/4396008774",
+  "author": "Ilse Reijs and Jan-Noud Hutten",
+  "license": "CC BY 2.0",
+  "attribution": "2010 Thailand Koh Phi Phi & Lanta scuba diving — Ilse Reijs and Jan-Noud Hutten, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.spa_ve_masaj": {
+  "asset": "assets/items/spa_ve_masaj.jpg",
+  "source": "https://www.flickr.com/photos/38026792@N03/4172936045",
+  "author": "Casa Velas Hotel",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Spa massage with Seaview — Casa Velas Hotel, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.yerel_yemek_turu": {
+  "asset": "assets/items/yerel_yemek_turu.jpg",
+  "source": "https://www.flickr.com/photos/10005662@N00/3075838123",
+  "author": "TimShoesUntied",
+  "license": "CC BY 2.0",
+  "attribution": "Temple Street food market — TimShoesUntied, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.kamp_atesi_gecesi": {
+  "asset": "assets/items/kamp_atesi_gecesi.jpg",
+  "source": "https://www.flickr.com/photos/130774101@N06/35495464513",
+  "author": "andreawomack87",
+  "license": "Kamu malı",
+  "attribution": "Fun Times At Campfire Night — andreawomack87, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.konser_veya_festival": {
+  "asset": "assets/items/konser_veya_festival.jpg",
+  "source": "https://www.flickr.com/photos/44376038@N00/1036022945",
+  "author": "isuperwang",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Virgin Music Festival - crowd — isuperwang, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.gun_batimi_yemegi": {
+  "asset": "assets/items/gun_batimi_yemegi.jpg",
+  "source": "https://www.flickr.com/photos/7679455@N03/6240494269",
+  "author": "kevinpoh",
+  "license": "CC BY 2.0",
+  "attribution": "Sunset Dinner at Jimbaran Beach, Bali — kevinpoh, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.lunapark_veya_tema_parki": {
+  "asset": "assets/items/lunapark_veya_tema_parki.jpg",
+  "source": "https://www.flickr.com/photos/87690240@N03/18730839653",
+  "author": "Giuseppe Milo (www.pixael.com)",
+  "license": "CC BY 2.0",
+  "attribution": "Navy pier amusement park - Chicago, United States - Travel photography — Giuseppe Milo (www.pixael.com), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.atletizm_100_metre": {
+  "asset": "assets/items/atletizm_100_metre.jpg",
+  "source": "https://www.flickr.com/photos/67769030@N07/7957000656",
+  "author": "Arian Zwegers",
+  "license": "CC BY 2.0",
+  "attribution": "Brussels, Memorial Van Damme, Yohan Blake — Arian Zwegers, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.yuzme": {
+  "asset": "assets/items/yuzme.jpg",
+  "source": "https://www.flickr.com/photos/51607907@N03/6891221163",
+  "author": "barbourians",
+  "license": "CC BY-SA 2.0",
+  "attribution": "School swimming race — barbourians, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.basketbol": {
+  "asset": "assets/items/basketbol.jpg",
+  "source": "https://www.flickr.com/photos/8363028@N08/3283446933",
+  "author": "DeusXFlorida (11,059,330 views) - thanks guys!",
+  "license": "CC BY 2.0",
+  "attribution": "Jacksonville University vs University of North Florida basketball game — DeusXFlorida (11,059,330 views) - thanks guys!, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.voleybol": {
+  "asset": "assets/items/voleybol.jpg",
+  "source": "https://www.flickr.com/photos/51035655291@N01/2666331904",
+  "author": "liber",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Volleyball Match — liber, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.futbol": {
+  "asset": "assets/items/futbol.jpg",
+  "source": "https://www.flickr.com/photos/11688121@N02/4846630585",
+  "author": "yesudeep",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Goalie at a football/soccer match being played at Cherai beach. — yesudeep, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
