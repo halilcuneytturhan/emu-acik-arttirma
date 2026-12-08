@@ -2,7 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../app/fonts.dart';
 import '../core/models.dart';
+import '../match/player_look.dart';
 import '../match/tournament_screen.dart' show PixelFramePainter;
 import '../widgets/sprites.dart';
 
@@ -193,7 +195,10 @@ void paintAthlete(
   bool facingLeft = false,
   double arm = 0,
   Color skin = const Color(0xFFD9A066),
+  String? name,
 }) {
+  final face = name == null ? null : faceFor(name);
+  if (face != null) skin = face.look.skinColor;
   final dark = Color.lerp(kit, Colors.black, 0.45)!;
   final leg = sin(pose * pi * 2);
   final ox = x - 3 * u;
@@ -213,11 +218,41 @@ void paintAthlete(
   final back = facingLeft ? ox + 6 * u : ox - u;
   c.px(back, y - 10 * u - leg * u * 0.5, u, 4 * u, skin);
   c.px(front, y - 10 * u + ay, u, 4 * u, skin);
-  // kafa
+  // forma numarası (bilinen sporcular: Jordan 23, Gretzky 99…)
+  final no = name == null ? null : athleteNumber(name);
+  if (no != null) {
+    final tp = TextPainter(
+      text: TextSpan(text: '$no', style: TextStyle(fontFamily: AppFonts.family, fontSize: u * 2.4, height: 1, fontWeight: FontWeight.w900, color: Colors.white)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(c, Offset(x - tp.width / 2, y - 9.9 * u));
+  }
+  // kafa: kartın kendi piksel yüzü (futboldaki gibi), yoksa sade kafa
+  if (face != null) {
+    final head = 6.5 * u;
+    c.save();
+    c.translate(x - head / 2, y - 11 * u - head * 0.92);
+    c.scale(head / 13);
+    c.drawPicture(face.picture);
+    c.restore();
+    return;
+  }
   c.px(ox + 1 * u, y - 15 * u, 4 * u, 4 * u, skin);
   c.px(ox + 1 * u, y - 15 * u, 4 * u, u, const Color(0xFF3A2416));
   c.px(facingLeft ? ox + 1.5 * u : ox + 3.5 * u, y - 13.5 * u, u, u, Colors.black);
 }
+
+/// Sporcunun simgeleşmiş forma / yarış numarası.
+int? athleteNumber(String name) => const {
+  'Michael Jordan': 23,
+  'LeBron James': 23,
+  'Hidayet Türkoğlu': 15,
+  'Alperen Şengün': 28,
+  'Tom Brady': 12,
+  'Wayne Gretzky': 99,
+  'Eda Erdem Dündar': 14,
+  'Melissa Vargas': 10,
+}[name];
 
 /// Emote paketindeki piksel tuş: çerçeve, sprite ikon, etiket.
 class SportPixelButton extends StatefulWidget {

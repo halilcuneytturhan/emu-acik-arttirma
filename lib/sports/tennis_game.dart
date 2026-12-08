@@ -187,8 +187,8 @@ class _TennisPainter extends CustomPainter {
       c.px(l, Y(g.hitY - 0.04), r - l, Y(0.08) - t, const Color(0x33FFE15A));
       c.px(l, Y(g.hitY - g.perfect), r - l, Y(g.perfect * 2) - t, const Color(0x55FFE15A));
     }
-    paintAthlete(c, X(g.foeX), Y(0.1), u, g.foe.color, pose: time * 2);
-    paintAthlete(c, X(g.meX), Y(0.97), u, g.me.color, pose: time * 2, arm: g.swingT > 0 ? 1 : 0.2);
+    paintAthlete(c, X(g.foeX), Y(0.1), u, g.foe.color, pose: time * 2, name: g.foe.name);
+    paintAthlete(c, X(g.meX), Y(0.97), u, g.me.color, pose: time * 2, arm: g.swingT > 0 ? 1 : 0.2, name: g.me.name);
     // raket
     c.px(X(g.meX) + u * 3, Y(0.97) - u * (g.swingT > 0 ? 15 : 11), u * 2, u * 3, const Color(0xFF222222));
     // top ve gölgesi (yükseklik yayı)

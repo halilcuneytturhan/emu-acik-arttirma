@@ -166,8 +166,8 @@ class _RingPainter extends CustomPainter {
     final mx = s.width * 0.34 + (g.punch > 0 ? u * 4 : 0) - (g.myFlash > 0 ? u * 2 : 0);
     final fx = s.width * 0.66 - (g.foePunch > 0 ? u * 4 : 0) + (g.foeFlash > 0 ? u * 2 : 0);
     final bob = sin(time * 6) * u * 0.5;
-    paintAthlete(c, mx, floor + bob, u, g.me.color, pose: 0.1, arm: g.punch > 0 || g.blocking ? 1 : 0.3);
-    paintAthlete(c, fx, floor - bob, u, g.foe.color, pose: 0.1, facingLeft: true, arm: g.telegraph ? -0.3 : (g.foePunch > 0 || g.foeGuard ? 1 : 0.3));
+    paintAthlete(c, mx, floor + bob, u, g.me.color, pose: 0.1, arm: g.punch > 0 || g.blocking ? 1 : 0.3, name: g.me.name);
+    paintAthlete(c, fx, floor - bob, u, g.foe.color, pose: 0.1, facingLeft: true, arm: g.telegraph ? -0.3 : (g.foePunch > 0 || g.foeGuard ? 1 : 0.3), name: g.foe.name);
     // eldivenler
     final glove = Paint()..color = const Color(0xFFD7262E);
     c.drawRect(Rect.fromLTWH(mx + u * (g.punch > 0 ? 6 : 3.5), floor - u * (g.blocking ? 15 : 11), u * 2.5, u * 2.5), glove);
