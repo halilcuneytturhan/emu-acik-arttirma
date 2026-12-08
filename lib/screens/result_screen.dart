@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/models.dart' show Item;
 import '../core/wallet.dart';
 
 import '../app/config.dart';
@@ -279,12 +280,15 @@ class _ResultScreenState extends State<ResultScreen> {
     );
     final category = s.category;
     final clubs = isClubCategory(category);
-    final basket = isBasketballCategory(category);
-    final tennis = isTennisCategory(category);
+    // Olimpik sporlar: kartlar spor dalının kendisi; en güçlü kartın dalına göre
+    // hazır oyunlardan biri açılır (oyunu olmayan dallar düelloda kalır).
+    final olympic = category.id == 'olympic_sports' ? olympicGame([...s.picks(_view), ...s.picks(r)]) : null;
+    final basket = isBasketballCategory(category) || olympic == 'basket';
+    final tennis = isTennisCategory(category) || olympic == 'tennis';
     final motor = isMotorCategory(category);
-    final combat = isCombatCategory(category);
-    final athletics = isAthleticsCategory(category);
-    final swimming = isSwimmingCategory(category);
+    final combat = isCombatCategory(category) || olympic == 'combat';
+    final athletics = isAthleticsCategory(category) || olympic == 'athletics';
+    final swimming = isSwimmingCategory(category) || olympic == 'swimming';
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => clubs
         ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
         : basket
@@ -671,4 +675,19 @@ class _ResultScreenState extends State<ResultScreen> {
       Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.3))),
     ],
   );
+}
+
+/// Olimpik kategoride kartın dalına uygun oyun ('basket', 'tennis', 'combat',
+/// 'athletics', 'swimming'); kartlar güç sırasıyla denenir, hiçbiri uymazsa null.
+String? olympicGame(List<Item> cards) {
+  final sorted = [...cards]..sort((a, b) => b.scores.values.fold<int>(0, (p, q) => p + q).compareTo(a.scores.values.fold<int>(0, (p, q) => p + q)));
+  for (final c in sorted) {
+    final n = c.name.toLowerCase();
+    if (n.contains('atletizm')) return 'athletics';
+    if (n.startsWith('yüzme')) return 'swimming';
+    if (n.contains('basketbol')) return 'basket';
+    if (n.contains('tenis')) return 'tennis';
+    if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo')) return 'combat';
+  }
+  return null;
 }

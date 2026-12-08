@@ -42,7 +42,7 @@ enum Discipline {
   final String title, light, heavy;
 
   static Discipline of(Item? it) {
-    final r = (it?.role ?? '').toLowerCase();
+    final r = '${it?.role ?? ''} ${it?.name ?? ''}'.toLowerCase();
     if (r.contains('mma')) return mma;
     if (r.contains('güreş') || r.contains('gures')) return wrestling;
     if (r.contains('judo')) return judo;
