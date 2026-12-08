@@ -289,8 +289,48 @@ ArenaTheme arenaThemeFor(Category c) => switch (c.arena) {
 
 // ---------------------------------------------------------------- simülasyon
 
+/// Hayvan arenalarında her kartın özel hareketi kendine göre; diğer
+/// arenalarda arenanın genel özel hareketi kullanılır.
+String specialMoveFor(Item item, Category c) {
+  final theme = arenaThemeFor(c);
+  if (c.arena != 'wild' && c.arena != 'ocean' && c.arena != 'sky') return theme.special;
+  if (c.id == 'pirate_crew') return theme.special;
+  final id = item.id.split('.').last;
+  bool has(List<String> keys) => keys.any(id.contains);
+  if (c.id == 'cute_animals') return 'TATLI BAKIŞ';
+  if (has(['kaplan_bocegi', 'kaplan_kopek', 'leopar_foku', 'leopar_geko'])) {
+    // adı yırtıcıya benzeyen ama kükremeyenler aşağıdaki kurallara düşer
+  } else if (has(['aslan', 'kaplan', 'jaguar', 'leopar', 'tyrannosaurus', 'giganotosaurus', 'allosaurus', 'spinosaurus', 'carnotaurus'])) {
+    return 'KÜKRE';
+  }
+  if (has(['kobra', 'mamba', 'taipan', 'kurbaga', 'akrep', 'orumcek', 'denizanasi', 'halkali_ahtapot', 'tas_baligi'])) return 'ZEHİR';
+  if (has(['arisi', 'karinca', 'sivrisinek', 'kaplan_bocegi', 'yusufcuk'])) return 'İĞNE';
+  if (has(['anakonda'])) return 'SIKIŞTIR';
+  if (has(['timsah', 'kopek_baligi', 'orka', 'komodo', 'barakuda', 'kurt', 'raptor', 'kangal', 'fok', 'leopar_foku', 'piranha'])) return 'ISIR';
+  if (has(['fil', 'gergedan', 'su_aygiri', 'bizon', 'manda', 'gaur', 'yaban_domuzu', 'triceratops', 'styracosaurus', 'pachycephalosaurus', 'mors', 'okuz'])) return 'TOSLA';
+  if (has(['ayi'])) return 'PENÇE';
+  if (has(['goril'])) return 'GÖĞÜS DÖV';
+  if (has(['kartal', 'dogan', 'atmaca', 'sahin', 'kondor', 'akbaba', 'firkateyn', 'baykus', 'puhu'])) return 'PİKE';
+  if (has(['balina'])) return 'DEV DALGA';
+  if (has(['yunus'])) return 'SONAR';
+  if (has(['ahtapot', 'murekkep', 'sepya'])) return 'MÜREKKEP';
+  if (has(['kilic_baligi', 'marlin', 'yelken_baligi', 'narval'])) return 'MIZRAK';
+  if (has(['cita', 'antilop', 'springbok', '_ati', 'tazi', 'devekusu', 'tavsan', 'orkinos', 'ebabil', 'sumru'])) return 'SPRİNT';
+  if (has(['ankylosaurus', 'stegosaurus'])) return 'KUYRUK';
+  if (has(['brachiosaurus', 'argentinosaurus', 'diplodocus', 'edmontosaurus', 'iguanodon', 'parasaurolophus'])) return 'EZ';
+  if (has(['kedi', 'tilki', 'gelincik'])) return 'TIRMALA';
+  if (has(['kopek', 'retriever', 'labrador', 'pug', 'pomeranian'])) return 'HAV!';
+  if (has(['kus', 'papagan', 'kanarya', 'marti', 'karga', 'leylek', 'pelikan', 'flamingo', 'yarasa', 'albatros'])) return 'GAGALA';
+  if (has(['kaplumbaga'])) return 'KABUK';
+  return switch (c.arena) {
+    'ocean' => 'DALGA',
+    'sky' => 'FIRTINA',
+    _ => 'HAMLE',
+  };
+}
+
 class _Fighter {
-  _Fighter(this.item, Category c, {this.bond = 0.6}) {
+  _Fighter(this.item, Category c, {this.bond = 0.6}) : move = specialMoveFor(item, c) {
     final keys = [
       for (final k in c.criteria)
         if (!k.computed) k.key,
@@ -311,6 +351,9 @@ class _Fighter {
     hp = maxHp;
   }
   final Item item;
+
+  /// Kartın kendi özel hareketi (aslan KÜKRE, yılan ZEHİR, fil TOSLA…).
+  final String move;
   late final double atk, spd, def, maxHp, power;
 
   /// Takım arkadaşlarıyla uyum (0..1): futboldaki kimya gibi. Dizilişte yan
@@ -593,7 +636,7 @@ class ArenaSim {
     }
     if (special && me.special >= 1 && !block) {
       me.special = 0;
-      _say('ÖZEL!');
+      _say('${me.move}!');
       events.add('special');
       _hit(0, me.damage * 2.0, label: '', crit: true);
       if (!fighting) return;
@@ -619,7 +662,7 @@ class ArenaSim {
     if (foe.special >= 1 && rng.nextDouble() < dt * 0.8) {
       foe.special = 0;
       events.add('special');
-      _hit(1, foe.damage * 2.0, label: 'ÖZEL!', crit: true);
+      _hit(1, foe.damage * 2.0, label: '${foe.move}!', crit: true);
     }
   }
 }
@@ -1226,13 +1269,17 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: _PixelButton(
-              label: theme.special,
-              color: const Color(0xFFE6B53A),
-              icon: 'flame',
-              fill: me.special,
-              dim: me.special < 1,
-              onDown: () => _special = true,
+            child: Tooltip(
+              message: '${me.move}: vurdukça dolar, dolunca 2 kat hasar',
+              child: _PixelButton(
+                label: me.special >= 1 ? me.move : '${me.move} %${(me.special * 100).floor()}',
+                color: const Color(0xFFE6B53A),
+                icon: 'flame',
+                fill: me.special,
+                dim: me.special < 1,
+                active: me.special >= 1, // dolunca parlar
+                onDown: () => _special = true,
+              ),
             ),
           ),
         ],
@@ -1268,6 +1315,12 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             const Text(
               'İbre altın bölgedeyken vur · Yedeğe dokunup oyuna sok',
               style: TextStyle(fontSize: 12, color: Colors.white70),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Altın düğme (${sim.cur(0).move}) vurdukça dolar; dolunca bas, 2 kat hasar!',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: theme.accent, fontWeight: FontWeight.w800),
             ),
           ],
         ),
