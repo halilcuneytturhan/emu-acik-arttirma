@@ -586,9 +586,9 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                                 bottom: 0,
                                 child: _Orb(
                                   label: 'ŞUT',
-                                  sprite: 'ball',
+                                  sprite: 'basket',
                                   size: 100,
-                                  ramp: rampOrange,
+                                  ramp: rampRed,
                                   charge: sim.meter >= 0 ? sim.meter : null,
                                   sweet: true,
                                   onDown: () => _shootDown = true,
@@ -648,12 +648,12 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 70),
+          constraints: const BoxConstraints(maxWidth: 104),
           child: Text(
             team.name.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
           ),
         ),
         if (left) const SizedBox(width: 10),
@@ -937,6 +937,8 @@ class _CourtPainter extends CustomPainter {
 
     // Oyuncular (yukarıdakiler önce)
     final ps = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
+    // İsim etiketleri en sonda, çakışanlar kaydırılarak çizilir.
+    final labels = <(TextPainter, Offset, bool)>[];
     for (final p in ps) {
       final at = w2s(p.pos);
       final r = s * 0.42;
@@ -1024,7 +1026,7 @@ class _CourtPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      nm.paint(canvas, at + Offset(-nm.width / 2, r * 1.75));
+      labels.add((nm, at + Offset(-nm.width / 2, r * 1.75), controlled));
       if (controlled) {
         final tip = body + Offset(0, -r * 0.85 - head - 5);
         canvas.drawPath(
@@ -1036,6 +1038,23 @@ class _CourtPainter extends CustomPainter {
           Paint()..color = const Color(0xFFFFE15A),
         );
       }
+    }
+
+    // Kontrol edilen önce yerleşir; diğerleri çakışırsa aşağı kayar, olmazsa gizlenir.
+    labels.sort((a, b) => (b.$3 ? 1 : 0) - (a.$3 ? 1 : 0));
+    final placed = <Rect>[];
+    for (final (tp, pos, _) in labels) {
+      Rect? spot;
+      for (final dy in [0.0, tp.height + 1, -(tp.height + 1) * 2]) {
+        final rc = Rect.fromLTWH(pos.dx, pos.dy + dy, tp.width, tp.height).inflate(1);
+        if (!placed.any((q) => q.overlaps(rc))) {
+          spot = rc;
+          break;
+        }
+      }
+      if (spot == null) continue;
+      placed.add(spot);
+      tp.paint(canvas, spot.topLeft + const Offset(1, 1));
     }
 
     // Top: sahibi varsa elinin altında sektirilir
