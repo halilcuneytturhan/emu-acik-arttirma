@@ -22,6 +22,7 @@ import 'auction_screen.dart';
 import '../match/football_match.dart';
 import '../match/kit.dart';
 import '../match/kit_screen.dart';
+import '../match/tournament_screen.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -198,7 +199,11 @@ class _ResultScreenState extends State<ResultScreen> {
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   onPressed: _playMatch,
                   icon: const Icon(Icons.sports_soccer_rounded),
-                  label: const Text('Maçı oyna', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                  label: Text(
+                      [for (var i = 0; i < seats.length; i++) if (s.picks(i).isNotEmpty) i].length >= 3
+                          ? 'Turnuvayı oyna'
+                          : 'Maçı oyna',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
@@ -240,6 +245,14 @@ class _ResultScreenState extends State<ResultScreen> {
         items: slotItems(s.picks(i), s.lineup(i)),
         formation: s.formation(i),
         kit: i == _view ? KitStore.instance.active : null);
+    // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
+    final playing = [for (var i = 0; i < seats.length; i++) if (s.picks(i).isNotEmpty) i];
+    if (playing.length >= 3 && playing.contains(_view)) {
+      final list = playing.take(4).toList();
+      if (!list.contains(_view)) list[3] = _view;
+      showTournament(context, teams: [for (final i in list) team(i)], human: list.indexOf(_view));
+      return;
+    }
     showFootballMatch(context, me: team(_view), rival: team(r));
   }
 

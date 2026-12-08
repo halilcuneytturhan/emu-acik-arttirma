@@ -16,6 +16,7 @@ import '../widgets/sprites.dart';
 import 'kit.dart';
 import 'match_audio.dart';
 import 'player_look.dart';
+import 'tournament_screen.dart' show trUpper;
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
@@ -35,16 +36,23 @@ class MatchTeam {
   final Formation formation;
 }
 
-Future<void> showFootballMatch(BuildContext context, {required MatchTeam me, required MatchTeam rival}) {
+/// Maçı açar; bitince skoru (sen, rakip) döndürür. Maç yarıda bırakılırsa null.
+/// [tournament] verilirse maç sonunda "Rövanş" yerine "Devam" çıkar.
+Future<(int, int)?> showFootballMatch(
+  BuildContext context, {
+  required MatchTeam me,
+  required MatchTeam rival,
+  String? tournament,
+}) {
   // İki takım sahada karışmasın: rakibin rengi seninkine benziyorsa değiştir.
   final mine = [me.kit?.primary ?? me.color, if (me.kit != null) me.kit!.secondary];
   final rc = rival.kit?.primary ?? rival.color;
   final r = mine.any((c) => kitColorsClash(c, rc))
       ? MatchTeam(name: rival.name, color: contrastingKitColor(mine), items: rival.items, formation: rival.formation)
       : rival;
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => FootballMatchScreen(me: me, rival: r),
+  return Navigator.of(context).push<(int, int)?>(
+    MaterialPageRoute<(int, int)?>(
+      builder: (_) => FootballMatchScreen(me: me, rival: r, tournament: tournament),
     ),
   );
 }
@@ -72,8 +80,7 @@ String teamCode(String name) {
   return letters.isEmpty ? 'TAK' : letters.substring(0, min(3, letters.length));
 }
 
-/// Stadyum panolarında dönen reklamlar: EMU uygulamaları ve oyun içi
-/// tanıtımlar. Yeni uygulama eklemek için bu listeye bir satır yeter.
+/// Stadyum panolarında dönen reklamlar: yalnızca EMU uygulamaları. Yeni uygulama eklemek için bu listeye bir satır yeter.
 class MatchAd {
   const MatchAd(this.text, this.bg, this.fg);
   final String text;
@@ -81,12 +88,15 @@ class MatchAd {
 }
 
 const matchAds = <MatchAd>[
-  MatchAd('EMU AÇIK ARTIRMA', Color(0xFF15110A), Color(0xFFE6B53A)),
-  MatchAd('EMUASTRO', Color(0xFF221A5C), Color(0xFFC6B6FB)),
-  MatchAd('EMU PRO', Color(0xFFE6B53A), Color(0xFF15110A)),
-  MatchAd('FORMANI TASARLA', Color(0xFF0B5E36), Color(0xFFFFFFFF)),
-  MatchAd('ELMAS MAĞAZASI', Color(0xFF14202E), Color(0xFF7FD8FF)),
-  MatchAd('ARKADAŞINI DAVET ET', Color(0xFF8E1B2B), Color(0xFFFFFFFF)),
+  MatchAd('EmuAstro', Color(0xFF221A5C), Color(0xFFC6B6FB)),
+  MatchAd('EmuGider', Color(0xFF0B5E36), Color(0xFF9EEBC8)),
+  MatchAd('EmuEzan', Color(0xFF0E2A4A), Color(0xFFFFE9A8)),
+  MatchAd('EmuFit', Color(0xFFD7262E), Color(0xFFFFFFFF)),
+  MatchAd('EmuPromt', Color(0xFF15110A), Color(0xFFE6B53A)),
+  MatchAd('EmuKim', Color(0xFF7B3FD0), Color(0xFFFFFFFF)),
+  MatchAd('EmuMakrofiş', Color(0xFFF08A24), Color(0xFF15110A)),
+  MatchAd('EmuYuva', Color(0xFF3FA9F5), Color(0xFF0A1A2A)),
+  MatchAd('EmuMini', Color(0xFFE85AA0), Color(0xFFFFFFFF)),
 ];
 
 class _P {
@@ -684,8 +694,11 @@ class _Sim {
 }
 
 class FootballMatchScreen extends StatefulWidget {
-  const FootballMatchScreen({super.key, required this.me, required this.rival});
+  const FootballMatchScreen({super.key, required this.me, required this.rival, this.tournament});
   final MatchTeam me, rival;
+
+  /// Turnuva turu adı ("Yarı final" gibi); varsa maç sonunda Devam çıkar.
+  final String? tournament;
 
   @override
   State<FootballMatchScreen> createState() => _FootballMatchScreenState();
@@ -1287,8 +1300,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text(
-                'HALISAHA DERBİSİ',
+              Text(
+                (widget.tournament == null ? null : trUpper(widget.tournament!)) ?? 'HALISAHA DERBİSİ',
                 style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
               ),
               const SizedBox(height: 22),
@@ -1476,13 +1489,24 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 ),
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                onPressed: _restart,
-                child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-              ),
-              const SizedBox(height: 8),
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Kapat')),
+              if (widget.tournament != null)
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  onPressed: () => Navigator.pop(context, (sim.score0, sim.score1)),
+                  child: const Text('Devam', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                )
+              else ...[
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  onPressed: _restart,
+                  child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, (sim.score0, sim.score1)),
+                  child: const Text('Kapat'),
+                ),
+              ],
             ],
           ),
         ),
@@ -1875,82 +1899,94 @@ class _PitchPainter extends CustomPainter {
 
   static final _adText = <String, TextPainter>{};
 
-  /// LED reklam panoları: her pano sırayla bir sonraki reklama kayar,
-  /// komşu panolar farklı reklam gösterir.
+  /// Gerçek stadyum panosu gibi dönen reklamlar: pano dikey dilimlerden
+  /// oluşur, dilimler soldan sağa sırayla dönüp bir sonraki reklamı gösterir.
+  /// Kale çizgisinde panolar kalenin iki yanında (arkası boş).
   void _adBoards(Canvas canvas, Offset Function(Offset) at, double scale) {
-    const period = 3.2, slide = 0.35;
+    const period = 4.0;
     final clock = sim.clock;
-    final cycle = (clock / period).floor();
-    final into = clock - cycle * period; // bu reklamda geçen süre
-    final k = into > period - slide ? (into - (period - slide)) / slide : 0.0; // geçiş ilerlemesi
-
-    // Pano dilimleri: (merkez, uzunluk, açı)
-    // Kale çizgileri: kalenin solunda ve sağında birer SABİT pano (kale arkası boş).
+    final segs = <(Offset, double, double)>[];
     final side = (kW - kGoal) / 2 - 1.2;
-    const fixed = [0, 2, 2, 0]; // EMU AÇIK ARTIRMA / EMU PRO
-    var fi = 0;
     for (final y in [-2.1, kH + 2.1]) {
       for (final x in [side / 2 + 0.2, kW - side / 2 - 0.2]) {
-        _board(canvas, at(Offset(x, y)), side * scale, 0, scale, matchAds[fixed[fi++]], null, 0);
+        segs.add((Offset(x, y), side, 0));
       }
     }
-    final segs = <(Offset, double, double)>[];
     for (var i = 0; i < 5; i++) {
       segs.add((Offset(-2.1, kH * (i + 0.5) / 5), kH / 5, -pi / 2));
       segs.add((Offset(kW + 2.1, kH * (i + 0.5) / 5), kH / 5, pi / 2));
     }
     for (var s = 0; s < segs.length; s++) {
       final (c, len, rot) = segs[s];
-      _board(
-        canvas,
-        at(c),
-        len * scale,
-        rot,
-        scale,
-        matchAds[(cycle + s) % matchAds.length],
-        matchAds[(cycle + s + 1) % matchAds.length],
-        k,
-      );
+      // Her pano biraz gecikmeli döner: stadyum boyunca dalga gibi.
+      final local = clock - s * 0.18;
+      final cycle = (local / period).floor();
+      final into = local - cycle * period;
+      final n = matchAds.length;
+      _board(canvas, at(c), len * scale, rot, scale, matchAds[(cycle + s * 2) % n], matchAds[(cycle + s * 2 + 1) % n],
+          into);
     }
   }
 
-  /// Tek pano: [cur] reklamından [next] reklamına [k] (0..1) kadar kaymış.
-  void _board(Canvas canvas, Offset q, double length, double rot, double scale, MatchAd cur, MatchAd? next, double k) {
+  /// Tek pano: dilimler [into] süresine göre [cur] → [next] döner.
+  void _board(Canvas canvas, Offset q, double length, double rot, double scale, MatchAd cur, MatchAd next, double into) {
+    const flipStart = 3.2, flipDur = 0.35, stagger = 0.05;
     canvas.save();
     canvas.translate(q.dx, q.dy);
     canvas.rotate(rot);
     final w = length - scale * 0.3, h = scale * 1.5;
     final r = Rect.fromCenter(center: Offset.zero, width: w, height: h);
-    canvas.clipRect(r);
-    for (final (ad, dy) in [(cur, -k * h), if (next != null) (next, (1 - k) * h)]) {
-      if (dy.abs() >= h) continue;
-      canvas.drawRect(r.shift(Offset(0, dy)), Paint()..color = ad.bg);
-      final key = '${ad.text}|${scale.toStringAsFixed(2)}';
-      final tp = _adText.putIfAbsent(
-        key,
-        () => TextPainter(
-          text: TextSpan(
-            text: ad.text,
-            style: TextStyle(
-              fontFamily: AppFonts.family,
-              fontSize: scale * 0.95,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1,
-              color: ad.fg,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-          maxLines: 1,
-        )..layout(),
-      );
-      final sx = min(1.0, (w - scale * 0.6) / tp.width);
+    final slats = max(4, (w / (scale * 0.9)).round());
+    final sw = w / slats;
+    for (var i = 0; i < slats; i++) {
+      final k = ((into - flipStart - i * stagger) / flipDur).clamp(0.0, 1.0);
+      final showNext = k >= 0.5;
+      final squash = (cos(k * pi)).abs(); // 1 → 0 → 1
+      final ad = showNext ? next : cur;
+      final slat = Rect.fromLTWH(r.left + i * sw, r.top, sw + 0.6, h);
       canvas.save();
-      canvas.translate(0, dy);
-      canvas.scale(sx, 1);
-      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.clipRect(slat);
+      // Dilim dikey eksende döner: genişlik daralıp açılır, kenarı kararır.
+      canvas.translate(slat.center.dx, 0);
+      canvas.scale(max(0.02, squash), 1);
+      canvas.translate(-slat.center.dx, 0);
+      _adFace(canvas, r, ad, scale);
+      if (squash < 0.999) {
+        canvas.drawRect(slat, Paint()..color = Color.fromRGBO(0, 0, 0, (1 - squash) * 0.6));
+      }
       canvas.restore();
     }
+    // Dilim araları ve üst ışık
+    final gap = Paint()..color = const Color(0x55000000);
+    for (var i = 1; i < slats; i++) {
+      canvas.drawRect(Rect.fromLTWH(r.left + i * sw - 0.4, r.top, 0.8, h), gap);
+    }
     canvas.drawRect(Rect.fromLTWH(r.left, r.top, r.width, scale * 0.12), Paint()..color = const Color(0x33FFFFFF));
+    canvas.restore();
+  }
+
+  void _adFace(Canvas canvas, Rect r, MatchAd ad, double scale) {
+    canvas.drawRect(r, Paint()..color = ad.bg);
+    final key = '${ad.text}|${scale.toStringAsFixed(2)}';
+    final tp = _adText.putIfAbsent(
+        key,
+        () => TextPainter(
+              text: TextSpan(
+                  text: ad.text,
+                  style: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: scale * 1.0,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                      color: ad.fg)),
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+            )..layout());
+    final sx = min(1.0, (r.width - scale * 0.6) / tp.width);
+    canvas.save();
+    canvas.translate(r.center.dx, r.center.dy);
+    canvas.scale(sx, 1);
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
     canvas.restore();
   }
 
