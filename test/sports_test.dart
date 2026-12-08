@@ -47,12 +47,13 @@ Category _sportsCat() => Category(
 SportAthlete _a(double p, [Color c = Colors.amber]) => SportAthlete(name: 'A$p', power: p, color: c);
 
 /// Oyunu sonuna kadar oynatır; [skilled] ise iyi oyuncu girdisiyle.
-/// [human]: gerçek parmak gibi. Yön ~180 ms tepki gecikmesiyle gelir;
+/// [human]: gerçek parmak gibi. Yön ve basılı tutma ~180 ms tepki gecikmesiyle gelir;
 /// dokunuşlar (ritmi sezerek basılır) ±70 ms rastgele kayar, %15'i kaçar.
 int _play(SportKind k, double me, double foe, {required bool skilled, bool human = false, int seed = 1}) {
   final g = makeSportGame(k, _a(me), _a(foe, Colors.blue), seed: seed);
   final r = Random(seed + 99);
   final dirs = <double>[];
+  final holds = <Set<String>>[];
   final taps = <int, Set<String>>{};
   var frame = 0, left = true;
   var t = 0.0, nextTap = 0.0;
@@ -69,12 +70,14 @@ int _play(SportKind k, double me, double foe, {required bool skilled, bool human
       }
     } else if (human) {
       dirs.add(input.dir);
+      holds.add(input.hold);
       final dir = dirs.length > 11 ? dirs.removeAt(0) : 0.0;
+      final hold = holds.length > 11 ? holds.removeAt(0) : const <String>{};
       if (input.tap.isNotEmpty && r.nextDouble() > 0.15) {
         (taps[frame + r.nextInt(9) - 4] ??= {}).addAll(input.tap);
       }
       final tap = {...?taps.remove(frame), ...?taps.remove(frame - 1)};
-      input = SportInput(dir: dir, tap: tap, hold: input.hold);
+      input = SportInput(dir: dir, tap: tap, hold: hold);
     }
     g.step(1 / 60, input);
     frame++;
@@ -146,7 +149,9 @@ void main() {
       test('gecikmeli (insan) oyuncu eşit güçte de şansını korur', () {
         final w = _wins(k, 6, 6, skilled: true, human: true);
         printOnFailure('$k insan: $w/12');
-        if (Platform.environment['SPORT_STATS'] != null) print('${k.name} insan $w/12');
+        if (Platform.environment['SPORT_STATS'] != null) {
+          print('${k.name} insan 3:${_wins(k, 3, 6, skilled: true, human: true)} 6:$w 9:${_wins(k, 9, 6, skilled: true, human: true)} /12');
+        }
         expect(w, greaterThanOrEqualTo(5));
       });
       test('kartın gücü fark eder', () {

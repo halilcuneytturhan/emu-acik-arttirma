@@ -14,7 +14,7 @@ enum FoeState { idle, windup, strike, open, guard }
 class FightGame extends SportGame {
   FightGame(super.me, super.foe, {super.seed}) {
     myHp = myMax = 90 + 30 * me.k;
-    foeHp = foeMax = 90 + 30 * foe.k;
+    foeHp = foeMax = (90 + 30 * foe.k) * 1.25; // rakip gardlı ve dayanıklı oynar
     _next = 1.0;
   }
 
@@ -65,16 +65,24 @@ class FightGame extends SportGame {
     if (input.tap.contains('hit') && cd <= 0 && !blocking) {
       cd = hitCd;
       punch = 0.18;
-      var dmg = (4 + 9 * me.k) * pow(rel, 1.2);
+      var dmg = (3 + 6 * me.k) * pow(rel, 1.2);
       if (foeOpen) {
-        dmg *= 1.8;
+        dmg *= 2.0;
         float('KONTRA!', const Color(0xFFFFE15A), const Offset(0.68, 0.25), big: true);
         events.add('smash');
         _foeState(FoeState.idle, 0.6);
-      } else if (foeGuard || rng.nextDouble() < 0.45 + 0.4 * foe.k - 0.25 * me.k) {
+      } else if (foeGuard || rng.nextDouble() < 0.65 + 0.4 * foe.k - 0.25 * me.k) {
         dmg *= 0.25;
         float('GARD', Colors.white70, const Offset(0.68, 0.3));
         events.add('hit');
+        // Gardı dövmek cezalı: rakip hızlı bir karşı yumruk sallar.
+        if (rng.nextDouble() < 0.35 + 0.3 * foe.k) {
+          final jab = (3 + 6 * foe.k) * pow(1 / rel, 0.6);
+          myHp -= jab;
+          myFlash = 0.15;
+          foePunch = 0.15;
+          float('-${jab.round()}', const Color(0xFFFF8A8A), const Offset(0.3, 0.42));
+        }
       } else {
         events.add('hit');
       }
@@ -95,7 +103,7 @@ class FightGame extends SportGame {
         case FoeState.windup:
           _foeState(FoeState.strike, 0.12);
           foePunch = 0.2;
-          var dmg = (4 + 9 * foe.k) * pow(1 / rel, 0.6);
+          var dmg = (5 + 11 * foe.k) * pow(1 / rel, 0.6);
           if (blocking && rng.nextDouble() < 0.6 + 0.45 * me.k - 0.3 * foe.k) {
             dmg *= 0.15;
             float('BLOK!', const Color(0xFF7FB2FF), const Offset(0.3, 0.3), big: true);

@@ -77,8 +77,8 @@ class MotorGame extends SportGame {
     }
     // rakip: zayıf sürücü daha sık hata yapar
     foeCrash = max(0, foeCrash - dt);
-    if (foeCrash <= 0 && rng.nextDouble() < dt * (0.5 - 0.35 * foe.k)) foeCrash = 0.8;
-    final ft = top(foe) * 0.97 * (foeCrash > 0 ? 0.5 : 1);
+    if (foeCrash <= 0 && rng.nextDouble() < dt * (0.25 - 0.22 * foe.k)) foeCrash = 0.8;
+    final ft = top(foe) * 1.06 * (foeCrash > 0 ? 0.5 : 1);
     foeV += (ft - foeV) * dt * (0.8 + 0.6 * foe.k);
     foeD += foeV * dt;
     if (myD >= length || foeD >= length) {

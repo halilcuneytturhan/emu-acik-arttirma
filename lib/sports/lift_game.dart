@@ -13,7 +13,7 @@ class LiftGame extends SportGame {
     for (var i = 0; i < count; i++) {
       notes.add(1.2 + i * gap + (i % 4 == 3 ? gap * 0.5 : 0));
     }
-    foeLift = maxLift(foe) * (0.8 + 0.12 * rng.nextDouble() + 0.07 * foe.k);
+    foeLift = maxLift(foe) * (0.86 + 0.12 * rng.nextDouble() + 0.08 * foe.k);
   }
 
   @override

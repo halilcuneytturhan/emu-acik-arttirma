@@ -61,7 +61,7 @@ class ArcheryGame extends SportGame {
         float(pt == 10 ? 'TAM ORTA!' : '+$pt', pt >= 9 ? const Color(0xFFFFE15A) : Colors.white, Offset(0.5 + p.dx * 0.35, 0.38 + p.dy * 0.35), big: pt >= 9);
         events.add(pt >= 9 ? 'perfect' : 'hit');
         // Rakip atışı: gücüne göre dağılım.
-        final spread = 0.5 - 0.38 * foe.k;
+        final spread = 0.4 - 0.3 * foe.k;
         final a = rng.nextDouble() * pi * 2;
         final rr = (rng.nextDouble() + rng.nextDouble()) / 2 * spread;
         theirs.add(Offset(cos(a) * rr, sin(a) * rr));

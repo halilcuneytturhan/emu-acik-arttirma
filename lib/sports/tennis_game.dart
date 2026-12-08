@@ -122,19 +122,19 @@ class TennisGame extends SportGame {
       final t = ((hitY - by) / travel).clamp(0.0, 1.0);
       bx = fromX + (toX - fromX) * t;
       // Rakip topa koşar
-      final speed = 0.42 + 0.42 * foe.k;
+      final speed = 0.58 + 0.42 * foe.k;
       foeX += (toX - foeX).clamp(-speed * dt, speed * dt);
       if (by <= 0.1) {
         final gap = (foeX - toX).abs();
-        final foeReach = 0.09 + 0.06 * foe.k;
+        final foeReach = 0.11 + 0.06 * foe.k;
         if (gap > foeReach) return _point(0, 'KAZANAN VURUŞ!');
-        final errP = (0.06 + pace * 0.18 + gap * 1.5 - 0.22 * foe.k).clamp(0.02, 0.8);
+        final errP = (pace * 0.12 + gap * 1.0 - 0.24 * foe.k).clamp(0.02, 0.8);
         if (rng.nextDouble() < errP) return _point(0, rng.nextBool() ? 'FİLE!' : 'AUT!');
         rally++;
         events.add('hit');
-        final aggr = 0.2 + 0.25 * foe.k;
+        final aggr = 0.22 + 0.3 * foe.k;
         final target = rng.nextBool() ? 0.5 - aggr - rng.nextDouble() * 0.2 : 0.5 + aggr + rng.nextDouble() * 0.2;
-        _launch(fromRival: true, x: foeX, target: target, p: 0.5 + 0.35 * foe.k + min(rally, 10) * 0.02);
+        _launch(fromRival: true, x: foeX, target: target, p: 0.55 + 0.4 * foe.k + min(rally, 10) * 0.02);
       }
     }
   }
