@@ -58,7 +58,7 @@ class CreatureLook {
     (['orkinos', 'barakuda', 'balık'], CreatureLook(CreatureKind.fish, Color(0xFF3A5A7A), Color(0xFFC8D8E6), pattern: 3)),
     (['balina köpek'], CreatureLook(CreatureKind.shark, Color(0xFF3A4E66), _white, pattern: 1, size: 1.7)),
     (['çekiç'], CreatureLook(CreatureKind.shark, Color(0xFF7A8794), _white, pattern: 3, size: 1.3, bill: true)),
-    (['köpek bal', 'mako'], CreatureLook(CreatureKind.shark, Color(0xFF7A8794), _white, pattern: 3, size: 1.4)),
+    (['köpek bal', 'köpekbal', 'mako'], CreatureLook(CreatureKind.shark, Color(0xFF7A8794), _white, pattern: 3, size: 1.4)),
     (['tazı', 'köpek', 'kurt', 'çakal', 'tilki', 'sırtlan'], CreatureLook(CreatureKind.canine, Color(0xFFB59A7A), _brown)),
     (['orka'], CreatureLook(CreatureKind.whale, Color(0xFF15171C), _white, pattern: 3, size: 1.5)),
     (['yunus'], CreatureLook(CreatureKind.whale, Color(0xFF6F8EA8), Color(0xFFD8E2EA), pattern: 3)),
