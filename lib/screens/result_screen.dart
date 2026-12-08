@@ -23,6 +23,7 @@ import '../arena/arena_duel.dart';
 import '../sports/sport_core.dart' show isSportsCategory;
 import '../match/basketball_match.dart';
 import '../match/tennis_match.dart';
+import '../match/athletics_match.dart';
 import '../match/combat_match.dart';
 import '../match/motor_match.dart';
 import '../match/club_match.dart';
@@ -281,6 +282,7 @@ class _ResultScreenState extends State<ResultScreen> {
     final tennis = isTennisCategory(category);
     final motor = isMotorCategory(category);
     final combat = isCombatCategory(category);
+    final athletics = isAthleticsCategory(category);
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => clubs
         ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
         : basket
@@ -291,6 +293,8 @@ class _ResultScreenState extends State<ResultScreen> {
         ? showMotorMatch(c, category: category, me: me, rival: rival, tournament: title)
         : combat
         ? showCombatMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : athletics
+        ? showAthleticsMatch(c, category: category, me: me, rival: rival, tournament: title)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
     final playing = [
@@ -320,6 +324,8 @@ class _ResultScreenState extends State<ResultScreen> {
         showMotorMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (combat) {
         showCombatMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (athletics) {
+        showAthleticsMatch(context, category: category, me: team(_view), rival: team(r));
       } else {
         showArenaDuel(context, category: category, me: team(_view), rival: team(r));
       }

@@ -254,7 +254,7 @@ List<(Offset, int)> _fbCrowdDots() => _fbCrowd ??= () {
 }();
 
 /// Seyirci tarzı: futbol noktalı kalabalık; diğerleri kendine özgü.
-enum CrowdStyle { dots, arena, tennis, motor, fight }
+enum CrowdStyle { dots, arena, tennis, motor, fight, track }
 
 /// Futbol kalabalığının kapladığı bantta (sahadan 3.4–12.4 m dışarıda)
 /// sıra sıra seyirci figürleri.
@@ -265,6 +265,7 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
   final palette = switch (style) {
     CrowdStyle.arena => [c0, c1, c0, c1, const Color(0xFF26222C), const Color(0xFFE6B53A)],
     CrowdStyle.tennis => [Colors.white, const Color(0xFFF4EEDC), const Color(0xFFBFE3F2), const Color(0xFFF7C9D4), const Color(0xFFD9EFC4), const Color(0xFFFFF1A8)],
+    CrowdStyle.track => [Colors.white, c0, c1, const Color(0xFFF2C21B), const Color(0xFF2B6FD6), const Color(0xFF2FA84F), const Color(0xFFD7262E)],
     CrowdStyle.fight => [const Color(0xFF1E1E24), const Color(0xFF2A2A32), const Color(0xFF3A3540), c0, c1, const Color(0xFF4A4A55)],
     _ => [c0, c1, const Color(0xFF2B2E35), const Color(0xFFDADDE3), const Color(0xFFD7262E)],
   };
@@ -274,7 +275,10 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
     final body = palette[rr.nextInt(palette.length)];
     final skin = skins[rr.nextInt(skins.length)];
     final phase = rr.nextDouble() * pi * 2;
-    final jump = excite > 0.05 ? max(0.0, sin(time * 8 + phase)) * excite * scale * 0.35 : 0.0;
+    var jump = excite > 0.05 ? max(0.0, sin(time * 8 + phase)) * excite * scale * 0.35 : 0.0;
+    // Atletizm: tribünde dönen "meksika dalgası"
+    final wave = style == CrowdStyle.track ? pow(max(0.0, cos(atan2(c.dy - field.center.dy, c.dx - field.center.dx) - time * 1.3)), 10).toDouble() : 0.0;
+    jump = max(jump, wave * scale * 0.45);
     final p = c - Offset(0, jump);
     final bw = scale * 0.72, bh = scale * 0.5;
     canvas.drawRect(Rect.fromCenter(center: p + Offset(0, bh * 0.45), width: bw, height: bh), Paint()..color = body);
@@ -327,6 +331,18 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
         }
         if (jump > scale * 0.1) {
           canvas.drawLine(p + Offset(bw * 0.45, bh * 0.1), p + Offset(bw * 0.5, -bh * 1.0), Paint()..color = skin..strokeWidth = max(1.0, scale * 0.12));
+        }
+      case CrowdStyle.track:
+        if (wave > 0.3) {
+          final arm = Paint()
+            ..color = skin
+            ..strokeWidth = max(1.0, scale * 0.12);
+          canvas.drawLine(p + Offset(-bw * 0.45, bh * 0.1), p + Offset(-bw * 0.55, -bh * 1.0), arm);
+          canvas.drawLine(p + Offset(bw * 0.45, bh * 0.1), p + Offset(bw * 0.55, -bh * 1.0), arm);
+        } else if (rr.nextInt(9) == 0) {
+          // ülke bayrağı gibi renkli pankart
+          final fc = [c0, c1, Colors.white, const Color(0xFFE6B53A)][rr.nextInt(4)];
+          canvas.drawRect(Rect.fromCenter(center: p - Offset(0, bh * 0.9), width: scale * 0.9, height: scale * 0.45), Paint()..color = fc);
         }
       case CrowdStyle.dots:
         break;

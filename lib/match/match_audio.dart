@@ -39,6 +39,9 @@ class MatchAudio {
     'punch_heavy': ('sfx/punch_heavy.wav', 2),
     'block': ('sfx/block.wav', 2),
     'bell': ('sfx/bell.wav', 1),
+    'gun': ('sfx/gun.wav', 1),
+    'step': ('sfx/step.wav', 4),
+    'hurdle': ('sfx/hurdle.wav', 2),
   };
 
   bool get _on {

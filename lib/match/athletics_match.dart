@@ -1,0 +1,852 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import '../app/fonts.dart';
+import '../core/models.dart';
+import '../widgets/game_orb.dart';
+import '../widgets/sprites.dart';
+import 'football_match.dart' show MatchTeam, shortName;
+import 'match_audio.dart';
+import 'player_look.dart';
+import 'venue.dart';
+
+/// Atletizm yarışı: futbol stadının içinde 8 kulvarlı pist. Her takımın en
+/// güçlü 4 atleti koşar; sen en güçlünü SOL / SAĞ tuşlarına sırayla basarak
+/// koşturursun (ne kadar ritmik ve hızlı, o kadar hızlı). Sıralamaya göre
+/// takım puanı: 10-8-6-5-4-3-2-1.
+Future<(int, int)?> showAthleticsMatch(
+  BuildContext context, {
+  required Category category,
+  required MatchTeam me,
+  required MatchTeam rival,
+  String? tournament,
+}) => Navigator.of(context).push<(int, int)?>(
+  MaterialPageRoute(builder: (_) => AthleticsMatchScreen(me: me, rival: rival, tournament: tournament)),
+);
+
+bool isAthleticsCategory(Category c) => c.id == 'athletics_stars';
+
+/// Yarış türü: en güçlü atletin branşına göre.
+enum RaceKind {
+  sprint('400 METRE', 1, 400),
+  hurdles('400 METRE ENGELLİ', 1, 400),
+  distance('800 METRE', 2, 800);
+
+  const RaceKind(this.title, this.laps, this.meters);
+  final String title;
+  final int laps, meters;
+
+  static RaceKind of(Item? it) {
+    final d = '${it?.description ?? ''} ${it?.hint ?? ''}'.toLowerCase();
+    if (d.contains('engelli')) return hurdles;
+    if (d.contains('maraton') || d.contains('mesafe') || d.contains('kros')) return distance;
+    return sprint;
+  }
+}
+
+// Pist ölçüleri (metre; futbol sahası 40 x 60 içine sığar). Sağ düzlük yukarı
+// koşulur, bitiş sağ düzlüğün üst ucunda.
+const _lanes = 8;
+const _lw = 1.1;
+const _r0 = 10.6; // iç kulvar iç yarıçapı
+const _ls = 20.6; // düzlük uzunluğu
+const _cx = 20.0, _cy = 30.0;
+const _points = [10, 8, 6, 5, 4, 3, 2, 1];
+
+double _radius(int lane) => _r0 + (lane + 0.5) * _lw;
+double _laneLen(int lane) => 2 * _ls + 2 * pi * _radius(lane);
+final _lap = _laneLen(0);
+
+/// Kulvardaki [s] (bitişten itibaren, koşu yönünde metre) noktası ve yönü.
+(Offset, Offset) _lanePos(int lane, double s) {
+  final r = _radius(lane);
+  final len = _laneLen(lane);
+  s %= len;
+  if (s < 0) s += len;
+  final arc = pi * r;
+  const top = Offset(_cx, _cy - _ls / 2), bot = Offset(_cx, _cy + _ls / 2);
+  if (s < arc) {
+    // üst viraj: sağdan sola, üstten
+    final a = s / r; // 0..π
+    final p = top + Offset(cos(a) * r, -sin(a) * r);
+    return (p, Offset(-sin(a), -cos(a)));
+  }
+  s -= arc;
+  if (s < _ls) return (Offset(_cx - r, top.dy + s), const Offset(0, 1));
+  s -= _ls;
+  if (s < arc) {
+    final a = s / r;
+    final p = bot + Offset(-cos(a) * r, sin(a) * r);
+    return (p, Offset(sin(a), cos(a)));
+  }
+  s -= arc;
+  return (Offset(_cx + r, bot.dy - s), const Offset(0, -1));
+}
+
+class _R {
+  _R(this.team, this.item, this.lane)
+    : hiz = _score(item, 0),
+      day = _score(item, 1),
+      tek = _score(item, 2);
+  final int team, lane;
+  final Item? item;
+  final double hiz, day, tek;
+  bool human = false;
+  double d = 0, v = 0, stamina = 1, factor = 0, jump = 0, trip = 0, boost = 0, stride = 0;
+  double? finish;
+  int nextHurdle = 0;
+  double aiBias = 0;
+
+  static double _score(Item? it, int i) {
+    if (it == null) return 5;
+    final v = it.scores.values.toList();
+    return (i < v.length ? v[i] : 5).toDouble();
+  }
+
+  double get vmax => 4.3 + hiz * 0.12;
+  String get name => item?.name ?? '';
+}
+
+class _ASim {
+  _ASim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
+    List<Item?> top4(MatchTeam t) {
+      final list = t.items.whereType<Item>().toList()
+        ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      return [for (var i = 0; i < 4; i++) i < list.length ? list[i] : null];
+    }
+
+    final ta = top4(a), tb = top4(b);
+    kind = RaceKind.of(ta.first);
+    // Kulvarlar: sen 4. kulvarda (en iyi), diğerleri dönüşümlü
+    const mineLanes = [3, 1, 5, 7], theirLanes = [4, 2, 6, 0];
+    for (var i = 0; i < 4; i++) {
+      runners.add(_R(0, ta[i], mineLanes[i])..human = i == 0);
+      runners.add(_R(1, tb[i], theirLanes[i]));
+    }
+    for (final r in runners) {
+      r.aiBias = (rng.nextDouble() - 0.5) * 0.06;
+    }
+    race = kind.laps * _lap;
+    if (kind == RaceKind.hurdles) {
+      for (var i = 1; i <= 10; i++) {
+        hurdles.add(race * i / 11.2);
+      }
+    }
+  }
+
+  final Random rng;
+  late final RaceKind kind;
+  final runners = <_R>[];
+  final hurdles = <double>[]; // her kulvarda aynı mesafede
+  final knocked = <(int, int)>{}; // (kulvar, engel)
+  late final double race;
+  double time = 0, intro = 2.4, countdown = 3.0, banner = 0, raceTime = 0;
+  String? bannerText;
+  bool started = false;
+  bool _done = false;
+  double _endWait = 0;
+  int _lastFoot = -1;
+  double _sinceTap = 9;
+  final events = <String>[];
+
+  bool get over => _done;
+  _R get me => runners.firstWhere((r) => r.human);
+
+  void _say(String s, [double t = 1.2]) {
+    bannerText = s;
+    banner = t;
+  }
+
+  /// Bitiş sırası (bitirenler zamana göre, diğerleri mesafeye göre).
+  List<_R> standings() => [...runners]..sort((a, b) {
+    if (a.finish != null && b.finish != null) return a.finish!.compareTo(b.finish!);
+    if (a.finish != null) return -1;
+    if (b.finish != null) return 1;
+    return b.d.compareTo(a.d);
+  });
+
+  (int, int) teamPoints() {
+    final st = standings();
+    var a = 0, b = 0;
+    for (var i = 0; i < st.length; i++) {
+      if (st[i].team == 0) {
+        a += _points[i];
+      } else {
+        b += _points[i];
+      }
+    }
+    return (a, b);
+  }
+
+  int position(_R r) => standings().indexOf(r) + 1;
+
+  /// Ayak tuşu: sırayla basılırsa ritim artar; aynı ayak iki kez = tökezleme.
+  void tap(int foot) {
+    if (!started || me.finish != null) return;
+    if (foot == _lastFoot) {
+      me.trip = max(me.trip, 0.25);
+      events.add('stumble');
+    } else {
+      final inst = (1 / max(0.06, _sinceTap)).clamp(0.0, 12.0);
+      me.factor = me.factor * 0.55 + (inst / 7.0) * 0.45;
+      events.add('step');
+    }
+    _lastFoot = foot;
+    _sinceTap = 0;
+  }
+
+  void action() {
+    if (!started) return;
+    final m = me;
+    if (kind == RaceKind.hurdles) {
+      if (m.jump <= 0) {
+        m.jump = 0.5;
+        events.add('jump');
+      }
+    } else if (m.boost <= 0 && m.stamina > 0.3) {
+      m.boost = 1.8;
+      m.stamina -= 0.25;
+      events.add('boost');
+    }
+  }
+
+  void step(double dt) {
+    time += dt;
+    banner = max(0, banner - dt);
+    if (_done) return;
+    if (intro > 0) {
+      intro -= dt;
+      if (intro <= 0) _say('YERLERİNİZE', 1.1);
+      return;
+    }
+    if (!started) {
+      final before = countdown;
+      countdown -= dt;
+      if (before > 1.6 && countdown <= 1.6) _say('HAZIR', 1.2);
+      if (countdown <= 0) {
+        started = true;
+        events.add('gun');
+        _say('KOŞ!', 0.9);
+      }
+      return;
+    }
+    raceTime += dt;
+    _sinceTap += dt;
+    final leader = runners.map((r) => r.d).reduce(max);
+    for (final r in runners) {
+      if (r.finish != null) {
+        r.v *= pow(0.3, dt).toDouble();
+        r.d += r.v * dt;
+        continue;
+      }
+      r.jump = max(0, r.jump - dt);
+      r.trip = max(0, r.trip - dt);
+      r.boost = max(0, r.boost - dt);
+      if (r.human) {
+        if (_sinceTap > 0.28) r.factor = max(0, r.factor - dt * 2.2);
+      } else {
+        _ai(r, dt, leader);
+      }
+      final f = r.factor.clamp(0.0, 1.08);
+      // Kondisyon: yüksek temponun bedeli; dayanıklılık geri kazandırır
+      final cruise = 0.7 + r.day * 0.018 + (kind == RaceKind.distance ? -0.06 : 0);
+      final drain = (f - cruise) * (kind == RaceKind.distance ? 0.11 : 0.16);
+      r.stamina = (r.stamina - drain * dt + (f < cruise ? (0.04 + r.day * 0.004) * dt : 0)).clamp(0.0, 1.0);
+      final tired = r.stamina <= 0.02 ? 0.78 : 1.0;
+      var target = r.vmax * f * tired * (r.boost > 0 ? 1.12 : 1) * (r.trip > 0 ? 0.45 : 1);
+      if (kind == RaceKind.distance) target *= 1.12;
+      final acc = target > r.v ? 3.5 + r.tek * 0.1 : 5.0;
+      r.v += (target - r.v).clamp(-acc * dt, acc * dt);
+      r.d += r.v * dt;
+      r.stride += r.v * dt;
+      // Engeller
+      if (r.nextHurdle < hurdles.length && r.d >= hurdles[r.nextHurdle]) {
+        if (r.jump <= 0) {
+          knocked.add((r.lane, r.nextHurdle));
+          r.trip = 0.45;
+          r.v *= 0.55;
+          if (r.human) events.add('hurdle');
+        }
+        r.nextHurdle++;
+      }
+      if (r.d >= race) {
+        r.finish = raceTime;
+        final pos = runners.where((x) => x.finish != null).length;
+        if (r.human) {
+          events.add(pos <= 3 ? 'podium' : 'finish');
+          _say(pos == 1 ? 'BİRİNCİ!' : '$pos. SIRADA BİTİRDİN', 1.8);
+        } else if (pos == 1) {
+          events.add('leader');
+        }
+      }
+    }
+    if (runners.every((r) => r.finish != null) || (me.finish != null && raceTime - me.finish! > 6)) {
+      // insan bitirdikten sonra geride kalanlar da tamamlanır
+      for (final r in runners.where((r) => r.finish == null)) {
+        r.finish = raceTime + (race - r.d) / max(1, r.v);
+      }
+      _endWait += dt;
+      if (_endWait > 1.4) {
+        _done = true;
+        events.add('end');
+      }
+    }
+  }
+
+  void _ai(_R r, double dt, double leader) {
+    final frac = r.d / race;
+    final m = me;
+    // İnsan çok öndeyse/gerideyse azıcık esne (yarış kopmasın)
+    final gap = m.d - r.d;
+    final rubber = gap > 10 ? 0.05 : (gap < -12 ? -0.04 : 0.0);
+    var f = 0.86 + r.aiBias + rubber + r.tek * 0.004;
+    if (kind == RaceKind.distance) f -= 0.05;
+    if (frac > 0.72) f += 0.12; // son düzlük atağı
+    if (r.stamina < 0.2) f = min(f, 0.72 + r.day * 0.01);
+    r.factor += (f - r.factor) * min(1, dt * 3);
+    if (r.boost <= 0 && frac > 0.8 && r.stamina > 0.35 && rng.nextDouble() < dt * 0.6) {
+      r.boost = 1.6;
+      r.stamina -= 0.25;
+    }
+    // Engel: teknik iyi olan zamanında atlar
+    if (r.nextHurdle < hurdles.length) {
+      final ahead = hurdles[r.nextHurdle] - r.d;
+      if (ahead > 0 && ahead < r.v * 0.32 && r.jump <= 0) {
+        if (rng.nextDouble() < 0.72 + r.tek * 0.022) r.jump = 0.5;
+      }
+    }
+  }
+}
+
+// ======================================================================= ekran
+
+class AthleticsMatchScreen extends StatefulWidget {
+  const AthleticsMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  final MatchTeam me, rival;
+  final String? tournament;
+
+  @override
+  State<AthleticsMatchScreen> createState() => _AthleticsMatchScreenState();
+}
+
+class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with SingleTickerProviderStateMixin {
+  late final _ASim sim = _ASim(widget.me, widget.rival);
+  late final Ticker _loop = createTicker(_tick);
+  final _audio = MatchAudio();
+  Duration _last = Duration.zero;
+  double _stepT = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loop.start();
+    _audio.start();
+  }
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    _audio.dispose();
+    super.dispose();
+  }
+
+  void _tick(Duration t) {
+    final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
+    _last = t;
+    if (dt <= 0) return;
+    var left = dt;
+    while (left > 0) {
+      final s = min(1 / 120, left);
+      sim.step(s);
+      left -= s;
+    }
+    for (final e in sim.events) {
+      switch (e) {
+        case 'gun':
+          _audio.play('gun', volume: 1);
+          HapticFeedback.mediumImpact();
+        case 'step':
+          HapticFeedback.selectionClick();
+        case 'stumble':
+          _audio.play('ooh', volume: 0.3);
+        case 'hurdle':
+          _audio.play('hurdle', volume: 0.8);
+          _audio.play('ooh', volume: 0.4);
+        case 'jump' || 'boost':
+          _audio.play('kick', volume: 0.3);
+        case 'podium':
+          _audio.play('goal', volume: 0.9);
+          HapticFeedback.heavyImpact();
+        case 'finish':
+          _audio.play('applause', volume: 0.6);
+        case 'end':
+          _audio.play('applause', volume: 0.8);
+      }
+    }
+    sim.events.clear();
+    // Ayak sesleri: alandaki koşucuların ritmi
+    if (sim.started && !sim.over) {
+      _stepT -= dt;
+      final v = sim.me.v;
+      if (v > 1 && _stepT <= 0) {
+        _audio.play('step', volume: 0.35);
+        _stepT = 1.2 / v;
+      }
+    }
+    final close = sim.me.finish == null && sim.me.d > sim.race * 0.7;
+    _audio.intensity(close ? 0.9 : (sim.started ? 0.5 : 0.25));
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = MediaQuery.paddingOf(context);
+    final hurdles = sim.kind == RaceKind.hurdles;
+    return Scaffold(
+      backgroundColor: const Color(0xFF101418),
+      body: Stack(
+        children: [
+          Positioned.fill(child: CustomPaint(painter: _TrackPainter(sim, widget.me.color, widget.rival.color))),
+          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
+          Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
+          Positioned(
+            top: pad.top + 4,
+            left: 4,
+            child: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
+              style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
+            ),
+          ),
+          if (sim.banner > 0 && sim.bannerText != null)
+            Positioned(
+              top: pad.top + 150,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Opacity(
+                  opacity: sim.banner.clamp(0.0, 1.0),
+                  child: Text(
+                    sim.bannerText!,
+                    style: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFFFFE15A),
+                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              height: 200 + pad.bottom,
+              padding: EdgeInsets.fromLTRB(18, 10, 18, 12 + pad.bottom),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  GameOrb(label: 'SOL', sprite: 'bolt', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 60),
+                    child: GameOrb(
+                      label: hurdles ? 'ZIPLA' : 'ATAK',
+                      sprite: hurdles ? 'flag' : 'flame',
+                      size: 74,
+                      ramp: hurdles ? rampGreen : rampOrange,
+                      charge: hurdles ? null : sim.me.stamina,
+                      onDown: sim.action,
+                    ),
+                  ),
+                  const Spacer(),
+                  GameOrb(label: 'SAĞ', sprite: 'bolt', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
+                ],
+              ),
+            ),
+          ),
+          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (sim.over) Positioned.fill(child: _endView()),
+        ],
+      ),
+    );
+  }
+
+  Widget _scoreboard() {
+    final m = sim.me;
+    final left = max(0, ((sim.race - m.d) / _lap * 400).round());
+    final pos = sim.position(m);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xE60D0D11),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x33FFFFFF)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 4, height: 30, color: widget.me.color),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(shortName(m.name).toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
+              const SizedBox(height: 3),
+              Container(
+                width: 90,
+                height: 5,
+                decoration: BoxDecoration(color: const Color(0xFF2A2A30), borderRadius: BorderRadius.circular(2)),
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: m.stamina.clamp(0.0, 1.0),
+                  child: Container(color: Color.lerp(const Color(0xFFE53935), const Color(0xFFFFB13A), m.stamina)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('P$pos', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+              Text(sim.kind.title, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('$left m', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+              Text(sim.raceTime.toStringAsFixed(1), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white54)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Futboldaki gibi isimler üstte: canlı sıralama.
+  Widget _nameStrip() {
+    final st = sim.standings();
+    Widget chip(int i) {
+      final r = st[i];
+      final col = r.team == 0 ? widget.me.color : widget.rival.color;
+      return Container(
+        margin: const EdgeInsets.all(1.5),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        decoration: BoxDecoration(
+          color: r.human ? const Color(0xFF3A3010) : const Color(0xCC111418),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: r.human ? const Color(0xFFFFE15A) : const Color(0x22FFFFFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${i + 1}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
+            const SizedBox(width: 3),
+            Container(width: 3, height: 9, color: col),
+            const SizedBox(width: 3),
+            Text(
+              shortName(r.name),
+              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: r.human ? const Color(0xFFFFE15A) : Colors.white),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Wrap(alignment: WrapAlignment.center, children: [for (var i = 0; i < st.length; i++) chip(i)]);
+  }
+
+  Widget _introView() => Container(
+    color: const Color(0xAA000000),
+    alignment: Alignment.center,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('ATLETİZM', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        const SizedBox(height: 6),
+        Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4),
+        const Text('Takımların en güçlü 4 atleti piste çıkıyor', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 18),
+        Text(
+          'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? 'Engele gelince ZIPLA' : 'Son düzlükte ATAK ile hızlan (güç harcar)'}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
+
+  Widget _endView() {
+    final (a, b) = sim.teamPoints();
+    final win = a > b;
+    final st = sim.standings();
+    return Container(
+      color: const Color(0xDD000000),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            win ? 'KAZANDIN!' : 'KAYBETTİN',
+            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white),
+          ),
+          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
+          for (var i = 0; i < st.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1.5),
+              child: SizedBox(
+                width: 270,
+                child: Row(
+                  children: [
+                    SizedBox(width: 26, child: Text('${i + 1}.', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
+                    Container(width: 8, height: 16, color: st[i].team == 0 ? widget.me.color : widget.rival.color),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        shortName(st[i].name),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
+                      ),
+                    ),
+                    Text(st[i].finish!.toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white54)),
+                    SizedBox(width: 36, child: Text('+${_points[i]}', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, (a, b)),
+            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================================= pist
+
+class _TrackPainter extends CustomPainter {
+  _TrackPainter(this.sim, this.c0, this.c1);
+  final _ASim sim;
+  final Color c0, c1;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final excite = sim.banner > 0 && sim.started ? 0.6 : 0.0;
+    final (field, s) = paintFootballStadium(
+      canvas,
+      size,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: const Color(0xFFB5482F),
+      excite: excite,
+      crowd: CrowdStyle.track,
+      stand: const Color(0xFF1A1F26),
+    );
+    Offset w(Offset p) => field.topLeft + p * s;
+    // Pist (tartan) ve iç saha
+    final outerR = _r0 + _lanes * _lw;
+    RRect oval(double r) => RRect.fromRectAndRadius(
+      Rect.fromCenter(center: w(const Offset(_cx, _cy)), width: 2 * r * s, height: (2 * r + _ls) * s),
+      Radius.circular(r * s),
+    );
+    canvas.drawRRect(oval(outerR + 0.3), Paint()..color = const Color(0xFFC4553A));
+    canvas.drawRRect(oval(_r0), Paint()..color = const Color(0xFF2F7A3E));
+    // iç saha çim şeritleri
+    canvas.save();
+    canvas.clipRRect(oval(_r0 - 0.2));
+    for (var i = 0; i < 12; i++) {
+      if (i.isOdd) continue;
+      final y0 = _cy - _ls / 2 - _r0 + i * (2 * _r0 + _ls) / 12;
+      canvas.drawRect(Rect.fromPoints(w(Offset(_cx - _r0, y0)), w(Offset(_cx + _r0, y0 + (2 * _r0 + _ls) / 12))), Paint()..color = const Color(0xFF368546));
+    }
+    // Uzun atlama kum havuzu ve gülle atma çemberi
+    final pit = Rect.fromCenter(center: w(const Offset(_cx - 5.5, _cy)), width: 2.2 * s, height: 7 * s);
+    canvas.drawRect(Rect.fromLTWH(pit.left + pit.width * 0.35, pit.top - 9 * s, pit.width * 0.3, 9 * s), Paint()..color = const Color(0xFFC4553A));
+    canvas.drawRect(pit, Paint()..color = const Color(0xFFE8D29A));
+    final ring = w(const Offset(_cx + 5, _cy - 4));
+    canvas.drawCircle(ring, 1.1 * s, Paint()..color = const Color(0xFF9AA0A8));
+    canvas.drawCircle(ring, 1.1 * s, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 1.5);
+    final sector = Path()
+      ..moveTo(ring.dx, ring.dy)
+      ..lineTo(ring.dx - 3 * s, ring.dy + 9 * s)
+      ..moveTo(ring.dx, ring.dy)
+      ..lineTo(ring.dx + 3 * s, ring.dy + 9 * s);
+    canvas.drawPath(sector, Paint()..color = Colors.white70..style = PaintingStyle.stroke..strokeWidth = 1.2);
+    _text(canvas, 'EMU', w(const Offset(_cx + 3, _cy + 6)), s * 2.6, const Color(0x33FFFFFF));
+    canvas.restore();
+    // Kulvar çizgileri
+    final line = Paint()
+      ..color = const Color(0xDDFFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(1.0, s * 0.06);
+    for (var i = 0; i <= _lanes; i++) {
+      canvas.drawRRect(oval(_r0 + i * _lw), line);
+    }
+    canvas.drawRRect(oval(_r0), Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = max(2.0, s * 0.15)); // iç bordür
+    // Bitiş çizgisi (dama) ve kulvar numaraları
+    final fy = w(const Offset(_cx, _cy - _ls / 2)).dy;
+    final x0 = w(const Offset(_cx + _r0, 0)).dx, x1 = w(Offset(_cx + outerR, 0)).dx;
+    final sq = (x1 - x0) / 16;
+    for (var i = 0; i < 16; i++) {
+      for (var j = 0; j < 2; j++) {
+        if ((i + j).isEven) canvas.drawRect(Rect.fromLTWH(x0 + i * sq, fy - (j + 1) * sq, sq, sq), Paint()..color = Colors.white);
+      }
+    }
+    for (var l = 0; l < _lanes; l++) {
+      _text(canvas, '${l + 1}', w(Offset(_cx + _radius(l), _cy - _ls / 2 + 2.2)), s * 0.75, Colors.white);
+      // Başlangıç (kademeli) çizgisi
+      final (sp, dir) = _lanePos(l, -sim.race);
+      final n = Offset(-dir.dy, dir.dx) * _lw * 0.5;
+      canvas.drawLine(w(sp - n), w(sp + n), Paint()..color = Colors.white..strokeWidth = max(1.5, s * 0.1));
+    }
+    // Engeller
+    for (var h = 0; h < sim.hurdles.length; h++) {
+      for (var l = 0; l < _lanes; l++) {
+        final (p, dir) = _lanePos(l, -sim.race + sim.hurdles[h]);
+        final n = Offset(-dir.dy, dir.dx) * _lw * 0.42;
+        final down = sim.knocked.contains((l, h));
+        final a = w(p - n), b = w(p + n);
+        if (down) {
+          canvas.drawLine(a + Offset(0, s * 0.3), b + Offset(0, s * 0.3), Paint()..color = const Color(0x99FFFFFF)..strokeWidth = max(2, s * 0.16));
+        } else {
+          canvas.drawLine(a, b, Paint()..color = const Color(0xFF111114)..strokeWidth = max(3, s * 0.24));
+          canvas.drawLine(a, b, Paint()..color = Colors.white..strokeWidth = max(2, s * 0.16));
+          canvas.drawLine(Offset.lerp(a, b, 0.35)!, Offset.lerp(a, b, 0.65)!, Paint()..color = const Color(0xFF111114)..strokeWidth = max(2, s * 0.16));
+        }
+      }
+    }
+    // Koşucular (aşağıdakiler önde çizilir)
+    final order = [...sim.runners]
+      ..sort((a, b) => _lanePos(a.lane, -sim.race + a.d).$1.dy.compareTo(_lanePos(b.lane, -sim.race + b.d).$1.dy));
+    for (final r in order) {
+      final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
+      _runner(canvas, r, w(p), dir, s);
+    }
+  }
+
+  void _text(Canvas c, String t, Offset at, double size, Color col) {
+    final tp = TextPainter(
+      text: TextSpan(text: t, style: TextStyle(fontFamily: AppFonts.family, fontSize: size, fontWeight: FontWeight.w900, color: col, height: 1)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  void _runner(Canvas canvas, _R x, Offset at, Offset dir, double s) {
+    final r = s * 0.62;
+    final kit = x.team == 0 ? c0 : c1;
+    final face = faceFor(x.item?.name ?? 'atlet${x.lane}');
+    final skin = face.look.skinColor;
+    final lift = x.jump > 0 ? sin(x.jump / 0.5 * pi) * r * 1.2 : 0.0;
+    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.0, height: r * 0.75), Paint()..color = const Color(0x55000000));
+    if (x.human) {
+      canvas.drawOval(
+        Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.8, height: r * 1.1),
+        Paint()
+          ..color = const Color(0xFFFFE15A)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+    final body = at - Offset(0, lift);
+    final sd = dir.dx.abs() > 0.3 ? dir.dx.sign : 1.0;
+    final ph = x.stride * 2.6;
+    final run = x.v > 0.3 ? 1.0 : 0.0;
+    final sw = sin(ph) * run;
+    final limb = Paint()
+      ..color = skin
+      ..strokeWidth = r * 0.34
+      ..strokeCap = StrokeCap.round;
+    final outline = Paint()
+      ..color = const Color(0xFF0B0A0E)
+      ..strokeWidth = r * 0.34 + 2.2
+      ..strokeCap = StrokeCap.round;
+    final hip = body + Offset(0, r * 0.6);
+    // Bacaklar: koşu adımı (öne-arkaya); engelde öne uzanır
+    for (final k in [-1.0, 1.0]) {
+      final a = hip + Offset(k * r * 0.25, 0);
+      final swing = sw * k;
+      var b = a + Offset(sd * swing * r * 0.75, r * (0.95 - swing.abs() * 0.25));
+      if (x.jump > 0 && k > 0) b = a + Offset(sd * r * 1.0, r * 0.25);
+      canvas.drawLine(a, b, outline);
+      canvas.drawLine(a, b, limb);
+      canvas.drawCircle(b, r * 0.17, Paint()..color = kit); // çivili ayakkabı
+    }
+    canvas.drawRect(Rect.fromCenter(center: hip + Offset(0, r * 0.05), width: r * 1.3, height: r * 0.45), Paint()..color = const Color(0xFF15151A));
+    // Kollar: ritmik
+    for (final k in [-1.0, 1.0]) {
+      final sh = body + Offset(k * r * 0.65, -r * 0.5);
+      final hand = sh + Offset(-sd * sw * k * r * 0.6, r * 0.55);
+      canvas.drawLine(sh, hand, outline);
+      canvas.drawLine(sh, hand, limb);
+    }
+    // Atlet (singlet) ve göğüs numarası
+    final shirt = RRect.fromRectAndRadius(Rect.fromCenter(center: body + Offset(0, -r * 0.1), width: r * 1.4, height: r * 1.4), Radius.circular(r * 0.3));
+    canvas.drawRRect(shirt.inflate(1.1), Paint()..color = const Color(0xFF0B0A0E));
+    canvas.drawRRect(shirt, Paint()..color = kit);
+    final bib = Rect.fromCenter(center: body + Offset(0, -r * 0.05), width: r * 0.9, height: r * 0.6);
+    canvas.drawRect(bib, Paint()..color = Colors.white);
+    if (r > 5) _text(canvas, '${x.lane + 1}', bib.center, r * 0.55, const Color(0xFF111114));
+    final hs = r * 1.5;
+    canvas.save();
+    canvas.translate(body.dx - hs / 2, body.dy - r * 0.8 - hs);
+    canvas.scale(hs / 13);
+    canvas.drawPicture(face.picture);
+    canvas.restore();
+    if (x.boost > 0) {
+      for (var i = 0; i < 3; i++) {
+        final o = body - Offset(sd * r * (1.3 + i * 0.5), -r * (0.2 * i - 0.2));
+        canvas.drawLine(o, o - Offset(sd * r * 0.6, 0), Paint()..color = const Color(0xAAFFB13A)..strokeWidth = 2);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => true;
+}
+
+/// Testler için: yarışı ekransız koşar. "İnsan" saniyede [cadence] kez
+/// sırayla basar (bazen ritmi kaçırır), engelde zamanında zıplar.
+(int, int, int) debugAthleticsRun(MatchTeam a, MatchTeam b, {double cadence = 7, int seed = 1}) {
+  final sim = _ASim(a, b, seed: seed);
+  final rng = Random(seed * 13 + 1);
+  const dt = 1 / 120;
+  var next = 0.0, foot = 0;
+  for (var i = 0; i < 120 * 200 && !sim.over; i++) {
+    if (sim.started) {
+      next -= dt;
+      if (next <= 0) {
+        sim.tap(foot);
+        foot = 1 - foot;
+        next = 1 / cadence * (0.85 + rng.nextDouble() * 0.3);
+      }
+      final m = sim.me;
+      if (sim.kind == RaceKind.hurdles && m.nextHurdle < sim.hurdles.length) {
+        final ahead = sim.hurdles[m.nextHurdle] - m.d;
+        if (ahead > 0 && ahead < m.v * 0.3 && rng.nextDouble() < 0.5) sim.action();
+      } else if (sim.kind != RaceKind.hurdles && m.d > sim.race * 0.8) {
+        sim.action();
+      }
+    }
+    sim.step(dt);
+    sim.events.clear();
+  }
+  final (x, y) = sim.teamPoints();
+  return (x, y, sim.position(sim.me));
+}

@@ -125,3 +125,14 @@ write("block", x, 0.6)
 t = t_(1.6)
 x = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) * a for f, d, a in [(740, 2.2, 1), (1480, 3, 0.5), (2010, 4, 0.35), (2960, 5, 0.2)])
 write("bell", x, 0.7)
+
+# Atletizm: start tabancası, ayak sesi, engele çarpma
+t = t_(0.5)
+x = band(rng.standard_normal(len(t)), 200, 6000) * np.exp(-t * 18) + np.sin(2 * np.pi * 90 * t) * np.exp(-t * 25) * 0.8
+write("gun", x, 0.9)
+t = t_(0.09)
+x = band(rng.standard_normal(len(t)), 150, 1500) * np.exp(-t * 70) + np.sin(2 * np.pi * 120 * t) * np.exp(-t * 60) * 0.5
+write("step", x, 0.5)
+t = t_(0.3)
+x = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) * a for f, d, a in [(330, 18, 1), (870, 25, 0.5)]) + band(rng.standard_normal(len(t)), 500, 4000) * np.exp(-t * 40) * 0.6
+write("hurdle", x, 0.7)
