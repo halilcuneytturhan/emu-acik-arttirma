@@ -12,6 +12,7 @@ import '../match/match_audio.dart';
 import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
+import 'pixel_fighter.dart';
 
 /// Futbol dışı kategoriler için ortak, elle oynanan arena düellosu.
 ///
@@ -179,6 +180,8 @@ class ArenaSim {
   double clock = 0, intro = 1.6, needle = 0, swapCd = 0, koPause = 0;
   double _botAtk = 1.2, _botBlock = 0;
   bool over = false;
+  _Fighter? koFighter;
+  int koSide = 0;
   String? banner;
   double bannerT = 0;
 
@@ -221,6 +224,8 @@ class ArenaSim {
     if (f.ko) {
       f.hp = 0;
       kos[from]++;
+      koFighter = f;
+      koSide = to;
       events.add(from == 0 ? 'ko_them' : 'ko_me');
       koPause = 0.9;
       if (!alive(to)) {
@@ -375,6 +380,9 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     super.initState();
     _ticker.start();
     _audio.start();
+    ItemColors.load().then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -543,52 +551,74 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _stage() => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final card = min(w * 0.4, h * 0.42);
-      final me = sim.cur(0), foe = sim.cur(1);
-      Widget fighter(_Fighter f, int side) {
-        final dx = f.shake > 0 ? sin(f.shake * 60) * 6 : 0.0;
-        final bob = sin(_time * 3 + side) * 3;
-        final lunge = side == 0 ? -(_lunge(f) * 18) : _lunge(f) * 18;
-        return Transform.translate(
-          offset: Offset(dx + (side == 0 ? -lunge : lunge) * 0.6, bob + lunge),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HpBar(f: f, color: side == 0 ? widget.me.color : widget.rival.color, width: card),
-              const SizedBox(height: 6),
-              Stack(
-                children: [
-                  PixelPortrait(
-                    item: f.item,
-                    size: card,
-                    edge: side == 0 ? widget.me.color : widget.rival.color,
-                    shield: side == 0 ? _block : sim.botBlocking,
-                  ),
-                  if (f.flash > 0)
-                    Positioned.fill(
-                      child: Container(color: Colors.white.withValues(alpha: f.flash * 4)),
-                    ),
-                ],
+      final fw = min(w * 0.46, h * 0.62);
+      final fh = fw * 0.72;
+      final groundY = h * 0.86;
+      final frame = (_time * 4).floor();
+      Widget fighter(int side) {
+        final koing = sim.koPause > 0 && sim.koSide == side && sim.koFighter != null;
+        final f = koing ? sim.koFighter! : sim.cur(side);
+        final shake = f.shake > 0 ? sin(f.shake * 70) * 5 : 0.0;
+        final lunge = _lunge(f) * w * 0.2;
+        final knock = f.shake * 40;
+        final bob = (frame.isOdd ? -1.5 : 0.0);
+        final dx = side == 0 ? lunge - knock : -lunge + knock;
+        final koK = koing ? (1 - sim.koPause / 0.9).clamp(0.0, 1.0) : 0.0;
+        return Positioned(
+          left: side == 0 ? w * 0.02 + dx + shake : null,
+          right: side == 1 ? w * 0.02 - dx - shake : null,
+          top: groundY - fh + bob,
+          child: Opacity(
+            opacity: 1 - koK * 0.6,
+            child: SizedBox(
+              width: fw,
+              height: fh,
+              child: CustomPaint(
+                painter: PixelFighterPainter.forItem(
+                  f.item,
+                  widget.category,
+                  fallback: side == 0 ? widget.me.color : widget.rival.color,
+                  facingLeft: side == 1,
+                  flash: f.flash,
+                  frame: frame,
+                  ko: koK,
+                  shield: side == 0 ? _block : sim.botBlocking,
+                ),
               ),
-            ],
+            ),
           ),
         );
       }
 
       return Stack(
+        clipBehavior: Clip.none,
         children: [
-          // Rakip sağ üstte, sen sol altta
-          Positioned(right: w * 0.06, top: h * 0.04, child: fighter(foe, 1)),
-          Positioned(left: w * 0.06, bottom: h * 0.02, child: fighter(me, 0)),
-          Center(child: Opacity(opacity: 0.85, child: const PixelVs(size: 56))),
+          // Üstte dövüş oyunu tarzı can barları
+          Positioned(
+            left: 14,
+            top: 8,
+            width: w * 0.43,
+            child: _HpBar(f: sim.cur(0), color: widget.me.color, width: w * 0.43),
+          ),
+          Positioned(
+            right: 14,
+            top: 8,
+            width: w * 0.43,
+            child: _HpBar(f: sim.cur(1), color: widget.rival.color, width: w * 0.43, right: true),
+          ),
+          fighter(0),
+          fighter(1),
           for (final fl in sim.floats)
             Positioned(
-              left: fl.mine ? w * 0.06 + card * 0.3 : w * 0.94 - card * 0.7,
-              top: (fl.mine ? h - card - 10 : h * 0.04 + 40) - fl.t * 50 + (fl.big ? 0 : 26),
+              left: fl.mine ? w * 0.08 : null,
+              right: fl.mine ? null : w * 0.08,
+              width: fw,
+              top: groundY - fh - 10 - fl.t * 55 + (fl.big ? 0 : 30),
               child: Opacity(
                 opacity: (1.1 - fl.t).clamp(0.0, 1.0),
                 child: Text(
                   fl.text,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: fl.big ? 30 : 16,
                     fontWeight: FontWeight.w900,
@@ -600,16 +630,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             ),
           if (sim.bannerT > 0)
             Center(
-              child: Transform.scale(
-                scale: 1 + (1.3 - sim.bannerT).clamp(0.0, 0.2),
-                child: Text(
-                  sim.banner ?? '',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w900,
-                    color: theme.accent,
-                    shadows: const [Shadow(color: Colors.black, offset: Offset(3, 3))],
-                  ),
+              child: Text(
+                sim.banner ?? '',
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w900,
+                  color: theme.accent,
+                  shadows: const [Shadow(color: Colors.black, offset: Offset(3, 3))],
                 ),
               ),
             ),
@@ -765,6 +792,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2),
             ),
             const SizedBox(height: 10),
+            const PixelVs(size: 70),
             Text(
               '$n',
               style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8)),
@@ -902,8 +930,9 @@ class _ShieldPainter extends CustomPainter {
 }
 
 class _HpBar extends StatelessWidget {
-  const _HpBar({required this.f, required this.color, required this.width});
+  const _HpBar({required this.f, required this.color, required this.width, this.right = false});
   final _Fighter f;
+  final bool right;
   final Color color;
   final double width;
 
@@ -915,17 +944,27 @@ class _HpBar extends StatelessWidget {
     return SizedBox(
       width: width,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          Text(
-            f.item.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-              shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))],
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            textDirection: right ? TextDirection.rtl : TextDirection.ltr,
+            children: [
+              PixelPortrait(item: f.item, size: 30, edge: color, u: 2),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  f.item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))],
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 3),
           Container(
@@ -933,6 +972,7 @@ class _HpBar extends StatelessWidget {
             padding: const EdgeInsets.all(2),
             color: const Color(0xFF0B0A0E),
             child: Row(
+              textDirection: right ? TextDirection.rtl : TextDirection.ltr,
               children: [
                 for (var i = 0; i < segs; i++)
                   Expanded(
@@ -949,7 +989,7 @@ class _HpBar extends StatelessWidget {
           Container(
             height: 4,
             color: const Color(0xFF0B0A0E),
-            alignment: Alignment.centerLeft,
+            alignment: right ? Alignment.centerRight : Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: f.special,
               child: Container(color: const Color(0xFFE6B53A)),
@@ -1095,7 +1135,7 @@ class _ArenaPainter extends CustomPainter {
           colors: [t.top, t.bottom],
         ).createShader(Offset.zero & size),
     );
-    final horizon = h * 0.62;
+    final horizon = h * 0.64;
     void px(double x, double y, Color c, [double s = 1]) =>
         canvas.drawRect(Rect.fromLTWH((x / u).floor() * u, (y / u).floor() * u, u * s, u * s), Paint()..color = c);
 
