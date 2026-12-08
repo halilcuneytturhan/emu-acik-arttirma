@@ -3,35 +3,36 @@
 # !anahtar|etiket|ağırlık|açıklama        (anahtar * ile başlarsa takımdan hesaplanır)
 # ad|kısa açıklama|gizemli ipucu|rol|ölçüt1,ölçüt2,ölçüt3   (1-10)
 
-@superlig_best|Süper Lig'in En İyileri|Futbol ve Spor|pitch|Süper Lig'in öne çıkan isimlerinden en güçlü beş kişilik kadroyu kur.|quality|Oyuncular 2026-27 sezonundaki Süper Lig kadrolarına ve güncel seviyelerine göre değerlendirilir. Mevki zorunluluğu yoktur.|2026-27|2026-12
-!quality|Oyuncu kalitesi|0.35|Oyuncunun güncel genel seviyesi.
-!attack|Hücum|0.2|Gol, asist ve hücum katkısı.
-!defense|Savunma|0.2|Top kazanma, savunma ve kale güvenliği.
-!*balance|Kadro dengesi|0.25|Farklı mevkilerin bir arada olması.
-Victor Osimhen|Nijeryalı güçlü ve hızlı santrfor.|Hava toplarında da etkili, Afrikalı bir golcü.|FW|9,10,3
-Rafael Leão|Hızlı ve çalımcı Portekizli sol kanat.|İtalya'da şampiyonluk yaşamış, uzun adımlı bir kanat.|W|9,9,2
-Leroy Sané|Sol ayaklı, süratli Alman kanat.|Almanya'nın büyük kulüplerinde oynamış hızlı bir kanat.|W|8,8,3
-İlkay Gündoğan|Oyun zekâsı yüksek Alman merkez orta saha.|İngiltere'de çok sayıda şampiyonluk yaşamış tecrübeli bir orta saha.|CM|8,7,6
-Lucas Torreira|Top kapan, enerjik Uruguaylı orta saha.|Kısa boylu ama mücadelesiyle öne çıkan Güney Amerikalı bir orta saha.|DM|8,5,9
-Mario Lemina|Fiziği güçlü Gabonlu ön libero.|Premier Lig tecrübesi olan Afrikalı bir savunmacı orta saha.|DM|7,4,8
-Barış Alper Yılmaz|Hızlı ve güçlü Türk kanat oyuncusu.|Fiziğiyle rakip savunmayı zorlayan Türk bir kanat.|W|8,8,5
-Uğurcan Çakır|Refleksleri güçlü Türk kaleci.|Millî takımın kalesini de korumuş Türk bir kaleci.|GK|8,1,9
-Romelu Lukaku|Fiziği çok güçlü Belçikalı santrfor.|Ülkesinin tüm zamanların en golcü oyuncusu olan iri yapılı bir forvet.|FW|8,9,3
-N'Golo Kanté|Yorulmak bilmeyen Fransız orta saha.|Dünya Kupası kazanmış, top kapma ustası bir orta saha.|DM|8,5,9
-Marco Asensio|Sol ayağı etkili İspanyol ofansif oyuncu.|İspanya'nın en büyük kulübünde uzun yıllar oynamış bir ofansif oyuncu.|AM|8,8,3
-Ederson|Ayaklarıyla oyun kuran Brezilyalı kaleci.|Uzun paslarıyla bilinen, İngiltere'de çok kupa kazanmış bir kaleci.|GK|8,2,9
-Nathan Aké|Sol ayaklı, çok yönlü Hollandalı defans oyuncusu.|Stoper ve sol bek oynayabilen Avrupalı bir savunmacı.|CB|8,3,8
-Mason Greenwood|İki ayağını da kullanan İngiliz hücum oyuncusu.|Fransa'da gol yağdırmış genç bir kanat forvet.|W|8,9,2
-Matteo Guendouzi|Enerjik Fransız merkez orta saha.|Uzun saçlarıyla tanınan, koşu gücü yüksek bir orta saha.|CM|7,6,7
-Milan Škriniar|Tecrübeli Slovak stoper.|İtalya'da şampiyonluk yaşamış Orta Avrupalı bir stoper.|CB|8,2,9
-Kerem Aktürkoğlu|Çabuk ve golcü Türk kanat.|Portekiz'de de oynamış, sol kanattan içeri kat eden bir Türk oyuncu.|W|8,8,3
-Nélson Semedo|Hızlı Portekizli sağ bek.|İspanya'nın büyük bir kulübünde de oynamış süratli bir bek.|FB|7,6,7
-Dušan Vlahović|Sol ayaklı, güçlü Sırp santrfor.|İtalya'nın büyük kulüplerinde forma giymiş uzun boylu bir golcü.|FW|8,9,2
-Leandro Trossard|Teknik ve çok yönlü Belçikalı hücum oyuncusu.|Londra ekiplerinde forma giymiş, kanat ve forvet oynayabilen bir oyuncu.|W|8,8,3
-Orkun Kökçü|Pas kalitesi yüksek Türk merkez orta saha.|Hollanda'da kaptanlık yapmış, duran topları iyi kullanan bir Türk orta saha.|CM|8,7,6
-Wilfred Ndidi|Top kapan Nijeryalı ön libero.|İngiltere'de uzun yıllar oynamış Afrikalı bir savunmacı orta saha.|DM|7,4,8
-Alexander Nübel|Uzun boylu Alman kaleci.|Almanya'da kiralık olarak birçok kulübün kalesini korumuş bir kaleci.|GK|7,1,8
-Abbosbek Fayzullaev|Yaratıcı Özbek ofansif orta saha.|Orta Asya'dan gelen, çalımlarıyla öne çıkan genç bir oyuncu.|AM|7,7,3
+@superlig_best|Süper Lig'in En İyileri|Futbol ve Spor|pitch|Süper Lig'in öne çıkan isimlerinden en güçlü beş kişilik kadroyu kur.|quality|Oyuncular 2026-27 sezonundaki Süper Lig kadrolarına ve güncel seviyelerine ve son dönem formlarına göre değerlendirilir. Mevki zorunluluğu yoktur.|2026-27|2026-12
+!quality|Oyuncu kalitesi|0.3|Oyuncunun güncel genel seviyesi.
+!attack|Hücum|0.15|Gol, asist ve hücum katkısı.
+!defense|Savunma|0.15|Top kazanma, savunma ve kale güvenliği.
+!form|Güncel form|0.25|Son maçlardaki performansı, gol/asist ve kurtarış serisi, sakatlık durumu.
+!*balance|Kadro dengesi|0.15|Farklı mevkilerin bir arada olması.
+Victor Osimhen|Nijeryalı güçlü ve hızlı santrfor.|Hava toplarında da etkili, Afrikalı bir golcü.|FW|9,10,3,9
+Rafael Leão|Hızlı ve çalımcı Portekizli sol kanat.|İtalya'da şampiyonluk yaşamış, uzun adımlı bir kanat.|W|9,9,2,7
+Leroy Sané|Sol ayaklı, süratli Alman kanat.|Almanya'nın büyük kulüplerinde oynamış hızlı bir kanat.|W|8,8,3,7
+İlkay Gündoğan|Oyun zekâsı yüksek Alman merkez orta saha.|İngiltere'de çok sayıda şampiyonluk yaşamış tecrübeli bir orta saha.|CM|8,7,6,6
+Lucas Torreira|Top kapan, enerjik Uruguaylı orta saha.|Kısa boylu ama mücadelesiyle öne çıkan Güney Amerikalı bir orta saha.|DM|8,5,9,8
+Mario Lemina|Fiziği güçlü Gabonlu ön libero.|Premier Lig tecrübesi olan Afrikalı bir savunmacı orta saha.|DM|7,4,8,6
+Barış Alper Yılmaz|Hızlı ve güçlü Türk kanat oyuncusu.|Fiziğiyle rakip savunmayı zorlayan Türk bir kanat.|W|8,8,5,8
+Uğurcan Çakır|Refleksleri güçlü Türk kaleci.|Millî takımın kalesini de korumuş Türk bir kaleci.|GK|8,1,9,7
+Romelu Lukaku|Fiziği çok güçlü Belçikalı santrfor.|Ülkesinin tüm zamanların en golcü oyuncusu olan iri yapılı bir forvet.|FW|8,9,3,5
+N'Golo Kanté|Yorulmak bilmeyen Fransız orta saha.|Dünya Kupası kazanmış, top kapma ustası bir orta saha.|DM|8,5,9,7
+Marco Asensio|Sol ayağı etkili İspanyol ofansif oyuncu.|İspanya'nın en büyük kulübünde uzun yıllar oynamış bir ofansif oyuncu.|AM|8,8,3,7
+Ederson|Ayaklarıyla oyun kuran Brezilyalı kaleci.|Uzun paslarıyla bilinen, İngiltere'de çok kupa kazanmış bir kaleci.|GK|8,2,9,6
+Nathan Aké|Sol ayaklı, çok yönlü Hollandalı defans oyuncusu.|Stoper ve sol bek oynayabilen Avrupalı bir savunmacı.|CB|8,3,8,6
+Mason Greenwood|İki ayağını da kullanan İngiliz hücum oyuncusu.|Fransa'da gol yağdırmış genç bir kanat forvet.|W|8,9,2,9
+Matteo Guendouzi|Enerjik Fransız merkez orta saha.|Uzun saçlarıyla tanınan, koşu gücü yüksek bir orta saha.|CM|7,6,7,7
+Milan Škriniar|Tecrübeli Slovak stoper.|İtalya'da şampiyonluk yaşamış Orta Avrupalı bir stoper.|CB|8,2,9,7
+Kerem Aktürkoğlu|Çabuk ve golcü Türk kanat.|Portekiz'de de oynamış, sol kanattan içeri kat eden bir Türk oyuncu.|W|8,8,3,8
+Nélson Semedo|Hızlı Portekizli sağ bek.|İspanya'nın büyük bir kulübünde de oynamış süratli bir bek.|FB|7,6,7,6
+Dušan Vlahović|Sol ayaklı, güçlü Sırp santrfor.|İtalya'nın büyük kulüplerinde forma giymiş uzun boylu bir golcü.|FW|8,9,2,7
+Leandro Trossard|Teknik ve çok yönlü Belçikalı hücum oyuncusu.|Londra ekiplerinde forma giymiş, kanat ve forvet oynayabilen bir oyuncu.|W|8,8,3,7
+Orkun Kökçü|Pas kalitesi yüksek Türk merkez orta saha.|Hollanda'da kaptanlık yapmış, duran topları iyi kullanan bir Türk orta saha.|CM|8,7,6,8
+Wilfred Ndidi|Top kapan Nijeryalı ön libero.|İngiltere'de uzun yıllar oynamış Afrikalı bir savunmacı orta saha.|DM|7,4,8,7
+Alexander Nübel|Uzun boylu Alman kaleci.|Almanya'da kiralık olarak birçok kulübün kalesini korumuş bir kaleci.|GK|7,1,8,7
+Abbosbek Fayzullaev|Yaratıcı Özbek ofansif orta saha.|Orta Asya'dan gelen, çalımlarıyla öne çıkan genç bir oyuncu.|AM|7,7,3,7
 @superlig_legends|Süper Lig Efsaneleri|Futbol ve Spor|pitch|Süper Lig tarihinin efsanelerinden en güçlü kadroyu kur.|quality|Her oyuncu Süper Lig'deki en parlak dönemine göre değerlendirilir.
 !quality|Efsane seviyesi|0.35|Ligdeki etkisi ve kalıcılığı.
 !attack|Hücum|0.2|Gol ve asist katkısı.
@@ -60,35 +61,36 @@ Gheorghe Popescu|Lider Rumen libero.|Avrupa kupası kazanan bir Türk takımın�
 Hami Mandıralı|Golcü Türk forvet.|Bir Karadeniz kulübünün efsane golcülerinden.|FW|8,9,2
 Oğuz Çetin|Zarif Türk orta saha.|Pas yeteneğiyle bilinen 1990'ların Türk orta sahası.|CM|8,6,6
 
-@world_best|Dünyanın En İyi Futbolcuları|Futbol ve Spor|pitch|Dünyanın en iyi futbolcularından rakiplerini yenecek kadroyu kur.|quality|Oyuncular 2024-25 sezonundaki seviyelerine göre değerlendirilir.|2024-25|2025-06
-!quality|Oyuncu kalitesi|0.35|Genel seviye.
-!attack|Hücum|0.2|Gol ve asist katkısı.
-!defense|Savunma|0.2|Savunma ve kale güvenliği.
-!*balance|Kadro dengesi|0.25|Mevki çeşitliliği.
-Kylian Mbappé|Çok hızlı Fransız forvet.|Genç yaşta Dünya Kupası kazanmış, hızıyla bilinen Avrupalı bir forvet.|FW|10,10,2
-Erling Haaland|İskandinav golcü santrfor.|Uzun boylu ve fiziği çok güçlü, rekor kıran bir İskandinav golcü.|FW|10,10,2
-Mohamed Salah|Mısırlı sol ayaklı kanat golcüsü.|Kuzey Afrikalı, sol ayaklı ve çok golcü bir kanat.|W|10,10,3
-Vinícius Júnior|Brezilyalı çalımcı sol kanat.|Hızı ve çalımlarıyla bilinen Güney Amerikalı bir sol kanat.|W|10,9,2
-Jude Bellingham|İngiliz box-to-box orta saha.|Genç yaşta büyük bir İspanyol kulübünün yıldızı olmuş Avrupalı bir orta saha.|CM|9,8,7
-Rodri|İspanyol ön libero, Ballon d'Or sahibi.|Oyunu kontrol eden, Altın Top kazanmış İberyalı bir orta saha.|DM|10,6,9
-Lamine Yamal|Genç İspanyol sağ kanat.|Çok genç yaşta Avrupa şampiyonu olmuş, sol ayaklı bir kanat.|W|9,9,2
-Harry Kane|İngiliz santrfor ve kaptan.|Hem gol atan hem oyun kuran Avrupalı bir santrfor.|FW|10,10,3
-Kevin De Bruyne|Belçikalı oyun kurucu.|Asist ustası, Avrupalı bir ofansif orta saha.|AM|9,9,4
-Virgil van Dijk|Hollandalı lider stoper.|Uzun boylu, liderliğiyle bilinen Avrupalı bir stoper.|CB|9,3,10
-William Saliba|Fransız stoper.|Hızlı ve sakin, Avrupalı genç bir stoper.|CB|9,2,9
-Achraf Hakimi|Faslı hızlı sağ bek.|Hücuma çok katkı veren Kuzey Afrikalı bir sağ bek.|FB|9,7,7
-Thibaut Courtois|Belçikalı uzun boylu kaleci.|Çok uzun boylu, Avrupalı bir kaleci.|GK|9,1,10
-Alisson Becker|Brezilyalı kaleci.|Ayağı iyi, Güney Amerikalı bir kaleci.|GK|9,1,9
-Gianluigi Donnarumma|İtalyan kaleci.|Genç yaşta Avrupa şampiyonu olmuş, çok uzun boylu bir kaleci.|GK|9,1,9
-Florian Wirtz|Alman ofansif orta saha.|Dar alanda yaratıcılığıyla bilinen genç bir Alman.|AM|9,9,4
-Jamal Musiala|Alman çalımcı ofansif oyuncu.|Dar alanda dripling ustası, genç bir Alman.|AM|9,9,3
-Pedri|İspanyol merkez orta saha.|Pas zekâsıyla bilinen genç bir Kanaryalı.|CM|9,7,6
-Bukayo Saka|İngiliz sağ kanat.|Sol ayaklı, Londra kulübünün genç yıldızı.|W|9,9,4
-Lautaro Martínez|Arjantinli santrfor.|Dünya kupası kazanmış, İtalya'da kaptanlık yapmış bir golcü.|FW|9,9,3
-Federico Valverde|Uruguaylı çok yönlü orta saha.|Uzaktan sert şutları ve dayanıklılığıyla bilinen bir orta saha.|CM|9,7,8
-Rúben Dias|Portekizli lider stoper.|Savunma organizasyonuyla bilinen İberyalı bir stoper.|CB|9,2,9
-Declan Rice|İngiliz orta saha.|Hem savunan hem duran toplarda etkili Avrupalı bir orta saha.|DM|9,6,9
-Ousmane Dembélé|Fransız çift ayaklı kanat/forvet.|İki ayağını da eşit kullanan Avrupalı bir hücumcu.|W|9,9,3
+@world_best|Dünyanın En İyi Futbolcuları|Futbol ve Spor|pitch|Dünyanın en iyi futbolcularından rakiplerini yenecek kadroyu kur.|quality|Oyuncular 2024-25 sezonundaki seviyelerine ve son dönem formlarına göre değerlendirilir.|2024-25|2025-06
+!quality|Oyuncu kalitesi|0.3|Genel seviye.
+!attack|Hücum|0.15|Gol ve asist katkısı.
+!defense|Savunma|0.15|Savunma ve kale güvenliği.
+!form|Güncel form|0.25|Son maçlardaki performansı, gol/asist ve kurtarış serisi, sakatlık durumu.
+!*balance|Kadro dengesi|0.15|Mevki çeşitliliği.
+Kylian Mbappé|Çok hızlı Fransız forvet.|Genç yaşta Dünya Kupası kazanmış, hızıyla bilinen Avrupalı bir forvet.|FW|10,10,2,10
+Erling Haaland|İskandinav golcü santrfor.|Uzun boylu ve fiziği çok güçlü, rekor kıran bir İskandinav golcü.|FW|10,10,2,10
+Mohamed Salah|Mısırlı sol ayaklı kanat golcüsü.|Kuzey Afrikalı, sol ayaklı ve çok golcü bir kanat.|W|10,10,3,6
+Vinícius Júnior|Brezilyalı çalımcı sol kanat.|Hızı ve çalımlarıyla bilinen Güney Amerikalı bir sol kanat.|W|10,9,2,7
+Jude Bellingham|İngiliz box-to-box orta saha.|Genç yaşta büyük bir İspanyol kulübünün yıldızı olmuş Avrupalı bir orta saha.|CM|9,8,7,7
+Rodri|İspanyol ön libero, Ballon d'Or sahibi.|Oyunu kontrol eden, Altın Top kazanmış İberyalı bir orta saha.|DM|10,6,9,6
+Lamine Yamal|Genç İspanyol sağ kanat.|Çok genç yaşta Avrupa şampiyonu olmuş, sol ayaklı bir kanat.|W|9,9,2,9
+Harry Kane|İngiliz santrfor ve kaptan.|Hem gol atan hem oyun kuran Avrupalı bir santrfor.|FW|10,10,3,10
+Kevin De Bruyne|Belçikalı oyun kurucu.|Asist ustası, Avrupalı bir ofansif orta saha.|AM|9,9,4,6
+Virgil van Dijk|Hollandalı lider stoper.|Uzun boylu, liderliğiyle bilinen Avrupalı bir stoper.|CB|9,3,10,7
+William Saliba|Fransız stoper.|Hızlı ve sakin, Avrupalı genç bir stoper.|CB|9,2,9,8
+Achraf Hakimi|Faslı hızlı sağ bek.|Hücuma çok katkı veren Kuzey Afrikalı bir sağ bek.|FB|9,7,7,9
+Thibaut Courtois|Belçikalı uzun boylu kaleci.|Çok uzun boylu, Avrupalı bir kaleci.|GK|9,1,10,8
+Alisson Becker|Brezilyalı kaleci.|Ayağı iyi, Güney Amerikalı bir kaleci.|GK|9,1,9,7
+Gianluigi Donnarumma|İtalyan kaleci.|Genç yaşta Avrupa şampiyonu olmuş, çok uzun boylu bir kaleci.|GK|9,1,9,8
+Florian Wirtz|Alman ofansif orta saha.|Dar alanda yaratıcılığıyla bilinen genç bir Alman.|AM|9,9,4,6
+Jamal Musiala|Alman çalımcı ofansif oyuncu.|Dar alanda dripling ustası, genç bir Alman.|AM|9,9,3,5
+Pedri|İspanyol merkez orta saha.|Pas zekâsıyla bilinen genç bir Kanaryalı.|CM|9,7,6,9
+Bukayo Saka|İngiliz sağ kanat.|Sol ayaklı, Londra kulübünün genç yıldızı.|W|9,9,4,8
+Lautaro Martínez|Arjantinli santrfor.|Dünya kupası kazanmış, İtalya'da kaptanlık yapmış bir golcü.|FW|9,9,3,8
+Federico Valverde|Uruguaylı çok yönlü orta saha.|Uzaktan sert şutları ve dayanıklılığıyla bilinen bir orta saha.|CM|9,7,8,8
+Rúben Dias|Portekizli lider stoper.|Savunma organizasyonuyla bilinen İberyalı bir stoper.|CB|9,2,9,7
+Declan Rice|İngiliz orta saha.|Hem savunan hem duran toplarda etkili Avrupalı bir orta saha.|DM|9,6,9,9
+Ousmane Dembélé|Fransız çift ayaklı kanat/forvet.|İki ayağını da eşit kullanan Avrupalı bir hücumcu.|W|9,9,3,9
 
 @football_legends|Futbol Tarihinin Efsaneleri|Futbol ve Spor|pitch|Futbol tarihinin efsanelerinden rüya kadroyu kur.|quality|Her oyuncu kariyerinin zirve dönemine göre değerlendirilir.
 !quality|Efsane seviyesi|0.35|Kariyer zirvesindeki seviye.

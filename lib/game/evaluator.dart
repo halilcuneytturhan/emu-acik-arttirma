@@ -172,12 +172,16 @@ class LocalEvaluator {
       }
       final sorted = c.criteria.toList()
         ..sort((a, b) => (m[b.key]!).compareTo(m[a.key]!));
+      // Futbolda güncel form yoruma girer: en formdaki yıldız ve formsuz oyuncu.
+      final form = c.criteria.any((cr) => cr.key == 'form') ? formNotes(team) : null;
       scores.add(TeamScore(
         team: t,
         criteria: m,
         total: weightedTotal(c, m),
-        strength: '${sorted.first.label} öne çıkıyor.',
-        weakness: fit < 0.8
+        strength: form?.strength ?? '${sorted.first.label} öne çıkıyor.',
+        weakness: form?.weakness != null
+            ? form!.weakness!
+            : fit < 0.8
             ? (isPositional(c) ? 'Bazı oyuncular mevkisi dışında oynuyor.' : 'Bazı seçimler kendi yuvasında değil.')
             : chem < 7
             ? (isPositional(c)
@@ -194,7 +198,35 @@ class LocalEvaluator {
       teams: scores,
       winners: w.winners,
       tieBrokenBy: w.tieBrokenBy,
-      summary: 'Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.',
+      summary: c.criteria.any((cr) => cr.key == 'form')
+          ? 'Puanlar oyuncuların seviyesi ve güncel formuyla cihazda hesaplandı.'
+          : 'Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.',
     );
   }
+}
+
+String _short(String name) {
+  final parts = name.split(' ');
+  return parts.length > 1 ? parts.last : name;
+}
+
+/// Güncel forma göre yorum: en formdaki oyuncu övülür, formu düşük (≤5)
+/// oyuncu varsa zayıf yön olarak söylenir.
+({String strength, String? weakness}) formNotes(List<Item> team) {
+  if (team.isEmpty) return (strength: 'Kadro boş.', weakness: null);
+  int f(Item i) => i.scores['form'] ?? 5;
+  final byForm = [...team]..sort((a, b) => f(b).compareTo(f(a)));
+  final top = byForm.first, low = byForm.last;
+  final avg = team.map(f).reduce((a, b) => a + b) / team.length;
+  final strength = f(top) >= 9
+      ? '${_short(top.name)} formunun zirvesinde; kadroyu sırtlıyor.'
+      : avg >= 7.5
+          ? 'Kadronun genel formu yüksek; ${_short(top.name)} önde.'
+          : '${_short(top.name)} kadronun en formdaki ismi.';
+  final weakness = f(low) <= 5
+      ? '${_short(low.name)} formsuz; son dönemde beklentinin altında.'
+      : avg < 6.5
+          ? 'Kadronun genel formu düşük.'
+          : null;
+  return (strength: strength, weakness: weakness);
 }

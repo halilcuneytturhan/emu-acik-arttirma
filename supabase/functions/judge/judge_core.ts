@@ -2,7 +2,7 @@
 // anonim takım kimlikleri, önbellek anahtarı ve modelin yanıtını doğrulama.
 // Deno (Edge Function) ve Node testleri tarafından ortak kullanılır.
 
-export const PROMPT_VERSION = 3;
+export const PROMPT_VERSION = 4;
 
 export interface Criterion {
   key: string;
@@ -89,6 +89,7 @@ export function buildPrompt(cat: CategoryRow, teams: ItemRow[][]): { system: str
     "Tüm metinler (strength, weakness, summary) yalnızca Türkçe olsun; İngilizce kelime kullanma.",
     "Metinlerde T1, T2 gibi takım kodları ve quality, power gibi ölçüt anahtarları geçmesin; ölçütlerden Türkçe adlarıyla söz et.",
     "Takımlardan ASLA sıra numarasıyla (birinci, ikinci, ilk, son, T1) söz etme; oyuncular bu sırayı görmez. Her takımı en güçlü seçeneğinin adıyla an (örn. 'Osimhen'li kadro', 'Baklavalı menü').",
+    "Ölçütlerde 'form' (Güncel form) varsa bu, futbolcunun gücünü belirleyen en önemli unsurlardandır: verilen form değerini esas al ve yorumlarda (strength, weakness, summary) mutlaka oyuncuların güncel formundan adlarıyla söz et (örn. 'Osimhen formunun zirvesinde', 'Lukaku formsuz').",
     "Sonucu yalnızca submit_verdict aracıyla ver.",
   ].join("\n");
   const user = [
