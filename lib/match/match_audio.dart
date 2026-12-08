@@ -42,6 +42,8 @@ class MatchAudio {
     'gun': ('sfx/gun.wav', 1),
     'step': ('sfx/step.wav', 4),
     'hurdle': ('sfx/hurdle.wav', 2),
+    'splash': ('sfx/splash.wav', 2),
+    'stroke': ('sfx/stroke.wav', 4),
   };
 
   bool get _on {

@@ -254,7 +254,7 @@ List<(Offset, int)> _fbCrowdDots() => _fbCrowd ??= () {
 }();
 
 /// Seyirci tarzı: futbol noktalı kalabalık; diğerleri kendine özgü.
-enum CrowdStyle { dots, arena, tennis, motor, fight, track }
+enum CrowdStyle { dots, arena, tennis, motor, fight, track, pool }
 
 /// Futbol kalabalığının kapladığı bantta (sahadan 3.4–12.4 m dışarıda)
 /// sıra sıra seyirci figürleri.
@@ -265,6 +265,7 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
   final palette = switch (style) {
     CrowdStyle.arena => [c0, c1, c0, c1, const Color(0xFF26222C), const Color(0xFFE6B53A)],
     CrowdStyle.tennis => [Colors.white, const Color(0xFFF4EEDC), const Color(0xFFBFE3F2), const Color(0xFFF7C9D4), const Color(0xFFD9EFC4), const Color(0xFFFFF1A8)],
+    CrowdStyle.pool => [Colors.white, const Color(0xFF7FD4F0), const Color(0xFFF7E37A), c0, c1, const Color(0xFFF4A3C0)],
     CrowdStyle.track => [Colors.white, c0, c1, const Color(0xFFF2C21B), const Color(0xFF2B6FD6), const Color(0xFF2FA84F), const Color(0xFFD7262E)],
     CrowdStyle.fight => [const Color(0xFF1E1E24), const Color(0xFF2A2A32), const Color(0xFF3A3540), c0, c1, const Color(0xFF4A4A55)],
     _ => [c0, c1, const Color(0xFF2B2E35), const Color(0xFFDADDE3), const Color(0xFFD7262E)],
@@ -343,6 +344,18 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
           // ülke bayrağı gibi renkli pankart
           final fc = [c0, c1, Colors.white, const Color(0xFFE6B53A)][rr.nextInt(4)];
           canvas.drawRect(Rect.fromCenter(center: p - Offset(0, bh * 0.9), width: scale * 0.9, height: scale * 0.45), Paint()..color = fc);
+        }
+      case CrowdStyle.pool:
+        // Havuz başı: havlu sallayan, şapkalı yazlık seyirci
+        final k = rr.nextInt(8);
+        if (k == 0) {
+          final sw = sin(time * 5 + phase) * scale * 0.35;
+          final hand = p + Offset(bw * 0.5, -bh * 0.9);
+          final col = [c0, c1, const Color(0xFFF7E37A), const Color(0xFF7FD4F0)][rr.nextInt(4)];
+          canvas.drawLine(p + Offset(bw * 0.4, 0), hand, Paint()..color = skin..strokeWidth = max(1.0, scale * 0.12));
+          canvas.drawRect(Rect.fromLTWH(hand.dx + sw - scale * 0.1, hand.dy - scale * 0.5, scale * 0.6, scale * 0.45), Paint()..color = col);
+        } else if (k == 1) {
+          canvas.drawArc(Rect.fromCenter(center: p - Offset(0, bh * 0.3), width: scale * 0.5, height: scale * 0.4), pi, pi, true, Paint()..color = c0);
         }
       case CrowdStyle.dots:
         break;

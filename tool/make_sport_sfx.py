@@ -136,3 +136,12 @@ write("step", x, 0.5)
 t = t_(0.3)
 x = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) * a for f, d, a in [(330, 18, 1), (870, 25, 0.5)]) + band(rng.standard_normal(len(t)), 500, 4000) * np.exp(-t * 40) * 0.6
 write("hurdle", x, 0.7)
+
+# Yüzme: atlayış (büyük şıpırtı), kulaç (su tokadı)
+t = t_(0.7)
+x = band(rng.standard_normal(len(t)), 300, 7000) * np.interp(t, [0, 0.02, 0.15, 0.7], [0, 1, 0.5, 0])
+x += band(rng.standard_normal(len(t)), 80, 400) * np.exp(-t * 12) * 0.6
+write("splash", x, 0.8)
+t = t_(0.22)
+x = band(rng.standard_normal(len(t)), 600, 6000) * np.interp(t, [0, 0.01, 0.06, 0.22], [0, 1, 0.4, 0])
+write("stroke", x, 0.45)
