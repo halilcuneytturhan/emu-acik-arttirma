@@ -114,15 +114,28 @@ class Store extends ChangeNotifier {
     }
     busy = true;
     message = null;
+    _restoredAny = false;
     notifyListeners();
     try {
       await iap.restorePurchases();
+      // Geri yüklenen alımlar akıştan biraz sonra gelir; hiç gelmezse söyle.
+      await Future<void>.delayed(const Duration(seconds: 4));
+      // (Ekranlar mesajı gösterip sıfırladığı için message'a değil bayrağa bakılır.)
+      if (!_restoredAny) {
+        message = Wallet.instance.pro
+            ? 'Pro üyeliğin zaten aktif.'
+            : 'Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.';
+      } else if (!Wallet.instance.pro) {
+        message = 'Etkin bir abonelik bulunamadı; süresi dolmuş olabilir.';
+      }
     } catch (_) {
       message = 'Geri yükleme başarısız oldu.';
     }
     busy = false;
     notifyListeners();
   }
+
+  bool _restoredAny = false;
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
@@ -131,6 +144,7 @@ class Store extends ChangeNotifier {
           busy = true;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
+          if (p.status == PurchaseStatus.restored) _restoredAny = true;
           final ok = await _deliver(p);
           busy = false;
           message = !ok

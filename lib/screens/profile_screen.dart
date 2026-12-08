@@ -16,11 +16,6 @@ import 'stats_screen.dart';
 
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
-/// Pro üyelik ve reklam gerçek mağaza/reklam altyapısı bağlanana kadar
-/// açılmaz; kullanıcıya bunu açıkça söyleriz.
-void _comingSoon(BuildContext context, String what) =>
-    _snack(context, '$what yakında: mağaza ödemeleri henüz bağlanmadı.');
-
 /// Jeton bittiğinde ya da üstteki jetona basınca açılan pencere.
 Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
       context: context,
@@ -52,14 +47,6 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                   subtitle: 'Elmasın: ${w.gems}',
                   action: 'Al',
                   onTap: w.gems >= Wallet.gemsPerToken ? () => w.buyTokenWithGems() : null,
-                ),
-                _SheetRow(
-                  icon: Icons.ondemand_video_rounded,
-                  iconColor: Colors.white,
-                  title: 'Reklam izle → 1 jeton',
-                  subtitle: 'Kısa bir reklam',
-                  action: 'İzle',
-                  onTap: () => _comingSoon(ctx, 'Reklamlar'),
                 ),
                 _SheetRow(
                   icon: Icons.workspace_premium_rounded,
@@ -708,7 +695,7 @@ class _PackTile extends StatelessWidget {
         ? const _Pill(text: 'Senin', icon: 'ok')
         : pack.pro
             ? const _Pill(text: 'Pro', icon: 'crown', gold: true)
-            : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? pack.tl ?? '${pack.price}', gold: true);
+            : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? '${pack.price} elmas', gold: true);
     return GestureDetector(
       onTap: () => _showPack(context, pack),
       child: Container(
@@ -830,9 +817,10 @@ Future<void> _showPack(BuildContext context, CharacterPack pack) => showModalBot
                 else if (pack.pro)
                   _BigBuy(label: 'Pro ile aç', gold: true, onTap: () => showPro(ctx))
                 else ...[
-                  if (pack.tl != null)
+                  // Para ile satış yalnızca ürün mağazada tanımlı ve yüklendiyse görünür.
+                  if (Store.instance.price(Store.idForPack(pack) ?? '') != null)
                     _BigBuy(
-                      label: '${Store.instance.price(Store.idForPack(pack) ?? '') ?? pack.tl} ile satın al',
+                      label: '${Store.instance.price(Store.idForPack(pack) ?? '')} ile satın al',
                       gold: true,
                       onTap: () async {
                         final id = Store.idForPack(pack);

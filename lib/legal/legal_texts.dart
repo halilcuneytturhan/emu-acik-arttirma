@@ -4,11 +4,11 @@
 import 'legal_document.dart';
 
 /// Metin sürümü. Metin değişince artar; kullanıcıdan yeniden onay istenir.
-const legalTextsVersion = '1.0';
+const legalTextsVersion = '1.1';
 
 const LegalDocument privacyPolicy = LegalDocument(
   title: 'Emu Açık Artırma Gizlilik Politikası ve KVKK Aydınlatma Metni',
-  version: 'Sürüm 1.0 · Yürürlük tarihi: 6 Aralık 2026',
+  version: 'Sürüm 1.1 · Yürürlük tarihi: 8 Aralık 2026',
   sections: [
     (
       'Giriş',
@@ -23,12 +23,20 @@ const LegalDocument privacyPolicy = LegalDocument(
       'Yalnızca "Online" modu kullandığında aşağıdaki bilgiler sunucumuza ulaşır:\n\n• Anonim kullanıcı kimliği: Online modu ilk açtığında cihazına ad veya e-posta içermeyen rastgele bir kimlik atanır. Bu kimlik odaya katılmanı ve maçta sıranın sende olduğunu doğrulamak için kullanılır.\n\n• Takma ad: Odadaki diğer oyuncuların seni tanıması için yazdığın takma ad. Takma adında gerçek adını, iletişim bilgini veya başka kişisel bilgi kullanmaman önerilir. Küfür ve hakaret içeren takma adlar kabul edilmez.\n\n• Oyun hareketleri: Oda kodu, seçilen kategori, verdiğin teklifler, pas geçmeler ve maç sonucu.\n\n• Şikâyetler: Bir oyuncuyu şikâyet ettiğinde şikâyet sebebi, oda kodu, senin ve şikâyet edilen oyuncunun anonim kimliği ile şikâyet edilen takma adın o anki hâli kaydedilir. Bir oyuncuyu engellediğinde bu bilgi yalnızca cihazında tutulur; sunucuya gönderilmez.\n\n• Teknik bilgiler: Sunucuya yapılan her istekte IP adresin hizmet sağlayıcının sunucusuna ulaşır ve kısa süreli erişim kayıtlarında tutulabilir.\n\nHukuki sebep: Online oyun hizmetinin sunulması için sözleşmenin kurulması ve ifasıyla doğrudan ilgili ve gerekli olması (KVKK m. 5/2-c); teknik kayıtlar için sistem güvenliğine yönelik meşru menfaat (KVKK m. 5/2-f).',
     ),
     (
+      'EMU Pro aboneliği',
+      'EMU Pro aboneliği satın aldığında ödeme tamamen Apple (App Store) veya Google (Google Play) tarafından alınır; kart veya ödeme bilgilerini hiçbir zaman görmeyiz ve saklamayız.\n\n• Aboneliğinin geçerli olduğunu doğrulamak için mağazanın verdiği işlem numarası (iOS) veya satın alma anahtarı (Android) sunucumuza gönderilir. Sunucumuz bu numarayla mağazaya aboneliğin durumunu sorar.\n\n• Sunucuda yalnızca şu bilgiler tutulur: platform, işlem numarası/satın alma anahtarı, abonelik ürünü, bitiş tarihi, aboneliğin etkin olup olmadığı ve anonim kullanıcı kimliğin.\n\n• Bu bilgiler aboneliğin sona ermesinden en geç 1 yıl sonra silinir. "Online verilerimi sil" seçeneği anonim kimliğini siler; abonelik kaydı kimliksiz kalır ve abonelik sürdüğü sürece "Geri yükle" ile yeniden bağlanabilir.\n\nHukuki sebep: Satın aldığın hizmetin sunulması için sözleşmenin ifası (KVKK m. 5/2-c).',
+    ),
+    (
+      'Maç puanlaması ve yapay zekâ',
+      'Maç sonunda kadroların puanlanması için yalnızca seçilen kategori ile kadrolardaki öğelerin adları ve açıklamaları yapay zekâ hizmet sağlayıcılarına (Google Gemini, yedek olarak Groq) gönderilir. Takma adın, anonim kimliğin veya başka bir kişisel bilgin bu hizmetlere gönderilmez. Hizmete ulaşılamazsa puanlar önceden ilan edilen kurallarla hesaplanır.',
+    ),
+    (
       'Kullanma amaçlarımız',
-      '• Online odaları kurmak, oyuncuları eşleştirmek ve maçı herkes için aynı kurallarla yürütmek,\n\n• Hile ve kötüye kullanımı önlemek, hizmetin güvenliğini sağlamak,\n\n• Yasal yükümlülükleri yerine getirmek (KVKK m. 5/2-ç).\n\nUygulamada reklam, profilleme, pazarlama analizi veya kullanıcı izleme (tracking) aracı yoktur. Bilgilerini satmayız ve pazarlama amacıyla kullanmayız.',
+      '• Online odaları kurmak, oyuncuları eşleştirmek ve maçı herkes için aynı kurallarla yürütmek,\n\n• EMU Pro aboneliğini doğrulamak ve sana tanımlamak,\n\n• Hile ve kötüye kullanımı önlemek, hizmetin güvenliğini sağlamak,\n\n• Yasal yükümlülükleri yerine getirmek (KVKK m. 5/2-ç).\n\nUygulamada reklam, profilleme, pazarlama analizi veya kullanıcı izleme (tracking) aracı yoktur. Bilgilerini satmayız ve pazarlama amacıyla kullanmayız.',
     ),
     (
       'Hizmet sağlayıcılar ve yurt dışına aktarım',
-      '• Supabase (veri işleyen): Online oda, maç ve anonim kullanıcı kimliği bilgilerini veri sorumlusunun talimatıyla barındırır. Sunucular Türkiye dışındadır.\n\n• GitHub Pages (altyapı sağlayıcısı): Bu metnin yayınlandığı web sayfasıdır; sayfayı ziyaret ettiğinde IP adresin GitHub sunucularına ulaşır.\n\nSunucuların Türkiye dışında bulunması nedeniyle online modda işlenen sınırlı veriler (anonim kimlik, takma ad, oyun hareketleri, IP adresi) KVKK\'nın 9. maddesine uygun olarak yurt dışına aktarılır. Çevrimdışı modlardaki bilgiler hiçbir yere aktarılmaz.\n\nYetkili bir kamu kurumu veya adli merci mevzuata uygun olarak talep ettiğinde ilgili bilgileri yalnızca talep edilen kapsamla sınırlı olarak paylaşabiliriz.',
+      '• Supabase (veri işleyen): Online oda, maç, abonelik doğrulama ve anonim kullanıcı kimliği bilgilerini veri sorumlusunun talimatıyla barındırır. Sunucular Türkiye dışındadır.\n\n• Apple ve Google: Abonelik ödemesini kendi koşullarıyla alır; aboneliğin durumu doğrulama için bu şirketlerin sunucularına sorulur.\n\n• Google (Gemini) ve Groq: Maç puanlaması için yalnızca kategori ve öğe adları gönderilir; kişisel veri gönderilmez.\n\n• GitHub Pages (altyapı sağlayıcısı): Bu metnin yayınlandığı web sayfasıdır; sayfayı ziyaret ettiğinde IP adresin GitHub sunucularına ulaşır.\n\nSunucuların Türkiye dışında bulunması nedeniyle online modda işlenen sınırlı veriler (anonim kimlik, takma ad, oyun hareketleri, abonelik doğrulama bilgileri, IP adresi) KVKK\'nın 9. maddesine uygun olarak yurt dışına aktarılır. Çevrimdışı modlardaki bilgiler hiçbir yere aktarılmaz.\n\nYetkili bir kamu kurumu veya adli merci mevzuata uygun olarak talep ettiğinde ilgili bilgileri yalnızca talep edilen kapsamla sınırlı olarak paylaşabiliriz.',
     ),
     (
       'Saklama ve silme',
@@ -40,7 +48,7 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     (
       'Çocuklar',
-      'Uygulama genel kitleye yönelik bir kelime ve strateji oyunudur; gerçek para, kumar veya satın alma içermez. 13 yaşından küçük çocukların online modu ebeveyn gözetiminde kullanmasını öneririz. 13 yaşından küçük bir çocuğa ait online verinin işlendiğini fark eden ebeveynler aşağıdaki adresten silinmesini isteyebilir.',
+      'Uygulama genel kitleye yönelik bir kelime ve strateji oyunudur; kumar veya bahis içermez. İsteğe bağlı EMU Pro aboneliği dışında satın alma yoktur; satın almalar mağazanın ebeveyn denetimlerine (ör. Satın Almak İçin Sor) tabidir. 13 yaşından küçük çocukların online modu ebeveyn gözetiminde kullanmasını öneririz. 13 yaşından küçük bir çocuğa ait online verinin işlendiğini fark eden ebeveynler aşağıdaki adresten silinmesini isteyebilir.',
     ),
     (
       'Haklarınız',
@@ -59,7 +67,7 @@ const LegalDocument privacyPolicy = LegalDocument(
 
 const LegalDocument termsOfUse = LegalDocument(
   title: 'Emu Açık Artırma Kullanım Koşulları',
-  version: 'Sürüm 1.0 · Yürürlük tarihi: 6 Aralık 2026',
+  version: 'Sürüm 1.1 · Yürürlük tarihi: 8 Aralık 2026',
   sections: [
     (
       'Giriş',
@@ -78,8 +86,8 @@ const LegalDocument termsOfUse = LegalDocument(
       'Online modu kullanırken aşağıdakileri yapmamayı kabul edersin:\n\n• Küfür, hakaret, nefret söylemi, cinsel içerik veya başkasının kimliğine bürünme içeren takma ad kullanmak,\n\n• Takma adında kendinin veya başkalarının iletişim bilgisini paylaşmak,\n\n• Hile yapmak, Uygulamanın kodunu çözmeye, güvenlik önlemlerini aşmaya veya sunuculara yetkisiz erişmeye çalışmak, otomatik araçlarla oyun oynamak.\n\nOdalar yalnızca oda kodunu bilenlere açıktır; kodu yalnızca tanıdığın kişilerle paylaşmanı öneririz. Uygunsuz bir takma ad veya davranışı odada ve maç ekranında oyuncunun yanındaki bayrak simgesiyle şikâyet edebilir, oyuncuyu engelleyebilir ya da aşağıdaki adrese bildirebilirsin. Oda sahibi oyuncuları lobiden çıkarabilir. Şikâyetler 24 saat içinde incelenir; kurallara aykırı kullanımlarda online moda erişimi engelleyebiliriz.',
     ),
     (
-      'Ücretler',
-      'Uygulama ücretsizdir; kullanımı için senden hiçbir ücret alınmaz.',
+      'Ücretler ve EMU Pro aboneliği',
+      'Uygulamayı indirmek ve oynamak ücretsizdir. İsteğe bağlı olarak EMU Pro aboneliği satın alınabilir.\n\n• EMU Pro; haftalık, aylık ve yıllık seçenekleri olan, otomatik yenilenen bir aboneliktir. Fiyatlar satın alma ekranında, ülkendeki para birimiyle ve vergiler dahil gösterilir.\n\n• Ödeme, satın almayı onayladığında Apple Kimliğinden (App Store) veya Google hesabından (Google Play) alınır.\n\n• Abonelik, dönem bitiminden en az 24 saat önce iptal edilmediği sürece aynı süre ve fiyatla otomatik olarak yenilenir; yenileme ücreti dönem bitiminden önceki 24 saat içinde alınır.\n\n• Aboneliğini cihazının mağaza ayarlarından (iOS: Ayarlar > [adın] > Abonelikler; Android: Google Play > Ödemeler ve abonelikler) dilediğin zaman yönetebilir ve iptal edebilirsin. İptal, içinde bulunulan dönemin sonunda geçerli olur.\n\n• İade talepleri mağazanın kurallarına göre Apple veya Google tarafından değerlendirilir.\n\n• Uygulamayı silmek aboneliği iptal etmez. Yeni bir cihazda veya yeniden kurulumda "Geri yükle" ile aboneliğini geri getirebilirsin.\n\n• Pro avantajları (sınırsız maç hakkı, günde iki çark, efsane karakter seti, kendi para adını belirleme) abonelik süresince geçerlidir ve abonelik bitince sona erer.\n\nEMU jetonları, elmaslar ve çark ödülleri oyun içi sanal öğelerdir; gerçek para ile satın alınamaz, paraya veya ödüle dönüştürülemez.',
     ),
     (
       'Fikri mülkiyet',

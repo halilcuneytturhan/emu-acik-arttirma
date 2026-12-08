@@ -118,7 +118,6 @@ class _ProScreenState extends State<ProScreen> {
                 const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
                 const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
                 const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
-                const _Perk('block', 'Reklamsız', 'Hiç kesinti olmadan oyna'),
                 const SizedBox(height: 18),
                 if (pro)
                   const _ActiveBadge()
@@ -152,7 +151,7 @@ class _ProScreenState extends State<ProScreen> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 30),
                 child: Text(
-                  'İstediğin zaman iptal et. Abonelik, iptal edilmezse dönem sonunda otomatik yenilenir.',
+                  'Ödeme, satın alma onaylandığında Apple Kimliğinden / Google hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik yenilenir. Aboneliğini mağaza hesabının Abonelikler bölümünden yönetebilir ve iptal edebilirsin.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Color(0x80FFFFFF), fontSize: 11.5),
                 ),
