@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../widgets/sprites.dart';
 
 import '../app/config.dart';
@@ -14,8 +15,7 @@ abstract final class Blocklist {
 
   static bool isBlocked(String? user) => user != null && _ids.contains(user);
 
-  static Future<void> block(String user) =>
-      AppSettings.instance.prefs.setStringList(_key, (_ids..add(user)).toList());
+  static Future<void> block(String user) => AppSettings.instance.prefs.setStringList(_key, (_ids..add(user)).toList());
 
   static Future<void> unblock(String user) =>
       AppSettings.instance.prefs.setStringList(_key, (_ids..remove(user)).toList());
@@ -24,11 +24,7 @@ abstract final class Blocklist {
   static String display(String? user, String nickname) => isBlocked(user) ? hiddenName : nickname;
 }
 
-const _reasons = {
-  'nickname': 'Uygunsuz takma ad',
-  'cheating': 'Hile veya oyunu bozma',
-  'other': 'Başka bir sebep',
-};
+const _reasons = {'nickname': 'Uygunsuz takma ad', 'cheating': 'Hile veya oyunu bozma', 'other': 'Başka bir sebep'};
 
 /// Bir oyuncu için şikâyet / engelle / (oda sahibine) odadan çıkar menüsü.
 /// [onChanged] engelleme ya da çıkarma sonrası ekranı yenilemek içindir.
@@ -45,35 +41,42 @@ Future<void> showPlayerActions(
     context: context,
     backgroundColor: EmuColors.page,
     builder: (ctx) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
-          child: Text(Blocklist.display(user, nickname),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-        ),
-        ListTile(
-          leading: const PixelIcon(Icons.flag_outlined, color: Color(0xFFFF8A8A)),
-          title: const Text('Şikâyet et'),
-          subtitle: const Text('Uygunsuz takma ad veya davranışı bildir'),
-          onTap: () => Navigator.pop(ctx, 'report'),
-        ),
-        ListTile(
-          leading: PixelIcon(blocked ? Icons.lock_open_rounded : Icons.block_rounded, color: EmuColors.gold),
-          title: Text(blocked ? 'Engeli kaldır' : 'Engelle'),
-          subtitle: Text(blocked
-              ? 'Takma adı yeniden görünür'
-              : 'Takma adı bu telefonda "${Blocklist.hiddenName}" olarak gizlenir'),
-          onTap: () => Navigator.pop(ctx, blocked ? 'unblock' : 'block'),
-        ),
-        if (canKick)
-          ListTile(
-            leading: const PixelIcon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
-            title: const Text('Odadan çıkar'),
-            subtitle: const Text('Bu odaya tekrar katılamaz'),
-            onTap: () => Navigator.pop(ctx, 'kick'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+            child: Text(
+              Blocklist.display(user, nickname),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
           ),
-        const SizedBox(height: 8),
-      ]),
+          ListTile(
+            leading: const PixelIcon(Icons.flag_outlined, color: Color(0xFFFF8A8A)),
+            title: const Text('Şikâyet et'),
+            subtitle: const Text('Uygunsuz takma ad veya davranışı bildir'),
+            onTap: () => Navigator.pop(ctx, 'report'),
+          ),
+          ListTile(
+            leading: PixelIcon(blocked ? Icons.lock_open_rounded : Icons.block_rounded, color: EmuColors.gold),
+            title: Text(blocked ? 'Engeli kaldır' : 'Engelle'),
+            subtitle: Text(
+              blocked
+                  ? 'Takma adı yeniden görünür'
+                  : 'Takma adı bu telefonda "${Blocklist.hiddenName}" olarak gizlenir',
+            ),
+            onTap: () => Navigator.pop(ctx, blocked ? 'unblock' : 'block'),
+          ),
+          if (canKick)
+            ListTile(
+              leading: const PixelIcon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
+              title: const Text('Odadan çıkar'),
+              subtitle: const Text('Bu odaya tekrar katılamaz'),
+              onTap: () => Navigator.pop(ctx, 'kick'),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
     ),
   );
   if (action == null || !context.mounted) return;

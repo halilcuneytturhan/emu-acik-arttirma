@@ -4,15 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 MatchRecord rec(String cat, String me) => MatchRecord(
-      at: DateTime(2026, 12, 7),
-      categoryId: cat,
-      categoryTitle: cat.toUpperCase(),
-      kind: 'bots',
-      players: 3,
-      winners: const ['Sen'],
-      myResult: me,
-      myScore: 7.5,
-    );
+  at: DateTime(2026, 12, 7),
+  categoryId: cat,
+  categoryTitle: cat.toUpperCase(),
+  kind: 'bots',
+  players: 3,
+  winners: const ['Sen'],
+  myResult: me,
+  myScore: 7.5,
+);
 
 void main() {
   setUp(() async {

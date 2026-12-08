@@ -16,8 +16,7 @@ abstract final class InviteLinks {
 
   static String webLinkFor(String code) => '$_web?kod=$code';
 
-  static String shareText(String code) =>
-      'Emu Açık Artırma\'da odama gel! Oda kodu: $code\n${webLinkFor(code)}';
+  static String shareText(String code) => 'Emu Açık Artırma\'da odama gel! Oda kodu: $code\n${webLinkFor(code)}';
 
   /// Oda kodları 5 karakter: büyük harf ve rakam (0, O, 1, I hariç).
   static final _codeRe = RegExp(r'^[A-HJ-NP-Z2-9]{5}$');

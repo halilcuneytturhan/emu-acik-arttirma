@@ -24,7 +24,17 @@ import 'tournament_screen.dart' show trUpper;
 /// Oyuncuların gücü seçimlerinden gelir: hız (hücum + form), şut (hücum +
 /// kalite), top kapma (savunma), kalecide kurtarış (savunma + kalite).
 class MatchTeam {
-  const MatchTeam({required this.name, required this.color, required this.items, required this.formation, this.kit});
+  const MatchTeam({
+    required this.name,
+    required this.color,
+    required this.items,
+    required this.formation,
+    this.kit,
+    this.arena = false,
+  });
+
+  /// Futbol dışı (arena düellosu) takımı: kurada forma yerine kart görseli.
+  final bool arena;
 
   /// Kişiye özel forma (Pro); yoksa takım renginde düz forma.
   final Kit? kit;

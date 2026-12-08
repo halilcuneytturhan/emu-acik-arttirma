@@ -23,11 +23,11 @@ void main() {
   });
 
   LocalSession humans(int n) => LocalSession.start(
-        catalog: catalog,
-        category: catalog.categories.first,
-        players: [for (var i = 0; i < n; i++) LocalPlayer(name: 'Oyuncu ${i + 1}')],
-        mystery: false,
-      );
+    catalog: catalog,
+    category: catalog.categories.first,
+    players: [for (var i = 0; i < n; i++) LocalPlayer(name: 'Oyuncu ${i + 1}')],
+    mystery: false,
+  );
 
   /// Aynı telefonda sıradaki oyuncu cihazı alır.
   void handoff(LocalSession s) {
@@ -159,13 +159,19 @@ void main() {
 
   for (final n in [2, 3, 4]) {
     for (final size in const [Size(320, 568), Size(390, 844), Size(430, 932)]) {
-      testWidgets('Oyun ekranı $n oyuncu ${size.width.toInt()}x${size.height.toInt()}: taşma yok, artı ile teklif',
-          (t) async {
+      testWidgets('Oyun ekranı $n oyuncu ${size.width.toInt()}x${size.height.toInt()}: taşma yok, artı ile teklif', (
+        t,
+      ) async {
         t.view.physicalSize = size;
         t.view.devicePixelRatio = 1;
         addTearDown(t.view.reset);
         final s = humans(n);
-        await t.pumpWidget(MaterialApp(theme: buildTheme(), home: AuctionScreen(session: s, isLocal: true)));
+        await t.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(),
+            home: AuctionScreen(session: s, isLocal: true),
+          ),
+        );
         await t.pump(const Duration(milliseconds: 300));
         expect(t.takeException(), isNull);
         expect(find.byType(PlayerRegion), findsNWidgets(n));

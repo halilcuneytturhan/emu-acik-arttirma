@@ -24,8 +24,11 @@ class CreditsScreen extends StatelessWidget {
           ? Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Bu sürümde lisanslı fotoğraf bulunmuyor; kapaklar metin tabanlıdır.',
-                    textAlign: TextAlign.center, style: TextStyle(color: EmuColors.grey)),
+                child: Text(
+                  'Bu sürümde lisanslı fotoğraf bulunmuyor; kapaklar metin tabanlıdır.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: EmuColors.grey),
+                ),
               ),
             )
           : ListView.separated(
@@ -34,12 +37,15 @@ class CreditsScreen extends StatelessWidget {
               separatorBuilder: (_, _) => Divider(color: EmuColors.line),
               itemBuilder: (_, i) {
                 final (title, cr) = rows[i];
-                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  SelectableText(cr.attribution, style: TextStyle(color: EmuColors.grey, fontSize: 13)),
-                  SelectableText(cr.source, style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12)),
-                ]);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    SelectableText(cr.attribution, style: TextStyle(color: EmuColors.grey, fontSize: 13)),
+                    SelectableText(cr.source, style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12)),
+                  ],
+                );
               },
             ),
     );

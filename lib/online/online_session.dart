@@ -109,8 +109,11 @@ class OnlineSession extends AuctionSession {
       final item = catalog.item(last['item'] as String);
       if (item != null) {
         _lastSold = SoldEvent(
-            item: item, winner: last['winner'] as int, price: last['price'] as int,
-            serial: _seenSales + 1);
+          item: item,
+          winner: last['winner'] as int,
+          price: last['price'] as int,
+          serial: _seenSales + 1,
+        );
       }
     }
     _seenSales = sales.length;
@@ -162,10 +165,7 @@ class OnlineSession extends AuctionSession {
   /// Maçın parası: en yüksek rütbeli oyuncunun (eşitlikte Pro, sonra koltuk).
   /// Engellenen oyuncunun seçimi gösterilmez.
   void _applyCosmetics() {
-    final list = [
-      for (final c in (_st['cosmetics'] as List? ?? const []))
-        Map<String, dynamic>.from(c as Map),
-    ];
+    final list = [for (final c in (_st['cosmetics'] as List? ?? const [])) Map<String, dynamic>.from(c as Map)];
     final users = {for (final p in _players) p['seat'] as int: p};
     list.removeWhere((c) => Blocklist.isBlocked(users[c['seat']]?['user'] as String?));
     if (list.isEmpty) return Currency.instance.setMatch(null, null);
@@ -189,13 +189,9 @@ class OnlineSession extends AuctionSession {
 
   /// Son tepkiler: koltuk, emoji ve sunucu zamanı.
   List<({int id, int seat, String emoji})> get reactions => [
-        for (final r in ((_s?['reactions'] as List?) ?? const []))
-          (
-            id: (r as Map)['id'] as int,
-            seat: r['seat'] as int,
-            emoji: r['emoji'] as String,
-          ),
-      ];
+    for (final r in ((_s?['reactions'] as List?) ?? const []))
+      (id: (r as Map)['id'] as int, seat: r['seat'] as int, emoji: r['emoji'] as String),
+  ];
 
   Future<void> react(String emoji) async {
     try {
@@ -223,13 +219,14 @@ class OnlineSession extends AuctionSession {
   bool get mystery => _st['mode'] == 'mystery';
   @override
   List<Seat> get seats => [
-        for (final p in _players)
-          Seat(
-              name: Blocklist.display(p['user'] as String?, p['nickname'] as String),
-              color: p['seat'] as int,
-              isBot: p['bot'] == true,
-              isMe: p['seat'] == mySeat),
-      ];
+    for (final p in _players)
+      Seat(
+        name: Blocklist.display(p['user'] as String?, p['nickname'] as String),
+        color: p['seat'] as int,
+        isBot: p['bot'] == true,
+        isMe: p['seat'] == mySeat,
+      ),
+  ];
 
   /// Şikâyet/engelleme menüsü için odanın kimliği ve diğer oyuncular.
   String? get roomId => _s == null ? null : _st['roomId'] as String?;
@@ -237,7 +234,8 @@ class OnlineSession extends AuctionSession {
       ? const []
       : [
           for (final p in _players)
-            if (p['user'] != null && p['user'] != _b.userId) (user: p['user'] as String, nickname: p['nickname'] as String),
+            if (p['user'] != null && p['user'] != _b.userId)
+              (user: p['user'] as String, nickname: p['nickname'] as String),
         ];
   @override
   Set<int> get leftSeats => ((_s?['left'] as List?) ?? const []).cast<int>().toSet();
@@ -314,10 +312,8 @@ class OnlineSession extends AuctionSession {
   @override
   int budget(int seat) => _players[seat]['budget'] as int;
   @override
-  List<Item> picks(int seat) => (_players[seat]['picks'] as List)
-      .map((id) => catalog.item(id as String))
-      .whereType<Item>()
-      .toList();
+  List<Item> picks(int seat) =>
+      (_players[seat]['picks'] as List).map((id) => catalog.item(id as String)).whereType<Item>().toList();
   @override
   List<int> pickPrices(int seat) => ((_players[seat]['prices'] as List?) ?? const []).cast<int>();
   @override
@@ -439,8 +435,12 @@ class OnlineSession extends AuctionSession {
     // Maç bitince herkes sunucudaki dizilişlerle aynı sonucu hesaplar.
     _myLineup = null;
     _myFormation = null;
-    _verdict = const LocalEvaluator()
-        .evaluate(category, [for (var i = 0; i < seats.length; i++) picks(i)], lineups: allLineups, formations: allFormations);
+    _verdict = const LocalEvaluator().evaluate(
+      category,
+      [for (var i = 0; i < seats.length; i++) picks(i)],
+      lineups: allLineups,
+      formations: allFormations,
+    );
     _judgeState = JudgeState.done;
     notifyListeners();
   }

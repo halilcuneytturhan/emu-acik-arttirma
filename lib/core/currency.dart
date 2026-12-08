@@ -19,10 +19,10 @@ class CurrencyStyle {
   final bool note;
 
   Map<String, dynamic> toJson() => {
-        'kind': kind.name,
-        'note': note,
-        if (kind == CurrencyKind.custom) ...{'name': name, 'symbol': symbol, 'color': color},
-      };
+    'kind': kind.name,
+    'note': note,
+    if (kind == CurrencyKind.custom) ...{'name': name, 'symbol': symbol, 'color': color},
+  };
 
   static CurrencyStyle? fromJson(Object? j) {
     if (j is! Map) return null;
@@ -72,16 +72,18 @@ class Currency extends ChangeNotifier {
     notifyListeners();
   }
 
-  CurrencyStyle get own => CurrencyStyle(ownKind,
-      name: customName,
-      symbol: customSymbol,
-      color: customColor,
-      note: switch (ownKind) {
-        CurrencyKind.usd || CurrencyKind.eur => true,
-        CurrencyKind.tl => tlNote,
-        CurrencyKind.custom => customNote,
-        CurrencyKind.emu => emuNote,
-      });
+  CurrencyStyle get own => CurrencyStyle(
+    ownKind,
+    name: customName,
+    symbol: customSymbol,
+    color: customColor,
+    note: switch (ownKind) {
+      CurrencyKind.usd || CurrencyKind.eur => true,
+      CurrencyKind.tl => tlNote,
+      CurrencyKind.custom => customNote,
+      CurrencyKind.emu => emuNote,
+    },
+  );
 
   CurrencyStyle get _s => preview ?? _match ?? own;
   CurrencyKind get kind => _s.kind;
@@ -130,12 +132,12 @@ class Currency extends ChangeNotifier {
 
   // ---- Para tasarımı ----
   Color get coinFace => Color(switch (kind) {
-        CurrencyKind.emu => _s.note ? 0xFFD8B860 : 0xFFE2B03A, // kağıt EMU: altın sarısı kâğıt
-        CurrencyKind.tl => _s.note ? 0xFFC98B6B : 0xFFD2A750, // kağıt TL: kızıl-kahve
-        CurrencyKind.usd => 0xFF86AE7E,
-        CurrencyKind.eur => 0xFF6F9BD8,
-        CurrencyKind.custom => _s.color,
-      });
+    CurrencyKind.emu => _s.note ? 0xFFD8B860 : 0xFFE2B03A, // kağıt EMU: altın sarısı kâğıt
+    CurrencyKind.tl => _s.note ? 0xFFC98B6B : 0xFFD2A750, // kağıt TL: kızıl-kahve
+    CurrencyKind.usd => 0xFF86AE7E,
+    CurrencyKind.eur => 0xFF6F9BD8,
+    CurrencyKind.custom => _s.color,
+  });
 
   /// İç disk çevresindeki halka (euro ve TL iki renkli).
   Color get coinRing => (kind == CurrencyKind.eur || kind == CurrencyKind.tl) ? const Color(0xFFC9CED6) : coinFace;
@@ -175,32 +177,32 @@ class Currency extends ChangeNotifier {
   }
 
   String get short => switch (kind) {
-        CurrencyKind.emu => 'EMU',
-        CurrencyKind.tl => '₺',
-        CurrencyKind.usd => '\$',
-        CurrencyKind.eur => '€',
-        CurrencyKind.custom => _s.symbol,
-      };
+    CurrencyKind.emu => 'EMU',
+    CurrencyKind.tl => '₺',
+    CurrencyKind.usd => '\$',
+    CurrencyKind.eur => '€',
+    CurrencyKind.custom => _s.symbol,
+  };
 
   String get name => switch (kind) {
-        CurrencyKind.emu => 'EMU',
-        CurrencyKind.tl => 'TL',
-        CurrencyKind.usd => 'dolar',
-        CurrencyKind.eur => 'euro',
-        CurrencyKind.custom => _s.name,
-      };
+    CurrencyKind.emu => 'EMU',
+    CurrencyKind.tl => 'TL',
+    CurrencyKind.usd => 'dolar',
+    CurrencyKind.eur => 'euro',
+    CurrencyKind.custom => _s.name,
+  };
 
   /// "20 EMU", "20 ₺", "$20", "€20".
   String amount(int n) => switch (kind) {
-        CurrencyKind.usd || CurrencyKind.eur => '$short$n',
-        _ => '$n $short',
-      };
+    CurrencyKind.usd || CurrencyKind.eur => '$short$n',
+    _ => '$n $short',
+  };
 
   static String label(CurrencyKind k) => switch (k) {
-        CurrencyKind.emu => 'EMU',
-        CurrencyKind.tl => 'TL',
-        CurrencyKind.usd => 'Dolar',
-        CurrencyKind.eur => 'Euro',
-        CurrencyKind.custom => 'Özel',
-      };
+    CurrencyKind.emu => 'EMU',
+    CurrencyKind.tl => 'TL',
+    CurrencyKind.usd => 'Dolar',
+    CurrencyKind.eur => 'Euro',
+    CurrencyKind.custom => 'Özel',
+  };
 }

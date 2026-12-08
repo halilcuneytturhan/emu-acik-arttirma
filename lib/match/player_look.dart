@@ -47,14 +47,38 @@ class PlayerLook {
     // Bilinmeyen oyuncu: isimden türeyen ama her seferinde aynı görünüm.
     final h = key.hashCode.abs();
     const hairs = [Hair.short, Hair.buzz, Hair.slick, Hair.curly, Hair.short];
-    return PlayerLook(2 + h % 2, hairs[h % hairs.length], (h >> 3).isEven ? 'black' : 'brown',
-        Beard.values[(h >> 5) % 3]);
+    return PlayerLook(
+      2 + h % 2,
+      hairs[h % hairs.length],
+      (h >> 3).isEven ? 'black' : 'brown',
+      Beard.values[(h >> 5) % 3],
+    );
   }
 
   static String _norm(String s) {
     const map = {
-      'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'é': 'e', 'á': 'a', 'ã': 'a', 'í': 'i', 'ú': 'u',
-      'š': 's', 'ć': 'c', 'ä': 'a', 'ó': 'o', 'ñ': 'n', 'İ': 'i', 'Ş': 's', 'Ç': 'c', 'Ö': 'o', 'Ü': 'u', 'Ğ': 'g',
+      'ç': 'c',
+      'ğ': 'g',
+      'ı': 'i',
+      'ö': 'o',
+      'ş': 's',
+      'ü': 'u',
+      'é': 'e',
+      'á': 'a',
+      'ã': 'a',
+      'í': 'i',
+      'ú': 'u',
+      'š': 's',
+      'ć': 'c',
+      'ä': 'a',
+      'ó': 'o',
+      'ñ': 'n',
+      'İ': 'i',
+      'Ş': 's',
+      'Ç': 'c',
+      'Ö': 'o',
+      'Ü': 'u',
+      'Ğ': 'g',
     };
     final b = StringBuffer();
     for (final ch in s.toLowerCase().split('')) {
@@ -180,10 +204,10 @@ class PixelFace {
   static const n = 12;
 
   ui.Picture get picture => _pic ??= () {
-        final rec = ui.PictureRecorder();
-        _draw(Canvas(rec));
-        return rec.endRecording();
-      }();
+    final rec = ui.PictureRecorder();
+    _draw(Canvas(rec));
+    return rec.endRecording();
+  }();
 
   void _draw(Canvas c) {
     final px = <(int, int, Color)>[];

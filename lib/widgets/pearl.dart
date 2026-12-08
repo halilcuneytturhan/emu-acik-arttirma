@@ -110,12 +110,14 @@ class PearlPainter extends CustomPainter {
         Offset.zero,
         rr,
         Paint()
-          ..shader = RadialGradient(colors: [
-            pal.sheen.withValues(alpha: a),
-            pal.sheen.withValues(alpha: a * 0.45),
-            pal.sheen.withValues(alpha: 0),
-          ], stops: const [0, 0.45, 1])
-              .createShader(Rect.fromCircle(center: Offset.zero, radius: rr)),
+          ..shader = RadialGradient(
+            colors: [
+              pal.sheen.withValues(alpha: a),
+              pal.sheen.withValues(alpha: a * 0.45),
+              pal.sheen.withValues(alpha: 0),
+            ],
+            stops: const [0, 0.45, 1],
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: rr)),
       );
       canvas.restore();
     }
@@ -163,7 +165,11 @@ class PearlPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PearlPainter o) =>
-      o.pal != pal || o.radius != radius || o.border != border || o.borderWidth != borderWidth || o.shadowAlpha != shadowAlpha;
+      o.pal != pal ||
+      o.radius != radius ||
+      o.border != border ||
+      o.borderWidth != borderWidth ||
+      o.shadowAlpha != shadowAlpha;
 }
 
 class Pearl extends StatelessWidget {
@@ -192,17 +198,19 @@ class Pearl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        isComplex: true,
-        painter: PearlPainter(pal,
-            radius: radius,
-            sheenAt: sheenAt,
-            shadowAlpha: shadowAlpha,
-            shadowBlur: shadowBlur,
-            shadowY: shadowY,
-            border: border,
-            borderWidth: borderWidth),
-        child: Padding(padding: padding, child: child),
-      );
+    isComplex: true,
+    painter: PearlPainter(
+      pal,
+      radius: radius,
+      sheenAt: sheenAt,
+      shadowAlpha: shadowAlpha,
+      shadowBlur: shadowBlur,
+      shadowY: shadowY,
+      border: border,
+      borderWidth: borderWidth,
+    ),
+    child: Padding(padding: padding, child: child),
+  );
 }
 
 /// Sayfa zemini üzerine ince gren (EmuAstro PaperBackground yaklaşımı).
@@ -212,8 +220,10 @@ class GrainOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: RepaintBoundary(child: CustomPaint(painter: _GrainPainter(opacity), size: Size.infinite)),
-      );
+    child: RepaintBoundary(
+      child: CustomPaint(painter: _GrainPainter(opacity), size: Size.infinite),
+    ),
+  );
 }
 
 class _GrainPainter extends CustomPainter {

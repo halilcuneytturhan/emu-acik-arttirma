@@ -9,7 +9,17 @@ void main() {
   });
 
   test('Boş ve uygunsuz takma adlar reddedilir', () {
-    for (final n in ['', '   ', 'amk', 'Orospu', 'F*ck you'.replaceAll('*', 'u'), 'xFUCKx', 'p0rn0', 'Ş3REFSİZ', 'aq kral']) {
+    for (final n in [
+      '',
+      '   ',
+      'amk',
+      'Orospu',
+      'F*ck you'.replaceAll('*', 'u'),
+      'xFUCKx',
+      'p0rn0',
+      'Ş3REFSİZ',
+      'aq kral',
+    ]) {
       expect(nicknameProblem(n), isNotNull, reason: n);
     }
   });

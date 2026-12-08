@@ -41,14 +41,12 @@ class _CharacterAvatarState extends State<CharacterAvatar> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (_, _) => CustomPaint(
-            size: Size.square(widget.size),
-            painter: _CharPainter(widget.character, _c.value, widget.aura),
-          ),
-        ),
-      );
+    child: AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) =>
+          CustomPaint(size: Size.square(widget.size), painter: _CharPainter(widget.character, _c.value, widget.aura)),
+    ),
+  );
 }
 
 class _CharPainter extends CustomPainter {
@@ -91,14 +89,16 @@ class _CharPainter extends CustomPainter {
         rect.center,
         w * 0.5,
         Paint()
-          ..shader = RadialGradient(colors: [glow.withValues(alpha: 0.55), glow.withValues(alpha: 0)]).createShader(rect),
+          ..shader = RadialGradient(colors: [glow.withValues(alpha: 0.55), glow.withValues(alpha: 0)])
+              .createShader(rect),
       );
     }
 
     // Gölge
     canvas.drawOval(
-        Rect.fromCenter(center: Offset(w / 2, ground + w * 0.02), width: r * 1.7 * sx, height: w * 0.07),
-        _fill(const Color(0x47000000)));
+      Rect.fromCenter(center: Offset(w / 2, ground + w * 0.02), width: r * 1.7 * sx, height: w * 0.07),
+      _fill(const Color(0x47000000)),
+    );
 
     canvas.save();
     canvas.translate(w / 2, ground);
@@ -109,7 +109,11 @@ class _CharPainter extends CustomPainter {
 
     // Ayaklar
     for (final k in [-1.0, 1.0]) {
-      final f = Rect.fromCenter(center: Offset(w / 2 + k * r * 0.5, ground - r * 0.08), width: r * 0.62, height: r * 0.34);
+      final f = Rect.fromCenter(
+        center: Offset(w / 2 + k * r * 0.5, ground - r * 0.08),
+        width: r * 0.62,
+        height: r * 0.34,
+      );
       canvas.drawOval(f, _fill(Color.lerp(body, Colors.black, 0.12)!));
       canvas.drawOval(f, outline);
     }
@@ -132,7 +136,10 @@ class _CharPainter extends CustomPainter {
     // Karın
     canvas.save();
     canvas.clipPath(bodyPath);
-    canvas.drawOval(Rect.fromCenter(center: center + Offset(0, r * 0.55), width: r * 1.35, height: r * 1.05), _fill(belly));
+    canvas.drawOval(
+      Rect.fromCenter(center: center + Offset(0, r * 0.55), width: r * 1.35, height: r * 1.05),
+      _fill(belly),
+    );
     // Kenar ışığı (sağ alt) ve parlama (sol üst)
     canvas.drawOval(
       Rect.fromCenter(center: center + Offset(-r * 0.45, -r * 0.55), width: r * 0.55, height: r * 0.32),
@@ -194,11 +201,12 @@ class _CharPainter extends CustomPainter {
           ..close();
         canvas.drawPath(cape, _fill(const Color(0xFFC0283D)));
         canvas.drawPath(
-            cape,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = r * 0.1
-              ..color = const Color(0xFFFFD447));
+          cape,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.1
+            ..color = const Color(0xFFFFD447),
+        );
       case 'vak': // minik kanatlar
         for (final k in [-1.0, 1.0]) {
           final wing = Path()
@@ -300,18 +308,24 @@ class _CharPainter extends CustomPainter {
         // Ekran gözler
         final rect = Rect.fromCenter(center: e, width: r * 0.42, height: r * 0.36 * blink);
         canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(r * 0.08)), _fill(const Color(0xFF15202E)));
-        canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(r * 0.08), Radius.circular(r * 0.05)),
-            _fill(const Color(0xFF6CF0FF)));
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.deflate(r * 0.08), Radius.circular(r * 0.05)),
+          _fill(const Color(0xFF6CF0FF)),
+        );
         continue;
       }
       final eh = r * 0.42 * blink;
       final ew = r * 0.33;
       final eye = Rect.fromCenter(center: e, width: ew, height: eh);
       if (blink < 0.3) {
-        canvas.drawLine(e - Offset(ew / 2, 0), e + Offset(ew / 2, 0), Paint()
-          ..strokeWidth = w * 0.03
-          ..strokeCap = StrokeCap.round
-          ..color = const Color(0xFF1E1A24));
+        canvas.drawLine(
+          e - Offset(ew / 2, 0),
+          e + Offset(ew / 2, 0),
+          Paint()
+            ..strokeWidth = w * 0.03
+            ..strokeCap = StrokeCap.round
+            ..color = const Color(0xFF1E1A24),
+        );
         continue;
       }
       canvas.drawOval(eye, _fill(night ? const Color(0xFFFFE27A) : const Color(0xFF1E1A24)));
@@ -331,7 +345,10 @@ class _CharPainter extends CustomPainter {
     if (c.id == 'zibo') {
       // Üçüncü göz
       final e = Offset(c0.dx, c0.dy - r * 0.62);
-      canvas.drawOval(Rect.fromCenter(center: e, width: r * 0.26, height: r * 0.3 * blink), _fill(const Color(0xFF1E1A24)));
+      canvas.drawOval(
+        Rect.fromCenter(center: e, width: r * 0.26, height: r * 0.3 * blink),
+        _fill(const Color(0xFF1E1A24)),
+      );
       canvas.drawCircle(e + Offset(-r * 0.04, -r * 0.05), r * 0.05, _fill(Colors.white));
     }
     // Yanaklar
@@ -382,7 +399,11 @@ class _CharPainter extends CustomPainter {
         ..color = const Color(0x881E1A24);
       for (final k in [-1.0, 1.0]) {
         for (final dy in [-0.04, 0.06]) {
-          canvas.drawLine(Offset(c0.dx + k * r * 0.62, my + r * dy), Offset(c0.dx + k * r * 1.05, my + r * (dy * 2.2)), wp);
+          canvas.drawLine(
+            Offset(c0.dx + k * r * 0.62, my + r * dy),
+            Offset(c0.dx + k * r * 1.05, my + r * (dy * 2.2)),
+            wp,
+          );
         }
       }
     }
@@ -423,16 +444,23 @@ class _CharPainter extends CustomPainter {
         final helmet = Rect.fromCircle(center: c0 + Offset(0, -r * 0.05), radius: r * 1.18);
         canvas.drawOval(helmet, _fill(const Color(0x2299DDFF)));
         canvas.drawOval(
-            helmet,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = r * 0.12
-              ..color = const Color(0xFFE6EAF2));
-        canvas.drawArc(helmet.deflate(r * 0.18), pi * 1.1, pi * 0.35, false, Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = r * 0.1
-          ..color = Colors.white.withValues(alpha: 0.8));
+          helmet,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.12
+            ..color = const Color(0xFFE6EAF2),
+        );
+        canvas.drawArc(
+          helmet.deflate(r * 0.18),
+          pi * 1.1,
+          pi * 0.35,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = r * 0.1
+            ..color = Colors.white.withValues(alpha: 0.8),
+        );
       case 'kral': // taç
         final top = c0.dy - r * 0.9;
         final crown = Path()..moveTo(c0.dx - r * 0.52, top);
@@ -474,8 +502,11 @@ class _CharPainter extends CustomPainter {
         canvas.drawRRect(RRect.fromRectAndRadius(panel, Radius.circular(r * 0.06)), _fill(const Color(0xFF55607A)));
         for (var k = 0; k < 3; k++) {
           final on = ((t * 3).floor() % 3) == k;
-          canvas.drawCircle(Offset(panel.left + panel.width * (0.25 + 0.25 * k), panel.center.dy), r * 0.05,
-              _fill(on ? const Color(0xFF6CF0FF) : const Color(0xFF2A3346)));
+          canvas.drawCircle(
+            Offset(panel.left + panel.width * (0.25 + 0.25 * k), panel.center.dy),
+            r * 0.05,
+            _fill(on ? const Color(0xFF6CF0FF) : const Color(0xFF2A3346)),
+          );
         }
     }
   }

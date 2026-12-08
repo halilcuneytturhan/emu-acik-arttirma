@@ -30,8 +30,8 @@ class RuleError implements Exception {
 
 class PlayerState {
   PlayerState({required this.budget, List<String>? picks, List<int>? prices})
-      : picks = picks ?? [],
-        prices = prices ?? [];
+    : picks = picks ?? [],
+      prices = prices ?? [];
 
   int budget;
   final List<String> picks;
@@ -40,35 +40,24 @@ class PlayerState {
   bool get full => picks.length >= kSlots;
   int get maxBid => maxBidFor(budget: budget, picks: picks.length);
 
-  Map<String, dynamic> toJson() =>
-      {'budget': budget, 'picks': picks, 'prices': prices};
+  Map<String, dynamic> toJson() => {'budget': budget, 'picks': picks, 'prices': prices};
   factory PlayerState.fromJson(Map<String, dynamic> j) => PlayerState(
-        budget: j['budget'] as int,
-        picks: (j['picks'] as List).cast<String>(),
-        prices: (j['prices'] as List).cast<int>(),
-      );
+    budget: j['budget'] as int,
+    picks: (j['picks'] as List).cast<String>(),
+    prices: (j['prices'] as List).cast<int>(),
+  );
 }
 
 class Sale {
-  const Sale({
-    required this.lot,
-    required this.itemId,
-    required this.winner,
-    required this.price,
-  });
+  const Sale({required this.lot, required this.itemId, required this.winner, required this.price});
   final int lot;
   final String itemId;
   final int winner;
   final int price;
 
-  Map<String, dynamic> toJson() =>
-      {'lot': lot, 'item': itemId, 'winner': winner, 'price': price};
-  factory Sale.fromJson(Map<String, dynamic> j) => Sale(
-        lot: j['lot'] as int,
-        itemId: j['item'] as String,
-        winner: j['winner'] as int,
-        price: j['price'] as int,
-      );
+  Map<String, dynamic> toJson() => {'lot': lot, 'item': itemId, 'winner': winner, 'price': price};
+  factory Sale.fromJson(Map<String, dynamic> j) =>
+      Sale(lot: j['lot'] as int, itemId: j['item'] as String, winner: j['winner'] as int, price: j['price'] as int);
 }
 
 enum Phase { bidding, finished }
@@ -89,9 +78,9 @@ class GameState {
     List<int>? unsold,
     Set<String>? requeued,
     List<String>? reserve,
-  })  : unsold = unsold ?? [],
-        requeued = requeued ?? {},
-        reserve = reserve ?? [];
+  }) : unsold = unsold ?? [],
+       requeued = requeued ?? {},
+       reserve = reserve ?? [];
 
   /// Maçta henüz çıkmamış yedek seçenekler (karışık sırada). Satılmayan
   /// seçeneğin yerine buradan yenisi gelir; aynı seçenek tekrar çıkmaz.
@@ -125,49 +114,43 @@ class GameState {
   final Set<String> requeued;
 
   int get playerCount => players.length;
-  Phase get phase => lotIndex >= lots.length || players.every((p) => p.full)
-      ? Phase.finished
-      : Phase.bidding;
+  Phase get phase => lotIndex >= lots.length || players.every((p) => p.full) ? Phase.finished : Phase.bidding;
   bool get finished => phase == Phase.finished;
   String? get currentItemId => finished ? null : lots[lotIndex];
 
   Map<String, dynamic> toJson() => {
-        'players': players.map((p) => p.toJson()).toList(),
-        'lots': lots,
-        'lotIndex': lotIndex,
-        'nextOpener': nextOpener,
-        'opener': opener,
-        'price': price,
-        'highBidder': highBidder,
-        'passed': passed.toList()..sort(),
-        'turn': turn,
-        'version': version,
-        'sales': sales.map((s) => s.toJson()).toList(),
-        'unsold': unsold,
-        'reserve': reserve,
-        'requeued': requeued.toList()..sort(),
-      };
+    'players': players.map((p) => p.toJson()).toList(),
+    'lots': lots,
+    'lotIndex': lotIndex,
+    'nextOpener': nextOpener,
+    'opener': opener,
+    'price': price,
+    'highBidder': highBidder,
+    'passed': passed.toList()..sort(),
+    'turn': turn,
+    'version': version,
+    'sales': sales.map((s) => s.toJson()).toList(),
+    'unsold': unsold,
+    'reserve': reserve,
+    'requeued': requeued.toList()..sort(),
+  };
 
   factory GameState.fromJson(Map<String, dynamic> j) => GameState(
-        players: (j['players'] as List)
-            .map((e) => PlayerState.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        lots: (j['lots'] as List).cast<String>(),
-        lotIndex: j['lotIndex'] as int,
-        nextOpener: j['nextOpener'] as int,
-        opener: j['opener'] as int,
-        price: j['price'] as int,
-        highBidder: j['highBidder'] as int,
-        passed: (j['passed'] as List).cast<int>().toSet(),
-        turn: j['turn'] as int?,
-        version: j['version'] as int,
-        sales: (j['sales'] as List)
-            .map((e) => Sale.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        unsold: (j['unsold'] as List?)?.cast<int>() ?? [],
-        requeued: (j['requeued'] as List?)?.cast<String>().toSet() ?? {},
-        reserve: (j['reserve'] as List?)?.cast<String>() ?? [],
-      );
+    players: (j['players'] as List).map((e) => PlayerState.fromJson(e as Map<String, dynamic>)).toList(),
+    lots: (j['lots'] as List).cast<String>(),
+    lotIndex: j['lotIndex'] as int,
+    nextOpener: j['nextOpener'] as int,
+    opener: j['opener'] as int,
+    price: j['price'] as int,
+    highBidder: j['highBidder'] as int,
+    passed: (j['passed'] as List).cast<int>().toSet(),
+    turn: j['turn'] as int?,
+    version: j['version'] as int,
+    sales: (j['sales'] as List).map((e) => Sale.fromJson(e as Map<String, dynamic>)).toList(),
+    unsold: (j['unsold'] as List?)?.cast<int>() ?? [],
+    requeued: (j['requeued'] as List?)?.cast<String>().toSet() ?? {},
+    reserve: (j['reserve'] as List?)?.cast<String>() ?? [],
+  );
 }
 
 /// Bir işlemin sonucu: satış olduysa [sale] doludur; kimse teklif
@@ -269,10 +252,7 @@ class AuctionEngine {
   /// sahibi olmayan ve yeni fiyatı karşılayabilen) oyuncu mu?
   bool _eligible(GameState s, int i) {
     final p = s.players[i];
-    return !p.full &&
-        i != s.highBidder &&
-        !s.passed.contains(i) &&
-        p.maxBid > s.price;
+    return !p.full && i != s.highBidder && !s.passed.contains(i) && p.maxBid > s.price;
   }
 
   int? _nextTurn(GameState s, int from) {
@@ -325,12 +305,7 @@ class AuctionEngine {
         continue;
       }
       final w = n.players[n.highBidder];
-      final sale = Sale(
-        lot: n.lotIndex,
-        itemId: n.lots[n.lotIndex],
-        winner: n.highBidder,
-        price: n.price,
-      );
+      final sale = Sale(lot: n.lotIndex, itemId: n.lots[n.lotIndex], winner: n.highBidder, price: n.price);
       w.budget -= n.price;
       w.picks.add(sale.itemId);
       w.prices.add(sale.price);

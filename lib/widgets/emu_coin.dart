@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
 import '../core/currency.dart';
 
 import '../app/fonts.dart';
@@ -9,13 +10,13 @@ import '../app/fonts.dart';
 /// Bir renkten türetilen para tonları.
 class CoinTones {
   CoinTones(Color base)
-      : face = base,
-        rim = Color.lerp(base, Colors.white, 0.42)!,
-        light = Color.lerp(base, Colors.white, 0.62)!,
-        inner = Color.lerp(base, Colors.black, 0.08)!,
-        shade = Color.lerp(base, Colors.black, 0.32)!,
-        edge = Color.lerp(base, Colors.black, 0.45)!,
-        edgeDeep = Color.lerp(base, Colors.black, 0.62)!;
+    : face = base,
+      rim = Color.lerp(base, Colors.white, 0.42)!,
+      light = Color.lerp(base, Colors.white, 0.62)!,
+      inner = Color.lerp(base, Colors.black, 0.08)!,
+      shade = Color.lerp(base, Colors.black, 0.32)!,
+      edge = Color.lerp(base, Colors.black, 0.45)!,
+      edgeDeep = Color.lerp(base, Colors.black, 0.62)!;
 
   final Color face, rim, light, inner, shade, edge, edgeDeep;
 }
@@ -59,9 +60,11 @@ class EmuCoinPainter extends CustomPainter {
     canvas.drawCircle(c + Offset(0, depth), r, Paint()..color = t.edgeDeep);
     canvas.drawRect(Rect.fromLTRB(c.dx - r, c.dy, c.dx + r, c.dy + depth), Paint()..color = t.edge);
     canvas.save();
-    canvas.clipPath(Path()
-      ..addRect(Rect.fromLTRB(c.dx - r, c.dy, c.dx + r, c.dy + depth))
-      ..addOval(edgeRect));
+    canvas.clipPath(
+      Path()
+        ..addRect(Rect.fromLTRB(c.dx - r, c.dy, c.dx + r, c.dy + depth))
+        ..addOval(edgeRect),
+    );
     final ridge = Paint()
       ..color = t.edgeDeep.withValues(alpha: 0.7)
       ..strokeWidth = max(0.6, d * 0.012);
@@ -99,12 +102,13 @@ class EmuCoinPainter extends CustomPainter {
       canvas.drawLine(c + dir * (r * 0.89), c + dir * (r * 0.95), tick);
     }
     canvas.drawCircle(
-        c,
-        ringR,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = max(1, d * 0.035)
-          ..color = ringTone.light);
+      c,
+      ringR,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(1, d * 0.035)
+        ..color = ringTone.light,
+    );
 
     // İç disk (biraz çökük): üstte gölge, altta ışık.
     final innerR = ringR * 0.94;
@@ -126,18 +130,18 @@ class EmuCoinPainter extends CustomPainter {
     if (glyph && symbol != null) {
       // Para biriminin simgesi kabartma olarak (₺, $, € ya da kendi simgen).
       TextPainter tp(Color col) => TextPainter(
-            text: TextSpan(
-              text: symbol,
-              style: TextStyle(
-                color: col,
-                fontSize: d * (symbol.length == 1 ? 0.44 : (symbol.length == 2 ? 0.3 : 0.22)),
-                fontWeight: FontWeight.w900,
-                fontFamily: AppFonts.family,
-                height: 1,
-              ),
-            ),
-            textDirection: TextDirection.ltr,
-          )..layout();
+        text: TextSpan(
+          text: symbol,
+          style: TextStyle(
+            color: col,
+            fontSize: d * (symbol.length == 1 ? 0.44 : (symbol.length == 2 ? 0.3 : 0.22)),
+            fontWeight: FontWeight.w900,
+            fontFamily: AppFonts.family,
+            height: 1,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
       final sh = tp(g.edge.withValues(alpha: 0.9));
       final o = c - Offset(sh.width / 2, sh.height / 2);
       sh.paint(canvas, o + Offset(-u * 0.35, u * 0.45));
@@ -169,12 +173,13 @@ class EmuCoinPainter extends CustomPainter {
     for (var k = 0; k < n; k++) {
       final a0 = 2 * pi * k / n, a1 = a0 + pi / n * 0.55;
       canvas.drawPath(
-          Path()
-            ..moveTo(c.dx, c.dy)
-            ..lineTo(c.dx + cos(a0) * innerR, c.dy + sin(a0) * innerR)
-            ..lineTo(c.dx + cos(a1) * innerR, c.dy + sin(a1) * innerR)
-            ..close(),
-          ray);
+        Path()
+          ..moveTo(c.dx, c.dy)
+          ..lineTo(c.dx + cos(a0) * innerR, c.dy + sin(a0) * innerR)
+          ..lineTo(c.dx + cos(a1) * innerR, c.dy + sin(a1) * innerR)
+          ..close(),
+        ray,
+      );
     }
     canvas.restore();
     // İnci halka.
@@ -192,19 +197,21 @@ class EmuCoinPainter extends CustomPainter {
     final band = RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: w, height: h), Radius.circular(h * 0.22));
     canvas.drawRRect(band.shift(Offset(0, d * 0.018)), Paint()..color = g.edge.withValues(alpha: 0.6));
     canvas.drawRRect(
-        band,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color.lerp(g.edge, Colors.black, 0.05)!, Color.lerp(g.edge, Colors.black, 0.35)!],
-          ).createShader(band.outerRect));
+      band,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(g.edge, Colors.black, 0.05)!, Color.lerp(g.edge, Colors.black, 0.35)!],
+        ).createShader(band.outerRect),
+    );
     canvas.drawRRect(
-        band.deflate(max(0.6, d * 0.012)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = max(0.5, d * 0.01)
-          ..color = g.light.withValues(alpha: 0.55));
+      band.deflate(max(0.6, d * 0.012)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(0.5, d * 0.01)
+        ..color = g.light.withValues(alpha: 0.55),
+    );
     final tp = TextPainter(
       text: TextSpan(
         text: 'EMU',
@@ -287,29 +294,38 @@ class EmuCoinPainter extends CustomPainter {
     }
     canvas.restore();
     canvas.drawRRect(
-        inner,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = max(0.6, d * 0.012)
-          ..color = p.edge.withValues(alpha: 0.6));
+      inner,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(0.6, d * 0.012)
+        ..color = p.edge.withValues(alpha: 0.6),
+    );
 
     // Ortada madalyon.
     final c = ir.center;
     final med = Rect.fromCenter(center: c, width: h * 0.78, height: h * 0.66);
     canvas.drawOval(med, Paint()..color = p.light.withValues(alpha: 0.9));
     canvas.drawOval(
-        med,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = max(0.6, d * 0.014)
-          ..color = p.edge.withValues(alpha: 0.7));
+      med,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(0.6, d * 0.014)
+        ..color = p.edge.withValues(alpha: 0.7),
+    );
 
     TextPainter text(String s, double size, Color col) => TextPainter(
-          text: TextSpan(
-              text: s,
-              style: TextStyle(color: col, fontSize: size, fontWeight: FontWeight.w900, fontFamily: AppFonts.family, height: 1)),
-          textDirection: TextDirection.ltr,
-        )..layout();
+      text: TextSpan(
+        text: s,
+        style: TextStyle(
+          color: col,
+          fontSize: size,
+          fontWeight: FontWeight.w900,
+          fontFamily: AppFonts.family,
+          height: 1,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
     final big = text(symbol, h * (symbol.length == 1 ? 0.5 : (symbol.length == 2 ? 0.36 : 0.27)), p.edgeDeep);
     big.paint(canvas, c - Offset(big.width / 2, big.height / 2));
     if (d >= 28) {
@@ -334,11 +350,11 @@ class EmuCoin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-        child: CustomPaint(
-          size: Size(size, size * (1 + EmuCoinPainter.thickness)),
-          painter: EmuCoinPainter(color, label: label ?? size >= 40, glyph: glyph),
-        ),
-      );
+    child: CustomPaint(
+      size: Size(size, size * (1 + EmuCoinPainter.thickness)),
+      painter: EmuCoinPainter(color, label: label ?? size >= 40, glyph: glyph),
+    ),
+  );
 }
 
 /// Renk başına bir kez rasterlenmiş para görüntüsü: onlarca paranın aynı
@@ -352,16 +368,15 @@ class CoinSprites {
   Size get logicalSize => Size(size, size * (1 + EmuCoinPainter.thickness));
 
   ui.Image of(Color color) => _cache.putIfAbsent(Object.hash(color.toARGB32(), Currency.instance.styleKey), () {
-        final rec = ui.PictureRecorder();
-        final canvas = Canvas(rec);
-        canvas.scale(pixelRatio);
-        EmuCoinPainter.paintCoin(canvas, Offset.zero, size, color, label: size >= 30);
-        final pic = rec.endRecording();
-        final img = pic.toImageSync(
-            (logicalSize.width * pixelRatio).ceil(), (logicalSize.height * pixelRatio).ceil());
-        pic.dispose();
-        return img;
-      });
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec);
+    canvas.scale(pixelRatio);
+    EmuCoinPainter.paintCoin(canvas, Offset.zero, size, color, label: size >= 30);
+    final pic = rec.endRecording();
+    final img = pic.toImageSync((logicalSize.width * pixelRatio).ceil(), (logicalSize.height * pixelRatio).ceil());
+    pic.dispose();
+    return img;
+  });
 
   void dispose() {
     for (final i in _cache.values) {

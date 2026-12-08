@@ -8,12 +8,12 @@ import 'models.dart';
 /// Kategori kataloğu: tek JSON dosyasından yüklenir.
 class Catalog {
   Catalog(this.categories, [List<CategoryGroup>? groupInfo])
-      : groupInfo = groupInfo ?? _derive(categories),
-        _byId = {for (final c in categories) c.id: c},
-        _items = {
-          for (final c in categories)
-            for (final i in c.items) i.id: i,
-        };
+    : groupInfo = groupInfo ?? _derive(categories),
+      _byId = {for (final c in categories) c.id: c},
+      _items = {
+        for (final c in categories)
+          for (final i in c.items) i.id: i,
+      };
 
   final List<Category> categories;
 
@@ -45,8 +45,10 @@ class Catalog {
 
   List<Category> inGroup(String name) => categories.where((c) => c.group == name).toList();
 
-  List<Category> featured(CategoryGroup g) =>
-      [for (final id in g.featured) if (_byId[id] != null) _byId[id]!];
+  List<Category> featured(CategoryGroup g) => [
+    for (final id in g.featured)
+      if (_byId[id] != null) _byId[id]!,
+  ];
   final Map<String, Category> _byId;
   final Map<String, Item> _items;
 
@@ -65,6 +67,5 @@ class Catalog {
     return cat;
   }
 
-  static Future<Catalog> load() async =>
-      fromJsonString(await rootBundle.loadString('assets/data/catalog.json'));
+  static Future<Catalog> load() async => fromJsonString(await rootBundle.loadString('assets/data/catalog.json'));
 }

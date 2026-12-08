@@ -27,8 +27,7 @@ class IntroScreen extends StatefulWidget {
 }
 
 class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
   bool _warm = false, _anim = false, _done = false;
   Timer? _safety;
 
@@ -46,12 +45,15 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
       _anim = true;
       _maybeFinish();
     });
-    widget.warmUp().catchError((Object e) {
-      debugPrint('Açılış hazırlığı hatası: $e');
-    }).whenComplete(() {
-      _warm = true;
-      _maybeFinish();
-    });
+    widget
+        .warmUp()
+        .catchError((Object e) {
+          debugPrint('Açılış hazırlığı hatası: $e');
+        })
+        .whenComplete(() {
+          _warm = true;
+          _maybeFinish();
+        });
   }
 
   @override
@@ -111,40 +113,46 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
               final arc = _phase(t, .26, .66, Curves.easeInOutCubic);
               final word = _phase(t, .12, .40);
               final bar = _done || (_warm && _anim) ? 1.0 : Curves.easeOutCubic.transform(t) * 0.92;
-              return Column(mainAxisSize: MainAxisSize.min, children: [
-                Semantics(
-                  label: 'Emu Açık Artırma',
-                  image: true,
-                  child: SizedBox(
-                    width: w,
-                    child: AspectRatio(
-                      aspectRatio: 406 / 395,
-                      child: Stack(fit: StackFit.expand, children: [
-                        Opacity(
-                          opacity: emu,
-                          child: Transform.scale(
-                            scale: 0.94 + 0.06 * emu,
-                            child: Image.asset('assets/branding/logo_layer_emu.png', fit: BoxFit.contain),
-                          ),
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    label: 'Emu Açık Artırma',
+                    image: true,
+                    child: SizedBox(
+                      width: w,
+                      child: AspectRatio(
+                        aspectRatio: 406 / 395,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Opacity(
+                              opacity: emu,
+                              child: Transform.scale(
+                                scale: 0.94 + 0.06 * emu,
+                                child: Image.asset('assets/branding/logo_layer_emu.png', fit: BoxFit.contain),
+                              ),
+                            ),
+                            ClipRect(
+                              clipper: _Wipe(arc),
+                              child: Image.asset('assets/branding/logo_layer_arc.png', fit: BoxFit.contain),
+                            ),
+                            Opacity(
+                              opacity: word,
+                              child: Transform.translate(
+                                offset: Offset(0, 10 * (1 - word)),
+                                child: Image.asset('assets/branding/logo_layer_word.png', fit: BoxFit.contain),
+                              ),
+                            ),
+                          ],
                         ),
-                        ClipRect(
-                          clipper: _Wipe(arc),
-                          child: Image.asset('assets/branding/logo_layer_arc.png', fit: BoxFit.contain),
-                        ),
-                        Opacity(
-                          opacity: word,
-                          child: Transform.translate(
-                            offset: Offset(0, 10 * (1 - word)),
-                            child: Image.asset('assets/branding/logo_layer_word.png', fit: BoxFit.contain),
-                          ),
-                        ),
-                      ]),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 36),
-                _Bar(width: w * 0.62, value: bar),
-              ]);
+                  const SizedBox(height: 36),
+                  _Bar(width: w * 0.62, value: bar),
+                ],
+              );
             },
           ),
         ),
@@ -186,9 +194,7 @@ class _Bar extends StatelessWidget {
                 widthFactor: value.clamp(0.0, 1.0),
                 heightFactor: 1,
                 child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [EmuColors.goldDeep, EmuColors.gold]),
-                  ),
+                  decoration: BoxDecoration(gradient: LinearGradient(colors: [EmuColors.goldDeep, EmuColors.gold])),
                 ),
               ),
             ),

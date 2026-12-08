@@ -31,20 +31,19 @@ class TeamScore {
   final String weakness;
 
   Map<String, dynamic> toJson() => {
-        'team': team,
-        'criteria': criteria,
-        'total': total,
-        'strength': strength,
-        'weakness': weakness,
-      };
+    'team': team,
+    'criteria': criteria,
+    'total': total,
+    'strength': strength,
+    'weakness': weakness,
+  };
   factory TeamScore.fromJson(Map<String, dynamic> j) => TeamScore(
-        team: j['team'] as int,
-        criteria: (j['criteria'] as Map<String, dynamic>)
-            .map((k, v) => MapEntry(k, (v as num).toDouble())),
-        total: (j['total'] as num).toDouble(),
-        strength: j['strength'] as String? ?? '',
-        weakness: j['weakness'] as String? ?? '',
-      );
+    team: j['team'] as int,
+    criteria: (j['criteria'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as num).toDouble())),
+    total: (j['total'] as num).toDouble(),
+    strength: j['strength'] as String? ?? '',
+    weakness: j['weakness'] as String? ?? '',
+  );
 }
 
 class Verdict {
@@ -69,23 +68,21 @@ class Verdict {
   bool get isDraw => winners.length > 1;
 
   Map<String, dynamic> toJson() => {
-        'source': source.name,
-        'teams': teams.map((t) => t.toJson()).toList(),
-        'winners': winners,
-        'summary': summary,
-        'model': model,
-        'tieBrokenBy': tieBrokenBy,
-      };
+    'source': source.name,
+    'teams': teams.map((t) => t.toJson()).toList(),
+    'winners': winners,
+    'summary': summary,
+    'model': model,
+    'tieBrokenBy': tieBrokenBy,
+  };
   factory Verdict.fromJson(Map<String, dynamic> j) => Verdict(
-        source: JudgeSource.values.byName(j['source'] as String),
-        teams: (j['teams'] as List)
-            .map((e) => TeamScore.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        winners: (j['winners'] as List).cast<int>(),
-        summary: j['summary'] as String,
-        model: j['model'] as String?,
-        tieBrokenBy: j['tieBrokenBy'] as String?,
-      );
+    source: JudgeSource.values.byName(j['source'] as String),
+    teams: (j['teams'] as List).map((e) => TeamScore.fromJson(e as Map<String, dynamic>)).toList(),
+    winners: (j['winners'] as List).cast<int>(),
+    summary: j['summary'] as String,
+    model: j['model'] as String?,
+    tieBrokenBy: j['tieBrokenBy'] as String?,
+  );
 }
 
 double round1(double v) => (v * 10).roundToDouble() / 10;
@@ -101,20 +98,13 @@ double weightedTotal(Category c, Map<String, double> scores) {
 
 /// Kazanan(lar): en yüksek toplam; eşitlikte ilan edilmiş ana ölçüt;
 /// hâlâ eşitse beraberlik. Gizli rastlantı yok.
-({List<int> winners, String? tieBrokenBy}) pickWinners(
-    Category c, List<TeamScore> teams) {
+({List<int> winners, String? tieBrokenBy}) pickWinners(Category c, List<TeamScore> teams) {
   final best = teams.map((t) => t.total).reduce(max);
   var top = teams.where((t) => (t.total - best).abs() < 0.05).toList();
   if (top.length == 1) return (winners: [top.first.team], tieBrokenBy: null);
-  final bestPrimary =
-      top.map((t) => t.criteria[c.primary] ?? 0).reduce(max);
-  top = top
-      .where((t) => ((t.criteria[c.primary] ?? 0) - bestPrimary).abs() < 0.05)
-      .toList();
-  return (
-    winners: top.map((t) => t.team).toList()..sort(),
-    tieBrokenBy: c.criterion(c.primary).label,
-  );
+  final bestPrimary = top.map((t) => t.criteria[c.primary] ?? 0).reduce(max);
+  top = top.where((t) => ((t.criteria[c.primary] ?? 0) - bestPrimary).abs() < 0.05).toList();
+  return (winners: top.map((t) => t.team).toList()..sort(), tieBrokenBy: c.criterion(c.primary).label);
 }
 
 /// Takım-düzeyi hesaplanan ölçüt: rol/etiket çeşitliliği ve dengesizlik
@@ -125,11 +115,7 @@ double computedScore(Category c, List<Item> team) {
   final diversity = roles.length / team.length; // 0.2..1
   final base = c.criteria.where((cr) => !cr.computed).toList();
   // Ölçüt ortalamalarının dengesi: en zayıf ölçüt ne kadar gerideyse ceza.
-  final avgs = [
-    for (final cr in base)
-      team.map((i) => i.scores[cr.key] ?? 5).reduce((a, b) => a + b) /
-          team.length,
-  ];
+  final avgs = [for (final cr in base) team.map((i) => i.scores[cr.key] ?? 5).reduce((a, b) => a + b) / team.length];
   final spread = avgs.isEmpty ? 0 : avgs.reduce(max) - avgs.reduce(min);
   final v = 4 + 6 * diversity - spread * 0.5;
   return v.clamp(0, 10).toDouble();
@@ -154,8 +140,7 @@ class LocalEvaluator {
           m[cr.key] = round1(computedScore(c, team));
         } else {
           // En güçlü üç seçeneğe biraz daha ağırlık: yıldız etkisi.
-          final vals = team.map((i) => (i.scores[cr.key] ?? 5).toDouble()).toList()
-            ..sort((a, b) => b.compareTo(a));
+          final vals = team.map((i) => (i.scores[cr.key] ?? 5).toDouble()).toList()..sort((a, b) => b.compareTo(a));
           var sum = 0.0, wsum = 0.0;
           for (var k = 0; k < vals.length; k++) {
             final w = k < 3 ? 1.2 : 0.8;
@@ -170,27 +155,28 @@ class LocalEvaluator {
         // Kimya / ekosistem: uyumlu takım daha iyi işler.
         if (chem < 10) m[cr.key] = round1(m[cr.key]! * (0.88 + 0.012 * chem));
       }
-      final sorted = c.criteria.toList()
-        ..sort((a, b) => (m[b.key]!).compareTo(m[a.key]!));
+      final sorted = c.criteria.toList()..sort((a, b) => (m[b.key]!).compareTo(m[a.key]!));
       // Futbolda güncel form yoruma girer: en formdaki yıldız ve formsuz oyuncu.
       final form = c.criteria.any((cr) => cr.key == 'form') ? formNotes(team) : null;
-      scores.add(TeamScore(
-        team: t,
-        criteria: m,
-        total: weightedTotal(c, m),
-        strength: form?.strength ?? '${sorted.first.label} öne çıkıyor.',
-        weakness: form?.weakness != null
-            ? form!.weakness!
-            : fit < 0.8
-            ? (isPositional(c) ? 'Bazı oyuncular mevkisi dışında oynuyor.' : 'Bazı seçimler kendi yuvasında değil.')
-            : chem < 7
-            ? (isPositional(c)
-                ? 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.'
-                : isPack(c)
-                ? 'Ekosistem dengesiz: yan yana aynı türden ya da aynı güçte hayvanlar var.'
-                : 'Uyum zayıf: yan yana duranlar birbirini tamamlamıyor.')
-            : '${sorted.last.label} görece zayıf.',
-      ));
+      scores.add(
+        TeamScore(
+          team: t,
+          criteria: m,
+          total: weightedTotal(c, m),
+          strength: form?.strength ?? '${sorted.first.label} öne çıkıyor.',
+          weakness: form?.weakness != null
+              ? form!.weakness!
+              : fit < 0.8
+              ? (isPositional(c) ? 'Bazı oyuncular mevkisi dışında oynuyor.' : 'Bazı seçimler kendi yuvasında değil.')
+              : chem < 7
+              ? (isPositional(c)
+                    ? 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.'
+                    : isPack(c)
+                    ? 'Ekosistem dengesiz: yan yana aynı türden ya da aynı güçte hayvanlar var.'
+                    : 'Uyum zayıf: yan yana duranlar birbirini tamamlamıyor.')
+              : '${sorted.last.label} görece zayıf.',
+        ),
+      );
     }
     final w = pickWinners(c, scores);
     return Verdict(
@@ -221,12 +207,12 @@ String _short(String name) {
   final strength = f(top) >= 9
       ? '${_short(top.name)} formunun zirvesinde; kadroyu sırtlıyor.'
       : avg >= 7.5
-          ? 'Kadronun genel formu yüksek; ${_short(top.name)} önde.'
-          : '${_short(top.name)} kadronun en formdaki ismi.';
+      ? 'Kadronun genel formu yüksek; ${_short(top.name)} önde.'
+      : '${_short(top.name)} kadronun en formdaki ismi.';
   final weakness = f(low) <= 5
       ? '${_short(low.name)} formsuz; son dönemde beklentinin altında.'
       : avg < 6.5
-          ? 'Kadronun genel formu düşük.'
-          : null;
+      ? 'Kadronun genel formu düşük.'
+      : null;
   return (strength: strength, weakness: weakness);
 }

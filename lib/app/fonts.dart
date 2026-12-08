@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 ///   (SIL Open Font License 1.1, `assets/fonts/OFL-Inter.txt`).
 abstract final class AppFonts {
   static String? get family => switch (defaultTargetPlatform) {
-        TargetPlatform.iOS || TargetPlatform.macOS => null,
-        _ => 'Inter',
-      };
+    TargetPlatform.iOS || TargetPlatform.macOS => null,
+    _ => 'Inter',
+  };
 }

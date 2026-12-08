@@ -19,6 +19,7 @@ import '../online/backend.dart';
 import '../online/online_session.dart';
 import 'game_flow.dart';
 import 'auction_screen.dart';
+import '../arena/arena_duel.dart';
 import '../match/football_match.dart';
 import '../match/kit.dart';
 import '../match/kit_screen.dart';
@@ -172,8 +173,9 @@ class _ResultScreenState extends State<ResultScreen> {
                 segments: [
                   for (var i = 0; i < seats.length; i++)
                     ButtonSegment(
-                        value: i,
-                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(seats[i].name, maxLines: 1))),
+                      value: i,
+                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(seats[i].name, maxLines: 1)),
+                    ),
                 ],
                 selected: {_view},
                 showSelectedIcon: false,
@@ -183,47 +185,58 @@ class _ResultScreenState extends State<ResultScreen> {
               SizedBox(
                 height: isPositional(s.category) ? 420 : 250,
                 child: ArenaView(
-                    category: s.category,
-                    items: s.picks(_view),
-                    color: seatColor(seats[_view]),
-                    lineup: s.lineup(_view),
-                    formation: s.formation(_view)),
+                  category: s.category,
+                  items: s.picks(_view),
+                  color: seatColor(seats[_view]),
+                  lineup: s.lineup(_view),
+                  formation: s.formation(_view),
+                ),
               ),
               if (v != null) ...[
                 const SizedBox(height: 10),
                 _teamNotes(v.teams.firstWhere((t) => t.team == _view, orElse: () => v.teams.first)),
               ],
-              if (isPositional(s.category) && seats.length > 1 && s.picks(_view).isNotEmpty) ...[
+              if (seats.length > 1 && s.picks(_view).isNotEmpty) ...[
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   onPressed: _playMatch,
-                  icon: const Icon(Icons.sports_soccer_rounded),
+                  icon: Icon(isPositional(s.category) ? Icons.sports_soccer_rounded : Icons.flash_on_rounded),
                   label: Text(
-                      [for (var i = 0; i < seats.length; i++) if (s.picks(i).isNotEmpty) i].length >= 3
-                          ? 'Turnuvayı oyna'
-                          : 'Maçı oyna',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                    [
+                              for (var i = 0; i < seats.length; i++)
+                                if (s.picks(i).isNotEmpty) i,
+                            ].length >=
+                            3
+                        ? 'Turnuvayı oyna'
+                        : (isPositional(s.category) ? 'Maçı oyna' : 'Arenaya çık'),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => showKitDesigner(context),
-                  icon: const KitBadge(size: 22),
-                  label: const Text('Formanı tasarla · Pro'),
-                ),
+                if (isPositional(s.category)) const SizedBox(height: 8),
+                if (isPositional(s.category))
+                  OutlinedButton.icon(
+                    onPressed: () => showKitDesigner(context),
+                    icon: const KitBadge(size: 22),
+                    label: const Text('Formanı tasarla · Pro'),
+                  ),
               ],
               const SizedBox(height: 22),
               _playAgainButton(),
               const SizedBox(height: 10),
               OutlinedButton(
-                  onPressed: () {
-                    s.leave();
-                    popToCategories(Navigator.of(context));
-                  },
-                  child: const Text('Kategori değiştir')),
+                onPressed: () {
+                  s.leave();
+                  popToCategories(Navigator.of(context));
+                },
+                child: const Text('Kategori değiştir'),
+              ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                  onPressed: _home, icon: const PixelIcon(Icons.home_rounded, size: 20), label: const Text('Anasayfa')),
+                onPressed: _home,
+                icon: const PixelIcon(Icons.home_rounded, size: 20),
+                label: const Text('Anasayfa'),
+              ),
             ],
           ),
         ),
@@ -234,26 +247,48 @@ class _ResultScreenState extends State<ResultScreen> {
   void _playMatch() {
     _cancelCountdown();
     final seats = s.seats;
-    double power(int i) => s.picks(i).fold(0.0, (a, x) => a + (x.scores['quality'] ?? 5) + (x.scores['form'] ?? 0));
-    final others = [for (var i = 0; i < seats.length; i++) if (i != _view && s.picks(i).isNotEmpty) i];
+    double power(int i) => s.picks(i).fold(0.0, (a, x) => a + x.scores.values.fold(0, (p, v) => p + v));
+    final others = [
+      for (var i = 0; i < seats.length; i++)
+        if (i != _view && s.picks(i).isNotEmpty) i,
+    ];
     if (others.isEmpty) return;
     others.sort((a, b) => power(b).compareTo(power(a)));
     final r = others.first;
+    final arena = !isPositional(s.category);
     MatchTeam team(int i) => MatchTeam(
-        name: seats[i].name,
-        color: seatColor(seats[i]),
-        items: slotItems(s.picks(i), s.lineup(i)),
-        formation: s.formation(i),
-        kit: i == _view ? KitStore.instance.active : null);
+      name: seats[i].name,
+      color: seatColor(seats[i]),
+      items: arena ? s.picks(i).take(5).toList() : slotItems(s.picks(i), s.lineup(i)),
+      formation: s.formation(i),
+      arena: arena,
+      kit: i == _view && !arena ? KitStore.instance.active : null,
+    );
+    final category = s.category;
+    Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) =>
+        showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
-    final playing = [for (var i = 0; i < seats.length; i++) if (s.picks(i).isNotEmpty) i];
+    final playing = [
+      for (var i = 0; i < seats.length; i++)
+        if (s.picks(i).isNotEmpty) i,
+    ];
     if (playing.length >= 3 && playing.contains(_view)) {
       final list = playing.take(4).toList();
       if (!list.contains(_view)) list[3] = _view;
-      showTournament(context, teams: [for (final i in list) team(i)], human: list.indexOf(_view));
+      showTournament(
+        context,
+        teams: [for (final i in list) team(i)],
+        human: list.indexOf(_view),
+        play: arena ? duel : null,
+        tiebreak: arena ? 'Uzatma' : 'Penaltılar',
+      );
       return;
     }
-    showFootballMatch(context, me: team(_view), rival: team(r));
+    if (arena) {
+      showArenaDuel(context, category: category, me: team(_view), rival: team(r));
+    } else {
+      showFootballMatch(context, me: team(_view), rival: team(r));
+    }
   }
 
   Widget _playAgainButton() {
@@ -265,26 +300,30 @@ class _ResultScreenState extends State<ResultScreen> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: EmuColors.gold, width: 1.4),
         ),
-        child: Row(children: [
-          TweenAnimationBuilder<double>(
-            key: ValueKey(_count),
-            tween: Tween(begin: 1.4, end: 1),
-            duration: const Duration(milliseconds: 380),
-            curve: Curves.easeOutBack,
-            builder: (_, v, ch) => Transform.scale(scale: v, child: ch),
-            child: CircleAvatar(
-              radius: 22,
-              backgroundColor: EmuColors.gold,
-              child: Text('$_count',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+        child: Row(
+          children: [
+            TweenAnimationBuilder<double>(
+              key: ValueKey(_count),
+              tween: Tween(begin: 1.4, end: 1),
+              duration: const Duration(milliseconds: 380),
+              curve: Curves.easeOutBack,
+              builder: (_, v, ch) => Transform.scale(scale: v, child: ch),
+              child: CircleAvatar(
+                radius: 22,
+                backgroundColor: EmuColors.gold,
+                child: Text(
+                  '$_count',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.bordoDark),
+                ),
+              ),
             ),
-          ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Text('Yeni maç başlıyor…', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-          ),
-          if (s is! OnlineSession) TextButton(onPressed: _cancelCountdown, child: const Text('Vazgeç')),
-        ]),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Text('Yeni maç başlıyor…', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            ),
+            if (s is! OnlineSession) TextButton(onPressed: _cancelCountdown, child: const Text('Vazgeç')),
+          ],
+        ),
       );
     }
     if (s is! OnlineSession) {
@@ -313,10 +352,10 @@ class _ResultScreenState extends State<ResultScreen> {
     final label = alone
         ? 'Rakiplerin ayrıldı'
         : _voted
-            ? 'Diğerleri bekleniyor ($votes/$present)'
-            : votes > 0
-                ? 'Tekrar oyna ($votes)'
-                : 'Tekrar oyna';
+        ? 'Diğerleri bekleniyor ($votes/$present)'
+        : votes > 0
+        ? 'Tekrar oyna ($votes)'
+        : 'Tekrar oyna';
     return FilledButton.icon(
       onPressed: alone || _voted || _voteBusy ? null : _playAgain,
       icon: PixelIcon(_voted ? Icons.hourglass_top_rounded : Icons.replay_rounded, size: 20),
@@ -329,31 +368,38 @@ class _ResultScreenState extends State<ResultScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(22)),
-      child: Column(children: [
-        if (loading) ...[
-          const CircularProgressIndicator(color: EmuColors.gold),
-          const SizedBox(height: 14),
-          Text(AppConfig.aiJudge ? 'Yapay zekâ hakemi kadroları değerlendiriyor…' : 'Puanlar hesaplanıyor…',
+      child: Column(
+        children: [
+          if (loading) ...[
+            const CircularProgressIndicator(color: EmuColors.gold),
+            const SizedBox(height: 14),
+            Text(
+              AppConfig.aiJudge ? 'Yapay zekâ hakemi kadroları değerlendiriyor…' : 'Puanlar hesaplanıyor…',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-        ] else ...[
-          const Sprite('cloud', size: 44, cells: 20),
-          const SizedBox(height: 10),
-          Text(s.judgeMessage ?? 'AI değerlendirmesi alınamadı.', textAlign: TextAlign.center),
-          const SizedBox(height: 14),
-          FilledButton(onPressed: s.requestJudge, child: const Text('Tekrar dene')),
-          if (s.canUseLocalEvaluation) ...[
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: s.useLocalEvaluation,
-              child: const Text('Yerel kural değerlendirmesini göster'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 6),
-            Text('Yerel değerlendirme yapay zekâ değildir; ilan edilen ölçütlerle cihazda hesaplanır.',
-                textAlign: TextAlign.center, style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12)),
+          ] else ...[
+            const Sprite('cloud', size: 44, cells: 20),
+            const SizedBox(height: 10),
+            Text(s.judgeMessage ?? 'AI değerlendirmesi alınamadı.', textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            FilledButton(onPressed: s.requestJudge, child: const Text('Tekrar dene')),
+            if (s.canUseLocalEvaluation) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: s.useLocalEvaluation,
+                child: const Text('Yerel kural değerlendirmesini göster'),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Yerel değerlendirme yapay zekâ değildir; ilan edilen ölçütlerle cihazda hesaplanır.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12),
+              ),
+            ],
           ],
         ],
-      ]),
+      ),
     );
   }
 
@@ -381,36 +427,58 @@ class _ResultScreenState extends State<ResultScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(22)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(ai ? 'YAPAY ZEKÂ HAKEMİ' : (AppConfig.aiJudge ? 'YEREL KURAL DEĞERLENDİRMESİ' : 'HAKEMİN KARARI'),
-            style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        Text(
-          v.isDraw
-              ? (ai ? 'Yapay zekâ hakemine sorduk; kafası karıştı, seçemedi' : 'Hakeme sorduk; uzun uzun düşündü, seçemedi')
-              : (ai ? 'Yapay zekâ hakemine sorduk, gözünü bile kırpmadan söyledi' : 'Hakeme sorduk, hiç düşünmeden söyledi'),
-          style: const TextStyle(fontSize: 14.5, height: 1.3, color: Color(0xE6F2F0F7)),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          v.isDraw ? '$names berabere! 🤝' : 'Kazanan $names! 🏆',
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
-        ),
-        if (v.tieBrokenBy != null && !v.isDraw)
-          Text('Eşitlik "${v.tieBrokenBy}" ölçütüyle bozuldu.', style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13)),
-        if (v.tieBrokenBy != null && v.isDraw)
-          Text('"${v.tieBrokenBy}" ölçütünde de eşitlik var.', style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13)),
-        const SizedBox(height: 8),
-        Text(v.summary, style: const TextStyle(height: 1.35)),
-        const SizedBox(height: 6),
-        Text('Puanlar ilan edilen oyun ölçütlerine göre eğlence amaçlıdır.',
-            style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5)),
-        if (!ai && AppConfig.aiJudge && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(onPressed: s.requestJudge, child: const Text('AI değerlendirmesini dene')),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            ai ? 'YAPAY ZEKÂ HAKEMİ' : (AppConfig.aiJudge ? 'YEREL KURAL DEĞERLENDİRMESİ' : 'HAKEMİN KARARI'),
+            style: TextStyle(
+              color: EmuColors.bordoSheen,
+              fontSize: 12,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-      ]),
+          const SizedBox(height: 8),
+          Text(
+            v.isDraw
+                ? (ai
+                      ? 'Yapay zekâ hakemine sorduk; kafası karıştı, seçemedi'
+                      : 'Hakeme sorduk; uzun uzun düşündü, seçemedi')
+                : (ai
+                      ? 'Yapay zekâ hakemine sorduk, gözünü bile kırpmadan söyledi'
+                      : 'Hakeme sorduk, hiç düşünmeden söyledi'),
+            style: const TextStyle(fontSize: 14.5, height: 1.3, color: Color(0xE6F2F0F7)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            v.isDraw ? '$names berabere! 🤝' : 'Kazanan $names! 🏆',
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
+          ),
+          if (v.tieBrokenBy != null && !v.isDraw)
+            Text(
+              'Eşitlik "${v.tieBrokenBy}" ölçütüyle bozuldu.',
+              style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13),
+            ),
+          if (v.tieBrokenBy != null && v.isDraw)
+            Text(
+              '"${v.tieBrokenBy}" ölçütünde de eşitlik var.',
+              style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13),
+            ),
+          const SizedBox(height: 8),
+          Text(v.summary, style: const TextStyle(height: 1.35)),
+          const SizedBox(height: 6),
+          Text(
+            'Puanlar ilan edilen oyun ölçütlerine göre eğlence amaçlıdır.',
+            style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5),
+          ),
+          if (!ai && AppConfig.aiJudge && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(onPressed: s.requestJudge, child: const Text('AI değerlendirmesini dene')),
+            ),
+        ],
+      ),
     );
   }
 
@@ -420,34 +488,43 @@ class _ResultScreenState extends State<ResultScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
-      child: Column(children: [
-        for (final t in teams)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(children: [
-              PlayerBadge(seat: seats[t.team], size: 24),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${seats[t.team].name}${s.leftSeats.contains(t.team) ? '  · ayrıldı' : ''}',
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: (t.total / 100).clamp(0, 1),
-                      minHeight: 8,
-                      backgroundColor: EmuColors.line,
-                      color: seatColor(seats[t.team]),
+      child: Column(
+        children: [
+          for (final t in teams)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  PlayerBadge(seat: seats[t.team], size: 24),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${seats[t.team].name}${s.leftSeats.contains(t.team) ? '  · ayrıldı' : ''}',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: (t.total / 100).clamp(0, 1),
+                            minHeight: 8,
+                            backgroundColor: EmuColors.line,
+                            color: seatColor(seats[t.team]),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ]),
+                  const SizedBox(width: 12),
+                  Text(t.total.toStringAsFixed(1), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                ],
               ),
-              const SizedBox(width: 12),
-              Text(t.total.toStringAsFixed(1), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-            ]),
-          ),
-      ]),
+            ),
+        ],
+      ),
     );
   }
 
@@ -459,63 +536,90 @@ class _ResultScreenState extends State<ResultScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text('PERFORMANS',
-              style: TextStyle(color: EmuColors.grey, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
-          const Spacer(),
-          Text(t.total.toStringAsFixed(1),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold)),
-          Text(' / 100', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
-        ]),
-        const SizedBox(height: 12),
-        for (final cr in s.category.criteria)
-          _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
-        _criterionRow(positional ? 'Mevki uyumu' : 'Yuva uyumu', fit * 10, color),
-        if (!positional) _criterionRow(isPack(s.category) ? 'Ekosistem' : 'Uyum', ecosystem(s.category, s.picks(t.team), s.lineup(t.team)), color),
-        Divider(height: 22, color: EmuColors.line),
-        if (t.strength.isNotEmpty) _noteRow(Icons.trending_up_rounded, const Color(0xFF5FD39A), t.strength),
-        if (t.weakness.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          _noteRow(Icons.trending_down_rounded, const Color(0xFFFF9B9B), t.weakness),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'PERFORMANS',
+                style: TextStyle(color: EmuColors.grey, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w800),
+              ),
+              const Spacer(),
+              Text(
+                t.total.toStringAsFixed(1),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold),
+              ),
+              Text(' / 100', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (final cr in s.category.criteria) _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
+          _criterionRow(positional ? 'Mevki uyumu' : 'Yuva uyumu', fit * 10, color),
+          if (!positional)
+            _criterionRow(
+              isPack(s.category) ? 'Ekosistem' : 'Uyum',
+              ecosystem(s.category, s.picks(t.team), s.lineup(t.team)),
+              color,
+            ),
+          Divider(height: 22, color: EmuColors.line),
+          if (t.strength.isNotEmpty) _noteRow(Icons.trending_up_rounded, const Color(0xFF5FD39A), t.strength),
+          if (t.weakness.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            _noteRow(Icons.trending_down_rounded, const Color(0xFFFF9B9B), t.weakness),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
   Widget _criterionRow(String label, double value, Color color) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(children: [
-          SizedBox(
-            width: 118,
-            child: Text(label, maxLines: 2, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.15)),
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 118,
+          child: Text(
+            label,
+            maxLines: 2,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.15),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: (value / 10).clamp(0, 1),
-                minHeight: 8,
-                backgroundColor: EmuColors.line,
-                color: Color.lerp(color, Colors.white, 0.15),
-              ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: (value / 10).clamp(0, 1),
+              minHeight: 8,
+              backgroundColor: EmuColors.line,
+              color: Color.lerp(color, Colors.white, 0.15),
             ),
           ),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 34,
-            child: Text(value.toStringAsFixed(1),
-                textAlign: TextAlign.right,
-                style: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 34,
+          child: Text(
+            value.toStringAsFixed(1),
+            textAlign: TextAlign.right,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
-  Widget _noteRow(IconData icon, Color color, String text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        PixelIcon(icon, size: 18, color: color),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.3))),
-      ]);
+  Widget _noteRow(IconData icon, Color color, String text) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      PixelIcon(icon, size: 18, color: color),
+      const SizedBox(width: 8),
+      Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.3))),
+    ],
+  );
 }

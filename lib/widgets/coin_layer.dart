@@ -183,13 +183,10 @@ class _CoinLayerState extends State<CoinLayer> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: RepaintBoundary(
-          child: CustomPaint(
-            painter: _CoinPainter(widget.fx, _sprites!),
-            size: Size.infinite,
-          ),
-        ),
-      );
+    child: RepaintBoundary(
+      child: CustomPaint(painter: _CoinPainter(widget.fx, _sprites!), size: Size.infinite),
+    ),
+  );
 }
 
 class _CoinPainter extends CustomPainter {
@@ -217,8 +214,13 @@ class _CoinPainter extends CustomPainter {
         p = p.translate(0, -(sin(u * pi * 2).abs()) * 9 * (1 - u));
       }
       canvas.drawOval(
-          Rect.fromCenter(center: c.to.translate(0, logical.width * 0.5), width: logical.width * 0.9, height: logical.width * 0.3),
-          shadow);
+        Rect.fromCenter(
+          center: c.to.translate(0, logical.width * 0.5),
+          width: logical.width * 0.9,
+          height: logical.width * 0.3,
+        ),
+        shadow,
+      );
       _drawCoin(canvas, sprites.of(c.color), p, logical, angle: c.restAngle, flip: 1, scale: 1, paint: paint);
     }
     for (final c in flying) {
@@ -226,13 +228,29 @@ class _CoinPainter extends CustomPainter {
       final p = c.position(now);
       final lift = sin(t * pi);
       final flip = cos(t * pi * 2 * c.spins).abs().clamp(0.18, 1.0);
-      _drawCoin(canvas, sprites.of(c.color), p, logical,
-          angle: t * pi * 2 * c.spins * 0.35 + c.restAngle * t, flip: flip, scale: 1 + 0.28 * lift, paint: paint);
+      _drawCoin(
+        canvas,
+        sprites.of(c.color),
+        p,
+        logical,
+        angle: t * pi * 2 * c.spins * 0.35 + c.restAngle * t,
+        flip: flip,
+        scale: 1 + 0.28 * lift,
+        paint: paint,
+      );
     }
   }
 
-  void _drawCoin(Canvas canvas, ui.Image img, Offset center, Size logical,
-      {required double angle, required double flip, required double scale, required Paint paint}) {
+  void _drawCoin(
+    Canvas canvas,
+    ui.Image img,
+    Offset center,
+    Size logical, {
+    required double angle,
+    required double flip,
+    required double scale,
+    required Paint paint,
+  }) {
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(angle);

@@ -28,7 +28,8 @@ void main() {
     final cat = catalog.category('superlig_legends')!;
     final items = cat.items;
     final seats = [
-      for (var i = 0; i < 4; i++) Seat(name: ['Halil', 'Uzun İsimli Oyuncu', 'Ayşe', 'Bot Can'][i], color: i, isMe: i == 0),
+      for (var i = 0; i < 4; i++)
+        Seat(name: ['Halil', 'Uzun İsimli Oyuncu', 'Ayşe', 'Bot Can'][i], color: i, isMe: i == 0),
     ];
     final s = _FakeSession(cat, seats, [for (var t = 0; t < 4; t++) items.sublist(t * 5, t * 5 + 5)]);
     final v = Verdict(
@@ -41,9 +42,17 @@ void main() {
       summary: '',
     );
     await tester.binding.setSurfaceSize(const Size(400, 900));
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: Center(child: SingleChildScrollView(child: ResultCard(session: s, verdict: v)))),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SingleChildScrollView(
+              child: ResultCard(session: s, verdict: v),
+            ),
+          ),
+        ),
+      ),
+    );
     expect(tester.takeException(), isNull);
     expect(find.text('Kazanan: Halil'), findsOneWidget);
   });

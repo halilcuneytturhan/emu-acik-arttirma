@@ -31,12 +31,9 @@ class BidHourglass extends StatefulWidget {
 
 class _BidHourglassState extends State<BidHourglass> with TickerProviderStateMixin {
   late final AnimationController _sand = AnimationController(vsync: this, duration: widget.duration);
-  late final AnimationController _flip =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
-  late final AnimationController _burst =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  late final AnimationController _sway =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  late final AnimationController _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
+  late final AnimationController _burst = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+  late final AnimationController _sway = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
   bool _visible = false;
 
   @override
@@ -102,31 +99,36 @@ class _BidHourglassState extends State<BidHourglass> with TickerProviderStateMix
                   final flip = Curves.easeOutBack.transform(_flip.value);
                   final sway = sin(_sway.value * 2 * pi) * 0.12;
                   final b = _burst.value;
-                  return Stack(alignment: Alignment.center, children: [
-                    if (b > 0)
-                      Container(
-                        width: s * (1 + b * 0.9),
-                        height: s * (1 + b * 0.9),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(colors: [
-                            widget.color.withValues(alpha: 0.55 * (1 - b)),
-                            widget.color.withValues(alpha: 0),
-                          ]),
+                  return Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (b > 0)
+                        Container(
+                          width: s * (1 + b * 0.9),
+                          height: s * (1 + b * 0.9),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                widget.color.withValues(alpha: 0.55 * (1 - b)),
+                                widget.color.withValues(alpha: 0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      CustomPaint(
+                        size: Size.square(s),
+                        painter: _RingPainter(progress: _sand.value, color: widget.color),
+                      ),
+                      Transform.rotate(
+                        angle: pi * (1 - flip) + sway,
+                        child: CustomPaint(
+                          size: Size(s * 0.42, s * 0.6),
+                          painter: _GlassPainter(sand: _sand.value, color: widget.color),
                         ),
                       ),
-                    CustomPaint(
-                      size: Size.square(s),
-                      painter: _RingPainter(progress: _sand.value, color: widget.color),
-                    ),
-                    Transform.rotate(
-                      angle: pi * (1 - flip) + sway,
-                      child: CustomPaint(
-                        size: Size(s * 0.42, s * 0.6),
-                        painter: _GlassPainter(sand: _sand.value, color: widget.color),
-                      ),
-                    ),
-                  ]);
+                    ],
+                  );
                 },
               ),
       ),
@@ -144,12 +146,13 @@ class _RingPainter extends CustomPainter {
     final r = size.width / 2 - 1.5;
     final c = size.center(Offset.zero);
     canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = Colors.white.withValues(alpha: 0.12));
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = Colors.white.withValues(alpha: 0.12),
+    );
     canvas.drawArc(
       Rect.fromCircle(center: c, radius: r),
       -pi / 2,
@@ -226,24 +229,27 @@ class _GlassPainter extends CustomPainter {
     // Akan ince kum çizgisi.
     if (sand > 0 && sand < 1) {
       canvas.drawLine(
-          Offset(w / 2, mid),
-          Offset(w / 2, bottom - pile),
-          Paint()
-            ..color = sandPaint.color
-            ..strokeWidth = max(1, w * 0.05));
+        Offset(w / 2, mid),
+        Offset(w / 2, bottom - pile),
+        Paint()
+          ..color = sandPaint.color
+          ..strokeWidth = max(1, w * 0.05),
+      );
     }
     canvas.drawPath(
-        upper,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = Colors.white.withValues(alpha: 0.4));
+      upper,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: 0.4),
+    );
     canvas.drawPath(
-        lower,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = Colors.white.withValues(alpha: 0.4));
+      lower,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: 0.4),
+    );
   }
 
   @override

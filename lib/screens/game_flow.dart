@@ -53,7 +53,11 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
         'p_max_players': setup.onlinePlayers,
       });
       Wallet.instance.spendToken();
-      await nav.push(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String)));
+      await nav.push(
+        MaterialPageRoute(
+          builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String),
+        ),
+      );
     } catch (e) {
       if (context.mounted) _snack(context, friendlyError(e));
     }
@@ -110,7 +114,11 @@ Future<void> joinRoom(BuildContext context, Catalog catalog, String code, String
       await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
       return;
     }
-    await nav.push(MaterialPageRoute(builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String)));
+    await nav.push(
+      MaterialPageRoute(
+        builder: (_) => LobbyScreen(catalog: catalog, roomId: room['id'] as String),
+      ),
+    );
   } catch (e) {
     if (context.mounted) _snack(context, friendlyError(e));
   }
@@ -131,6 +139,9 @@ Future<void> quickMatch(BuildContext context, Catalog catalog) async {
   }
   if (!await _needToken(context)) return;
   if (!context.mounted) return;
-  await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => QuickMatchScreen(catalog: catalog, nickname: setup.nickname, mystery: setup.mystery)));
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => QuickMatchScreen(catalog: catalog, nickname: setup.nickname, mystery: setup.mystery),
+    ),
+  );
 }

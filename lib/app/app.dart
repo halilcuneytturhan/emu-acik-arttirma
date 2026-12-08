@@ -17,9 +17,9 @@ class EmuApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<AppPalette>(
-        valueListenable: appPalette,
-        builder: (context, _, _) => _PaletteRefresh(
-          child: MaterialApp(
+    valueListenable: appPalette,
+    builder: (context, _, _) => _PaletteRefresh(
+      child: MaterialApp(
         title: 'Emu Açık Artırma',
         debugShowCheckedModeBanner: false,
         builder: (context, child) => CreatorLayout(child: child ?? const SizedBox()),
@@ -32,9 +32,9 @@ class EmuApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         home: AppGate(skipIntro: skipIntro, catalog: catalog),
-          ),
-        ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Palet değişince açık tüm ekranlar (sabit widget'lar dahil) yeni
@@ -59,6 +59,7 @@ class _PaletteRefreshState extends State<_PaletteRefresh> {
           e.markNeedsBuild();
           e.visitChildren(rebuild);
         }
+
         (context as Element).visitChildren(rebuild);
       });
     }

@@ -66,14 +66,21 @@ void main() {
   test('5000 rastgele maç: kilitlenme yok, negatif bütçe yok, rezerv korunur', () {
     for (var seed = 0; seed < 5000; seed++) {
       final n = 2 + seed % 3;
-      final s = playRandom(n, seed, onStep: (st) {
-        for (final p in st.players) {
-          expect(p.budget, greaterThanOrEqualTo(kSlots - p.picks.length),
-              reason: 'Kalan boş yerler için para korunmalı');
-          expect(p.budget, greaterThanOrEqualTo(0));
-          expect(p.picks.length, lessThanOrEqualTo(5));
-        }
-      });
+      final s = playRandom(
+        n,
+        seed,
+        onStep: (st) {
+          for (final p in st.players) {
+            expect(
+              p.budget,
+              greaterThanOrEqualTo(kSlots - p.picks.length),
+              reason: 'Kalan boş yerler için para korunmalı',
+            );
+            expect(p.budget, greaterThanOrEqualTo(0));
+            expect(p.picks.length, lessThanOrEqualTo(5));
+          }
+        },
+      );
       final sold = s.sales.map((x) => x.itemId).toList();
       expect(sold.toSet().length, sold.length, reason: 'Aynı seçenek iki kez satılmaz');
       final spent = s.players.fold<int>(0, (a, p) => a + (kStartBudget - p.budget));
@@ -113,8 +120,7 @@ void main() {
     final v = s.version;
     final p = s.turn!;
     s = engine.bid(s, p, 2, expectedVersion: v).state;
-    expect(() => engine.bid(s, s.turn!, 3, expectedVersion: v),
-        throwsA(isA<RuleError>()));
+    expect(() => engine.bid(s, s.turn!, 3, expectedVersion: v), throwsA(isA<RuleError>()));
   });
 
   /// Açan oyuncu 1 verir, diğerleri pas geçer.
@@ -221,8 +227,7 @@ void main() {
   });
 
   group('Katalog', () {
-    final catalog = Catalog.fromJsonString(
-        File('assets/data/catalog.json').readAsStringSync());
+    final catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
 
     test('67 kategori, her birinde en az 20 benzersiz seçenek', () {
       expect(catalog.categories.length, 67);
@@ -244,8 +249,7 @@ void main() {
           for (final mystery in [false, true]) {
             final n = 2 + c.id.length % 3;
             final bots = List.generate(n, (i) => BotBrain(level, i + 7));
-            var s = engine.start(
-                playerCount: n, pool: c.items.map((i) => i.id).toList(), seed: 3);
+            var s = engine.start(playerCount: n, pool: c.items.map((i) => i.id).toList(), seed: 3);
             var guard = 0;
             while (!s.finished) {
               expect(++guard, lessThan(5000));
@@ -257,9 +261,7 @@ void main() {
                 price: s.price,
                 me: p,
                 budgets: s.players.map((x) => x.budget).toList(),
-                revealedPicks: s.players
-                    .map((x) => x.picks.map((id) => catalog.item(id)!).toList())
-                    .toList(),
+                revealedPicks: s.players.map((x) => x.picks.map((id) => catalog.item(id)!).toList()).toList(),
                 lotsLeft: s.lots.length - s.lotIndex,
               );
               final a = bots[p].decide(view);

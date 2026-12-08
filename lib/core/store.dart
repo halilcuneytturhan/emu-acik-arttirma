@@ -29,9 +29,9 @@ class Store extends ChangeNotifier {
   /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
   static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
   static Set<String> get characterIds => {
-        for (final c in characters)
-          if (Wallet.characterPrice(c) > 0) characterId(c),
-      };
+    for (final c in characters)
+      if (Wallet.characterPrice(c) > 0) characterId(c),
+  };
 
   static const proIds = {proWeekly, proMonthly, proYearly};
   static const _packIds = {packForestId: 'Orman', packSpaceId: 'Uzay'};
@@ -161,10 +161,12 @@ class Store extends ChangeNotifier {
           final ok = await _deliver(p);
           busy = false;
           message = !ok
-              ? (p.status == PurchaseStatus.restored ? null : 'Aboneliğin doğrulanamadı. Biraz sonra "Geri yükle"yi dene.')
+              ? (p.status == PurchaseStatus.restored
+                    ? null
+                    : 'Aboneliğin doğrulanamadı. Biraz sonra "Geri yükle"yi dene.')
               : p.status == PurchaseStatus.restored
-                  ? 'Satın alımların geri yüklendi.'
-                  : 'Satın alma tamamlandı. Teşekkürler!';
+              ? 'Satın alımların geri yüklendi.'
+              : 'Satın alma tamamlandı. Teşekkürler!';
         case PurchaseStatus.error:
           busy = false;
           message = 'Satın alma tamamlanamadı.';

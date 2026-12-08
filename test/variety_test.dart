@@ -17,11 +17,14 @@ void main() {
   });
 
   LocalSession start() => LocalSession.start(
-        catalog: catalog,
-        category: catalog.categories.first,
-        players: [LocalPlayer(name: 'A'), LocalPlayer(name: 'B')],
-        mystery: false,
-      );
+    catalog: catalog,
+    category: catalog.categories.first,
+    players: [
+      LocalPlayer(name: 'A'),
+      LocalPlayer(name: 'B'),
+    ],
+    mystery: false,
+  );
 
   test('çıkan seçenekler sonraki oyunda tekrar gelmez, havuz bitince sıfırlanır', () {
     final cat = catalog.categories.first;

@@ -56,8 +56,7 @@ class Sfx {
     if (_failed || disabled) return;
     try {
       for (final e in _files.entries) {
-        _pools[e.key] = await AudioPool.createFromAsset(
-            path: e.value.$1, maxPlayers: e.value.$2, minPlayers: 1);
+        _pools[e.key] = await AudioPool.createFromAsset(path: e.value.$1, maxPlayers: e.value.$2, minPlayers: 1);
       }
     } catch (e) {
       _failed = true;

@@ -34,26 +34,26 @@ class MatchRecord {
   bool get counted => myResult != 'none';
 
   Map<String, dynamic> toJson() => {
-        'at': at.toUtc().toIso8601String(),
-        'cat': categoryId,
-        'title': categoryTitle,
-        'kind': kind,
-        'n': players,
-        'winners': winners,
-        'me': myResult,
-        if (myScore != null) 'score': myScore,
-      };
+    'at': at.toUtc().toIso8601String(),
+    'cat': categoryId,
+    'title': categoryTitle,
+    'kind': kind,
+    'n': players,
+    'winners': winners,
+    'me': myResult,
+    if (myScore != null) 'score': myScore,
+  };
 
   factory MatchRecord.fromJson(Map<String, dynamic> j) => MatchRecord(
-        at: DateTime.parse(j['at'] as String).toLocal(),
-        categoryId: j['cat'] as String,
-        categoryTitle: j['title'] as String,
-        kind: j['kind'] as String,
-        players: j['n'] as int,
-        winners: (j['winners'] as List).cast<String>(),
-        myResult: j['me'] as String,
-        myScore: (j['score'] as num?)?.toDouble(),
-      );
+    at: DateTime.parse(j['at'] as String).toLocal(),
+    categoryId: j['cat'] as String,
+    categoryTitle: j['title'] as String,
+    kind: j['kind'] as String,
+    players: j['n'] as int,
+    winners: (j['winners'] as List).cast<String>(),
+    myResult: j['me'] as String,
+    myScore: (j['score'] as num?)?.toDouble(),
+  );
 
   /// Sonuç ekranındaki maçtan kayıt üretir.
   static MatchRecord from(AuctionSession s, Verdict v, {required String kind}) {
@@ -91,9 +91,7 @@ abstract final class MatchHistory {
     final raw = AppSettings.instance.prefs.getString(_key);
     if (raw == null) return [];
     try {
-      return [
-        for (final e in jsonDecode(raw) as List) MatchRecord.fromJson(Map<String, dynamic>.from(e as Map)),
-      ];
+      return [for (final e in jsonDecode(raw) as List) MatchRecord.fromJson(Map<String, dynamic>.from(e as Map))];
     } catch (_) {
       return [];
     }

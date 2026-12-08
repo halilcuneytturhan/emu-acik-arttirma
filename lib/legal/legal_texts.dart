@@ -58,10 +58,7 @@ const LegalDocument privacyPolicy = LegalDocument(
       'Değişiklikler',
       'Bu metni veri işleme süreçlerimizdeki veya mevzuattaki değişikliklere göre güncelleyebiliriz. Önemli değişikliklerde Uygulama içinde bilgi verir ve yeniden onayını isteriz.',
     ),
-    (
-      'İletişim ve veri sorumlusu',
-      'Veri Sorumlusu: Emrullah Memduhoğlu\nE-posta: m.oglu34@icloud.com',
-    ),
+    ('İletişim ve veri sorumlusu', 'Veri Sorumlusu: Emrullah Memduhoğlu\nE-posta: m.oglu34@icloud.com'),
   ],
 );
 

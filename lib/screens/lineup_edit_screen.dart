@@ -51,7 +51,10 @@ class _LineupEditScreenState extends State<LineupEditScreen> {
     _going = true;
     s.confirmLineup();
     Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => ResultScreen(session: s, isLocal: widget.isLocal)));
+      MaterialPageRoute(
+        builder: (_) => ResultScreen(session: s, isLocal: widget.isLocal),
+      ),
+    );
   }
 
   @override
@@ -69,87 +72,105 @@ class _LineupEditScreenState extends State<LineupEditScreen> {
       appBar: AppBar(
         backgroundColor: Board.background,
         automaticallyImplyLeading: false,
-        title: const Text('KADRONU DÜZENLE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 17)),
+        title: const Text(
+          'KADRONU DÜZENLE',
+          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 17),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(
-              football
-                  ? 'Hakem puanlamadan önce dizilişi seç; oyuncuyu basılı tutup başka mevkiye sürükle.'
-                  : 'Hakem puanlamadan önce seçimini basılı tutup başka yuvaya sürükleyerek yerleştir.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Board.mute, fontWeight: FontWeight.w600),
-            ),
-            if (_seats.length > 1) ...[
-              const SizedBox(height: 10),
-              Row(children: [
-                for (var k = 0; k < _seats.length; k++)
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _tab = k),
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: k == _tab ? Board.accentOf(seatColor(s.seats[_seats[k]])) : const Color(0x14FFFFFF),
-                          borderRadius: BorderRadius.circular(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                football
+                    ? 'Hakem puanlamadan önce dizilişi seç; oyuncuyu basılı tutup başka mevkiye sürükle.'
+                    : 'Hakem puanlamadan önce seçimini basılı tutup başka yuvaya sürükleyerek yerleştir.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: Board.mute, fontWeight: FontWeight.w600),
+              ),
+              if (_seats.length > 1) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    for (var k = 0; k < _seats.length; k++)
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _tab = k),
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: k == _tab
+                                  ? Board.accentOf(seatColor(s.seats[_seats[k]]))
+                                  : const Color(0x14FFFFFF),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              s.seats[_seats[k]].name,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w900),
+                            ),
+                          ),
                         ),
-                        child: Text(s.seats[_seats[k]].name,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w900)),
                       ),
-                    ),
+                  ],
+                ),
+              ],
+              if (football) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 40,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final x in Formation.all)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text('${x.id} ${x.name}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                            selected: x.id == f.id,
+                            selectedColor: Board.gold.withValues(alpha: 0.35),
+                            onSelected: (_) => s.setFormation(seat, x),
+                          ),
+                        ),
+                    ],
                   ),
-              ]),
-            ],
-            if (football) ...[
+                ),
+              ],
+              const SizedBox(height: 10),
+              Text(
+                '${synergyName(c)} ${chemistry(c, picks, lineup, f).toStringAsFixed(1)}  ·  '
+                'Mevki uyumu %${(lineupFit(c, picks, lineup, f) * 100).round()}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Board.goldLight),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: ArenaView(
+                  category: c,
+                  items: picks,
+                  color: color,
+                  lineup: lineup,
+                  formation: f,
+                  onSwap: s.canArrange(seat) ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b)) : null,
+                ),
+              ),
               const SizedBox(height: 12),
-              SizedBox(
-                height: 40,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
-                  for (final x in Formation.all)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text('${x.id} ${x.name}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                        selected: x.id == f.id,
-                        selectedColor: Board.gold.withValues(alpha: 0.35),
-                        onSelected: (_) => s.setFormation(seat, x),
-                      ),
-                    ),
-                ]),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                onPressed: _done,
+                child: const Text(
+                  'Kadro hazır · Sonucu gör',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                ),
               ),
             ],
-            const SizedBox(height: 10),
-            Text(
-              '${synergyName(c)} ${chemistry(c, picks, lineup, f).toStringAsFixed(1)}  ·  '
-              'Mevki uyumu %${(lineupFit(c, picks, lineup, f) * 100).round()}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Board.goldLight),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: ArenaView(
-                category: c,
-                items: picks,
-                color: color,
-                lineup: lineup,
-                formation: f,
-                onSwap: s.canArrange(seat) ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b)) : null,
-              ),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-              onPressed: _done,
-              child: const Text('Kadro hazır · Sonucu gör', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-            ),
-          ]),
+          ),
         ),
       ),
     );

@@ -20,9 +20,8 @@ class LocalPlayer {
   final BotLevel? bot;
 
   Map<String, dynamic> toJson() => {'name': name, 'bot': bot?.name};
-  factory LocalPlayer.fromJson(Map<String, dynamic> j) => LocalPlayer(
-      name: j['name'] as String,
-      bot: j['bot'] == null ? null : BotLevel.values.byName(j['bot'] as String));
+  factory LocalPlayer.fromJson(Map<String, dynamic> j) =>
+      LocalPlayer(name: j['name'] as String, bot: j['bot'] == null ? null : BotLevel.values.byName(j['bot'] as String));
 }
 
 /// Cihazda oynanan maç (botlara karşı veya aynı telefonda). İnternet
@@ -35,12 +34,11 @@ class LocalSession extends AuctionSession {
     required bool mystery,
     required GameState state,
     required this.seed,
-  })  : _category = category,
-        _mystery = mystery,
-        _state = state {
+  }) : _category = category,
+       _mystery = mystery,
+       _state = state {
     _bots = [
-      for (var i = 0; i < players.length; i++)
-        players[i].bot == null ? null : BotBrain(players[i].bot!, seed * 31 + i),
+      for (var i = 0; i < players.length; i++) players[i].bot == null ? null : BotBrain(players[i].bot!, seed * 31 + i),
     ];
     _firstHumanTurn();
   }
@@ -88,8 +86,13 @@ class LocalSession extends AuctionSession {
     );
     markSeen(category.id, state.lots);
     final s = LocalSession._(
-        catalog: catalog, category: category, players: players,
-        mystery: mystery, state: state, seed: seed);
+      catalog: catalog,
+      category: category,
+      players: players,
+      mystery: mystery,
+      state: state,
+      seed: seed,
+    );
     s._save();
     s._scheduleBot();
     return s;
@@ -142,9 +145,7 @@ class LocalSession extends AuctionSession {
       final s = LocalSession._(
         catalog: catalog,
         category: cat,
-        players: (j['players'] as List)
-            .map((e) => LocalPlayer.fromJson(e as Map<String, dynamic>))
-            .toList(),
+        players: (j['players'] as List).map((e) => LocalPlayer.fromJson(e as Map<String, dynamic>)).toList(),
         mystery: j['mystery'] as bool,
         state: GameState.fromJson(j['state'] as Map<String, dynamic>),
         seed: j['seed'] as int,
@@ -169,18 +170,19 @@ class LocalSession extends AuctionSession {
 
   void _save() {
     AppSettings.instance.prefs.setString(
-        _saveKey,
-        jsonEncode({
-          'category': _category.id,
-          'players': players.map((p) => p.toJson()).toList(),
-          'mystery': _mystery,
-          'state': _state.toJson(),
-          'seed': seed,
-          'verdict': _verdict?.toJson(),
-          'lineups': {for (final e in _lineups.entries) '${e.key}': e.value},
-          'formations': {for (final e in _formations.entries) '${e.key}': e.value},
-          'locked': _lineupLocked,
-        }));
+      _saveKey,
+      jsonEncode({
+        'category': _category.id,
+        'players': players.map((p) => p.toJson()).toList(),
+        'mystery': _mystery,
+        'state': _state.toJson(),
+        'seed': seed,
+        'verdict': _verdict?.toJson(),
+        'lineups': {for (final e in _lineups.entries) '${e.key}': e.value},
+        'formations': {for (final e in _formations.entries) '${e.key}': e.value},
+        'locked': _lineupLocked,
+      }),
+    );
   }
 
   // ---- AuctionSession ----
@@ -191,22 +193,21 @@ class LocalSession extends AuctionSession {
   bool get mystery => _mystery;
   @override
   List<Seat> get seats => [
-        for (var i = 0; i < players.length; i++)
-          Seat(
-            name: players[i].name,
-            color: i,
-            isBot: players[i].bot != null,
-            isMe: players[i].bot == null && _humanCount == 1,
-          ),
-      ];
+    for (var i = 0; i < players.length; i++)
+      Seat(
+        name: players[i].name,
+        color: i,
+        isBot: players[i].bot != null,
+        isMe: players[i].bot == null && _humanCount == 1,
+      ),
+  ];
 
   int get _humanCount => players.where((p) => p.bot == null).length;
 
   @override
   int budget(int seat) => _state.players[seat].budget;
   @override
-  List<Item> picks(int seat) =>
-      _state.players[seat].picks.map((id) => catalog.item(id)!).toList();
+  List<Item> picks(int seat) => _state.players[seat].picks.map((id) => catalog.item(id)!).toList();
   @override
   List<int> pickPrices(int seat) => List.unmodifiable(_state.players[seat].prices);
   @override
@@ -246,8 +247,7 @@ class LocalSession extends AuctionSession {
   int? _firstHumanTurn() => _isHuman(_state.turn) ? _state.turn : null;
 
   @override
-  bool get needsHandoff =>
-      _humanCount > 1 && _isHuman(_state.turn) && _confirmedSeat != _state.turn;
+  bool get needsHandoff => _humanCount > 1 && _isHuman(_state.turn) && _confirmedSeat != _state.turn;
 
   @override
   void confirmHandoff() {
@@ -266,12 +266,11 @@ class LocalSession extends AuctionSession {
   int get unsoldCount => _state.unsold.length;
 
   @override
-  Future<void> bid(int amount) async => _act(() => _engine.bid(_state, _state.turn!, amount,
-      expectedVersion: _state.version));
+  Future<void> bid(int amount) async =>
+      _act(() => _engine.bid(_state, _state.turn!, amount, expectedVersion: _state.version));
 
   @override
-  Future<void> pass() async =>
-      _act(() => _engine.pass(_state, _state.turn!, expectedVersion: _state.version));
+  Future<void> pass() async => _act(() => _engine.pass(_state, _state.turn!, expectedVersion: _state.version));
 
   void _act(StepResult Function() f) {
     if (!canAct) return;
@@ -296,8 +295,11 @@ class LocalSession extends AuctionSession {
     if (_state.sales.length > before) {
       final sale = _state.sales[before];
       _lastSold = SoldEvent(
-          item: catalog.item(sale.itemId)!, winner: sale.winner, price: sale.price,
-          serial: ++_soldSerial);
+        item: catalog.item(sale.itemId)!,
+        winner: sale.winner,
+        price: sale.price,
+        serial: ++_soldSerial,
+      );
       if (_humanCount > 1) _confirmedSeat = null;
     }
     if (_state.finished) markSeen(_category.id, _state.lots);
@@ -376,8 +378,7 @@ class LocalSession extends AuctionSession {
   bool canArrange(int seat) => _isHuman(seat) && (!finished || awaitingLineup);
 
   @override
-  bool get awaitingLineup =>
-      finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
+  bool get awaitingLineup => finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
 
   @override
   Future<void> confirmLineup() async {
@@ -418,8 +419,11 @@ class LocalSession extends AuctionSession {
     notifyListeners();
     try {
       final v = await Backend.instance.judgeTeams(
-          _category.id, [for (final p in _state.players) p.picks],
-          lineups: allLineups, formations: [for (final f in allFormations) f.id]);
+        _category.id,
+        [for (final p in _state.players) p.picks],
+        lineups: allLineups,
+        formations: [for (final f in allFormations) f.id],
+      );
       _verdict = v;
       _judgeState = JudgeState.done;
       _save();
@@ -446,7 +450,11 @@ class LocalSession extends AuctionSession {
   @override
   void useLocalEvaluation() {
     _verdict = const LocalEvaluator().evaluate(
-        _category, [for (var i = 0; i < players.length; i++) picks(i)], lineups: allLineups, formations: allFormations);
+      _category,
+      [for (var i = 0; i < players.length; i++) picks(i)],
+      lineups: allLineups,
+      formations: allFormations,
+    );
     _judgeState = JudgeState.done;
     _save();
     notifyListeners();

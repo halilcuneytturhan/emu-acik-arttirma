@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+
 import '../core/currency.dart';
+
 import 'package:flutter/scheduler.dart';
 
 import '../app/theme.dart';
@@ -141,36 +143,38 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
           ? const SizedBox(
               height: 28,
               child: Center(
-                child: Text('–.–',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, color: Board.ink)),
+                child: Text(
+                  '–.–',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, color: Board.ink),
+                ),
               ),
             )
           : Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          BidHourglass(epoch: t.epoch, running: t.timing, duration: t.span, color: widget.color, size: 28),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Transform.scale(
-              scale: pulse,
-              child: FittedBox(
-                child: Text(
-                  secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    height: 1,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: warn ? const Color(0xFFFF6B6B) : Board.ink,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                BidHourglass(epoch: t.epoch, running: t.timing, duration: t.span, color: widget.color, size: 28),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Transform.scale(
+                    scale: pulse,
+                    child: FittedBox(
+                      child: Text(
+                        secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: warn ? const Color(0xFFFF6B6B) : Board.ink,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -395,8 +399,11 @@ class PlayerRegion extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.lerp(active ? Color.lerp(base, accent, 0.35)! : base, Colors.white, 0.06 + 0.12 * flash)!
-                    .withValues(alpha: 0.88),
+                Color.lerp(
+                  active ? Color.lerp(base, accent, 0.35)! : base,
+                  Colors.white,
+                  0.06 + 0.12 * flash,
+                )!.withValues(alpha: 0.88),
                 Color.lerp(base, Colors.black, 0.18 - 0.1 * flash)!.withValues(alpha: 0.88),
               ],
             ),
@@ -429,9 +436,16 @@ class PlayerRegion extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.black.withValues(alpha: 0.25),
-                          border: Border.all(color: active ? neon : accent.withValues(alpha: 0.7), width: active ? 2.5 : 1.5),
+                          border: Border.all(
+                            color: active ? neon : accent.withValues(alpha: 0.7),
+                            width: active ? 2.5 : 1.5,
+                          ),
                         ),
-                        child: CharacterAvatar(character!, size: min(c.maxHeight * 0.14, c.maxWidth * 0.14).clamp(18.0, 44.0), aura: false),
+                        child: CharacterAvatar(
+                          character!,
+                          size: min(c.maxHeight * 0.14, c.maxWidth * 0.14).clamp(18.0, 44.0),
+                          aura: false,
+                        ),
                       ),
                       const SizedBox(width: 6),
                     ],
@@ -503,8 +517,10 @@ class PlayerRegion extends StatelessWidget {
                             outerLeft: leftSide,
                             poolCenter: poolRadius <= 0 || reserve.horizontal > 0
                                 ? null
-                                : Offset(leftSide ? g.maxWidth + 19 : -19,
-                                    top ? g.maxHeight + 12 + reserve.vertical : -(12 + reserve.vertical)),
+                                : Offset(
+                                    leftSide ? g.maxWidth + 19 : -19,
+                                    top ? g.maxHeight + 12 + reserve.vertical : -(12 + reserve.vertical),
+                                  ),
                             poolRadius: poolRadius + 14,
                           ),
                         ),
@@ -530,107 +546,125 @@ class PlayerRegion extends StatelessWidget {
                         if (d2 <= 0) return 0;
                         return max(0.0, sqrt(d2) - 19).clamp(0.0, g.maxWidth - row - 30);
                       }
+
                       return Align(
                         alignment: Alignment(0, contentAlign.y),
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          for (var i = 0; i < slots; i++) ...[
-                            if (i > 0) const SizedBox(height: gap),
-                            SizedBox(
-                              height: row,
-                              child: Padding(
-                                padding: leftSide
-                                    ? EdgeInsets.only(right: indent(i))
-                                    : EdgeInsets.only(left: indent(i)),
-                                child: Row(
-                                  textDirection: leftSide ? TextDirection.rtl : TextDirection.ltr,
-                                  children: [
-                                Expanded(
-                                  child: at(i) != null && !hidden(i)
-                                      ? Row(children: [
-                                          Expanded(
-                                            // Hepsi aynı boyda; sığmayan ad "…" ile kısalır.
-                                            child: Text(
-                                              at(i)!.name,
-                                              maxLines: 1,
-                                              softWrap: false,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: min(13.0, row * 0.42),
-                                                fontWeight: FontWeight.w800,
-                                                color: Colors.white,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < slots; i++) ...[
+                              if (i > 0) const SizedBox(height: gap),
+                              SizedBox(
+                                height: row,
+                                child: Padding(
+                                  padding: leftSide
+                                      ? EdgeInsets.only(right: indent(i))
+                                      : EdgeInsets.only(left: indent(i)),
+                                  child: Row(
+                                    textDirection: leftSide ? TextDirection.rtl : TextDirection.ltr,
+                                    children: [
+                                      Expanded(
+                                        child: at(i) != null && !hidden(i)
+                                            ? Row(
+                                                children: [
+                                                  Expanded(
+                                                    // Hepsi aynı boyda; sığmayan ad "…" ile kısalır.
+                                                    child: Text(
+                                                      at(i)!.name,
+                                                      maxLines: 1,
+                                                      softWrap: false,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: min(13.0, row * 0.42),
+                                                        fontWeight: FontWeight.w800,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  if (pack != null && row >= 15 && indent(i) < 24) ...[
+                                                    const SizedBox(width: 4),
+                                                    _RoleBadge(
+                                                      text: at(i)!.role ?? at(i)!.tags.firstOrNull ?? '',
+                                                      unique: uniqueRole(items, at(i)!),
+                                                      size: min(9.5, row * 0.3),
+                                                    ),
+                                                  ],
+                                                  if (priceAt(i) != null) ...[
+                                                    const SizedBox(width: 4),
+                                                    Text(
+                                                      coins(priceAt(i)!),
+                                                      style: TextStyle(
+                                                        fontSize: min(10.5, row * 0.34),
+                                                        fontWeight: FontWeight.w800,
+                                                        color: Board.goldLight,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ],
+                                              )
+                                            : Align(
+                                                alignment: Alignment.bottomCenter,
+                                                child: Padding(
+                                                  padding: EdgeInsets.only(bottom: row * 0.28),
+                                                  child: SizedBox(
+                                                    height: 1.5,
+                                                    child: CustomPaint(
+                                                      painter: _DashLinePainter(line),
+                                                      size: Size.infinite,
+                                                    ),
+                                                  ),
+                                                ),
                                               ),
-                                            ),
-                                          ),
-                                          if (pack != null && row >= 15 && indent(i) < 24) ...[
-                                            const SizedBox(width: 4),
-                                            _RoleBadge(
-                                              text: at(i)!.role ?? at(i)!.tags.firstOrNull ?? '',
-                                              unique: uniqueRole(items, at(i)!),
-                                              size: min(9.5, row * 0.3),
-                                            ),
-                                          ],
-                                          if (priceAt(i) != null) ...[
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              coins(priceAt(i)!),
-                                              style: TextStyle(
-                                                fontSize: min(10.5, row * 0.34),
-                                                fontWeight: FontWeight.w800,
-                                                color: Board.goldLight,
-                                              ),
-                                            ),
-                                          ],
-                                        ])
-                                      : Align(
-                                          alignment: Alignment.bottomCenter,
-                                          child: Padding(
-                                            padding: EdgeInsets.only(bottom: row * 0.28),
-                                            child: SizedBox(
-                                              height: 1.5,
-                                              child: CustomPaint(painter: _DashLinePainter(line), size: Size.infinite),
-                                            ),
-                                          ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      CustomPaint(
+                                        key: slotKey(i),
+                                        foregroundPainter: at(i) != null && !hidden(i)
+                                            ? null
+                                            : DashedSlotPainter(color: line),
+                                        child: SizedBox.square(
+                                          dimension: row,
+                                          child: at(i) != null && !hidden(i)
+                                              ? KeyedSubtree(
+                                                  key: ValueKey(at(i)!.id),
+                                                  child: DecoratedBox(
+                                                    position: DecorationPosition.foreground,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(8),
+                                                      border: Border.all(
+                                                        color: accent.withValues(alpha: 0.85),
+                                                        width: 1.5,
+                                                      ),
+                                                    ),
+                                                    child: LotArt(
+                                                      item: at(i),
+                                                      category: category,
+                                                      mystery: false,
+                                                      compact: true,
+                                                      radius: 8,
+                                                    ),
+                                                  ),
+                                                )
+                                              : null,
                                         ),
-                                ),
-                                const SizedBox(width: 10),
-                                CustomPaint(
-                                  key: slotKey(i),
-                                  foregroundPainter: at(i) != null && !hidden(i) ? null : DashedSlotPainter(color: line),
-                                  child: SizedBox.square(
-                                    dimension: row,
-                                    child: at(i) != null && !hidden(i)
-                                        ? KeyedSubtree(
-                                            key: ValueKey(at(i)!.id),
-                                            child: DecoratedBox(
-                                              position: DecorationPosition.foreground,
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(color: accent.withValues(alpha: 0.85), width: 1.5),
-                                              ),
-                                              child: LotArt(
-                                                item: at(i),
-                                                category: category,
-                                                mystery: false,
-                                                compact: true,
-                                                radius: 8,
-                                              ),
-                                            ),
-                                          )
-                                        : null,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ]),
                               ),
-                            ),
+                            ],
                           ],
-                        ]),
+                        ),
                       );
                     },
                   ),
                 );
                 final info = <Widget>[
                   header,
-                  if (pi0 != null && pack == null) ...[const SizedBox(height: 4), _PitchStats(info: pi0, alignLeft: leftSide)],
+                  if (pi0 != null && pack == null) ...[
+                    const SizedBox(height: 4),
+                    _PitchStats(info: pi0, alignLeft: leftSide),
+                  ],
                   if (pack != null) ...[const SizedBox(height: 4), _PackStats(info: pack!, alignLeft: leftSide)],
                 ];
                 final body = pitchView ?? grid;
@@ -650,11 +684,17 @@ class PlayerRegion extends StatelessWidget {
 }
 
 Widget _tag(String text, Color color) => Container(
-      margin: const EdgeInsets.only(right: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: color)),
-      child: Text(text, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: color)),
-    );
+  margin: const EdgeInsets.only(right: 6),
+  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+  decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(6),
+    border: Border.all(color: color),
+  ),
+  child: Text(
+    text,
+    style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: color),
+  ),
+);
 
 /// Ad yerine geçen kesik çizgi.
 class _DashLinePainter extends CustomPainter {
@@ -687,14 +727,18 @@ class DashedSlotPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Sade boş yuva: hafif dolgu ve ince düz çerçeve (kesik çizgi kalabalığı yok).
-    final rr = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), Radius.circular(min(10, size.shortestSide * 0.22)));
+    final rr = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(0.75),
+      Radius.circular(min(10, size.shortestSide * 0.22)),
+    );
     canvas.drawRRect(rr, Paint()..color = color.withValues(alpha: color.a * 0.18));
     canvas.drawRRect(
-        rr,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = color.withValues(alpha: color.a * 0.45));
+      rr,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = color.withValues(alpha: color.a * 0.45),
+    );
   }
 
   @override
@@ -868,13 +912,22 @@ class PoolSectorPainter extends CustomPainter {
       final start = (prev + a) / 2;
       final end = (a + next) / 2;
       final col = Board.accentOf(list[k].color);
-      canvas.drawArc(rect, start, end - start, true,
-          Paint()..shader = RadialGradient(colors: [col.withValues(alpha: 0.10), col.withValues(alpha: 0.34)])
-              .createShader(rect));
-      canvas.drawLine(c, c + Offset(cos(start), sin(start)) * r,
-          Paint()
-            ..color = const Color(0x55FFFFFF)
-            ..strokeWidth = 1.2);
+      canvas.drawArc(
+        rect,
+        start,
+        end - start,
+        true,
+        Paint()
+          ..shader = RadialGradient(colors: [col.withValues(alpha: 0.10), col.withValues(alpha: 0.34)])
+              .createShader(rect),
+      );
+      canvas.drawLine(
+        c,
+        c + Offset(cos(start), sin(start)) * r,
+        Paint()
+          ..color = const Color(0x55FFFFFF)
+          ..strokeWidth = 1.2,
+      );
     }
   }
 
@@ -891,22 +944,41 @@ class TreasuryBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 30,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFF5A3F14), Color(0xFF2E200A)]),
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: Board.gold.withValues(alpha: 0.7), width: 1.2),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
+    height: 30,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(colors: [Color(0xFF5A3F14), Color(0xFF2E200A)]),
+      borderRadius: BorderRadius.circular(9),
+      border: Border.all(color: Board.gold.withValues(alpha: 0.7), width: 1.2),
+      boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          key: boxKey,
+          width: 18,
+          height: 18,
+          child: const PixelIcon(Icons.inventory_2_rounded, size: 18, color: Board.goldLight),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox(key: boxKey, width: 18, height: 18, child: const PixelIcon(Icons.inventory_2_rounded, size: 18, color: Board.goldLight)),
-          const SizedBox(width: 6),
-          Text('HARCANAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1, color: Board.goldLight.withValues(alpha: 0.85))),
-          const SizedBox(width: 6),
-          AnimatedValue('$total', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
-        ]),
-      );
+        const SizedBox(width: 6),
+        Text(
+          'HARCANAN',
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+            color: Board.goldLight.withValues(alpha: 0.85),
+          ),
+        ),
+        const SizedBox(width: 6),
+        AnimatedValue(
+          '$total',
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Oyuncu sayısına göre bölge yerleşimi (2: iki dikey, 3: üstte iki altta
@@ -956,48 +1028,68 @@ class StartCountdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: ColoredBox(
-          color: const Color(0xB3000000),
-          child: Center(
-            child: TweenAnimationBuilder<double>(
-              key: ValueKey(value),
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 520),
-              curve: Curves.easeOutBack,
-              builder: (_, v, child) => Opacity(
-                opacity: v.clamp(0.0, 1.0),
-                child: Transform.scale(scale: 0.4 + 0.6 * v, child: child),
-              ),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(
-                  value > 0 ? 'MAÇ BAŞLIYOR' : 'HAZIR OL',
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 3, color: Board.goldLight),
+    child: ColoredBox(
+      color: const Color(0xB3000000),
+      child: Center(
+        child: TweenAnimationBuilder<double>(
+          key: ValueKey(value),
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutBack,
+          builder: (_, v, child) => Opacity(
+            opacity: v.clamp(0.0, 1.0),
+            child: Transform.scale(scale: 0.4 + 0.6 * v, child: child),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value > 0 ? 'MAÇ BAŞLIYOR' : 'HAZIR OL',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 3,
+                  color: Board.goldLight,
                 ),
-                const SizedBox(height: 16),
-                SizedBox.square(
-                  dimension: 170,
-                  child: Stack(alignment: Alignment.center, children: [
+              ),
+              const SizedBox(height: 16),
+              SizedBox.square(
+                dimension: 170,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
                     const EmuCoin(color: Board.gold, size: 170, label: false, glyph: false),
                     // Paranın yüzü 170'lik karenin tam ortasında; yazı da oraya.
                     Center(
                       child: value > 0
                           ? PixelText('$value', height: 80, ramp: rampCream)
-                          : const SizedBox(width: 112, child: FittedBox(child: PixelText('BAŞLA!', height: 40, ramp: rampCream))),
+                          : const SizedBox(
+                              width: 112,
+                              child: FittedBox(child: PixelText('BAŞLA!', height: 40, ramp: rampCream)),
+                            ),
                     ),
-                  ]),
+                  ],
                 ),
-              ]),
-            ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Havuzun çevresinde azalan süre halkası. Süre azaldıkça saat tıkırdar,
 /// son saniyede halka kırmızıya döner ve nabız gibi atar.
 class PoolTimer extends StatefulWidget {
-  const PoolTimer({super.key, required this.table, required this.size, required this.color, required this.child, this.onTick});
+  const PoolTimer({
+    super.key,
+    required this.table,
+    required this.size,
+    required this.color,
+    required this.child,
+    this.onTick,
+  });
   final BidTable table;
   final double size;
   final Color color;
@@ -1073,20 +1165,23 @@ class _PoolTimerState extends State<PoolTimer> with SingleTickerProviderStateMix
       dimension: ring,
       child: Transform.scale(
         scale: pulse,
-        child: Stack(alignment: Alignment.center, children: [
-          widget.child,
-          IgnorePointer(
-            child: SizedBox.square(
-              dimension: ring,
-              child: CustomPaint(
-                painter: _TimerRingPainter(
-                  frac: frac,
-                  color: urgent ? const Color(0xFFFF4D4F) : (secs < 2 ? const Color(0xFFFFB648) : widget.color),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            widget.child,
+            IgnorePointer(
+              child: SizedBox.square(
+                dimension: ring,
+                child: CustomPaint(
+                  painter: _TimerRingPainter(
+                    frac: frac,
+                    color: urgent ? const Color(0xFFFF4D4F) : (secs < 2 ? const Color(0xFFFFB648) : widget.color),
+                  ),
                 ),
               ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -1102,36 +1197,39 @@ class _TimerRingPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2 - 3;
     canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..color = const Color(0x1FFFFFFF));
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = const Color(0x1FFFFFFF),
+    );
     final f = frac;
     if (f == null || f <= 0) return;
     final rect = Rect.fromCircle(center: c, radius: r);
     canvas.drawArc(
-        rect,
-        -pi / 2,
-        2 * pi * f,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 7
-          ..strokeCap = StrokeCap.round
-          ..color = color.withValues(alpha: 0.35)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+      rect,
+      -pi / 2,
+      2 * pi * f,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7
+        ..strokeCap = StrokeCap.round
+        ..color = color.withValues(alpha: 0.35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
     canvas.drawArc(
-        rect,
-        -pi / 2,
-        2 * pi * f,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4.5
-          ..strokeCap = StrokeCap.round
-          ..color = color);
+      rect,
+      -pi / 2,
+      2 * pi * f,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round
+        ..color = color,
+    );
     // Uçtaki parlak nokta.
     final a = -pi / 2 + 2 * pi * f;
     canvas.drawCircle(c + Offset(cos(a), sin(a)) * r, 4.2, Paint()..color = Color.lerp(color, Colors.white, 0.6)!);
@@ -1175,44 +1273,66 @@ class ProductStage extends StatelessWidget {
         border: Border.all(color: const Color(0x50D8B65C)),
         boxShadow: const [BoxShadow(color: Color(0x90000000), blurRadius: 24, offset: Offset(0, 10))],
       ),
-      child: Row(children: [
-        AspectRatio(
-          aspectRatio: 1,
-          child: Container(
-            key: artKey,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF3A3424),
-              border: Border.all(color: const Color(0x80D8B65C), width: 2),
-              boxShadow: const [BoxShadow(color: Color(0x40D8B65C), blurRadius: 18)],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('ÜRÜN $lot / $total',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 2, color: Board.gold)),
-            const SizedBox(height: 4),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(name.toUpperCase(),
-                    maxLines: 2,
-                    style: const TextStyle(fontSize: 22, height: 1.1, fontWeight: FontWeight.w900, color: Colors.white)),
+      child: Row(
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: Container(
+              key: artKey,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF3A3424),
+                border: Border.all(color: const Color(0x80D8B65C), width: 2),
+                boxShadow: const [BoxShadow(color: Color(0x40D8B65C), blurRadius: 18)],
               ),
+              clipBehavior: Clip.antiAlias,
+              child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
             ),
-            const SizedBox(height: 4),
-            Text(mystery ? (hint == null ? 'İpucu için dokun' : 'İpucunu görmek için dokun') : category.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute)),
-          ]),
-        ),
-      ]),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ÜRÜN $lot / $total',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 2,
+                    color: Board.gold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      name.toUpperCase(),
+                      maxLines: 2,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        height: 1.1,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  mystery ? (hint == null ? 'İpucu için dokun' : 'İpucunu görmek için dokun') : category.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1228,7 +1348,8 @@ class SoldStamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hit = (t / 0.07).clamp(0.0, 1.0);
-    final scale = 2.4 - 1.4 * Curves.easeIn.transform(hit) + (hit >= 1 ? 0.06 * sin(min(1, (t - 0.07) / 0.12) * pi) : 0);
+    final scale =
+        2.4 - 1.4 * Curves.easeIn.transform(hit) + (hit >= 1 ? 0.06 * sin(min(1, (t - 0.07) / 0.12) * pi) : 0);
     final fade = t > 0.8 ? (1 - (t - 0.8) / 0.2) : 1.0;
     return Opacity(
       opacity: (hit * fade).clamp(0.0, 1.0),
@@ -1243,8 +1364,10 @@ class SoldStamp extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               color: const Color(0xCC120E0E),
             ),
-            child: Text('SATILDI',
-                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 4, color: color, height: 1.1)),
+            child: Text(
+              'SATILDI',
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 4, color: color, height: 1.1),
+            ),
           ),
         ),
       ),
@@ -1268,14 +1391,15 @@ class _FeltPainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = Board.background);
     canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const RadialGradient(
-            center: Alignment(0, -0.15),
-            radius: 0.95,
-            colors: [Color(0xFF1F2A1F), Color(0xFF141A14), Color(0x00000000)],
-            stops: [0, 0.55, 1],
-          ).createShader(rect));
+      rect,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, -0.15),
+          radius: 0.95,
+          colors: [Color(0xFF1F2A1F), Color(0xFF141A14), Color(0x00000000)],
+          stops: [0, 0.55, 1],
+        ).createShader(rect),
+    );
     // Keçe dokusu: sabit tohumlu ince noktalar.
     final rnd = Random(7);
     final light = Paint()..color = const Color(0x0AFFFFFF);
@@ -1287,13 +1411,14 @@ class _FeltPainter extends CustomPainter {
     }
     // Kenar gölgesi.
     canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const RadialGradient(
-            radius: 1.0,
-            colors: [Color(0x00000000), Color(0x8C000000)],
-            stops: [0.6, 1],
-          ).createShader(rect));
+      rect,
+      Paint()
+        ..shader = const RadialGradient(
+          radius: 1.0,
+          colors: [Color(0x00000000), Color(0x8C000000)],
+          stops: [0.6, 1],
+        ).createShader(rect),
+    );
   }
 
   @override
@@ -1309,24 +1434,34 @@ class ThemedBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (arena) {
-        'pitch' || 'tournament' => RepaintBoundary(child: CustomPaint(painter: _PitchPainter(focus))),
-        'wild' => const RepaintBoundary(child: CustomPaint(painter: _SavannaPainter())),
-        'space' || 'ocean' || 'sky' || 'city' || 'kingdom' || 'realm' || 'haunted' || 'garage' || 'stage' || 'map' ||
-        'table' || 'dessert' =>
-          RepaintBoundary(child: CustomPaint(painter: _ArenaPainter(arena))),
-        _ => const FeltBackdrop(),
-      };
+    'pitch' || 'tournament' => RepaintBoundary(child: CustomPaint(painter: _PitchPainter(focus))),
+    'wild' => const RepaintBoundary(child: CustomPaint(painter: _SavannaPainter())),
+    'space' ||
+    'ocean' ||
+    'sky' ||
+    'city' ||
+    'kingdom' ||
+    'realm' ||
+    'haunted' ||
+    'garage' ||
+    'stage' ||
+    'map' ||
+    'table' ||
+    'dessert' => RepaintBoundary(child: CustomPaint(painter: _ArenaPainter(arena))),
+    _ => const FeltBackdrop(),
+  };
 }
 
 void _vignette(Canvas canvas, Rect rect, [double a = 0.6]) {
   canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          radius: 1.0,
-          colors: [const Color(0x00000000), Color.fromRGBO(0, 0, 0, a)],
-          stops: const [0.55, 1],
-        ).createShader(rect));
+    rect,
+    Paint()
+      ..shader = RadialGradient(
+        radius: 1.0,
+        colors: [const Color(0x00000000), Color.fromRGBO(0, 0, 0, a)],
+        stops: const [0.55, 1],
+      ).createShader(rect),
+  );
 }
 
 class _PitchPainter extends CustomPainter {
@@ -1338,21 +1473,23 @@ class _PitchPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF122619), Color(0xFF0E1E14), Color(0xFF09120C)],
-          ).createShader(rect));
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF122619), Color(0xFF0E1E14), Color(0xFF09120C)],
+        ).createShader(rect),
+    );
     canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const RadialGradient(
-            center: Alignment(0, -0.3),
-            radius: 0.9,
-            colors: [Color(0x1A66FF99), Color(0x00000000)],
-          ).createShader(rect));
+      rect,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, -0.3),
+          radius: 0.9,
+          colors: [Color(0x1A66FF99), Color(0x00000000)],
+        ).createShader(rect),
+    );
     _vignette(canvas, rect, 0.7);
   }
 
@@ -1368,22 +1505,24 @@ class _SavannaPainter extends CustomPainter {
     final rect = Offset.zero & size;
     // Gün batımı gökyüzünden toprağa.
     canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF2B1A12), Color(0xFF3A2414), Color(0xFF1E2412), Color(0xFF141A0E)],
-            stops: [0, 0.22, 0.55, 1],
-          ).createShader(rect));
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF2B1A12), Color(0xFF3A2414), Color(0xFF1E2412), Color(0xFF141A0E)],
+          stops: [0, 0.22, 0.55, 1],
+        ).createShader(rect),
+    );
     // Batan güneş: başlığın yanında, görünen üst boşlukta.
     final sun = Offset(size.width * 0.84, size.height * 0.05);
     canvas.drawCircle(
-        sun,
-        size.width * 0.45,
-        Paint()
-          ..shader = RadialGradient(colors: const [Color(0x55FFA040), Color(0x00FFA040)])
-              .createShader(Rect.fromCircle(center: sun, radius: size.width * 0.45)));
+      sun,
+      size.width * 0.45,
+      Paint()
+        ..shader = RadialGradient(colors: const [Color(0x55FFA040), Color(0x00FFA040)])
+            .createShader(Rect.fromCircle(center: sun, radius: size.width * 0.45)),
+    );
     canvas.drawCircle(sun, size.width * 0.07, Paint()..color = const Color(0x88FFB35C));
     // Ufuk: alt kısımda, butonların arkasında tepe silüeti ve akasyalar.
     final hy = size.height * 0.86;
@@ -1436,7 +1575,6 @@ class _SavannaPainter extends CustomPainter {
   bool shouldRepaint(_SavannaPainter o) => false;
 }
 
-
 /// Hayvan kadrosu için hesaplanmış bilgi: takım özellikleri ve ekosistem.
 class PackInfo {
   const PackInfo({required this.stats, required this.eco, this.label = 'EKO'});
@@ -1463,8 +1601,10 @@ class _RoleBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
         border: Border.all(color: c.withValues(alpha: 0.6), width: 0.8),
       ),
-      child: Text(text.toUpperCase(),
-          style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, letterSpacing: 0.4, color: c)),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, letterSpacing: 0.4, color: c),
+      ),
     );
   }
 }
@@ -1485,41 +1625,59 @@ class _PackStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget bar(String label, double v) => Padding(
-          padding: const EdgeInsets.only(right: 6),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('${_shortLabel(label)} ${v.toStringAsFixed(1)}',
-                style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Board.mute)),
-            const SizedBox(height: 2),
-            Container(
-              width: 58,
-              height: 5,
-              decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(2)),
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: (v / 10).clamp(0.0, 1.0),
-                child: Container(
-                  decoration: BoxDecoration(color: Board.goldLight, borderRadius: BorderRadius.circular(2)),
-                ),
+      padding: const EdgeInsets.only(right: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${_shortLabel(label)} ${v.toStringAsFixed(1)}',
+            style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Board.mute),
+          ),
+          const SizedBox(height: 2),
+          Container(
+            width: 58,
+            height: 5,
+            decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(2)),
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: (v / 10).clamp(0.0, 1.0),
+              child: Container(
+                decoration: BoxDecoration(color: Board.goldLight, borderRadius: BorderRadius.circular(2)),
               ),
             ),
-          ]),
-        );
+          ),
+        ],
+      ),
+    );
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final st in info.stats) bar(st.label, st.value),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(6)),
-          child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: '${info.label} ', style: const TextStyle(color: Board.mute)),
-                TextSpan(text: info.eco.toStringAsFixed(1), style: TextStyle(color: _fitColor(info.eco / 10))),
-              ]),
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
-        ),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final st in info.stats) bar(st.label, st.value),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(6)),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${info.label} ',
+                    style: const TextStyle(color: Board.mute),
+                  ),
+                  TextSpan(
+                    text: info.eco.toStringAsFixed(1),
+                    style: TextStyle(color: _fitColor(info.eco / 10)),
+                  ),
+                ],
+              ),
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1564,7 +1722,6 @@ class PitchInfo {
   final void Function(int a, int b)? onSwap;
 }
 
-
 Color _fitColor(double v) =>
     v >= 0.85 ? const Color(0xFF4ADE80) : (v >= 0.6 ? const Color(0xFFFACC15) : const Color(0xFFF87171));
 
@@ -1576,41 +1733,65 @@ class _PitchStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget chip(String k, String v, Color c) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(6)),
-          child: Text.rich(TextSpan(children: [
-            TextSpan(text: '$k ', style: const TextStyle(color: Board.mute)),
-            TextSpan(text: v, style: TextStyle(color: c)),
-          ]), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
-        );
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(6)),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '$k ',
+              style: const TextStyle(color: Board.mute),
+            ),
+            TextSpan(
+              text: v,
+              style: TextStyle(color: c),
+            ),
+          ],
+        ),
+        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+      ),
+    );
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        GestureDetector(
-          onTap: info.onFormation,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: const Color(0x33000000),
-              borderRadius: BorderRadius.circular(6),
-              border: info.onFormation == null ? null : Border.all(color: const Color(0x66FFFFFF)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GestureDetector(
+            onTap: info.onFormation,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0x33000000),
+                borderRadius: BorderRadius.circular(6),
+                border: info.onFormation == null ? null : Border.all(color: const Color(0x66FFFFFF)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    info.formation,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.6,
+                      color: Colors.white,
+                    ),
+                  ),
+                  if (info.onFormation != null) ...[
+                    const SizedBox(width: 4),
+                    const CustomPaint(size: Size(8, 5), painter: _PixelChevron(Colors.white)),
+                  ],
+                ],
+              ),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(info.formation,
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6, color: Colors.white)),
-              if (info.onFormation != null) ...[
-                const SizedBox(width: 4),
-                const CustomPaint(size: Size(8, 5), painter: _PixelChevron(Colors.white)),
-              ],
-            ]),
           ),
-        ),
-        const SizedBox(width: 6),
-        chip('GÜÇ', '${info.power}', Colors.white),
-        const SizedBox(width: 6),
-        chip('KİMYA', info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
-      ]),
+          const SizedBox(width: 6),
+          chip('GÜÇ', '${info.power}', Colors.white),
+          const SizedBox(width: 6),
+          chip('KİMYA', info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
+        ],
+      ),
     );
   }
 }
@@ -1704,19 +1885,24 @@ class _MiniPitch extends StatelessWidget {
     /// Ad: önce yazı küçülür (en fazla 7 pt'ye), yine sığmazsa "…" ile kısalır.
     Widget nameText(String name, double width) {
       const style = TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
-      final tp = TextPainter(text: TextSpan(text: name, style: style), textDirection: TextDirection.ltr, maxLines: 1)
-        ..layout();
+      final tp = TextPainter(
+        text: TextSpan(text: name, style: style),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
       final avail = width - 6;
       final size = tp.width <= avail ? 9.0 : max(7.0, 9 * avail / tp.width);
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 3),
         decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(4)),
-        child: Text(name,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: style.copyWith(fontSize: size)),
+        child: Text(
+          name,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: style.copyWith(fontSize: size),
+        ),
       );
     }
 
@@ -1741,12 +1927,15 @@ class _MiniPitch extends StatelessWidget {
                   child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(info.short[i],
-                          maxLines: 1,
-                          style: TextStyle(
-                              fontSize: b * (info.short[i].length > 2 ? 0.22 : 0.3),
-                              fontWeight: FontWeight.w900,
-                              color: const Color(0x99FFFFFF))),
+                      child: Text(
+                        info.short[i],
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: b * (info.short[i].length > 2 ? 0.22 : 0.3),
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0x99FFFFFF),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1764,7 +1953,10 @@ class _MiniPitch extends StatelessWidget {
           if (it == null) return child;
           return LongPressDraggable<int>(
             data: i,
-            feedback: Material(type: MaterialType.transparency, child: Transform.scale(scale: 1.2, child: content)),
+            feedback: Material(
+              type: MaterialType.transparency,
+              child: Transform.scale(scale: 1.2, child: content),
+            ),
             childWhenDragging: Opacity(opacity: 0.3, child: content),
             child: child,
           );
@@ -1772,73 +1964,91 @@ class _MiniPitch extends StatelessWidget {
       );
     }
 
-    return Stack(clipBehavior: Clip.none, children: [
-      Positioned.fill(
-        child: CustomPaint(
-          painter: _MiniPitchPainter(
-            box: b,
-            arena: info.arena,
-            centers: centers,
-            links: info.links,
-            pairs: info.pairs,
-            line: Color.lerp(accent, Colors.white, 0.6)!.withValues(alpha: 0.14),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _MiniPitchPainter(
+              box: b,
+              arena: info.arena,
+              centers: centers,
+              links: info.links,
+              pairs: info.pairs,
+              line: Color.lerp(accent, Colors.white, 0.6)!.withValues(alpha: 0.14),
+            ),
           ),
         ),
-      ),
-      for (var i = 0; i < 5; i++)
-        Positioned(
-          left: centers[i].dx - nameW(i) / 2,
-          top: centers[i].dy - b / 2,
-          width: nameW(i),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            box(i),
-            const SizedBox(height: 2),
-            SizedBox(
-              height: label - 2,
-              child: items[i] != null
-                  ? Center(child: nameText(items[i]!.name, nameW(i)))
-                  : Center(
-                      child: SizedBox(
-                        width: b * 1.4,
-                        height: 1.5,
-                        child: CustomPaint(painter: _DashLinePainter(const Color(0x40FFFFFF))),
+        for (var i = 0; i < 5; i++)
+          Positioned(
+            left: centers[i].dx - nameW(i) / 2,
+            top: centers[i].dy - b / 2,
+            width: nameW(i),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                box(i),
+                const SizedBox(height: 2),
+                SizedBox(
+                  height: label - 2,
+                  child: items[i] != null
+                      ? Center(child: nameText(items[i]!.name, nameW(i)))
+                      : Center(
+                          child: SizedBox(
+                            width: b * 1.4,
+                            height: 1.5,
+                            child: CustomPaint(painter: _DashLinePainter(const Color(0x40FFFFFF))),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        // Sağ altta büyük "Diziliş" düğmesi: kalecinin hemen üstünde, sağ kenarda
+        // (dar kartlarda da hiçbir oyuncunun üstüne binmez).
+        if (info.onFormation != null)
+          Positioned(
+            right: -4,
+            bottom: max(0.0, size.height - (centers.map((c) => c.dy).reduce(max) - b / 2) + 6),
+            child: GestureDetector(
+              onTap: info.onFormation,
+              child: Container(
+                width: 50,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  color: Board.gold,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 3))],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.swap_horiz_rounded, size: 22, color: Color(0xFF1A1408)),
+                    FittedBox(
+                      child: Text(
+                        info.formation,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF1A1408)),
                       ),
                     ),
-            ),
-          ]),
-        ),
-      // Sağ altta büyük "Diziliş" düğmesi: kalecinin hemen üstünde, sağ kenarda
-      // (dar kartlarda da hiçbir oyuncunun üstüne binmez).
-      if (info.onFormation != null)
-        Positioned(
-          right: -4,
-          bottom: max(0.0, size.height - (centers.map((c) => c.dy).reduce(max) - b / 2) + 6),
-          child: GestureDetector(
-            onTap: info.onFormation,
-            child: Container(
-              width: 50,
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              decoration: BoxDecoration(
-                color: Board.gold,
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 3))],
-              ),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.swap_horiz_rounded, size: 22, color: Color(0xFF1A1408)),
-                FittedBox(
-                  child: Text(info.formation,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF1A1408))),
+                  ],
                 ),
-              ]),
+              ),
             ),
           ),
-        ),
-    ]);
+      ],
+    );
   }
 }
 
 class _MiniPitchPainter extends CustomPainter {
-  _MiniPitchPainter({required this.arena, required this.centers, required this.links, required this.pairs, required this.line, required this.box});
+  _MiniPitchPainter({
+    required this.arena,
+    required this.centers,
+    required this.links,
+    required this.pairs,
+    required this.line,
+    required this.box,
+  });
   final double box;
   final String arena;
   final List<Offset> centers;
@@ -1864,19 +2074,19 @@ class _MiniPitchPainter extends CustomPainter {
       final u = d / len;
       double edge(Offset dir) => box / 2 / max(dir.dx.abs(), dir.dy.abs()) + 2;
       canvas.drawLine(
-          centers[a] + u * edge(u),
-          centers[b] - u * edge(u),
-          Paint()
-            ..strokeWidth = v == null ? 1 : 2.4
-            ..strokeCap = StrokeCap.round
-            ..color = v == null ? const Color(0x1FFFFFFF) : _fitColor(v).withValues(alpha: 0.75));
+        centers[a] + u * edge(u),
+        centers[b] - u * edge(u),
+        Paint()
+          ..strokeWidth = v == null ? 1 : 2.4
+          ..strokeCap = StrokeCap.round
+          ..color = v == null ? const Color(0x1FFFFFFF) : _fitColor(v).withValues(alpha: 0.75),
+      );
     }
   }
 
   @override
   bool shouldRepaint(_MiniPitchPainter o) => true;
 }
-
 
 /// Mini alanın hafif tema çizgileri: kategoriye göre saha, savan, dalga, yörünge...
 void _fieldDecor(Canvas canvas, Size size, String arena, Paint lp) {
@@ -1989,7 +2199,6 @@ void _fieldDecor(Canvas canvas, Size size, String arena, Paint lp) {
   }
 }
 
-
 /// Diğer kategorilerin sade, koyu zeminleri. Kartlar okunsun diye düşük
 /// kontrastlı çizilir; ayrıntılar kenarlarda ve alt kısımda kalır.
 class _ArenaPainter extends CustomPainter {
@@ -1997,17 +2206,22 @@ class _ArenaPainter extends CustomPainter {
   final String arena;
 
   void _gradient(Canvas canvas, Rect rect, List<Color> colors) => canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors)
-            .createShader(rect));
+    rect,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: colors,
+      ).createShader(rect),
+  );
 
   void _glow(Canvas canvas, Offset c, double r, Color color) => canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
-            .createShader(Rect.fromCircle(center: c, radius: r)));
+    c,
+    r,
+    Paint()
+      ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
+          .createShader(Rect.fromCircle(center: c, radius: r)),
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2021,8 +2235,11 @@ class _ArenaPainter extends CustomPainter {
         _glow(canvas, Offset(w * 0.9, h * 0.75), w * 0.5, const Color(0x1E3FA9F5));
         for (var i = 0; i < 160; i++) {
           final o = Offset(rnd.nextDouble() * w, rnd.nextDouble() * h);
-          canvas.drawCircle(o, rnd.nextDouble() * 1.2 + 0.3,
-              Paint()..color = Colors.white.withValues(alpha: 0.15 + rnd.nextDouble() * 0.45));
+          canvas.drawCircle(
+            o,
+            rnd.nextDouble() * 1.2 + 0.3,
+            Paint()..color = Colors.white.withValues(alpha: 0.15 + rnd.nextDouble() * 0.45),
+          );
         }
         // Halkalı gezegen, sağ üstte.
         final pc = Offset(w * 0.86, h * 0.06);
@@ -2030,11 +2247,13 @@ class _ArenaPainter extends CustomPainter {
         canvas.save();
         canvas.translate(pc.dx, pc.dy);
         canvas.rotate(-0.35);
-        canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: w * 0.32, height: w * 0.07),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2
-              ..color = const Color(0x66B9A6FF));
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset.zero, width: w * 0.32, height: w * 0.07),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = const Color(0x66B9A6FF),
+        );
         canvas.restore();
       case 'ocean':
         _gradient(canvas, rect, const [Color(0xFF06283A), Color(0xFF041C2C), Color(0xFF020B14)]);
@@ -2048,20 +2267,25 @@ class _ArenaPainter extends CustomPainter {
             ..lineTo(x + w * 0.1, h * 0.7)
             ..close();
           canvas.drawPath(
-              p,
-              Paint()
-                ..shader = const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x1A9FE8FF), Color(0x009FE8FF)])
-                    .createShader(rect));
+            p,
+            Paint()
+              ..shader = const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x1A9FE8FF), Color(0x009FE8FF)],
+              ).createShader(rect),
+          );
         }
         final bub = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
           ..color = const Color(0x339FE8FF);
         for (var i = 0; i < 40; i++) {
-          canvas.drawCircle(Offset(rnd.nextDouble() * w, h * (0.2 + rnd.nextDouble() * 0.8)), 1.5 + rnd.nextDouble() * 3, bub);
+          canvas.drawCircle(
+            Offset(rnd.nextDouble() * w, h * (0.2 + rnd.nextDouble() * 0.8)),
+            1.5 + rnd.nextDouble() * 3,
+            bub,
+          );
         }
         // Dipte kum ve yosun.
         final sand = Path()..moveTo(0, h * 0.9);
@@ -2116,9 +2340,13 @@ class _ArenaPainter extends CustomPainter {
         }
       case 'kingdom' || 'realm' || 'haunted':
         final haunted = arena == 'haunted';
-        _gradient(canvas, rect, haunted
-            ? const [Color(0xFF120C1C), Color(0xFF1A1226), Color(0xFF07060B)]
-            : const [Color(0xFF1A1426), Color(0xFF221830), Color(0xFF0C0A10)]);
+        _gradient(
+          canvas,
+          rect,
+          haunted
+              ? const [Color(0xFF120C1C), Color(0xFF1A1226), Color(0xFF07060B)]
+              : const [Color(0xFF1A1426), Color(0xFF221830), Color(0xFF0C0A10)],
+        );
         // Ay.
         final moon = Offset(w * 0.84, h * 0.06);
         _glow(canvas, moon, w * 0.35, haunted ? const Color(0x2290FF9A) : const Color(0x26FFE7B0));
@@ -2134,10 +2362,13 @@ class _ArenaPainter extends CustomPainter {
             canvas.drawRect(Rect.fromLTWH(r.left + k * r.width / 2.5, r.top - 6, r.width / 5, 6), cas);
           }
           if (!haunted) {
-            canvas.drawLine(Offset(r.center.dx, r.top - 6), Offset(r.center.dx, r.top - 22),
-                Paint()
-                  ..strokeWidth = 1.5
-                  ..color = const Color(0xEE07050A));
+            canvas.drawLine(
+              Offset(r.center.dx, r.top - 6),
+              Offset(r.center.dx, r.top - 22),
+              Paint()
+                ..strokeWidth = 1.5
+                ..color = const Color(0xEE07050A),
+            );
             canvas.drawRect(Rect.fromLTWH(r.center.dx, r.top - 22, 10, 6), Paint()..color = const Color(0x88B8323C));
           }
         }
@@ -2145,8 +2376,13 @@ class _ArenaPainter extends CustomPainter {
           final fog = Paint()..color = const Color(0x10C8FFD0);
           for (var i = 0; i < 6; i++) {
             canvas.drawOval(
-                Rect.fromCenter(center: Offset(rnd.nextDouble() * w, h * (0.75 + rnd.nextDouble() * 0.2)), width: w * 0.6, height: h * 0.04),
-                fog);
+              Rect.fromCenter(
+                center: Offset(rnd.nextDouble() * w, h * (0.75 + rnd.nextDouble() * 0.2)),
+                width: w * 0.6,
+                height: h * 0.04,
+              ),
+              fog,
+            );
           }
         }
       case 'garage':
@@ -2175,7 +2411,11 @@ class _ArenaPainter extends CustomPainter {
       case 'stage':
         _gradient(canvas, rect, const [Color(0xFF14081C), Color(0xFF1C0C24), Color(0xFF09040C)]);
         // Spot ışıkları üstten.
-        for (final (x, c) in [(0.15, const Color(0x22FF4FD8)), (0.5, const Color(0x22FFE08A)), (0.85, const Color(0x2244C8FF))]) {
+        for (final (x, c) in [
+          (0.15, const Color(0x22FF4FD8)),
+          (0.5, const Color(0x22FFE08A)),
+          (0.85, const Color(0x2244C8FF)),
+        ]) {
           final p = Path()
             ..moveTo(w * x - 6, 0)
             ..lineTo(w * x + 6, 0)
@@ -2183,13 +2423,14 @@ class _ArenaPainter extends CustomPainter {
             ..lineTo(w * x - w * 0.22, h)
             ..close();
           canvas.drawPath(
-              p,
-              Paint()
-                ..shader = LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [c, c.withValues(alpha: 0)])
-                    .createShader(rect));
+            p,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [c, c.withValues(alpha: 0)],
+              ).createShader(rect),
+          );
         }
         // Perdeler kenarlarda.
         final cur = Paint()..color = const Color(0x66500A1E);
@@ -2230,12 +2471,13 @@ class _ArenaPainter extends CustomPainter {
         for (var k = 0; k < 4; k++) {
           final a = k * pi / 2;
           canvas.drawPath(
-              Path()
-                ..moveTo(cc.dx + cos(a) * 16, cc.dy + sin(a) * 16)
-                ..lineTo(cc.dx + cos(a + 0.5) * 4, cc.dy + sin(a + 0.5) * 4)
-                ..lineTo(cc.dx + cos(a - 0.5) * 4, cc.dy + sin(a - 0.5) * 4)
-                ..close(),
-              cp);
+            Path()
+              ..moveTo(cc.dx + cos(a) * 16, cc.dy + sin(a) * 16)
+              ..lineTo(cc.dx + cos(a + 0.5) * 4, cc.dy + sin(a + 0.5) * 4)
+              ..lineTo(cc.dx + cos(a - 0.5) * 4, cc.dy + sin(a - 0.5) * 4)
+              ..close(),
+            cp,
+          );
         }
       default: // 'table' || 'dessert'
         // Ahşap masa.
@@ -2252,7 +2494,13 @@ class _ArenaPainter extends CustomPainter {
           canvas.drawPath(p, grain);
         }
         for (var y = h / 6; y < h; y += h / 6) {
-          canvas.drawLine(Offset(0, y), Offset(w, y), Paint()..color = const Color(0x22000000)..strokeWidth = 2);
+          canvas.drawLine(
+            Offset(0, y),
+            Offset(w, y),
+            Paint()
+              ..color = const Color(0x22000000)
+              ..strokeWidth = 2,
+          );
         }
         _glow(canvas, Offset(w / 2, h * 0.45), w * 0.8, const Color(0x18FFC27A));
     }
@@ -2263,7 +2511,6 @@ class _ArenaPainter extends CustomPainter {
   bool shouldRepaint(_ArenaPainter o) => o.arena != arena;
 }
 
-
 /// Piksel tarzı küçük aşağı ok (diziliş seçimi).
 class _PixelChevron extends CustomPainter {
   const _PixelChevron(this.color);
@@ -2273,7 +2520,12 @@ class _PixelChevron extends CustomPainter {
     final p = Paint()..color = color;
     final u = size.width / 8;
     // 8x5 piksel: üstten daralan V.
-    const rows = [[0, 1, 6, 7], [1, 2, 5, 6], [2, 3, 4, 5], [3, 4]];
+    const rows = [
+      [0, 1, 6, 7],
+      [1, 2, 5, 6],
+      [2, 3, 4, 5],
+      [3, 4],
+    ];
     for (var y = 0; y < rows.length; y++) {
       for (final x in rows[y]) {
         canvas.drawRect(Rect.fromLTWH(x * u, y * u * 1.2, u, u * 1.2), p);

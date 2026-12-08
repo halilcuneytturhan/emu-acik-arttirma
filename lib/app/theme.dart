@@ -75,7 +75,19 @@ class AppPalette {
     line: Color(0xFF2A2931),
     button: Color(0xFF34313F),
     grey: Color(0xFF9D9AA8),
-    homeTop: Color(0xFF6B1424), homeBottom: Color(0xFF1A0408), card: Color(0x33000000), tileA: [Color(0xFFB8344B), Color(0xFF7A1628), Color(0xFF4A0B17)], tileB: [Color(0xFF3A3742), Color(0xFF26242D), Color(0xFF121116)], play: [Color(0xFFFFDA6B), Color(0xFFE6B53A), Color(0xFF8A6210), Color(0xFF6B1424), Color(0xFF3A0710), Color(0xFF5A300F)],
+    homeTop: Color(0xFF6B1424),
+    homeBottom: Color(0xFF1A0408),
+    card: Color(0x33000000),
+    tileA: [Color(0xFFB8344B), Color(0xFF7A1628), Color(0xFF4A0B17)],
+    tileB: [Color(0xFF3A3742), Color(0xFF26242D), Color(0xFF121116)],
+    play: [
+      Color(0xFFFFDA6B),
+      Color(0xFFE6B53A),
+      Color(0xFF8A6210),
+      Color(0xFF6B1424),
+      Color(0xFF3A0710),
+      Color(0xFF5A300F),
+    ],
   );
 
   /// Aydınlık mavi: canlı mavi zemin, mor paneller.
@@ -97,7 +109,12 @@ class AppPalette {
     line: Color(0xFF4F5FC4),
     button: Color(0xFF4A3FB0),
     grey: Color(0xFFC3CEFF),
-    homeTop: Color(0xFF3B7BF0), homeBottom: Color(0xFF1A3C9E), card: Color(0xE65A2FB4), tileA: [Color(0xFFC77DF5), Color(0xFF9B4FE0), Color(0xFF6A2BB0)], tileB: [Color(0xFF8FE6F7), Color(0xFF4FC3E8), Color(0xFF2287B8)], play: [Color(0xFF8BEA5C), Color(0xFF4CC22E), Color(0xFF2A8A1A), Color(0xFF2E8A22), Colors.white, Color(0xFF1C5A12)],
+    homeTop: Color(0xFF3B7BF0),
+    homeBottom: Color(0xFF1A3C9E),
+    card: Color(0xE65A2FB4),
+    tileA: [Color(0xFFC77DF5), Color(0xFF9B4FE0), Color(0xFF6A2BB0)],
+    tileB: [Color(0xFF8FE6F7), Color(0xFF4FC3E8), Color(0xFF2287B8)],
+    play: [Color(0xFF8BEA5C), Color(0xFF4CC22E), Color(0xFF2A8A1A), Color(0xFF2E8A22), Colors.white, Color(0xFF1C5A12)],
   );
 
   static const night = AppPalette(
@@ -117,7 +134,19 @@ class AppPalette {
     line: Color(0xFF2B2545),
     button: Color(0xFF332C52),
     grey: Color(0xFFA7A0C4),
-    homeTop: Color(0xFF3A2770), homeBottom: Color(0xFF0D0B18), card: Color(0x40000000), tileA: [Color(0xFF8A62E0), Color(0xFF5B40A0), Color(0xFF2E1F5C)], tileB: [Color(0xFF3A3560), Color(0xFF262242), Color(0xFF121022)], play: [Color(0xFFFFDA6B), Color(0xFFE6B53A), Color(0xFF8A6210), Color(0xFF4C3585), Color(0xFF241A48), Color(0xFF4A3A10)],
+    homeTop: Color(0xFF3A2770),
+    homeBottom: Color(0xFF0D0B18),
+    card: Color(0x40000000),
+    tileA: [Color(0xFF8A62E0), Color(0xFF5B40A0), Color(0xFF2E1F5C)],
+    tileB: [Color(0xFF3A3560), Color(0xFF262242), Color(0xFF121022)],
+    play: [
+      Color(0xFFFFDA6B),
+      Color(0xFFE6B53A),
+      Color(0xFF8A6210),
+      Color(0xFF4C3585),
+      Color(0xFF241A48),
+      Color(0xFF4A3A10),
+    ],
   );
 
   static const emerald = AppPalette(
@@ -138,7 +167,19 @@ class AppPalette {
     line: Color(0xFF1C6E55),
     button: Color(0xFF1A634C),
     grey: Color(0xFFB4E3D0),
-    homeTop: Color(0xFF1FA06F), homeBottom: Color(0xFF063A2A), card: Color(0xCC0B5E44), tileA: [Color(0xFFF2C14E), Color(0xFFD99A22), Color(0xFF8A5E0A)], tileB: [Color(0xFF7FE3C0), Color(0xFF34B88A), Color(0xFF16785A)], play: [Color(0xFFFFE07A), Color(0xFFF2B93A), Color(0xFF9A6A0A), Color(0xFF0F7A55), Color(0xFF063A2A), Color(0xFF5A3F0A)],
+    homeTop: Color(0xFF1FA06F),
+    homeBottom: Color(0xFF063A2A),
+    card: Color(0xCC0B5E44),
+    tileA: [Color(0xFFF2C14E), Color(0xFFD99A22), Color(0xFF8A5E0A)],
+    tileB: [Color(0xFF7FE3C0), Color(0xFF34B88A), Color(0xFF16785A)],
+    play: [
+      Color(0xFFFFE07A),
+      Color(0xFFF2B93A),
+      Color(0xFF9A6A0A),
+      Color(0xFF0F7A55),
+      Color(0xFF063A2A),
+      Color(0xFF5A3F0A),
+    ],
   );
 
   static const ocean = AppPalette(
@@ -159,7 +200,19 @@ class AppPalette {
     line: Color(0xFF2A78A0),
     button: Color(0xFF1C6A92),
     grey: Color(0xFFB8DFF0),
-    homeTop: Color(0xFF19A3C6), homeBottom: Color(0xFF0A3F66), card: Color(0xCC0E5A82), tileA: [Color(0xFFFF9A7A), Color(0xFFF0684A), Color(0xFFA83A22)], tileB: [Color(0xFF9FF0FF), Color(0xFF4FCFEA), Color(0xFF1A8AAE)], play: [Color(0xFFFFE07A), Color(0xFFF2B93A), Color(0xFF9A6A0A), Color(0xFF0E7C9C), Color(0xFF0A3F66), Color(0xFF5A3F0A)],
+    homeTop: Color(0xFF19A3C6),
+    homeBottom: Color(0xFF0A3F66),
+    card: Color(0xCC0E5A82),
+    tileA: [Color(0xFFFF9A7A), Color(0xFFF0684A), Color(0xFFA83A22)],
+    tileB: [Color(0xFF9FF0FF), Color(0xFF4FCFEA), Color(0xFF1A8AAE)],
+    play: [
+      Color(0xFFFFE07A),
+      Color(0xFFF2B93A),
+      Color(0xFF9A6A0A),
+      Color(0xFF0E7C9C),
+      Color(0xFF0A3F66),
+      Color(0xFF5A3F0A),
+    ],
   );
 
   static const sunset = AppPalette(
@@ -180,7 +233,19 @@ class AppPalette {
     line: Color(0xFFA2476F),
     button: Color(0xFF9A3A68),
     grey: Color(0xFFFFD2E0),
-    homeTop: Color(0xFFF07A3A), homeBottom: Color(0xFF6E1F4E), card: Color(0xCC8A2D5E), tileA: [Color(0xFFFFD36B), Color(0xFFF2A93A), Color(0xFFA86A12)], tileB: [Color(0xFFB98BFF), Color(0xFF8A5CE6), Color(0xFF5A33A8)], play: [Color(0xFF7FF0D8), Color(0xFF2FCFAE), Color(0xFF13806A), Color(0xFFC2416B), Color(0xFF0B3F34), Color(0xFF0E5446)],
+    homeTop: Color(0xFFF07A3A),
+    homeBottom: Color(0xFF6E1F4E),
+    card: Color(0xCC8A2D5E),
+    tileA: [Color(0xFFFFD36B), Color(0xFFF2A93A), Color(0xFFA86A12)],
+    tileB: [Color(0xFFB98BFF), Color(0xFF8A5CE6), Color(0xFF5A33A8)],
+    play: [
+      Color(0xFF7FF0D8),
+      Color(0xFF2FCFAE),
+      Color(0xFF13806A),
+      Color(0xFFC2416B),
+      Color(0xFF0B3F34),
+      Color(0xFF0E5446),
+    ],
   );
 
   /// Siyah altın: uygulama simgesi ve açılış ekranıyla aynı renkler —
@@ -202,7 +267,19 @@ class AppPalette {
     line: Color(0xFF2C2820),
     button: Color(0xFF36301F),
     grey: Color(0xFFB8AE94),
-    homeTop: Color(0xFF2A2416), homeBottom: Color(0xFF0B0A0D), card: Color(0x40000000), tileA: [Color(0xFFF3CF5E), Color(0xFFD9A12A), Color(0xFF7A5410)], tileB: [Color(0xFF3A352A), Color(0xFF262219), Color(0xFF121008)], play: [Color(0xFFFFDA6B), Color(0xFFE6B53A), Color(0xFF8A6210), Color(0xFF17120A), Color(0xFF17120A), Color(0xFF5A3F0A)],
+    homeTop: Color(0xFF2A2416),
+    homeBottom: Color(0xFF0B0A0D),
+    card: Color(0x40000000),
+    tileA: [Color(0xFFF3CF5E), Color(0xFFD9A12A), Color(0xFF7A5410)],
+    tileB: [Color(0xFF3A352A), Color(0xFF262219), Color(0xFF121008)],
+    play: [
+      Color(0xFFFFDA6B),
+      Color(0xFFE6B53A),
+      Color(0xFF8A6210),
+      Color(0xFF17120A),
+      Color(0xFF17120A),
+      Color(0xFF5A3F0A),
+    ],
   );
 
   static const all = [blackGold, classic, brightBlue, night, emerald, ocean, sunset];
@@ -241,16 +318,10 @@ abstract final class EmuColors {
   static const goldDeep = Color(0xFFD4A12E);
   static const goldSheen = Color(0xFFFFE9A8);
 
-  static LinearGradient get bordoGradient => LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [bordoLight, bordo, bordoDark],
-  );
-  static LinearGradient get bandGradient => LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [bandLight, band, bandDark],
-  );
+  static LinearGradient get bordoGradient =>
+      LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [bordoLight, bordo, bordoDark]);
+  static LinearGradient get bandGradient =>
+      LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [bandLight, band, bandDark]);
   static LinearGradient get pageGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -272,8 +343,7 @@ abstract final class EmuColors {
   static const playerColorNames = ['KIRMIZI', 'SARI', 'MAVİ', 'YEŞİL'];
 
   /// Renk üzerinde okunaklı metin rengi.
-  static Color onColor(Color c) =>
-      c.computeLuminance() > 0.42 ? const Color(0xFF1A1405) : Colors.white;
+  static Color onColor(Color c) => c.computeLuminance() > 0.42 ? const Color(0xFF1A1405) : Colors.white;
 }
 
 /// Açık artırma masası (ana oyun ekranı) paleti.
@@ -323,8 +393,8 @@ class Pal {
 
   /// Sedef yansıma gücü (EmuAstro `Pal.sheenStrength`).
   final double sheenStrength;
-  LinearGradient get gradient => LinearGradient(
-      begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, base, dark]);
+  LinearGradient get gradient =>
+      LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, base, dark]);
 
   static const red = Pal(Color(0xFF8A2234), Color(0xFF6B1424), Color(0xFF3A0710), Color(0xFFE3A0AA));
   static const redBand = Pal(Color(0xFFA3293F), Color(0xFF861C31), Color(0xFF5E1022), Color(0xFFF2B3BD));
@@ -343,39 +413,63 @@ class Pal {
   static const plum = Pal(Color(0xFFB0587F), Color(0xFF8E3561), Color(0xFF5E1B3F), Color(0xFFEBB2CC));
 
   /// Oniks: siyah inci yüzey (EmuAstro `Pal.onyx`).
-  static const onyx = Pal(Color(0xFF3A3640), Color(0xFF232027), Color(0xFF0E0C10), Color(0xFFB5ADC2),
-      shadow: Color(0xFF8C8794), sheenStrength: 0.32);
-  static const teal = Pal(Color(0xFF2A8A96), Color(0xFF1C5C68), Color(0xFF0D2733), Color(0xFFA8E3E6), sheenStrength: 0.3);
-  static const olive = Pal(Color(0xFF4F7A6E), Color(0xFF2C4B47), Color(0xFF18261F), Color(0xFFCFDDB0), sheenStrength: 0.3);
-  static const forest = Pal(Color(0xFF6B7F45), Color(0xFF3F5130), Color(0xFF1E2816), Color(0xFFEBD3A0), sheenStrength: 0.3);
+  static const onyx = Pal(
+    Color(0xFF3A3640),
+    Color(0xFF232027),
+    Color(0xFF0E0C10),
+    Color(0xFFB5ADC2),
+    shadow: Color(0xFF8C8794),
+    sheenStrength: 0.32,
+  );
+  static const teal = Pal(
+    Color(0xFF2A8A96),
+    Color(0xFF1C5C68),
+    Color(0xFF0D2733),
+    Color(0xFFA8E3E6),
+    sheenStrength: 0.3,
+  );
+  static const olive = Pal(
+    Color(0xFF4F7A6E),
+    Color(0xFF2C4B47),
+    Color(0xFF18261F),
+    Color(0xFFCFDDB0),
+    sheenStrength: 0.3,
+  );
+  static const forest = Pal(
+    Color(0xFF6B7F45),
+    Color(0xFF3F5130),
+    Color(0xFF1E2816),
+    Color(0xFFEBD3A0),
+    sheenStrength: 0.3,
+  );
 
   /// Kategori grubunun tema anahtarına (catalog `palette`) göre iki sedef palet.
   static List<Pal> forPalette(String key) => switch (key) {
-        'pitch' => const [greenBand, green],
-        'forest' => const [forest, ochre],
-        'night' => const [purple, navy],
-        'bordo' => const [redBand, red],
-        'olive' => const [olive, teal],
-        'graphite' => const [blue, navy],
-        'copper' => const [amber, goldBand],
-        'teal' => const [teal, blue],
-        _ => const [rose, purpleBand],
-      };
+    'pitch' => const [greenBand, green],
+    'forest' => const [forest, ochre],
+    'night' => const [purple, navy],
+    'bordo' => const [redBand, red],
+    'olive' => const [olive, teal],
+    'graphite' => const [blue, navy],
+    'copper' => const [amber, goldBand],
+    'teal' => const [teal, blue],
+    _ => const [rose, purpleBand],
+  };
 
   /// Kartlarda sırayla kullanılan tüm paletler (yan yana iki kart aynı olmaz).
   static const all = [redBand, greenBand, purple, goldBand, blue, plum, ochre, navy, rose, green, lilac, amber];
 
   /// Her grubun bandı ve kartlarında dönüşümlü kullanılan iki palet.
   static List<Pal> forGroup(String group) => switch (group) {
-        'Futbol ve Spor' => const [greenBand, green],
-        'Hayvanlar ve Yaratıklar' => const [ochre, amber],
-        'Kahramanlar ve Güçler' => const [redBand, red],
-        'Karakterler' => const [purple, lilac],
-        'Senaryo ve Ekip Kurma' => const [blue, navy],
-        'Araçlar ve Yaşam' => const [plum, rose],
-        'Yemekler' => const [goldBand, gold],
-        _ => const [rose, purpleBand],
-      };
+    'Futbol ve Spor' => const [greenBand, green],
+    'Hayvanlar ve Yaratıklar' => const [ochre, amber],
+    'Kahramanlar ve Güçler' => const [redBand, red],
+    'Karakterler' => const [purple, lilac],
+    'Senaryo ve Ekip Kurma' => const [blue, navy],
+    'Araçlar ve Yaşam' => const [plum, rose],
+    'Yemekler' => const [goldBand, gold],
+    _ => const [rose, purpleBand],
+  };
 }
 
 /// Kategori grubunun yüzey teması: bölüm arka planı, oyun sahnesi ve vurgu.
@@ -388,8 +482,8 @@ class GroupTheme {
   /// Bölüm içindeki kartlar/paneller için yarı saydam koyu yüzey.
   final Color surface;
 
-  LinearGradient get gradient => LinearGradient(
-      begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]);
+  LinearGradient get gradient =>
+      LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]);
 
   static const _byKey = {
     // Zümrüt / koyu saha yeşili (Pal.green)
@@ -466,10 +560,7 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: EmuColors.panel,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
       hintStyle: TextStyle(color: EmuColors.grey),
     ),
     chipTheme: base.chipTheme.copyWith(

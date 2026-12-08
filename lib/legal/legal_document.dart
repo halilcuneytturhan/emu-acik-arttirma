@@ -2,11 +2,7 @@
 /// Bölüm gövdelerinde paragraflar boş satırla ayrılır; "• " ile başlayan
 /// paragraflar madde işaretlidir.
 class LegalDocument {
-  const LegalDocument({
-    required this.title,
-    required this.version,
-    required this.sections,
-  });
+  const LegalDocument({required this.title, required this.version, required this.sections});
 
   final String title;
 

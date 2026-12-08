@@ -32,11 +32,7 @@ class LotClosed {
 ///
 /// Kurallar yine oyun motorunda (ve online'da sunucuda) doğrulanır.
 class BidTable extends ChangeNotifier {
-  BidTable(
-    this.session, {
-    this.window = const Duration(seconds: 3),
-    this.decisionWindow = const Duration(seconds: 5),
-  }) {
+  BidTable(this.session, {this.window = const Duration(seconds: 3), this.decisionWindow = const Duration(seconds: 5)}) {
     _lot = session.lotIndex;
     _soldSerial = session.lastSold?.serial ?? 0;
     _seedFromSession();

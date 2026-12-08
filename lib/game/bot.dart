@@ -15,10 +15,10 @@ enum BotLevel { easy, normal, hard }
 
 extension BotLevelTr on BotLevel {
   String get label => switch (this) {
-        BotLevel.easy => 'Kolay',
-        BotLevel.normal => 'Normal',
-        BotLevel.hard => 'Zor',
-      };
+    BotLevel.easy => 'Kolay',
+    BotLevel.normal => 'Normal',
+    BotLevel.hard => 'Zor',
+  };
 }
 
 /// Satıştaki seçeneğin herkese açık görünümü.
@@ -91,16 +91,12 @@ class BotBrain {
       if (level != BotLevel.easy && mine.isNotEmpty) {
         // Ekibin en zayıf ölçütünü güçlendiriyorsa bonus.
         final weakest = base.reduce((a, b) {
-          double avg(Criterion k) =>
-              mine.map((i) => i.scores[k.key] ?? 5).reduce((x, y) => x + y) /
-              mine.length;
+          double avg(Criterion k) => mine.map((i) => i.scores[k.key] ?? 5).reduce((x, y) => x + y) / mine.length;
           return avg(a) <= avg(b) ? a : b;
         });
         if ((item.scores[weakest.key] ?? 5) >= 7) q += 0.08;
         // Aynı rol tekrarı (kombinasyon planlaması)
-        if (level == BotLevel.hard &&
-            item.role != null &&
-            mine.where((i) => i.role == item.role).length >= 2) {
+        if (level == BotLevel.hard && item.role != null && mine.where((i) => i.role == item.role).length >= 2) {
           q -= 0.12;
         }
       }
@@ -158,6 +154,5 @@ class BotBrain {
   }
 
   /// Doğal düşünme süresi.
-  Duration thinkTime() =>
-      Duration(milliseconds: 700 + _rng.nextInt(level == BotLevel.hard ? 900 : 700));
+  Duration thinkTime() => Duration(milliseconds: 700 + _rng.nextInt(level == BotLevel.hard ? 900 : 700));
 }

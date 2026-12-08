@@ -9,10 +9,8 @@ import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 
 /// EMU Pro abonelik ekranı: tam sayfa, planlar ve tek büyük "Abone ol".
-Future<void> showPro(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => const ProScreen(),
-    ));
+Future<void> showPro(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const ProScreen()));
 
 class _Plan {
   const _Plan(this.id, this.title, this.per);
@@ -65,109 +63,134 @@ class _ProScreenState extends State<ProScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final legend = [for (final c in characters) if (c.pack.pro) c];
+    final legend = [
+      for (final c in characters)
+        if (c.pack.pro) c,
+    ];
     final pro = Wallet.instance.pro;
     return Scaffold(
       backgroundColor: const Color(0xFF14080C),
-      body: Stack(children: [
-        // Üstten altın ışık süzülen koyu arka plan.
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0, -0.75),
-                radius: 1.1,
-                colors: [Color(0xFF6B1A2C), Color(0xFF2A0D15), Color(0xFF14080C)],
-                stops: [0, 0.5, 1],
+      body: Stack(
+        children: [
+          // Üstten altın ışık süzülen koyu arka plan.
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.75),
+                  radius: 1.1,
+                  colors: [Color(0xFF6B1A2C), Color(0xFF2A0D15), Color(0xFF14080C)],
+                  stops: [0, 0.5, 1],
+                ),
               ),
             ),
           ),
-        ),
-        SafeArea(
-          child: Column(children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, color: Color(0x99FFFFFF), size: 26),
-              ),
-            ),
-            Expanded(
-              child: ListView(padding: const EdgeInsets.symmetric(horizontal: 22), children: [
-                // Efsane karakterler vitrini
-                SizedBox(
-                  height: 120,
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    for (var i = 0; i < legend.length; i++)
-                      Padding(
-                        padding: EdgeInsets.only(top: i.isOdd ? 0 : 14, left: 6, right: 6),
-                        child: CharacterAvatar(legend[i], size: i == 0 ? 104 : 86),
-                      ),
-                  ]),
-                ),
-                const SizedBox(height: 14),
-                const Center(child: PixelText('EMU PRO', height: 44)),
-                const SizedBox(height: 10),
-                const Text(
-                  'Sınırsız oyna, efsane karakterlerle öne çık.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 15, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 22),
-                const _Perk('bolt', 'Sınırsız jeton', 'Jeton beklemeden istediğin kadar maç'),
-                const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
-                const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
-                const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
-                const _Perk('shield', 'Kendi formanı tasarla', 'Renk ve desen seç, maçta takımın senin formanla çıksın'),
-                const SizedBox(height: 18),
-                if (pro)
-                  const _ActiveBadge()
-                else
-                  for (final p in _plans)
-                    _PlanTile(plan: p, selected: _sel == p.id, onTap: () => setState(() => _sel = p.id)),
-              ]),
-            ),
-            if (!pro)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 58,
-                  child: FilledButton(
-                    onPressed: _store.busy ? null : _subscribe,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: EmuColors.gold,
-                      foregroundColor: EmuColors.bordoDark,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    ),
-                    child: _store.busy
-                        ? SizedBox(
-                            width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.bordoDark))
-                        : const Text('ABONE OL',
-                            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+          SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded, color: Color(0x99FFFFFF), size: 26),
                   ),
                 ),
-              ),
-            if (!pro)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 30),
-                child: Text(
-                  'Ödeme, satın alma onaylandığında Apple Kimliğinden / Google hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik yenilenir. Aboneliğini mağaza hesabının Abonelikler bölümünden yönetebilir ve iptal edebilirsin.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0x80FFFFFF), fontSize: 11.5),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    children: [
+                      // Efsane karakterler vitrini
+                      SizedBox(
+                        height: 120,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (var i = 0; i < legend.length; i++)
+                              Padding(
+                                padding: EdgeInsets.only(top: i.isOdd ? 0 : 14, left: 6, right: 6),
+                                child: CharacterAvatar(legend[i], size: i == 0 ? 104 : 86),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Center(child: PixelText('EMU PRO', height: 44)),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Sınırsız oyna, efsane karakterlerle öne çık.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 22),
+                      const _Perk('bolt', 'Sınırsız jeton', 'Jeton beklemeden istediğin kadar maç'),
+                      const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
+                      const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
+                      const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
+                      const _Perk(
+                        'shield',
+                        'Kendi formanı tasarla',
+                        'Renk ve desen seç, maçta takımın senin formanla çıksın',
+                      ),
+                      const SizedBox(height: 18),
+                      if (pro)
+                        const _ActiveBadge()
+                      else
+                        for (final p in _plans)
+                          _PlanTile(plan: p, selected: _sel == p.id, onTap: () => setState(() => _sel = p.id)),
+                    ],
+                  ),
                 ),
-              ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              _Link('Geri yükle', _store.restore),
-              const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
-              _Link('Koşullar', () => LegalDocumentScreen.open(context, termsOfUse)),
-              const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
-              _Link('Gizlilik', () => LegalDocumentScreen.open(context, privacyPolicy)),
-            ]),
-            const SizedBox(height: 4),
-          ]),
-        ),
-      ]),
+                if (!pro)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 58,
+                      child: FilledButton(
+                        onPressed: _store.busy ? null : _subscribe,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: EmuColors.gold,
+                          foregroundColor: EmuColors.bordoDark,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                        ),
+                        child: _store.busy
+                            ? SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.bordoDark),
+                              )
+                            : const Text(
+                                'ABONE OL',
+                                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                              ),
+                      ),
+                    ),
+                  ),
+                if (!pro)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 30),
+                    child: Text(
+                      'Ödeme, satın alma onaylandığında Apple Kimliğinden / Google hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik yenilenir. Aboneliğini mağaza hesabının Abonelikler bölümünden yönetebilir ve iptal edebilirsin.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0x80FFFFFF), fontSize: 11.5),
+                    ),
+                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _Link('Geri yükle', _store.restore),
+                    const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
+                    _Link('Koşullar', () => LegalDocumentScreen.open(context, termsOfUse)),
+                    const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
+                    _Link('Gizlilik', () => LegalDocumentScreen.open(context, privacyPolicy)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -178,23 +201,31 @@ class _Perk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(12)),
-            child: Center(child: Sprite(sprite, size: 32, cells: 16, shadow: false)),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(12)),
+          child: Center(child: Sprite(sprite, size: 32, cells: 16, shadow: false)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
+              ),
               Text(subtitle, style: const TextStyle(fontSize: 13, color: Color(0x99FFFFFF))),
-            ]),
+            ],
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }
 
 String _fmt(double v, String cur) => '$cur${v.toStringAsFixed(2).replaceAll('.', ',')}';
@@ -229,19 +260,25 @@ class _PlanTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: GestureDetector(
-          onTap: onTap,
-          child: Stack(clipBehavior: Clip.none, children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              decoration: BoxDecoration(
-                color: selected ? const Color(0x33E6B53A) : const Color(0x14FFFFFF),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: selected ? EmuColors.gold : const Color(0x26FFFFFF), width: selected ? 2.5 : 1.5),
+    padding: const EdgeInsets.only(bottom: 10),
+    child: GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            decoration: BoxDecoration(
+              color: selected ? const Color(0x33E6B53A) : const Color(0x14FFFFFF),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: selected ? EmuColors.gold : const Color(0x26FFFFFF),
+                width: selected ? 2.5 : 1.5,
               ),
-              child: Row(children: [
+            ),
+            child: Row(
+              children: [
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   width: 22,
@@ -255,32 +292,52 @@ class _PlanTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(plan.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
-                    if (_note(plan) != null)
-                      Text(_note(plan)!, style: const TextStyle(fontSize: 12.5, color: EmuColors.gold, fontWeight: FontWeight.w700)),
-                  ]),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plan.title,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                      if (_note(plan) != null)
+                        Text(
+                          _note(plan)!,
+                          style: const TextStyle(fontSize: 12.5, color: EmuColors.gold, fontWeight: FontWeight.w700),
+                        ),
+                    ],
+                  ),
                 ),
-                Text(Store.instance.price(plan.id) ?? '—', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
+                Text(
+                  Store.instance.price(plan.id) ?? '—',
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
+                ),
                 const SizedBox(width: 4),
                 Text(plan.per, style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
-              ]),
+              ],
             ),
-            if (_badge(plan) != null)
-              Positioned(
-                right: 14,
-                top: -10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: EmuColors.gold, borderRadius: BorderRadius.circular(8)),
-                  child: Text(_badge(plan)!,
-                      style: TextStyle(
-                          fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: EmuColors.bordoDark)),
+          ),
+          if (_badge(plan) != null)
+            Positioned(
+              right: 14,
+              top: -10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: EmuColors.gold, borderRadius: BorderRadius.circular(8)),
+                child: Text(
+                  _badge(plan)!,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                    color: EmuColors.bordoDark,
+                  ),
                 ),
               ),
-          ]),
-        ),
-      );
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _ActiveBadge extends StatelessWidget {
@@ -288,14 +345,20 @@ class _ActiveBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: const Color(0x33E6B53A), borderRadius: BorderRadius.circular(16)),
-        child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Sprite('crown', size: 28, cells: 16, shadow: false),
-          SizedBox(width: 10),
-          Text('Pro üyeliğin aktif', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: EmuColors.gold)),
-        ]),
-      );
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(color: const Color(0x33E6B53A), borderRadius: BorderRadius.circular(16)),
+    child: const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Sprite('crown', size: 28, cells: 16, shadow: false),
+        SizedBox(width: 10),
+        Text(
+          'Pro üyeliğin aktif',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: EmuColors.gold),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Link extends StatelessWidget {
@@ -305,8 +368,11 @@ class _Link extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(foregroundColor: const Color(0x99FFFFFF), padding: const EdgeInsets.symmetric(horizontal: 8)),
-        child: Text(text, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-      );
+    onPressed: onTap,
+    style: TextButton.styleFrom(
+      foregroundColor: const Color(0x99FFFFFF),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+    ),
+    child: Text(text, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+  );
 }

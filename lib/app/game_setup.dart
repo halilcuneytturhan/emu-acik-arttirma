@@ -55,16 +55,16 @@ class GameSetup extends ChangeNotifier {
   set nickname(String v) => AppSettings.instance.nickname = v;
 
   int get playerCount => switch (_type) {
-        PlayType.bots => 1 + _bots,
-        PlayType.sameDevice => _humans,
-        PlayType.online => _onlinePlayers,
-      };
+    PlayType.bots => 1 + _bots,
+    PlayType.sameDevice => _humans,
+    PlayType.online => _onlinePlayers,
+  };
 
   String get typeLabel => switch (_type) {
-        PlayType.bots => 'Botlara karşı',
-        PlayType.sameDevice => 'Aynı telefon',
-        PlayType.online => 'Online oda',
-      };
+    PlayType.bots => 'Botlara karşı',
+    PlayType.sameDevice => 'Aynı telefon',
+    PlayType.online => 'Online oda',
+  };
 
   /// Kategori ekranındaki küçük özet: "3 kişi · Aynı telefon · Gizemli".
   String get summary => '$playerCount kişi · $typeLabel · ${_mystery ? 'Gizemli' : 'Normal'}';

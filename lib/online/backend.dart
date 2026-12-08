@@ -14,10 +14,7 @@ class Backend {
   static Future<void> init() async {
     if (!AppConfig.onlineConfigured) return;
     try {
-      await Supabase.initialize(
-        url: AppConfig.supabaseUrl,
-        anonKey: AppConfig.supabaseAnonKey,
-      );
+      await Supabase.initialize(url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
       instance._ready = true;
     } catch (_) {
       instance._ready = false;
@@ -56,15 +53,17 @@ class Backend {
 
   /// Gerçek AI hakemi. Başarısız olursa istisna fırlatır; çağıran taraf
   /// sahte AI sonucu üretmez.
-  Future<Verdict> judgeTeams(String categoryId, List<List<String>> teams,
-      {List<List<int>>? lineups, List<String>? formations}) async {
+  Future<Verdict> judgeTeams(
+    String categoryId,
+    List<List<String>> teams, {
+    List<List<int>>? lineups,
+    List<String>? formations,
+  }) async {
     await ensureSession();
-    final res = await client.functions.invoke('judge', body: {
-      'categoryId': categoryId,
-      'teams': teams,
-      'lineups': ?lineups,
-      'formations': ?formations,
-    });
+    final res = await client.functions.invoke(
+      'judge',
+      body: {'categoryId': categoryId, 'teams': teams, 'lineups': ?lineups, 'formations': ?formations},
+    );
     return _verdict(res);
   }
 

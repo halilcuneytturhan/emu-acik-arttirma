@@ -61,6 +61,7 @@ class Wallet extends ChangeNotifier {
 
   int get tokens => _p.getInt('w_tokens') ?? dailyTokens;
   int get gems => _p.getInt('w_gems') ?? startGems;
+
   /// Pro, sunucunun doğruladığı bitiş anına kadar açıktır.
   bool get pro => proUntil != null && proUntil!.isAfter(DateTime.now());
 
@@ -156,7 +157,10 @@ class Wallet extends ChangeNotifier {
   // ---- Karakterler ----
   Set<String> get owned {
     final raw = _p.getString('w_chars');
-    final base = {for (final c in characters) if (c.pack.price == 0 && !c.pack.pro) c.id};
+    final base = {
+      for (final c in characters)
+        if (c.pack.price == 0 && !c.pack.pro) c.id,
+    };
     if (raw == null) return base;
     return {...base, ...(jsonDecode(raw) as List).cast<String>()};
   }
@@ -216,7 +220,15 @@ class Wallet extends ChangeNotifier {
 
 /// Karakter seti. Karakterler tek tek değil, set olarak açılır.
 class CharacterPack {
-  const CharacterPack(this.name, {this.price = 0, this.tl, this.pro = false, required this.color, required this.tagline, this.perks = const []});
+  const CharacterPack(
+    this.name, {
+    this.price = 0,
+    this.tl,
+    this.pro = false,
+    required this.color,
+    required this.tagline,
+    this.perks = const [],
+  });
   final String name;
 
   /// Elmas fiyatı; 0 ise ücretsiz.

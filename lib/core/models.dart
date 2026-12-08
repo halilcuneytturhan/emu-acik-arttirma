@@ -24,12 +24,12 @@ class Criterion {
   final bool computed;
 
   factory Criterion.fromJson(Map<String, dynamic> j) => Criterion(
-        key: j['key'] as String,
-        label: j['label'] as String,
-        weight: (j['weight'] as num).toDouble(),
-        description: j['desc'] as String,
-        computed: j['computed'] as bool? ?? false,
-      );
+    key: j['key'] as String,
+    label: j['label'] as String,
+    weight: (j['weight'] as num).toDouble(),
+    description: j['desc'] as String,
+    computed: j['computed'] as bool? ?? false,
+  );
 }
 
 class ImageCredit {
@@ -48,12 +48,12 @@ class ImageCredit {
   final String attribution;
 
   factory ImageCredit.fromJson(Map<String, dynamic> j) => ImageCredit(
-        asset: j['asset'] as String,
-        source: j['source'] as String,
-        author: j['author'] as String,
-        license: j['license'] as String,
-        attribution: j['attribution'] as String,
-      );
+    asset: j['asset'] as String,
+    source: j['source'] as String,
+    author: j['author'] as String,
+    license: j['license'] as String,
+    attribution: j['attribution'] as String,
+  );
 }
 
 class Item {
@@ -88,20 +88,17 @@ class Item {
   final ImageCredit? image;
 
   factory Item.fromJson(String categoryId, Map<String, dynamic> j) => Item(
-        id: j['id'] as String,
-        categoryId: categoryId,
-        name: j['name'] as String,
-        description: j['desc'] as String,
-        hint: j['hint'] as String,
-        role: j['role'] as String?,
-        nation: j['nation'] as String?,
-        tags: (j['tags'] as List?)?.cast<String>() ?? const [],
-        scores: (j['s'] as Map<String, dynamic>)
-            .map((k, v) => MapEntry(k, (v as num).toInt())),
-        image: j['image'] == null
-            ? null
-            : ImageCredit.fromJson(j['image'] as Map<String, dynamic>),
-      );
+    id: j['id'] as String,
+    categoryId: categoryId,
+    name: j['name'] as String,
+    description: j['desc'] as String,
+    hint: j['hint'] as String,
+    role: j['role'] as String?,
+    nation: j['nation'] as String?,
+    tags: (j['tags'] as List?)?.cast<String>() ?? const [],
+    scores: (j['s'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as num).toInt())),
+    image: j['image'] == null ? null : ImageCredit.fromJson(j['image'] as Map<String, dynamic>),
+  );
 }
 
 /// Ana sayfa grubu: sıra, açıklama, tema anahtarı ve öne çıkan dört kategori.
@@ -113,11 +110,11 @@ class CategoryGroup {
   final List<String> featured;
 
   factory CategoryGroup.fromJson(Map<String, dynamic> j) => CategoryGroup(
-        name: j['name'] as String,
-        desc: j['desc'] as String? ?? '',
-        palette: j['palette'] as String? ?? 'bordo',
-        featured: (j['featured'] as List).cast<String>(),
-      );
+    name: j['name'] as String,
+    desc: j['desc'] as String? ?? '',
+    palette: j['palette'] as String? ?? 'bordo',
+    featured: (j['featured'] as List).cast<String>(),
+  );
 }
 
 class Category {
@@ -177,47 +174,53 @@ class Category {
       group: j['group'] as String,
       arena: j['arena'] as String,
       goal: j['goal'] as String,
-      criteria: (j['criteria'] as List)
-          .map((e) => Criterion.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      criteria: (j['criteria'] as List).map((e) => Criterion.fromJson(e as Map<String, dynamic>)).toList(),
       primary: j['primary'] as String,
       assumptions: j['assumptions'] as String,
       ruleVersion: (j['ruleVersion'] as num).toInt(),
       dataVersion: j['dataVersion'] as String,
       season: j['season'] as String?,
       dataUpdated: j['dataUpdated'] as String?,
-      cover: j['cover'] == null
-          ? null
-          : ImageCredit.fromJson(j['cover'] as Map<String, dynamic>),
-      items: (j['items'] as List)
-          .map((e) => Item.fromJson(id, e as Map<String, dynamic>))
-          .toList(),
+      cover: j['cover'] == null ? null : ImageCredit.fromJson(j['cover'] as Map<String, dynamic>),
+      items: (j['items'] as List).map((e) => Item.fromJson(id, e as Map<String, dynamic>)).toList(),
     );
   }
 }
 
 /// Türkçe büyük/küçük harf duyarsız arama için normalleştirme.
 String normalizeTr(String s) {
-  const map = {
-    'İ': 'i', 'I': 'ı', 'Ş': 'ş', 'Ğ': 'ğ', 'Ü': 'ü', 'Ö': 'ö', 'Ç': 'ç',
-  };
+  const map = {'İ': 'i', 'I': 'ı', 'Ş': 'ş', 'Ğ': 'ğ', 'Ü': 'ü', 'Ö': 'ö', 'Ç': 'ç'};
   final b = StringBuffer();
   for (final r in s.runes) {
     final ch = String.fromCharCode(r);
     b.write(map[ch] ?? ch.toLowerCase());
   }
-  return b
-      .toString()
-      .replaceAll('â', 'a')
-      .replaceAll('î', 'i')
-      .replaceAll('û', 'u');
+  return b.toString().replaceAll('â', 'a').replaceAll('î', 'i').replaceAll('û', 'u');
 }
 
 /// Katalogdaki kısa rol kodlarının ekranda gösterilen Türkçe karşılığı.
-String roleLabel(String role) => const {
-      'FW': 'Forvet', 'AM': 'Ofansif orta saha', 'CM': 'Orta saha', 'DM': 'Ön libero',
-      'W': 'Kanat', 'CB': 'Stoper', 'FB': 'Bek', 'GK': 'Kaleci',
-      'EU': 'Avrupa', 'NA': 'Kuzey Amerika', 'SA': 'Güney Amerika', 'AF': 'Afrika', 'AS': 'Asya',
-      'ENG': 'İngiltere', 'ITA': 'İtalya', 'TUR': 'Türkiye', 'ESP': 'İspanya', 'GER': 'Almanya',
-      'POR': 'Portekiz', 'FRA': 'Fransa', 'NED': 'Hollanda',
-    }[role] ?? role;
+String roleLabel(String role) =>
+    const {
+      'FW': 'Forvet',
+      'AM': 'Ofansif orta saha',
+      'CM': 'Orta saha',
+      'DM': 'Ön libero',
+      'W': 'Kanat',
+      'CB': 'Stoper',
+      'FB': 'Bek',
+      'GK': 'Kaleci',
+      'EU': 'Avrupa',
+      'NA': 'Kuzey Amerika',
+      'SA': 'Güney Amerika',
+      'AF': 'Afrika',
+      'AS': 'Asya',
+      'ENG': 'İngiltere',
+      'ITA': 'İtalya',
+      'TUR': 'Türkiye',
+      'ESP': 'İspanya',
+      'GER': 'Almanya',
+      'POR': 'Portekiz',
+      'FRA': 'Fransa',
+      'NED': 'Hollanda',
+    }[role] ??
+    role;

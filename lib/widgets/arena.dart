@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -18,7 +19,24 @@ class ArenaSpec {
   final ArenaMotif motif;
 }
 
-enum ArenaMotif { pitch, board, wild, ocean, sky, city, power, haunted, camp, space, kingdom, garage, house, table, map, stage }
+enum ArenaMotif {
+  pitch,
+  board,
+  wild,
+  ocean,
+  sky,
+  city,
+  power,
+  haunted,
+  camp,
+  space,
+  kingdom,
+  garage,
+  house,
+  table,
+  map,
+  stage,
+}
 
 // Halısaha: forvet, iki kanat, defans, kaleci.
 const _cross = [Offset(.5, .17), Offset(.2, .42), Offset(.8, .42), Offset(.5, .62), Offset(.5, .86)];
@@ -28,51 +46,155 @@ const _grid = [Offset(.22, .3), Offset(.5, .3), Offset(.78, .3), Offset(.35, .72
 const _route = [Offset(.12, .7), Offset(.32, .35), Offset(.52, .65), Offset(.72, .3), Offset(.88, .62)];
 
 ArenaSpec arenaFor(String type) => switch (type) {
-      'pitch' => const ArenaSpec('Futbol sahası', [Color(0xFF2E8B4E), Color(0xFF17592F)], _cross,
-          ['Yıldız', 'Sol kanat', 'Sağ kanat', 'Merkez', 'Arka hat'], ArenaMotif.pitch),
-      'tournament' => const ArenaSpec('Turnuva panosu', [Color(0xFF34497A), Color(0xFF151F38)], _grid,
-          ['1. torba', '2. torba', '3. torba', '4. torba', '5. torba'], ArenaMotif.board),
-      'board' => const ArenaSpec('Kurul panosu', [Color(0xFF3A3640), Color(0xFF141318)], _grid,
-          ['Koltuk 1', 'Koltuk 2', 'Koltuk 3', 'Koltuk 4', 'Koltuk 5'], ArenaMotif.board),
-      'team' => const ArenaSpec('Ekip alanı', [Color(0xFF6C51A8), Color(0xFF34245E)], _row,
-          ['1', '2', '3', '4', '5'], ArenaMotif.stage),
-      'wild' => const ArenaSpec('Doğal yaşam', [Color(0xFF7A8B3A), Color(0xFF3F4A1C)], _ring,
-          ['Tepe', 'Göl kıyısı', 'Orman', 'Ova', 'Kayalık'], ArenaMotif.wild),
-      'ocean' => const ArenaSpec('Okyanus', [Color(0xFF1E6FA0), Color(0xFF0B2E4A)], _ring,
-          ['Yüzey', 'Resif', 'Derinlik', 'Açık deniz', 'Kıyı'], ArenaMotif.ocean),
-      'sky' => const ArenaSpec('Gökyüzü', [Color(0xFF5C8FC4), Color(0xFF233E66)], _ring,
-          ['Zirve', 'Bulutlar', 'Rüzgâr', 'Vadi', 'Uçurum'], ArenaMotif.sky),
-      'realm' => const ArenaSpec('Efsane diyarı', [Color(0xFF4A378A), Color(0xFF1C1238)], _ring,
-          ['Kule', 'Mağara', 'Orman', 'Göl', 'Dağ'], ArenaMotif.kingdom),
-      'city' => const ArenaSpec('Şehir', [Color(0xFF34497A), Color(0xFF0E1428)], _row,
-          ['Çatı', 'Kule', 'Meydan', 'Köprü', 'Liman'], ArenaMotif.city),
-      'power' => const ArenaSpec('Güç yuvaları', [Color(0xFF861C31), Color(0xFF3A0710)], _ring,
-          ['Ana güç', 'Destek', 'Koruma', 'Hareket', 'Gizli'], ArenaMotif.power),
-      'haunted' => const ArenaSpec('Korku evi', [Color(0xFF26252B), Color(0xFF0E0C10)], _grid,
-          ['Çatı katı', 'Koridor', 'Bodrum', 'Bahçe', 'Ayna'], ArenaMotif.haunted),
-      'camp' => const ArenaSpec('Kamp alanı', [Color(0xFFC79A4E), Color(0xFF805C26)], _ring,
-          ['Çadır', 'Ateş', 'Su', 'Erzak', 'Gözcü'], ArenaMotif.camp),
-      'space' => const ArenaSpec('Uzay üssü', [Color(0xFF1B1F3B), Color(0xFF05060F)], _ring,
-          ['Komuta', 'Laboratuvar', 'Sera', 'Hangar', 'Anten'], ArenaMotif.space),
-      'kingdom' => const ArenaSpec('Krallık', [Color(0xFF8A2234), Color(0xFF3A0710)], _grid,
-          ['Taht', 'Sur', 'Hazine', 'Meydan', 'Kule'], ArenaMotif.kingdom),
-      'garage' => const ArenaSpec('Garaj', [Color(0xFF3A3940), Color(0xFF141318)], _row,
-          ['Bölme 1', 'Bölme 2', 'Bölme 3', 'Bölme 4', 'Bölme 5'], ArenaMotif.garage),
-      'house' => const ArenaSpec('Ev', [Color(0xFFB0832A), Color(0xFF5E3F12)], _grid,
-          ['Salon', 'Mutfak', 'Bahçe', 'Çatı', 'Oda'], ArenaMotif.house),
-      'gameroom' => const ArenaSpec('Oyun odası', [Color(0xFF4C3585), Color(0xFF1C1238)], _grid,
-          ['Duvar', 'Köşe', 'Orta', 'Masa', 'Koltuk'], ArenaMotif.house),
-      'table' => const ArenaSpec('Sofra', [Color(0xFF8E3561), Color(0xFF3A0710)], _ring,
-          ['Baş köşe', 'Sağ', 'Ön sağ', 'Ön sol', 'Sol'], ArenaMotif.table),
-      'dessert' => const ArenaSpec('Servis tepsisi', [Color(0xFFCB76A0), Color(0xFF6E2347)], _ring,
-          ['Orta', 'Sağ', 'Ön sağ', 'Ön sol', 'Sol'], ArenaMotif.table),
-      'map' => const ArenaSpec('Rota', [Color(0xFF2E6E8E), Color(0xFF123247)], _route,
-          ['1. durak', '2. durak', '3. durak', '4. durak', '5. durak'], ArenaMotif.map),
-      'stage' => const ArenaSpec('Sahne', [Color(0xFF5E1022), Color(0xFF0E0D12)], _row,
-          ['Açılış', 'İkinci', 'Ana sahne', 'Dördüncü', 'Kapanış'], ArenaMotif.stage),
-      _ => ArenaSpec('Alan', [EmuColors.band, EmuColors.bordoDark], _ring,
-          ['1', '2', '3', '4', '5'], ArenaMotif.board),
-    };
+  'pitch' => const ArenaSpec(
+    'Futbol sahası',
+    [Color(0xFF2E8B4E), Color(0xFF17592F)],
+    _cross,
+    ['Yıldız', 'Sol kanat', 'Sağ kanat', 'Merkez', 'Arka hat'],
+    ArenaMotif.pitch,
+  ),
+  'tournament' => const ArenaSpec(
+    'Turnuva panosu',
+    [Color(0xFF34497A), Color(0xFF151F38)],
+    _grid,
+    ['1. torba', '2. torba', '3. torba', '4. torba', '5. torba'],
+    ArenaMotif.board,
+  ),
+  'board' => const ArenaSpec(
+    'Kurul panosu',
+    [Color(0xFF3A3640), Color(0xFF141318)],
+    _grid,
+    ['Koltuk 1', 'Koltuk 2', 'Koltuk 3', 'Koltuk 4', 'Koltuk 5'],
+    ArenaMotif.board,
+  ),
+  'team' => const ArenaSpec(
+    'Ekip alanı',
+    [Color(0xFF6C51A8), Color(0xFF34245E)],
+    _row,
+    ['1', '2', '3', '4', '5'],
+    ArenaMotif.stage,
+  ),
+  'wild' => const ArenaSpec(
+    'Doğal yaşam',
+    [Color(0xFF7A8B3A), Color(0xFF3F4A1C)],
+    _ring,
+    ['Tepe', 'Göl kıyısı', 'Orman', 'Ova', 'Kayalık'],
+    ArenaMotif.wild,
+  ),
+  'ocean' => const ArenaSpec(
+    'Okyanus',
+    [Color(0xFF1E6FA0), Color(0xFF0B2E4A)],
+    _ring,
+    ['Yüzey', 'Resif', 'Derinlik', 'Açık deniz', 'Kıyı'],
+    ArenaMotif.ocean,
+  ),
+  'sky' => const ArenaSpec(
+    'Gökyüzü',
+    [Color(0xFF5C8FC4), Color(0xFF233E66)],
+    _ring,
+    ['Zirve', 'Bulutlar', 'Rüzgâr', 'Vadi', 'Uçurum'],
+    ArenaMotif.sky,
+  ),
+  'realm' => const ArenaSpec(
+    'Efsane diyarı',
+    [Color(0xFF4A378A), Color(0xFF1C1238)],
+    _ring,
+    ['Kule', 'Mağara', 'Orman', 'Göl', 'Dağ'],
+    ArenaMotif.kingdom,
+  ),
+  'city' => const ArenaSpec(
+    'Şehir',
+    [Color(0xFF34497A), Color(0xFF0E1428)],
+    _row,
+    ['Çatı', 'Kule', 'Meydan', 'Köprü', 'Liman'],
+    ArenaMotif.city,
+  ),
+  'power' => const ArenaSpec(
+    'Güç yuvaları',
+    [Color(0xFF861C31), Color(0xFF3A0710)],
+    _ring,
+    ['Ana güç', 'Destek', 'Koruma', 'Hareket', 'Gizli'],
+    ArenaMotif.power,
+  ),
+  'haunted' => const ArenaSpec(
+    'Korku evi',
+    [Color(0xFF26252B), Color(0xFF0E0C10)],
+    _grid,
+    ['Çatı katı', 'Koridor', 'Bodrum', 'Bahçe', 'Ayna'],
+    ArenaMotif.haunted,
+  ),
+  'camp' => const ArenaSpec(
+    'Kamp alanı',
+    [Color(0xFFC79A4E), Color(0xFF805C26)],
+    _ring,
+    ['Çadır', 'Ateş', 'Su', 'Erzak', 'Gözcü'],
+    ArenaMotif.camp,
+  ),
+  'space' => const ArenaSpec(
+    'Uzay üssü',
+    [Color(0xFF1B1F3B), Color(0xFF05060F)],
+    _ring,
+    ['Komuta', 'Laboratuvar', 'Sera', 'Hangar', 'Anten'],
+    ArenaMotif.space,
+  ),
+  'kingdom' => const ArenaSpec(
+    'Krallık',
+    [Color(0xFF8A2234), Color(0xFF3A0710)],
+    _grid,
+    ['Taht', 'Sur', 'Hazine', 'Meydan', 'Kule'],
+    ArenaMotif.kingdom,
+  ),
+  'garage' => const ArenaSpec(
+    'Garaj',
+    [Color(0xFF3A3940), Color(0xFF141318)],
+    _row,
+    ['Bölme 1', 'Bölme 2', 'Bölme 3', 'Bölme 4', 'Bölme 5'],
+    ArenaMotif.garage,
+  ),
+  'house' => const ArenaSpec(
+    'Ev',
+    [Color(0xFFB0832A), Color(0xFF5E3F12)],
+    _grid,
+    ['Salon', 'Mutfak', 'Bahçe', 'Çatı', 'Oda'],
+    ArenaMotif.house,
+  ),
+  'gameroom' => const ArenaSpec(
+    'Oyun odası',
+    [Color(0xFF4C3585), Color(0xFF1C1238)],
+    _grid,
+    ['Duvar', 'Köşe', 'Orta', 'Masa', 'Koltuk'],
+    ArenaMotif.house,
+  ),
+  'table' => const ArenaSpec(
+    'Sofra',
+    [Color(0xFF8E3561), Color(0xFF3A0710)],
+    _ring,
+    ['Baş köşe', 'Sağ', 'Ön sağ', 'Ön sol', 'Sol'],
+    ArenaMotif.table,
+  ),
+  'dessert' => const ArenaSpec(
+    'Servis tepsisi',
+    [Color(0xFFCB76A0), Color(0xFF6E2347)],
+    _ring,
+    ['Orta', 'Sağ', 'Ön sağ', 'Ön sol', 'Sol'],
+    ArenaMotif.table,
+  ),
+  'map' => const ArenaSpec(
+    'Rota',
+    [Color(0xFF2E6E8E), Color(0xFF123247)],
+    _route,
+    ['1. durak', '2. durak', '3. durak', '4. durak', '5. durak'],
+    ArenaMotif.map,
+  ),
+  'stage' => const ArenaSpec(
+    'Sahne',
+    [Color(0xFF5E1022), Color(0xFF0E0D12)],
+    _row,
+    ['Açılış', 'İkinci', 'Ana sahne', 'Dördüncü', 'Kapanış'],
+    ArenaMotif.stage,
+  ),
+  _ => ArenaSpec('Alan', [EmuColors.band, EmuColors.bordoDark], _ring, ['1', '2', '3', '4', '5'], ArenaMotif.board),
+};
 
 class ArenaView extends StatelessWidget {
   const ArenaView({
@@ -111,75 +233,83 @@ class ArenaView extends StatelessWidget {
         : spec.slots;
     final placed = slotItems(items, order);
     final fresh = highlightLast && items.isNotEmpty ? items.last : null;
-    return LayoutBuilder(builder: (context, c) {
-      final w = c.maxWidth;
-      final h = c.maxHeight;
-      // Satırlar arası boşluğa sığsın: yuvalar (disk + ad) üst üste binmesin.
-      var gap = double.infinity;
-      for (var a = 0; a < 5; a++) {
-        for (var b = a + 1; b < 5; b++) {
-          if ((slots[a].dx - slots[b].dx).abs() * w < (w / 3.4).clamp(76.0, 118.0)) {
-            gap = min(gap, (slots[a].dy - slots[b].dy).abs() * h);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth;
+        final h = c.maxHeight;
+        // Satırlar arası boşluğa sığsın: yuvalar (disk + ad) üst üste binmesin.
+        var gap = double.infinity;
+        for (var a = 0; a < 5; a++) {
+          for (var b = a + 1; b < 5; b++) {
+            if ((slots[a].dx - slots[b].dx).abs() * w < (w / 3.4).clamp(76.0, 118.0)) {
+              gap = min(gap, (slots[a].dy - slots[b].dy).abs() * h);
+            }
           }
         }
-      }
-      final token = min(h / 5.2, gap - 54).clamp(30.0, 56.0);
-      final slotW = (w / 3.4).clamp(76.0, 118.0);
-      final slotH = token + 48;
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 6))],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Stack(children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: spec.colors),
+        final token = min(h / 5.2, gap - 54).clamp(30.0, 56.0);
+        final slotW = (w / 3.4).clamp(76.0, 118.0);
+        final slotH = token + 48;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 6))],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: spec.colors,
+                      ),
+                    ),
+                    child: RepaintBoundary(child: CustomPaint(painter: _MotifPainter(spec.motif))),
+                  ),
                 ),
-                child: RepaintBoundary(child: CustomPaint(painter: _MotifPainter(spec.motif))),
-              ),
-            ),
-            // Kontrollü ışık: üstten yumuşak aydınlık, kenarlarda gölge.
-            const Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment(0, -0.7),
-                      radius: 1.15,
-                      colors: [Color(0x1FFFFFFF), Color(0x00000000), Color(0x59000000)],
-                      stops: [0, 0.55, 1],
+                // Kontrollü ışık: üstten yumuşak aydınlık, kenarlarda gölge.
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(0, -0.7),
+                          radius: 1.15,
+                          colors: [Color(0x1FFFFFFF), Color(0x00000000), Color(0x59000000)],
+                          stops: [0, 0.55, 1],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            for (var i = 0; i < 5; i++)
-              Positioned(
-                left: (slots[i].dx * w - slotW / 2).clamp(4.0, w - slotW - 4),
-                top: (slots[i].dy * h - slotH / 2).clamp(6.0, h - slotH - 4),
-                width: slotW,
-                child: _dragSlot(
-                  i,
-                  _Slot(
-                    label: labels[i],
-                    item: placed[i],
-                    color: color,
-                    token: token,
-                    fresh: fresh != null && placed[i] == fresh,
-                    fit: placed[i] == null ? null : slotFit(category, placed[i]!, i, formation),
+                for (var i = 0; i < 5; i++)
+                  Positioned(
+                    left: (slots[i].dx * w - slotW / 2).clamp(4.0, w - slotW - 4),
+                    top: (slots[i].dy * h - slotH / 2).clamp(6.0, h - slotH - 4),
+                    width: slotW,
+                    child: _dragSlot(
+                      i,
+                      _Slot(
+                        label: labels[i],
+                        item: placed[i],
+                        color: color,
+                        token: token,
+                        fresh: fresh != null && placed[i] == fresh,
+                        fit: placed[i] == null ? null : slotFit(category, placed[i]!, i, formation),
+                      ),
+                      placed[i] != null,
+                      slotW,
+                    ),
                   ),
-                  placed[i] != null,
-                  slotW,
-                ),
-              ),
-          ]),
-        ),
-      );
-    });
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -193,18 +323,17 @@ extension on ArenaView {
       onAcceptWithDetails: (d) => swap(d.data, i),
       builder: (context, cand, _) {
         final hover = cand.isNotEmpty;
-        final body = AnimatedScale(
-          duration: const Duration(milliseconds: 150),
-          scale: hover ? 1.12 : 1,
-          child: slot,
-        );
+        final body = AnimatedScale(duration: const Duration(milliseconds: 150), scale: hover ? 1.12 : 1, child: slot);
         if (!filled) return body;
         return LongPressDraggable<int>(
           data: i,
           delay: const Duration(milliseconds: 160),
           feedback: Material(
             type: MaterialType.transparency,
-            child: SizedBox(width: width, child: Transform.scale(scale: 1.1, child: slot)),
+            child: SizedBox(
+              width: width,
+              child: Transform.scale(scale: 1.1, child: slot),
+            ),
           ),
           childWhenDragging: Opacity(opacity: 0.3, child: slot),
           child: body,
@@ -261,9 +390,10 @@ class _Slot extends StatelessWidget {
             ),
             child: img != null
                 ? Image.asset(img.asset, fit: BoxFit.cover, width: token, height: token)
-                : Text(_initials(item!.name),
-                    style: TextStyle(
-                        color: EmuColors.bordoDark, fontWeight: FontWeight.w900, fontSize: token * 0.36)),
+                : Text(
+                    _initials(item!.name),
+                    style: TextStyle(color: EmuColors.bordoDark, fontWeight: FontWeight.w900, fontSize: token * 0.36),
+                  ),
           )
         : CustomPaint(
             painter: _DashedRing(),
@@ -303,20 +433,24 @@ class _Slot extends StatelessWidget {
     final badFit = filled && fit != null && fit! < 0.6;
     final labelled = !filled
         ? child
-        : Column(key: ValueKey('${item!.id}-$label'), mainAxisSize: MainAxisSize.min, children: [
-            child,
-            const SizedBox(height: 2),
-            Text(
-              badFit ? '$label · uyumsuz' : label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w700,
-                color: badFit ? const Color(0xFFFF9B9B) : Colors.white.withValues(alpha: 0.55),
+        : Column(
+            key: ValueKey('${item!.id}-$label'),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              child,
+              const SizedBox(height: 2),
+              Text(
+                badFit ? '$label · uyumsuz' : label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  color: badFit ? const Color(0xFFFF9B9B) : Colors.white.withValues(alpha: 0.55),
+                ),
               ),
-            ),
-          ]);
+            ],
+          );
     return Semantics(
       label: filled ? '$label: ${item!.name}' : '$label: boş',
       child: AnimatedSwitcher(
@@ -333,7 +467,12 @@ class _Slot extends StatelessWidget {
                 builder: (_, v, ch) => DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: color.withValues(alpha: 0.75 * v), blurRadius: 24 * v)],
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.75 * v),
+                        blurRadius: 24 * v,
+                      ),
+                    ],
                   ),
                   child: ch,
                 ),
@@ -382,8 +521,10 @@ class _MotifPainter extends CustomPainter {
         const bands = 9;
         for (var i = 0; i < bands; i++) {
           if (i.isEven) {
-            canvas.drawRect(Rect.fromLTWH(0, s.height * i / bands, s.width, s.height / bands),
-                Paint()..color = Colors.white.withValues(alpha: 0.035));
+            canvas.drawRect(
+              Rect.fromLTWH(0, s.height * i / bands, s.width, s.height / bands),
+              Paint()..color = Colors.white.withValues(alpha: 0.035),
+            );
           }
         }
         final pl = Paint()
@@ -401,22 +542,44 @@ class _MotifPainter extends CustomPainter {
         for (final top in [true, false]) {
           final y = top ? r.top : r.bottom;
           final dir = top ? 1.0 : -1.0;
-          canvas.drawRect(Rect.fromLTRB(r.center.dx - boxW / 2, top ? y : y - boxH, r.center.dx + boxW / 2, top ? y + boxH : y), pl);
-          canvas.drawRect(Rect.fromLTRB(r.center.dx - sixW / 2, top ? y : y - sixH, r.center.dx + sixW / 2, top ? y + sixH : y), pl);
-          canvas.drawArc(Rect.fromCircle(center: Offset(r.center.dx, y + dir * boxH * 0.72), radius: cr * 0.8),
-              top ? 0.65 : 3.14159265 + 0.65, 3.14159265 - 1.3, false, pl);
-          canvas.drawCircle(Offset(r.center.dx, y + dir * boxH * 0.72), 2, Paint()..color = Colors.white.withValues(alpha: 0.5));
+          canvas.drawRect(
+            Rect.fromLTRB(r.center.dx - boxW / 2, top ? y : y - boxH, r.center.dx + boxW / 2, top ? y + boxH : y),
+            pl,
+          );
+          canvas.drawRect(
+            Rect.fromLTRB(r.center.dx - sixW / 2, top ? y : y - sixH, r.center.dx + sixW / 2, top ? y + sixH : y),
+            pl,
+          );
+          canvas.drawArc(
+            Rect.fromCircle(center: Offset(r.center.dx, y + dir * boxH * 0.72), radius: cr * 0.8),
+            top ? 0.65 : 3.14159265 + 0.65,
+            3.14159265 - 1.3,
+            false,
+            pl,
+          );
+          canvas.drawCircle(
+            Offset(r.center.dx, y + dir * boxH * 0.72),
+            2,
+            Paint()..color = Colors.white.withValues(alpha: 0.5),
+          );
         }
       case ArenaMotif.board || ArenaMotif.kingdom || ArenaMotif.haunted:
         for (var i = 1; i < 4; i++) {
-          canvas.drawLine(Offset(0, s.height * i / 4), Offset(s.width, s.height * i / 4), line..color = Colors.white.withValues(alpha: 0.07));
+          canvas.drawLine(
+            Offset(0, s.height * i / 4),
+            Offset(s.width, s.height * i / 4),
+            line..color = Colors.white.withValues(alpha: 0.07),
+          );
         }
       case ArenaMotif.wild || ArenaMotif.camp:
         final p = Path()..moveTo(0, s.height * .55);
         for (var x = 0.0; x <= s.width; x += s.width / 6) {
           p.quadraticBezierTo(x + s.width / 12, s.height * .42, x + s.width / 6, s.height * .55);
         }
-        p..lineTo(s.width, s.height)..lineTo(0, s.height)..close();
+        p
+          ..lineTo(s.width, s.height)
+          ..lineTo(0, s.height)
+          ..close();
         canvas.drawPath(p, fill);
       case ArenaMotif.ocean || ArenaMotif.sky:
         for (var k = 0; k < 4; k++) {
@@ -444,7 +607,11 @@ class _MotifPainter extends CustomPainter {
       case ArenaMotif.space:
         final star = Paint()..color = Colors.white.withValues(alpha: 0.5);
         for (var i = 0; i < 40; i++) {
-          canvas.drawCircle(Offset((i * 73 % 100) / 100 * s.width, (i * 37 % 100) / 100 * s.height), (i % 3) * .5 + .4, star);
+          canvas.drawCircle(
+            Offset((i * 73 % 100) / 100 * s.width, (i * 37 % 100) / 100 * s.height),
+            (i % 3) * .5 + .4,
+            star,
+          );
         }
       case ArenaMotif.garage:
         for (var i = 1; i < 5; i++) {
@@ -458,18 +625,33 @@ class _MotifPainter extends CustomPainter {
           ..lineTo(s.width * .9, s.height * .5);
         canvas.drawPath(roof, line);
       case ArenaMotif.table:
-        canvas.drawOval(Rect.fromCenter(center: Offset(s.width / 2, s.height / 2), width: s.width * .7, height: s.height * .55), fill);
-        canvas.drawOval(Rect.fromCenter(center: Offset(s.width / 2, s.height / 2), width: s.width * .7, height: s.height * .55), line);
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset(s.width / 2, s.height / 2), width: s.width * .7, height: s.height * .55),
+          fill,
+        );
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset(s.width / 2, s.height / 2), width: s.width * .7, height: s.height * .55),
+          line,
+        );
       case ArenaMotif.map:
         final p = Path()..moveTo(s.width * .12, s.height * .7);
         p.cubicTo(s.width * .25, s.height * .2, s.width * .45, s.height * .9, s.width * .52, s.height * .65);
         p.cubicTo(s.width * .6, s.height * .3, s.width * .8, s.height * .2, s.width * .88, s.height * .62);
-        canvas.drawPath(p, line..strokeWidth = 2..color = Colors.white.withValues(alpha: 0.3));
+        canvas.drawPath(
+          p,
+          line
+            ..strokeWidth = 2
+            ..color = Colors.white.withValues(alpha: 0.3),
+        );
       case ArenaMotif.stage:
         canvas.drawRect(Rect.fromLTWH(0, s.height * .7, s.width, s.height * .3), fill);
         for (var i = 0; i < 5; i++) {
           final x = s.width * (i + .5) / 5;
-          final beam = Path()..moveTo(x, 0)..lineTo(x - 20, s.height * .7)..lineTo(x + 20, s.height * .7)..close();
+          final beam = Path()
+            ..moveTo(x, 0)
+            ..lineTo(x - 20, s.height * .7)
+            ..lineTo(x + 20, s.height * .7)
+            ..close();
           canvas.drawPath(beam, Paint()..color = Colors.white.withValues(alpha: 0.04));
         }
     }

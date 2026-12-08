@@ -75,19 +75,21 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   late final AnimationController _introC = AnimationController(vsync: this, duration: _introDur);
   late final AnimationController _winC = AnimationController(vsync: this, duration: _winDur);
-  late final AnimationController _shakeC = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
+  late final AnimationController _shakeC = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 360),
+  );
   int _lastLeader = -1;
   int _shownLot = 0, _introLot = 0;
   Offset? _poolFocus;
-  late final AnimationController _pulseC =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  late final AnimationController _pulseC = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
 
   /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
   int? _countdown;
 
   /// Koltuk karakterleri: maç boyunca sabit.
-  late final List<EmuCharacter> _chars =
-      seatCharacters([for (final st in s.seats) (name: st.name, me: st.isMe)]);
+  late final List<EmuCharacter> _chars = seatCharacters([for (final st in s.seats) (name: st.name, me: st.isMe)]);
   Timer? _countTimer;
   Set<int> _knownLeft = {};
   // Üstteki kartın gösterdiği ürün (oturum bir sonraki ürüne geçse bile
@@ -133,7 +135,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     unawaited(Sfx.instance.warmUp());
     table.paused = true;
     _knownLeft = s.leftSeats;
-    final fresh = !s.finished && s.lotIndex == 0 && [for (var i = 0; i < s.seats.length; i++) s.picks(i).length].every((n) => n == 0);
+    final fresh =
+        !s.finished &&
+        s.lotIndex == 0 &&
+        [for (var i = 0; i < s.seats.length; i++) s.picks(i).length].every((n) => n == 0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _reconcile();
@@ -220,7 +225,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         extra = true;
         final have = fx.pileCount(seat);
         for (var k = 0; k < missing; k++) {
-          fx.launch(seat: seat, color: _color(seat), from: from, to: _poolSlot(seat, have + k), delay: k * 0.05, duration: 0.4);
+          fx.launch(
+            seat: seat,
+            color: _color(seat),
+            from: from,
+            to: _poolSlot(seat, have + k),
+            delay: k * 0.05,
+            duration: 0.4,
+          );
         }
       }
     });
@@ -228,8 +240,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     // Kazananın paraları kasaya girer ve orada kalır; diğerleri sahiplerine döner.
     final kasa = _center(_kasaKey);
     fx.sweep(
-        (c) => (sold != null && c.seat == sold.winner && kasa != null) ? kasa : (_center(_regionKey(c.seat)) ?? c.to),
-        delay: sweepDelay);
+      (c) => (sold != null && c.seat == sold.winner && kasa != null) ? kasa : (_center(_regionKey(c.seat)) ?? c.to),
+      delay: sweepDelay,
+    );
 
     final total = (sold != null ? _winDur : const Duration(milliseconds: 900)) + _introDur;
     s.holdFor(total + const Duration(milliseconds: 300));
@@ -278,10 +291,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       // Son oyuncu da geldi: hakemden önce kadro son kez düzenlenebilir.
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
           builder: (_) => s.awaitingLineup
               ? LineupEditScreen(session: s, isLocal: widget.isLocal)
-              : ResultScreen(session: s, isLocal: widget.isLocal)));
+              : ResultScreen(session: s, isLocal: widget.isLocal),
+        ),
+      );
     });
   }
 
@@ -425,7 +441,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       transitionDuration: const Duration(milliseconds: 220),
       transitionBuilder: (_, a, _, child) => FadeTransition(
         opacity: a,
-        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
+        child: ScaleTransition(
+          scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+          child: child,
+        ),
       ),
       pageBuilder: (ctx, _, _) => _ExitSheet(local: widget.isLocal),
     );
@@ -461,48 +480,57 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.pop(ctx),
-          child: Stack(children: [
-            Positioned.fromRect(
-              rect: r,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Board.gold.withValues(alpha: 0.7), width: 2),
-                  boxShadow: [BoxShadow(color: Board.gold.withValues(alpha: 0.3 * t), blurRadius: 40)],
-                ),
-                // Açıldıktan sonra iki parmakla yakınlaştırılıp kaydırılabilir.
-                child: ClipOval(
-                  child: InteractiveViewer(
-                    minScale: 1,
-                    maxScale: 5,
-                    panEnabled: t > 0.99,
-                    scaleEnabled: t > 0.99,
-                    child: LotArt(item: item, category: s.category, mystery: false, radius: 999),
+          child: Stack(
+            children: [
+              Positioned.fromRect(
+                rect: r,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Board.gold.withValues(alpha: 0.7), width: 2),
+                    boxShadow: [BoxShadow(color: Board.gold.withValues(alpha: 0.3 * t), blurRadius: 40)],
+                  ),
+                  // Açıldıktan sonra iki parmakla yakınlaştırılıp kaydırılabilir.
+                  child: ClipOval(
+                    child: InteractiveViewer(
+                      minScale: 1,
+                      maxScale: 5,
+                      panEnabled: t > 0.99,
+                      scaleEnabled: t > 0.99,
+                      child: LotArt(item: item, category: s.category, mystery: false, radius: 999),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              left: 24,
-              right: 24,
-              top: to.bottom + 18,
-              child: Opacity(
-                opacity: t,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(item.name.toUpperCase(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
-                    const SizedBox(height: 6),
-                    const Text('İki parmakla yakınlaştır · kapatmak için dokun',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF))),
-                  ]),
+              Positioned(
+                left: 24,
+                right: 24,
+                top: to.bottom + 18,
+                child: Opacity(
+                  opacity: t,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          item.name.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'İki parmakla yakınlaştır · kapatmak için dokun',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF)),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
         );
       },
     ).whenComplete(() {
@@ -522,7 +550,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       transitionDuration: const Duration(milliseconds: 200),
       transitionBuilder: (_, a, _, child) => FadeTransition(
         opacity: a,
-        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
+        child: ScaleTransition(
+          scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+          child: child,
+        ),
       ),
       pageBuilder: (ctx, _, _) => GestureDetector(
         onTap: () => Navigator.pop(ctx),
@@ -538,16 +569,31 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
                 boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
               ),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('?', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w900, height: 1, color: Board.gold)),
-                const SizedBox(height: 8),
-                const Text('İPUCU',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.mute)),
-                const SizedBox(height: 10),
-                Text(hint,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    '?',
+                    style: TextStyle(fontSize: 44, fontWeight: FontWeight.w900, height: 1, color: Board.gold),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'İPUCU',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.mute),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    hint,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w700, color: Board.goldLight)),
-              ]),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      height: 1.35,
+                      fontWeight: FontWeight.w700,
+                      color: Board.goldLight,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -578,26 +624,33 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             listenable: s,
             builder: (_, _) {
               final can = s.canArrange(seat);
-              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${st.name} · ${s.picks(seat).length}/5',
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                if (can) ...[
-                  const SizedBox(height: 4),
-                  const Text('Bir seçimi basılı tut, başka yere sürükle: yerleri değişir.',
-                      style: TextStyle(color: Board.mute, fontSize: 12.5)),
-                ],
-                const SizedBox(height: 10),
-                Expanded(
-                  child: ArenaView(
-                    category: s.category,
-                    items: s.picks(seat),
-                    color: _accent(seat),
-                    lineup: s.lineup(seat),
-                    formation: s.formation(seat),
-                    onSwap: can ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b)) : null,
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${st.name} · ${s.picks(seat).length}/5',
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
-                ),
-              ]);
+                  if (can) ...[
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Bir seçimi basılı tut, başka yere sürükle: yerleri değişir.',
+                      style: TextStyle(color: Board.mute, fontSize: 12.5),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: ArenaView(
+                      category: s.category,
+                      items: s.picks(seat),
+                      color: _accent(seat),
+                      lineup: s.lineup(seat),
+                      formation: s.formation(seat),
+                      onSwap: can ? (a, b) => s.setLineup(seat, swapSlots(s.lineup(seat), a, b)) : null,
+                    ),
+                  ),
+                ],
+              );
             },
           ),
         ),
@@ -626,77 +679,94 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _tryExit();
       },
-      child: CreatorMode.instance.on ? _creatorScaffold() : Scaffold(
-        backgroundColor: Board.background,
-        body: Stack(key: _layerKey, children: [
-          Positioned.fill(child: ThemedBackdrop(arena: s.category.arena, focus: _poolFocus)),
-          SafeArea(
-            bottom: false,
-            child: LayoutBuilder(builder: (context, box) {
-              final h = box.maxHeight;
-              final topH = (h * 0.14).clamp(86.0, 124.0);
-              final plus = h < 620 ? 62.0 : (h < 680 ? 70.0 : 84.0);
-              return Column(children: [
-                _header(),
-                if (!s.connected) _notice(Icons.wifi_off_rounded, 'Bağlantı koptu, yeniden bağlanılıyor…'),
-                if (s.lastError != null) _notice(Icons.info_outline_rounded, s.lastError!),
-                SizedBox(height: topH, child: _topRow(activeAccent)),
-                const SizedBox(height: 12),
-                Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: _board())),
-                const SizedBox(height: 8),
-                _status(acting),
-                _controls(acting, activeAccent, plus),
-                SizedBox(height: mq.padding.bottom + 6),
-              ]);
-            }),
-          ),
-          Positioned.fill(child: CoinLayer(fx: fx)),
-          if (_flight != null) Positioned.fill(child: IgnorePointer(child: _flightView())),
-          if (_introActive) Positioned.fill(child: _introView()),
-          if (_toast != null) _toastView(),
-          if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
-          if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
-        ]),
-      ),
+      child: CreatorMode.instance.on
+          ? _creatorScaffold()
+          : Scaffold(
+              backgroundColor: Board.background,
+              body: Stack(
+                key: _layerKey,
+                children: [
+                  Positioned.fill(
+                    child: ThemedBackdrop(arena: s.category.arena, focus: _poolFocus),
+                  ),
+                  SafeArea(
+                    bottom: false,
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final h = box.maxHeight;
+                        final topH = (h * 0.14).clamp(86.0, 124.0);
+                        final plus = h < 620 ? 62.0 : (h < 680 ? 70.0 : 84.0);
+                        return Column(
+                          children: [
+                            _header(),
+                            if (!s.connected) _notice(Icons.wifi_off_rounded, 'Bağlantı koptu, yeniden bağlanılıyor…'),
+                            if (s.lastError != null) _notice(Icons.info_outline_rounded, s.lastError!),
+                            SizedBox(height: topH, child: _topRow(activeAccent)),
+                            const SizedBox(height: 12),
+                            Expanded(
+                              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: _board()),
+                            ),
+                            const SizedBox(height: 8),
+                            _status(acting),
+                            _controls(acting, activeAccent, plus),
+                            SizedBox(height: mq.padding.bottom + 6),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  Positioned.fill(child: CoinLayer(fx: fx)),
+                  if (_flight != null) Positioned.fill(child: IgnorePointer(child: _flightView())),
+                  if (_introActive) Positioned.fill(child: _introView()),
+                  if (_toast != null) _toastView(),
+                  if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
+                  if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
+                ],
+              ),
+            ),
     );
   }
 
   /// Çekim modu: kameranın üstüne saydam, video altyazısı tarzı katman.
   Widget _creatorScaffold() => Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Stack(children: [
-          Positioned.fill(
-            child: CreatorHud(
-              session: s,
-              table: table,
-              item: _shownItem,
-              lot: (_shownLot + 1).clamp(1, max(1, s.totalLots)),
-              colorOf: _color,
-              onPlus: () {
-                if (table.tap()) {
-                  Sfx.instance.toss();
-                } else {
-                  Sfx.instance.deny();
-                }
-              },
-              onPass: _onPass,
-            ),
+    backgroundColor: Colors.transparent,
+    body: Stack(
+      children: [
+        Positioned.fill(
+          child: CreatorHud(
+            session: s,
+            table: table,
+            item: _shownItem,
+            lot: (_shownLot + 1).clamp(1, max(1, s.totalLots)),
+            colorOf: _color,
+            onPlus: () {
+              if (table.tap()) {
+                Sfx.instance.toss();
+              } else {
+                Sfx.instance.deny();
+              }
+            },
+            onPass: _onPass,
           ),
-          if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
-          if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
-        ]),
-      );
+        ),
+        if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
+        if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
+      ],
+    ),
+  );
 
   Widget _notice(IconData icon, String text) => Container(
-        margin: const EdgeInsets.fromLTRB(14, 0, 14, 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(color: const Color(0x8C000000), borderRadius: BorderRadius.circular(12)),
-        child: Row(children: [
-          PixelIcon(icon, size: 17, color: Board.goldLight),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
-        ]),
-      );
+    margin: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    decoration: BoxDecoration(color: const Color(0x8C000000), borderRadius: BorderRadius.circular(12)),
+    child: Row(
+      children: [
+        PixelIcon(icon, size: 17, color: Board.goldLight),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
+      ],
+    ),
+  );
 
   /// Gelen tepkileri ilk görüldükleri anla tutar; 2,4 sn ekranda kalır.
   final Map<int, DateTime> _reactSeen = {};
@@ -731,14 +801,20 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            for (final em in OnlineSession.reactionEmojis)
-              InkWell(
-                borderRadius: BorderRadius.circular(30),
-                onTap: () => Navigator.pop(ctx, em),
-                child: Padding(padding: const EdgeInsets.all(8), child: Text(em, style: const TextStyle(fontSize: 34))),
-              ),
-          ]),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (final em in OnlineSession.reactionEmojis)
+                InkWell(
+                  borderRadius: BorderRadius.circular(30),
+                  onTap: () => Navigator.pop(ctx, em),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Text(em, style: const TextStyle(fontSize: 34)),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -755,113 +831,134 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       context: context,
       backgroundColor: EmuColors.page,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
-            child: Text('Hangi oyuncu?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-          ),
-          for (final p in others)
-            ListTile(
-              leading: const PixelIcon(Icons.person_outline_rounded),
-              title: Text(Blocklist.display(p.user, p.nickname)),
-              onTap: () => Navigator.pop(ctx, p),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
+              child: Text('Hangi oyuncu?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             ),
-          const SizedBox(height: 8),
-        ]),
+            for (final p in others)
+              ListTile(
+                leading: const PixelIcon(Icons.person_outline_rounded),
+                title: Text(Blocklist.display(p.user, p.nickname)),
+                onTap: () => Navigator.pop(ctx, p),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
     if (picked == null || !mounted) return;
-    await showPlayerActions(context,
-        roomId: roomId, user: picked.user, nickname: picked.nickname, onChanged: () => setState(() {}));
+    await showPlayerActions(
+      context,
+      roomId: roomId,
+      user: picked.user,
+      nickname: picked.nickname,
+      onChanged: () => setState(() {}),
+    );
   }
 
   Widget _header() => SizedBox(
-        height: 56,
-        width: double.infinity,
-        child: Stack(alignment: Alignment.center, children: [
-          if (s is OnlineSession)
-            Positioned(
-              right: 48,
-              child: IconButton(
-                tooltip: 'Tepki gönder',
-                onPressed: _reactionPicker,
-                icon: const PixelIcon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
-              ),
-            ),
+    height: 56,
+    width: double.infinity,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        if (s is OnlineSession)
           Positioned(
-            left: 4,
+            right: 48,
             child: IconButton(
-              tooltip: 'Çık',
-              onPressed: _tryExit,
-              icon: const Icon(Icons.close_rounded, color: Board.mute, size: 22),
+              tooltip: 'Tepki gönder',
+              onPressed: _reactionPicker,
+              icon: const PixelIcon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
             ),
           ),
-          if (s is OnlineSession)
-            Positioned(
-              right: 4,
-              child: IconButton(
-                tooltip: 'Şikâyet et / engelle',
-                onPressed: _playerSafety,
-                icon: const PixelIcon(Icons.flag_outlined, color: Board.mute, size: 22),
-              ),
+        Positioned(
+          left: 4,
+          child: IconButton(
+            tooltip: 'Çık',
+            onPressed: _tryExit,
+            icon: const Icon(Icons.close_rounded, color: Board.mute, size: 22),
+          ),
+        ),
+        if (s is OnlineSession)
+          Positioned(
+            right: 4,
+            child: IconButton(
+              tooltip: 'Şikâyet et / engelle',
+              onPressed: _playerSafety,
+              icon: const PixelIcon(Icons.flag_outlined, color: Board.mute, size: 22),
             ),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('EMU AÇIK ARTIRMA',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 3.2, color: Board.ink)),
+          ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'EMU AÇIK ARTIRMA',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 3.2, color: Board.ink),
+            ),
             const SizedBox(height: 3),
             if (s.mystery)
-              const Text('GİZEMLİ MOD',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: Board.mute)),
+              const Text(
+                'GİZEMLİ MOD',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: Board.mute),
+              ),
             if (Currency.instance.matchOwner case final o?)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text('Para: $o · ${Currency.instance.name}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Board.gold)),
+                child: Text(
+                  'Para: $o · ${Currency.instance.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Board.gold),
+                ),
               ),
-          ]),
-        ]),
-      );
+          ],
+        ),
+      ],
+    ),
+  );
 
   Widget _topRow(Color accent) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Opacity(
-          opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
-            child: ProductStage(
-              key: _cardKey,
-              item: _shownItem,
-              category: s.category,
-              mystery: s.mystery,
-              hint: _shownHint,
-              artKey: _artKey,
-              lot: (_shownLot + 1).clamp(1, max(1, s.totalLots)),
-              total: s.totalLots,
-            ),
-          ),
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    child: Opacity(
+      opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
+        child: ProductStage(
+          key: _cardKey,
+          item: _shownItem,
+          category: s.category,
+          mystery: s.mystery,
+          hint: _shownHint,
+          artKey: _artKey,
+          lot: (_shownLot + 1).clamp(1, max(1, s.totalLots)),
+          total: s.totalLots,
         ),
-      );
+      ),
+    ),
+  );
 
-  Widget _board() => LayoutBuilder(builder: (context, c) {
-        final n = s.seats.length;
-        final area = Size(c.maxWidth, c.maxHeight);
-        final rects = regionRects(area, n);
-        // Mini alanlar ortada kalsın diye havuz küçük tutulur.
-        final pool = (min(area.width, area.height) * 0.3).clamp(96.0, 132.0);
-        final r = pool / 2;
-        final center = n == 2
-            ? Offset(area.width / 2, area.height / 2)
-            : Offset(area.width / 2, rects[0].bottom + 5);
-        final sectors = [
-          for (var i = 0; i < n; i++)
-            (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
-        ];
-        final left = s.leftSeats;
-        final bubbles = _bubbles();
-        return Stack(clipBehavior: Clip.none, children: [
+  Widget _board() => LayoutBuilder(
+    builder: (context, c) {
+      final n = s.seats.length;
+      final area = Size(c.maxWidth, c.maxHeight);
+      final rects = regionRects(area, n);
+      // Mini alanlar ortada kalsın diye havuz küçük tutulur.
+      final pool = (min(area.width, area.height) * 0.3).clamp(96.0, 132.0);
+      final r = pool / 2;
+      final center = n == 2 ? Offset(area.width / 2, area.height / 2) : Offset(area.width / 2, rects[0].bottom + 5);
+      final sectors = [
+        for (var i = 0; i < n; i++)
+          (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
+      ];
+      final left = s.leftSeats;
+      final bubbles = _bubbles();
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
           for (var i = 0; i < n; i++)
             Positioned.fromRect(
               rect: rects[i],
@@ -874,36 +971,36 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     // Sırası olmayan oyuncular soluk; kimde sıra olduğu tek bakışta belli.
                     opacity: s.turn == null || s.turn == i || _busyAnim || _winSeat == i ? 1 : 0.5,
                     child: PlayerRegion(
-                    character: _chars[i],
-                    name: s.seats[i].name,
-                    color: _color(i),
-                    budget: s.budget(i),
-                    offer: table.offer(i),
-                    items: s.picks(i),
-                    prices: s.pickPrices(i),
-                    category: s.category,
-                    slots: 5,
-                    active: s.turn == i && !_busyAnim,
-                    passed: s.passedSeats.contains(i) && !_busyAnim,
-                    flash: _winSeat == i ? sin(_winC.value * pi) : 0,
-                    slotKey: (k) => _slotKey(i, k),
-                    contentAlign: regionAlign(n, i),
-                    reserve: _reserve(n, i, r, rects[i].size),
-                    poolRadius: n == 4 || (n == 3 && i < 2) ? r : 0,
-                    slotOrder: s.lineup(i),
-                    pitch: _pitchInfo(i),
-                    pack: isPositional(s.category)
-                        ? null
-                        : PackInfo(
-                            stats: packStats(s.category, s.picks(i)),
-                            eco: chemistry(s.category, s.picks(i), s.lineup(i), s.formation(i)),
-                            label: synergyName(s.category),
-                          ),
-                    hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
-                    onTap: () => _showCollection(i),
-                    left: left.contains(i),
-                    pulse: Curves.easeInOut.transform(_pulseC.value),
-                  ),
+                      character: _chars[i],
+                      name: s.seats[i].name,
+                      color: _color(i),
+                      budget: s.budget(i),
+                      offer: table.offer(i),
+                      items: s.picks(i),
+                      prices: s.pickPrices(i),
+                      category: s.category,
+                      slots: 5,
+                      active: s.turn == i && !_busyAnim,
+                      passed: s.passedSeats.contains(i) && !_busyAnim,
+                      flash: _winSeat == i ? sin(_winC.value * pi) : 0,
+                      slotKey: (k) => _slotKey(i, k),
+                      contentAlign: regionAlign(n, i),
+                      reserve: _reserve(n, i, r, rects[i].size),
+                      poolRadius: n == 4 || (n == 3 && i < 2) ? r : 0,
+                      slotOrder: s.lineup(i),
+                      pitch: _pitchInfo(i),
+                      pack: isPositional(s.category)
+                          ? null
+                          : PackInfo(
+                              stats: packStats(s.category, s.picks(i)),
+                              eco: chemistry(s.category, s.picks(i), s.lineup(i), s.formation(i)),
+                              label: synergyName(s.category),
+                            ),
+                      hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
+                      onTap: () => _showCollection(i),
+                      left: left.contains(i),
+                      pulse: Curves.easeInOut.transform(_pulseC.value),
+                    ),
                   ),
                 ),
               ),
@@ -913,7 +1010,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               Positioned(
                 left: rects[b.seat].center.dx - 22,
                 top: rects[b.seat].top - 6,
-                child: IgnorePointer(child: _ReactionBubble(key: ValueKey('r${b.id}'), emoji: b.emoji)),
+                child: IgnorePointer(
+                  child: _ReactionBubble(key: ValueKey('r${b.id}'), emoji: b.emoji),
+                ),
               ),
           Positioned(
             left: center.dx - r - 8,
@@ -959,12 +1058,16 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               child: IgnorePointer(
                 child: AnimatedBuilder(
                   animation: _winC,
-                  builder: (_, _) => Center(child: SoldStamp(t: _winC.value, color: _accent(_winSeat!))),
+                  builder: (_, _) => Center(
+                    child: SoldStamp(t: _winC.value, color: _accent(_winSeat!)),
+                  ),
                 ),
               ),
             ),
-        ]);
-      });
+        ],
+      );
+    },
+  );
 
   PitchInfo _pitchInfo(int seat) {
     final c = s.category;
@@ -1006,46 +1109,71 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           final picks = s.picks(seat);
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('DİZİLİŞ',
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'DİZİLİŞ',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.gold)),
-              const SizedBox(height: 4),
-              const Text('Oyuncular yeni mevkilere en uygun şekilde yerleşir.',
-                  textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Board.mute)),
-              const SizedBox(height: 14),
-              GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 0.72,
-                children: [
-                for (final f in Formation.all)
-                    GestureDetector(
-                      onTap: () => s.setFormation(seat, f),
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-                        decoration: BoxDecoration(
-                          color: f.id == cur.id ? const Color(0x2EE6B53A) : const Color(0x12FFFFFF),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: f.id == cur.id ? Board.gold : const Color(0x22FFFFFF), width: 1.5),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.gold),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Oyuncular yeni mevkilere en uygun şekilde yerleşir.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, color: Board.mute),
+                ),
+                const SizedBox(height: 14),
+                GridView.count(
+                  crossAxisCount: 3,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 0.72,
+                  children: [
+                    for (final f in Formation.all)
+                      GestureDetector(
+                        onTap: () => s.setFormation(seat, f),
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+                          decoration: BoxDecoration(
+                            color: f.id == cur.id ? const Color(0x2EE6B53A) : const Color(0x12FFFFFF),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: f.id == cur.id ? Board.gold : const Color(0x22FFFFFF),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: CustomPaint(painter: _FormationPreview(f), size: Size.infinite),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(f.id, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                              Text(
+                                f.name,
+                                style: const TextStyle(fontSize: 11, color: Board.mute, fontWeight: FontWeight.w700),
+                              ),
+                              if (picks.isNotEmpty)
+                                Text(
+                                  'Kimya ${chemistry(s.category, picks, resolveLineup(s.category, picks, null, f), f).toStringAsFixed(1)}',
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Board.goldLight,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                        child: Column(children: [
-                          Expanded(child: CustomPaint(painter: _FormationPreview(f), size: Size.infinite)),
-                          const SizedBox(height: 6),
-                          Text(f.id, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-                          Text(f.name, style: const TextStyle(fontSize: 11, color: Board.mute, fontWeight: FontWeight.w700)),
-                          if (picks.isNotEmpty)
-                            Text(
-                                'Kimya ${chemistry(s.category, picks, resolveLineup(s.category, picks, null, f), f).toStringAsFixed(1)}',
-                                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Board.goldLight)),
-                        ]),
                       ),
-                    ),
-              ]),
-            ]),
+                  ],
+                ),
+              ],
+            ),
           );
         },
       ),
@@ -1097,22 +1225,29 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: SizedBox(
         height: 32,
-        child: Row(children: [
-          TreasuryBox(total: kasa, boxKey: _kasaKey),
-          const SizedBox(width: 10),
-          Expanded(
-            child: AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 220),
-              style: TextStyle(
-                  fontFamily: AppFonts.family, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: color),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(text, maxLines: 1),
+        child: Row(
+          children: [
+            TreasuryBox(total: kasa, boxKey: _kasaKey),
+            const SizedBox(width: 10),
+            Expanded(
+              child: AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 220),
+                style: TextStyle(
+                  fontFamily: AppFonts.family,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  color: color,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(text, maxLines: 1),
+                ),
               ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -1124,82 +1259,110 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final on = acting != null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              height: 50,
-              child: OutlinedButton(
-                onPressed: on ? _onPass : null,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: on ? const Color(0x1AFFFFFF) : Board.panel,
-                  disabledForegroundColor: const Color(0x55FFFFFF),
-                  side: BorderSide(color: on ? const Color(0xB3FFFFFF) : Board.line, width: 1.6),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  textStyle: TextStyle(
-                      fontFamily: AppFonts.family, fontWeight: FontWeight.w900, letterSpacing: 1.2, fontSize: 14.5),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: on ? _onPass : null,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: on ? const Color(0x1AFFFFFF) : Board.panel,
+                    disabledForegroundColor: const Color(0x55FFFFFF),
+                    side: BorderSide(color: on ? const Color(0xB3FFFFFF) : Board.line, width: 1.6),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    textStyle: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.2,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                  child: const FittedBox(child: Text('PAS GEÇ')),
                 ),
-                child: const FittedBox(child: Text('PAS GEÇ')),
               ),
             ),
           ),
-        ),
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          KeyedSubtree(
-            key: _plusKey,
-            child: PlusButton(color: accent, enabled: on && !table.atCap, onPress: _onPlus, size: plus),
-          ),
-          Transform.translate(
-            offset: const Offset(0, -8),
-            child: Text('+${coins(1)}',
-                style: TextStyle(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              KeyedSubtree(
+                key: _plusKey,
+                child: PlusButton(color: accent, enabled: on && !table.atCap, onPress: _onPlus, size: plus),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -8),
+                child: Text(
+                  '+${coins(1)}',
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
                     fontFeatures: const [FontFeature.tabularFigures()],
-                    color: on ? Colors.white : const Color(0x55FFFFFF))),
-          ),
-        ]),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-              FittedBox(
-                child: Text(turn == null ? 'KALAN PARA' : (mine ? 'KALAN PARAN' : 'KALAN PARASI'),
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Board.mute)),
+                    color: on ? Colors.white : const Color(0x55FFFFFF),
+                  ),
+                ),
               ),
-              const SizedBox(height: 2),
-              FittedBox(
-                child: AnimatedValue(money == null ? '—' : coins(money),
-                    style: TextStyle(
+            ],
+          ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FittedBox(
+                    child: Text(
+                      turn == null ? 'KALAN PARA' : (mine ? 'KALAN PARAN' : 'KALAN PARASI'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                        color: Board.mute,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    child: AnimatedValue(
+                      money == null ? '—' : coins(money),
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                         fontFeatures: const [FontFeature.tabularFigures()],
-                        color: turn == null ? Board.ink : Color.lerp(accent, Colors.white, 0.35))),
+                        color: turn == null ? Board.ink : Color.lerp(accent, Colors.white, 0.35),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ]),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 
   /// Ürün tanıtımı: ortada büyük, sonra üstteki kartın yerine küçülür.
-  Widget _introView() => LayoutBuilder(builder: (context, c) {
-        return AnimatedBuilder(
-          animation: _introC,
-          builder: (_, _) {
-            final v = _introC.value;
-            final appear = Curves.easeOutBack.transform((v / 0.18).clamp(0.0, 1.0));
-            final move = Curves.easeInOutCubic.transform(((v - 0.64) / 0.36).clamp(0.0, 1.0));
-            final big = min(c.maxWidth * 0.72, c.maxHeight * 0.42);
-            final bigRect = Rect.fromCenter(center: Offset(c.maxWidth / 2, c.maxHeight * 0.44), width: big, height: big);
-            final target = _rect(_artKey) ?? Rect.fromCenter(center: Offset(c.maxWidth / 2, 140), width: 90, height: 90);
-            final r = Rect.lerp(bigRect, target, move)!;
-            final name = s.mystery ? 'GİZEMLİ ÜRÜN' : (_introItem?.name ?? '');
-            return Stack(children: [
+  Widget _introView() => LayoutBuilder(
+    builder: (context, c) {
+      return AnimatedBuilder(
+        animation: _introC,
+        builder: (_, _) {
+          final v = _introC.value;
+          final appear = Curves.easeOutBack.transform((v / 0.18).clamp(0.0, 1.0));
+          final move = Curves.easeInOutCubic.transform(((v - 0.64) / 0.36).clamp(0.0, 1.0));
+          final big = min(c.maxWidth * 0.72, c.maxHeight * 0.42);
+          final bigRect = Rect.fromCenter(center: Offset(c.maxWidth / 2, c.maxHeight * 0.44), width: big, height: big);
+          final target = _rect(_artKey) ?? Rect.fromCenter(center: Offset(c.maxWidth / 2, 140), width: 90, height: 90);
+          final r = Rect.lerp(bigRect, target, move)!;
+          final name = s.mystery ? 'GİZEMLİ ÜRÜN' : (_introItem?.name ?? '');
+          return Stack(
+            children: [
               // Arka plan kararması: tanıtım boyunca odak üründe.
               Positioned.fill(
                 child: IgnorePointer(
@@ -1215,7 +1378,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: Board.gold.withValues(alpha: 0.35 * (1 - move)), blurRadius: 40, spreadRadius: 4)],
+                        boxShadow: [
+                          BoxShadow(
+                            color: Board.gold.withValues(alpha: 0.35 * (1 - move)),
+                            blurRadius: 40,
+                            spreadRadius: 4,
+                          ),
+                        ],
                       ),
                       child: ClipOval(
                         child: LotArt(item: _introItem, category: s.category, mystery: s.mystery, radius: 999),
@@ -1230,23 +1399,36 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 top: bigRect.bottom + 18,
                 child: Opacity(
                   opacity: (appear * (1 - move * 2.5)).clamp(0.0, 1.0),
-                  child: Column(children: [
-                    Text(name.toUpperCase(),
+                  child: Column(
+                    children: [
+                      Text(
+                        name.toUpperCase(),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: Colors.white)),
-                    if (s.mystery && _introHint != null) ...[
-                      const SizedBox(height: 8),
-                      Text(_introHint!,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.2,
+                          color: Colors.white,
+                        ),
+                      ),
+                      if (s.mystery && _introHint != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _introHint!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 15, height: 1.3, color: Board.goldLight)),
+                          style: const TextStyle(fontSize: 15, height: 1.3, color: Board.goldLight),
+                        ),
+                      ],
                     ],
-                  ]),
+                  ),
                 ),
               ),
-            ]);
-          },
-        );
-      });
+            ],
+          );
+        },
+      );
+    },
+  );
 
   /// Kazanılan ürün üstteki karttan kazananın ilk boş yuvasına uçar.
   Widget _flightView() {
@@ -1259,41 +1441,51 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         final t = Curves.easeInOutCubic.transform(((_winC.value - 0.22) / 0.62).clamp(0.0, 1.0));
         final r = Rect.lerp(f.from, to, t)!;
         final lift = sin(t * pi) * 40;
-        return Stack(children: [
-          Positioned.fromRect(
-            rect: r.translate(0, -lift),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999 * (1 - t) + 9),
-                boxShadow: [BoxShadow(color: _accent(f.seat).withValues(alpha: 0.6), blurRadius: 20)],
+        return Stack(
+          children: [
+            Positioned.fromRect(
+              rect: r.translate(0, -lift),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999 * (1 - t) + 9),
+                  boxShadow: [BoxShadow(color: _accent(f.seat).withValues(alpha: 0.6), blurRadius: 20)],
+                ),
+                child: LotArt(
+                  item: f.item,
+                  category: s.category,
+                  mystery: false,
+                  radius: 999 * (1 - t) + 9,
+                  compact: true,
+                ),
               ),
-              child: LotArt(item: f.item, category: s.category, mystery: false, radius: 999 * (1 - t) + 9, compact: true),
             ),
-          ),
-        ]);
+          ],
+        );
       },
     );
   }
 
   Widget _toastView() => Positioned(
-        left: 0,
-        right: 0,
-        top: MediaQuery.paddingOf(context).top + 60,
-        child: IgnorePointer(
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-              decoration: BoxDecoration(
-                color: const Color(0xEE101310),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Board.line),
-              ),
-              child: Text(_toast!,
-                  style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 13.5, color: Board.mute)),
-            ),
+    left: 0,
+    right: 0,
+    top: MediaQuery.paddingOf(context).top + 60,
+    child: IgnorePointer(
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          decoration: BoxDecoration(
+            color: const Color(0xEE101310),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Board.line),
+          ),
+          child: Text(
+            _toast!,
+            style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 13.5, color: Board.mute),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Aynı telefonda sıra başka oyuncuya geçince cihaz el değiştirir; aynı kişi
@@ -1340,19 +1532,31 @@ class _Handoff extends StatelessWidget {
                     border: Border.all(color: color, width: 2),
                     boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 36)],
                   ),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    CharacterBadge(seat: seat, size: 64),
-                    const SizedBox(height: 12),
-                    const Text('SIRA',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 3, color: Board.mute)),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      child: Text(seat.name.toUpperCase(),
-                          style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: color)),
-                    ),
-                    const SizedBox(height: 12),
-                    const _BlinkText('Oynamak için ekrana dokun'),
-                  ]),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CharacterBadge(seat: seat, size: 64),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'SIRA',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 3,
+                          color: Board.mute,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        child: Text(
+                          seat.name.toUpperCase(),
+                          style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: color),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const _BlinkText('Oynamak için ekrana dokun'),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1389,10 +1593,12 @@ class _BlinkTextState extends State<_BlinkText> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-        opacity: Tween(begin: 0.45, end: 1.0).animate(_c),
-        child: Text(widget.text,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.5)),
-      );
+    opacity: Tween(begin: 0.45, end: 1.0).animate(_c),
+    child: Text(
+      widget.text,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.5),
+    ),
+  );
 }
 
 /// Oyunun kendi tarzında çıkış penceresi: kum saati simgesi, kısa metin,
@@ -1402,70 +1608,78 @@ class _ExitSheet extends StatelessWidget {
   final bool local;
 
   Widget _btn(BuildContext ctx, String text, bool primary, bool value) => Expanded(
-        child: GestureDetector(
-          onTap: () => Navigator.pop(ctx, value),
-          child: Container(
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: primary ? const Color(0xFFC0283D) : Board.panelHi,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: primary ? const Color(0xFFE5677A) : Board.line, width: 1.4),
-              boxShadow: [
-                BoxShadow(color: primary ? const Color(0xFF6B1424) : Colors.black, offset: const Offset(0, 4)),
-              ],
-            ),
-            child: Text(text,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Board.ink)),
-          ),
+    child: GestureDetector(
+      onTap: () => Navigator.pop(ctx, value),
+      child: Container(
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: primary ? const Color(0xFFC0283D) : Board.panelHi,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: primary ? const Color(0xFFE5677A) : Board.line, width: 1.4),
+          boxShadow: [BoxShadow(color: primary ? const Color(0xFF6B1424) : Colors.black, offset: const Offset(0, 4))],
         ),
-      );
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Board.ink),
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Material(
-          type: MaterialType.transparency,
-          child: Container(
-            width: 300,
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-            decoration: BoxDecoration(
-              color: Board.panel,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
-              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
+    child: Material(
+      type: MaterialType.transparency,
+      child: Container(
+        width: 300,
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+        decoration: BoxDecoration(
+          color: Board.panel,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
+          boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Board.panelHi,
+                border: Border.all(color: Board.gold.withValues(alpha: 0.5), width: 1.4),
+              ),
+              child: const Center(child: Sprite('flag', size: 34, cells: 20, shadow: false)),
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Board.panelHi,
-                  border: Border.all(color: Board.gold.withValues(alpha: 0.5), width: 1.4),
-                ),
-                child: const Center(child: Sprite('flag', size: 34, cells: 20, shadow: false)),
-              ),
-              const SizedBox(height: 14),
-              const Text('ÇIKIYOR MUSUN?',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: Board.goldLight)),
-              const SizedBox(height: 8),
-              Text(
-                local ? 'Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.' : 'Maç sen yokken sürer. Oda koduyla geri dönebilirsin.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.35, color: Board.mute),
-              ),
-              const SizedBox(height: 20),
-              Row(children: [
+            const SizedBox(height: 14),
+            const Text(
+              'ÇIKIYOR MUSUN?',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: Board.goldLight),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              local
+                  ? 'Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.'
+                  : 'Maç sen yokken sürer. Oda koduyla geri dönebilirsin.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.35, color: Board.mute),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
                 _btn(context, 'KAL', false, false),
                 const SizedBox(width: 10),
                 _btn(context, 'ÇIK', true, true),
-              ]),
-            ]),
-          ),
+              ],
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
-
 
 /// Oyuncu panelinin üstünde yükselip kaybolan emoji tepkisi.
 class _ReactionBubble extends StatelessWidget {
@@ -1474,29 +1688,28 @@ class _ReactionBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 2400),
-        builder: (_, t, child) => Transform.translate(
-          offset: Offset(0, -28 * t),
-          child: Opacity(
-            opacity: t < 0.75 ? 1 : (1 - (t - 0.75) / 0.25),
-            child: Transform.scale(scale: t < 0.12 ? 0.4 + 5 * t : 1, child: child),
-          ),
-        ),
-        child: Container(
-          width: 44,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
-          ),
-          child: Text(emoji, style: const TextStyle(fontSize: 24)),
-        ),
-      );
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 2400),
+    builder: (_, t, child) => Transform.translate(
+      offset: Offset(0, -28 * t),
+      child: Opacity(
+        opacity: t < 0.75 ? 1 : (1 - (t - 0.75) / 0.25),
+        child: Transform.scale(scale: t < 0.12 ? 0.4 + 5 * t : 1, child: child),
+      ),
+    ),
+    child: Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
+      ),
+      child: Text(emoji, style: const TextStyle(fontSize: 24)),
+    ),
+  );
 }
-
 
 /// Diziliş önizlemesi: küçük saha ve yuva noktaları.
 class _FormationPreview extends CustomPainter {
@@ -1514,9 +1727,16 @@ class _FormationPreview extends CustomPainter {
     canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2), line);
     canvas.drawCircle(r.center, size.shortestSide * 0.16, line);
     const m = 12.0;
-    Offset at(int i) => Offset(m + (size.width - 2 * m) * f.positions[i].$1, m + (size.height - 2 * m) * f.positions[i].$2);
+    Offset at(int i) =>
+        Offset(m + (size.width - 2 * m) * f.positions[i].$1, m + (size.height - 2 * m) * f.positions[i].$2);
     for (final (a, b) in f.links) {
-      canvas.drawLine(at(a), at(b), Paint()..color = const Color(0x664ADE80)..strokeWidth = 1.5);
+      canvas.drawLine(
+        at(a),
+        at(b),
+        Paint()
+          ..color = const Color(0x664ADE80)
+          ..strokeWidth = 1.5,
+      );
     }
     for (var i = 0; i < 5; i++) {
       canvas.drawCircle(at(i), 5.5, Paint()..color = Colors.white);

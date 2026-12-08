@@ -21,9 +21,14 @@ void main() {
       await t.runAsync(() async {
         final l = FontLoader('Roboto');
         for (final w in ['Bold', 'Black']) {
-          l.addFont(Future.value(ByteData.sublistView(File(
-                  '/tmp/claude-0/s/971260825987/scratchpad/flutter/bin/cache/artifacts/material_fonts/Roboto-$w.ttf')
-              .readAsBytesSync())));
+          l.addFont(
+            Future.value(
+              ByteData.sublistView(
+                File('/tmp/claude-0/s/971260825987/scratchpad/flutter/bin/cache/artifacts/material_fonts/Roboto-$w.ttf')
+                    .readAsBytesSync(),
+              ),
+            ),
+          );
         }
         await l.load();
         final inter = FontLoader('Inter');
@@ -35,9 +40,12 @@ void main() {
     }
     await t.binding.setSurfaceSize(const Size(390, 844));
     final key = GlobalKey();
-    await t.pumpWidget(MaterialApp(
+    await t.pumpWidget(
+      MaterialApp(
         theme: ThemeData(fontFamily: 'Roboto', brightness: Brightness.dark),
-        home: RepaintBoundary(key: key, child: const KitScreen())));
+        home: RepaintBoundary(key: key, child: const KitScreen()),
+      ),
+    );
     await t.pump();
     expect(find.text('FORMANI TASARLA'), findsOneWidget);
     await t.tap(find.text('Desen'));

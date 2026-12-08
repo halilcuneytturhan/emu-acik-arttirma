@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../widgets/sprites.dart';
+import '../arena/arena_duel.dart' show PixelPortrait;
+import '../core/models.dart';
+import '../game/lineup.dart';
 import 'football_match.dart';
 import 'kit.dart';
 
@@ -11,12 +14,17 @@ import 'kit.dart';
 ///  - 4 takım: iki yarı final, kazananlar finalde.
 /// Senin maçlarını sen oynarsın; botlar arasındaki maçlar kadro gücüne göre
 /// hesaplanır. Berabere biten maç penaltılarla belirlenir.
-Future<void> showTournament(BuildContext context, {required List<MatchTeam> teams, required int human}) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => TournamentScreen(teams: teams, human: human),
-      ),
-    );
+Future<void> showTournament(
+  BuildContext context, {
+  required List<MatchTeam> teams,
+  required int human,
+  Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title)? play,
+  String tiebreak = 'Penaltılar',
+}) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => TournamentScreen(teams: teams, human: human, play: play, tiebreak: tiebreak),
+  ),
+);
 
 /// Türkçe büyük harf: i → İ, ı → I.
 String trUpper(String s) => s.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
@@ -58,6 +66,11 @@ double teamStrength(MatchTeam t) {
       continue;
     }
     final sc = it.scores;
+    if (!sc.containsKey('quality')) {
+      // Futbol dışı kart: ölçütlerin ortalaması.
+      s += sc.isEmpty ? 5 : sc.values.fold(0, (a, b) => a + b) / sc.length;
+      continue;
+    }
     s +=
         ((sc['attack'] ?? 5) + (sc['defense'] ?? 5) + (sc['quality'] ?? 5) * 1.5 + (sc['form'] ?? sc['quality'] ?? 5)) /
         4.5;
@@ -100,7 +113,20 @@ int _poisson(Random r, double lambda) {
 }
 
 class TournamentScreen extends StatefulWidget {
-  const TournamentScreen({super.key, required this.teams, required this.human, this.order});
+  const TournamentScreen({
+    super.key,
+    required this.teams,
+    required this.human,
+    this.order,
+    this.play,
+    this.tiebreak = 'Penaltılar',
+  });
+
+  /// Senin maçını oynatan ekran (varsayılan: futbol maçı).
+  final Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title)? play;
+
+  /// Beraberlik bozma adı (futbolda penaltılar, arenada uzatma).
+  final String tiebreak;
   final List<MatchTeam> teams;
   final int human;
 
@@ -139,7 +165,9 @@ class _TournamentScreenState extends State<TournamentScreen> {
     setState(() => _busy = true);
     if (f.a == h || f.b == h) {
       final opp = f.a == h ? f.b! : f.a!;
-      final res = await showFootballMatch(context, me: widget.teams[h], rival: widget.teams[opp], tournament: f.title);
+      final res = widget.play != null
+          ? await widget.play!(context, widget.teams[h], widget.teams[opp], f.title)
+          : await showFootballMatch(context, me: widget.teams[h], rival: widget.teams[opp], tournament: f.title);
       if (!mounted) return;
       // Yarıda bırakılan maç hükmen 0-3 sayılır.
       final (mine, theirs) = res ?? (0, 3);
@@ -194,7 +222,14 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
                 children: [
                   if (champ != null) _ChampionCard(team: widget.teams[champ], you: champ == widget.human),
-                  for (final f in _fx) _FixtureCard(f: f, teams: widget.teams, human: widget.human, current: f == next),
+                  for (final f in _fx)
+                    _FixtureCard(
+                      f: f,
+                      teams: widget.teams,
+                      human: widget.human,
+                      current: f == next,
+                      tiebreak: widget.tiebreak,
+                    ),
                 ],
               ),
             ),
@@ -228,7 +263,14 @@ class _TournamentScreenState extends State<TournamentScreen> {
 }
 
 class _FixtureCard extends StatelessWidget {
-  const _FixtureCard({required this.f, required this.teams, required this.human, required this.current});
+  const _FixtureCard({
+    required this.f,
+    required this.teams,
+    required this.human,
+    required this.current,
+    required this.tiebreak,
+  });
+  final String tiebreak;
   final Fixture f;
   final List<MatchTeam> teams;
   final int human;
@@ -315,8 +357,8 @@ class _FixtureCard extends StatelessWidget {
               ),
               const Spacer(),
               if (f.penA != null)
-                const Text(
-                  'Penaltılar',
+                Text(
+                  tiebreak,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF)),
                 ),
               if (current && !f.played)
@@ -600,6 +642,8 @@ class _DrawReel extends StatelessWidget {
   }
 }
 
+MatchTeam _solo(Item i) => MatchTeam(name: '', color: Colors.black, items: [i], formation: Formation.all.first);
+
 class _TeamFace extends StatelessWidget {
   const _TeamFace({required this.team, required this.you, this.dim = false});
   final MatchTeam team;
@@ -612,11 +656,21 @@ class _TeamFace extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
       child: Column(
         children: [
-          SizedBox(
-            width: 84,
-            height: 72,
-            child: CustomPaint(painter: PixelShirtPainter(team.kit ?? Kit.plain(team.color))),
-          ),
+          if (team.arena && team.items.any((i) => i != null))
+            PixelPortrait(
+              item: team.items.whereType<Item>().reduce(
+                (a, b) => teamStrength(_solo(a)) >= teamStrength(_solo(b)) ? a : b,
+              ),
+              size: 72,
+              edge: team.color,
+              u: 3,
+            )
+          else
+            SizedBox(
+              width: 84,
+              height: 72,
+              child: CustomPaint(painter: PixelShirtPainter(team.kit ?? Kit.plain(team.color))),
+            ),
           const Spacer(),
           CustomPaint(
             painter: PixelFramePainter(

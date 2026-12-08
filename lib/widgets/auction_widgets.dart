@@ -148,42 +148,56 @@ class LotArt extends StatelessWidget {
           colors: [Color(0xFF2C332C), Color(0xFF181C18)],
         ),
       ),
-      child: Stack(fit: StackFit.expand, children: [
-        if (asset != null)
-          Image.asset(
-            asset,
-            fit: BoxFit.cover,
-            // Öğe fotoğrafları kare portre: yatay alanda baş kesilmesin diye üst kısma hizala.
-            alignment: const Alignment(0, -0.75),
-            errorBuilder: (_, _, _) => const SizedBox(),
-          )
-        else if (!compact)
-          CustomPaint(painter: _MonogramBackdrop()),
-        if (asset == null || mystery)
-          LayoutBuilder(builder: (context, c) {
-            final side = c.biggest.shortestSide;
-            if (mystery) {
-              return Center(
-                child: Text('?',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: side * 0.55, height: 1, color: Board.gold)),
-              );
-            }
-            if (compact) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: FittedBox(
-                    child: Text(_initials(item?.name ?? '—'),
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Board.goldLight)),
-                  ),
-                ),
-              );
-            }
-            return Center(
-              child: Sprite(spriteForCategory(category.id, category.arena), size: side * 0.62, cells: 24),
-            );
-          }),
-      ]),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (asset != null)
+            Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              // Öğe fotoğrafları kare portre: yatay alanda baş kesilmesin diye üst kısma hizala.
+              alignment: const Alignment(0, -0.75),
+              errorBuilder: (_, _, _) => const SizedBox(),
+            )
+          else if (!compact)
+            CustomPaint(painter: _MonogramBackdrop()),
+          if (asset == null || mystery)
+            LayoutBuilder(
+              builder: (context, c) {
+                final side = c.biggest.shortestSide;
+                if (mystery) {
+                  return Center(
+                    child: Text(
+                      '?',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: side * 0.55,
+                        height: 1,
+                        color: Board.gold,
+                      ),
+                    ),
+                  );
+                }
+                if (compact) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: FittedBox(
+                        child: Text(
+                          _initials(item?.name ?? '—'),
+                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Board.goldLight),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return Center(
+                  child: Sprite(spriteForCategory(category.id, category.arena), size: side * 0.62, cells: 24),
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 

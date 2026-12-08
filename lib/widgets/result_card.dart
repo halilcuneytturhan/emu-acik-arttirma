@@ -1,7 +1,9 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
 import 'sprites.dart';
+
 import 'package:flutter/rendering.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -11,8 +13,10 @@ import '../game/session.dart';
 import 'common.dart';
 
 /// Maç sonucunu paylaşılabilir bir görsel kart olarak önizler ve paylaşır.
-Future<void> showResultCard(BuildContext context, AuctionSession s, Verdict v) =>
-    showDialog<void>(context: context, builder: (_) => _ResultCardDialog(session: s, verdict: v));
+Future<void> showResultCard(BuildContext context, AuctionSession s, Verdict v) => showDialog<void>(
+  context: context,
+  builder: (_) => _ResultCardDialog(session: s, verdict: v),
+);
 
 class _ResultCardDialog extends StatefulWidget {
   const _ResultCardDialog({required this.session, required this.verdict});
@@ -36,16 +40,17 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
       final image = await boundary.toImage(pixelRatio: 3);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       if (data == null) throw StateError('görsel üretilemedi');
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile.fromData(data.buffer.asUint8List(), mimeType: 'image/png', name: 'emu-acik-artirma-sonuc.png')],
-        text: '${widget.session.category.title} maçının sonucu — Emu Açık Artırma',
-        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-      ));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(data.buffer.asUint8List(), mimeType: 'image/png', name: 'emu-acik-artirma-sonuc.png')],
+          text: '${widget.session.category.title} maçının sonucu — Emu Açık Artırma',
+          sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Görsel paylaşılamadı. Tekrar dene.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Görsel paylaşılamadı. Tekrar dene.')));
         setState(() => _busy = false);
       }
     }
@@ -53,16 +58,22 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(18),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Flexible(
-            child: SingleChildScrollView(
-              child: RepaintBoundary(key: _key, child: ResultCard(session: widget.session, verdict: widget.verdict)),
+    backgroundColor: Colors.transparent,
+    insetPadding: const EdgeInsets.all(18),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: RepaintBoundary(
+              key: _key,
+              child: ResultCard(session: widget.session, verdict: widget.verdict),
             ),
           ),
-          const SizedBox(height: 14),
-          Row(children: [
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
             Expanded(
               child: OutlinedButton(
                 onPressed: _busy ? null : () => Navigator.of(context).pop(),
@@ -77,9 +88,11 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
                 label: const Text('Paylaş'),
               ),
             ),
-          ]),
-        ]),
-      );
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 /// Paylaşılan kartın kendisi: kategori, kazanan, puan sıralaması ve kadrolar.
@@ -99,60 +112,98 @@ class ResultCard extends StatelessWidget {
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(26)),
       child: DefaultTextStyle(
         style: const TextStyle(color: EmuColors.ink, fontFamily: 'Inter'),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            const EmuLogo(size: 40),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('EMU AÇIK ARTIRMA',
-                    style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
-                Text(session.category.title,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900), maxLines: 2),
-              ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                const EmuLogo(size: 40),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'EMU AÇIK ARTIRMA',
+                        style: TextStyle(
+                          color: EmuColors.bordoSheen,
+                          fontSize: 11,
+                          letterSpacing: 1.4,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        session.category.title,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                        maxLines: 2,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ]),
-          const SizedBox(height: 16),
-          Row(children: [
-            const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 30),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(verdict.isDraw ? 'Berabere: $names' : 'Kazanan: $names',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.15)),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 30),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    verdict.isDraw ? 'Berabere: $names' : 'Kazanan: $names',
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.15),
+                  ),
+                ),
+              ],
             ),
-          ]),
-          const SizedBox(height: 14),
-          for (final t in teams) ...[
-            Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(16),
-                border: verdict.winners.contains(t.team) ? Border.all(color: EmuColors.gold, width: 1.5) : null,
+            const SizedBox(height: 14),
+            for (final t in teams) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(16),
+                  border: verdict.winners.contains(t.team) ? Border.all(color: EmuColors.gold, width: 1.5) : null,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        PlayerBadge(seat: seats[t.team], size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            seats[t.team].name,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Text(
+                          t.total.toStringAsFixed(1),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      session.picks(t.team).map((i) => i.name).join(' · '),
+                      style: TextStyle(fontSize: 12.5, height: 1.35, color: EmuColors.bordoSheen),
+                    ),
+                  ],
+                ),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  PlayerBadge(seat: seats[t.team], size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                      child: Text(seats[t.team].name,
-                          style: const TextStyle(fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis)),
-                  Text(t.total.toStringAsFixed(1),
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold)),
-                ]),
-                const SizedBox(height: 6),
-                Text(session.picks(t.team).map((i) => i.name).join(' · '),
-                    style: TextStyle(fontSize: 12.5, height: 1.35, color: EmuColors.bordoSheen)),
-              ]),
+            ],
+            const SizedBox(height: 4),
+            Center(
+              child: Text(
+                'Sen de kadronu kur: Emu Açık Artırma',
+                style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
-          const SizedBox(height: 4),
-          Center(
-            child: Text('Sen de kadronu kur: Emu Açık Artırma',
-                style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5, fontWeight: FontWeight.w600)),
-          ),
-        ]),
+        ),
       ),
     );
   }

@@ -135,24 +135,24 @@ final _slotRoleCache = <String, List<String?>>{};
 /// (az türlü kategoride en sık olan tekrar eder) ve sonda Joker (null).
 /// Eşit sayıda tür ada göre sıralanır; sunucudaki hakem de aynısını yapar.
 List<String?> slotRoles(Category c) => _slotRoleCache.putIfAbsent(c.id, () {
-      final count = <String, int>{};
-      for (final i in c.items) {
-        final r = i.role;
-        if (r != null) count[r] = (count[r] ?? 0) + 1;
-      }
-      final roles = count.keys.toList()
-        ..sort((a, b) {
-          final d = count[b]!.compareTo(count[a]!);
-          return d != 0 ? d : a.compareTo(b);
-        });
-      if (roles.isEmpty) return List<String?>.filled(kSlots, null);
-      final out = <String?>[...roles.take(kSlots - 1)];
-      for (var k = 0; out.length < kSlots - 1; k++) {
-        out.add(roles[k % roles.length]);
-      }
-      // Aynı türler yan yana dursun diye sıralanır (tekrarlar bitişik).
-      return [...out, null];
+  final count = <String, int>{};
+  for (final i in c.items) {
+    final r = i.role;
+    if (r != null) count[r] = (count[r] ?? 0) + 1;
+  }
+  final roles = count.keys.toList()
+    ..sort((a, b) {
+      final d = count[b]!.compareTo(count[a]!);
+      return d != 0 ? d : a.compareTo(b);
     });
+  if (roles.isEmpty) return List<String?>.filled(kSlots, null);
+  final out = <String?>[...roles.take(kSlots - 1)];
+  for (var k = 0; out.length < kSlots - 1; k++) {
+    out.add(roles[k % roles.length]);
+  }
+  // Aynı türler yan yana dursun diye sıralanır (tekrarlar bitişik).
+  return [...out, null];
+});
 
 /// Yuvanın kısa adı (boş kutuda görünür).
 String slotRoleLabel(String? r) => r == null ? 'JOKER' : r.toUpperCase();
@@ -200,8 +200,9 @@ List<int> swapSlots(List<int> lineup, int a, int b) {
 }
 
 /// Yuvalara göre sıralı seçimler (boş yuva null).
-List<Item?> slotItems(List<Item> picks, List<int> lineup) =>
-    [for (final p in lineup) p >= 0 && p < picks.length ? picks[p] : null];
+List<Item?> slotItems(List<Item> picks, List<int> lineup) => [
+  for (final p in lineup) p >= 0 && p < picks.length ? picks[p] : null,
+];
 
 /// Takımın ortalama mevki uyumu (0..1). Boş kadroda 1.
 double lineupFit(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) {
@@ -215,7 +216,6 @@ double lineupFit(Category c, List<Item> picks, List<int> lineup, [Formation f = 
   }
   return n == 0 ? 1 : sum / n;
 }
-
 
 /// Her bağın gücü (0..1); iki ucundan biri boşsa null. İki oyuncu da
 /// yerinde oynuyorsa bağ tam, biri mevkisi dışındaysa zayıflar.
@@ -308,15 +308,15 @@ bool uniqueRole(List<Item> picks, Item i) => picks.where((p) => _packRole(p) == 
 
 /// Takımın özellik ortalamaları (0..10), elle puanlanan ölçüt sırasıyla.
 List<({String label, double value})> packStats(Category c, List<Item> picks) => [
-      for (final cr in c.criteria)
-        if (!cr.computed)
-          (
-            label: cr.label,
-            value: picks.isEmpty
-                ? 0.0
-                : picks.map((i) => (i.scores[cr.key] ?? 5).toDouble()).reduce((a, b) => a + b) / picks.length,
-          ),
-    ];
+  for (final cr in c.criteria)
+    if (!cr.computed)
+      (
+        label: cr.label,
+        value: picks.isEmpty
+            ? 0.0
+            : picks.map((i) => (i.scores[cr.key] ?? 5).toDouble()).reduce((a, b) => a + b) / picks.length,
+      ),
+];
 
 /// Takım uyumu: futbolda kimya, hayvanlarda ekosistem, diğerlerinde 10.
 double teamSynergy(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) =>
