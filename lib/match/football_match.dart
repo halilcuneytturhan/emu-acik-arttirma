@@ -552,7 +552,6 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   late final Ticker _ticker = createTicker(_tick);
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
-  Offset? _joyOrigin;
   bool _pass = false, _sprint = false;
   double? _charge; // ŞUT basılıyken 0..1
   double? _release;
@@ -601,102 +600,99 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   @override
   Widget build(BuildContext context) {
     final mine = sim.owner?.team == 0;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: const Color(0xFF07080A),
       body: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color))),
-        SafeArea(
-          child: Stack(children: [
-            Align(alignment: Alignment.topCenter, child: _scoreboard()),
-            Positioned(
-              top: 4,
-              left: 4,
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
-                style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
-              ),
-            ),
-            Positioned(top: 74, right: 12, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
-            if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-            // Joystick: ekranın sol alt yarısı.
-            Positioned(
-              left: 0,
-              bottom: 0,
-              width: MediaQuery.sizeOf(context).width * 0.55,
-              height: 260,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (d) => setState(() {
-                  _joyOrigin = d.localPosition;
-                  _joy = Offset.zero;
-                }),
-                onPanUpdate: (d) => setState(() {
-                  final v = (d.localPosition - (_joyOrigin ?? d.localPosition)) / 50;
-                  _joy = v.distance > 1 ? v / v.distance : v;
-                }),
-                onPanEnd: (_) => setState(() {
-                  _joy = Offset.zero;
-                  _joyOrigin = null;
-                }),
-                child: CustomPaint(painter: _JoyPainter(_joyOrigin, _joy)),
-              ),
-            ),
-            Positioned(
-              right: 14,
-              bottom: 18,
-              child: SizedBox(
-                width: 176,
-                height: 196,
+        Column(children: [
+          // ---- saha ----
+          Expanded(
+            child: Stack(children: [
+              Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color))),
+              SafeArea(
+                bottom: false,
                 child: Stack(children: [
+                  Align(alignment: Alignment.topCenter, child: _scoreboard()),
                   Positioned(
-                    right: 0,
-                    top: 0,
-                    child: _HoldBtn(
-                      label: 'ŞUT',
-                      sprite: 'ball',
-                      size: 92,
-                      ramp: rampGold,
-                      barRamp: rampRed,
-                      charge: _charge,
-                      onDown: () => setState(() => _charge = 0),
-                      onUp: () => setState(() {
-                        if (_charge != null) _release = max(0.15, _charge!);
-                        _charge = null;
-                      }),
+                    top: 4,
+                    left: 4,
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded, color: Colors.white),
+                      style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
                     ),
                   ),
-                  Positioned(
-                    right: 90,
-                    bottom: 0,
-                    child: _HoldBtn(
-                      label: mine ? 'PAS' : 'KAP',
-                      sprite: mine ? 'swap' : 'shield',
-                      size: 70,
-                      ramp: mine ? rampBlue : rampViolet,
-                      onDown: () => _pass = true,
-                      onUp: () {},
-                    ),
-                  ),
-                  Positioned(
-                    right: 6,
-                    bottom: 0,
-                    child: _HoldBtn(
-                      label: 'KOŞ',
-                      sprite: 'bolt',
-                      size: 66,
-                      ramp: rampGreen,
-                      charge: sim.stamina,
-                      barRamp: rampGreen,
-                      onDown: () => setState(() => _sprint = true),
-                      onUp: () => setState(() => _sprint = false),
-                    ),
-                  ),
+                  Positioned(top: 8, right: 10, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
+                  if (sim.banner != null && sim.bannerT > 0) _bannerView(),
                 ]),
               ),
+            ]),
+          ),
+          // ---- kontrol paneli ----
+          Container(
+            height: 150 + bottomInset,
+            padding: EdgeInsets.fromLTRB(14, 12, 14, 10 + bottomInset),
+            decoration: const BoxDecoration(
+              color: Color(0xFF111015),
+              border: Border(top: BorderSide(color: Color(0xFF2A2931), width: 3)),
             ),
-          ]),
-        ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
+              Expanded(
+                child: LayoutBuilder(builder: (context, box) {
+                  final center = Offset(min(70, box.maxWidth / 2), box.maxHeight / 2);
+                  void update(Offset local) => setState(() {
+                        final v = (local - center) / 44;
+                        _joy = v.distance > 1 ? v / v.distance : v;
+                      });
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanStart: (d) => update(d.localPosition),
+                    onPanUpdate: (d) => update(d.localPosition),
+                    onPanEnd: (_) => setState(() => _joy = Offset.zero),
+                    onPanCancel: () => setState(() => _joy = Offset.zero),
+                    child: CustomPaint(size: Size.infinite, painter: _JoyPainter(center, _joy)),
+                  );
+                }),
+              ),
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                _HoldBtn(
+                  label: 'KOŞ',
+                  sprite: 'bolt',
+                  size: 72,
+                  ramp: rampGreen,
+                  charge: sim.stamina,
+                  barRamp: rampGreen,
+                  onDown: () => setState(() => _sprint = true),
+                  onUp: () => setState(() => _sprint = false),
+                ),
+                const SizedBox(width: 10),
+                _HoldBtn(
+                  label: mine ? 'PAS' : 'KAP',
+                  sprite: mine ? 'swap' : 'shield',
+                  size: 72,
+                  ramp: mine ? rampBlue : rampRed,
+                  onDown: () => _pass = true,
+                  onUp: () {},
+                ),
+                const SizedBox(width: 10),
+                _HoldBtn(
+                  label: 'ŞUT',
+                  sprite: 'ball',
+                  size: 88,
+                  ramp: rampGold,
+                  barRamp: rampRed,
+                  charge: _charge ?? 0,
+                  onDown: () => setState(() => _charge = 0),
+                  onUp: () => setState(() {
+                    if (_charge != null) _release = max(0.15, _charge!);
+                    _charge = null;
+                  }),
+                ),
+              ]),
+            ]),
+          ),
+        ]),
         if (sim.intro > 0) Positioned.fill(child: _introView()),
         if (sim.over) Positioned.fill(child: _endView()),
       ]),
@@ -1180,7 +1176,7 @@ class _JoyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const u = 4.0;
-    final raw = origin ?? Offset(80, size.height - 90);
+    final raw = origin ?? Offset(70, size.height / 2);
     final o = Offset((raw.dx / u).roundToDouble() * u, (raw.dy / u).roundToDouble() * u);
     _disc(canvas, o, 14, u, const Color(0x44000000));
     _disc(canvas, o, 14, u, const Color(0xCC0B0A0E), ring: true);
@@ -1191,7 +1187,7 @@ class _JoyPainter extends CustomPainter {
       final c = o + d * 10 * u;
       canvas.drawRect(Rect.fromCenter(center: c, width: u * 2, height: u * 2), tick);
     }
-    var k = o + joy * 44;
+    var k = o + joy * 40;
     k = Offset((k.dx / u).roundToDouble() * u, (k.dy / u).roundToDouble() * u);
     _disc(canvas, k + const Offset(0, u), 7, u, const Color(0x88000000));
     _disc(canvas, k, 7, u, const Color(0xFF0B0A0E));
