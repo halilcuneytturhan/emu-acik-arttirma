@@ -126,7 +126,7 @@ void main() {
     }
     final seen = <String>{};
     var snapped = false;
-    for (var i = 0; i < 3200; i++) {
+    for (var i = 0; i < 2600; i++) {
       await t.pump(const Duration(milliseconds: 33));
       if (i % 5 == 0) {
         for (final s in ['TAÇ', 'KORNER', 'AUT ATIŞI']) {

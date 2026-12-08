@@ -69,12 +69,14 @@ Future<(int, int)?> showFootballMatch(
 
 // ---- saha ölçüleri ----
 const double kW = 40, kH = 60, kGoal = 10, kBar = 2.4;
-const _matchSeconds = 60.0;
 
 /// Maçın akış hızı: fizik sabit adımlı kalır, gerçek zamana göre %72 hızda
-/// ilerler (daha sakin, okunur bir maç). Maç ~83 sn sürer.
+/// ilerler (daha sakin, okunur bir maç).
 const _pace = 0.72;
-const _introSeconds = 3.2;
+
+/// Maç gerçek zamanda 60 sn sürer (oyun saatinde 60 × [_pace]).
+const _matchSeconds = 60.0 * _pace;
+const _introSeconds = 3.2 * _pace;
 const _gold = Color(0xFFE6B53A);
 const _goldLight = Color(0xFFFFE9A8);
 const _numbers = [9, 10, 7, 4, 1];
