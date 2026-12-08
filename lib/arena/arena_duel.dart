@@ -210,7 +210,7 @@ class ArenaSim {
     f.flash = 0.15;
     floats.add(
       _Float(
-        blocking ? '-${dmg.toInt()} 🛡' : '-${dmg.toInt()}',
+        blocking ? '-${dmg.toInt()} SAVUNDU' : '-${dmg.toInt()}',
         crit ? const Color(0xFFFFE15A) : Colors.white,
         to == 0,
         crit,
@@ -551,7 +551,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _stage() => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final fw = min(w * 0.46, h * 0.62);
+      final fw = min(w * 0.28, h * 0.38);
       final fh = fw * 0.72;
       final groundY = h * 0.86;
       final frame = (_time * 4).floor();
@@ -565,8 +565,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         final dx = side == 0 ? lunge - knock : -lunge + knock;
         final koK = koing ? (1 - sim.koPause / 0.9).clamp(0.0, 1.0) : 0.0;
         return Positioned(
-          left: side == 0 ? w * 0.02 + dx + shake : null,
-          right: side == 1 ? w * 0.02 - dx - shake : null,
+          left: side == 0 ? w * 0.12 + dx + shake : null,
+          right: side == 1 ? w * 0.12 - dx - shake : null,
           top: groundY - fh + bob,
           child: Opacity(
             opacity: 1 - koK * 0.6,
@@ -610,8 +610,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           fighter(1),
           for (final fl in sim.floats)
             Positioned(
-              left: fl.mine ? w * 0.08 : null,
-              right: fl.mine ? null : w * 0.08,
+              left: fl.mine ? w * 0.12 : null,
+              right: fl.mine ? null : w * 0.12,
               width: fw,
               top: groundY - fh - 10 - fl.t * 55 + (fl.big ? 0 : 30),
               child: Opacity(
