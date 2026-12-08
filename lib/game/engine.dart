@@ -88,8 +88,14 @@ class GameState {
     required this.sales,
     List<int>? unsold,
     Set<String>? requeued,
+    List<String>? reserve,
   })  : unsold = unsold ?? [],
-        requeued = requeued ?? {};
+        requeued = requeued ?? {},
+        reserve = reserve ?? [];
+
+  /// Maçta henüz çıkmamış yedek seçenekler (karışık sırada). Satılmayan
+  /// seçeneğin yerine buradan yenisi gelir; aynı seçenek tekrar çıkmaz.
+  final List<String> reserve;
 
   final List<PlayerState> players;
 
@@ -138,6 +144,7 @@ class GameState {
         'version': version,
         'sales': sales.map((s) => s.toJson()).toList(),
         'unsold': unsold,
+        'reserve': reserve,
         'requeued': requeued.toList()..sort(),
       };
 
@@ -159,6 +166,7 @@ class GameState {
             .toList(),
         unsold: (j['unsold'] as List?)?.cast<int>() ?? [],
         requeued: (j['requeued'] as List?)?.cast<String>().toSet() ?? {},
+        reserve: (j['reserve'] as List?)?.cast<String>() ?? [],
       );
 }
 
@@ -179,6 +187,7 @@ class AuctionEngine {
     required int playerCount,
     required List<String> pool,
     required int seed,
+    List<String> extra = const [],
   }) {
     if (playerCount < 2 || playerCount > 4) {
       throw RuleError('Oyuncu sayısı 2-4 olmalı');
@@ -189,11 +198,17 @@ class AuctionEngine {
       throw RuleError('Kategori havuzu yetersiz: ${unique.length} < $need');
     }
     unique.shuffle(Random(seed));
+    // Yedekler: önce havuzun kalanı, sonra [extra] (ör. daha önce çıkmışlar).
+    final rest = unique.skip(need).toList();
+    final more = (extra.toSet()..removeAll(unique)).toList()
+      ..sort()
+      ..shuffle(Random(seed ^ 0x5bd1e995));
     // İlk açılış rastgele; sonraki seçeneklerde sırayla döner.
     final first = Random(seed ^ 0x2545F491).nextInt(playerCount);
     final s = GameState(
       players: List.generate(playerCount, (_) => PlayerState(budget: kStartBudget)),
       lots: unique.take(need).toList(),
+      reserve: [...rest, ...more],
       lotIndex: 0,
       nextOpener: first,
       opener: first,
@@ -301,9 +316,10 @@ class AuctionEngine {
     Sale? first;
     while (!n.finished && n.turn == null) {
       if (n.highBidder < 0) {
-        final item = n.lots[n.lotIndex];
         n.unsold.add(n.lotIndex);
-        if (n.requeued.add(item)) n.lots.add(item);
+        // Satılmayan seçenek bir daha gelmez; yerine maçta hiç çıkmamış
+        // yeni bir seçenek eklenir. Yedek bittiyse kuyruk kısalır.
+        if (n.reserve.isNotEmpty) n.lots.add(n.reserve.removeAt(0));
         n.lotIndex++;
         _openLot(n);
         continue;

@@ -155,8 +155,8 @@ void main() {
     expect(engine.bidRange(s, s.opener).min, 1);
   });
 
-  test('Kimse teklif vermezse satılmaz; seçenek sona bir kez eklenir', () {
-    var s = engine.start(playerCount: 3, pool: pool(15), seed: 9);
+  test('Satılmayan seçenek tekrar gelmez; yerine yedekten yenisi gelir', () {
+    var s = engine.start(playerCount: 3, pool: pool(15), seed: 9, extra: pool(20));
     final item = s.currentItemId!;
     final before = s.lots.length;
     for (var k = 0; k < 3; k++) {
@@ -166,17 +166,18 @@ void main() {
     expect(s.sales, isEmpty);
     expect(s.unsold, [0]);
     expect(s.lots.length, before + 1);
-    expect(s.lots.last, item);
+    expect(s.lots.last, isNot(item));
+    expect(s.lots.toSet().length, s.lots.length, reason: 'Aynı seçenek iki kez çıkmaz');
     for (final p in s.players) {
       expect(p.budget, kStartBudget, reason: 'Satılmayan seçenekte kimse ödemez');
     }
-    // Herkes hep pas geçse de maç biter (her seçenek en fazla bir kez döner).
+    // Herkes hep pas geçse de maç biter (yedek bitince kuyruk kısalır).
     var guard = 0;
     while (!s.finished) {
       expect(++guard, lessThan(1000));
       s = engine.pass(s, s.turn!).state;
     }
-    expect(s.lotIndex, before * 2);
+    expect(s.lotIndex, 20, reason: '20 farklı seçeneğin hepsi bir kez çıkar');
     expect(s.sales, isEmpty);
   });
 
@@ -305,5 +306,22 @@ void main() {
       expect(v.isDraw, isTrue);
       expect(v.tieBrokenBy, isNotNull);
     });
+  });
+
+  test('Satılmayanlar yerine yenisi gelir: herkes 5 seçimi tamamlar', () {
+    var s = engine.start(playerCount: 2, pool: pool(30), seed: 3);
+    var n = 0;
+    while (!s.finished) {
+      // Her üçüncü seçeneği kimse almaz; diğerlerini sıradaki alır.
+      if (s.price == 0 && n++ % 3 != 0) {
+        s = engine.bid(s, s.turn!, 1).state;
+      } else {
+        s = engine.pass(s, s.turn!).state;
+      }
+    }
+    for (final p in s.players) {
+      expect(p.picks.length, kSlots, reason: 'Boş kart kalmaz');
+    }
+    expect(s.lots.toSet().length, s.lots.length, reason: 'Hiçbir seçenek tekrar gelmez');
   });
 }

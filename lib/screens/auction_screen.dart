@@ -470,7 +470,16 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   border: Border.all(color: Board.gold.withValues(alpha: 0.7), width: 2),
                   boxShadow: [BoxShadow(color: Board.gold.withValues(alpha: 0.3 * t), blurRadius: 40)],
                 ),
-                child: ClipOval(child: LotArt(item: item, category: s.category, mystery: false, radius: 999)),
+                // Açıldıktan sonra iki parmakla yakınlaştırılıp kaydırılabilir.
+                child: ClipOval(
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 5,
+                    panEnabled: t > 0.99,
+                    scaleEnabled: t > 0.99,
+                    child: LotArt(item: item, category: s.category, mystery: false, radius: 999),
+                  ),
+                ),
               ),
             ),
             Positioned(
@@ -481,9 +490,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 opacity: t,
                 child: Material(
                   type: MaterialType.transparency,
-                  child: Text(item.name.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(item.name.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
+                    const SizedBox(height: 6),
+                    const Text('İki parmakla yakınlaştır · kapatmak için dokun',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF))),
+                  ]),
                 ),
               ),
             ),

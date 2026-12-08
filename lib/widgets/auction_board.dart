@@ -1807,6 +1807,32 @@ class _MiniPitch extends StatelessWidget {
             ),
           ]),
         ),
+      // Sağ altta büyük "Diziliş" düğmesi: kalecinin hemen üstünde, sağ kenarda
+      // (dar kartlarda da hiçbir oyuncunun üstüne binmez).
+      if (info.onFormation != null)
+        Positioned(
+          right: -4,
+          bottom: max(0.0, size.height - (centers.map((c) => c.dy).reduce(max) - b / 2) + 6),
+          child: GestureDetector(
+            onTap: info.onFormation,
+            child: Container(
+              width: 50,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: Board.gold,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 3))],
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.swap_horiz_rounded, size: 22, color: Color(0xFF1A1408)),
+                FittedBox(
+                  child: Text(info.formation,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF1A1408))),
+                ),
+              ]),
+            ),
+          ),
+        ),
     ]);
   }
 }

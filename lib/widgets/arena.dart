@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -113,7 +114,16 @@ class ArenaView extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       final w = c.maxWidth;
       final h = c.maxHeight;
-      final token = (h / 5.2).clamp(38.0, 56.0);
+      // Satırlar arası boşluğa sığsın: yuvalar (disk + ad) üst üste binmesin.
+      var gap = double.infinity;
+      for (var a = 0; a < 5; a++) {
+        for (var b = a + 1; b < 5; b++) {
+          if ((slots[a].dx - slots[b].dx).abs() * w < (w / 3.4).clamp(76.0, 118.0)) {
+            gap = min(gap, (slots[a].dy - slots[b].dy).abs() * h);
+          }
+        }
+      }
+      final token = min(h / 5.2, gap - 54).clamp(30.0, 56.0);
       final slotW = (w / 3.4).clamp(76.0, 118.0);
       final slotH = token + 48;
       return DecoratedBox(

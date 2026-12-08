@@ -84,6 +84,7 @@ class LocalSession extends AuctionSession {
       playerCount: players.length,
       pool: freshPool(category, lotsFor(players.length)),
       seed: seed,
+      extra: category.items.map((i) => i.id).toList(),
     );
     markSeen(category.id, state.lots);
     final s = LocalSession._(
@@ -299,6 +300,7 @@ class LocalSession extends AuctionSession {
           serial: ++_soldSerial);
       if (_humanCount > 1) _confirmedSeat = null;
     }
+    if (_state.finished) markSeen(_category.id, _state.lots);
     if (_state.finished && !awaitingLineup) unawaited(requestJudge());
   }
 

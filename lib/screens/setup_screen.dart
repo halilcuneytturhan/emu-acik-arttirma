@@ -17,6 +17,7 @@ import '../widgets/palette_sheet.dart';
 import '../widgets/character_avatar.dart';
 import 'profile_screen.dart';
 import 'shop_screen.dart';
+import 'friends_screen.dart';
 import 'wheel_screen.dart';
 import '../core/nickname.dart';
 import '../online/invite_links.dart';
@@ -541,6 +542,8 @@ class _SetupScreenState extends State<SetupScreen> {
                 _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seç', onTap: _openCategories),
                 const SizedBox(width: 10),
                 _LinkText(icon: Icons.storefront_rounded, text: 'Mağaza', onTap: () => showShop(context)),
+                const SizedBox(width: 10),
+                _LinkText(icon: Icons.group_add_rounded, text: 'Arkadaşlar', onTap: () => showFriends(context)),
               ]),
 
                       ],

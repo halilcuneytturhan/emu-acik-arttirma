@@ -17,6 +17,7 @@ import '../online/invite_links.dart';
 import '../online/moderation.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
+import 'friends_screen.dart';
 
 /// Kısa oda koduyla katılma.
 /// Oda: kod, oyuncular, hazır durumu, kategori ve mod.
@@ -160,6 +161,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       )),
                       icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
                       label: const Text('Arkadaşını davet et'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: () => showFriends(context, roomCode: r['code'] as String),
+                      icon: const PixelIcon(Icons.group_add_rounded, size: 18),
+                      label: const Text('Arkadaşlarım'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () {

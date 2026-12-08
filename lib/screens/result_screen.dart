@@ -177,7 +177,7 @@ class _ResultScreenState extends State<ResultScreen> {
               ),
               const SizedBox(height: 10),
               SizedBox(
-                height: 250,
+                height: isPositional(s.category) ? 420 : 250,
                 child: ArenaView(
                     category: s.category,
                     items: s.picks(_view),
