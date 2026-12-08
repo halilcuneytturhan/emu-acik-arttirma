@@ -1,17 +1,18 @@
 import 'dart:math';
+import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 
 import '../core/models.dart';
 import '../game/lineup.dart';
 
-/// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten bakış).
+/// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
 /// Sen alttaki takımı yönetirsin (yukarı hücum edersin); rakip bilgisayardır.
 /// Oyuncuların gücü seçimlerinden gelir: hız (hücum + form), şut (hücum +
 /// kalite), top kapma (savunma), kalecide kurtarış (savunma + kalite).
-/// Saha kenarları halısahadaki gibi duvardır: top seker.
 class MatchTeam {
   const MatchTeam({required this.name, required this.color, required this.items, required this.formation});
   final String name;
@@ -25,34 +26,58 @@ class MatchTeam {
 Future<void> showFootballMatch(BuildContext context, {required MatchTeam me, required MatchTeam rival}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FootballMatchScreen(me: me, rival: rival)));
 
-// ---- saha ölçüleri (metre benzeri birim) ----
-const double kW = 40, kH = 60, kGoal = 10;
+// ---- saha ölçüleri ----
+const double kW = 40, kH = 60, kGoal = 10, kBar = 2.4;
 const _matchSeconds = 60.0;
+const _introSeconds = 3.2;
+const _gold = Color(0xFFE6B53A);
+const _goldLight = Color(0xFFFFE9A8);
+const _numbers = [9, 10, 7, 4, 1];
+
+String shortName(String? n) {
+  if (n == null || n.isEmpty) return '—';
+  final clean = n.replaceAll(RegExp(r'\(.*?\)'), '').trim();
+  final parts = clean.split(RegExp(r'\s+'));
+  return parts.length > 1 ? parts.last : clean;
+}
+
+String teamCode(String name) {
+  final letters = name.replaceAll(RegExp(r'[^A-Za-zÇĞİÖŞÜçğıöşü]'), '').toUpperCase();
+  return letters.isEmpty ? 'TAK' : letters.substring(0, min(3, letters.length));
+}
 
 class _P {
-  _P({required this.team, required this.slot, required this.item, required this.home, required this.gk});
+  _P({required this.team, required this.slot, required this.item, required this.home, required this.gk})
+      : number = _numbers[slot],
+        skin = const [Color(0xFFF1C9A5), Color(0xFFD9A477), Color(0xFFA9714B), Color(0xFF7A4E33)]
+            [(item?.name.hashCode ?? slot).abs() % 4];
   final int team; // 0 = sen (alt), 1 = rakip (üst)
   final int slot;
   final Item? item;
-  final Offset home; // başlangıç yeri
+  final Offset home;
   final bool gk;
+  final int number;
+  final Color skin;
   Offset pos = Offset.zero;
   Offset face = const Offset(0, -1);
   double tackleCd = 0;
+  double run = 0; // koşu animasyonu fazı
+  double moved = 0; // bu karede ne kadar koştu
 
   int _s(String k) => (item?.scores[k] ?? 5).clamp(1, 10);
-  double get speed => (gk ? 9.0 : 10.0) + 0.45 * (_s('attack') + (item?.scores['form'] ?? _s('quality'))) / 2;
+  int get _form => (item?.scores['form'] ?? _s('quality')).clamp(1, 10);
+  double get speed => (gk ? 9.0 : 10.0) + 0.45 * (_s('attack') + _form) / 2;
   double get shot => (_s('attack') * 0.6 + _s('quality') * 0.4);
   double get tackle => _s('defense').toDouble();
-  double get dribble => (_s('attack') * 0.5 + (item?.scores['form'] ?? _s('quality')) * 0.5);
+  double get dribble => (_s('attack') * 0.5 + _form * 0.5);
   double get keeper => (_s('defense') * 0.6 + _s('quality') * 0.4);
+  String get label => shortName(item?.name);
+}
 
-  String get initials {
-    final n = item?.name ?? '';
-    final parts = n.replaceAll(RegExp(r'\(.*?\)'), '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    return parts.take(2).map((p) => p.characters.first.toUpperCase()).join();
-  }
+class Goal {
+  const Goal(this.team, this.minute, this.name);
+  final int team, minute;
+  final String name;
 }
 
 class _Sim {
@@ -61,7 +86,6 @@ class _Sim {
       final team = t == 0 ? me : rival;
       for (var s = 0; s < 5; s++) {
         final (fx, fy) = team.formation.positions[s];
-        // Kendi yarı sahasında: forvet orta çizgiye yakın, kaleci kalede.
         var x = 5 + fx * (kW - 10);
         var y = kH / 2 + 3 + fy * (kH / 2 - 6);
         if (s == 4) y = kH - 2.5;
@@ -73,6 +97,7 @@ class _Sim {
       }
     }
     kickoff(1);
+    cam = const Offset(kW / 2, kH / 2 + 4);
   }
 
   final MatchTeam me, rival;
@@ -80,27 +105,44 @@ class _Sim {
   final rng = Random();
   Offset ball = const Offset(kW / 2, kH / 2);
   Offset ballV = Offset.zero;
+  double ballZ = 0, ballVz = 0, ballSpin = 0;
+  final trail = <Offset>[];
   _P? owner;
   _P? lastKicker;
   double noPickup = 0;
   int score0 = 0, score1 = 0;
   double time = 0;
-  double pause = 0; // gol sonrası kısa duraklama
-  String? banner;
-  double bannerT = 0;
-  bool get over => time >= _matchSeconds;
+  double intro = _introSeconds;
+  double pause = 0;
+  String? banner, bannerSub;
+  double bannerT = 0, bannerMax = 1;
+  bool bigBanner = false;
+  Offset cam = Offset.zero;
+  double stamina = 1;
+  bool sprinting = false;
 
-  // Rakip yapay zekâsının karar gecikmesi.
+  // istatistik
+  final poss = [0.0, 0.0];
+  final shots = [0, 0];
+  final onTarget = [0, 0];
+  final saves = [0, 0];
+  final goals = <Goal>[];
+  final events = <String>[]; // ekrana titreşim ipuçları
+
+  bool get over => time >= _matchSeconds;
+  int get minute => (time / _matchSeconds * 90).clamp(0, 90).floor();
   double aiThink = 0;
 
   void kickoff(int conceded) {
     for (final p in players) {
       p.pos = p.home;
       p.tackleCd = 0;
+      p.face = Offset(0, p.team == 0 ? -1 : 1);
     }
     ball = const Offset(kW / 2, kH / 2);
     ballV = Offset.zero;
-    // Gol yiyen takımın forveti başlar.
+    ballZ = ballVz = 0;
+    trail.clear();
     final starter = players.firstWhere((p) => p.team == conceded && p.slot == 0);
     starter.pos = Offset(kW / 2, kH / 2 + (conceded == 0 ? 1.2 : -1.2));
     owner = starter;
@@ -108,43 +150,44 @@ class _Sim {
     aiThink = 0.6;
   }
 
-  Offset goalOf(int team) => Offset(kW / 2, team == 0 ? kH : 0); // takımın savunduğu kale
+  Offset goalOf(int team) => Offset(kW / 2, team == 0 ? kH : 0);
   Offset attackGoal(int team) => goalOf(1 - team);
 
   _P controlled() {
-    if (owner != null && owner!.team == 0) return owner!;
+    if (owner != null && owner!.team == 0 && !owner!.gk) return owner!;
     final mine = players.where((p) => p.team == 0 && !p.gk);
     return mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
   }
 
-  void kick(_P p, Offset target, double power, {double spread = 0}) {
+  void kick(_P p, Offset target, double power, {double spread = 0, double lift = 0}) {
     var dir = target - p.pos;
     if (dir.distance < 0.01) dir = p.face;
     dir = dir / dir.distance;
     final a = atan2(dir.dy, dir.dx) + (rng.nextDouble() * 2 - 1) * spread;
     ballV = Offset(cos(a), sin(a)) * power;
+    ballVz = lift;
     ball = p.pos + Offset(cos(a), sin(a)) * 1.2;
     lastKicker = p;
     owner = null;
     noPickup = 0.25;
+    events.add('kick');
   }
 
   void pass(_P p, {Offset? hint}) {
     final mates = players.where((q) => q.team == p.team && q != p && !q.gk).toList();
     if (mates.isEmpty) return;
-    final fwd = hint != null && hint.distance > 0.2 ? hint / hint.distance : (attackGoal(p.team) - p.pos) / (attackGoal(p.team) - p.pos).distance;
+    final toGoal = attackGoal(p.team) - p.pos;
+    final fwd = hint != null && hint.distance > 0.2 ? hint / hint.distance : toGoal / toGoal.distance;
     _P best = mates.first;
     var bestV = -1e9;
     for (final q in mates) {
       final d = q.pos - p.pos;
       final dist = d.distance;
       final align = (d.dx * fwd.dx + d.dy * fwd.dy) / max(dist, 0.1);
-      // Önü açık mı: rakiplerin pas çizgisine yakınlığı.
       var open = 0.0;
       for (final o in players.where((o) => o.team != p.team)) {
         final t = (((o.pos - p.pos).dx * d.dx + (o.pos - p.pos).dy * d.dy) / max(dist * dist, .01)).clamp(0.0, 1.0);
-        final closest = p.pos + d * t;
-        open += max(0, 3 - (o.pos - closest).distance);
+        open += max(0, 3 - (o.pos - (p.pos + d * t)).distance);
       }
       final v = align * 3 - open * 1.4 - (dist > 22 ? (dist - 22) * .3 : 0);
       if (v > bestV) {
@@ -152,17 +195,20 @@ class _Sim {
         best = q;
       }
     }
-    final lead = (best.pos - p.pos).distance * 0.02;
-    kick(p, best.pos + best.face * lead, 24 + p.dribble * 0.6, spread: 0.08 - p.dribble * 0.005);
+    final dist = (best.pos - p.pos).distance;
+    final lofted = dist > 17;
+    kick(p, best.pos + best.face * dist * 0.06, (lofted ? 21 : 23) + p.dribble * 0.6 + dist * 0.15,
+        spread: max(0.01, 0.08 - p.dribble * 0.006), lift: lofted ? 6 + dist * 0.12 : 0);
   }
 
-  void shoot(_P p, {double aimX = 0}) {
+  void shoot(_P p, {double aimX = 0, double power = 0.6}) {
     final g = attackGoal(p.team);
-    final target = Offset(g.dx + aimX * kGoal * 0.42 + (rng.nextDouble() * 2 - 1) * 1.5, g.dy);
-    kick(p, target, 30 + p.shot * 1.6, spread: 0.16 - p.shot * 0.012);
+    final target = Offset(g.dx + aimX * kGoal * 0.42 + (rng.nextDouble() * 2 - 1) * 1.2, g.dy);
+    shots[p.team]++;
+    kick(p, target, 24 + power * 20 + p.shot * 1.1,
+        spread: max(0.02, 0.05 + power * 0.1 - p.shot * 0.008), lift: power > 0.75 ? (power - 0.6) * 16 : 1.5);
   }
 
-  /// Top kapma denemesi: yakınsa savunma gücüne göre şans.
   bool tryTackle(_P d) {
     final o = owner;
     if (o == null || o.team == d.team || d.tackleCd > 0) return false;
@@ -172,27 +218,45 @@ class _Sim {
     if (rng.nextDouble() < p) {
       owner = d;
       noPickup = 0;
+      events.add('tackle');
       return true;
     }
     return false;
+  }
+
+  void _go(_P p, Offset dir, double step) {
+    p.pos += dir * step;
+    final f = Offset.lerp(p.face, dir, 0.35)!;
+    if (f.distance > 0.01) p.face = f / f.distance;
+    p.run += step * 1.9;
+    p.moved = step;
   }
 
   void moveTo(_P p, Offset target, double dt, [double factor = 1]) {
     final d = target - p.pos;
     final dist = d.distance;
     if (dist < 0.15) return;
-    final step = min(dist, p.speed * factor * dt);
-    final dir = d / dist;
-    p.pos += dir * step;
-    p.face = dir;
+    _go(p, d / dist, min(dist, p.speed * factor * dt));
   }
 
-  void step(double dt, Offset joy, {required bool passTap, required bool shootTap}) {
-    if (over) return;
+  void step(double dt, Offset joy, {required bool passTap, required double? shotPower, required bool sprint}) {
+    for (final p in players) {
+      p.moved = 0;
+    }
+    // Kamera her zaman yumuşakça topu izler.
+    cam += (ball + const Offset(0, -2) - cam) * min(1.0, dt * 2.6);
     if (bannerT > 0) bannerT -= dt;
+    if (intro > 0) {
+      intro -= dt;
+      return;
+    }
+    if (over) return;
     if (pause > 0) {
       pause -= dt;
-      if (pause <= 0) banner = null;
+      if (pause <= 0) {
+        banner = null;
+        bigBanner = false;
+      }
       return;
     }
     time += dt;
@@ -200,13 +264,16 @@ class _Sim {
     for (final p in players) {
       p.tackleCd = max(0, p.tackleCd - dt);
     }
+    if (owner != null) poss[owner!.team] += dt;
 
     // ---- senin oyuncun ----
     final c = controlled();
+    sprinting = sprint && stamina > 0.05 && joy.distance > 0.1;
+    stamina = (stamina + (sprinting ? -0.45 : 0.18) * dt).clamp(0.0, 1.0);
     if (joy.distance > 0.08) {
       final v = joy.distance > 1 ? joy / joy.distance : joy;
-      c.pos += v * c.speed * dt;
-      c.face = v / max(v.distance, 0.01);
+      final f = (sprinting ? 1.32 : 1.0) * (owner == c ? 0.9 : 1.0);
+      _go(c, v / v.distance, v.distance * c.speed * f * dt);
     }
     if (passTap) {
       if (owner == c) {
@@ -215,10 +282,10 @@ class _Sim {
         tryTackle(c);
       }
     }
-    if (shootTap && owner == c) shoot(c, aimX: joy.dx.clamp(-1.0, 1.0));
+    if (shotPower != null && owner == c) shoot(c, aimX: joy.dx.clamp(-1.0, 1.0), power: shotPower);
 
     // ---- diğer oyuncular ----
-    final att = owner?.team; // topa sahip takım
+    final att = owner?.team;
     for (final p in players) {
       if (p == c) continue;
       if (p.gk) {
@@ -231,12 +298,10 @@ class _Sim {
       }
       final chaser = _chaserOf(p.team);
       if (att != p.team && chaser == p) {
-        // Topa en yakın savunmacı baskı yapar.
         moveTo(p, owner?.pos ?? ball, dt, 0.92);
         if (owner != null && p.team == 1) tryTackle(p);
         continue;
       }
-      // Yerini koru; hücumda ileri, savunmada geri kayar, topa doğru biraz yaklaşır.
       final dirUp = p.team == 0 ? -1.0 : 1.0;
       final shift = att == p.team ? 11.0 : (att == null ? 4.0 : -3.0);
       var target = Offset(p.home.dx * 0.7 + ball.dx * 0.3, p.home.dy + dirUp * shift + (ball.dy - kH / 2) * 0.35);
@@ -246,51 +311,79 @@ class _Sim {
 
     // ---- top ----
     if (owner != null) {
-      ball = owner!.pos + owner!.face * 1.1;
+      final o = owner!;
+      ball = o.pos + o.face * (1.0 + 0.18 * sin(o.run * 2)); // dripling
       ballV = Offset.zero;
+      ballZ = ballVz = 0;
+      ballSpin += o.moved * 2;
+      trail.clear();
     } else {
       ball += ballV * dt;
-      ballV *= exp(-1.1 * dt);
+      ballSpin += ballV.distance * dt;
+      ballV *= exp(-(ballZ > 0.05 ? 0.25 : 1.1) * dt);
       if (ballV.distance < 0.4) ballV = Offset.zero;
-      _walls();
-      if (_goalCheck()) return;
-      if (noPickup <= 0) {
-        _P? best;
-        var bd = 1.4;
-        for (final p in players) {
-          final d = (p.pos - ball).distance;
-          final reach = p.gk ? 2.0 : 1.4;
-          if (d < reach && d < bd + (p.gk ? .6 : 0)) {
-            best = p;
-            bd = d;
-          }
-        }
-        if (best != null) {
-          final fast = ballV.distance > 24 && lastKicker?.team != best.team;
-          if (best.gk && fast) {
-            // Kurtarış: kalecinin gücü ve şutun hızı belirler.
-            final save = (0.42 + 0.055 * best.keeper - 0.004 * ballV.distance).clamp(0.15, 0.9);
-            if (rng.nextDouble() < save) {
-              _flash(best.team == 0 ? 'KURTARIŞ!' : 'Kaleci çıkardı');
-              owner = best;
-              aiThink = 0.5;
-            } else {
-              ballV = ballV * 0.85;
-              noPickup = 0.3;
-            }
-          } else if (fast && rng.nextDouble() < 0.5) {
-            ballV = ballV * 0.6; // sert topu her zaman kontrol edemez
-            noPickup = 0.15;
-          } else {
-            owner = best;
-          }
+      if (ballZ > 0 || ballVz != 0) {
+        ballZ += ballVz * dt;
+        ballVz -= 28 * dt;
+        if (ballZ <= 0) {
+          ballZ = 0;
+          ballVz = ballVz.abs() > 3 ? -ballVz * 0.42 : 0;
+          ballV *= 0.85;
         }
       }
+      trail.add(ball);
+      if (trail.length > 8 || ballV.distance < 18) trail.removeAt(0);
+      _walls();
+      if (_goalCheck()) return;
+      if (noPickup <= 0 && owner == null) _pickup();
     }
     for (final p in players) {
       p.pos = Offset(p.pos.dx.clamp(1.0, kW - 1), p.pos.dy.clamp(1.0, kH - 1));
     }
     _separate();
+  }
+
+  void _pickup() {
+    _P? best;
+    var bd = 99.0;
+    for (final p in players) {
+      final d = (p.pos - ball).distance;
+      final reach = p.gk ? 2.1 : 1.4;
+      final maxZ = p.gk ? kBar + 0.3 : 1.1;
+      if (d < reach && ballZ < maxZ && d < bd) {
+        best = p;
+        bd = d;
+      }
+    }
+    if (best == null) return;
+    final fast = ballV.distance > 24 && lastKicker?.team != best.team;
+    if (best.gk && fast) {
+      onTarget[1 - best.team]++;
+      final save = (0.42 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ).clamp(0.15, 0.9);
+      if (rng.nextDouble() < save) {
+        saves[best.team]++;
+        _flash(best.team == 0 ? 'KURTARIŞ!' : 'Kaleci çıkardı', best.label);
+        events.add('save');
+        if (rng.nextDouble() < 0.45) {
+          // Çeldi: top yana seker.
+          ballV = Offset((rng.nextBool() ? 1 : -1) * (6 + rng.nextDouble() * 8), -ballV.dy * 0.35);
+          ballVz = 4;
+          noPickup = 0.35;
+          lastKicker = best;
+        } else {
+          owner = best;
+          aiThink = 0.6;
+        }
+      } else {
+        ballV = ballV * 0.85;
+        noPickup = 0.3;
+      }
+    } else if (fast && rng.nextDouble() < 0.5) {
+      ballV = ballV * 0.6;
+      noPickup = 0.15;
+    } else {
+      owner = best;
+    }
   }
 
   _P _chaserOf(int team) {
@@ -301,21 +394,24 @@ class _Sim {
   void _keeper(_P p, double dt) {
     final g = goalOf(p.team);
     final towards = p.team == 0 ? -1.0 : 1.0;
+    p.face = Offset(0, towards);
+    if (p == owner) {
+      aiThink -= dt;
+      if (aiThink <= 0) pass(p);
+      return;
+    }
     var tx = ball.dx;
-    // Şut geliyorsa kaleye varacağı yeri tahmin et.
     if (owner == null && ballV.distance > 10 && (ballV.dy * -towards) > 0) {
       final t = (g.dy - ball.dy) / ballV.dy;
       if (t > 0 && t < 2) tx = ball.dx + ballV.dx * t;
     }
-    final target = Offset(tx.clamp(kW / 2 - kGoal / 2 + 0.5, kW / 2 + kGoal / 2 - 0.5), g.dy + towards * 2.2);
+    // Top yaklaştıkça kaleci çizgiden biraz çıkar (açıyı daraltır).
+    final near = (ball - g).distance;
+    final out = near < 16 ? 2.2 + (16 - near) * 0.12 : 2.2;
+    final target = Offset(tx.clamp(kW / 2 - kGoal / 2 + 0.5, kW / 2 + kGoal / 2 - 0.5), g.dy + towards * out);
     moveTo(p, target, dt, 1.1);
-    if (p == owner) {
-      // Kaleci topu kısa bekleyip boştaki arkadaşına verir.
-      aiThink -= dt;
-      if (aiThink <= 0) pass(p);
-    } else if (owner != null && owner!.team != p.team && (owner!.pos - p.pos).distance < 2.5) {
-      tryTackle(p);
-    }
+    p.face = Offset(0, towards);
+    if (owner != null && owner!.team != p.team && (owner!.pos - p.pos).distance < 2.5) tryTackle(p);
   }
 
   void _carrier(_P p, double dt) {
@@ -326,7 +422,7 @@ class _Sim {
     aiThink -= dt;
     if (aiThink <= 0) {
       if (distGoal < 17 && (pressure > 2.5 || distGoal < 11)) {
-        shoot(p, aimX: (rng.nextDouble() * 2 - 1));
+        shoot(p, aimX: (rng.nextDouble() * 2 - 1), power: 0.45 + rng.nextDouble() * 0.45);
         aiThink = 0.5;
         return;
       }
@@ -337,24 +433,33 @@ class _Sim {
       }
       aiThink = 0.25 + rng.nextDouble() * 0.2;
     }
-    // Kaleye doğru, rakipten kaçarak sür.
     var dir = (g - p.pos) / distGoal;
     final near = rivals.reduce((a, b) => (a.pos - p.pos).distance < (b.pos - p.pos).distance ? a : b);
     final away = p.pos - near.pos;
-    if (away.distance < 5) dir += away / away.distance * (5 - away.distance) * 0.18;
+    if (away.distance < 5 && away.distance > 0.01) dir += away / away.distance * (5 - away.distance) * 0.18;
     moveTo(p, p.pos + dir * 3, dt, 0.82);
   }
 
   void _walls() {
     var b = ball, v = ballV;
-    final inGoalX = (b.dx - kW / 2).abs() < kGoal / 2;
+    final mouth = (b.dx - kW / 2).abs() < kGoal / 2;
     if (b.dx < 0.5 || b.dx > kW - 0.5) {
       v = Offset(-v.dx * 0.7, v.dy);
       b = Offset(b.dx.clamp(0.5, kW - 0.5), b.dy);
     }
-    if (!inGoalX && (b.dy < 0.5 || b.dy > kH - 0.5)) {
-      v = Offset(v.dx, -v.dy * 0.7);
-      b = Offset(b.dx, b.dy.clamp(0.5, kH - 0.5));
+    if (b.dy < 0.5 || b.dy > kH - 0.5) {
+      if (mouth && ballZ >= kBar) {
+        // Üstten auta: top kaleciye.
+        owner = players.firstWhere((p) => p.gk && p.team == (b.dy < 1 ? 1 : 0));
+        _flash('Üstten dışarı', null);
+        aiThink = 0.8;
+        ballZ = ballVz = 0;
+        return;
+      }
+      if (!mouth) {
+        v = Offset(v.dx, -v.dy * 0.7);
+        b = Offset(b.dx, b.dy.clamp(0.5, kH - 0.5));
+      }
     }
     ball = b;
     ballV = v;
@@ -376,33 +481,55 @@ class _Sim {
   }
 
   void _goal(int scorer) {
-    final who = lastKicker?.team == scorer ? lastKicker?.item?.name : null;
-    banner = 'GOL!${who != null ? ' $who' : ''}';
-    bannerT = 2.2;
-    pause = 1.6;
+    final k = lastKicker;
+    final own = k == null || k.team != scorer;
+    final name = own ? 'Kendi kalesine' : k.label;
+    if (!own && !k.gk) onTarget[scorer]++;
+    final m = max(1, minute);
+    goals.add(Goal(scorer, m, name));
+    banner = 'GOOOL!';
+    bannerSub = "$name $m'";
+    bannerT = bannerMax = 2.4;
+    bigBanner = true;
+    pause = 2.2;
+    events.add(scorer == 0 ? 'goal' : 'conceded');
     kickoff(1 - scorer);
   }
 
-  void _flash(String t) {
+  void _flash(String t, String? sub) {
     if (pause > 0) return;
     banner = t;
-    bannerT = 1.0;
+    bannerSub = sub;
+    bannerT = bannerMax = 1.1;
+    bigBanner = false;
   }
 
-  /// Oyuncular üst üste binmesin.
   void _separate() {
     for (var i = 0; i < players.length; i++) {
       for (var j = i + 1; j < players.length; j++) {
         final a = players[i], b = players[j];
         final d = b.pos - a.pos;
         final dist = d.distance;
-        if (dist > 0.01 && dist < 1.6) {
-          final push = d / dist * (1.6 - dist) / 2;
+        if (dist > 0.01 && dist < 1.7) {
+          final push = d / dist * (1.7 - dist) / 2;
           if (a != owner) a.pos -= push;
           if (b != owner) b.pos += push;
         }
       }
     }
+  }
+
+  /// Maçın yıldızı: en çok gol atan; gol yoksa kazanan (berabere: senin) kalecin.
+  String mvp() {
+    final count = <String, int>{};
+    for (final g in goals) {
+      if (g.name != 'Kendi kalesine') count[g.name] = (count[g.name] ?? 0) + 1;
+    }
+    if (count.isNotEmpty) {
+      return (count.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key;
+    }
+    final w = score0 >= score1 ? 0 : 1;
+    return players.firstWhere((p) => p.team == w && p.gk).label;
   }
 }
 
@@ -420,7 +547,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
   Offset? _joyOrigin;
-  bool _pass = false, _shoot = false;
+  bool _pass = false, _sprint = false;
+  double? _charge; // ŞUT basılıyken 0..1
+  double? _release;
 
   @override
   void initState() {
@@ -438,12 +567,24 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    // Daha kararlı fizik için küçük adımlarla.
+    if (_charge != null) _charge = min(1, _charge! + dt * 1.4);
     const n = 2;
     for (var i = 0; i < n; i++) {
-      sim.step(dt / n, _joy, passTap: _pass && i == 0, shootTap: _shoot && i == 0);
+      sim.step(dt / n, _joy, passTap: _pass && i == 0, shotPower: i == 0 ? _release : null, sprint: _sprint);
     }
-    _pass = _shoot = false;
+    _pass = false;
+    _release = null;
+    for (final e in sim.events) {
+      switch (e) {
+        case 'goal' || 'conceded':
+          HapticFeedback.heavyImpact();
+        case 'save' || 'tackle':
+          HapticFeedback.mediumImpact();
+        default:
+          HapticFeedback.selectionClick();
+      }
+    }
+    sim.events.clear();
     setState(() {});
   }
 
@@ -453,162 +594,470 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    final minute = (sim.time / _matchSeconds * 90).clamp(0, 90).floor();
+    final mine = sim.owner?.team == 0;
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0A0D),
-      body: SafeArea(
-        child: Column(children: [
-          // Skor tabelası
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-            child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Colors.white)),
-              Expanded(child: _TeamTag(name: widget.me.name, color: widget.me.color, alignEnd: true)),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(color: const Color(0xFF1A1814), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x66E6B53A))),
-                child: Column(children: [
-                  Text('${sim.score0} - ${sim.score1}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white)),
-                  Text("$minute'", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFE6B53A))),
-                ]),
+      backgroundColor: const Color(0xFF07080A),
+      body: Stack(children: [
+        Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color))),
+        SafeArea(
+          child: Stack(children: [
+            Align(alignment: Alignment.topCenter, child: _scoreboard()),
+            Positioned(
+              top: 4,
+              left: 4,
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
               ),
-              Expanded(child: _TeamTag(name: widget.rival.name, color: widget.rival.color)),
-              const SizedBox(width: 48),
-            ]),
-          ),
-          Expanded(
-            child: LayoutBuilder(builder: (context, box) {
-              return Stack(children: [
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color)),
-                  ),
-                ),
-                if (sim.banner != null && (sim.bannerT > 0 || sim.pause > 0))
-                  Align(
-                    alignment: const Alignment(0, -0.1),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                      decoration: BoxDecoration(color: const Color(0xCC000000), borderRadius: BorderRadius.circular(16)),
-                      child: Text(sim.banner!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8))),
+            ),
+            Positioned(top: 74, right: 12, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
+            if (sim.banner != null && sim.bannerT > 0) _bannerView(),
+            // Joystick: ekranın sol alt yarısı.
+            Positioned(
+              left: 0,
+              bottom: 0,
+              width: MediaQuery.sizeOf(context).width * 0.55,
+              height: 260,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (d) => setState(() {
+                  _joyOrigin = d.localPosition;
+                  _joy = Offset.zero;
+                }),
+                onPanUpdate: (d) => setState(() {
+                  final v = (d.localPosition - (_joyOrigin ?? d.localPosition)) / 50;
+                  _joy = v.distance > 1 ? v / v.distance : v;
+                }),
+                onPanEnd: (_) => setState(() {
+                  _joy = Offset.zero;
+                  _joyOrigin = null;
+                }),
+                child: CustomPaint(painter: _JoyPainter(_joyOrigin, _joy)),
+              ),
+            ),
+            Positioned(
+              right: 14,
+              bottom: 18,
+              child: SizedBox(
+                width: 170,
+                height: 180,
+                child: Stack(children: [
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: _HoldBtn(
+                      label: 'ŞUT',
+                      icon: Icons.sports_soccer_rounded,
+                      size: 86,
+                      color: _gold,
+                      charge: _charge,
+                      onDown: () => setState(() => _charge = 0),
+                      onUp: () => setState(() {
+                        if (_charge != null) _release = max(0.15, _charge!);
+                        _charge = null;
+                      }),
                     ),
                   ),
-                // Joystick alanı: ekranın sol yarısında herhangi bir yer.
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  width: box.maxWidth * 0.55,
-                  height: box.maxHeight * 0.45,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (d) => setState(() {
-                      _joyOrigin = d.localPosition;
-                      _joy = Offset.zero;
-                    }),
-                    onPanUpdate: (d) => setState(() {
-                      final v = (d.localPosition - (_joyOrigin ?? d.localPosition)) / 50;
-                      _joy = v.distance > 1 ? v / v.distance : v;
-                    }),
-                    onPanEnd: (_) => setState(() {
-                      _joy = Offset.zero;
-                      _joyOrigin = null;
-                    }),
-                    child: CustomPaint(painter: _JoyPainter(_joyOrigin, _joy)),
+                  Positioned(
+                    right: 82,
+                    bottom: 0,
+                    child: _HoldBtn(
+                      label: mine ? 'PAS' : 'KAP',
+                      icon: mine ? Icons.swap_calls_rounded : Icons.back_hand_rounded,
+                      size: 66,
+                      color: const Color(0xFF2E3A4A),
+                      onDown: () => _pass = true,
+                      onUp: () {},
+                    ),
                   ),
-                ),
-                Positioned(
-                  right: 16,
-                  bottom: 22,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    _Btn(label: 'ŞUT', color: const Color(0xFFE6B53A), size: 78, onTap: () => _shoot = true),
-                    const SizedBox(height: 12),
-                    _Btn(
-                        label: sim.owner?.team == 0 ? 'PAS' : 'KAP',
-                        color: const Color(0xFF3A352A),
-                        size: 64,
-                        onTap: () => _pass = true),
-                  ]),
-                ),
-                if (sim.over) Positioned.fill(child: _endOverlay()),
-              ]);
-            }),
-          ),
-        ]),
-      ),
+                  Positioned(
+                    right: 6,
+                    bottom: 0,
+                    child: _HoldBtn(
+                      label: 'KOŞ',
+                      icon: Icons.directions_run_rounded,
+                      size: 62,
+                      color: const Color(0xFF3B2E4A),
+                      charge: sim.stamina,
+                      ring: const Color(0xFF7CE38B),
+                      onDown: () => setState(() => _sprint = true),
+                      onUp: () => setState(() => _sprint = false),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+        if (sim.intro > 0) Positioned.fill(child: _introView()),
+        if (sim.over) Positioned.fill(child: _endView()),
+      ]),
     );
   }
 
-  Widget _endOverlay() {
-    final r = sim.score0 > sim.score1 ? 'KAZANDIN!' : (sim.score0 < sim.score1 ? 'KAYBETTİN' : 'BERABERE');
-    return ColoredBox(
-      color: const Color(0xD9000000),
-      child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('MAÇ SONU', style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.w900, color: Color(0xFFE6B53A))),
-          const SizedBox(height: 8),
-          Text('${sim.score0} - ${sim.score1}', style: const TextStyle(fontSize: 54, fontWeight: FontWeight.w900, color: Colors.white)),
-          Text(r, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
-          const SizedBox(height: 24),
-          FilledButton(onPressed: _restart, child: const Text('Rövanş')),
-          const SizedBox(height: 8),
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Kapat')),
-        ]),
-      ),
-    );
-  }
-}
-
-class _TeamTag extends StatelessWidget {
-  const _TeamTag({required this.name, required this.color, this.alignEnd = false});
-  final String name;
-  final Color color;
-  final bool alignEnd;
-  @override
-  Widget build(BuildContext context) => Row(
-        mainAxisAlignment: alignEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
-        children: [
-          if (!alignEnd) ...[CircleAvatar(radius: 6, backgroundColor: color), const SizedBox(width: 6)],
-          Flexible(
-            child: Text(name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white, fontSize: 14)),
-          ),
-          if (alignEnd) ...[const SizedBox(width: 6), CircleAvatar(radius: 6, backgroundColor: color)],
-        ],
-      );
-}
-
-class _Btn extends StatelessWidget {
-  const _Btn({required this.label, required this.color, required this.size, required this.onTap});
-  final String label;
-  final Color color;
-  final double size;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTapDown: (_) => onTap(),
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
+  Widget _scoreboard() {
+    Widget code(MatchTeam t) => Container(
+          width: 52,
+          padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.92),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.8), width: 2),
-            boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 10, offset: Offset(0, 4))],
+            gradient: LinearGradient(colors: [t.color, Color.lerp(t.color, Colors.black, 0.35)!]),
           ),
-          child: Text(label,
+          child: Text(teamCode(t.name),
+              textAlign: TextAlign.center,
               style: TextStyle(
                   fontWeight: FontWeight.w900,
-                  fontSize: size * 0.24,
-                  color: color.computeLuminance() > 0.4 ? const Color(0xFF17120A) : Colors.white)),
+                  fontSize: 14,
+                  letterSpacing: 1,
+                  color: t.color.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white)),
+        );
+    final last = sim.goals.isEmpty ? null : sim.goals.last;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            color: const Color(0xEE111318),
+            child: IntrinsicHeight(
+              child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                code(widget.me),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  child: Text('${sim.score0}  -  ${sim.score1}',
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1)),
+                ),
+                code(widget.rival),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  alignment: Alignment.center,
+                  color: _gold,
+                  child: Text("${sim.minute.toString().padLeft(2, '0')}'",
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Color(0xFF15110A))),
+                ),
+              ]),
+            ),
+          ),
         ),
+        if (last != null)
+          Container(
+            margin: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(color: const Color(0xAA000000), borderRadius: BorderRadius.circular(6)),
+            child: Text("⚽ ${last.name} ${last.minute}'",
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+          ),
+      ]),
+    );
+  }
+
+  Widget _bannerView() {
+    final k = (sim.bannerT / sim.bannerMax).clamp(0.0, 1.0);
+    final appear = ((1 - k) < 0.15 ? (1 - k) / 0.15 : (k < 0.15 ? k / 0.15 : 1.0)).clamp(0.0, 1.0);
+    final big = sim.bigBanner;
+    final tint = sim.goals.isNotEmpty && sim.goals.last.team == 1 ? widget.rival.color : _gold;
+    final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
+    return Align(
+      alignment: const Alignment(0, -0.15),
+      child: IgnorePointer(
+        child: Opacity(
+          opacity: appear,
+          child: Transform.scale(
+            scale: 0.8 + 0.2 * appear,
+            child: Container(
+              width: big ? double.infinity : null,
+              padding: EdgeInsets.symmetric(horizontal: 22, vertical: big ? 18 : 10),
+              decoration: BoxDecoration(
+                gradient: big
+                    ? LinearGradient(colors: [Colors.transparent, tint.withValues(alpha: 0.92), Colors.transparent])
+                    : null,
+                color: big ? null : const Color(0xCC000000),
+                borderRadius: big ? null : BorderRadius.circular(14),
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(sim.banner!,
+                    style: TextStyle(
+                        fontSize: big ? 46 : 22,
+                        fontWeight: FontWeight.w900,
+                        fontStyle: big ? FontStyle.italic : null,
+                        letterSpacing: big ? 3 : 1,
+                        color: big ? ink : _goldLight)),
+                if (sim.bannerSub != null)
+                  Text(sim.bannerSub!,
+                      style: TextStyle(fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _introView() {
+    final t = _introSeconds - sim.intro;
+    final count = sim.intro.ceil().clamp(1, 3);
+    Widget col(MatchTeam team, bool left) => Expanded(
+          child: Column(crossAxisAlignment: left ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
+            Container(width: 40, height: 4, color: team.color),
+            const SizedBox(height: 8),
+            Text(team.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white)),
+            Text(team.formation.id, style: const TextStyle(color: _gold, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            for (var i = 0; i < 5; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Text(
+                  left
+                      ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}'
+                      : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
+                ),
+              ),
+          ]),
+        );
+    return IgnorePointer(
+      child: Opacity(
+        opacity: sim.intro < 0.4 ? (sim.intro / 0.4).clamp(0.0, 1.0) : 1,
+        child: Container(
+          color: const Color(0xE6050608),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Text('HALISAHA DERBİSİ',
+                style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13)),
+            const SizedBox(height: 22),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              col(widget.me, true),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Transform.scale(
+                  scale: 1 + 0.15 * sin(t * 6).abs(),
+                  child: const Text('VS',
+                      style: TextStyle(
+                          fontSize: 30, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, color: _goldLight)),
+                ),
+              ),
+              col(widget.rival, false),
+            ]),
+            const SizedBox(height: 36),
+            Text('$count',
+                style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
+            const SizedBox(height: 8),
+            const Text('Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _endView() {
+    final r = sim.score0 > sim.score1 ? 'GALİBİYET' : (sim.score0 < sim.score1 ? 'MAĞLUBİYET' : 'BERABERLİK');
+    final total = sim.poss[0] + sim.poss[1];
+    final p0 = total == 0 ? 50 : (sim.poss[0] / total * 100).round();
+    Widget stat(String label, num a, num b, {String suffix = ''}) {
+      final sum = (a + b) == 0 ? 1 : (a + b);
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(children: [
+          Row(children: [
+            SizedBox(width: 44, child: Text('$a$suffix', style: const TextStyle(fontWeight: FontWeight.w900))),
+            Expanded(
+                child: Text(label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xAAFFFFFF)))),
+            SizedBox(
+                width: 44,
+                child: Text('$b$suffix', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w900))),
+          ]),
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: Row(children: [
+              Expanded(flex: max(1, (a / sum * 100).round()), child: Container(height: 5, color: widget.me.color)),
+              const SizedBox(width: 2),
+              Expanded(flex: max(1, (b / sum * 100).round()), child: Container(height: 5, color: widget.rival.color)),
+            ]),
+          ),
+        ]),
       );
+    }
+
+    return Container(
+      color: const Color(0xF0050608),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+          child: Column(children: [
+            const Text('MAÇ SONU', style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold)),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(
+                  child: Text(widget.me.name,
+                      textAlign: TextAlign.end,
+                      maxLines: 2,
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white))),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Text('${sim.score0} - ${sim.score1}',
+                    style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: Colors.white)),
+              ),
+              Expanded(
+                  child: Text(widget.rival.name,
+                      maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white))),
+            ]),
+            Text(r, style: const TextStyle(fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight)),
+            const SizedBox(height: 12),
+            for (final g in sim.goals)
+              Align(
+                alignment: g.team == 0 ? Alignment.centerLeft : Alignment.centerRight,
+                child: Text("⚽ ${g.name} ${g.minute}'",
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: Colors.white),
+                child: Column(children: [
+                  stat('Topla oynama', p0, 100 - p0, suffix: '%'),
+                  stat('Şut', sim.shots[0], sim.shots[1]),
+                  stat('İsabetli şut', sim.onTarget[0], sim.onTarget[1]),
+                  stat('Kurtarış', sim.saves[0], sim.saves[1]),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _gold.withValues(alpha: 0.6)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.star_rounded, color: _gold),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text('Maçın yıldızı: ${sim.mvp()}',
+                      style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              onPressed: _restart,
+              child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+            ),
+            const SizedBox(height: 8),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Kapat')),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Basılı tutulabilen yuvarlak düğme; [charge] varsa çevresinde dolum halkası.
+class _HoldBtn extends StatelessWidget {
+  const _HoldBtn({
+    required this.label,
+    required this.icon,
+    required this.size,
+    required this.color,
+    required this.onDown,
+    required this.onUp,
+    this.charge,
+    this.ring = _goldLight,
+  });
+  final String label;
+  final IconData icon;
+  final double size;
+  final Color color;
+  final double? charge;
+  final Color ring;
+  final VoidCallback onDown, onUp;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = color.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
+    return Listener(
+      onPointerDown: (_) => onDown(),
+      onPointerUp: (_) => onUp(),
+      onPointerCancel: (_) => onUp(),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(alignment: Alignment.center, children: [
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                  center: const Alignment(-0.3, -0.4),
+                  colors: [Color.lerp(color, Colors.white, 0.25)!, color, Color.lerp(color, Colors.black, 0.35)!]),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.5),
+              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 12, offset: Offset(0, 5))],
+            ),
+          ),
+          if (charge != null)
+            SizedBox(
+              width: size - 6,
+              height: size - 6,
+              child: CircularProgressIndicator(value: charge, strokeWidth: 4, color: ring, backgroundColor: Colors.black26),
+            ),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: size * 0.3, color: fg),
+            Text(label, style: TextStyle(fontWeight: FontWeight.w900, fontSize: size * 0.17, color: fg)),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Radar extends StatelessWidget {
+  const _Radar({required this.sim, required this.c0, required this.c1});
+  final _Sim sim;
+  final Color c0, c1;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 52,
+        height: 78,
+        decoration: BoxDecoration(
+          color: const Color(0x99000000),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0x55FFFFFF)),
+        ),
+        child: CustomPaint(painter: _RadarPainter(sim, c0, c1)),
+      );
+}
+
+class _RadarPainter extends CustomPainter {
+  _RadarPainter(this.sim, this.c0, this.c1);
+  final _Sim sim;
+  final Color c0, c1;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / kW, sy = size.height / kH;
+    canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2),
+        Paint()..color = const Color(0x44FFFFFF));
+    for (final p in sim.players) {
+      canvas.drawCircle(Offset(p.pos.dx * sx, p.pos.dy * sy), 2.4, Paint()..color = p.team == 0 ? c0 : c1);
+    }
+    canvas.drawCircle(Offset(sim.ball.dx * sx, sim.ball.dy * sy), 1.8, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(_RadarPainter o) => true;
 }
 
 class _JoyPainter extends CustomPainter {
@@ -617,16 +1066,23 @@ class _JoyPainter extends CustomPainter {
   final Offset joy;
   @override
   void paint(Canvas canvas, Size size) {
-    final o = origin ?? Offset(70, size.height - 80);
-    canvas.drawCircle(o, 50, Paint()..color = const Color(0x22FFFFFF));
+    final o = origin ?? Offset(80, size.height - 90);
+    canvas.drawCircle(o, 54, Paint()..color = const Color(0x2A000000));
     canvas.drawCircle(
         o,
-        50,
+        54,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = const Color(0x55FFFFFF));
-    canvas.drawCircle(o + joy * 50, 22, Paint()..color = const Color(0xAAFFFFFF));
+          ..color = const Color(0x66FFFFFF));
+    final k = o + joy * 50;
+    canvas.drawCircle(k + const Offset(0, 3), 24, Paint()..color = const Color(0x55000000));
+    canvas.drawCircle(
+        k,
+        24,
+        Paint()
+          ..shader = const RadialGradient(colors: [Color(0xFFFFFFFF), Color(0xFFB9BEC7)])
+              .createShader(Rect.fromCircle(center: k, radius: 24)));
   }
 
   @override
@@ -638,85 +1094,305 @@ class _PitchPainter extends CustomPainter {
   final _Sim sim;
   final Color c0, c1;
 
+  static List<(Offset, int)>? _crowd;
+
+  /// Tribündeki seyirciler (bir kez üretilir).
+  static List<(Offset, int)> _crowdDots() => _crowd ??= () {
+        final r = Random(7);
+        final out = <(Offset, int)>[];
+        for (var i = 0; i < 1400; i++) {
+          final depth = 3.4 + r.nextDouble() * 9;
+          final p = switch (r.nextInt(4)) {
+            0 => Offset(-12 + r.nextDouble() * (kW + 24), -depth),
+            1 => Offset(-12 + r.nextDouble() * (kW + 24), kH + depth),
+            2 => Offset(-depth, r.nextDouble() * kH),
+            _ => Offset(kW + depth, r.nextDouble() * kH),
+          };
+          out.add((p, r.nextInt(10)));
+        }
+        return out;
+      }();
+
   @override
   void paint(Canvas canvas, Size size) {
-    // Sahayı orana sığdır (kW x kH), ortala.
-    final scale = min(size.width / (kW + 2), size.height / (kH + 4));
-    final w = kW * scale, h = kH * scale;
-    final o = Offset((size.width - w) / 2, (size.height - h) / 2);
+    // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
+    final scale = size.width / (kW + 2) * 1.18;
+    final hw = size.width / 2 / scale, hh = size.height / 2 / scale;
+    final cx = hw >= kW / 2 + 4 ? kW / 2 : sim.cam.dx.clamp(hw - 4, kW + 4 - hw);
+    final cy = hh >= kH / 2 + 9 ? kH / 2 : sim.cam.dy.clamp(hh - 9, kH + 9 - hh);
+    final o = Offset(size.width / 2 - cx * scale, size.height / 2 - cy * scale);
     Offset at(Offset p) => o + p * scale;
-    final field = o & Size(w, h);
+    final field = o & Size(kW * scale, kH * scale);
 
-    // Çim şeritleri
-    final rr = RRect.fromRectAndRadius(field.inflate(6), const Radius.circular(14));
-    canvas.drawRRect(rr, Paint()..color = const Color(0xFF14361F));
-    for (var i = 0; i < 10; i++) {
-      canvas.drawRect(Rect.fromLTWH(o.dx, o.dy + h * i / 10, w, h / 10),
-          Paint()..color = i.isEven ? const Color(0xFF2E7D40) : const Color(0xFF2A7139));
+    // Tribün
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1014));
+    canvas.drawRect(Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(kW + 14, kH + 16))),
+        Paint()..color = const Color(0xFF15181E));
+    final groups = List.generate(4, (_) => <Offset>[]);
+    for (final (p, k) in _crowdDots()) {
+      groups[k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))].add(at(p));
     }
+    final cols = [c0, c1, const Color(0xFFDADDE3), const Color(0xFF4A505C)];
+    for (var g = 0; g < 4; g++) {
+      canvas.drawPoints(
+          PointMode.points,
+          groups[g],
+          Paint()
+            ..color = cols[g].withValues(alpha: 0.8)
+            ..strokeWidth = scale * 0.55
+            ..strokeCap = StrokeCap.round);
+    }
+
+    // Reklam panoları
+    final board = Rect.fromPoints(at(const Offset(-2.8, -2.8)), at(const Offset(kW + 2.8, kH + 2.8)));
+    canvas.drawRRect(RRect.fromRectAndRadius(board, Radius.circular(scale)), Paint()..color = const Color(0xFF1B1E24));
+    _adBoards(canvas, at, scale);
+
+    // Çim: biçilmiş şeritler + hafif dama
+    final grass = Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(kW + 1.4, kH + 1.4)));
+    canvas.drawRect(grass, Paint()..color = const Color(0xFF2B7A3B));
+    for (var i = 0; i < 12; i += 2) {
+      canvas.drawRect(
+          Rect.fromLTRB(grass.left, field.top + field.height * i / 12, grass.right, field.top + field.height * (i + 1) / 12),
+          Paint()..color = const Color(0xFF318A43));
+    }
+    for (var j = 0; j < 8; j += 2) {
+      canvas.drawRect(Rect.fromLTWH(field.left + field.width * j / 8, field.top, field.width / 8, field.height),
+          Paint()..color = const Color(0x0DFFFFFF));
+    }
+
+    // Çizgiler
     final line = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = const Color(0xCCFFFFFF);
+      ..strokeWidth = max(1.5, scale * 0.18)
+      ..color = const Color(0xE6FFFFFF);
+    final dot = Paint()..color = Colors.white;
     canvas.drawRect(field, line);
     canvas.drawLine(at(const Offset(0, kH / 2)), at(const Offset(kW, kH / 2)), line);
     canvas.drawCircle(at(const Offset(kW / 2, kH / 2)), 6 * scale, line);
-    // Ceza sahaları ve kaleler
+    canvas.drawCircle(at(const Offset(kW / 2, kH / 2)), scale * 0.3, dot);
     for (final top in [true, false]) {
       final y = top ? 0.0 : kH;
       final dir = top ? 1.0 : -1.0;
-      canvas.drawRect(
-          Rect.fromPoints(at(Offset(kW / 2 - 10, y)), at(Offset(kW / 2 + 10, y + dir * 8))), line);
-      final goal = Rect.fromPoints(at(Offset(kW / 2 - kGoal / 2, y)), at(Offset(kW / 2 + kGoal / 2, y - dir * 1.6)));
-      canvas.drawRect(goal, Paint()..color = const Color(0x55FFFFFF));
-      canvas.drawRect(goal, line..strokeWidth = 3);
-      line.strokeWidth = 2;
+      canvas.drawRect(Rect.fromPoints(at(Offset(kW / 2 - 11, y)), at(Offset(kW / 2 + 11, y + dir * 9))), line);
+      canvas.drawRect(Rect.fromPoints(at(Offset(kW / 2 - 6, y)), at(Offset(kW / 2 + 6, y + dir * 3.5))), line);
+      canvas.drawCircle(at(Offset(kW / 2, y + dir * 6.5)), scale * 0.3, dot);
+      // Ceza yayı: ceza sahası dışında kalan kısım
+      canvas.drawArc(Rect.fromCircle(center: at(Offset(kW / 2, y + dir * 6.5)), radius: 4 * scale),
+          top ? 0.72 : pi + 0.72, pi - 1.44, false, line);
+    }
+    for (final c in [const Offset(0, 0), const Offset(kW, 0), const Offset(0, kH), const Offset(kW, kH)]) {
+      final start = c.dx == 0 ? (c.dy == 0 ? 0.0 : -pi / 2) : (c.dy == 0 ? pi / 2 : pi);
+      canvas.drawArc(Rect.fromCircle(center: at(c), radius: scale * 1.2), start, pi / 2, false, line);
     }
 
-    // Oyuncular
+    _goal(canvas, at, scale, true);
+    _goal(canvas, at, scale, false);
+
+    // Oyuncular: yukarıdakiler önce (derinlik)
     final ctrl = sim.controlled();
-    final r = 1.25 * scale;
-    for (final p in sim.players) {
-      final c = at(p.pos);
-      canvas.drawCircle(c + Offset(0, r * 0.35), r, Paint()..color = const Color(0x55000000));
-      if (p == ctrl) {
-        canvas.drawCircle(
-            c,
-            r + 5,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 3
-              ..color = const Color(0xFFFFE9A8));
-        // Yön oku
-        final tip = c + p.face * (r + 12);
-        canvas.drawLine(c + p.face * (r + 5), tip, Paint()..color = const Color(0xFFFFE9A8)..strokeWidth = 3);
-      }
-      final base = p.team == 0 ? c0 : c1;
-      canvas.drawCircle(c, r, Paint()..color = p.gk ? Color.lerp(base, Colors.black, 0.35)! : base);
+    final ordered = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
+    for (final p in ordered) {
+      _player(canvas, at, scale, p, p == ctrl);
+    }
+
+    // Top izi
+    for (var i = 1; i < sim.trail.length; i++) {
+      canvas.drawLine(
+          at(sim.trail[i - 1]),
+          at(sim.trail[i]),
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.05 + 0.3 * i / sim.trail.length)
+            ..strokeWidth = scale * 0.6 * i / sim.trail.length
+            ..strokeCap = StrokeCap.round);
+    }
+    _ball(canvas, at, scale);
+
+    // Vinyet
+    canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = const RadialGradient(radius: 0.9, colors: [Color(0x00000000), Color(0x88000000)], stops: [0.6, 1])
+              .createShader(Offset.zero & size));
+  }
+
+  void _adBoards(Canvas canvas, Offset Function(Offset) at, double scale) {
+    final tp = TextPainter(textDirection: TextDirection.ltr);
+    void label(Offset p, double rot, String text, Color c) {
+      tp.text = TextSpan(
+          text: text, style: TextStyle(fontSize: scale * 1.1, fontWeight: FontWeight.w900, color: c, letterSpacing: 1));
+      tp.layout();
+      final q = at(p);
+      canvas.save();
+      canvas.translate(q.dx, q.dy);
+      canvas.rotate(rot);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+    }
+
+    const words = ['EMU', 'AÇIK ARTIRMA', 'EMU', 'HALISAHA'];
+    for (var i = 0; i < 4; i++) {
+      final x = kW * (i + 0.5) / 4;
+      label(Offset(x, -2.1), 0, words[i], i.isEven ? _gold : Colors.white70);
+      label(Offset(kW - x, kH + 2.1), 0, words[(i + 1) % 4], i.isEven ? Colors.white70 : _gold);
+    }
+    for (var i = 0; i < 5; i++) {
+      final y = kH * (i + 0.5) / 5;
+      label(Offset(-2.1, y), -pi / 2, words[i % 4], i.isEven ? _gold : Colors.white70);
+      label(Offset(kW + 2.1, y), pi / 2, words[(i + 2) % 4], i.isEven ? Colors.white70 : _gold);
+    }
+  }
+
+  void _goal(Canvas canvas, Offset Function(Offset) at, double scale, bool top) {
+    final y = top ? 0.0 : kH;
+    final back = top ? -1.9 : kH + 1.9;
+    const l = kW / 2 - kGoal / 2, r = kW / 2 + kGoal / 2;
+    canvas.drawRect(Rect.fromPoints(at(Offset(l, y)), at(Offset(r, back))), Paint()..color = const Color(0x33FFFFFF));
+    final net = Paint()
+      ..color = const Color(0x66FFFFFF)
+      ..strokeWidth = 1;
+    for (var x = l; x <= r + 0.01; x += 0.8) {
+      canvas.drawLine(at(Offset(x, y)), at(Offset(x, back)), net);
+    }
+    for (var k = 0.0; k <= 1.91; k += 0.475) {
+      final yy = top ? -k : kH + k;
+      canvas.drawLine(at(Offset(l, yy)), at(Offset(r, yy)), net);
+    }
+    final post = Paint()
+      ..color = Colors.white
+      ..strokeWidth = scale * 0.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(at(Offset(l, y)), at(Offset(r, y)), post);
+    post.strokeWidth = scale * 0.25;
+    canvas.drawLine(at(Offset(l, y)), at(Offset(l, back)), post);
+    canvas.drawLine(at(Offset(r, y)), at(Offset(r, back)), post);
+  }
+
+  void _player(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
+    final c = at(p.pos);
+    final f = p.face;
+    final side = Offset(-f.dy, f.dx);
+    final base = p.team == 0 ? c0 : c1;
+    final kit = p.gk ? Color.lerp(base, p.team == 0 ? const Color(0xFF1B5E20) : const Color(0xFF4A148C), 0.65)! : base;
+    final dark = Color.lerp(kit, Colors.black, 0.4)!;
+
+    // Gölge
+    canvas.drawOval(Rect.fromCenter(center: c + Offset(scale * 0.35, scale * 0.5), width: scale * 2.2, height: scale * 1.5),
+        Paint()..color = const Color(0x55000000));
+
+    if (ctrl) {
       canvas.drawCircle(
           c,
-          r,
+          scale * 1.55,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..color = Colors.white);
-      final tp = TextPainter(
-        text: TextSpan(
-            text: p.initials,
-            style: TextStyle(
-                fontSize: r * 0.8,
-                fontWeight: FontWeight.w900,
-                color: base.computeLuminance() > 0.45 ? const Color(0xFF17120A) : Colors.white)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+            ..strokeWidth = scale * 0.22
+            ..color = _goldLight);
+      final tip = c + f * scale * 2.6;
+      final a = c + f * scale * 1.9 + side * scale * 0.55;
+      final b = c + f * scale * 1.9 - side * scale * 0.55;
+      canvas.drawPath(
+          Path()
+            ..moveTo(tip.dx, tip.dy)
+            ..lineTo(a.dx, a.dy)
+            ..lineTo(b.dx, b.dy)
+            ..close(),
+          Paint()..color = _goldLight);
+    } else if (p == sim.owner) {
+      canvas.drawCircle(
+          c,
+          scale * 1.5,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = scale * 0.15
+            ..color = Colors.white70);
     }
 
-    // Top
-    final b = at(sim.ball);
-    canvas.drawCircle(b + Offset(0, scale * 0.4), scale * 0.6, Paint()..color = const Color(0x66000000));
-    canvas.drawCircle(b, scale * 0.65, Paint()..color = Colors.white);
-    canvas.drawCircle(b, scale * 0.25, Paint()..color = const Color(0xFF17120A));
+    // Bacaklar (koşu animasyonu)
+    final swing = sin(p.run) * scale * 0.55 * (p.moved > 0 ? 1 : 0.15);
+    final sock = Paint()..color = p.gk ? Colors.black87 : Colors.white;
+    final leg = Paint()
+      ..color = dark
+      ..strokeWidth = scale * 0.42
+      ..strokeCap = StrokeCap.round;
+    for (final s in [1.0, -1.0]) {
+      final foot = c + side * scale * 0.42 * s + f * (swing * s + scale * 0.1);
+      canvas.drawLine(c + side * scale * 0.38 * s, foot, leg);
+      canvas.drawCircle(foot, scale * 0.26, sock);
+    }
+
+    // Gövde: omuzlar yöne dik
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(atan2(f.dy, f.dx));
+    final torso = Rect.fromCenter(center: Offset.zero, width: scale * 1.05, height: scale * 1.9);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(torso, Radius.circular(scale * 0.5)),
+        Paint()
+          ..shader = LinearGradient(colors: [Color.lerp(kit, Colors.white, 0.18)!, kit, dark], stops: const [0, .55, 1])
+              .createShader(torso));
+    final arm = Paint()..color = p.skin;
+    canvas.drawCircle(Offset(-swing * 0.4, -scale * 1.0), scale * 0.24, arm);
+    canvas.drawCircle(Offset(swing * 0.4, scale * 1.0), scale * 0.24, arm);
+    canvas.restore();
+
+    // Kafa ve saç
+    canvas.drawCircle(c, scale * 0.5, Paint()..color = p.skin);
+    canvas.drawCircle(c - f * scale * 0.12, scale * 0.42, Paint()..color = const Color(0xFF2A1D14));
+
+    // İsim etiketi (kontrol edilen / topu süren), diğerlerinde numara
+    final tp = TextPainter(textDirection: TextDirection.ltr);
+    if (ctrl || p == sim.owner) {
+      tp.text = TextSpan(
+          text: '${p.number} ${p.label}',
+          style: TextStyle(fontSize: max(9.5, scale * 1.0), fontWeight: FontWeight.w900, color: Colors.white));
+      tp.layout();
+      final pill = Rect.fromCenter(
+          center: c + Offset(0, -scale * 2.6), width: tp.width + scale * 1.2, height: tp.height + scale * 0.3);
+      final rr = RRect.fromRectAndRadius(pill, Radius.circular(scale));
+      canvas.drawRRect(rr, Paint()..color = (ctrl ? const Color(0xDD15110A) : Color.lerp(base, Colors.black, 0.3)!));
+      if (ctrl) {
+        canvas.drawRRect(
+            rr,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2
+              ..color = _goldLight);
+      }
+      tp.paint(canvas, pill.center - Offset(tp.width / 2, tp.height / 2));
+    } else {
+      tp.text = TextSpan(
+          text: '${p.number}',
+          style: TextStyle(
+              fontSize: max(8.0, scale * 0.85),
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              shadows: const [Shadow(blurRadius: 3, color: Colors.black)]));
+      tp.layout();
+      tp.paint(canvas, c + Offset(-tp.width / 2, scale * 1.15));
+    }
+  }
+
+  void _ball(Canvas canvas, Offset Function(Offset) at, double scale) {
+    final g = at(sim.ball);
+    final z = sim.ballZ;
+    final r = scale * (0.55 + z * 0.06);
+    // Gölge yerde kalır, top yükseldikçe ayrılır.
+    canvas.drawOval(
+        Rect.fromCenter(center: g + Offset(scale * 0.25, scale * 0.35), width: scale * 1.1, height: scale * 0.7),
+        Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)));
+    final b = g - Offset(0, z * scale * 0.9);
+    canvas.drawCircle(
+        b,
+        r,
+        Paint()
+          ..shader = const RadialGradient(center: Alignment(-0.35, -0.4), colors: [Colors.white, Color(0xFFC9CDD4)])
+              .createShader(Rect.fromCircle(center: b, radius: r)));
+    final dark = Paint()..color = const Color(0xFF1A1D22);
+    final s = sim.ballSpin;
+    canvas.drawCircle(b + Offset(cos(s), sin(s)) * r * 0.35, r * 0.28, dark);
+    canvas.drawCircle(b + Offset(cos(s + 2.1), sin(s + 2.1)) * r * 0.62, r * 0.18, dark);
+    canvas.drawCircle(b + Offset(cos(s + 4.2), sin(s + 4.2)) * r * 0.62, r * 0.18, dark);
   }
 
   @override
