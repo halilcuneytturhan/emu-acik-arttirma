@@ -842,7 +842,7 @@ class _CircuitPainter extends CustomPainter {
       canvas.save();
       canvas.translate(p.dx, p.dy);
       canvas.rotate(c.h + pi / 2);
-      final u = s * 6.6 / 16; // araç ≈ 6.6 birim
+      final u = s * 7.6 / 16; // araç ≈ 7.6 birim
       paintTopVehicle(canvas, 0, 0, u, c.look);
       if (c.human && sim.boost > 0) {
         final fl = Paint()..color = const Color(0xCCFFB13A);

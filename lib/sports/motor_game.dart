@@ -188,6 +188,8 @@ class _TrackPainter extends CustomPainter {
 /// Sürücünün aracı. Bilinen sürücüler kendi efsane renkleri ve numarasıyla
 /// (Hamilton 44 gümüş-turkuaz, Senna 12 kırmızı-beyaz + sarı kask, Rossi 46
 /// sarı motosiklet); diğerleri kart renginde F1.
+enum VehicleKind { f1, moto, rally, classic }
+
 class VehicleLook {
   const VehicleLook({
     required this.body,
@@ -197,34 +199,48 @@ class VehicleLook {
     this.number,
     this.numberColor = Colors.white,
     this.moto = false,
+    this.kind,
+    this.sponsor = 'EMU',
+    this.sponsorColor = Colors.white,
   });
-  final Color body, accent, helmet, helmetStripe, numberColor;
+  final Color body, accent, helmet, helmetStripe, numberColor, sponsorColor;
   final int? number;
   final bool moto;
+  final VehicleKind? kind;
+  final String sponsor;
+  VehicleKind get type => kind ?? (moto ? VehicleKind.moto : VehicleKind.f1);
 
   static const backmarker = VehicleLook(body: Color(0xFF8A8F99), accent: Color(0xFF5E636D), helmet: Color(0xFFCCCCCC), helmetStripe: Color(0xFF5E636D));
 
+  static const _w = Color(0xFFF4F4F4), _r = Color(0xFFD7262E), _y = Color(0xFFF2D21B), _k = Color(0xFF1A1A20);
   static const _known = {
-    'lewis hamilton': VehicleLook(body: Color(0xFFC9CED6), accent: Color(0xFF00A19C), helmet: Color(0xFFF2D21B), helmetStripe: Color(0xFF7A3CC8), number: 44, numberColor: Color(0xFF111114)),
-    'ayrton senna': VehicleLook(body: Color(0xFFF4F4F4), accent: Color(0xFFD7262E), helmet: Color(0xFFF2D21B), helmetStripe: Color(0xFF1C8A3A), number: 12, numberColor: Color(0xFFD7262E)),
-    'michael schumacher': VehicleLook(body: Color(0xFFD7262E), accent: Color(0xFFF4F4F4), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFFF4F4F4), number: 1),
-    'max verstappen': VehicleLook(body: Color(0xFF1B2A6B), accent: Color(0xFFD7262E), helmet: Color(0xFFF2D21B), helmetStripe: Color(0xFFFF7A1A), number: 1),
-    'sebastian vettel': VehicleLook(body: Color(0xFF1B2A6B), accent: Color(0xFFF2D21B), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFFD7262E), number: 5),
-    'charles leclerc': VehicleLook(body: Color(0xFFD7262E), accent: Color(0xFFF2D21B), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFFD7262E), number: 16),
-    'lando norris': VehicleLook(body: Color(0xFFFF8A1E), accent: Color(0xFF1A1A20), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF3CF07A), number: 4, numberColor: Color(0xFF1A1A20)),
-    'fernando alonso': VehicleLook(body: Color(0xFF1F4FD1), accent: Color(0xFFF2D21B), helmet: Color(0xFF1F4FD1), helmetStripe: Color(0xFFD7262E), number: 14),
-    'mika häkkinen': VehicleLook(body: Color(0xFFC9CED6), accent: Color(0xFF1A1A20), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFF1F4FD1), number: 1, numberColor: Color(0xFF1A1A20)),
-    'sébastien loeb': VehicleLook(body: Color(0xFF1F4FD1), accent: Color(0xFFD7262E), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFF1F4FD1), number: 1),
-    'marc márquez': VehicleLook(body: Color(0xFFFF7A1A), accent: Color(0xFFD7262E), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFF1A1A20), number: 93, moto: true),
-    'giacomo agostini': VehicleLook(body: Color(0xFFD7262E), accent: Color(0xFFC9CED6), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFFD7262E), number: 1, moto: true),
-    'kenan sofuoğlu': VehicleLook(body: Color(0xFF2FA84F), accent: Color(0xFF1A1A20), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFFF4F4F4), number: 54, moto: true),
-    'toprak razgatlıoğlu': VehicleLook(body: Color(0xFF1F4FD1), accent: Color(0xFFF4F4F4), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFFF4F4F4), number: 54, moto: true),
-    'valentino rossi': VehicleLook(body: Color(0xFFE8E21C), accent: Color(0xFF1F4FD1), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF1F9D55), number: 46, numberColor: Color(0xFF1F4FD1), moto: true),
+    'lewis hamilton': VehicleLook(body: Color(0xFFBFC5CE), accent: Color(0xFF00A19C), helmet: _y, helmetStripe: Color(0xFF7A3CC8), number: 44, numberColor: _k, sponsor: 'EmuFit', sponsorColor: Color(0xFF00A19C)),
+    'ayrton senna': VehicleLook(body: _w, accent: _r, helmet: _y, helmetStripe: Color(0xFF1C8A3A), number: 12, numberColor: _r, sponsor: 'EmuMini', sponsorColor: _r),
+    'michael schumacher': VehicleLook(body: _r, accent: _w, helmet: _r, helmetStripe: _w, number: 1, sponsor: 'EmuAstro'),
+    'max verstappen': VehicleLook(body: Color(0xFF1B2A6B), accent: _r, helmet: _y, helmetStripe: Color(0xFFFF7A1A), number: 1, sponsor: 'EmuGider', sponsorColor: _y),
+    'sebastian vettel': VehicleLook(body: Color(0xFF1B2A6B), accent: _y, helmet: _w, helmetStripe: _r, number: 5, sponsor: 'EmuEzan', sponsorColor: _y),
+    'charles leclerc': VehicleLook(body: _r, accent: _k, helmet: _w, helmetStripe: _r, number: 16, sponsor: 'EmuProm'),
+    'lando norris': VehicleLook(body: Color(0xFFFF8A1E), accent: Color(0xFF2B6FD6), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF3CF07A), number: 4, numberColor: _k, sponsor: 'EmuKim', sponsorColor: _k),
+    'fernando alonso': VehicleLook(body: Color(0xFF1F4FD1), accent: _y, helmet: Color(0xFF1F4FD1), helmetStripe: _r, number: 14, sponsor: 'EmuYuva', sponsorColor: _y),
+    'mika häkkinen': VehicleLook(body: Color(0xFFBFC5CE), accent: _r, helmet: _w, helmetStripe: Color(0xFF1F4FD1), number: 1, numberColor: _k, sponsor: 'EmuMakro', sponsorColor: _r),
+    'kimi räikkönen': VehicleLook(body: _r, accent: _w, helmet: _w, helmetStripe: _k, number: 7, sponsor: 'EmuFit'),
+    'alain prost': VehicleLook(body: _w, accent: _r, helmet: Color(0xFF1F4FD1), helmetStripe: _w, number: 2, numberColor: _r, sponsor: 'EmuMini', sponsorColor: _r),
+    'niki lauda': VehicleLook(body: _r, accent: _w, helmet: _r, helmetStripe: _w, number: 12, sponsor: 'EmuAstro'),
+    'nigel mansell': VehicleLook(body: Color(0xFF1B3B8F), accent: _y, helmet: Color(0xFF1B3B8F), helmetStripe: _r, number: 5, numberColor: _r, sponsor: 'EmuGider', sponsorColor: _y),
+    'juan manuel fangio': VehicleLook(body: Color(0xFFC0182A), accent: Color(0xFFE8E0C8), helmet: Color(0xFFE8E0C8), helmetStripe: _k, number: 2, kind: VehicleKind.classic),
+    'jim clark': VehicleLook(body: Color(0xFF1E6B3A), accent: _y, helmet: Color(0xFF1B2A6B), helmetStripe: _w, number: 1, kind: VehicleKind.classic),
+    'jackie stewart': VehicleLook(body: Color(0xFF1F4FD1), accent: _w, helmet: _w, helmetStripe: Color(0xFFC0182A), number: 2, kind: VehicleKind.classic),
+    'sébastien loeb': VehicleLook(body: _r, accent: Color(0xFF1B2A6B), helmet: _w, helmetStripe: Color(0xFF1F4FD1), number: 1, kind: VehicleKind.rally, sponsor: 'EmuYuva', sponsorColor: _y),
+    'marc márquez': VehicleLook(body: Color(0xFFFF7A1A), accent: _r, helmet: _r, helmetStripe: _k, number: 93, moto: true, sponsor: 'EmuFit'),
+    'giacomo agostini': VehicleLook(body: _r, accent: Color(0xFFC9CED6), helmet: _w, helmetStripe: _r, number: 1, moto: true),
+    'kenan sofuoğlu': VehicleLook(body: Color(0xFF2FA84F), accent: _k, helmet: _r, helmetStripe: _w, number: 54, moto: true, sponsor: 'EmuKim'),
+    'toprak razgatlıoğlu': VehicleLook(body: Color(0xFF1F4FD1), accent: _w, helmet: _r, helmetStripe: _w, number: 54, moto: true, sponsor: 'EmuEzan'),
+    'valentino rossi': VehicleLook(body: Color(0xFFE8E21C), accent: Color(0xFF1F4FD1), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF1F9D55), number: 46, numberColor: Color(0xFF1F4FD1), moto: true, sponsor: 'EmuGider', sponsorColor: Color(0xFF1F4FD1)),
   };
 
   static VehicleLook of(SportAthlete a) => forName(a.name, a.color);
 
-  /// Bilinen pilotların gerçek renkleri; diğerleri takım renginde.
+  /// Bilinen pilotların gerçek renkleri ve araçları; diğerleri takım renginde.
   static VehicleLook forName(String name, Color color) {
     final k = _known[name.toLowerCase()];
     if (k != null) return k;
@@ -233,43 +249,168 @@ class VehicleLook {
   }
 }
 
-/// Üstten (burun yukarı) açık tekerlekli yarış arabası (F1). Boyası, numarası ve kaskı
-/// sürücüye göre: [VehicleLook].
-void paintTopVehicle(Canvas c, double cx, double cy, double u, VehicleLook v) {
-  if (v.moto) return _paintTopMoto(c, cx, cy, u, v);
-  const tyre = Color(0xFF151518);
-  // tekerlekler (gövdenin dışında)
-  c.px(cx - u * 4.5, cy - u * 5.5, u * 1.8, u * 3, tyre);
-  c.px(cx + u * 2.7, cy - u * 5.5, u * 1.8, u * 3, tyre);
-  c.px(cx - u * 4.8, cy + u * 2.5, u * 2.1, u * 3.5, tyre);
-  c.px(cx + u * 2.7, cy + u * 2.5, u * 2.1, u * 3.5, tyre);
-  // ön kanat, burun
-  c.px(cx - u * 4.5, cy - u * 8, u * 9, u * 1.2, v.accent);
-  c.px(cx - u * 0.8, cy - u * 7, u * 1.6, u * 4, v.body);
-  // gövde ve yan kutular
-  c.px(cx - u * 1.5, cy - u * 3.5, u * 3, u * 9, v.body);
-  c.px(cx - u * 2.6, cy - u * 0.5, u * 5.2, u * 4, v.body);
-  c.px(cx - u * 2.6, cy + u * 1.2, u * 5.2, u * 0.6, v.accent);
-  // kokpit ve kask
-  c.px(cx - u * 1, cy - u * 2.4, u * 2, u * 2.6, const Color(0xFF111114));
-  c.drawCircle(Offset(cx, cy - u * 1.1), u * 0.95, Paint()..color = v.helmet);
-  c.px(cx - u * 0.9, cy - u * 1.5, u * 1.8, u * 0.4, v.helmetStripe);
-  // arka kanat
-  c.px(cx - u * 3.6, cy + u * 5.5, u * 7.2, u * 1.6, v.accent);
-  _paintVehicleNumber(c, cx, cy + u * 3.4, u * 2.2, v);
+Path _poly(double cx, double cy, double u, List<double> pts, {bool mirror = true}) {
+  final p = Path();
+  final n = pts.length ~/ 2;
+  p.moveTo(cx + pts[0] * u, cy + pts[1] * u);
+  for (var i = 1; i < n; i++) {
+    p.lineTo(cx + pts[i * 2] * u, cy + pts[i * 2 + 1] * u);
+  }
+  if (mirror) {
+    for (var i = n - 1; i >= 0; i--) {
+      p.lineTo(cx - pts[i * 2] * u, cy + pts[i * 2 + 1] * u);
+    }
+  }
+  return p..close();
 }
 
-/// Üstten motosiklet: ince gövde, ön/arka teker, sürücünün sırtı ve kaskı.
+void _tyre(Canvas c, double x, double y, double w, double h) {
+  final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(w * 0.3));
+  c.drawRRect(r, Paint()..color = const Color(0xFF141417));
+  final g = Paint()..color = const Color(0xFF34343A);
+  for (var i = 1; i < 4; i++) {
+    c.drawRect(Rect.fromLTWH(x + w * 0.15, y + h * i / 4 - h * 0.03, w * 0.7, h * 0.06), g);
+  }
+}
+
+/// Zemine yakın renkse yazı için diğer rengi (o da yakınsa siyah/beyaz) seç.
+Color _contrast(Color want, Color bg, Color alt) {
+  double d(Color a, Color b) => (a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs();
+  if (d(want, bg) > 0.6) return want;
+  if (d(alt, bg) > 0.6) return alt;
+  return bg.computeLuminance() > 0.4 ? const Color(0xFF111114) : Colors.white;
+}
+
+/// Aracın üstüne sponsor yazısı (yeterince büyükse).
+void _sponsorText(Canvas c, double cx, double cy, double u, double w, String txt, Color col, {double rot = 0}) {
+  final fs = u * 1.15;
+  if (fs < 2.6 || txt.isEmpty) return;
+  final tp = TextPainter(
+    text: TextSpan(text: txt, style: TextStyle(fontFamily: AppFonts.family, fontSize: fs, height: 1, fontWeight: FontWeight.w900, color: col)),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  c.save();
+  c.translate(cx, cy);
+  if (rot != 0) c.rotate(rot);
+  final sc = min(1.0, w * u / tp.width);
+  c.scale(sc, sc);
+  tp.paint(c, Offset(-tp.width / 2, -tp.height / 2));
+  c.restore();
+}
+
+/// Üstten (burun yukarı) araç: F1, motosiklet, ralli veya klasik (50-60'lar).
+/// Boyası, numarası, kaskı ve sponsor yazısı sürücüye göre: [VehicleLook].
+void paintTopVehicle(Canvas c, double cx, double cy, double u, VehicleLook v) {
+  switch (v.type) {
+    case VehicleKind.moto:
+      return _paintTopMoto(c, cx, cy, u, v);
+    case VehicleKind.rally:
+      return _paintTopRally(c, cx, cy, u, v);
+    case VehicleKind.classic:
+      return _paintTopClassic(c, cx, cy, u, v);
+    case VehicleKind.f1:
+      break;
+  }
+  final body = Paint()..color = v.body;
+  final acc = Paint()..color = v.accent;
+  final dark = Paint()..color = const Color(0xFF111114);
+  // gölge
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * 8, height: u * 15), Radius.circular(u * 2)), Paint()..color = const Color(0x40000000));
+  // tekerlekler
+  _tyre(c, cx - u * 4.6, cy - u * 5.6, u * 1.9, u * 3);
+  _tyre(c, cx + u * 2.7, cy - u * 5.6, u * 1.9, u * 3);
+  _tyre(c, cx - u * 4.9, cy + u * 2.4, u * 2.2, u * 3.4);
+  _tyre(c, cx + u * 2.7, cy + u * 2.4, u * 2.2, u * 3.4);
+  // süspansiyon kolları
+  final arm = Paint()..color = const Color(0xFF2A2A30)..strokeWidth = u * 0.3;
+  c.drawLine(Offset(cx - u * 0.6, cy - u * 4.4), Offset(cx - u * 2.8, cy - u * 4.1), arm);
+  c.drawLine(Offset(cx + u * 0.6, cy - u * 4.4), Offset(cx + u * 2.8, cy - u * 4.1), arm);
+  c.drawLine(Offset(cx - u * 1.5, cy + u * 3.8), Offset(cx - u * 2.8, cy + u * 4.0), arm);
+  c.drawLine(Offset(cx + u * 1.5, cy + u * 3.8), Offset(cx + u * 2.8, cy + u * 4.0), arm);
+  // ön kanat (uç plakalı, iki kat)
+  c.drawPath(_poly(cx, cy, u, [0, -8.6, 4.4, -8.3, 4.6, -7.2, 0, -7.6]), acc);
+  c.drawPath(_poly(cx, cy, u, [1.2, -7.6, 4.2, -7.1, 4.2, -6.7, 1.2, -7.0]), body);
+  c.px(cx - u * 4.7, cy - u * 8.4, u * 0.4, u * 1.6, const Color(0xFF111114));
+  c.px(cx + u * 4.3, cy - u * 8.4, u * 0.4, u * 1.6, const Color(0xFF111114));
+  // gövde: sivri burun, kokpit, yan kutular, motor kapağı
+  c.drawPath(_poly(cx, cy, u, [0.35, -8.4, 0.75, -6.5, 1.1, -3.6, 1.4, -1.8, 2.7, -1.2, 2.9, 2.4, 1.8, 3.6, 1.1, 5.2, 0.8, 6.0]), body);
+  // yan kutu girişleri
+  c.drawPath(_poly(cx, cy, u, [1.5, -1.6, 2.6, -1.2, 2.6, -0.8, 1.5, -1.1], mirror: false), dark);
+  c.drawPath(_poly(cx, cy, u, [-1.5, -1.6, -2.6, -1.2, -2.6, -0.8, -1.5, -1.1], mirror: false), dark);
+  // aksan şeritleri
+  c.drawPath(_poly(cx, cy, u, [0.35, -8.4, 0.55, -6.6, 0.25, -6.6], mirror: true), acc);
+  c.drawPath(_poly(cx, cy, u, [2.7, 0.2, 2.9, 2.2, 2.2, 2.9, 2.2, 0.2], mirror: false), acc);
+  c.drawPath(_poly(cx, cy, u, [-2.7, 0.2, -2.9, 2.2, -2.2, 2.9, -2.2, 0.2], mirror: false), acc);
+  c.px(cx - u * 0.25, cy + u * 0.5, u * 0.5, u * 5, v.accent); // köpekbalığı yüzgeci
+  // kokpit, kask, halo
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * 0.85, cy - u * 2.9, u * 1.7, u * 3.0), Radius.circular(u * 0.6)), dark);
+  c.drawCircle(Offset(cx, cy - u * 1.2), u * 0.9, Paint()..color = v.helmet);
+  c.px(cx - u * 0.85, cy - u * 1.55, u * 1.7, u * 0.35, v.helmetStripe);
+  final halo = Paint()..color = const Color(0xFF222228)..style = PaintingStyle.stroke..strokeWidth = u * 0.35;
+  c.drawArc(Rect.fromCenter(center: Offset(cx, cy - u * 1.6), width: u * 2.1, height: u * 2.6), pi, pi, false, halo);
+  c.drawLine(Offset(cx, cy - u * 2.9), Offset(cx, cy - u * 3.6), halo);
+  // arka kanat (uç plakalı) + DRS
+  c.drawPath(_poly(cx, cy, u, [0, 6.0, 3.6, 6.0, 3.8, 7.8, 0, 7.8]), acc);
+  c.px(cx - u * 3.9, cy + u * 5.7, u * 0.45, u * 2.3, const Color(0xFF111114));
+  c.px(cx + u * 3.45, cy + u * 5.7, u * 0.45, u * 2.3, const Color(0xFF111114));
+  _sponsorText(c, cx, cy + u * 6.9, u, 6.4, v.sponsor, _contrast(v.sponsorColor, v.accent, v.body));
+  // yan kutularda sponsor (dikey)
+  _sponsorText(c, cx - u * 2.05, cy + u * 1.0, u * 0.8, 3.6, v.sponsor, v.sponsorColor, rot: -pi / 2);
+  _sponsorText(c, cx + u * 2.05, cy + u * 1.0, u * 0.8, 3.6, v.sponsor, v.sponsorColor, rot: pi / 2);
+  _paintVehicleNumber(c, cx, cy - u * 5.0, u * 1.4, v);
+}
+
+/// Ralli arabası: kapalı kasa, cam, tavan, tavan kepçesi, çamurluk ve spoiler.
+void _paintTopRally(Canvas c, double cx, double cy, double u, VehicleLook v) {
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * 8, height: u * 15), Radius.circular(u * 2)), Paint()..color = const Color(0x40000000));
+  _tyre(c, cx - u * 3.9, cy - u * 5.4, u * 1.4, u * 2.8);
+  _tyre(c, cx + u * 2.5, cy - u * 5.4, u * 1.4, u * 2.8);
+  _tyre(c, cx - u * 3.9, cy + u * 2.6, u * 1.4, u * 2.8);
+  _tyre(c, cx + u * 2.5, cy + u * 2.6, u * 1.4, u * 2.8);
+  final body = Paint()..color = v.body;
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: u * 6.4, height: u * 14), Radius.circular(u * 1.6)), body);
+  c.drawPath(_poly(cx, cy, u, [3.2, -2.0, 3.2, 1.0, 2.6, 1.0, 2.6, -2.0]), Paint()..color = v.accent);
+  final glass = Paint()..color = const Color(0xFF2A3A4C);
+  c.drawPath(_poly(cx, cy, u, [2.2, -3.6, 2.6, -1.6, 0, -1.6, 0, -3.9]), glass); // ön cam
+  c.drawPath(_poly(cx, cy, u, [2.4, 3.2, 2.1, 4.6, 0, 4.7, 0, 3.2]), glass); // arka cam
+  c.drawRect(Rect.fromLTRB(cx - u * 2.4, cy - u * 1.6, cx + u * 2.4, cy + u * 3.2), Paint()..color = Color.lerp(v.body, Colors.white, 0.12)!);
+  c.px(cx - u * 0.6, cy - u * 1.2, u * 1.2, u * 1.1, v.accent); // tavan kepçesi
+  c.px(cx - u * 3.3, cy + u * 6.2, u * 6.6, u * 1.1, v.accent); // spoiler
+  c.px(cx - u * 2.6, cy - u * 6.9, u * 1.2, u * 0.6, const Color(0xFFFFF4B0)); // farlar
+  c.px(cx + u * 1.4, cy - u * 6.9, u * 1.2, u * 0.6, const Color(0xFFFFF4B0));
+  _sponsorText(c, cx, cy - u * 5.0, u, 5.2, v.sponsor, _contrast(v.sponsorColor, v.body, v.accent));
+  _paintVehicleNumber(c, cx, cy + u * 1.0, u * 1.8, v);
+}
+
+/// Klasik 50-60'lar yarış arabası: puro gövde, açık tekerler, yuvarlak numara dairesi.
+void _paintTopClassic(Canvas c, double cx, double cy, double u, VehicleLook v) {
+  c.drawOval(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * 7.5, height: u * 15), Paint()..color = const Color(0x40000000));
+  _tyre(c, cx - u * 4.0, cy - u * 5.4, u * 1.6, u * 3.0);
+  _tyre(c, cx + u * 2.4, cy - u * 5.4, u * 1.6, u * 3.0);
+  _tyre(c, cx - u * 4.1, cy + u * 2.4, u * 1.8, u * 3.2);
+  _tyre(c, cx + u * 2.3, cy + u * 2.4, u * 1.8, u * 3.2);
+  c.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: u * 4.4, height: u * 15), Paint()..color = v.body);
+  c.drawOval(Rect.fromCenter(center: Offset(cx, cy - u * 7.0), width: u * 2.4, height: u * 1.0), Paint()..color = const Color(0xFF111114)); // ızgara
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * 1.0, cy - u * 0.6, u * 2.0, u * 2.6), Radius.circular(u * 0.8)), Paint()..color = const Color(0xFF2A1A12));
+  c.drawCircle(Offset(cx, cy + u * 0.4), u * 0.9, Paint()..color = v.helmet);
+  c.px(cx - u * 1.1, cy - u * 1.2, u * 2.2, u * 0.4, const Color(0xFFB8D4E8)); // ön cam
+  c.drawCircle(Offset(cx, cy - u * 3.6), u * 1.4, Paint()..color = v.accent);
+  _paintVehicleNumber(c, cx, cy - u * 3.6, u * 1.7, VehicleLook(body: v.body, accent: v.accent, number: v.number, numberColor: const Color(0xFF111114)));
+}
+
+/// Üstten motosiklet: ince gövde, kaporta, ön/arka teker, sürücünün sırtı ve kaskı.
 void _paintTopMoto(Canvas c, double cx, double cy, double u, VehicleLook v) {
-  const tyre = Color(0xFF151518);
-  c.px(cx - u * 0.7, cy - u * 7.5, u * 1.4, u * 3, tyre);
-  c.px(cx - u * 0.8, cy + u * 4, u * 1.6, u * 3.5, tyre);
-  c.px(cx - u * 1.6, cy - u * 5, u * 3.2, u * 9.5, v.body);
-  c.px(cx - u * 2.6, cy - u * 4.6, u * 5.2, u * 0.7, const Color(0xFF8A8F99)); // gidon
-  c.px(cx - u * 2, cy - u * 2.2, u * 4, u * 4.5, v.accent); // sürücünün sırtı
-  c.drawCircle(Offset(cx, cy - u * 3), u * 1.4, Paint()..color = v.helmet);
-  c.px(cx - u * 1.3, cy - u * 3.4, u * 2.6, u * 0.6, v.helmetStripe);
-  _paintVehicleNumber(c, cx, cy + u * 3.2, u * 2.2, v);
+  c.drawOval(Rect.fromCenter(center: Offset(cx + u * 0.4, cy + u * 0.5), width: u * 4, height: u * 15), Paint()..color = const Color(0x40000000));
+  _tyre(c, cx - u * 0.7, cy - u * 7.6, u * 1.4, u * 3);
+  _tyre(c, cx - u * 0.85, cy + u * 4, u * 1.7, u * 3.6);
+  c.drawPath(_poly(cx, cy, u, [0.4, -6.4, 1.6, -4.8, 1.9, -1.0, 1.4, 3.5, 0.6, 5.2]), Paint()..color = v.body);
+  c.drawPath(_poly(cx, cy, u, [1.2, -5.0, 1.7, -3.2, 0.9, -3.4, 0.5, -5.6]), Paint()..color = const Color(0xFF2A3A4C)); // ön cam
+  c.px(cx - u * 2.6, cy - u * 4.0, u * 5.2, u * 0.5, const Color(0xFF8A8F99)); // gidon
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * 1.8, cy - u * 2.4, u * 3.6, u * 4.6), Radius.circular(u * 1.2)), Paint()..color = v.accent); // sürücünün sırtı
+  c.drawCircle(Offset(cx, cy - u * 2.8), u * 1.3, Paint()..color = v.helmet);
+  c.px(cx - u * 1.2, cy - u * 3.2, u * 2.4, u * 0.5, v.helmetStripe);
+  _sponsorText(c, cx, cy + u * 0.2, u * 0.8, 3.2, v.sponsor, v.sponsorColor);
+  _paintVehicleNumber(c, cx, cy + u * 3.6, u * 1.8, v);
 }
 
 void _paintVehicleNumber(Canvas c, double cx, double cy, double size, VehicleLook v) {
