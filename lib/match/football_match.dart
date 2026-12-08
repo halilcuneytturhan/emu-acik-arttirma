@@ -250,7 +250,7 @@ class _Sim {
       p.moved = 0;
     }
     // Kamera her zaman yumuşakça topu izler.
-    cam += (ball + const Offset(0, -2) - cam) * min(1.0, dt * 2.6);
+    cam += (ball + const Offset(0, 4) - cam) * min(1.0, dt * 2.6);
     if (bannerT > 0) bannerT -= dt;
     if (intro > 0) {
       intro -= dt;
@@ -604,45 +604,45 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     return Scaffold(
       backgroundColor: const Color(0xFF07080A),
       body: Stack(children: [
-        Column(children: [
-          // ---- saha ----
-          Expanded(
-            child: Stack(children: [
-              Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color))),
-              SafeArea(
-                bottom: false,
-                child: Stack(children: [
-                  Align(alignment: Alignment.topCenter, child: _scoreboard()),
-                  Positioned(
-                    top: 4,
-                    left: 4,
-                    child: IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded, color: Colors.white),
-                      style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
-                    ),
-                  ),
-                  Positioned(top: 8, right: 10, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
-                  if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-                ]),
+        Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color))),
+        SafeArea(
+          child: Stack(children: [
+            Align(alignment: Alignment.topCenter, child: _scoreboard()),
+            Positioned(
+              top: 4,
+              left: 4,
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
               ),
-            ]),
-          ),
-          // ---- kontrol paneli ----
-          Container(
-            height: 150 + bottomInset,
-            padding: EdgeInsets.fromLTRB(14, 12, 14, 10 + bottomInset),
+            ),
+            Positioned(top: 8, right: 10, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
+            if (sim.banner != null && sim.bannerT > 0) _bannerView(),
+          ]),
+        ),
+        // ---- kontroller: sahanın üstünde, hafif kararan şeffaf şerit ----
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Container(
+            height: 128 + bottomInset,
+            padding: EdgeInsets.fromLTRB(12, 18, 12, 8 + bottomInset),
             decoration: const BoxDecoration(
-              color: Color(0xFF111015),
-              border: Border(top: BorderSide(color: Color(0xFF2A2931), width: 3)),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00000000), Color(0x99000000)],
+              ),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
               Expanded(
                 child: LayoutBuilder(builder: (context, box) {
-                  final center = Offset(min(70, box.maxWidth / 2), box.maxHeight / 2);
+                  final center = Offset(min(56, box.maxWidth / 2), box.maxHeight / 2);
                   void update(Offset local) => setState(() {
-                        final v = (local - center) / 44;
+                        final v = (local - center) / 38;
                         _joy = v.distance > 1 ? v / v.distance : v;
                       });
                   return GestureDetector(
@@ -659,7 +659,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 _HoldBtn(
                   label: 'KOŞ',
                   sprite: 'bolt',
-                  size: 72,
+                  size: 62,
                   ramp: rampGreen,
                   charge: sim.stamina,
                   barRamp: rampGreen,
@@ -670,7 +670,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 _HoldBtn(
                   label: mine ? 'PAS' : 'KAP',
                   sprite: mine ? 'swap' : 'shield',
-                  size: 72,
+                  size: 62,
                   ramp: mine ? rampBlue : rampRed,
                   onDown: () => _pass = true,
                   onUp: () {},
@@ -679,7 +679,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 _HoldBtn(
                   label: 'ŞUT',
                   sprite: 'ball',
-                  size: 88,
+                  size: 74,
                   ramp: rampGold,
                   barRamp: rampRed,
                   charge: _charge ?? 0,
@@ -692,7 +692,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               ]),
             ]),
           ),
-        ]),
+        ),
         if (sim.intro > 0) Positioned.fill(child: _introView()),
         if (sim.over) Positioned.fill(child: _endView()),
       ]),
@@ -1178,21 +1178,21 @@ class _JoyPainter extends CustomPainter {
     const u = 4.0;
     final raw = origin ?? Offset(70, size.height / 2);
     final o = Offset((raw.dx / u).roundToDouble() * u, (raw.dy / u).roundToDouble() * u);
-    _disc(canvas, o, 14, u, const Color(0x44000000));
-    _disc(canvas, o, 14, u, const Color(0xCC0B0A0E), ring: true);
-    _disc(canvas, o, 13, u, const Color(0x55FFE9A8), ring: true);
+    _disc(canvas, o, 12, u, const Color(0x44000000));
+    _disc(canvas, o, 12, u, const Color(0xCC0B0A0E), ring: true);
+    _disc(canvas, o, 11, u, const Color(0x55FFE9A8), ring: true);
     // Yön çentikleri
     final tick = Paint()..color = const Color(0x99FFE9A8);
     for (final d in const [Offset(0, -1), Offset(1, 0), Offset(0, 1), Offset(-1, 0)]) {
-      final c = o + d * 10 * u;
+      final c = o + d * 8.5 * u;
       canvas.drawRect(Rect.fromCenter(center: c, width: u * 2, height: u * 2), tick);
     }
-    var k = o + joy * 40;
+    var k = o + joy * 32;
     k = Offset((k.dx / u).roundToDouble() * u, (k.dy / u).roundToDouble() * u);
-    _disc(canvas, k + const Offset(0, u), 7, u, const Color(0x88000000));
-    _disc(canvas, k, 7, u, const Color(0xFF0B0A0E));
-    _disc(canvas, k, 6, u, rampGold[1]);
-    _disc(canvas, k - const Offset(u * .5, u * .5), 5, u, rampGold[3]);
+    _disc(canvas, k + const Offset(0, u), 6, u, const Color(0x88000000));
+    _disc(canvas, k, 6, u, const Color(0xFF0B0A0E));
+    _disc(canvas, k, 5, u, rampGold[1]);
+    _disc(canvas, k - const Offset(u * .5, u * .5), 4, u, rampGold[3]);
     _disc(canvas, k - const Offset(u * 1.5, u * 1.5), 2, u, rampGold[5]);
   }
 
