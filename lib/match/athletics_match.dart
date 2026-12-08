@@ -10,6 +10,7 @@ import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
 import 'match_audio.dart';
+import 'creatures.dart';
 import 'player_look.dart';
 import 'venue.dart';
 
@@ -24,10 +25,28 @@ Future<(int, int)?> showAthleticsMatch(
   required MatchTeam rival,
   String? tournament,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => AthleticsMatchScreen(me: me, rival: rival, tournament: tournament)),
+  MaterialPageRoute(builder: (_) => AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: RaceTheme.of(category))),
 );
 
-bool isAthleticsCategory(Category c) => c.id == 'athletics_stars';
+bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_animals', 'sky_rulers'}.contains(c.id);
+
+/// Yarışanlar: atletler, pistte hayvanlar ya da gökyüzünde kuşlar.
+enum RaceTheme {
+  humans,
+  animals,
+  sky;
+
+  static RaceTheme of(Category c) => switch (c.id) {
+    'fastest_animals' => animals,
+    'sky_rulers' => sky,
+    _ => humans,
+  };
+
+  bool get creatures => this != humans;
+}
+
+/// Hayvanlarda isim kısaltılmaz (parantez atılır).
+String _nm(String n, RaceTheme t) => t.creatures ? n.replaceAll(RegExp(r'\s*\(.*?\)'), '') : shortName(n);
 
 /// Yarış türü: en güçlü atletin branşına göre.
 enum RaceKind {
@@ -111,7 +130,7 @@ class _R {
 }
 
 class _ASim {
-  _ASim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
+  _ASim(MatchTeam a, MatchTeam b, {int seed = 7, bool sprintOnly = false}) : rng = Random(seed) {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
@@ -119,7 +138,7 @@ class _ASim {
     }
 
     final ta = top4(a), tb = top4(b);
-    kind = RaceKind.of(ta.first);
+    kind = sprintOnly ? RaceKind.sprint : RaceKind.of(ta.first);
     // Kulvarlar: sen 4. kulvarda (en iyi), diğerleri dönüşümlü
     const mineLanes = [3, 1, 5, 7], theirLanes = [4, 2, 6, 0];
     for (var i = 0; i < 4; i++) {
@@ -324,7 +343,8 @@ class _ASim {
 // ======================================================================= ekran
 
 class AthleticsMatchScreen extends StatefulWidget {
-  const AthleticsMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  const AthleticsMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.theme = RaceTheme.humans});
+  final RaceTheme theme;
   final MatchTeam me, rival;
   final String? tournament;
 
@@ -333,7 +353,7 @@ class AthleticsMatchScreen extends StatefulWidget {
 }
 
 class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with SingleTickerProviderStateMixin {
-  late final _ASim sim = _ASim(widget.me, widget.rival);
+  late final _ASim sim = _ASim(widget.me, widget.rival, sprintOnly: widget.theme.creatures);
   late final Ticker _loop = createTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
@@ -409,7 +429,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
       backgroundColor: const Color(0xFF101418),
       body: Stack(
         children: [
-          Positioned.fill(child: CustomPaint(painter: _TrackPainter(sim, widget.me.color, widget.rival.color))),
+          Positioned.fill(child: CustomPaint(painter: _TrackPainter(sim, widget.me.color, widget.rival.color, widget.theme))),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
           Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
           Positioned(
@@ -452,7 +472,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  GameOrb(label: 'SOL', sprite: 'bolt', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : 'SOL', sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
                   const Spacer(),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 60),
@@ -466,7 +486,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                     ),
                   ),
                   const Spacer(),
-                  GameOrb(label: 'SAĞ', sprite: 'bolt', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : 'SAĞ', sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
                 ],
               ),
             ),
@@ -498,7 +518,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(shortName(m.name).toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
+              Text(_nm(m.name, widget.theme).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
               const SizedBox(height: 3),
               Container(
                 width: 90,
@@ -556,7 +576,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
             Container(width: 3, height: 9, color: col),
             const SizedBox(width: 3),
             Text(
-              shortName(r.name),
+              _nm(r.name, widget.theme),
               style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: r.human ? const Color(0xFFFFE15A) : Colors.white),
             ),
           ],
@@ -573,11 +593,11 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('ATLETİZM', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI' }, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        const Text('Takımların en güçlü 4 atleti piste çıkıyor', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(widget.theme.creatures ? 'Takımların en hızlı 4 hayvanı yarışıyor' : 'Takımların en güçlü 4 atleti piste çıkıyor', style: const TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
           'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? 'Engele gelince ZIPLA' : 'Son düzlükte ATAK ile hızlan (güç harcar)'}',
@@ -616,7 +636,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        shortName(st[i].name),
+                        _nm(st[i].name, widget.theme),
                         style: TextStyle(fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
                       ),
                     ),
@@ -640,9 +660,10 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
 // ======================================================================= pist
 
 class _TrackPainter extends CustomPainter {
-  _TrackPainter(this.sim, this.c0, this.c1);
+  _TrackPainter(this.sim, this.c0, this.c1, this.theme);
   final _ASim sim;
   final Color c0, c1;
+  final RaceTheme theme;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -653,12 +674,16 @@ class _TrackPainter extends CustomPainter {
       c0: c0,
       c1: c1,
       time: sim.time,
-      surface: const Color(0xFFB5482F),
+      surface: theme == RaceTheme.sky ? const Color(0xFF6EB6E8) : const Color(0xFFB5482F),
       excite: excite,
       crowd: CrowdStyle.track,
       stand: const Color(0xFF1A1F26),
     );
     Offset w(Offset p) => field.topLeft + p * s;
+    if (theme == RaceTheme.sky) {
+      _skyCourse(canvas, field, s, w);
+      return;
+    }
     // Pist (tartan) ve iç saha
     final outerR = _r0 + _lanes * _lw;
     RRect oval(double r) => RRect.fromRectAndRadius(
@@ -736,7 +761,76 @@ class _TrackPainter extends CustomPainter {
       ..sort((a, b) => _lanePos(a.lane, -sim.race + a.d).$1.dy.compareTo(_lanePos(b.lane, -sim.race + b.d).$1.dy));
     for (final r in order) {
       final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
-      _runner(canvas, r, w(p), dir, s);
+      if (theme.creatures) {
+        _creature(canvas, r, w(p), dir, s);
+      } else {
+        _runner(canvas, r, w(p), dir, s);
+      }
+    }
+  }
+
+  void _creature(Canvas canvas, _R x, Offset at, Offset dir, double s, {bool sky = false}) {
+    final look = CreatureLook.of(x.name);
+    final kit = x.team == 0 ? c0 : c1;
+    final u = s * 0.24 / look.size.clamp(0.7, 1.6);
+    if (x.human) {
+      canvas.drawCircle(at, s * 0.9, Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 2);
+    }
+    // takım rengi halka (forma yerine)
+    canvas.drawCircle(at, s * 0.62, Paint()..color = kit.withValues(alpha: 0.55)..style = PaintingStyle.stroke..strokeWidth = 2.5);
+    paintCreature(canvas, at, dir, u, look, x.stride * 3.2 + x.lane, shadow: !sky);
+    if (x.boost > 0) {
+      final back = at - dir * s * 1.2;
+      canvas.drawLine(back, back - dir * s * 0.8, Paint()..color = const Color(0xAAFFB13A)..strokeWidth = 2);
+    }
+  }
+
+  /// Gökyüzü parkuru: bulutlar arasında halka kapılarla işaretli 8 hava kulvarı.
+  void _skyCourse(Canvas canvas, Rect field, double s, Offset Function(Offset) w) {
+    canvas.save();
+    canvas.clipRect(field);
+    canvas.drawRect(field, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4F9EDB), Color(0xFFA8D8F2)]).createShader(field));
+    // aşağıda kayan bulutlar ve yeryüzü lekeleri
+    final rr = Random(3);
+    for (var i = 0; i < 14; i++) {
+      final x = rr.nextDouble() * 40, y0 = rr.nextDouble() * 60, sz = 1.5 + rr.nextDouble() * 3;
+      final y = (y0 + sim.time * (0.6 + sz * 0.15)) % 64 - 2;
+      final p = w(Offset(x, y));
+      final cl = Paint()..color = const Color(0x66FFFFFF);
+      canvas.drawCircle(p, sz * s, cl);
+      canvas.drawCircle(p + Offset(sz * s * 0.9, sz * s * 0.2), sz * s * 0.75, cl);
+      canvas.drawCircle(p - Offset(sz * s * 0.9, -sz * s * 0.3), sz * s * 0.65, cl);
+    }
+    canvas.restore();
+    final outerR = _r0 + _lanes * _lw;
+    RRect oval(double r) => RRect.fromRectAndRadius(
+      Rect.fromCenter(center: w(const Offset(_cx, _cy)), width: 2 * r * s, height: (2 * r + _ls) * s),
+      Radius.circular(r * s),
+    );
+    // hava kulvarları: yarı saydam bant, kesikli çizgiler
+    final band = Path()
+      ..addRRect(oval(outerR))
+      ..addRRect(oval(_r0))
+      ..fillType = PathFillType.evenOdd;
+    canvas.drawPath(band, Paint()..color = const Color(0x33FFFFFF));
+    for (var l = 0; l <= _lanes; l++) {
+      final m = (Path()..addRRect(oval(_r0 + l * _lw))).computeMetrics().first;
+      for (var d = 0.0; d < m.length; d += s * 1.6) {
+        canvas.drawPath(m.extractPath(d, d + s * 0.8), Paint()..color = const Color(0x99FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 1.2);
+      }
+    }
+    // bitiş: altın kapı
+    final x0 = w(const Offset(_cx + _r0, _cy - _ls / 2)), x1 = w(Offset(_cx + outerR, _cy - _ls / 2));
+    canvas.drawLine(x0, x1, Paint()..color = const Color(0xFFFFD54A)..strokeWidth = s * 0.5);
+    canvas.drawCircle(x0, s * 0.6, Paint()..color = const Color(0xFFFF8A1E));
+    canvas.drawCircle(x1, s * 0.6, Paint()..color = const Color(0xFFFF8A1E));
+    _text(canvas, 'EMU', w(const Offset(_cx, _cy)), s * 4, const Color(0x44FFFFFF));
+    final order = [...sim.runners];
+    for (final r in order) {
+      final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
+      // yerdeki gölge (aşağıda)
+      canvas.drawOval(Rect.fromCenter(center: w(p) + Offset(s * 1.5, s * 2.5), width: s * 1.2, height: s * 0.6), Paint()..color = const Color(0x22000000));
+      _creature(canvas, r, w(p), dir, s * 1.2, sky: true);
     }
   }
 
