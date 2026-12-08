@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/theme.dart';
 import '../core/wallet.dart';
+import '../core/history.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
@@ -404,6 +405,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
   Future<void> _start() async {
     try {
       await _b.ensureSession();
+      await OnlineSession.pushCosmetics();
       final r = await _b.rpc('quick_match', {'p_nickname': widget.nickname, 'p_mode': widget.mystery ? 'mystery' : 'normal'});
       _accept(r);
       _poll = Timer.periodic(const Duration(seconds: 2), (_) => _tick());
@@ -440,6 +442,62 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
     await session.connect();
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
+  }
+
+  /// Oyuncu kartı: ad, rütbe (ünvan), seviye ve Pro.
+  Future<void> _showCard(int i, Map<String, dynamic> p) async {
+    final user = p['user'] as String?;
+    final name = Blocklist.display(user, p['nickname'] as String);
+    final me = user != null && user == _b.userId;
+    final color = EmuColors.players[i];
+    final cards = _b.rpc('room_cards', {'p_room': _room?['id']}).then((r) {
+      for (final c in (r['cards'] as List? ?? const [])) {
+        if ((c as Map)['user'] == user) return Map<String, dynamic>.from(c);
+      }
+      return <String, dynamic>{};
+    });
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: EmuColors.panel,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: FutureBuilder<Map<String, dynamic>>(
+            future: cards,
+            builder: (ctx, snap) {
+              final c = snap.data;
+              // Kendi kartın cihazdaki geçmişten anında hesaplanır.
+              final level = me ? PlayerRank.level() : (c?['rank'] as num?)?.toInt();
+              final pro = me ? Wallet.instance.pro : c?['pro'] == true;
+              return Column(mainAxisSize: MainAxisSize.min, children: [
+                CircleAvatar(
+                  radius: 34,
+                  backgroundColor: color,
+                  child: Text(name.characters.first.toUpperCase(),
+                      style: TextStyle(fontSize: 28, color: EmuColors.onColor(color), fontWeight: FontWeight.w900)),
+                ),
+                const SizedBox(height: 10),
+                Text('$name${me ? ' (sen)' : ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                if (pro) ...[
+                  const SizedBox(height: 4),
+                  const Text('EMU PRO', style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                ],
+                const SizedBox(height: 16),
+                if (level == null && snap.connectionState != ConnectionState.done)
+                  const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(color: EmuColors.gold, strokeWidth: 3))
+                else
+                  Row(children: [
+                    Expanded(child: _CardStat(label: 'Rütbe', value: PlayerRank.titles[PlayerRank.tierOfLevel(level ?? 0)])),
+                    const SizedBox(width: 10),
+                    Expanded(child: _CardStat(label: 'Seviye', value: '${level ?? 0}')),
+                  ]),
+              ]);
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -495,7 +553,9 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                         for (var i = 0; i < max; i++)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: CircleAvatar(
+                            child: GestureDetector(
+                              onTap: i < players.length ? () => _showCard(i, Map<String, dynamic>.from(players[i] as Map)) : null,
+                              child: CircleAvatar(
                               radius: 22,
                               backgroundColor: i < players.length ? EmuColors.players[i] : const Color(0x33FFFFFF),
                               child: i < players.length
@@ -504,6 +564,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                                           .characters.first.toUpperCase(),
                                       style: TextStyle(color: EmuColors.onColor(EmuColors.players[i]), fontWeight: FontWeight.w900))
                                   : const PixelIcon(Icons.person_outline_rounded, color: Color(0x88FFFFFF)),
+                            ),
                             ),
                           ),
                       ]),
@@ -538,4 +599,21 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
       ),
     );
   }
+}
+
+class _CardStat extends StatelessWidget {
+  const _CardStat({required this.label, required this.value});
+  final String label, value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
+        child: Column(children: [
+          Text(label.toUpperCase(),
+              style: const TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800, color: Color(0x99FFFFFF))),
+          const SizedBox(height: 4),
+          Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+        ]),
+      );
 }
