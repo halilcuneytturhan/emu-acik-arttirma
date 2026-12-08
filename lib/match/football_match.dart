@@ -1997,7 +1997,7 @@ class _PitchPainter extends CustomPainter {
     MatchAd next,
     double into,
   ) {
-    const flipStart = 3.2, flipDur = 0.35, stagger = 0.05;
+    const flipStart = 3.4, flipDur = 0.22, stagger = 0.025;
     canvas.save();
     canvas.translate(q.dx, q.dy);
     canvas.rotate(rot);
@@ -2012,11 +2012,16 @@ class _PitchPainter extends CustomPainter {
       final ad = showNext ? next : cur;
       final slat = Rect.fromLTWH(r.left + i * sw, r.top, sw + 0.6, h);
       canvas.save();
+      // Dilim dikey eksende döner: yalnızca kendi parçası daralıp açılır,
+      // komşu dilimlerin yazısı içine taşmaz.
       canvas.clipRect(slat);
-      // Dilim dikey eksende döner: genişlik daralıp açılır, kenarı kararır.
-      canvas.translate(slat.center.dx, 0);
-      canvas.scale(max(0.02, squash), 1);
-      canvas.translate(-slat.center.dx, 0);
+      if (squash < 0.999) {
+        canvas.drawRect(slat, Paint()..color = const Color(0xFF101114));
+        canvas.translate(slat.center.dx, 0);
+        canvas.scale(max(0.02, squash), 1);
+        canvas.translate(-slat.center.dx, 0);
+        canvas.clipRect(slat);
+      }
       _adFace(canvas, r, ad, scale);
       if (squash < 0.999) {
         canvas.drawRect(slat, Paint()..color = Color.fromRGBO(0, 0, 0, (1 - squash) * 0.6));
@@ -2044,7 +2049,7 @@ class _PitchPainter extends CustomPainter {
             fontFamily: AppFonts.family,
             fontSize: scale * 1.0,
             fontWeight: FontWeight.w900,
-            letterSpacing: 0.5,
+            letterSpacing: 0.2,
             color: ad.fg,
           ),
         ),
@@ -2052,10 +2057,11 @@ class _PitchPainter extends CustomPainter {
         maxLines: 1,
       )..layout(),
     );
-    final sx = min(1.0, (r.width - scale * 0.6) / tp.width);
+    // Sığmazsa harfleri sıkıştırmak yerine yazıyı orantılı küçült.
+    final f = min(1.0, (r.width - scale * 0.8) / tp.width);
     canvas.save();
     canvas.translate(r.center.dx, r.center.dy);
-    canvas.scale(sx, 1);
+    canvas.scale(f, f);
     tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
     canvas.restore();
   }
