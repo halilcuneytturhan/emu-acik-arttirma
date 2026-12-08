@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../core/models.dart';
 import '../game/lineup.dart';
+import '../widgets/sprites.dart';
 import 'player_look.dart';
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
@@ -645,17 +646,18 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               right: 14,
               bottom: 18,
               child: SizedBox(
-                width: 170,
-                height: 180,
+                width: 176,
+                height: 196,
                 child: Stack(children: [
                   Positioned(
                     right: 0,
                     top: 0,
                     child: _HoldBtn(
                       label: 'ŞUT',
-                      icon: Icons.sports_soccer_rounded,
-                      size: 86,
-                      color: _gold,
+                      sprite: 'ball',
+                      size: 92,
+                      ramp: rampGold,
+                      barRamp: rampRed,
                       charge: _charge,
                       onDown: () => setState(() => _charge = 0),
                       onUp: () => setState(() {
@@ -665,13 +667,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     ),
                   ),
                   Positioned(
-                    right: 82,
+                    right: 90,
                     bottom: 0,
                     child: _HoldBtn(
                       label: mine ? 'PAS' : 'KAP',
-                      icon: mine ? Icons.swap_calls_rounded : Icons.back_hand_rounded,
-                      size: 66,
-                      color: const Color(0xFF2E3A4A),
+                      sprite: mine ? 'swap' : 'shield',
+                      size: 70,
+                      ramp: mine ? rampBlue : rampViolet,
                       onDown: () => _pass = true,
                       onUp: () {},
                     ),
@@ -681,11 +683,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     bottom: 0,
                     child: _HoldBtn(
                       label: 'KOŞ',
-                      icon: Icons.directions_run_rounded,
-                      size: 62,
-                      color: const Color(0xFF3B2E4A),
+                      sprite: 'bolt',
+                      size: 66,
+                      ramp: rampGreen,
                       charge: sim.stamina,
-                      ring: const Color(0xFF7CE38B),
+                      barRamp: rampGreen,
                       onDown: () => setState(() => _sprint = true),
                       onUp: () => setState(() => _sprint = false),
                     ),
@@ -979,63 +981,142 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   }
 }
 
-/// Basılı tutulabilen yuvarlak düğme; [charge] varsa çevresinde dolum halkası.
-class _HoldBtn extends StatelessWidget {
+/// Emote paketiyle aynı piksel dilinde, basılı tutulabilen düğme:
+/// kademeli piksel köşeler, sol üstten ışık, alt gölge, içinde piksel ikon
+/// ve [charge] varsa altta bloklardan oluşan dolum çubuğu.
+class _HoldBtn extends StatefulWidget {
   const _HoldBtn({
     required this.label,
-    required this.icon,
+    required this.sprite,
     required this.size,
-    required this.color,
+    required this.ramp,
     required this.onDown,
     required this.onUp,
     this.charge,
-    this.ring = _goldLight,
+    this.barRamp = rampGold,
   });
   final String label;
-  final IconData icon;
+  final String sprite;
   final double size;
-  final Color color;
+  final List<Color> ramp;
   final double? charge;
-  final Color ring;
+  final List<Color> barRamp;
   final VoidCallback onDown, onUp;
 
   @override
+  State<_HoldBtn> createState() => _HoldBtnState();
+}
+
+class _HoldBtnState extends State<_HoldBtn> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down == v) return;
+    setState(() => _down = v);
+    v ? widget.onDown() : widget.onUp();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final fg = color.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
+    final s = widget.size;
+    final u = s / 16; // piksel birimi
+    final full = (widget.charge ?? 0) >= 0.999;
     return Listener(
-      onPointerDown: (_) => onDown(),
-      onPointerUp: (_) => onUp(),
-      onPointerCancel: (_) => onUp(),
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
       child: SizedBox(
-        width: size,
-        height: size,
-        child: Stack(alignment: Alignment.center, children: [
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                  center: const Alignment(-0.3, -0.4),
-                  colors: [Color.lerp(color, Colors.white, 0.25)!, color, Color.lerp(color, Colors.black, 0.35)!]),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.5),
-              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 12, offset: Offset(0, 5))],
+        width: s,
+        height: s + u,
+        child: Stack(children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _PixelBtnPainter(widget.ramp, _down, widget.charge, widget.barRamp, full),
             ),
           ),
-          if (charge != null)
-            SizedBox(
-              width: size - 6,
-              height: size - 6,
-              child: CircularProgressIndicator(value: charge, strokeWidth: 4, color: ring, backgroundColor: Colors.black26),
-            ),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: size * 0.3, color: fg),
-            Text(label, style: TextStyle(fontWeight: FontWeight.w900, fontSize: size * 0.17, color: fg)),
-          ]),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: (_down ? u : 0) + u * 2.2,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Sprite(widget.sprite, size: s * 0.42, cells: 16),
+              SizedBox(height: u * 0.4),
+              Text(widget.label,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: s * 0.15,
+                    letterSpacing: 1.5,
+                    color: widget.ramp[5],
+                    shadows: [Shadow(color: widget.ramp[0], offset: Offset(u * 0.5, u * 0.5))],
+                  )),
+            ]),
+          ),
         ]),
       ),
     );
   }
+}
+
+class _PixelBtnPainter extends CustomPainter {
+  _PixelBtnPainter(this.ramp, this.down, this.charge, this.barRamp, this.full);
+  final List<Color> ramp, barRamp;
+  final bool down, full;
+  final double? charge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 16;
+    final p = Paint();
+    void px(double x, double y, double w, double h, Color c) {
+      p.color = c;
+      canvas.drawRect(Rect.fromLTWH(x * u, y * u, w * u + 0.5, h * u + 0.5), p);
+    }
+
+    // Kademeli (piksel) köşeli kutu: her satırda içeri girinti.
+    void box(double oy, double inset, Color c) {
+      px(3 + inset, oy + inset, 10 - inset * 2, 1, c);
+      px(1 + inset, oy + 1 + inset, 14 - inset * 2, 1, c);
+      px(inset, oy + 3 + inset, 16 - inset * 2, 10 - inset * 2, c);
+      px(1 + inset, oy + 2 + inset, 14 - inset * 2, 1, c);
+      px(1 + inset, oy + 13 - inset, 14 - inset * 2, 1, c);
+      px(1 + inset, oy + 14 - inset, 14 - inset * 2, 1, c);
+      px(3 + inset, oy + 15 - inset, 10 - inset * 2, 1, c);
+    }
+
+    final oy = down ? 1.0 : 0.0;
+    if (!down) box(1, 0, const Color(0x99000000)); // yere düşen gölge
+    box(oy, 0, const Color(0xFF0B0A0E)); // dış hat
+    box(oy, 1, ramp[1]); // koyu kenar (sağ-alt)
+    // ışıklı üst-sol kenar
+    px(3, oy + 1, 10, 1, ramp[4]);
+    px(1, oy + 3, 1, 7, ramp[4]);
+    px(2, oy + 2, 1, 1, ramp[4]);
+    box(oy, 2, down ? ramp[2] : ramp[3]); // yüz
+    // yüzde iki tonlu bant (dither hissi)
+    for (var y = 9.0; y < 14; y++) {
+      for (var x = 3.0; x < 13; x++) {
+        if ((x + y) % 2 == 0) px(x, oy + y, 1, 1, down ? ramp[1] : ramp[2]);
+      }
+    }
+    px(4, oy + 3, 2, 1, ramp[5]); // parlama
+    px(3, oy + 4, 1, 1, ramp[5]);
+
+    // Dolum çubuğu: 8 blok
+    if (charge != null) {
+      final n = 8;
+      final filled = (charge! * n).floor();
+      px(3.5, oy + 13.2, 9, 1.6, const Color(0xFF0B0A0E));
+      for (var i = 0; i < n; i++) {
+        final on = i < filled;
+        final col = on ? (full ? barRamp[5] : barRamp[3 + (i * 2 ~/ n)]) : const Color(0xFF2A2931);
+        px(3.75 + i * 1.07, oy + 13.45, 0.85, 1.1, col);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PixelBtnPainter o) =>
+      o.down != down || o.charge != charge || o.full != full || o.ramp != ramp;
 }
 
 class _Radar extends StatelessWidget {
@@ -1078,25 +1159,45 @@ class _JoyPainter extends CustomPainter {
   _JoyPainter(this.origin, this.joy);
   final Offset? origin;
   final Offset joy;
+
+  /// Piksel daire: [r] birim yarıçaplı, [u] piksel boyu.
+  static void _disc(Canvas c, Offset o, int r, double u, Color col, {bool ring = false}) {
+    final p = Paint()..color = col;
+    for (var y = -r; y < r; y++) {
+      final yy = y + 0.5;
+      final w = sqrt(max(0, r * r - yy * yy));
+      final x0 = (-w).round(), x1 = w.round();
+      if (ring) {
+        final inner = sqrt(max(0, (r - 1.4) * (r - 1.4) - yy * yy)).round();
+        c.drawRect(Rect.fromLTWH(o.dx + x0 * u, o.dy + y * u, (-inner - x0) * u + .5, u + .5), p);
+        c.drawRect(Rect.fromLTWH(o.dx + inner * u, o.dy + y * u, (x1 - inner) * u + .5, u + .5), p);
+      } else {
+        c.drawRect(Rect.fromLTWH(o.dx + x0 * u, o.dy + y * u, (x1 - x0) * u + .5, u + .5), p);
+      }
+    }
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    final o = origin ?? Offset(80, size.height - 90);
-    canvas.drawCircle(o, 54, Paint()..color = const Color(0x2A000000));
-    canvas.drawCircle(
-        o,
-        54,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = const Color(0x66FFFFFF));
-    final k = o + joy * 50;
-    canvas.drawCircle(k + const Offset(0, 3), 24, Paint()..color = const Color(0x55000000));
-    canvas.drawCircle(
-        k,
-        24,
-        Paint()
-          ..shader = const RadialGradient(colors: [Color(0xFFFFFFFF), Color(0xFFB9BEC7)])
-              .createShader(Rect.fromCircle(center: k, radius: 24)));
+    const u = 4.0;
+    final raw = origin ?? Offset(80, size.height - 90);
+    final o = Offset((raw.dx / u).roundToDouble() * u, (raw.dy / u).roundToDouble() * u);
+    _disc(canvas, o, 14, u, const Color(0x44000000));
+    _disc(canvas, o, 14, u, const Color(0xCC0B0A0E), ring: true);
+    _disc(canvas, o, 13, u, const Color(0x55FFE9A8), ring: true);
+    // Yön çentikleri
+    final tick = Paint()..color = const Color(0x99FFE9A8);
+    for (final d in const [Offset(0, -1), Offset(1, 0), Offset(0, 1), Offset(-1, 0)]) {
+      final c = o + d * 10 * u;
+      canvas.drawRect(Rect.fromCenter(center: c, width: u * 2, height: u * 2), tick);
+    }
+    var k = o + joy * 44;
+    k = Offset((k.dx / u).roundToDouble() * u, (k.dy / u).roundToDouble() * u);
+    _disc(canvas, k + const Offset(0, u), 7, u, const Color(0x88000000));
+    _disc(canvas, k, 7, u, const Color(0xFF0B0A0E));
+    _disc(canvas, k, 6, u, rampGold[1]);
+    _disc(canvas, k - const Offset(u * .5, u * .5), 5, u, rampGold[3]);
+    _disc(canvas, k - const Offset(u * 1.5, u * 1.5), 2, u, rampGold[5]);
   }
 
   @override
