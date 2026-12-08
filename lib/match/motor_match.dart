@@ -713,34 +713,23 @@ class _CircuitPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const m = 13.0; // panolar + dört yanda eşit tribün
-    final avail = size.height - top - _reserve;
-    final s = min((size.width - 8) / (_fw + m * 2), avail / (_fh + m * 2));
-    final o = Offset((size.width - _fw * s) / 2, top + (avail - _fh * s) / 2);
-    Offset w(Offset p) => o + p * s;
-    final field = Rect.fromLTWH(o.dx, o.dy, _fw * s, _fh * s);
-    final gap = 2.2 * s;
-
-    paintSeatedStands(
+    // Stadyum futboldakinin birebir aynısı; pist (100x150) aynı orana sahip, tam oturur.
+    final (fr, _) = paintFootballStadium(
       canvas,
       size,
-      field.inflate(gap + s * 1.4),
-      s * 2.4,
       c0: c0,
       c1: c1,
       time: sim.time,
+      surface: const Color(0xFF2F6E3A),
       excite: sim.banner > 0 ? 0.8 : 0.0,
-      floor: const Color(0xFF111316),
-      seat: const Color(0xFF5A606B),
-      stepNear: const Color(0xFF2A2E35),
-      stepFar: const Color(0xFF14161A),
     );
-    // Çim (şeritli) + panolar
-    canvas.drawRect(field.inflate(gap + s * 1.2), Paint()..color = const Color(0xFF2F6E3A));
+    final s = min(fr.width / _fw, fr.height / _fh);
+    final o = Offset(fr.center.dx - _fw * s / 2, fr.center.dy - _fh * s / 2);
+    Offset w(Offset p) => o + p * s;
+    final field = Rect.fromLTWH(o.dx, o.dy, _fw * s, _fh * s);
     for (var y = 0.0; y < _fh; y += 10) {
       canvas.drawRect(Rect.fromLTWH(field.left, o.dy + y * s, field.width, 5 * s), Paint()..color = const Color(0xFF357A41));
     }
-    paintAdBoards(canvas, adRing(field, gap, perLong: 6, perShort: 3), s * 4.2, sim.time);
 
     // Pit binası ve pit yolu (start düzlüğünün solunda)
     final pit = Rect.fromPoints(w(const Offset(0.8, 50)), w(const Offset(5.0, 94)));

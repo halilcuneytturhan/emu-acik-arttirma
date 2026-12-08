@@ -761,33 +761,19 @@ class _CourtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Salon: saha + 1 m kenar + panolar, dışında basamaklı tribün
-    const margin = 5.7; // kenar + panolar + dört yanda eşit tribün
-    // Alt kısım tuşların arkasında kalır: saha onun üstüne yerleşir, tribün tüm ekranı doldurur.
-    // Futboldaki gibi: saha sabit, skorbordun altıyla tuşların üstü arasına sığar.
-    final avail = size.height - top - _reserve;
-    final s = min((size.width - 8) / (_w + margin * 2), avail / (_l + margin * 2));
-    final o = Offset((size.width - _w * s) / 2, top + (avail - _l * s) / 2);
-    Offset w2s(Offset p) => o + p * s;
-    final courtRect = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
-    final boardGap = 1.35 * s;
-    paintSeatedStands(
+    // Stadyum futboldakinin birebir aynısı; basketbol sahası onun içine sığar.
+    final (field, _) = paintFootballStadium(
       canvas,
       size,
-      courtRect.inflate(boardGap + s * 0.6),
-      s,
       c0: c0,
       c1: c1,
       time: sim.time,
+      surface: const Color(0xFF5A2C16),
       excite: sim.banner > 0 ? 1.0 : 0.0,
-      floor: const Color(0xFF120E16),
-      seat: const Color(0xFF6E1A26),
-      stepNear: const Color(0xFF2B2230),
-      stepFar: const Color(0xFF140F18),
     );
-    // Saha çevresi (koyu parke şerit)
-    canvas.drawRect(courtRect.inflate(boardGap + s * 0.55), Paint()..color = const Color(0xFF5A2C16));
-    paintAdBoards(canvas, adRing(courtRect, boardGap, perLong: 5, perShort: 2), s, sim.time);
+    final s = min(field.width / (_w + 1.2), field.height / (_l + 1.2));
+    final o = Offset(field.center.dx - _w * s / 2, field.center.dy - _l * s / 2);
+    Offset w2s(Offset p) => o + p * s;
     // Parke
     final court = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
     canvas.drawRect(court, Paint()..color = const Color(0xFFD39A5B));

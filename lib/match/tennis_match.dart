@@ -782,42 +782,20 @@ class _CourtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const mx = 6.0, my = 7.0; // kort dışı + panolar + dört yanda eşit tribün
-    // Alt kısım tuşların arkasında kalır: kort onun üstüne yerleşir, tribün tüm ekranı doldurur.
-    // Futboldaki gibi: saha sabit, skorbordun altıyla tuşların üstü arasına sığar.
-    final avail = size.height - top - _reserve;
-    final s = min((size.width - 8) / (_cw + mx * 2), avail / (_cl + my * 2));
-    final o = Offset((size.width - _cw * s) / 2, top + (avail - _cl * s) / 2);
-    Offset w(Offset p) => o + p * s;
-    final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
-    final run = Rect.fromLTRB(o.dx - 1.7 * s, o.dy - 2.7 * s, o.dx + (_cw + 1.7) * s, o.dy + (_cl + 2.7) * s);
-    paintSeatedStands(
+    // Stadyum futboldakinin birebir aynısı; kort (kaçış alanıyla) onun içine sığar.
+    final (field, _) = paintFootballStadium(
       canvas,
       size,
-      run.inflate(s * 0.55),
-      s,
       c0: c0,
       c1: c1,
       time: sim.time,
+      surface: const Color(0xFF3E8E5E),
       excite: sim.banner > 0 ? 0.8 : 0.0,
-      floor: const Color(0xFF0F1A14),
-      seat: const Color(0xFF1F6B40),
-      stepNear: const Color(0xFF26402F),
-      stepFar: const Color(0xFF122019),
     );
-    canvas.drawRect(run, Paint()..color = const Color(0xFF3E8E5E));
-    // Panolar kortu çevreler (dip çizgilerin arkasında ve yanlarda)
-    paintAdBoards(
-      canvas,
-      [
-        for (final y in [run.top, run.bottom])
-          for (var i = 0; i < 2; i++) (Offset(run.left + run.width * (i + 0.5) / 2, y), run.width / 2, 0.0),
-        for (final (x, r) in [(run.left, -pi / 2), (run.right, pi / 2)])
-          for (var i = 0; i < 4; i++) (Offset(x, run.top + run.height * (i + 0.5) / 4), run.height / 4, r),
-      ],
-      s,
-      sim.time,
-    );
+    final s = min(field.width / (_cw + 3.4), field.height / (_cl + 5.4));
+    final o = Offset(field.center.dx - _cw * s / 2, field.center.dy - _cl * s / 2);
+    Offset w(Offset p) => o + p * s;
+    final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
 
     // Sert kort: dış yeşil, iç mavi
     canvas.drawRect(courtRect, Paint()..color = const Color(0xFF2F6FB3));

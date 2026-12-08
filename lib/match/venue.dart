@@ -221,3 +221,87 @@ void _adFace(Canvas canvas, Rect r, MatchAd ad, double unit) {
   tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
   canvas.restore();
 }
+
+/// Futbol maçının stadyumuyla birebir aynı yerleşim: aynı ekran payları
+/// (üstte 175, altta 180), aynı saha dikdörtgeni (40x60 m oranı), aynı
+/// noktalı tribün, aynı koyu pano bandı ve dönen panolar. Diğer sporlar
+/// kendi sahalarını bu dikdörtgenin içine yerleştirir.
+const _fbW = 40.0, _fbH = 60.0;
+
+/// Futboldaki saha dikdörtgeni (ekran pikseli) ve metre başına piksel.
+(Rect, double) footballFrame(Size size) {
+  const topPad = 175.0, bottomPad = 180.0;
+  final scale = min(size.width / (_fbW + 5.6), (size.height - topPad - bottomPad) / (_fbH + 5.6));
+  final o = Offset((size.width - _fbW * scale) / 2, topPad + (size.height - topPad - bottomPad - _fbH * scale) / 2);
+  return (o & Size(_fbW * scale, _fbH * scale), scale);
+}
+
+List<(Offset, int)>? _fbCrowd;
+List<(Offset, int)> _fbCrowdDots() => _fbCrowd ??= () {
+  final r = Random(7);
+  final out = <(Offset, int)>[];
+  for (var i = 0; i < 1400; i++) {
+    final depth = 3.4 + r.nextDouble() * 9;
+    final p = switch (r.nextInt(4)) {
+      0 => Offset(-12 + r.nextDouble() * (_fbW + 24), -depth),
+      1 => Offset(-12 + r.nextDouble() * (_fbW + 24), _fbH + depth),
+      2 => Offset(-depth, r.nextDouble() * _fbH),
+      _ => Offset(_fbW + depth, r.nextDouble() * _fbH),
+    };
+    out.add((p, r.nextInt(10)));
+  }
+  return out;
+}();
+
+/// Futbol stadyumunu çizer; iç zemini [surface] renginde doldurur.
+/// Dönüş: saha dikdörtgeni ve ölçek (futbolla aynı).
+(Rect, double) paintFootballStadium(
+  Canvas canvas,
+  Size size, {
+  required Color c0,
+  required Color c1,
+  required double time,
+  required Color surface,
+  double excite = 0,
+}) {
+  final (field, scale) = footballFrame(size);
+  Offset at(Offset p) => field.topLeft + p * scale;
+  canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1014));
+  canvas.drawRect(
+    Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(_fbW + 14, _fbH + 16))),
+    Paint()..color = const Color(0xFF15181E),
+  );
+  final groups = List.generate(8, (_) => <Offset>[]);
+  var i = 0;
+  for (final (p, k) in _fbCrowdDots()) {
+    groups[(k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))) * 2 + (i++ & 1)].add(at(p));
+  }
+  final cols = [c0, c1, const Color(0xFFDADDE3), const Color(0xFF4A505C)];
+  for (var g = 0; g < 8; g++) {
+    final jump = excite > 0.05 ? max(0.0, sin(time * 9 + (g.isOdd ? pi : 0))) * excite * scale * 0.5 : 0.0;
+    canvas.drawPoints(
+      PointMode.points,
+      [for (final p in groups[g]) p - Offset(0, jump)],
+      Paint()
+        ..color = cols[g ~/ 2].withValues(alpha: 0.8)
+        ..strokeWidth = scale * 0.55
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+  final board = Rect.fromPoints(at(const Offset(-2.8, -2.8)), at(const Offset(_fbW + 2.8, _fbH + 2.8)));
+  canvas.drawRRect(RRect.fromRectAndRadius(board, Radius.circular(scale)), Paint()..color = const Color(0xFF1B1E24));
+  // Panolar (futboldaki gibi: üst/altta iki, yanlarda beşer)
+  final segs = <(Offset, double, double)>[];
+  for (final y in [-2.1, _fbH + 2.1]) {
+    for (var k = 0; k < 2; k++) {
+      segs.add((at(Offset(_fbW * (k + 0.5) / 2, y)), _fbW / 2 * scale, 0));
+    }
+  }
+  for (var k = 0; k < 5; k++) {
+    segs.add((at(Offset(-2.1, _fbH * (k + 0.5) / 5)), _fbH / 5 * scale, -pi / 2));
+    segs.add((at(Offset(_fbW + 2.1, _fbH * (k + 0.5) / 5)), _fbH / 5 * scale, pi / 2));
+  }
+  paintAdBoards(canvas, segs, scale * 1.6, time);
+  canvas.drawRect(Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(_fbW + 1.4, _fbH + 1.4))), Paint()..color = surface);
+  return (field, scale);
+}
