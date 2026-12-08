@@ -21,6 +21,7 @@ import 'game_flow.dart';
 import 'auction_screen.dart';
 import '../arena/arena_duel.dart';
 import '../sports/sport_core.dart' show isSportsCategory;
+import '../match/basketball_match.dart';
 import '../match/club_match.dart';
 import '../match/club_rosters.dart';
 import '../match/football_match.dart';
@@ -273,8 +274,11 @@ class _ResultScreenState extends State<ResultScreen> {
     );
     final category = s.category;
     final clubs = isClubCategory(category);
+    final basket = isBasketballCategory(category);
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => clubs
         ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : basket
+        ? showBasketballMatch(c, category: category, me: me, rival: rival, tournament: title)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
     final playing = [
@@ -296,6 +300,8 @@ class _ResultScreenState extends State<ResultScreen> {
     if (arena) {
       if (clubs) {
         showClubMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (basket) {
+        showBasketballMatch(context, category: category, me: team(_view), rival: team(r));
       } else {
         showArenaDuel(context, category: category, me: team(_view), rival: team(r));
       }
