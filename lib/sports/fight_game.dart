@@ -41,7 +41,7 @@ class FightGame extends SportGame {
   /// Güç oranı: dövüşte kartlar arasındaki fark doğrudan hasara yansır.
   double get rel => ((me.power + 1) / (foe.power + 1)).clamp(0.3, 3.0);
   double get hitCd => 0.75 - 0.3 * me.k;
-  double get windup => 0.75 - 0.3 * foe.k;
+  double get windup => 0.8 - 0.28 * foe.k; // en hızlısı ~0.52 s
 
   @override
   (num, num) get score => ((myHp / myMax * 100).round(), (foeHp / foeMax * 100).round());

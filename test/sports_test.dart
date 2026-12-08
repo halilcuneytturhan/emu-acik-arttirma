@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:emu_acik_artirma/app/config.dart';
@@ -46,21 +47,47 @@ Category _sportsCat() => Category(
 SportAthlete _a(double p, [Color c = Colors.amber]) => SportAthlete(name: 'A$p', power: p, color: c);
 
 /// Oyunu sonuna kadar oynatır; [skilled] ise iyi oyuncu girdisiyle.
-int _play(SportKind k, double me, double foe, {required bool skilled, int seed = 1}) {
+/// [human]: gerçek parmak gibi. Yön ~180 ms tepki gecikmesiyle gelir;
+/// dokunuşlar (ritmi sezerek basılır) ±70 ms rastgele kayar, %15'i kaçar.
+int _play(SportKind k, double me, double foe, {required bool skilled, bool human = false, int seed = 1}) {
   final g = makeSportGame(k, _a(me), _a(foe, Colors.blue), seed: seed);
-  var t = 0.0;
+  final r = Random(seed + 99);
+  final dirs = <double>[];
+  final taps = <int, Set<String>>{};
+  var frame = 0, left = true;
+  var t = 0.0, nextTap = 0.0;
   while (!g.done && t < 120) {
-    g.step(1 / 60, skilled ? g.debugBestInput() : SportInput.none);
+    var input = skilled ? g.debugBestInput() : SportInput.none;
+    if (human && k == SportKind.race) {
+      // Koşucu parmağı: SOL/SAĞ sırayla, ~150 ms ± 70 ms aralıkla.
+      nextTap -= 1 / 60;
+      input = SportInput.none;
+      if (nextTap <= 0) {
+        nextTap = 0.15 + (r.nextDouble() - 0.5) * 0.14;
+        if (r.nextDouble() > 0.15) input = SportInput(tap: {left ? 'l' : 'r'});
+        left = !left;
+      }
+    } else if (human) {
+      dirs.add(input.dir);
+      final dir = dirs.length > 11 ? dirs.removeAt(0) : 0.0;
+      if (input.tap.isNotEmpty && r.nextDouble() > 0.15) {
+        (taps[frame + r.nextInt(9) - 4] ??= {}).addAll(input.tap);
+      }
+      final tap = {...?taps.remove(frame), ...?taps.remove(frame - 1)};
+      input = SportInput(dir: dir, tap: tap, hold: input.hold);
+    }
+    g.step(1 / 60, input);
+    frame++;
     t += 1 / 60;
   }
   expect(g.done, isTrue, reason: '$k bitmedi');
   return g.winner!;
 }
 
-int _wins(SportKind k, double me, double foe, {required bool skilled, int n = 12}) {
+int _wins(SportKind k, double me, double foe, {required bool skilled, bool human = false, int n = 12}) {
   var w = 0;
   for (var s = 0; s < n; s++) {
-    if (_play(k, me, foe, skilled: skilled, seed: s) == 0) w++;
+    if (_play(k, me, foe, skilled: skilled, human: human, seed: s) == 0) w++;
   }
   return w;
 }
@@ -115,6 +142,12 @@ void main() {
       test('iyi oynayan eşit güçte çoğunlukla kazanır, boş duran kaybeder', () {
         expect(_wins(k, 6, 6, skilled: true), greaterThanOrEqualTo(8));
         expect(_wins(k, 6, 6, skilled: false), lessThanOrEqualTo(2));
+      });
+      test('gecikmeli (insan) oyuncu eşit güçte de şansını korur', () {
+        final w = _wins(k, 6, 6, skilled: true, human: true);
+        printOnFailure('$k insan: $w/12');
+        if (Platform.environment['SPORT_STATS'] != null) print('${k.name} insan $w/12');
+        expect(w, greaterThanOrEqualTo(5));
       });
       test('kartın gücü fark eder', () {
         final strong = _wins(k, 9, 6, skilled: true);

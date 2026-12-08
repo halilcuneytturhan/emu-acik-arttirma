@@ -15,7 +15,7 @@ RaceLook raceLookOf(String branch) {
 }
 
 /// Ritim yarışı (atletizm, yüzme, kürek, bisiklet, kayak…). SOL ve SAĞ'a
-/// sırayla, ritimle bas: her doğru adım hız verir. Aynı tuşa iki kez basarsan
+/// sırayla, ritimle bas: her doğru adım hız verir. Aynı tuşu art arda döversen
 /// tökezlersin, çok hızlı basmak da işe yaramaz; ritim çizgisi yeşilken bas.
 /// Kart gücü en yüksek hızı ve ivmeyi belirler.
 class RaceGame extends SportGame {
@@ -43,7 +43,7 @@ class RaceGame extends SportGame {
   double get beat => 0.15; // ideal adım aralığı
 
   /// Ritim: 0 iyi, 1 erken.
-  bool get inRhythm => sinceTap > beat * 0.75;
+  bool get inRhythm => sinceTap > beat * 0.6;
 
   @override
   (num, num) get score => (myX.clamp(0, length).round(), foeX.clamp(0, length).round());
@@ -55,10 +55,13 @@ class RaceGame extends SportGame {
     final key = input.tap.contains('l') ? 'l' : (input.tap.contains('r') ? 'r' : null);
     final top = maxV(me);
     if (key != null) {
-      if (key == lastKey) {
+      if (key == lastKey && sinceTap < 0.12) {
+        // Aynı tuşu art arda dövmek: tökezler.
         stumble = 0.35;
         myV *= 0.7;
         float('TÖKEZLEDİ', const Color(0xFFFF8A8A), Offset(0.3, 0.3));
+      } else if (key == lastKey) {
+        // Adım kaçtı (ör. bir dokunuş tutmadı): hız kazanılmaz, ceza yok.
       } else if (stumble <= 0) {
         final q = inRhythm ? (sinceTap < beat * 1.6 ? 1.0 : 0.6) : 0.25;
         myV = min(top, myV + top * 0.16 * q);
@@ -163,7 +166,7 @@ class _RacePainter extends CustomPainter {
     final bx = s.width * 0.1, by = s.height * 0.9, bw = s.width * 0.8, bh = u * 3;
     c.px(bx - u, by - u, bw + u * 2, bh + u * 2, Colors.black);
     final k = (g.sinceTap / (g.beat * 2)).clamp(0.0, 1.0);
-    c.px(bx + bw * 0.375, by, bw * 0.425, bh, const Color(0xFF2F7D4A));
+    c.px(bx + bw * 0.3, by, bw * 0.5, bh, const Color(0xFF2F7D4A));
     c.px(bx, by, bw * k, bh, g.inRhythm ? const Color(0xFF3BD16F) : const Color(0xFFE6B53A));
     // hız göstergesi
     c.px(bx, by - u * 4, bw * (g.myV / g.maxV(g.me)), u * 1.5, const Color(0xFFFFE15A));

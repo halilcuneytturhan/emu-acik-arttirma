@@ -50,14 +50,14 @@ class LiftGame extends SportGame {
       int? best;
       for (var i = 0; i < notes.length; i++) {
         if (judged.containsKey(i)) continue;
-        if ((notes[i] - clock).abs() < 0.2) {
+        if ((notes[i] - clock).abs() < 0.24) {
           best = i;
           break;
         }
       }
       if (best != null) {
         final d = (notes[best] - clock).abs();
-        final q = d < 0.07 + 0.03 * me.k ? 2 : (d < 0.16 ? 1 : 0);
+        final q = d < 0.09 + 0.03 * me.k ? 2 : (d < 0.2 ? 1 : 0);
         judged[best] = q;
         events.add(q == 2 ? 'perfect' : 'step');
         float(q == 2 ? 'TAM!' : (q == 1 ? 'İYİ' : 'GEÇ'), q == 2 ? const Color(0xFFFFE15A) : Colors.white, const Offset(0.5, 0.2));
@@ -65,7 +65,7 @@ class LiftGame extends SportGame {
       }
     }
     for (var i = 0; i < notes.length; i++) {
-      if (!judged.containsKey(i) && clock - notes[i] > 0.2) {
+      if (!judged.containsKey(i) && clock - notes[i] > 0.24) {
         judged[i] = 0;
         shake = 0.3;
         float('KAÇTI', const Color(0xFFFF8A8A), const Offset(0.5, 0.2));

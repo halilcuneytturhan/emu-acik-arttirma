@@ -50,7 +50,7 @@ class BasketballGame extends SportGame {
   double botShootAt = 0, botStealCd = 0, blockWindow = 0, stealCd = 0, possClock = 0;
 
   SportAthlete get _atk => attacking == 0 ? me : foe;
-  double get greenWidth => 0.08 + 0.12 * _atk.k;
+  double get greenWidth => 0.14 + 0.12 * _atk.k;
   double get greenCenter => 0.72;
   bool get inPaint => atkX > 0.84;
 

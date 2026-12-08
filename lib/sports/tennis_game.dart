@@ -38,7 +38,8 @@ class TennisGame extends SportGame {
   int rally = 0;
 
   double get hitY => 0.88;
-  double get perfect => 0.025 + 0.03 * me.k;
+  // İnsan tepki süresine göre: vuruş bölgesi ±~140 ms, tam vuruş ±~60-90 ms.
+  double get perfect => 0.06 + 0.04 * me.k;
   double get reach => 0.1 + 0.06 * me.k;
 
   void _serve(int server) {
@@ -94,7 +95,7 @@ class TennisGame extends SportGame {
         swingT = 0.25;
         final dy = (by - hitY).abs();
         final dx = (bx - meX).abs();
-        if (dy < 0.08 && dx < reach) {
+        if (dy < 0.16 && dx < reach) {
           final great = dy < perfect;
           final aim = input.dir < 0 ? 0.15 : (input.dir > 0 ? 0.85 : 0.5);
           final err = (great ? 0.03 + 0.12 * (1 - me.k) : 0.16) * (rng.nextDouble() - 0.5) * 2;
@@ -133,7 +134,7 @@ class TennisGame extends SportGame {
         events.add('hit');
         final aggr = 0.2 + 0.25 * foe.k;
         final target = rng.nextBool() ? 0.5 - aggr - rng.nextDouble() * 0.2 : 0.5 + aggr + rng.nextDouble() * 0.2;
-        _launch(fromRival: true, x: foeX, target: target, p: 0.6 + 0.45 * foe.k + rally * 0.02);
+        _launch(fromRival: true, x: foeX, target: target, p: 0.5 + 0.35 * foe.k + min(rally, 10) * 0.02);
       }
     }
   }
