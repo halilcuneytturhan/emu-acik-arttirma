@@ -558,43 +558,44 @@ class _DrawReel extends StatelessWidget {
     final bounce = stopped ? sin(((t - stop) / 0.25).clamp(0.0, 1.0) * pi) * 6 : 0.0;
     final cur = teams[stopped ? target : idx];
     final nxt = teams[(idx + 1) % n];
-    return Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        color: const Color(0xFF15141A),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: stopped ? (target == human ? const Color(0xFFE6B53A) : cur.color) : const Color(0x33FFFFFF),
-          width: stopped ? 2.2 : 1.2,
-        ),
-        boxShadow: stopped ? [BoxShadow(color: cur.color.withValues(alpha: 0.35), blurRadius: 18)] : null,
+    return CustomPaint(
+      painter: PixelFramePainter(
+        edge: stopped ? (target == human ? const Color(0xFFE6B53A) : cur.color) : const Color(0xFF3A3944),
+        glow: stopped,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: stopped
-          ? Transform.translate(
-              offset: Offset(0, -bounce),
-              child: _TeamFace(team: cur, you: target == human),
-            )
-          : Stack(
-              children: [
-                // Dikey kayan şerit (slot makinesi hissi)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: -frac * h,
-                  height: h,
-                  child: _TeamFace(team: cur, you: false, dim: true),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: (1 - frac) * h,
-                  height: h,
-                  child: _TeamFace(team: nxt, you: false, dim: true),
-                ),
-              ],
-            ),
+      child: SizedBox(
+        width: w,
+        height: h,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: ClipRect(
+            child: stopped
+                ? Transform.translate(
+                    offset: Offset(0, -bounce),
+                    child: _TeamFace(team: cur, you: target == human),
+                  )
+                : Stack(
+                    children: [
+                      // Dikey kayan şerit (slot makinesi hissi)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: -frac * h,
+                        height: h,
+                        child: _TeamFace(team: cur, you: false, dim: true),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: (1 - frac) * h,
+                        height: h,
+                        child: _TeamFace(team: nxt, you: false, dim: true),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -606,38 +607,155 @@ class _TeamFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: dim ? 0.75 : 1,
+    opacity: dim ? 0.7 : 1,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
       child: Column(
         children: [
-          SizedBox(width: 62, height: 62, child: CustomPaint(painter: _ShirtPainter(team))),
-          const SizedBox(height: 8),
-          Text(
-            team.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
+          SizedBox(
+            width: 84,
+            height: 72,
+            child: CustomPaint(painter: PixelShirtPainter(team.kit ?? Kit.plain(team.color))),
           ),
-          if (you)
-            const Text(
-              'SEN',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFE6B53A)),
+          const Spacer(),
+          CustomPaint(
+            painter: PixelFramePainter(
+              edge: you ? const Color(0xFFE6B53A) : team.color,
+              fill: const Color(0xFF0B0A0E),
+              u: 2.5,
             ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              child: Text(
+                you ? 'SEN' : trUpper(team.name),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.4,
+                  color: you ? const Color(0xFFFFE9A8) : Colors.white,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     ),
   );
 }
 
-class _ShirtPainter extends CustomPainter {
-  _ShirtPainter(this.team);
-  final MatchTeam team;
+/// Piksel çerçeve: basamaklı köşeler, kalın kenar, altta gölge.
+class PixelFramePainter extends CustomPainter {
+  PixelFramePainter({required this.edge, this.fill = const Color(0xFF15141A), this.glow = false, this.u = 4});
+  final Color edge, fill;
+  final bool glow;
+  final double u;
+
+  Path _stepped(Rect r, double s) => Path()
+    ..moveTo(r.left + 2 * s, r.top)
+    ..lineTo(r.right - 2 * s, r.top)
+    ..lineTo(r.right - 2 * s, r.top + s)
+    ..lineTo(r.right - s, r.top + s)
+    ..lineTo(r.right - s, r.top + 2 * s)
+    ..lineTo(r.right, r.top + 2 * s)
+    ..lineTo(r.right, r.bottom - 2 * s)
+    ..lineTo(r.right - s, r.bottom - 2 * s)
+    ..lineTo(r.right - s, r.bottom - s)
+    ..lineTo(r.right - 2 * s, r.bottom - s)
+    ..lineTo(r.right - 2 * s, r.bottom)
+    ..lineTo(r.left + 2 * s, r.bottom)
+    ..lineTo(r.left + 2 * s, r.bottom - s)
+    ..lineTo(r.left + s, r.bottom - s)
+    ..lineTo(r.left + s, r.bottom - 2 * s)
+    ..lineTo(r.left, r.bottom - 2 * s)
+    ..lineTo(r.left, r.top + 2 * s)
+    ..lineTo(r.left + s, r.top + 2 * s)
+    ..lineTo(r.left + s, r.top + s)
+    ..lineTo(r.left + 2 * s, r.top + s)
+    ..close();
+
   @override
-  void paint(Canvas canvas, Size size) =>
-      (team.kit ?? Kit.plain(team.color)).paintShirt(canvas, Offset.zero & size, numberText: '10');
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    if (glow) canvas.drawPath(_stepped(r.inflate(u), u), Paint()..color = edge.withValues(alpha: 0.28));
+    canvas.drawPath(_stepped(r.translate(0, u), u), Paint()..color = const Color(0xFF050507));
+    canvas.drawPath(_stepped(r, u), Paint()..color = edge);
+    canvas.drawPath(_stepped(r.deflate(u), u), Paint()..color = fill);
+    canvas.drawRect(
+      Rect.fromLTWH(r.left + 2 * u, r.top, r.width - 4 * u, u * 0.5),
+      Paint()..color = Colors.white.withValues(alpha: 0.35),
+    );
+  }
+
   @override
-  bool shouldRepaint(_ShirtPainter o) => o.team != team;
+  bool shouldRepaint(PixelFramePainter o) => o.edge != edge || o.glow != glow || o.fill != fill;
+}
+
+/// Emote paketi tarzında piksel forma: koyu dış hat, desen, yaka, kol uçları.
+class PixelShirtPainter extends CustomPainter {
+  PixelShirtPainter(this.kit);
+  final Kit kit;
+
+  static const _shape = [
+    '...##..##...',
+    '.####..####.',
+    '############',
+    '############',
+    '##.######.##',
+    '...######...',
+    '...######...',
+    '...######...',
+    '...######...',
+    '...######...',
+  ];
+
+  bool _sec(int x, int y) => switch (kit.pattern) {
+    KitPattern.plain => false,
+    KitPattern.stripes || KitPattern.pinstripe => x.isEven,
+    KitPattern.hoops => y.isOdd,
+    KitPattern.halves => x >= 6,
+    KitPattern.sash => (x - y).abs() <= 1,
+    KitPattern.checker => (x + y).isOdd,
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cols = 14, rows = 12; // 1 hücre dış hat payı
+    final u = min(size.width / cols, size.height / rows).floorToDouble();
+    final ox = ((size.width - cols * u) / 2).roundToDouble(), oy = ((size.height - rows * u) / 2).roundToDouble();
+    Rect cell(int x, int y) => Rect.fromLTWH(ox + (x + 1) * u, oy + (y + 1) * u, u, u);
+    bool on(int x, int y) => y >= 0 && y < _shape.length && x >= 0 && x < 12 && _shape[y][x] == '#';
+    final outline = Paint()..color = const Color(0xFF0B0A0E);
+    for (var y = 0; y < _shape.length; y++) {
+      for (var x = 0; x < 12; x++) {
+        if (!on(x, y)) continue;
+        for (var dx = -1; dx <= 1; dx++) {
+          for (var dy = -1; dy <= 1; dy++) {
+            canvas.drawRect(cell(x + dx, y + dy), outline);
+          }
+        }
+      }
+    }
+    final light = Color.lerp(kit.primary, Colors.white, 0.3)!;
+    final dark = Color.lerp(kit.primary, Colors.black, 0.3)!;
+    for (var y = 0; y < _shape.length; y++) {
+      for (var x = 0; x < 12; x++) {
+        if (!on(x, y)) continue;
+        var c = _sec(x, y) ? kit.secondary : kit.primary;
+        if ((y == 4 && (x <= 1 || x >= 10)) || (y <= 1 && (x == 4 || x == 7))) c = kit.secondary;
+        if (c == kit.primary) {
+          if (!on(x - 1, y) || !on(x, y - 1)) c = light;
+          if (!on(x + 1, y) || !on(x, y + 1)) c = dark;
+        }
+        canvas.drawRect(cell(x, y), Paint()..color = c);
+      }
+    }
+    canvas.drawRect(cell(7, 3), Paint()..color = kit.number); // göğüste piksel arma
+  }
+
+  @override
+  bool shouldRepaint(PixelShirtPainter o) => o.kit != kit;
 }
 
 /// Emote paketine uygun piksel "VS": koyu dış hat, altın dolgu, açık üst ışık.
