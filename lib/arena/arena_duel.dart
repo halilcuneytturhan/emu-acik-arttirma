@@ -14,6 +14,8 @@ import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelV
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 import 'pixel_fighter.dart';
+import '../sports/sport_core.dart';
+import '../sports/sport_view.dart';
 
 /// Futbol dışı kategoriler için ortak, elle oynanan arena düellosu.
 ///
@@ -344,12 +346,38 @@ enum ArenaPhase { intro, pick, reveal, fight, roundEnd, over }
 class ArenaSim {
   ArenaSim(Category c, MatchTeam me, MatchTeam rival, {int? seed})
     : rng = Random(seed),
-      teams = [_squad(c, me), _squad(c, rival)] {
+      teams = [_squad(c, me), _squad(c, rival)],
+      sports = isSportsCategory(c) {
     rounds = min(5, min(teams[0].length, teams[1].length));
   }
 
   final Random rng;
   final List<List<_Fighter>> teams;
+
+  /// Spor kategorisi: round dövüşle değil, branşın mini oyunuyla oynanır.
+  final bool sports;
+
+  /// Bu roundun mini oyunu, branş adı ve ev sahibi (null: iki kart aynı oyunda).
+  SportKind? sportKind;
+  String sportBranch = '';
+  int? sportHome;
+
+  /// Mini oyundaki güç: kartın genel gücü × uyum; rakibin branşında %15 eksik.
+  SportAthlete athlete(int side, {required String name, required Color color}) {
+    final f = cur(side);
+    final away = sportHome != null && sportHome != side;
+    return SportAthlete(
+      name: name,
+      power: (f.power * f.synergy * (away ? 0.85 : 1)).clamp(0.0, 10.0),
+      color: color,
+      branch: branchOf(f.item),
+    );
+  }
+
+  /// Mini oyun bitti: kazananı rounda işle.
+  void finishSport(int winner) {
+    if (phase == ArenaPhase.fight) _endRound(winner);
+  }
   late final int rounds;
 
   /// Kadrodaki kartlar, dizilişteki bağlarına göre uyum puanıyla.
@@ -429,6 +457,12 @@ class ArenaSim {
     active[1] = pick;
     used[0].add(i);
     used[1].add(pick);
+    if (sports) {
+      final (k, b, h) = roundSport(round, teams[0][i].item, teams[1][pick].item);
+      sportKind = k;
+      sportBranch = b;
+      sportHome = h;
+    }
     for (final f in [cur(0), cur(1)]) {
       f.hp = f.maxHp;
       f.atkCd = 0.4;
@@ -530,6 +564,7 @@ class ArenaSim {
       case ArenaPhase.fight:
         break;
     }
+    if (sports) return; // round mini oyunda oynanır (bkz. finishSport)
     roundClock += dt;
     final me = cur(0), foe = cur(1);
     if (roundClock >= roundLength) {
@@ -670,6 +705,40 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     setState(() {});
   }
 
+  SportGame? _game;
+  int _gameRound = -1;
+
+  /// Spor kategorisinde roundun mini oyunu (her round yeni oyun).
+  Widget _sportGame() {
+    if (_gameRound != sim.round || _game == null) {
+      _gameRound = sim.round;
+      _game = makeSportGame(
+        sim.sportKind ?? SportKind.race,
+        sim.athlete(0, name: sim.cur(0).item.name, color: widget.me.color),
+        sim.athlete(1, name: sim.cur(1).item.name, color: widget.rival.color),
+        branch: sim.sportBranch,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: SportGameView(
+        key: ValueKey('sport${sim.round}'),
+        game: _game!,
+        audio: _audio,
+        title: sim.sportBranch,
+        onDone: (w) => setState(() => sim.finishSport(w)),
+      ),
+    );
+  }
+
+  /// Açılışta hangi branşta oynanacağı.
+  String get _sportLine {
+    final home = sim.sportHome;
+    final b = trUpper(sim.sportBranch);
+    if (home == null) return b;
+    return home == 0 ? '$b · SENİN SAHAN' : '$b · RAKİBİN SAHASI';
+  }
+
   void _restart() => setState(() {
     sim = ArenaSim(widget.category, widget.me, widget.rival);
   });
@@ -688,13 +757,17 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               child: Column(
                 children: [
                   _scoreboard(),
-                  Expanded(child: _stage()),
-                  _needleBar(),
-                  const SizedBox(height: 10),
-                  _bench(),
-                  const SizedBox(height: 10),
-                  _controls(),
-                  SizedBox(height: 10 + bottomInset * 0),
+                  if (sim.sports && sim.phase == ArenaPhase.fight)
+                    Expanded(child: _sportGame())
+                  else ...[
+                    Expanded(child: _stage()),
+                    if (!sim.sports) _needleBar(),
+                    const SizedBox(height: 10),
+                    _bench(),
+                    const SizedBox(height: 10),
+                    if (!sim.sports) _controls(),
+                    SizedBox(height: 10 + bottomInset * 0),
+                  ],
                 ],
               ),
             ),
@@ -874,6 +947,22 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                 child: Transform.scale(
                   scale: Curves.elasticOut.transform(((1.5 - sim.phaseT) / 0.6).clamp(0.0, 1.0)),
                   child: const PixelVs(size: 76),
+                ),
+              ),
+            ),
+          if (sim.phase == ArenaPhase.reveal && sim.sports)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: groundY + 6,
+              child: Text(
+                _sportLine,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: theme.accent,
+                  shadows: const [Shadow(color: Colors.black, offset: Offset(2, 2))],
                 ),
               ),
             ),

@@ -1,0 +1,192 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../app/fonts.dart';
+import 'sport_core.dart';
+
+/// Motor sporları: üstten görünüşlü 3 şeritli pist. SOL / SAĞ ile şerit
+/// değiştirerek yavaş araçlardan ve yağ lekelerinden kaç; NİTRO dolunca bas.
+/// Çarparsan hızın düşer. Bitişe ilk varan roundu alır.
+/// Kart gücü: en yüksek hız, ivme, nitronun dolma hızı.
+class MotorGame extends SportGame {
+  MotorGame(super.me, super.foe, {super.seed}) {
+    for (var d = 80.0; d < length + 100; d += 38 + rng.nextDouble() * 30) {
+      obstacles.add((d, rng.nextInt(3), rng.nextDouble() < 0.25));
+    }
+  }
+
+  @override
+  SportKind get kind => SportKind.motor;
+  @override
+  String get hint => 'SOL / SAĞ ile şerit değiştir, araçlara çarpma. NİTRO dolunca bas!';
+  @override
+  double get duration => 30;
+  @override
+  List<SportButtonSpec> get buttons => const [
+    SportButtonSpec('l', '◀', '', Color(0xFF3A3F4B)),
+    SportButtonSpec('nitro', 'NİTRO', 'flame', Color(0xFFE6B53A)),
+    SportButtonSpec('r', '▶', '', Color(0xFF3A3F4B)),
+  ];
+
+  static const length = 1400.0;
+
+  /// (mesafe, şerit, yağ mı)
+  final obstacles = <(double, int, bool)>[];
+  final hitSet = <int>{};
+  int lane = 1;
+  double laneX = 1; // yumuşak geçiş
+  double myD = 0, foeD = 0, myV = 0, foeV = 0, nitro = 0, boost = 0, spin = 0, foeCrash = 0;
+
+  double top(SportAthlete a) => 62 + 34 * a.k;
+
+  @override
+  (num, num) get score => (myD.clamp(0, length) ~/ 10, foeD.clamp(0, length) ~/ 10);
+
+  @override
+  double fill(String id) => id == 'nitro' ? nitro : 1;
+
+  @override
+  void update(double dt, SportInput input) {
+    if (input.tap.contains('l')) lane = max(0, lane - 1);
+    if (input.tap.contains('r')) lane = min(2, lane + 1);
+    laneX += (lane - laneX) * min(1, dt * 12);
+    nitro = min(1, nitro + dt * (0.08 + 0.08 * me.k));
+    if (input.tap.contains('nitro') && nitro >= 1) {
+      nitro = 0;
+      boost = 1.6;
+      say('NİTRO!', t: 0.7);
+      events.add('smash');
+    }
+    boost = max(0, boost - dt);
+    spin = max(0, spin - dt);
+    final target = top(me) * (boost > 0 ? 1.28 : 1) * (spin > 0 ? 0.45 : 1);
+    myV += (target - myV) * dt * (0.8 + 0.6 * me.k);
+    myD += myV * dt;
+    // çarpışma
+    for (var i = 0; i < obstacles.length; i++) {
+      final (d, l, oil) = obstacles[i];
+      if (hitSet.contains(i)) continue;
+      if ((d - myD).abs() < 6 && (laneX - l).abs() < 0.5) {
+        hitSet.add(i);
+        myV *= oil ? 0.6 : 0.4;
+        spin = oil ? 0.6 : 0.9;
+        float(oil ? 'KAYDI!' : 'ÇARPTI!', const Color(0xFFFF8A8A), const Offset(0.5, 0.6), big: true);
+        events.add('crash');
+      }
+    }
+    // rakip: zayıf sürücü daha sık hata yapar
+    foeCrash = max(0, foeCrash - dt);
+    if (foeCrash <= 0 && rng.nextDouble() < dt * (0.5 - 0.35 * foe.k)) foeCrash = 0.8;
+    final ft = top(foe) * 0.97 * (foeCrash > 0 ? 0.5 : 1);
+    foeV += (ft - foeV) * dt * (0.8 + 0.6 * foe.k);
+    foeD += foeV * dt;
+    if (myD >= length || foeD >= length) {
+      events.add(myD >= foeD ? 'score' : 'concede');
+      finish(myD >= foeD ? 0 : 1);
+    } else if (clock >= duration) {
+      finish(myD >= foeD ? 0 : 1);
+    }
+  }
+
+  @override
+  SportInput debugBestInput() {
+    // Önümüzdeki ilk engel bizim şeritteyse boş şeride geç.
+    final tap = <String>{};
+    if (nitro >= 1) tap.add('nitro');
+    for (var i = 0; i < obstacles.length; i++) {
+      final (d, l, _) = obstacles[i];
+      if (d < myD || d > myD + 45 || hitSet.contains(i)) continue;
+      if (l == lane) {
+        final blocked = {
+          for (final (d2, l2, _) in obstacles)
+            if ((d2 - d).abs() < 14) l2,
+        };
+        final free = [for (final c in [lane - 1, lane + 1]) if (c >= 0 && c <= 2 && !blocked.contains(c)) c];
+        if (free.isNotEmpty) tap.add(free.first < lane ? 'l' : 'r');
+      }
+      break;
+    }
+    return SportInput(tap: tap);
+  }
+
+  @override
+  CustomPainter painter(double time) => _TrackPainter(this, time);
+}
+
+class _TrackPainter extends CustomPainter {
+  _TrackPainter(this.g, this.time);
+  final MotorGame g;
+  final double time;
+
+  void _car(Canvas c, double cx, double cy, double u, Color col, {bool slow = false}) {
+    c.px(cx - u * 3, cy - u * 5, u * 6, u * 10, col);
+    c.px(cx - u * 2, cy - u * 3, u * 4, u * 3, const Color(0xFF9FD3FF));
+    c.px(cx - u * 4, cy - u * 4, u, u * 2.5, Colors.black);
+    c.px(cx + u * 3, cy - u * 4, u, u * 2.5, Colors.black);
+    c.px(cx - u * 4, cy + u * 2, u, u * 2.5, Colors.black);
+    c.px(cx + u * 3, cy + u * 2, u, u * 2.5, Colors.black);
+    if (!slow) c.px(cx - u * 0.5, cy - u * 5, u, u * 10, Colors.white70);
+  }
+
+  @override
+  void paint(Canvas c, Size s) {
+    final u = (s.width / 90).floorToDouble().clamp(2.0, 8.0);
+    c.px(0, 0, s.width, s.height, const Color(0xFF3B6E3B));
+    final l = s.width * 0.18, r = s.width * 0.82, lw = (r - l) / 3;
+    c.px(l, 0, r - l, s.height, const Color(0xFF45474D));
+    // kerb
+    final scroll = (g.myD * 4) % (u * 8);
+    for (var y = -u * 8 + scroll; y < s.height; y += u * 8) {
+      c.px(l - u * 2, y, u * 2, u * 4, const Color(0xFFD7262E));
+      c.px(l - u * 2, y + u * 4, u * 2, u * 4, Colors.white);
+      c.px(r, y, u * 2, u * 4, const Color(0xFFD7262E));
+      c.px(r, y + u * 4, u * 2, u * 4, Colors.white);
+      c.px(l + lw - u * 0.3, y, u * 0.6, u * 4, Colors.white60);
+      c.px(l + lw * 2 - u * 0.3, y, u * 0.6, u * 4, Colors.white60);
+    }
+    final myY = s.height * 0.78;
+    double Y(double d) => myY - (d - g.myD) * 4;
+    double X(double lane) => l + lw * (lane + 0.5);
+    // bitiş çizgisi
+    final fy = Y(MotorGame.length);
+    if (fy > -u * 4 && fy < s.height) {
+      for (var i = 0; i < (r - l) / u; i++) {
+        c.px(l + i * u, fy, u, u, i.isEven ? Colors.white : Colors.black);
+        c.px(l + i * u, fy + u, u, u, i.isOdd ? Colors.white : Colors.black);
+      }
+    }
+    for (var i = 0; i < g.obstacles.length; i++) {
+      final (d, lane, oil) = g.obstacles[i];
+      final y = Y(d);
+      if (y < -u * 10 || y > s.height + u * 10) continue;
+      if (oil) {
+        c.drawOval(Rect.fromCenter(center: Offset(X(lane.toDouble()), y), width: u * 8, height: u * 5), Paint()..color = const Color(0xFF15151A));
+      } else {
+        _car(c, X(lane.toDouble()), y, u, const Color(0xFF8A8F99), slow: true);
+      }
+    }
+    // rakip: benden ilerideyse yukarıda
+    final ry = Y(g.foeD);
+    if (ry > -u * 10 && ry < s.height + u * 10) _car(c, X(g.lane == 2 ? 0 : 2) , ry, u, g.foe.color);
+    final wob = g.spin > 0 ? sin(time * 40) * u * 2 : 0.0;
+    _car(c, X(g.laneX) + wob, myY, u, g.me.color);
+    if (g.boost > 0) {
+      c.px(X(g.laneX) - u * 1.5, myY + u * 5, u * 3, u * (2 + (sin(time * 50) + 1) * 1.5), const Color(0xFFFFB13A));
+    }
+    // ilerleme çubuğu
+    final bx = s.width - u * 4, bh = s.height * 0.8, by = s.height * 0.1;
+    c.px(bx, by, u * 2, bh, Colors.black54);
+    c.px(bx - u, by + bh * (1 - g.myD / MotorGame.length).clamp(0.0, 1.0), u * 4, u * 2, g.me.color);
+    c.px(bx - u, by + bh * (1 - g.foeD / MotorGame.length).clamp(0.0, 1.0), u * 4, u * 2, g.foe.color);
+    // hız
+    final tp = TextPainter(
+      text: TextSpan(text: '${(g.myV * 3.2).round()} km/s', style: TextStyle(fontFamily: AppFonts.family, fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(c, Offset(u * 2, s.height - tp.height - u * 2));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => true;
+}
