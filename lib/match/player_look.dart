@@ -47,13 +47,20 @@ class PlayerLook {
     // Bilinmeyen oyuncu: isimden türeyen ama her seferinde aynı görünüm.
     final h = key.hashCode.abs();
     const hairs = [Hair.short, Hair.buzz, Hair.slick, Hair.curly, Hair.short];
+    final skin = _skins[key];
     return PlayerLook(
-      2 + h % 2,
+      skin ?? 2 + h % 2,
       hairs[h % hairs.length],
       (h >> 3).isEven ? 'black' : 'brown',
       Beard.values[(h >> 5) % 3],
     );
   }
+
+  static final _skins = <String, int>{};
+
+  /// Tablodaki görünümü olmayan oyuncu için yalnızca ten rengini bildirir
+  /// (1 açık … 6 koyu). Saç ve sakal isimden türer.
+  static void registerSkin(String name, int skin) => _skins[_norm(name)] = skin;
 
   static String _norm(String s) {
     const map = {

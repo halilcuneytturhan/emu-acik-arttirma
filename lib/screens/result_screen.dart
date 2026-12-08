@@ -20,6 +20,8 @@ import '../online/online_session.dart';
 import 'game_flow.dart';
 import 'auction_screen.dart';
 import '../arena/arena_duel.dart';
+import '../match/club_match.dart';
+import '../match/club_rosters.dart';
 import '../match/football_match.dart';
 import '../match/kit.dart';
 import '../match/kit_screen.dart';
@@ -265,8 +267,10 @@ class _ResultScreenState extends State<ResultScreen> {
       kit: i == _view && !arena ? KitStore.instance.active : null,
     );
     final category = s.category;
-    Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) =>
-        showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
+    final clubs = isClubCategory(category);
+    Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => clubs
+        ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
     final playing = [
       for (var i = 0; i < seats.length; i++)
@@ -280,12 +284,16 @@ class _ResultScreenState extends State<ResultScreen> {
         teams: [for (final i in list) team(i)],
         human: list.indexOf(_view),
         play: arena ? duel : null,
-        tiebreak: arena ? 'Uzatma' : 'Penaltılar',
+        tiebreak: arena && !clubs ? 'Uzatma' : 'Penaltılar',
       );
       return;
     }
     if (arena) {
-      showArenaDuel(context, category: category, me: team(_view), rival: team(r));
+      if (clubs) {
+        showClubMatch(context, category: category, me: team(_view), rival: team(r));
+      } else {
+        showArenaDuel(context, category: category, me: team(_view), rival: team(r));
+      }
     } else {
       showFootballMatch(context, me: team(_view), rival: team(r));
     }
