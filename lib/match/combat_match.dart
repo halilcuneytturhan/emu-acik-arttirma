@@ -114,6 +114,7 @@ class _CSim {
   bool _done = false, ko = false;
   int? koWinner;
   final events = <String>[];
+  Offset? refPos;
   final sparks = <(Offset, double, bool)>[]; // yer, kalan süre, ağır mı
 
   bool get over => _done;
@@ -753,9 +754,11 @@ class _RingPainter extends CustomPainter {
     final mid = Offset.lerp(sim.me.pos, sim.foe.pos, 0.5)!;
     final axis = sim.foe.pos - sim.me.pos;
     final n = axis.distance > 0 ? Offset(-axis.dy, axis.dx) / axis.distance : const Offset(1, 0);
-    var ref = mid + n * 1.6;
-    if (ref.dx < 0.4 || ref.dx > _ring - 0.4) ref = mid - n * 1.6;
-    ref = Offset(ref.dx.clamp(0.4, _ring - 0.4), ref.dy.clamp(0.4, _ring - 0.4));
+    // Hakem kenarda durur: dövüşçülerin yanında, ortada değil, iplere yakın.
+    var ref = mid + n * 2.6;
+    if (ref.dx < 0.5 || ref.dx > _ring - 0.5 || ref.dy < 0.5 || ref.dy > _ring - 0.5) ref = mid - n * 2.6;
+    ref = Offset(ref.dx.clamp(0.5, _ring - 0.5), ref.dy.clamp(0.6, _ring - 0.5));
+    ref = sim.refPos = Offset.lerp(sim.refPos ?? ref, ref, 0.06)!; // yavaşça yürür
     final draw = <(double, VoidCallback)>[
       (ref.dy, () => _referee(canvas, w(ref), s)),
       for (final x in sim.f) (x.pos.dy, () => _fighter(canvas, x, w(x.pos), w(sim.f[1 - x.side].pos), s)),
@@ -923,7 +926,7 @@ class _RingPainter extends CustomPainter {
   }
 
   void _referee(Canvas c, Offset at, double s) {
-    final r = s * 0.42;
+    final r = s * 0.55; // dövüşçülerle aynı boy
     c.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2, height: r * 0.8), Paint()..color = const Color(0x55000000));
     final limb = Paint()
       ..color = const Color(0xFF15151A)
@@ -944,7 +947,7 @@ class _RingPainter extends CustomPainter {
   }
 
   void _fighter(Canvas canvas, _F x, Offset at, Offset target, double s) {
-    final r = s * 0.62;
+    final r = s * 0.55;
     final kit = x.side == 0 ? c0 : c1;
     final face = faceFor(x.item?.name ?? 'dovus${x.side}');
     final skin = face.look.skinColor;
