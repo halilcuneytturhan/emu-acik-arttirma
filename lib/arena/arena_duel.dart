@@ -1624,13 +1624,20 @@ class _PixelButtonState extends State<_PixelButton> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Sprite(widget.icon, size: widget.height * 0.4, cells: 16, shadow: false),
-                      Text(
-                        widget.label,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.2,
-                          shadows: [Shadow(color: Colors.black54, offset: Offset(1, 1))],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.label,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.2,
+                              shadows: [Shadow(color: Colors.black54, offset: Offset(1, 1))],
+                            ),
+                          ),
                         ),
                       ),
                     ],

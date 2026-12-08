@@ -28,6 +28,7 @@ import '../widgets/common.dart';
 import '../widgets/sprites.dart';
 import '../widgets/white_flag.dart';
 import '../widgets/name_sheet.dart';
+import '../dev/dev_shortcuts.dart';
 import 'categories_screen.dart';
 import 'game_flow.dart';
 
@@ -63,7 +64,10 @@ class _SetupScreenState extends State<SetupScreen> {
       ..refresh()
       ..addListener(_rebuild);
     InviteLinks.pendingCode.addListener(_onInvite);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onInvite());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _onInvite();
+      maybeOpenDevArena(context, widget.catalog); // yalnız yerel deneme derlemesi
+    });
   }
 
   /// Davet bağlantısıyla açıldı: "Odaya katıl" kodu dolu gelir. Takma ad
