@@ -18,10 +18,44 @@ const kitPatternNames = {
 };
 
 const kitColors = [
-  Color(0xFFE6B53A), Color(0xFFFFE15A), Color(0xFFF08A24), Color(0xFFD7262E), Color(0xFF8E1B2B),
-  Color(0xFFE85AA0), Color(0xFF7B3FD0), Color(0xFF1F4FD1), Color(0xFF3FA9F5), Color(0xFF13A86B),
-  Color(0xFF0B5E36), Color(0xFFF4F4F6), Color(0xFF9EA3AD), Color(0xFF2A2C33), Color(0xFF0C0C0F),
+  Color(0xFFE6B53A),
+  Color(0xFFFFE15A),
+  Color(0xFFF08A24),
+  Color(0xFFD7262E),
+  Color(0xFF8E1B2B),
+  Color(0xFFE85AA0),
+  Color(0xFF7B3FD0),
+  Color(0xFF1F4FD1),
+  Color(0xFF3FA9F5),
+  Color(0xFF13A86B),
+  Color(0xFF0B5E36),
+  Color(0xFFF4F4F6),
+  Color(0xFF9EA3AD),
+  Color(0xFF2A2C33),
+  Color(0xFF0C0C0F),
 ];
+
+/// İki renk sahada/formada birbirinden ayırt edilemeyecek kadar yakın mı.
+bool kitColorsClash(Color a, Color b) {
+  final dr = (a.r - b.r) * 255, dg = (a.g - b.g) * 255, db = (a.b - b.b) * 255;
+  // İnsan gözü yeşile daha duyarlı: ağırlıklı uzaklık.
+  return (dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) < 55 * 55;
+}
+
+/// [avoid] renklerinin hiçbirine benzemeyen, okunaklı bir renk seçer.
+Color contrastingKitColor(List<Color> avoid) {
+  const options = [
+    Color(0xFFD7262E),
+    Color(0xFF1F4FD1),
+    Color(0xFFF4F4F6),
+    Color(0xFF0C0C0F),
+    Color(0xFF13A86B),
+    Color(0xFFF08A24),
+    Color(0xFF7B3FD0),
+    Color(0xFFE6B53A),
+  ];
+  return options.firstWhere((o) => avoid.every((a) => !kitColorsClash(o, a)), orElse: () => options.first);
+}
 
 class Kit {
   const Kit({required this.primary, required this.secondary, required this.pattern, required this.number});
@@ -29,21 +63,21 @@ class Kit {
   final KitPattern pattern;
 
   Kit copyWith({Color? primary, Color? secondary, KitPattern? pattern, Color? number}) => Kit(
-        primary: primary ?? this.primary,
-        secondary: secondary ?? this.secondary,
-        pattern: pattern ?? this.pattern,
-        number: number ?? this.number,
-      );
+    primary: primary ?? this.primary,
+    secondary: secondary ?? this.secondary,
+    pattern: pattern ?? this.pattern,
+    number: number ?? this.number,
+  );
 
   /// Takım renginden düz forma (varsayılan, herkes).
   factory Kit.plain(Color c) => Kit(
-      primary: c,
-      secondary: Color.lerp(c, Colors.black, 0.35)!,
-      pattern: KitPattern.plain,
-      number: c.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white);
+    primary: c,
+    secondary: Color.lerp(c, Colors.black, 0.35)!,
+    pattern: KitPattern.plain,
+    number: c.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white,
+  );
 
-  String encode() =>
-      '${primary.toARGB32()},${secondary.toARGB32()},${pattern.index},${number.toARGB32()}';
+  String encode() => '${primary.toARGB32()},${secondary.toARGB32()},${pattern.index},${number.toARGB32()}';
 
   static Kit? decode(String? s) {
     if (s == null) return null;
@@ -52,10 +86,11 @@ class Kit {
     final v = p.map(int.tryParse).toList();
     if (v.contains(null)) return null;
     return Kit(
-        primary: Color(v[0]!),
-        secondary: Color(v[1]!),
-        pattern: KitPattern.values[v[2]!.clamp(0, KitPattern.values.length - 1)],
-        number: Color(v[3]!));
+      primary: Color(v[0]!),
+      secondary: Color(v[1]!),
+      pattern: KitPattern.values[v[2]!.clamp(0, KitPattern.values.length - 1)],
+      number: Color(v[3]!),
+    );
   }
 
   /// Formanın gövdesini [r] içine boyar (desen dahil).
@@ -67,8 +102,18 @@ class Kit {
     Offset q(double x, double y) => Offset(b.left + w * x, b.top + h * y);
     final path = Path()..moveTo(q(.36, .02).dx, q(.36, .02).dy);
     for (final pt in [
-      q(.5, .1), q(.64, .02), q(.86, .1), q(1, .34), q(.84, .44), q(.8, .36), q(.8, 1), q(.2, 1), q(.2, .36),
-      q(.16, .44), q(0, .34), q(.14, .1),
+      q(.5, .1),
+      q(.64, .02),
+      q(.86, .1),
+      q(1, .34),
+      q(.84, .44),
+      q(.8, .36),
+      q(.8, 1),
+      q(.2, 1),
+      q(.2, .36),
+      q(.16, .44),
+      q(0, .34),
+      q(.14, .1),
     ]) {
       path.lineTo(pt.dx, pt.dy);
     }
@@ -80,47 +125,58 @@ class Kit {
       ..color = secondary
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * .035;
-    canvas.drawPath(Path()..moveTo(q(.36, .02).dx, q(.36, .02).dy)..lineTo(q(.5, .1).dx, q(.5, .1).dy)..lineTo(q(.64, .02).dx, q(.64, .02).dy), trim);
+    canvas.drawPath(
+      Path()
+        ..moveTo(q(.36, .02).dx, q(.36, .02).dy)
+        ..lineTo(q(.5, .1).dx, q(.5, .1).dy)
+        ..lineTo(q(.64, .02).dx, q(.64, .02).dy),
+      trim,
+    );
     canvas.drawLine(q(1, .34), q(.84, .44), trim);
     canvas.drawLine(q(0, .34), q(.16, .44), trim);
-    canvas.drawPath(path, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w * .012
-      ..color = const Color(0xFF0B0A0E));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * .012
+        ..color = const Color(0xFF0B0A0E),
+    );
     if (numberText != null) {
       // Göğüste kalın numara: kontrast kenar çizgisi + ince gölge, her desende okunur.
       final light = number.computeLuminance() > 0.5;
       final edge = light ? const Color(0xFF15110A) : Colors.white;
       final fs = h * .3;
       TextPainter tp(Paint? stroke, Color? fill) => TextPainter(
-            text: TextSpan(
-              text: numberText,
-              style: TextStyle(
-                fontFamily: AppFonts.family,
-                fontSize: fs,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -fs * 0.04,
-                height: 1,
-                foreground: stroke,
-                color: fill,
-              ),
-            ),
-            textDirection: TextDirection.ltr,
-          )..layout();
+        text: TextSpan(
+          text: numberText,
+          style: TextStyle(
+            fontFamily: AppFonts.family,
+            fontSize: fs,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -fs * 0.04,
+            height: 1,
+            foreground: stroke,
+            color: fill,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
       final outline = tp(
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = fs * 0.14
-            ..strokeJoin = StrokeJoin.round
-            ..color = edge,
-          null);
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fs * 0.14
+          ..strokeJoin = StrokeJoin.round
+          ..color = edge,
+        null,
+      );
       final shadow = tp(
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = fs * 0.14
-            ..strokeJoin = StrokeJoin.round
-            ..color = const Color(0x66000000),
-          null);
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fs * 0.14
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0x66000000),
+        null,
+      );
       final fill = tp(null, number);
       final at = q(.5, .6) - Offset(fill.width / 2, fill.height / 2);
       shadow.paint(canvas, at + Offset(fs * .04, fs * .05));
@@ -163,16 +219,18 @@ class Kit {
       case KitPattern.checker:
         for (var y = 0; y < 4; y++) {
           for (var x = 0; x < 4; x++) {
-            if ((x + y).isOdd) canvas.drawRect(Rect.fromLTWH(rect.left + w * x / 4, rect.top + h * y / 4, w / 4, h / 4), p);
+            if ((x + y).isOdd)
+              canvas.drawRect(Rect.fromLTWH(rect.left + w * x / 4, rect.top + h * y / 4, w / 4, h / 4), p);
           }
         }
     }
     // Hafif hacim: soldan ışık, sağda gölge
     canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const LinearGradient(colors: [Color(0x33FFFFFF), Color(0x00000000), Color(0x55000000)])
-              .createShader(rect));
+      rect,
+      Paint()
+        ..shader = const LinearGradient(colors: [Color(0x33FFFFFF), Color(0x00000000), Color(0x55000000)])
+            .createShader(rect),
+    );
     canvas.restore();
   }
 }

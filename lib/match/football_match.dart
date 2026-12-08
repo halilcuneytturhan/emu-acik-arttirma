@@ -23,8 +23,7 @@ import 'player_look.dart';
 /// Oyuncuların gücü seçimlerinden gelir: hız (hücum + form), şut (hücum +
 /// kalite), top kapma (savunma), kalecide kurtarış (savunma + kalite).
 class MatchTeam {
-  const MatchTeam(
-      {required this.name, required this.color, required this.items, required this.formation, this.kit});
+  const MatchTeam({required this.name, required this.color, required this.items, required this.formation, this.kit});
 
   /// Kişiye özel forma (Pro); yoksa takım renginde düz forma.
   final Kit? kit;
@@ -36,8 +35,19 @@ class MatchTeam {
   final Formation formation;
 }
 
-Future<void> showFootballMatch(BuildContext context, {required MatchTeam me, required MatchTeam rival}) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FootballMatchScreen(me: me, rival: rival)));
+Future<void> showFootballMatch(BuildContext context, {required MatchTeam me, required MatchTeam rival}) {
+  // İki takım sahada karışmasın: rakibin rengi seninkine benziyorsa değiştir.
+  final mine = [me.kit?.primary ?? me.color, if (me.kit != null) me.kit!.secondary];
+  final rc = rival.kit?.primary ?? rival.color;
+  final r = mine.any((c) => kitColorsClash(c, rc))
+      ? MatchTeam(name: rival.name, color: contrastingKitColor(mine), items: rival.items, formation: rival.formation)
+      : rival;
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => FootballMatchScreen(me: me, rival: r),
+    ),
+  );
+}
 
 // ---- saha ölçüleri ----
 const double kW = 40, kH = 60, kGoal = 10, kBar = 2.4;
@@ -81,9 +91,9 @@ const matchAds = <MatchAd>[
 
 class _P {
   _P({required this.team, required this.slot, required this.item, required this.home, required this.gk})
-      : number = _numbers[slot],
-        pix = faceFor(item?.name),
-        skin = PlayerLook.of(item?.name).skinColor;
+    : number = _numbers[slot],
+      pix = faceFor(item?.name),
+      skin = PlayerLook.of(item?.name).skinColor;
   final int team; // 0 = sen (alt), 1 = rakip (üst)
   final int slot;
   final Item? item;
@@ -250,8 +260,13 @@ class _Sim {
     final lofted = dist > 17;
     passTo = best;
     passT = 1.6;
-    kick(p, best.pos + best.face * dist * 0.06, (lofted ? 21 : 23) + p.dribble * 0.6 + dist * 0.15,
-        spread: max(0.01, 0.08 - p.dribble * 0.006), lift: lofted ? 6 + dist * 0.12 : 0);
+    kick(
+      p,
+      best.pos + best.face * dist * 0.06,
+      (lofted ? 21 : 23) + p.dribble * 0.6 + dist * 0.15,
+      spread: max(0.01, 0.08 - p.dribble * 0.006),
+      lift: lofted ? 6 + dist * 0.12 : 0,
+    );
   }
 
   void shoot(_P p, {double aimX = 0, double power = 0.6}) {
@@ -259,8 +274,13 @@ class _Sim {
     final target = Offset(g.dx + aimX * kGoal * 0.42 + (rng.nextDouble() * 2 - 1) * 1.2, g.dy);
     shots[p.team]++;
     passTo = null;
-    kick(p, target, 24 + power * 20 + p.shot * 1.1,
-        spread: max(0.02, 0.05 + power * 0.1 - p.shot * 0.008), lift: power > 0.75 ? (power - 0.6) * 16 : 1.5);
+    kick(
+      p,
+      target,
+      24 + power * 20 + p.shot * 1.1,
+      spread: max(0.02, 0.05 + power * 0.1 - p.shot * 0.008),
+      lift: power > 0.75 ? (power - 0.6) * 16 : 1.5,
+    );
   }
 
   bool tryTackle(_P d) {
@@ -293,7 +313,14 @@ class _Sim {
     _go(p, d / dist, min(dist, p.speed * factor * dt));
   }
 
-  void step(double dt, Offset joy, {required bool passTap, required double? shotPower, required bool sprint}) {
+  void step(
+    double dt,
+    Offset joy, {
+    required bool passTap,
+    required double? shotPower,
+    required bool sprint,
+    bool tackleTap = false,
+  }) {
     for (final p in players) {
       p.moved = 0;
     }
@@ -338,13 +365,8 @@ class _Sim {
     } else if (c == passTo && owner == null) {
       moveTo(c, ball + ballV * 0.18, dt, 1.0); // joystick boştaysa pası kendisi karşılar
     }
-    if (passTap) {
-      if (owner == c) {
-        pass(c, hint: joy);
-      } else {
-        tryTackle(c);
-      }
-    }
+    if (passTap && owner == c) pass(c, hint: joy);
+    if (tackleTap && owner != null && owner!.team != 0) tryTackle(c);
     if (shotPower != null && owner == c) {
       if (setPiece == 'throw') {
         pass(c, hint: joy); // taç elle atılır: şut yok
@@ -574,8 +596,11 @@ class _Sim {
       final d = o.pos - spot;
       if (d.distance < 4) o.pos = spot + (d.distance < 0.01 ? dir : d / d.distance) * 4;
     }
-    _flash(switch (kind) { 'throw' => 'TAÇ', 'corner' => 'KORNER', _ => 'AUT ATIŞI' },
-        team == 0 ? me.name : rival.name);
+    _flash(switch (kind) {
+      'throw' => 'TAÇ',
+      'corner' => 'KORNER',
+      _ => 'AUT ATIŞI',
+    }, team == 0 ? me.name : rival.name);
     events.add('whistle');
   }
 
@@ -688,7 +713,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   double _acc = 0;
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
-  bool _pass = false, _sprint = false;
+  bool _pass = false, _tackle = false, _sprint = false;
   double? _charge; // ŞUT basılıyken 0..1
   double? _release;
 
@@ -715,9 +740,17 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     _acc += dt;
     var first = true;
     while (_acc >= _step) {
-      sim.step(_step, _joy, passTap: _pass && first, shotPower: first ? _release : null, sprint: _sprint);
+      sim.step(
+        _step,
+        _joy,
+        passTap: _pass && first,
+        tackleTap: _tackle && first,
+        shotPower: first ? _release : null,
+        sprint: _sprint,
+      );
       if (first) {
         _pass = false;
+        _tackle = false;
         _release = null;
       }
       first = false;
@@ -756,8 +789,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   }
 
   void _restart() => setState(() {
-        sim = _Sim(widget.me, widget.rival);
-      });
+    sim = _Sim(widget.me, widget.rival);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -765,99 +798,138 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: const Color(0xFF07080A),
-      body: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit]))),
-        SafeArea(
-          child: Stack(children: [
-            Align(alignment: Alignment.topCenter, child: _scoreboard()),
-            Positioned(
-              top: 4,
-              left: 4,
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
-                style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
-              ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit]),
             ),
-            if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-            Positioned(top: 124, left: 0, right: 0, child: Center(child: _controlledChip())),
-          ]),
-        ),
-        // ---- kontroller: sahanın üstünde, hafif kararan şeffaf şerit ----
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: Container(
-            height: 150 + bottomInset,
-            padding: EdgeInsets.fromLTRB(12, 18, 12, 8 + bottomInset),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x00000000), Color(0x99000000)],
-              ),
-            ),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
-              Expanded(
-                child: LayoutBuilder(builder: (context, box) {
-                  final center = Offset(min(66, box.maxWidth / 2), box.maxHeight / 2);
-                  void update(Offset local) => setState(() {
-                        final v = (local - center) / 44;
-                        _joy = v.distance > 1 ? v / v.distance : v;
-                      });
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (d) => update(d.localPosition),
-                    onPanUpdate: (d) => update(d.localPosition),
-                    onPanEnd: (_) => setState(() => _joy = Offset.zero),
-                    onPanCancel: () => setState(() => _joy = Offset.zero),
-                    child: CustomPaint(size: Size.infinite, painter: _JoyPainter(center, _joy)),
-                  );
-                }),
-              ),
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                _HoldBtn(
-                  label: 'KOŞ',
-                  sprite: 'bolt',
-                  size: 76,
-                  ramp: rampGreen,
-                  charge: sim.stamina,
-                  barRamp: rampGreen,
-                  onDown: () => setState(() => _sprint = true),
-                  onUp: () => setState(() => _sprint = false),
-                ),
-                const SizedBox(width: 8),
-                _HoldBtn(
-                  label: mine ? 'PAS' : 'KAP',
-                  sprite: mine ? 'swap' : 'shield',
-                  size: 76,
-                  ramp: mine ? rampBlue : rampRed,
-                  onDown: () => _pass = true,
-                  onUp: () {},
-                ),
-                const SizedBox(width: 8),
-                _HoldBtn(
-                  label: 'ŞUT',
-                  sprite: 'ball',
-                  size: 94,
-                  ramp: rampGold,
-                  barRamp: rampRed,
-                  charge: _charge ?? 0,
-                  onDown: () => setState(() => _charge = 0),
-                  onUp: () => setState(() {
-                    if (_charge != null) _release = max(0.15, _charge!);
-                    _charge = null;
-                  }),
-                ),
-              ]),
-            ]),
           ),
-        ),
-        if (sim.intro > 0) Positioned.fill(child: _introView()),
-        if (sim.over) Positioned.fill(child: _endView()),
-      ]),
+          SafeArea(
+            child: Stack(
+              children: [
+                Align(alignment: Alignment.topCenter, child: _scoreboard()),
+                Positioned(
+                  top: 4,
+                  left: 4,
+                  child: IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
+                  ),
+                ),
+                if (sim.banner != null && sim.bannerT > 0) _bannerView(),
+                Positioned(top: 124, left: 0, right: 0, child: Center(child: _controlledChip())),
+              ],
+            ),
+          ),
+          // ---- kontroller: sahanın üstünde, hafif kararan şeffaf şerit ----
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              height: 178 + bottomInset,
+              padding: EdgeInsets.fromLTRB(12, 10, 12, 8 + bottomInset),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0x99000000)],
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final center = Offset(min(66, box.maxWidth / 2), box.maxHeight / 2);
+                        void update(Offset local) => setState(() {
+                          final v = (local - center) / 44;
+                          _joy = v.distance > 1 ? v / v.distance : v;
+                        });
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onPanStart: (d) => update(d.localPosition),
+                          onPanUpdate: (d) => update(d.localPosition),
+                          onPanEnd: (_) => setState(() => _joy = Offset.zero),
+                          onPanCancel: () => setState(() => _joy = Offset.zero),
+                          child: CustomPaint(size: Size.infinite, painter: _JoyPainter(center, _joy)),
+                        );
+                      },
+                    ),
+                  ),
+                  // 2x2 düzen: üstte PAS - ŞUT, altta KOŞ - KAP
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _HoldBtn(
+                            label: 'PAS',
+                            sprite: 'swap',
+                            size: 72,
+                            ramp: rampBlue,
+                            dim: !mine,
+                            onDown: () => _pass = true,
+                            onUp: () {},
+                          ),
+                          const SizedBox(width: 8),
+                          _HoldBtn(
+                            label: 'ŞUT',
+                            sprite: 'ball',
+                            size: 72,
+                            ramp: rampGold,
+                            barRamp: rampRed,
+                            dim: !mine,
+                            charge: _charge ?? 0,
+                            onDown: () => setState(() => _charge = 0),
+                            onUp: () => setState(() {
+                              if (_charge != null) _release = max(0.15, _charge!);
+                              _charge = null;
+                            }),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _HoldBtn(
+                            label: 'KOŞ',
+                            sprite: 'bolt',
+                            size: 72,
+                            ramp: rampGreen,
+                            charge: sim.stamina,
+                            barRamp: rampGreen,
+                            onDown: () => setState(() => _sprint = true),
+                            onUp: () => setState(() => _sprint = false),
+                          ),
+                          const SizedBox(width: 8),
+                          _HoldBtn(
+                            label: 'KAP',
+                            sprite: 'shield',
+                            size: 72,
+                            ramp: rampRed,
+                            dim: mine || sim.owner == null,
+                            onDown: () => _tackle = true,
+                            onUp: () {},
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (sim.over) Positioned.fill(child: _endView()),
+        ],
+      ),
     );
   }
 
@@ -872,47 +944,64 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: hasBall ? _goldLight : const Color(0x33FFFFFF), width: hasBall ? 1.6 : 1),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 34,
-          height: 34,
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(color: widget.me.color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(9)),
-          child: PixelFaceIcon(c.item?.name, size: 30),
-        ),
-        const SizedBox(width: 8),
-        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(5)),
-              child: Text('${c.number}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15110A))),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: widget.me.color.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(9),
             ),
-            const SizedBox(width: 6),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 150),
-              child: Text(c.item?.name ?? '—',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
-            ),
-          ]),
-          const SizedBox(height: 4),
-          SizedBox(
-            width: 90,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
-              child: LinearProgressIndicator(
-                value: sim.stamina,
-                minHeight: 3,
-                color: const Color(0xFF2FBF86),
-                backgroundColor: const Color(0x22FFFFFF),
-              ),
-            ),
+            child: PixelFaceIcon(c.item?.name, size: 30),
           ),
-        ]),
-      ]),
+          const SizedBox(width: 8),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(5)),
+                    child: Text(
+                      '${c.number}',
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15110A)),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 150),
+                    child: Text(
+                      c.item?.name ?? '—',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: 90,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                    value: sim.stamina,
+                    minHeight: 3,
+                    color: const Color(0xFF2FBF86),
+                    backgroundColor: const Color(0x22FFFFFF),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -933,115 +1022,161 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               child: ClipOval(child: Center(child: CharacterAvatar(ch, size: 32, aura: false))),
             )
           : Container(
-        width: 30,
-        height: 30,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color.lerp(t.color, Colors.white, 0.25)!, Color.lerp(t.color, Colors.black, 0.3)!]),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.5),
-        ),
-        child: Text(teamCode(t.name).substring(0, 1),
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: fg)),
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color.lerp(t.color, Colors.white, 0.25)!, Color.lerp(t.color, Colors.black, 0.3)!],
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.5),
+              ),
+              child: Text(
+                teamCode(t.name).substring(0, 1),
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: fg),
+              ),
+            );
+      final code = Text(
+        teamCode(t.name),
+        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.2, color: Colors.white),
       );
-      final code = Text(teamCode(t.name),
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.2, color: Colors.white));
-      return Row(mainAxisSize: MainAxisSize.min, children: left
-          ? [badge, const SizedBox(width: 7), code]
-          : [code, const SizedBox(width: 7), badge]);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: left ? [badge, const SizedBox(width: 7), code] : [code, const SizedBox(width: 7), badge],
+      );
     }
 
     Widget digit(int v) => Container(
-          width: 30,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0xFF0A0A0D),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0x22FFFFFF)),
-          ),
-          child: Text('$v', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Colors.white)),
-        );
+      width: 30,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0A0A0D),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0x22FFFFFF)),
+      ),
+      child: Text(
+        '$v',
+        style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Colors.white),
+      ),
+    );
 
     final live = (sim.time * 2).floor().isEven;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(8, 7, 8, 0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xE61B1C22), Color(0xE60D0D11)]),
-            border: Border.all(color: const Color(0x33FFFFFF)),
-            boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 16, offset: Offset(0, 6))],
-          ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              crest(widget.me, true),
-              const SizedBox(width: 10),
-              digit(sim.score0),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text("${sim.minute}'",
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: _goldLight)),
-                  const SizedBox(height: 2),
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: sim.over ? const Color(0xFF777777) : (live ? const Color(0xFFFF3B3B) : const Color(0x55FF3B3B))),
-                    ),
-                    const SizedBox(width: 3),
-                    Text(sim.over ? 'MS' : 'CANLI',
-                        style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xAAFFFFFF))),
-                  ]),
-                ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(8, 7, 8, 0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xE61B1C22), Color(0xE60D0D11)],
               ),
-              digit(sim.score1),
-              const SizedBox(width: 10),
-              crest(widget.rival, false),
-            ]),
-            const SizedBox(height: 7),
-            // Maç süresi
-            SizedBox(
-              width: 200,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  value: (sim.time / _matchSeconds).clamp(0.0, 1.0),
-                  minHeight: 2,
-                  color: _gold,
-                  backgroundColor: const Color(0x22FFFFFF),
+              border: Border.all(color: const Color(0x33FFFFFF)),
+              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 16, offset: Offset(0, 6))],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    crest(widget.me, true),
+                    const SizedBox(width: 10),
+                    digit(sim.score0),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "${sim.minute}'",
+                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: _goldLight),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: sim.over
+                                      ? const Color(0xFF777777)
+                                      : (live ? const Color(0xFFFF3B3B) : const Color(0x55FF3B3B)),
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                sim.over ? 'MS' : 'CANLI',
+                                style: const TextStyle(
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1,
+                                  color: Color(0xAAFFFFFF),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    digit(sim.score1),
+                    const SizedBox(width: 10),
+                    crest(widget.rival, false),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                // Maç süresi
+                SizedBox(
+                  width: 200,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(2),
+                    child: LinearProgressIndicator(
+                      value: (sim.time / _matchSeconds).clamp(0.0, 1.0),
+                      minHeight: 2,
+                      color: _gold,
+                      backgroundColor: const Color(0x22FFFFFF),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
+            ),
+          ),
+          if (last != null)
+            Container(
+              margin: const EdgeInsets.only(top: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xCC0D0D11),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: (last.team == 0 ? widget.me.color : widget.rival.color).withValues(alpha: 0.7),
                 ),
               ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Sprite('ball', size: 14, cells: 12, shadow: false),
+                  const SizedBox(width: 5),
+                  Text(
+                    "${last.name} ${last.minute}'",
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 6),
-          ]),
-        ),
-        if (last != null)
-          Container(
-            margin: const EdgeInsets.only(top: 5),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xCC0D0D11),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: (last.team == 0 ? widget.me.color : widget.rival.color).withValues(alpha: 0.7)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Sprite('ball', size: 14, cells: 12, shadow: false),
-              const SizedBox(width: 5),
-              Text("${last.name} ${last.minute}'",
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
-            ]),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 
@@ -1068,18 +1203,30 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 color: big ? null : const Color(0xCC000000),
                 borderRadius: big ? null : BorderRadius.circular(14),
               ),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(sim.banner!,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    sim.banner!,
                     style: TextStyle(
-                        fontSize: big ? 46 : 22,
-                        fontWeight: FontWeight.w900,
-                        fontStyle: big ? FontStyle.italic : null,
-                        letterSpacing: big ? 3 : 1,
-                        color: big ? ink : _goldLight)),
-                if (sim.bannerSub != null)
-                  Text(sim.bannerSub!,
-                      style: TextStyle(fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white)),
-              ]),
+                      fontSize: big ? 46 : 22,
+                      fontWeight: FontWeight.w900,
+                      fontStyle: big ? FontStyle.italic : null,
+                      letterSpacing: big ? 3 : 1,
+                      color: big ? ink : _goldLight,
+                    ),
+                  ),
+                  if (sim.bannerSub != null)
+                    Text(
+                      sim.bannerSub!,
+                      style: TextStyle(
+                        fontSize: big ? 16 : 13,
+                        fontWeight: FontWeight.w800,
+                        color: big ? ink : Colors.white,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1091,69 +1238,95 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final t = _introSeconds - sim.intro;
     final count = sim.intro.ceil().clamp(1, 3);
     Widget col(MatchTeam team, bool left) => Expanded(
-          child: Column(crossAxisAlignment: left ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
-            Container(width: 40, height: 4, color: team.color),
-            const SizedBox(height: 8),
-            Text(team.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white)),
-            Text(team.formation.id, style: const TextStyle(color: _gold, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            for (var i = 0; i < 5; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  mainAxisAlignment: left ? MainAxisAlignment.end : MainAxisAlignment.start,
-                  children: [
-                    if (!left) ...[PixelFaceIcon(team.items[i]?.name, size: 26), const SizedBox(width: 6)],
-                    Flexible(
-                      child: Text(
-                        left
-                            ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}'
-                            : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
-                      ),
+      child: Column(
+        crossAxisAlignment: left ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          Container(width: 40, height: 4, color: team.color),
+          const SizedBox(height: 8),
+          Text(
+            team.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+          ),
+          Text(
+            team.formation.id,
+            style: const TextStyle(color: _gold, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < 5; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                mainAxisAlignment: left ? MainAxisAlignment.end : MainAxisAlignment.start,
+                children: [
+                  if (!left) ...[PixelFaceIcon(team.items[i]?.name, size: 26), const SizedBox(width: 6)],
+                  Flexible(
+                    child: Text(
+                      left
+                          ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}'
+                          : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
                     ),
-                    if (left) ...[const SizedBox(width: 6), PixelFaceIcon(team.items[i]?.name, size: 26)],
-                  ],
-                ),
+                  ),
+                  if (left) ...[const SizedBox(width: 6), PixelFaceIcon(team.items[i]?.name, size: 26)],
+                ],
               ),
-          ]),
-        );
+            ),
+        ],
+      ),
+    );
     return IgnorePointer(
       child: Opacity(
         opacity: sim.intro < 0.4 ? (sim.intro / 0.4).clamp(0.0, 1.0) : 1,
         child: Container(
           color: const Color(0xE6050608),
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Text('HALISAHA DERBİSİ',
-                style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13)),
-            const SizedBox(height: 22),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              col(widget.me, true),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Transform.scale(
-                  scale: 1 + 0.15 * sin(t * 6).abs(),
-                  child: const Text('VS',
-                      style: TextStyle(
-                          fontSize: 30, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, color: _goldLight)),
-                ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                'HALISAHA DERBİSİ',
+                style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
               ),
-              col(widget.rival, false),
-            ]),
-            const SizedBox(height: 36),
-            Text('$count',
-                style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
-            const SizedBox(height: 8),
-            const Text('Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar',
+              const SizedBox(height: 22),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  col(widget.me, true),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Transform.scale(
+                      scale: 1 + 0.15 * sin(t * 6).abs(),
+                      child: const Text(
+                        'VS',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w900,
+                          fontStyle: FontStyle.italic,
+                          color: _goldLight,
+                        ),
+                      ),
+                    ),
+                  ),
+                  col(widget.rival, false),
+                ],
+              ),
+              const SizedBox(height: 36),
+              Text(
+                '$count',
+                style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600)),
-          ]),
+                style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1167,27 +1340,50 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       final sum = (a + b) == 0 ? 1 : (a + b);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(children: [
-          Row(children: [
-            SizedBox(width: 44, child: Text('$a$suffix', style: const TextStyle(fontWeight: FontWeight.w900))),
-            Expanded(
-                child: Text(label,
+        child: Column(
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Text('$a$suffix', style: const TextStyle(fontWeight: FontWeight.w900)),
+                ),
+                Expanded(
+                  child: Text(
+                    label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xAAFFFFFF)))),
-            SizedBox(
-                width: 44,
-                child: Text('$b$suffix', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w900))),
-          ]),
-          const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: Row(children: [
-              Expanded(flex: max(1, (a / sum * 100).round()), child: Container(height: 5, color: widget.me.color)),
-              const SizedBox(width: 2),
-              Expanded(flex: max(1, (b / sum * 100).round()), child: Container(height: 5, color: widget.rival.color)),
-            ]),
-          ),
-        ]),
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xAAFFFFFF)),
+                  ),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    '$b$suffix',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: max(1, (a / sum * 100).round()),
+                    child: Container(height: 5, color: widget.me.color),
+                  ),
+                  const SizedBox(width: 2),
+                  Expanded(
+                    flex: max(1, (b / sum * 100).round()),
+                    child: Container(height: 5, color: widget.rival.color),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -1196,71 +1392,99 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-          child: Column(children: [
-            const Text('MAÇ SONU', style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold)),
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(
-                  child: Text(widget.me.name,
+          child: Column(
+            children: [
+              const Text(
+                'MAÇ SONU',
+                style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.me.name,
                       textAlign: TextAlign.end,
                       maxLines: 2,
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white))),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text('${sim.score0} - ${sim.score1}',
-                    style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: Colors.white)),
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Text(
+                      '${sim.score0} - ${sim.score1}',
+                      style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: Colors.white),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      widget.rival.name,
+                      maxLines: 2,
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                  child: Text(widget.rival.name,
-                      maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white))),
-            ]),
-            Text(r, style: const TextStyle(fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight)),
-            const SizedBox(height: 12),
-            for (final g in sim.goals)
-              Align(
-                alignment: g.team == 0 ? Alignment.centerLeft : Alignment.centerRight,
-                child: Text("⚽ ${g.name} ${g.minute}'",
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+              Text(
+                r,
+                style: const TextStyle(fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight),
               ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
-              child: DefaultTextStyle.merge(
-                style: const TextStyle(color: Colors.white),
-                child: Column(children: [
-                  stat('Topla oynama', p0, 100 - p0, suffix: '%'),
-                  stat('Şut', sim.shots[0], sim.shots[1]),
-                  stat('İsabetli şut', sim.onTarget[0], sim.onTarget[1]),
-                  stat('Kurtarış', sim.saves[0], sim.saves[1]),
-                ]),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: _gold.withValues(alpha: 0.6)),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.star_rounded, color: _gold),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text('Maçın yıldızı: ${sim.mvp()}',
-                      style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+              const SizedBox(height: 12),
+              for (final g in sim.goals)
+                Align(
+                  alignment: g.team == 0 ? Alignment.centerLeft : Alignment.centerRight,
+                  child: Text(
+                    "⚽ ${g.name} ${g.minute}'",
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                  ),
                 ),
-              ]),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              onPressed: _restart,
-              child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-            ),
-            const SizedBox(height: 8),
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Kapat')),
-          ]),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(color: Colors.white),
+                  child: Column(
+                    children: [
+                      stat('Topla oynama', p0, 100 - p0, suffix: '%'),
+                      stat('Şut', sim.shots[0], sim.shots[1]),
+                      stat('İsabetli şut', sim.onTarget[0], sim.onTarget[1]),
+                      stat('Kurtarış', sim.saves[0], sim.saves[1]),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: _gold.withValues(alpha: 0.6)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star_rounded, color: _gold),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Maçın yıldızı: ${sim.mvp()}',
+                        style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                onPressed: _restart,
+                child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+              ),
+              const SizedBox(height: 8),
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Kapat')),
+            ],
+          ),
         ),
       ),
     );
@@ -1280,7 +1504,11 @@ class _HoldBtn extends StatefulWidget {
     required this.onUp,
     this.charge,
     this.barRamp = rampGold,
+    this.dim = false,
   });
+
+  /// Şu an işe yaramıyorsa soluk görünür (yine de basılabilir).
+  final bool dim;
   final String label;
   final String sprite;
   final double size;
@@ -1311,33 +1539,42 @@ class _HoldBtnState extends State<_HoldBtn> {
       onPointerDown: (_) => _set(true),
       onPointerUp: (_) => _set(false),
       onPointerCancel: (_) => _set(false),
-      child: SizedBox(
-        width: s,
-        height: s + u,
-        child: Stack(children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _PixelBtnPainter(widget.ramp, _down, widget.charge, widget.barRamp, full),
-            ),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 150),
+        opacity: widget.dim ? 0.45 : 1,
+        child: SizedBox(
+          width: s,
+          height: s + u,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(painter: _PixelBtnPainter(widget.ramp, _down, widget.charge, widget.barRamp, full)),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: (_down ? u : 0) + u * 2.2,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Sprite(widget.sprite, size: s * 0.42, cells: 16),
+                    SizedBox(height: u * 0.4),
+                    Text(
+                      widget.label,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: s * 0.15,
+                        letterSpacing: 1.5,
+                        color: widget.ramp[5],
+                        shadows: [Shadow(color: widget.ramp[0], offset: Offset(u * 0.5, u * 0.5))],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: (_down ? u : 0) + u * 2.2,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Sprite(widget.sprite, size: s * 0.42, cells: 16),
-              SizedBox(height: u * 0.4),
-              Text(widget.label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: s * 0.15,
-                    letterSpacing: 1.5,
-                    color: widget.ramp[5],
-                    shadows: [Shadow(color: widget.ramp[0], offset: Offset(u * 0.5, u * 0.5))],
-                  )),
-            ]),
-          ),
-        ]),
+        ),
       ),
     );
   }
@@ -1401,8 +1638,7 @@ class _PixelBtnPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PixelBtnPainter o) =>
-      o.down != down || o.charge != charge || o.full != full || o.ramp != ramp;
+  bool shouldRepaint(_PixelBtnPainter o) => o.down != down || o.charge != charge || o.full != full || o.ramp != ramp;
 }
 
 class _JoyPainter extends CustomPainter {
@@ -1464,20 +1700,20 @@ class _PitchPainter extends CustomPainter {
 
   /// Tribündeki seyirciler (bir kez üretilir).
   static List<(Offset, int)> _crowdDots() => _crowd ??= () {
-        final r = Random(7);
-        final out = <(Offset, int)>[];
-        for (var i = 0; i < 1400; i++) {
-          final depth = 3.4 + r.nextDouble() * 9;
-          final p = switch (r.nextInt(4)) {
-            0 => Offset(-12 + r.nextDouble() * (kW + 24), -depth),
-            1 => Offset(-12 + r.nextDouble() * (kW + 24), kH + depth),
-            2 => Offset(-depth, r.nextDouble() * kH),
-            _ => Offset(kW + depth, r.nextDouble() * kH),
-          };
-          out.add((p, r.nextInt(10)));
-        }
-        return out;
-      }();
+    final r = Random(7);
+    final out = <(Offset, int)>[];
+    for (var i = 0; i < 1400; i++) {
+      final depth = 3.4 + r.nextDouble() * 9;
+      final p = switch (r.nextInt(4)) {
+        0 => Offset(-12 + r.nextDouble() * (kW + 24), -depth),
+        1 => Offset(-12 + r.nextDouble() * (kW + 24), kH + depth),
+        2 => Offset(-depth, r.nextDouble() * kH),
+        _ => Offset(kW + depth, r.nextDouble() * kH),
+      };
+      out.add((p, r.nextInt(10)));
+    }
+    return out;
+  }();
 
   static ui.Picture? _staticPic;
   static String? _staticKey;
@@ -1486,8 +1722,10 @@ class _PitchPainter extends CustomPainter {
     Offset at(Offset p) => p * scale;
     final field = Offset.zero & Size(kW * scale, kH * scale);
     // Tribün
-    canvas.drawRect(Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(kW + 14, kH + 16))),
-        Paint()..color = const Color(0xFF15181E));
+    canvas.drawRect(
+      Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(kW + 14, kH + 16))),
+      Paint()..color = const Color(0xFF15181E),
+    );
     final groups = List.generate(4, (_) => <Offset>[]);
     for (final (p, k) in _crowdDots()) {
       groups[k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))].add(at(p));
@@ -1495,12 +1733,13 @@ class _PitchPainter extends CustomPainter {
     final cols = [c0, c1, const Color(0xFFDADDE3), const Color(0xFF4A505C)];
     for (var g = 0; g < 4; g++) {
       canvas.drawPoints(
-          PointMode.points,
-          groups[g],
-          Paint()
-            ..color = cols[g].withValues(alpha: 0.8)
-            ..strokeWidth = scale * 0.55
-            ..strokeCap = StrokeCap.round);
+        PointMode.points,
+        groups[g],
+        Paint()
+          ..color = cols[g].withValues(alpha: 0.8)
+          ..strokeWidth = scale * 0.55
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
     // Reklam panoları
@@ -1512,12 +1751,20 @@ class _PitchPainter extends CustomPainter {
     canvas.drawRect(grass, Paint()..color = const Color(0xFF2B7A3B));
     for (var i = 0; i < 12; i += 2) {
       canvas.drawRect(
-          Rect.fromLTRB(grass.left, field.top + field.height * i / 12, grass.right, field.top + field.height * (i + 1) / 12),
-          Paint()..color = const Color(0xFF318A43));
+        Rect.fromLTRB(
+          grass.left,
+          field.top + field.height * i / 12,
+          grass.right,
+          field.top + field.height * (i + 1) / 12,
+        ),
+        Paint()..color = const Color(0xFF318A43),
+      );
     }
     for (var j = 0; j < 8; j += 2) {
-      canvas.drawRect(Rect.fromLTWH(field.left + field.width * j / 8, field.top, field.width / 8, field.height),
-          Paint()..color = const Color(0x0DFFFFFF));
+      canvas.drawRect(
+        Rect.fromLTWH(field.left + field.width * j / 8, field.top, field.width / 8, field.height),
+        Paint()..color = const Color(0x0DFFFFFF),
+      );
     }
 
     // Çizgiler
@@ -1537,8 +1784,13 @@ class _PitchPainter extends CustomPainter {
       canvas.drawRect(Rect.fromPoints(at(Offset(kW / 2 - 6, y)), at(Offset(kW / 2 + 6, y + dir * 3.5))), line);
       canvas.drawCircle(at(Offset(kW / 2, y + dir * 6.5)), scale * 0.3, dot);
       // Ceza yayı: ceza sahası dışında kalan kısım
-      canvas.drawArc(Rect.fromCircle(center: at(Offset(kW / 2, y + dir * 6.5)), radius: 4 * scale),
-          top ? 0.72 : pi + 0.72, pi - 1.44, false, line);
+      canvas.drawArc(
+        Rect.fromCircle(center: at(Offset(kW / 2, y + dir * 6.5)), radius: 4 * scale),
+        top ? 0.72 : pi + 0.72,
+        pi - 1.44,
+        false,
+        line,
+      );
     }
     for (final c in [const Offset(0, 0), const Offset(kW, 0), const Offset(0, kH), const Offset(kW, kH)]) {
       final start = c.dx == 0 ? (c.dy == 0 ? 0.0 : -pi / 2) : (c.dy == 0 ? pi / 2 : pi);
@@ -1554,7 +1806,7 @@ class _PitchPainter extends CustomPainter {
     // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
     // Saha tam ekrana sığdırılır ve ortalanır: her yeri her an görünür.
     // Üstte skorbord, altta kontroller için pay bırakılır.
-    const topPad = 175.0, bottomPad = 150.0;
+    const topPad = 175.0, bottomPad = 180.0;
     final scale = min(size.width / (kW + 5.6), (size.height - topPad - bottomPad) / (kH + 5.6));
     final o = Offset((size.width - kW * scale) / 2, topPad + (size.height - topPad - bottomPad - kH * scale) / 2);
     Offset at(Offset p) => o + p * scale;
@@ -1599,21 +1851,26 @@ class _PitchPainter extends CustomPainter {
     // Top izi
     for (var i = 1; i < sim.trail.length; i++) {
       canvas.drawLine(
-          at(sim.trail[i - 1]),
-          at(sim.trail[i]),
-          Paint()
-            ..color = Colors.white.withValues(alpha: 0.05 + 0.3 * i / sim.trail.length)
-            ..strokeWidth = scale * 0.6 * i / sim.trail.length
-            ..strokeCap = StrokeCap.round);
+        at(sim.trail[i - 1]),
+        at(sim.trail[i]),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.05 + 0.3 * i / sim.trail.length)
+          ..strokeWidth = scale * 0.6 * i / sim.trail.length
+          ..strokeCap = StrokeCap.round,
+      );
     }
     _ball(canvas, at, scale);
 
     // Vinyet
     canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..shader = const RadialGradient(radius: 0.9, colors: [Color(0x00000000), Color(0x88000000)], stops: [0.6, 1])
-              .createShader(Offset.zero & size));
+      Offset.zero & size,
+      Paint()
+        ..shader = const RadialGradient(
+          radius: 0.9,
+          colors: [Color(0x00000000), Color(0x88000000)],
+          stops: [0.6, 1],
+        ).createShader(Offset.zero & size),
+    );
   }
 
   static final _adText = <String, TextPainter>{};
@@ -1628,55 +1885,73 @@ class _PitchPainter extends CustomPainter {
     final k = into > period - slide ? (into - (period - slide)) / slide : 0.0; // geçiş ilerlemesi
 
     // Pano dilimleri: (merkez, uzunluk, açı)
-    final segs = <(Offset, double, double)>[];
-    for (var i = 0; i < 4; i++) {
-      segs.add((Offset(kW * (i + 0.5) / 4, -2.1), kW / 4, 0));
-      segs.add((Offset(kW * (i + 0.5) / 4, kH + 2.1), kW / 4, 0));
+    // Kale çizgileri: kalenin solunda ve sağında birer SABİT pano (kale arkası boş).
+    final side = (kW - kGoal) / 2 - 1.2;
+    const fixed = [0, 2, 2, 0]; // EMU AÇIK ARTIRMA / EMU PRO
+    var fi = 0;
+    for (final y in [-2.1, kH + 2.1]) {
+      for (final x in [side / 2 + 0.2, kW - side / 2 - 0.2]) {
+        _board(canvas, at(Offset(x, y)), side * scale, 0, scale, matchAds[fixed[fi++]], null, 0);
+      }
     }
+    final segs = <(Offset, double, double)>[];
     for (var i = 0; i < 5; i++) {
       segs.add((Offset(-2.1, kH * (i + 0.5) / 5), kH / 5, -pi / 2));
       segs.add((Offset(kW + 2.1, kH * (i + 0.5) / 5), kH / 5, pi / 2));
     }
     for (var s = 0; s < segs.length; s++) {
       final (c, len, rot) = segs[s];
-      final cur = matchAds[(cycle + s) % matchAds.length];
-      final next = matchAds[(cycle + s + 1) % matchAds.length];
-      final q = at(c);
+      _board(
+        canvas,
+        at(c),
+        len * scale,
+        rot,
+        scale,
+        matchAds[(cycle + s) % matchAds.length],
+        matchAds[(cycle + s + 1) % matchAds.length],
+        k,
+      );
+    }
+  }
+
+  /// Tek pano: [cur] reklamından [next] reklamına [k] (0..1) kadar kaymış.
+  void _board(Canvas canvas, Offset q, double length, double rot, double scale, MatchAd cur, MatchAd? next, double k) {
+    canvas.save();
+    canvas.translate(q.dx, q.dy);
+    canvas.rotate(rot);
+    final w = length - scale * 0.3, h = scale * 1.5;
+    final r = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+    canvas.clipRect(r);
+    for (final (ad, dy) in [(cur, -k * h), if (next != null) (next, (1 - k) * h)]) {
+      if (dy.abs() >= h) continue;
+      canvas.drawRect(r.shift(Offset(0, dy)), Paint()..color = ad.bg);
+      final key = '${ad.text}|${scale.toStringAsFixed(2)}';
+      final tp = _adText.putIfAbsent(
+        key,
+        () => TextPainter(
+          text: TextSpan(
+            text: ad.text,
+            style: TextStyle(
+              fontFamily: AppFonts.family,
+              fontSize: scale * 0.95,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1,
+              color: ad.fg,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout(),
+      );
+      final sx = min(1.0, (w - scale * 0.6) / tp.width);
       canvas.save();
-      canvas.translate(q.dx, q.dy);
-      canvas.rotate(rot);
-      final w = len * scale - scale * 0.3, h = scale * 1.5;
-      final r = Rect.fromCenter(center: Offset.zero, width: w, height: h);
-      canvas.clipRect(r);
-      for (final (ad, dy) in [(cur, -k * h), (next, (1 - k) * h)]) {
-        if (dy.abs() >= h) continue;
-        canvas.drawRect(r.shift(Offset(0, dy)), Paint()..color = ad.bg);
-        final key = '${ad.text}|${scale.toStringAsFixed(2)}';
-        final tp = _adText.putIfAbsent(
-            key,
-            () => TextPainter(
-                  text: TextSpan(
-                      text: ad.text,
-                      style: TextStyle(
-                          fontFamily: AppFonts.family,
-                          fontSize: scale * 0.95,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1,
-                          color: ad.fg)),
-                  textDirection: TextDirection.ltr,
-                  maxLines: 1,
-                )..layout());
-        final sx = min(1.0, (w - scale * 0.6) / tp.width);
-        canvas.save();
-        canvas.translate(0, dy);
-        canvas.scale(sx, 1);
-        tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-        canvas.restore();
-      }
-      // LED ışık şeridi
-      canvas.drawRect(Rect.fromLTWH(r.left, r.top, r.width, scale * 0.12), Paint()..color = const Color(0x33FFFFFF));
+      canvas.translate(0, dy);
+      canvas.scale(sx, 1);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
       canvas.restore();
     }
+    canvas.drawRect(Rect.fromLTWH(r.left, r.top, r.width, scale * 0.12), Paint()..color = const Color(0x33FFFFFF));
+    canvas.restore();
   }
 
   void _goal(Canvas canvas, Offset Function(Offset) at, double scale, bool top) {
@@ -1718,15 +1993,18 @@ class _PitchPainter extends CustomPainter {
     final u = scale;
 
     // Gölge ve seçim halkası (yerde)
-    canvas.drawOval(Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.0, height: u * 0.8),
-        Paint()..color = const Color(0x55000000));
+    canvas.drawOval(
+      Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.0, height: u * 0.8),
+      Paint()..color = const Color(0x55000000),
+    );
     if (ctrl || p == sim.owner) {
       canvas.drawOval(
-          Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.6, height: u * 1.1),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = u * (ctrl ? 0.24 : 0.14)
-            ..color = ctrl ? _goldLight : Colors.white70);
+        Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.6, height: u * 1.1),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = u * (ctrl ? 0.24 : 0.14)
+          ..color = ctrl ? _goldLight : Colors.white70,
+      );
     }
 
     // Bacaklar (çorap + krampon); yürüyüş döngüsü
@@ -1736,13 +2014,21 @@ class _PitchPainter extends CustomPainter {
       final x = g.dx + s * u * 0.32;
       final lift = running ? max(0.0, s * swing) * u * 0.28 : 0.0;
       final fx = x + (running ? s * swing * u * 0.12 : 0);
-      canvas.drawRect(Rect.fromLTRB(x - u * 0.17, legTop, x + u * 0.17, g.dy - u * 0.2 - lift), Paint()..color = p.skin);
-      canvas.drawRect(Rect.fromLTRB(x - u * 0.19, g.dy - u * 0.55 - lift, x + u * 0.19, g.dy - u * 0.18 - lift),
-          Paint()..color = p.gk ? const Color(0xFF15151A) : Colors.white);
+      canvas.drawRect(
+        Rect.fromLTRB(x - u * 0.17, legTop, x + u * 0.17, g.dy - u * 0.2 - lift),
+        Paint()..color = p.skin,
+      );
+      canvas.drawRect(
+        Rect.fromLTRB(x - u * 0.19, g.dy - u * 0.55 - lift, x + u * 0.19, g.dy - u * 0.18 - lift),
+        Paint()..color = p.gk ? const Color(0xFF15151A) : Colors.white,
+      );
       canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTRB(fx - u * 0.24, g.dy - u * 0.24 - lift, fx + u * 0.26, g.dy - lift),
-              Radius.circular(u * 0.1)),
-          Paint()..color = const Color(0xFF111114));
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(fx - u * 0.24, g.dy - u * 0.24 - lift, fx + u * 0.26, g.dy - lift),
+          Radius.circular(u * 0.1),
+        ),
+        Paint()..color = const Color(0xFF111114),
+      );
     }
 
     // Şort
@@ -1756,12 +2042,13 @@ class _PitchPainter extends CustomPainter {
       final sx = g.dx + s * shirtW * 0.44;
       final hand = Offset(sx + s * u * 0.12, shirtTop + shirtH * 0.78 + (running ? -s * swing * u * 0.25 : 0));
       canvas.drawLine(
-          Offset(sx, shirtTop + shirtH * 0.38),
-          hand,
-          Paint()
-            ..color = p.skin
-            ..strokeWidth = u * 0.3
-            ..strokeCap = StrokeCap.round);
+        Offset(sx, shirtTop + shirtH * 0.38),
+        hand,
+        Paint()
+          ..color = p.skin
+          ..strokeWidth = u * 0.3
+          ..strokeCap = StrokeCap.round,
+      );
       if (p.gk) canvas.drawCircle(hand, u * 0.24, Paint()..color = const Color(0xFFF2F2F2)); // eldiven
     }
 
@@ -1786,11 +2073,12 @@ class _PitchPainter extends CustomPainter {
         ..close();
       canvas.drawPath(path, Paint()..color = _goldLight);
       canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = const Color(0xFF15110A));
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = const Color(0xFF15110A),
+      );
     }
   }
 
@@ -1800,15 +2088,19 @@ class _PitchPainter extends CustomPainter {
     final r = scale * (0.55 + z * 0.06);
     // Gölge yerde kalır, top yükseldikçe ayrılır.
     canvas.drawOval(
-        Rect.fromCenter(center: g + Offset(scale * 0.25, scale * 0.35), width: scale * 1.1, height: scale * 0.7),
-        Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)));
+      Rect.fromCenter(center: g + Offset(scale * 0.25, scale * 0.35), width: scale * 1.1, height: scale * 0.7),
+      Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
+    );
     final b = g - Offset(0, z * scale * 0.9);
     canvas.drawCircle(
-        b,
-        r,
-        Paint()
-          ..shader = const RadialGradient(center: Alignment(-0.35, -0.4), colors: [Colors.white, Color(0xFFC9CDD4)])
-              .createShader(Rect.fromCircle(center: b, radius: r)));
+      b,
+      r,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.35, -0.4),
+          colors: [Colors.white, Color(0xFFC9CDD4)],
+        ).createShader(Rect.fromCircle(center: b, radius: r)),
+    );
     final dark = Paint()..color = const Color(0xFF1A1D22);
     final s = sim.ballSpin;
     canvas.drawCircle(b + Offset(cos(s), sin(s)) * r * 0.35, r * 0.28, dark);
