@@ -306,6 +306,7 @@ String specialMoveFor(Item item, Category c) {
   if (has(['kobra', 'mamba', 'taipan', 'kurbaga', 'akrep', 'orumcek', 'denizanasi', 'halkali_ahtapot', 'tas_baligi'])) return 'ZEHİR';
   if (has(['arisi', 'karinca', 'sivrisinek', 'kaplan_bocegi', 'yusufcuk'])) return 'İĞNE';
   if (has(['anakonda'])) return 'SIKIŞTIR';
+  if (has(['bok_bocegi'])) return 'YUVARLA';
   if (has(['timsah', 'kopek_baligi', 'orka', 'komodo', 'barakuda', 'kurt', 'raptor', 'kangal', 'fok', 'leopar_foku', 'piranha'])) return 'ISIR';
   if (has(['fil', 'gergedan', 'su_aygiri', 'bizon', 'manda', 'gaur', 'yaban_domuzu', 'triceratops', 'styracosaurus', 'pachycephalosaurus', 'mors', 'okuz'])) return 'TOSLA';
   if (has(['ayi'])) return 'PENÇE';
