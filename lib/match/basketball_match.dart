@@ -753,7 +753,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
 // ======================================================================= saha
 
 /// Ekranın altında tuşlara ayrılan pay (piksel).
-const _reserve = 120.0;
+const _reserve = 205.0;
 
 class _CourtPainter extends CustomPainter {
   _CourtPainter(this.sim, this.c0, this.c1);
