@@ -782,7 +782,7 @@ class _CourtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const mx = 2.3, my = 3.3; // kort dışı pay + panolar (metre)
+    const mx = 6.0, my = 7.0; // kort dışı + panolar + dört yanda eşit tribün
     // Alt kısım tuşların arkasında kalır: kort onun üstüne yerleşir, tribün tüm ekranı doldurur.
     // Futboldaki gibi: saha sabit, skorbordun altıyla tuşların üstü arasına sığar.
     final avail = size.height - top - _reserve;

@@ -762,7 +762,7 @@ class _CourtPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Salon: saha + 1 m kenar + panolar, dışında basamaklı tribün
-    const margin = 2.0;
+    const margin = 5.7; // kenar + panolar + dört yanda eşit tribün
     // Alt kısım tuşların arkasında kalır: saha onun üstüne yerleşir, tribün tüm ekranı doldurur.
     // Futboldaki gibi: saha sabit, skorbordun altıyla tuşların üstü arasına sığar.
     final avail = size.height - top - _reserve;

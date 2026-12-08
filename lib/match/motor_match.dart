@@ -713,7 +713,7 @@ class _CircuitPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const m = 4.0; // panolar + tribün payı
+    const m = 13.0; // panolar + dört yanda eşit tribün
     final avail = size.height - top - _reserve;
     final s = min((size.width - 8) / (_fw + m * 2), avail / (_fh + m * 2));
     final o = Offset((size.width - _fw * s) / 2, top + (avail - _fh * s) / 2);
@@ -725,7 +725,7 @@ class _CircuitPainter extends CustomPainter {
       canvas,
       size,
       field.inflate(gap + s * 1.4),
-      s * 4.5,
+      s * 2.4,
       c0: c0,
       c1: c1,
       time: sim.time,
