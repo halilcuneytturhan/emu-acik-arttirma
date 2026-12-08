@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
+import '../core/wallet.dart';
+import '../widgets/character_avatar.dart';
 import '../game/lineup.dart';
 import '../widgets/sprites.dart';
 import 'kit.dart';
@@ -59,6 +61,23 @@ String teamCode(String name) {
   final letters = name.replaceAll(RegExp(r'[^A-Za-zÇĞİÖŞÜçğıöşü]'), '').toUpperCase();
   return letters.isEmpty ? 'TAK' : letters.substring(0, min(3, letters.length));
 }
+
+/// Stadyum panolarında dönen reklamlar: EMU uygulamaları ve oyun içi
+/// tanıtımlar. Yeni uygulama eklemek için bu listeye bir satır yeter.
+class MatchAd {
+  const MatchAd(this.text, this.bg, this.fg);
+  final String text;
+  final Color bg, fg;
+}
+
+const matchAds = <MatchAd>[
+  MatchAd('EMU AÇIK ARTIRMA', Color(0xFF15110A), Color(0xFFE6B53A)),
+  MatchAd('EMUASTRO', Color(0xFF221A5C), Color(0xFFC6B6FB)),
+  MatchAd('EMU PRO', Color(0xFFE6B53A), Color(0xFF15110A)),
+  MatchAd('FORMANI TASARLA', Color(0xFF0B5E36), Color(0xFFFFFFFF)),
+  MatchAd('ELMAS MAĞAZASI', Color(0xFF14202E), Color(0xFF7FD8FF)),
+  MatchAd('ARKADAŞINI DAVET ET', Color(0xFF8E1B2B), Color(0xFFFFFFFF)),
+];
 
 class _P {
   _P({required this.team, required this.slot, required this.item, required this.home, required this.gk})
@@ -125,6 +144,11 @@ class _Sim {
   _P? owner;
   _P? lastKicker;
 
+  /// Duran top (taç / korner / aut atışı) ve kullanan oyuncu.
+  String? setPiece;
+  _P? setTaker;
+  double setT = 0;
+
   /// Pasın gönderildiği oyuncu: topa koşar, senin takımındaysa kontrol ona geçer.
   _P? passTo;
   double passT = 0;
@@ -137,6 +161,9 @@ class _Sim {
   double bannerT = 0, bannerMax = 1;
   bool bigBanner = false;
   Offset cam = Offset.zero;
+
+  /// Gerçek zaman (duraklamalarda da akar): panolar, animasyonlar.
+  double clock = 0;
   double stamina = 1;
   bool sprinting = false;
 
@@ -173,6 +200,7 @@ class _Sim {
   Offset attackGoal(int team) => goalOf(1 - team);
 
   _P controlled() {
+    if (setPiece != null && setTaker != null && setTaker!.team == 0 && !setTaker!.gk) return setTaker!;
     if (owner != null && owner!.team == 0 && !owner!.gk) return owner!;
     if (owner == null && passTo != null && passTo!.team == 0) return passTo!;
     final mine = players.where((p) => p.team == 0 && !p.gk);
@@ -190,6 +218,8 @@ class _Sim {
     lastKicker = p;
     owner = null;
     noPickup = 0.25;
+    setPiece = null;
+    setTaker = null;
     events.add('kick');
   }
 
@@ -268,6 +298,7 @@ class _Sim {
       p.moved = 0;
     }
     // Kamera her zaman yumuşakça topu izler.
+    clock += dt;
     cam += (ball + const Offset(0, 4) - cam) * min(1.0, dt * 2.6);
     if (bannerT > 0) bannerT -= dt;
     if (intro > 0) {
@@ -296,7 +327,11 @@ class _Sim {
     final c = controlled();
     sprinting = sprint && stamina > 0.05 && joy.distance > 0.1;
     stamina = (stamina + (sprinting ? -0.45 : 0.18) * dt).clamp(0.0, 1.0);
-    if (joy.distance > 0.08) {
+    final frozen = setPiece != null && setTaker == c;
+    if (frozen && joy.distance > 0.2) {
+      c.face = joy / joy.distance; // yerinden oynamaz, yalnızca yönünü çevirir
+    }
+    if (!frozen && joy.distance > 0.08) {
       final v = joy.distance > 1 ? joy / joy.distance : joy;
       final f = (sprinting ? 1.32 : 1.0) * (owner == c ? 0.9 : 1.0);
       _go(c, v / v.distance, v.distance * c.speed * f * dt);
@@ -310,7 +345,16 @@ class _Sim {
         tryTackle(c);
       }
     }
-    if (shotPower != null && owner == c) shoot(c, aimX: joy.dx.clamp(-1.0, 1.0), power: shotPower);
+    if (shotPower != null && owner == c) {
+      if (setPiece == 'throw') {
+        pass(c, hint: joy); // taç elle atılır: şut yok
+      } else if (setPiece == 'corner') {
+        final g = attackGoal(0);
+        kick(c, Offset(kW / 2 + joy.dx * 5, g.dy + 5), 24 + shotPower * 10, spread: 0.04, lift: 6 + shotPower * 6);
+      } else {
+        shoot(c, aimX: joy.dx.clamp(-1.0, 1.0), power: shotPower);
+      }
+    }
 
     // ---- diğer oyuncular ----
     final att = owner?.team;
@@ -325,6 +369,11 @@ class _Sim {
       }
       if (p.gk) {
         _keeper(p, dt);
+        continue;
+      }
+      if (p == owner && setPiece != null && p == setTaker) {
+        setT -= dt;
+        if (setT <= 0) _aiSetPiece(p);
         continue;
       }
       if (p == owner) {
@@ -475,34 +524,70 @@ class _Sim {
     moveTo(p, p.pos + dir * 3, dt, 0.82);
   }
 
+  /// Top çizgiyi geçti mi: taç, korner ya da aut atışı.
   void _walls() {
-    var b = ball, v = ballV;
+    final b = ball;
     final mouth = (b.dx - kW / 2).abs() < kGoal / 2;
-    if (b.dx < 0.5 || b.dx > kW - 0.5) {
-      v = Offset(-v.dx * 0.7, v.dy);
-      b = Offset(b.dx.clamp(0.5, kW - 0.5), b.dy);
+    final last = lastKicker?.team ?? 1;
+    if (b.dx < 0 || b.dx > kW) {
+      // Taç: son dokunanın rakibi atar.
+      _startSetPiece('throw', 1 - last, Offset(b.dx < 0 ? 0.3 : kW - 0.3, b.dy.clamp(2.0, kH - 2)));
+      return;
     }
-    if (b.dy < 0.5 || b.dy > kH - 0.5) {
-      if (mouth && ballZ >= kBar) {
-        // Üstten auta: top kaleciye.
-        owner = players.firstWhere((p) => p.gk && p.team == (b.dy < 1 ? 1 : 0));
-        _flash('Üstten dışarı', null);
+    final out = b.dy < -0.2 || b.dy > kH + 0.2;
+    if (out && (!mouth || ballZ >= kBar)) {
+      final top = b.dy < 0;
+      final defending = top ? 1 : 0; // o çizgideki kaleyi savunan takım
+      final near = (b.dx - kW / 2).abs() < kGoal / 2 + 4 && ballV.distance > 12;
+      if (near) {
         events.add('ooh');
-        aiThink = 0.8;
-        ballZ = ballVz = 0;
-        return;
+        _flash(ballZ >= kBar ? 'Üstten dışarı' : 'Az farkla dışarı!', null);
       }
-      if (!mouth) {
-        if (v.distance > 12 && (b.dx - kW / 2).abs() < kGoal / 2 + 4) {
-          events.add('ooh');
-          _flash('Az farkla dışarı!', null);
-        }
-        v = Offset(v.dx, -v.dy * 0.7);
-        b = Offset(b.dx, b.dy.clamp(0.5, kH - 0.5));
+      if (last == defending) {
+        _startSetPiece('corner', 1 - defending, Offset(b.dx < kW / 2 ? 0.6 : kW - 0.6, top ? 0.6 : kH - 0.6));
+      } else {
+        _startSetPiece('goalkick', defending, Offset(kW / 2 + (b.dx < kW / 2 ? -3 : 3), top ? 3.5 : kH - 3.5));
       }
     }
-    ball = b;
-    ballV = v;
+  }
+
+  /// Duran top: [team] tarafından [spot] noktasından kullanılır.
+  void _startSetPiece(String kind, int team, Offset spot) {
+    final pool = players.where((p) => p.team == team && (kind == 'goalkick' ? p.gk : !p.gk));
+    final taker = pool.reduce((a, b) => (a.pos - spot).distance < (b.pos - spot).distance ? a : b);
+    final inward = Offset(kW / 2, kH / 2) - spot;
+    final dir = inward / inward.distance;
+    taker.pos = spot - dir * 0.9;
+    taker.face = dir;
+    ball = spot;
+    ballV = Offset.zero;
+    ballZ = ballVz = 0;
+    trail.clear();
+    owner = taker;
+    passTo = null;
+    setPiece = kind;
+    setTaker = taker;
+    setT = 1.0;
+    aiThink = 1.0;
+    // Rakipler topa 4 birimden yakın duramaz.
+    for (final o in players.where((o) => o.team != team && !o.gk)) {
+      final d = o.pos - spot;
+      if (d.distance < 4) o.pos = spot + (d.distance < 0.01 ? dir : d / d.distance) * 4;
+    }
+    _flash(switch (kind) { 'throw' => 'TAÇ', 'corner' => 'KORNER', _ => 'AUT ATIŞI' },
+        team == 0 ? me.name : rival.name);
+    events.add('whistle');
+  }
+
+  /// Bilgisayarın duran topu kullanması.
+  void _aiSetPiece(_P p) {
+    if (setPiece == 'corner') {
+      final g = attackGoal(p.team);
+      final target = Offset(kW / 2 + (rng.nextDouble() * 2 - 1) * 4, g.dy + (g.dy == 0 ? 5 : -5));
+      kick(p, target, 26 + rng.nextDouble() * 6, spread: 0.05, lift: 9);
+    } else {
+      pass(p);
+    }
   }
 
   bool _goalCheck() {
@@ -585,6 +670,20 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   late _Sim sim = _Sim(widget.me, widget.rival);
   late final Ticker _ticker = createTicker(_tick);
   final _audio = MatchAudio();
+
+  /// Skorbordda: senin seçtiğin karakter ve rakibe paketten farklı bir hayvan.
+  late final EmuCharacter? _myChar = () {
+    try {
+      return characterById(Wallet.instance.selected) ?? characters.first;
+    } catch (_) {
+      return null;
+    }
+  }();
+  late final EmuCharacter? _rivalChar = () {
+    final pool = characters.where((c) => !c.pack.pro && c != _myChar).toList();
+    if (pool.isEmpty || _myChar == null) return null;
+    return pool[widget.rival.name.hashCode.abs() % pool.length];
+  }();
   static const _step = 1 / 120;
   double _acc = 0;
   Duration _last = Duration.zero;
@@ -821,7 +920,19 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final last = sim.goals.isEmpty ? null : sim.goals.last;
     Widget crest(MatchTeam t, bool left) {
       final fg = t.color.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white;
-      final badge = Container(
+      final ch = left ? _myChar : _rivalChar;
+      final badge = ch != null
+          ? Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: t.color.withValues(alpha: 0.22),
+                border: Border.all(color: t.color, width: 1.6),
+              ),
+              child: ClipOval(child: Center(child: CharacterAvatar(ch, size: 32, aura: false))),
+            )
+          : Container(
         width: 30,
         height: 30,
         alignment: Alignment.center,
@@ -1395,7 +1506,6 @@ class _PitchPainter extends CustomPainter {
     // Reklam panoları
     final board = Rect.fromPoints(at(const Offset(-2.8, -2.8)), at(const Offset(kW + 2.8, kH + 2.8)));
     canvas.drawRRect(RRect.fromRectAndRadius(board, Radius.circular(scale)), Paint()..color = const Color(0xFF1B1E24));
-    _adBoards(canvas, at, scale);
 
     // Çim: biçilmiş şeritler + hafif dama
     final grass = Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(kW + 1.4, kH + 1.4)));
@@ -1462,6 +1572,7 @@ class _PitchPainter extends CustomPainter {
     canvas.translate(o.dx, o.dy);
     canvas.drawPicture(_staticPic!);
     canvas.restore();
+    _adBoards(canvas, at, scale);
 
     // Oyuncular: yukarıdakiler önce (derinlik)
     final ctrl = sim.controlled();
@@ -1505,30 +1616,66 @@ class _PitchPainter extends CustomPainter {
               .createShader(Offset.zero & size));
   }
 
+  static final _adText = <String, TextPainter>{};
+
+  /// LED reklam panoları: her pano sırayla bir sonraki reklama kayar,
+  /// komşu panolar farklı reklam gösterir.
   void _adBoards(Canvas canvas, Offset Function(Offset) at, double scale) {
-    final tp = TextPainter(textDirection: TextDirection.ltr);
-    void label(Offset p, double rot, String text, Color c) {
-      tp.text = TextSpan(
-          text: text, style: TextStyle(fontFamily: AppFonts.family, fontSize: scale * 1.1, fontWeight: FontWeight.w900, color: c, letterSpacing: 1));
-      tp.layout();
-      final q = at(p);
+    const period = 3.2, slide = 0.35;
+    final clock = sim.clock;
+    final cycle = (clock / period).floor();
+    final into = clock - cycle * period; // bu reklamda geçen süre
+    final k = into > period - slide ? (into - (period - slide)) / slide : 0.0; // geçiş ilerlemesi
+
+    // Pano dilimleri: (merkez, uzunluk, açı)
+    final segs = <(Offset, double, double)>[];
+    for (var i = 0; i < 4; i++) {
+      segs.add((Offset(kW * (i + 0.5) / 4, -2.1), kW / 4, 0));
+      segs.add((Offset(kW * (i + 0.5) / 4, kH + 2.1), kW / 4, 0));
+    }
+    for (var i = 0; i < 5; i++) {
+      segs.add((Offset(-2.1, kH * (i + 0.5) / 5), kH / 5, -pi / 2));
+      segs.add((Offset(kW + 2.1, kH * (i + 0.5) / 5), kH / 5, pi / 2));
+    }
+    for (var s = 0; s < segs.length; s++) {
+      final (c, len, rot) = segs[s];
+      final cur = matchAds[(cycle + s) % matchAds.length];
+      final next = matchAds[(cycle + s + 1) % matchAds.length];
+      final q = at(c);
       canvas.save();
       canvas.translate(q.dx, q.dy);
       canvas.rotate(rot);
-      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      final w = len * scale - scale * 0.3, h = scale * 1.5;
+      final r = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+      canvas.clipRect(r);
+      for (final (ad, dy) in [(cur, -k * h), (next, (1 - k) * h)]) {
+        if (dy.abs() >= h) continue;
+        canvas.drawRect(r.shift(Offset(0, dy)), Paint()..color = ad.bg);
+        final key = '${ad.text}|${scale.toStringAsFixed(2)}';
+        final tp = _adText.putIfAbsent(
+            key,
+            () => TextPainter(
+                  text: TextSpan(
+                      text: ad.text,
+                      style: TextStyle(
+                          fontFamily: AppFonts.family,
+                          fontSize: scale * 0.95,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1,
+                          color: ad.fg)),
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1,
+                )..layout());
+        final sx = min(1.0, (w - scale * 0.6) / tp.width);
+        canvas.save();
+        canvas.translate(0, dy);
+        canvas.scale(sx, 1);
+        tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+        canvas.restore();
+      }
+      // LED ışık şeridi
+      canvas.drawRect(Rect.fromLTWH(r.left, r.top, r.width, scale * 0.12), Paint()..color = const Color(0x33FFFFFF));
       canvas.restore();
-    }
-
-    const words = ['EMU', 'AÇIK ARTIRMA', 'EMU', 'HALISAHA'];
-    for (var i = 0; i < 4; i++) {
-      final x = kW * (i + 0.5) / 4;
-      label(Offset(x, -2.1), 0, words[i], i.isEven ? _gold : Colors.white70);
-      label(Offset(kW - x, kH + 2.1), 0, words[(i + 1) % 4], i.isEven ? Colors.white70 : _gold);
-    }
-    for (var i = 0; i < 5; i++) {
-      final y = kH * (i + 0.5) / 5;
-      label(Offset(-2.1, y), -pi / 2, words[i % 4], i.isEven ? _gold : Colors.white70);
-      label(Offset(kW + 2.1, y), pi / 2, words[(i + 2) % 4], i.isEven ? Colors.white70 : _gold);
     }
   }
 
@@ -1671,4 +1818,32 @@ class _PitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PitchPainter o) => true;
+}
+
+/// Testler için: topu üç farklı şekilde dışarı gönderir ve hangi duran topun
+/// verildiğini (tür, kullanan takım) döndürür.
+@visibleForTesting
+List<String> debugOutOfBounds(MatchTeam a, MatchTeam b) {
+  final out = <String>[];
+  void run(Offset ball, Offset v, int kicker) {
+    final s = _Sim(a, b)
+      ..intro = 0
+      ..owner = null
+      ..ball = ball
+      ..ballV = v
+      ..noPickup = 5;
+    s.lastKicker = s.players.firstWhere((p) => p.team == kicker && !p.gk);
+    for (final p in s.players) {
+      p.pos = Offset(p.gk ? kW / 2 : 6 + p.slot * 7.0, kH / 2 + (p.team == 0 ? 6 : -6));
+    }
+    for (var i = 0; i < 60 && s.setPiece == null; i++) {
+      s.step(1 / 120, Offset.zero, passTap: false, shotPower: null, sprint: false);
+    }
+    out.add('${s.setPiece}:${s.setTaker?.team}');
+  }
+
+  run(const Offset(1, kH / 2), const Offset(-40, 0), 0); // yan çizgi: taç rakibe
+  run(const Offset(3, 1), const Offset(0, -40), 0); // rakip kale çizgisi, hücumcu dokundu: aut
+  run(const Offset(3, 1), const Offset(0, -40), 1); // kendi çizgisinden çıkardı: korner
+  return out;
 }

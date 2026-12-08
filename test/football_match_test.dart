@@ -6,6 +6,8 @@ import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
 import 'package:emu_acik_artirma/match/kit.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
+import 'package:emu_acik_artirma/app/config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
@@ -15,6 +17,11 @@ Item _p(String n, int a, int d) => Item(
     id: n, categoryId: 'x', name: n, description: '', hint: '', scores: {'quality': 7, 'attack': a, 'defense': d, 'form': 7});
 
 void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await AppSettings.init();
+  });
+
   testWidgets('Maç ekranı çalışır ve 60 sn sonra biter', (t) async {
     if (Platform.environment['MATCH_SHOT'] != null) {
       await t.runAsync(() async {
@@ -70,9 +77,31 @@ void main() {
         File(shot).writeAsBytesSync(bytes!.buffer.asUint8List());
       });
     }
+    final seen = <String>{};
+    var snapped = false;
     for (var i = 0; i < 2600; i++) {
       await t.pump(const Duration(milliseconds: 33));
+      if (i % 5 == 0) {
+        for (final s in ['TAÇ', 'KORNER', 'AUT ATIŞI']) {
+          if (find.text(s).evaluate().isNotEmpty) {
+            seen.add(s);
+            if (!snapped && shotDir != null) {
+              snapped = true;
+              await snap(shotDir.replaceAll('.png', '_setpiece.png'));
+            }
+          }
+        }
+      }
     }
+    // ignore: avoid_print
+    print('Duran toplar: $seen');
     expect(find.text('MAÇ SONU'), findsOneWidget);
+  });
+
+  test('Taç, aut atışı ve korner doğru takıma verilir', () {
+    final f = Formation.all.first;
+    final a = MatchTeam(name: 'A', color: Colors.amber, formation: f, items: List.filled(5, null));
+    final b = MatchTeam(name: 'B', color: Colors.red, formation: f, items: List.filled(5, null));
+    expect(debugOutOfBounds(a, b), ['throw:1', 'goalkick:1', 'corner:0']);
   });
 }
