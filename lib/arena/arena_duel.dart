@@ -39,7 +39,25 @@ Future<(int, int)?> showArenaDuel(
 
 // ---------------------------------------------------------------- tema
 
-enum ArenaDeco { savanna, ocean, sky, realm, generic }
+enum ArenaDeco {
+  savanna,
+  ocean,
+  sky,
+  realm,
+  city,
+  power,
+  stage,
+  haunted,
+  camp,
+  space,
+  kingdom,
+  garage,
+  room,
+  kitchen,
+  map,
+  stadium,
+  generic,
+}
 
 class ArenaTheme {
   const ArenaTheme({
@@ -103,6 +121,149 @@ ArenaTheme arenaThemeFor(Category c) => switch (c.arena) {
     accent: Color(0xFFB57BFF),
     deco: ArenaDeco.realm,
     special: 'BÜYÜ',
+  ),
+  'city' => const ArenaTheme(
+    title: 'Gece Şehri',
+    top: Color(0xFF0B1030),
+    bottom: Color(0xFF2A1F5A),
+    ground: Color(0xFF2A2C33),
+    groundDark: Color(0xFF16171C),
+    accent: Color(0xFF3FA9F5),
+    deco: ArenaDeco.city,
+    attack: 'YUMRUK',
+    special: 'SÜPER GÜÇ',
+  ),
+  'power' => const ArenaTheme(
+    title: 'Güç Boyutu',
+    top: Color(0xFF12082A),
+    bottom: Color(0xFF3A0F5A),
+    ground: Color(0xFF241238),
+    groundDark: Color(0xFF120820),
+    accent: Color(0xFFE85AA0),
+    deco: ArenaDeco.power,
+    attack: 'ENERJİ',
+    special: 'PATLAMA',
+    block: 'KALKAN',
+  ),
+  'team' || 'board' => const ArenaTheme(
+    title: 'Büyük Sahne',
+    top: Color(0xFF1A0A14),
+    bottom: Color(0xFF4A1028),
+    ground: Color(0xFF3A2418),
+    groundDark: Color(0xFF22140C),
+    accent: Color(0xFFE6B53A),
+    deco: ArenaDeco.stage,
+    special: 'FİNAL',
+  ),
+  'stage' => const ArenaTheme(
+    title: 'Konser Sahnesi',
+    top: Color(0xFF0A0A1A),
+    bottom: Color(0xFF2A0A3A),
+    ground: Color(0xFF1C1B22),
+    groundDark: Color(0xFF0B0A0E),
+    accent: Color(0xFFE85AA0),
+    deco: ArenaDeco.stage,
+    attack: 'NOTA',
+    special: 'SOLO',
+  ),
+  'haunted' => const ArenaTheme(
+    title: 'Perili Konak',
+    top: Color(0xFF0A0F14),
+    bottom: Color(0xFF1E2A2A),
+    ground: Color(0xFF1C2420),
+    groundDark: Color(0xFF0C1210),
+    accent: Color(0xFF8CF08C),
+    deco: ArenaDeco.haunted,
+    attack: 'KORKUT',
+    special: 'LANET',
+  ),
+  'camp' => const ArenaTheme(
+    title: 'Hayatta Kalma Kampı',
+    top: Color(0xFF0A1420),
+    bottom: Color(0xFF1E3A2A),
+    ground: Color(0xFF3A2E1C),
+    groundDark: Color(0xFF221A0E),
+    accent: Color(0xFFF08A24),
+    deco: ArenaDeco.camp,
+    special: 'ATEŞ',
+  ),
+  'space' => const ArenaTheme(
+    title: 'Uzay Üssü',
+    top: Color(0xFF02030A),
+    bottom: Color(0xFF0E1430),
+    ground: Color(0xFF5A5E6B),
+    groundDark: Color(0xFF34363F),
+    accent: Color(0xFF7BD8FF),
+    deco: ArenaDeco.space,
+    attack: 'LAZER',
+    special: 'ROKET',
+  ),
+  'kingdom' => const ArenaTheme(
+    title: 'Krallık Meydanı',
+    top: Color(0xFF6FA8DC),
+    bottom: Color(0xFFCFE6F5),
+    ground: Color(0xFF7A7468),
+    groundDark: Color(0xFF4E4A42),
+    accent: Color(0xFFE6B53A),
+    deco: ArenaDeco.kingdom,
+    attack: 'KILIÇ',
+    special: 'HÜCUM',
+  ),
+  'garage' => const ArenaTheme(
+    title: 'Yarış Pisti',
+    top: Color(0xFF1A1C24),
+    bottom: Color(0xFF3A2A2A),
+    ground: Color(0xFF34363F),
+    groundDark: Color(0xFF1C1D22),
+    accent: Color(0xFFD7262E),
+    deco: ArenaDeco.garage,
+    attack: 'ÇARP',
+    special: 'NİTRO',
+    block: 'FREN',
+  ),
+  'house' || 'gameroom' => const ArenaTheme(
+    title: 'Oturma Odası',
+    top: Color(0xFF3A2E4A),
+    bottom: Color(0xFF5A4A6A),
+    ground: Color(0xFF8C5A33),
+    groundDark: Color(0xFF5A3A20),
+    accent: Color(0xFF3FA9F5),
+    deco: ArenaDeco.room,
+    attack: 'BİP',
+    special: 'TURBO',
+  ),
+  'table' || 'dessert' => const ArenaTheme(
+    title: 'Mutfak Kapışması',
+    top: Color(0xFFF4E6C8),
+    bottom: Color(0xFFE8D2A8),
+    ground: Color(0xFFF4F4F6),
+    groundDark: Color(0xFFD7262E),
+    accent: Color(0xFFD7262E),
+    deco: ArenaDeco.kitchen,
+    attack: 'LEZZET',
+    special: 'ŞEF',
+  ),
+  'map' => const ArenaTheme(
+    title: 'Dünya Haritası',
+    top: Color(0xFF3FA9F5),
+    bottom: Color(0xFF9ED8FF),
+    ground: Color(0xFFE8D2A0),
+    groundDark: Color(0xFFB89A60),
+    accent: Color(0xFF13A86B),
+    deco: ArenaDeco.map,
+    attack: 'ŞÖHRET',
+    special: 'TURİST',
+  ),
+  'tournament' => const ArenaTheme(
+    title: 'Dev Stadyum',
+    top: Color(0xFF0B0F1A),
+    bottom: Color(0xFF1C2A3A),
+    ground: Color(0xFF2E8B3E),
+    groundDark: Color(0xFF1F6B2C),
+    accent: Color(0xFFE6B53A),
+    deco: ArenaDeco.stadium,
+    attack: 'ŞUT',
+    special: 'GOL',
   ),
   'ocean_ship' => const ArenaTheme(
     title: 'Arena',
@@ -1438,6 +1599,242 @@ class _ArenaPainter extends CustomPainter {
             if (x * x + y * y <= 25 && (x - 2) * (x - 2) + y * y > 16)
               px(moon.dx + x * u, moon.dy + y * u, const Color(0xFFFFF1B8));
           }
+        }
+      case ArenaDeco.city:
+        // Gökdelen siluetleri ve yanan pencereler
+        final rng = Random(3);
+        var x = 0.0;
+        while (x < w) {
+          final bw = (6 + rng.nextInt(8)) * u, bh = (14 + rng.nextInt(26)) * u;
+          canvas.drawRect(Rect.fromLTWH(x, horizon - bh, bw, bh), Paint()..color = const Color(0xFF151A3A));
+          for (var yy = horizon - bh + u * 2; yy < horizon - u * 2; yy += u * 3) {
+            for (var xx = x + u; xx < x + bw - u; xx += u * 2) {
+              if (rng.nextDouble() < 0.4) px(xx, yy, const Color(0xFFFFE15A).withValues(alpha: 0.8));
+            }
+          }
+          x += bw + u;
+        }
+        for (var i = 0; i < 20; i++) {
+          px(
+            (i * 61.0) % w,
+            (i * 29.0) % (horizon * 0.4),
+            Colors.white.withValues(alpha: 0.5 + 0.5 * sin(time * 2 + i)),
+          );
+        }
+      case ArenaDeco.power:
+        for (var r = 0; r < 6; r++) {
+          final rad = (r * 30 + time * 40) % 180 + 20;
+          canvas.drawCircle(
+            Offset(w / 2, horizon * 0.55),
+            rad,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = u
+              ..color = t.accent.withValues(alpha: (1 - rad / 200) * 0.5),
+          );
+        }
+        for (var i = 0; i < 30; i++) {
+          final a = i * 0.7 + time * 0.8;
+          final rr = 40 + (i * 13) % 140;
+          px(w / 2 + cos(a) * rr, horizon * 0.55 + sin(a) * rr * 0.6, const Color(0xFFFFE9A8));
+        }
+      case ArenaDeco.stage:
+        // Spot ışıkları ve perde
+        for (final sx in [0.2, 0.5, 0.8]) {
+          final sway = sin(time * 0.8 + sx * 5) * w * 0.05;
+          canvas.drawPath(
+            Path()
+              ..moveTo(w * sx - 6, 0)
+              ..lineTo(w * sx + 6, 0)
+              ..lineTo(w * sx + sway + 70, horizon)
+              ..lineTo(w * sx + sway - 70, horizon)
+              ..close(),
+            Paint()..color = t.accent.withValues(alpha: 0.13),
+          );
+        }
+        for (var y = 0.0; y < horizon; y += u * 2) {
+          px(0, y, const Color(0xFF8E1B2B), 3);
+          px(w - u * 3, y, const Color(0xFF8E1B2B), 3);
+        }
+        canvas.drawRect(Rect.fromLTWH(0, 0, w, u * 4), Paint()..color = const Color(0xFF8E1B2B));
+      case ArenaDeco.haunted:
+        // Ay, mezar taşları, yerde sis
+        final moon = Offset(w * 0.75, h * 0.14);
+        for (var y = -6; y <= 6; y++) {
+          for (var x = -6; x <= 6; x++) {
+            if (x * x + y * y <= 36) px(moon.dx + x * u, moon.dy + y * u, const Color(0xFFE8F0D8));
+          }
+        }
+        for (final gx in [0.1, 0.32, 0.7, 0.9]) {
+          final bx = w * gx;
+          for (var y = 0; y < 6; y++) {
+            for (var x = 0; x < 4; x++) {
+              if (!(y == 0 && (x == 0 || x == 3))) px(bx + x * u, horizon - (6 - y) * u, const Color(0xFF5A6066));
+            }
+          }
+        }
+        for (var i = 0; i < 12; i++) {
+          final fx = ((i * 0.13 + time * 0.03) % 1.2 - 0.1) * w;
+          canvas.drawOval(
+            Rect.fromCenter(center: Offset(fx, horizon - u), width: 90, height: 18),
+            Paint()..color = const Color(0x22B8FFB8),
+          );
+        }
+      case ArenaDeco.camp:
+        final rng = Random(5);
+        for (var i = 0; i < 30; i++) {
+          px(rng.nextDouble() * w, rng.nextDouble() * horizon * 0.5, const Color(0xCCFFF1B8));
+        }
+        // Çam ağaçları
+        for (final tx in [0.06, 0.2, 0.8, 0.94]) {
+          final bx = w * tx;
+          for (var y = 0; y < 12; y++) {
+            final half = (y ~/ 2) + 1;
+            for (var x = -half; x <= half; x++) {
+              px(bx + x * u, horizon - 14 * u + y * u, const Color(0xFF14361E));
+            }
+          }
+          for (var y = 0; y < 3; y++) {
+            px(bx, horizon - 2 * u + y * u, const Color(0xFF4A2E18));
+          }
+        }
+        // Kamp ateşi
+        final fx = w * 0.5;
+        for (var i = 0; i < 6; i++) {
+          final fl = sin(time * 10 + i) * u;
+          px(
+            fx + (i - 3) * u,
+            horizon - u * (2 + (i % 3)) + fl,
+            i.isEven ? const Color(0xFFF08A24) : const Color(0xFFFFE15A),
+          );
+        }
+      case ArenaDeco.space:
+        final rng = Random(9);
+        for (var i = 0; i < 60; i++) {
+          final tw = (sin(time * 3 + i) + 1) / 2;
+          px(rng.nextDouble() * w, rng.nextDouble() * horizon, Color.fromRGBO(255, 255, 255, 0.3 + tw * 0.7));
+        }
+        // Halkalı gezegen
+        final pc = Offset(w * 0.78, h * 0.2);
+        for (var y = -7; y <= 7; y++) {
+          for (var x = -7; x <= 7; x++) {
+            if (x * x + y * y <= 49)
+              px(pc.dx + x * u, pc.dy + y * u, y < 0 ? const Color(0xFFF08A24) : const Color(0xFFB85A1A));
+          }
+        }
+        for (var x = -12; x <= 12; x++) {
+          px(pc.dx + x * u, pc.dy + (x * 0.15).round() * u, const Color(0xFFFFE9A8));
+        }
+      case ArenaDeco.kingdom:
+        // Kale burçları
+        final cx = w * 0.5;
+        for (var y = 0; y < 18; y++) {
+          for (var x = -14; x <= 14; x++) {
+            final tower = x.abs() >= 10;
+            final top = tower ? 0 : 6;
+            if (y < top) continue;
+            if ((y == top) && x.isOdd) continue;
+            px(cx + x * u, horizon - 18 * u + y * u, tower ? const Color(0xFF8C8478) : const Color(0xFFA49C8E));
+          }
+        }
+        for (var y = 0; y < 5; y++) {
+          for (var x = -2; x <= 2; x++) {
+            px(cx + x * u, horizon - 5 * u + y * u, const Color(0xFF3A2A1A));
+          }
+        }
+        // Bayraklar
+        for (final s in [-12, 12]) {
+          for (var y = 0; y < 4; y++) {
+            px(cx + s * u, horizon - 22 * u + y * u, const Color(0xFF4A3A2A));
+          }
+          final wave = sin(time * 4 + s) > 0 ? u : 0.0;
+          canvas.drawRect(
+            Rect.fromLTWH(cx + s * u + u, horizon - 22 * u + wave * 0.3, u * 3, u * 2),
+            Paint()..color = const Color(0xFFD7262E),
+          );
+        }
+      case ArenaDeco.garage:
+        // Tribün ışıkları ve damalı bayrak
+        for (var i = 0; i < 10; i++) {
+          final on = ((time * 3).floor() + i).isEven;
+          px(w * (0.05 + i * 0.1), horizon * 0.3, on ? const Color(0xFFFFE15A) : const Color(0xFF5A5040), 2);
+        }
+        for (var y = 0; y < 4; y++) {
+          for (var x = 0; x < 6; x++) {
+            px(w * 0.42 + x * u * 2, horizon * 0.5 + y * u * 2, (x + y).isEven ? Colors.white : Colors.black, 2);
+          }
+        }
+      case ArenaDeco.room:
+        // Pencere ve raf
+        final win = Rect.fromLTWH(w * 0.62, horizon * 0.25, w * 0.26, horizon * 0.35);
+        canvas.drawRect(win.inflate(u), Paint()..color = const Color(0xFF2A1F14));
+        canvas.drawRect(win, Paint()..color = const Color(0xFF9ED8FF));
+        canvas.drawRect(
+          Rect.fromLTWH(win.center.dx - u / 2, win.top, u, win.height),
+          Paint()..color = const Color(0xFF2A1F14),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(win.left, win.center.dy - u / 2, win.width, u),
+          Paint()..color = const Color(0xFF2A1F14),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(w * 0.08, horizon * 0.45, w * 0.32, u * 2),
+          Paint()..color = const Color(0xFF5A3A20),
+        );
+        for (var i = 0; i < 5; i++) {
+          canvas.drawRect(
+            Rect.fromLTWH(w * 0.1 + i * u * 4, horizon * 0.45 - u * (4 + i % 3), u * 3, u * (4 + i % 3)),
+            Paint()..color = [const Color(0xFFD7262E), const Color(0xFF1F4FD1), const Color(0xFFE6B53A)][i % 3],
+          );
+        }
+      case ArenaDeco.kitchen:
+        // Fayans duvar
+        for (var y = 0.0; y < horizon; y += u * 6) {
+          for (var x = 0.0; x < w; x += u * 6) {
+            canvas.drawRect(Rect.fromLTWH(x, y, u * 6 - 1, u * 6 - 1), Paint()..color = const Color(0x22000000));
+          }
+        }
+        // Buhar
+        for (var i = 0; i < 8; i++) {
+          final y = horizon - ((time * 30 + i * 40) % (horizon * 0.6));
+          px(w * 0.5 + sin(time * 2 + i) * 20, y, Colors.white.withValues(alpha: 0.6));
+        }
+      case ArenaDeco.map:
+        // Kıta lekeleri ve uçak
+        final rng = Random(11);
+        for (var k = 0; k < 6; k++) {
+          final cx = rng.nextDouble() * w, cy = rng.nextDouble() * horizon * 0.8;
+          for (var i = 0; i < 40; i++) {
+            px(cx + (rng.nextDouble() - 0.5) * 80, cy + (rng.nextDouble() - 0.5) * 40, const Color(0xFF6BBF59));
+          }
+        }
+        final plane = Offset((time * 40) % (w + 60) - 30, horizon * 0.2);
+        for (var x = 0; x < 6; x++) {
+          px(plane.dx + x * u, plane.dy, Colors.white);
+        }
+        px(plane.dx + 2 * u, plane.dy - u, Colors.white);
+        px(plane.dx + 2 * u, plane.dy + u, Colors.white);
+      case ArenaDeco.stadium:
+        // Tribünde kalabalık ve ışıklar
+        final rng = Random(13);
+        for (var y = horizon * 0.4; y < horizon; y += u * 2) {
+          for (var x = 0.0; x < w; x += u * 2) {
+            if (rng.nextDouble() < 0.7) {
+              px(
+                x,
+                y + (sin(time * 6 + x) > 0.8 ? -u : 0),
+                [
+                  const Color(0xFFD7262E),
+                  const Color(0xFFF4F4F6),
+                  const Color(0xFF1F4FD1),
+                  const Color(0xFFE6B53A),
+                ][rng.nextInt(4)].withValues(alpha: 0.7),
+              );
+            }
+          }
+        }
+        for (final lx in [0.1, 0.9]) {
+          px(w * lx, horizon * 0.15, const Color(0xFFFFF1B8), 3);
         }
       case ArenaDeco.generic:
         for (var i = 0; i < 24; i++) {

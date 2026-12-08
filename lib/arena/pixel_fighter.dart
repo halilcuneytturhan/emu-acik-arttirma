@@ -29,6 +29,13 @@ enum Body {
   stego,
   dragon,
   horse,
+  car,
+  dish,
+  dessert,
+  tower,
+  gadget,
+  planet,
+  orb,
 }
 
 /// Şablon karakterleri: # ana renk, d ikinci renk/koyu, l açık (karın),
@@ -300,10 +307,151 @@ const _shapes = <Body, List<String>>{
     '..#.#......#.#......',
     '..d.d......d.d......',
   ],
+  Body.car: [
+    '....................',
+    '....................',
+    '....................',
+    '......#########.....',
+    '.....##ll##ll###....',
+    '....###ll##ll####...',
+    '.d################w.',
+    '.##################.',
+    '.##ddd########ddd##.',
+    '...dwd........dwd...',
+    '....d..........d....',
+    '....................',
+  ],
+  Body.dish: [
+    '....................',
+    '.........w..........',
+    '......dddddddd......',
+    '....dddddddddddd....',
+    '...dddddddddddddd...',
+    '..llllllllllllllll..',
+    '..#####e####e#####..',
+    '...##############...',
+    '....############....',
+    '.....##########.....',
+    '.......######.......',
+    '....................',
+  ],
+  Body.dessert: [
+    '....................',
+    '.........d..........',
+    '........ddd.........',
+    '......wwwwwww.......',
+    '.....wwwwwwwww......',
+    '....###########.....',
+    '....##e#####e##.....',
+    '....###########.....',
+    '....lllllllllll.....',
+    '....###########.....',
+    '.....ddddddddd......',
+    '....................',
+  ],
+  Body.tower: [
+    '.........d..........',
+    '........ddd.........',
+    '.......#####........',
+    '.......#####........',
+    '......#######.......',
+    '......##e#e##.......',
+    '......#######.......',
+    '.....#########......',
+    '.....##l###l##......',
+    '....###########.....',
+    '....###.....###.....',
+    '...ddd.......ddd....',
+  ],
+  Body.gadget: [
+    '.........d..........',
+    '.........d..........',
+    '.....#########......',
+    '.....#lllllll#......',
+    '.....#le###el#......',
+    '.....#lllllll#......',
+    '.....#########......',
+    '...dd#ddddddd#dd....',
+    '.....#########......',
+    '.....#########......',
+    '......##...##.......',
+    '.....ddd...ddd......',
+  ],
+  Body.planet: [
+    '.......######.......',
+    '.....##########.....',
+    '....###l########....',
+    '.dddddddddddddddddd.',
+    '...###e#####e####...',
+    '...##############...',
+    '.dddddddddddddddddd.',
+    '....############....',
+    '.....##########.....',
+    '.......######.......',
+    '....................',
+    '....................',
+  ],
+  Body.orb: [
+    '.........w..........',
+    '.......d.w.d........',
+    '......########......',
+    '.....##llll####.....',
+    '....##ll########....',
+    '....###e####e###....',
+    '....############....',
+    '.....##########.....',
+    '......########......',
+    '.......d.d.d........',
+    '......d..d..d.......',
+    '....................',
+  ],
 };
+
+/// Hayvan dışı kategoriler: alan türünden ve kategoriden gövde.
+Body? _objectBody(Category c) {
+  switch (c.id) {
+    case 'solar_system':
+      return Body.planet;
+    case 'city_building':
+    case 'iconic_places':
+    case 'world_tour':
+    case 'turkey_tour':
+    case 'holiday_plan':
+      return Body.tower;
+    case 'inventions':
+    case 'dream_five':
+    case 'island_bag':
+    case 'home_appliances':
+    case 'tech_basket':
+    case 'game_room':
+    case 'dream_house':
+    case 'legendary_items':
+      return Body.gadget;
+    case 'superpowers':
+    case 'element_powers':
+    case 'daily_powers':
+    case 'flawed_powers':
+    case 'spells':
+      return Body.orb;
+  }
+  return switch (c.arena) {
+    'garage' => Body.car,
+    'table' => Body.dish,
+    'dessert' => Body.dessert,
+    'map' => Body.tower,
+    'house' || 'gameroom' => Body.gadget,
+    'power' => Body.orb,
+    _ => null,
+  };
+}
 
 /// Kart adından/rolünden gövde türü.
 Body bodyFor(Item item, Category c) {
+  if (!c.group.startsWith('Hayvan')) {
+    final o = _objectBody(c);
+    if (o != null) return o;
+    if (c.id != 'mythic_creatures') return Body.human;
+  }
   final id = item.id.split('.').last;
   bool has(List<String> ks) => ks.any(id.contains);
   if (has(['fil'])) return Body.elephant;
