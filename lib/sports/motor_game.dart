@@ -121,53 +121,7 @@ class _TrackPainter extends CustomPainter {
   final MotorGame g;
   final double time;
 
-  /// Üstten açık tekerlekli yarış arabası (F1). Boyası, numarası ve kaskı
-  /// sürücüye göre: [VehicleLook].
-  void _car(Canvas c, double cx, double cy, double u, VehicleLook v) {
-    if (v.moto) return _moto(c, cx, cy, u, v);
-    const tyre = Color(0xFF151518);
-    // tekerlekler (gövdenin dışında)
-    c.px(cx - u * 4.5, cy - u * 5.5, u * 1.8, u * 3, tyre);
-    c.px(cx + u * 2.7, cy - u * 5.5, u * 1.8, u * 3, tyre);
-    c.px(cx - u * 4.8, cy + u * 2.5, u * 2.1, u * 3.5, tyre);
-    c.px(cx + u * 2.7, cy + u * 2.5, u * 2.1, u * 3.5, tyre);
-    // ön kanat, burun
-    c.px(cx - u * 4.5, cy - u * 8, u * 9, u * 1.2, v.accent);
-    c.px(cx - u * 0.8, cy - u * 7, u * 1.6, u * 4, v.body);
-    // gövde ve yan kutular
-    c.px(cx - u * 1.5, cy - u * 3.5, u * 3, u * 9, v.body);
-    c.px(cx - u * 2.6, cy - u * 0.5, u * 5.2, u * 4, v.body);
-    c.px(cx - u * 2.6, cy + u * 1.2, u * 5.2, u * 0.6, v.accent);
-    // kokpit ve kask
-    c.px(cx - u * 1, cy - u * 2.4, u * 2, u * 2.6, const Color(0xFF111114));
-    c.drawCircle(Offset(cx, cy - u * 1.1), u * 0.95, Paint()..color = v.helmet);
-    c.px(cx - u * 0.9, cy - u * 1.5, u * 1.8, u * 0.4, v.helmetStripe);
-    // arka kanat
-    c.px(cx - u * 3.6, cy + u * 5.5, u * 7.2, u * 1.6, v.accent);
-    _number(c, cx, cy + u * 3.4, u * 2.2, v);
-  }
-
-  /// Üstten motosiklet: ince gövde, ön/arka teker, sürücünün sırtı ve kaskı.
-  void _moto(Canvas c, double cx, double cy, double u, VehicleLook v) {
-    const tyre = Color(0xFF151518);
-    c.px(cx - u * 0.7, cy - u * 7.5, u * 1.4, u * 3, tyre);
-    c.px(cx - u * 0.8, cy + u * 4, u * 1.6, u * 3.5, tyre);
-    c.px(cx - u * 1.6, cy - u * 5, u * 3.2, u * 9.5, v.body);
-    c.px(cx - u * 2.6, cy - u * 4.6, u * 5.2, u * 0.7, const Color(0xFF8A8F99)); // gidon
-    c.px(cx - u * 2, cy - u * 2.2, u * 4, u * 4.5, v.accent); // sürücünün sırtı
-    c.drawCircle(Offset(cx, cy - u * 3), u * 1.4, Paint()..color = v.helmet);
-    c.px(cx - u * 1.3, cy - u * 3.4, u * 2.6, u * 0.6, v.helmetStripe);
-    _number(c, cx, cy + u * 3.2, u * 2.2, v);
-  }
-
-  void _number(Canvas c, double cx, double cy, double size, VehicleLook v) {
-    if (v.number == null) return;
-    final tp = TextPainter(
-      text: TextSpan(text: '${v.number}', style: TextStyle(fontFamily: AppFonts.family, fontSize: size, height: 1, fontWeight: FontWeight.w900, color: v.numberColor)),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(c, Offset(cx - tp.width / 2, cy - tp.height / 2));
-  }
+  void _car(Canvas c, double cx, double cy, double u, VehicleLook v) => paintTopVehicle(c, cx, cy, u, v);
 
   @override
   void paint(Canvas c, Size s) {
@@ -268,10 +222,62 @@ class VehicleLook {
     'valentino rossi': VehicleLook(body: Color(0xFFE8E21C), accent: Color(0xFF1F4FD1), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF1F9D55), number: 46, numberColor: Color(0xFF1F4FD1), moto: true),
   };
 
-  static VehicleLook of(SportAthlete a) {
-    final k = _known[a.name.toLowerCase()];
+  static VehicleLook of(SportAthlete a) => forName(a.name, a.color);
+
+  /// Bilinen pilotların gerçek renkleri; diğerleri takım renginde.
+  static VehicleLook forName(String name, Color color) {
+    final k = _known[name.toLowerCase()];
     if (k != null) return k;
-    final dark = Color.lerp(a.color, Colors.black, 0.4)!;
-    return VehicleLook(body: a.color, accent: dark, number: 2 + a.name.hashCode.abs() % 97);
+    final dark = Color.lerp(color, Colors.black, 0.4)!;
+    return VehicleLook(body: color, accent: dark, number: 2 + name.hashCode.abs() % 97);
   }
 }
+
+/// Üstten (burun yukarı) açık tekerlekli yarış arabası (F1). Boyası, numarası ve kaskı
+/// sürücüye göre: [VehicleLook].
+void paintTopVehicle(Canvas c, double cx, double cy, double u, VehicleLook v) {
+  if (v.moto) return _paintTopMoto(c, cx, cy, u, v);
+  const tyre = Color(0xFF151518);
+  // tekerlekler (gövdenin dışında)
+  c.px(cx - u * 4.5, cy - u * 5.5, u * 1.8, u * 3, tyre);
+  c.px(cx + u * 2.7, cy - u * 5.5, u * 1.8, u * 3, tyre);
+  c.px(cx - u * 4.8, cy + u * 2.5, u * 2.1, u * 3.5, tyre);
+  c.px(cx + u * 2.7, cy + u * 2.5, u * 2.1, u * 3.5, tyre);
+  // ön kanat, burun
+  c.px(cx - u * 4.5, cy - u * 8, u * 9, u * 1.2, v.accent);
+  c.px(cx - u * 0.8, cy - u * 7, u * 1.6, u * 4, v.body);
+  // gövde ve yan kutular
+  c.px(cx - u * 1.5, cy - u * 3.5, u * 3, u * 9, v.body);
+  c.px(cx - u * 2.6, cy - u * 0.5, u * 5.2, u * 4, v.body);
+  c.px(cx - u * 2.6, cy + u * 1.2, u * 5.2, u * 0.6, v.accent);
+  // kokpit ve kask
+  c.px(cx - u * 1, cy - u * 2.4, u * 2, u * 2.6, const Color(0xFF111114));
+  c.drawCircle(Offset(cx, cy - u * 1.1), u * 0.95, Paint()..color = v.helmet);
+  c.px(cx - u * 0.9, cy - u * 1.5, u * 1.8, u * 0.4, v.helmetStripe);
+  // arka kanat
+  c.px(cx - u * 3.6, cy + u * 5.5, u * 7.2, u * 1.6, v.accent);
+  _paintVehicleNumber(c, cx, cy + u * 3.4, u * 2.2, v);
+}
+
+/// Üstten motosiklet: ince gövde, ön/arka teker, sürücünün sırtı ve kaskı.
+void _paintTopMoto(Canvas c, double cx, double cy, double u, VehicleLook v) {
+  const tyre = Color(0xFF151518);
+  c.px(cx - u * 0.7, cy - u * 7.5, u * 1.4, u * 3, tyre);
+  c.px(cx - u * 0.8, cy + u * 4, u * 1.6, u * 3.5, tyre);
+  c.px(cx - u * 1.6, cy - u * 5, u * 3.2, u * 9.5, v.body);
+  c.px(cx - u * 2.6, cy - u * 4.6, u * 5.2, u * 0.7, const Color(0xFF8A8F99)); // gidon
+  c.px(cx - u * 2, cy - u * 2.2, u * 4, u * 4.5, v.accent); // sürücünün sırtı
+  c.drawCircle(Offset(cx, cy - u * 3), u * 1.4, Paint()..color = v.helmet);
+  c.px(cx - u * 1.3, cy - u * 3.4, u * 2.6, u * 0.6, v.helmetStripe);
+  _paintVehicleNumber(c, cx, cy + u * 3.2, u * 2.2, v);
+}
+
+void _paintVehicleNumber(Canvas c, double cx, double cy, double size, VehicleLook v) {
+  if (v.number == null) return;
+  final tp = TextPainter(
+    text: TextSpan(text: '${v.number}', style: TextStyle(fontFamily: AppFonts.family, fontSize: size, height: 1, fontWeight: FontWeight.w900, color: v.numberColor)),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  tp.paint(c, Offset(cx - tp.width / 2, cy - tp.height / 2));
+}
+

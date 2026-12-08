@@ -72,3 +72,40 @@ for _ in range(700):
     x[i:i + L] += rng.standard_normal(L) * np.exp(-np.linspace(0, 9, L)) * rng.random()
 x = band(x, 700, 8000) * np.interp(np.arange(n) / n, [0, 0.08, 0.5, 1], [0, 1, 0.7, 0])
 write("applause", x, 0.7)
+
+# --- Motor sporları ---
+# Motor uğultusu (döngü): pistteki araçların karışık sesi, devir dalgalı
+n = int(3.0 * SR)
+t = np.arange(n) / SR
+x = np.zeros(n)
+for k, f0 in enumerate([92, 118, 137, 161, 105]):
+    wob = 1 + 0.06 * np.sin(2 * np.pi * (0.33 + k * 0.33) * t)  # 3 sn'de tam döngü
+    ph = 2 * np.pi * np.cumsum(f0 * wob) / SR
+    x += np.sign(np.sin(ph)) * 0.4 + np.sin(2 * ph) * 0.3 + np.sin(3 * ph) * 0.15
+x = band(x, 60, 2400) + band(rng.standard_normal(n), 300, 3000) * 0.15
+write("engine_loop", x, 0.55)
+
+# Nitro: yükselen devir
+t = t_(0.9)
+f = 140 + 260 * (t / 0.9) ** 1.4
+ph = 2 * np.pi * np.cumsum(f) / SR
+x = np.sign(np.sin(ph)) * 0.5 + np.sin(2 * ph) * 0.4
+x = band(x, 80, 3500) * np.interp(t, [0, 0.05, 0.75, 0.9], [0, 1, 1, 0])
+write("rev", x, 0.6)
+
+# Start ışığı bipi
+t = t_(0.18)
+write("beep", np.sin(2 * np.pi * 880 * t) * np.interp(t, [0, 0.01, 0.15, 0.18], [0, 1, 1, 0]), 0.5)
+t = t_(0.5)
+write("beep_go", np.sin(2 * np.pi * 1320 * t) * np.interp(t, [0, 0.01, 0.4, 0.5], [0, 1, 1, 0]), 0.55)
+
+# Çarpışma: tok darbe + metal
+t = t_(0.45)
+x = np.sin(2 * np.pi * 70 * t) * np.exp(-t * 18) + band(rng.standard_normal(len(t)), 400, 5000) * np.exp(-t * 14) * 0.8
+x += sum(np.sin(2 * np.pi * f * t) * np.exp(-t * 10) * 0.2 for f in (730, 1170, 1890))
+write("crash", x, 0.75)
+
+# Lastik/çakıl: çimde kayma hışırtısı
+t = t_(0.5)
+x = band(rng.standard_normal(len(t)), 500, 5000) * np.interp(t, [0, 0.05, 0.4, 0.5], [0, 1, 0.7, 0])
+write("skid", x, 0.5)
