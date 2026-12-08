@@ -20,6 +20,7 @@ import '../online/online_session.dart';
 import 'game_flow.dart';
 import 'auction_screen.dart';
 import '../arena/arena_duel.dart';
+import '../sports/sport_core.dart' show isSportsCategory;
 import '../match/club_match.dart';
 import '../match/club_rosters.dart';
 import '../match/football_match.dart';
@@ -203,7 +204,11 @@ class _ResultScreenState extends State<ResultScreen> {
                 FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   onPressed: _playMatch,
-                  icon: Icon(isPositional(s.category) ? Icons.sports_soccer_rounded : Icons.flash_on_rounded),
+                  icon: Icon(
+                    isPositional(s.category)
+                        ? Icons.sports_soccer_rounded
+                        : (isSportsCategory(s.category) ? Icons.sports_basketball_rounded : Icons.flash_on_rounded),
+                  ),
                   label: Text(
                     [
                               for (var i = 0; i < seats.length; i++)
@@ -211,7 +216,7 @@ class _ResultScreenState extends State<ResultScreen> {
                             ].length >=
                             3
                         ? 'Turnuvayı oyna'
-                        : (isPositional(s.category) ? 'Maçı oyna' : 'Arenaya çık'),
+                        : (isPositional(s.category) ? 'Maçı oyna' : (isSportsCategory(s.category) ? 'Sahaya çık' : 'Arenaya çık')),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                   ),
                 ),
