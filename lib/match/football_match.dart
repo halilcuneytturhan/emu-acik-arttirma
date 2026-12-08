@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../core/models.dart';
 import '../game/lineup.dart';
+import 'player_look.dart';
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
@@ -38,7 +39,10 @@ String shortName(String? n) {
   if (n == null || n.isEmpty) return '—';
   final clean = n.replaceAll(RegExp(r'\(.*?\)'), '').trim();
   final parts = clean.split(RegExp(r'\s+'));
-  return parts.length > 1 ? parts.last : clean;
+  if (parts.length < 2) return clean;
+  const particles = {'van', 'de', 'di', 'da', 'dos', 'del', 'von'};
+  final k = parts.length - 2;
+  return particles.contains(parts[k].toLowerCase()) ? '${parts[k]} ${parts.last}' : parts.last;
 }
 
 String teamCode(String name) {
@@ -49,8 +53,8 @@ String teamCode(String name) {
 class _P {
   _P({required this.team, required this.slot, required this.item, required this.home, required this.gk})
       : number = _numbers[slot],
-        skin = const [Color(0xFFF1C9A5), Color(0xFFD9A477), Color(0xFFA9714B), Color(0xFF7A4E33)]
-            [(item?.name.hashCode ?? slot).abs() % 4];
+        pix = faceFor(item?.name),
+        skin = PlayerLook.of(item?.name).skinColor;
   final int team; // 0 = sen (alt), 1 = rakip (üst)
   final int slot;
   final Item? item;
@@ -58,6 +62,7 @@ class _P {
   final bool gk;
   final int number;
   final Color skin;
+  final PixelFace pix;
   Offset pos = Offset.zero;
   Offset face = const Offset(0, -1);
   double tackleCd = 0;
@@ -810,13 +815,22 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             for (var i = 0; i < 5; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text(
-                  left
-                      ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}'
-                      : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
+                child: Row(
+                  mainAxisAlignment: left ? MainAxisAlignment.end : MainAxisAlignment.start,
+                  children: [
+                    if (!left) ...[PixelFaceIcon(team.items[i]?.name, size: 26), const SizedBox(width: 6)],
+                    Flexible(
+                      child: Text(
+                        left
+                            ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}'
+                            : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
+                      ),
+                    ),
+                    if (left) ...[const SizedBox(width: 6), PixelFaceIcon(team.items[i]?.name, size: 26)],
+                  ],
                 ),
               ),
           ]),
@@ -1336,9 +1350,13 @@ class _PitchPainter extends CustomPainter {
     canvas.drawCircle(Offset(swing * 0.4, scale * 1.0), scale * 0.24, arm);
     canvas.restore();
 
-    // Kafa ve saç
-    canvas.drawCircle(c, scale * 0.5, Paint()..color = p.skin);
-    canvas.drawCircle(c - f * scale * 0.12, scale * 0.42, Paint()..color = const Color(0xFF2A1D14));
+    // Kafa: kameraya bakan piksel yüz (oyuncunun gerçek görünümü)
+    final head = scale * 2.3;
+    canvas.save();
+    canvas.translate(c.dx - head / 2, c.dy - head * 0.78 + (p.moved > 0 ? sin(p.run * 2).abs() * -scale * 0.12 : 0));
+    canvas.scale(head / 13);
+    canvas.drawPicture(p.pix.picture);
+    canvas.restore();
 
     // İsim etiketi (kontrol edilen / topu süren), diğerlerinde numara
     final tp = TextPainter(textDirection: TextDirection.ltr);
@@ -1348,7 +1366,7 @@ class _PitchPainter extends CustomPainter {
           style: TextStyle(fontSize: max(9.5, scale * 1.0), fontWeight: FontWeight.w900, color: Colors.white));
       tp.layout();
       final pill = Rect.fromCenter(
-          center: c + Offset(0, -scale * 2.6), width: tp.width + scale * 1.2, height: tp.height + scale * 0.3);
+          center: c + Offset(0, -scale * 3.0), width: tp.width + scale * 1.2, height: tp.height + scale * 0.3);
       final rr = RRect.fromRectAndRadius(pill, Radius.circular(scale));
       canvas.drawRRect(rr, Paint()..color = (ctrl ? const Color(0xDD15110A) : Color.lerp(base, Colors.black, 0.3)!));
       if (ctrl) {

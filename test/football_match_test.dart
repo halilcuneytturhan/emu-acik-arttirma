@@ -31,14 +31,27 @@ void main() {
     await t.binding.setSurfaceSize(const Size(390, 844));
     final f = Formation.all.first;
     final me = MatchTeam(name: 'Sen', color: Colors.amber, formation: f, items: [
-      _p('Arda Güler', 9, 3), _p('Hakan Çalhanoğlu', 7, 6), _p('Kenan Yıldız', 8, 3), _p('Merih Demiral', 4, 9), _p('Uğurcan Çakır', 2, 8)
+      _p('Victor Osimhen', 9, 3), _p('Ronaldinho', 9, 4), _p('Erling Haaland', 9, 3), _p('Virgil van Dijk', 4, 9), _p('Rüştü Reçber', 2, 8)
     ]);
     final rival = MatchTeam(name: 'Bot', color: Colors.redAccent, formation: f, items: [
-      _p('Icardi', 9, 2), _p('Torreira', 5, 8), _p('Zaha', 8, 3), _p('Skriniar', 3, 9), _p('Ederson', 2, 9)
+      _p('Mohamed Salah', 9, 2), _p('Lucas Torreira', 5, 8), _p('Kevin De Bruyne', 8, 3), _p('Zinedine Zidane', 3, 9), _p('Ederson', 2, 9)
     ]);
     final key = GlobalKey();
     await t.pumpWidget(MaterialApp(theme: ThemeData(fontFamily: 'Roboto'), home: RepaintBoundary(key: key, child: FootballMatchScreen(me: me, rival: rival))));
-    for (var i = 0; i < 160; i++) {
+    Future<void> snap(String path) async {
+      await t.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 2);
+        final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+        File(path).writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    for (var i = 0; i < 30; i++) {
+      await t.pump(const Duration(milliseconds: 33));
+    }
+    final shotDir = Platform.environment['MATCH_SHOT'];
+    if (shotDir != null) await snap(shotDir.replaceAll('.png', '_intro.png'));
+    for (var i = 0; i < 130; i++) {
       await t.pump(const Duration(milliseconds: 33));
     }
     final shot = Platform.environment['MATCH_SHOT'];
