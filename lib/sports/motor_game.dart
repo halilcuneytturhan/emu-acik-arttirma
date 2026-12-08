@@ -188,7 +188,10 @@ class _TrackPainter extends CustomPainter {
 /// Sürücünün aracı. Bilinen sürücüler kendi efsane renkleri ve numarasıyla
 /// (Hamilton 44 gümüş-turkuaz, Senna 12 kırmızı-beyaz + sarı kask, Rossi 46
 /// sarı motosiklet); diğerleri kart renginde F1.
-enum VehicleKind { f1, moto, rally, classic }
+enum VehicleKind { f1, moto, rally, classic, road }
+
+/// Yol arabası gövde tipi.
+enum RoadShape { sport, suv, sedan, hatch, round, luxury, fins, roadster }
 
 class VehicleLook {
   const VehicleLook({
@@ -202,7 +205,11 @@ class VehicleLook {
     this.kind,
     this.sponsor = 'EMU',
     this.sponsorColor = Colors.white,
+    this.shape = RoadShape.sedan,
+    this.stripe = false,
   });
+  final RoadShape shape;
+  final bool stripe;
   final Color body, accent, helmet, helmetStripe, numberColor, sponsorColor;
   final int? number;
   final bool moto;
@@ -238,12 +245,67 @@ class VehicleLook {
     'valentino rossi': VehicleLook(body: Color(0xFFE8E21C), accent: Color(0xFF1F4FD1), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF1F9D55), number: 46, numberColor: Color(0xFF1F4FD1), moto: true, sponsor: 'EmuGider', sponsorColor: Color(0xFF1F4FD1)),
   };
 
+
+  /// Garaj ve klasik araba kategorilerinin gerçek gövde tipi, rengi ve markası.
+  static const _road = <String, (RoadShape, Color, String, bool)>{
+    'bugatti chiron': (RoadShape.sport, Color(0xFF1F3F8F), 'BUGATTI', false),
+    'ferrari sf90 stradale': (RoadShape.sport, Color(0xFFD7141A), 'FERRARI', false),
+    'lamborghini revuelto': (RoadShape.sport, Color(0xFF8BC424), 'LAMBO', false),
+    'porsche 911 turbo s': (RoadShape.sport, Color(0xFFB8BEC6), 'PORSCHE', false),
+    'mclaren 720s': (RoadShape.sport, Color(0xFFFF7A00), 'McLAREN', false),
+    'rolls-royce phantom': (RoadShape.luxury, Color(0xFF1C1C24), 'ROLLS', false),
+    'mercedes-amg g 63': (RoadShape.suv, Color(0xFF2A2C30), 'AMG', false),
+    'range rover': (RoadShape.suv, Color(0xFF3B4A3F), 'RANGE', false),
+    'tesla model s plaid': (RoadShape.sedan, Color(0xFFF0F0F2), 'TESLA', false),
+    'toyota land cruiser': (RoadShape.suv, Color(0xFFE6E2D8), 'TOYOTA', false),
+    'ford mustang gt': (RoadShape.sport, Color(0xFF1E4FC8), 'MUSTANG', true),
+    'chevrolet corvette z06': (RoadShape.sport, Color(0xFFE8C21C), 'VETTE', false),
+    'audi r8': (RoadShape.sport, Color(0xFF2B2B30), 'AUDI', false),
+    'bmw m3': (RoadShape.sedan, Color(0xFF2E6FD8), 'BMW', false),
+    'toyota gr supra': (RoadShape.sport, Color(0xFFD7262E), 'SUPRA', false),
+    'nissan gt-r': (RoadShape.sport, Color(0xFFC9CED6), 'GT-R', false),
+    'volkswagen golf gti': (RoadShape.hatch, Color(0xFFD7262E), 'GTI', false),
+    'mazda mx-5': (RoadShape.roadster, Color(0xFFB0122A), 'MAZDA', false),
+    'porsche taycan': (RoadShape.sedan, Color(0xFF6A8FB0), 'TAYCAN', false),
+    'togg t10x': (RoadShape.suv, Color(0xFF1F7FA8), 'TOGG', false),
+    'aston martin db12': (RoadShape.sport, Color(0xFF1F5A3E), 'ASTON', false),
+    'jeep wrangler rubicon': (RoadShape.suv, Color(0xFFE8B01C), 'JEEP', false),
+    'ford model t': (RoadShape.roadster, Color(0xFF151518), 'FORD', false),
+    'volkswagen beetle': (RoadShape.round, Color(0xFF6FA8DC), 'VW', false),
+    'mini cooper (klasik)': (RoadShape.round, Color(0xFF1E5E3A), 'MINI', true),
+    'jaguar e-type': (RoadShape.fins, Color(0xFF1E5A3A), 'JAGUAR', false),
+    'mercedes-benz 300 sl': (RoadShape.sport, Color(0xFFC9CED6), 'BENZ', false),
+    'ferrari 250 gto': (RoadShape.sport, Color(0xFFC8141A), 'FERRARI', false),
+    'porsche 911 (1964)': (RoadShape.round, Color(0xFFE8E0C8), 'PORSCHE', false),
+    'chevrolet bel air (1957)': (RoadShape.fins, Color(0xFF5FC8C0), 'CHEVY', false),
+    'ford mustang (1965)': (RoadShape.sport, Color(0xFFD7262E), 'MUSTANG', true),
+    'cadillac eldorado (1959)': (RoadShape.fins, Color(0xFFF2A8C0), 'CADDY', false),
+    'citroën ds': (RoadShape.luxury, Color(0xFF2A3A5C), 'CITROËN', false),
+    'fiat 500 (1957)': (RoadShape.round, Color(0xFFF2E6C8), 'FIAT', false),
+    'lamborghini miura': (RoadShape.sport, Color(0xFFFF8A1E), 'MIURA', false),
+    'aston martin db5': (RoadShape.fins, Color(0xFFB8BEC6), 'ASTON', false),
+    'anadol': (RoadShape.sedan, Color(0xFFE8B01C), 'ANADOL', false),
+    'devrim': (RoadShape.fins, Color(0xFF151518), 'DEVRİM', false),
+    'tofaş murat 131 "şahin"': (RoadShape.sedan, Color(0xFFF4F4F4), 'ŞAHİN', false),
+    'shelby cobra': (RoadShape.roadster, Color(0xFF1E4FC8), 'COBRA', true),
+    'toyota 2000gt': (RoadShape.sport, Color(0xFFF4F4F4), 'TOYOTA', false),
+    'lancia stratos': (RoadShape.hatch, Color(0xFF1F7FC8), 'STRATOS', true),
+    'delorean dmc-12': (RoadShape.sport, Color(0xFFB8BEC6), 'DMC', false),
+    'land rover series i': (RoadShape.suv, Color(0xFF6B7A4A), 'LAND', false),
+  };
+
   static VehicleLook of(SportAthlete a) => forName(a.name, a.color);
 
   /// Bilinen pilotların gerçek renkleri ve araçları; diğerleri takım renginde.
   static VehicleLook forName(String name, Color color) {
     final k = _known[name.toLowerCase()];
     if (k != null) return k;
+    final r = _road[name.toLowerCase()];
+    if (r != null) {
+      final (shape, body, brand, stripe) = r;
+      final acc = Color.lerp(body, Colors.black, 0.45)!;
+      return VehicleLook(body: body, accent: acc, kind: VehicleKind.road, shape: shape, sponsor: brand, sponsorColor: body.computeLuminance() > 0.45 ? const Color(0xFF111114) : Colors.white, stripe: stripe);
+    }
     final dark = Color.lerp(color, Colors.black, 0.4)!;
     return VehicleLook(body: color, accent: dark, number: 2 + name.hashCode.abs() % 97);
   }
@@ -308,6 +370,8 @@ void paintTopVehicle(Canvas c, double cx, double cy, double u, VehicleLook v) {
       return _paintTopRally(c, cx, cy, u, v);
     case VehicleKind.classic:
       return _paintTopClassic(c, cx, cy, u, v);
+    case VehicleKind.road:
+      return _paintTopRoad(c, cx, cy, u, v);
     case VehicleKind.f1:
       break;
   }
@@ -380,6 +444,87 @@ void _paintTopRally(Canvas c, double cx, double cy, double u, VehicleLook v) {
   c.px(cx + u * 1.4, cy - u * 6.9, u * 1.2, u * 0.6, const Color(0xFFFFF4B0));
   _sponsorText(c, cx, cy - u * 5.0, u, 5.2, v.sponsor, _contrast(v.sponsorColor, v.body, v.accent));
   _paintVehicleNumber(c, cx, cy + u * 1.0, u * 1.8, v);
+}
+
+/// Üstten yol arabası: gövde tipine göre boy/en, camlar, tavan, farlar, stoplar,
+/// marka yazısı kaputta.
+void _paintTopRoad(Canvas c, double cx, double cy, double u, VehicleLook v) {
+  final (w, l, r, hoodF, roofL) = switch (v.shape) {
+    RoadShape.sport => (6.6, 14.0, 2.4, 0.42, 0.28),
+    RoadShape.suv => (7.0, 14.0, 1.0, 0.22, 0.52),
+    RoadShape.sedan => (6.4, 14.4, 1.6, 0.30, 0.38),
+    RoadShape.hatch => (6.2, 11.6, 1.6, 0.28, 0.50),
+    RoadShape.round => (6.0, 11.4, 3.0, 0.30, 0.40),
+    RoadShape.luxury => (6.6, 15.4, 1.4, 0.32, 0.36),
+    RoadShape.fins => (6.6, 15.2, 2.2, 0.36, 0.30),
+    RoadShape.roadster => (6.0, 12.6, 2.4, 0.38, 0.0),
+  };
+  final top = cy - u * l / 2;
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * w, height: u * l), Radius.circular(u * r)), Paint()..color = const Color(0x40000000));
+  // teker uçları gövdeden taşar
+  final tw = u * 1.0, th = u * 2.4;
+  for (final (fx, fy) in [(-1, 0.2), (1, 0.2), (-1, 0.78), (1, 0.78)]) {
+    final x = fx < 0 ? cx - u * w / 2 - tw * 0.35 : cx + u * w / 2 - tw * 0.65;
+    _tyre(c, x, top + u * l * fy - th / 2, tw, th);
+  }
+  final body = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: u * w, height: u * l), Radius.circular(u * r));
+  c.drawRRect(body, Paint()..color = v.body);
+  if (v.shape == RoadShape.fins) {
+    // arka kuyruk kanatçıkları
+    c.drawPath(_poly(cx, cy, u, [w / 2 - 0.2, l / 2 - 3.2, w / 2 + 0.3, l / 2 + 0.3, w / 2 - 1.2, l / 2 - 0.2], mirror: false), Paint()..color = v.body);
+    c.drawPath(_poly(cx, cy, u, [-(w / 2 - 0.2), l / 2 - 3.2, -(w / 2 + 0.3), l / 2 + 0.3, -(w / 2 - 1.2), l / 2 - 0.2], mirror: false), Paint()..color = v.body);
+  }
+  if (v.stripe) {
+    final sp = Paint()..color = v.body.computeLuminance() > 0.5 ? const Color(0xFF1A1A20) : Colors.white;
+    c.drawRect(Rect.fromLTWH(cx - u * 1.1, top + u * 0.2, u * 0.7, u * (l - 0.4)), sp);
+    c.drawRect(Rect.fromLTWH(cx + u * 0.4, top + u * 0.2, u * 0.7, u * (l - 0.4)), sp);
+  }
+  final glass = Paint()..color = const Color(0xFF26333F);
+  final gw = w - 1.4;
+  final ws = top + u * l * hoodF; // ön cam başı
+  if (v.shape == RoadShape.roadster) {
+    // açık tavan: ön cam çizgisi, koltuklar
+    c.drawRect(Rect.fromLTWH(cx - u * gw / 2, ws, u * gw, u * 0.6), glass);
+    final seat = Paint()..color = const Color(0xFF3A2418);
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * gw / 2 + u * 0.3, ws + u * 1.2, u * (gw / 2 - 0.5), u * 2.6), Radius.circular(u * 0.6)), seat);
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx + u * 0.2, ws + u * 1.2, u * (gw / 2 - 0.5), u * 2.6), Radius.circular(u * 0.6)), seat);
+    c.drawCircle(Offset(cx - u * gw / 4, ws + u * 2.2), u * 0.8, Paint()..color = const Color(0xFF3A2A20));
+  } else {
+    final rl = u * l * roofL;
+    // ön cam (yamuk), tavan, arka cam
+    c.drawPath(Path()
+      ..moveTo(cx - u * gw / 2 + u * 0.4, ws)
+      ..lineTo(cx + u * gw / 2 - u * 0.4, ws)
+      ..lineTo(cx + u * gw / 2, ws + u * 1.8)
+      ..lineTo(cx - u * gw / 2, ws + u * 1.8)
+      ..close(), glass);
+    final roof = Rect.fromLTWH(cx - u * gw / 2, ws + u * 1.8, u * gw, rl);
+    c.drawRRect(RRect.fromRectAndRadius(roof, Radius.circular(u * 0.6)), Paint()..color = Color.lerp(v.body, Colors.white, 0.1)!);
+    if (v.shape == RoadShape.suv) {
+      final rail = Paint()..color = const Color(0xFF2A2A30);
+      c.drawRect(Rect.fromLTWH(roof.left + u * 0.3, roof.top + u * 0.4, u * 0.3, roof.height - u * 0.8), rail);
+      c.drawRect(Rect.fromLTWH(roof.right - u * 0.6, roof.top + u * 0.4, u * 0.3, roof.height - u * 0.8), rail);
+    }
+    c.drawPath(Path()
+      ..moveTo(cx - u * gw / 2, roof.bottom)
+      ..lineTo(cx + u * gw / 2, roof.bottom)
+      ..lineTo(cx + u * gw / 2 - u * 0.4, roof.bottom + u * 1.3)
+      ..lineTo(cx - u * gw / 2 + u * 0.4, roof.bottom + u * 1.3)
+      ..close(), glass);
+  }
+  // farlar ve stoplar
+  final fl = Paint()..color = const Color(0xFFFFF4B0);
+  final rl2 = Paint()..color = const Color(0xFFE0202A);
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * w / 2 + u * 0.5, top + u * 0.2, u * 1.4, u * 0.6), Radius.circular(u * 0.3)), fl);
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx + u * w / 2 - u * 1.9, top + u * 0.2, u * 1.4, u * 0.6), Radius.circular(u * 0.3)), fl);
+  c.drawRect(Rect.fromLTWH(cx - u * w / 2 + u * 0.5, top + u * l - u * 0.7, u * 1.4, u * 0.5), rl2);
+  c.drawRect(Rect.fromLTWH(cx + u * w / 2 - u * 1.9, top + u * l - u * 0.7, u * 1.4, u * 0.5), rl2);
+  // aynalar
+  final mir = Paint()..color = Color.lerp(v.body, Colors.black, 0.3)!;
+  c.drawRect(Rect.fromLTWH(cx - u * w / 2 - u * 0.5, ws + u * 1.2, u * 0.6, u * 0.5), mir);
+  c.drawRect(Rect.fromLTWH(cx + u * w / 2 - u * 0.1, ws + u * 1.2, u * 0.6, u * 0.5), mir);
+  // marka kaputta
+  _sponsorText(c, cx, (top + ws) / 2 + u * 0.3, u, w - 1.6, v.sponsor, v.sponsorColor);
 }
 
 /// Klasik 50-60'lar yarış arabası: puro gövde, açık tekerler, yuvarlak numara dairesi.

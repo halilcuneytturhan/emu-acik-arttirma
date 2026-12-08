@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
-import '../sports/motor_game.dart' show VehicleLook, paintTopVehicle;
+import '../sports/motor_game.dart' show VehicleKind, VehicleLook, paintTopVehicle;
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
@@ -28,7 +28,16 @@ Future<(int, int)?> showMotorMatch(
   MaterialPageRoute(builder: (_) => MotorMatchScreen(me: me, rival: rival, tournament: tournament)),
 );
 
-bool isMotorCategory(Category c) => c.id == 'motorsport_stars';
+/// Pilotlarda soyadı; arabalarda model adı (uzunsa markasız).
+String _label(_Car c) {
+  if (c.look.type != VehicleKind.road) return shortName(c.name);
+  final n = c.name.replaceAll(RegExp(r'\(.*?\)'), '').replaceAll('"', '').trim();
+  if (n.length <= 13) return n;
+  final rest = n.substring(n.indexOf(' ') + 1);
+  return rest.length <= 16 ? rest : rest.split(' ').first;
+}
+
+bool isMotorCategory(Category c) => const {'motorsport_stars', 'dream_garage', 'classic_cars'}.contains(c.id);
 
 // Pist alanı (birim ≈ metre/2). Saha futboldaki gibi ekrana sabit sığar.
 const _fw = 100.0, _fh = 150.0;
@@ -274,7 +283,7 @@ class _MSim {
             _say(p == 1 ? 'KAZANDIN! P1' : 'BİTİŞ: P$p');
             events.add(p <= 3 ? 'score' : 'finish');
           } else if (finishedCount == 1) {
-            _say('${shortName(c.name)} kazandı');
+            _say('${_label(c)} kazandı');
           }
         } else if (c.human && c.lap > 0 && c.lap < _laps) {
           _say(c.lap == _laps - 1 ? 'SON TUR!' : 'TUR ${c.lap + 1}/$_laps');
@@ -681,7 +690,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        shortName(st[i].name),
+                        _label(st[i]),
                         style: TextStyle(fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
                       ),
                     ),
@@ -858,7 +867,7 @@ class _CircuitPainter extends CustomPainter {
       canvas.restore();
       final tp = TextPainter(
         text: TextSpan(
-          text: shortName(c.name),
+          text: _label(c),
           style: TextStyle(
             fontFamily: AppFonts.family,
             fontSize: c.human ? 10 : 8.5,
