@@ -12,6 +12,7 @@ import 'fight_game.dart';
 import 'lift_game.dart';
 import 'motor_game.dart';
 import 'race_game.dart';
+import '../widgets/game_joystick.dart';
 import 'sport_core.dart';
 import 'tennis_game.dart';
 
@@ -251,23 +252,15 @@ class _SportGameViewState extends State<SportGameView> with SingleTickerProvider
 
   Widget _controls() {
     final btns = g.buttons;
-    Widget dirBtn(double d) => SizedBox(
-      width: 64,
-      child: SportPixelButton(
-        label: d < 0 ? '◀' : '▶',
-        color: const Color(0xFF3A3F4B),
-        icon: '',
-        onDown: () => _dir = d,
-        onUp: () {
-          if (_dir == d) _dir = 0;
-        },
-      ),
-    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
-          if (g.usesDirection) ...[dirBtn(-1), const SizedBox(width: 8)],
+          // Futboldaki gibi joystick: sürükle, oyuncun yürüsün.
+          if (g.usesDirection) ...[
+            GameJoystick(size: 116, horizontalOnly: true, onChanged: (v) => _dir = v.dx.abs() < 0.2 ? 0 : v.dx),
+            const SizedBox(width: 10),
+          ],
           for (var i = 0; i < btns.length; i++) ...[
             if (i > 0) const SizedBox(width: 8),
             Expanded(
@@ -287,7 +280,6 @@ class _SportGameViewState extends State<SportGameView> with SingleTickerProvider
               ),
             ),
           ],
-          if (g.usesDirection) ...[const SizedBox(width: 8), dirBtn(1)],
         ],
       ),
     );

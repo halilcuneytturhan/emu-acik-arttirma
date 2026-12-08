@@ -13,6 +13,7 @@ import '../match/match_audio.dart';
 import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
+import '../widgets/game_joystick.dart';
 import 'pixel_fighter.dart';
 import '../sports/sport_core.dart';
 import '../sports/sport_view.dart';
@@ -472,13 +473,17 @@ class ArenaSim {
   /// yalnız menzildeyken tutar. Rakip vurmadan önce kısa bir hazırlık yapar
   /// (kırmızı !): geri çekilerek kaçabilir ya da savunabilirsin.
   double myX = 0.3, foeX = 0.7;
+
+  /// Derinlik (0 arka … 1 ön): joystick'le yukarı-aşağı da yürünür.
+  double myZ = 0.5, foeZ = 0.5;
   double foeWind = 0, _botRetreat = 0;
   static const reach = 0.3;
 
   /// Dövüşün akış hızı: gerçek zamanın %75'i (daha okunur, oynanır tempo).
   static const pace = 0.75;
   double get gap => foeX - myX;
-  bool get inRange => gap <= reach;
+  double get dist => sqrt(gap * gap + pow((foeZ - myZ) * 0.6, 2));
+  bool get inRange => dist <= reach;
   bool _blocking = false;
   String? banner;
   double bannerT = 0;
@@ -527,6 +532,8 @@ class ArenaSim {
     phase = ArenaPhase.reveal;
     myX = 0.3;
     foeX = 0.7;
+    myZ = 0.5;
+    foeZ = 0.5;
     foeWind = 0;
     _botRetreat = 0;
     phaseT = 3.0; // kart seçilince 3'ten geri sayım
@@ -578,7 +585,7 @@ class ArenaSim {
     }
   }
 
-  void step(double dt, {bool attack = false, bool special = false, bool block = false, double dir = 0}) {
+  void step(double dt, {bool attack = false, bool special = false, bool block = false, double dir = 0, double dirZ = 0}) {
     if (over) return;
     for (final t in teams) {
       for (final f in t) {
@@ -630,7 +637,8 @@ class ArenaSim {
     final me = cur(0), foe = cur(1);
     // Yürüme: savunurken yavaş.
     final walk = (0.2 + me.spd * 0.012) * (block ? 0.4 : 1);
-    myX = (myX + dir * walk * dt).clamp(0.08, foeX - 0.14);
+    myX = (myX + dir * walk * dt).clamp(0.08, foeX - 0.1);
+    myZ = (myZ + dirZ * walk * 1.4 * dt).clamp(0.0, 1.0);
     if (roundClock >= roundLength) {
       // Süre bitti: kalan canı (oran olarak) fazla olan kazanır.
       _endRound(me.hp / me.maxHp >= foe.hp / foe.maxHp ? 0 : 1);
@@ -678,7 +686,13 @@ class ArenaSim {
     _botRetreat = max(0, _botRetreat - dt);
     final fWalk = 0.2 + foe.spd * 0.012;
     final want = _botRetreat > 0 ? 1.0 : (gap > reach * 0.8 ? -1.0 : 0.0);
-    if (foeWind <= 0) foeX = (foeX + want * fWalk * dt).clamp(myX + 0.14, 0.92);
+    if (foeWind <= 0) {
+      foeX = (foeX + want * fWalk * dt).clamp(myX + 0.1, 0.92);
+      // Derinlikte de seni takip eder (kaçarken bırakır).
+      final dz = myZ - foeZ;
+      if (_botRetreat <= 0 && dz.abs() > 0.05) foeZ += dz.sign * fWalk * 1.2 * dt;
+      foeZ = foeZ.clamp(0.0, 1.0);
+    }
     // Vuruş hazırlığı: menzildeyken başlar, bitince hâlâ menzildeysen tutar.
     if (foeWind > 0) {
       foeWind -= dt;
@@ -734,7 +748,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   bool _attack = false, _special = false, _block = false;
-  double _dir = 0;
+  Offset _joy = Offset.zero;
   double _time = 0;
 
   late final EmuCharacter? _myChar = () {
@@ -766,7 +780,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = now;
     _time += dt;
-    sim.step(dt, attack: _attack, special: _special, block: _block, dir: _dir);
+    sim.step(dt, attack: _attack, special: _special, block: _block, dir: _joy.dx, dirZ: _joy.dy);
     _attack = false;
     _special = false;
     for (final e in sim.events) {
@@ -968,13 +982,18 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _stage() => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final fw = min(w * 0.28, h * 0.38);
-      final fh = fw * 0.72;
+      final fwBase = min(w * 0.28, h * 0.38);
+      final fhBase = fwBase * 0.72;
+      final fw = fwBase, fh = fhBase;
+      double zY(double z) => (z - 0.5) * h * 0.22;
       final groundY = h * 0.86;
       final frame = (_time * 4).floor();
       final showFighters =
           sim.phase == ArenaPhase.reveal || sim.phase == ArenaPhase.fight || sim.phase == ArenaPhase.roundEnd;
       Widget fighter(int side) {
+        final z = side == 0 ? sim.myZ : sim.foeZ;
+        final sc = 0.86 + 0.28 * z; // önde büyük, arkada küçük
+        final fw = fwBase * sc, fh = fhBase * sc;
         final koing = sim.phase == ArenaPhase.roundEnd && sim.roundWinner != side;
         final f = sim.cur(side);
         final shake = f.shake > 0 ? sin(f.shake * 70) * 5 : 0.0;
@@ -985,7 +1004,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         final koK = koing ? ((1.8 - sim.phaseT) / 0.5).clamp(0.0, 1.0) : 0.0;
         return Positioned(
           left: (side == 0 ? sim.myX : sim.foeX) * w - fw / 2 + dx + shake,
-          top: groundY - fh + bob,
+          // Derinlik: arkadaki biraz yukarıda ve küçük görünür.
+          top: groundY - fh + bob + zY(z),
           child: Opacity(
             opacity: 1 - koK * 0.6,
             child: SizedBox(
@@ -1027,13 +1047,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               width: w * 0.43,
               child: _HpBar(f: sim.cur(1), color: widget.rival.color, width: w * 0.43, right: true),
             ),
-          if (showFighters) fighter(0),
-          if (showFighters) fighter(1),
+          // Arkadaki önce çizilir (derinlik).
+          if (showFighters) ...(sim.myZ <= sim.foeZ ? [fighter(0), fighter(1)] : [fighter(1), fighter(0)]),
           // Rakip vurmaya hazırlanıyor: geri çekil ya da savun.
           if (sim.fighting && sim.foeWind > 0)
             Positioned(
               left: sim.foeX * w - 12,
-              top: groundY - fh - 30,
+              top: groundY - fh - 30 + zY(sim.foeZ),
               child: const Text('!', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFFFF4A4A))),
             ),
           if (sim.phase == ArenaPhase.reveal)
@@ -1314,23 +1334,9 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          for (final d in [-1.0, 1.0]) ...[
-            SizedBox(
-              width: 50,
-              child: _PixelButton(
-                label: d < 0 ? '◀' : '▶',
-                color: const Color(0xFF3A3F4B),
-                icon: '',
-                onDown: () => _dir = d,
-                onUp: () {
-                  if (_dir == d) _dir = 0;
-                },
-                active: _dir == d,
-              ),
-            ),
-            const SizedBox(width: 6),
-          ],
-          const SizedBox(width: 4),
+          // Futboldaki gibi joystick: her yöne yürü, yaklaş, kaç.
+          GameJoystick(size: 112, onChanged: (v) => _joy = v),
+          const SizedBox(width: 8),
           Expanded(
             child: _PixelButton(
               label: theme.block,
