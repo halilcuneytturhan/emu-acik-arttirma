@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../app/fonts.dart';
 import '../core/models.dart';
 import '../game/lineup.dart';
 import '../widgets/sprites.dart';
@@ -122,6 +124,10 @@ class _Sim {
   final trail = <Offset>[];
   _P? owner;
   _P? lastKicker;
+
+  /// Pasın gönderildiği oyuncu: topa koşar, senin takımındaysa kontrol ona geçer.
+  _P? passTo;
+  double passT = 0;
   double noPickup = 0;
   int score0 = 0, score1 = 0;
   double time = 0;
@@ -168,6 +174,7 @@ class _Sim {
 
   _P controlled() {
     if (owner != null && owner!.team == 0 && !owner!.gk) return owner!;
+    if (owner == null && passTo != null && passTo!.team == 0) return passTo!;
     final mine = players.where((p) => p.team == 0 && !p.gk);
     return mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
   }
@@ -202,7 +209,8 @@ class _Sim {
         final t = (((o.pos - p.pos).dx * d.dx + (o.pos - p.pos).dy * d.dy) / max(dist * dist, .01)).clamp(0.0, 1.0);
         open += max(0, 3 - (o.pos - (p.pos + d * t)).distance);
       }
-      final v = align * 3 - open * 1.4 - (dist > 22 ? (dist - 22) * .3 : 0);
+      final steer = hint != null && hint.distance > 0.2 ? 5.0 : 3.0;
+      final v = align * steer - open * 1.4 - (dist > 22 ? (dist - 22) * .3 : 0) - (dist < 4 ? 2 : 0);
       if (v > bestV) {
         bestV = v;
         best = q;
@@ -210,6 +218,8 @@ class _Sim {
     }
     final dist = (best.pos - p.pos).distance;
     final lofted = dist > 17;
+    passTo = best;
+    passT = 1.6;
     kick(p, best.pos + best.face * dist * 0.06, (lofted ? 21 : 23) + p.dribble * 0.6 + dist * 0.15,
         spread: max(0.01, 0.08 - p.dribble * 0.006), lift: lofted ? 6 + dist * 0.12 : 0);
   }
@@ -218,6 +228,7 @@ class _Sim {
     final g = attackGoal(p.team);
     final target = Offset(g.dx + aimX * kGoal * 0.42 + (rng.nextDouble() * 2 - 1) * 1.2, g.dy);
     shots[p.team]++;
+    passTo = null;
     kick(p, target, 24 + power * 20 + p.shot * 1.1,
         spread: max(0.02, 0.05 + power * 0.1 - p.shot * 0.008), lift: power > 0.75 ? (power - 0.6) * 16 : 1.5);
   }
@@ -289,6 +300,8 @@ class _Sim {
       final v = joy.distance > 1 ? joy / joy.distance : joy;
       final f = (sprinting ? 1.32 : 1.0) * (owner == c ? 0.9 : 1.0);
       _go(c, v / v.distance, v.distance * c.speed * f * dt);
+    } else if (c == passTo && owner == null) {
+      moveTo(c, ball + ballV * 0.18, dt, 1.0); // joystick boştaysa pası kendisi karşılar
     }
     if (passTap) {
       if (owner == c) {
@@ -301,8 +314,15 @@ class _Sim {
 
     // ---- diğer oyuncular ----
     final att = owner?.team;
+    if (owner != null || passT <= 0) passTo = null;
+    passT -= dt;
     for (final p in players) {
       if (p == c) continue;
+      if (p == passTo && owner == null) {
+        // Pası karşıla: topun birazdan geleceği yere koş.
+        moveTo(p, ball + ballV * 0.18, dt, 1.0);
+        continue;
+      }
       if (p.gk) {
         _keeper(p, dt);
         continue;
@@ -565,6 +585,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   late _Sim sim = _Sim(widget.me, widget.rival);
   late final Ticker _ticker = createTicker(_tick);
   final _audio = MatchAudio();
+  static const _step = 1 / 120;
+  double _acc = 0;
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
   bool _pass = false, _sprint = false;
@@ -590,12 +612,18 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     _last = t;
     if (dt <= 0) return;
     if (_charge != null) _charge = min(1, _charge! + dt * 1.4);
-    const n = 2;
-    for (var i = 0; i < n; i++) {
-      sim.step(dt / n, _joy, passTap: _pass && i == 0, shotPower: i == 0 ? _release : null, sprint: _sprint);
+    // Sabit adımlı fizik: her cihazda aynı hız ve davranış (çevrimiçi için şart).
+    _acc += dt;
+    var first = true;
+    while (_acc >= _step) {
+      sim.step(_step, _joy, passTap: _pass && first, shotPower: first ? _release : null, sprint: _sprint);
+      if (first) {
+        _pass = false;
+        _release = null;
+      }
+      first = false;
+      _acc -= _step;
     }
-    _pass = false;
-    _release = null;
     for (final e in sim.events) {
       switch (e) {
         case 'goal':
@@ -654,6 +682,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             ),
             Positioned(top: 132, right: 10, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
             if (sim.banner != null && sim.bannerT > 0) _bannerView(),
+            Positioned(left: 12, bottom: 152, child: _controlledChip()),
           ]),
         ),
         // ---- kontroller: sahanın üstünde, hafif kararan şeffaf şerit ----
@@ -734,10 +763,63 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     );
   }
 
+  /// Kontrol ettiğin oyuncu: yüz, numara, isim ve dayanıklılık.
+  Widget _controlledChip() {
+    final c = sim.controlled();
+    final hasBall = sim.owner == c;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
+      decoration: BoxDecoration(
+        color: const Color(0xD90D0D11),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: hasBall ? _goldLight : const Color(0x33FFFFFF), width: hasBall ? 1.6 : 1),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 34,
+          height: 34,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(color: widget.me.color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(9)),
+          child: PixelFaceIcon(c.item?.name, size: 30),
+        ),
+        const SizedBox(width: 8),
+        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(5)),
+              child: Text('${c.number}',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15110A))),
+            ),
+            const SizedBox(width: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: Text(c.item?.name ?? '—',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
+            ),
+          ]),
+          const SizedBox(height: 4),
+          SizedBox(
+            width: 90,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(
+                value: sim.stamina,
+                minHeight: 3,
+                color: const Color(0xFF2FBF86),
+                backgroundColor: const Color(0x22FFFFFF),
+              ),
+            ),
+          ),
+        ]),
+      ]),
+    );
+  }
+
   Widget _scoreboard() {
     final last = sim.goals.isEmpty ? null : sim.goals.last;
-    final total = sim.poss[0] + sim.poss[1];
-    final p0 = total == 0 ? 0.5 : sim.poss[0] / total;
     Widget crest(MatchTeam t, bool left) {
       final fg = t.color.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white;
       final badge = Container(
@@ -817,18 +899,6 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               crest(widget.rival, false),
             ]),
             const SizedBox(height: 7),
-            // Topla oynama çubuğu (takım renkleri)
-            SizedBox(
-              width: 200,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: Row(children: [
-                  Expanded(flex: max(1, (p0 * 100).round()), child: Container(height: 3, color: widget.me.color)),
-                  Expanded(flex: max(1, ((1 - p0) * 100).round()), child: Container(height: 3, color: widget.rival.color)),
-                ]),
-              ),
-            ),
-            const SizedBox(height: 4),
             // Maç süresi
             SizedBox(
               width: 200,
@@ -1335,19 +1405,13 @@ class _PitchPainter extends CustomPainter {
         return out;
       }();
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
-    final scale = size.width / (kW + 2) * 1.18;
-    final hw = size.width / 2 / scale, hh = size.height / 2 / scale;
-    final cx = hw >= kW / 2 + 4 ? kW / 2 : sim.cam.dx.clamp(hw - 4, kW + 4 - hw);
-    final cy = hh >= kH / 2 + 9 ? kH / 2 : sim.cam.dy.clamp(hh - 9, kH + 9 - hh);
-    final o = Offset(size.width / 2 - cx * scale, size.height / 2 - cy * scale);
-    Offset at(Offset p) => o + p * scale;
-    final field = o & Size(kW * scale, kH * scale);
+  static ui.Picture? _staticPic;
+  static String? _staticKey;
 
+  void _drawStatic(Canvas canvas, double scale) {
+    Offset at(Offset p) => p * scale;
+    final field = Offset.zero & Size(kW * scale, kH * scale);
     // Tribün
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1014));
     canvas.drawRect(Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(kW + 14, kH + 16))),
         Paint()..color = const Color(0xFF15181E));
     final groups = List.generate(4, (_) => <Offset>[]);
@@ -1410,12 +1474,52 @@ class _PitchPainter extends CustomPainter {
 
     _goal(canvas, at, scale, true);
     _goal(canvas, at, scale, false);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
+    final scale = size.width / (kW + 2) * 1.18;
+    final hw = size.width / 2 / scale, hh = size.height / 2 / scale;
+    final cx = hw >= kW / 2 + 4 ? kW / 2 : sim.cam.dx.clamp(hw - 4, kW + 4 - hw);
+    final cy = hh >= kH / 2 + 9 ? kH / 2 : sim.cam.dy.clamp(hh - 9, kH + 9 - hh);
+    final o = Offset(size.width / 2 - cx * scale, size.height / 2 - cy * scale);
+    Offset at(Offset p) => o + p * scale;
+
+    // Sabit katman (tribün, panolar, çim, çizgiler, kaleler) bir kez çizilip saklanır.
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1014));
+    final key = '$scale|${c0.toARGB32()}|${c1.toARGB32()}';
+    if (_staticKey != key) {
+      final rec = ui.PictureRecorder();
+      _drawStatic(Canvas(rec), scale);
+      _staticPic = rec.endRecording();
+      _staticKey = key;
+    }
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.drawPicture(_staticPic!);
+    canvas.restore();
 
     // Oyuncular: yukarıdakiler önce (derinlik)
     final ctrl = sim.controlled();
     final ordered = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
     for (final p in ordered) {
       _player(canvas, at, scale, p, p == ctrl);
+    }
+
+    // Pas çizgisi: topun gittiği arkadaşın
+    final pt = sim.passTo;
+    if (sim.owner == null && pt != null && pt.team == 0) {
+      final a = at(sim.ball), b = at(pt.pos);
+      final d = b - a;
+      final n = (d.distance / (scale * 0.9)).floor();
+      final dash = Paint()
+        ..color = const Color(0xAAFFE9A8)
+        ..strokeWidth = scale * 0.22
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < n; i += 2) {
+        canvas.drawLine(a + d * (i / n), a + d * ((i + 1) / n), dash);
+      }
     }
 
     // Top izi
@@ -1442,7 +1546,7 @@ class _PitchPainter extends CustomPainter {
     final tp = TextPainter(textDirection: TextDirection.ltr);
     void label(Offset p, double rot, String text, Color c) {
       tp.text = TextSpan(
-          text: text, style: TextStyle(fontSize: scale * 1.1, fontWeight: FontWeight.w900, color: c, letterSpacing: 1));
+          text: text, style: TextStyle(fontFamily: AppFonts.family, fontSize: scale * 1.1, fontWeight: FontWeight.w900, color: c, letterSpacing: 1));
       tp.layout();
       final q = at(p);
       canvas.save();
@@ -1490,103 +1594,93 @@ class _PitchPainter extends CustomPainter {
     canvas.drawLine(at(Offset(r, y)), at(Offset(r, back)), post);
   }
 
+  /// Kameraya dönük "chibi" futbolcu: piksel kafa, kısa forma, şort,
+  /// koşarken sallanan kol ve bacaklar. [p.pos] oyuncunun yere bastığı nokta.
   void _player(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
-    final c = at(p.pos);
-    final f = p.face;
-    final side = Offset(-f.dy, f.dx);
+    final g = at(p.pos); // ayak hizası
     final base = p.team == 0 ? c0 : c1;
-    final kit = p.gk ? Color.lerp(base, p.team == 0 ? const Color(0xFF1B5E20) : const Color(0xFF4A148C), 0.65)! : base;
-    final dark = Color.lerp(kit, Colors.black, 0.4)!;
+    final gkColor = Color.lerp(base, p.team == 0 ? const Color(0xFF1B5E20) : const Color(0xFF4A148C), 0.65)!;
+    final kit = p.gk ? Kit.plain(gkColor) : (kits[p.team] ?? Kit.plain(base));
+    final running = p.moved > 0;
+    final ph = p.run * 1.6;
+    final swing = running ? sin(ph) : 0.0;
+    final bob = running ? -sin(ph * 2).abs() * scale * 0.12 : 0.0;
+    final u = scale;
 
-    // Gölge
-    canvas.drawOval(Rect.fromCenter(center: c + Offset(scale * 0.35, scale * 0.5), width: scale * 2.2, height: scale * 1.5),
+    // Gölge ve seçim halkası (yerde)
+    canvas.drawOval(Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.0, height: u * 0.8),
         Paint()..color = const Color(0x55000000));
-
-    if (ctrl) {
-      canvas.drawCircle(
-          c,
-          scale * 1.55,
+    if (ctrl || p == sim.owner) {
+      canvas.drawOval(
+          Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.6, height: u * 1.1),
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = scale * 0.22
-            ..color = _goldLight);
-      final tip = c + f * scale * 2.6;
-      final a = c + f * scale * 1.9 + side * scale * 0.55;
-      final b = c + f * scale * 1.9 - side * scale * 0.55;
-      canvas.drawPath(
-          Path()
-            ..moveTo(tip.dx, tip.dy)
-            ..lineTo(a.dx, a.dy)
-            ..lineTo(b.dx, b.dy)
-            ..close(),
-          Paint()..color = _goldLight);
-    } else if (p == sim.owner) {
-      canvas.drawCircle(
-          c,
-          scale * 1.5,
+            ..strokeWidth = u * (ctrl ? 0.24 : 0.14)
+            ..color = ctrl ? _goldLight : Colors.white70);
+    }
+
+    // Bacaklar (çorap + krampon); yürüyüş döngüsü
+    final shorts = p.gk ? Color.lerp(gkColor, Colors.black, 0.3)! : kit.secondary;
+    final legTop = g.dy - u * 1.05 + bob;
+    for (final s in [-1.0, 1.0]) {
+      final x = g.dx + s * u * 0.32;
+      final lift = running ? max(0.0, s * swing) * u * 0.28 : 0.0;
+      final fx = x + (running ? s * swing * u * 0.12 : 0);
+      canvas.drawRect(Rect.fromLTRB(x - u * 0.17, legTop, x + u * 0.17, g.dy - u * 0.2 - lift), Paint()..color = p.skin);
+      canvas.drawRect(Rect.fromLTRB(x - u * 0.19, g.dy - u * 0.55 - lift, x + u * 0.19, g.dy - u * 0.18 - lift),
+          Paint()..color = p.gk ? const Color(0xFF15151A) : Colors.white);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTRB(fx - u * 0.24, g.dy - u * 0.24 - lift, fx + u * 0.26, g.dy - lift),
+              Radius.circular(u * 0.1)),
+          Paint()..color = const Color(0xFF111114));
+    }
+
+    // Şort
+    final shortsRect = Rect.fromLTRB(g.dx - u * 0.62, legTop - u * 0.5, g.dx + u * 0.62, legTop + u * 0.08);
+    canvas.drawRRect(RRect.fromRectAndRadius(shortsRect, Radius.circular(u * 0.12)), Paint()..color = shorts);
+
+    // Kollar (formanın kol ağzından çıkar, koşarken sallanır)
+    final shirtW = u * 1.75, shirtH = u * 1.25;
+    final shirtTop = shortsRect.top - shirtH + u * 0.15;
+    for (final s in [-1.0, 1.0]) {
+      final sx = g.dx + s * shirtW * 0.44;
+      final hand = Offset(sx + s * u * 0.12, shirtTop + shirtH * 0.78 + (running ? -s * swing * u * 0.25 : 0));
+      canvas.drawLine(
+          Offset(sx, shirtTop + shirtH * 0.38),
+          hand,
           Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = scale * 0.15
-            ..color = Colors.white70);
+            ..color = p.skin
+            ..strokeWidth = u * 0.3
+            ..strokeCap = StrokeCap.round);
+      if (p.gk) canvas.drawCircle(hand, u * 0.24, Paint()..color = const Color(0xFFF2F2F2)); // eldiven
     }
 
-    // Bacaklar (koşu animasyonu)
-    final swing = sin(p.run) * scale * 0.55 * (p.moved > 0 ? 1 : 0.15);
-    final sock = Paint()..color = p.gk ? Colors.black87 : Colors.white;
-    final leg = Paint()
-      ..color = dark
-      ..strokeWidth = scale * 0.42
-      ..strokeCap = StrokeCap.round;
-    for (final s in [1.0, -1.0]) {
-      final foot = c + side * scale * 0.42 * s + f * (swing * s + scale * 0.1);
-      canvas.drawLine(c + side * scale * 0.38 * s, foot, leg);
-      canvas.drawCircle(foot, scale * 0.26, sock);
-    }
+    // Forma
+    kit.paintShirt(canvas, Rect.fromLTWH(g.dx - shirtW / 2, shirtTop, shirtW, shirtH));
 
-    // Gövde: kameraya dönük mini forma (kişiye özel desen dahil)
-    final shirtKit = p.gk ? Kit.plain(kit) : (kits[p.team] ?? Kit.plain(base));
-    final sw = scale * 2.1, sh = scale * 1.7;
-    final bob = p.moved > 0 ? sin(p.run * 2).abs() * -scale * 0.12 : 0.0;
-    shirtKit.paintShirt(canvas, Rect.fromLTWH(c.dx - sw / 2, c.dy - sh * 0.35 + bob, sw, sh));
-
-    // Kafa: kameraya bakan piksel yüz (oyuncunun gerçek görünümü)
-    final head = scale * 2.3;
+    // Kafa: piksel yüz
+    final head = u * 2.1;
     canvas.save();
-    canvas.translate(c.dx - head / 2, c.dy - sh * 0.35 - head * 0.82 + bob);
+    canvas.translate(g.dx - head / 2, shirtTop - head * 0.86);
     canvas.scale(head / 13);
     canvas.drawPicture(p.pix.picture);
     canvas.restore();
 
-    // İsim etiketi (kontrol edilen / topu süren), diğerlerinde numara
-    final tp = TextPainter(textDirection: TextDirection.ltr);
-    if (ctrl || p == sim.owner) {
-      tp.text = TextSpan(
-          text: '${p.number} ${p.label}',
-          style: TextStyle(fontSize: max(9.5, scale * 1.0), fontWeight: FontWeight.w900, color: Colors.white));
-      tp.layout();
-      final pill = Rect.fromCenter(
-          center: c + Offset(0, -scale * 3.6), width: tp.width + scale * 1.2, height: tp.height + scale * 0.3);
-      final rr = RRect.fromRectAndRadius(pill, Radius.circular(scale));
-      canvas.drawRRect(rr, Paint()..color = (ctrl ? const Color(0xDD15110A) : Color.lerp(base, Colors.black, 0.3)!));
-      if (ctrl) {
-        canvas.drawRRect(
-            rr,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.2
-              ..color = _goldLight);
-      }
-      tp.paint(canvas, pill.center - Offset(tp.width / 2, tp.height / 2));
-    } else {
-      tp.text = TextSpan(
-          text: '${p.number}',
-          style: TextStyle(
-              fontSize: max(8.0, scale * 0.85),
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              shadows: const [Shadow(blurRadius: 3, color: Colors.black)]));
-      tp.layout();
-      tp.paint(canvas, c + Offset(-tp.width / 2, scale * 1.15));
+    // Kontrol ettiğin oyuncunun üstünde küçük altın ok
+    if (ctrl) {
+      final tip = Offset(g.dx, shirtTop - head * 0.95);
+      final path = Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(tip.dx - u * 0.45, tip.dy - u * 0.6)
+        ..lineTo(tip.dx + u * 0.45, tip.dy - u * 0.6)
+        ..close();
+      canvas.drawPath(path, Paint()..color = _goldLight);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2
+            ..color = const Color(0xFF15110A));
     }
   }
 

@@ -24,6 +24,11 @@ void main() {
           l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
         }
         await l.load();
+        final inter = FontLoader('Inter');
+        for (final w in [700, 800, 900]) {
+          inter.addFont(Future.value(ByteData.sublistView(File('assets/fonts/Inter-$w.ttf').readAsBytesSync())));
+        }
+        await inter.load();
         final ic = FontLoader('MaterialIcons')
           ..addFont(Future.value(ByteData.sublistView(
               File('/tmp/claude-0/s/971260825987/scratchpad/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf').readAsBytesSync())));

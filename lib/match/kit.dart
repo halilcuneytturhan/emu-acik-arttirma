@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
+import '../app/fonts.dart';
 import '../core/wallet.dart';
 
 /// Kişiye özel forma (Pro). Maçta senin takımın bu formayla çıkar.
@@ -90,7 +91,7 @@ class Kit {
       final tp = TextPainter(
         text: TextSpan(
             text: numberText,
-            style: TextStyle(fontSize: h * .34, fontWeight: FontWeight.w900, color: number, shadows: [
+            style: TextStyle(fontFamily: AppFonts.family, fontSize: h * .34, fontWeight: FontWeight.w900, color: number, shadows: [
               Shadow(color: Colors.black.withValues(alpha: .35), offset: Offset(w * .01, h * .01)),
             ])),
         textDirection: TextDirection.ltr,
