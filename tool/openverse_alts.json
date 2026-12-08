@@ -51794,5 +51794,575 @@
    "related_url": "https://api.openverse.org/v1/images/c9230ed0-8b94-4f87-b3ec-38af6a352ab9/related/",
    "unstable__sensitivity": []
   }
+ ],
+ "fruits.cilek": [
+  {
+   "id": "738f34b1-05bc-4547-9524-42b41a65cb08",
+   "title": "Strawberries",
+   "indexed_on": "2020-04-28T22:22:29.500601Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/7163248@N04/2842525085",
+   "url": "https://live.staticflickr.com/3113/2842525085_6bedcbe623_b.jpg",
+   "creator": "sanchom",
+   "creator_url": "https://www.flickr.com/photos/7163248@N04",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "red",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberries",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Strawberries\" by sanchom is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 741,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/738f34b1-05bc-4547-9524-42b41a65cb08/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/738f34b1-05bc-4547-9524-42b41a65cb08/",
+   "related_url": "https://api.openverse.org/v1/images/738f34b1-05bc-4547-9524-42b41a65cb08/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "b3f6c7c3-1d7b-4a3a-ab7e-0831a7343694",
+   "title": "Strawberries",
+   "indexed_on": "2020-04-02T20:30:31.193909Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/26782864@N00/11902390455",
+   "url": "https://live.staticflickr.com/7314/11902390455_9f492dba2c_b.jpg",
+   "creator": "wwarby",
+   "creator_url": "https://www.flickr.com/photos/26782864@N00",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "fresh",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "indoors",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "juicy",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "red",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "redwoodgardens",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberries",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberry",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "whitebackground",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Strawberries\" by wwarby is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 768,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/b3f6c7c3-1d7b-4a3a-ab7e-0831a7343694/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/b3f6c7c3-1d7b-4a3a-ab7e-0831a7343694/",
+   "related_url": "https://api.openverse.org/v1/images/b3f6c7c3-1d7b-4a3a-ab7e-0831a7343694/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "376257ca-2035-4fda-aaee-9503a4980d15",
+   "title": "Strawberry Scape",
+   "indexed_on": "2020-04-21T13:21:34.543966Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/46868900@N00/4570035700",
+   "url": "https://live.staticflickr.com/4044/4570035700_7d1c7cf539_b.jpg",
+   "creator": "jeff_golden",
+   "creator_url": "https://www.flickr.com/photos/46868900@N00",
+   "license": "by-sa",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "cake",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberry",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "yummy",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Strawberry Scape\" by jeff_golden is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 683,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/376257ca-2035-4fda-aaee-9503a4980d15/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/376257ca-2035-4fda-aaee-9503a4980d15/",
+   "related_url": "https://api.openverse.org/v1/images/376257ca-2035-4fda-aaee-9503a4980d15/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "ab78f3b3-3a92-4afc-839f-e860f36d6c4f",
+   "title": "Fresh strawberry ice cream",
+   "indexed_on": "2020-04-24T15:19:32.507187Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/33993074@N00/3541994035",
+   "url": "https://live.staticflickr.com/2161/3541994035_d7196a074f.jpg",
+   "creator": "joyosity",
+   "creator_url": "https://www.flickr.com/photos/33993074@N00",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "icecream",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberry",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberryicecream",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Fresh strawberry ice cream\" by joyosity is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 375,
+   "width": 500,
+   "thumbnail": "https://api.openverse.org/v1/images/ab78f3b3-3a92-4afc-839f-e860f36d6c4f/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/ab78f3b3-3a92-4afc-839f-e860f36d6c4f/",
+   "related_url": "https://api.openverse.org/v1/images/ab78f3b3-3a92-4afc-839f-e860f36d6c4f/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "3cf69185-6b2e-4a80-9c92-f8981c9eb4a3",
+   "title": "Eat me… if you can (Strawberry face)",
+   "indexed_on": "2019-01-23T13:32:16.108446Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/8722256@N08/3415242180",
+   "url": "https://live.staticflickr.com/3362/3415242180_f0dd357124_b.jpg",
+   "creator": "Martino!",
+   "creator_url": "https://www.flickr.com/photos/8722256@N08",
+   "license": "by",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "eat",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "martinofranchi",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberry",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Eat me… if you can (Strawberry face)\" by Martino! is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 775,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/3cf69185-6b2e-4a80-9c92-f8981c9eb4a3/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/3cf69185-6b2e-4a80-9c92-f8981c9eb4a3/",
+   "related_url": "https://api.openverse.org/v1/images/3cf69185-6b2e-4a80-9c92-f8981c9eb4a3/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "d7a42ee6-f412-450f-ad1f-bdafedeed87e",
+   "title": "Strawberry",
+   "indexed_on": "2020-05-03T12:59:29.792178Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/14319985@N07/1460105322",
+   "url": "https://live.staticflickr.com/1425/1460105322_1756a2ed7f_b.jpg",
+   "creator": "sigusr0",
+   "creator_url": "https://www.flickr.com/photos/14319985@N07",
+   "license": "by-sa",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "ricohcaplior3",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberry",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "telemacro",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "u30a4u30c1u30b4",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Strawberry\" by sigusr0 is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 768,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/d7a42ee6-f412-450f-ad1f-bdafedeed87e/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/d7a42ee6-f412-450f-ad1f-bdafedeed87e/",
+   "related_url": "https://api.openverse.org/v1/images/d7a42ee6-f412-450f-ad1f-bdafedeed87e/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "b6268304-0135-488d-b369-5b28b6193155",
+   "title": "Strawberry",
+   "indexed_on": "2018-11-09T02:22:56.756031Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/22178197@N00/8753176643",
+   "url": "https://live.staticflickr.com/8119/8753176643_8141122706_b.jpg",
+   "creator": "Kamil Porembiński",
+   "creator_url": "https://www.flickr.com/photos/22178197@N00",
+   "license": "by-sa",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "macro",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "red",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberry",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Strawberry\" by Kamil Porembiński is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 680,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/b6268304-0135-488d-b369-5b28b6193155/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/b6268304-0135-488d-b369-5b28b6193155/",
+   "related_url": "https://api.openverse.org/v1/images/b6268304-0135-488d-b369-5b28b6193155/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "35079c92-cde7-4b64-90ca-7c7700bde604",
+   "title": "Strawberries",
+   "indexed_on": "2020-04-12T17:17:24.039476Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/58450786@N05/7480544400",
+   "url": "https://live.staticflickr.com/8159/7480544400_98773ecf1d_b.jpg",
+   "creator": "vanessa lollipop",
+   "creator_url": "https://www.flickr.com/photos/58450786@N05",
+   "license": "by-sa",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "food",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberries",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Strawberries\" by vanessa lollipop is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+   "fields_matched": [
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 683,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/35079c92-cde7-4b64-90ca-7c7700bde604/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/35079c92-cde7-4b64-90ca-7c7700bde604/",
+   "related_url": "https://api.openverse.org/v1/images/35079c92-cde7-4b64-90ca-7c7700bde604/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "1bfd9d32-63da-410e-a788-da3818a46105",
+   "title": "Strawberries",
+   "indexed_on": "2020-04-12T17:17:24.039476Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/58450786@N05/7480542676",
+   "url": "https://live.staticflickr.com/8020/7480542676_d62f4f63f6_b.jpg",
+   "creator": "vanessa lollipop",
+   "creator_url": "https://www.flickr.com/photos/58450786@N05",
+   "license": "by-sa",
+   "license_version": "2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "food",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "fruit",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "strawberries",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    }
+   ],
+   "attribution": "\"Strawberries\" by vanessa lollipop is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+   "fields_matched": [
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 683,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/1bfd9d32-63da-410e-a788-da3818a46105/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/1bfd9d32-63da-410e-a788-da3818a46105/",
+   "related_url": "https://api.openverse.org/v1/images/1bfd9d32-63da-410e-a788-da3818a46105/related/",
+   "unstable__sensitivity": []
+  },
+  {
+   "id": "59af1764-6579-4a48-b977-0f6ee11db1ac",
+   "title": "strawberries",
+   "indexed_on": "2020-04-12T04:00:23.384815Z",
+   "foreign_landing_url": "https://www.flickr.com/photos/42787780@N04/7130593189",
+   "url": "https://live.staticflickr.com/8168/7130593189_393be2e768_b.jpg",
+   "creator": "Fried Dough",
+   "creator_url": "https://www.flickr.com/photos/42787780@N04",
+   "license": "pdm",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "provider": "flickr",
+   "source": "flickr",
+   "category": null,
+   "filesize": null,
+   "filetype": null,
+   "tags": [
+    {
+     "name": "strawberries",
+     "accuracy": null,
+     "unstable__provider": "flickr"
+    },
+    {
+     "name": "berry",
+     "accuracy": 0.99746,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "confection",
+     "accuracy": 0.96761,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "delicious",
+     "accuracy": 0.98923,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "diet",
+     "accuracy": 0.93037,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "food",
+     "accuracy": 0.98662,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "freshness",
+     "accuracy": 0.95562,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "fruit",
+     "accuracy": 0.9981,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "grow",
+     "accuracy": 0.97241,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "health",
+     "accuracy": 0.98697,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "healthy",
+     "accuracy": 0.96853,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "juicy",
+     "accuracy": 0.9975,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "nutrition",
+     "accuracy": 0.96379,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "strawberry",
+     "accuracy": 0.99975,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "sweet",
+     "accuracy": 0.97673,
+     "unstable__provider": "clarifai"
+    },
+    {
+     "name": "tasty",
+     "accuracy": 0.93908,
+     "unstable__provider": "clarifai"
+    }
+   ],
+   "attribution": "\"strawberries\" by Fried Dough is marked with Public Domain Mark 1.0. To view the terms, visit https://creativecommons.org/publicdomain/mark/1.0/.",
+   "fields_matched": [
+    "description",
+    "title",
+    "tags.name"
+   ],
+   "mature": false,
+   "height": 768,
+   "width": 1024,
+   "thumbnail": "https://api.openverse.org/v1/images/59af1764-6579-4a48-b977-0f6ee11db1ac/thumb/",
+   "detail_url": "https://api.openverse.org/v1/images/59af1764-6579-4a48-b977-0f6ee11db1ac/",
+   "related_url": "https://api.openverse.org/v1/images/59af1764-6579-4a48-b977-0f6ee11db1ac/related/",
+   "unstable__sensitivity": []
+  }
  ]
 }
