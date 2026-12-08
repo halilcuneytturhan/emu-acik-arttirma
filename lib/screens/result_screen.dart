@@ -19,6 +19,7 @@ import '../online/backend.dart';
 import '../online/online_session.dart';
 import 'game_flow.dart';
 import 'auction_screen.dart';
+import '../match/football_match.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -189,6 +190,15 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(height: 10),
                 _teamNotes(v.teams.firstWhere((t) => t.team == _view, orElse: () => v.teams.first)),
               ],
+              if (isPositional(s.category) && seats.length > 1 && s.picks(_view).isNotEmpty) ...[
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                  onPressed: _playMatch,
+                  icon: const Icon(Icons.sports_soccer_rounded),
+                  label: const Text('Maçı oyna', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                ),
+              ],
               const SizedBox(height: 22),
               _playAgainButton(),
               const SizedBox(height: 10),
@@ -206,6 +216,22 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       ),
     );
+  }
+
+  void _playMatch() {
+    _cancelCountdown();
+    final seats = s.seats;
+    double power(int i) => s.picks(i).fold(0.0, (a, x) => a + (x.scores['quality'] ?? 5) + (x.scores['form'] ?? 0));
+    final others = [for (var i = 0; i < seats.length; i++) if (i != _view && s.picks(i).isNotEmpty) i];
+    if (others.isEmpty) return;
+    others.sort((a, b) => power(b).compareTo(power(a)));
+    final r = others.first;
+    MatchTeam team(int i) => MatchTeam(
+        name: seats[i].name,
+        color: seatColor(seats[i]),
+        items: slotItems(s.picks(i), s.lineup(i)),
+        formation: s.formation(i));
+    showFootballMatch(context, me: team(_view), rival: team(r));
   }
 
   Widget _playAgainButton() {
