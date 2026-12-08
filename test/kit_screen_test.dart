@@ -35,7 +35,7 @@ void main() {
         home: RepaintBoundary(key: key, child: const KitScreen())));
     await t.pump();
     expect(find.text('FORMANI TASARLA'), findsOneWidget);
-    await t.tap(find.text('Yatay çizgi'));
+    await t.tap(find.text('Yatay çizgi'), warnIfMissed: false);
     await t.pump();
     if (shot != null) {
       await t.runAsync(() async {

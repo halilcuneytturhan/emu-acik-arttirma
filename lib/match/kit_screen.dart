@@ -107,8 +107,12 @@ class _KitScreenState extends State<KitScreen> {
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Sprite('crown', size: 20, cells: 16),
                     SizedBox(width: 6),
-                    Text('Formayı maçta giymek EMU Pro\'ya özel',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                    Flexible(
+                      child: Text('Formayı maçta giymek EMU Pro\'ya özel',
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                    ),
                   ]),
                 ),
               FilledButton(
