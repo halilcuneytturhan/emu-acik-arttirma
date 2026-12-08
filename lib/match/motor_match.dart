@@ -37,19 +37,34 @@ const _laps = 3;
 const _points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 const _matchSeconds = 75.0; // güvenlik sınırı; yarış normalde ~50 sn
 
-/// Pistin orta çizgisi (Catmull-Rom kontrol noktaları, saat yönünün tersi).
-const _ctrl = [
-  Offset(20, 104), Offset(20, 60), Offset(28, 22), Offset(50, 13), Offset(72, 22), Offset(66, 48), //
-  Offset(46, 60), Offset(52, 80), Offset(80, 84), Offset(85, 112), Offset(72, 137), Offset(45, 140), //
-  Offset(23, 132),
+/// Parkurlar: orta çizginin Catmull-Rom kontrol noktaları. Hepsi sol
+/// düzlükte (x=12) yukarı doğru start alır; pit binası bu düzlüğün solunda.
+const _layouts = <(String, List<Offset>)>[
+  ('BOĞAZ GP', [
+    Offset(12, 104), Offset(12, 50), Offset(18, 16), Offset(46, 9), Offset(80, 14), Offset(88, 38), Offset(66, 50), //
+    Offset(46, 62), Offset(54, 82), Offset(86, 86), Offset(90, 118), Offset(78, 140), Offset(44, 143), Offset(16, 134),
+  ]),
+  ('ANADOLU OVALİ', [
+    Offset(12, 100), Offset(12, 40), Offset(24, 11), Offset(50, 7), Offset(76, 11), Offset(88, 40), Offset(80, 75), //
+    Offset(88, 110), Offset(76, 139), Offset(50, 143), Offset(24, 139),
+  ]),
+  ('KAPADOKYA VİRAJLARI', [
+    Offset(12, 110), Offset(12, 32), Offset(24, 10), Offset(40, 16), Offset(42, 44), Offset(60, 48), Offset(64, 18), //
+    Offset(84, 13), Offset(90, 40), Offset(80, 68), Offset(56, 76), Offset(58, 96), Offset(88, 104), Offset(90, 134), //
+    Offset(60, 143), Offset(30, 141), Offset(14, 130),
+  ]),
+  ('EGE SAHİL', [
+    Offset(12, 98), Offset(12, 30), Offset(30, 10), Offset(52, 24), Offset(70, 10), Offset(90, 24), Offset(84, 56), //
+    Offset(60, 64), Offset(84, 82), Offset(90, 114), Offset(70, 141), Offset(48, 124), Offset(28, 142), Offset(12, 128),
+  ]),
 ];
 
 class _Track {
-  _Track() {
+  _Track(this.name, List<Offset> ctrl) {
     const per = 60;
-    final n = _ctrl.length;
+    final n = ctrl.length;
     for (var i = 0; i < n; i++) {
-      final p0 = _ctrl[(i - 1 + n) % n], p1 = _ctrl[i], p2 = _ctrl[(i + 1) % n], p3 = _ctrl[(i + 2) % n];
+      final p0 = ctrl[(i - 1 + n) % n], p1 = ctrl[i], p2 = ctrl[(i + 1) % n], p3 = ctrl[(i + 2) % n];
       for (var k = 0; k < per; k++) {
         final t = k / per, t2 = t * t, t3 = t2 * t;
         pts.add(
@@ -71,6 +86,7 @@ class _Track {
     }
   }
 
+  final String name;
   final pts = <Offset>[];
   final cum = <double>[];
   final tan = <Offset>[];
@@ -104,7 +120,10 @@ class _Track {
   Offset normal(int i) => Offset(-tan[i].dy, tan[i].dx);
 }
 
-final _track = _Track();
+final _tracks = [for (final (n, c) in _layouts) _Track(n, c)];
+
+/// Bu yarışın parkuru (yarış başında seçilir).
+var _track = _tracks.first;
 
 class _Car {
   _Car(this.team, this.item, this.color)
@@ -136,7 +155,8 @@ class _Car {
 }
 
 class _MSim {
-  _MSim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
+  _MSim(MatchTeam a, MatchTeam b, {int seed = 7, int? layout}) : rng = Random(seed) {
+    _track = _tracks[(layout ?? seed) % _tracks.length];
     List<Item?> five(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
@@ -378,8 +398,11 @@ class _MSim {
 // ======================================================================= ekran
 
 class MotorMatchScreen extends StatefulWidget {
-  const MotorMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  const MotorMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.layout});
   final MatchTeam me, rival;
+
+  /// Parkur (boşsa rastgele).
+  final int? layout;
   final String? tournament;
 
   @override
@@ -387,7 +410,7 @@ class MotorMatchScreen extends StatefulWidget {
 }
 
 class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerProviderStateMixin {
-  late final _MSim sim = _MSim(widget.me, widget.rival);
+  late final _MSim sim = _MSim(widget.me, widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout);
   late final Ticker _ticker = createTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
@@ -554,7 +577,12 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(color: const Color(0xEE111114), borderRadius: BorderRadius.circular(14)),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_track.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFFB13A))),
+          const SizedBox(height: 8),
+          Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < 4; i++)
@@ -568,6 +596,8 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                 boxShadow: i < lit ? const [BoxShadow(color: Color(0xAAFF2A2A), blurRadius: 12)] : null,
               ),
             ),
+        ],
+          ),
         ],
       ),
     );
@@ -713,7 +743,7 @@ class _CircuitPainter extends CustomPainter {
     paintAdBoards(canvas, adRing(field, gap, perLong: 6, perShort: 3), s * 4.2, sim.time);
 
     // Pit binası ve pit yolu (start düzlüğünün solunda)
-    final pit = Rect.fromPoints(w(const Offset(4, 66)), w(const Offset(10.5, 112)));
+    final pit = Rect.fromPoints(w(const Offset(0.8, 50)), w(const Offset(5.0, 94)));
     canvas.drawRect(pit.inflate(s * 0.5), Paint()..color = const Color(0xFF55595F));
     for (var i = 0; i < 10; i++) {
       final g = Rect.fromLTWH(pit.left, pit.top + i * pit.height / 10, pit.width * 0.55, pit.height / 10 - s * 0.4);

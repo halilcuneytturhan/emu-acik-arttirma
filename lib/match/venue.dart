@@ -66,6 +66,7 @@ void paintSeatedStands(
   Color seat = const Color(0xFF7A1F2B),
   Color stepNear = const Color(0xFF2A2633),
   Color stepFar = const Color(0xFF15121B),
+  int maxRows = 4,
 }) {
   canvas.drawRect(Offset.zero & size, Paint()..color = floor);
   final row = max(7.0, unit * 0.9);
@@ -78,7 +79,8 @@ void paintSeatedStands(
     if (area.width <= 2 || area.height <= 2) return;
     final r = Random(seed);
     final depth = horizontal ? area.height : area.width;
-    final rows = (depth / row).floor();
+    // Futboldaki gibi: kalabalık sahanın dibinde birkaç sıra, gerisi karanlık.
+    final rows = min((depth / row).floor(), maxRows);
     for (var k = 0; k < rows; k++) {
       // Basamak zemini (dışa doğru koyulaşır)
       final shade = Color.lerp(stepNear, stepFar, k / max(1, rows))!;
