@@ -534,6 +534,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           ),
           // Skor tablosu
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
+          Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
           Positioned(
             top: pad.top + 4,
             left: 4,
@@ -646,6 +647,45 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     onDown: () => _sprint = true,
     onUp: () => _sprint = false,
   );
+
+  /// Futboldaki gibi isimler üstte: iki takımın kadrosu; kontrol ettiğin sarı,
+  /// top kimdeyse yanında top.
+  Widget _nameStrip() {
+    Widget chip(_P p) {
+      final ctl = p == sim.me && p.team == 0;
+      final ball = sim.owner == p;
+      return Container(
+        margin: const EdgeInsets.all(1.5),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        decoration: BoxDecoration(
+          color: ctl ? const Color(0xFF3A3010) : const Color(0xCC111418),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: ctl ? const Color(0xFFFFE15A) : const Color(0x22FFFFFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 3, height: 9, color: p.team == 0 ? widget.me.color : widget.rival.color),
+            const SizedBox(width: 3),
+            Text(
+              shortName(p.item?.name),
+              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: ctl ? const Color(0xFFFFE15A) : Colors.white),
+            ),
+            if (ball) ...[
+              const SizedBox(width: 3),
+              Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFFE8772E), shape: BoxShape.circle)),
+            ],
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (final t in [0, 1]) Wrap(alignment: WrapAlignment.center, children: [for (final p in sim.team(t)) chip(p)]),
+      ],
+    );
+  }
 
   Widget _scoreboard() {
     final t = max(0, (_matchSeconds - sim.time) / _pace).ceil();
@@ -831,7 +871,6 @@ class _CourtPainter extends CustomPainter {
     // Oyuncular (yukarıdakiler önce)
     final ps = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
     // İsim etiketleri en sonda, çakışanlar kaydırılarak çizilir.
-    final labels = <(TextPainter, Offset, bool)>[];
     for (final p in ps) {
       final at = w2s(p.pos);
       final r = s * 0.42;
@@ -904,22 +943,6 @@ class _CourtPainter extends CustomPainter {
       canvas.scale(head / 13);
       canvas.drawPicture(faceFor(p.item?.name ?? '${p.team}${p.slot}').picture);
       canvas.restore();
-      // İsim (futboldaki gibi)
-      final nm = TextPainter(
-        text: TextSpan(
-          text: shortName(p.item?.name),
-          style: TextStyle(
-            fontFamily: AppFonts.family,
-            fontSize: max(8.0, r * 0.62),
-            fontWeight: FontWeight.w800,
-            color: controlled ? const Color(0xFFFFE15A) : Colors.white,
-            height: 1,
-            shadows: const [Shadow(color: Colors.black, blurRadius: 2), Shadow(color: Colors.black, offset: Offset(1, 1))],
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      labels.add((nm, at + Offset(-nm.width / 2, r * 1.75), controlled));
       if (controlled) {
         final tip = body + Offset(0, -r * 0.85 - head - 5);
         canvas.drawPath(
@@ -931,23 +954,6 @@ class _CourtPainter extends CustomPainter {
           Paint()..color = const Color(0xFFFFE15A),
         );
       }
-    }
-
-    // Kontrol edilen önce yerleşir; diğerleri çakışırsa aşağı kayar, olmazsa gizlenir.
-    labels.sort((a, b) => (b.$3 ? 1 : 0) - (a.$3 ? 1 : 0));
-    final placed = <Rect>[];
-    for (final (tp, pos, _) in labels) {
-      Rect? spot;
-      for (final dy in [0.0, tp.height + 1, -(tp.height + 1) * 2]) {
-        final rc = Rect.fromLTWH(pos.dx, pos.dy + dy, tp.width, tp.height).inflate(1);
-        if (!placed.any((q) => q.overlaps(rc))) {
-          spot = rc;
-          break;
-        }
-      }
-      if (spot == null) continue;
-      placed.add(spot);
-      tp.paint(canvas, spot.topLeft + const Offset(1, 1));
     }
 
     // Top: sahibi varsa elinin altında sektirilir

@@ -959,22 +959,6 @@ class _CourtPainter extends CustomPainter {
     canvas.scale(hs / 13);
     canvas.drawPicture(face.picture);
     canvas.restore();
-    // İsim
-    final nm = TextPainter(
-      text: TextSpan(
-        text: shortName(p.item?.name),
-        style: TextStyle(
-          fontFamily: AppFonts.family,
-          fontSize: max(9.0, r * 0.62),
-          fontWeight: FontWeight.w800,
-          color: controlled ? const Color(0xFFFFE15A) : Colors.white,
-          height: 1,
-          shadows: const [Shadow(color: Colors.black, blurRadius: 2), Shadow(color: Colors.black, offset: Offset(1, 1))],
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    nm.paint(canvas, at + Offset(-nm.width / 2, r * 1.75));
   }
 
   @override
