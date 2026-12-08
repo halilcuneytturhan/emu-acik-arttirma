@@ -13,6 +13,7 @@ import 'football_match.dart' show MatchTeam, shortName;
 import 'match_audio.dart';
 import '../sports/sport_core.dart' show athleteNumber;
 import 'player_look.dart';
+import 'venue.dart';
 
 /// Basketbol maçı: futboldaki gibi joystick'le kendi oyuncunu yönetirsin.
 /// Yukarıdan görünen tam saha, 5'e 5. Sen yukarıdaki potaya hücum edersin.
@@ -459,7 +460,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
   bool _pass = false, _shootDown = false, _shootUp = false, _steal = false, _block = false, _sprint = false;
-  bool _ended = false;
+  bool _ended = false, _floorHit = false;
 
   @override
   void initState() {
@@ -490,23 +491,32 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     for (final e in sim.events) {
       switch (e) {
         case 'score':
+          _audio.play('swish', volume: 0.8);
           _audio.play('goal', volume: 0.7);
           HapticFeedback.mediumImpact();
         case 'concede':
+          _audio.play('swish', volume: 0.6);
           _audio.play('groan');
+        case 'miss':
+          _audio.play('rim', volume: 0.7);
         case 'block' || 'steal':
           _audio.play('ooh');
           HapticFeedback.lightImpact();
         case 'shot' || 'pass':
-          _audio.play('kick', volume: 0.4);
+          _audio.play('kick', volume: 0.3);
       }
     }
     sim.events.clear();
+    // Top sektirme sesi: top yere değdiği anda (çizimle aynı faz)
+    final ph = sin(sim.time * 9);
+    final dribbling = sim.owner != null && sim.flight == null && !sim.isLoose && sim.intro <= 0;
+    if (dribbling && ph < -0.95 && !_floorHit) _audio.play('dribble', volume: 0.55);
+    _floorHit = ph < -0.95;
     final ballY = sim.ballPos.dy;
     _audio.intensity((1 - (min(ballY, _l - ballY) / (_l / 2))).clamp(0.0, 1.0));
     if (sim.over && !_ended) {
       _ended = true;
-      _audio.play('whistle_end', volume: 0.8);
+      _audio.play('buzzer', volume: 0.8);
     }
     setState(() {});
   }
@@ -749,21 +759,28 @@ class _CourtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Tribün zemini
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF15121C));
-    final rnd = Random(3);
-    final crowd = [const Color(0xFF6B4A8C), const Color(0xFFB0485A), const Color(0xFF4A7AB0), const Color(0xFFE6B53A)];
-    for (var i = 0; i < 260; i++) {
-      final x = rnd.nextDouble() * size.width, y = rnd.nextDouble() * size.height;
-      canvas.drawRect(Rect.fromLTWH(x, y, 3, 3), Paint()..color = crowd[i % 4].withValues(alpha: 0.55));
-    }
-    final s = min((size.width - 24) / _w, (size.height - 16) / _l);
+    // Salon: saha + 1 m kenar + panolar, dışında basamaklı tribün
+    const margin = 2.3;
+    final s = min(size.width / (_w + margin * 2), size.height / (_l + margin * 2));
     final o = Offset((size.width - _w * s) / 2, (size.height - _l * s) / 2);
     Offset w2s(Offset p) => o + p * s;
-
+    final courtRect = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
+    final boardGap = 1.35 * s;
+    paintStands(
+      canvas,
+      size,
+      courtRect.inflate(boardGap + s * 0.6),
+      s,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      excite: sim.banner > 0 ? 1.0 : 0.0,
+    );
+    // Saha çevresi (koyu parke şerit)
+    canvas.drawRect(courtRect.inflate(boardGap + s * 0.55), Paint()..color = const Color(0xFF5A2C16));
+    paintAdBoards(canvas, adRing(courtRect, boardGap, perLong: 5, perShort: 2), s, sim.time);
     // Parke
     final court = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
-    canvas.drawRect(court.inflate(s * 0.6), Paint()..color = const Color(0xFF7A3B1E));
     canvas.drawRect(court, Paint()..color = const Color(0xFFD39A5B));
     for (var x = 0.0; x < _w; x += 0.75) {
       canvas.drawRect(

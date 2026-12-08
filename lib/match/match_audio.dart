@@ -23,6 +23,13 @@ class MatchAudio {
     'whistle': ('sfx/whistle.wav', 1),
     'whistle_end': ('sfx/whistle_end.wav', 1),
     'kick': ('sfx/kick.wav', 4),
+    'dribble': ('sfx/dribble.wav', 3),
+    'swish': ('sfx/swish.wav', 1),
+    'rim': ('sfx/rim.wav', 2),
+    'buzzer': ('sfx/buzzer.wav', 1),
+    'racket': ('sfx/racket.wav', 3),
+    'bounce_tennis': ('sfx/bounce_tennis.wav', 3),
+    'applause': ('sfx/applause.wav', 1),
   };
 
   bool get _on {

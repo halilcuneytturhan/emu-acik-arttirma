@@ -12,6 +12,7 @@ import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
 import 'match_audio.dart';
 import 'player_look.dart';
+import 'venue.dart';
 
 /// Tenis maçı: futbol ve basketbol gibi tam ekran, joystick'li.
 /// Takımın en güçlü kartı kortta oynar; skor tie-break gibi sayılır
@@ -331,7 +332,7 @@ class _TSim {
       me.vel = mv * me.speed * (run ? 1.35 : 1);
       me.pos += me.vel * dt;
     }
-    me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(_net + 0.6, _cl + 3.5));
+    me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(_net + 0.6, _cl + 2.3));
 
     // Rakip
     _bot(dt);
@@ -383,7 +384,7 @@ class _TSim {
     final sp = b.speed * (botBoost ? 1.15 : 0.92);
     b.vel = d.distance > 0.15 ? d / d.distance * min(sp, d.distance * 6) : Offset.zero;
     b.pos += b.vel * dt;
-    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-3.5, _net - 0.6));
+    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-2.3, _net - 0.6));
 
     // Auta gidecek topa vurmaz, bırakır.
     final goingOut = live && bounces == 0 && !(serveBall ? _inServiceBox(landing(), 0) : _inSingles(landing(), 0));
@@ -522,13 +523,16 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     for (final e in sim.events) {
       switch (e) {
         case 'score':
-          _audio.play('goal', volume: 0.5);
+          _audio.play('applause', volume: 0.9);
           HapticFeedback.mediumImpact();
         case 'concede':
-          _audio.play('groan', volume: 0.7);
+          _audio.play('applause', volume: 0.5);
+          _audio.play('groan', volume: 0.35);
         case 'hit' || 'serve' || 'lob':
-          _audio.play('kick', volume: 0.45);
+          _audio.play('racket', volume: 0.7);
           HapticFeedback.selectionClick();
+        case 'bounce':
+          _audio.play('bounce_tennis', volume: 0.45);
         case 'net' || 'fault':
           _audio.play('ooh', volume: 0.6);
       }
@@ -776,17 +780,39 @@ class _CourtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Kortun etrafı
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF2F7A4A));
-    const mx = 1.6, my = 2.6; // dış alan payı (metre)
-    final s = min((size.width - 8) / (_cw + mx * 2), (size.height - 4) / (_cl + my * 2));
+    const mx = 2.6, my = 3.4; // kort dışı pay + panolar (metre)
+    final s = min(size.width / (_cw + mx * 2), size.height / (_cl + my * 2));
     final o = Offset((size.width - _cw * s) / 2, (size.height - _cl * s) / 2);
     Offset w(Offset p) => o + p * s;
+    final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
+    final run = Rect.fromLTRB(o.dx - 1.7 * s, o.dy - 2.7 * s, o.dx + (_cw + 1.7) * s, o.dy + (_cl + 2.7) * s);
+    paintStands(
+      canvas,
+      size,
+      run.inflate(s * 0.55),
+      s,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      excite: sim.banner > 0 ? 0.8 : 0.0,
+      floor: const Color(0xFF14201A),
+    );
+    canvas.drawRect(run, Paint()..color = const Color(0xFF3E8E5E));
+    // Panolar kortu çevreler (dip çizgilerin arkasında ve yanlarda)
+    paintAdBoards(
+      canvas,
+      [
+        for (final y in [run.top, run.bottom])
+          for (var i = 0; i < 2; i++) (Offset(run.left + run.width * (i + 0.5) / 2, y), run.width / 2, 0.0),
+        for (final (x, r) in [(run.left, -pi / 2), (run.right, pi / 2)])
+          for (var i = 0; i < 4; i++) (Offset(x, run.top + run.height * (i + 0.5) / 4), run.height / 4, r),
+      ],
+      s,
+      sim.time,
+    );
 
     // Sert kort: dış yeşil, iç mavi
-    final outer = Rect.fromLTWH(o.dx - mx * s, o.dy - my * s, (_cw + mx * 2) * s, (_cl + my * 2) * s);
-    canvas.drawRect(outer, Paint()..color = const Color(0xFF3E8E5E));
-    canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s), Paint()..color = const Color(0xFF2F6FB3));
+    canvas.drawRect(courtRect, Paint()..color = const Color(0xFF2F6FB3));
     final line = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
@@ -818,6 +844,12 @@ class _CourtPainter extends CustomPainter {
       _player(canvas, pl, w(pl.pos), s);
     }
     _netPaint(canvas, w, s);
+    // Hakem sandalyesi (filenin sağ ucunda)
+    final ch = w(const Offset(_cw + 1.1, _net));
+    canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.2), width: s * 0.9, height: s * 1.3), Paint()..color = const Color(0xFF1F5E3A));
+    canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.2), width: s * 0.9, height: s * 1.3).deflate(2), Paint()..color = const Color(0xFF2E7D4F));
+    canvas.drawCircle(ch + Offset(0, -s * 0.55), s * 0.28, Paint()..color = const Color(0xFFE8C39E));
+    canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.12), width: s * 0.6, height: s * 0.5), Paint()..color = const Color(0xFF1A2A4A));
     _ball(canvas, w, s, beforeNet: true);
     for (final pl in players.where((q) => q.pos.dy >= _net)) {
       _player(canvas, pl, w(pl.pos), s);

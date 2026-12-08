@@ -1,0 +1,168 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../app/fonts.dart';
+import 'football_match.dart' show MatchAd, matchAds;
+
+/// Basketbol salonu ve tenis kortu için ortak "stadyum" katmanı:
+/// basamaklı tribün + hareketli seyirciler ve futboldaki gibi dönen
+/// EMU reklam panoları.
+
+/// Tribün: [field] (panoların dış kenarı) dışında kalan alanı basamaklı
+/// sıralarla doldurur; seyirciler [excite] (0..1) arttıkça zıplar.
+void paintStands(
+  Canvas canvas,
+  Size size,
+  Rect field,
+  double unit, {
+  required Color c0,
+  required Color c1,
+  required double time,
+  double excite = 0,
+  Color floor = const Color(0xFF17141E),
+}) {
+  canvas.drawRect(Offset.zero & size, Paint()..color = floor);
+  final row = max(7.0, unit * 0.9);
+  final seat = max(5.0, unit * 0.62);
+  final palette = [c0, c1, const Color(0xFFE8E2D6), const Color(0xFF3A3F4C), const Color(0xFFE6B53A), c0, c1];
+  final skins = [const Color(0xFFE8C39E), const Color(0xFFC68E5E), const Color(0xFF8D5A3B), const Color(0xFFF1D2B6)];
+  // Her yön için sıralar: sahadan dışa doğru.
+  void band(Rect area, bool horizontal, int seed) {
+    if (area.width <= 2 || area.height <= 2) return;
+    final r = Random(seed);
+    final depth = horizontal ? area.height : area.width;
+    final rows = (depth / row).floor();
+    for (var k = 0; k < rows; k++) {
+      // Basamak zemini (dışa doğru koyulaşır)
+      final shade = Color.lerp(const Color(0xFF2A2633), const Color(0xFF15121B), k / max(1, rows))!;
+      final stripe = horizontal
+          ? Rect.fromLTWH(area.left, area.top + (area.top < field.top ? depth - (k + 1) * row : k * row), area.width, row)
+          : Rect.fromLTWH(area.left + (area.left < field.left ? depth - (k + 1) * row : k * row), area.top, row, area.height);
+      canvas.drawRect(stripe, Paint()..color = shade);
+      canvas.drawRect(
+        horizontal ? Rect.fromLTWH(stripe.left, stripe.top, stripe.width, 1) : Rect.fromLTWH(stripe.left, stripe.top, 1, stripe.height),
+        Paint()..color = const Color(0x22FFFFFF),
+      );
+      final len = horizontal ? area.width : area.height;
+      final n = (len / seat).floor();
+      for (var i = 0; i < n; i++) {
+        if (r.nextDouble() < 0.08) continue; // boş koltuk
+        final col = palette[r.nextInt(palette.length)];
+        final skin = skins[r.nextInt(skins.length)];
+        final phase = r.nextDouble() * pi * 2;
+        final jump = excite > 0.05 ? max(0.0, sin(time * (7 + r.nextDouble() * 3) + phase)) * excite * seat * 0.5 : 0.0;
+        final along = i * seat + seat / 2 + (r.nextDouble() - 0.5) * 1.5;
+        final c = horizontal ? Offset(area.left + along, stripe.center.dy - jump) : Offset(stripe.center.dx, area.top + along - jump);
+        final bw = seat * 0.78, bh = row * 0.42;
+        canvas.drawRect(Rect.fromCenter(center: c + Offset(0, bh * 0.35), width: bw, height: bh), Paint()..color = col);
+        canvas.drawCircle(c - Offset(0, bh * 0.25), seat * 0.27, Paint()..color = skin);
+        // Coşkuda kollar havada
+        if (jump > seat * 0.15) {
+          final arm = Paint()
+            ..color = skin
+            ..strokeWidth = max(1.0, seat * 0.14);
+          canvas.drawLine(c + Offset(-bw * 0.45, 0), c + Offset(-bw * 0.6, -bh * 0.9), arm);
+          canvas.drawLine(c + Offset(bw * 0.45, 0), c + Offset(bw * 0.6, -bh * 0.9), arm);
+        }
+      }
+    }
+  }
+
+  band(Rect.fromLTRB(0, 0, size.width, field.top), true, 11);
+  band(Rect.fromLTRB(0, field.bottom, size.width, size.height), true, 12);
+  band(Rect.fromLTRB(0, field.top, field.left, field.bottom), false, 13);
+  band(Rect.fromLTRB(field.right, field.top, size.width, field.bottom), false, 14);
+}
+
+/// Panoların yerleşimi: [inner] (saha) çevresinde, [gap] kadar dışarıda.
+/// [skip] verilen bölgeler (ör. pota arkası) boş bırakılır.
+List<(Offset, double, double)> adRing(Rect inner, double gap, {int perLong = 4, int perShort = 2}) {
+  final out = <(Offset, double, double)>[];
+  final top = inner.top - gap, bottom = inner.bottom + gap, left = inner.left - gap, right = inner.right + gap;
+  final w = right - left, h = bottom - top;
+  for (var i = 0; i < perShort; i++) {
+    final cx = left + w * (i + 0.5) / perShort;
+    out.add((Offset(cx, top), w / perShort, 0));
+    out.add((Offset(cx, bottom), w / perShort, 0));
+  }
+  for (var i = 0; i < perLong; i++) {
+    final cy = top + h * (i + 0.5) / perLong;
+    out.add((Offset(left, cy), h / perLong, -pi / 2));
+    out.add((Offset(right, cy), h / perLong, pi / 2));
+  }
+  return out;
+}
+
+/// Futboldaki gibi dilim dilim dönen reklam panoları.
+void paintAdBoards(Canvas canvas, List<(Offset, double, double)> segs, double unit, double clock) {
+  const period = 4.0;
+  final n = matchAds.length;
+  for (var s = 0; s < segs.length; s++) {
+    final (c, len, rot) = segs[s];
+    final local = clock - s * 0.18;
+    final cycle = (local / period).floor();
+    final into = local - cycle * period;
+    _board(canvas, c, len, rot, unit, matchAds[(cycle + s * 2) % n], matchAds[(cycle + s * 2 + 1) % n], into);
+  }
+}
+
+final _adText = <String, TextPainter>{};
+
+void _board(Canvas canvas, Offset q, double length, double rot, double unit, MatchAd cur, MatchAd next, double into) {
+  const flipStart = 3.4, flipDur = 0.22, stagger = 0.025;
+  canvas.save();
+  canvas.translate(q.dx, q.dy);
+  canvas.rotate(rot);
+  final w = length - unit * 0.3, h = unit * 0.85;
+  final r = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+  canvas.drawRect(r.inflate(1.2), Paint()..color = const Color(0xFF0B0B0E));
+  final slats = max(4, (w / (unit * 0.9)).round());
+  final sw = w / slats;
+  for (var i = 0; i < slats; i++) {
+    final k = ((into - flipStart - i * stagger) / flipDur).clamp(0.0, 1.0);
+    final squash = (cos(k * pi)).abs();
+    final ad = k >= 0.5 ? next : cur;
+    final slat = Rect.fromLTWH(r.left + i * sw, r.top, sw + 0.6, h);
+    canvas.save();
+    canvas.clipRect(slat);
+    if (squash < 0.999) {
+      canvas.drawRect(slat, Paint()..color = const Color(0xFF101114));
+      canvas.translate(slat.center.dx, 0);
+      canvas.scale(max(0.02, squash), 1);
+      canvas.translate(-slat.center.dx, 0);
+      canvas.clipRect(slat);
+    }
+    _adFace(canvas, r, ad, unit);
+    if (squash < 0.999) canvas.drawRect(slat, Paint()..color = Color.fromRGBO(0, 0, 0, (1 - squash) * 0.6));
+    canvas.restore();
+  }
+  final gap = Paint()..color = const Color(0x55000000);
+  for (var i = 1; i < slats; i++) {
+    canvas.drawRect(Rect.fromLTWH(r.left + i * sw - 0.4, r.top, 0.8, h), gap);
+  }
+  canvas.drawRect(Rect.fromLTWH(r.left, r.top, r.width, unit * 0.1), Paint()..color = const Color(0x33FFFFFF));
+  canvas.restore();
+}
+
+void _adFace(Canvas canvas, Rect r, MatchAd ad, double unit) {
+  canvas.drawRect(r, Paint()..color = ad.bg);
+  final key = '${ad.text}|${unit.toStringAsFixed(2)}';
+  final tp = _adText.putIfAbsent(
+    key,
+    () => TextPainter(
+      text: TextSpan(
+        text: ad.text,
+        style: TextStyle(fontFamily: AppFonts.family, fontSize: unit * 0.62, fontWeight: FontWeight.w900, color: ad.fg),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout(),
+  );
+  final f = min(1.0, (r.width - unit * 0.6) / tp.width);
+  canvas.save();
+  canvas.translate(r.center.dx, r.center.dy);
+  canvas.scale(f, f);
+  tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+  canvas.restore();
+}
