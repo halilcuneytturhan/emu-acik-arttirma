@@ -12,21 +12,31 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Item _p(String n, int v) => Item(
-    id: n, categoryId: 'x', name: n, description: '', hint: '', scores: {'quality': v, 'attack': v, 'defense': v, 'form': v});
+  id: n,
+  categoryId: 'x',
+  name: n,
+  description: '',
+  hint: '',
+  scores: {'quality': v, 'attack': v, 'defense': v, 'form': v},
+);
 
-MatchTeam _team(String name, int v, Color c) =>
-    MatchTeam(name: name, color: c, formation: Formation.all.first, items: [for (var i = 0; i < 5; i++) _p('$name$i', v)]);
+MatchTeam _team(String name, int v, Color c) => MatchTeam(
+  name: name,
+  color: c,
+  formation: Formation.all.first,
+  items: [for (var i = 0; i < 5; i++) _p('$name$i', v)],
+);
 
 void main() {
   test('3 kişi: sen + rakip, kazanan üçüncüyle final', () {
-    final f = buildBracket(3, 2);
+    final f = buildBracket([2, 0, 1]);
     expect(f.length, 2);
     expect([f[0].a, f[0].b], [2, 0]);
     expect([f[1].a, f[1].b], [null, 1]);
   });
 
   test('4 kişi: iki yarı final + final', () {
-    final f = buildBracket(4, 1);
+    final f = buildBracket([1, 0, 2, 3]);
     expect([f[0].a, f[0].b], [1, 0]);
     expect([f[1].a, f[1].b], [2, 3]);
     expect([f[2].a, f[2].b], [null, null]);
@@ -48,7 +58,7 @@ void main() {
 
   testWidgets('Turnuva ekranı açılır', (t) async {
     final shot = Platform.environment['TOUR_SHOT'];
-    if (shot != null) {
+    if (shot != null || Platform.environment['DRAW_SHOT'] != null) {
       await t.runAsync(() async {
         final inter = FontLoader('Inter');
         for (final w in [700, 800, 900]) {
@@ -59,18 +69,39 @@ void main() {
     }
     await t.binding.setSurfaceSize(const Size(390, 844));
     final key = GlobalKey();
-    await t.pumpWidget(MaterialApp(
-      theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark),
-      home: RepaintBoundary(
-        key: key,
-        child: TournamentScreen(teams: [
-          _team('Sen', 7, Colors.amber),
-          _team('Ayşe', 6, Colors.red),
-          _team('Mert', 8, Colors.blue),
-          _team('Deniz', 5, Colors.green),
-        ], human: 0),
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark),
+        home: RepaintBoundary(
+          key: key,
+          child: TournamentScreen(
+            teams: [
+              _team('Sen', 7, Colors.amber),
+              _team('Ayşe', 6, Colors.red),
+              _team('Mert', 8, Colors.blue),
+              _team('Deniz', 5, Colors.green),
+            ],
+            human: 0,
+            order: const [0, 1, 2, 3],
+          ),
+        ),
       ),
-    ));
+    );
+    // Kura: kutular döner, durur, VS çıkar.
+    expect(find.text('KURA'), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(seconds: 4));
+    expect(find.byType(PixelVs), findsNWidgets(2));
+    final draw = Platform.environment['DRAW_SHOT'];
+    if (draw != null) {
+      await t.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 2);
+        final b = await img.toByteData(format: ui.ImageByteFormat.png);
+        File(draw).writeAsBytesSync(b!.buffer.asUint8List());
+      });
+    }
+    await t.tap(find.text('Turnuvaya başla'));
+    await t.pump();
     expect(find.text('YARI FİNAL 1'), findsOneWidget);
     expect(find.text('Yarı final 1 · Maçı oyna'), findsOneWidget);
     if (shot != null) {
