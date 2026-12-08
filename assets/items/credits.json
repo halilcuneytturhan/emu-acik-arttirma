@@ -1591,10 +1591,10 @@
  },
  "street_food.pizza_dilimi": {
   "asset": "assets/items/pizza_dilimi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Fat_Slice_pepperoni_pizza_slice.JPG",
-  "author": "BrokenSphere",
-  "license": "CC BY 3.0",
-  "attribution": "Fat_Slice_pepperoni_pizza_slice.JPG — BrokenSphere, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/25397558@N07/4940406201",
+  "author": "hicharice",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Pizza Slices & Beef Patty — hicharice, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.salep": {
   "asset": "assets/items/salep.jpg",
@@ -1717,10 +1717,10 @@
  },
  "breakfast.haslanmis_yumurta": {
   "asset": "assets/items/haslanmis_yumurta.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Soft-boiled-egg.jpg",
-  "author": "Amin",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Soft-boiled-egg.jpg — Amin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/7714612@N04/8749857318",
+  "author": "Teresa Trimm",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cooling oven prepared 'boiled' eggs — Teresa Trimm, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.acuka_muhammara": {
   "asset": "assets/items/acuka_muhammara.jpg",
@@ -2489,17 +2489,17 @@
  },
  "breakfast.taze_sikilmis_portakal_suyu": {
   "asset": "assets/items/taze_sikilmis_portakal_suyu.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Orangejuice.jpg",
-  "author": "rawpixel.com",
-  "license": "CC0",
-  "attribution": "Orangejuice.jpg — rawpixel.com, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/59328597@N00/5453632542",
+  "author": "Retinafunk",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Orange juice glass in HDR fx — Retinafunk, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.avokadolu_tost": {
   "asset": "assets/items/avokadolu_tost.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Avocado_toast_at_Voyager_Espresso_(33134505776).jpg",
-  "author": "Bex Walton from London, England",
-  "license": "CC BY 2.0",
-  "attribution": "Avocado_toast_at_Voyager_Espresso_(33134505776).jpg — Bex Walton from London, England, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/146966953@N02/29470913426",
+  "author": "Kjokkenutstyr.net",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Avocado Toast — Kjokkenutstyr.net, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_tour.yeni_zelanda": {
   "asset": "assets/items/yeni_zelanda.jpg",
@@ -3670,5 +3670,229 @@
   "author": "sanchom",
   "license": "CC BY 2.0",
   "attribution": "Strawberries — sanchom, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.mandalina": {
+  "asset": "assets/items/mandalina.jpg",
+  "source": "https://www.flickr.com/photos/30934989@N06/6545431997",
+  "author": "neil conway",
+  "license": "CC BY 2.0",
+  "attribution": "Tangerines — neil conway, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "strongest_animals.anakonda": {
+  "asset": "assets/items/anakonda.jpg",
+  "source": "https://www.flickr.com/photos/38877015@N03/4718104614",
+  "author": "bonnerlibrary",
+  "license": "CC BY 2.0",
+  "attribution": "Anaconda snake — bonnerlibrary, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cute_animals.fil_yavrusu": {
+  "asset": "assets/items/fil_yavrusu.jpg",
+  "source": "https://www.flickr.com/photos/81265351@N00/3339486992",
+  "author": "Paolo Camera",
+  "license": "CC BY 2.0",
+  "attribution": "Baby Elephants — Paolo Camera, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "iconic_places.galata_kulesi": {
+  "asset": "assets/items/galata_kulesi.jpg",
+  "source": "https://www.flickr.com/photos/87690240@N03/11960646095",
+  "author": "Giuseppe Milo (www.pixael.com)",
+  "license": "CC BY 2.0",
+  "attribution": "The Galata tower, Istanbul, Turkey, Eruope — Giuseppe Milo (www.pixael.com), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.tekir_kedi": {
+  "asset": "assets/items/tekir_kedi.jpg",
+  "source": "https://www.flickr.com/photos/74504731@N00/1413379559",
+  "author": "malfet_",
+  "license": "CC BY 2.0",
+  "attribution": "Tabby cat — malfet_, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.van_kedisi": {
+  "asset": "assets/items/van_kedisi.jpg",
+  "source": "https://www.flickr.com/photos/75247711@N05/27259185151",
+  "author": "Pasi Mammela",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Napping..... — Pasi Mammela, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.gine_domuzu": {
+  "asset": "assets/items/gine_domuzu.jpg",
+  "source": "https://www.flickr.com/photos/61350948@N03/7957243602",
+  "author": "Lyn Lomasi",
+  "license": "CC BY 2.0",
+  "attribution": "Guinea Pig — Lyn Lomasi, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.sultan_papagani": {
+  "asset": "assets/items/sultan_papagani.jpg",
+  "source": "https://www.flickr.com/photos/35597202@N02/4424721413",
+  "author": "PuppiesAreProzac",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cockatiel vs English Budgie — PuppiesAreProzac, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.labrador": {
+  "asset": "assets/items/labrador.jpg",
+  "source": "https://www.flickr.com/photos/59976664@N00/290990809",
+  "author": "jfch",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Labrador retriever — jfch, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.pug": {
+  "asset": "assets/items/pug.jpg",
+  "source": "https://www.flickr.com/photos/45086087@N00/3140892215",
+  "author": "alexbrn",
+  "license": "CC BY 2.0",
+  "attribution": "Pug Dog — alexbrn, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.iran_kedisi": {
+  "asset": "assets/items/iran_kedisi.jpg",
+  "source": "https://www.flickr.com/photos/38867588@N05/5416415574",
+  "author": "Magnus Bråth",
+  "license": "CC BY 2.0",
+  "attribution": "Chilerito - our persian cat — Magnus Bråth, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.leopar_geko": {
+  "asset": "assets/items/leopar_geko.jpg",
+  "source": "https://www.flickr.com/photos/40066856@N04/6329137154",
+  "author": "simply.jessi",
+  "license": "CC BY 2.0",
+  "attribution": "Al the Leopard Gecko — simply.jessi, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.chinchilla": {
+  "asset": "assets/items/chinchilla.jpg",
+  "source": "https://www.flickr.com/photos/12771303@N00/2132713",
+  "author": "Daveybot",
+  "license": "CC BY 2.0",
+  "attribution": "Quito the chinchilla — Daveybot, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.sakalli_ejder": {
+  "asset": "assets/items/sakalli_ejder.jpg",
+  "source": "https://www.flickr.com/photos/44124348109@N01/3661029343",
+  "author": "jurvetson",
+  "license": "CC BY 2.0",
+  "attribution": "Bearded Dragon Book — jurvetson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.ordek": {
+  "asset": "assets/items/ordek.jpg",
+  "source": "https://www.flickr.com/photos/132033298@N04/25135524522",
+  "author": "Charles Patrick Ewing",
+  "license": "CC BY 2.0",
+  "attribution": "Sitting Duck — Charles Patrick Ewing, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.airfryer": {
+  "asset": "assets/items/airfryer.jpg",
+  "source": "https://www.flickr.com/photos/146425936@N07/29163308021",
+  "author": "amyhartmann",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Philips Air Fryers Infographic — amyhartmann, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.blender": {
+  "asset": "assets/items/blender.jpg",
+  "source": "https://www.flickr.com/photos/101592688@N07/12317651403",
+  "author": "YourCastlesDecor",
+  "license": "CC BY 2.0",
+  "attribution": "retro Osterizer kitchen blender — YourCastlesDecor, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.utu": {
+  "asset": "assets/items/utu.jpg",
+  "source": "https://www.flickr.com/photos/7940758@N07/4431404308",
+  "author": "MIKI Yoshihito. (#mikiyoshihito)",
+  "license": "CC BY 2.0",
+  "attribution": "New clothes iron from Panasonic. — MIKI Yoshihito. (#mikiyoshihito), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.su_isitici": {
+  "asset": "assets/items/su_isitici.jpg",
+  "source": "https://www.flickr.com/photos/29001414@N00/7853607814",
+  "author": "zeevveez",
+  "license": "CC BY 2.0",
+  "attribution": "Reflection of a Toaster on an Electric Kettle — zeevveez, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.hava_temizleyici": {
+  "asset": "assets/items/hava_temizleyici.jpg",
+  "source": "https://www.flickr.com/photos/61368956@N00/6471707209",
+  "author": "bfishadow",
+  "license": "CC BY 2.0",
+  "attribution": "Air Purifier — bfishadow, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.akilli_telefon": {
+  "asset": "assets/items/akilli_telefon.jpg",
+  "source": "https://www.flickr.com/photos/132674602@N04/19081088700",
+  "author": "melissa.barrausme",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Smartphones at Fashion Week — melissa.barrausme, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.tablet": {
+  "asset": "assets/items/tablet.jpg",
+  "source": "https://www.flickr.com/photos/15087210@N00/4554791832",
+  "author": "henribergius",
+  "license": "CC BY-SA 2.0",
+  "attribution": "A piece of tablet computing history — henribergius, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.robot_supurge": {
+  "asset": "assets/items/robot_supurge.jpg",
+  "source": "https://www.flickr.com/photos/16105436@N00/176405578",
+  "author": "Kai Hendry",
+  "license": "CC BY 2.0",
+  "attribution": "Robot vacuum in charge dock — Kai Hendry, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.hava_fritozu": {
+  "asset": "assets/items/hava_fritozu.jpg",
+  "source": "https://www.flickr.com/photos/146425936@N07/29163308021",
+  "author": "amyhartmann",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Philips Air Fryers Infographic — amyhartmann, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.e_kitap_okuyucu": {
+  "asset": "assets/items/e_kitap_okuyucu.jpg",
+  "source": "https://www.flickr.com/photos/53152904@N00/4253077751",
+  "author": "ceslava.com",
+  "license": "CC BY-SA 2.0",
+  "attribution": "e-book | e-reader — ceslava.com, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket.akilli_tarti": {
+  "asset": "assets/items/akilli_tarti.jpg",
+  "source": "https://www.flickr.com/photos/8729683@N02/4517197776",
+  "author": "-Paul H-",
+  "license": "CC BY 2.0",
+  "attribution": "Bathroom Scale — -Paul H-, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.vr_gozlugu": {
+  "asset": "assets/items/vr_gozlugu.jpg",
+  "source": "https://www.flickr.com/photos/97402086@N00/16237219524",
+  "author": "nan palmero",
+  "license": "CC BY 2.0",
+  "attribution": "Woman Using a Samsung VR Headset at SXSW — nan palmero, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.langirt": {
+  "asset": "assets/items/langirt.jpg",
+  "source": "https://www.flickr.com/photos/125745042@N04/14309797388",
+  "author": "stumajestic",
+  "license": "CC BY 2.0",
+  "attribution": "Close Up of Foosball / Table Football Player — stumajestic, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.kutu_oyunu_koleksiyonu": {
+  "asset": "assets/items/kutu_oyunu_koleksiyonu.jpg",
+  "source": "https://www.flickr.com/photos/35759981@N08/14837134351",
+  "author": "Archives New Zealand",
+  "license": "CC BY 2.0",
+  "attribution": "'Cannonade' board game produced 1916 — Archives New Zealand, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room.air_hockey_masasi": {
+  "asset": "assets/items/air_hockey_masasi.jpg",
+  "source": "https://www.flickr.com/photos/8764442@N07/5522273594",
+  "author": "osde8info",
+  "license": "CC BY-SA 2.0",
+  "attribution": "ipad air hockey app — osde8info, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.ip_30_m": {
+  "asset": "assets/items/ip_30_m.jpg",
+  "source": "https://www.flickr.com/photos/27624680@N02/9348723952",
+  "author": "jenni from the block",
+  "license": "CC BY 2.0",
+  "attribution": "Coiled Rope — jenni from the block, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.branda": {
+  "asset": "assets/items/branda.jpg",
+  "source": "https://www.flickr.com/photos/50169083@N00/5917469664",
+  "author": "The Dilly Lama",
+  "license": "CC BY 2.0",
+  "attribution": "Brad's useful but unused high-tech tarp shelter — The Dilly Lama, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
