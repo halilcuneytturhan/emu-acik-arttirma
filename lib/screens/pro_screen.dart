@@ -34,6 +34,12 @@ class ProScreen extends StatefulWidget {
   State<ProScreen> createState() => _ProScreenState();
 }
 
+const _renew = {
+  Store.proWeekly: 'Her hafta yenilenir',
+  Store.proMonthly: 'Her ay yenilenir',
+  Store.proYearly: 'Her yıl yenilenir',
+};
+
 class _ProScreenState extends State<ProScreen> {
   String _sel = Store.proYearly;
   final _store = Store.instance;
@@ -94,36 +100,39 @@ class _ProScreenState extends State<ProScreen> {
             ),
             Expanded(
               child: ListView(padding: const EdgeInsets.symmetric(horizontal: 22), children: [
-                // Efsane karakterler vitrini
-                SizedBox(
-                  height: 120,
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    for (var i = 0; i < legend.length; i++)
-                      Padding(
-                        padding: EdgeInsets.only(top: i.isOdd ? 0 : 14, left: 6, right: 6),
-                        child: CharacterAvatar(legend[i], size: i == 0 ? 104 : 86),
-                      ),
-                  ]),
-                ),
+                // Kompakt başlık: efsane karakterler + logo, fiyatlar ilk ekranda görünsün.
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (final c in legend)
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: CharacterAvatar(c, size: 56)),
+                  const SizedBox(width: 10),
+                  const PixelText('EMU PRO', height: 34),
+                ]),
                 const SizedBox(height: 14),
-                const Center(child: PixelText('EMU PRO', height: 44)),
-                const SizedBox(height: 10),
-                const Text(
-                  'Sınırsız oyna, efsane karakterlerle öne çık.',
+                Text(
+                  pro ? 'Pro üyeliğin aktif' : 'Planını seç',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                 ),
-                const SizedBox(height: 22),
-                const _Perk('bolt', 'Sınırsız jeton', 'Jeton beklemeden istediğin kadar maç'),
-                const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
-                const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
-                const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
+                const SizedBox(height: 4),
+                Text(
+                  _headline(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: EmuColors.gold, fontSize: 14, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 18),
                 if (pro)
                   const _ActiveBadge()
                 else
                   for (final p in _plans)
                     _PlanTile(plan: p, selected: _sel == p.id, onTap: () => setState(() => _sel = p.id)),
+                const SizedBox(height: 14),
+                const Text('Tüm planlarda',
+                    style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+                const SizedBox(height: 10),
+                const _Perk('bolt', 'Sınırsız jeton', 'Jeton beklemeden istediğin kadar maç'),
+                const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
+                const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
+                const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
               ]),
             ),
             if (!pro)
@@ -196,6 +205,17 @@ class _Perk extends StatelessWidget {
       );
 }
 
+/// Üstteki avantaj cümlesi: mağaza fiyatı varsa yıllığın aylık karşılığı.
+String _headline() {
+  final st = Store.instance;
+  final y = st.rawPrice(Store.proYearly), m = st.rawPrice(Store.proMonthly);
+  if (y != null && m != null && y < m * 12) {
+    final pct = (100 * (1 - y / (m * 12))).round();
+    return 'En avantajlısı Yıllık: ayda ${_fmt(y / 12, st.currency(Store.proYearly))}, aylığa göre %$pct tasarruf';
+  }
+  return 'İstediğin zaman iptal edebilirsin';
+}
+
 String _fmt(double v, String cur) => '$cur${v.toStringAsFixed(2).replaceAll('.', ',')}';
 
 /// Notlar mağaza fiyatlarından hesaplanır; yüklenmediyse örnek metin.
@@ -256,6 +276,7 @@ class _PlanTile extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(plan.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
+                    Text(_renew[plan.id]!, style: const TextStyle(fontSize: 11.5, color: Color(0x80FFFFFF))),
                     if (_note(plan) != null)
                       Text(_note(plan)!, style: const TextStyle(fontSize: 12.5, color: EmuColors.gold, fontWeight: FontWeight.w700)),
                   ]),
