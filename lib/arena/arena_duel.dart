@@ -467,6 +467,18 @@ class ArenaSim {
   int round = 0; // 0'dan başlar
   int? roundWinner;
   double _botAtk = 1.2, _botBlock = 0;
+
+  /// Sahadaki konumlar (0 sol … 1 sağ). Oyuncu ◀ ▶ ile yürür; vuruşlar
+  /// yalnız menzildeyken tutar. Rakip vurmadan önce kısa bir hazırlık yapar
+  /// (kırmızı !): geri çekilerek kaçabilir ya da savunabilirsin.
+  double myX = 0.3, foeX = 0.7;
+  double foeWind = 0, _botRetreat = 0;
+  static const reach = 0.3;
+
+  /// Dövüşün akış hızı: gerçek zamanın %75'i (daha okunur, oynanır tempo).
+  static const pace = 0.75;
+  double get gap => foeX - myX;
+  bool get inRange => gap <= reach;
   bool _blocking = false;
   String? banner;
   double bannerT = 0;
@@ -513,6 +525,10 @@ class ArenaSim {
       f.special = 0;
     }
     phase = ArenaPhase.reveal;
+    myX = 0.3;
+    foeX = 0.7;
+    foeWind = 0;
+    _botRetreat = 0;
     phaseT = 3.0; // kart seçilince 3'ten geri sayım
     events.add('reveal');
     return true;
@@ -562,7 +578,7 @@ class ArenaSim {
     }
   }
 
-  void step(double dt, {bool attack = false, bool special = false, bool block = false}) {
+  void step(double dt, {bool attack = false, bool special = false, bool block = false, double dir = 0}) {
     if (over) return;
     for (final t in teams) {
       for (final f in t) {
@@ -610,7 +626,11 @@ class ArenaSim {
     }
     if (sports) return; // round mini oyunda oynanır (bkz. finishSport)
     roundClock += dt;
+    dt *= pace; // süre gerçek saniyeyle akar, hareketler daha sakin
     final me = cur(0), foe = cur(1);
+    // Yürüme: savunurken yavaş.
+    final walk = (0.2 + me.spd * 0.012) * (block ? 0.4 : 1);
+    myX = (myX + dir * walk * dt).clamp(0.08, foeX - 0.14);
     if (roundClock >= roundLength) {
       // Süre bitti: kalan canı (oran olarak) fazla olan kazanır.
       _endRound(me.hp / me.maxHp >= foe.hp / foe.maxHp ? 0 : 1);
@@ -624,6 +644,11 @@ class ArenaSim {
     foe.special = min(1, foe.special + dt * 0.03);
 
     // Oyuncu: zamanlama hasarı biraz değiştirir ama asıl farkı kartın gücü yapar.
+    if (attack && me.atkCd <= 0 && !block && !inRange) {
+      me.atkCd = 0.35;
+      floats.add(_Float('Uzak!', const Color(0xFFB8C4D6), false, false));
+      attack = false;
+    }
     if (attack && me.atkCd <= 0 && !block) {
       final d = (needlePos - 0.5).abs();
       final (mult, label, crit) = d < 0.1
@@ -635,7 +660,7 @@ class ArenaSim {
       _hit(0, me.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
       if (!fighting) return;
     }
-    if (special && me.special >= 1 && !block) {
+    if (special && me.special >= 1 && !block && inRange) {
       me.special = 0;
       _say('${me.move}!');
       events.add('special');
@@ -649,8 +674,36 @@ class ArenaSim {
     if (_botBlock <= 0 && me.atkCd < 0.15 && rng.nextDouble() < dt * (0.2 + foe.def * 0.02)) {
       _botBlock = 0.4 + rng.nextDouble() * 0.3;
     }
-    if (_botAtk <= 0 && _botBlock <= 0) {
+    // Bot yürür: menzil dışındaysa yaklaşır, vurduktan sonra bazen geri çekilir.
+    _botRetreat = max(0, _botRetreat - dt);
+    final fWalk = 0.2 + foe.spd * 0.012;
+    final want = _botRetreat > 0 ? 1.0 : (gap > reach * 0.8 ? -1.0 : 0.0);
+    if (foeWind <= 0) foeX = (foeX + want * fWalk * dt).clamp(myX + 0.14, 0.92);
+    // Vuruş hazırlığı: menzildeyken başlar, bitince hâlâ menzildeysen tutar.
+    if (foeWind > 0) {
+      foeWind -= dt;
+      if (foeWind <= 0) {
+        if (inRange) {
+          _botStrike(foe);
+          if (!fighting) return;
+        } else {
+          floats.add(_Float('KAÇTIN!', const Color(0xFF7CE38B), true, false));
+        }
+        if (rng.nextDouble() < 0.35) _botRetreat = 0.5 + rng.nextDouble() * 0.5;
+      }
+    } else if (_botAtk <= 0 && _botBlock <= 0 && inRange) {
       _botAtk = foe.atkCooldown * (1.0 + rng.nextDouble() * 0.25);
+      foeWind = 0.45;
+    }
+    if (foe.special >= 1 && inRange && foeWind <= 0 && rng.nextDouble() < dt * 0.8) {
+      foe.special = 0;
+      events.add('special');
+      _hit(1, foe.damage * 2.0, label: '${foe.move}!', crit: true);
+    }
+  }
+
+  void _botStrike(_Fighter foe) {
+    {
       final r = rng.nextDouble();
       final (mult, label, crit) = r < 0.3
           ? (1.3, 'KRİTİK!', true)
@@ -658,12 +711,6 @@ class ArenaSim {
           ? (1.0, '', false)
           : (0.75, 'Sıyırdı', false);
       _hit(1, foe.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
-      if (!fighting) return;
-    }
-    if (foe.special >= 1 && rng.nextDouble() < dt * 0.8) {
-      foe.special = 0;
-      events.add('special');
-      _hit(1, foe.damage * 2.0, label: '${foe.move}!', crit: true);
     }
   }
 }
@@ -687,6 +734,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   bool _attack = false, _special = false, _block = false;
+  double _dir = 0;
   double _time = 0;
 
   late final EmuCharacter? _myChar = () {
@@ -718,7 +766,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = now;
     _time += dt;
-    sim.step(dt, attack: _attack, special: _special, block: _block);
+    sim.step(dt, attack: _attack, special: _special, block: _block, dir: _dir);
     _attack = false;
     _special = false;
     for (final e in sim.events) {
@@ -936,8 +984,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         final dx = side == 0 ? lunge - knock : -lunge + knock;
         final koK = koing ? ((1.8 - sim.phaseT) / 0.5).clamp(0.0, 1.0) : 0.0;
         return Positioned(
-          left: side == 0 ? w * 0.12 + dx + shake : null,
-          right: side == 1 ? w * 0.12 - dx - shake : null,
+          left: (side == 0 ? sim.myX : sim.foeX) * w - fw / 2 + dx + shake,
           top: groundY - fh + bob,
           child: Opacity(
             opacity: 1 - koK * 0.6,
@@ -982,6 +1029,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             ),
           if (showFighters) fighter(0),
           if (showFighters) fighter(1),
+          // Rakip vurmaya hazırlanıyor: geri çekil ya da savun.
+          if (sim.fighting && sim.foeWind > 0)
+            Positioned(
+              left: sim.foeX * w - 12,
+              top: groundY - fh - 30,
+              child: const Text('!', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFFFF4A4A))),
+            ),
           if (sim.phase == ArenaPhase.reveal)
             Positioned(
               left: 0,
@@ -1260,6 +1314,23 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
+          for (final d in [-1.0, 1.0]) ...[
+            SizedBox(
+              width: 50,
+              child: _PixelButton(
+                label: d < 0 ? '◀' : '▶',
+                color: const Color(0xFF3A3F4B),
+                icon: '',
+                onDown: () => _dir = d,
+                onUp: () {
+                  if (_dir == d) _dir = 0;
+                },
+                active: _dir == d,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          const SizedBox(width: 4),
           Expanded(
             child: _PixelButton(
               label: theme.block,
@@ -1643,7 +1714,7 @@ class _PixelButtonState extends State<_PixelButton> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Sprite(widget.icon, size: widget.height * 0.4, cells: 16, shadow: false),
+                      if (widget.icon.isNotEmpty) Sprite(widget.icon, size: widget.height * 0.4, cells: 16, shadow: false),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: FittedBox(
@@ -2044,7 +2115,7 @@ class _ArenaPainter extends CustomPainter {
       );
     }
     final hit = play && (s.needlePos - 0.5).abs() < 0.08;
-    s.step(1 / 60, attack: hit, special: play);
+    s.step(1 / 60, attack: hit, special: play, dir: play && s.gap > ArenaSim.reach * 0.8 ? 1 : 0);
     t += 1 / 60;
   }
   return s.score;

@@ -890,7 +890,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   ),
                 ),
                 if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-                Positioned(top: 124, left: 0, right: 0, child: Center(child: _controlledChip())),
+                // Kontrol ettiğin oyuncu: skor tablosunun hemen altında, tribün üstünde (kaleyi kapatmaz).
+                Positioned(top: 74, left: 0, right: 0, child: Center(child: _controlledChip())),
               ],
             ),
           ),
@@ -900,7 +901,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             right: 0,
             bottom: 0,
             child: Container(
-              height: 178 + bottomInset,
+              height: 212 + bottomInset,
               padding: EdgeInsets.fromLTRB(12, 10, 12, 8 + bottomInset),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -932,17 +933,18 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       },
                     ),
                   ),
-                  // 2x2 düzen: üstte PAS - ŞUT, altta KOŞ - KAP
+                  // 2x2 düzen: üstte PAS - ŞUT, altta KOŞ - KAP (ŞUT ve KAP büyük)
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           _HoldBtn(
                             label: 'PAS',
                             sprite: 'swap',
-                            size: 72,
+                            size: 64,
                             ramp: rampBlue,
                             dim: !mine,
                             onDown: () => _pass = true,
@@ -952,7 +954,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                           _HoldBtn(
                             label: 'ŞUT',
                             sprite: 'ball',
-                            size: 72,
+                            size: 82,
                             ramp: rampGold,
                             barRamp: rampRed,
                             dim: !mine,
@@ -968,11 +970,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       const SizedBox(height: 6),
                       Row(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _HoldBtn(
                             label: 'KOŞ',
                             sprite: 'bolt',
-                            size: 72,
+                            size: 64,
                             ramp: rampGreen,
                             charge: sim.stamina,
                             barRamp: rampGreen,
@@ -983,7 +986,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                           _HoldBtn(
                             label: 'KAP',
                             sprite: 'shield',
-                            size: 72,
+                            size: 82,
                             ramp: rampRed,
                             dim: mine || sim.owner == null,
                             onDown: () => _tackle = true,
