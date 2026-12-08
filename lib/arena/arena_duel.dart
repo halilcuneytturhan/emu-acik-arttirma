@@ -512,7 +512,7 @@ class ArenaSim {
       f.special = 0;
     }
     phase = ArenaPhase.reveal;
-    phaseT = 1.5;
+    phaseT = 3.0; // kart seçilince 3'ten geri sayım
     events.add('reveal');
     return true;
   }
@@ -987,9 +987,23 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               right: 0,
               top: groundY - fh - 70,
               child: Center(
-                child: Transform.scale(
-                  scale: Curves.elasticOut.transform(((1.5 - sim.phaseT) / 0.6).clamp(0.0, 1.0)),
-                  child: const PixelVs(size: 76),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Transform.scale(
+                      scale: Curves.elasticOut.transform(((3.0 - sim.phaseT) / 0.6).clamp(0.0, 1.0)),
+                      child: const PixelVs(size: 76),
+                    ),
+                    Text(
+                      '${sim.phaseT.ceil().clamp(1, 3)}',
+                      style: const TextStyle(
+                        fontSize: 48,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFFFFE9A8),
+                        shadows: [Shadow(color: Colors.black87, offset: Offset(2, 2))],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

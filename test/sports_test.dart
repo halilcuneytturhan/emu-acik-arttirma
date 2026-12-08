@@ -191,7 +191,7 @@ void main() {
     expect(find.text('Bu round kimi gönderiyorsun?'), findsOneWidget);
     expect(find.text('SALDIR'), findsNothing);
     await t.tap(find.text('Jordan'));
-    for (var i = 0; i < 110; i++) {
+    for (var i = 0; i < 210; i++) {
       await t.pump(const Duration(milliseconds: 16));
     }
     expect(find.byType(SportGameView), findsOneWidget);
