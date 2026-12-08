@@ -722,6 +722,8 @@ class _CircuitPainter extends CustomPainter {
       time: sim.time,
       surface: const Color(0xFF2F6E3A),
       excite: sim.banner > 0 ? 0.8 : 0.0,
+      crowd: CrowdStyle.motor,
+      stand: const Color(0xFF1A1C20),
     );
     final s = min(fr.width / _fw, fr.height / _fh);
     final o = Offset(fr.center.dx - _fw * s / 2, fr.center.dy - _fh * s / 2);

@@ -253,6 +253,98 @@ List<(Offset, int)> _fbCrowdDots() => _fbCrowd ??= () {
   return out;
 }();
 
+/// Seyirci tarzı: futbol noktalı kalabalık; diğerleri kendine özgü.
+enum CrowdStyle { dots, arena, tennis, motor }
+
+/// Futbol kalabalığının kapladığı bantta (sahadan 3.4–12.4 m dışarıda)
+/// sıra sıra seyirci figürleri.
+void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Color c0, Color c1, double time, double excite) {
+  final r = Random(11);
+  final step = scale * 1.05; // koltuk aralığı
+  final skins = [const Color(0xFFE8C39E), const Color(0xFFC68E5E), const Color(0xFF8D5A3B), const Color(0xFFF1D2B6)];
+  final palette = switch (style) {
+    CrowdStyle.arena => [c0, c1, c0, c1, const Color(0xFF26222C), const Color(0xFFE6B53A)],
+    CrowdStyle.tennis => [Colors.white, const Color(0xFFF4EEDC), const Color(0xFFBFE3F2), const Color(0xFFF7C9D4), const Color(0xFFD9EFC4), const Color(0xFFFFF1A8)],
+    _ => [c0, c1, const Color(0xFF2B2E35), const Color(0xFFDADDE3), const Color(0xFFD7262E)],
+  };
+  final inner = field.inflate(3.4 * scale), outer = field.inflate(12.4 * scale);
+  void person(Offset c, int seed) {
+    final rr = Random(seed);
+    final body = palette[rr.nextInt(palette.length)];
+    final skin = skins[rr.nextInt(skins.length)];
+    final phase = rr.nextDouble() * pi * 2;
+    final jump = excite > 0.05 ? max(0.0, sin(time * 8 + phase)) * excite * scale * 0.35 : 0.0;
+    final p = c - Offset(0, jump);
+    final bw = scale * 0.72, bh = scale * 0.5;
+    canvas.drawRect(Rect.fromCenter(center: p + Offset(0, bh * 0.45), width: bw, height: bh), Paint()..color = body);
+    canvas.drawCircle(p - Offset(0, bh * 0.2), scale * 0.24, Paint()..color = skin);
+    switch (style) {
+      case CrowdStyle.tennis:
+        final k = rr.nextInt(10);
+        if (k < 3) {
+          // Hasır şapka
+          canvas.drawOval(Rect.fromCenter(center: p - Offset(0, bh * 0.38), width: scale * 0.7, height: scale * 0.22), Paint()..color = const Color(0xFFE9D7A0));
+        } else if (k == 3) {
+          // Güneş şemsiyesi
+          final col = [const Color(0xFFD7262E), Colors.white, const Color(0xFF2F6FB3)][rr.nextInt(3)];
+          canvas.drawArc(Rect.fromCenter(center: p - Offset(0, bh * 0.5), width: scale * 1.5, height: scale * 1.0), pi, pi, true, Paint()..color = col);
+        }
+      case CrowdStyle.motor:
+        if (rr.nextInt(4) == 0) {
+          // Dalgalanan bayrak
+          final pole = p + Offset(bw * 0.45, -bh * 0.2);
+          final top = pole - Offset(0, scale * 1.1);
+          canvas.drawLine(pole, top, Paint()..color = const Color(0xFFCCCCCC)..strokeWidth = 1);
+          final wave = sin(time * 6 + phase) * scale * 0.12;
+          final fc = rr.nextBool() ? c0 : c1;
+          canvas.drawPath(
+            Path()
+              ..moveTo(top.dx, top.dy)
+              ..quadraticBezierTo(top.dx + scale * 0.4, top.dy + wave, top.dx + scale * 0.8, top.dy + wave * 0.5)
+              ..lineTo(top.dx + scale * 0.8, top.dy + scale * 0.5 + wave * 0.5)
+              ..quadraticBezierTo(top.dx + scale * 0.4, top.dy + scale * 0.5 + wave, top.dx, top.dy + scale * 0.5)
+              ..close(),
+            Paint()..color = fc,
+          );
+        }
+      case CrowdStyle.arena:
+        if (jump > scale * 0.1) {
+          final arm = Paint()
+            ..color = skin
+            ..strokeWidth = max(1.0, scale * 0.12);
+          canvas.drawLine(p + Offset(-bw * 0.45, bh * 0.1), p + Offset(-bw * 0.6, -bh * 0.9), arm);
+          canvas.drawLine(p + Offset(bw * 0.45, bh * 0.1), p + Offset(bw * 0.6, -bh * 0.9), arm);
+        }
+      case CrowdStyle.dots:
+        break;
+    }
+  }
+
+  // Sıralar: üst/alt bantta yatay, yanlarda dikey; her koltuk %85 dolu.
+  var seed = 0;
+  for (var y = inner.top - step * 0.6; y > outer.top; y -= step) {
+    for (var x = outer.left + step / 2; x < outer.right; x += step) {
+      seed++;
+      if (r.nextDouble() < 0.85) person(Offset(x + (r.nextDouble() - 0.5) * 2, y), seed);
+    }
+  }
+  for (var y = inner.bottom + step * 0.6; y < outer.bottom; y += step) {
+    for (var x = outer.left + step / 2; x < outer.right; x += step) {
+      seed++;
+      if (r.nextDouble() < 0.85) person(Offset(x + (r.nextDouble() - 0.5) * 2, y), seed);
+    }
+  }
+  for (final left in [true, false]) {
+    for (var d = step * 0.6; inner.left - d > outer.left; d += step) {
+      final x = left ? inner.left - d : inner.right + d;
+      for (var y = inner.top + step / 2; y < inner.bottom; y += step) {
+        seed++;
+        if (r.nextDouble() < 0.85) person(Offset(x, y + (r.nextDouble() - 0.5) * 2), seed);
+      }
+    }
+  }
+}
+
 /// Futbol stadyumunu çizer; iç zemini [surface] renginde doldurur.
 /// Dönüş: saha dikdörtgeni ve ölçek (futbolla aynı).
 (Rect, double) paintFootballStadium(
@@ -263,17 +355,22 @@ List<(Offset, int)> _fbCrowdDots() => _fbCrowd ??= () {
   required double time,
   required Color surface,
   double excite = 0,
+  CrowdStyle crowd = CrowdStyle.dots,
+  Color stand = const Color(0xFF15181E),
 }) {
   final (field, scale) = footballFrame(size);
   Offset at(Offset p) => field.topLeft + p * scale;
   canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1014));
   canvas.drawRect(
     Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(_fbW + 14, _fbH + 16))),
-    Paint()..color = const Color(0xFF15181E),
+    Paint()..color = stand,
   );
+  if (crowd != CrowdStyle.dots) {
+    _figureCrowd(canvas, field, scale, crowd, c0, c1, time, excite);
+  }
   final groups = List.generate(8, (_) => <Offset>[]);
   var i = 0;
-  for (final (p, k) in _fbCrowdDots()) {
+  for (final (p, k) in crowd == CrowdStyle.dots ? _fbCrowdDots() : const <(Offset, int)>[]) {
     groups[(k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))) * 2 + (i++ & 1)].add(at(p));
   }
   final cols = [c0, c1, const Color(0xFFDADDE3), const Color(0xFF4A505C)];

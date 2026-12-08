@@ -770,6 +770,8 @@ class _CourtPainter extends CustomPainter {
       time: sim.time,
       surface: const Color(0xFF5A2C16),
       excite: sim.banner > 0 ? 1.0 : 0.0,
+      crowd: CrowdStyle.arena,
+      stand: const Color(0xFF1E1218),
     );
     final s = min(field.width / (_w + 1.2), field.height / (_l + 1.2));
     final o = Offset(field.center.dx - _w * s / 2, field.center.dy - _l * s / 2);
