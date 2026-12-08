@@ -88,15 +88,44 @@ class Kit {
       ..strokeWidth = w * .012
       ..color = const Color(0xFF0B0A0E));
     if (numberText != null) {
-      final tp = TextPainter(
-        text: TextSpan(
-            text: numberText,
-            style: TextStyle(fontFamily: AppFonts.family, fontSize: h * .34, fontWeight: FontWeight.w900, color: number, shadows: [
-              Shadow(color: Colors.black.withValues(alpha: .35), offset: Offset(w * .01, h * .01)),
-            ])),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, q(.5, .58) - Offset(tp.width / 2, tp.height / 2));
+      // Göğüste kalın numara: kontrast kenar çizgisi + ince gölge, her desende okunur.
+      final light = number.computeLuminance() > 0.5;
+      final edge = light ? const Color(0xFF15110A) : Colors.white;
+      final fs = h * .3;
+      TextPainter tp(Paint? stroke, Color? fill) => TextPainter(
+            text: TextSpan(
+              text: numberText,
+              style: TextStyle(
+                fontFamily: AppFonts.family,
+                fontSize: fs,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -fs * 0.04,
+                height: 1,
+                foreground: stroke,
+                color: fill,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+      final outline = tp(
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = fs * 0.14
+            ..strokeJoin = StrokeJoin.round
+            ..color = edge,
+          null);
+      final shadow = tp(
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = fs * 0.14
+            ..strokeJoin = StrokeJoin.round
+            ..color = const Color(0x66000000),
+          null);
+      final fill = tp(null, number);
+      final at = q(.5, .6) - Offset(fill.width / 2, fill.height / 2);
+      shadow.paint(canvas, at + Offset(fs * .04, fs * .05));
+      outline.paint(canvas, at);
+      fill.paint(canvas, at);
     }
   }
 

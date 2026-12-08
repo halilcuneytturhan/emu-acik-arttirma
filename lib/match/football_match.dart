@@ -680,9 +680,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
               ),
             ),
-            Positioned(top: 132, right: 10, child: _Radar(sim: sim, c0: widget.me.color, c1: widget.rival.color)),
             if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-            Positioned(left: 12, bottom: 152, child: _controlledChip()),
+            Positioned(top: 124, left: 0, right: 0, child: Center(child: _controlledChip())),
           ]),
         ),
         // ---- kontroller: sahanın üstünde, hafif kararan şeffaf şerit ----
@@ -1295,42 +1294,6 @@ class _PixelBtnPainter extends CustomPainter {
       o.down != down || o.charge != charge || o.full != full || o.ramp != ramp;
 }
 
-class _Radar extends StatelessWidget {
-  const _Radar({required this.sim, required this.c0, required this.c1});
-  final _Sim sim;
-  final Color c0, c1;
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 52,
-        height: 78,
-        decoration: BoxDecoration(
-          color: const Color(0x99000000),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0x55FFFFFF)),
-        ),
-        child: CustomPaint(painter: _RadarPainter(sim, c0, c1)),
-      );
-}
-
-class _RadarPainter extends CustomPainter {
-  _RadarPainter(this.sim, this.c0, this.c1);
-  final _Sim sim;
-  final Color c0, c1;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / kW, sy = size.height / kH;
-    canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2),
-        Paint()..color = const Color(0x44FFFFFF));
-    for (final p in sim.players) {
-      canvas.drawCircle(Offset(p.pos.dx * sx, p.pos.dy * sy), 2.4, Paint()..color = p.team == 0 ? c0 : c1);
-    }
-    canvas.drawCircle(Offset(sim.ball.dx * sx, sim.ball.dy * sy), 1.8, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(_RadarPainter o) => true;
-}
-
 class _JoyPainter extends CustomPainter {
   _JoyPainter(this.origin, this.joy);
   final Offset? origin;
@@ -1479,11 +1442,11 @@ class _PitchPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
-    final scale = size.width / (kW + 2) * 1.18;
-    final hw = size.width / 2 / scale, hh = size.height / 2 / scale;
-    final cx = hw >= kW / 2 + 4 ? kW / 2 : sim.cam.dx.clamp(hw - 4, kW + 4 - hw);
-    final cy = hh >= kH / 2 + 9 ? kH / 2 : sim.cam.dy.clamp(hh - 9, kH + 9 - hh);
-    final o = Offset(size.width / 2 - cx * scale, size.height / 2 - cy * scale);
+    // Saha tam ekrana sığdırılır ve ortalanır: her yeri her an görünür.
+    // Üstte skorbord, altta kontroller için pay bırakılır.
+    const topPad = 175.0, bottomPad = 150.0;
+    final scale = min(size.width / (kW + 5.6), (size.height - topPad - bottomPad) / (kH + 5.6));
+    final o = Offset((size.width - kW * scale) / 2, topPad + (size.height - topPad - bottomPad - kH * scale) / 2);
     Offset at(Offset p) => o + p * scale;
 
     // Sabit katman (tribün, panolar, çim, çizgiler, kaleler) bir kez çizilip saklanır.
