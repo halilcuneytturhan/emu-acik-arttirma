@@ -133,12 +133,38 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
               const SizedBox(height: 10),
               ListenableBuilder(
                 listenable: w,
-                builder: (_, _) => FilledButton(
-                  onPressed: w.canSpin && !_c.isAnimating ? _spin : null,
-                  style: FilledButton.styleFrom(minimumSize: const Size(220, 54)),
-                  child: Text(w.canSpin ? 'ÇEVİR' : 'Yarın tekrar gel',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                ),
+                builder: (_, _) {
+                  final spin = FilledButton(
+                    onPressed: w.canSpin && !_c.isAnimating ? _spin : null,
+                    style: FilledButton.styleFrom(minimumSize: Size(w.canSpin ? 220 : 0, 54)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(w.canSpin ? 'ÇEVİR' : 'Yarın tekrar gel',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                    ),
+                  );
+                  if (w.canSpin || _c.isAnimating) return spin;
+                  // Çevrildi: yanında çarkı kapatan "Tamam" (sağ üstteki X ile aynı).
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(children: [
+                      Expanded(flex: 3, child: spin),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: FilledButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 54),
+                            backgroundColor: EmuColors.gold,
+                            foregroundColor: Colors.black,
+                          ),
+                          child: const Text('Tamam', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                        ),
+                      ),
+                    ]),
+                  );
+                },
               ),
             ]),
           ),
