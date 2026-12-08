@@ -21,7 +21,9 @@ class BasketballGame extends SportGame {
   @override
   String get hint => 'Hücum: ŞUT basılı tut, ibre yeşildeyken bırak. Savunma: top sekerken ÇAL, şutta BLOK.';
   @override
-  double get duration => 30;
+  double get duration => 40;
+  @override
+  double get pace => 0.6;
   @override
   bool get usesDirection => true;
 

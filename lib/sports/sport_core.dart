@@ -167,8 +167,12 @@ abstract class SportGame {
     floats.removeWhere((f) => f.t > 1.1);
     bannerT = max(0, bannerT - dt);
     clock += dt;
-    update(dt, input);
+    // Oyun içi hız: süre gerçek saniyeyle akar, hareketler [pace] oranında.
+    update(dt * pace, input);
   }
+
+  /// Oyunun akış hızı (1 = ilk sürüm). Daha düşük = daha sakin, keyifli tempo.
+  double get pace => 0.8;
 
   void update(double dt, SportInput input);
 

@@ -70,6 +70,10 @@ Future<(int, int)?> showFootballMatch(
 // ---- saha ölçüleri ----
 const double kW = 40, kH = 60, kGoal = 10, kBar = 2.4;
 const _matchSeconds = 60.0;
+
+/// Maçın akış hızı: fizik sabit adımlı kalır, gerçek zamana göre %72 hızda
+/// ilerler (daha sakin, okunur bir maç). Maç ~83 sn sürer.
+const _pace = 0.72;
 const _introSeconds = 3.2;
 const _gold = Color(0xFFE6B53A);
 const _goldLight = Color(0xFFFFE9A8);
@@ -792,7 +796,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     if (dt <= 0) return;
     if (_charge != null) _charge = min(1, _charge! + dt * 1.4);
     // Sabit adımlı fizik: her cihazda aynı hız ve davranış (çevrimiçi için şart).
-    _acc += dt;
+    _acc += dt * _pace;
     var first = true;
     while (_acc >= _step) {
       sim.step(

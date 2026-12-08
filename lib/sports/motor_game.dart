@@ -23,6 +23,8 @@ class MotorGame extends SportGame {
   @override
   double get duration => 30;
   @override
+  double get pace => 1;
+  @override
   List<SportButtonSpec> get buttons => const [
     SportButtonSpec('l', '◀', '', Color(0xFF3A3F4B)),
     SportButtonSpec('nitro', 'NİTRO', 'flame', Color(0xFFE6B53A)),

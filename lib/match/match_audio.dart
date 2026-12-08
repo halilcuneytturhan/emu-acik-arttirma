@@ -55,7 +55,7 @@ class MatchAudio {
   void intensity(double v) {
     final bed = _bed;
     if (bed == null || !_on) return;
-    final target = 0.28 + 0.5 * v.clamp(0.0, 1.0);
+    final target = 0.10 + 0.20 * v.clamp(0.0, 1.0); // tribün arka planda kalsın
     if ((target - _bedVol).abs() < 0.03) return;
     _bedVol += (target - _bedVol) * 0.25;
     unawaited(bed.setVolume(_bedVol).then((_) {}, onError: (_) {}));
@@ -65,7 +65,7 @@ class MatchAudio {
     if (!_on) return;
     final p = _pools[key];
     if (p == null) return;
-    unawaited(p.start(volume: volume).then((_) {}, onError: (_) {}));
+    unawaited(p.start(volume: volume * 0.5).then((_) {}, onError: (_) {}));
   }
 
   Future<void> dispose() async {
