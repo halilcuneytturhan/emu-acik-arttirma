@@ -254,7 +254,7 @@ List<(Offset, int)> _fbCrowdDots() => _fbCrowd ??= () {
 }();
 
 /// Seyirci tarzı: futbol noktalı kalabalık; diğerleri kendine özgü.
-enum CrowdStyle { dots, arena, tennis, motor }
+enum CrowdStyle { dots, arena, tennis, motor, fight }
 
 /// Futbol kalabalığının kapladığı bantta (sahadan 3.4–12.4 m dışarıda)
 /// sıra sıra seyirci figürleri.
@@ -265,6 +265,7 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
   final palette = switch (style) {
     CrowdStyle.arena => [c0, c1, c0, c1, const Color(0xFF26222C), const Color(0xFFE6B53A)],
     CrowdStyle.tennis => [Colors.white, const Color(0xFFF4EEDC), const Color(0xFFBFE3F2), const Color(0xFFF7C9D4), const Color(0xFFD9EFC4), const Color(0xFFFFF1A8)],
+    CrowdStyle.fight => [const Color(0xFF1E1E24), const Color(0xFF2A2A32), const Color(0xFF3A3540), c0, c1, const Color(0xFF4A4A55)],
     _ => [c0, c1, const Color(0xFF2B2E35), const Color(0xFFDADDE3), const Color(0xFFD7262E)],
   };
   final inner = field.inflate(3.4 * scale), outer = field.inflate(12.4 * scale);
@@ -314,6 +315,18 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
             ..strokeWidth = max(1.0, scale * 0.12);
           canvas.drawLine(p + Offset(-bw * 0.45, bh * 0.1), p + Offset(-bw * 0.6, -bh * 0.9), arm);
           canvas.drawLine(p + Offset(bw * 0.45, bh * 0.1), p + Offset(bw * 0.6, -bh * 0.9), arm);
+        }
+      case CrowdStyle.fight:
+        // Karanlık salon: telefon ışıkları ve flaşlar, heyecanda yumruk havada
+        if (rr.nextInt(7) == 0) {
+          final on = sin(time * 3 + phase * 3) > 0.2;
+          canvas.drawRect(Rect.fromCenter(center: p + Offset(bw * 0.4, -bh * 0.5), width: scale * 0.22, height: scale * 0.34), Paint()..color = on ? const Color(0xFFEFF6FF) : const Color(0xFF6A7A8A));
+        }
+        if (rr.nextInt(40) == 0 && sin(time * 11 + phase * 7) > 0.92) {
+          canvas.drawCircle(p, scale * 0.7, Paint()..color = const Color(0x99FFFFFF));
+        }
+        if (jump > scale * 0.1) {
+          canvas.drawLine(p + Offset(bw * 0.45, bh * 0.1), p + Offset(bw * 0.5, -bh * 1.0), Paint()..color = skin..strokeWidth = max(1.0, scale * 0.12));
         }
       case CrowdStyle.dots:
         break;

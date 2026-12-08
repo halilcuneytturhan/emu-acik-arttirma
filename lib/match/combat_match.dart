@@ -1,0 +1,1123 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import '../app/fonts.dart';
+import '../core/models.dart';
+import '../widgets/game_joystick.dart';
+import '../widgets/game_orb.dart';
+import '../widgets/sprites.dart';
+import 'football_match.dart' show MatchTeam, shortName;
+import 'match_audio.dart';
+import 'player_look.dart';
+import 'tennis_match.dart' show bestOf;
+import 'venue.dart';
+
+/// Dövüş maçı: futbol gibi tam stat, ortada ring (boks), kafes (MMA), minder
+/// (güreş) ya da tatami (judo, taekwondo). Takımların en güçlü dövüşçüleri
+/// 3 raunt karşılaşır; nakavt maçı bitirir, yoksa isabet puanı kazanır.
+Future<(int, int)?> showCombatMatch(
+  BuildContext context, {
+  required Category category,
+  required MatchTeam me,
+  required MatchTeam rival,
+  String? tournament,
+}) => Navigator.of(context).push<(int, int)?>(
+  MaterialPageRoute(builder: (_) => CombatMatchScreen(me: me, rival: rival, tournament: tournament)),
+);
+
+bool isCombatCategory(Category c) => c.id == 'combat_stars';
+
+/// Branş: ringin/minderin tipi, tuş adları, kıyafet.
+enum Discipline {
+  boxing('BOKS', 'YUMRUK', 'KROŞE'),
+  mma('MMA', 'YUMRUK', 'TEKME'),
+  wrestling('GÜREŞ', 'KAVRA', 'FIRLAT'),
+  judo('JUDO', 'KAVRA', 'FIRLAT'),
+  taekwondo('TAEKWONDO', 'TEKME', 'DÖNER');
+
+  const Discipline(this.title, this.light, this.heavy);
+  final String title, light, heavy;
+
+  static Discipline of(Item? it) {
+    final r = (it?.role ?? '').toLowerCase();
+    if (r.contains('mma')) return mma;
+    if (r.contains('güreş') || r.contains('gures')) return wrestling;
+    if (r.contains('judo')) return judo;
+    if (r.contains('taekwondo')) return taekwondo;
+    return boxing;
+  }
+
+  bool get grapple => this == wrestling || this == judo;
+  bool get kicksHeavy => this == mma || this == taekwondo;
+  bool get kicksLight => this == taekwondo;
+  bool get gloves => this == boxing || this == mma;
+}
+
+const _ring = 7.0; // ring içi (metre)
+const _rounds = 3;
+const _roundSec = 25.0;
+const _breakSec = 2.6;
+
+class _F {
+  _F(this.side, this.item)
+    : guc = _score(item, 0),
+      cev = _score(item, 1),
+      day = _score(item, 2),
+      disc = Discipline.of(item) {
+    hp = maxHp;
+  }
+  final int side; // 0 ben (altta başlar), 1 rakip
+  final Item? item;
+  final double guc, cev, day;
+  final Discipline disc;
+  Offset pos = Offset.zero, vel = Offset.zero;
+  double hp = 100, stamina = 1;
+  double atk = 0; // saldırı animasyonu kalan süre
+  int atkKind = 0; // 0 hafif, 1 ağır
+  bool atkHit = false; // bu saldırı darbe anını geçti mi
+  double cd = 0, stun = 0, flash = 0;
+  bool block = false;
+  bool down = false;
+  int knockdowns = 0, points = 0, landed = 0;
+  double downT = 0;
+
+  static double _score(Item? it, int i) {
+    if (it == null) return 5;
+    final v = it.scores.values.toList();
+    return (i < v.length ? v[i] : 5).toDouble();
+  }
+
+  double get maxHp => 160 + day * 8;
+  double get speed => 2.0 + cev * 0.12;
+  double get reach => atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2;
+  double windup(int k) => (k == 0 ? 0.16 : 0.34) - cev * 0.006;
+  double total(int k) => windup(k) + (k == 0 ? 0.14 : 0.22);
+  String get name => item?.name ?? '';
+}
+
+class _CSim {
+  _CSim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
+    f = [_F(0, bestOf(a)), _F(1, bestOf(b))];
+    disc = f[0].disc;
+    _reset();
+  }
+
+  final Random rng;
+  late final List<_F> f;
+  late final Discipline disc;
+  int round = 1;
+  double time = 0, clock = _roundSec, pause = 0, intro = 2.6, banner = 0, shake = 0;
+  String? bannerText;
+  bool _done = false, ko = false;
+  int? koWinner;
+  final events = <String>[];
+  final sparks = <(Offset, double, bool)>[]; // yer, kalan süre, ağır mı
+
+  bool get over => _done;
+  _F get me => f[0];
+  _F get foe => f[1];
+
+  /// Rakip çok gerideyse toparlanır, çok öndeyse biraz geri çekilir (maç kopmasın).
+  double get botEdge {
+    final d = me.points - foe.points;
+    return d >= 8 ? 1.35 : (d <= -10 ? 0.8 : 1.0);
+  }
+
+  void _say(String s, [double t = 1.4]) {
+    bannerText = s;
+    banner = t;
+  }
+
+  void _reset() {
+    me.pos = const Offset(_ring / 2, _ring * 0.72);
+    foe.pos = const Offset(_ring / 2, _ring * 0.28);
+    for (final x in f) {
+      x.vel = Offset.zero;
+      x.atk = 0;
+      x.stun = 0;
+      x.block = false;
+    }
+  }
+
+  void step(double dt, Offset joy, {bool light = false, bool heavy = false, bool block = false}) {
+    time += dt;
+    for (final x in f) {
+      x.flash = max(0, x.flash - dt);
+    }
+    banner = max(0, banner - dt);
+    shake = max(0, shake - dt);
+    for (var i = sparks.length - 1; i >= 0; i--) {
+      final s = sparks[i];
+      sparks[i] = (s.$1, s.$2 - dt, s.$3);
+      if (sparks[i].$2 <= 0) sparks.removeAt(i);
+    }
+    if (_done) return;
+    if (intro > 0) {
+      intro -= dt;
+      if (intro <= 0) {
+        events.add('bell');
+        _say('RAUNT 1');
+      }
+      return;
+    }
+    if (pause > 0) {
+      pause -= dt;
+      for (final x in f) {
+        x.stamina = min(1, x.stamina + dt * 0.35);
+        x.hp = min(x.maxHp, x.hp + dt * (1.5 + x.day * 0.25));
+      }
+      if (pause <= 0) {
+        if (ko || round >= _rounds) {
+          _finish();
+        } else {
+          round++;
+          clock = _roundSec;
+          _reset();
+          events.add('bell');
+          _say('RAUNT $round');
+        }
+      }
+      return;
+    }
+    // Yere düşen: hakem sayar
+    for (final x in f) {
+      if (!x.down) continue;
+      x.downT += dt;
+      final count = (x.downT / 0.45).floor() + 1;
+      if (count != _lastCount) {
+        _lastCount = count;
+        if (count <= 10) _say('$count', 0.42);
+        events.add('count');
+      }
+      final getUp = x.knockdowns < 2 ? 4 + (10 - x.day).clamp(0, 4).toInt() : 99;
+      if (count >= getUp) {
+        x.down = false;
+        x.hp = x.maxHp * (0.25 + x.day * 0.015);
+        x.stun = 0.6;
+        _lastCount = 0;
+        _say('DEVAM!');
+      } else if (count > 10) {
+        ko = true;
+        koWinner = 1 - x.side;
+        _say(x.side == 0 ? 'NAKAVT OLDUN' : 'NAKAVT!', 2.4);
+        events.add(x.side == 0 ? 'concede' : 'ko');
+        pause = 2.4;
+        return;
+      }
+      return;
+    }
+
+    clock -= dt;
+    if (clock <= 0) {
+      clock = 0;
+      events.add('bell');
+      pause = round >= _rounds ? 2.0 : _breakSec;
+      _say(round >= _rounds ? 'MAÇ BİTTİ' : 'RAUNT SONU');
+      return;
+    }
+
+    // İnsan
+    me.block = block && me.stun <= 0 && me.atk <= 0;
+    _move(me, joy, dt);
+    if (light) _attack(me, 0);
+    if (heavy) _attack(me, 1);
+    _bot(dt);
+    for (final x in f) {
+      _update(x, dt);
+    }
+    // Ayrılma
+    final d = foe.pos - me.pos;
+    final dist = d.distance;
+    if (dist < 0.75 && dist > 0) {
+      final push = d / dist * (0.75 - dist) / 2;
+      me.pos -= push;
+      foe.pos += push;
+    }
+    for (final x in f) {
+      x.pos = Offset(x.pos.dx.clamp(0.4, _ring - 0.4), x.pos.dy.clamp(0.4, _ring - 0.4));
+    }
+  }
+
+  int _lastCount = 0;
+
+  void _move(_F x, Offset joy, double dt) {
+    if (x.stun > 0 || x.down) {
+      x.vel *= 0.85;
+    } else {
+      final slow = x.block ? 0.45 : (x.atk > 0 ? 0.35 : 1.0);
+      final want = (joy.distance > 1 ? joy / joy.distance : joy) * x.speed * slow;
+      x.vel = Offset.lerp(x.vel, want, min(1, dt * 12))!;
+    }
+    x.pos += x.vel * dt;
+  }
+
+  void _attack(_F x, int k) {
+    if (x.cd > 0 || x.stun > 0 || x.down || x.atk > 0) return;
+    final cost = k == 0 ? 0.07 : 0.22;
+    if (x.stamina < cost * 0.6) return;
+    x.stamina = max(0, x.stamina - cost);
+    x.atk = x.total(k);
+    x.atkKind = k;
+    x.atkHit = false;
+    x.block = false;
+    x.cd = x.total(k) + (k == 0 ? 0.12 : 0.35);
+    events.add('swing');
+  }
+
+  void _update(_F x, double dt) {
+    x.cd = max(0, x.cd - dt);
+    x.stun = max(0, x.stun - dt);
+    x.stamina = min(1, x.stamina + dt * (0.1 + x.day * 0.012) * (x.block ? 0.5 : 1));
+    if (x.atk > 0) {
+      x.atk -= dt;
+      final elapsed = x.total(x.atkKind) - x.atk;
+      if (!x.atkHit && elapsed >= x.windup(x.atkKind)) {
+        x.atkHit = true;
+        _resolve(x, f[1 - x.side]);
+      }
+      if (x.atk < 0) x.atk = 0;
+    }
+  }
+
+  void _resolve(_F a, _F b) {
+    final d = (b.pos - a.pos).distance;
+    final heavy = a.atkKind == 1;
+    if (d > a.reach + 0.15 || b.down) return; // boşa
+    final at = Offset.lerp(a.pos, b.pos, 0.7)!;
+    final edge = a.side == 1 ? botEdge : 1.0;
+    var dmg = (heavy ? 8 + a.guc * 1.1 : 3.5 + a.guc * 0.45) * edge;
+    dmg *= 1.15 - b.day * 0.025;
+    if (b.block) {
+      dmg *= heavy ? 0.3 : 0.12;
+      events.add('block');
+      if (heavy) b.stun = 0.25;
+      b.stamina = max(0, b.stamina - (heavy ? 0.15 : 0.05));
+      sparks.add((at, 0.2, false));
+      b.hp -= dmg;
+      return;
+    }
+    b.hp -= dmg;
+    b.flash = 0.18;
+    b.stun = heavy ? 0.45 : 0.18;
+    final dir = (b.pos - a.pos) / max(0.01, d);
+    b.vel = dir * (heavy ? 3.2 : 1.4);
+    a.points += heavy ? 2 : 1;
+    a.landed++;
+    sparks.add((at, heavy ? 0.35 : 0.22, heavy));
+    events.add(heavy ? 'hit_heavy' : 'hit');
+    if (heavy) shake = 0.18;
+    if (b.hp <= 0) {
+      b.hp = 0;
+      b.down = true;
+      b.downT = 0;
+      b.knockdowns++;
+      a.points += 5;
+      _lastCount = 0;
+      events.add(b.side == 1 ? 'knockdown' : 'knocked');
+      _say(disc.grapple ? 'TUŞ!' : 'YERDE!', 0.9);
+      if (disc.grapple && b.knockdowns >= 2) {
+        // güreş/judoda ikinci düşüş: tuş, maç biter
+        ko = true;
+        koWinner = a.side;
+        _say(a.side == 0 ? 'TUŞ! KAZANDIN' : 'TUŞ OLDUN', 2.4);
+        events.add(a.side == 0 ? 'ko' : 'concede');
+        pause = 2.4;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------- bot
+  double _think = 0, _strafe = 1;
+  bool _sawThreat = false;
+
+  void _bot(double dt) {
+    final b = foe, m = me;
+    final d = m.pos - b.pos;
+    final dist = d.distance;
+    final dir = dist > 0 ? d / dist : const Offset(0, 1);
+    _think -= dt;
+    if (_think <= 0) {
+      _think = 0.5 + rng.nextDouble() * 0.8;
+      if (rng.nextDouble() < 0.35) _strafe = -_strafe;
+    }
+    // Savunma: oyuncu saldırıya kalkınca blok
+    final threat = m.atk > 0 && !m.atkHit && dist < m.reach + 0.5;
+    // Her saldırıya bir kez karar verir (refleks: çeviklik)
+    if (threat && !_sawThreat) {
+      _sawThreat = true;
+      final p = (0.12 + b.cev * 0.025) * (botEdge > 1 ? 1.25 : (botEdge < 1 ? 0.7 : 1));
+      if (b.atk <= 0 && rng.nextDouble() < p) b.block = true;
+    } else if (!threat) {
+      _sawThreat = false;
+      if (b.block && rng.nextDouble() < dt * 6) b.block = false;
+    }
+    if (b.stun > 0 || b.down) {
+      b.block = false;
+      _move(b, Offset.zero, dt);
+      return;
+    }
+    final tired = b.stamina < 0.25;
+    final ideal = tired ? 2.4 : 1.05;
+    var joy = Offset.zero;
+    if (dist > ideal + 0.25) {
+      joy = dir;
+    } else if (dist < ideal - 0.3) {
+      joy = -dir;
+    }
+    joy += Offset(-dir.dy, dir.dx) * _strafe * 0.55;
+    // Köşeye sıkışmasın: merkeze çekil
+    const c = Offset(_ring / 2, _ring / 2);
+    if ((b.pos - c).distance > _ring * 0.36) joy += (c - b.pos) / _ring;
+    _move(b, joy, dt);
+    if (!b.block && dist < b.reach + 0.05 && b.cd <= 0) {
+      final aggro = (0.9 + b.guc * 0.06) * botEdge * (tired ? 0.4 : 1);
+      if (rng.nextDouble() < aggro * dt * 2.2) _attack(b, rng.nextDouble() < 0.28 ? 1 : 0);
+    }
+  }
+
+  void _finish() {
+    _done = true;
+    events.add('end');
+  }
+
+  /// Sonuç: nakavtta kazanana +10; puanlar eşitse canı fazla olan +1.
+  (int, int) result() {
+    var a = me.points, b = foe.points;
+    if (koWinner == 0) a += 10;
+    if (koWinner == 1) b += 10;
+    if (a == b) {
+      if (me.hp / me.maxHp >= foe.hp / foe.maxHp) {
+        a++;
+      } else {
+        b++;
+      }
+    }
+    return (a, b);
+  }
+}
+
+// ======================================================================= ekran
+
+class CombatMatchScreen extends StatefulWidget {
+  const CombatMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  final MatchTeam me, rival;
+  final String? tournament;
+
+  @override
+  State<CombatMatchScreen> createState() => _CombatMatchScreenState();
+}
+
+class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTickerProviderStateMixin {
+  late final _CSim sim = _CSim(widget.me, widget.rival);
+  late final Ticker _loop = createTicker(_tick);
+  final _audio = MatchAudio();
+  Duration _last = Duration.zero;
+  Offset _joy = Offset.zero;
+  bool _light = false, _heavy = false, _block = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loop.start();
+    _audio.start();
+  }
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    _audio.dispose();
+    super.dispose();
+  }
+
+  void _tick(Duration t) {
+    final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
+    _last = t;
+    if (dt <= 0) return;
+    var left = dt;
+    while (left > 0) {
+      final s = min(1 / 120, left);
+      sim.step(s, _joy, light: _light, heavy: _heavy, block: _block);
+      _light = _heavy = false;
+      left -= s;
+    }
+    for (final e in sim.events) {
+      switch (e) {
+        case 'bell':
+          _audio.play('bell', volume: 0.8);
+        case 'hit':
+          _audio.play('punch', volume: 0.8);
+          _audio.play('ooh', volume: 0.15);
+        case 'hit_heavy':
+          _audio.play('punch_heavy', volume: 1);
+          _audio.play('ooh', volume: 0.45);
+          HapticFeedback.mediumImpact();
+        case 'block':
+          _audio.play('block', volume: 0.6);
+        case 'knockdown' || 'ko':
+          _audio.play('goal', volume: 0.9);
+          HapticFeedback.heavyImpact();
+        case 'knocked' || 'concede':
+          _audio.play('groan', volume: 0.6);
+          HapticFeedback.heavyImpact();
+        case 'end':
+          _audio.play('bell', volume: 0.9);
+          _audio.play('applause', volume: 0.7);
+      }
+    }
+    sim.events.clear();
+    final close = (sim.me.pos - sim.foe.pos).distance < 1.6;
+    _audio.intensity(close ? 0.7 : 0.35);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = MediaQuery.paddingOf(context);
+    final d = sim.disc;
+    return Scaffold(
+      backgroundColor: const Color(0xFF0E0E12),
+      body: Stack(
+        children: [
+          Positioned.fill(child: CustomPaint(painter: _RingPainter(sim, widget.me.color, widget.rival.color))),
+          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
+          Positioned(
+            top: pad.top + 4,
+            left: 4,
+            child: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
+              style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
+            ),
+          ),
+          if (sim.banner > 0 && sim.bannerText != null)
+            Positioned(
+              top: pad.top + 150,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Opacity(
+                  opacity: sim.banner.clamp(0.0, 1.0),
+                  child: Text(
+                    sim.bannerText!,
+                    style: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFFFFE15A),
+                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              height: 212 + pad.bottom,
+              padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
+              child: Row(
+                children: [
+                  GameJoystick(size: 150, onChanged: (v) => _joy = v),
+                  const Spacer(),
+                  SizedBox(
+                    width: 206,
+                    height: 186,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: GameOrb(label: d.light, sprite: 'glove', size: 100, ramp: rampRed, onDown: () => _light = true),
+                        ),
+                        Positioned(
+                          right: 106,
+                          bottom: 0,
+                          child: GameOrb(
+                            label: d.heavy,
+                            sprite: 'flame',
+                            size: 84,
+                            ramp: rampOrange,
+                            charge: sim.me.stamina,
+                            onDown: () => _heavy = true,
+                          ),
+                        ),
+                        Positioned(
+                          right: 30,
+                          bottom: 108,
+                          child: GameOrb(
+                            label: 'BLOK',
+                            sprite: 'shield',
+                            size: 64,
+                            ramp: rampBlue,
+                            onDown: () => _block = true,
+                            onUp: () => _block = false,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (sim.over) Positioned.fill(child: _endView()),
+        ],
+      ),
+    );
+  }
+
+  /// Futboldaki gibi isimler üstte: isim, can ve güç barları, raunt ve süre.
+  Widget _scoreboard() {
+    Widget side(MatchTeam team, _F x, bool left) {
+      final hp = (x.hp / x.maxHp).clamp(0.0, 1.0);
+      Widget bar(double v, Color c, double h) => Container(
+        width: 112,
+        height: h,
+        decoration: BoxDecoration(color: const Color(0xFF2A2A30), borderRadius: BorderRadius.circular(2)),
+        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+        child: FractionallySizedBox(
+          widthFactor: v,
+          child: Container(decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2))),
+        ),
+      );
+      return Column(
+        crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!left) Text('${x.points}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white70)),
+              if (!left) const SizedBox(width: 6),
+              Container(width: 4, height: 13, color: team.color),
+              const SizedBox(width: 4),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 82),
+                child: Text(
+                  shortName(x.name).toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
+                ),
+              ),
+              if (left) const SizedBox(width: 6),
+              if (left) Text('${x.points}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white70)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          bar(hp, Color.lerp(const Color(0xFFE53935), const Color(0xFF5FD35F), hp)!, 8),
+          const SizedBox(height: 2),
+          bar(x.stamina, const Color(0xFFFFB13A), 3),
+        ],
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xE60D0D11),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x33FFFFFF)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          side(widget.me, sim.me, true),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${sim.clock.ceil()}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('R${sim.round}/$_rounds', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
+              ],
+            ),
+          ),
+          side(widget.rival, sim.foe, false),
+        ],
+      ),
+    );
+  }
+
+  Widget _introView() => Container(
+    color: const Color(0xAA000000),
+    alignment: Alignment.center,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(sim.disc.title, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        const SizedBox(height: 8),
+        Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4),
+        const Text('Takımların en güçlü dövüşçüleri karşı karşıya', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 18),
+        Text(
+          'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\nBLOK basılı tut, darbeyi azalt\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
+
+  Widget _endView() {
+    final (a, b) = sim.result();
+    final win = a > b;
+    return Container(
+      color: const Color(0xCC000000),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            win ? 'KAZANDIN!' : 'KAYBETTİN',
+            style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            sim.koWinner != null ? (sim.disc.grapple ? 'TUŞ' : 'NAKAVT') : 'PUANLA',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
+          ),
+          const SizedBox(height: 8),
+          Text('$a - $b', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
+          Text(
+            'İsabet: ${sim.me.landed} - ${sim.foe.landed}',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, (a, b)),
+            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================================= ring
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.sim, this.c0, this.c1);
+  final _CSim sim;
+  final Color c0, c1;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (sim.shake > 0) {
+      final k = sim.shake * 18;
+      canvas.translate(sin(sim.time * 90) * k, cos(sim.time * 70) * k);
+    }
+    final excite = sim.banner > 0 || sim.shake > 0 ? 0.8 : ((sim.me.pos - sim.foe.pos).distance < 1.5 ? 0.25 : 0);
+    final (field, _) = paintFootballStadium(
+      canvas,
+      size,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: const Color(0xFF17171C),
+      excite: excite.toDouble(),
+      crowd: CrowdStyle.fight,
+      stand: const Color(0xFF111116),
+    );
+    // Ring alanın ortasında; üstte/altta hakem masası ve ring kenarı koltukları.
+    final s = min(field.width / (_ring + 1.5), field.height / (_ring + 5.5));
+    final o = Offset(field.center.dx - _ring * s / 2, field.center.dy - _ring * s / 2);
+    Offset w(Offset p) => o + p * s;
+    final ring = Rect.fromLTWH(o.dx, o.dy, _ring * s, _ring * s);
+    // Spot ışığı
+    canvas.drawCircle(
+      ring.center,
+      ring.width * 0.95,
+      Paint()..shader = RadialGradient(colors: const [Color(0x33FFF4D0), Color(0x00FFF4D0)]).createShader(Rect.fromCircle(center: ring.center, radius: ring.width * 0.95)),
+    );
+    _ringside(canvas, field, ring, s);
+    switch (sim.disc) {
+      case Discipline.boxing:
+        _boxingRing(canvas, ring, s);
+      case Discipline.mma:
+        _cage(canvas, ring, s, under: true);
+      case Discipline.wrestling:
+        _wrestlingMat(canvas, ring, s);
+      case Discipline.judo || Discipline.taekwondo:
+        _tatami(canvas, ring, s);
+    }
+    // Hakem: dövüşçülerin karşı tarafında
+    final mid = Offset.lerp(sim.me.pos, sim.foe.pos, 0.5)!;
+    final axis = sim.foe.pos - sim.me.pos;
+    final n = axis.distance > 0 ? Offset(-axis.dy, axis.dx) / axis.distance : const Offset(1, 0);
+    var ref = mid + n * 1.6;
+    if (ref.dx < 0.4 || ref.dx > _ring - 0.4) ref = mid - n * 1.6;
+    ref = Offset(ref.dx.clamp(0.4, _ring - 0.4), ref.dy.clamp(0.4, _ring - 0.4));
+    final draw = <(double, VoidCallback)>[
+      (ref.dy, () => _referee(canvas, w(ref), s)),
+      for (final x in sim.f) (x.pos.dy, () => _fighter(canvas, x, w(x.pos), w(sim.f[1 - x.side].pos), s)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    for (final d in draw) {
+      d.$2();
+    }
+    if (sim.disc == Discipline.mma) _cage(canvas, ring, s, under: false);
+    if (sim.disc == Discipline.boxing) _ropes(canvas, ring, s, front: true);
+    // Darbe kıvılcımları
+    for (final (p, t, heavy) in sim.sparks) {
+      final at = w(p) - Offset(0, s * 0.9);
+      final k = (heavy ? 0.35 : 0.22) - t;
+      final rad = s * (heavy ? 0.5 : 0.3) * (0.6 + k * 4);
+      final pts = Path();
+      for (var i = 0; i < 16; i++) {
+        final a = i * pi / 8;
+        final rr = i.isEven ? rad : rad * 0.45;
+        final pt = at + Offset(cos(a), sin(a)) * rr;
+        i == 0 ? pts.moveTo(pt.dx, pt.dy) : pts.lineTo(pt.dx, pt.dy);
+      }
+      pts.close();
+      canvas.drawPath(pts, Paint()..color = heavy ? const Color(0xEEFFB13A) : const Color(0xDDFFF4B0));
+      if (heavy) canvas.drawPath(pts, Paint()..color = const Color(0xFFFFF4B0)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+    }
+  }
+
+  void _ringside(Canvas c, Rect field, Rect ring, double s) {
+    // Hakem/basın masası (alt) ve ring kenarı koltukları
+    final table = Rect.fromCenter(center: Offset(ring.center.dx, ring.bottom + s * 1.35), width: ring.width * 0.7, height: s * 0.7);
+    c.drawRect(table, Paint()..color = const Color(0xFF2A2A32));
+    c.drawRect(Rect.fromLTWH(table.left, table.top, table.width, s * 0.12), Paint()..color = const Color(0xFFFFB13A));
+    for (var i = 0; i < 3; i++) {
+      final p = Offset(table.left + table.width * (0.2 + i * 0.3), table.bottom + s * 0.35);
+      c.drawCircle(p, s * 0.22, Paint()..color = const Color(0xFF1A1A20));
+      c.drawCircle(p - Offset(0, s * 0.05), s * 0.15, Paint()..color = const Color(0xFFD9A77E));
+    }
+    // Koltuk sıraları (ringin üstünde ve altında)
+    final r = Random(5);
+    final skins = [const Color(0xFFE8C39E), const Color(0xFFC68E5E), const Color(0xFF8D5A3B)];
+    for (final (y0, dir) in [(ring.top - s * 1.6, -1.0), (table.bottom + s * 1.2, 1.0)]) {
+      for (var row = 0; row < 3; row++) {
+        final y = y0 + dir * row * s * 0.9;
+        if (y < field.top + s * 0.3 || y > field.bottom - s * 0.3) continue;
+        for (var x = field.left + s * 0.6; x < field.right - s * 0.4; x += s * 0.75) {
+          c.drawRect(Rect.fromCenter(center: Offset(x, y + s * 0.15), width: s * 0.6, height: s * 0.35), Paint()..color = const Color(0xFF8A1E24));
+          if (r.nextDouble() < 0.8) {
+            c.drawCircle(Offset(x, y - s * 0.05), s * 0.17, Paint()..color = skins[r.nextInt(3)]);
+          }
+        }
+      }
+    }
+  }
+
+  void _boxingRing(Canvas c, Rect ring, double s) {
+    final apron = ring.inflate(s * 0.55);
+    c.drawRect(apron.shift(Offset(s * 0.15, s * 0.25)), Paint()..color = const Color(0x66000000));
+    c.drawRect(apron, Paint()..color = const Color(0xFF1B2A6B));
+    c.drawRect(ring, Paint()..color = const Color(0xFFD9DEE6));
+    // Kanvas logosu
+    _logo(c, ring.center, s * 1.3, const Color(0x331B2A6B));
+    _ropes(c, ring, s, front: false);
+    // Köşe direkleri: kırmızı/mavi köşe, beyaz nötr
+    final corners = [
+      (ring.topLeft, const Color(0xFFD7262E)),
+      (ring.topRight, Colors.white),
+      (ring.bottomLeft, Colors.white),
+      (ring.bottomRight, const Color(0xFF1F4FD1)),
+    ];
+    for (final (p, col) in corners) {
+      c.drawCircle(p, s * 0.28, Paint()..color = const Color(0xFF111114));
+      c.drawCircle(p, s * 0.22, Paint()..color = col);
+    }
+  }
+
+  void _ropes(Canvas c, Rect ring, double s, {required bool front}) {
+    final cols = [const Color(0xFFD7262E), Colors.white, const Color(0xFF1F4FD1)];
+    for (var i = 0; i < 3; i++) {
+      final lift = s * (0.12 + i * 0.22);
+      final p = Paint()
+        ..color = cols[i]
+        ..strokeWidth = max(1.5, s * 0.08);
+      if (front) {
+        // Ön ip (altta) dövüşçülerin önünde
+        c.drawLine(ring.bottomLeft - Offset(0, lift), ring.bottomRight - Offset(0, lift), p);
+      } else {
+        c.drawLine(ring.topLeft - Offset(0, lift), ring.topRight - Offset(0, lift), p);
+        c.drawLine(ring.topLeft - Offset(0, lift), ring.bottomLeft - Offset(0, lift), p);
+        c.drawLine(ring.topRight - Offset(0, lift), ring.bottomRight - Offset(0, lift), p);
+      }
+    }
+  }
+
+  Path _octagon(Rect r) {
+    final k = r.width * 0.29;
+    return Path()
+      ..moveTo(r.left + k, r.top)
+      ..lineTo(r.right - k, r.top)
+      ..lineTo(r.right, r.top + k)
+      ..lineTo(r.right, r.bottom - k)
+      ..lineTo(r.right - k, r.bottom)
+      ..lineTo(r.left + k, r.bottom)
+      ..lineTo(r.left, r.bottom - k)
+      ..lineTo(r.left, r.top + k)
+      ..close();
+  }
+
+  void _cage(Canvas c, Rect ring, double s, {required bool under}) {
+    final oct = _octagon(ring.inflate(s * 0.3));
+    if (under) {
+      c.drawPath(_octagon(ring.inflate(s * 0.75)), Paint()..color = const Color(0xFF111114));
+      c.drawPath(oct, Paint()..color = const Color(0xFFE9ECF0));
+      _logo(c, ring.center, s * 1.4, const Color(0x33D7262E));
+      c.drawPath(oct, Paint()..color = const Color(0xFF1A1A20)..style = PaintingStyle.stroke..strokeWidth = s * 0.25);
+      return;
+    }
+    // Kafes teli: önde yarı saydam ağ, direkler
+    final mesh = Paint()
+      ..color = const Color(0x55222228)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.5;
+    c.drawPath(oct.shift(Offset(0, -s * 0.25)), mesh);
+    c.drawPath(oct.shift(Offset(0, -s * 0.5)), Paint()..color = const Color(0xFF2A2A32)..style = PaintingStyle.stroke..strokeWidth = max(1.5, s * 0.1));
+    final m = oct.computeMetrics().first;
+    for (var i = 0; i < 8; i++) {
+      final p = m.getTangentForOffset(m.length * i / 8)!.position;
+      c.drawLine(p, p - Offset(0, s * 0.55), Paint()..color = const Color(0xFF111114)..strokeWidth = max(2, s * 0.14));
+    }
+  }
+
+  void _wrestlingMat(Canvas c, Rect ring, double s) {
+    final mat = ring.inflate(s * 0.5);
+    c.drawRect(mat, Paint()..color = const Color(0xFF1F4FD1));
+    final r = ring.width / 2;
+    c.drawCircle(ring.center, r, Paint()..color = const Color(0xFFE8772E));
+    c.drawCircle(ring.center, r * 0.86, Paint()..color = const Color(0xFFF2C21B));
+    c.drawCircle(ring.center, r * 0.14, Paint()..color = Colors.transparent..style = PaintingStyle.stroke..strokeWidth = 2);
+    c.drawCircle(ring.center, r * 0.14, Paint()..color = const Color(0xFFD7262E)..style = PaintingStyle.stroke..strokeWidth = 2);
+    _logo(c, ring.center + Offset(0, r * 0.55), s * 0.8, const Color(0x55FFFFFF));
+  }
+
+  void _tatami(Canvas c, Rect ring, double s) {
+    final judo = sim.disc == Discipline.judo;
+    final mat = ring.inflate(s * 0.6);
+    c.drawRect(mat, Paint()..color = judo ? const Color(0xFFE8C21C) : const Color(0xFFD7262E));
+    c.drawRect(ring, Paint()..color = judo ? const Color(0xFF2F6FB3) : const Color(0xFF1F4FD1));
+    final seam = Paint()
+      ..color = const Color(0x22000000)
+      ..strokeWidth = 1;
+    for (var i = 1; i < 7; i++) {
+      final x = ring.left + ring.width * i / 7;
+      c.drawLine(Offset(x, ring.top), Offset(x, ring.bottom), seam);
+      final y = ring.top + ring.height * i / 7;
+      c.drawLine(Offset(ring.left, y), Offset(ring.right, y), seam);
+    }
+    _logo(c, ring.center, s * 1.2, const Color(0x33FFFFFF));
+  }
+
+  void _logo(Canvas c, Offset at, double size, Color col) {
+    final tp = TextPainter(
+      text: TextSpan(text: 'EMU', style: TextStyle(fontFamily: AppFonts.family, fontSize: size, fontWeight: FontWeight.w900, color: col, letterSpacing: size * 0.1)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  void _referee(Canvas c, Offset at, double s) {
+    final r = s * 0.42;
+    c.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2, height: r * 0.8), Paint()..color = const Color(0x55000000));
+    final limb = Paint()
+      ..color = const Color(0xFF15151A)
+      ..strokeWidth = r * 0.32
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(at + Offset(-r * 0.3, r * 0.5), at + Offset(-r * 0.35, r * 1.3), limb);
+    c.drawLine(at + Offset(r * 0.3, r * 0.5), at + Offset(r * 0.35, r * 1.3), limb);
+    final shirt = RRect.fromRectAndRadius(Rect.fromCenter(center: at, width: r * 1.5, height: r * 1.4), Radius.circular(r * 0.3));
+    c.drawRRect(shirt.inflate(1), Paint()..color = const Color(0xFF0B0A0E));
+    c.drawRRect(shirt, Paint()..color = const Color(0xFFF2F2F2));
+    c.drawRect(Rect.fromCenter(center: at - Offset(0, r * 0.55), width: r * 0.5, height: r * 0.18), Paint()..color = const Color(0xFF111114));
+    // sayarken kol iner kalkar
+    final counting = sim.f.any((x) => x.down);
+    final armY = counting ? (sin(sim.time * 14) > 0 ? -r * 1.2 : r * 0.2) : r * 0.4;
+    c.drawLine(at + Offset(r * 0.7, -r * 0.4), at + Offset(r * 1.0, armY), Paint()..color = const Color(0xFFE8C39E)..strokeWidth = r * 0.26..strokeCap = StrokeCap.round);
+    c.drawCircle(at - Offset(0, r * 1.15), r * 0.55, Paint()..color = const Color(0xFFE8C39E));
+    c.drawArc(Rect.fromCircle(center: at - Offset(0, r * 1.25), radius: r * 0.55), pi, pi, true, Paint()..color = const Color(0xFF3A2A20));
+  }
+
+  void _fighter(Canvas canvas, _F x, Offset at, Offset target, double s) {
+    final r = s * 0.62;
+    final kit = x.side == 0 ? c0 : c1;
+    final face = faceFor(x.item?.name ?? 'dovus${x.side}');
+    final skin = face.look.skinColor;
+    final d = x.disc;
+    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.4, height: r * 0.9), Paint()..color = const Color(0x66000000));
+    if (x.side == 0) {
+      canvas.drawOval(
+        Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 3, height: r * 1.2),
+        Paint()
+          ..color = const Color(0xFFFFE15A)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+    if (x.down) {
+      // Yerde yatıyor
+      final body = RRect.fromRectAndRadius(Rect.fromCenter(center: at + Offset(0, r * 0.4), width: r * 3.2, height: r * 1.1), Radius.circular(r * 0.4));
+      canvas.drawRRect(body.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
+      canvas.drawRRect(body, Paint()..color = d == Discipline.judo || d == Discipline.taekwondo ? Colors.white : skin);
+      canvas.drawRect(Rect.fromCenter(center: at + Offset(r * 0.5, r * 0.4), width: r * 1.0, height: r * 1.1), Paint()..color = kit);
+      canvas.save();
+      canvas.translate(at.dx - r * 2.5, at.dy - r * 0.35);
+      canvas.scale(r * 1.4 / 13);
+      canvas.drawPicture(face.picture);
+      canvas.restore();
+      // dönen yıldızlar
+      for (var i = 0; i < 3; i++) {
+        final a = sim.time * 5 + i * 2.1;
+        canvas.drawCircle(at + Offset(-r * 1.8 + cos(a) * r * 0.7, -r * 0.6 + sin(a) * r * 0.3), r * 0.14, Paint()..color = const Color(0xFFFFE15A));
+      }
+      return;
+    }
+    final toT = target - at;
+    final dir = toT.distance > 0 ? toT / toT.distance : const Offset(0, -1);
+    final facingRight = dir.dx >= 0;
+    final sd = facingRight ? 1.0 : -1.0;
+    final bob = sin(sim.time * 7 + x.side * 2) * r * 0.06;
+    final body = at - Offset(0, bob);
+    final moving = x.vel.distance > 0.3;
+    final step = moving ? sin(sim.time * 12 + x.side) : 0.0;
+    final limb = Paint()
+      ..color = skin
+      ..strokeWidth = r * 0.36
+      ..strokeCap = StrokeCap.round;
+    final outline = Paint()
+      ..color = const Color(0xFF0B0A0E)
+      ..strokeWidth = r * 0.36 + 2.4
+      ..strokeCap = StrokeCap.round;
+    final gi = d == Discipline.judo || d == Discipline.taekwondo;
+    final legPaint = Paint()
+      ..color = gi ? Colors.white : skin
+      ..strokeWidth = r * 0.4
+      ..strokeCap = StrokeCap.round;
+    // Saldırı ilerlemesi (0..1..0): darbe anında tam uzanır
+    var ext = 0.0;
+    if (x.atk > 0) {
+      final tot = x.total(x.atkKind), wu = x.windup(x.atkKind);
+      final el = tot - x.atk;
+      ext = el < wu ? el / wu : max(0, 1 - (el - wu) / (tot - wu));
+    }
+    final kick = x.atk > 0 && ((x.atkKind == 1 && d.kicksHeavy) || (x.atkKind == 0 && d.kicksLight));
+    final hip = body + Offset(0, r * 0.65);
+    // Bacaklar (tekmede biri rakibe uzanır)
+    for (final k in [-1.0, 1.0]) {
+      final a = hip + Offset(k * r * 0.35, 0);
+      var b = hip + Offset(k * r * 0.5 + step * k * r * 0.25, r * 0.9);
+      if (kick && k == sd) b = a + Offset(dir.dx * r * (0.9 + ext * 1.9), dir.dy * r * (0.9 + ext * 1.4) - ext * r * 0.4);
+      canvas.drawLine(a, b, outline);
+      canvas.drawLine(a, b, legPaint);
+      if (!gi) canvas.drawCircle(b, r * 0.2, Paint()..color = const Color(0xFF1A1A20)); // ayakkabı
+    }
+    // Şort / alt
+    if (!gi) {
+      canvas.drawRect(Rect.fromCenter(center: hip + Offset(0, r * 0.05), width: r * 1.6, height: r * 0.6), Paint()..color = kit);
+      canvas.drawRect(Rect.fromCenter(center: hip - Offset(0, r * 0.22), width: r * 1.6, height: r * 0.14), Paint()..color = Colors.white);
+    }
+    // Gövde
+    final torso = RRect.fromRectAndRadius(Rect.fromCenter(center: body + Offset(0, -r * 0.1), width: r * 1.7, height: r * 1.5), Radius.circular(r * 0.4));
+    canvas.drawRRect(torso.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
+    if (d == Discipline.wrestling) {
+      canvas.drawRRect(torso, Paint()..color = kit); // mayo
+      canvas.drawRect(Rect.fromLTWH(torso.left + r * 0.35, torso.top, r * 1.0, r * 0.3), Paint()..color = skin);
+    } else if (gi) {
+      canvas.drawRRect(torso, Paint()..color = Colors.white); // judogi / dobok
+      canvas.drawPath(
+        Path()
+          ..moveTo(torso.left + r * 0.45, torso.top)
+          ..lineTo(body.dx, body.dy + r * 0.2)
+          ..lineTo(torso.right - r * 0.45, torso.top),
+        Paint()
+          ..color = kit
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.16,
+      );
+      canvas.drawRect(Rect.fromCenter(center: body + Offset(0, r * 0.45), width: r * 1.7, height: r * 0.2), Paint()..color = const Color(0xFF111114)); // kuşak
+    } else {
+      canvas.drawRRect(torso, Paint()..color = skin); // çıplak gövde
+      canvas.drawLine(body + Offset(0, -r * 0.5), body + Offset(0, r * 0.3), Paint()..color = Color.lerp(skin, Colors.black, 0.18)!..strokeWidth = 1);
+    }
+    if (x.flash > 0) canvas.drawRRect(torso, Paint()..color = const Color(0x88FFFFFF));
+    // Kollar: gardda yüze yakın, saldırıda rakibe uzanır, blokta yüz önünde
+    for (final k in [sd, -sd]) {
+      final front = k == sd;
+      final sh = body + Offset(k * r * 0.75, -r * 0.55);
+      Offset hand;
+      if (x.block) {
+        hand = body + Offset(k * r * 0.3, -r * 1.25);
+      } else {
+        final lead = front ? (x.atkKind == 0 ? 1.0 : 0.0) : (x.atkKind == 1 ? 1.0 : 0.0);
+        final e = kick ? 0.0 : ext * lead;
+        final guard = sh + Offset(dir.dx * r * 0.55 - k * r * 0.25, -r * 0.35 + dir.dy * r * 0.3);
+        final grab = d.grapple ? r * 0.3 : 0.0;
+        hand = Offset.lerp(guard, sh + dir * (r * 2.6 + grab), e)!;
+      }
+      canvas.drawLine(sh, hand, outline);
+      canvas.drawLine(sh, hand, limb);
+      if (d.gloves) {
+        final gc = d == Discipline.mma ? const Color(0xFF1A1A20) : (x.side == 0 ? const Color(0xFFD7262E) : const Color(0xFF1F4FD1));
+        canvas.drawCircle(hand, r * (d == Discipline.mma ? 0.3 : 0.42) + 1.2, Paint()..color = const Color(0xFF0B0A0E));
+        canvas.drawCircle(hand, r * (d == Discipline.mma ? 0.3 : 0.42), Paint()..color = gc);
+        canvas.drawCircle(hand - Offset(r * 0.1, r * 0.12), r * 0.12, Paint()..color = const Color(0x55FFFFFF));
+      } else {
+        canvas.drawCircle(hand, r * 0.22, Paint()..color = skin);
+      }
+    }
+    // Kafa: kartın piksel yüzü
+    final hs = r * 1.5;
+    canvas.save();
+    canvas.translate(body.dx - hs / 2, body.dy - r * 0.85 - hs);
+    canvas.scale(hs / 13);
+    canvas.drawPicture(face.picture);
+    canvas.restore();
+    if (x.stun > 0.2) {
+      for (var i = 0; i < 2; i++) {
+        final a = sim.time * 9 + i * pi;
+        canvas.drawCircle(body + Offset(cos(a) * r * 0.7, -r * 2.5 + sin(a) * r * 0.2), r * 0.12, Paint()..color = const Color(0xFFFFE15A));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => true;
+}
+
+/// Testler için: maçı ekransız oynatır. [play] ise "insan" rakibe yürür,
+/// menzildeyken vurur, bazen blok yapar (gerçek bir oyuncu gibi).
+(int, int, bool) debugCombatRun(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
+  final sim = _CSim(a, b, seed: seed);
+  final rng = Random(seed * 17 + 3);
+  const dt = 1 / 120;
+  var react = 0.0;
+  var blocking = false;
+  for (var i = 0; i < 120 * 200 && !sim.over; i++) {
+    var joy = Offset.zero;
+    var light = false, heavy = false;
+    if (play) {
+      final d = sim.foe.pos - sim.me.pos;
+      final dist = d.distance;
+      if (dist > 1.0) joy = d / dist;
+      react -= dt;
+      if (react <= 0) {
+        react = 0.12 + rng.nextDouble() * 0.25;
+        blocking = sim.foe.atk > 0 && rng.nextDouble() < 0.4;
+        if (dist < 1.25 && !blocking) {
+          final k = rng.nextDouble();
+          light = k < 0.55;
+          heavy = k > 0.85 && sim.me.stamina > 0.4;
+        }
+      }
+    }
+    sim.step(dt, joy, light: light, heavy: heavy, block: blocking);
+    sim.events.clear();
+  }
+  final (x, y) = sim.result();
+  return (x, y, sim.koWinner != null);
+}

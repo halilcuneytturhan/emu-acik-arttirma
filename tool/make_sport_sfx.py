@@ -109,3 +109,19 @@ write("crash", x, 0.75)
 t = t_(0.5)
 x = band(rng.standard_normal(len(t)), 500, 5000) * np.interp(t, [0, 0.05, 0.4, 0.5], [0, 1, 0.7, 0])
 write("skid", x, 0.5)
+
+# Dövüş: yumruk (tok darbe), ağır yumruk, blok (eldiven), gong
+t = t_(0.18)
+x = np.sin(2 * np.pi * (110 - 50 * t) * t) * np.exp(-t * 30)
+x += band(rng.standard_normal(len(t)), 300, 2500) * np.exp(-t * 70) * 0.9
+write("punch", x, 0.85)
+t = t_(0.32)
+x = np.sin(2 * np.pi * (80 - 40 * t) * t) * np.exp(-t * 16)
+x += band(rng.standard_normal(len(t)), 200, 3000) * np.exp(-t * 40) * 1.0
+write("punch_heavy", x, 0.95)
+t = t_(0.14)
+x = band(rng.standard_normal(len(t)), 600, 4000) * np.exp(-t * 60) + np.sin(2 * np.pi * 260 * t) * np.exp(-t * 50) * 0.4
+write("block", x, 0.6)
+t = t_(1.6)
+x = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) * a for f, d, a in [(740, 2.2, 1), (1480, 3, 0.5), (2010, 4, 0.35), (2960, 5, 0.2)])
+write("bell", x, 0.7)

@@ -35,6 +35,10 @@ class MatchAudio {
     'beep_go': ('sfx/beep_go.wav', 1),
     'crash': ('sfx/crash.wav', 2),
     'skid': ('sfx/skid.wav', 2),
+    'punch': ('sfx/punch.wav', 3),
+    'punch_heavy': ('sfx/punch_heavy.wav', 2),
+    'block': ('sfx/block.wav', 2),
+    'bell': ('sfx/bell.wav', 1),
   };
 
   bool get _on {
