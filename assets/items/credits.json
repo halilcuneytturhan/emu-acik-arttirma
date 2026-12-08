@@ -1115,10 +1115,10 @@
  },
  "turkish_cuisine.manti": {
   "asset": "assets/items/manti.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Kayseride_bir_restoranda_Kayseri_mant%C4%B1s%C4%B1_(cropped).jpg",
-  "author": "Kızılkum",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Kayseride_bir_restoranda_Kayseri_mantısı_(cropped).jpg — Kızılkum, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/22198928@N00/2240166558",
+  "author": "thebittenword.com",
+  "license": "CC BY 2.0",
+  "attribution": "Fotoğraf — thebittenword.com, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.lahmacun": {
   "asset": "assets/items/lahmacun.jpg",
@@ -1135,11 +1135,11 @@
   "attribution": "Adana Kebab (chopped beef & lamb seasoned with spicy red bell peppers and char grilled) — TheGirlsNY, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.baklava": {
-  "asset": "assets/items/baklava.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Baklava(1).png",
-  "author": "Sakaman",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Baklava(1).png — Sakaman, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/turkish_cuisine__baklava.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/3061207178",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Baklava, Pomegranite Ice-Cream, Mastic-flavoured Custard - degustation - Ottoman Cuisine — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.kunefe": {
   "asset": "assets/items/kunefe.jpg",
@@ -1150,31 +1150,31 @@
  },
  "turkish_cuisine.hunkar_begendi": {
   "asset": "assets/items/hunkar_begendi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:H%C3%BCnkarbe%C4%9Fendi.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Hünkarbeğendi.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/51035566865@N01/2676367288",
+  "author": "preetamrai",
+  "license": "CC BY 2.0",
+  "attribution": "Hunkar Begendi — preetamrai, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.cacik": {
   "asset": "assets/items/cacik.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Cacik-1.jpg",
-  "author": "Rainer Zenz",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Cacik-1.jpg — Rainer Zenz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/2913514019",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cacik - Pinarbasi — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.pide": {
   "asset": "assets/items/pide.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Pita_Bread.jpg",
-  "author": "Azure Dragon of the East",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Pita_Bread.jpg — Azure Dragon of the East, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/268471348",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Turkish Pide with Dukkah - Koko Lounge — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.ezogelin_corbasi": {
   "asset": "assets/items/ezogelin_corbasi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Ezogelin_soup,_bread,_and_water.jpg",
-  "author": "Matt Krause from Istanbul, Turkey",
+  "source": "https://www.flickr.com/photos/59134591@N00/8094439712",
+  "author": "mattkrause1969",
   "license": "CC BY 2.0",
-  "attribution": "Ezogelin_soup,_bread,_and_water.jpg — Matt Krause from Istanbul, Turkey, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "attribution": "Lunch: ezogelin soup, bread, juice, water — mattkrause1969, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.kuru_fasulye_ve_pilav": {
   "asset": "assets/items/kuru_fasulye_ve_pilav.jpg",
@@ -1206,17 +1206,17 @@
  },
  "turkish_cuisine.cig_kofte_etsiz": {
   "asset": "assets/items/cig_kofte_etsiz.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Turkish_%C3%A7i%C4%9F_k%C3%B6fte.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Turkish_çiğ_köfte.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/53532723@N00/6196471300",
+  "author": "leyla.a",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cig Kofte — leyla.a, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.kisir": {
   "asset": "assets/items/kisir.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Kisir.jpg",
-  "author": "Noumenon",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Kisir.jpg — Noumenon, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/58533294@N00/5102154031",
+  "author": "Blue moon in her eyes",
+  "license": "CC BY 2.0",
+  "attribution": "Kisir with a twist I — Blue moon in her eyes, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.tavuk_gogsu": {
   "asset": "assets/items/tavuk_gogsu.jpg",
@@ -1227,10 +1227,10 @@
  },
  "turkish_cuisine.ali_nazik": {
   "asset": "assets/items/ali_nazik.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Alinazik.jpg",
-  "author": "Karaahmet",
-  "license": "Public domain",
-  "attribution": "Alinazik.jpg — Karaahmet, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/25897810@N00/9730904413",
+  "author": "David Berkowitz",
+  "license": "CC BY 2.0",
+  "attribution": "Ali Nazik Kebabi @ Sultanahmet Buhara Kebab House — David Berkowitz, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.tarhana_corbasi": {
   "asset": "assets/items/tarhana_corbasi.jpg",
@@ -1248,17 +1248,17 @@
  },
  "world_cuisine.pizza_margherita": {
   "asset": "assets/items/pizza_margherita.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Pizza_Margherita_stu_spivack.jpg",
-  "author": "stu_spivack",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Pizza_Margherita_stu_spivack.jpg — stu_spivack, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/44124363951@N01/53220361",
+  "author": "marissa",
+  "license": "CC BY 2.0",
+  "attribution": "pizza margherita — marissa, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.sushi": {
   "asset": "assets/items/sushi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg",
-  "author": "chidorian from Japan",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Sushi_platter.jpg — chidorian from Japan, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/14771153@N04/5644348273",
+  "author": "slgckgc",
+  "license": "CC BY 2.0",
+  "attribution": "Sushi — slgckgc, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.ramen": {
   "asset": "assets/items/ramen.jpg",
@@ -1353,17 +1353,17 @@
  },
  "world_cuisine.lazanya": {
   "asset": "assets/items/lazanya.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Lasagne_2.jpg",
-  "author": "User:Bangin",
-  "license": "CC BY 2.5",
-  "attribution": "Lasagne_2.jpg — User:Bangin, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/22221172@N00/325405581",
+  "author": "scriptingnews",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Lasagna in oven — scriptingnews, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.baklava": {
   "asset": "assets/items/baklava.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Baklava(1).png",
-  "author": "Sakaman",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Baklava(1).png — Sakaman, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/3061207178",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Baklava, Pomegranite Ice-Cream, Mastic-flavoured Custard - degustation - Ottoman Cuisine — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.kunefe": {
   "asset": "assets/items/kunefe.jpg",
@@ -1381,10 +1381,10 @@
  },
  "desserts.kazandibi": {
   "asset": "assets/items/kazandibi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Kazandibi_2023.jpg",
-  "author": "Basak",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Kazandibi_2023.jpg — Basak, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/88916555@N00/6258047317",
+  "author": "ampersandyslexia",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Fotoğraf — ampersandyslexia, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.tiramisu": {
   "asset": "assets/items/tiramisu.jpg",
@@ -1548,11 +1548,11 @@
   "attribution": "Tantuni_sokak_yemeği.jpg — Joquee, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.gozleme": {
-  "asset": "assets/items/gozleme.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Yufka-opening_the_dough.jpg",
-  "author": "Mussklprozz",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Yufka-opening_the_dough.jpg — Mussklprozz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/street_food__gozleme.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/2986596248",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Turkish Cheese and Spinach Gozleme - Boorondara Farmers Market AUD7 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.lokma": {
   "asset": "assets/items/lokma.jpg",
@@ -1570,10 +1570,10 @@
  },
  "street_food.dondurma_kulahi": {
   "asset": "assets/items/dondurma_kulahi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:StrawberryIce.jpg",
-  "author": "No machine-readable author provided. ElinorD assumed (based on copyright claims).",
-  "license": "Public domain",
-  "attribution": "StrawberryIce.jpg — No machine-readable author provided. ElinorD assumed (based on copyright claims)., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/72949902@N00/5076899310",
+  "author": "TheCulinaryGeek",
+  "license": "CC BY 2.0",
+  "attribution": "Strawberry Ice Cream Cone — TheCulinaryGeek, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.hot_dog": {
   "asset": "assets/items/hot_dog.jpg",
@@ -1605,10 +1605,10 @@
  },
  "street_food.ayran": {
   "asset": "assets/items/ayran.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Fresh_ayran.jpg",
-  "author": "Mavigogun",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Fresh_ayran.jpg — Mavigogun, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/4104879051",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Ayran Yoghurt - Middle Eastern Restaurant AUD2.50 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.pamuk_seker": {
   "asset": "assets/items/pamuk_seker.jpg",
@@ -1626,10 +1626,10 @@
  },
  "breakfast.beyaz_peynir": {
   "asset": "assets/items/beyaz_peynir.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Feta_Cheese.jpg",
-  "author": "JJ Harrison (https://www.jjharrison.com.au/)",
-  "license": "CC BY-SA 2.5",
-  "attribution": "Feta_Cheese.jpg — JJ Harrison (https://www.jjharrison.com.au/), CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/71401718@N00/6089391116",
+  "author": "Wonderlane",
+  "license": "CC BY 2.0",
+  "attribution": "Perfectly delightful summer salad, avocado, celery, romaine lettuce, olives, feta cheese, almonds, tomato, tamari sauce, olive oil, served on a square maroon zen plate, silver fork, second floor loft, Seattle, Washington, USA — Wonderlane, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.kasar_peyniri": {
   "asset": "assets/items/kasar_peyniri.jpg",
@@ -1654,24 +1654,24 @@
  },
  "breakfast.pogaca": {
   "asset": "assets/items/pogaca.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Turkish_pogachas.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Turkish_pogachas.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/12808833@N06/5512356023",
+  "author": "lezizsofralar",
+  "license": "CC BY-SA 2.0",
+  "attribution": "pratik biberli pogaca — lezizsofralar, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.borek": {
   "asset": "assets/items/borek.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Meat_burek_(GAK_bakery,_Belgrade,_Serbia).jpg",
-  "author": "Petar Milošević",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Meat_burek_(GAK_bakery,_Belgrade,_Serbia).jpg — Petar Milošević, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/4204721929",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Spicy Lamb Borek - Turkish food stall, Queen Victoria Market AUD2.50 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.gozleme": {
   "asset": "assets/items/gozleme.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Yufka-opening_the_dough.jpg",
-  "author": "Mussklprozz",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Yufka-opening_the_dough.jpg — Mussklprozz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/2986596248",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Turkish Cheese and Spinach Gozleme - Boorondara Farmers Market AUD7 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.recel_cesitleri": {
   "asset": "assets/items/recel_cesitleri.jpg",
@@ -1682,10 +1682,10 @@
  },
  "breakfast.tahin_pekmez": {
   "asset": "assets/items/tahin_pekmez.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Pekmez.jpg",
-  "author": "Martin Henke",
-  "license": "CC0",
-  "attribution": "Pekmez.jpg — Martin Henke, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/69668444@N03/6957390730",
+  "author": "Migle Seikyte",
+  "license": "CC BY-SA 2.0",
+  "attribution": "tahini and molasses granola-2 — Migle Seikyte, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.pisi": {
   "asset": "assets/items/pisi.jpg",
@@ -2405,10 +2405,10 @@
  },
  "world_cuisine.pad_thai": {
   "asset": "assets/items/pad_thai.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Phat_Thai_kung_Chang_Khien_street_stall.jpg",
-  "author": "Takeaway",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Phat_Thai_kung_Chang_Khien_street_stall.jpg — Takeaway, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/50389563@N06/16183514468",
+  "author": "mythailand.blog",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Pad Thai — mythailand.blog, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.moussaka": {
   "asset": "assets/items/moussaka.jpg",
@@ -2468,10 +2468,10 @@
  },
  "street_food.misir_haslama_kozleme": {
   "asset": "assets/items/misir_haslama_kozleme.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:CookedCornOnTheCob.JPG",
-  "author": "Jonathunder",
-  "license": "CC BY-SA 3.0",
-  "attribution": "CookedCornOnTheCob.JPG — Jonathunder, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/2370644550",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Grilled Blue Grenadier, Salad, Corn and Sambal - Hooked — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.banh_mi": {
   "asset": "assets/items/banh_mi.jpg",
@@ -2482,10 +2482,10 @@
  },
  "breakfast.bal_ve_kaymak": {
   "asset": "assets/items/bal_ve_kaymak.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Kaymak_in_Turkey.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Kaymak_in_Turkey.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/46191841@N00/20658662572",
+  "author": "Jorge Franganillo",
+  "license": "CC BY 2.0",
+  "attribution": "Turkish breakfast — Jorge Franganillo, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.taze_sikilmis_portakal_suyu": {
   "asset": "assets/items/taze_sikilmis_portakal_suyu.jpg",
@@ -2559,17 +2559,17 @@
  },
  "breakfast.menemen": {
   "asset": "assets/items/menemen.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Menemen_in_a_sahan.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Menemen_in_a_sahan.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/18259771@N00/5153426633",
+  "author": "Paul Keller",
+  "license": "CC BY 2.0",
+  "attribution": "breakfast: menemen — Paul Keller, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.menemen": {
-  "asset": "assets/items/menemen.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Menemen_in_a_sahan.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Menemen_in_a_sahan.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/turkish_cuisine__menemen.jpg",
+  "source": "https://www.flickr.com/photos/18259771@N00/5153426633",
+  "author": "Paul Keller",
+  "license": "CC BY 2.0",
+  "attribution": "breakfast: menemen — Paul Keller, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.pekin_ordegi": {
   "asset": "assets/items/pekin_ordegi.jpg",
@@ -3610,10 +3610,10 @@
  },
  "turkish_cuisine.zeytinyagli_yaprak_sarma": {
   "asset": "assets/items/zeytinyagli_yaprak_sarma.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Vi%C5%9Fneli_Yaprak_Sarma.jpg",
-  "author": "Garrett Ziegler",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Vişneli_Yaprak_Sarma.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/128268906@N07/17001876292",
+  "author": "lesya761",
+  "license": "CC BY-SA 2.0",
+  "attribution": "dolma, stuffed grape leaves, turkish and greek cuisine — lesya761, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_cuisine.iskender_kebap": {
   "asset": "assets/items/iskender_kebap.jpg",
@@ -3649,5 +3649,19 @@
   "author": "Bruno Girin",
   "license": "CC BY-SA 2.0",
   "attribution": "Sliced Open — Bruno Girin, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.erik": {
+  "asset": "assets/items/erik.jpg",
+  "source": "https://www.flickr.com/photos/12567713@N00/3596224502",
+  "author": "born1945",
+  "license": "CC BY 2.0",
+  "attribution": "Wild Plum Fruit — born1945, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.ayva": {
+  "asset": "assets/items/ayva.jpg",
+  "source": "https://www.flickr.com/photos/33037982@N04/4943370660",
+  "author": "wallygrom",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cydonia oblonga (Quince) — wallygrom, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
