@@ -24,7 +24,16 @@ enum SportKind {
 }
 
 /// Spor kategorileri: kartlar branşa göre mini oyunlarda karşılaşır.
-bool isSportsCategory(Category c) => c.id == 'other_sports' || c.id == 'olympic_sports';
+bool isSportsCategory(Category c) => const {
+  'other_sports',
+  'olympic_sports',
+  'basketball_stars',
+  'tennis_stars',
+  'motorsport_stars',
+  'combat_stars',
+  'athletics_stars',
+  'swimming_stars',
+}.contains(c.id);
 
 String _low(String s) => s
     .replaceAll('İ', 'i')
@@ -51,7 +60,7 @@ SportKind sportOf(String branch) {
   bool has(List<String> ws) => ws.any(b.contains);
   if (has(['masa tenisi', 'tenis', 'voleybol', 'badminton'])) return SportKind.tennis;
   if (has(['basketbol', 'hentbol', 'hokey', 'amerikan', 'su topu', 'futbol'])) return SportKind.basketball;
-  if (has(['boks', 'gures', 'eskrim', 'taekwondo', 'judo', 'karate'])) return SportKind.fight;
+  if (has(['boks', 'gures', 'eskrim', 'taekwondo', 'judo', 'karate', 'mma'])) return SportKind.fight;
   if (has(['motor', 'formula', 'ralli', 'f1'])) return SportKind.motor;
   if (has(['okculuk', 'curling', 'atici', 'dart'])) return SportKind.archery;
   if (has(['halter', 'jimnastik', 'cimnastik'])) return SportKind.lift;
@@ -249,6 +258,24 @@ void paintAthlete(
 /// Sporcunun simgeleşmiş forma / yarış numarası.
 int? athleteNumber(String name) => const {
   'Michael Jordan': 23,
+  'Kareem Abdul-Jabbar': 33,
+  'Magic Johnson': 32,
+  'Larry Bird': 33,
+  'Kobe Bryant': 24,
+  "Shaquille O'Neal": 34,
+  'Tim Duncan': 21,
+  'Stephen Curry': 30,
+  'Kevin Durant': 35,
+  'Giannis Antetokounmpo': 34,
+  'Nikola Jokić': 15,
+  'Hakeem Olajuwon': 34,
+  'Wilt Chamberlain': 13,
+  'Bill Russell': 6,
+  'Dirk Nowitzki': 41,
+  'Luka Dončić': 77,
+  'Victor Wembanyama': 1,
+  'Kevin Garnett': 5,
+  'Mehmet Okur': 13,
   'LeBron James': 23,
   'Hidayet Türkoğlu': 15,
   'Alperen Şengün': 28,

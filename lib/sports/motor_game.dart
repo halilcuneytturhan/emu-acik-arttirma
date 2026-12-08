@@ -253,6 +253,18 @@ class VehicleLook {
   static const _known = {
     'lewis hamilton': VehicleLook(body: Color(0xFFC9CED6), accent: Color(0xFF00A19C), helmet: Color(0xFFF2D21B), helmetStripe: Color(0xFF7A3CC8), number: 44, numberColor: Color(0xFF111114)),
     'ayrton senna': VehicleLook(body: Color(0xFFF4F4F4), accent: Color(0xFFD7262E), helmet: Color(0xFFF2D21B), helmetStripe: Color(0xFF1C8A3A), number: 12, numberColor: Color(0xFFD7262E)),
+    'michael schumacher': VehicleLook(body: Color(0xFFD7262E), accent: Color(0xFFF4F4F4), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFFF4F4F4), number: 1),
+    'max verstappen': VehicleLook(body: Color(0xFF1B2A6B), accent: Color(0xFFD7262E), helmet: Color(0xFFF2D21B), helmetStripe: Color(0xFFFF7A1A), number: 1),
+    'sebastian vettel': VehicleLook(body: Color(0xFF1B2A6B), accent: Color(0xFFF2D21B), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFFD7262E), number: 5),
+    'charles leclerc': VehicleLook(body: Color(0xFFD7262E), accent: Color(0xFFF2D21B), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFFD7262E), number: 16),
+    'lando norris': VehicleLook(body: Color(0xFFFF8A1E), accent: Color(0xFF1A1A20), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF3CF07A), number: 4, numberColor: Color(0xFF1A1A20)),
+    'fernando alonso': VehicleLook(body: Color(0xFF1F4FD1), accent: Color(0xFFF2D21B), helmet: Color(0xFF1F4FD1), helmetStripe: Color(0xFFD7262E), number: 14),
+    'mika häkkinen': VehicleLook(body: Color(0xFFC9CED6), accent: Color(0xFF1A1A20), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFF1F4FD1), number: 1, numberColor: Color(0xFF1A1A20)),
+    'sébastien loeb': VehicleLook(body: Color(0xFF1F4FD1), accent: Color(0xFFD7262E), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFF1F4FD1), number: 1),
+    'marc márquez': VehicleLook(body: Color(0xFFFF7A1A), accent: Color(0xFFD7262E), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFF1A1A20), number: 93, moto: true),
+    'giacomo agostini': VehicleLook(body: Color(0xFFD7262E), accent: Color(0xFFC9CED6), helmet: Color(0xFFF4F4F4), helmetStripe: Color(0xFFD7262E), number: 1, moto: true),
+    'kenan sofuoğlu': VehicleLook(body: Color(0xFF2FA84F), accent: Color(0xFF1A1A20), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFFF4F4F4), number: 54, moto: true),
+    'toprak razgatlıoğlu': VehicleLook(body: Color(0xFF1F4FD1), accent: Color(0xFFF4F4F4), helmet: Color(0xFFD7262E), helmetStripe: Color(0xFFF4F4F4), number: 54, moto: true),
     'valentino rossi': VehicleLook(body: Color(0xFFE8E21C), accent: Color(0xFF1F4FD1), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF1F9D55), number: 46, numberColor: Color(0xFF1F4FD1), moto: true),
   };
 
