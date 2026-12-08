@@ -135,16 +135,27 @@ class _Fighter {
     atk = s(0);
     spd = s(1);
     def = s(2);
-    maxHp = 70 + def * 6;
+    // Genel güç: kategorinin ölçüt ağırlıklarıyla (kim kazanır sorusunun cevabı).
+    var sum = 0.0, wsum = 0.0;
+    for (final k in c.criteria) {
+      if (k.computed) continue;
+      sum += (item.scores[k.key] ?? 5) * k.weight;
+      wsum += k.weight;
+    }
+    power = wsum == 0 ? 5 : sum / wsum;
+    maxHp = 60 + def * 5 + power * 4;
     hp = maxHp;
   }
   final Item item;
-  late final double atk, spd, def, maxHp;
+  late final double atk, spd, def, maxHp, power;
+
+  /// Tek vuruş hasarı (çarpansız).
+  double get damage => 4 + atk * 1.3 + power * 0.8;
   late double hp;
   double atkCd = 0, special = 0; // special 0..1
   double shake = 0, flash = 0;
   bool get ko => hp <= 0;
-  double get atkCooldown => 0.95 - spd * 0.045;
+  double get atkCooldown => 1.0 - spd * 0.04;
 }
 
 class _Float {
@@ -156,6 +167,11 @@ class _Float {
   double t = 0;
 }
 
+enum ArenaPhase { intro, pick, reveal, fight, roundEnd, over }
+
+/// 5 roundluk düello: her round iki taraf da kartlarından birini gizlice seçer,
+/// seçimler aynı anda açılır ve iki kart bire bir dövüşür. Her kart bir kez
+/// kullanılır. En çok round kazanan maçı alır.
 class ArenaSim {
   ArenaSim(Category c, MatchTeam me, MatchTeam rival, {int? seed})
     : rng = Random(seed),
@@ -168,43 +184,95 @@ class ArenaSim {
           for (final it in rival.items)
             if (it != null) _Fighter(it, c),
         ],
-      ];
+      ] {
+    rounds = min(5, min(teams[0].length, teams[1].length));
+  }
 
   final Random rng;
   final List<List<_Fighter>> teams;
+  late final int rounds;
   final active = [0, 0];
-  final kos = [0, 0];
+  final wins = [0, 0];
+  final used = [<int>{}, <int>{}];
+
+  /// Kart sırası → o kartın oynadığı roundu kim kazandı (0 ben, 1 rakip).
+  final result = [<int, int>{}, <int, int>{}];
+  final history = <int>[];
   final floats = <_Float>[];
   final events = <String>[];
-  static const length = 90.0;
-  double clock = 0, intro = 1.6, needle = 0, swapCd = 0, koPause = 0;
+  static const roundLength = 30.0;
+  ArenaPhase phase = ArenaPhase.intro;
+  double phaseT = 1.6, roundClock = 0, needle = 0;
+  int round = 0; // 0'dan başlar
+  int? roundWinner;
   double _botAtk = 1.2, _botBlock = 0;
-  bool over = false;
-  _Fighter? koFighter;
-  int koSide = 0;
+  bool _blocking = false;
   String? banner;
   double bannerT = 0;
 
+  bool get over => phase == ArenaPhase.over;
+  bool get fighting => phase == ArenaPhase.fight;
   _Fighter cur(int side) => teams[side][active[side]];
   bool get botBlocking => _botBlock > 0;
-  double get timeLeft => max(0, length - clock);
-
-  /// İbre konumu 0..1; 0.5 merkez (altın bölge).
+  double get timeLeft => max(0, roundLength - roundClock);
   double get needlePos => (sin(needle) + 1) / 2;
+  (int, int) get score => (wins[0], wins[1]);
 
-  bool alive(int side) => teams[side].any((f) => !f.ko);
+  /// Oyuncu bu roundun kartını seçer; rakip de gizlice seçer, ikisi açılır.
+  bool choose(int i) {
+    if (phase != ArenaPhase.pick || i < 0 || i >= teams[0].length || used[0].contains(i)) return false;
+    active[0] = i;
+    // Bot: güçlü kartlarını biraz daha sık öne sürer ama ne zaman çıkacağı belli olmaz.
+    final left = [
+      for (var k = 0; k < teams[1].length; k++)
+        if (!used[1].contains(k)) k,
+    ];
+    final wsum = left.fold(0.0, (a, k) => a + teams[1][k].power);
+    var r = rng.nextDouble() * wsum;
+    var pick = left.last;
+    for (final k in left) {
+      r -= teams[1][k].power;
+      if (r <= 0) {
+        pick = k;
+        break;
+      }
+    }
+    active[1] = pick;
+    used[0].add(i);
+    used[1].add(pick);
+    for (final f in [cur(0), cur(1)]) {
+      f.hp = f.maxHp;
+      f.atkCd = 0.4;
+      f.special = 0;
+    }
+    phase = ArenaPhase.reveal;
+    phaseT = 1.5;
+    events.add('reveal');
+    return true;
+  }
 
   void _say(String s) {
     banner = s;
     bannerT = 1.3;
   }
 
+  void _endRound(int winner) {
+    roundWinner = winner;
+    wins[winner]++;
+    result[0][active[0]] = winner;
+    result[1][active[1]] = winner;
+    history.add(winner);
+    phase = ArenaPhase.roundEnd;
+    phaseT = 1.8;
+    events.add(winner == 0 ? 'ko_them' : 'ko_me');
+  }
+
   void _hit(int from, double dmg, {required String label, required bool crit}) {
     final to = 1 - from;
     final f = cur(to);
     final blocking = to == 0 ? _blocking : botBlocking;
-    if (blocking) dmg *= (0.4 - f.def * 0.02).clamp(0.15, 0.4);
-    dmg = dmg.roundToDouble();
+    if (blocking) dmg *= (0.45 - f.def * 0.02).clamp(0.2, 0.45);
+    dmg = max(1, dmg.roundToDouble());
     f.hp -= dmg;
     f.shake = 0.3;
     f.flash = 0.15;
@@ -223,35 +291,8 @@ class ArenaSim {
     f.special = min(1, f.special + 0.08);
     if (f.ko) {
       f.hp = 0;
-      kos[from]++;
-      koFighter = f;
-      koSide = to;
-      events.add(from == 0 ? 'ko_them' : 'ko_me');
-      koPause = 0.9;
-      if (!alive(to)) {
-        _finish();
-      } else {
-        active[to] = teams[to].indexWhere((x) => !x.ko);
-      }
+      _endRound(from);
     }
-  }
-
-  bool _blocking = false;
-
-  void _finish() {
-    if (over) return;
-    over = true;
-    events.add('end');
-  }
-
-  /// Oyuncu [i] numaralı yedek kartını oyuna sokar.
-  bool swapTo(int i) {
-    if (over || intro > 0 || swapCd > 0 || i == active[0]) return false;
-    if (i < 0 || i >= teams[0].length || teams[0][i].ko) return false;
-    active[0] = i;
-    swapCd = 2.0;
-    events.add('swap');
-    return true;
   }
 
   void step(double dt, {bool attack = false, bool special = false, bool block = false}) {
@@ -267,82 +308,95 @@ class ArenaSim {
     }
     floats.removeWhere((f) => f.t > 1.1);
     bannerT = max(0, bannerT - dt);
-    if (intro > 0) {
-      intro -= dt;
-      if (intro <= 0) events.add('start');
-      return;
+    switch (phase) {
+      case ArenaPhase.intro:
+        phaseT -= dt;
+        if (phaseT <= 0) phase = ArenaPhase.pick;
+        return;
+      case ArenaPhase.pick:
+        return;
+      case ArenaPhase.reveal:
+        phaseT -= dt;
+        if (phaseT <= 0) {
+          phase = ArenaPhase.fight;
+          roundClock = 0;
+          events.add('start');
+        }
+        return;
+      case ArenaPhase.roundEnd:
+        phaseT -= dt;
+        if (phaseT <= 0) {
+          round++;
+          roundWinner = null;
+          if (round >= rounds) {
+            phase = ArenaPhase.over;
+            events.add('end');
+          } else {
+            phase = ArenaPhase.pick;
+          }
+        }
+        return;
+      case ArenaPhase.over:
+        return;
+      case ArenaPhase.fight:
+        break;
     }
-    if (koPause > 0) {
-      koPause -= dt;
-      return;
-    }
-    clock += dt;
-    if (clock >= length) {
-      _finish();
-      return;
-    }
-    swapCd = max(0, swapCd - dt);
-    _blocking = block;
+    roundClock += dt;
     final me = cur(0), foe = cur(1);
-    // İbre: hızlı kartlarda biraz daha yavaş (isabet kolaylaşır).
+    if (roundClock >= roundLength) {
+      // Süre bitti: kalan canı (oran olarak) fazla olan kazanır.
+      _endRound(me.hp / me.maxHp >= foe.hp / foe.maxHp ? 0 : 1);
+      return;
+    }
+    _blocking = block;
     needle += dt * (5.2 - me.spd * 0.18);
     me.atkCd = max(0, me.atkCd - dt);
     foe.atkCd = max(0, foe.atkCd - dt);
-    if (!block) me.special = min(1, me.special + dt * 0.025);
-    foe.special = min(1, foe.special + dt * 0.025);
+    if (!block) me.special = min(1, me.special + dt * 0.03);
+    foe.special = min(1, foe.special + dt * 0.03);
 
+    // Oyuncu: zamanlama hasarı biraz değiştirir ama asıl farkı kartın gücü yapar.
     if (attack && me.atkCd <= 0 && !block) {
       final d = (needlePos - 0.5).abs();
       final (mult, label, crit) = d < 0.1
-          ? (1.7, 'KRİTİK!', true)
+          ? (1.3, 'KRİTİK!', true)
           : d < 0.28
           ? (1.0, '', false)
-          : (0.5, 'Sıyırdı', false);
+          : (0.75, 'Sıyırdı', false);
       me.atkCd = me.atkCooldown;
-      _hit(0, (5 + me.atk * 1.5) * mult * (0.9 + rng.nextDouble() * 0.2), label: label, crit: crit);
+      _hit(0, me.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
+      if (!fighting) return;
     }
-    if (over) return;
     if (special && me.special >= 1 && !block) {
       me.special = 0;
       _say('ÖZEL!');
       events.add('special');
-      _hit(0, (12 + me.atk * 2.6), label: '', crit: true);
+      _hit(0, me.damage * 2.0, label: '', crit: true);
+      if (!fighting) return;
     }
-    if (over) return;
 
-    // Bot: hızına göre vurur, bazen savunur, özel dolunca kullanır.
+    // Bot: kendi hızında vurur (iyi bir oyuncu gibi), bazen savunur.
     _botBlock = max(0, _botBlock - dt);
     _botAtk -= dt;
-    if (_botBlock <= 0 && me.atkCd < 0.15 && rng.nextDouble() < dt * (0.25 + foe.def * 0.03)) {
-      _botBlock = 0.5 + rng.nextDouble() * 0.4;
+    if (_botBlock <= 0 && me.atkCd < 0.15 && rng.nextDouble() < dt * (0.2 + foe.def * 0.02)) {
+      _botBlock = 0.4 + rng.nextDouble() * 0.3;
     }
     if (_botAtk <= 0 && _botBlock <= 0) {
-      _botAtk = foe.atkCooldown * (1.05 + rng.nextDouble() * 0.7);
+      _botAtk = foe.atkCooldown * (1.0 + rng.nextDouble() * 0.25);
       final r = rng.nextDouble();
-      final skill = 0.08 + foe.spd * 0.02;
-      final (mult, label, crit) = r < skill
-          ? (1.7, 'KRİTİK!', true)
-          : r < 0.75
+      final (mult, label, crit) = r < 0.3
+          ? (1.3, 'KRİTİK!', true)
+          : r < 0.85
           ? (1.0, '', false)
-          : (0.5, 'Sıyırdı', false);
-      _hit(1, (5 + foe.atk * 1.5) * mult * (0.9 + rng.nextDouble() * 0.2), label: label, crit: crit);
+          : (0.75, 'Sıyırdı', false);
+      _hit(1, foe.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
+      if (!fighting) return;
     }
-    if (over) return;
     if (foe.special >= 1 && rng.nextDouble() < dt * 0.8) {
       foe.special = 0;
       events.add('special');
-      _hit(1, (12 + foe.atk * 2.6), label: 'ÖZEL!', crit: true);
+      _hit(1, foe.damage * 2.0, label: 'ÖZEL!', crit: true);
     }
-  }
-
-  /// Sonuç: nakavt sayıları; eşitse kalan can yüzdesi yüksek olana +1 değil,
-  /// skor olduğu gibi döner (turnuvada eşitlik uzatmayla bozulur).
-  (int, int) get score => (kos[0], kos[1]);
-
-  double hpShare(int side) {
-    final t = teams[side];
-    if (t.isEmpty) return 0;
-    return t.fold(0.0, (a, f) => a + max(0, f.hp) / f.maxHp) / t.length;
   }
 }
 
@@ -455,7 +509,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                 ],
               ),
             ),
-            if (sim.intro > 0) _intro(),
+            if (sim.phase == ArenaPhase.intro) _intro(),
             if (sim.over) _endView(),
           ],
         ),
@@ -468,12 +522,14 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     Widget side(int s) {
       final team = s == 0 ? widget.me : widget.rival;
       final pips = [
-        for (final f in sim.teams[s])
+        for (var r = 0; r < sim.rounds; r++)
           Container(
-            width: 9,
-            height: 9,
+            width: 10,
+            height: 10,
             margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            color: f.ko ? const Color(0xFF3A3944) : team.color,
+            color: r < sim.history.length
+                ? (sim.history[r] == s ? team.color : const Color(0xFF2A2C33))
+                : const Color(0xFF15141A),
           ),
       ];
       return Expanded(
@@ -526,11 +582,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                       child: Column(
                         children: [
                           Text(
-                            '${sim.kos[0]} - ${sim.kos[1]}',
+                            '${sim.wins[0]} - ${sim.wins[1]}',
                             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8)),
                           ),
                           Text(
-                            '${t ~/ 60}:${(t % 60).toString().padLeft(2, '0')}',
+                            sim.fighting
+                                ? 'R${sim.round + 1}/${sim.rounds} · ${t}s'
+                                : 'ROUND ${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
                             style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white70),
                           ),
                         ],
@@ -555,15 +613,17 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       final fh = fw * 0.72;
       final groundY = h * 0.86;
       final frame = (_time * 4).floor();
+      final showFighters =
+          sim.phase == ArenaPhase.reveal || sim.phase == ArenaPhase.fight || sim.phase == ArenaPhase.roundEnd;
       Widget fighter(int side) {
-        final koing = sim.koPause > 0 && sim.koSide == side && sim.koFighter != null;
-        final f = koing ? sim.koFighter! : sim.cur(side);
+        final koing = sim.phase == ArenaPhase.roundEnd && sim.roundWinner != side;
+        final f = sim.cur(side);
         final shake = f.shake > 0 ? sin(f.shake * 70) * 5 : 0.0;
         final lunge = _lunge(f) * w * 0.2;
         final knock = f.shake * 40;
         final bob = (frame.isOdd ? -1.5 : 0.0);
         final dx = side == 0 ? lunge - knock : -lunge + knock;
-        final koK = koing ? (1 - sim.koPause / 0.9).clamp(0.0, 1.0) : 0.0;
+        final koK = koing ? ((1.8 - sim.phaseT) / 0.5).clamp(0.0, 1.0) : 0.0;
         return Positioned(
           left: side == 0 ? w * 0.12 + dx + shake : null,
           right: side == 1 ? w * 0.12 - dx - shake : null,
@@ -594,20 +654,35 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         clipBehavior: Clip.none,
         children: [
           // Üstte dövüş oyunu tarzı can barları
-          Positioned(
-            left: 14,
-            top: 8,
-            width: w * 0.43,
-            child: _HpBar(f: sim.cur(0), color: widget.me.color, width: w * 0.43),
-          ),
-          Positioned(
-            right: 14,
-            top: 8,
-            width: w * 0.43,
-            child: _HpBar(f: sim.cur(1), color: widget.rival.color, width: w * 0.43, right: true),
-          ),
-          fighter(0),
-          fighter(1),
+          if (sim.phase == ArenaPhase.pick || sim.phase == ArenaPhase.intro) Positioned.fill(child: _pickPrompt()),
+          if (showFighters)
+            Positioned(
+              left: 14,
+              top: 8,
+              width: w * 0.43,
+              child: _HpBar(f: sim.cur(0), color: widget.me.color, width: w * 0.43),
+            ),
+          if (showFighters)
+            Positioned(
+              right: 14,
+              top: 8,
+              width: w * 0.43,
+              child: _HpBar(f: sim.cur(1), color: widget.rival.color, width: w * 0.43, right: true),
+            ),
+          if (showFighters) fighter(0),
+          if (showFighters) fighter(1),
+          if (sim.phase == ArenaPhase.reveal)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: groundY - fh - 70,
+              child: Center(
+                child: Transform.scale(
+                  scale: Curves.elasticOut.transform(((1.5 - sim.phaseT) / 0.6).clamp(0.0, 1.0)),
+                  child: const PixelVs(size: 76),
+                ),
+              ),
+            ),
           for (final fl in sim.floats)
             Positioned(
               left: fl.mine ? w * 0.12 : null,
@@ -640,10 +715,10 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                 ),
               ),
             ),
-          if (sim.koPause > 0)
+          if (sim.phase == ArenaPhase.roundEnd)
             Center(
               child: Text(
-                theme.ko,
+                sim.roundWinner == 0 ? 'ROUND SENİN!' : 'ROUND RAKİBİN',
                 style: const TextStyle(
                   fontSize: 44,
                   fontWeight: FontWeight.w900,
@@ -676,54 +751,149 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   }
 
   // -------- yedekler: dokunarak oyuna sok
-  Widget _bench() {
-    final team = sim.teams[0];
-    return SizedBox(
-      height: 58,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < team.length; i++)
-            GestureDetector(
-              onTap: () {
-                if (sim.swapTo(i)) HapticFeedback.selectionClick();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Opacity(
-                  opacity: team[i].ko ? 0.3 : (i == sim.active[0] ? 1 : (sim.swapCd > 0 ? 0.55 : 0.9)),
-                  child: Stack(
-                    children: [
-                      PixelPortrait(
-                        item: team[i].item,
-                        size: 52,
-                        edge: i == sim.active[0] ? const Color(0xFFE6B53A) : const Color(0xFF3A3944),
-                        u: 2.5,
-                      ),
-                      if (team[i].ko)
-                        const Positioned.fill(
-                          child: Center(child: Icon(Icons.close_rounded, color: Colors.redAccent)),
-                        ),
-                      Positioned(
-                        left: 4,
-                        right: 4,
-                        bottom: 4,
-                        child: Container(
-                          height: 4,
-                          alignment: Alignment.centerLeft,
-                          color: Colors.black54,
-                          child: FractionallySizedBox(
-                            widthFactor: (team[i].hp / team[i].maxHp).clamp(0.0, 1.0),
-                            child: Container(color: const Color(0xFF13A86B)),
-                          ),
-                        ),
-                      ),
-                    ],
+  Widget _pickPrompt() {
+    final picking = sim.phase == ArenaPhase.pick;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          'ROUND ${sim.round + 1}/${sim.rounds}',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Bu round kimi gönderiyorsun?',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            shadows: [Shadow(color: Colors.black, offset: Offset(2, 2))],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Rakip de gizlice seçiyor. Seçimler aynı anda açılır.',
+          style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.8)),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomPaint(
+              painter: PixelFramePainter(edge: widget.rival.color, fill: const Color(0xFF15141A), u: 3),
+              child: SizedBox(
+                width: 74,
+                height: 74,
+                child: Center(
+                  child: Opacity(
+                    opacity: picking ? 0.6 + 0.4 * sin(_time * 5).abs() : 1,
+                    child: const Sprite('question', size: 40, cells: 12, shadow: false),
                   ),
                 ),
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${widget.rival.name} · kalan ${sim.rounds - sim.used[1].length} kart',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white70),
+        ),
+      ],
+    );
+  }
+
+  /// Senin 5 kartın: round başında birine dokunup gönderirsin. Kullanılan
+  /// kartın üstünde o roundun sonucu (kazandı/kaybetti) görünür.
+  Widget _bench() {
+    final team = sim.teams[0];
+    final picking = sim.phase == ArenaPhase.pick;
+    return SizedBox(
+      height: 84,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < 5; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: i >= team.length ? _emptySlot() : _benchCard(i, team[i], picking),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+
+  Widget _emptySlot() => CustomPaint(
+    painter: PixelFramePainter(edge: const Color(0xFF2A2C33), fill: const Color(0x8815141A), u: 2.5),
+    child: const SizedBox.expand(),
+  );
+
+  Widget _benchCard(int i, _Fighter f, bool picking) {
+    final used = sim.used[0].contains(i);
+    final res = sim.result[0][i];
+    final isActive = !picking && used && sim.active[0] == i && sim.phase != ArenaPhase.over;
+    final canPick = picking && !used;
+    final edge = isActive
+        ? const Color(0xFFE6B53A)
+        : canPick
+        ? Color.lerp(widget.me.color, Colors.white, 0.25 + 0.25 * sin(_time * 5).abs())!
+        : const Color(0xFF3A3944);
+    return GestureDetector(
+      onTap: () {
+        if (sim.choose(i)) HapticFeedback.mediumImpact();
+      },
+      child: Opacity(
+        opacity: used && !isActive ? 0.45 : 1,
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CustomPaint(
+                    painter: PixelFramePainter(edge: edge, fill: const Color(0xFF15141A), u: 2.5, glow: canPick),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: CustomPaint(
+                        painter: PixelFighterPainter.forItem(
+                          f.item,
+                          widget.category,
+                          fallback: widget.me.color,
+                          facingLeft: false,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (res != null)
+                    Positioned(
+                      right: 3,
+                      top: 3,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                        color: res == 0 ? const Color(0xFF13A86B) : const Color(0xFFD7262E),
+                        child: Text(
+                          res == 0 ? 'G' : 'M',
+                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              f.item.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800),
+            ),
+            Text(
+              'GÜÇ ${f.power.toStringAsFixed(1)}',
+              style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: Color(0xFFE6B53A)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -774,7 +944,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   }
 
   Widget _intro() {
-    final n = sim.intro.ceil();
+    final n = sim.phaseT.ceil();
     return Positioned.fill(
       child: Container(
         color: Colors.black54,
@@ -810,8 +980,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
 
   Widget _endView() {
     final (a, b) = sim.score;
-    final win = a > b || (a == b && sim.hpShare(0) > sim.hpShare(1));
-    final draw = a == b && (sim.hpShare(0) - sim.hpShare(1)).abs() < 0.001;
+    final win = a > b;
+    final draw = a == b;
     return Positioned.fill(
       child: Container(
         color: Colors.black.withValues(alpha: 0.72),
@@ -829,7 +999,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             ),
             const SizedBox(height: 6),
-            Text('$a - $b nakavt', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('$a - $b round', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 22),
             if (widget.tournament != null)
               _endButton('Devam', () => Navigator.pop(context, (a, b)))
@@ -1236,12 +1406,21 @@ class _ArenaPainter extends CustomPainter {
   bool shouldRepaint(_ArenaPainter o) => true;
 }
 
-/// Testler için: oyuncu hiç oynamazsa bot kazanır; sürekli kritik vuran oyuncu kazanır.
+/// Testler için: tüm roundları oynatır. [play] true ise oyuncu ibre altın
+/// bölgedeyken vurur; false ise hiç vurmaz.
 @visibleForTesting
 (int, int) debugArenaRun(Category c, MatchTeam a, MatchTeam b, {required bool play, int seed = 1}) {
   final s = ArenaSim(c, a, b, seed: seed);
   var t = 0.0;
-  while (!s.over && t < 200) {
+  while (!s.over && t < 400) {
+    if (s.phase == ArenaPhase.pick) {
+      s.choose(
+        [
+          for (var i = 0; i < s.teams[0].length; i++)
+            if (!s.used[0].contains(i)) i,
+        ].first,
+      );
+    }
     final hit = play && (s.needlePos - 0.5).abs() < 0.08;
     s.step(1 / 60, attack: hit, special: play);
     t += 1 / 60;

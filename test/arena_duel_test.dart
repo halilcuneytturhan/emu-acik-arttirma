@@ -34,14 +34,6 @@ Category _cat(String arena) => Category(
 Item _it(String n, int v) =>
     Item(id: n, categoryId: 'x', name: n, description: '', hint: '', scores: {'power': v, 'speed': v, 'endurance': v});
 
-MatchTeam _team(String n, int v, Color c) => MatchTeam(
-  name: n,
-  color: c,
-  formation: Formation.all.first,
-  arena: true,
-  items: [for (var i = 0; i < 3; i++) _it('$n $i', v)],
-);
-
 MatchTeam _real(List<String> imgs, String n, Color c) => MatchTeam(
   name: n,
   color: c,
@@ -64,13 +56,30 @@ MatchTeam _real(List<String> imgs, String n, Color c) => MatchTeam(
 );
 
 void main() {
-  test('Oynamayan oyuncu kaybeder, iyi zamanlayan kazanır', () {
+  test('5 round oynanır; oynamayan kaybeder, güçlü kadro çoğunlukla kazanır', () {
     final c = _cat('wild');
-    final a = _team('A', 6, Colors.amber), b = _team('B', 6, Colors.red);
-    final (x1, y1) = debugArenaRun(c, a, b, play: false);
+    MatchTeam five(String n, int v) => MatchTeam(
+      name: n,
+      color: Colors.amber,
+      formation: Formation.all.first,
+      arena: true,
+      items: [for (var i = 0; i < 5; i++) _it('$n $i', v)],
+    );
+    final (x1, y1) = debugArenaRun(c, five('A', 6), five('B', 6), play: false);
+    expect(x1 + y1, 5);
     expect(y1, greaterThan(x1));
-    final (x2, y2) = debugArenaRun(c, a, b, play: true);
-    expect(x2, greaterThan(y2));
+    var strongWins = 0;
+    for (var s = 0; s < 20; s++) {
+      final (x, y) = debugArenaRun(c, five('G', 9), five('Z', 4), play: true, seed: s);
+      if (x > y) strongWins++;
+    }
+    expect(strongWins, greaterThanOrEqualTo(18));
+    var weakWins = 0;
+    for (var s = 0; s < 20; s++) {
+      final (x, y) = debugArenaRun(c, five('Z', 4), five('G', 9), play: true, seed: s);
+      if (x > y) weakWins++;
+    }
+    expect(weakWins, lessThanOrEqualTo(3));
   });
 
   testWidgets('Arena ekranı açılır ve tuşlar çalışır', (t) async {
@@ -78,7 +87,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await t.runAsync(AppSettings.init);
     final shot = Platform.environment['ARENA_SHOT'];
-    if (shot != null) {
+    if (shot != null || Platform.environment['PICK_SHOT'] != null) {
       await t.runAsync(() async {
         final inter = FontLoader('Inter');
         for (final w in [700, 800, 900]) {
@@ -96,13 +105,29 @@ void main() {
           key: key,
           child: ArenaDuelScreen(
             category: _cat(Platform.environment['ARENA'] ?? 'wild'),
-            me: _real(['afrika_fili', 'aslan', 'kutup_ayisi'], 'Sen', Colors.amber),
-            rival: _real(['goril', 'kaplan', 'gergedan'], 'Mert', Colors.blue),
+            me: _real(['afrika_fili', 'aslan', 'kutup_ayisi', 'kartal', 'anakonda'], 'Sen', Colors.amber),
+            rival: _real(['goril', 'kaplan', 'gergedan', 'kurt', 'bizon'], 'Mert', Colors.blue),
           ),
         ),
       ),
     );
     for (var i = 0; i < 150; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.text('Bu round kimi gönderiyorsun?'), findsOneWidget);
+    if (Platform.environment['PICK_SHOT'] != null) {
+      for (final e in find.byType(Image).evaluate()) {
+        await t.runAsync(() => precacheImage((e.widget as Image).image, e));
+      }
+      await t.pump(const Duration(milliseconds: 16));
+      await t.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 2);
+        final b = await img.toByteData(format: ui.ImageByteFormat.png);
+        File(Platform.environment['PICK_SHOT']!).writeAsBytesSync(b!.buffer.asUint8List());
+      });
+    }
+    await t.tap(find.text('aslan'));
+    for (var i = 0; i < 110; i++) {
       await t.pump(const Duration(milliseconds: 16));
     }
     await t.tap(find.text('SALDIR'));
