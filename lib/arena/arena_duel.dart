@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../app/fonts.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
+import '../game/lineup.dart';
 import '../match/football_match.dart' show MatchTeam;
 import '../match/match_audio.dart';
 import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
@@ -126,7 +127,7 @@ ArenaTheme arenaThemeFor(Category c) => switch (c.arena) {
 // ---------------------------------------------------------------- simülasyon
 
 class _Fighter {
-  _Fighter(this.item, Category c) {
+  _Fighter(this.item, Category c, {this.bond = 0.6}) {
     final keys = [
       for (final k in c.criteria)
         if (!k.computed) k.key,
@@ -143,14 +144,21 @@ class _Fighter {
       wsum += k.weight;
     }
     power = wsum == 0 ? 5 : sum / wsum;
-    maxHp = 60 + def * 5 + power * 4;
+    maxHp = (60 + def * 5 + power * 4) * synergy;
     hp = maxHp;
   }
   final Item item;
   late final double atk, spd, def, maxHp, power;
 
+  /// Takım arkadaşlarıyla uyum (0..1): futboldaki kimya gibi. Dizilişte yan
+  /// yana duran kartların bağlarından gelir (farklı türler, farklı güçlü yanlar
+  /// birbirini tamamlar). Can ve hasarı %-12 … %+12 etkiler.
+  final double bond;
+  double get synergy => 0.88 + 0.24 * bond.clamp(0.0, 1.0);
+  int get synergyPct => ((synergy - 1) * 100).round();
+
   /// Tek vuruş hasarı (çarpansız).
-  double get damage => 4 + atk * 1.3 + power * 0.8;
+  double get damage => (4 + atk * 1.3 + power * 0.8) * synergy;
   late double hp;
   double atkCd = 0, special = 0; // special 0..1
   double shake = 0, flash = 0;
@@ -175,22 +183,42 @@ enum ArenaPhase { intro, pick, reveal, fight, roundEnd, over }
 class ArenaSim {
   ArenaSim(Category c, MatchTeam me, MatchTeam rival, {int? seed})
     : rng = Random(seed),
-      teams = [
-        [
-          for (final it in me.items)
-            if (it != null) _Fighter(it, c),
-        ],
-        [
-          for (final it in rival.items)
-            if (it != null) _Fighter(it, c),
-        ],
-      ] {
+      teams = [_squad(c, me), _squad(c, rival)] {
     rounds = min(5, min(teams[0].length, teams[1].length));
   }
 
   final Random rng;
   final List<List<_Fighter>> teams;
   late final int rounds;
+
+  /// Kadrodaki kartlar, dizilişteki bağlarına göre uyum puanıyla.
+  static List<_Fighter> _squad(Category c, MatchTeam t) {
+    final items = t.items;
+    final pairs = fieldLayout(c, t.formation).pairs;
+    final sum = List.filled(items.length, 0.0), n = List.filled(items.length, 0);
+    for (final (a, b) in pairs) {
+      if (a >= items.length || b >= items.length || items[a] == null || items[b] == null) continue;
+      final fa = slotFit(c, items[a]!, a, t.formation), fb = slotFit(c, items[b]!, b, t.formation);
+      final place = 0.65 * min(fa, fb) + 0.35 * (fa + fb) / 2;
+      final s = (0.5 * place + 0.5 * packBond(c, items[a]!, items[b]!)).clamp(0.0, 1.0);
+      sum[a] += s;
+      sum[b] += s;
+      n[a]++;
+      n[b]++;
+    }
+    return [
+      for (var i = 0; i < items.length; i++)
+        if (items[i] != null) _Fighter(items[i]!, c, bond: n[i] == 0 ? 0.6 : sum[i] / n[i]),
+    ];
+  }
+
+  /// Takım uyumu 0..10 (skorbordda).
+  double chem(int side) {
+    final t = teams[side];
+    if (t.isEmpty) return 0;
+    return t.fold(0.0, (a, f) => a + f.bond) / t.length * 10;
+  }
+
   final active = [0, 0];
   final wins = [0, 0];
   final used = [<int>{}, <int>{}];
@@ -555,6 +583,11 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             ),
             const SizedBox(height: 4),
             Row(mainAxisSize: MainAxisSize.min, children: pips),
+            const SizedBox(height: 3),
+            Text(
+              '${synergyName(widget.category)} ${sim.chem(s).toStringAsFixed(1)}',
+              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: _bondColor(sim.chem(s) / 10)),
+            ),
           ],
         ),
       );
@@ -824,6 +857,9 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     );
   }
 
+  static Color _bondColor(double b) =>
+      b >= 0.7 ? const Color(0xFF13D17B) : (b >= 0.45 ? const Color(0xFFFFD34A) : const Color(0xFFFF5A5A));
+
   Widget _emptySlot() => CustomPaint(
     painter: PixelFramePainter(edge: const Color(0xFF2A2C33), fill: const Color(0x8815141A), u: 2.5),
     child: const SizedBox.expand(),
@@ -888,9 +924,20 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800),
             ),
-            Text(
-              'GÜÇ ${f.power.toStringAsFixed(1)}',
-              style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: Color(0xFFE6B53A)),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'GÜÇ ${f.power.toStringAsFixed(1)} ',
+                    style: const TextStyle(color: Color(0xFFE6B53A)),
+                  ),
+                  TextSpan(
+                    text: '${f.synergyPct >= 0 ? '+' : ''}${f.synergyPct}%',
+                    style: TextStyle(color: _bondColor(f.bond)),
+                  ),
+                ],
+              ),
+              style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900),
             ),
           ],
         ),
@@ -1132,6 +1179,15 @@ class _HpBar extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))],
                   ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${f.synergyPct >= 0 ? '+' : ''}${f.synergyPct}%',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                  color: _ArenaDuelScreenState._bondColor(f.bond),
                 ),
               ),
             ],

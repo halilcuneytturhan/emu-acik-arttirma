@@ -82,6 +82,32 @@ void main() {
     expect(weakWins, lessThanOrEqualTo(3));
   });
 
+  test('Uyum (kimya): farklı türlerden kadro, tek türden kadrodan güçlü', () {
+    final c = _cat('wild');
+    MatchTeam squad(List<String> roles) => MatchTeam(
+      name: 'T',
+      color: Colors.amber,
+      formation: Formation.all.first,
+      arena: true,
+      items: [
+        for (var i = 0; i < 5; i++)
+          Item(
+            id: 'x$i',
+            categoryId: 'x',
+            name: 'x$i',
+            description: '',
+            hint: '',
+            role: roles[i],
+            scores: {'power': 6 + i % 3, 'speed': 8 - i % 3, 'endurance': 6},
+          ),
+      ],
+    );
+    final mixed = squad(['Kara', 'Su', 'Hava', 'Deniz', 'Zehir']);
+    final same = squad(['Kara', 'Kara', 'Kara', 'Kara', 'Kara']);
+    final s = ArenaSim(c, mixed, same);
+    expect(s.chem(0), greaterThan(s.chem(1)));
+  });
+
   testWidgets('Arena ekranı açılır ve tuşlar çalışır', (t) async {
     Sfx.disabled = true;
     SharedPreferences.setMockInitialValues({});

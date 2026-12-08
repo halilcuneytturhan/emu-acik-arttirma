@@ -259,7 +259,7 @@ class _ResultScreenState extends State<ResultScreen> {
     MatchTeam team(int i) => MatchTeam(
       name: seats[i].name,
       color: seatColor(seats[i]),
-      items: arena ? s.picks(i).take(5).toList() : slotItems(s.picks(i), s.lineup(i)),
+      items: slotItems(s.picks(i), s.lineup(i)),
       formation: s.formation(i),
       arena: arena,
       kit: i == _view && !arena ? KitStore.instance.active : null,
