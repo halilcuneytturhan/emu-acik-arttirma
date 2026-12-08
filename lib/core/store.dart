@@ -47,11 +47,18 @@ class Store extends ChangeNotifier {
   String? message;
 
   /// Mağazadaki yerel fiyat (ör. "₺24,99"); yüklenmediyse null.
-  String? price(String id) => _products[id]?.price;
+  String? price(String id) => _products[id]?.price ?? _debugPrices[id]?.$1;
 
   /// Sayısal fiyat ve para birimi simgesi (indirim hesapları için).
-  double? rawPrice(String id) => _products[id]?.rawPrice;
+  double? rawPrice(String id) => _products[id]?.rawPrice ?? _debugPrices[id]?.$2;
   String currency(String id) => _products[id]?.currencySymbol ?? '₺';
+
+  /// Yalnız testler / mağaza ekran görüntüleri için örnek fiyat.
+  final Map<String, (String, double)> _debugPrices = {};
+  @visibleForTesting
+  void debugSetPrices(Map<String, (String, double)> prices) => _debugPrices
+    ..clear()
+    ..addAll(prices);
 
   Future<void> init() async {
     // Mağaza yalnızca telefonda var; test ve masaüstünde sessizce kapalı kalır.
