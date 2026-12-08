@@ -109,6 +109,14 @@ const rampGreen = [
   Color(0xFF9EEBC8),
   Color(0xFFEFFFF7),
 ];
+const rampLime = [
+  Color(0xFF2A3306),
+  Color(0xFF55660B),
+  Color(0xFF8DA614),
+  Color(0xFFC6E02E),
+  Color(0xFFE6F58A),
+  Color(0xFFFBFFE0),
+];
 const rampWhite = [
   Color(0xFF6E6B78),
   Color(0xFF9D9AA8),
@@ -1186,6 +1194,19 @@ List<_Layer> _layers(String kind) {
           pillow: .05,
         ),
       ];
+    case 'tennis':
+      return [
+        _sph(rampLime, .76),
+        _Layer(
+          (x, y) {
+            final r = math.sqrt(x * x + y * y);
+            final arcs = _uni((_circle(x, y, -1.05, 0, .66)).abs() - .06, (_circle(x, y, 1.05, 0, .66)).abs() - .06);
+            return r < .74 ? arcs : 9;
+          },
+          rampWhite,
+          pillow: .05,
+        ),
+      ];
     case 'tooth':
       return [
         _Layer(
@@ -1617,7 +1638,7 @@ const spriteKinds = [
   'robot', 'people', 'globe', 'eye', 'mystery', 'gallery', 'search', 'cloud', 'star', 'check', //
   'ball', 'trophy', 'clipboard', 'paw', 'fish', 'castle', 'city', 'bolt', 'ghost', 'tent', 'rocket', //
   'crown', 'car', 'house', 'gamepad', 'bowl', 'cupcake', 'pin', 'mic', //
-  'medal', 'goal', 'glove', 'shield', 'flag', 'basket', 'tooth', 'heart', 'bone', 'mask', 'skull', 'flame', //
+  'medal', 'goal', 'glove', 'shield', 'flag', 'basket', 'tennis', 'tooth', 'heart', 'bone', 'mask', 'skull', 'flame', //
   'clock', 'potion', 'sword', 'tv', 'film', 'pencil', 'palm', 'phone', 'pizza', 'egg', 'balloon', 'sun', //
   'briefcase', 'bulb',
 ];
