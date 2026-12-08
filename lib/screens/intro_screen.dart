@@ -93,8 +93,15 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
     final w = (size.shortestSide * 0.52).clamp(150.0, 260.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-      child: ColoredBox(
-        color: IntroScreen.background,
+      // Zemin ana sayfayla aynı: seçili paletin üst → alt geçişi.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [appPalette.value.homeTop, appPalette.value.homeBottom],
+          ),
+        ),
         child: Center(
           child: AnimatedBuilder(
             animation: _c,
