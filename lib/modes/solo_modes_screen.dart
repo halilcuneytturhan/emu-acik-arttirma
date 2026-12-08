@@ -35,8 +35,11 @@ class VersusSetupScreen extends StatefulWidget {
 }
 
 class _VersusSetupScreenState extends State<VersusSetupScreen> {
-  late String? _group = widget.initialGroup; // null = tüm kategoriler
-  int _size = 32;
+  late String _group = widget.initialGroup ?? c.groupInfo.first.name;
+  late String _catId = c.inGroup(_group).first.id;
+  int _size = 16;
+
+  Category get _cat => c.categories.firstWhere((k) => k.id == _catId, orElse: () => c.inGroup(_group).first);
 
   Catalog get c => widget.catalog;
 
@@ -61,7 +64,7 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pool = versusPool(c, _group);
+    final pool = versusCategoryPool(_cat);
     if (_size > pool.length) {
       final fit = kVersusSizes.where((s) => s <= pool.length);
       _size = fit.isEmpty ? kVersusSizes.first : fit.last;
@@ -74,19 +77,17 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
         child: Column(
           children: [
             SizedBox(height: pad.top + 4),
-            const ModeHeader(title: 'O mu bu mu', subtitle: 'İkisinden birini seç, şampiyon kalana kadar'),
+            const ModeHeader(title: 'O mu bu mu', subtitle: 'Bir kategori seç, kartlar kendi aralarında yarışsın'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
                   _card(
                     icon: Icons.grid_view_rounded,
-                    title: 'HAVUZ',
+                    title: 'KATEGORİ',
                     trailing: '${pool.length} seçenek',
                     child: Column(
                       children: [
-                        _allTile(),
-                        const SizedBox(height: 10),
                         for (var row = 0; row < (c.groupInfo.length / 4).ceil(); row++) ...[
                           if (row > 0) const SizedBox(height: 8),
                           Row(
@@ -105,6 +106,15 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
                             ],
                           ),
                         ],
+                        const SizedBox(height: 14),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [for (final k in c.inGroup(_group)) _catChip(k)],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -137,7 +147,7 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
                       ? () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) =>
-                                VersusScreen(catalog: c, pool: pool, size: _size, title: _group ?? 'Tüm kategoriler'),
+                                VersusScreen(catalog: c, pool: pool, size: _size, title: _cat.title),
                           ),
                         )
                       : null,
@@ -198,29 +208,21 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
         ),
       );
 
-  Widget _allTile() {
-    final on = _group == null;
-    return _selectable(
-      on: on,
-      color: const Color(0x40000000),
-      onTap: () => setState(() => _group = null),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
-          children: [
-            const PixelIcon(Icons.public_rounded, color: EmuColors.gold, size: 22),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Text(
-                'TÜM KATEGORİLER',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.6),
-              ),
-            ),
-            Text(
-              '${versusPool(c, null).length}',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white70),
-            ),
-          ],
+  Widget _catChip(Category k) {
+    final on = k.id == _catId;
+    return GestureDetector(
+      onTap: () => setState(() => _catId = k.id),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: on ? EmuColors.gold.withValues(alpha: 0.22) : const Color(0x40000000),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: on ? EmuColors.gold : const Color(0x22FFFFFF), width: on ? 2 : 1),
+        ),
+        child: Text(
+          '${k.title}  ${versusCategoryPool(k).length}',
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: on ? Colors.white : Colors.white70),
         ),
       ),
     );
@@ -228,11 +230,14 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
 
   Widget _groupTile(CategoryGroup g) {
     final theme = GroupTheme.of(g.palette);
-    final n = versusPool(c, g.name).length;
+    final n = c.inGroup(g.name).length;
     return _selectable(
       on: _group == g.name,
       color: theme.surface,
-      onTap: () => setState(() => _group = g.name),
+      onTap: () => setState(() {
+        _group = g.name;
+        _catId = c.inGroup(g.name).first.id;
+      }),
       child: Stack(
         fit: StackFit.expand,
         children: [

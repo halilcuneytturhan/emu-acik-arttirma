@@ -26,7 +26,17 @@ List<Item> versusPool(Catalog catalog, String? group) {
   ];
 }
 
-const kVersusSizes = [32, 64, 128, 256];
+/// "O mu bu mu" havuzu: yalnızca bir kategorinin kartları (Süper Lig'in en
+/// iyileri sadece kendi aralarında kıyaslanır).
+List<Item> versusCategoryPool(Category c) {
+  final seen = <String>{};
+  return [
+    for (final it in c.items)
+      if (seen.add(it.name.toLowerCase())) it,
+  ];
+}
+
+const kVersusSizes = [8, 16, 32, 64];
 
 String roundName(int n) => switch (n) {
   2 => 'FİNAL',
