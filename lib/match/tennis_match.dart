@@ -105,7 +105,6 @@ class _TSim {
   String? bannerText;
   int rally = 0;
   final events = <String>[];
-  double camY = double.nan; // ekran kamerası (çizim)
 
   bool get over => _done;
   bool _done = false;
@@ -556,9 +555,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
       body: Stack(
         children: [
           Positioned.fill(
-            top: pad.top + 74,
-            bottom: pad.bottom + 8,
-            child: ClipRect(child: CustomPaint(painter: _CourtPainter(sim, widget.me.color, widget.rival.color))),
+            child: CustomPaint(painter: _CourtPainter(sim, widget.me.color, widget.rival.color, pad.top + 84)),
           ),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
           Positioned(
@@ -775,27 +772,22 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
 // ======================================================================= kort
 
 /// Ekranın altında tuşlara ayrılan pay (piksel).
-const _reserve = 205.0;
+const _reserve = 190.0;
 
 class _CourtPainter extends CustomPainter {
-  _CourtPainter(this.sim, this.c0, this.c1);
+  _CourtPainter(this.sim, this.c0, this.c1, this.top);
+  final double top;
   final _TSim sim;
   final Color c0, c1;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const mx = 2.6, my = 3.4; // kort dışı pay + panolar (metre)
+    const mx = 2.3, my = 3.3; // kort dışı pay + panolar (metre)
     // Alt kısım tuşların arkasında kalır: kort onun üstüne yerleşir, tribün tüm ekranı doldurur.
-    // Yayın kamerası: saha ekran genişliğinde, dikeyde topu izler; saha
-    // kenarı tuşların arkasına girmez (alt sınır: ekran - tuş payı).
-    final avail = size.height - _reserve;
-    final s = size.width / (_cw + mx * 2);
-    final worldH = (_cl + my * 2) * s;
-    final want = avail / 2 - (my + (sim.ball.dy * 0.7 + sim.me.pos.dy * 0.3)) * s;
-    final lo = min(0.0, avail - worldH), hi = max(0.0, (avail - worldH) / 2);
-    final target = want.clamp(lo, hi);
-    sim.camY = sim.camY.isNaN ? target : sim.camY + (target - sim.camY) * 0.1;
-    final o = Offset((size.width - _cw * s) / 2, sim.camY + my * s);
+    // Futboldaki gibi: saha sabit, skorbordun altıyla tuşların üstü arasına sığar.
+    final avail = size.height - top - _reserve;
+    final s = min((size.width - 8) / (_cw + mx * 2), avail / (_cl + my * 2));
+    final o = Offset((size.width - _cw * s) / 2, top + (avail - _cl * s) / 2);
     Offset w(Offset p) => o + p * s;
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
     final run = Rect.fromLTRB(o.dx - 1.7 * s, o.dy - 2.7 * s, o.dx + (_cw + 1.7) * s, o.dy + (_cl + 2.7) * s);

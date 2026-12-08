@@ -104,7 +104,6 @@ class _BSim {
   String? bannerText;
   int controlled = 0; // benim takımımda kontrol ettiğim oyuncu (indeks)
   final events = <String>[];
-  double camY = double.nan; // ekran kamerası (çizim)
 
   bool get over => time >= _matchSeconds;
   Iterable<_P> team(int t) => players.where((p) => p.team == t);
@@ -531,9 +530,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
       body: Stack(
         children: [
           Positioned.fill(
-            top: pad.top + 74,
-            bottom: pad.bottom + 8,
-            child: ClipRect(child: CustomPaint(painter: _CourtPainter(sim, widget.me.color, widget.rival.color))),
+            child: CustomPaint(painter: _CourtPainter(sim, widget.me.color, widget.rival.color, pad.top + 84)),
           ),
           // Skor tablosu
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
@@ -754,28 +751,23 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
 // ======================================================================= saha
 
 /// Ekranın altında tuşlara ayrılan pay (piksel).
-const _reserve = 205.0;
+const _reserve = 190.0;
 
 class _CourtPainter extends CustomPainter {
-  _CourtPainter(this.sim, this.c0, this.c1);
+  _CourtPainter(this.sim, this.c0, this.c1, this.top);
+  final double top;
   final _BSim sim;
   final Color c0, c1;
 
   @override
   void paint(Canvas canvas, Size size) {
     // Salon: saha + 1 m kenar + panolar, dışında basamaklı tribün
-    const margin = 2.3;
+    const margin = 2.0;
     // Alt kısım tuşların arkasında kalır: saha onun üstüne yerleşir, tribün tüm ekranı doldurur.
-    // Yayın kamerası: saha ekran genişliğinde, dikeyde topu izler; saha
-    // kenarı tuşların arkasına girmez (alt sınır: ekran - tuş payı).
-    final avail = size.height - _reserve;
-    final s = size.width / (_w + margin * 2);
-    final worldH = (_l + margin * 2) * s;
-    final want = avail / 2 - (margin + sim.ballPos.dy) * s;
-    final lo = min(0.0, avail - worldH), hi = max(0.0, (avail - worldH) / 2);
-    final target = want.clamp(lo, hi);
-    sim.camY = sim.camY.isNaN ? target : sim.camY + (target - sim.camY) * 0.1;
-    final o = Offset((size.width - _w * s) / 2, sim.camY + margin * s);
+    // Futboldaki gibi: saha sabit, skorbordun altıyla tuşların üstü arasına sığar.
+    final avail = size.height - top - _reserve;
+    final s = min((size.width - 8) / (_w + margin * 2), avail / (_l + margin * 2));
+    final o = Offset((size.width - _w * s) / 2, top + (avail - _l * s) / 2);
     Offset w2s(Offset p) => o + p * s;
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
     final boardGap = 1.35 * s;

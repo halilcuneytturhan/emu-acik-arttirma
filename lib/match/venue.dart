@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'dart:ui' show PointMode;
+
 import 'package:flutter/material.dart';
 
 import '../app/fonts.dart';
@@ -9,8 +11,9 @@ import 'football_match.dart' show MatchAd, matchAds;
 /// basamaklı tribün + hareketli seyirciler ve futboldaki gibi dönen
 /// EMU reklam panoları.
 
-/// Tribün: [field] (panoların dış kenarı) dışında kalan alanı basamaklı
-/// sıralarla doldurur; seyirciler [excite] (0..1) arttıkça zıplar.
+/// Tribün: futboldaki gibi [field] (panoların dış kenarı) dışındaki her yer
+/// yoğun, takım renklerinde seyirci noktalarıyla dolu. [excite] (0..1)
+/// arttıkça kalabalık dalgalanır (zıplar).
 void paintStands(
   Canvas canvas,
   Size size,
@@ -20,59 +23,32 @@ void paintStands(
   required Color c1,
   required double time,
   double excite = 0,
-  Color floor = const Color(0xFF17141E),
+  Color floor = const Color(0xFF15181E),
 }) {
   canvas.drawRect(Offset.zero & size, Paint()..color = floor);
-  final row = max(7.0, unit * 0.9);
-  final seat = max(5.0, unit * 0.62);
-  final palette = [c0, c1, const Color(0xFFE8E2D6), const Color(0xFF3A3F4C), const Color(0xFFE6B53A), c0, c1];
-  final skins = [const Color(0xFFE8C39E), const Color(0xFFC68E5E), const Color(0xFF8D5A3B), const Color(0xFFF1D2B6)];
-  // Her yön için sıralar: sahadan dışa doğru.
-  void band(Rect area, bool horizontal, int seed) {
-    if (area.width <= 2 || area.height <= 2) return;
-    final r = Random(seed);
-    final depth = horizontal ? area.height : area.width;
-    final rows = (depth / row).floor();
-    for (var k = 0; k < rows; k++) {
-      // Basamak zemini (dışa doğru koyulaşır)
-      final shade = Color.lerp(const Color(0xFF2A2633), const Color(0xFF15121B), k / max(1, rows))!;
-      final stripe = horizontal
-          ? Rect.fromLTWH(area.left, area.top + (area.top < field.top ? depth - (k + 1) * row : k * row), area.width, row)
-          : Rect.fromLTWH(area.left + (area.left < field.left ? depth - (k + 1) * row : k * row), area.top, row, area.height);
-      canvas.drawRect(stripe, Paint()..color = shade);
-      canvas.drawRect(
-        horizontal ? Rect.fromLTWH(stripe.left, stripe.top, stripe.width, 1) : Rect.fromLTWH(stripe.left, stripe.top, 1, stripe.height),
-        Paint()..color = const Color(0x22FFFFFF),
-      );
-      final len = horizontal ? area.width : area.height;
-      final n = (len / seat).floor();
-      for (var i = 0; i < n; i++) {
-        if (r.nextDouble() < 0.08) continue; // boş koltuk
-        final col = palette[r.nextInt(palette.length)];
-        final skin = skins[r.nextInt(skins.length)];
-        final phase = r.nextDouble() * pi * 2;
-        final jump = excite > 0.05 ? max(0.0, sin(time * (7 + r.nextDouble() * 3) + phase)) * excite * seat * 0.5 : 0.0;
-        final along = i * seat + seat / 2 + (r.nextDouble() - 0.5) * 1.5;
-        final c = horizontal ? Offset(area.left + along, stripe.center.dy - jump) : Offset(stripe.center.dx, area.top + along - jump);
-        final bw = seat * 0.78, bh = row * 0.42;
-        canvas.drawRect(Rect.fromCenter(center: c + Offset(0, bh * 0.35), width: bw, height: bh), Paint()..color = col);
-        canvas.drawCircle(c - Offset(0, bh * 0.25), seat * 0.27, Paint()..color = skin);
-        // Coşkuda kollar havada
-        if (jump > seat * 0.15) {
-          final arm = Paint()
-            ..color = skin
-            ..strokeWidth = max(1.0, seat * 0.14);
-          canvas.drawLine(c + Offset(-bw * 0.45, 0), c + Offset(-bw * 0.6, -bh * 0.9), arm);
-          canvas.drawLine(c + Offset(bw * 0.45, 0), c + Offset(bw * 0.6, -bh * 0.9), arm);
-        }
-      }
-    }
+  final r = Random(7);
+  final step = max(3.0, unit * 0.24);
+  final cols = [c0, c1, const Color(0xFFDADDE3), const Color(0xFF4A505C)];
+  final groups = List.generate(8, (_) => <Offset>[]);
+  final count = (size.width * size.height / (step * step) * 0.32).round();
+  for (var i = 0; i < count; i++) {
+    final p = Offset(r.nextDouble() * size.width, r.nextDouble() * size.height);
+    final k = r.nextInt(10);
+    final phase = r.nextBool() ? 1 : 0;
+    if (field.inflate(step * 0.4).contains(p)) continue;
+    groups[(k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))) * 2 + phase].add(p);
   }
-
-  band(Rect.fromLTRB(0, 0, size.width, field.top), true, 11);
-  band(Rect.fromLTRB(0, field.bottom, size.width, size.height), true, 12);
-  band(Rect.fromLTRB(0, field.top, field.left, field.bottom), false, 13);
-  band(Rect.fromLTRB(field.right, field.top, size.width, field.bottom), false, 14);
+  for (var g = 0; g < 8; g++) {
+    final jump = excite > 0.05 ? max(0.0, sin(time * 9 + (g.isOdd ? pi : 0))) * excite * step * 0.8 : 0.0;
+    canvas.drawPoints(
+      PointMode.points,
+      [for (final p in groups[g]) p - Offset(0, jump)],
+      Paint()
+        ..color = cols[g ~/ 2].withValues(alpha: 0.85)
+        ..strokeWidth = step * 0.95
+        ..strokeCap = StrokeCap.round,
+    );
+  }
 }
 
 /// Panoların yerleşimi: [inner] (saha) çevresinde, [gap] kadar dışarıda.
