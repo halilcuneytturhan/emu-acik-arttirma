@@ -1262,10 +1262,10 @@
  },
  "world_cuisine.ramen": {
   "asset": "assets/items/ramen.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Gyoza_no_Ousho_20191210_125203.jpg",
-  "author": "Bject",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Gyoza_no_Ousho_20191210_125203.jpg — Bject, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/2427521022",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Chilli Beef Ramen - Wagamama Filnders Lane — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.tacos": {
   "asset": "assets/items/tacos.jpg",
@@ -1283,45 +1283,45 @@
  },
  "world_cuisine.kimchi": {
   "asset": "assets/items/kimchi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Korean_Gimchi01.jpg",
-  "author": "Bilinmiyor",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Korean_Gimchi01.jpg — Bilinmiyor, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/61056459@N05/9933948566",
+  "author": "KFoodaddict",
+  "license": "CC BY 2.0",
+  "attribution": "Tofu Kimchi [두부김치] — KFoodaddict, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.hummus": {
   "asset": "assets/items/hummus.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Hummus_from_The_Nile.jpg",
-  "author": "Paul Goyette",
+  "source": "https://www.flickr.com/photos/31104779@N02/5384913459",
+  "author": "Veganbaking.net",
   "license": "CC BY-SA 2.0",
-  "attribution": "Hummus_from_The_Nile.jpg — Paul Goyette, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "attribution": "Sweet Potato Hummus — Veganbaking.net, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.fish_and_chips": {
   "asset": "assets/items/fish_and_chips.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg",
-  "author": "Matthias Meckel",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Fish_and_chips_blackpool.jpg — Matthias Meckel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/52127651@N00/186861991",
+  "author": "f10n4",
+  "license": "CC BY 2.0",
+  "attribution": "fresh fish n chips — f10n4, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.wiener_schnitzel": {
   "asset": "assets/items/wiener_schnitzel.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:2022-12-29_Wiener_Schnitzel_im_Hotel_Kaiserin_Elisabeth.jpg",
-  "author": "Burkhard Mücke",
-  "license": "CC BY-SA 4.0",
-  "attribution": "2022-12-29_Wiener_Schnitzel_im_Hotel_Kaiserin_Elisabeth.jpg — Burkhard Mücke, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/82088316@N05/9299930183",
+  "author": "tribp",
+  "license": "CC BY 2.0",
+  "attribution": "Wiener Schnitzel — tribp, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.ceviche": {
   "asset": "assets/items/ceviche.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Cebiche_de_corvina.JPG",
-  "author": "Picanteria karol",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Cebiche_de_corvina.JPG — Picanteria karol, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/95786359@N05/8770488190",
+  "author": "T.78UopXx",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Ceviche — T.78UopXx, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.pho": {
   "asset": "assets/items/pho.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Pho-Beef-Noodles-2008.jpg",
-  "author": "Kham Tran - www.khamtran.com",
-  "license": "CC BY 3.0",
-  "attribution": "Pho-Beef-Noodles-2008.jpg — Kham Tran - www.khamtran.com, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/88596146@N00/4202219214",
+  "author": "Joe Bielawa",
+  "license": "CC BY 2.0",
+  "attribution": "Pho Soup - Lotus to GoGo, Loring Park Minneapolis MN — Joe Bielawa, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.tiramisu": {
   "asset": "assets/items/tiramisu.jpg",
@@ -1332,10 +1332,10 @@
  },
  "world_cuisine.churros": {
   "asset": "assets/items/churros.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Churros_Madrid.jpg",
-  "author": "Krista",
-  "license": "CC BY 2.0",
-  "attribution": "Churros_Madrid.jpg — Krista, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/348229335",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Churros with Chocolate Sauce - Chocolateria San Churro — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.feijoada": {
   "asset": "assets/items/feijoada.jpg",
@@ -1346,10 +1346,10 @@
  },
  "world_cuisine.bibimbap": {
   "asset": "assets/items/bibimbap.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg",
-  "author": "Sous Chef",
-  "license": "CC BY 2.0",
-  "attribution": "Dolsot-bibimbap.jpg — Sous Chef, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/2753530146",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Bibimbap - Seoul Garden — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.lazanya": {
   "asset": "assets/items/lazanya.jpg",
@@ -1395,10 +1395,10 @@
  },
  "desserts.cheesecake": {
   "asset": "assets/items/cheesecake.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:My_first_cheesecake.jpg",
-  "author": "Michael Pham",
+  "source": "https://www.flickr.com/photos/78011127@N00/3271176877",
+  "author": "ginnerobot",
   "license": "CC BY-SA 2.0",
-  "attribution": "My_first_cheesecake.jpg — Michael Pham, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "attribution": "Chocolate Raspberry Truffle Cheesecake — ginnerobot, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.cikolatali_sufle": {
   "asset": "assets/items/cikolatali_sufle.jpg",
@@ -1409,10 +1409,10 @@
  },
  "desserts.profiterol": {
   "asset": "assets/items/profiterol.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Chou_chocolat.JPG",
-  "author": "Hugues CREPIN",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Chou_chocolat.JPG — Hugues CREPIN, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/40146071@N00/4386521990",
+  "author": "jenny8lee",
+  "license": "CC BY 2.0",
+  "attribution": "Profiterole + chocolate sauce + ice cream at Buena Vista in Miami's Design District. — jenny8lee, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.dondurma_maras_usulu": {
   "asset": "assets/items/dondurma_maras_usulu.jpg",
@@ -1451,17 +1451,17 @@
  },
  "desserts.krep": {
   "asset": "assets/items/krep.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Crepes_dsc07085.jpg",
-  "author": "David Monniaux",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Crepes_dsc07085.jpg — David Monniaux, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/3097935110",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "On the grill - Banana, Ricotta, Almond, Maple Syrup Crepe - Concorde Creperie — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.revani": {
   "asset": "assets/items/revani.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Basboosa.jpg",
-  "author": "stu_spivack",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Basboosa.jpg — stu_spivack, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/70253321@N00/3518427131",
+  "author": "fugzu",
+  "license": "CC BY 2.0",
+  "attribution": "Revani — fugzu, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.kemalpasa_tatlisi": {
   "asset": "assets/items/kemalpasa_tatlisi.jpg",
@@ -2412,24 +2412,24 @@
  },
  "world_cuisine.moussaka": {
   "asset": "assets/items/moussaka.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:MussakasMeMelitsanesKePatates01.JPG",
-  "author": "Robert Kindermann aka RobertK",
-  "license": "CC BY-SA 2.5",
-  "attribution": "MussakasMeMelitsanesKePatates01.JPG — Robert Kindermann aka RobertK, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/35022955@N06/5958096924",
+  "author": "Lablascovegmenu",
+  "license": "CC BY 2.0",
+  "attribution": "Vegan moussaka — Lablascovegmenu, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.butter_chicken": {
   "asset": "assets/items/butter_chicken.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg",
-  "author": "Yuvraj Singh 97",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Butter_Chicken_&_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg — Yuvraj Singh 97, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/2554594775",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Butter Chicken, Lamb Rogan Josh, Saag Paneer - Bollywood 2 Go, QV Food Court Medium Thali AUD8.90 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.hamburger": {
   "asset": "assets/items/hamburger.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg",
-  "author": "Hongreddotbrewhouse",
-  "license": "CC BY-SA 3.0",
-  "attribution": "RedDot_Burger.jpg — Hongreddotbrewhouse, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/13589188@N00/3646219431",
+  "author": "GorillaSushi",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Hamburger Cake — GorillaSushi, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.falafel": {
   "asset": "assets/items/falafel.jpg",
@@ -2454,10 +2454,10 @@
  },
  "desserts.meyveli_tart": {
   "asset": "assets/items/meyveli_tart.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Raspberry_tart.jpg",
-  "author": "ChickenGrass",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Raspberry_tart.jpg — ChickenGrass, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/40632439@N00/15446945533",
+  "author": "Thad Zajdowicz",
+  "license": "CC BY 2.0",
+  "attribution": "Fruit tarts — Thad Zajdowicz, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.cig_kofte_durum": {
   "asset": "assets/items/cig_kofte_durum.jpg",
@@ -2475,10 +2475,10 @@
  },
  "street_food.banh_mi": {
   "asset": "assets/items/banh_mi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng.png",
-  "author": "nsaum75¡שיחת!‎",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Bánh_mì_thịt_nướng.png — nsaum75¡שיחת!‎, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/41942551@N02/7506599742",
+  "author": "SodanieChea",
+  "license": "CC BY 2.0",
+  "attribution": "Day186: KBBQ meets Banh Mi — SodanieChea, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.bal_ve_kaymak": {
   "asset": "assets/items/bal_ve_kaymak.jpg",
