@@ -65,6 +65,10 @@ class LocalSession extends AuctionSession {
   final Map<int, List<int>> _lineups = {};
   final Map<int, String> _formations = {};
 
+  /// Maç bitince kadro hakeme gitmeden önce son kez düzenlenir; bu bayrak
+  /// "Kadro hazır" denince kalkar.
+  bool _lineupLocked = false;
+
   JudgeState _judgeState = JudgeState.idle;
   Verdict? _verdict;
   String? _judgeMessage;
@@ -147,6 +151,7 @@ class LocalSession extends AuctionSession {
       final lu = j['lineups'] as Map<String, dynamic>?;
       lu?.forEach((k, v) => s._lineups[int.parse(k)] = (v as List).cast<int>());
       (j['formations'] as Map<String, dynamic>?)?.forEach((k, v) => s._formations[int.parse(k)] = v as String);
+      s._lineupLocked = j['locked'] == true;
       if (j['verdict'] != null) {
         s._verdict = Verdict.fromJson(j['verdict'] as Map<String, dynamic>);
         s._judgeState = JudgeState.done;
@@ -173,6 +178,7 @@ class LocalSession extends AuctionSession {
           'verdict': _verdict?.toJson(),
           'lineups': {for (final e in _lineups.entries) '${e.key}': e.value},
           'formations': {for (final e in _formations.entries) '${e.key}': e.value},
+          'locked': _lineupLocked,
         }));
   }
 
@@ -293,7 +299,7 @@ class LocalSession extends AuctionSession {
           serial: ++_soldSerial);
       if (_humanCount > 1) _confirmedSeat = null;
     }
-    if (_state.finished) unawaited(requestJudge());
+    if (_state.finished && !awaitingLineup) unawaited(requestJudge());
   }
 
   @override
@@ -365,7 +371,19 @@ class LocalSession extends AuctionSession {
   }
 
   @override
-  bool canArrange(int seat) => !finished && _isHuman(seat);
+  bool canArrange(int seat) => _isHuman(seat) && (!finished || awaitingLineup);
+
+  @override
+  bool get awaitingLineup =>
+      finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
+
+  @override
+  Future<void> confirmLineup() async {
+    _lineupLocked = true;
+    _save();
+    notifyListeners();
+    await requestJudge();
+  }
 
   @override
   Future<void> setLineup(int seat, List<int> lineup) async {
@@ -387,6 +405,7 @@ class LocalSession extends AuctionSession {
   @override
   Future<void> requestJudge() async {
     if (!finished || _judgeState == JudgeState.loading) return;
+    _lineupLocked = true;
     if (_verdict?.source == JudgeSource.ai) return;
     if (!AppConfig.aiJudge) {
       if (_verdict == null) useLocalEvaluation();

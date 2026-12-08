@@ -23,9 +23,19 @@ class Store extends ChangeNotifier {
   static const packForestId = 'emu_pack_forest';
   static const packSpaceId = 'emu_pack_space';
 
+  /// Elmas paketleri (tüketilebilir): ürün kimliği → elmas.
+  static const gemBundles = {'emu_gems_50': 50, 'emu_gems_150': 150, 'emu_gems_400': 400};
+
+  /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
+  static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
+  static Set<String> get characterIds => {
+        for (final c in characters)
+          if (Wallet.characterPrice(c) > 0) characterId(c),
+      };
+
   static const proIds = {proWeekly, proMonthly, proYearly};
   static const _packIds = {packForestId: 'Orman', packSpaceId: 'Uzay'};
-  static const allIds = {...proIds, packForestId, packSpaceId};
+  static Set<String> get allIds => {...proIds, packForestId, packSpaceId, ...gemBundles.keys, ...characterIds};
 
   /// Set adı → mağaza ürün kimliği.
   static String? idForPack(CharacterPack p) {
@@ -94,7 +104,10 @@ class Store extends ChangeNotifier {
     busy = true;
     notifyListeners();
     try {
-      // Abonelik ve set ikisi de tüketilmeyen ürün olarak alınır.
+      // Elmas paketleri tüketilir; abonelik, set ve karakter tüketilmez.
+      if (gemBundles.containsKey(id)) {
+        return await iap.buyConsumable(purchaseParam: PurchaseParam(productDetails: p));
+      }
       return await iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
     } catch (_) {
       busy = false;
@@ -184,6 +197,16 @@ class Store extends ChangeNotifier {
       }
       // Geri yüklemede eski (bitmiş) bir makbuz hâlihazırda açık Pro'yu kapatmasın.
       return r != _Verdict.notPro || w.pro;
+    }
+    final gems = gemBundles[id];
+    if (gems != null) {
+      // Geri yüklemede tüketilmiş paket yeniden verilmez.
+      if (p.status == PurchaseStatus.purchased) w.addGems(gems);
+      return true;
+    }
+    if (id.startsWith('emu_char_')) {
+      w.unlockCharacter(id.substring('emu_char_'.length));
+      return true;
     }
     final name = _packIds[id];
     if (name == null) return false;

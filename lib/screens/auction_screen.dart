@@ -22,6 +22,7 @@ import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
 import '../widgets/sprites.dart';
+import 'lineup_edit_screen.dart';
 import 'result_screen.dart';
 import '../creator/creator_hud.dart';
 import '../creator/creator_layout.dart';
@@ -276,8 +277,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     _navigatedToResult = true;
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => ResultScreen(session: s, isLocal: widget.isLocal)));
+      // Son oyuncu da geldi: hakemden önce kadro son kez düzenlenebilir.
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) => s.awaitingLineup
+              ? LineupEditScreen(session: s, isLocal: widget.isLocal)
+              : ResultScreen(session: s, isLocal: widget.isLocal)));
     });
   }
 
@@ -911,13 +915,17 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   child: PoolTimer(
                     table: table,
                     size: pool,
-                    color: hb == null ? Board.gold : _accent(hb),
+                    // Halka sırası gelen oyuncunun renginde yanar (teklif sahibi değil).
+                    color: _winSeat == null && s.turn != null && !_introActive
+                        ? _accent(s.turn!)
+                        : (hb == null ? Board.gold : _accent(hb)),
                     onTick: (urgent) => Sfx.instance.tick(urgent: urgent),
                     child: AuctionPool(
                       size: pool,
                       amount: amount,
                       leader: hb == null || amount == 0 ? null : s.seats[hb].name,
                       leaderColor: hb == null || amount == 0 ? null : _color(hb),
+                      turnColor: _winSeat == null && s.turn != null && !_introActive ? _color(s.turn!) : null,
                       celebrate: _winSeat != null ? sin(_winC.value * pi) : 0,
                       coinKey: _poolCoinKey,
                       sectors: sectors,
@@ -973,6 +981,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   void _pickFormation(int seat) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Board.panel,
       showDragHandle: true,
       builder: (ctx) => ListenableBuilder(
@@ -990,13 +999,18 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               const Text('Oyuncular yeni mevkilere en uygun şekilde yerleşir.',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Board.mute)),
               const SizedBox(height: 14),
-              Row(children: [
+              GridView.count(
+                crossAxisCount: 3,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 0.72,
+                children: [
                 for (final f in Formation.all)
-                  Expanded(
-                    child: GestureDetector(
+                    GestureDetector(
                       onTap: () => s.setFormation(seat, f),
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
                         padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
                         decoration: BoxDecoration(
                           color: f.id == cur.id ? const Color(0x2EE6B53A) : const Color(0x12FFFFFF),
@@ -1004,20 +1018,17 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                           border: Border.all(color: f.id == cur.id ? Board.gold : const Color(0x22FFFFFF), width: 1.5),
                         ),
                         child: Column(children: [
-                          SizedBox(height: 92, child: CustomPaint(painter: _FormationPreview(f), size: Size.infinite)),
-                          const SizedBox(height: 8),
-                          Text(f.id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                          Text(f.name, style: const TextStyle(fontSize: 11.5, color: Board.mute, fontWeight: FontWeight.w700)),
-                          if (picks.isNotEmpty) ...[
-                            const SizedBox(height: 4),
+                          Expanded(child: CustomPaint(painter: _FormationPreview(f), size: Size.infinite)),
+                          const SizedBox(height: 6),
+                          Text(f.id, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                          Text(f.name, style: const TextStyle(fontSize: 11, color: Board.mute, fontWeight: FontWeight.w700)),
+                          if (picks.isNotEmpty)
                             Text(
                                 'Kimya ${chemistry(s.category, picks, resolveLineup(s.category, picks, null, f), f).toStringAsFixed(1)}',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Board.goldLight)),
-                          ],
+                                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Board.goldLight)),
                         ]),
                       ),
                     ),
-                  ),
               ]),
             ]),
           );

@@ -64,7 +64,40 @@ class Formation {
     [(0, 1), (0, 2), (1, 2), (2, 3), (3, 4)],
   );
 
-  static const all = [diamond, solid, attack];
+  /// 2-2 kare: iki forvet, iki stoper, kaleci.
+  static const square = Formation(
+    '2-2',
+    'Kare',
+    ['Sol forvet', 'Sağ forvet', 'Sol stoper', 'Sağ stoper', 'Kaleci'],
+    ['SLF', 'SĞF', 'SLS', 'SĞS', 'KL'],
+    [(.24, 0), (.76, 0), (.24, .6), (.76, .6), (.5, 1)],
+    [_fwFit, _fwFit, _cbFit, _cbFit, _gkFit],
+    [(0, 1), (0, 2), (1, 3), (2, 3), (2, 4), (3, 4)],
+  );
+
+  /// 3-1 duvar: üç savunmacı, tek forvet, kaleci.
+  static const wall = Formation(
+    '3-1',
+    'Duvar',
+    ['Forvet', 'Sol stoper', 'Libero', 'Sağ stoper', 'Kaleci'],
+    ['FV', 'SLS', 'LB', 'SĞS', 'KL'],
+    [(.5, 0), (.12, .55), (.5, .62), (.88, .55), (.5, 1)],
+    [_fwFit, _cbFit, _cbFit, _cbFit, _gkFit],
+    [(0, 1), (0, 3), (0, 2), (1, 2), (2, 3), (2, 4)],
+  );
+
+  /// 1-3 kanat hücumu: iki kanat, orta saha, defans, kaleci.
+  static const wings = Formation(
+    '1-3',
+    'Kanat',
+    ['Sol kanat', 'Orta saha', 'Sağ kanat', 'Defans', 'Kaleci'],
+    ['SL', 'OS', 'SĞ', 'DF', 'KL'],
+    [(.12, .05), (.5, .2), (.88, .05), (.5, .65), (.5, 1)],
+    [_wFit, _cmFit, _wFit, _cbFit, _gkFit],
+    [(0, 1), (1, 2), (0, 3), (1, 3), (2, 3), (3, 4)],
+  );
+
+  static const all = [diamond, solid, attack, square, wall, wings];
   static Formation byId(String? id) => all.where((f) => f.id == id).firstOrNull ?? diamond;
 }
 

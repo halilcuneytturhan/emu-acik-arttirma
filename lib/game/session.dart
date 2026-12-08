@@ -102,6 +102,12 @@ abstract class AuctionSession extends ChangeNotifier {
   bool canArrange(int seat) => false;
   Future<void> setLineup(int seat, List<int> lineup) async {}
 
+  /// Maç bitti, kadro hakeme gitmeden önce son düzenlemeyi bekliyor (yerel).
+  bool get awaitingLineup => false;
+
+  /// "Kadro hazır": düzenleme biter ve değerlendirme başlar.
+  Future<void> confirmLineup() async => requestJudge();
+
   List<List<int>> get allLineups => [for (var i = 0; i < seats.length; i++) lineup(i)];
 
   // ---- online oda durumu ----

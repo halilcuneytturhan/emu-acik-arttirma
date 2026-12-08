@@ -17,6 +17,9 @@ const FORMATIONS: Record<string, { fits: Fit[]; links: Pair[] }> = {
   "1-2-1": { fits: [fwFit, wFit, wFit, cbFit, gkFit], links: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [1, 2]] },
   "2-1-1": { fits: [fwFit, cmFit, cbFit, cbFit, gkFit], links: [[0, 1], [1, 2], [1, 3], [2, 3], [2, 4], [3, 4]] },
   "1-1-2": { fits: [fwFit, fwFit, cmFit, cbFit, gkFit], links: [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4]] },
+  "2-2": { fits: [fwFit, fwFit, cbFit, cbFit, gkFit], links: [[0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [3, 4]] },
+  "3-1": { fits: [fwFit, cbFit, cbFit, cbFit, gkFit], links: [[0, 1], [0, 3], [0, 2], [1, 2], [2, 3], [2, 4]] },
+  "1-3": { fits: [wFit, cmFit, wFit, cbFit, gkFit], links: [[0, 1], [1, 2], [0, 3], [1, 3], [2, 3], [3, 4]] },
 };
 const ring: Pair[] = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 4]];
 const chain: Pair[] = [[0, 1], [1, 2], [2, 3], [3, 4]];

@@ -80,7 +80,7 @@ class Currency extends ChangeNotifier {
         CurrencyKind.usd || CurrencyKind.eur => true,
         CurrencyKind.tl => tlNote,
         CurrencyKind.custom => customNote,
-        CurrencyKind.emu => false,
+        CurrencyKind.emu => emuNote,
       });
 
   CurrencyStyle get _s => preview ?? _match ?? own;
@@ -111,6 +111,13 @@ class Currency extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// EMU madeni mi kağıt mı.
+  bool get emuNote => _p.getBool('cur_emu_note') ?? false;
+  set emuNote(bool v) {
+    _p.setBool('cur_emu_note', v);
+    notifyListeners();
+  }
+
   /// TL madeni mi kağıt mı.
   bool get tlNote => _p.getBool('cur_tl_note') ?? false;
   set tlNote(bool v) {
@@ -123,7 +130,7 @@ class Currency extends ChangeNotifier {
 
   // ---- Para tasarımı ----
   Color get coinFace => Color(switch (kind) {
-        CurrencyKind.emu => 0xFFE2B03A,
+        CurrencyKind.emu => _s.note ? 0xFFD8B860 : 0xFFE2B03A, // kağıt EMU: altın sarısı kâğıt
         CurrencyKind.tl => _s.note ? 0xFFC98B6B : 0xFFD2A750, // kağıt TL: kızıl-kahve
         CurrencyKind.usd => 0xFF86AE7E,
         CurrencyKind.eur => 0xFF6F9BD8,

@@ -183,6 +183,26 @@ class Wallet extends ChangeNotifier {
     return true;
   }
 
+  /// Tek karakterin elmas fiyatı: setin yarısı (set almak daha kârlı).
+  static int characterPrice(EmuCharacter c) => c.pack.pro || c.pack.price == 0 ? 0 : (c.pack.price / 2).round();
+
+  /// Tek karakteri elmasla açar. Pro ve ücretsiz karakterler satılmaz.
+  bool buyCharacter(EmuCharacter c) {
+    final price = characterPrice(c);
+    if (price == 0 || owns(c.id) || gems < price) return false;
+    _setGems(gems - price);
+    _own(c.id);
+    notifyListeners();
+    return true;
+  }
+
+  /// Mağazadan (gerçek para ile) alınan tek karakteri açar.
+  void unlockCharacter(String id) {
+    if (characterById(id) == null) return;
+    _own(id);
+    notifyListeners();
+  }
+
   /// Mağazadan (gerçek para ile) alınan seti açar.
   void unlockPack(CharacterPack pack) {
     for (final c in characters.where((c) => c.pack == pack)) {

@@ -335,7 +335,7 @@ class _CurrencyPicker extends StatelessWidget {
           note: cur.customNote),
       CurrencyKind.tl => CurrencyStyle(k, note: cur.tlNote),
       CurrencyKind.usd || CurrencyKind.eur => CurrencyStyle(k, note: true),
-      CurrencyKind.emu => const CurrencyStyle(CurrencyKind.emu),
+      CurrencyKind.emu => CurrencyStyle(CurrencyKind.emu, note: cur.emuNote),
     };
   }
 
@@ -511,14 +511,24 @@ class _CurrencyPicker extends StatelessWidget {
                   ),
                 ),
             ]),
-            if (k == CurrencyKind.tl || k == CurrencyKind.custom) ...[
+            if (k == CurrencyKind.emu || k == CurrencyKind.tl || k == CurrencyKind.custom) ...[
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(
                   child: _Segment(
                     labels: const ['Madeni', 'Kağıt'],
-                    index: (k == CurrencyKind.tl ? cur.tlNote : cur.customNote) ? 1 : 0,
-                    onChanged: (i) => k == CurrencyKind.tl ? cur.tlNote = i == 1 : cur.customNote = i == 1,
+                    index: switch (k) {
+                      CurrencyKind.emu => cur.emuNote,
+                      CurrencyKind.tl => cur.tlNote,
+                      _ => cur.customNote,
+                    }
+                        ? 1
+                        : 0,
+                    onChanged: (i) => switch (k) {
+                      CurrencyKind.emu => cur.emuNote = i == 1,
+                      CurrencyKind.tl => cur.tlNote = i == 1,
+                      _ => cur.customNote = i == 1,
+                    },
                   ),
                 ),
                 if (k == CurrencyKind.custom) ...[
@@ -697,7 +707,7 @@ class _PackTile extends StatelessWidget {
             ? const _Pill(text: 'Pro', icon: 'crown', gold: true)
             : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? '${pack.price} elmas', gold: true);
     return GestureDetector(
-      onTap: () => _showPack(context, pack),
+      onTap: () => showPackSheet(context, pack),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         decoration: BoxDecoration(
@@ -759,7 +769,7 @@ class _Pill extends StatelessWidget {
 }
 
 /// Set ayrıntısı: karakterler, özellikler ve satın alma seçenekleri.
-Future<void> _showPack(BuildContext context, CharacterPack pack) => showModalBottomSheet<void>(
+Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF1A1216),
       showDragHandle: true,

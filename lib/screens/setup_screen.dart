@@ -16,6 +16,7 @@ import '../core/wallet.dart';
 import '../widgets/palette_sheet.dart';
 import '../widgets/character_avatar.dart';
 import 'profile_screen.dart';
+import 'shop_screen.dart';
 import 'wheel_screen.dart';
 import '../core/nickname.dart';
 import '../online/invite_links.dart';
@@ -258,10 +259,54 @@ class _SetupScreenState extends State<SetupScreen> {
     if (mounted) setState(() {});
   }
 
-  /// Hemen oyna: rastgele bir kategoriyle, seçili rakiplerle maç hemen başlar.
+  /// Hemen oyna: önce rakipler (kaç bot, zorluk ya da aynı telefon) ve
+  /// kategori seçilir; rastgele kategoriyle de hemen başlanabilir.
   Future<void> _quickPlay() async {
     if (_openSolo(null)) return;
     if (g.type == PlayType.online) g.type = PlayType.bots;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: EmuColors.panel,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
+        child: ListenableBuilder(
+          listenable: g,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              const Text('Hemen oyna', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 14),
+              PillChoice<PlayType>(
+                values: const [PlayType.bots, PlayType.sameDevice],
+                labelOf: (v) => v == PlayType.bots ? 'Botlara karşı' : 'Aynı telefon',
+                selected: g.type,
+                onChanged: (v) => g.type = v,
+              ),
+              const SizedBox(height: 14),
+              _players(),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(ctx, 'pick'),
+                icon: const Icon(Icons.grid_view_rounded),
+                label: const Text('Kategori seç'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pop(ctx, 'random'),
+                icon: const Icon(Icons.shuffle_rounded),
+                label: const Text('Rastgele kategoriyle başla'),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'pick') {
+      await _openCategories();
+      return;
+    }
     final cats = widget.catalog.categories;
     final c = cats[DateTime.now().microsecond % cats.length];
     await _pick(c);
@@ -383,7 +428,7 @@ class _SetupScreenState extends State<SetupScreen> {
               child: _TopBar(
                 onProfile: _openProfile,
                 onTokens: () => showTokenSheet(context),
-                onGems: () => showTokenSheet(context),
+                onGems: () => showShop(context),
                 onWheel: () => showWheel(context),
                 onSettings: _opponents,
               ),
@@ -495,7 +540,7 @@ class _SetupScreenState extends State<SetupScreen> {
               Row(children: [
                 _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seç', onTap: _openCategories),
                 const SizedBox(width: 10),
-                _LinkText(icon: Icons.help_outline_rounded, text: 'Nasıl oynanır?', onTap: _rules),
+                _LinkText(icon: Icons.storefront_rounded, text: 'Mağaza', onTap: () => showShop(context)),
               ]),
 
                       ],

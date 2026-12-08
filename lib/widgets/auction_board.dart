@@ -712,7 +712,11 @@ class AuctionPool extends StatelessWidget {
     required this.celebrate,
     required this.coinKey,
     this.sectors = const [],
+    this.turnColor,
   });
+
+  /// Sırası gelen oyuncunun rengi: ışık halkası onun renginde yanar.
+  final Color? turnColor;
 
   /// Masa ortası oyuncu sayısı kadar dilime bölünür; her dilim o oyuncunun
   /// bölgesine bakar ve onun renginde olur. Açı radyandır.
@@ -729,7 +733,8 @@ class AuctionPool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ring = leaderColor == null ? Board.gold : Board.accentOf(leaderColor!);
+    final glowOf = turnColor ?? leaderColor;
+    final ring = glowOf == null ? Board.gold : Board.accentOf(glowOf);
     final s = size;
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: ring),
