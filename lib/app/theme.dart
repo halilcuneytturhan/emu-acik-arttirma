@@ -183,12 +183,36 @@ class AppPalette {
     homeTop: Color(0xFFF07A3A), homeBottom: Color(0xFF6E1F4E), card: Color(0xCC8A2D5E), tileA: [Color(0xFFFFD36B), Color(0xFFF2A93A), Color(0xFFA86A12)], tileB: [Color(0xFFB98BFF), Color(0xFF8A5CE6), Color(0xFF5A33A8)], play: [Color(0xFF7FF0D8), Color(0xFF2FCFAE), Color(0xFF13806A), Color(0xFFC2416B), Color(0xFF0B3F34), Color(0xFF0E5446)],
   );
 
-  static const all = [classic, brightBlue, night, emerald, ocean, sunset];
-  static AppPalette byId(String? id) => all.where((p) => p.id == id).firstOrNull ?? classic;
+  /// Siyah altın: uygulama simgesi ve açılış ekranıyla aynı renkler —
+  /// simsiyah zemin, altın vurgular, bronz yüzeyler. Varsayılan palet.
+  static const blackGold = AppPalette(
+    id: 'siyahaltin',
+    name: 'Siyah Altın',
+    bordo: Color(0xFF5A4512),
+    bordoLight: Color(0xFF7A5E1C),
+    bordoDark: Color(0xFF17120A),
+    bordoSheen: Color(0xFFF3DC95),
+    bordoShadow: Color(0xFFE6C77A),
+    bandLight: Color(0xFFA8842A),
+    band: Color(0xFF8A6A1E),
+    bandDark: Color(0xFF5E4712),
+    bandSheen: Color(0xFFFFE9A8),
+    page: Color(0xFF0B0A0D),
+    panel: Color(0xFF1A1814),
+    line: Color(0xFF2C2820),
+    button: Color(0xFF36301F),
+    grey: Color(0xFFB8AE94),
+    homeTop: Color(0xFF2A2416), homeBottom: Color(0xFF0B0A0D), card: Color(0x40000000), tileA: [Color(0xFFF3CF5E), Color(0xFFD9A12A), Color(0xFF7A5410)], tileB: [Color(0xFF3A352A), Color(0xFF262219), Color(0xFF121008)], play: [Color(0xFFFFDA6B), Color(0xFFE6B53A), Color(0xFF8A6210), Color(0xFF17120A), Color(0xFF17120A), Color(0xFF5A3F0A)],
+  );
+
+  static const all = [blackGold, classic, brightBlue, night, emerald, ocean, sunset];
+
+  /// Palet seçmemiş oyuncu Siyah Altın ile başlar.
+  static AppPalette byId(String? id) => all.where((p) => p.id == id).firstOrNull ?? blackGold;
 }
 
 /// Seçili palet; değişince uygulama yeniden çizilir (bkz. app.dart).
-final appPalette = ValueNotifier<AppPalette>(AppPalette.classic);
+final appPalette = ValueNotifier<AppPalette>(AppPalette.blackGold);
 
 abstract final class EmuColors {
   static AppPalette get _p => appPalette.value;
