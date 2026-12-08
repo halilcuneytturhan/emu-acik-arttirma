@@ -202,7 +202,7 @@ class _SportGameViewState extends State<SportGameView> with SingleTickerProvider
 
   Widget _board() {
     final (a, b) = g.score;
-    String fmt(num v) => v is double ? v.toStringAsFixed(v >= 100 ? 0 : 1) : '$v';
+    String fmt(num v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
     Widget side(SportAthlete s, bool right) => Expanded(
       child: Column(
         crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
