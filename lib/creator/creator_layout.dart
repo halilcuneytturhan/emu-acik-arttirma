@@ -5,6 +5,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter_screen_recording/flutter_screen_recording.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
@@ -166,6 +167,7 @@ class CreatorLayout extends StatelessWidget {
           child: Stack(
             children: [
               Positioned.fill(child: _CameraBackdrop(key: ValueKey(m.front))),
+              const Positioned.fill(child: _Scrim()),
               Positioned.fill(child: child),
               const Positioned.fill(child: _QrBadge()),
               Positioned(top: mq.padding.top + 10, left: 12, right: 12, child: const _Controls(hud: true)),
@@ -178,6 +180,7 @@ class CreatorLayout extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(child: _CameraBackdrop(key: ValueKey(m.front))),
+            const Positioned.fill(child: _Scrim()),
             Positioned.fill(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(14, 0, 14, mq.padding.bottom + 18),
@@ -263,65 +266,62 @@ class _Controls extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Stack(
-          alignment: Alignment.center,
+        // Üst sıra: çık · (boşluk) · kamera çevir + kayıt. Hiçbir düğme üst üste binmez.
+        Row(
           children: [
-            Row(
-              children: [
-                if (!rec) btn('ÇIK', () => m.on = false, icon: Icons.close_rounded),
-                const Spacer(),
-                if (!hud && !rec) ...[
-                  btn('YER', () => m.side = nextSide, icon: Icons.swap_horiz_rounded),
-                  const SizedBox(width: 8),
-                  btn('BOYUT', m.nextSize, icon: Icons.photo_size_select_large_rounded),
-                ],
-              ],
-            ),
-            // Ortada: kamera çevir + kayıt
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!rec) ...[btn('', m.flipCamera, icon: Icons.cameraswitch_rounded), const SizedBox(width: 8)],
-                GestureDetector(
-                  onTap: m.toggleRecording,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: rec ? const Color(0xE6D32F2F) : const Color(0x80000000),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: rec ? Colors.white : const Color(0x40FFFFFF), width: rec ? 1.6 : 1),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 11,
-                          height: 11,
-                          decoration: BoxDecoration(
-                            color: rec ? Colors.white : const Color(0xFFFF4D4D),
-                            shape: rec ? BoxShape.rectangle : BoxShape.circle,
-                            borderRadius: rec ? BorderRadius.circular(2) : null,
-                          ),
-                        ),
-                        const SizedBox(width: 7),
-                        Text(
-                          rec ? time : 'KAYDET',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 0.6,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            if (!rec) btn('ÇIK', () => m.on = false, icon: Icons.close_rounded),
+            const Spacer(),
+            if (!rec) ...[btn('', m.flipCamera, icon: Icons.cameraswitch_rounded), const SizedBox(width: 8)],
+            GestureDetector(
+              onTap: m.toggleRecording,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: rec ? const Color(0xE6D32F2F) : const Color(0x80000000),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: rec ? Colors.white : const Color(0x40FFFFFF), width: rec ? 1.6 : 1),
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 11,
+                      height: 11,
+                      decoration: BoxDecoration(
+                        color: rec ? Colors.white : const Color(0xFFFF4D4D),
+                        shape: rec ? BoxShape.rectangle : BoxShape.circle,
+                        borderRadius: rec ? BorderRadius.circular(2) : null,
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      rec ? time : 'KAYDET',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: 0.6,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
+        // Alt sıra (kart modunda): yer ve boyut sağda.
+        if (!hud && !rec) ...[
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              btn('YER', () => m.side = nextSide, icon: Icons.swap_horiz_rounded),
+              const SizedBox(width: 8),
+              btn('BOYUT', m.nextSize, icon: Icons.photo_size_select_large_rounded),
+            ],
+          ),
+        ],
         if (m.lastVideo != null || m.recordError != null) ...[
           const SizedBox(height: 10),
           Center(
@@ -369,8 +369,9 @@ class _QrBadge extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         const size = 50.0; // QR + kenar
-        final area = Rect.fromLTRB(8, mq.padding.top + 58, box.maxWidth - 8, box.maxHeight - mq.padding.bottom - 8);
-        final p = m.pos('creator_qr', const Offset(1, 0.36));
+        final area = Rect.fromLTRB(10, mq.padding.top + 104, box.maxWidth - 10, box.maxHeight - mq.padding.bottom - 8);
+        // Varsayılan: sol kenarda, ortanın biraz altında (başlıkların ve kartın dışında).
+        final p = m.pos('creator_qr2', const Offset(0, 0.42));
         final left = area.left + (area.width - size) * p.dx;
         final top = area.top + (area.height - size - 16) * p.dy;
         return Stack(
@@ -380,7 +381,7 @@ class _QrBadge extends StatelessWidget {
               top: top,
               child: GestureDetector(
                 onPanUpdate: (d) => m.setPos(
-                  'creator_qr',
+                  'creator_qr2',
                   Offset(
                     (p.dx + d.delta.dx / (area.width - size)).clamp(0.0, 1.0),
                     (p.dy + d.delta.dy / (area.height - size - 16)).clamp(0.0, 1.0),
@@ -421,8 +422,12 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
         (c) => c.lensDirection == (CreatorMode.instance.front ? CameraLensDirection.front : CameraLensDirection.back),
         orElse: () => cams.first,
       );
-      final c = CameraController(front, ResolutionPreset.high, enableAudio: false);
+      final c = CameraController(front, ResolutionPreset.veryHigh, enableAudio: false);
       await c.initialize();
+      // Uygulama dikey: görüntü telefon yatık dursa da yan dönmesin.
+      try {
+        await c.lockCaptureOrientation(DeviceOrientation.portraitUp);
+      } catch (_) {}
       if (!mounted) {
         await c.dispose();
         return;
@@ -443,12 +448,24 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
   Widget build(BuildContext context) {
     final cam = _cam;
     if (cam != null && cam.value.isInitialized) {
-      final ps = cam.value.previewSize!;
-      return ClipRect(
-        child: FittedBox(
-          fit: BoxFit.cover,
-          child: SizedBox(width: ps.height, height: ps.width, child: CameraPreview(cam)),
-        ),
+      // CameraPreview dikeyde kendi oranını ve dönüşünü ayarlar; ekranı
+      // gerdirmeden kaplaması için yalnızca büyütülür (kırpılır).
+      return LayoutBuilder(
+        builder: (context, box) {
+          final screen = box.maxWidth / box.maxHeight;
+          final preview = 1 / cam.value.aspectRatio; // dikey oran
+          final scale = screen > preview ? screen / preview : preview / screen;
+          return ClipRect(
+            child: OverflowBox(
+              maxWidth: double.infinity,
+              maxHeight: double.infinity,
+              child: Transform.scale(
+                scale: scale,
+                child: SizedBox(width: box.maxWidth, child: CameraPreview(cam)),
+              ),
+            ),
+          );
+        },
       );
     }
     return DecoratedBox(
@@ -475,4 +492,24 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
       ),
     );
   }
+}
+
+/// Kameranın üstünde ve altında hafif karartma: açık zeminde de yazılar,
+/// düğmeler okunur.
+class _Scrim extends StatelessWidget {
+  const _Scrim();
+
+  @override
+  Widget build(BuildContext context) => const IgnorePointer(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0x8C000000)],
+          stops: [0, 0.3, 0.62, 1],
+        ),
+      ),
+    ),
+  );
 }
