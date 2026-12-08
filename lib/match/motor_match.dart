@@ -495,6 +495,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         children: [
           Positioned.fill(child: CustomPaint(painter: _CircuitPainter(sim, widget.me.color, widget.rival.color, pad.top + 84))),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
+          Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
           Positioned(
             top: pad.top + 4,
             left: 4,
@@ -660,6 +661,38 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         ],
       ),
     );
+  }
+
+  /// Futboldaki gibi isimler üstte: canlı sıralama şeridi.
+  Widget _nameStrip() {
+    final st = sim.standings();
+    Widget chip(int i) {
+      final c = st[i];
+      return Container(
+        margin: const EdgeInsets.all(1.5),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        decoration: BoxDecoration(
+          color: c.human ? const Color(0xFF3A3010) : const Color(0xCC111418),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: c.human ? const Color(0xFFFFE15A) : const Color(0x22FFFFFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${i + 1}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
+            const SizedBox(width: 3),
+            Container(width: 3, height: 9, color: c.color),
+            const SizedBox(width: 3),
+            Text(
+              _label(c),
+              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: c.human ? const Color(0xFFFFE15A) : Colors.white),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Wrap(alignment: WrapAlignment.center, children: [for (var i = 0; i < st.length; i++) chip(i)]);
   }
 
   Widget _endView() {
@@ -834,7 +867,6 @@ class _CircuitPainter extends CustomPainter {
     }
 
     // Araçlar
-    final labels = <(TextPainter, Offset, bool)>[];
     for (final c in sim.cars) {
       final p = w(c.pos);
       canvas.drawOval(Rect.fromCenter(center: p + Offset(s * 0.4, s * 0.6), width: s * 4.4, height: s * 4.4), Paint()..color = const Color(0x44000000));
@@ -865,36 +897,6 @@ class _CircuitPainter extends CustomPainter {
         );
       }
       canvas.restore();
-      final tp = TextPainter(
-        text: TextSpan(
-          text: _label(c),
-          style: TextStyle(
-            fontFamily: AppFonts.family,
-            fontSize: c.human ? 10 : 8.5,
-            fontWeight: FontWeight.w800,
-            color: c.human ? const Color(0xFFFFE15A) : Colors.white,
-            height: 1,
-            shadows: const [Shadow(color: Colors.black, blurRadius: 2), Shadow(color: Colors.black, offset: Offset(1, 1))],
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      labels.add((tp, p + Offset(-tp.width / 2, s * 3.9), c.human));
-    }
-    labels.sort((a, b) => (b.$3 ? 1 : 0) - (a.$3 ? 1 : 0));
-    final placed = <Rect>[];
-    for (final (tp, pos, _) in labels) {
-      Rect? spot;
-      for (final dy in [0.0, tp.height + 1, -(tp.height + 1) * 2 - s * 6]) {
-        final rc = Rect.fromLTWH(pos.dx, pos.dy + dy, tp.width, tp.height).inflate(1);
-        if (!placed.any((q) => q.overlaps(rc))) {
-          spot = rc;
-          break;
-        }
-      }
-      if (spot == null) continue;
-      placed.add(spot);
-      tp.paint(canvas, spot.topLeft + const Offset(1, 1));
     }
   }
 
