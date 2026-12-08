@@ -1332,10 +1332,15 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               style: TextStyle(fontSize: 12, color: Colors.white70),
             ),
             const SizedBox(height: 4),
-            Text(
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              color: Colors.black54,
+              child: Text(
               'Altın düğme (${sim.cur(0).move}) vurdukça dolar; dolunca bas, 2 kat hasar!',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: theme.accent, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 12, color: Color(0xFFFFD45A), fontWeight: FontWeight.w800),
+            ),
             ),
           ],
         ),
