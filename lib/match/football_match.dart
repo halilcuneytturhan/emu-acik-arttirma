@@ -214,14 +214,43 @@ class _Sim {
     owner = starter;
     noPickup = 0;
     aiThink = 0.6;
+    picked = null;
   }
 
   Offset goalOf(int team) => Offset(kW / 2, team == 0 ? kH : 0);
   Offset attackGoal(int team) => goalOf(1 - team);
 
+  /// Oyuncunun dokunarak seçtiği takım arkadaşı (yalnızca kendi takımı, kaleci hariç).
+  _P? picked;
+
+  /// Sahada [p] noktasına en yakın kendi oyuncunu seçer. Rakip ya da kaleciye
+  /// dokunmak hiçbir şey yapmaz.
+  bool pickAt(Offset p, {double radius = 2.2}) {
+    _P? best;
+    var bd = radius;
+    for (final q in players) {
+      if (q.team != 0 || q.gk) continue;
+      final d = (q.pos - p).distance;
+      if (d < bd) {
+        bd = d;
+        best = q;
+      }
+    }
+    if (best == null) {
+      // Daha yakında bir rakip varsa yanlışlıkla seçme yapılmaz.
+      return false;
+    }
+    for (final q in players) {
+      if (q.team == 1 && (q.pos - p).distance < bd * 0.6) return false;
+    }
+    picked = best;
+    return true;
+  }
+
   _P controlled() {
     if (setPiece != null && setTaker != null && setTaker!.team == 0 && !setTaker!.gk) return setTaker!;
     if (owner != null && owner!.team == 0 && !owner!.gk) return owner!;
+    if (picked != null) return picked!;
     if (owner == null && passTo != null && passTo!.team == 0) return passTo!;
     final mine = players.where((p) => p.team == 0 && !p.gk);
     return mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
@@ -244,6 +273,7 @@ class _Sim {
   }
 
   void pass(_P p, {Offset? hint}) {
+    picked = null; // pas sonrası kontrol alıcıya geçer
     final mates = players.where((q) => q.team == p.team && q != p && !q.gk).toList();
     if (mates.isEmpty) return;
     final toGoal = attackGoal(p.team) - p.pos;
@@ -331,6 +361,8 @@ class _Sim {
     required bool sprint,
     bool tackleTap = false,
   }) {
+    // Top başka bir oyuncuya geçince dokunarak seçim bırakılır.
+    if (picked != null && owner != null && owner != picked) picked = null;
     for (final p in players) {
       p.moved = 0;
     }
@@ -814,8 +846,18 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       body: Stack(
         children: [
           Positioned.fill(
-            child: CustomPaint(
-              painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit]),
+            child: LayoutBuilder(
+              builder: (context, box) => GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) {
+                  final p = _PitchPainter.toPitch(box.biggest, d.localPosition);
+                  if (sim.pickAt(p)) HapticFeedback.selectionClick();
+                },
+                child: CustomPaint(
+                  size: box.biggest,
+                  painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit]),
+                ),
+              ),
             ),
           ),
           SafeArea(
@@ -1825,6 +1867,14 @@ class _PitchPainter extends CustomPainter {
     _goal(canvas, at, scale, false);
   }
 
+  /// Ekran noktasını saha koordinatına çevirir (paint ile aynı yerleşim).
+  static Offset toPitch(Size size, Offset s) {
+    const topPad = 175.0, bottomPad = 180.0;
+    final scale = min(size.width / (kW + 5.6), (size.height - topPad - bottomPad) / (kH + 5.6));
+    final o = Offset((size.width - kW * scale) / 2, topPad + (size.height - topPad - bottomPad - kH * scale) / 2);
+    return (s - o) / scale;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
@@ -1923,13 +1973,30 @@ class _PitchPainter extends CustomPainter {
       final cycle = (local / period).floor();
       final into = local - cycle * period;
       final n = matchAds.length;
-      _board(canvas, at(c), len * scale, rot, scale, matchAds[(cycle + s * 2) % n], matchAds[(cycle + s * 2 + 1) % n],
-          into);
+      _board(
+        canvas,
+        at(c),
+        len * scale,
+        rot,
+        scale,
+        matchAds[(cycle + s * 2) % n],
+        matchAds[(cycle + s * 2 + 1) % n],
+        into,
+      );
     }
   }
 
   /// Tek pano: dilimler [into] süresine göre [cur] → [next] döner.
-  void _board(Canvas canvas, Offset q, double length, double rot, double scale, MatchAd cur, MatchAd next, double into) {
+  void _board(
+    Canvas canvas,
+    Offset q,
+    double length,
+    double rot,
+    double scale,
+    MatchAd cur,
+    MatchAd next,
+    double into,
+  ) {
     const flipStart = 3.2, flipDur = 0.35, stagger = 0.05;
     canvas.save();
     canvas.translate(q.dx, q.dy);
@@ -1969,19 +2036,22 @@ class _PitchPainter extends CustomPainter {
     canvas.drawRect(r, Paint()..color = ad.bg);
     final key = '${ad.text}|${scale.toStringAsFixed(2)}';
     final tp = _adText.putIfAbsent(
-        key,
-        () => TextPainter(
-              text: TextSpan(
-                  text: ad.text,
-                  style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: scale * 1.0,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.5,
-                      color: ad.fg)),
-              textDirection: TextDirection.ltr,
-              maxLines: 1,
-            )..layout());
+      key,
+      () => TextPainter(
+        text: TextSpan(
+          text: ad.text,
+          style: TextStyle(
+            fontFamily: AppFonts.family,
+            fontSize: scale * 1.0,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.5,
+            color: ad.fg,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout(),
+    );
     final sx = min(1.0, (r.width - scale * 0.6) / tp.width);
     canvas.save();
     canvas.translate(r.center.dx, r.center.dy);
@@ -2174,4 +2244,15 @@ List<String> debugOutOfBounds(MatchTeam a, MatchTeam b) {
   run(const Offset(3, 1), const Offset(0, -40), 0); // rakip kale çizgisi, hücumcu dokundu: aut
   run(const Offset(3, 1), const Offset(0, -40), 1); // kendi çizgisinden çıkardı: korner
   return out;
+}
+
+/// Testler için: kendi oyuncuna ve rakibe dokunmanın sonucu.
+@visibleForTesting
+List<String> debugPick(MatchTeam a, MatchTeam b) {
+  final s = _Sim(a, b)..owner = null;
+  final mate = s.players.firstWhere((p) => p.team == 0 && !p.gk && (p.pos - s.ball).distance > 5);
+  final foe = s.players.firstWhere((p) => p.team == 1 && !p.gk && (p.pos - mate.pos).distance > 5);
+  final r1 = s.pickAt(foe.pos);
+  final r2 = s.pickAt(mate.pos + const Offset(0.5, 0.3));
+  return ['$r1', '$r2', '${s.controlled() == mate}'];
 }

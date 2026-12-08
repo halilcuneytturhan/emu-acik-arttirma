@@ -14,7 +14,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Item _p(String n, int a, int d) => Item(
-    id: n, categoryId: 'x', name: n, description: '', hint: '', scores: {'quality': 7, 'attack': a, 'defense': d, 'form': 7});
+  id: n,
+  categoryId: 'x',
+  name: n,
+  description: '',
+  hint: '',
+  scores: {'quality': 7, 'attack': a, 'defense': d, 'form': 7},
+);
 
 void main() {
   setUpAll(() async {
@@ -27,7 +33,9 @@ void main() {
       await t.runAsync(() async {
         final l = FontLoader('Roboto');
         for (final w in ['Bold', 'Black', 'BlackItalic', 'Medium']) {
-          final f = File('/tmp/claude-0/s/971260825987/scratchpad/flutter/bin/cache/artifacts/material_fonts/Roboto-$w.ttf');
+          final f = File(
+            '/tmp/claude-0/s/971260825987/scratchpad/flutter/bin/cache/artifacts/material_fonts/Roboto-$w.ttf',
+          );
           l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
         }
         await l.load();
@@ -37,22 +45,61 @@ void main() {
         }
         await inter.load();
         final ic = FontLoader('MaterialIcons')
-          ..addFont(Future.value(ByteData.sublistView(
-              File('/tmp/claude-0/s/971260825987/scratchpad/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf').readAsBytesSync())));
+          ..addFont(
+            Future.value(
+              ByteData.sublistView(
+                File(
+                  '/tmp/claude-0/s/971260825987/scratchpad/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+                ).readAsBytesSync(),
+              ),
+            ),
+          );
         await ic.load();
       });
     }
     Sfx.disabled = true;
     await t.binding.setSurfaceSize(const Size(390, 844));
     final f = Formation.all.first;
-    final me = MatchTeam(name: 'Sen', color: Colors.amber, formation: f, kit: const Kit(primary: Color(0xFF1F4FD1), secondary: Color(0xFFF4F4F6), pattern: KitPattern.stripes, number: Color(0xFFE6B53A)), items: [
-      _p('Victor Osimhen', 9, 3), _p('Ronaldinho', 9, 4), _p('Erling Haaland', 9, 3), _p('Virgil van Dijk', 4, 9), _p('Rüştü Reçber', 2, 8)
-    ]);
-    final rival = MatchTeam(name: 'Bot', color: Colors.redAccent, formation: f, items: [
-      _p('Mohamed Salah', 9, 2), _p('Lucas Torreira', 5, 8), _p('Kevin De Bruyne', 8, 3), _p('Zinedine Zidane', 3, 9), _p('Ederson', 2, 9)
-    ]);
+    final me = MatchTeam(
+      name: 'Sen',
+      color: Colors.amber,
+      formation: f,
+      kit: const Kit(
+        primary: Color(0xFF1F4FD1),
+        secondary: Color(0xFFF4F4F6),
+        pattern: KitPattern.stripes,
+        number: Color(0xFFE6B53A),
+      ),
+      items: [
+        _p('Victor Osimhen', 9, 3),
+        _p('Ronaldinho', 9, 4),
+        _p('Erling Haaland', 9, 3),
+        _p('Virgil van Dijk', 4, 9),
+        _p('Rüştü Reçber', 2, 8),
+      ],
+    );
+    final rival = MatchTeam(
+      name: 'Bot',
+      color: Colors.redAccent,
+      formation: f,
+      items: [
+        _p('Mohamed Salah', 9, 2),
+        _p('Lucas Torreira', 5, 8),
+        _p('Kevin De Bruyne', 8, 3),
+        _p('Zinedine Zidane', 3, 9),
+        _p('Ederson', 2, 9),
+      ],
+    );
     final key = GlobalKey();
-    await t.pumpWidget(MaterialApp(theme: ThemeData(fontFamily: 'Roboto'), home: RepaintBoundary(key: key, child: FootballMatchScreen(me: me, rival: rival))));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: 'Roboto'),
+        home: RepaintBoundary(
+          key: key,
+          child: FootballMatchScreen(me: me, rival: rival),
+        ),
+      ),
+    );
     Future<void> snap(String path) async {
       await t.runAsync(() async {
         final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 2);
@@ -103,5 +150,11 @@ void main() {
     final a = MatchTeam(name: 'A', color: Colors.amber, formation: f, items: List.filled(5, null));
     final b = MatchTeam(name: 'B', color: Colors.red, formation: f, items: List.filled(5, null));
     expect(debugOutOfBounds(a, b), ['throw:1', 'goalkick:1', 'corner:0']);
+  });
+  test('dokunarak yalnızca kendi oyuncunu seçersin', () {
+    final f = Formation.all.first;
+    final a = MatchTeam(name: 'A', color: Colors.amber, formation: f, items: List.filled(5, null));
+    final b = MatchTeam(name: 'B', color: Colors.red, formation: f, items: List.filled(5, null));
+    expect(debugPick(a, b), ['false', 'true', 'true']);
   });
 }
