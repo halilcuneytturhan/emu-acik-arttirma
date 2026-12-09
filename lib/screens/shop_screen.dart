@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../core/ads.dart';
+import '../core/cup.dart';
 import '../core/goal_fx.dart';
+import '../widgets/name_sheet.dart';
+import '../match/tournament_screen.dart';
 import '../core/season.dart';
 import '../core/store.dart';
 import '../core/wallet.dart';
@@ -99,6 +102,48 @@ class _ShopScreenState extends State<ShopScreen> {
     return pct < 1 ? null : '+%${pct.round()}';
   }
 
+  Future<void> _startCup(Wallet w) async {
+    final free = WeeklyCup.proFreeAvailable;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF15131C),
+        title: const Text('HAFTALIK KUPA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold)),
+        content: Text(
+          '4 takımlı eleme. Efsane futbolculardan kurulan takımınla yarı final ve final oyna.\n\n'
+          'Şampiyon: ${WeeklyCup.championGems} elmas\nFinalist: ${WeeklyCup.finalistGems} elmas\n\n'
+          'Giriş: ${free ? 'Pro ile bu hafta ücretsiz' : '${WeeklyCup.entryGems} elmas'}',
+          style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, height: 1.4),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: EmuColors.gold, foregroundColor: Colors.black),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Katıl', style: TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    if (!WeeklyCup.enter()) {
+      _snack(context, 'Yeterli elmasın yok (${w.gems}/${WeeklyCup.entryGems}).');
+      return;
+    }
+    final name = playerDisplayName();
+    final teams = await WeeklyCup.teams(name.isEmpty ? 'Takımın' : name);
+    if (!mounted) return;
+    await showTournament(
+      context,
+      teams: teams,
+      human: 0,
+      onFinished: (place) {
+        final g = WeeklyCup.reward(place);
+        if (g > 0 && mounted) _snack(context, place == 0 ? 'Şampiyonsun! +$g elmas' : 'Finalist! +$g elmas');
+      },
+    );
+  }
+
   void _buy(String id) {
     if (_store.price(id) == null) {
       _snack(context, 'Mağazaya şu an bağlanılamadı. Biraz sonra tekrar dene.');
@@ -171,6 +216,8 @@ class _ShopScreenState extends State<ShopScreen> {
               await showSeason(context);
               if (mounted) setState(() {});
             }),
+            const SizedBox(height: 14),
+            _CupEntry(onTap: () => _startCup(w)),
             const SizedBox(height: 8),
             _DotRing(value: w.gems, label: 'elmasın var', color: _sections[_page].$3),
             const SizedBox(height: 18),
@@ -1279,6 +1326,64 @@ class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Haftalık Kupa girişi.
+class _CupEntry extends StatelessWidget {
+  const _CupEntry({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final free = WeeklyCup.proFreeAvailable;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(colors: [Color(0xFF0F3D2E), Color(0xFF14724F), Color(0xFF1FA36A)]),
+          boxShadow: const [BoxShadow(color: Color(0x5522C27A), blurRadius: 22, offset: Offset(0, 8))],
+        ),
+        child: Row(
+          children: [
+            const Sprite('trophy', size: 50, cells: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('HAFTALIK KUPA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.4, fontSize: 12, color: Color(0xFFB9F5D8))),
+                  const SizedBox(height: 2),
+                  Text('Şampiyona ${WeeklyCup.championGems} elmas', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
+                  const SizedBox(height: 2),
+                  Text(
+                    WeeklyCup.wins > 0 ? '${WeeklyCup.wins} kez şampiyon oldun' : '4 takım · yarı final ve final',
+                    style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              child: free
+                  ? const Text('Ücretsiz', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Color(0xFF14724F)))
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Sprite('gem', size: 14, cells: 16, shadow: false),
+                        const SizedBox(width: 4),
+                        Text('${WeeklyCup.entryGems}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black)),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );

@@ -20,9 +20,10 @@ Future<void> showTournament(
   required int human,
   Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title)? play,
   String tiebreak = 'Penaltılar',
+  void Function(int place)? onFinished,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => TournamentScreen(teams: teams, human: human, play: play, tiebreak: tiebreak),
+    builder: (_) => TournamentScreen(teams: teams, human: human, play: play, tiebreak: tiebreak, onFinished: onFinished),
   ),
 );
 
@@ -120,7 +121,11 @@ class TournamentScreen extends StatefulWidget {
     this.order,
     this.play,
     this.tiebreak = 'Penaltılar',
+    this.onFinished,
   });
+
+  /// Turnuva bitince senin yerin: 0 şampiyon, 1 finalist, 2 elendin.
+  final void Function(int place)? onFinished;
 
   /// Senin maçını oynatan ekran (varsayılan: futbol maçı).
   final Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title)? play;
@@ -145,6 +150,22 @@ class _TournamentScreenState extends State<TournamentScreen> {
   bool _drawn = false; // kura bitti, fikstür gösteriliyor
 
   Fixture? get _next => _fx.where((f) => !f.played).firstOrNull;
+  bool _reported = false;
+
+  /// Senin turnuvan bitti mi (elendin ya da final oynandı): yerini bir kez bildirir.
+  void _report() {
+    if (_reported || widget.onFinished == null) return;
+    final h = widget.human;
+    final lostEarly = _fx.take(_fx.length - 1).any((f) => f.played && (f.a == h || f.b == h) && f.winner != h);
+    final fin = _fx.last;
+    if (lostEarly) {
+      _reported = true;
+      widget.onFinished!(2);
+    } else if (fin.played) {
+      _reported = true;
+      widget.onFinished!(fin.winner == h ? 0 : 1);
+    }
+  }
   int? get _champion => _fx.last.winner;
 
   void _advance() {
@@ -191,6 +212,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
       f.penB = pb;
     }
     _advance();
+    _report();
     setState(() => _busy = false);
   }
 
