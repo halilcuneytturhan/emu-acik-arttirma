@@ -96,7 +96,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 duration: const Duration(milliseconds: 220),
                 opacity: _showTop ? 1 : 0,
                 child: _FloatButton(
-                  icon: Icons.keyboard_arrow_up_rounded,
+                  sprite: 'up',
                   label: 'Başa dön',
                   onTap: () =>
                       _scroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
@@ -108,7 +108,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           Positioned(
             left: 16,
             bottom: 16 + pad.bottom,
-            child: _FloatButton(sprite: 'search', label: 'Ara', onTap: () => setState(() => _searching = true)),
+            child: _FloatButton(sprite: 'search', label: 'Ara', big: true, onTap: () => setState(() => _searching = true)),
           ),
           if (_searching)
             Positioned.fill(
@@ -363,11 +363,11 @@ class GroupScreen extends StatelessWidget {
 }
 
 class _FloatButton extends StatelessWidget {
-  const _FloatButton({this.icon, this.sprite, required this.label, required this.onTap});
-  final IconData? icon;
+  const _FloatButton({required this.sprite, required this.label, required this.onTap, this.big = false});
+  final bool big;
 
   /// EmuAstro tarzı ikon (varsa [icon] yerine).
-  final String? sprite;
+  final String sprite;
   final String label;
   final VoidCallback onTap;
 
@@ -381,16 +381,13 @@ class _FloatButton extends StatelessWidget {
       customBorder: const StadiumBorder(),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 9, 16, 9),
+        padding: big ? const EdgeInsets.fromLTRB(18, 14, 24, 14) : const EdgeInsets.fromLTRB(12, 9, 16, 9),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (sprite != null)
-              Sprite(sprite!, size: 24, cells: 16, shadow: false)
-            else
-              PixelIcon(icon!, size: 22, color: EmuColors.gold),
-            const SizedBox(width: 6),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+            Sprite(sprite, size: big ? 32 : 24, cells: 16, shadow: false),
+            SizedBox(width: big ? 8 : 6),
+            Text(label, style: TextStyle(fontWeight: FontWeight.w800, fontSize: big ? 18 : 14)),
           ],
         ),
       ),

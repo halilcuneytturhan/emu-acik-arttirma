@@ -435,6 +435,22 @@ List<_Layer> _layers(String kind) {
           bias: .05,
         ),
       ];
+    case 'up':
+      return [
+        _Layer(
+          (x, y) => _poly(x, y, const [
+            Offset(0, -.8),
+            Offset(.72, .02),
+            Offset(.3, .02),
+            Offset(.3, .76),
+            Offset(-.3, .76),
+            Offset(-.3, .02),
+            Offset(-.72, .02),
+          ]),
+          rampGold,
+          pillow: .2,
+        ),
+      ];
     case 'check':
       return [
         _Layer(
@@ -1653,7 +1669,7 @@ class _SpritePainter extends CustomPainter {
 
 /// Tüm ikon türleri (önizleme/test için).
 const spriteKinds = [
-  'robot', 'people', 'globe', 'eye', 'mystery', 'gallery', 'search', 'cloud', 'star', 'check', //
+  'robot', 'people', 'globe', 'eye', 'mystery', 'gallery', 'search', 'cloud', 'star', 'check', 'up', //
   'ball', 'trophy', 'clipboard', 'paw', 'fish', 'castle', 'city', 'bolt', 'ghost', 'tent', 'rocket', //
   'crown', 'car', 'house', 'gamepad', 'bowl', 'cupcake', 'pin', 'mic', //
   'medal', 'goal', 'glove', 'shield', 'flag', 'basket', 'tennis', 'tooth', 'heart', 'bone', 'mask', 'skull', 'flame', //
