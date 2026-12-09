@@ -80,7 +80,9 @@ class _PanoramaScreenState extends State<PanoramaScreen> {
           _pitch = (_pitch + e.x * 0.016 * 0.9).clamp(-1.0, 1.0);
         });
       }, onError: (_) {});
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('panorama_view: $e');
+    }
   }
 
   Future<void> _loadImage() async {

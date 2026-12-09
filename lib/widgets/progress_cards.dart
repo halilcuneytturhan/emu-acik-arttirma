@@ -1,0 +1,468 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../core/cloud_save.dart';
+import '../core/leaderboard.dart';
+import '../core/missions.dart';
+import '../core/notifs.dart';
+import '../online/backend.dart';
+import '../screens/shop_screen.dart' show SpinningGem;
+import 'sprites.dart';
+
+const _panel = Color(0xFF1C1418);
+const _gold = Color(0xFFE6B53A);
+
+/// Bugünün 3 görevi: ilerleme çubuğu, ödülü hazırsa AL düğmesi.
+class MissionsCard extends StatelessWidget {
+  const MissionsCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Missions.instance,
+    builder: (context, _) {
+      final m = Missions.instance;
+      final now = DateTime.now();
+      final left = DateTime(now.year, now.month, now.day + 1).difference(now);
+      return Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        decoration: BoxDecoration(
+          color: _panel,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0x22FFFFFF)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Sprite('hourglass', size: 14, shadow: false),
+                const SizedBox(width: 5),
+                Text('Yenilenmesine ${left.inHours} sa ${left.inMinutes % 60} dk',
+                    style: const TextStyle(fontSize: 11.5, color: Colors.white60, fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            for (final x in m.today())
+              _Row(
+                sprite: 'check',
+                title: x.text,
+                value: m.progress(x),
+                goal: x.goal,
+                gems: x.gems,
+                done: m.claimed(x),
+                onClaim: m.canClaim(x) ? () => m.claim(x) : null,
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Başarımlar: kalıcı rozetler; tamamlananın ödülü bir kez alınır.
+class AchievementsCard extends StatelessWidget {
+  const AchievementsCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Missions.instance,
+    builder: (context, _) {
+      final list = [...Missions.achievements]
+        ..sort((a, b) {
+          int rank(Achievement x) => Missions.canClaimAch(x) ? 0 : (Missions.achClaimed(x) ? 2 : 1);
+          return rank(a).compareTo(rank(b));
+        });
+      return Container(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
+        decoration: BoxDecoration(
+          color: _panel,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0x22FFFFFF)),
+        ),
+        child: Column(
+          children: [
+            for (final a in list)
+              _Row(
+                sprite: a.sprite,
+                title: a.title,
+                sub: a.text,
+                value: a.progress().clamp(0, a.goal),
+                goal: a.goal,
+                gems: a.gems,
+                done: Missions.achClaimed(a),
+                onClaim: Missions.canClaimAch(a) ? () => Missions.instance.claimAch(a) : null,
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.sprite,
+    required this.title,
+    required this.value,
+    required this.goal,
+    required this.gems,
+    required this.done,
+    this.sub,
+    this.onClaim,
+  });
+  final String sprite, title;
+  final String? sub;
+  final int value, goal, gems;
+  final bool done;
+  final VoidCallback? onClaim;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Opacity(
+      opacity: done ? 0.5 : 1,
+      child: Row(
+        children: [
+          Sprite(sprite, size: 26, shadow: false),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                if (sub != null)
+                  Text(sub!, style: const TextStyle(fontSize: 11.5, color: Colors.white60, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 5),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: goal == 0 ? 1 : value / goal,
+                    minHeight: 6,
+                    backgroundColor: const Color(0x22FFFFFF),
+                    valueColor: AlwaysStoppedAnimation(done || value >= goal ? const Color(0xFF34D399) : _gold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 84,
+            child: done
+                ? const Center(child: Text('Alındı', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white60)))
+                : FilledButton(
+                    onPressed: onClaim,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _gold,
+                      foregroundColor: const Color(0xFF15110A),
+                      disabledBackgroundColor: const Color(0x22FFFFFF),
+                      disabledForegroundColor: Colors.white70,
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(84, 34),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SpinningGem(size: 14),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(onClaim != null ? 'AL $gems' : '$value/$goal',
+                                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Hesabım: bulut yedeği ve başka telefona taşıma.
+class CloudCard extends StatefulWidget {
+  const CloudCard({super.key});
+  @override
+  State<CloudCard> createState() => _CloudCardState();
+}
+
+class _CloudCardState extends State<CloudCard> {
+  bool _busy = false;
+
+  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
+  Future<void> _run(Future<void> Function() f) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await f();
+    } on BackendUnavailable {
+      _snack('Sunucuya bağlanılamadı. İnternetini kontrol et.');
+    } catch (e) {
+      _snack('İşlem yapılamadı: ${e.toString().split('\n').first}');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _showCode() => _run(() async {
+    final code = await CloudSave.instance.transferCode();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Taşıma kodun'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SelectableText(code, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3, color: _gold)),
+            const SizedBox(height: 10),
+            const Text('Yeni telefonda Profil > Hesabım > "Kodla geri yükle"ye bu kodu yaz. Kodu kimseyle paylaşma.'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: code));
+              Navigator.pop(c);
+              _snack('Kod kopyalandı');
+            },
+            child: const Text('Kopyala'),
+          ),
+        ],
+      ),
+    );
+  });
+
+  Future<void> _restore() async {
+    final ctl = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Kodla geri yükle'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Bu telefondaki ilerleme, koddaki ilerlemeyle değiştirilir.'),
+            const SizedBox(height: 10),
+            TextField(
+              controller: ctl,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(hintText: 'ABCDE-12345'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: const Text('Geri yükle')),
+        ],
+      ),
+    );
+    if (code == null || code.isEmpty) return;
+    await _run(() async {
+      await CloudSave.instance.claim(code);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (c) => const AlertDialog(
+          title: Text('Geri yüklendi'),
+          content: Text('İlerlemen bu telefona alındı. Görmek için uygulamayı kapatıp yeniden aç.'),
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final last = CloudSave.instance.lastBackup;
+    final on = Backend.instance.available;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0x22FFFFFF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Sprite('cloud', size: 26, shadow: false),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  !on
+                      ? 'Bulut yedeği bu sürümde kapalı.'
+                      : last == null
+                          ? 'Henüz yedek alınmadı. Maç bitince otomatik yedeklenir.'
+                          : 'Son yedek: ${last.day}.${last.month}.${last.year} ${last.hour.toString().padLeft(2, '0')}:${last.minute.toString().padLeft(2, '0')}',
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white70),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: on && !_busy ? _showCode : null,
+                  child: const Text('Taşıma kodu al'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: on && !_busy ? _restore : null,
+                  child: const Text('Kodla geri yükle'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Hatırlatma bildirimleri', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                    Text('Görevler, sezon sonu ve haftanın karakteri',
+                        style: TextStyle(fontSize: 11.5, color: Colors.white60)),
+                  ],
+                ),
+              ),
+              Switch(
+                value: Notifs.enabled,
+                activeThumbColor: _gold,
+                onChanged: (v) async {
+                  await Notifs.instance.setEnabled(v);
+                  if (mounted) setState(() {});
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Haftalık sıralama kartı: dokununca ilk 50 açılır.
+class LeaderboardCard extends StatelessWidget {
+  const LeaderboardCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: () => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF14101A),
+      showDragHandle: true,
+      builder: (_) => const FractionallySizedBox(heightFactor: 0.8, child: _LeaderSheet()),
+    ),
+    child: Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(colors: [Color(0xFF3A2A08), Color(0xFF1C1408)]),
+        border: Border.all(color: _gold.withValues(alpha: 0.6)),
+      ),
+      child: Row(
+        children: [
+          Sprite('trophy', size: 34, shadow: false),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('HAFTALIK SIRALAMA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.4, color: _gold)),
+                SizedBox(height: 2),
+                Text('Galibiyet +3, her maç +1 puan. Her pazartesi sıfırlanır.',
+                    style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: _gold),
+        ],
+      ),
+    ),
+  );
+}
+
+class _LeaderSheet extends StatefulWidget {
+  const _LeaderSheet();
+  @override
+  State<_LeaderSheet> createState() => _LeaderSheetState();
+}
+
+class _LeaderSheetState extends State<_LeaderSheet> {
+  late final Future<(List<LeaderRow>, LeaderRow?)> _f = Leaderboard.top();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _f,
+    builder: (context, snap) {
+      if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+      if (snap.hasError) {
+        return const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('Sıralama yüklenemedi. İnternetini kontrol edip tekrar dene.', textAlign: TextAlign.center),
+          ),
+        );
+      }
+      final (rows, me) = snap.data!;
+      if (rows.isEmpty) {
+        return const Center(child: Text('Bu hafta henüz kimse oynamadı. İlk sen ol!'));
+      }
+      final meInList = rows.any((r) => r.me);
+      return Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: rows.length,
+              itemBuilder: (_, i) => _LeaderTile(rows[i]),
+            ),
+          ),
+          if (me != null && !meInList)
+            Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), child: _LeaderTile(me)),
+        ],
+      );
+    },
+  );
+}
+
+class _LeaderTile extends StatelessWidget {
+  const _LeaderTile(this.r);
+  final LeaderRow r;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.symmetric(vertical: 3),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: r.me ? _gold.withValues(alpha: 0.18) : const Color(0x14FFFFFF),
+      borderRadius: BorderRadius.circular(12),
+      border: r.me ? Border.all(color: _gold) : null,
+    ),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 34,
+          child: r.rank <= 3
+              ? Sprite('medal', size: 22, shadow: false)
+              : Text('${r.rank}', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70)),
+        ),
+        Expanded(child: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800))),
+        Text('${r.wins} G  ', style: const TextStyle(fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w700)),
+        Text('${r.points}', style: const TextStyle(fontWeight: FontWeight.w900, color: _gold)),
+      ],
+    ),
+  );
+}

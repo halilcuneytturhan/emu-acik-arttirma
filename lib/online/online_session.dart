@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'dart:async';
 import 'dart:math';
 
@@ -159,7 +160,9 @@ class OnlineSession extends AuctionSession {
         'p_rank': PlayerRank.level(),
         'p_pro': Wallet.instance.pro,
       });
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('online_session: $e');
+    }
   }
 
   /// Maçın parası: en yüksek rütbeli oyuncunun (eşitlikte Pro, sonra koltuk).
@@ -198,7 +201,9 @@ class OnlineSession extends AuctionSession {
       final s = await _b.rpc('react', {'p_match': matchId, 'p_emoji': emoji});
       _s = {...?_s, 'reactions': s['reactions']};
       notifyListeners();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('online_session: $e');
+    }
   }
 
   Map<String, dynamic> get _st => _s!;

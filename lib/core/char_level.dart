@@ -63,7 +63,9 @@ class CharLevel {
     try {
       final id = Wallet.instance.selected;
       AppSettings.instance.prefs.setInt(_k(id), xp(id) + (won ? winXp : matchXp));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('char_level: $e');
+    }
   }
 
   /// Elmasla bir sonraki kademeye geç.

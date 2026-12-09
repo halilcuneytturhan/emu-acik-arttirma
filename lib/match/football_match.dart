@@ -2561,67 +2561,6 @@ class _RoundBtnPainter extends CustomPainter {
   bool shouldRepaint(_RoundBtnPainter o) => o.down != down || o.charge != charge || o.full != full || o.ramp != ramp;
 }
 
-class _PixelBtnPainter extends CustomPainter {
-  _PixelBtnPainter(this.ramp, this.down, this.charge, this.barRamp, this.full);
-  final List<Color> ramp, barRamp;
-  final bool down, full;
-  final double? charge;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final u = size.width / 16;
-    final p = Paint();
-    void px(double x, double y, double w, double h, Color c) {
-      p.color = c;
-      canvas.drawRect(Rect.fromLTWH(x * u, y * u, w * u + 0.5, h * u + 0.5), p);
-    }
-
-    // Kademeli (piksel) köşeli kutu: her satırda içeri girinti.
-    void box(double oy, double inset, Color c) {
-      px(3 + inset, oy + inset, 10 - inset * 2, 1, c);
-      px(1 + inset, oy + 1 + inset, 14 - inset * 2, 1, c);
-      px(inset, oy + 3 + inset, 16 - inset * 2, 10 - inset * 2, c);
-      px(1 + inset, oy + 2 + inset, 14 - inset * 2, 1, c);
-      px(1 + inset, oy + 13 - inset, 14 - inset * 2, 1, c);
-      px(1 + inset, oy + 14 - inset, 14 - inset * 2, 1, c);
-      px(3 + inset, oy + 15 - inset, 10 - inset * 2, 1, c);
-    }
-
-    final oy = down ? 1.0 : 0.0;
-    if (!down) box(1, 0, const Color(0x99000000)); // yere düşen gölge
-    box(oy, 0, const Color(0xFF0B0A0E)); // dış hat
-    box(oy, 1, ramp[1]); // koyu kenar (sağ-alt)
-    // ışıklı üst-sol kenar
-    px(3, oy + 1, 10, 1, ramp[4]);
-    px(1, oy + 3, 1, 7, ramp[4]);
-    px(2, oy + 2, 1, 1, ramp[4]);
-    box(oy, 2, down ? ramp[2] : ramp[3]); // yüz
-    // yüzde iki tonlu bant (dither hissi)
-    for (var y = 9.0; y < 14; y++) {
-      for (var x = 3.0; x < 13; x++) {
-        if ((x + y) % 2 == 0) px(x, oy + y, 1, 1, down ? ramp[1] : ramp[2]);
-      }
-    }
-    px(4, oy + 3, 2, 1, ramp[5]); // parlama
-    px(3, oy + 4, 1, 1, ramp[5]);
-
-    // Dolum çubuğu: 8 blok
-    if (charge != null) {
-      final n = 8;
-      final filled = (charge! * n).floor();
-      px(3.5, oy + 13.2, 9, 1.6, const Color(0xFF0B0A0E));
-      for (var i = 0; i < n; i++) {
-        final on = i < filled;
-        final col = on ? (full ? barRamp[5] : barRamp[3 + (i * 2 ~/ n)]) : const Color(0xFF2A2931);
-        px(3.75 + i * 1.07, oy + 13.45, 0.85, 1.1, col);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PixelBtnPainter o) => o.down != down || o.charge != charge || o.full != full || o.ramp != ramp;
-}
-
 class _JoyPainter extends CustomPainter {
   _JoyPainter(this.origin, this.joy);
   final Offset? origin;

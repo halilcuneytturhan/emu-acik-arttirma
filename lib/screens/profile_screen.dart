@@ -2,6 +2,7 @@ import '../core/char_level.dart';
 import 'package:flutter/material.dart';
 
 import '../core/profile_style.dart';
+import '../widgets/progress_cards.dart';
 import '../widgets/sprites.dart';
 
 import '../app/theme.dart';
@@ -300,6 +301,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const _SectionTitle('RÜTBEN', 'Kazandıkça yüksel; maçta en yüksek rütbelinin parası kullanılır.'),
                     const SizedBox(height: 10),
                     const _RankCard(),
+                    const SizedBox(height: 24),
+                    const LeaderboardCard(),
+                    const SizedBox(height: 24),
+                    const _SectionTitle('GÜNLÜK GÖREVLER', 'Her gün yenilenir; tamamla, elmasını al.'),
+                    const SizedBox(height: 10),
+                    const MissionsCard(),
+                    const SizedBox(height: 24),
+                    const _SectionTitle('BAŞARIMLAR', 'Bir kez kazanılan kalıcı ödüller.'),
+                    const SizedBox(height: 10),
+                    const AchievementsCard(),
+                    const SizedBox(height: 24),
+                    const _SectionTitle('HESABIM', 'İlerlemeni yedekle, yeni telefona taşı.'),
+                    const SizedBox(height: 10),
+                    const CloudCard(),
                     const SizedBox(height: 24),
                     const _SectionTitle('PARA BİRİMİN', 'Maçta paranın nasıl görüneceğini seç.'),
                     const SizedBox(height: 10),

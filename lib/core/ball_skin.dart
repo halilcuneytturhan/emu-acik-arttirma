@@ -42,7 +42,7 @@ abstract final class BallSkinStore {
   static void select(String id) {
     if (!owns(id)) return;
     AppSettings.instance.prefs.setString(_selKey, id);
-    Wallet.instance.notifyListeners();
+    Wallet.instance.touch();
   }
 
   static bool buy(BallSkin b) {

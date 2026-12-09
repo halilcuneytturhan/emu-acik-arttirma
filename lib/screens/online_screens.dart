@@ -523,7 +523,9 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
     if (id == null || _entered) return;
     try {
       _accept(await _b.rpc('poll_quick', {'p_room': id}));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('online_screens: $e');
+    }
   }
 
   void _accept(Map<String, dynamic> r) {

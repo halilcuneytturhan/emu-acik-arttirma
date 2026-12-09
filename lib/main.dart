@@ -7,6 +7,10 @@ import 'package:flutter/services.dart';
 import 'app/app.dart';
 import 'app/config.dart';
 import 'core/ads.dart';
+import 'core/cloud_save.dart';
+import 'core/missions.dart';
+import 'core/notifs.dart';
+import 'core/wallet.dart';
 import 'core/store.dart';
 import 'online/backend.dart';
 import 'online/invite_links.dart';
@@ -25,7 +29,11 @@ Future<void> main() async {
   await Backend.init();
   await Pano.load();
   runApp(const EmuApp());
+  // Elmas, karakter ya da alım değişince bulut yedeği (birleştirilerek).
+  Wallet.instance.addListener(CloudSave.instance.scheduleBackup);
+  Missions.instance.addListener(CloudSave.instance.scheduleBackup);
   InviteLinks.init();
   unawaited(Store.instance.init());
   unawaited(Ads.instance.init());
+  unawaited(Notifs.instance.init());
 }

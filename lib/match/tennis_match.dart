@@ -778,9 +778,6 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
 
 // ======================================================================= kort
 
-/// Ekranın altında tuşlara ayrılan pay (piksel).
-const _reserve = 190.0;
-
 class _CourtPainter extends CustomPainter {
   _CourtPainter(this.sim, this.c0, this.c1, this.top, {this.volley = false});
   final double top;

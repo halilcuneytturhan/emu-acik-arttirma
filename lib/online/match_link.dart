@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -161,7 +162,9 @@ class MatchLink {
       if (old != null) {
         try {
           await Backend.instance.client.removeChannel(old);
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('match_link: $e');
+        }
       }
       _subscribe();
     });

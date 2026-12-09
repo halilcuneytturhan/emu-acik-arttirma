@@ -94,7 +94,9 @@ class MatchAudio {
       await e.setReleaseMode(ReleaseMode.loop);
       await e.setVolume(0.0);
       await e.play(AssetSource('sfx/engine_loop.wav'));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('match_audio: $e');
+    }
   }
 
   /// Motor sesi 0..1 (senin aracının hızı).
@@ -128,6 +130,8 @@ class MatchAudio {
       for (final p in _pools.values) {
         await p.dispose();
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('match_audio: $e');
+    }
   }
 }

@@ -63,13 +63,13 @@ abstract final class ProfileStyle {
   static void selectFrame(String id) {
     if (!ownedFrames.contains(id)) return;
     AppSettings.instance.prefs.setString('pf_frame', id);
-    Wallet.instance.notifyListeners();
+    Wallet.instance.touch();
   }
 
   static void selectTitle(String id) {
     if (!ownedTitles.contains(id)) return;
     AppSettings.instance.prefs.setString('pf_title', id);
-    Wallet.instance.notifyListeners();
+    Wallet.instance.touch();
   }
 
   static bool _buy(String key, String id, int price) {

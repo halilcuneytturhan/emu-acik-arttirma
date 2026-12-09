@@ -204,7 +204,9 @@ class Store extends ChangeNotifier {
       if (p.pendingCompletePurchase) {
         try {
           await _iap?.completePurchase(p);
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('store: $e');
+        }
       }
     }
     notifyListeners();

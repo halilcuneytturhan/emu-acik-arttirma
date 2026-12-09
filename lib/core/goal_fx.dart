@@ -44,7 +44,7 @@ abstract final class GoalFxStore {
   static void select(String id) {
     if (!owns(id)) return;
     AppSettings.instance.prefs.setString(_selKey, id);
-    Wallet.instance.notifyListeners();
+    Wallet.instance.touch();
   }
 
   static bool buy(GoalFx fx) {

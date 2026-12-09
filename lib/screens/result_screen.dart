@@ -3,6 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/ads.dart';
+import '../core/cloud_save.dart';
+import '../core/leaderboard.dart';
+import '../widgets/game_tutorial.dart';
+import '../widgets/name_sheet.dart' show playerDisplayName;
+import '../core/missions.dart';
+import '../core/notifs.dart';
 import '../core/models.dart' show Item;
 import '../core/char_level.dart';
 import '../core/wallet.dart';
@@ -78,7 +84,13 @@ class _ResultScreenState extends State<ResultScreen> {
     final kind = !widget.isLocal ? 'online' : (s.seats.any((x) => x.isBot) ? 'bots' : 'local');
     final rec = MatchRecord.from(s, v, kind: kind);
     MatchHistory.add(rec);
-    if (rec.counted) CharLevel.addMatch(won: rec.won);
+    if (rec.counted) {
+      CharLevel.addMatch(won: rec.won);
+      Missions.instance.onMatch(won: rec.won, sport: isSportsCategory(s.category), kind: kind);
+      CloudSave.instance.scheduleBackup();
+      Notifs.instance.askOnce();
+      Leaderboard.report(name: playerDisplayName(), won: rec.won);
+    }
     // Ücretsiz oyuncuya 2 maçta bir, sonuç açılmadan önce geçiş reklamı (Pro'da yok).
     WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.matchFinished());
   }
@@ -269,7 +281,7 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
-  void _playMatch() {
+  Future<void> _playMatch() async {
     _cancelCountdown();
     final seats = s.seats;
     // Çevrimiçide maçta her zaman kendi koltuğunla oynarsın; sekmede hangi
@@ -340,6 +352,30 @@ class _ResultScreenState extends State<ResultScreen> {
         : swimming
         ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title, rowing: row)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
+    // İlk kez açılan oyunda kontrolleri anlat.
+    final tut = !arena
+        ? 'football'
+        : pitchSport != null || clubs
+        ? 'football'
+        : basket
+        ? 'basket'
+        : volley
+        ? 'volley'
+        : tennis
+        ? 'tennis'
+        : motor
+        ? 'motor'
+        : combat
+        ? 'combat'
+        : archery
+        ? 'archery'
+        : athletics
+        ? 'athletics'
+        : swimming
+        ? 'swimming'
+        : 'arena';
+    await showGameTutorialOnce(context, tut);
+    if (!mounted) return;
     // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
     final playing = [
       for (var i = 0; i < seats.length; i++)

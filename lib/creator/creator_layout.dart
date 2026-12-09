@@ -114,7 +114,9 @@ class CreatorMode extends ChangeNotifier {
     String path = '';
     try {
       path = await FlutterScreenRecording.stopRecordScreen;
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('creator_layout: $e');
+    }
     _recStart = null;
     if (path.isNotEmpty && File(path).existsSync()) {
       lastVideo = path;
@@ -427,7 +429,9 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
       // Uygulama dikey: görüntü telefon yatık dursa da yan dönmesin.
       try {
         await c.lockCaptureOrientation(DeviceOrientation.portraitUp);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('creator_layout: $e');
+      }
       if (!mounted) {
         await c.dispose();
         return;

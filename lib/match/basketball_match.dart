@@ -793,9 +793,6 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
 /// ideal bırakma bölgesini yeşil gösterir.
 // ======================================================================= saha
 
-/// Ekranın altında tuşlara ayrılan pay (piksel).
-const _reserve = 190.0;
-
 class _CourtPainter extends CustomPainter {
   _CourtPainter(this.sim, this.c0, this.c1, this.top);
   final double top;

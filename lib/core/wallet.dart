@@ -50,6 +50,9 @@ class Wallet extends ChangeNotifier {
   static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
   String get _today => _day(DateTime.now());
 
+  /// Başka bir mağaza kaydı (top, efekt, çerçeve…) değişti: dinleyenler yenilensin.
+  void touch() => notifyListeners();
+
   /// Gün değiştiyse ücretsiz jetonları tamamla.
   void refresh() {
     if (_p.getString('w_refill_day') != _today) {

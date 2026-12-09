@@ -758,8 +758,6 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
 
 // ======================================================================= pist
 
-const _reserve = 190.0;
-
 class _CircuitPainter extends CustomPainter {
   _CircuitPainter(this.sim, this.c0, this.c1, this.top);
   final _MSim sim;

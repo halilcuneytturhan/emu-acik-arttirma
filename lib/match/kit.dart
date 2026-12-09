@@ -249,7 +249,9 @@ class KitStore extends ChangeNotifier {
       _loaded = true;
       try {
         _kit = Kit.decode(AppSettings.instance.prefs.getString(_key));
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('kit: $e');
+      }
     }
     return _kit;
   }
@@ -263,7 +265,9 @@ class KitStore extends ChangeNotifier {
       } else {
         AppSettings.instance.prefs.setString(_key, k.encode());
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('kit: $e');
+    }
     notifyListeners();
   }
 
@@ -274,7 +278,9 @@ class KitStore extends ChangeNotifier {
   Kit? get active {
     try {
       if (Wallet.instance.pro && saved != null) return saved;
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('kit: $e');
+    }
     return KitSetStore.selected?.kit;
   }
 }
