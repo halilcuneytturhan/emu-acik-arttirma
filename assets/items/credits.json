@@ -3629,13 +3629,6 @@
   "license": "CC BY 2.0",
   "attribution": "Tomatoes, cucumbers and homemade bread — Horia Varlan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "fruits.karpuz": {
-  "asset": "assets/items/karpuz.jpg",
-  "source": "https://www.flickr.com/photos/34746026@N03/7219937936",
-  "author": "borispumps",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Swarovski Watermelon Slice Nail Art — borispumps, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "fruits.bogurtlen": {
   "asset": "assets/items/bogurtlen.jpg",
   "source": "https://www.flickr.com/photos/64401168@N00/3604928038",
@@ -4434,82 +4427,12 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Alpine Skiing World Cup — martin_vmorris, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "pirate_crew.kaptan": {
-  "asset": "assets/items/kaptan.jpg",
-  "source": "https://www.flickr.com/photos/52053074@N00/495545596",
-  "author": "Lastwear",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Sky Pirate Captain 2 — Lastwear, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.murettebat_tercumani": {
-  "asset": "assets/items/murettebat_tercumani.jpg",
-  "source": "https://www.flickr.com/photos/88728149@N00/2625368248",
-  "author": "Spider.Dog",
-  "license": "CC BY 2.0",
-  "attribution": "Old Paper — Spider.Dog, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "home_appliances.camasir_makinesi": {
-  "asset": "assets/items/camasir_makinesi.jpg",
-  "source": "https://www.flickr.com/photos/53771866@N05/6210225695",
-  "author": "nist6ss",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Washing machine- Tamanna — nist6ss, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "olympic_sports.su_topu": {
   "asset": "assets/items/su_topu.jpg",
   "source": "https://www.flickr.com/photos/15014421@N02/3582065856",
   "author": "Grégoire Lannoy",
   "license": "CC BY 2.0",
   "attribution": "Water polo — Grégoire Lannoy, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "olympic_sports.jimnastik": {
-  "asset": "assets/items/jimnastik.jpg",
-  "source": "https://www.flickr.com/photos/71035721@N00/6002845103",
-  "author": "Rick McCharles",
-  "license": "CC BY 2.0",
-  "attribution": "Gymnasts at HPTCamp.com — Rick McCharles, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "olympic_sports.eskrim": {
-  "asset": "assets/items/eskrim.jpg",
-  "source": "https://www.flickr.com/photos/47568542@N03/52404446101",
-  "author": "JanStreetphotographer",
-  "license": "Kamu malı",
-  "attribution": "Fence — JanStreetphotographer, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.gemi_doktoru": {
-  "asset": "assets/items/gemi_doktoru.jpg",
-  "source": "https://www.flickr.com/photos/7633518@N08/454493415",
-  "author": "sarahstierch",
-  "license": "CC BY 2.0",
-  "attribution": "house call kit — sarahstierch, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.kilic_ustasi": {
-  "asset": "assets/items/kilic_ustasi.jpg",
-  "source": "https://www.flickr.com/photos/157013498@N02/48832743862",
-  "author": "Flounder's Bricks",
-  "license": "CC BY 2.0",
-  "attribution": "Champion Murmillo — Flounder's Bricks, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.muzisyen": {
-  "asset": "assets/items/muzisyen.jpg",
-  "source": "https://www.flickr.com/photos/61056459@N05/6030946088",
-  "author": "KFoodaddict",
-  "license": "CC BY 2.0",
-  "attribution": "spaghetti with Accordion Potato — KFoodaddict, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "olympic_sports.hentbol": {
-  "asset": "assets/items/hentbol.jpg",
-  "source": "https://www.flickr.com/photos/88017878@N00/2783516666",
-  "author": "thor_matt83",
-  "license": "CC BY 2.0",
-  "attribution": "President of iceland during handball match — thor_matt83, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.gozcu": {
-  "asset": "assets/items/gozcu.jpg",
-  "source": "https://www.flickr.com/photos/145939675@N04/33391012733",
-  "author": "Larah Sa'fir",
-  "license": "CC BY-SA 2.0",
-  "attribution": "a pirates life ... — Larah Sa'fir, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "olympic_sports.taekwondo": {
   "asset": "assets/items/taekwondo.jpg",
@@ -4518,40 +4441,12 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Taekwondo performance by K-Tigers — KOREA.NET - Official page of the Republic of Korea, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "pirate_crew.kamarot": {
-  "asset": "assets/items/kamarot.jpg",
-  "source": "https://www.flickr.com/photos/76319087@N08/26839007729",
-  "author": "www.wbayer.com - www.facebook.com/wbayercom",
-  "license": "CC0",
-  "attribution": "Oasis of the Seas ship-cabin — www.wbayer.com - www.facebook.com/wbayercom, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "olympic_sports.halter": {
   "asset": "assets/items/halter.jpg",
   "source": "https://www.flickr.com/photos/91423413@N02/29002287735",
   "author": "ElleFlorio",
   "license": "CC BY-SA 2.0",
   "attribution": "Rio 2016 - Weightlifting — ElleFlorio, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "olympic_sports.curling": {
-  "asset": "assets/items/curling.jpg",
-  "source": "https://www.flickr.com/photos/28652129@N06/10456769375",
-  "author": "Anne Worner",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Curl (Explored October 24, 2013) — Anne Worner, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.yelkenci": {
-  "asset": "assets/items/yelkenci.jpg",
-  "source": "https://www.flickr.com/photos/38451115@N04/8267389887",
-  "author": "pasukaru76",
-  "license": "CC0",
-  "attribution": "Not-so-long-ship — pasukaru76, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.hazine_haritasi_okuyucu": {
-  "asset": "assets/items/hazine_haritasi_okuyucu.jpg",
-  "source": "https://www.flickr.com/photos/36521956833@N01/96531540",
-  "author": "Jonty Wareing",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Treasure Map — Jonty Wareing, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "pirate_crew.papagan": {
   "asset": "assets/items/papagan.jpg",
@@ -4602,13 +4497,6 @@
   "license": "CC BY 2.0",
   "attribution": "A plat of all the world — Norman B. Leventhal Map Center at the BPL, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "pets.gelincik": {
-  "asset": "assets/items/gelincik.jpg",
-  "source": "https://www.flickr.com/photos/95285833@N00/3411318453",
-  "author": "Kradlum",
-  "license": "CC BY 2.0",
-  "attribution": "ferrets — Kradlum, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "pirate_crew.dalgic": {
   "asset": "assets/items/dalgic.jpg",
   "source": "https://www.flickr.com/photos/132795455@N08/17769316604",
@@ -4623,26 +4511,12 @@
   "license": "CC BY 2.0",
   "attribution": "American Pride vs. The Californian Tall Ship Cannon Battle — Michael R Perry, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "olympic_sports.kurek": {
-  "asset": "assets/items/olympic_sports__kurek.jpg",
-  "source": "https://www.flickr.com/photos/91423413@N02/30052316706",
-  "author": "ElleFlorio",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Three In a Row — ElleFlorio, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "home_appliances.klima": {
   "asset": "assets/items/klima.jpg",
   "source": "https://www.flickr.com/photos/58621196@N05/7259166358",
   "author": "brdonovan",
   "license": "CC BY-SA 2.0",
   "attribution": "ode to an air conditioner — brdonovan, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "olympic_sports.boks": {
-  "asset": "assets/items/boks.jpg",
-  "source": "https://www.flickr.com/photos/29105233@N00/2192587",
-  "author": "moron noodle",
-  "license": "CC BY 2.0",
-  "attribution": "KNOCKOUT, White trash party, boxing match — moron noodle, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "city_building.halk_pazari": {
   "asset": "assets/items/halk_pazari.jpg",
@@ -4657,20 +4531,6 @@
   "author": "DennisM2",
   "license": "CC0",
   "attribution": "Road cycling race in Hilversum — DennisM2, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.asci": {
-  "asset": "assets/items/asci.jpg",
-  "source": "https://www.flickr.com/photos/71401718@N00/3320593749",
-  "author": "Wonderlane",
-  "license": "CC BY 2.0",
-  "attribution": "Ship's Galley, Dhaka, Bangladesh — Wonderlane, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.kaptan_yardimcisi": {
-  "asset": "assets/items/kaptan_yardimcisi.jpg",
-  "source": "https://www.rawpixel.com/image/6288363/image-vintage-public-domain-black",
-  "author": "bilinmiyor",
-  "license": "CC0",
-  "attribution": "Spyglass telescope hand drawn illustration — bilinmiyor, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), rawpixel (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "pirate_crew.barutcu": {
   "asset": "assets/items/barutcu.jpg",
@@ -4693,27 +4553,6 @@
   "license": "CC BY 2.0",
   "attribution": "Wembley Football Stadium 00068 — Lawrie Cate, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "medieval_army.okcu_kulesi_muhafizi": {
-  "asset": "assets/items/okcu_kulesi_muhafizi.jpg",
-  "source": "https://www.flickr.com/photos/22490717@N02/2859482924",
-  "author": "archer10 (Dennis)",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Quebec-7013 - Canada's Capitol — archer10 (Dennis), CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pets.japon_baligi": {
-  "asset": "assets/items/japon_baligi.jpg",
-  "source": "https://www.flickr.com/photos/12568296@N06/3894650658",
-  "author": "threefingeredlord",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Ickle baby goldfish — threefingeredlord, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "solar_system.venus": {
-  "asset": "assets/items/venus.jpg",
-  "source": "https://www.flickr.com/photos/48125931@N00/4245566878",
-  "author": "puffin11uk",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Venus, Planet Way, Bad Lippspringe — puffin11uk, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "island_bag.cok_amacli_bicak": {
   "asset": "assets/items/cok_amacli_bicak.jpg",
   "source": "https://www.flickr.com/photos/23656781@N02/4343170624",
@@ -4728,54 +4567,12 @@
   "license": "CC BY 2.0",
   "attribution": "Sumo Wrestling Match — A.Davey, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "solar_system.asteroit_kusagi": {
-  "asset": "assets/items/asteroit_kusagi.jpg",
-  "source": "https://www.flickr.com/photos/24662369@N07/29682325235",
-  "author": "NASA Goddard Photo and Video",
-  "license": "CC BY 2.0",
-  "attribution": "Asteroid Redirect Mission Update — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "fruits.incir": {
-  "asset": "assets/items/incir.jpg",
-  "source": "https://www.flickr.com/photos/75921150@N00/3842166721",
-  "author": "AVID Vines",
-  "license": "CC BY 2.0",
-  "attribution": "Fresh Fig & Melon Salad — AVID Vines, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pirate_crew.lostromo": {
-  "asset": "assets/items/lostromo.jpg",
-  "source": "https://www.flickr.com/photos/39955793@N07/33189851408",
-  "author": "U.S. Department of Defense Current Photos",
-  "license": "Kamu malı",
-  "attribution": "190205-M-YD783-0003 — U.S. Department of Defense Current Photos, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "olympic_sports.masa_tenisi": {
-  "asset": "assets/items/masa_tenisi.jpg",
-  "source": "https://www.flickr.com/photos/74711243@N06/39070196505",
-  "author": "Web Summit",
-  "license": "CC BY 2.0",
-  "attribution": "Web Summit HQ table tennis tournament — Web Summit, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "zombie_team.acil_tip_doktoru": {
-  "asset": "assets/items/acil_tip_doktoru.jpg",
-  "source": "https://www.flickr.com/photos/70981241@N00/52064789795",
-  "author": "Welcome to Switzerland backstage!",
-  "license": "CC BY 2.0",
-  "attribution": "Emergency Doctor Rolf Schück — Welcome to Switzerland backstage!, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "zombie_team.askeri_keskin_nisanci": {
   "asset": "assets/items/askeri_keskin_nisanci.jpg",
   "source": "https://www.flickr.com/photos/28650594@N03/6795895523",
   "author": "DVIDSHUB",
   "license": "CC BY 2.0",
   "attribution": "Aerial weapons firing platform exercise [Image 1 of 2] — DVIDSHUB, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "zombie_team.makine_muhendisi": {
-  "asset": "assets/items/makine_muhendisi.jpg",
-  "source": "https://www.flickr.com/photos/40299872@N00/4732535479",
-  "author": "niyam bhushan",
-  "license": "CC BY 2.0",
-  "attribution": "BikanerEnggCollege.SakshamaGN09.Niyam - 001 — niyam bhushan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "zombie_team.itfaiyeci": {
   "asset": "assets/items/itfaiyeci.jpg",
@@ -4784,13 +4581,6 @@
   "license": "CC BY 2.0",
   "attribution": "Firefighters — starmanseries, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "zombie_team.avci": {
-  "asset": "assets/items/avci.jpg",
-  "source": "https://www.flickr.com/photos/50398299@N08/16658351095",
-  "author": "Fæ",
-  "license": "CC BY 2.0",
-  "attribution": "Portrait of a Havasupai Indian hunter, Chickapanagie, with two slain deer in the forest on the north rim of the Grand Canyon, ca.1900 (CHS-3042) — Fæ, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "zombie_team.asci": {
   "asset": "assets/items/zombie_team__asci.jpg",
   "source": "https://www.flickr.com/photos/24256351@N04/2692476103",
@@ -4798,40 +4588,12 @@
   "license": "CC BY 2.0",
   "attribution": "Cooks in Italian Village Restaurant kitchen, 1959 — Seattle Municipal Archives, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "zombie_team.elektrikci": {
-  "asset": "assets/items/elektrikci.jpg",
-  "source": "https://www.flickr.com/photos/30047235@N03/14215234431",
-  "author": "pburka",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Electricians at work — pburka, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "zombie_team.dovus_sanatlari_hocasi": {
-  "asset": "assets/items/dovus_sanatlari_hocasi.jpg",
-  "source": "https://www.flickr.com/photos/26344495@N05/51306160321",
-  "author": "Ivan Radic",
-  "license": "CC BY 2.0",
-  "attribution": "Martial arts instructor and his students practicing with katana swords in the field — Ivan Radic, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "zombie_team.ciftci": {
-  "asset": "assets/items/ciftci.jpg",
-  "source": "https://www.flickr.com/photos/13907834@N00/6152250544",
-  "author": "MSVG",
-  "license": "CC BY 2.0",
-  "attribution": "In Farmer's Fields... — MSVG, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "zombie_team.pilot": {
   "asset": "assets/items/pilot.jpg",
   "source": "https://www.flickr.com/photos/60687350@N07/6946693528",
   "author": "Jetstar Airways",
   "license": "CC BY-SA 2.0",
   "attribution": "Our pilots on today's biofuel flights — Jetstar Airways, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "zombie_team.dagci": {
-  "asset": "assets/items/dagci.jpg",
-  "source": "https://www.flickr.com/photos/55155831@N03/5121249764",
-  "author": "ThirdLegReviews",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Rock Climber Mountain Climb — ThirdLegReviews, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "zombie_team.biyolog": {
   "asset": "assets/items/biyolog.jpg",
@@ -4854,13 +4616,6 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Police Officer Contingent — Chris Hunkeler, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "zombie_team.hemsire": {
-  "asset": "assets/items/hemsire.jpg",
-  "source": "https://www.flickr.com/photos/24315316@N06/9249239061",
-  "author": "Khanelle Prod' Medias",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Khanoo en Mode Infirmière❤ #InstaFrame #instafun #instamoment #thephotooftheday #skypainters #eyes #love #fatheranddaughter #infirmiere #soins #nurse #hospital #child #cute #help #sos #doctor # — Khanelle Prod' Medias, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "zombie_team.kamyon_soforu": {
   "asset": "assets/items/kamyon_soforu.jpg",
   "source": "https://www.flickr.com/photos/84311706@N00/2225709482",
@@ -4874,20 +4629,6 @@
   "author": "feesta",
   "license": "CC BY 2.0",
   "attribution": "Ham radio operator — feesta, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "zombie_team.psikolog": {
-  "asset": "assets/items/psikolog.jpg",
-  "source": "https://www.flickr.com/photos/53326337@N00/4273659876",
-  "author": "quinn.anya",
-  "license": "CC BY-SA 2.0",
-  "attribution": "A strange sort of therapy session — quinn.anya, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "zombie_team.eczaci": {
-  "asset": "assets/items/eczaci.jpg",
-  "source": "https://www.flickr.com/photos/53921762@N00/8227815954",
-  "author": "Alan Stanton",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Pharmacy served the Tottenham Community over 25 Years — Alan Stanton, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "zombie_team.parasutcu_asker": {
   "asset": "assets/items/parasutcu_asker.jpg",
@@ -4917,68 +4658,12 @@
   "license": "CC BY 2.0",
   "attribution": "Women In Tech - 79 — wocintechchat.com, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "profession_team.tasarimci": {
-  "asset": "assets/items/tasarimci.jpg",
-  "source": "https://www.flickr.com/photos/76417507@N00/2251758502",
-  "author": "kasrak",
-  "license": "CC BY 2.0",
-  "attribution": "Graphic design is a universal language. — kasrak, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.pazarlamaci": {
-  "asset": "assets/items/pazarlamaci.jpg",
-  "source": "https://www.flickr.com/photos/24029425@N06/6636153627",
-  "author": "Boston Public Library",
-  "license": "CC BY 2.0",
-  "attribution": "Old city market, Meeting Street, Charleston, S. C. — Boston Public Library, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.satis_uzmani": {
-  "asset": "assets/items/satis_uzmani.jpg",
-  "source": "https://www.flickr.com/photos/32109282@N00/5997054664",
-  "author": "Hugo-90",
-  "license": "CC BY 2.0",
-  "attribution": "1980 Salesperson's Study Guide — Hugo-90, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "profession_team.muhasebeci": {
   "asset": "assets/items/muhasebeci.jpg",
   "source": "https://www.flickr.com/photos/68751915@N05/6757849129",
   "author": "401(K) 2013",
   "license": "CC BY-SA 2.0",
   "attribution": "Accounting — 401(K) 2013, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.avukat": {
-  "asset": "assets/items/avukat.jpg",
-  "source": "https://www.flickr.com/photos/35731015@N02/8019735893",
-  "author": "Southern Arkansas University",
-  "license": "CC BY 2.0",
-  "attribution": "Lawyers' Conference 9.21.12 — Southern Arkansas University, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.veri_bilimci": {
-  "asset": "assets/items/veri_bilimci.jpg",
-  "source": "https://www.flickr.com/photos/24662369@N07/5456819796",
-  "author": "NASA Goddard Photo and Video",
-  "license": "CC BY 2.0",
-  "attribution": "Record Melting in Greenland during 2010 — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.urun_yoneticisi": {
-  "asset": "assets/items/urun_yoneticisi.jpg",
-  "source": "https://www.flickr.com/photos/9411449@N05/51697369987",
-  "author": "Rosenfeld Media",
-  "license": "CC BY 2.0",
-  "attribution": "PMUP053: Figure 10.4 — Rosenfeld Media, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.insan_kaynaklari_uzmani": {
-  "asset": "assets/items/insan_kaynaklari_uzmani.jpg",
-  "source": "https://www.flickr.com/photos/27076064@N06/5079210544",
-  "author": "joshchandler",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Wearing A Suit After Job Interview! — joshchandler, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.psikolog": {
-  "asset": "assets/items/profession_team__psikolog.jpg",
-  "source": "https://www.flickr.com/photos/61098690@N00/5934390881",
-  "author": "Digital Sextant",
-  "license": "CC BY 2.0",
-  "attribution": "Paul Good, PhD. Psychologist. — Digital Sextant, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "profession_team.metin_yazari": {
   "asset": "assets/items/metin_yazari.jpg",
@@ -5001,20 +4686,6 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Cyber Security - Cyber Crime — perspec_photo88, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "profession_team.musteri_temsilcisi": {
-  "asset": "assets/items/musteri_temsilcisi.jpg",
-  "source": "https://www.flickr.com/photos/88442983@N00/526465824",
-  "author": "taberandrew",
-  "license": "CC BY 2.0",
-  "attribution": "CapitalOne Customer Relations Center — taberandrew, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.elektronik_muhendisi": {
-  "asset": "assets/items/elektronik_muhendisi.jpg",
-  "source": "https://www.flickr.com/photos/37472264@N04/38057154902",
-  "author": "europeanspaceagency",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Tin whisker — europeanspaceagency, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "profession_team.yatirim_uzmani": {
   "asset": "assets/items/yatirim_uzmani.jpg",
   "source": "https://www.flickr.com/photos/24001469@N00/2291498814",
@@ -5029,13 +4700,6 @@
   "license": "CC BY 2.0",
   "attribution": "Smartphone Configuration for Social Media Marketing in Frederick MD — Frederick Md Publicity, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "profession_team.asci": {
-  "asset": "assets/items/profession_team__asci.jpg",
-  "source": "https://www.flickr.com/photos/14738242@N00/3148977524",
-  "author": "Jonas B",
-  "license": "CC BY 2.0",
-  "attribution": "Chef — Jonas B, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "profession_team.proje_yoneticisi": {
   "asset": "assets/items/proje_yoneticisi.jpg",
   "source": "https://www.flickr.com/photos/28364885@N02/52245955370",
@@ -5043,26 +4707,12 @@
   "license": "CC BY 2.0",
   "attribution": "U.S. 199 Corridor Plan Project Management Team meeting. July 26, 2022 — OregonDOT, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "profession_team.yapay_zeka_muhendisi": {
-  "asset": "assets/items/yapay_zeka_muhendisi.jpg",
-  "source": "https://www.flickr.com/photos/84906483@N08/8497395824",
-  "author": "spinster cardigan",
-  "license": "CC BY 2.0",
-  "attribution": "BW laputa robot — spinster cardigan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "profession_team.ogretmen": {
   "asset": "assets/items/ogretmen.jpg",
   "source": "https://www.flickr.com/photos/74928973@N02/8501565632",
   "author": "spirobolos",
   "license": "CC BY-SA 2.0",
   "attribution": "Working it. #teacher #classroom #presentation #blazer #jeans — spirobolos, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "profession_team.lojistik_uzmani": {
-  "asset": "assets/items/lojistik_uzmani.jpg",
-  "source": "https://www.flickr.com/photos/128866397@N07/55453663048",
-  "author": "andersenafbpublicaffairs",
-  "license": "Kamu malı",
-  "attribution": "PACAF A4 assesses Andersen dormitory renovations logistics warehouses — andersenafbpublicaffairs, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "mythic_creatures.zumruduanka": {
   "asset": "assets/items/zumruduanka.jpg",
@@ -5078,33 +4728,12 @@
   "license": "CC BY 2.0",
   "attribution": "Pont Alexandre III - winged horse statue — ell brown, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "legendary_items.excalibur": {
-  "asset": "assets/items/excalibur.jpg",
-  "source": "https://www.flickr.com/photos/124529680@N03/14192785084",
-  "author": "Author-The DNA of God Project",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Excalibur, sword in the stone, King Arthur, Camelot, sarcophagus. How are these legends related to Jesus? The connections are amazing. www.rozabal.com — Author-The DNA of God Project, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.ucan_hali": {
-  "asset": "assets/items/ucan_hali.jpg",
-  "source": "https://www.flickr.com/photos/52957117@N04/7305084358",
-  "author": "Dave Catchpole",
-  "license": "CC BY 2.0",
-  "attribution": "The Making of Harry Potter — Dave Catchpole, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "legendary_items.sihirli_lamba": {
   "asset": "assets/items/sihirli_lamba.jpg",
   "source": "https://wordpress.org/photos/photo/28168f74d3/",
   "author": "Bigul Malayi",
   "license": "CC0",
   "attribution": "A close-up view of a traditional hanging brass oil lamp lit with cotton wicks. The blurred background shows the temple courtyard. Captured from Sree Shiva Vishnu Temple, Perumanna, Kozhikode. — Bigul Malayi, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), wordpress (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.gorunmezlik_pelerini": {
-  "asset": "assets/items/gorunmezlik_pelerini.jpg",
-  "source": "https://www.flickr.com/photos/95329455@N02/16437275772",
-  "author": "simpleinsomnia",
-  "license": "CC BY 2.0",
-  "attribution": "Elderly woman in hooded cloak stands outside — simpleinsomnia, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "legendary_items.thor_un_cekici_mjolnir": {
   "asset": "assets/items/thor_un_cekici_mjolnir.jpg",
@@ -5113,33 +4742,12 @@
   "license": "CC BY 2.0",
   "attribution": "Pendant, Thor’s hammer — The Swedish History Museum, Stockholm, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "legendary_items.yedi_fersah_cizmeleri": {
-  "asset": "assets/items/yedi_fersah_cizmeleri.jpg",
-  "source": "https://www.flickr.com/photos/126992514@N03/18609963731",
-  "author": "WonderfulSnaps.com",
-  "license": "CC BY 2.0",
-  "attribution": "Old leather boots, front view — WonderfulSnaps.com, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.kutsal_kase": {
-  "asset": "assets/items/kutsal_kase.jpg",
-  "source": "https://www.flickr.com/photos/48627921@N05/14383318638",
-  "author": "Jocey K",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Topless — Jocey K, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "legendary_items.aladdin_in_yuzugu": {
   "asset": "assets/items/aladdin_in_yuzugu.jpg",
   "source": "https://www.flickr.com/photos/10136792@N03/863391153",
   "author": "Royal Claddagh",
   "license": "CC BY 2.0",
   "attribution": "Claddagh Ring — Royal Claddagh, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.pandora_nin_kutusu": {
-  "asset": "assets/items/pandora_nin_kutusu.jpg",
-  "source": "https://www.flickr.com/photos/80355549@N00/6936299836",
-  "author": "lblanchard",
-  "license": "CC BY-SA 2.0",
-  "attribution": "2012-04-15_03pandora — lblanchard, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "legendary_items.hermes_in_kanatli_sandaletleri": {
   "asset": "assets/items/hermes_in_kanatli_sandaletleri.jpg",
@@ -5148,54 +4756,12 @@
   "license": "CC BY 4.0",
   "attribution": "Hermes — Geoffrey Marchal, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), sketchfab (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "legendary_items.altin_post": {
-  "asset": "assets/items/altin_post.jpg",
-  "source": "https://www.flickr.com/photos/26602074@N06/7130266821",
-  "author": "Blue Mountains Library, Local Studies",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Golden Fleece, Wentworth Falls — Blue Mountains Library, Local Studies, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.aegis_kalkani": {
-  "asset": "assets/items/aegis_kalkani.jpg",
-  "source": "https://www.flickr.com/photos/69275268@N00/5383446201",
-  "author": "Xuan Che",
-  "license": "CC BY 2.0",
-  "attribution": "the dying gaul — Xuan Che, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.kral_suleyman_in_muhru": {
-  "asset": "assets/items/kral_suleyman_in_muhru.jpg",
-  "source": "https://www.flickr.com/photos/138014579@N08/34280101396",
-  "author": "Plant Image Library",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Polygonatum biflorum (smooth Solomon's-seal, great Solomon's-seal, Solomon's seal) — Plant Image Library, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.dilek_tasi": {
-  "asset": "assets/items/dilek_tasi.jpg",
-  "source": "https://www.flickr.com/photos/138954197@N08/51772536011",
-  "author": "Brick.Ninja",
-  "license": "CC BY-SA 2.0",
-  "attribution": "The Eye of the World — Brick.Ninja, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.sihirli_ayna": {
-  "asset": "assets/items/sihirli_ayna.jpg",
-  "source": "https://www.flickr.com/photos/18467921@N00/151772000",
-  "author": "HORIZON",
-  "license": "CC BY 2.0",
-  "attribution": "Isfahan/ Jame Mosque/ Tile Works — HORIZON, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "legendary_items.gokkusagi_koprusu_bifrost_anahtari": {
   "asset": "assets/items/gokkusagi_koprusu_bifrost_anahtari.jpg",
   "source": "https://www.flickr.com/photos/37753256@N08/3509344402",
   "author": "~Brenda-Starr~",
   "license": "CC BY 2.0",
   "attribution": "Key 3 — ~Brenda-Starr~, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.olumsuzluk_iksiri": {
-  "asset": "assets/items/olumsuzluk_iksiri.jpg",
-  "source": "https://www.flickr.com/photos/70285332@N00/15802381517",
-  "author": "▓▒░ TORLEY ░▒▓",
-  "license": "CC BY-SA 2.0",
-  "attribution": "cool potion bottle hair color swatches at Spellbound — ▓▒░ TORLEY ░▒▓, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "legendary_items.medusa_nin_basi": {
   "asset": "assets/items/medusa_nin_basi.jpg",
@@ -5211,27 +4777,6 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Outpost Leather 'Dorito' style coin pouch — GuySie, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "legendary_items.sihirli_asa": {
-  "asset": "assets/items/sihirli_asa.jpg",
-  "source": "https://www.flickr.com/photos/44124348109@N01/4049161904",
-  "author": "jurvetson",
-  "license": "CC BY 2.0",
-  "attribution": "Wizard Staffs — jurvetson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "legendary_items.ariadne_nin_ip_yumagi": {
-  "asset": "assets/items/ariadne_nin_ip_yumagi.jpg",
-  "source": "https://www.flickr.com/photos/12836528@N00/3140451239",
-  "author": "kevin dooley",
-  "license": "CC BY 2.0",
-  "attribution": "Surface of the sun — kevin dooley, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.su_filtresi": {
-  "asset": "assets/items/su_filtresi.jpg",
-  "source": "https://www.flickr.com/photos/50693818@N08/5965928346",
-  "author": "Grand Canyon NPS",
-  "license": "CC BY 2.0",
-  "attribution": "Grand Canyon: Cottonwood Campground 0140 — Grand Canyon NPS, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "island_bag.balik_agi": {
   "asset": "assets/items/balik_agi.jpg",
   "source": "https://www.flickr.com/photos/61533954@N00/13485216763",
@@ -5239,89 +4784,12 @@
   "license": "CC BY 2.0",
   "attribution": "Fishing nets, Essaouira, Morocco — Dimitry B, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "island_bag.ilk_yardim_cantasi": {
-  "asset": "assets/items/ilk_yardim_cantasi.jpg",
-  "source": "https://www.flickr.com/photos/65763797@N00/7935987364",
-  "author": "greenplastic875",
-  "license": "CC BY 2.0",
-  "attribution": "First Aid Kit — greenplastic875, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.olta_takimi": {
-  "asset": "assets/items/olta_takimi.jpg",
-  "source": "https://www.flickr.com/photos/22490717@N02/36383973964",
-  "author": "archer10 (Dennis)",
-  "license": "CC BY-SA 2.0",
-  "attribution": "DSC08831 - Where is my Fishing Rod! — archer10 (Dennis), CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.pala": {
-  "asset": "assets/items/pala.jpg",
-  "source": "https://www.flickr.com/photos/64607715@N05/7929968846",
-  "author": "Rod Waddington",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Farm Worker & Machete — Rod Waddington, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.gunes_enerjili_fener": {
-  "asset": "assets/items/gunes_enerjili_fener.jpg",
-  "source": "https://www.flickr.com/photos/14214150@N02/21376000068",
-  "author": "DFID - UK Department for International Development",
-  "license": "CC BY 2.0",
-  "attribution": "Elizabeth Mukwimba, M-Power customer, Tanzania, photographed by the light from a solar lantern — DFID - UK Department for International Development, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.su_aritma_tableti_100_adet": {
-  "asset": "assets/items/su_aritma_tableti_100_adet.jpg",
-  "source": "https://www.flickr.com/photos/14214150@N02/11252683455",
-  "author": "DFID - UK Department for International Development",
-  "license": "CC BY 2.0",
-  "attribution": "Distributing buckets and jerrycans in Santo Nino, Leyte — DFID - UK Department for International Development, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.sinyal_aynasi": {
-  "asset": "assets/items/sinyal_aynasi.jpg",
-  "source": "https://www.flickr.com/photos/53832127@N04/26760836765",
-  "author": "signal mirror",
-  "license": "CC0",
-  "attribution": "Thunderbird 9 with signal mirror — signal mirror, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.mizrak_ucu": {
-  "asset": "assets/items/mizrak_ucu.jpg",
-  "source": "https://www.flickr.com/photos/39415781@N06/7013933003",
-  "author": "ell brown",
-  "license": "CC BY 2.0",
-  "attribution": "Bell's Farmhouse - Bells Farm Close - Druids Heath - The Spearhead Trust — ell brown, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.bocek_ilaci_ve_cibinlik": {
-  "asset": "assets/items/bocek_ilaci_ve_cibinlik.jpg",
-  "source": "https://www.flickr.com/photos/71401718@N00/9437187939",
-  "author": "Wonderlane",
-  "license": "CC0",
-  "attribution": "Mosquito netting over the blue green umbrella, patio set, pink lilies just blooming, evening, lights, A Garden for the Buddha, Seattle, Washington, USA — Wonderlane, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "island_bag.yagmurluk": {
-  "asset": "assets/items/yagmurluk.jpg",
-  "source": "https://www.flickr.com/photos/48096488@N03/9370463387",
-  "author": "Toronto History",
-  "license": "CC BY 2.0",
-  "attribution": "Man in clear plastic rain poncho — Toronto History, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "space_mission.komutan_pilot": {
-  "asset": "assets/items/komutan_pilot.jpg",
-  "source": "https://www.flickr.com/photos/47430793@N08/35618928506",
-  "author": "aeroman3",
-  "license": "Kamu malı",
-  "attribution": "Astronaut Commander Alan B. Shepard, Jr., and his wife, Louise Brewer Shepard — aeroman3, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "space_mission.ucus_muhendisi": {
   "asset": "assets/items/ucus_muhendisi.jpg",
   "source": "https://www.flickr.com/photos/24662369@N07/9309243556",
   "author": "NASA Goddard Photo and Video",
   "license": "CC BY 2.0",
   "attribution": "Astronaut Chris Cassidy Takes a Photo — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "space_mission.jeolog": {
-  "asset": "assets/items/jeolog.jpg",
-  "source": "https://www.flickr.com/photos/47445767@N05/16078679369",
-  "author": "James St. John",
-  "license": "CC BY 2.0",
-  "attribution": "'Spaghetti encrusters' on the Devil's Point Hardground (Cockburn Town Member, Grotto Beach Formation, Upper Pleistocene, ~120-123 ka; Cockburn Town Fossil Reef, San Salvador Island, Bahamas) 6 — James St. John, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "space_mission.biyolog": {
   "asset": "assets/items/space_mission__biyolog.jpg",
@@ -5344,40 +4812,12 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Buenos Aires Botanical Garden — wallygrom, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "space_mission.psikolog": {
-  "asset": "assets/items/space_mission__psikolog.jpg",
-  "source": "https://www.flickr.com/photos/61098690@N00/5934390881",
-  "author": "Digital Sextant",
-  "license": "CC BY 2.0",
-  "attribution": "Paul Good, PhD. Psychologist. — Digital Sextant, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "space_mission.astrofizikci": {
   "asset": "assets/items/astrofizikci.jpg",
   "source": "https://www.flickr.com/photos/144614754@N02/52515250436",
   "author": "NASA Hubble",
   "license": "CC BY 2.0",
   "attribution": "Globular Cluster NGC 1850, Take One — NASA Hubble, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "space_mission.yazilim_muhendisi": {
-  "asset": "assets/items/space_mission__yazilim_muhendisi.jpg",
-  "source": "https://www.flickr.com/photos/44124348109@N01/2696586929",
-  "author": "jurvetson",
-  "license": "CC BY 2.0",
-  "attribution": "The Future of Code — jurvetson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "space_mission.iletisim_uzmani": {
-  "asset": "assets/items/iletisim_uzmani.jpg",
-  "source": "https://www.flickr.com/photos/64887888@N00/5165506031",
-  "author": "brunosan",
-  "license": "CC BY 2.0",
-  "attribution": "Mission Control room — brunosan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "space_mission.asci_beslenme_uzmani": {
-  "asset": "assets/items/asci_beslenme_uzmani.jpg",
-  "source": "https://www.flickr.com/photos/77742560@N06/7782166884",
-  "author": "shankar s.",
-  "license": "CC BY 2.0",
-  "attribution": "Astronaut food in space — shankar s., CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "space_mission.kimyager": {
   "asset": "assets/items/kimyager.jpg",
@@ -5392,20 +4832,6 @@
   "author": "eevblog",
   "license": "CC BY 2.0",
   "attribution": "Yamaha DME3000 Digital Mixing Engine Teardown — eevblog, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "space_mission.meteorolog": {
-  "asset": "assets/items/meteorolog.jpg",
-  "source": "https://www.flickr.com/photos/108488366@N07/30299860904",
-  "author": "NASAKennedy",
-  "license": "CC BY-SA 2.0",
-  "attribution": "KSC-20161119-PH_FWM01_0040 — NASAKennedy, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "space_mission.belgesel_yonetmeni": {
-  "asset": "assets/items/belgesel_yonetmeni.jpg",
-  "source": "https://www.flickr.com/photos/21396503@N04/12637475724",
-  "author": "Galantucci Alessandro",
-  "license": "CC BY 2.0",
-  "attribution": "CHILDREN OF THE STREET — Galantucci Alessandro, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "space_mission.ziraat_muhendisi": {
   "asset": "assets/items/ziraat_muhendisi.jpg",
@@ -5428,13 +4854,6 @@
   "license": "CC BY 2.0",
   "attribution": "Compass Study — Calsidyrose, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "space_mission.malzeme_bilimci": {
-  "asset": "assets/items/malzeme_bilimci.jpg",
-  "source": "https://www.flickr.com/photos/44242222@N07/6283676947",
-  "author": "Brian Rinker Creative",
-  "license": "CC BY 2.0",
-  "attribution": "When Man Plays God — Brian Rinker Creative, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "space_mission.dilbilimci": {
   "asset": "assets/items/dilbilimci.jpg",
   "source": "https://www.flickr.com/photos/21437097@N00/8695759249",
@@ -5442,61 +4861,12 @@
   "license": "CC BY-SA 2.0",
   "attribution": "All the words — graham.james.campbell, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "space_mission.astronot_egitmeni": {
-  "asset": "assets/items/astronot_egitmeni.jpg",
-  "source": "https://www.flickr.com/photos/77309394@N00/4983389055",
-  "author": "flikr",
-  "license": "CC BY 2.0",
-  "attribution": "My friend Mr Sullivan in astronaut training school — flikr, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "medieval_army.mizrakli_piyade": {
-  "asset": "assets/items/mizrakli_piyade.jpg",
-  "source": "https://www.geograph.org.uk/photo/5522994",
-  "author": "Chris Reynolds",
-  "license": "CC BY-SA 2.0",
-  "attribution": "'Medieval Encampment' on Blackbirds Common, Boxmoor — Chris Reynolds, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), geographorguk (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "medieval_army.kalkanli_piyade": {
-  "asset": "assets/items/kalkanli_piyade.jpg",
-  "source": "https://www.flickr.com/photos/7128999@N07/9266088723",
-  "author": "ahojohnebrause",
-  "license": "CC BY 2.0",
-  "attribution": "Your knight in shining armor — ahojohnebrause, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "medieval_army.mancinik_ekibi": {
-  "asset": "assets/items/mancinik_ekibi.jpg",
-  "source": "https://www.flickr.com/photos/80522246@N00/312389953",
-  "author": "1lenore",
-  "license": "CC BY 2.0",
-  "attribution": "Trebuchet Sling — 1lenore, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "medieval_army.kocbasi_ekibi": {
-  "asset": "assets/items/kocbasi_ekibi.jpg",
-  "source": "https://www.flickr.com/photos/44340630@N08/4227862257",
-  "author": "Pranksky",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Turf Wars II - Battering Ram — Pranksky, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "medieval_army.muhendis": {
-  "asset": "assets/items/muhendis.jpg",
-  "source": "https://www.flickr.com/photos/157013498@N02/50163901557",
-  "author": "Flounder's Bricks",
-  "license": "CC BY 2.0",
-  "attribution": "Spider Ballista & Sons — Flounder's Bricks, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "medieval_army.savas_fili": {
   "asset": "assets/items/savas_fili.jpg",
   "source": "https://www.flickr.com/photos/101561334@N08/23079414202",
   "author": "Gary Lee Todd, Ph.D.",
   "license": "CC0",
   "attribution": "Indian Arms: War Elephant — Gary Lee Todd, Ph.D., CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "medieval_army.rum_atesi_ekibi": {
-  "asset": "assets/items/rum_atesi_ekibi.jpg",
-  "source": "https://www.flickr.com/photos/86012097@N08/20974264392",
-  "author": "akhenatenator",
-  "license": "CC0",
-  "attribution": "Ancient Greek fired clay objects still showing traces of colour Investigation of the surface of ancient sculpture shows that it was often painted in a variety of different colours. In the past some collectors, and even museum curators, preferred to show — akhenatenator, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "city_building.okul": {
   "asset": "assets/items/okul.jpg",
@@ -5512,13 +4882,6 @@
   "license": "CC BY 2.0",
   "attribution": "university campus — sk12, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "city_building.metro_hatti": {
-  "asset": "assets/items/metro_hatti.jpg",
-  "source": "https://www.flickr.com/photos/26116471@N03/5440787924",
-  "author": "Wajahat Mahmood",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Dubai Metro Train Station at the Mall of Emirates, Barsha — Wajahat Mahmood, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "city_building.su_aritma_tesisi": {
   "asset": "assets/items/su_aritma_tesisi.jpg",
   "source": "https://www.flickr.com/photos/34608255@N08/10731994086",
@@ -5533,47 +4896,12 @@
   "license": "CC BY 2.0",
   "attribution": "Longbridge Technology Park - Innovation Centre — ell brown, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "city_building.havalimani": {
-  "asset": "assets/items/havalimani.jpg",
-  "source": "https://www.flickr.com/photos/29958866@N07/2811821241",
-  "author": "mchart929",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Harrisburg Airport Terminal Drawing — mchart929, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "city_building.muze": {
-  "asset": "assets/items/muze.jpg",
-  "source": "https://www.flickr.com/photos/12836528@N00/16645756093",
-  "author": "kevin dooley",
-  "license": "CC BY 2.0",
-  "attribution": "Museum fractal — kevin dooley, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "city_building.sanayi_bolgesi": {
-  "asset": "assets/items/sanayi_bolgesi.jpg",
-  "source": "https://www.flickr.com/photos/41506934@N03/5855221987",
-  "author": "nayukim",
-  "license": "CC BY 2.0",
-  "attribution": "Industrial zone at night — nayukim, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "city_building.polis_merkezi": {
   "asset": "assets/items/polis_merkezi.jpg",
   "source": "https://www.flickr.com/photos/60455048@N02/30817957031",
   "author": "Queensland State Archives",
   "license": "Kamu malı",
   "attribution": "Police sign at the Enoggera Police Station - Brisbane, July 1961 — Queensland State Archives, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "city_building.veri_merkezi_ve_fiber_altyapi": {
-  "asset": "assets/items/veri_merkezi_ve_fiber_altyapi.jpg",
-  "source": "https://www.flickr.com/photos/43669498@N05/6205315211",
-  "author": "Gwan Kho",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Mediq Utrecht Data center Gwan Kho — Gwan Kho, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "all_terrain.amfibi_arac": {
-  "asset": "assets/items/amfibi_arac.jpg",
-  "source": "https://www.flickr.com/photos/28853433@N02/14683943142",
-  "author": "BiblioArchives / LibraryArchives",
-  "license": "CC BY 2.0",
-  "attribution": "Soldiers of Princess Patricia’s Canadian Light Infantry and a Buffalo amphibious vehicle used to cross the Ijssel River... / Des membres du Princess Patricia’s Canadian Light Infantry utilisent un véhicule amphibie pour traverser la rivière Ijssel... — BiblioArchives / LibraryArchives, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "all_terrain.pickup_cift_kabin": {
   "asset": "assets/items/pickup_cift_kabin.jpg",
@@ -5589,55 +4917,6 @@
   "license": "CC BY 2.0",
   "attribution": "Garden/Backyard Ideas — kaffine23, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "dream_house.sinema_odasi": {
-  "asset": "assets/items/sinema_odasi.jpg",
-  "source": "https://www.flickr.com/photos/114894243@N04/14327613599",
-  "author": "=Nahemoth=",
-  "license": "CC BY 2.0",
-  "attribution": "Destroyed home cinema discarded — =Nahemoth=, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "dream_house.deniz_manzarasi": {
-  "asset": "assets/items/deniz_manzarasi.jpg",
-  "source": "https://www.flickr.com/photos/53848312@N00/238195241",
-  "author": "Ahron de Leeuw",
-  "license": "CC BY 2.0",
-  "attribution": "Cienfuegos facade (Cuba) — Ahron de Leeuw, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "dream_house.cati_terasi": {
-  "asset": "assets/items/cati_terasi.jpg",
-  "source": "https://www.flickr.com/photos/44124401501@N01/1959687421",
-  "author": "sylvar",
-  "license": "CC BY 2.0",
-  "attribution": "A view from the rooftop terrace into the convention center — sylvar, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "dream_house.akilli_ev_sistemi": {
-  "asset": "assets/items/akilli_ev_sistemi.jpg",
-  "source": "https://www.flickr.com/photos/12842055@N03/2933669122",
-  "author": "swimfinfan",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Smart Home — swimfinfan, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "dream_house.jakuzi": {
-  "asset": "assets/items/jakuzi.jpg",
-  "source": "https://www.flickr.com/photos/21159359@N00/4211355536",
-  "author": "syscosteve",
-  "license": "CC BY 2.0",
-  "attribution": "The Pig Hill Inn — syscosteve, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "turkey_tour.ankara_anitkabir": {
-  "asset": "assets/items/ankara_anitkabir.jpg",
-  "source": "https://www.flickr.com/photos/133104511@N06/23898882572",
-  "author": "Ankara'dan",
-  "license": "CC0",
-  "attribution": "ANITKABİR — Ankara'dan, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "holiday_plan.tekne_turu": {
-  "asset": "assets/items/tekne_turu.jpg",
-  "source": "https://www.flickr.com/photos/50693818@N08/31214177382",
-  "author": "Grand Canyon NPS",
-  "license": "CC BY 2.0",
-  "attribution": "2016 Grand Canyon History Symposium Historic Boat Tour 0138 — Grand Canyon NPS, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "holiday_plan.fotograf_turu": {
   "asset": "assets/items/fotograf_turu.jpg",
   "source": "https://www.flickr.com/photos/80201798@N00/122117878",
@@ -5652,61 +4931,12 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Growing of Penicillin in this fridge is Prohibited — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "pets.tavsan": {
-  "asset": "assets/items/pets__tavsan.jpg",
-  "source": "https://www.flickr.com/photos/49703429@N00/864951151",
-  "author": "† Jimmy MacDonald †",
-  "license": "CC BY 2.0",
-  "attribution": "Kids pet rabbit *Fudge* in it's 'new rabbit hutch' — † Jimmy MacDonald †, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pets.kaplumbaga": {
-  "asset": "assets/items/pets__kaplumbaga.jpg",
-  "source": "https://www.flickr.com/photos/115357548@N08/37290683335",
-  "author": "Joshua Tree National Park",
-  "license": "Kamu malı",
-  "attribution": "Tortoise Monitoring and Research — Joshua Tree National Park, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pets.kanarya": {
-  "asset": "assets/items/kanarya.jpg",
-  "source": "https://www.flickr.com/photos/38217580@N05/5672470190",
-  "author": "T.Kiya",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Rose Canary Bird バラ カナリーバード — T.Kiya, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pets.kangal": {
-  "asset": "assets/items/kangal.jpg",
-  "source": "https://www.flickr.com/photos/33038089@N04/4166625990",
-  "author": "kamilsaim©",
-  "license": "CC BY 2.0",
-  "attribution": "The Fractalius kangal dogs — kamilsaim©, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "pets.beta_baligi": {
-  "asset": "assets/items/beta_baligi.jpg",
-  "source": "https://www.flickr.com/photos/21093323@N02/3416036020",
-  "author": "Dvortygirl",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Crocheted betta fish — Dvortygirl, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "tale_heroes.nasreddin_hoca": {
   "asset": "assets/items/nasreddin_hoca.jpg",
   "source": "https://www.flickr.com/photos/30628571@N04/53079918609",
   "author": "Dr. Alexey Yakovlev",
   "license": "CC BY-SA 2.0",
   "attribution": "Nasreddin Hodja — Dr. Alexey Yakovlev, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "tale_heroes.alaaddin": {
-  "asset": "assets/items/alaaddin.jpg",
-  "source": "https://www.flickr.com/photos/24029425@N06/8229636103",
-  "author": "Boston Public Library",
-  "license": "CC BY 2.0",
-  "attribution": "As Aladdin's wonderful lamp and the mascot brought good luck, so good fortune attends those who use Soapine. [front] — Boston Public Library, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "tale_heroes.sehrazat": {
-  "asset": "assets/items/sehrazat.jpg",
-  "source": "https://www.flickr.com/photos/11076844@N00/3904887554",
-  "author": "Piano Piano!",
-  "license": "CC BY 2.0",
-  "attribution": "Rimsky-Korssakoff - Sheherazade, Luben Yordanoff, Mstislav Rostropovich, Orch. de Paris, QUADRO — Piano Piano!, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "tale_heroes.kirmizi_baslikli_kiz": {
   "asset": "assets/items/kirmizi_baslikli_kiz.jpg",
@@ -5729,20 +4959,6 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Robin Hood statue - Nottingham Castle - accompanying statue — ell brown, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "tale_heroes.kral_arthur": {
-  "asset": "assets/items/kral_arthur.jpg",
-  "source": "https://www.flickr.com/photos/42826854@N00/4720947997",
-  "author": "vintagedept",
-  "license": "CC BY 2.0",
-  "attribution": "Stonehenge Summer Solstice 2010 - Druid King Arthur Pendragon — vintagedept, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "tale_heroes.herkul": {
-  "asset": "assets/items/herkul.jpg",
-  "source": "https://www.flickr.com/photos/54722749@N00/198899936",
-  "author": "Alieh",
-  "license": "CC BY 2.0",
-  "attribution": "Hercule statue, Bisotoon — Alieh, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "tale_heroes.odysseus": {
   "asset": "assets/items/odysseus.jpg",
   "source": "https://www.flickr.com/photos/58558794@N07/6693263917",
@@ -5757,18 +4973,151 @@
   "license": "Kamu malı",
   "attribution": "legendary heroine hua mulan @ chinese garden — GeorgeTan#1...INACTIVE NOW, Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "tale_heroes.hansel_ile_gretel": {
-  "asset": "assets/items/hansel_ile_gretel.jpg",
-  "source": "https://www.flickr.com/photos/72185053@N00/50198036198",
-  "author": "Halloween HJB",
-  "license": "CC0",
-  "attribution": "RACKHAM Arthur (1867-1939). 🇬🇧 Black Cat, Hansel & Gretel, 1920. — Halloween HJB, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "tale_heroes.pamuk_prenses": {
   "asset": "assets/items/pamuk_prenses.jpg",
   "source": "https://www.rawpixel.com/image/6289558/png-public-domain-woman",
   "author": "bilinmiyor",
   "license": "CC0",
   "attribution": "Snow White png sticker, 7 — bilinmiyor, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), rawpixel (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.buzdolabi": {
+  "asset": "assets/items/home_appliances__buzdolabi.jpg",
+  "source": "https://www.flickr.com/photos/71401718@N00/5024682259",
+  "author": "Wonderlane",
+  "license": "CC BY 2.0",
+  "attribution": "Kitchen sink, electic range, refrigerator, kitchen, staged house, U District, Seattle, Washington, USA — Wonderlane, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.turk_kahvesi_makinesi": {
+  "asset": "assets/items/turk_kahvesi_makinesi.jpg",
+  "source": "https://www.flickr.com/photos/12536177@N06/2361118537",
+  "author": "twentymindsomething",
+  "license": "CC BY 2.0",
+  "attribution": "Turkish Coffee — twentymindsomething, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.ay": {
+  "asset": "assets/items/ay.jpg",
+  "source": "https://www.flickr.com/photos/100769237@N03/15896364887",
+  "author": "darrenprice187",
+  "license": "CC BY 2.0",
+  "attribution": "full moon — darrenprice187, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.mars": {
+  "asset": "assets/items/mars.jpg",
+  "source": "https://www.flickr.com/photos/48954507@N07/4484688308",
+  "author": "cosmobc",
+  "license": "CC BY 2.0",
+  "attribution": "Planet Mars — cosmobc, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.jupiter": {
+  "asset": "assets/items/jupiter.jpg",
+  "source": "https://www.rawpixel.com/image/8786763/png-people-space",
+  "author": "bilinmiyor",
+  "license": "CC0",
+  "attribution": "PNG Jupiter planet clipart, transparent — bilinmiyor, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), rawpixel (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.saturn": {
+  "asset": "assets/items/saturn.jpg",
+  "source": "https://www.flickr.com/photos/144614754@N02/45924115574",
+  "author": "NASA Hubble",
+  "license": "CC BY 2.0",
+  "attribution": "Saturn's Closest Approach to Earth in 2018 — NASA Hubble, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.merkur": {
+  "asset": "assets/items/merkur.jpg",
+  "source": "https://www.flickr.com/photos/24662369@N07/5576172563",
+  "author": "NASA Goddard Photo and Video",
+  "license": "CC BY 2.0",
+  "attribution": "Smooth Plains in Mercury's North — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.uranus": {
+  "asset": "assets/items/uranus.jpg",
+  "source": "https://www.flickr.com/photos/24662369@N07/33570800220",
+  "author": "NASA Goddard Photo and Video",
+  "license": "CC BY 2.0",
+  "attribution": "Alien aurorae spotted on Uranus by Hubble — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.neptun": {
+  "asset": "assets/items/neptun.jpg",
+  "source": "https://www.flickr.com/photos/144614754@N02/45735379455",
+  "author": "NASA Hubble",
+  "license": "CC BY 2.0",
+  "attribution": "Neptune Completes Its First Circuit Around The Sun Since Its Discovery — NASA Hubble, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.titan": {
+  "asset": "assets/items/titan.jpg",
+  "source": "https://www.flickr.com/photos/24662369@N07/10463744825",
+  "author": "NASA Goddard Photo and Video",
+  "license": "CC BY 2.0",
+  "attribution": "NASA's Cassini Spacecraft Finds Ingredient of Household Plastic in Space — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.enceladus": {
+  "asset": "assets/items/enceladus.jpg",
+  "source": "https://www.flickr.com/photos/24662369@N07/36428299653",
+  "author": "NASA Goddard Photo and Video",
+  "license": "CC BY 2.0",
+  "attribution": "Enceladus: Ocean Moon — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system.halley_kuyruklu_yildizi": {
+  "asset": "assets/items/halley_kuyruklu_yildizi.jpg",
+  "source": "https://www.flickr.com/photos/23285839@N00/5555262628",
+  "author": "distar97",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Halley's comet 16 Min f/5.6 3M1000 film Apr28 1986 — distar97, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.incir": {
+  "asset": "assets/items/incir.jpg",
+  "source": "https://www.flickr.com/photos/75921150@N00/3842166721",
+  "author": "AVID Vines",
+  "license": "CC BY 2.0",
+  "attribution": "Fresh Fig & Melon Salad — AVID Vines, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.japon_baligi": {
+  "asset": "assets/items/japon_baligi.jpg",
+  "source": "https://www.flickr.com/photos/12568296@N06/3894650658",
+  "author": "threefingeredlord",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Ickle baby goldfish — threefingeredlord, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.gelincik": {
+  "asset": "assets/items/gelincik.jpg",
+  "source": "https://www.flickr.com/photos/95285833@N00/3411318453",
+  "author": "Kradlum",
+  "license": "CC BY 2.0",
+  "attribution": "ferrets — Kradlum, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.camasir_makinesi": {
+  "asset": "assets/items/camasir_makinesi.jpg",
+  "source": "https://www.flickr.com/photos/53771866@N05/6210225695",
+  "author": "nist6ss",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Washing machine- Tamanna — nist6ss, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.okcu_kulesi_muhafizi": {
+  "asset": "assets/items/okcu_kulesi_muhafizi.jpg",
+  "source": "https://www.flickr.com/photos/22490717@N02/2859482924",
+  "author": "archer10 (Dennis)",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Quebec-7013 - Canada's Capitol — archer10 (Dennis), CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.jimnastik": {
+  "asset": "assets/items/jimnastik.jpg",
+  "source": "https://www.flickr.com/photos/71035721@N00/6002845103",
+  "author": "Rick McCharles",
+  "license": "CC BY 2.0",
+  "attribution": "Gymnasts at HPTCamp.com — Rick McCharles, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.boks": {
+  "asset": "assets/items/boks.jpg",
+  "source": "https://www.flickr.com/photos/29105233@N00/2192587",
+  "author": "moron noodle",
+  "license": "CC BY 2.0",
+  "attribution": "KNOCKOUT, White trash party, boxing match — moron noodle, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.masa_tenisi": {
+  "asset": "assets/items/masa_tenisi.jpg",
+  "source": "https://www.flickr.com/photos/74711243@N06/39070196505",
+  "author": "Web Summit",
+  "license": "CC BY 2.0",
+  "attribution": "Web Summit HQ table tennis tournament — Web Summit, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
