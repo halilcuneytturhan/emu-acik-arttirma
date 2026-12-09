@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -95,7 +96,7 @@ class _ShopScreenState extends State<ShopScreen> {
               ),
               child: Row(
                 children: [
-                  const Sprite('gem', size: 18, cells: 16, shadow: false),
+                  const SpinningGem(size: 18),
                   const SizedBox(width: 5),
                   Text('${w.gems}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
                 ],
@@ -329,7 +330,7 @@ class _GemCard extends StatelessWidget {
                 : Text(tag!, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: _ink)),
           ),
           const Spacer(),
-          Sprite('gem', size: gems >= 400 ? 50 : (gems >= 150 ? 44 : 36), cells: 16),
+          SpinningGem(size: gems >= 400 ? 50 : (gems >= 150 ? 44 : 36), delay: (gems % 7) / 7),
           const SizedBox(height: 8),
           Text('$gems', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1)),
           const SizedBox(height: 2),
@@ -489,7 +490,7 @@ class _CharCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Expanded(child: Center(child: CharacterAvatar(character, size: 64, animate: false))),
+          Expanded(child: Center(child: CharacterAvatar(character, size: 64))),
           Text(character.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
           Text(
             character.pack.name.toUpperCase(),
@@ -565,4 +566,76 @@ class _Row extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Kendi ekseninde dönen, parıldayan elmas (premium his için).
+class SpinningGem extends StatefulWidget {
+  const SpinningGem({super.key, required this.size, this.delay = 0});
+  final double size;
+  final double delay; // kartlar aynı anda dönmesin
+  @override
+  State<SpinningGem> createState() => _SpinningGemState();
+}
+
+class _SpinningGemState extends State<SpinningGem> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))
+    ..value = widget.delay
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gem = Sprite('gem', size: widget.size, cells: 16);
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, child) {
+        final t = _c.value;
+        final a = t * 2 * pi;
+        final bob = sin(a) * widget.size * 0.06;
+        // Yan döndüğünde parlama: elmasın üstünden ışık geçer.
+        final glow = pow(max(0.0, cos(a)), 6).toDouble();
+        return Transform.translate(
+          offset: Offset(0, bob),
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: widget.size * 1.5,
+                height: widget.size * 1.5,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [Color.fromRGBO(120, 170, 255, 0.28 + 0.25 * glow), const Color(0x00000000)],
+                  ),
+                ),
+              ),
+              Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.002)
+                  ..rotateY(a),
+                child: child,
+              ),
+              if (glow > 0.05)
+                Positioned(
+                  top: -widget.size * 0.1,
+                  right: -widget.size * 0.05,
+                  child: Opacity(
+                    opacity: glow,
+                    child: Icon(Icons.auto_awesome, size: widget.size * 0.4, color: Colors.white),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+      child: gem,
+    );
+  }
 }
