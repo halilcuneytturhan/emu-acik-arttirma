@@ -14,6 +14,6 @@ void main() {
     expect(olympicGame([_c('Masa tenisi', 5)]), 'tennis');
     expect(olympicGame([_c('Basketbol', 5), _c('Curling', 9)]), 'basket');
     expect(olympicGame([_c('Atletizm 100 metre', 9)]), 'athletics');
-    expect(olympicGame([_c('Curling', 9), _c('Kürek', 8)]), isNull);
+    expect(olympicGame([_c('Curling', 9), _c('Eskrim', 8)]), isNull);
   });
 }
