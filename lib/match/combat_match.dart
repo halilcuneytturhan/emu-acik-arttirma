@@ -49,7 +49,8 @@ enum Discipline {
   mma('MMA', 'YUMRUK', 'TEKME'),
   wrestling('GÜREŞ', 'KAVRA', 'FIRLAT'),
   judo('JUDO', 'KAVRA', 'FIRLAT'),
-  taekwondo('TAEKWONDO', 'TEKME', 'DÖNER');
+  taekwondo('TAEKWONDO', 'TEKME', 'DÖNER'),
+  fencing('ESKRİM', 'HAMLE', 'ATAK');
 
   const Discipline(this.title, this.light, this.heavy);
   final String title, light, heavy;
@@ -60,6 +61,7 @@ enum Discipline {
     if (r.contains('güreş') || r.contains('gures')) return wrestling;
     if (r.contains('judo')) return judo;
     if (r.contains('taekwondo')) return taekwondo;
+    if (r.contains('eskrim')) return fencing;
     return boxing;
   }
 
@@ -67,6 +69,8 @@ enum Discipline {
   bool get kicksHeavy => this == mma || this == taekwondo;
   bool get kicksLight => this == taekwondo;
   bool get gloves => this == boxing || this == mma;
+  bool get sword => this == fencing;
+  bool get whiteSuit => this == judo || this == taekwondo || this == fencing;
 }
 
 const _ring = 7.0; // ring içi (metre)
@@ -109,7 +113,7 @@ class _F {
 
   double get maxHp => 160 + day * 8;
   double get speed => 2.0 + cev * 0.12;
-  double get reach => atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2;
+  double get reach => disc.sword ? 1.9 : (atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2);
   double windup(int k) => (k == 0 ? 0.16 : 0.34) - cev * 0.006;
   double total(int k) => windup(k) + (k == 0 ? 0.14 : 0.22);
   String get name => item?.name ?? '';
@@ -150,8 +154,14 @@ class _CSim {
   }
 
   void _reset() {
-    me.pos = const Offset(_ring / 2, _ring * 0.72);
-    foe.pos = const Offset(_ring / 2, _ring * 0.28);
+    if (disc.sword) {
+      // Eskrim: pistin iki ucunda, karşılıklı
+      me.pos = const Offset(_ring * 0.3, _ring / 2);
+      foe.pos = const Offset(_ring * 0.7, _ring / 2);
+    } else {
+      me.pos = const Offset(_ring / 2, _ring * 0.72);
+      foe.pos = const Offset(_ring / 2, _ring * 0.28);
+    }
     for (final x in f) {
       x.vel = Offset.zero;
       x.atk = 0;
@@ -255,7 +265,10 @@ class _CSim {
       foe.pos += push;
     }
     for (final x in f) {
-      x.pos = Offset(x.pos.dx.clamp(0.4, _ring - 0.4), x.pos.dy.clamp(0.4, _ring - 0.4));
+      // Eskrimde dövüş dar pistte, ileri-geri olur.
+      x.pos = disc.sword
+          ? Offset(x.pos.dx.clamp(0.4, _ring - 0.4), x.pos.dy.clamp(_ring / 2 - 0.45, _ring / 2 + 0.45))
+          : Offset(x.pos.dx.clamp(0.4, _ring - 0.4), x.pos.dy.clamp(0.4, _ring - 0.4));
     }
   }
 
@@ -767,6 +780,8 @@ class _RingPainter extends CustomPainter {
         _wrestlingMat(canvas, ring, s);
       case Discipline.judo || Discipline.taekwondo:
         _tatami(canvas, ring, s);
+      case Discipline.fencing:
+        _piste(canvas, ring, s);
     }
     // Hakem: dövüşçülerin karşı tarafında
     final mid = Offset.lerp(sim.me.pos, sim.foe.pos, 0.5)!;
@@ -935,6 +950,27 @@ class _RingPainter extends CustomPainter {
     _logo(c, ring.center, s * 1.2, const Color(0x33FFFFFF));
   }
 
+  void _piste(Canvas c, Rect ring, double s) {
+    // Koyu salon zemini üstünde uzun, metal eskrim pisti; uçlarda ışıklı skor lambaları.
+    c.drawRect(ring.inflate(s * 0.6), Paint()..color = const Color(0xFF23232B));
+    final p = Rect.fromCenter(center: ring.center, width: ring.width + s * 0.8, height: s * 1.7);
+    c.drawRect(p.inflate(2), Paint()..color = const Color(0xFF0B0A0E));
+    c.drawRect(p, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFB9C0CA), Color(0xFF8C939E)]).createShader(p));
+    final line = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2;
+    for (final f in [0.5, 0.36, 0.64, 0.1, 0.9]) {
+      final x = p.left + p.width * f;
+      c.drawLine(Offset(x, p.top), Offset(x, p.bottom), line..strokeWidth = f == 0.5 ? 2.4 : 1.4);
+    }
+    for (final (f, col) in [(0.03, const Color(0xFFD7262E)), (0.97, const Color(0xFF13A86B))]) {
+      final at = Offset(p.left + p.width * f, p.top - s * 0.55);
+      c.drawCircle(at, s * 0.22, Paint()..color = col);
+      c.drawCircle(at, s * 0.42, Paint()..color = col.withValues(alpha: 0.25));
+    }
+    _logo(c, Offset(ring.center.dx, p.bottom + s * 0.9), s * 0.9, const Color(0x33FFFFFF));
+  }
+
   void _logo(Canvas c, Offset at, double size, Color col) {
     final tp = TextPainter(
       text: TextSpan(text: 'EMU', style: TextStyle(fontFamily: AppFonts.family, fontSize: size, fontWeight: FontWeight.w900, color: col, letterSpacing: size * 0.1)),
@@ -989,7 +1025,7 @@ class _RingPainter extends CustomPainter {
       // Yerde yatıyor
       final body = RRect.fromRectAndRadius(Rect.fromCenter(center: at + Offset(0, r * 0.4), width: r * 3.2, height: r * 1.1), Radius.circular(r * 0.4));
       canvas.drawRRect(body.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
-      canvas.drawRRect(body, Paint()..color = d == Discipline.judo || d == Discipline.taekwondo ? Colors.white : skin);
+      canvas.drawRRect(body, Paint()..color = d.whiteSuit ? Colors.white : skin);
       canvas.drawRect(Rect.fromCenter(center: at + Offset(r * 0.5, r * 0.4), width: r * 1.0, height: r * 1.1), Paint()..color = kit);
       canvas.save();
       canvas.translate(at.dx - r * 2.5, at.dy - r * 0.35);
@@ -1019,7 +1055,7 @@ class _RingPainter extends CustomPainter {
       ..color = const Color(0xFF0B0A0E)
       ..strokeWidth = r * 0.36 + 2.4
       ..strokeCap = StrokeCap.round;
-    final gi = d == Discipline.judo || d == Discipline.taekwondo;
+    final gi = d.whiteSuit;
     final legPaint = Paint()
       ..color = gi ? Colors.white : skin
       ..strokeWidth = r * 0.4
@@ -1065,7 +1101,9 @@ class _RingPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = r * 0.16,
       );
-      canvas.drawRect(Rect.fromCenter(center: body + Offset(0, r * 0.45), width: r * 1.7, height: r * 0.2), Paint()..color = const Color(0xFF111114)); // kuşak
+      if (!d.sword) {
+        canvas.drawRect(Rect.fromCenter(center: body + Offset(0, r * 0.45), width: r * 1.7, height: r * 0.2), Paint()..color = const Color(0xFF111114)); // kuşak
+      }
     } else {
       canvas.drawRRect(torso, Paint()..color = skin); // çıplak gövde
       canvas.drawLine(body + Offset(0, -r * 0.5), body + Offset(0, r * 0.3), Paint()..color = Color.lerp(skin, Colors.black, 0.18)!..strokeWidth = 1);
@@ -1092,6 +1130,15 @@ class _RingPainter extends CustomPainter {
         canvas.drawCircle(hand, r * (d == Discipline.mma ? 0.3 : 0.42) + 1.2, Paint()..color = const Color(0xFF0B0A0E));
         canvas.drawCircle(hand, r * (d == Discipline.mma ? 0.3 : 0.42), Paint()..color = gc);
         canvas.drawCircle(hand - Offset(r * 0.1, r * 0.12), r * 0.12, Paint()..color = const Color(0x55FFFFFF));
+      } else if (d.sword) {
+        if (front) {
+          // Kılıç: öndeki elden rakibe doğru ince çelik
+          final tip = hand + dir * (r * 2.4);
+          canvas.drawLine(hand, tip, Paint()..color = const Color(0xFF0B0A0E)..strokeWidth = 3.2..strokeCap = StrokeCap.round);
+          canvas.drawLine(hand, tip, Paint()..color = const Color(0xFFE4E8EE)..strokeWidth = 1.6..strokeCap = StrokeCap.round);
+          canvas.drawCircle(hand + dir * (r * 0.25), r * 0.28, Paint()..color = const Color(0xFFB8BEC8)); // kabza siperi
+        }
+        canvas.drawCircle(hand, r * 0.22, Paint()..color = Colors.white);
       } else {
         canvas.drawCircle(hand, r * 0.22, Paint()..color = skin);
       }
@@ -1103,6 +1150,20 @@ class _RingPainter extends CustomPainter {
     canvas.scale(hs / 13);
     canvas.drawPicture(face.picture);
     canvas.restore();
+    if (d.sword) {
+      // Eskrim maskesi: yüzün önünde koyu tel örgü
+      final m = Rect.fromCenter(center: body - Offset(0, r * 0.85 + hs * 0.45), width: hs * 0.86, height: hs * 0.82);
+      canvas.drawOval(m, Paint()..color = const Color(0x99101014));
+      final mesh = Paint()
+        ..color = const Color(0x55FFFFFF)
+        ..strokeWidth = 0.6;
+      for (var i = 1; i < 6; i++) {
+        final xx = m.left + m.width * i / 6, yy = m.top + m.height * i / 6;
+        canvas.drawLine(Offset(xx, m.top + 2), Offset(xx, m.bottom - 2), mesh);
+        canvas.drawLine(Offset(m.left + 2, yy), Offset(m.right - 2, yy), mesh);
+      }
+      canvas.drawOval(m, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 1.4);
+    }
     if (x.stun > 0.2) {
       for (var i = 0; i < 2; i++) {
         final a = sim.time * 9 + i * pi;

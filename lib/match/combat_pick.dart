@@ -179,6 +179,7 @@ String _arenaName(Discipline d) => switch (d) {
   Discipline.boxing => 'RİNG',
   Discipline.mma => 'KAFES',
   Discipline.wrestling => 'MİNDER',
+  Discipline.fencing => 'PİST',
   _ => 'TATAMİ',
 };
 

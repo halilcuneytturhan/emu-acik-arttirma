@@ -715,7 +715,7 @@ String? olympicGame(List<Item> cards) {
     if (n.startsWith('yüzme')) return 'swimming';
     if (n.contains('basketbol')) return 'basket';
     if (n.contains('tenis')) return 'tennis';
-    if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo')) return 'combat';
+    if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo') || n.contains('eskrim') || n.contains('judo')) return 'combat';
     if (n.contains('okçu')) return 'archery';
     if (n.contains('bisiklet')) return 'cycling';
     if (n.contains('kürek') || n.contains('kano')) return 'rowing';

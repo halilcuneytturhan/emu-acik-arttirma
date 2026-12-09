@@ -18,7 +18,7 @@ MatchTeam _team(String n, int v, Color c, String role) => MatchTeam(
 
 void main() {
   test('Dövüş maçı oynanır: iki taraf da vurur, eşit güçte iki taraf da kazanabilir', () {
-    for (final role in ['Boks', 'MMA', 'Güreş', 'Judo', 'Taekwondo']) {
+    for (final role in ['Boks', 'MMA', 'Güreş', 'Judo', 'Taekwondo', 'Eskrim']) {
       var myWins = 0, rivalHits = 0, kos = 0;
       for (var seed = 0; seed < 10; seed++) {
         final (a, b, ko) = debugCombatRun(_team('A', 7, Colors.red, role), _team('B', 7, Colors.blue, role), seed: seed);
