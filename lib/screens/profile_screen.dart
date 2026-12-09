@@ -825,7 +825,13 @@ class _MyCharacters extends StatelessWidget {
   const _MyCharacters();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // Seçim değişince halka hemen yeni karaktere geçsin.
+    listenable: Wallet.instance,
+    builder: (context, _) => _list(),
+  );
+
+  Widget _list() {
     final w = Wallet.instance;
     final mine = [
       for (final c in characters)
