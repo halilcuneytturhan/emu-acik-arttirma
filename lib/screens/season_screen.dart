@@ -131,7 +131,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     children: [
                       Text(Season.name(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
                       const Spacer(),
-                      const Icon(Icons.timer_outlined, size: 14, color: Colors.white70),
+                      Sprite('hourglass', size: 14, cells: 16, shadow: false),
                       const SizedBox(width: 3),
                       Text('${left.inDays} gün kaldı', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 12)),
                     ],
@@ -171,7 +171,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black, padding: const EdgeInsets.all(13)),
                         onPressed: _buyPass,
-                        icon: const Icon(Icons.workspace_premium),
+                        icon: Sprite('crown', size: 20, cells: 16, shadow: false),
                         label: const Text('Sezon Kartını aç', style: TextStyle(fontWeight: FontWeight.w900)),
                       ),
                     ),
@@ -269,11 +269,11 @@ class _RewardTile extends StatelessWidget {
               ),
             ),
             if (claimed)
-              const Icon(Icons.check_circle, size: 18, color: Color(0xFF4CC26A))
+              Sprite('check', size: 18, cells: 16, shadow: false)
             else if (locked)
-              const Icon(Icons.lock, size: 16, color: Color(0x99E6B53A))
+              Sprite('lock', size: 16, cells: 16, shadow: false)
             else if (can)
-              const Icon(Icons.card_giftcard, size: 18, color: _gold),
+              Sprite('chest', size: 18, cells: 16, shadow: false),
           ],
         ),
       ),

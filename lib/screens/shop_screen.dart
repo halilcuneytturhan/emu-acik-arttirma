@@ -44,15 +44,15 @@ class _ShopScreenState extends State<ShopScreen> {
   int _page = 1;
 
   /// Kaydırmalı kartlar: ad, simge, parıltı rengi.
-  static const _sections = <(String, IconData, Color)>[
-    ('EMU PRO', Icons.workspace_premium, Color(0xFFFFB534)),
-    ('Elmas', Icons.diamond, Color(0xFF5B7CFF)),
-    ('Karakterler', Icons.face_retouching_natural, Color(0xFFE040FB)),
-    ('Setler', Icons.collections, Color(0xFF2EDB8F)),
-    ('Jeton', Icons.bolt, Color(0xFFFF7A2E)),
-    ('Gol Efektleri', Icons.celebration, Color(0xFF22D3EE)),
-    ('Toplar', Icons.sports_soccer, Color(0xFFFFD54F)),
-    ('Profil', Icons.badge, Color(0xFFFF6FD8)),
+  static const _sections = <(String, String, Color)>[
+    ('EMU PRO', 'crown', Color(0xFFFFB534)),
+    ('Elmas', 'gem', Color(0xFF5B7CFF)),
+    ('Karakterler', 'smile', Color(0xFFE040FB)),
+    ('Setler', 'gallery', Color(0xFF2EDB8F)),
+    ('Jeton', 'bolt', Color(0xFFFF7A2E)),
+    ('Gol Efektleri', 'star', Color(0xFF22D3EE)),
+    ('Toplar', 'ball', Color(0xFFFFD54F)),
+    ('Profil', 'medal', Color(0xFFFF6FD8)),
   ];
 
   String _bigFor(int i, Wallet w) => switch (i) {
@@ -415,12 +415,12 @@ class _ShopScreenState extends State<ShopScreen> {
                         child: Text('ÇERÇEVELER', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold, fontSize: 13)),
                       ),
                       GridView.count(
-                        crossAxisCount: 3,
+                        crossAxisCount: 2,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 0.74,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.82,
                         children: [
                           for (final f in profileFrames)
                             _StyleCard(
@@ -431,8 +431,8 @@ class _ShopScreenState extends State<ShopScreen> {
                               accent: f.colors.isEmpty ? Colors.white54 : f.colors[1],
                               preview: FramedAvatar(
                                 frame: f,
-                                size: 78,
-                                child: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 58, aura: false),
+                                size: 118,
+                                child: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 86, aura: false),
                               ),
                               onTap: () {
                                 if (ProfileStyle.ownedFrames.contains(f.id)) {
@@ -450,11 +450,9 @@ class _ShopScreenState extends State<ShopScreen> {
                         padding: EdgeInsets.only(top: 20, bottom: 10),
                         child: Text('UNVANLAR', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold, fontSize: 13)),
                       ),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 10,
+                      Column(
                         children: [
-                          for (final t in profileTitles)
+                          for (final t in profileTitles.where((t) => t.id != 'none'))
                             _TitleChip(
                               title: t,
                               owned: ProfileStyle.ownedTitles.contains(t.id),
@@ -485,7 +483,7 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
             if (!w.pro && Ads.instance.rewardedLeft > 0)
               _Row(
-                leading: const _IconTile(child: Icon(Icons.ondemand_video_rounded, color: Colors.white)),
+                leading: const _IconTile(child: Sprite('play', size: 20, cells: 16, shadow: false)),
                 title: 'Reklam izle → 1 jeton',
                 subtitle: 'Kısa bir reklam · bugün ${Ads.instance.rewardedLeft} hak',
                 action: const _Pill('İzle'),
@@ -570,7 +568,7 @@ class _ProBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const PixelIcon(Icons.workspace_premium_rounded, color: EmuColors.gold, size: 40),
+          const Sprite('crown', size: 44, cells: 16, shadow: false),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -718,7 +716,7 @@ class _Pill extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (owned) ...[const Icon(Icons.check_rounded, size: 16, color: EmuColors.gold), const SizedBox(width: 4)],
+        if (owned) ...[Sprite('check', size: 16, cells: 16, shadow: false), const SizedBox(width: 4)],
         Text(
           text,
           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: owned ? EmuColors.gold : _ink),
@@ -949,7 +947,7 @@ class _SpinningGemState extends State<SpinningGem> with SingleTickerProviderStat
                   right: -widget.size * 0.05,
                   child: Opacity(
                     opacity: glow,
-                    child: Icon(Icons.auto_awesome, size: widget.size * 0.4, color: Colors.white),
+                    child: Sprite('star', size: widget.size * 0.4, cells: 16, shadow: false),
                   ),
                 ),
             ],
@@ -1041,7 +1039,7 @@ class _DotRingPainter extends CustomPainter {
 /// Parlayan degrade kart (kaydırmalı menüde).
 class _GlowCard extends StatelessWidget {
   const _GlowCard({required this.icon, required this.title, required this.big, required this.sub, required this.color, this.onTap});
-  final IconData icon;
+  final String icon; // piksel simge adı
   final String title, big, sub;
   final Color color;
   final VoidCallback? onTap;
@@ -1068,7 +1066,7 @@ class _GlowCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: Colors.white),
+              Sprite(icon, size: 20, cells: 16, shadow: false),
               const SizedBox(width: 6),
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white)),
             ],
@@ -1145,7 +1143,7 @@ class _StarterOffer extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(Icons.timer_outlined, size: 13, color: Colors.white70),
+                      Sprite('hourglass', size: 13, cells: 16, shadow: false),
                       const SizedBox(width: 3),
                       Text('Bir kez · ${_fmtLeft(left)} kaldı', style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w700)),
                     ],
@@ -1203,7 +1201,7 @@ class _LimitedCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    const Icon(Icons.local_fire_department, size: 13, color: Color(0xFFFF7A2E)),
+                    Sprite('flame', size: 13, cells: 16, shadow: false),
                     const SizedBox(width: 3),
                     Expanded(
                       child: Text(
@@ -1302,7 +1300,7 @@ class _SeasonEntry extends StatelessWidget {
                 child: Text('$n ödül', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
               )
             else
-              const Icon(Icons.chevron_right, color: Colors.white),
+              Sprite('play', size: 20, cells: 16, shadow: false),
           ],
         ),
       ),
@@ -1390,7 +1388,7 @@ class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
                             ),
                           ),
                           if (widget.selected)
-                            Icon(Icons.check_circle_rounded, color: accent, size: 22)
+                            Sprite('check', size: 22, cells: 16, shadow: false)
                           else if (widget.owned)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1420,7 +1418,7 @@ class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
                 const Positioned(
                   top: 10,
                   right: 10,
-                  child: Icon(Icons.lock_rounded, size: 16, color: Colors.white70),
+                  child: Sprite('lock', size: 16, cells: 16, shadow: false),
                 ),
             ],
           ),
@@ -1541,7 +1539,7 @@ class _BallCardState extends State<_BallCard> with SingleTickerProviderStateMixi
             Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white)),
             const SizedBox(height: 4),
             if (widget.selected)
-              Icon(Icons.check_circle_rounded, size: 20, color: accent)
+              Sprite('check', size: 20, cells: 16, shadow: false)
             else if (widget.owned)
               const Text('Seç', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70))
             else
@@ -1595,73 +1593,180 @@ class _StyleCard extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+      duration: const Duration(milliseconds: 220),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [const Color(0xFF15131C), Color.lerp(const Color(0xFF15131C), accent, 0.22)!],
-        ),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: selected ? accent : const Color(0x22FFFFFF), width: selected ? 2 : 1),
-        boxShadow: selected ? [BoxShadow(color: accent.withValues(alpha: 0.4), blurRadius: 18)] : null,
+        boxShadow: [BoxShadow(color: accent.withValues(alpha: selected ? 0.45 : 0.12), blurRadius: selected ? 26 : 14, offset: const Offset(0, 8))],
       ),
-      child: Column(
-        children: [
-          Expanded(child: Center(child: preview)),
-          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white)),
-          const SizedBox(height: 4),
-          if (selected)
-            Icon(Icons.check_circle_rounded, size: 20, color: accent)
-          else if (owned)
-            const Text('Seç', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70))
-          else
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Sprite('gem', size: 12, cells: 16, shadow: false),
-                const SizedBox(width: 3),
-                Text('$price', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white)),
-              ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(23),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -0.25),
+                  radius: 0.9,
+                  colors: [Color.lerp(const Color(0xFF0E0D14), accent, 0.35)!, const Color(0xFF0E0D14)],
+                ),
+              ),
             ),
-        ],
+            Align(alignment: const Alignment(0, -0.35), child: preview),
+            Positioned(left: 0, right: 0, bottom: 0, child: _GlassStrip(title: name, sub: selected ? 'Kullanılıyor' : (owned ? 'Senin' : 'Çerçeve'), accent: accent, selected: selected, owned: owned, price: price)),
+            if (!owned) const Positioned(top: 10, right: 10, child: Sprite('lock', size: 18, cells: 16, shadow: false)),
+          ],
+        ),
       ),
     ),
   );
 }
 
-class _TitleChip extends StatelessWidget {
+/// Kartların altındaki buzlu cam şerit: ad, durum ve fiyat/seç/seçili.
+class _GlassStrip extends StatelessWidget {
+  const _GlassStrip({required this.title, required this.sub, required this.accent, required this.selected, required this.owned, required this.price});
+  final String title, sub;
+  final Color accent;
+  final bool selected, owned;
+  final int price;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+        color: const Color(0x66000000),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white)),
+                  Text(sub, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: selected ? accent : Colors.white60)),
+                ],
+              ),
+            ),
+            _PriceTag(selected: selected, owned: owned, price: price),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Fiyat etiketi: seçiliyse onay, alınmışsa "Seç", değilse elmas fiyatı.
+class _PriceTag extends StatelessWidget {
+  const _PriceTag({required this.selected, required this.owned, required this.price});
+  final bool selected, owned;
+  final int price;
+
+  @override
+  Widget build(BuildContext context) {
+    if (selected) return const Sprite('check', size: 22, cells: 16, shadow: false);
+    if (owned) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(20)),
+        child: const Text('Seç', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Sprite('gem', size: 13, cells: 16, shadow: false),
+          const SizedBox(width: 4),
+          Text('$price', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.black)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Unvan: metalik degrade rozet, üstünden geçen parıltı.
+class _TitleChip extends StatefulWidget {
   const _TitleChip({required this.title, required this.owned, required this.selected, required this.onTap});
   final ProfileTitle title;
   final bool owned, selected;
   final VoidCallback onTap;
+  @override
+  State<_TitleChip> createState() => _TitleChipState();
+}
+
+class _TitleChipState extends State<_TitleChip> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        color: title.color.withValues(alpha: selected ? 0.22 : 0.08),
-        border: Border.all(color: title.color.withValues(alpha: selected ? 1 : 0.4), width: selected ? 2 : 1),
+  Widget build(BuildContext context) {
+    final t = widget.title;
+    final col = t.color;
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        margin: const EdgeInsets.only(bottom: 10),
+        height: 62,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: widget.selected ? col : col.withValues(alpha: 0.35), width: widget.selected ? 2 : 1),
+          boxShadow: [BoxShadow(color: col.withValues(alpha: widget.selected ? 0.4 : 0.1), blurRadius: widget.selected ? 22 : 10, offset: const Offset(0, 6))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0xFF111017), Color.lerp(const Color(0xFF111017), col, 0.28)!])),
+                ),
+              ),
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _c,
+                  builder: (_, _) => FractionallySizedBox(
+                    alignment: Alignment(-1.6 + _c.value * 3.2, 0),
+                    widthFactor: 0.25,
+                    child: Transform(
+                      transform: Matrix4.skewX(-0.4),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.12), Colors.white.withValues(alpha: 0)]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      const Sprite('medal', size: 26, cells: 16, shadow: false),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(t.name.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 1.6, color: col)),
+                      ),
+                      _PriceTag(selected: widget.selected, owned: widget.owned, price: t.price),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title.name, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: title.color)),
-          const SizedBox(width: 8),
-          if (selected)
-            Icon(Icons.check_rounded, size: 16, color: title.color)
-          else if (!owned) ...[
-            const Sprite('gem', size: 11, cells: 16, shadow: false),
-            const SizedBox(width: 2),
-            Text('${title.price}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
-          ],
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
