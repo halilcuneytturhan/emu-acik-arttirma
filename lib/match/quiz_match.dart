@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../widgets/sprites.dart';
+import '../widgets/common.dart' show TexturedSurface;
+import '../modes/mode_scaffold.dart' show cardDecoration;
 import '../online/match_link.dart';
 import 'football_match.dart' show MatchTeam;
 import 'landscape.dart';
@@ -352,19 +354,23 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     final land = isLand(context);
     return Scaffold(
       backgroundColor: const Color(0xFF120E16),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          child: Column(
-            children: [
-              _scoreBar(),
-              const SizedBox(height: 8),
-              Expanded(
-                child: _qs.isEmpty || (_online && !_begun)
-                    ? _waitView()
-                    : (_done ? _end() : (land ? _landBody() : _portraitBody())),
-              ),
-            ],
+      // Kategorinin kendi dokulu zemini (ana ekrandaki gibi), düz koyu renk değil.
+      body: TexturedSurface(
+        theme: GroupTheme.forGroup(widget.category.group),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            child: Column(
+              children: [
+                _scoreBar(),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: _qs.isEmpty || (_online && !_begun)
+                      ? _waitView()
+                      : (_done ? _end() : (land ? _landBody() : _portraitBody())),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -391,11 +397,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1924),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: EmuColors.gold.withValues(alpha: 0.35)),
-      ),
+      decoration: cardDecoration(radius: 16),
       child: Row(
         children: [
           side(widget.me, _myPts, _myOk, false),
@@ -438,8 +440,15 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
         ),
         const SizedBox(height: 8),
         Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
+          // Açık artırma kartlarındaki gibi altın çerçeve.
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: EmuColors.gold, width: 3),
+              boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 14, offset: Offset(0, 6))],
+            ),
+            child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
             child: asset != null
                 ? Image.asset(asset, fit: BoxFit.cover, width: double.infinity)
                 : Container(
@@ -460,6 +469,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
                       ],
                     ),
                   ),
+          ),
           ),
         ),
       ],
@@ -554,24 +564,33 @@ class _OptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, border) = switch (state) {
-      _Opt.idle => (const Color(0xFF221C29), const Color(0x33FFFFFF)),
-      _Opt.picked => (const Color(0xFF3A2F18), EmuColors.gold),
-      _Opt.right => (const Color(0xFF1C4A2C), const Color(0xFF3DD68C)),
-      _Opt.wrong => (const Color(0xFF4A1C22), const Color(0xFFE5484D)),
+    // Uygulamadaki kabarık düğmeler gibi: üstten alta geçiş + altta koyu kenar.
+    final (top, bottom, edge) = switch (state) {
+      _Opt.idle => (const Color(0xFF3A3A44), const Color(0xFF26262E), const Color(0xFF15151A)),
+      _Opt.picked => (const Color(0xFF8A6A1E), const Color(0xFF5E4612), const Color(0xFF3A2B0A)),
+      _Opt.right => (const Color(0xFF2E9A5C), const Color(0xFF1E6E40), const Color(0xFF0F4024)),
+      _Opt.wrong => (const Color(0xFFC0424A), const Color(0xFF8E2A31), const Color(0xFF55161B)),
     };
-    return Material(
-      color: bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: border, width: 1.6)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 4),
+        decoration: BoxDecoration(
+          color: edge,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 4))],
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]),
+            border: Border.all(color: const Color(0x33FFFFFF)),
+          ),
           child: Row(
             children: [
               Expanded(
-                child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
               ),
               if (state == _Opt.right) Sprite('check', size: 22, shadow: false),
               if (rival)
