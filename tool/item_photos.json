@@ -2548,18 +2548,6 @@
   "file": "File:Watervapor cup.jpg"
  },
  {
-  "item": "legendary_items.excalibur",
-  "file": "File:Griflet throwing Excalibur into the lake.png"
- },
- {
-  "item": "legendary_items.ucan_hali",
-  "file": "File:Vasnetsov samolet.jpg"
- },
- {
-  "item": "legendary_items.kutsal_kase",
-  "file": "File:Nanteos Cup 2.jpg"
- },
- {
   "item": "tr_series.hurrem_sultan_muhtesem_yuzyil",
   "file": "File:Portrait of Roxelana (aka Hurrem Sultan).jpg"
  },
@@ -2586,10 +2574,6 @@
  {
   "item": "zombie_team.kamyon_soforu",
   "file": "File:Truckdriver.jpg"
- },
- {
-  "item": "island_bag.su_filtresi",
-  "file": "File:WATER PURIFIER.jpg"
  },
  {
   "item": "other_sports.lewis_hamilton",
@@ -2880,14 +2864,6 @@
   "file": "File:Dedicated home theater.jpg"
  },
  {
-  "item": "olympic_sports.buz_pateni",
-  "file": "File:Figure-skates-1.jpg"
- },
- {
-  "item": "olympic_sports.eskrim",
-  "file": "File:Final Trophee Monal 2012 n08.jpg"
- },
- {
   "item": "pets.van_kedisi",
   "file": "File:TUV Cesmes Altinay Aramis Heikki Siltala 3.jpg"
  },
@@ -2900,16 +2876,8 @@
   "file": "File:A pet hamster named Peach.jpg"
  },
  {
-  "item": "pets.japon_baligi",
-  "file": "File:Goudvis.png"
- },
- {
   "item": "pets.kaplumbaga",
   "file": "File:Hawaii turtle 2.JPG"
- },
- {
-  "item": "pets.kanarya",
-  "file": "File:Serinus canaria MHNT 223 Tenerife 2000m pin RdN.jpg"
  },
  {
   "item": "pets.chinchilla",
@@ -2918,10 +2886,6 @@
  {
   "item": "tale_heroes.nasreddin_hoca",
   "file": "File:Nasreddin Hoca.jpg"
- },
- {
-  "item": "tale_heroes.keloglan",
-  "file": "File:20250306 Kartal Masal Müzesi 06 Keloğlan.jpg"
  },
  {
   "item": "tale_heroes.ali_baba",
@@ -2936,28 +2900,8 @@
   "file": "File:Robin shoots with sir Guy by Louis Rhead 1912.png"
  },
  {
-  "item": "tale_heroes.kral_arthur",
-  "file": "File:William Morris King Arthur and Sir Lancelot.png"
- },
- {
-  "item": "tale_heroes.herkul",
-  "file": "File:Herakles Farnese MAN Napoli Inv6001 n01.jpg"
- },
- {
   "item": "tale_heroes.odysseus",
   "file": "File:(Venice) Ancient Roman statues in the Museo archeologico nazionale - Ulysses.jpg"
- },
- {
-  "item": "tale_heroes.cizmeli_kedi",
-  "file": "File:Gustave Dore le chat botte.png"
- },
- {
-  "item": "pirate_crew.asci",
-  "file": "File:Cooks 050918 154402.jpg"
- },
- {
-  "item": "pirate_crew.marangoz",
-  "file": "File:Schreiner-1.jpg"
  },
  {
   "item": "pirate_crew.dalgic",
@@ -2968,16 +2912,8 @@
   "file": "File:Amazona oratrix -Vancouver Aquarium-3.jpg"
  },
  {
-  "item": "home_appliances.mikrodalga_firin",
-  "file": "File:Panasonic NN-SD69LS 20220410.jpg"
- },
- {
   "item": "home_appliances.utu",
   "file": "File:Charcoal iron open.jpg"
- },
- {
-  "item": "home_appliances.sac_kurutma_makinesi",
-  "file": "File:Hairdryer 20101109.jpg"
  },
  {
   "item": "home_appliances.klima",
@@ -2986,14 +2922,6 @@
  {
   "item": "home_appliances.tost_makinesi",
   "file": "File:Tosti-ijzer.jpg"
- },
- {
-  "item": "home_appliances.akilli_hoparlor",
-  "file": "File:Sonos PLAY 1 wireless speaker.jpg"
- },
- {
-  "item": "home_appliances.buharli_temizleyici",
-  "file": "File:Polti steam mop or portable.jpg"
  },
  {
   "item": "fruits.kiraz",
@@ -3060,10 +2988,6 @@
   "file": "File:Neptune Voyager2 color calibrated.png"
  },
  {
-  "item": "solar_system.pluton",
-  "file": "File:Pluto in True Color - High-Res.jpg"
- },
- {
   "item": "solar_system.europa",
   "file": "File:Europa-moon.jpg"
  },
@@ -3076,20 +3000,12 @@
   "file": "File:PIA17202 - Approaching Enceladus.jpg"
  },
  {
-  "item": "solar_system.io",
-  "file": "File:Image of Io from Juno JunoCam from December 2023.png"
- },
- {
   "item": "solar_system.ganymede",
   "file": "File:Ganymede - Perijove 34 Composite.jpg"
  },
  {
   "item": "solar_system.triton",
   "file": "File:Neptune’s Moon Triton Fosters Rare Icy Union (gemini1903a) square.jpg"
- },
- {
-  "item": "solar_system.ceres",
-  "file": "File:Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg"
  },
  {
   "item": "solar_system.halley_kuyruklu_yildizi",
@@ -3276,10 +3192,6 @@
   "file": "File:Bosun2.jpg"
  },
  {
-  "item": "pirate_crew.muzisyen",
-  "file": "File:A sailor and his accordion onboard the Parma.jpg"
- },
- {
   "item": "pirate_crew.kaptan_yardimcisi",
   "file": "File:23a.Trinovid-MONocular.jpg"
  },
@@ -3302,5 +3214,181 @@
  {
   "item": "fruits.incir",
   "file": "File:Smokve na grani.jpg"
+ },
+ {
+  "item": "mythic_creatures.anka_kusu",
+  "file": "File:Phoenix-Fabelwesen.jpg"
+ },
+ {
+  "item": "legendary_items.excalibur",
+  "file": "File:Arthur-Pyle Excalibur the Sword.JPG"
+ },
+ {
+  "item": "legendary_items.ucan_hali",
+  "file": "File:Vasnetsov samolet.jpg"
+ },
+ {
+  "item": "legendary_items.kutsal_kase",
+  "file": "File:Arthur Hughes - Sir Galahad - The Quest for the Holy Grail (Study).jpg"
+ },
+ {
+  "item": "legendary_items.kral_suleyman_in_muhru",
+  "file": "File:Solomon Ring Lapislazuli.jpg"
+ },
+ {
+  "item": "legendary_items.ariadne_nin_ip_yumagi",
+  "file": "File:Theseus and Ariande.jpg"
+ },
+ {
+  "item": "zombie_team.makine_muhendisi",
+  "file": "File:Mechanic Kauko Mustakallio manufacturing a frequence modulated 1kW transmitter, its electronic power converter and output stage in Yleisradio's workshop, 1946. (15464822116).jpg"
+ },
+ {
+  "item": "zombie_team.psikolog",
+  "file": "File:A session with a psychotherapist (751707089).jpg"
+ },
+ {
+  "item": "island_bag.su_filtresi",
+  "file": "File:PAUL - Portable Aqua Unit for Lifesaving.jpg"
+ },
+ {
+  "item": "island_bag.ilk_yardim_cantasi",
+  "file": "File:A first aid box.jpg"
+ },
+ {
+  "item": "island_bag.su_aritma_tableti_100_adet",
+  "file": "File:Water purification tablets, military, 1940s.JPG"
+ },
+ {
+  "item": "space_mission.komutan_pilot",
+  "file": "File:Space Shuttle Simulator cockpit (ECN-13409).jpg"
+ },
+ {
+  "item": "space_mission.uzay_hekimi",
+  "file": "File:S134E007259 - STS-134 - View of the VIABLE ISS Experiment in the US Lab - DPLA - 8b4c5b199ba8e5fdb241298344b205a8.jpg"
+ },
+ {
+  "item": "space_mission.yazilim_muhendisi",
+  "file": "File:Programming code.jpg"
+ },
+ {
+  "item": "space_mission.belgesel_yonetmeni",
+  "file": "File:Debbie Reynolds Auction - Worrall gear head and \"Sputnik\" camera dolly-tripod with Mitchell BNCR 35mm motion picture camera circa 1960.jpg"
+ },
+ {
+  "item": "profession_team.tasarimci",
+  "file": "File:Graphic design studio Mountain Top University Nigeria.jpg"
+ },
+ {
+  "item": "profession_team.veri_bilimci",
+  "file": "File:Grafana dashboard for MusicBrainz Hetzner Yamaoka server screenshot.webp"
+ },
+ {
+  "item": "olympic_sports.hentbol",
+  "file": "File:VB-VIF Faroese Handball Match November 2011.JPG"
+ },
+ {
+  "item": "olympic_sports.kurek",
+  "file": "File:2010 Rowing Competition on Jóansøka in Vágur Faroe Islands.JPG"
+ },
+ {
+  "item": "olympic_sports.buz_pateni",
+  "file": "File:Figure skating - national competition.jpg"
+ },
+ {
+  "item": "olympic_sports.eskrim",
+  "file": "File:Romania v France EFS 2013 Fencing WCH t165941.jpg"
+ },
+ {
+  "item": "pets.japon_baligi",
+  "file": "File:Carassius auratus auratus (goldfish) 2.jpg"
+ },
+ {
+  "item": "pets.kanarya",
+  "file": "File:Domestic canary from Morocco.jpg"
+ },
+ {
+  "item": "tale_heroes.keloglan",
+  "file": "File:20250306 Kartal Masal Müzesi - Keloğlan.jpg"
+ },
+ {
+  "item": "tale_heroes.alaaddin",
+  "file": "File:FOCDarley-Aladdin-and-the-genie.JPG"
+ },
+ {
+  "item": "tale_heroes.kral_arthur",
+  "file": "File:Arth tapestry2.jpg"
+ },
+ {
+  "item": "tale_heroes.herkul",
+  "file": "File:Herakles Farnese MAN Napoli Inv6001 n01.jpg"
+ },
+ {
+  "item": "tale_heroes.cizmeli_kedi",
+  "file": "File:Gustave Doré Puss in Boots.jpg"
+ },
+ {
+  "item": "tale_heroes.battal_gazi",
+  "file": "File:Seyit Battal Gazi Külliyesi Battal Gazi Tomb in 2012 1499.jpg"
+ },
+ {
+  "item": "pirate_crew.gemi_doktoru",
+  "file": "File:AquitaniaChest1914RWLipack-Owner12.jpg"
+ },
+ {
+  "item": "pirate_crew.asci",
+  "file": "File:Lrf23shreset-220.jpg"
+ },
+ {
+  "item": "pirate_crew.marangoz",
+  "file": "File:Shipwright's Tools, Mary Rose.jpg"
+ },
+ {
+  "item": "pirate_crew.muzisyen",
+  "file": "File:Sailor with squeezebox, Baltic Fleet sailors on leave.jpg"
+ },
+ {
+  "item": "pirate_crew.yelkenci",
+  "file": "File:Sewing palm (AM 1969.12-3).jpg"
+ },
+ {
+  "item": "pirate_crew.murettebat_tercumani",
+  "file": "File:Old dictionary in French, Adligat.jpg"
+ },
+ {
+  "item": "home_appliances.camasir_makinesi",
+  "file": "File:Fagor washing machine front FF6314.jpg"
+ },
+ {
+  "item": "home_appliances.mikrodalga_firin",
+  "file": "File:California Kitchen Microwave Oven.jpg"
+ },
+ {
+  "item": "home_appliances.sac_kurutma_makinesi",
+  "file": "File:HITACHI HAIR DRYER HD-1650.jpg"
+ },
+ {
+  "item": "home_appliances.akilli_hoparlor",
+  "file": "File:Hama, IFA 2018, Berlin (P1070210).jpg"
+ },
+ {
+  "item": "solar_system.venus",
+  "file": "File:PIA23791-Venus-RealAndEnhancedContrastViews-20200608 (cropped).jpg"
+ },
+ {
+  "item": "solar_system.pluton",
+  "file": "File:Pluto in True Color - High-Res.jpg"
+ },
+ {
+  "item": "solar_system.io",
+  "file": "File:Io highest resolution true color.jpg"
+ },
+ {
+  "item": "solar_system.ceres",
+  "file": "File:Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg"
+ },
+ {
+  "item": "solar_system.asteroit_kusagi",
+  "file": "File:Eros - PIA02923 (color).jpg"
  }
 ]
