@@ -36,4 +36,6 @@ Future<void> main() async {
   unawaited(Store.instance.init());
   unawaited(Ads.instance.init());
   unawaited(Notifs.instance.init());
+  // Kişiye özel günlük görevler sunucudan.
+  unawaited(Missions.instance.sync());
 }

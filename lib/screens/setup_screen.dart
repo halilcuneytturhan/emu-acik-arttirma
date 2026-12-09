@@ -842,7 +842,8 @@ class _CategoriesCard extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-                child: Column(
+                child: LayoutBuilder(
+                  builder: (_, box) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Ana ekranda hepsi aynı piksel ikon tarzında (fotoğraf kapağı yok).
@@ -860,28 +861,43 @@ class _CategoriesCard extends StatelessWidget {
                               ),
                             ),
                     ),
-                    // Kelime ortasından bölünmesin: her kelime grubu kendi satırında, sığmazsa küçülür.
-                    for (final line in _short(g.name).replaceAll(' & ', '\u00A0&\n').split(RegExp(r'\n| ')))
-                      FittedBox(
+                    // Yazı bloğu çok dar ekranlarda bütün olarak küçülür, kutudan taşmaz.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: box.maxHeight * 0.62),
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          line,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            height: 1.1,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                        alignment: Alignment.bottomLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                          // Kelime ortasından bölünmesin: her kelime grubu kendi satırında, sığmazsa küçülür.
+                          for (final line in _short(g.name).replaceAll(' & ', '\u00A0&\n').split(RegExp(r'\n| ')))
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                line,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${cats.length} kategori',
+                            style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: theme.accent),
                           ),
+                          ],
                         ),
                       ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${cats.length} kategori',
-                      style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: theme.accent),
                     ),
                   ],
+                ),
                 ),
               ),
             ],

@@ -1,11 +1,16 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../app/config.dart';
+import '../online/backend.dart';
 import 'cup.dart';
 import 'season.dart';
 import 'wallet.dart';
 
-/// Günlük görev: her gün tarihe göre havuzdan 3 görev seçilir.
+/// Günlük görev. Her oyuncuya her gün sunucuda kendine özel 3 görev atanır
+/// (`emu_aa.my_missions`); sunucuya ulaşılamazsa cihazda kişiye özel yedek seçim yapılır.
 class Mission {
   const Mission(this.id, this.text, this.goal, this.gems, this.event);
   final String id, text;
@@ -46,12 +51,41 @@ class Missions extends ChangeNotifier {
 
   static int _stat(String k) => AppSettings.instance.prefs.getInt('stat_$k') ?? 0;
 
-  /// Bugünün 3 görevi (tarihe göre sabit, herkes için aynı).
-  List<Mission> today([DateTime? d]) {
+  static String _isoDay([DateTime? d]) {
     final t = d ?? DateTime.now();
-    final seed = t.year * 372 + t.month * 31 + t.day;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${t.year}-${two(t.month)}-${two(t.day)}';
+  }
+
+  /// Sunucudan gelen bugünün görevleri (gün değiştiyse null).
+  List<Mission>? _serverToday() {
+    final raw = AppSettings.instance.prefs.getString('mis_srv');
+    if (raw == null) return null;
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      if (j['day'] != _isoDay()) return null;
+      final list = [
+        for (final m in (j['missions'] as List).cast<Map<String, dynamic>>())
+          Mission(m['id'] as String, m['text'] as String, (m['goal'] as num).toInt(), (m['gems'] as num).toInt(), m['event'] as String),
+      ];
+      return list.length == 3 ? list : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Bugünün 3 görevi: sunucunun kişiye özel seçimi; yoksa bu cihaza özel yedek seçim.
+  List<Mission> today([DateTime? d]) {
+    if (d == null) {
+      final srv = _serverToday();
+      if (srv != null) return srv;
+    }
+    final t = d ?? DateTime.now();
+    // Kişiye özel tohum: oyuncu kimliği (yoksa cihaz kimliği) + tarih.
+    final who = Backend.instance.available ? (Backend.instance.userId ?? _deviceSeed()) : _deviceSeed();
+    final seed = (t.year * 372 + t.month * 31 + t.day) ^ who.hashCode;
     final idx = <int>[];
-    var x = seed;
+    var x = seed & 0x7fffffff;
     while (idx.length < 3) {
       x = (x * 1103515245 + 12345) & 0x7fffffff;
       final k = x % _pool.length;
@@ -59,6 +93,50 @@ class Missions extends ChangeNotifier {
       if (!idx.contains(k) && !idx.any((i) => _pool[i].event == _pool[k].event)) idx.add(k);
     }
     return [for (final i in idx) _pool[i]];
+  }
+
+  static String _deviceSeed() {
+    final p = AppSettings.instance.prefs;
+    var id = p.getString('mis_seed');
+    if (id == null) {
+      id = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+      p.setString('mis_seed', id);
+    }
+    return id;
+  }
+
+  bool _syncing = false;
+
+  /// Sunucudaki kişisel görevleri çeker (ya da maç olayını bildirir) ve yerel
+  /// ilerlemeyle birleştirir. İnternet yoksa sessizce yerel kalır.
+  Future<void> sync({List<String>? events}) async {
+    if (!Backend.instance.available || (_syncing && events == null)) return;
+    _syncing = true;
+    try {
+      await Backend.instance.ensureSession();
+      final res = events == null
+          ? await Backend.instance.db.rpc('my_missions')
+          : await Backend.instance.db.rpc('mission_event', params: {'p_events': events});
+      if (res is! Map) return;
+      final p = AppSettings.instance.prefs;
+      final before = today().map((m) => m.id).join(',');
+      p.setString('mis_srv', jsonEncode({'day': res['day'], 'missions': res['missions']}));
+      _rollDay();
+      // Görev listesi değiştiyse (ilk eşitleme) yerel ilerleme sunucununkiyle başlar.
+      final fresh = today().map((m) => m.id).join(',') != before;
+      for (final m in (res['missions'] as List).cast<Map<String, dynamic>>()) {
+        final id = m['id'] as String;
+        final srv = (m['progress'] as num).toInt();
+        final local = p.getInt('mis_p_$id') ?? 0;
+        p.setInt('mis_p_$id', fresh ? srv : (srv > local ? srv : local));
+        if (m['claimed'] == true) p.setBool('mis_c_$id', true);
+      }
+      notifyListeners();
+    } catch (_) {
+      // Çevrimdışı ya da tablo henüz kurulmadı: yerel görevlerle devam.
+    } finally {
+      _syncing = false;
+    }
   }
 
   void _rollDay() {
@@ -70,6 +148,8 @@ class Missions extends ChangeNotifier {
       p.remove('mis_p_${m.id}');
       p.remove('mis_c_${m.id}');
     }
+    // Yeni gün: kişisel görevler sunucudan.
+    unawaited(sync());
   }
 
   int progress(Mission m) {
@@ -92,6 +172,14 @@ class Missions extends ChangeNotifier {
     AppSettings.instance.prefs.setBool('mis_c_${m.id}', true);
     Wallet.instance.addGems(m.gems);
     notifyListeners();
+    // Sunucuda da alındı olarak işaretlenir; başka cihazda ikinci kez alınamaz.
+    if (Backend.instance.available && _serverToday() != null) {
+      unawaited(() async {
+        try {
+          await Backend.instance.db.rpc('claim_mission', params: {'p_id': m.id});
+        } catch (_) {}
+      }());
+    }
   }
 
   /// Maç bitti: görevleri ve istatistikleri ilerletir.
@@ -107,6 +195,7 @@ class Missions extends ChangeNotifier {
     if (sport) p.setInt('stat_sport', _stat('sport') + 1);
     if (kind == 'online') p.setInt('stat_online', _stat('online') + 1);
     notifyListeners();
+    unawaited(sync(events: events.toList()));
   }
 
   // ------------------------------------------------------------- başarımlar
