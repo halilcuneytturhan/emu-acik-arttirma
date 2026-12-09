@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../core/ball_skin.dart';
 import '../core/goal_fx.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -1132,6 +1133,7 @@ class FootballMatchScreen extends StatefulWidget {
 class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTickerProviderStateMixin {
   late _Sim sim = _Sim(widget.me, widget.rival);
   final GoalFx _goalFx = GoalFxStore.selected;
+
   late final Ticker _ticker = createTicker(_tick);
   final _audio = MatchAudio();
 
@@ -1172,6 +1174,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   @override
   void initState() {
     super.initState();
+    activeBallSkin = BallSkinStore.selected;
     if (widget.twoPlayer) sim.human1 = true;
     // Tek kişilik ve çevrimiçi maçta telefon yan çevrilebilir; iki kişilikte
     // telefon masada dik durur.
@@ -2664,6 +2667,9 @@ class _JoyPainter extends CustomPainter {
   bool shouldRepaint(_JoyPainter o) => true;
 }
 
+/// Maçta kullanılan top görünümü (maç açılınca seçilen).
+BallSkin activeBallSkin = ballSkins.first;
+
 class _PitchPainter extends CustomPainter {
   _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame);
   final _Frame frame;
@@ -3086,20 +3092,7 @@ class _PitchPainter extends CustomPainter {
       Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
     );
     final b = g - Offset(0, z * scale * 0.9);
-    canvas.drawCircle(
-      b,
-      r,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.35, -0.4),
-          colors: [Colors.white, Color(0xFFC9CDD4)],
-        ).createShader(Rect.fromCircle(center: b, radius: r)),
-    );
-    final dark = Paint()..color = const Color(0xFF1A1D22);
-    final s = sim.ballSpin;
-    canvas.drawCircle(b + Offset(cos(s), sin(s)) * r * 0.35, r * 0.28, dark);
-    canvas.drawCircle(b + Offset(cos(s + 2.1), sin(s + 2.1)) * r * 0.62, r * 0.18, dark);
-    canvas.drawCircle(b + Offset(cos(s + 4.2), sin(s + 4.2)) * r * 0.62, r * 0.18, dark);
+    paintBallSkin(canvas, b, r, sim.ballSpin, activeBallSkin);
   }
 
   @override

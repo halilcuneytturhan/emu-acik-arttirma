@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../core/ads.dart';
+import '../core/ball_skin.dart';
 import '../core/cup.dart';
 import '../core/goal_fx.dart';
 import '../widgets/name_sheet.dart';
@@ -49,6 +50,7 @@ class _ShopScreenState extends State<ShopScreen> {
     ('Setler', Icons.collections, Color(0xFF2EDB8F)),
     ('Jeton', Icons.bolt, Color(0xFFFF7A2E)),
     ('Gol Efektleri', Icons.celebration, Color(0xFF22D3EE)),
+    ('Toplar', Icons.sports_soccer, Color(0xFFFFD54F)),
   ];
 
   String _bigFor(int i, Wallet w) => switch (i) {
@@ -57,7 +59,8 @@ class _ShopScreenState extends State<ShopScreen> {
     2 => '${characters.where((c) => w.owns(c.id)).length}/${characters.length}',
     3 => '${packs.where(w.ownsPack).length}/${packs.length}',
     4 => w.pro ? '∞' : '${w.tokens}',
-    _ => '${GoalFxStore.owned.length}/${goalEffects.length}',
+    5 => '${GoalFxStore.owned.length}/${goalEffects.length}',
+    _ => '${BallSkinStore.owned.length}/${ballSkins.length}',
   };
 
   String _subFor(int i, Wallet w) => switch (i) {
@@ -66,7 +69,8 @@ class _ShopScreenState extends State<ShopScreen> {
     2 => 'Oyunda seni temsil eder',
     3 => 'Bir setteki tüm karakterler',
     4 => 'Her maç 1 jeton',
-    _ => 'Golünde ekranda patlar',
+    5 => 'Golünde ekranda patlar',
+    _ => 'Maçta senin topun',
   };
 
   @override
@@ -368,6 +372,33 @@ class _ShopScreenState extends State<ShopScreen> {
                                   _snack(context, '${fx.name} efekti artık senin!');
                                 } else {
                                   _snack(context, 'Yeterli elmasın yok (${w.gems}/${fx.price}).');
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                    6 => [
+                      GridView.count(
+                        crossAxisCount: 3,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 0.72,
+                        children: [
+                          for (final b in ballSkins)
+                            _BallCard(
+                              skin: b,
+                              owned: BallSkinStore.owns(b.id),
+                              selected: BallSkinStore.selected.id == b.id,
+                              onTap: () {
+                                if (BallSkinStore.owns(b.id)) {
+                                  BallSkinStore.select(b.id);
+                                } else if (BallSkinStore.buy(b)) {
+                                  _snack(context, '${b.name} topu artık senin!');
+                                } else {
+                                  _snack(context, 'Yeterli elmasın yok (${w.gems}/${b.price}).');
                                 }
                               },
                             ),
@@ -1388,4 +1419,96 @@ class _CupEntry extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Top görünümü kartı: dönen top önizlemesi.
+class _BallCard extends StatefulWidget {
+  const _BallCard({required this.skin, required this.owned, required this.selected, required this.onTap});
+  final BallSkin skin;
+  final bool owned, selected;
+  final VoidCallback onTap;
+  @override
+  State<_BallCard> createState() => _BallCardState();
+}
+
+class _BallCardState extends State<_BallCard> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.skin;
+    final accent = s.glow ?? s.dark;
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [const Color(0xFF15131C), Color.lerp(const Color(0xFF15131C), accent, 0.25)!],
+          ),
+          border: Border.all(color: widget.selected ? accent : const Color(0x22FFFFFF), width: widget.selected ? 2 : 1),
+          boxShadow: widget.selected ? [BoxShadow(color: accent.withValues(alpha: 0.4), blurRadius: 18)] : null,
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (_, _) => CustomPaint(
+                  size: Size.infinite,
+                  painter: _BallPreview(s, _c.value * 2 * pi),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white)),
+            const SizedBox(height: 4),
+            if (widget.selected)
+              Icon(Icons.check_circle_rounded, size: 20, color: accent)
+            else if (widget.owned)
+              const Text('Seç', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70))
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Sprite('gem', size: 12, cells: 16, shadow: false),
+                  const SizedBox(width: 3),
+                  Text('${s.price}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white)),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BallPreview extends CustomPainter {
+  _BallPreview(this.skin, this.spin);
+  final BallSkin skin;
+  final double spin;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = min(size.width, size.height) * 0.3;
+    final bounce = (sin(spin * 2).abs()) * size.height * 0.12;
+    final c = Offset(size.width / 2, size.height * 0.62 - bounce);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.62 + r * 0.95), width: r * 1.6, height: r * 0.4),
+      Paint()..color = const Color(0x55000000),
+    );
+    paintBallSkin(canvas, c, r, spin, skin);
+  }
+
+  @override
+  bool shouldRepaint(_BallPreview o) => o.spin != spin;
 }
