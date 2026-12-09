@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../app/fonts.dart';
 import '../core/models.dart';
 import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
@@ -404,6 +405,9 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
 
   // ------------------------------------------------------------ çevrimiçi
   bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
   MatchLink? get _link => _offline ? null : widget.link;
   bool get _guest => _link != null && !_link!.host;
   int _acts = 0, _seenActs = 0;
@@ -436,15 +440,17 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
     unawaited(l.open());
     _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
       final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
       if (l == null || !l.started) return;
       if (l.peerGone && !sim.over) {
-        // Rakip gitti: yarış bu telefonda botlara karşı sürer.
-        setState(() {
-          _offline = true;
-          for (final s in sim.swimmers) {
-            s.remote = false;
-          }
-        });
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        setState(() => _cut = 'disconnect');
         return;
       }
       if (l.host) {
@@ -483,6 +489,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
   }
 
   void _tick(Duration t) {
+    if (_cut != null) return;
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
@@ -614,6 +621,13 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
           if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || sim.over))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = _myPoints();
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
         ],
       ),
     );
@@ -736,7 +750,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFF7FD3FF))),
           const SizedBox(height: 16),
           Text(
-            _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor…',
+            _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
