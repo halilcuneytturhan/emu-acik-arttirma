@@ -434,7 +434,8 @@ class _ResultScreenState extends State<ResultScreen> {
         final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
         showMotorMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else if (combat) {
-        showCombatMatch(context, category: category, me: team(_view), rival: team(r));
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showCombatMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else if (archery) {
         final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
         showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim, link: link);
