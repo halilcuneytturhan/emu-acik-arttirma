@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import '../core/ads.dart';
+import '../core/goal_fx.dart';
 import '../core/season.dart';
 import '../core/store.dart';
 import '../core/wallet.dart';
@@ -42,6 +44,7 @@ class _ShopScreenState extends State<ShopScreen> {
     ('Karakterler', Icons.face_retouching_natural, Color(0xFFE040FB)),
     ('Setler', Icons.collections, Color(0xFF2EDB8F)),
     ('Jeton', Icons.bolt, Color(0xFFFF7A2E)),
+    ('Gol Efektleri', Icons.celebration, Color(0xFF22D3EE)),
   ];
 
   String _bigFor(int i, Wallet w) => switch (i) {
@@ -49,7 +52,8 @@ class _ShopScreenState extends State<ShopScreen> {
     1 => '${w.gems}',
     2 => '${characters.where((c) => w.owns(c.id)).length}/${characters.length}',
     3 => '${packs.where(w.ownsPack).length}/${packs.length}',
-    _ => w.pro ? '∞' : '${w.tokens}',
+    4 => w.pro ? '∞' : '${w.tokens}',
+    _ => '${GoalFxStore.owned.length}/${goalEffects.length}',
   };
 
   String _subFor(int i, Wallet w) => switch (i) {
@@ -57,7 +61,8 @@ class _ShopScreenState extends State<ShopScreen> {
     1 => 'Jeton, karakter ve setler için',
     2 => 'Oyunda seni temsil eder',
     3 => 'Bir setteki tüm karakterler',
-    _ => 'Her maç 1 jeton',
+    4 => 'Her maç 1 jeton',
+    _ => 'Golünde ekranda patlar',
   };
 
   @override
@@ -294,6 +299,23 @@ class _ShopScreenState extends State<ShopScreen> {
                 onTap: () => showPackSheet(context, p),
               ),
                     ],
+                    5 => [
+                      for (final fx in goalEffects)
+                        _FxRow(
+                          fx: fx,
+                          owned: GoalFxStore.owns(fx.id),
+                          selected: GoalFxStore.selected.id == fx.id,
+                          onTap: () {
+                            if (GoalFxStore.owns(fx.id)) {
+                              GoalFxStore.select(fx.id);
+                            } else if (GoalFxStore.buy(fx)) {
+                              _snack(context, '${fx.name} efekti artık senin!');
+                            } else {
+                              _snack(context, 'Yeterli elmasın yok (${w.gems}/${fx.price}).');
+                            }
+                          },
+                        ),
+                    ],
                     _ => [
             const _Title('JETON', sub: 'Her maç 1 jeton'),
             _Row(
@@ -305,6 +327,18 @@ class _ShopScreenState extends State<ShopScreen> {
                 if (!w.buyTokenWithGems()) _snack(context, 'Yeterli elmasın yok (${w.gems}/${Wallet.gemsPerToken}).');
               },
             ),
+            if (!w.pro && Ads.instance.rewardedLeft > 0)
+              _Row(
+                leading: const _IconTile(child: Icon(Icons.ondemand_video_rounded, color: Colors.white)),
+                title: 'Reklam izle → 1 jeton',
+                subtitle: 'Kısa bir reklam · bugün ${Ads.instance.rewardedLeft} hak',
+                action: const _Pill('İzle'),
+                onTap: () async {
+                  final ok = await Ads.instance.watchForToken();
+                  if (!context.mounted) return;
+                  _snack(context, ok ? '+1 jeton!' : 'Şu an reklam yok, biraz sonra tekrar dene.');
+                },
+              ),
                     ],
                   },
                 ),
@@ -1113,6 +1147,72 @@ class _SeasonEntry extends StatelessWidget {
               )
             else
               const Icon(Icons.chevron_right, color: Colors.white),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Gol efekti satırı: canlı önizleme, fiyat ya da seçili işareti.
+class _FxRow extends StatefulWidget {
+  const _FxRow({required this.fx, required this.owned, required this.selected, required this.onTap});
+  final GoalFx fx;
+  final bool owned, selected;
+  final VoidCallback onTap;
+  @override
+  State<_FxRow> createState() => _FxRowState();
+}
+
+class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fx = widget.fx;
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        height: 74,
+        decoration: BoxDecoration(
+          color: _card,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: widget.selected ? EmuColors.gold : _cardEdge, width: widget.selected ? 2 : 1),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 92,
+              margin: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF14361F), Color(0xFF2E7D45)]),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (_, _) => CustomPaint(size: Size.infinite, painter: GoalFxPainter(fx, _c.value)),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(fx.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: widget.selected
+                  ? const _Pill('Seçili', owned: true)
+                  : widget.owned
+                  ? const _Pill('Seç')
+                  : _GemPrice(fx.price),
+            ),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../core/goal_fx.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'dart:ui' show PointMode;
@@ -1130,6 +1131,7 @@ class FootballMatchScreen extends StatefulWidget {
 
 class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTickerProviderStateMixin {
   late _Sim sim = _Sim(widget.me, widget.rival);
+  final GoalFx _goalFx = GoalFxStore.selected;
   late final Ticker _ticker = createTicker(_tick);
   final _audio = MatchAudio();
 
@@ -1638,6 +1640,15 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
                   ),
                 ),
+                // Senin golünde seçtiğin gol efekti patlar.
+                if (sim.banner == 'GOOOL!' && sim.bannerT > 0 && sim.goals.isNotEmpty && sim.goals.last.team == 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: GoalFxPainter(_goalFx, (1 - sim.bannerT / sim.bannerMax).clamp(0.0, 1.0), seed: sim.goals.length),
+                      ),
+                    ),
+                  ),
                 if (sim.banner != null && sim.bannerT > 0) _bannerView(),
                 // Kontrol ettiğin oyuncu: skor tablosunun hemen altında, tribün üstünde (kaleyi kapatmaz).
                 if (!two)
