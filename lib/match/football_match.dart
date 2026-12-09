@@ -21,7 +21,7 @@ import 'landscape.dart' show landSideWidth;
 import 'match_audio.dart';
 import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper;
-import 'venue.dart' show paintOutside;
+import 'venue.dart' show paintOutside, paintStadiumShell;
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
@@ -2781,6 +2781,7 @@ class _PitchPainter extends CustomPainter {
 
     // Sabit katman (tribün, panolar, çim, çizgiler, kaleler) bir kez çizilip saklanır.
     paintOutside(canvas, size, sim.time);
+    paintStadiumShell(canvas, Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(kW + 13, kH + 13))), scale);
     final key = '$scale|${c0.toARGB32()}|${c1.toARGB32()}|${frame.land}|$activePitch';
     if (_staticKey != key) {
       final rec = ui.PictureRecorder();
