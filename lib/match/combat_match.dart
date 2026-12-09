@@ -11,6 +11,7 @@ import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
+import 'combat_pick.dart';
 import 'match_audio.dart';
 import 'player_look.dart';
 import 'tennis_match.dart' show bestOf;
@@ -26,10 +27,21 @@ Future<(int, int)?> showCombatMatch(
   required MatchTeam rival,
   String? tournament,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => CombatMatchScreen(me: me, rival: rival, tournament: tournament)),
+  MaterialPageRoute(
+    builder: (_) => combatNeedsPick(category)
+        ? CombatPickScreen(me: me, rival: rival, tournament: tournament)
+        : CombatMatchScreen(me: me, rival: rival, tournament: tournament),
+  ),
 );
 
-bool isCombatCategory(Category c) => c.id == 'combat_stars';
+const _branchCats = {'boxing_stars', 'mma_stars', 'wrestling_stars', 'judo_stars', 'taekwondo_stars'};
+
+/// Dövüş kategorileri: karışık "Dövüş Sporları" + branş başına ayrı kategoriler.
+bool isCombatCategory(Category c) => c.id == 'combat_stars' || _branchCats.contains(c.id);
+
+/// Karışık kategoride (boks, MMA, güreş… bir arada) maç öncesi dövüşçü seçilir,
+/// futbol takımları gibi; branş kategorilerinde en güçlü dövüşçü çıkar.
+bool combatNeedsPick(Category c) => c.id == 'combat_stars';
 
 /// Branş: ringin/minderin tipi, tuş adları, kıyafet.
 enum Discipline {

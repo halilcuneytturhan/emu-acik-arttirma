@@ -31,6 +31,11 @@ bool isSportsCategory(Category c) => const {
   'tennis_stars',
   'motorsport_stars',
   'combat_stars',
+  'boxing_stars',
+  'mma_stars',
+  'wrestling_stars',
+  'judo_stars',
+  'taekwondo_stars',
   'athletics_stars',
   'swimming_stars',
 }.contains(c.id);
