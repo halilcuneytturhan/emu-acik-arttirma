@@ -286,10 +286,14 @@ class _ResultScreenState extends State<ResultScreen> {
     final o = sportCategoryGame[c.id] ??
         (c.id == 'olympic_sports' ? olympicGame([for (var i = 0; i < s.seats.length; i++) ...s.picks(i)]) : null);
     if (isBasketballCategory(c) || o == 'basket') return ('basket', 'Parkeye çık');
-    if (o == 'volley') return ('ball', 'Fileye geç');
+    if (o == 'volley') return ('volley', 'Fileye geç');
     if (isTennisCategory(c) || o == 'tennis') return ('tennis', 'Korta çık');
     if (isMotorCategory(c)) return ('car', 'Piste çık');
-    if (isCombatCategory(c) || o == 'combat') return ('glove', 'Ringe çık');
+    if (c.id == 'fencing_stars') return ('sword', 'Piste çık');
+    if (c.id == 'wrestling_stars') return ('glove', 'Mindere çık');
+    if (c.id == 'judo_stars' || c.id == 'taekwondo_stars') return ('glove', 'Tatamiye çık');
+    if (c.id == 'combat_stars' || o == 'combat') return ('glove', 'Dövüşe çık');
+    if (isCombatCategory(c)) return ('glove', 'Ringe çık');
     if (o == 'football' || o == 'hockey' || o == 'handball' || o == 'waterpolo') return ('ball', 'Maça çık');
     if (o == 'archery' || o == 'curling' || o == 'weights' || o == 'gym') return ('medal', 'Sahneye çık');
     if (isAthleticsCategory(c) || o == 'athletics' || o == 'cycling' || o == 'ski' || o == 'skating') return ('flag', 'Yarışa başla');

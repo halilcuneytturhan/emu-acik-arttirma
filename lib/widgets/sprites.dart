@@ -1228,6 +1228,20 @@ List<_Layer> _layers(String kind) {
           pillow: .05,
         ),
       ];
+    case 'volley':
+      return [
+        _sph(rampWhite, .76),
+        _Layer(
+          (x, y) => math.sqrt(x * x + y * y) < .72 ? _circle(x, y, -.5, .55, .6) + .03 : 9,
+          rampBlue,
+          pillow: .1,
+        ),
+        _Layer(
+          (x, y) => math.sqrt(x * x + y * y) < .72 ? _circle(x, y, .55, -.5, .55) + .03 : 9,
+          rampGold,
+          pillow: .1,
+        ),
+      ];
     case 'tennis':
       return [
         _sph(rampLime, .76),
@@ -1672,7 +1686,7 @@ const spriteKinds = [
   'robot', 'people', 'globe', 'eye', 'mystery', 'gallery', 'search', 'cloud', 'star', 'check', 'up', //
   'ball', 'trophy', 'clipboard', 'paw', 'fish', 'castle', 'city', 'bolt', 'ghost', 'tent', 'rocket', //
   'crown', 'car', 'house', 'gamepad', 'bowl', 'cupcake', 'pin', 'mic', //
-  'medal', 'goal', 'glove', 'shield', 'flag', 'basket', 'tennis', 'tooth', 'heart', 'bone', 'mask', 'skull', 'flame', //
+  'medal', 'goal', 'glove', 'shield', 'flag', 'basket', 'volley', 'tennis', 'tooth', 'heart', 'bone', 'mask', 'skull', 'flame', //
   'clock', 'potion', 'sword', 'tv', 'film', 'pencil', 'palm', 'phone', 'pizza', 'egg', 'balloon', 'sun', //
   'briefcase', 'bulb',
 ];
