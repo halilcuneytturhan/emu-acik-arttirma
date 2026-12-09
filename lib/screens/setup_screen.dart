@@ -830,14 +830,6 @@ class _CategoriesCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Ana ekranda hepsi aynı piksel ikon tarzında (fotoğraf kapağı yok).
-              if (lead != null)
-                LayoutBuilder(
-                  builder: (_, c) => Align(
-                    alignment: const Alignment(0, -0.45),
-                    child: Sprite(_groupSprite(g.name, lead), size: c.maxWidth * 0.55, cells: 24),
-                  ),
-                ),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -848,14 +840,26 @@ class _CategoriesCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                left: 6,
-                right: 6,
-                bottom: 6,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Ana ekranda hepsi aynı piksel ikon tarzında (fotoğraf kapağı yok).
+                    // İkon kalan üst alana sığar; yazıyla asla üst üste binmez.
+                    Expanded(
+                      child: lead == null
+                          ? const SizedBox.shrink()
+                          : LayoutBuilder(
+                              builder: (_, c) => Center(
+                                child: Sprite(
+                                  _groupSprite(g.name, lead),
+                                  size: (c.maxWidth * 0.55).clamp(0.0, c.maxHeight * 0.95),
+                                  cells: 24,
+                                ),
+                              ),
+                            ),
+                    ),
                     // Kelime ortasından bölünmesin: her kelime grubu kendi satırında, sığmazsa küçülür.
                     for (final line in _short(g.name).replaceAll(' & ', '\u00A0&\n').split(RegExp(r'\n| ')))
                       FittedBox(
@@ -1333,18 +1337,22 @@ class _LinkText extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           height: 44,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              PixelIcon(icon, color: EmuColors.gold, size: 18),
-              const SizedBox(width: 8),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            // Simge ve yazı birlikte küçülür; dar ekranda kutudan taşmaz.
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PixelIcon(icon, color: EmuColors.gold, size: 18),
+                    const SizedBox(width: 6),
+                    Text(text, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
