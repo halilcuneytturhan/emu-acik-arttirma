@@ -947,38 +947,39 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                   if (sim.sports && sim.phase == ArenaPhase.fight)
                     Expanded(child: _sportGame())
                   else if (isLand(context)) ...[
-                    // Yatay: sahne solda, tuşlar sağda, kartlar altta.
+                    // Yatay: dövüş oyunu gibi tam ekran sahne; joystick solda, tuşlar sağda.
+                    // Kartlar yalnızca seçim anında açılır, dövüşte sıradakiler küçük görünür.
                     Expanded(
-                      child: Row(
+                      child: Stack(
                         children: [
-                          Expanded(child: _stage()),
-                          if (!sim.sports)
-                            SizedBox(
-                              width: 300,
+                          Positioned.fill(child: _stage()),
+                          if (!sim.sports && sim.phase != ArenaPhase.pick) ...[
+                            Positioned(
+                              left: 12,
+                              bottom: 8,
+                              child: GameJoystick(size: 120, onChanged: (v) => _joy = v),
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 8,
+                              width: 330,
                               child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  _needleBar(),
-                                  const SizedBox(height: 6),
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: SizedBox(width: 390, child: _controls()),
-                                  ),
-                                ],
+                                mainAxisSize: MainAxisSize.min,
+                                children: [_needleBar(), const SizedBox(height: 6), _controls(joy: false)],
                               ),
+                            ),
+                            Positioned(left: 0, right: 0, bottom: 10, child: Center(child: _nextCards())),
+                          ],
+                          if (sim.phase == ArenaPhase.pick)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 4,
+                              child: Center(child: SizedBox(width: 520, child: _bench())),
                             ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      height: 96,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: SizedBox(width: 520, child: _bench()),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
                   ] else ...[
                     Expanded(child: _stage()),
                     if (!sim.sports) _needleBar(),
@@ -1096,7 +1097,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _stage() => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final fwBase = min(w * 0.24, h * 0.32);
+      final fwBase = min(w * 0.24, h * (isLand(context) ? 0.42 : 0.32));
       final fhBase = fwBase * 0.72;
       final fw = fwBase, fh = fhBase;
       double zY(double z) => (z - 0.5) * h * 0.22;
@@ -1385,6 +1386,25 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     );
   }
 
+  /// Yatay dövüşte: sıradaki (henüz oynamamış) kartların küçük yüzleri.
+  Widget _nextCards() {
+    final team = sim.teams[0];
+    final left = [for (var i = 0; i < team.length; i++) if (!sim.used[0].contains(i) && sim.cur(0) != team[i]) team[i]];
+    if (left.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      color: const Color(0xAA0B0A0E),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('SIRADA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white54)),
+          const SizedBox(width: 6),
+          for (final f in left) Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: PixelPortrait(item: f.item, size: 26, edge: widget.me.color, u: 2)),
+        ],
+      ),
+    );
+  }
+
   /// Senin 5 kartın: round başında birine dokunup gönderirsin. Kullanılan
   /// kartın üstünde o roundun sonucu (kazandı/kaybetti) görünür.
   Widget _bench() {
@@ -1496,15 +1516,14 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   }
 
   // -------- tuşlar
-  Widget _controls() {
+  Widget _controls({bool joy = true}) {
     final me = sim.cur(0);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           // Futboldaki gibi joystick: her yöne yürü, yaklaş, kaç.
-          GameJoystick(size: 112, onChanged: (v) => _joy = v),
-          const SizedBox(width: 8),
+          if (joy) ...[GameJoystick(size: 112, onChanged: (v) => _joy = v), const SizedBox(width: 8)],
           Expanded(
             child: _PixelButton(
               label: theme.block,

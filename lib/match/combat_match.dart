@@ -928,7 +928,9 @@ class _RingPainter extends CustomPainter {
     tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
   }
 
-  void _referee(Canvas c, Offset at, double s) {
+  void _referee(Canvas c, Offset at, double s) => upright(c, at, () => _refereeRaw(c, at, s));
+
+  void _refereeRaw(Canvas c, Offset at, double s) {
     final r = s * 0.55; // dövüşçülerle aynı boy
     c.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2, height: r * 0.8), Paint()..color = const Color(0x55000000));
     final limb = Paint()
@@ -949,7 +951,10 @@ class _RingPainter extends CustomPainter {
     c.drawArc(Rect.fromCircle(center: at - Offset(0, r * 1.25), radius: r * 0.55), pi, pi, true, Paint()..color = const Color(0xFF3A2A20));
   }
 
-  void _fighter(Canvas canvas, _F x, Offset at, Offset target, double s) {
+  void _fighter(Canvas canvas, _F x, Offset at, Offset target, double s) =>
+      upright(canvas, at, () => _fighterRaw(canvas, x, at, uprightPt(at, target), s));
+
+  void _fighterRaw(Canvas canvas, _F x, Offset at, Offset target, double s) {
     final r = s * 0.55;
     final kit = x.side == 0 ? c0 : c1;
     final face = faceFor(x.item?.name ?? 'dovus${x.side}');

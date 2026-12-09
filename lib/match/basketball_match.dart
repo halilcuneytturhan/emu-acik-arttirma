@@ -876,6 +876,13 @@ class _CourtPainter extends CustomPainter {
     // İsim etiketleri en sonda, çakışanlar kaydırılarak çizilir.
     for (final p in ps) {
       final at = w2s(p.pos);
+      upright(canvas, at, () => _man(canvas, p, at, s, c0, c1));
+    }
+    _ballAndRest(canvas, size, s, w2s);
+  }
+
+  void _man(Canvas canvas, _P p, Offset at, double s, Color c0, Color c1) {
+    {
       final r = s * 0.42;
       final kit = p.team == 0 ? c0 : c1;
       final controlled = p == sim.me;
@@ -958,10 +965,20 @@ class _CourtPainter extends CustomPainter {
         );
       }
     }
+  }
 
+  void _ballAndRest(Canvas canvas, Size size, double s, Offset Function(Offset) w2s) {
     // Top: sahibi varsa elinin altında sektirilir
     final own = sim.owner;
     if (own != null && sim.flight == null && !sim.isLoose) {
+      upright(canvas, w2s(own.pos), () => _heldBall(canvas, own, s, w2s));
+      return;
+    }
+    _looseBall(canvas, s, w2s);
+  }
+
+  void _heldBall(Canvas canvas, _P own, double s, Offset Function(Offset) w2s) {
+    {
       final r = s * 0.42;
       final lift = own.jump > 0 ? sin(own.jump / 0.45 * pi) * r * 0.8 : 0.0;
       final body = w2s(own.pos) - Offset(0, lift);
@@ -974,8 +991,10 @@ class _CourtPainter extends CustomPainter {
       canvas.drawCircle(c, br + 1.2, Paint()..color = const Color(0xFF3A1A08));
       canvas.drawCircle(c, br, Paint()..color = const Color(0xFFE8731F));
       canvas.drawLine(c - Offset(br, 0), c + Offset(br, 0), Paint()..color = const Color(0xFF3A1A08)..strokeWidth = 1);
-      return;
     }
+  }
+
+  void _looseBall(Canvas canvas, double s, Offset Function(Offset) w2s) {
     final bp = w2s(sim.ballPos);
     final h = sim.ballHeight;
     final br = s * (0.26 + h * 0.18);

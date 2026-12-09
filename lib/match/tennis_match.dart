@@ -890,7 +890,9 @@ class _CourtPainter extends CustomPainter {
     c.drawCircle(at, r, Paint()..color = const Color(0xFFD7F03A));
   }
 
-  void _player(Canvas canvas, _TP p, Offset at, double s) {
+  void _player(Canvas canvas, _TP p, Offset at, double s) => upright(canvas, at, () => _playerRaw(canvas, p, at, s));
+
+  void _playerRaw(Canvas canvas, _TP p, Offset at, double s) {
     final r = s * 0.5;
     final kit = p.side == 0 ? c0 : c1;
     final face = faceFor(p.item?.name ?? 'tenis${p.side}');

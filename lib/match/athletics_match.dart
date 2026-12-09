@@ -845,7 +845,9 @@ class _TrackPainter extends CustomPainter {
     tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
   }
 
-  void _runner(Canvas canvas, _R x, Offset at, Offset dir, double s) {
+  void _runner(Canvas canvas, _R x, Offset at, Offset dir, double s) => upright(canvas, at, () => _runnerRaw(canvas, x, at, uprightDir(dir), s));
+
+  void _runnerRaw(Canvas canvas, _R x, Offset at, Offset dir, double s) {
     final r = s * 0.62;
     final kit = x.team == 0 ? c0 : c1;
     final face = faceFor(x.item?.name ?? 'atlet${x.lane}');
