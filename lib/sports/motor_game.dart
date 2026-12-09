@@ -358,9 +358,51 @@ class VehicleLook {
       final acc = Color.lerp(body, Colors.black, 0.45)!;
       return VehicleLook(body: body, accent: acc, kind: VehicleKind.road, shape: shape, sponsor: brand, sponsorColor: body.computeLuminance() > 0.45 ? const Color(0xFF111114) : Colors.white, stripe: stripe, feats: _roadFeat[name.toLowerCase()] ?? const {});
     }
+    final off = _offroad(name.toLowerCase(), color);
+    if (off != null) return off;
     final dark = Color.lerp(color, Colors.black, 0.4)!;
     return VehicleLook(body: color, accent: dark, number: 2 + name.hashCode.abs() % 97);
   }
+}
+
+/// Her yola uygun araçlar: iki tekerlilere motosiklet, diğerlerine arazi kasası.
+VehicleLook? _offroad(String n, Color team) {
+  const two = ['motosiklet', 'atv', 'bisiklet', 'kızak', 'kano', 'deve'];
+  const table = <String, (Color, String, Set<String>)>{
+    'land cruiser': (Color(0xFFE8E4DA), 'TOYOTA', {'boxy', 'spare'}),
+    'wrangler': (Color(0xFF2F6B3A), 'JEEP', {'boxy', 'spare', 'round'}),
+    'unimog': (Color(0xFFE0A21C), 'UNIMOG', {'boxy'}),
+    'paletli': (Color(0xFFD7262E), 'SNOW', {'boxy'}),
+    'hovercraft': (Color(0xFF1F6FD1), 'HOVER', {'round'}),
+    'amfibi': (Color(0xFF6E7A3A), 'AMFİBİ', {'boxy'}),
+    'tekne': (Color(0xFFF4F4F4), 'SPEED', {}),
+    'yelkenli': (Color(0xFFF4F4F4), 'SAİL', {}),
+    'helikopter': (Color(0xFFD7262E), 'HELİ', {'round'}),
+    'deniz uçağı': (Color(0xFFF2C21C), 'AİR', {}),
+    'karavan': (Color(0xFFDCD3BE), 'CAMP', {'boxy', 'spare'}),
+    'denizaltı': (Color(0xFFF2C21C), 'SUB', {'round'}),
+    'balon': (Color(0xFFE24A2A), 'BALON', {'round'}),
+    'monster': (Color(0xFF7A2BD1), 'MONSTER', {'boxy'}),
+    'pickup': (Color(0xFF8A1C1C), 'PICKUP', {'boxy'}),
+  };
+  if (two.any(n.contains)) {
+    return VehicleLook(body: team, accent: Color.lerp(team, Colors.black, 0.45)!, kind: VehicleKind.moto, number: 2 + n.hashCode.abs() % 97);
+  }
+  for (final e in table.entries) {
+    if (n.contains(e.key)) {
+      final (body, brand, feats) = e.value;
+      return VehicleLook(
+        body: body,
+        accent: Color.lerp(body, Colors.black, 0.45)!,
+        kind: VehicleKind.road,
+        shape: RoadShape.suv,
+        sponsor: brand,
+        sponsorColor: body.computeLuminance() > 0.45 ? const Color(0xFF111114) : Colors.white,
+        feats: feats,
+      );
+    }
+  }
+  return null;
 }
 
 Path _poly(double cx, double cy, double u, List<double> pts, {bool mirror = true}) {

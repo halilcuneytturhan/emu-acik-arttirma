@@ -25,11 +25,18 @@ Future<(int, int)?> showMotorMatch(
   required MatchTeam rival,
   String? tournament,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => MotorMatchScreen(me: me, rival: rival, tournament: tournament)),
+  MaterialPageRoute(builder: (_) => MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain')),
 );
+
+/// Arazi parkuru (toprak pist); her yola uygun araçlar kategorisi.
+bool _dirt = false;
 
 /// Pilotlarda soyadı; arabalarda model adı (uzunsa markasız).
 String _label(_Car c) {
+  if (_dirt) {
+    final n = c.name.replaceAll(RegExp(r'\s*\(.*?\)'), '');
+    return n.length <= 16 ? n : n.split(' ').first;
+  }
   if (c.look.type != VehicleKind.road) return shortName(c.name);
   final n = c.name.replaceAll(RegExp(r'\(.*?\)'), '').replaceAll('"', '').trim();
   if (n.length <= 13) return n;
@@ -37,7 +44,7 @@ String _label(_Car c) {
   return rest.length <= 16 ? rest : rest.split(' ').first;
 }
 
-bool isMotorCategory(Category c) => const {'motorsport_stars', 'dream_garage', 'classic_cars'}.contains(c.id);
+bool isMotorCategory(Category c) => const {'motorsport_stars', 'dream_garage', 'classic_cars', 'all_terrain'}.contains(c.id);
 
 // Pist alanı (birim ≈ metre/2). Saha futboldaki gibi ekrana sabit sığar.
 const _fw = 100.0, _fh = 150.0;
@@ -407,8 +414,9 @@ class _MSim {
 // ======================================================================= ekran
 
 class MotorMatchScreen extends StatefulWidget {
-  const MotorMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.layout});
+  const MotorMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.layout, this.dirt = false});
   final MatchTeam me, rival;
+  final bool dirt;
 
   /// Parkur (boşsa rastgele).
   final int? layout;
@@ -419,7 +427,10 @@ class MotorMatchScreen extends StatefulWidget {
 }
 
 class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerProviderStateMixin {
-  late final _MSim sim = _MSim(widget.me, widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout);
+  late final _MSim sim = (() {
+    _dirt = widget.dirt;
+    return _MSim(widget.me, widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout);
+  })();
   late final Ticker _ticker = createTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
@@ -762,7 +773,7 @@ class _CircuitPainter extends CustomPainter {
       c0: c0,
       c1: c1,
       time: sim.time,
-      surface: const Color(0xFF2F6E3A),
+      surface: _dirt ? const Color(0xFF6E8A3A) : const Color(0xFF2F6E3A),
       excite: sim.banner > 0 ? 0.8 : 0.0,
       crowd: CrowdStyle.motor,
       stand: const Color(0xFF1A1C20),
@@ -772,7 +783,7 @@ class _CircuitPainter extends CustomPainter {
     Offset w(Offset p) => o + p * s;
     final field = Rect.fromLTWH(o.dx, o.dy, _fw * s, _fh * s);
     for (var y = 0.0; y < _fh; y += 10) {
-      canvas.drawRect(Rect.fromLTWH(field.left, o.dy + y * s, field.width, 5 * s), Paint()..color = const Color(0xFF357A41));
+      canvas.drawRect(Rect.fromLTWH(field.left, o.dy + y * s, field.width, 5 * s), Paint()..color = _dirt ? const Color(0xFF7A9443) : const Color(0xFF357A41));
     }
 
     // Pit binası ve pit yolu (start düzlüğünün solunda)
@@ -812,14 +823,14 @@ class _CircuitPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = const Color(0xFFCDBB8A)
+        ..color = _dirt ? const Color(0xFF8A6A3E) : const Color(0xFFCDBB8A)
         ..style = PaintingStyle.stroke
         ..strokeWidth = (_half * 2 + 3.2) * s
         ..strokeJoin = StrokeJoin.round,
     );
     // Bordür: virajlarda kırmızı-beyaz
     for (var i = 0; i < _track.n; i += 2) {
-      if (_track.curve[i] < 0.1) continue;
+      if (_track.curve[i] < 0.1 || _dirt) continue;
       final nrm = _track.normal(i);
       for (final side in [-1.0, 1.0]) {
         final c = w(_track.pts[i] + nrm * side * (_half + 0.45));
@@ -829,11 +840,41 @@ class _CircuitPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = const Color(0xFF4A4D53)
+        ..color = _dirt ? const Color(0xFFA9784A) : const Color(0xFF4A4D53)
         ..style = PaintingStyle.stroke
         ..strokeWidth = _half * 2 * s
         ..strokeJoin = StrokeJoin.round,
     );
+    if (_dirt) {
+      // Tekerlek izleri, çamur birikintileri ve saman balyaları
+      final rut = Paint()
+        ..color = const Color(0x30402010)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.35;
+      for (final off in [-2.6, -0.9, 0.9, 2.6]) {
+        final rp = Path();
+        for (var i = 0; i <= _track.n; i++) {
+          final k = i % _track.n;
+          final q = w(_track.pts[k] + _track.normal(k) * off);
+          i == 0 ? rp.moveTo(q.dx, q.dy) : rp.lineTo(q.dx, q.dy);
+        }
+        canvas.drawPath(rp, rut);
+      }
+      final mr = Random(9);
+      for (var j = 0; j < 14; j++) {
+        final i = mr.nextInt(_track.n);
+        final c = w(_track.pts[i] + _track.normal(i) * ((mr.nextDouble() - 0.5) * _half * 1.4));
+        canvas.drawOval(Rect.fromCenter(center: c, width: s * (2 + mr.nextDouble() * 2), height: s * (1.2 + mr.nextDouble())), Paint()..color = const Color(0x8A5A3A1E));
+      }
+      for (var i = 0; i < _track.n; i += 9) {
+        if (_track.curve[i] < 0.1) continue;
+        final nrm = _track.normal(i);
+        final side = _track.curve[i] > 0 ? 1.0 : -1.0;
+        final c = w(_track.pts[i] + nrm * side * (_half + 1.2));
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: s * 1.8, height: s * 1.2), Radius.circular(s * 0.3)), Paint()..color = const Color(0xFFE2C25A));
+        canvas.drawLine(c - Offset(s * 0.9, 0), c + Offset(s * 0.9, 0), Paint()..color = const Color(0xFFB8963A)..strokeWidth = 1);
+      }
+    }
     // Kenar çizgileri
     canvas.drawPath(
       path,
