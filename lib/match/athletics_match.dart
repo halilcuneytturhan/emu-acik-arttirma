@@ -9,10 +9,11 @@ import '../core/models.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
+import 'footballer_figure.dart';
+import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'creatures.dart';
-import 'player_look.dart';
 import 'venue.dart';
 
 /// Atletizm yarışı: futbol stadının içinde 8 kulvarlı pist. Her takımın en
@@ -472,7 +473,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
             right: 0,
             bottom: 0,
             child: Container(
-              height: 200 + pad.bottom,
+              height: (isLand(context) ? 236 : 200) + pad.bottom,
               padding: EdgeInsets.fromLTRB(18, 10, 18, 12 + pad.bottom),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -883,71 +884,37 @@ class _TrackPainter extends CustomPainter {
     canvas.drawCircle(head, s * 0.3, Paint()..color = const Color(0xFF0B0A0E)..style = PaintingStyle.stroke..strokeWidth = 1.2);
   }
 
+  /// Futboldaki oyuncu çizimi, aynı boyutta: atlet forması (singlet), göğüs numarası.
   void _runnerRaw(Canvas canvas, _R x, Offset at, Offset dir, double s) {
-    final r = s * 0.62;
-    final kit = x.team == 0 ? c0 : c1;
-    final face = faceFor(x.item?.name ?? 'atlet${x.lane}');
-    final skin = face.look.skinColor;
-    final lift = x.jump > 0 ? sin(x.jump / 0.5 * pi) * r * 1.2 : 0.0;
-    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.0, height: r * 0.75), Paint()..color = const Color(0x55000000));
-    if (x.human) {
-      canvas.drawOval(
-        Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.8, height: r * 1.1),
-        Paint()
-          ..color = const Color(0xFFFFE15A)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-    final body = at - Offset(0, lift);
+    final u = s;
+    final lift = x.jump > 0 ? sin(x.jump / 0.5 * pi) * u * 1.4 : 0.0;
     final sd = dir.dx.abs() > 0.3 ? dir.dx.sign : 1.0;
-    final ph = x.stride * 2.6;
-    final run = x.v > 0.3 ? 1.0 : 0.0;
-    final sw = sin(ph) * run;
-    final limb = Paint()
-      ..color = skin
-      ..strokeWidth = r * 0.34
-      ..strokeCap = StrokeCap.round;
-    final outline = Paint()
-      ..color = const Color(0xFF0B0A0E)
-      ..strokeWidth = r * 0.34 + 2.2
-      ..strokeCap = StrokeCap.round;
-    final hip = body + Offset(0, r * 0.6);
-    // Bacaklar: koşu adımı (öne-arkaya); engelde öne uzanır
-    for (final k in [-1.0, 1.0]) {
-      final a = hip + Offset(k * r * 0.25, 0);
-      final swing = sw * k;
-      var b = a + Offset(sd * swing * r * 0.75, r * (0.95 - swing.abs() * 0.25));
-      if (x.jump > 0 && k > 0) b = a + Offset(sd * r * 1.0, r * 0.25);
-      canvas.drawLine(a, b, outline);
-      canvas.drawLine(a, b, limb);
-      canvas.drawCircle(b, r * 0.17, Paint()..color = kit); // çivili ayakkabı
-    }
-    canvas.drawRect(Rect.fromCenter(center: hip + Offset(0, r * 0.05), width: r * 1.3, height: r * 0.45), Paint()..color = const Color(0xFF15151A));
-    // Kollar: ritmik
-    for (final k in [-1.0, 1.0]) {
-      final sh = body + Offset(k * r * 0.65, -r * 0.5);
-      final hand = sh + Offset(-sd * sw * k * r * 0.6, r * 0.55);
-      canvas.drawLine(sh, hand, outline);
-      canvas.drawLine(sh, hand, limb);
-    }
-    // Atlet (singlet) ve göğüs numarası
-    final shirt = RRect.fromRectAndRadius(Rect.fromCenter(center: body + Offset(0, -r * 0.1), width: r * 1.4, height: r * 1.4), Radius.circular(r * 0.3));
-    canvas.drawRRect(shirt.inflate(1.1), Paint()..color = const Color(0xFF0B0A0E));
-    canvas.drawRRect(shirt, Paint()..color = kit);
-    final bib = Rect.fromCenter(center: body + Offset(0, -r * 0.05), width: r * 0.9, height: r * 0.6);
+    final color = x.team == 0 ? c0 : c1;
+    final (ls, rs) = footballerShoulders(at, u, lift: lift);
+    final sw = x.v > 0.3 ? sin(x.stride * 2.6) : 0.0;
+    paintFootballer(
+      canvas,
+      at,
+      u,
+      kit: Kit.plain(color),
+      name: x.item?.name ?? 'atlet${x.lane}',
+      running: x.v > 0.3,
+      phase: x.stride * 2.6,
+      ctrl: x.human,
+      lift: lift,
+      hands: (ls + Offset(-sd * sw * u * 0.5, u * 0.85), rs + Offset(sd * sw * u * 0.5, u * 0.85)),
+      socks: color,
+      shoes: color,
+      shorts: const Color(0xFF15151A),
+    );
+    // Göğüs numarası
+    final bib = Rect.fromCenter(center: Offset(at.dx, ls.dy + u * 0.25), width: u * 0.9, height: u * 0.55);
     canvas.drawRect(bib, Paint()..color = Colors.white);
-    if (r > 5) _text(canvas, '${x.lane + 1}', bib.center, r * 0.55, const Color(0xFF111114));
-    final hs = r * 1.5;
-    canvas.save();
-    canvas.translate(body.dx - hs / 2, body.dy - r * 0.8 - hs);
-    canvas.scale(hs / 13);
-    canvas.drawPicture(face.picture);
-    canvas.restore();
+    if (u > 4) _text(canvas, '${x.lane + 1}', bib.center, u * 0.5, const Color(0xFF111114));
     if (x.boost > 0) {
       for (var i = 0; i < 3; i++) {
-        final o = body - Offset(sd * r * (1.3 + i * 0.5), -r * (0.2 * i - 0.2));
-        canvas.drawLine(o, o - Offset(sd * r * 0.6, 0), Paint()..color = const Color(0xAAFFB13A)..strokeWidth = 2);
+        final o = at - Offset(sd * u * (1.6 + i * 0.6), u * (1.5 + 0.3 * i) + lift);
+        canvas.drawLine(o, o - Offset(sd * u * 0.8, 0), Paint()..color = const Color(0xAAFFB13A)..strokeWidth = 2);
       }
     }
   }

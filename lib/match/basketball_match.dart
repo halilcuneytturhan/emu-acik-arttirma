@@ -9,11 +9,12 @@ import '../core/models.dart';
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
+import 'footballer_figure.dart';
+import 'kit.dart';
 import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
 import 'match_audio.dart';
 import '../sports/sport_core.dart' show athleteNumber;
-import 'player_look.dart';
 import 'venue.dart';
 
 /// Basketbol maçı: futboldaki gibi joystick'le kendi oyuncunu yönetirsin.
@@ -805,7 +806,7 @@ class _CourtPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Stadyum futboldakinin birebir aynısı; basketbol sahası onun içine sığar.
-    final (field, _) = paintFootballStadium(
+    final (field, fu) = paintFootballStadium(
       canvas,
       size,
       c0: c0,
@@ -816,6 +817,7 @@ class _CourtPainter extends CustomPainter {
       crowd: CrowdStyle.arena,
       stand: const Color(0xFF1E1218),
     );
+    _u = fu;
     final s = min(field.width / (_w + 1.2), field.height / (_l + 1.2));
     final o = Offset(field.center.dx - _w * s / 2, field.center.dy - _l * s / 2);
     Offset w2s(Offset p) => o + p * s;
@@ -881,90 +883,52 @@ class _CourtPainter extends CustomPainter {
     _ballAndRest(canvas, size, s, w2s);
   }
 
+  /// Futbol ölçeği: oyuncular futboldakiyle aynı boyda çizilir.
+  double _u = 1;
+
+  double _lift(_P p) => p.jump > 0 ? sin(p.jump / 0.45 * pi) * _u * 1.6 : 0.0;
+
+  /// Topu sektiren sağ el (futbol figürünün omzundan).
+  Offset _dribbleHand(_P p, Offset at) {
+    final sh = footballerShoulders(at, _u, lift: _lift(p)).$2;
+    return sh + Offset(_u * 0.45, _u * 0.75 + dribble(p) * _u * 0.45);
+  }
+
   void _man(Canvas canvas, _P p, Offset at, double s, Color c0, Color c1) {
-    {
-      final r = s * 0.42;
-      final kit = p.team == 0 ? c0 : c1;
-      final controlled = p == sim.me;
-      canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2.2, height: r * 0.9), Paint()..color = const Color(0x55000000));
-      if (controlled) {
-        canvas.drawOval(
-          Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2.8, height: r * 1.2),
-          Paint()
-            ..color = const Color(0xFFFFE15A)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
-      }
-      final lift = p.jump > 0 ? sin(p.jump / 0.45 * pi) * r * 0.8 : 0.0;
-      final body = at - Offset(0, lift);
-      // Forma
-      final shirt = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: body + Offset(0, -r * 0.1), width: r * 1.7, height: r * 1.5),
-        Radius.circular(r * 0.35),
-      );
-      // Kollar ve bacaklar (koşarken sallanır; top sendeyse bir el sektirir)
-      final skin = faceFor(p.item?.name ?? '${p.team}${p.slot}').look.skinColor;
-      final moving = p.vel.distance > 0.4;
-      final swing = moving ? sin(sim.time * 14 + p.slot) : 0.0;
-      final limb = Paint()
-        ..color = skin
-        ..strokeWidth = r * 0.36
-        ..strokeCap = StrokeCap.round;
-      final outline = Paint()
-        ..color = const Color(0xFF0B0A0E)
-        ..strokeWidth = r * 0.36 + 2.4
-        ..strokeCap = StrokeCap.round;
-      final hip = body + Offset(0, r * 0.6);
-      final shorts = Paint()..color = Color.lerp(kit, Colors.black, 0.35)!;
-      for (final sd in [-1.0, 1.0]) {
-        final a = hip + Offset(sd * r * 0.4, 0), b = hip + Offset(sd * r * 0.45 + swing * sd * r * 0.25, r * 0.85);
-        canvas.drawLine(a, b, outline);
-        canvas.drawLine(a, b, limb);
-      }
-      canvas.drawRect(Rect.fromCenter(center: hip + Offset(0, r * 0.1), width: r * 1.5, height: r * 0.5), shorts);
-      final hasBall = sim.owner == p && sim.flight == null && !sim.isLoose;
-      final blocking = p.jump > 0;
-      handFor(double sd) {
-        if (blocking) return body + Offset(sd * r * 0.7, -r * 2.6);
-        if (hasBall && sd > 0) return body + Offset(r * 1.25, r * 0.15 + dribble(p) * r * 0.5);
-        return body + Offset(sd * r * 1.15, r * 0.55 + (moving ? swing * sd * r * 0.25 : 0));
-      }
-      for (final sd in [-1.0, 1.0]) {
-        final sh = body + Offset(sd * r * 0.8, -r * 0.6);
-        final hd = handFor(sd);
-        canvas.drawLine(sh, hd, outline);
-        canvas.drawLine(sh, hd, limb);
-      }
-      canvas.drawRRect(shirt.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
-      canvas.drawRRect(shirt, Paint()..color = kit);
-      final no = TextPainter(
-        text: TextSpan(
-          text: '${athleteNumber(p.name) ?? (p.slot * 7 + 4 + p.team * 3) % 99}',
-          style: TextStyle(fontFamily: AppFonts.family, fontSize: r * 0.8, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      no.paint(canvas, body + Offset(-no.width / 2, -r * 0.45));
-      // Kafa: kartın piksel yüzü
-      final head = r * 1.5;
-      canvas.save();
-      canvas.translate(body.dx - head / 2, body.dy - r * 0.85 - head);
-      canvas.scale(head / 13);
-      canvas.drawPicture(faceFor(p.item?.name ?? '${p.team}${p.slot}').picture);
-      canvas.restore();
-      if (controlled) {
-        final tip = body + Offset(0, -r * 0.85 - head - 5);
-        canvas.drawPath(
-          Path()
-            ..moveTo(tip.dx - 5, tip.dy - 6)
-            ..lineTo(tip.dx + 5, tip.dy - 6)
-            ..lineTo(tip.dx, tip.dy)
-            ..close(),
-          Paint()..color = const Color(0xFFFFE15A),
-        );
-      }
+    final u = _u;
+    final lift = _lift(p);
+    final moving = p.vel.distance > 0.4;
+    final hasBall = sim.owner == p && sim.flight == null && !sim.isLoose;
+    final (ls, rs) = footballerShoulders(at, u, lift: lift);
+    (Offset, Offset)? hands;
+    if (p.jump > 0) {
+      hands = (ls + Offset(-u * 0.2, -u * 1.5), rs + Offset(u * 0.2, -u * 1.5));
+    } else if (hasBall) {
+      hands = (ls + Offset(-u * 0.15, u * 0.9), _dribbleHand(p, at));
     }
+    final color = p.team == 0 ? c0 : c1;
+    paintFootballer(
+      canvas,
+      at,
+      u,
+      kit: Kit.plain(color),
+      name: p.item?.name ?? '${p.team}${p.slot}',
+      running: moving,
+      phase: sim.time * 14 + p.slot,
+      ctrl: p == sim.me,
+      lift: lift,
+      hands: hands,
+      shorts: Color.lerp(color, Colors.black, 0.35),
+    );
+    // Forma numarası
+    final no = TextPainter(
+      text: TextSpan(
+        text: '${athleteNumber(p.name) ?? (p.slot * 7 + 4 + p.team * 3) % 99}',
+        style: TextStyle(fontFamily: AppFonts.family, fontSize: u * 0.7, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    no.paint(canvas, Offset(at.dx - no.width / 2, ls.dy - u * 0.15));
   }
 
   void _ballAndRest(Canvas canvas, Size size, double s, Offset Function(Offset) w2s) {
@@ -978,20 +942,16 @@ class _CourtPainter extends CustomPainter {
   }
 
   void _heldBall(Canvas canvas, _P own, double s, Offset Function(Offset) w2s) {
-    {
-      final r = s * 0.42;
-      final lift = own.jump > 0 ? sin(own.jump / 0.45 * pi) * r * 0.8 : 0.0;
-      final body = w2s(own.pos) - Offset(0, lift);
-      final hand = body + Offset(r * 1.25, r * 0.15 + dribble(own) * r * 0.5);
-      final floor = w2s(own.pos) + Offset(r * 1.25, r * 0.95);
-      final k = (sin(sim.time * 9) + 1) / 2; // 0 = yerde, 1 = elde
-      final br = s * 0.26;
-      final c = Offset.lerp(floor, hand + Offset(0, br), k)!;
-      canvas.drawOval(Rect.fromCenter(center: floor + Offset(0, br * 0.3), width: br * (1.2 + k * 0.6), height: br * 0.6), Paint()..color = const Color(0x66000000));
-      canvas.drawCircle(c, br + 1.2, Paint()..color = const Color(0xFF3A1A08));
-      canvas.drawCircle(c, br, Paint()..color = const Color(0xFFE8731F));
-      canvas.drawLine(c - Offset(br, 0), c + Offset(br, 0), Paint()..color = const Color(0xFF3A1A08)..strokeWidth = 1);
-    }
+    final at = w2s(own.pos);
+    final hand = _dribbleHand(own, at);
+    final floor = Offset(hand.dx, at.dy + _u * 0.1);
+    final k = (sin(sim.time * 9) + 1) / 2; // 0 = yerde, 1 = elde
+    final br = _u * 0.42;
+    final c = Offset.lerp(floor - Offset(0, br), hand + Offset(0, br), k)!;
+    canvas.drawOval(Rect.fromCenter(center: floor, width: br * (1.2 + k * 0.6), height: br * 0.6), Paint()..color = const Color(0x66000000));
+    canvas.drawCircle(c, br + 1.2, Paint()..color = const Color(0xFF3A1A08));
+    canvas.drawCircle(c, br, Paint()..color = const Color(0xFFE8731F));
+    canvas.drawLine(c - Offset(br, 0), c + Offset(br, 0), Paint()..color = const Color(0xFF3A1A08)..strokeWidth = 1);
   }
 
   void _looseBall(Canvas canvas, double s, Offset Function(Offset) w2s) {

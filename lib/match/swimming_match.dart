@@ -420,7 +420,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
             right: 0,
             bottom: 0,
             child: Container(
-              height: 200 + pad.bottom,
+              height: (isLand(context) ? 236 : 200) + pad.bottom,
               padding: EdgeInsets.fromLTRB(18, 10, 18, 12 + pad.bottom),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,

@@ -2556,7 +2556,7 @@ class _PitchPainter extends CustomPainter {
     final field = Offset.zero & Size(kW * scale, kH * scale);
     // Tribün
     canvas.drawRect(
-      Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(kW + 14, kH + 16))),
+      Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(kW + 13, kH + 13))),
       Paint()..color = const Color(0xFF15181E),
     );
     final groups = List.generate(4, (_) => <Offset>[]);

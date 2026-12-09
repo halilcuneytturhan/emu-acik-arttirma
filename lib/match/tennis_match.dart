@@ -10,9 +10,10 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
+import 'footballer_figure.dart';
+import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
-import 'player_look.dart';
 import 'venue.dart';
 
 /// Tenis maçı: futbol ve basketbol gibi tam ekran, joystick'li.
@@ -786,7 +787,7 @@ class _CourtPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Stadyum futboldakinin birebir aynısı; kort (kaçış alanıyla) onun içine sığar.
-    final (field, _) = paintFootballStadium(
+    final (field, fu) = paintFootballStadium(
       canvas,
       size,
       c0: c0,
@@ -797,6 +798,7 @@ class _CourtPainter extends CustomPainter {
       crowd: CrowdStyle.tennis,
       stand: const Color(0xFF15241A),
     );
+    _u = fu;
     final s = min(field.width / (_cw + 3.4), field.height / (_cl + 5.4));
     final o = Offset(field.center.dx - _cw * s / 2, field.center.dy - _cl * s / 2);
     Offset w(Offset p) => o + p * s;
@@ -892,78 +894,45 @@ class _CourtPainter extends CustomPainter {
 
   void _player(Canvas canvas, _TP p, Offset at, double s) => upright(canvas, at, () => _playerRaw(canvas, p, at, s));
 
+  /// Futbol ölçeği: oyuncular futboldakiyle aynı boyda.
+  double _u = 1;
+
   void _playerRaw(Canvas canvas, _TP p, Offset at, double s) {
-    final r = s * 0.5;
-    final kit = p.side == 0 ? c0 : c1;
-    final face = faceFor(p.item?.name ?? 'tenis${p.side}');
-    final skin = face.look.skinColor;
-    final controlled = p.side == 0;
-    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2.2, height: r * 0.9), Paint()..color = const Color(0x55000000));
-    if (controlled) {
-      canvas.drawOval(
-        Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2.8, height: r * 1.2),
-        Paint()
-          ..color = const Color(0xFFFFE15A)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-    final body = at;
+    final u = _u;
     final moving = p.vel.distance > 0.4;
-    final swing = moving ? sin(sim.time * 14 + p.side) : 0.0;
-    final limb = Paint()
-      ..color = skin
-      ..strokeWidth = r * 0.34
-      ..strokeCap = StrokeCap.round;
-    final outline = Paint()
-      ..color = const Color(0xFF0B0A0E)
-      ..strokeWidth = r * 0.34 + 2.4
-      ..strokeCap = StrokeCap.round;
-    final hip = body + Offset(0, r * 0.6);
-    for (final sd in [-1.0, 1.0]) {
-      final a = hip + Offset(sd * r * 0.4, 0), b = hip + Offset(sd * r * 0.45 + swing * sd * r * 0.25, r * 0.85);
-      canvas.drawLine(a, b, outline);
-      canvas.drawLine(a, b, limb);
-    }
-    canvas.drawRect(Rect.fromCenter(center: hip + Offset(0, r * 0.1), width: r * 1.5, height: r * 0.5), Paint()..color = Colors.white);
+    final (ls, rs) = footballerShoulders(at, u);
     // Raket kolu: vuruşta yay çizer
     final racketSide = p.side == 0 ? 1.0 : -1.0;
     final sw = p.swing > 0 ? (1 - p.swing / 0.3) : 0.0;
     final ang = p.swing > 0 ? (-1.2 + sw * 2.4) : 0.4;
-    final sh = body + Offset(racketSide * r * 0.8, -r * 0.6);
-    final hand = sh + Offset(cos(ang) * racketSide * r * 0.9, sin(ang) * r * 0.9 * (p.side == 0 ? -1 : 1));
-    final off = body + Offset(-racketSide * r * 1.1, r * 0.5 + swing * r * 0.2);
-    canvas.drawLine(body + Offset(-racketSide * r * 0.8, -r * 0.6), off, outline);
-    canvas.drawLine(body + Offset(-racketSide * r * 0.8, -r * 0.6), off, limb);
-    canvas.drawLine(sh, hand, outline);
-    canvas.drawLine(sh, hand, limb);
+    final sh = racketSide > 0 ? rs : ls;
+    final hand = sh + Offset(cos(ang) * racketSide * u * 1.0, sin(ang) * u * 1.0 * (p.side == 0 ? -1 : 1));
+    final off = (racketSide > 0 ? ls : rs) + Offset(-racketSide * u * 0.25, u * 0.9);
+    final color = p.side == 0 ? c0 : c1;
+    paintFootballer(
+      canvas,
+      at,
+      u,
+      kit: Kit.plain(color),
+      name: p.item?.name ?? 'tenis${p.side}',
+      running: moving,
+      phase: sim.time * 14 + p.side,
+      ctrl: p.side == 0,
+      hands: racketSide > 0 ? (off, hand) : (hand, off),
+      shorts: Colors.white,
+    );
     // Raket
     final dir = (hand - sh) / max(0.001, (hand - sh).distance);
-    final head = hand + dir * r * 0.95;
-    canvas.drawLine(hand, hand + dir * r * 0.4, Paint()..color = const Color(0xFF222222)..strokeWidth = 2.4);
+    final head = hand + dir * u * 1.0;
+    canvas.drawLine(hand, hand + dir * u * 0.45, Paint()..color = const Color(0xFF222222)..strokeWidth = max(2.0, u * 0.18));
     canvas.drawOval(
-      Rect.fromCenter(center: head, width: r * 0.9, height: r * 0.9),
+      Rect.fromCenter(center: head, width: u * 0.95, height: u * 0.95),
       Paint()
         ..color = const Color(0xFF222222)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2,
+        ..strokeWidth = max(2.0, u * 0.16),
     );
-    canvas.drawOval(Rect.fromCenter(center: head, width: r * 0.8, height: r * 0.8), Paint()..color = const Color(0x55FFFFFF));
-    // Forma
-    final shirt = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: body + Offset(0, -r * 0.1), width: r * 1.7, height: r * 1.5),
-      Radius.circular(r * 0.35),
-    );
-    canvas.drawRRect(shirt.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
-    canvas.drawRRect(shirt, Paint()..color = kit);
-    canvas.drawRect(Rect.fromLTWH(shirt.left, shirt.top + r * 0.2, shirt.width, r * 0.18), Paint()..color = Colors.white70);
-    // Kafa
-    final hs = r * 1.5;
-    canvas.save();
-    canvas.translate(body.dx - hs / 2, body.dy - r * 0.85 - hs);
-    canvas.scale(hs / 13);
-    canvas.drawPicture(face.picture);
-    canvas.restore();
+    canvas.drawOval(Rect.fromCenter(center: head, width: u * 0.85, height: u * 0.85), Paint()..color = const Color(0x55FFFFFF));
   }
 
   @override

@@ -414,7 +414,7 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
   Offset at(Offset p) => field.topLeft + p * scale;
   paintOutside(canvas, size, time);
   canvas.drawRect(
-    Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(_fbW + 14, _fbH + 16))),
+    Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(_fbW + 13, _fbH + 13))),
     Paint()..color = stand,
   );
   if (crowd != CrowdStyle.dots) {
@@ -581,4 +581,6 @@ void paintOutside(Canvas canvas, Size size, double time) {
     blob(Offset(x + 14, y + 18), Paint()..color = const Color(0x33000000));
     blob(Offset(x, y), Paint()..color = const Color(0x2EFFFFFF));
   }
+  // Göz almasın: şehir loş kalır, saha öne çıkar.
+  canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x8C07080B));
 }

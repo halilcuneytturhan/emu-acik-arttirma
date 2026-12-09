@@ -79,7 +79,9 @@ Widget nameStripAt(BuildContext context, Widget strip) {
 /// sığacak kadar küçülür (saha çizgilerine binmez).
 Widget scoreboardAt(BuildContext context, Widget board) {
   final pad = MediaQuery.paddingOf(context);
-  if (!isLand(context)) return Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: board));
+  if (!isLand(context)) {
+    return Positioned(top: pad.top + 8, left: 52, right: 8, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: board)));
+  }
   final s = MediaQuery.sizeOf(context);
   return Positioned(
     top: pad.top + 4,
@@ -93,7 +95,7 @@ Widget scoreboardAt(BuildContext context, Widget board) {
 }
 
 /// Alt tuş sırası: dikeyde [sol, orta, sağ]; yatayda futboldaki gibi orta tuş
-/// sahanın ortasına düşmesin diye futboldaki KOŞ tuşu gibi sağ tuşun sol üstüne geçer.
+/// sahanın ortasına düşmesin diye sağ tuşun hemen üstüne çıkar.
 List<Widget> orbRow(BuildContext context, Widget left, Widget mid, Widget right) => isLand(context)
-    ? [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 70), child: mid), const SizedBox(width: 6), right]
+    ? [left, const Spacer(), Column(mainAxisSize: MainAxisSize.min, children: [mid, const SizedBox(height: 4), right])]
     : [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 60), child: mid), const Spacer(), right];
