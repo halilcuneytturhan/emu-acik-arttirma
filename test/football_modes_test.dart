@@ -170,8 +170,6 @@ void main() {
       link.lastPeer = DateTime.now();
       await t.pump(const Duration(milliseconds: 33));
     }
-    // ignore: avoid_print
-
     expect(find.text('MAÇ SONU'), findsOneWidget);
     expect(find.text('Rövanş'), findsOneWidget);
     await t.tap(find.text('Rövanş'));
