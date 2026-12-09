@@ -83,6 +83,20 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
                   _card(
+                    icon: Icons.emoji_events_rounded,
+                    title: 'TURNUVA',
+                    trailing: '${_size - 1} eşleşme',
+                    child: Row(
+                      children: [
+                        for (final s in kVersusSizes) ...[
+                          if (s != kVersusSizes.first) const SizedBox(width: 8),
+                          Expanded(child: _sizeTile(s, enabled: s <= pool.length)),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _card(
                     icon: Icons.grid_view_rounded,
                     title: 'KATEGORİ',
                     trailing: '${pool.length} seçenek',
@@ -115,20 +129,6 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
                             children: [for (final k in c.inGroup(_group)) _catChip(k)],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  _card(
-                    icon: Icons.emoji_events_rounded,
-                    title: 'TURNUVA',
-                    trailing: '${_size - 1} eşleşme',
-                    child: Row(
-                      children: [
-                        for (final s in kVersusSizes) ...[
-                          if (s != kVersusSizes.first) const SizedBox(width: 8),
-                          Expanded(child: _sizeTile(s, enabled: s <= pool.length)),
-                        ],
                       ],
                     ),
                   ),

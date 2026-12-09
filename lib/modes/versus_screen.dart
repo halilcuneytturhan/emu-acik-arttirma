@@ -13,6 +13,7 @@ import '../creator/creator_layout.dart';
 import '../creator/draggable_blocks.dart';
 import 'rank_screen.dart';
 import '../widgets/sprites.dart';
+import '../match/player_look.dart' show PixelFaceIcon;
 
 /// Turnuva havuzu: bir grubun ya da tüm kataloğun seçenekleri, aynı isim
 /// bir kez sayılır.
@@ -231,9 +232,9 @@ class _VersusScreenState extends State<VersusScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(width: cardW, child: _option(a, 0)),
+              SizedBox(width: cardW, child: _option(a, 0, fill: false)),
               const SizedBox(width: 16),
-              SizedBox(width: cardW, child: _option(b, 1)),
+              SizedBox(width: cardW, child: _option(b, 1, fill: false)),
             ],
           ),
           IgnorePointer(
@@ -286,39 +287,40 @@ class _VersusScreenState extends State<VersusScreen> {
             color: EmuColors.gold,
           ),
         ),
+        const SizedBox(height: 10),
+        // Kartlar üst üste: ekranın tamamını kullanır, büyük ve kolay dokunulur.
         Expanded(
-          child: Center(
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: _option(a, 0)),
-                    const SizedBox(width: 14),
-                    Expanded(child: _option(b, 1)),
-                  ],
-                ),
-                IgnorePointer(
-                  child: Container(
-                    width: 46,
-                    height: 46,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: appPalette.value.play[3],
-                      border: Border.all(color: EmuColors.gold, width: 2.5),
-                      boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 10)],
-                    ),
-                    child: const Text(
-                      'VS',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
-                    ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Column(
+                children: [
+                  Expanded(child: _option(a, 0)),
+                  const SizedBox(height: 14),
+                  Expanded(child: _option(b, 1)),
+                ],
+              ),
+              IgnorePointer(
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: appPalette.value.play[3],
+                    border: Border.all(color: EmuColors.gold, width: 2.5),
+                    boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 10)],
+                  ),
+                  child: const Text(
+                    'VS',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 8),
         modeText('Birini seç', 13, color: const Color(0xB3FFFFFF), align: TextAlign.center),
       ],
     );
@@ -335,7 +337,7 @@ class _VersusScreenState extends State<VersusScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          LotArt(item: it, category: _cat(it), mystery: false, radius: radius - 1),
+          _art(it, radius - 1),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -375,7 +377,48 @@ class _VersusScreenState extends State<VersusScreen> {
     ),
   );
 
-  Widget _option(Item it, int side) {
+  /// Kart görseli: fotoğrafı varsa o; yoksa sporcularda futbol maçındaki
+  /// piksel yüz, diğerlerinde kategori simgesi + büyük baş harfler. Böylece
+  /// iki kart hiçbir zaman aynı görünmez.
+  Widget _art(Item it, double radius) {
+    final cat = _cat(it);
+    if (it.image != null) return LotArt(item: it, category: cat, mystery: false, radius: radius);
+    final person = cat.group == 'Futbol ve Spor' && !const {'football_clubs', 'national_teams', 'olympic_sports'}.contains(cat.id);
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2C332C), Color(0xFF181C18)],
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final side = c.biggest.shortestSide;
+          return Padding(
+            padding: EdgeInsets.only(bottom: side * 0.22),
+            child: Center(
+              child: person
+                  ? PixelFaceIcon(it.name, size: side * 0.62)
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Sprite(spriteForCategory(cat.id, cat.arena), size: side * 0.4, cells: 24),
+                        SizedBox(width: side * 0.06),
+                        Text(
+                          LotArt.initialsOf(it.name),
+                          style: TextStyle(fontSize: side * 0.3, fontWeight: FontWeight.w900, height: 1, color: EmuColors.gold),
+                        ),
+                      ],
+                    ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _option(Item it, int side, {bool fill = true}) {
     final chosen = _picked == side, lost = _picked != null && _picked != side;
     return GestureDetector(
       onTap: () => _choose(side),
@@ -386,7 +429,7 @@ class _VersusScreenState extends State<VersusScreen> {
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 220),
           opacity: lost ? 0.3 : 1,
-          child: AspectRatio(aspectRatio: 0.72, child: _card(it, gold: chosen)),
+          child: fill ? _card(it, gold: chosen) : AspectRatio(aspectRatio: 0.72, child: _card(it, gold: chosen)),
         ),
       ),
     );
