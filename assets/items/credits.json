@@ -1633,10 +1633,10 @@
  },
  "breakfast.kasar_peyniri": {
   "asset": "assets/items/kasar_peyniri.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Ka%C5%9Far_peyniri.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Kaşar_peyniri.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:Kashkaval-Galichki-Republik_of_Macedonia.jpg",
+  "author": "Nnikolce",
+  "license": "Public domain",
+  "attribution": "Kashkaval-Galichki-Republik_of_Macedonia.jpg — Nnikolce, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.zeytin_siyah_ve_yesil": {
   "asset": "assets/items/zeytin_siyah_ve_yesil.jpg",
@@ -3533,10 +3533,10 @@
  },
  "fruits.muz": {
   "asset": "assets/items/muz.jpg",
-  "source": "https://www.flickr.com/photos/30091649@N06/6612824761",
-  "author": "24oranges.nl",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Bananas (edited) — 24oranges.nl, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:Banana_on_whitebackground.jpg",
+  "author": "Filo gèn'",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Banana_on_whitebackground.jpg — Filo gèn', CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Yeniden boyutlandırıldı."
  },
  "fruits.elma": {
   "asset": "assets/items/elma.jpg",

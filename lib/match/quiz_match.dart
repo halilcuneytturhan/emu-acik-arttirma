@@ -382,11 +382,20 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
       child: Column(
         crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          Text(
-            t.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: t.color, fontWeight: FontWeight.w900, fontSize: 14),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 9, height: 9, decoration: BoxDecoration(color: t.color, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.2))),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  t.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14),
+                ),
+              ),
+            ],
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
