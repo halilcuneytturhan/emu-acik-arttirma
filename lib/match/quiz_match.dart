@@ -566,7 +566,7 @@ class _OptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Uygulamadaki kabarık düğmeler gibi: üstten alta geçiş + altta koyu kenar.
     final (top, bottom, edge) = switch (state) {
-      _Opt.idle => (const Color(0xFF3A3A44), const Color(0xFF26262E), const Color(0xFF15151A)),
+      _Opt.idle => (const Color(0x8C000000), const Color(0x8C000000), const Color(0x59000000)),
       _Opt.picked => (const Color(0xFF8A6A1E), const Color(0xFF5E4612), const Color(0xFF3A2B0A)),
       _Opt.right => (const Color(0xFF2E9A5C), const Color(0xFF1E6E40), const Color(0xFF0F4024)),
       _Opt.wrong => (const Color(0xFFC0424A), const Color(0xFF8E2A31), const Color(0xFF55161B)),
