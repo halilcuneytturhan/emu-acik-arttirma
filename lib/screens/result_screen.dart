@@ -439,7 +439,9 @@ class _ResultScreenState extends State<ResultScreen> {
       } else if (swimming) {
         showSwimmingMatch(context, category: category, me: team(_view), rival: team(r), rowing: row);
       } else if (quiz) {
-        showQuizMatch(context, category: category, me: team(_view), rival: team(r));
+        // Çevrimiçide rakip gerçek oyuncuysa iki telefon aynı soruları cevaplar.
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else {
         showArenaDuel(context, category: category, me: team(_view), rival: team(r));
       }

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../widgets/sprites.dart';
+import '../online/match_link.dart';
 import 'football_match.dart' show MatchTeam;
 import 'landscape.dart';
 import 'match_audio.dart';
@@ -30,8 +31,9 @@ Future<(int, int)?> showQuizMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => QuizMatchScreen(category: category, me: me, rival: rival, tournament: tournament)),
+  MaterialPageRoute(builder: (_) => QuizMatchScreen(category: category, me: me, rival: rival, tournament: tournament, link: link)),
 );
 
 String _question(Category c, bool photo) => switch (c.group) {
@@ -48,10 +50,14 @@ class _Q {
 }
 
 class QuizMatchScreen extends StatefulWidget {
-  const QuizMatchScreen({super.key, required this.category, required this.me, required this.rival, this.tournament});
+  const QuizMatchScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.link});
   final Category category;
   final MatchTeam me, rival;
   final String? tournament;
+
+  /// Çevrimiçi: iki telefon aynı soruları aynı anda cevaplar. Soruları ve
+  /// puanı host (küçük koltuk) yönetir; misafir yalnız cevabını yollar.
+  final MatchLink? link;
 
   @override
   State<QuizMatchScreen> createState() => _QuizMatchScreenState();
@@ -63,7 +69,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
 
   final _rng = Random();
   final _audio = MatchAudio();
-  late final List<_Q> _qs = _build();
+  late List<_Q> _qs = _guest ? const [] : _build();
   int _i = 0;
   int _myPts = 0, _rivalPts = 0, _myOk = 0, _rivalOk = 0;
   double _left = _seconds;
@@ -94,18 +100,140 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     ];
   }
 
+  // ------------------------------------------------------------ çevrimiçi
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _online => _link != null;
+  bool get _guest => _link != null && !_link!.host;
+
+  /// Rakip uzun süre koptu: maç bu telefonda bota karşı sürer.
+  bool _offline = false;
+  bool _begun = false;
+  double? _myAt; // cevap verdiğim kalan süre
+  Item? _peerPick; // host: misafirin bu turdaki cevabı
+  double? _peerAt; // host: misafirin cevap verdiği kalan süre
+  Timer? _net;
+
+  Item? _byId(String? id) {
+    if (id == null) return null;
+    for (final x in widget.category.items) {
+      if (x.id == id) return x;
+    }
+    return null;
+  }
+
+  void _openLink() {
+    final l = widget.link!;
+    l.onChange = () {
+      if (!mounted) return;
+      if (l.host && l.started && !_begun) {
+        _begun = true;
+        _audio.play('whistle');
+        _start();
+      }
+      setState(() {});
+    };
+    l.onState = _guest ? _onHostState : null;
+    unawaited(l.open());
+    // Host durumu düzenli yollar; misafir cevabını kaybolmasın diye tekrarlar.
+    _net = Timer.periodic(const Duration(milliseconds: 150), (_) {
+      final l = _link;
+      if (l == null || !l.started) return;
+      if (l.peerGone && !_done) {
+        // Rakip gitti: kalan sorular bota karşı.
+        setState(() => _offline = true);
+        if (!_begun || _qs.isEmpty) {
+          _qs = _build();
+          _begun = true;
+          _start();
+        }
+        return;
+      }
+      if (l.host) {
+        _sendState();
+      } else if (_myPick != null) {
+        l.sendInput({'i': _i, 'pick': _myPick!.id});
+      }
+    });
+  }
+
+  void _sendState() => _link?.sendState({
+    'qs': [
+      for (final q in _qs) [q.answer.id, for (final o in q.options) o.id],
+    ],
+    'i': _i,
+    'left': _left,
+    'rev': _reveal,
+    'done': _done,
+    'hp': _reveal ? _myPick?.id : (_myPick != null ? '?' : null),
+    'gp': _reveal ? _peerPick?.id : (_peerPick != null ? '?' : null),
+    'hs': [_myOk, _myPts],
+    'gs': [_rivalOk, _rivalPts],
+  });
+
+  /// Misafir: hostun durumunu kendi bakışına çevirir (host = rakip).
+  void _onHostState(Map<String, dynamic> st) {
+    if (!mounted || _offline) return;
+    if (_qs.isEmpty) {
+      final qs = <_Q>[];
+      for (final row in (st['qs'] as List? ?? const [])) {
+        final ids = (row as List).cast<String>();
+        final a = _byId(ids.first);
+        final opts = [for (final id in ids.skip(1)) _byId(id)].whereType<Item>().toList();
+        if (a == null || opts.length != ids.length - 1) return;
+        qs.add(_Q(a, opts));
+      }
+      if (qs.isEmpty) return;
+      _qs = qs;
+      _audio.play('whistle');
+    }
+    final i = (st['i'] as num).toInt();
+    if (i != _i) {
+      _i = i;
+      _myPick = null;
+    }
+    final rev = st['rev'] == true;
+    final hs = (st['hs'] as List).cast<num>(), gs = (st['gs'] as List).cast<num>();
+    final wasRev = _reveal;
+    setState(() {
+      _begun = true;
+      _left = (st['left'] as num).toDouble();
+      _reveal = rev;
+      _myOk = gs[0].toInt();
+      _myPts = gs[1].toInt();
+      _rivalOk = hs[0].toInt();
+      _rivalPts = hs[1].toInt();
+      _rivalPick = rev ? _byId(st['hp'] as String?) : null;
+      if (rev) _myPick = _byId(st['gp'] as String?) ?? _myPick;
+      if (st['done'] == true && !_done) {
+        _done = true;
+        _audio.play('whistle_end');
+      }
+    });
+    if (rev && !wasRev) {
+      final ok = _myPick != null && _myPick == _qs[_i].answer;
+      _audio.play(ok ? 'applause' : 'groan', volume: 0.8);
+      if (ok) HapticFeedback.mediumImpact();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     allowLandscape();
     _audio.start();
-    _audio.play('whistle');
-    _start();
+    if (widget.link != null) {
+      _openLink();
+    } else {
+      _audio.play('whistle');
+      _start();
+    }
   }
 
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    widget.link?.close();
     _timer?.cancel();
     _audio.dispose();
     super.dispose();
@@ -120,6 +248,9 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     _myPick = null;
     _rivalPick = ok ? q.answer : (q.options.where((o) => o != q.answer).toList()..shuffle(_rng)).first;
     _rivalAt = _seconds - (2.5 + _rng.nextDouble() * 6.5);
+    _peerPick = null;
+    _peerAt = null;
+    _myAt = null;
     _left = _seconds;
     _reveal = false;
     _timer?.cancel();
@@ -130,14 +261,28 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   void _tick() {
     if (_reveal) return;
     setState(() => _left = max(0, _left - 0.1));
-    if (_left <= 0) _finishRound();
+    final l = _link;
+    if (l != null && l.host && _peerPick == null) {
+      final inp = l.input;
+      if ((inp['i'] as num?)?.toInt() == _i) {
+        _peerPick = _byId(inp['pick'] as String?);
+        if (_peerPick != null) _peerAt = _left;
+      }
+    }
+    // Çevrimiçide tur ikisi de cevaplayınca (ya da süre bitince) biter.
+    if (_left <= 0 || (_online && _myPick != null && _peerPick != null)) _finishRound();
   }
 
   void _pick(Item o) {
-    if (_reveal || _myPick != null) return;
+    if (_reveal || _myPick != null || (_online && !_begun)) return;
     HapticFeedback.selectionClick();
-    _myPick = o;
-    _finishRound();
+    _myAt = _left;
+    setState(() => _myPick = o);
+    if (_guest) {
+      _link!.sendInput({'i': _i, 'pick': o.id});
+      return;
+    }
+    if (!_online) _finishRound();
   }
 
   void _finishRound() {
@@ -145,12 +290,17 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     _timer?.cancel();
     final q = _qs[_i];
     final myOk = _myPick == q.answer;
-    final rivalAnswered = _left <= (_rivalAt ?? 0);
+    if (_online) {
+      // Rakip gerçek oyuncu: cevabı ve süresi misafirden geldi.
+      _rivalPick = _peerPick;
+      _rivalAt = _peerAt;
+    }
+    final rivalAnswered = _online ? _rivalPick != null : _left <= (_rivalAt ?? 0);
     final rivalOk = rivalAnswered && _rivalPick == q.answer;
     if (!rivalAnswered) _rivalPick = null;
     if (myOk) {
       _myOk++;
-      _myPts += 100 + (_left * 10).round();
+      _myPts += 100 + ((_myAt ?? _left) * 10).round();
     }
     if (rivalOk) {
       _rivalOk++;
@@ -171,6 +321,25 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     });
   }
 
+  Widget _waitView() => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.gold)),
+        const SizedBox(height: 16),
+        Text(
+          _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor…',
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'İkiniz aynı soruları aynı anda cevaplayacaksınız',
+          style: TextStyle(fontSize: 13, color: Color(0xAAFFFFFF)),
+        ),
+      ],
+    ),
+  );
+
   /// Sonuç: doğru sayısı; eşitse puanı yüksek olan bir fazla alır.
   (int, int) get _result {
     var a = _myOk, b = _rivalOk;
@@ -190,7 +359,11 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
             children: [
               _scoreBar(),
               const SizedBox(height: 8),
-              Expanded(child: _done ? _end() : (land ? _landBody() : _portraitBody())),
+              Expanded(
+                child: _qs.isEmpty || (_online && !_begun)
+                    ? _waitView()
+                    : (_done ? _end() : (land ? _landBody() : _portraitBody())),
+              ),
             ],
           ),
         ),
