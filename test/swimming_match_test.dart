@@ -34,4 +34,14 @@ void main() {
       expect(slowWins, lessThan(wins), reason: desc);
     }
   });
+
+  test('Çevrimiçi yüzme: misafirin ritmi hostta yüzer, iki telefon aynı puanı görür', () {
+    final a = _team('H', 7, Colors.red, 'Serbest'), b = _team('G', 7, Colors.blue, 'Serbest');
+    final (fast, fastSeen, fastTime) = debugSwimmingOnline(a, b, cadence: 5);
+    expect(fastSeen, fast);
+    expect(fastTime, isNotNull);
+    final (slow, slowSeen, slowTime) = debugSwimmingOnline(a, b, cadence: 1.5);
+    expect(slowSeen, slow);
+    expect(fastTime!, lessThan(slowTime ?? double.infinity));
+  });
 }
