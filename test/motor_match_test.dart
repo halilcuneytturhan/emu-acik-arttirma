@@ -37,4 +37,13 @@ void main() {
     }
     expect(strong, greaterThanOrEqualTo(7));
   });
+
+  test('Çevrimiçi motor: misafir aracını hostta sürer, iki telefon aynı puanı görür', () {
+    final (h, g, t) = debugMotorOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue));
+    expect(g, h);
+    expect(t, isNotNull); // misafirin aracı yarışı bitirdi
+    final (h2, g2, t2) = debugMotorOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), drive: false);
+    expect(g2, h2);
+    expect(t2, isNull); // sürülmeyen araç bitiremez: girdi gerçekten hosta gidiyor
+  });
 }
