@@ -451,7 +451,7 @@ class _SetupScreenState extends State<SetupScreen> {
       bottomNavigationBar: _BottomBar(
         onStats: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
         onRules: _rules,
-        onCategories: _openCategories,
+        onShop: () => showShop(context),
         onProfile: _openProfile,
       ),
       body: TexturedSurface(
@@ -1380,8 +1380,8 @@ class _LinkText extends StatelessWidget {
 /// EmuFit tarzı yüzen alt bar: buzlu cam hap, yalnızca simgeler. Ortadaki
 /// Ana sayfa (bu ekran) vurgulu.
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.onStats, required this.onRules, required this.onCategories, required this.onProfile});
-  final VoidCallback onStats, onRules, onCategories, onProfile;
+  const _BottomBar({required this.onStats, required this.onRules, required this.onShop, required this.onProfile});
+  final VoidCallback onStats, onRules, onShop, onProfile;
 
   Widget _item(String sprite, String tip, VoidCallback onTap) => Expanded(
     child: Tooltip(
@@ -1433,7 +1433,7 @@ class _BottomBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                _item('grid', 'Kategoriler', onCategories),
+                _item('chest', 'Mağaza', onShop),
                 _item('person', 'Profil', onProfile),
               ],
             ),
