@@ -51,6 +51,17 @@ class _ShopScreenState extends State<ShopScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Küçük pakete göre lira başına kaç fazla elmas (mağaza fiyatı yoksa liste fiyatı).
+  String? _bonus(List<MapEntry<String, int>> b, int i) {
+    double? price(String id) =>
+        _store.rawPrice(id) ??
+        double.tryParse((Store.listPrices[id] ?? '').replaceAll(RegExp(r'[^0-9,]'), '').replaceAll(',', '.'));
+    final p0 = price(b[0].key), pi = price(b[i].key);
+    if (p0 == null || pi == null || p0 <= 0 || pi <= 0) return null;
+    final pct = ((b[i].value / pi) / (b[0].value / p0) - 1) * 100;
+    return pct < 1 ? null : '+%${pct.round()}';
+  }
+
   void _buy(String id) {
     if (_store.price(id) == null) {
       _snack(context, 'Mağazaya şu an bağlanılamadı. Biraz sonra tekrar dene.');
@@ -110,7 +121,7 @@ class _ShopScreenState extends State<ShopScreen> {
                         gems: bundles[i].value,
                         price: _store.displayPrice(bundles[i].key),
                         tag: i == 1 ? 'EN POPÜLER' : (i == 2 ? 'EN AVANTAJLI' : null),
-                        bonus: i == 1 ? '+%15' : (i == 2 ? '+%33' : null),
+                        bonus: i == 0 ? null : _bonus(bundles, i),
                         featured: i == 1,
                         onTap: _store.busy ? null : () => _buy(bundles[i].key),
                       ),
