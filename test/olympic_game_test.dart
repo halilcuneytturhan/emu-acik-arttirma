@@ -5,19 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 Item _c(String n, int v) => Item(id: n, categoryId: 'olympic_sports', name: n, description: '', hint: '', scores: {'a': v});
 
 void main() {
-  test('Olimpik kartlar dalına göre oyuna gider, oyunu olmayan düelloda kalır', () {
-    expect(olympicGame([_c('Curling', 9), _c('Yüzme', 7)]), 'swimming');
+  test('Olimpik kartlar dalına göre oyuna gider, her dalın kendi oyunu var', () {
+    expect(olympicGame([_c('Yüzme', 9), _c('Curling', 7)]), 'swimming');
     expect(olympicGame([_c('Okçuluk', 9)]), 'archery');
     expect(olympicGame([_c('Bisiklet', 9)]), 'cycling');
     expect(olympicGame([_c('Kürek', 9)]), 'rowing');
     expect(olympicGame([_c('Atletizm 100 metre', 8), _c('Boks', 9)]), 'combat');
     expect(olympicGame([_c('Masa tenisi', 5)]), 'tennis');
-    expect(olympicGame([_c('Basketbol', 5), _c('Curling', 9)]), 'basket');
+    expect(olympicGame([_c('Basketbol', 9), _c('Curling', 5)]), 'basket');
     expect(olympicGame([_c('Atletizm 100 metre', 9)]), 'athletics');
-    expect(olympicGame([_c('Curling', 9), _c('Halter', 8)]), isNull);
     expect(olympicGame([_c('Voleybol', 9)]), 'volley');
     expect(olympicGame([_c('Kayak (alp disiplini)', 9)]), 'ski');
     expect(olympicGame([_c('Buz pateni', 9)]), 'skating');
-    expect(olympicGame([_c('Curling', 9), _c('Eskrim', 8)]), 'combat');
+    expect(olympicGame([_c('Curling', 9)]), 'curling');
+    expect(olympicGame([_c('Halter', 9)]), 'weights');
+    expect(olympicGame([_c('Jimnastik', 9)]), 'gym');
+    expect(olympicGame([_c('Buz hokeyi', 9)]), 'hockey');
+    expect(olympicGame([_c('Hentbol', 9)]), 'handball');
+    expect(olympicGame([_c('Su topu', 9)]), 'waterpolo');
+    expect(olympicGame([_c('Futbol', 9)]), 'football');
+    expect(olympicGame([_c('Eskrim', 8)]), 'combat');
+    expect(olympicGame([_c('Bilinmeyen dal', 8)]), isNull);
   });
 }

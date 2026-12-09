@@ -306,10 +306,23 @@ class _ResultScreenState extends State<ResultScreen> {
     final combat = isCombatCategory(category) || olympic == 'combat';
     final athletics = isAthleticsCategory(category) || olympic == 'athletics' || olympic == 'cycling' || olympic == 'ski' || olympic == 'skating';
     final swimming = isSwimmingCategory(category) || olympic == 'swimming' || olympic == 'rowing';
-    final archery = olympic == 'archery';
+    final archery = olympic == 'archery' || olympic == 'curling' || olympic == 'weights' || olympic == 'gym';
+    final aim = switch (olympic) { 'curling' => AimSport.curling, 'weights' => AimSport.weights, 'gym' => AimSport.gym, _ => AimSport.archery };
     final cycle = switch (olympic) { 'cycling' => RaceTheme.cycling, 'ski' => RaceTheme.ski, 'skating' => RaceTheme.skating, _ => null };
     final row = olympic == 'rowing';
-    Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => clubs
+    final pitchSport = switch (olympic) {
+      'football' => PitchStyle.grass,
+      'hockey' => PitchStyle.ice,
+      'handball' => PitchStyle.court,
+      'waterpolo' => PitchStyle.water,
+      _ => null,
+    };
+    Future<(int, int)?> ballGame(BuildContext c, MatchTeam me, MatchTeam rival, String? title) => Navigator.of(c).push<(int, int)?>(
+      MaterialPageRoute(builder: (_) => FootballMatchScreen(me: me, rival: rival, tournament: title, pitch: pitchSport!)),
+    );
+    Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => pitchSport != null
+        ? ballGame(c, me, rival, title)
+        : clubs
         ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
         : basket
         ? showBasketballMatch(c, category: category, me: me, rival: rival, tournament: title)
@@ -320,7 +333,7 @@ class _ResultScreenState extends State<ResultScreen> {
         : combat
         ? showCombatMatch(c, category: category, me: me, rival: rival, tournament: title)
         : archery
-        ? showArcheryMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showArcheryMatch(c, category: category, me: me, rival: rival, tournament: title, sport: aim)
         : athletics
         ? showAthleticsMatch(c, category: category, me: me, rival: rival, tournament: title, theme: cycle)
         : swimming
@@ -344,7 +357,9 @@ class _ResultScreenState extends State<ResultScreen> {
       return;
     }
     if (arena) {
-      if (clubs) {
+      if (pitchSport != null) {
+        ballGame(context, team(_view), team(r), null);
+      } else if (clubs) {
         showClubMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (basket) {
         showBasketballMatch(context, category: category, me: team(_view), rival: team(r));
@@ -355,7 +370,7 @@ class _ResultScreenState extends State<ResultScreen> {
       } else if (combat) {
         showCombatMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (archery) {
-        showArcheryMatch(context, category: category, me: team(_view), rival: team(r));
+        showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim);
       } else if (athletics) {
         showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle);
       } else if (swimming) {
@@ -716,9 +731,16 @@ String? olympicGame(List<Item> cards) {
     if (n.startsWith('yüzme')) return 'swimming';
     if (n.contains('basketbol')) return 'basket';
     if (n.contains('voleybol')) return 'volley';
+    if (n.contains('buz hokeyi')) return 'hockey';
+    if (n.contains('hentbol')) return 'handball';
+    if (n.contains('su topu')) return 'waterpolo';
+    if (n == 'futbol') return 'football';
     if (n.contains('tenis')) return 'tennis';
     if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo') || n.contains('eskrim') || n.contains('judo')) return 'combat';
     if (n.contains('okçu')) return 'archery';
+    if (n.contains('curling')) return 'curling';
+    if (n.contains('halter')) return 'weights';
+    if (n.contains('jimnastik')) return 'gym';
     if (n.contains('bisiklet')) return 'cycling';
     if (n.contains('kayak')) return 'ski';
     if (n.contains('pateni') || n.contains('patinaj')) return 'skating';

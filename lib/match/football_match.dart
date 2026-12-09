@@ -1113,7 +1113,10 @@ class _Sim {
 }
 
 class FootballMatchScreen extends StatefulWidget {
-  const FootballMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.link, this.twoPlayer = false});
+  const FootballMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.link, this.twoPlayer = false, this.pitch = PitchStyle.grass});
+
+  /// Zemin: çim (futbol), buz (buz hokeyi), salon (hentbol), havuz (su topu).
+  final PitchStyle pitch;
 
   /// Aynı telefonda iki kişi: üst takımı karşıdaki oyuncu, üstteki ters
   /// çevrilmiş tuşlarla yönetir.
@@ -1175,6 +1178,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   void initState() {
     super.initState();
     activeBallSkin = BallSkinStore.selected;
+    activePitch = widget.pitch;
     if (widget.twoPlayer) sim.human1 = true;
     // Tek kişilik ve çevrimiçi maçta telefon yan çevrilebilir; iki kişilikte
     // telefon masada dik durur.
@@ -2670,6 +2674,11 @@ class _JoyPainter extends CustomPainter {
 /// Maçta kullanılan top görünümü (maç açılınca seçilen).
 BallSkin activeBallSkin = ballSkins.first;
 
+/// Aynı futbol oyunu, farklı dalın zemini ve topuyla.
+enum PitchStyle { grass, ice, court, water }
+
+PitchStyle activePitch = PitchStyle.grass;
+
 class _PitchPainter extends CustomPainter {
   _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame);
   final _Frame frame;
@@ -2729,12 +2738,46 @@ class _PitchPainter extends CustomPainter {
 
     // Çim: biçilmiş şeritler + hafif dama
     final grass = Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(kW + 1.4, kH + 1.4)));
-    canvas.drawRect(grass, Paint()..color = const Color(0xFF2B7A3B));
+    final (base, band) = switch (activePitch) {
+      PitchStyle.grass => (const Color(0xFF2B7A3B), const Color(0xFF318A43)),
+      PitchStyle.ice => (const Color(0xFFE6F1F8), const Color(0xFFEEF6FB)),
+      PitchStyle.court => (const Color(0xFF2F6FB3), const Color(0xFF3577BD)),
+      PitchStyle.water => (const Color(0xFF1E88C8), const Color(0xFF2696D6)),
+    };
+    canvas.drawRect(grass, Paint()..color = base);
     for (var i = 0; i < 12; i += 2) {
       canvas.drawRect(
         Rect.fromLTRB(grass.left, field.top + field.height * i / 12, grass.right, field.top + field.height * (i + 1) / 12),
-        Paint()..color = const Color(0xFF318A43),
+        Paint()..color = band,
       );
+    }
+    if (activePitch == PitchStyle.court) {
+      // Hentbol: turuncu oyun alanı, kale önünde 6 m alanı
+      canvas.drawRect(field, Paint()..color = const Color(0xFFE8873A));
+      for (final top in [true, false]) {
+        final c = at(Offset(kW / 2, top ? 0 : kH));
+        canvas.drawArc(Rect.fromCircle(center: c, radius: 9 * scale), top ? 0 : pi, pi, true, Paint()..color = const Color(0xFF2F6FB3));
+      }
+    }
+    if (activePitch == PitchStyle.water) {
+      // Havuz: kulvar halatları ve dalgacıklar
+      final r = Random(3);
+      for (var i = 0; i < 90; i++) {
+        final p = Offset(grass.left + r.nextDouble() * grass.width, grass.top + r.nextDouble() * grass.height);
+        canvas.drawArc(Rect.fromCenter(center: p, width: scale * 2, height: scale * 0.8), pi * 1.1, pi * 0.8, false, Paint()..color = const Color(0x33FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 1);
+      }
+      for (final x in [0.0, kW]) {
+        for (var y = 0.0; y < kH; y += 1.2) {
+          canvas.drawCircle(at(Offset(x, y)), scale * 0.35, Paint()..color = (y ~/ 1.2).isEven ? const Color(0xFFFFD23F) : const Color(0xFFD7262E));
+        }
+      }
+    }
+    if (activePitch == PitchStyle.ice) {
+      // Buz: kırmızı orta çizgi, mavi çizgiler
+      canvas.drawLine(at(const Offset(0, kH / 2)), at(const Offset(kW, kH / 2)), Paint()..color = const Color(0xFFD7262E)..strokeWidth = scale * 0.6);
+      for (final y in [kH / 3, kH * 2 / 3]) {
+        canvas.drawLine(at(Offset(0, y)), at(Offset(kW, y)), Paint()..color = const Color(0xFF1F5FD1)..strokeWidth = scale * 0.6);
+      }
     }
     for (var j = 0; j < 8; j += 2) {
       canvas.drawRect(
@@ -2747,7 +2790,7 @@ class _PitchPainter extends CustomPainter {
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = max(1.5, scale * 0.18)
-      ..color = const Color(0xE6FFFFFF);
+      ..color = activePitch == PitchStyle.ice ? const Color(0xAAD7262E) : const Color(0xE6FFFFFF);
     final dot = Paint()..color = Colors.white;
     canvas.drawRect(field, line);
     canvas.drawLine(at(const Offset(0, kH / 2)), at(const Offset(kW, kH / 2)), line);
@@ -2788,7 +2831,7 @@ class _PitchPainter extends CustomPainter {
 
     // Sabit katman (tribün, panolar, çim, çizgiler, kaleler) bir kez çizilip saklanır.
     paintOutside(canvas, size, sim.time);
-    final key = '$scale|${c0.toARGB32()}|${c1.toARGB32()}|${frame.land}';
+    final key = '$scale|${c0.toARGB32()}|${c1.toARGB32()}|${frame.land}|$activePitch';
     if (_staticKey != key) {
       final rec = ui.PictureRecorder();
       _drawStatic(Canvas(rec), scale);
@@ -3092,7 +3135,18 @@ class _PitchPainter extends CustomPainter {
       Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
     );
     final b = g - Offset(0, z * scale * 0.9);
-    paintBallSkin(canvas, b, r, sim.ballSpin, activeBallSkin);
+    switch (activePitch) {
+      case PitchStyle.ice:
+        // Buz hokeyi diski
+        canvas.drawOval(Rect.fromCenter(center: b, width: r * 1.8, height: r * 1.2), Paint()..color = const Color(0xFF0B0A0E));
+        canvas.drawOval(Rect.fromCenter(center: b - Offset(0, r * 0.15), width: r * 1.4, height: r * 0.7), Paint()..color = const Color(0xFF2A2C33));
+      case PitchStyle.water:
+        // Su topu: sarı, mavi çizgili
+        canvas.drawCircle(b, r * 1.1, Paint()..color = const Color(0xFFFFD23F));
+        canvas.drawArc(Rect.fromCircle(center: b, radius: r * 0.9), sim.ballSpin, pi * 0.8, false, Paint()..color = const Color(0xFF1F5FD1)..style = PaintingStyle.stroke..strokeWidth = r * 0.35);
+      case PitchStyle.court || PitchStyle.grass:
+        paintBallSkin(canvas, b, r, sim.ballSpin, activeBallSkin);
+    }
   }
 
   @override

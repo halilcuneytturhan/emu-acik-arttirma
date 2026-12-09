@@ -24,9 +24,22 @@ Future<(int, int)?> showArcheryMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  AimSport sport = AimSport.archery,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => ArcheryMatchScreen(me: me, rival: rival, tournament: tournament)),
+  MaterialPageRoute(builder: (_) => ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport)),
 );
+
+/// Aynı nişan + güç zamanlaması oyunu, farklı dallar:
+/// okçuluk (ok), curling (taş kaydır), halter (dengede kaldır), jimnastik (atla, düzgün in).
+enum AimSport {
+  archery('OKÇULUK', 'ÇEK', 'BIRAK', 'ÇEK\'e basılı tut, yeşilde bırak. Rüzgâra göre nişan al.'),
+  curling('CURLING', 'HAZIRLAN', 'İT', 'Basılı tut, yeşilde bırak: taşı evin ortasına kaydır.'),
+  weights('HALTER', 'GÜÇ', 'KALDIR', 'Basılı tutup güç topla, yeşilde kaldır. Barı dengede tut.'),
+  gym('JİMNASTİK', 'HIZLAN', 'ATLA', 'Basılı tut, yeşilde atla. Düzgün inersen yüksek puan.');
+
+  const AimSport(this.title, this.charge, this.release, this.help);
+  final String title, charge, release, help;
+}
 
 // Saha birimleri (futbol çerçevesi 40x60): hedef yukarıda, okçu aşağıda.
 const _target = Offset(20, 13);
@@ -175,9 +188,10 @@ class _ArcSim {
 }
 
 class ArcheryMatchScreen extends StatefulWidget {
-  const ArcheryMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  const ArcheryMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.sport = AimSport.archery});
   final MatchTeam me, rival;
   final String? tournament;
+  final AimSport sport;
 
   @override
   State<ArcheryMatchScreen> createState() => _ArcheryMatchScreenState();
@@ -242,7 +256,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       backgroundColor: const Color(0xFF0E1014),
       body: Stack(
         children: [
-          Positioned.fill(child: sportCanvas(context, (_) => _RangePainter(sim, widget.me.color, widget.rival.color), 0)),
+          Positioned.fill(child: sportCanvas(context, (_) => _RangePainter(sim, widget.me.color, widget.rival.color, widget.sport), 0)),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard(a, b))),
           Positioned(
             top: pad.top + 4,
@@ -254,7 +268,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
             ),
           ),
           // Dürbün: hedefin yakın görünümü (nişangâh ve oklar)
-          Positioned(top: pad.top + 74, right: 10, child: SizedBox(width: 132, height: 132, child: CustomPaint(painter: _ScopePainter(sim, widget.me.color, widget.rival.color)))),
+          Positioned(top: pad.top + 74, right: 10, child: SizedBox(width: 132, height: 132, child: CustomPaint(painter: _ScopePainter(sim, widget.me.color, widget.rival.color, widget.sport)))),
           Positioned(top: pad.top + 78, left: 12, child: _windChip()),
           if (sim.bannerT > 0 && sim.banner != null)
             Positioned(
@@ -280,7 +294,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
                 Opacity(
                     opacity: mine ? 1 : 0.45,
                     child: GameOrb(
-                      label: sim.drawing ? 'BIRAK' : 'ÇEK',
+                      label: sim.drawing ? widget.sport.release : widget.sport.charge,
                       sprite: 'bolt',
                       size: 112,
                       ramp: rampRed,
@@ -365,11 +379,11 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       children: [
         const Sprite('bolt', size: 54, cells: 12),
         const SizedBox(height: 8),
-        const Text('OKÇULUK', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(widget.sport.title, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text('${_name(0)}  vs  ${_name(1)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
-        const Text('ÇEK\'e basılı tut, yeşilde bırak. Rüzgâra göre nişan al.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w700)),
+        Text(widget.sport.help, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w700)),
       ],
     ),
   );
@@ -395,9 +409,10 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
 // ======================================================================= atış alanı
 
 class _RangePainter extends CustomPainter {
-  _RangePainter(this.sim, this.c0, this.c1);
+  _RangePainter(this.sim, this.c0, this.c1, this.sport);
   final _ArcSim sim;
   final Color c0, c1;
+  final AimSport sport;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -407,12 +422,27 @@ class _RangePainter extends CustomPainter {
       c0: c0,
       c1: c1,
       time: sim.time,
-      surface: const Color(0xFF3F8A45),
+      surface: switch (sport) {
+        AimSport.archery => const Color(0xFF3F8A45),
+        AimSport.curling => const Color(0xFFDDEBF5),
+        AimSport.weights => const Color(0xFF2A2730),
+        AimSport.gym => const Color(0xFF243A6E),
+      },
       excite: sim.bannerT > 0 ? 0.6 : 0.0,
-      crowd: CrowdStyle.tennis,
+      crowd: sport == AimSport.archery ? CrowdStyle.tennis : CrowdStyle.arena,
       stand: const Color(0xFF1A1C20),
     );
     Offset w(Offset p) => field.topLeft + p * s;
+    switch (sport) {
+      case AimSport.curling:
+        _curling(canvas, s, w);
+        return;
+      case AimSport.weights || AimSport.gym:
+        _stage(canvas, s, w);
+        return;
+      case AimSport.archery:
+        break;
+    }
     // Çim şeritleri ve mesafe çizgileri
     for (var y = 0.0; y < 60; y += 6) {
       canvas.drawRect(Rect.fromPoints(w(Offset(0, y)), w(Offset(40, y + 3))), Paint()..color = const Color(0xFF468F4B));
@@ -450,6 +480,151 @@ class _RangePainter extends CustomPainter {
       final at = w(_archerAt + Offset(t == 0 ? -2.2 : 2.2, 0));
       upright(canvas, at, () => _archer(canvas, at, s, t));
     }
+  }
+
+  /// Curling: buz pisti, yukarıda "ev" (halkalar), atıcılar aşağıda; kayan taş.
+  void _curling(Canvas canvas, double s, Offset Function(Offset) w) {
+    final sheet = Rect.fromPoints(w(const Offset(12, 2)), w(const Offset(28, 58)));
+    canvas.drawRect(sheet.inflate(3), Paint()..color = const Color(0xFF8FA5B8));
+    canvas.drawRect(sheet, Paint()..color = const Color(0xFFF2F8FC));
+    final r = Random(7);
+    for (var i = 0; i < 160; i++) {
+      canvas.drawCircle(Offset(sheet.left + r.nextDouble() * sheet.width, sheet.top + r.nextDouble() * sheet.height), 0.7, Paint()..color = const Color(0x22000000));
+    }
+    final line = Paint()..strokeWidth = 2;
+    for (final (y, col) in [(_target.dy, const Color(0xFF15161A)), (_target.dy + 9, const Color(0xFFD7262E)), (_archerAt.dy - 4, const Color(0xFFD7262E))]) {
+      canvas.drawLine(Offset(sheet.left, w(Offset(0, y)).dy), Offset(sheet.right, w(Offset(0, y)).dy), line..color = col);
+    }
+    canvas.drawLine(Offset(w(_target).dx, sheet.top), Offset(w(_target).dx, sheet.bottom), Paint()..color = const Color(0x6615161A)..strokeWidth = 1.2);
+    final tc = w(_target);
+    final tk = s * 1.4;
+    final R = _ringW * 10 * tk;
+    for (final (k, col) in [(1.0, const Color(0xFF1F5FD1)), (0.66, Colors.white), (0.33, const Color(0xFFD7262E)), (0.12, Colors.white)]) {
+      canvas.drawCircle(tc, R * k, Paint()..color = col);
+    }
+    void stone(Offset p, Color col) {
+      canvas.drawCircle(p + const Offset(1, 2), s * 0.55, Paint()..color = const Color(0x44000000));
+      canvas.drawCircle(p, s * 0.55, Paint()..color = const Color(0xFF6E737C));
+      canvas.drawCircle(p, s * 0.42, Paint()..color = const Color(0xFF8D939C));
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: p, width: s * 0.55, height: s * 0.22), const Radius.circular(3)), Paint()..color = col);
+    }
+    for (final a in sim.arrows) {
+      stone(tc + a.hit * tk, a.team == 0 ? c0 : c1);
+    }
+    final start = w(_archerAt + Offset(sim.turn == 0 ? -1.5 : 1.5, -3));
+    final f = sim.flight;
+    if (f != null) {
+      final e = 1 - pow(1 - f, 2).toDouble(); // yavaşlayarak durur
+      stone(Offset.lerp(start, tc + sim.flightHit * tk, e)!, sim.turn == 0 ? c0 : c1);
+    } else if (!sim.over) {
+      stone(start + Offset(0, sim.draw * s * 1.5), sim.turn == 0 ? c0 : c1);
+    }
+    for (final t in [0, 1]) {
+      final at = w(_archerAt + Offset(t == 0 ? -4.5 : 4.5, 2));
+      upright(canvas, at, () => _person(canvas, at, s * 1.9, t, crouch: true));
+    }
+  }
+
+  /// Halter / jimnastik: ortada platform ya da minder, sırası gelen sporcu sahnede.
+  void _stage(Canvas canvas, double s, Offset Function(Offset) w) {
+    final gym = sport == AimSport.gym;
+    final mat = Rect.fromCenter(center: w(const Offset(20, 30)), width: s * (gym ? 30 : 14), height: s * (gym ? 30 : 14));
+    if (gym) {
+      canvas.drawRect(mat.inflate(s * 1.2), Paint()..color = const Color(0xFFD7262E));
+      canvas.drawRect(mat, Paint()..color = const Color(0xFF2F6FB3));
+      canvas.drawRect(mat.deflate(s * 1.0), Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
+    } else {
+      canvas.drawRect(mat.inflate(s * 0.8), Paint()..color = const Color(0xFF15161A));
+      canvas.drawRect(mat, Paint()..color = const Color(0xFFB98B5A));
+      for (var i = 1; i < 7; i++) {
+        final x = mat.left + mat.width * i / 7;
+        canvas.drawLine(Offset(x, mat.top), Offset(x, mat.bottom), Paint()..color = const Color(0x33402010)..strokeWidth = 1);
+      }
+    }
+    // Hakem masası ve puanlar (her denemenin puanı)
+    final table = Rect.fromCenter(center: w(const Offset(20, 9)), width: s * 18, height: s * 2.2);
+    canvas.drawRect(table, Paint()..color = const Color(0xFF2A2A32));
+    canvas.drawRect(Rect.fromLTWH(table.left, table.top, table.width, s * 0.3), Paint()..color = const Color(0xFFFFB13A));
+    for (var i = 0; i < 3; i++) {
+      final p = Offset(table.left + table.width * (0.2 + i * 0.3), table.top - s * 0.6);
+      canvas.drawCircle(p, s * 0.6, Paint()..color = const Color(0xFFD9A77E));
+    }
+    var x0 = 0;
+    for (final a in sim.arrows) {
+      final at = w(Offset(8.0 + x0 * 2.1, 14));
+      x0++;
+      canvas.drawCircle(at, s * 0.85, Paint()..color = a.team == 0 ? c0 : c1);
+      final tp = TextPainter(
+        text: TextSpan(text: '${a.score}', style: TextStyle(fontFamily: AppFonts.family, fontSize: s * 1.0, fontWeight: FontWeight.w900, color: Colors.white)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      upright(canvas, at, () => tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2)));
+    }
+    // Sırası gelen sporcu sahnede, diğeri kenarda bekler
+    for (final t in [0, 1]) {
+      final on = sim.turn == t && !sim.over;
+      final at = on ? mat.center : w(Offset(t == 0 ? 6 : 34, 50));
+      upright(canvas, at, () => _person(canvas, at, s * (on ? 3.2 : 1.8), t, lift: on));
+    }
+  }
+
+  /// Sporcu: halterde bar, jimnastikte salto, curlingde çömelmiş.
+  void _person(Canvas canvas, Offset at, double s, int t, {bool crouch = false, bool lift = false}) {
+    final r = s * 0.62;
+    final kit = t == 0 ? c0 : c1;
+    final face = faceFor(sim.archers[t]?.name ?? 'sporcu$t');
+    final active = sim.turn == t && !sim.over;
+    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.0, height: r * 0.75), Paint()..color = const Color(0x55000000));
+    if (active) {
+      canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.8, height: r * 1.1), Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 2);
+    }
+    // Jimnastik: uçuşta yükselir ve döner
+    final f = active ? sim.flight : null;
+    var body = at - Offset(0, r * (crouch ? 0.0 : 0.3));
+    var spin = 0.0;
+    if (sport == AimSport.gym && lift && f != null) {
+      body -= Offset(0, sin(f * pi) * r * 3.2);
+      spin = f * 2 * pi;
+    }
+    canvas.save();
+    canvas.translate(body.dx, body.dy);
+    canvas.rotate(spin);
+    canvas.translate(-body.dx, -body.dy);
+    final legs = Paint()..color = sport == AimSport.weights ? kit : const Color(0xFF2A2C33)..strokeWidth = r * 0.36..strokeCap = StrokeCap.round;
+    final foot = crouch ? r * 0.35 : r * 0.85;
+    canvas.drawLine(body + Offset(-r * 0.35, r * 0.5), body + Offset(-r * 0.55, foot + r * 0.3), legs);
+    canvas.drawLine(body + Offset(r * 0.35, r * 0.5), body + Offset(r * 0.55, foot + r * 0.3), legs);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: body, width: r * 1.6, height: r * 1.4), Radius.circular(r * 0.35)), Paint()..color = kit);
+    final arm = Paint()..color = const Color(0xFFE0B48A)..strokeWidth = r * 0.3..strokeCap = StrokeCap.round;
+    if (sport == AimSport.weights && lift) {
+      // Bar: güç toplarken göğüste, kaldırınca başın üstünde
+      final up = f != null ? min(1.0, f * 2) : sim.draw * 0.4;
+      final barY = body.dy - r * (0.2 + up * 2.2);
+      for (final k in [-1.0, 1.0]) {
+        canvas.drawLine(body + Offset(k * r * 0.7, -r * 0.5), Offset(body.dx + k * r * 1.1, barY), arm);
+      }
+      canvas.drawLine(Offset(body.dx - r * 3, barY), Offset(body.dx + r * 3, barY), Paint()..color = const Color(0xFFB8BEC8)..strokeWidth = r * 0.22);
+      for (final k in [-1.0, 1.0]) {
+        for (final (dx, col) in [(2.6, const Color(0xFFD7262E)), (2.2, const Color(0xFF1F5FD1))]) {
+          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(body.dx + k * r * dx, barY), width: r * 0.35, height: r * 1.6), const Radius.circular(2)), Paint()..color = col);
+        }
+      }
+    } else if (sport == AimSport.gym) {
+      for (final k in [-1.0, 1.0]) {
+        canvas.drawLine(body + Offset(k * r * 0.7, -r * 0.5), body + Offset(k * r * 1.4, -r * 1.6), arm);
+      }
+    } else {
+      // Curling: bir elde süpürge
+      canvas.drawLine(body + Offset(r * 0.7, -r * 0.3), body + Offset(r * 1.2, -r * 1.8), Paint()..color = const Color(0xFF6B4A2B)..strokeWidth = r * 0.16);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: body + Offset(r * 1.25, -r * 1.95), width: r * 0.9, height: r * 0.35), const Radius.circular(3)), Paint()..color = const Color(0xFFFFD23F));
+    }
+    final head = r * 1.4;
+    canvas.save();
+    canvas.translate(body.dx - head / 2, body.dy - r * 0.7 - head);
+    canvas.scale(head / 13);
+    canvas.drawPicture(face.picture);
+    canvas.restore();
+    canvas.restore();
   }
 
   void _rings(Canvas canvas, Offset c, double r) {
@@ -499,19 +674,25 @@ class _RangePainter extends CustomPainter {
 
 /// Dürbün: hedefin yakın görünümü; nişangâh, rüzgâr ve atılan oklar.
 class _ScopePainter extends CustomPainter {
-  _ScopePainter(this.sim, this.c0, this.c1);
+  _ScopePainter(this.sim, this.c0, this.c1, this.sport);
   final _ArcSim sim;
   final Color c0, c1;
+  final AimSport sport;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final R = size.width / 2;
-    canvas.drawCircle(c, R, Paint()..color = const Color(0xFF2F6E3A));
+    canvas.drawCircle(c, R, Paint()..color = sport == AimSport.curling ? const Color(0xFFF2F8FC) : (sport == AimSport.archery ? const Color(0xFF2F6E3A) : const Color(0xFF15161A)));
     canvas.save();
     canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: R)));
     final k = R / (_ringW * 10 * 1.15); // m → px
-    const cols = [Color(0xFFF4F4F4), Color(0xFF1B1B1F), Color(0xFF2E7FD8), Color(0xFFD7262E), Color(0xFFF2C21C)];
+    final cols = switch (sport) {
+      AimSport.archery => const [Color(0xFFF4F4F4), Color(0xFF1B1B1F), Color(0xFF2E7FD8), Color(0xFFD7262E), Color(0xFFF2C21C)],
+      AimSport.curling => const [Color(0xFF1F5FD1), Color(0xFF1F5FD1), Colors.white, Color(0xFFD7262E), Colors.white],
+      // Halter/jimnastik: denge göstergesi (dışta kırmızı, ortada yeşil)
+      _ => const [Color(0xFFD7262E), Color(0xFFF08A24), Color(0xFFF2C21C), Color(0xFF8BD13A), Color(0xFF13A86B)],
+    };
     for (var i = 0; i < 10; i++) {
       final rr = (10 - i) * _ringW * k;
       canvas.drawCircle(c, rr, Paint()..color = cols[i ~/ 2]);
