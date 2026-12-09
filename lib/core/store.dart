@@ -211,8 +211,12 @@ class Store extends ChangeNotifier {
     final gems = gemBundles[id];
     if (gems != null) {
       // Geri yüklemede tüketilmiş paket yeniden verilmez.
-      if (p.status == PurchaseStatus.purchased) w.addGems(gems);
-      return true;
+      if (p.status != PurchaseStatus.purchased) return true;
+      final v = await _verifyGems(p);
+      // Sunucu bu işlemi daha önce vermişse ya da mağazada geçersizse elmas yok.
+      // Sunucuya ulaşılamazsa (para çekildi) kullanıcı mağdur olmasın: verilir.
+      if (v != false) w.addGems(gems);
+      return v != false;
     }
     if (id.startsWith('emu_char_')) {
       w.unlockCharacter(id.substring('emu_char_'.length));
@@ -224,6 +228,33 @@ class Store extends ChangeNotifier {
       if (pack.name == name) w.unlockPack(pack);
     }
     return true;
+  }
+
+  /// Elmas işlemini sunucuda doğrular. true: ilk kez verildi, false: zaten
+  /// verilmiş ya da geçersiz, null: sunucuya ulaşılamadı.
+  Future<bool?> _verifyGems(PurchaseDetails p) async {
+    try {
+      final b = Backend.instance;
+      if (!b.available) return null;
+      await b.ensureSession();
+      final ios = defaultTargetPlatform == TargetPlatform.iOS;
+      final res = await b.client.functions.invoke(
+        'verify-purchase',
+        body: {
+          'kind': 'gems',
+          'platform': ios ? 'ios' : 'android',
+          if (ios) 'transactionId': p.purchaseID ?? '' else ...{
+            'productId': p.productID,
+            'purchaseToken': p.verificationData.serverVerificationData,
+          },
+        },
+      );
+      final data = res.data;
+      if (res.status != 200 || data is! Map) return null;
+      return data['granted'] == true;
+    } catch (_) {
+      return null;
+    }
   }
 
   static const _receiptKey = 'w_pro_receipt';
