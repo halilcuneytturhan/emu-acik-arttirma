@@ -37,6 +37,7 @@ import '../match/athletics_match.dart';
 import '../match/combat_match.dart';
 import '../match/motor_match.dart';
 import '../match/archery_match.dart';
+import '../match/quiz_match.dart';
 import '../match/swimming_match.dart';
 import '../match/club_match.dart';
 import '../match/club_rosters.dart';
@@ -324,6 +325,7 @@ class _ResultScreenState extends State<ResultScreen> {
     final aim = switch (olympic) { 'curling' => AimSport.curling, 'weights' => AimSport.weights, 'gym' => AimSport.gym, _ => AimSport.archery };
     final cycle = switch (olympic) { 'cycling' => RaceTheme.cycling, 'ski' => RaceTheme.ski, 'skating' => RaceTheme.skating, _ => null };
     final row = olympic == 'rowing';
+    final quiz = !motor && isQuizCategory(category);
     final pitchSport = switch (olympic) {
       'football' => PitchStyle.grass,
       'hockey' => PitchStyle.ice,
@@ -352,6 +354,8 @@ class _ResultScreenState extends State<ResultScreen> {
         ? showAthleticsMatch(c, category: category, me: me, rival: rival, tournament: title, theme: cycle)
         : swimming
         ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title, rowing: row)
+        : quiz
+        ? showQuizMatch(c, category: category, me: me, rival: rival, tournament: title)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // İlk kez açılan oyunda kontrolleri anlat.
     final tut = !arena
@@ -374,6 +378,8 @@ class _ResultScreenState extends State<ResultScreen> {
         ? 'athletics'
         : swimming
         ? 'swimming'
+        : quiz
+        ? 'quiz'
         : 'arena';
     await showGameTutorialOnce(context, tut);
     if (!mounted) return;
@@ -413,6 +419,8 @@ class _ResultScreenState extends State<ResultScreen> {
         showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle);
       } else if (swimming) {
         showSwimmingMatch(context, category: category, me: team(_view), rival: team(r), rowing: row);
+      } else if (quiz) {
+        showQuizMatch(context, category: category, me: team(_view), rival: team(r));
       } else {
         showArenaDuel(context, category: category, me: team(_view), rival: team(r));
       }

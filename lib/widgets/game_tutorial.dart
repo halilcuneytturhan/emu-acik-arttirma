@@ -63,6 +63,11 @@ const gameHelps = <String, GameHelp>{
     'SALDIR, SAVUN ya da karakterine özel hamle: zamanlama barında ibre yeşildeyken bas.',
     'Uçabilenler joystick ile yükselip alçalabilir.',
   ]),
+  'quiz': GameHelp('Bil Bakalım', 'mystery', [
+    'Fotoğrafa (ya da ipucuna) bak, dört seçenekten doğrusuna dokun.',
+    'Ne kadar hızlı bilirsen o kadar çok puan: 10 saniyen var.',
+    '8 soru sonunda en çok doğru bilen kazanır.',
+  ]),
 };
 
 /// Oyunun ilk açılışında bir kez kontrolleri anlatır.
