@@ -2792,6 +2792,17 @@ class _PitchPainter extends CustomPainter {
       ..strokeWidth = max(1.5, scale * 0.18)
       ..color = activePitch == PitchStyle.ice ? const Color(0xAAD7262E) : const Color(0xE6FFFFFF);
     final dot = Paint()..color = Colors.white;
+    if (activePitch == PitchStyle.water) {
+      // Su topu: saha çizgisi yok; 2 m (kırmızı) ve 5 m (sarı) işaretleri, orta çizgi beyaz şamandıra
+      for (final (y, col) in [(2.0, const Color(0xFFD7262E)), (5.0, const Color(0xFFFFD23F)), (kH / 2, Colors.white), (kH - 5.0, const Color(0xFFFFD23F)), (kH - 2.0, const Color(0xFFD7262E))]) {
+        for (final x in [-0.6, kW + 0.6]) {
+          canvas.drawCircle(at(Offset(x, y)), scale * 0.6, Paint()..color = col);
+        }
+      }
+      _goal(canvas, at, scale, true);
+      _goal(canvas, at, scale, false);
+      return;
+    }
     canvas.drawRect(field, line);
     canvas.drawLine(at(const Offset(0, kH / 2)), at(const Offset(kW, kH / 2)), line);
     canvas.drawCircle(at(const Offset(kW / 2, kH / 2)), 6 * scale, line);
@@ -2854,7 +2865,11 @@ class _PitchPainter extends CustomPainter {
     final ctrl = sim.controlled();
     final ordered = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
     for (final p in ordered) {
-      _player(canvas, at, scale, p, p == ctrl);
+      if (activePitch == PitchStyle.water) {
+        _swimmer(canvas, at, scale, p, p == ctrl);
+      } else {
+        _player(canvas, at, scale, p, p == ctrl);
+      }
     }
 
     // Pas çizgisi: topun gittiği arkadaşın
@@ -3030,6 +3045,53 @@ class _PitchPainter extends CustomPainter {
 
   /// Kameraya dönük "chibi" futbolcu: piksel kafa, kısa forma, şort,
   /// koşarken sallanan kol ve bacaklar. [p.pos] oyuncunun yere bastığı nokta.
+  /// Su topu: oyuncu suyun içinde; yalnız göğüsten yukarısı görünür, kollar
+  /// sırayla kulaç atar, çevresinde dalga halkaları.
+  void _swimmer(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
+    final u = scale;
+    final g = at(p.pos);
+    final water = g.dy - u * 0.2;
+    final sink = u * 1.75; // gövdenin suya gömülen kısmı
+    // Dalga halkaları
+    final t = sim.time * 2 + p.pos.dx;
+    for (var i = 0; i < 2; i++) {
+      final k = (t + i * 0.5) % 1.0;
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(g.dx, water), width: u * (1.8 + k * 1.6), height: u * (0.7 + k * 0.6)),
+        Paint()
+          ..color = Color.fromRGBO(255, 255, 255, 0.45 * (1 - k))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+    }
+    if (ctrl || p == sim.owner) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(g.dx, water), width: u * 2.6, height: u * 1.1),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = u * (ctrl ? 0.24 : 0.14)
+          ..color = ctrl ? _goldLight : Colors.white70,
+      );
+    }
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(g.dx - u * 4, g.dy - u * 6, g.dx + u * 4, water));
+    canvas.translate(0, sink);
+    _player(canvas, at, scale, p, false);
+    canvas.restore();
+    // Su yüzeyi: gövdeyi kesen hafif köpük
+    canvas.drawOval(Rect.fromCenter(center: Offset(g.dx, water), width: u * 1.9, height: u * 0.5), Paint()..color = const Color(0x55FFFFFF));
+    // Kulaç atan kollar (sudan yukarı)
+    if (p.moved > 0) {
+      final ph = p.run * 1.6;
+      for (final k in [-1.0, 1.0]) {
+        final a = sin(ph + (k > 0 ? 0 : pi));
+        if (a <= 0) continue;
+        final sh = Offset(g.dx + k * u * 0.6, water - u * 0.25);
+        canvas.drawLine(sh, sh + Offset(k * u * 0.4, -u * 0.9 * a), Paint()..color = p.skin..strokeWidth = u * 0.28..strokeCap = StrokeCap.round);
+      }
+    }
+  }
+
   void _player(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
     final g = at(p.pos); // ayak hizası
     final base = p.team == 0 ? c0 : c1;

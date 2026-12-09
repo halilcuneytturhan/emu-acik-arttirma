@@ -849,8 +849,8 @@ class _CourtPainter extends CustomPainter {
     final ch = w(const Offset(_cw + 1.1, _net));
     canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.2), width: s * 0.9, height: s * 1.3), Paint()..color = const Color(0xFF1F5E3A));
     canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.2), width: s * 0.9, height: s * 1.3).deflate(2), Paint()..color = const Color(0xFF2E7D4F));
-    canvas.drawCircle(ch + Offset(0, -s * 0.55), s * 0.28, Paint()..color = const Color(0xFFE8C39E));
-    canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.12), width: s * 0.6, height: s * 0.5), Paint()..color = const Color(0xFF1A2A4A));
+    // Hakem: oyuncularla aynı boyda (futbol ölçeği), sandalyede
+    upright(canvas, ch, () => paintFootballer(canvas, ch, _u, kit: Kit.plain(const Color(0xFF1A2A4A)), name: 'hakem', hands: (ch + Offset(-_u * 0.5, -_u * 1.3), ch + Offset(_u * 0.5, -_u * 1.3)), shorts: const Color(0xFF1A2A4A)));
     _ball(canvas, w, s, beforeNet: true);
     for (final pl in players.where((q) => q.pos.dy >= _net)) {
       _player(canvas, pl, w(pl.pos), s);

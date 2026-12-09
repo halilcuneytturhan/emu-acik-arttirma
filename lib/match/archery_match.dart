@@ -10,9 +10,10 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
+import 'footballer_figure.dart';
+import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
-import 'player_look.dart';
 import 'venue.dart';
 
 /// Okçuluk: iki takımın en iyi okçusu sırayla 6 ok atar.
@@ -521,7 +522,7 @@ class _RangePainter extends CustomPainter {
     }
     for (final t in [0, 1]) {
       final at = w(_archerAt + Offset(t == 0 ? -4.5 : 4.5, 2));
-      upright(canvas, at, () => _person(canvas, at, s * 1.9, t, crouch: true));
+      upright(canvas, at, () => _person(canvas, at, s, t, crouch: true));
     }
   }
 
@@ -546,8 +547,8 @@ class _RangePainter extends CustomPainter {
     canvas.drawRect(table, Paint()..color = const Color(0xFF2A2A32));
     canvas.drawRect(Rect.fromLTWH(table.left, table.top, table.width, s * 0.3), Paint()..color = const Color(0xFFFFB13A));
     for (var i = 0; i < 3; i++) {
-      final p = Offset(table.left + table.width * (0.2 + i * 0.3), table.top - s * 0.6);
-      canvas.drawCircle(p, s * 0.6, Paint()..color = const Color(0xFFD9A77E));
+      final p = Offset(table.left + table.width * (0.2 + i * 0.3), table.top + s * 0.2);
+      upright(canvas, p, () => _judge(canvas, p, s, i));
     }
     var x0 = 0;
     for (final a in sim.arrows) {
@@ -564,67 +565,74 @@ class _RangePainter extends CustomPainter {
     for (final t in [0, 1]) {
       final on = sim.turn == t && !sim.over;
       final at = on ? mat.center : w(Offset(t == 0 ? 6 : 34, 50));
-      upright(canvas, at, () => _person(canvas, at, s * (on ? 3.2 : 1.8), t, lift: on));
+      upright(canvas, at, () => _person(canvas, at, s * (on ? 1.25 : 1.0), t, lift: on));
     }
   }
 
-  /// Sporcu: halterde bar, jimnastikte salto, curlingde çömelmiş.
-  void _person(Canvas canvas, Offset at, double s, int t, {bool crouch = false, bool lift = false}) {
-    final r = s * 0.62;
+  /// Sporcu: futboldaki oyuncu çizimi, aynı boyda; halterde bar, jimnastikte
+  /// salto, curlingde süpürge.
+  void _person(Canvas canvas, Offset at, double u, int t, {bool crouch = false, bool lift = false}) {
     final kit = t == 0 ? c0 : c1;
-    final face = faceFor(sim.archers[t]?.name ?? 'sporcu$t');
+    final name = sim.archers[t]?.name ?? 'sporcu$t';
     final active = sim.turn == t && !sim.over;
-    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.0, height: r * 0.75), Paint()..color = const Color(0x55000000));
-    if (active) {
-      canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.8, height: r * 1.1), Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 2);
-    }
-    // Jimnastik: uçuşta yükselir ve döner
     final f = active ? sim.flight : null;
-    var body = at - Offset(0, r * (crouch ? 0.0 : 0.3));
-    var spin = 0.0;
+    var g = at;
+    var hop = 0.0, spin = 0.0;
     if (sport == AimSport.gym && lift && f != null) {
-      body -= Offset(0, sin(f * pi) * r * 3.2);
+      hop = sin(f * pi) * u * 3.2;
       spin = f * 2 * pi;
     }
-    canvas.save();
-    canvas.translate(body.dx, body.dy);
-    canvas.rotate(spin);
-    canvas.translate(-body.dx, -body.dy);
-    final legs = Paint()..color = sport == AimSport.weights ? kit : const Color(0xFF2A2C33)..strokeWidth = r * 0.36..strokeCap = StrokeCap.round;
-    final foot = crouch ? r * 0.35 : r * 0.85;
-    canvas.drawLine(body + Offset(-r * 0.35, r * 0.5), body + Offset(-r * 0.55, foot + r * 0.3), legs);
-    canvas.drawLine(body + Offset(r * 0.35, r * 0.5), body + Offset(r * 0.55, foot + r * 0.3), legs);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: body, width: r * 1.6, height: r * 1.4), Radius.circular(r * 0.35)), Paint()..color = kit);
-    final arm = Paint()..color = const Color(0xFFE0B48A)..strokeWidth = r * 0.3..strokeCap = StrokeCap.round;
+    final (ls, rs) = footballerShoulders(g, u, lift: hop);
+    (Offset, Offset) hands;
+    var barY = 0.0;
     if (sport == AimSport.weights && lift) {
-      // Bar: güç toplarken göğüste, kaldırınca başın üstünde
       final up = f != null ? min(1.0, f * 2) : sim.draw * 0.4;
-      final barY = body.dy - r * (0.2 + up * 2.2);
+      barY = ls.dy + u * 0.4 - up * u * 2.0;
+      hands = (Offset(ls.dx - u * 0.35, barY), Offset(rs.dx + u * 0.35, barY));
+    } else if (sport == AimSport.gym) {
+      hands = (ls + Offset(-u * 0.4, -u * 1.0), rs + Offset(u * 0.4, -u * 1.0));
+    } else if (sport == AimSport.curling) {
+      hands = (ls + Offset(u * 0.2, u * 0.7), rs + Offset(u * 0.5, -u * 0.6));
+    } else {
+      hands = (ls + Offset(u * 0.3, u * 0.6), rs + Offset(-u * 0.3, u * 0.6));
+    }
+    canvas.save();
+    if (spin != 0) {
+      final c = g - Offset(0, u * 1.8 + hop);
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(spin);
+      canvas.translate(-c.dx, -c.dy);
+    }
+    paintFootballer(
+      canvas,
+      g,
+      u,
+      kit: Kit.plain(kit),
+      name: name,
+      ctrl: active,
+      lift: hop,
+      hands: hands,
+      shorts: sport == AimSport.weights ? kit : const Color(0xFF15141A),
+    );
+    canvas.restore();
+    if (sport == AimSport.weights && lift) {
+      canvas.drawLine(Offset(g.dx - u * 2.6, barY), Offset(g.dx + u * 2.6, barY), Paint()..color = const Color(0xFFB8BEC8)..strokeWidth = max(2.0, u * 0.2));
       for (final k in [-1.0, 1.0]) {
-        canvas.drawLine(body + Offset(k * r * 0.7, -r * 0.5), Offset(body.dx + k * r * 1.1, barY), arm);
-      }
-      canvas.drawLine(Offset(body.dx - r * 3, barY), Offset(body.dx + r * 3, barY), Paint()..color = const Color(0xFFB8BEC8)..strokeWidth = r * 0.22);
-      for (final k in [-1.0, 1.0]) {
-        for (final (dx, col) in [(2.6, const Color(0xFFD7262E)), (2.2, const Color(0xFF1F5FD1))]) {
-          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(body.dx + k * r * dx, barY), width: r * 0.35, height: r * 1.6), const Radius.circular(2)), Paint()..color = col);
+        for (final (dx, col) in [(2.3, const Color(0xFFD7262E)), (1.95, const Color(0xFF1F5FD1))]) {
+          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(g.dx + k * u * dx, barY), width: u * 0.32, height: u * 1.4), const Radius.circular(2)), Paint()..color = col);
         }
       }
-    } else if (sport == AimSport.gym) {
-      for (final k in [-1.0, 1.0]) {
-        canvas.drawLine(body + Offset(k * r * 0.7, -r * 0.5), body + Offset(k * r * 1.4, -r * 1.6), arm);
-      }
-    } else {
-      // Curling: bir elde süpürge
-      canvas.drawLine(body + Offset(r * 0.7, -r * 0.3), body + Offset(r * 1.2, -r * 1.8), Paint()..color = const Color(0xFF6B4A2B)..strokeWidth = r * 0.16);
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: body + Offset(r * 1.25, -r * 1.95), width: r * 0.9, height: r * 0.35), const Radius.circular(3)), Paint()..color = const Color(0xFFFFD23F));
     }
-    final head = r * 1.4;
-    canvas.save();
-    canvas.translate(body.dx - head / 2, body.dy - r * 0.7 - head);
-    canvas.scale(head / 13);
-    canvas.drawPicture(face.picture);
-    canvas.restore();
-    canvas.restore();
+    if (sport == AimSport.curling) {
+      final h = hands.$2;
+      canvas.drawLine(h, h + Offset(u * 0.5, u * 1.9), Paint()..color = const Color(0xFF6B4A2B)..strokeWidth = max(1.5, u * 0.14));
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: h + Offset(u * 0.55, u * 2.0), width: u * 0.9, height: u * 0.3), const Radius.circular(3)), Paint()..color = const Color(0xFFFFD23F));
+    }
+  }
+
+  /// Hakem: futbol oyuncularıyla aynı boyda, takım elbiseli.
+  void _judge(Canvas canvas, Offset at, double u, int i) {
+    paintFootballer(canvas, at, u, kit: Kit.plain(const Color(0xFF1A1C24)), name: 'hakem$i', hands: (at + Offset(-u * 0.6, -u * 1.6), at + Offset(u * 0.6, -u * 1.6)), shorts: const Color(0xFF1A1C24), socks: const Color(0xFF1A1C24));
   }
 
   void _rings(Canvas canvas, Offset c, double r) {
@@ -636,36 +644,22 @@ class _RangePainter extends CustomPainter {
   }
 
   void _archer(Canvas canvas, Offset at, double s, int t) {
-    final r = s * 0.62;
-    final kit = t == 0 ? c0 : c1;
-    final face = faceFor(sim.archers[t]?.name ?? 'okcu$t');
+    // Futboldaki oyuncu çizimi, aynı boyda; yayı yukarı (hedefe) tutar.
+    final u = s;
     final active = sim.turn == t && !sim.over;
-    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.0, height: r * 0.75), Paint()..color = const Color(0x55000000));
-    if (active) {
-      canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.8, height: r * 1.1), Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 2);
-    }
-    final body = at - Offset(0, r * 0.3);
-    final legs = Paint()..color = const Color(0xFF2A2C33)..strokeWidth = r * 0.36..strokeCap = StrokeCap.round;
-    canvas.drawLine(body + Offset(-r * 0.35, r * 0.5), at + Offset(-r * 0.45, r * 0.85), legs);
-    canvas.drawLine(body + Offset(r * 0.35, r * 0.5), at + Offset(r * 0.45, r * 0.85), legs);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: body, width: r * 1.6, height: r * 1.4), Radius.circular(r * 0.35)), Paint()..color = kit);
-    // Yay: yukarı (hedefe) doğru; gerginlikte kiriş geriye çekilir
     final pull = active ? sim.draw : 0.0;
-    final bowC = body + Offset(0, -r * 1.3);
+    final (ls, rs) = footballerShoulders(at, u);
+    final bowHand = Offset(at.dx, ls.dy - u * 1.2);
+    final drawHand = Offset(at.dx + u * 0.15, ls.dy - u * (0.9 - pull * 0.7));
+    paintFootballer(canvas, at, u, kit: Kit.plain(t == 0 ? c0 : c1), name: sim.archers[t]?.name ?? 'okcu$t', ctrl: active, hands: (drawHand, bowHand), shorts: const Color(0xFF2A2C33));
     final bow = Path()
-      ..moveTo(bowC.dx - r * 1.1, bowC.dy + r * 0.2)
-      ..quadraticBezierTo(bowC.dx, bowC.dy - r * 0.9, bowC.dx + r * 1.1, bowC.dy + r * 0.2);
-    canvas.drawPath(bow, Paint()..color = const Color(0xFF6B4A2B)..style = PaintingStyle.stroke..strokeWidth = r * 0.22);
-    final nock = bowC + Offset(0, r * (0.2 + pull * 0.9));
-    canvas.drawLine(bowC + Offset(-r * 1.1, r * 0.2), nock, Paint()..color = Colors.white70..strokeWidth = 1);
-    canvas.drawLine(bowC + Offset(r * 1.1, r * 0.2), nock, Paint()..color = Colors.white70..strokeWidth = 1);
-    if (active && sim.flight == null) canvas.drawLine(nock, bowC - Offset(0, r * 1.2), Paint()..color = const Color(0xFFF4F0E0)..strokeWidth = 1.6);
-    final head = r * 1.4;
-    canvas.save();
-    canvas.translate(body.dx - head / 2, body.dy - r * 0.7 - head);
-    canvas.scale(head / 13);
-    canvas.drawPicture(face.picture);
-    canvas.restore();
+      ..moveTo(bowHand.dx - u * 1.0, bowHand.dy + u * 0.2)
+      ..quadraticBezierTo(bowHand.dx, bowHand.dy - u * 0.7, bowHand.dx + u * 1.0, bowHand.dy + u * 0.2);
+    canvas.drawPath(bow, Paint()..color = const Color(0xFF6B4A2B)..style = PaintingStyle.stroke..strokeWidth = max(2.0, u * 0.18));
+    for (final k in [-1.0, 1.0]) {
+      canvas.drawLine(bowHand + Offset(k * u * 1.0, u * 0.2), drawHand, Paint()..color = Colors.white70..strokeWidth = 1);
+    }
+    if (active && sim.flight == null) canvas.drawLine(drawHand, bowHand - Offset(0, u * 0.9), Paint()..color = const Color(0xFFF4F0E0)..strokeWidth = 1.6);
   }
 
   @override
