@@ -9,23 +9,54 @@ import '../game/session.dart';
 import 'pearl.dart';
 import 'sprites.dart';
 
-/// Onaylı Emu Açık Artırma logosu (PDF'ten çıkarılan orijinal görsel;
-/// yeniden çizilmez, oranı korunur: kare).
+/// Emu Açık Artırma logosu: oyunun piksel ikon paketiyle çizilmiş rozet.
+/// Koyu plaka, altın piksel çerçeve, üstte taç ikonu, altta EMU yazısı.
 class EmuLogo extends StatelessWidget {
   const EmuLogo({super.key, this.size = 44});
   final double size;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(size * 0.22),
-    child: Image.asset(
-      'assets/branding/logo_512.png',
+  Widget build(BuildContext context) => Semantics(
+    label: 'Emu Açık Artırma',
+    image: true,
+    child: Container(
       width: size,
       height: size,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
-      semanticLabel: 'Emu Açık Artırma',
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.2),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF2A2214), Color(0xFF0C0A07)],
+        ),
+        border: Border.all(color: const Color(0xFFD8B65C), width: (size * 0.045).clamp(1.0, 4.0)),
+        boxShadow: [BoxShadow(color: const Color(0x66D8B65C), blurRadius: size * 0.18)],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Sprite('crown', size: size * 0.42, shadow: false),
+          SizedBox(height: size * 0.02),
+          PixelText('EMU', height: size * 0.26),
+        ],
+      ),
     ),
+  );
+}
+
+/// Yatay logo: rozet + piksel "EMU AÇIK ARTIRMA" yazısı (başlıklar için).
+class EmuWordmark extends StatelessWidget {
+  const EmuWordmark({super.key, this.height = 22});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      EmuLogo(size: height * 1.35),
+      SizedBox(width: height * 0.35),
+      PixelText('EMU AÇIK ARTIRMA', height: height * 0.8),
+    ],
   );
 }
 

@@ -894,10 +894,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'EMU AÇIK ARTIRMA',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 3.2, color: Board.ink),
-            ),
+            const EmuWordmark(height: 20),
             const SizedBox(height: 3),
             if (s.mystery)
               const Text(

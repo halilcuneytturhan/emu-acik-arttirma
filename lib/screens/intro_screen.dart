@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/theme.dart';
+import '../widgets/common.dart';
+import '../widgets/sprites.dart';
 
 /// Açılış ekranı: EmuEzan'daki açılış yaklaşımının bu uygulamaya uyarlaması.
 /// Önce EMU harfleri, ardından altın kemer çizgisi soldan sağa tamamlanır,
@@ -121,31 +123,25 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                     image: true,
                     child: SizedBox(
                       width: w,
-                      child: AspectRatio(
-                        aspectRatio: 406 / 395,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Opacity(
-                              opacity: emu,
-                              child: Transform.scale(
-                                scale: 0.94 + 0.06 * emu,
-                                child: Image.asset('assets/branding/logo_layer_emu.png', fit: BoxFit.contain),
-                              ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Opacity(
+                            opacity: emu,
+                            child: Transform.scale(
+                              scale: 0.9 + 0.1 * emu + 0.04 * arc * (1 - arc) * 4,
+                              child: EmuLogo(size: w * 0.5),
                             ),
-                            ClipRect(
-                              clipper: _Wipe(arc),
-                              child: Image.asset('assets/branding/logo_layer_arc.png', fit: BoxFit.contain),
+                          ),
+                          SizedBox(height: w * 0.08),
+                          Opacity(
+                            opacity: word,
+                            child: Transform.translate(
+                              offset: Offset(0, 10 * (1 - word)),
+                              child: FittedBox(child: PixelText('EMU AÇIK ARTIRMA', height: w * 0.12)),
                             ),
-                            Opacity(
-                              opacity: word,
-                              child: Transform.translate(
-                                offset: Offset(0, 10 * (1 - word)),
-                                child: Image.asset('assets/branding/logo_layer_word.png', fit: BoxFit.contain),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -159,15 +155,6 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
       ),
     );
   }
-}
-
-class _Wipe extends CustomClipper<Rect> {
-  _Wipe(this.t);
-  final double t;
-  @override
-  Rect getClip(Size s) => Rect.fromLTWH(0, 0, s.width * t, s.height);
-  @override
-  bool shouldReclip(_Wipe o) => o.t != t;
 }
 
 class _Bar extends StatelessWidget {

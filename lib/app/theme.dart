@@ -282,7 +282,73 @@ class AppPalette {
     ],
   );
 
-  static const all = [blackGold, classic, brightBlue, night, emerald, ocean, sunset];
+  /// Platin: koyu grafit zemin, gümüş ve buz mavisi vurgular.
+  static const platinum = AppPalette(
+    id: 'platin',
+    name: 'Platin',
+    bordo: Color(0xFF3E4652),
+    bordoLight: Color(0xFF5A6575),
+    bordoDark: Color(0xFF12151A),
+    bordoSheen: Color(0xFFDCE6F2),
+    bordoShadow: Color(0xFFB9C6D6),
+    bandLight: Color(0xFF8C9BAE),
+    band: Color(0xFF6C7A8C),
+    bandDark: Color(0xFF465262),
+    bandSheen: Color(0xFFEFF5FC),
+    page: Color(0xFF0A0C10),
+    panel: Color(0xFF171B21),
+    line: Color(0xFF262C35),
+    button: Color(0xFF2C333D),
+    grey: Color(0xFFA9B4C2),
+    homeTop: Color(0xFF242B35),
+    homeBottom: Color(0xFF0A0C10),
+    card: Color(0x40000000),
+    tileA: [Color(0xFFE4ECF5), Color(0xFF9FB0C4), Color(0xFF55657A)],
+    tileB: [Color(0xFF323A45), Color(0xFF21272F), Color(0xFF101318)],
+    play: [
+      Color(0xFF9BE7FF),
+      Color(0xFF4FC3E8),
+      Color(0xFF1E6A88),
+      Color(0xFF12151A),
+      Color(0xFF12151A),
+      Color(0xFF16485C),
+    ],
+  );
+
+  /// Yakut: koyu zemin, kor kırmızısı ve turuncu vurgular.
+  static const ruby = AppPalette(
+    id: 'yakut',
+    name: 'Yakut',
+    bordo: Color(0xFF7A1420),
+    bordoLight: Color(0xFFA0202F),
+    bordoDark: Color(0xFF1A0608),
+    bordoSheen: Color(0xFFFFB3A0),
+    bordoShadow: Color(0xFFF29A88),
+    bandLight: Color(0xFFE0442E),
+    band: Color(0xFFC0301F),
+    bandDark: Color(0xFF7E1C12),
+    bandSheen: Color(0xFFFFD2C2),
+    page: Color(0xFF0D0808),
+    panel: Color(0xFF1E1212),
+    line: Color(0xFF33201E),
+    button: Color(0xFF3D2420),
+    grey: Color(0xFFC4A49C),
+    homeTop: Color(0xFF3A1010),
+    homeBottom: Color(0xFF0D0808),
+    card: Color(0x40000000),
+    tileA: [Color(0xFFFF7A4A), Color(0xFFD9381F), Color(0xFF7A140C)],
+    tileB: [Color(0xFF3E2A28), Color(0xFF2A1C1A), Color(0xFF140C0B)],
+    play: [
+      Color(0xFFFFB45A),
+      Color(0xFFF2782A),
+      Color(0xFF8A3A0A),
+      Color(0xFF1A0608),
+      Color(0xFF1A0608),
+      Color(0xFF5A240A),
+    ],
+  );
+
+  static const all = [blackGold, platinum, ruby, classic, brightBlue, night, emerald, ocean, sunset];
 
   /// Palet seçmemiş oyuncu Siyah Altın ile başlar.
   static AppPalette byId(String? id) => all.where((p) => p.id == id).firstOrNull ?? blackGold;
