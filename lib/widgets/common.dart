@@ -9,37 +9,22 @@ import '../game/session.dart';
 import 'pearl.dart';
 import 'sprites.dart';
 
-/// Emu Açık Artırma logosu: oyunun piksel ikon paketiyle çizilmiş rozet.
-/// Koyu plaka, altın piksel çerçeve, üstte taç ikonu, altta EMU yazısı.
+/// Onaylı Emu Açık Artırma logosu (orijinal görselin piksel ikon
+/// paketiyle çizilmiş hali; tasarım birebir aynı, oranı korunur: kare).
 class EmuLogo extends StatelessWidget {
   const EmuLogo({super.key, this.size = 44});
   final double size;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Emu Açık Artırma',
-    image: true,
-    child: Container(
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size * 0.22),
+    child: Image.asset(
+      'assets/branding/logo_512.png',
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.2),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF2A2214), Color(0xFF0C0A07)],
-        ),
-        border: Border.all(color: const Color(0xFFD8B65C), width: (size * 0.045).clamp(1.0, 4.0)),
-        boxShadow: [BoxShadow(color: const Color(0x66D8B65C), blurRadius: size * 0.18)],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Sprite('crown', size: size * 0.42, shadow: false),
-          SizedBox(height: size * 0.02),
-          PixelText('EMU', height: size * 0.26),
-        ],
-      ),
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: 'Emu Açık Artırma',
     ),
   );
 }
