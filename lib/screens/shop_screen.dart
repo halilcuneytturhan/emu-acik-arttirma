@@ -43,45 +43,16 @@ class ShopScreen extends StatefulWidget {
 
 class _ShopScreenState extends State<ShopScreen> {
   final _store = Store.instance;
-  final _pc = PageController(viewportFraction: 0.66, initialPage: 1);
-  int _page = 1;
+  int _tab = 0;
 
-  /// Kaydırmalı kartlar: ad, simge, parıltı rengi.
-  static const _sections = <(String, String, Color)>[
-    ('EMU PRO', 'crown', Color(0xFFFFB534)),
-    ('Elmas', 'gem', Color(0xFF5B7CFF)),
-    ('Karakterler', 'smile', Color(0xFFE040FB)),
-    ('Setler', 'gallery', Color(0xFF2EDB8F)),
-    ('Jeton', 'bolt', Color(0xFFFF7A2E)),
-    ('Gol Efektleri', 'star', Color(0xFF22D3EE)),
-    ('Toplar', 'ball', Color(0xFFFFD54F)),
-    ('Profil', 'medal', Color(0xFFFF6FD8)),
-    ('Formalar', 'flag', Color(0xFFFF5252)),
+  /// Sekmeler: ad, simge, içerdiği bölümler (aşağıdaki part() numaraları), renk.
+  static const _tabs = <(String, String, List<int>, Color)>[
+    ('Öne Çıkan', 'star', [0], Color(0xFFFFB534)),
+    ('Elmas', 'gem', [1, 4], Color(0xFF5B7CFF)),
+    ('Karakterler', 'smile', [2, 3], Color(0xFFE040FB)),
+    ('Görünüm', 'medal', [5, 6, 8, 7], Color(0xFF22D3EE)),
   ];
 
-  String _bigFor(int i, Wallet w) => switch (i) {
-    0 => w.pro ? 'Aktif' : 'PRO',
-    1 => '${w.gems}',
-    2 => '${characters.where((c) => w.owns(c.id)).length}/${characters.length}',
-    3 => '${packs.where(w.ownsPack).length}/${packs.length}',
-    4 => w.pro ? '∞' : '${w.tokens}',
-    5 => '${GoalFxStore.owned.length}/${goalEffects.length}',
-    6 => '${BallSkinStore.owned.length}/${ballSkins.length}',
-    8 => '${KitSetStore.owned.length}/${kitSets.length}',
-    _ => '${ProfileStyle.ownedFrames.length + ProfileStyle.ownedTitles.length - 2}/${profileFrames.length + profileTitles.length - 2}',
-  };
-
-  String _subFor(int i, Wallet w) => switch (i) {
-    0 => 'Sınırsız jeton · Günde 2 çark',
-    1 => 'Jeton, karakter ve setler için',
-    2 => 'Oyunda seni temsil eder',
-    3 => 'Bir setteki tüm karakterler',
-    4 => 'Her maç 1 jeton',
-    5 => 'Golünde ekranda patlar',
-    6 => 'Maçta senin topun',
-    8 => 'Maçta takımın bununla çıkar',
-    _ => 'Çerçeve ve unvan',
-  };
 
   @override
   void initState() {
@@ -92,7 +63,6 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void dispose() {
     _store.removeListener(_onStore);
-    _pc.dispose();
     super.dispose();
   }
 
@@ -173,121 +143,7 @@ class _ShopScreenState extends State<ShopScreen> {
       final w = Wallet.instance;
       final sellable = characters.where((c) => Wallet.characterPrice(c) > 0).toList();
       final bundles = Store.gemBundles.entries.toList();
-      return Scaffold(
-        backgroundColor: const Color(0xFF0B0A0F),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFF0B0A0F),
-          surfaceTintColor: Colors.transparent,
-          title: const Text('MAĞAZA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 4, fontSize: 18)),
-          centerTitle: true,
-          actions: [
-            Container(
-              margin: const EdgeInsets.only(right: 14),
-              padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1B2A44),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0x557FD8FF)),
-              ),
-              child: Row(
-                children: [
-                  const SpinningGem(size: 18),
-                  const SizedBox(width: 5),
-                  Text('${w.gems}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-                ],
-              ),
-            ),
-          ],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
-          children: [
-            if (w.offerVisible) ...[
-              _StarterOffer(
-                price: _store.displayPrice(Store.starterOfferId),
-                left: w.offerLeft,
-                onTap: _store.busy ? null : () => _buy(Store.starterOfferId),
-              ),
-              const SizedBox(height: 14),
-            ],
-            _LimitedCard(
-              character: limitedThisWeek(),
-              left: limitedTimeLeft(),
-              owned: w.owns(limitedThisWeek().id),
-              moneyPrice: _store.price(Store.limitedId(limitedThisWeek())),
-              onGems: () {
-                if (w.buyLimited()) {
-                  w.selected = limitedThisWeek().id;
-                  _snack(context, '${limitedThisWeek().name} artık senin!');
-                } else {
-                  _snack(context, 'Yeterli elmasın yok (${w.gems}/$limitedGemPrice).');
-                }
-              },
-              onMoney: _store.busy ? null : () => _buy(Store.limitedId(limitedThisWeek())),
-            ),
-            const SizedBox(height: 14),
-            _SeasonEntry(onTap: () async {
-              await showSeason(context);
-              if (mounted) setState(() {});
-            }),
-            const SizedBox(height: 14),
-            _CupEntry(onTap: () => _startCup(w)),
-            const SizedBox(height: 8),
-            _DotRing(value: w.gems, label: 'elmasın var', color: _sections[_page].$3),
-            const SizedBox(height: 18),
-            SizedBox(
-              height: 230,
-              child: PageView.builder(
-                controller: _pc,
-                itemCount: _sections.length,
-                onPageChanged: (i) => setState(() => _page = i),
-                itemBuilder: (_, i) => AnimatedBuilder(
-                  animation: _pc,
-                  builder: (_, child) {
-                    final pg = _pc.position.haveDimensions ? (_pc.page ?? _page.toDouble()) : _page.toDouble();
-                    final d = (pg - i).abs().clamp(0.0, 1.0);
-                    return Transform.scale(scale: 1 - d * 0.16, child: Opacity(opacity: 1 - d * 0.45, child: child));
-                  },
-                  child: _GlowCard(
-                    icon: _sections[i].$2,
-                    title: _sections[i].$1,
-                    big: _bigFor(i, w),
-                    sub: _subFor(i, w),
-                    color: _sections[i].$3,
-                    onTap: () => _pc.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < _sections.length; i++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    width: i == _page ? 18 : 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: i == _page ? Colors.white : const Color(0x44FFFFFF),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              transitionBuilder: (child, an) => FadeTransition(
-                opacity: an,
-                child: SlideTransition(position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(an), child: child),
-              ),
-              child: KeyedSubtree(
-                key: ValueKey(_page),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: switch (_page) {
+      List<Widget> part(int p) => switch (p) {
                     0 => [
             // Pro: en üstte, premium afiş
             _ProBanner(active: w.pro, onTap: () => showPro(context)),
@@ -534,7 +390,104 @@ class _ShopScreenState extends State<ShopScreen> {
                 },
               ),
                     ],
-                  },
+      };
+      return Scaffold(
+        backgroundColor: const Color(0xFF0B0A0F),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF0B0A0F),
+          surfaceTintColor: Colors.transparent,
+          title: const Text('MAĞAZA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 4, fontSize: 18)),
+          centerTitle: true,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(54),
+            child: SizedBox(
+              height: 54,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _tabs.length; i++)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: _TabChip(
+                            icon: _tabs[i].$2,
+                            label: _tabs[i].$1,
+                            color: _tabs[i].$4,
+                            active: i == _tab,
+                            onTap: () => setState(() => _tab = i),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            Container(
+              margin: const EdgeInsets.only(right: 14),
+              padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1B2A44),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0x557FD8FF)),
+              ),
+              child: Row(
+                children: [
+                  const SpinningGem(size: 18),
+                  const SizedBox(width: 5),
+                  Text('${w.gems}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: KeyedSubtree(
+                key: ValueKey(_tab),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_tab == 0) ...[
+            if (w.offerVisible) ...[
+              _StarterOffer(
+                price: _store.displayPrice(Store.starterOfferId),
+                left: w.offerLeft,
+                onTap: _store.busy ? null : () => _buy(Store.starterOfferId),
+              ),
+              const SizedBox(height: 14),
+            ],
+            _LimitedCard(
+              character: limitedThisWeek(),
+              left: limitedTimeLeft(),
+              owned: w.owns(limitedThisWeek().id),
+              moneyPrice: _store.price(Store.limitedId(limitedThisWeek())),
+              onGems: () {
+                if (w.buyLimited()) {
+                  w.selected = limitedThisWeek().id;
+                  _snack(context, '${limitedThisWeek().name} artık senin!');
+                } else {
+                  _snack(context, 'Yeterli elmasın yok (${w.gems}/$limitedGemPrice).');
+                }
+              },
+              onMoney: _store.busy ? null : () => _buy(Store.limitedId(limitedThisWeek())),
+            ),
+            const SizedBox(height: 14),
+            _SeasonEntry(onTap: () async {
+              await showSeason(context);
+              if (mounted) setState(() {});
+            }),
+            const SizedBox(height: 14),
+            _CupEntry(onTap: () => _startCup(w)),
+                      const SizedBox(height: 14),
+                    ],
+                    for (final p in _tabs[_tab].$3) ...[...part(p), const SizedBox(height: 18)],
+                  ],
                 ),
               ),
             ),
@@ -553,6 +506,44 @@ class _ShopScreenState extends State<ShopScreen> {
         ),
       );
     },
+  );
+}
+
+class _TabChip extends StatelessWidget {
+  const _TabChip({required this.icon, required this.label, required this.color, required this.active, required this.onTap});
+  final String icon, label;
+  final Color color;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: active ? color.withValues(alpha: 0.22) : const Color(0xFF17161D),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: active ? color : const Color(0x22FFFFFF), width: 1.4),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Sprite(icon, size: 16, shadow: false),
+          const SizedBox(width: 4),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+            label,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xAAFFFFFF)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }
 
@@ -1076,54 +1067,6 @@ class _DotRingPainter extends CustomPainter {
   bool shouldRepaint(_DotRingPainter o) => o.t != t || o.color != color;
 }
 
-/// Parlayan degrade kart (kaydırmalı menüde).
-class _GlowCard extends StatelessWidget {
-  const _GlowCard({required this.icon, required this.title, required this.big, required this.sub, required this.color, this.onTap});
-  final String icon; // piksel simge adı
-  final String title, big, sub;
-  final Color color;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [const Color(0xFF15131C), Color.lerp(const Color(0xFF15131C), color, 0.55)!, color],
-          stops: const [0.25, 0.7, 1],
-        ),
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 10))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Sprite(icon, size: 20, cells: 16, shadow: false),
-              const SizedBox(width: 6),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white)),
-            ],
-          ),
-          const Spacer(),
-          FittedBox(
-            child: Text(big, style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
-          ),
-          const SizedBox(height: 4),
-          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xDDFFFFFF), fontWeight: FontWeight.w700)),
-        ],
-      ),
-    ),
-  );
-}
-
-
 String _fmtLeft(Duration d) {
   if (d.isNegative) return '0 sa';
   final days = d.inDays, h = d.inHours % 24, m = d.inMinutes % 60;
@@ -1185,7 +1128,14 @@ class _StarterOffer extends StatelessWidget {
                     children: [
                       Sprite('hourglass', size: 13, cells: 16, shadow: false),
                       const SizedBox(width: 3),
-                      Text('Bir kez · ${_fmtLeft(left)} kaldı', style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w700)),
+                      Flexible(
+                        child: Text(
+                          'Bir kez · ${_fmtLeft(left)} kaldı',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ],
                   ),
                 ],
