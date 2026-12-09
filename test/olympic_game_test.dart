@@ -16,6 +16,8 @@ void main() {
     expect(olympicGame([_c('Atletizm 100 metre', 9)]), 'athletics');
     expect(olympicGame([_c('Curling', 9), _c('Halter', 8)]), isNull);
     expect(olympicGame([_c('Voleybol', 9)]), 'volley');
+    expect(olympicGame([_c('Kayak (alp disiplini)', 9)]), 'ski');
+    expect(olympicGame([_c('Buz pateni', 9)]), 'skating');
     expect(olympicGame([_c('Curling', 9), _c('Eskrim', 8)]), 'combat');
   });
 }

@@ -304,10 +304,10 @@ class _ResultScreenState extends State<ResultScreen> {
     final volley = olympic == 'volley';
     final motor = isMotorCategory(category);
     final combat = isCombatCategory(category) || olympic == 'combat';
-    final athletics = isAthleticsCategory(category) || olympic == 'athletics' || olympic == 'cycling';
+    final athletics = isAthleticsCategory(category) || olympic == 'athletics' || olympic == 'cycling' || olympic == 'ski' || olympic == 'skating';
     final swimming = isSwimmingCategory(category) || olympic == 'swimming' || olympic == 'rowing';
     final archery = olympic == 'archery';
-    final cycle = olympic == 'cycling' ? RaceTheme.cycling : null;
+    final cycle = switch (olympic) { 'cycling' => RaceTheme.cycling, 'ski' => RaceTheme.ski, 'skating' => RaceTheme.skating, _ => null };
     final row = olympic == 'rowing';
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => clubs
         ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
@@ -720,6 +720,8 @@ String? olympicGame(List<Item> cards) {
     if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo') || n.contains('eskrim') || n.contains('judo')) return 'combat';
     if (n.contains('okçu')) return 'archery';
     if (n.contains('bisiklet')) return 'cycling';
+    if (n.contains('kayak')) return 'ski';
+    if (n.contains('pateni') || n.contains('patinaj')) return 'skating';
     if (n.contains('kürek') || n.contains('kano')) return 'rowing';
   }
   return null;
