@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'dart:math';
 import 'package:flutter/material.dart';
 
@@ -300,21 +301,31 @@ class _ShopScreenState extends State<ShopScreen> {
               ),
                     ],
                     5 => [
-                      for (final fx in goalEffects)
-                        _FxRow(
-                          fx: fx,
-                          owned: GoalFxStore.owns(fx.id),
-                          selected: GoalFxStore.selected.id == fx.id,
-                          onTap: () {
-                            if (GoalFxStore.owns(fx.id)) {
-                              GoalFxStore.select(fx.id);
-                            } else if (GoalFxStore.buy(fx)) {
-                              _snack(context, '${fx.name} efekti artık senin!');
-                            } else {
-                              _snack(context, 'Yeterli elmasın yok (${w.gems}/${fx.price}).');
-                            }
-                          },
-                        ),
+                      GridView.count(
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.78,
+                        children: [
+                          for (final fx in goalEffects)
+                            _FxRow(
+                              fx: fx,
+                              owned: GoalFxStore.owns(fx.id),
+                              selected: GoalFxStore.selected.id == fx.id,
+                              onTap: () {
+                                if (GoalFxStore.owns(fx.id)) {
+                                  GoalFxStore.select(fx.id);
+                                } else if (GoalFxStore.buy(fx)) {
+                                  _snack(context, '${fx.name} efekti artık senin!');
+                                } else {
+                                  _snack(context, 'Yeterli elmasın yok (${w.gems}/${fx.price}).');
+                                }
+                              },
+                            ),
+                        ],
+                      ),
                     ],
                     _ => [
             const _Title('JETON', sub: 'Her maç 1 jeton'),
@@ -1176,44 +1187,98 @@ class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final fx = widget.fx;
+    final accent = fx.colors.first;
     return GestureDetector(
       onTap: widget.onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        height: 74,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
         decoration: BoxDecoration(
-          color: _card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: widget.selected ? EmuColors.gold : _cardEdge, width: widget.selected ? 2 : 1),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: widget.selected ? accent : const Color(0x22FFFFFF), width: widget.selected ? 2 : 1),
+          boxShadow: [
+            BoxShadow(color: accent.withValues(alpha: widget.selected ? 0.45 : 0.12), blurRadius: widget.selected ? 26 : 14, offset: const Offset(0, 8)),
+          ],
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 92,
-              margin: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF14361F), Color(0xFF2E7D45)]),
-                borderRadius: BorderRadius.circular(12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(23),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Arka plan: koyu stadyum gecesi, alttan efekt rengi
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [const Color(0xFF0E0D14), Color.lerp(const Color(0xFF0E0D14), accent, 0.28)!],
+                  ),
+                ),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: AnimatedBuilder(
+              AnimatedBuilder(
                 animation: _c,
                 builder: (_, _) => CustomPaint(size: Size.infinite, painter: GoalFxPainter(fx, _c.value)),
               ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(fx.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: widget.selected
-                  ? const _Pill('Seçili', owned: true)
-                  : widget.owned
-                  ? const _Pill('Seç')
-                  : _GemPrice(fx.price),
-            ),
-          ],
+              // Alt cam şerit: ad ve fiyat
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: ClipRect(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+                      color: const Color(0x66000000),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(fx.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white)),
+                                Text(
+                                  widget.selected ? 'Kullanılıyor' : (widget.owned ? 'Senin' : 'Gol efekti'),
+                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: widget.selected ? accent : Colors.white60),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (widget.selected)
+                            Icon(Icons.check_circle_rounded, color: accent, size: 22)
+                          else if (widget.owned)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(20)),
+                              child: const Text('Seç', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
+                            )
+                          else
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Sprite('gem', size: 13, cells: 16, shadow: false),
+                                  const SizedBox(width: 4),
+                                  Text('${fx.price}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.black)),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (!widget.owned)
+                const Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Icon(Icons.lock_rounded, size: 16, color: Colors.white70),
+                ),
+            ],
+          ),
         ),
       ),
     );
