@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,7 +72,6 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   late List<_Q> _qs = _guest ? const [] : _build();
   int _i = 0;
   int _myPts = 0, _rivalPts = 0, _myOk = 0, _rivalOk = 0;
-  int _myGain = 0; // son turda kazanılan puan ("+130" rozeti)
   double _left = _seconds;
   Item? _myPick, _rivalPick;
   double? _rivalAt; // rakibin cevap vereceği kalan süre
@@ -196,7 +194,6 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     final rev = st['rev'] == true;
     final hs = (st['hs'] as List).cast<num>(), gs = (st['gs'] as List).cast<num>();
     final wasRev = _reveal;
-    final oldPts = _myPts;
     setState(() {
       _begun = true;
       _left = (st['left'] as num).toDouble();
@@ -205,7 +202,6 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
       _myPts = gs[1].toInt();
       _rivalOk = hs[0].toInt();
       _rivalPts = hs[1].toInt();
-      if (rev && !wasRev) _myGain = _myPts - oldPts;
       _rivalPick = rev ? _byId(st['hp'] as String?) : null;
       if (rev) _myPick = _byId(st['gp'] as String?) ?? _myPick;
       if (st['done'] == true && !_done) {
@@ -302,10 +298,9 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     final rivalAnswered = _online ? _rivalPick != null : _left <= (_rivalAt ?? 0);
     final rivalOk = rivalAnswered && _rivalPick == q.answer;
     if (!rivalAnswered) _rivalPick = null;
-    _myGain = myOk ? 100 + ((_myAt ?? _left) * 10).round() : 0;
     if (myOk) {
       _myOk++;
-      _myPts += _myGain;
+      _myPts += 100 + ((_myAt ?? _left) * 10).round();
     }
     if (rivalOk) {
       _rivalOk++;
@@ -432,52 +427,21 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: _left / _seconds,
-                  minHeight: 6,
-                  backgroundColor: const Color(0x22FFFFFF),
-                  color: _left > 3 ? EmuColors.gold : const Color(0xFFE5484D),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 26,
-              child: Text(
-                '${_left.ceil()}',
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: _left > 3 ? Colors.white : const Color(0xFFE5484D),
-                ),
-              ),
-            ),
-          ],
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: _left / _seconds,
+            minHeight: 6,
+            backgroundColor: const Color(0x22FFFFFF),
+            color: _left > 3 ? EmuColors.gold : const Color(0xFFE5484D),
+          ),
         ),
         const SizedBox(height: 8),
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: asset != null
-                // Fotoğraf kırpılmadan tam görünür; boşluk aynı fotoğrafın bulanık hâliyle dolar.
-                ? Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ImageFiltered(
-                        imageFilter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                        child: Image.asset(asset, fit: BoxFit.cover),
-                      ),
-                      const ColoredBox(color: Color(0x40000000)),
-                      Image.asset(asset, fit: BoxFit.contain),
-                      if (_reveal && _myPick == q.answer && _myGain > 0) _gainBadge(),
-                    ],
-                  )
+                ? Image.asset(asset, fit: BoxFit.cover, width: double.infinity)
                 : Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
@@ -502,34 +466,15 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     );
   }
 
-  /// Doğru cevapta kazanılan puan, fotoğrafın sağ altında kısa süre görünür.
-  Widget _gainBadge() => Positioned(
-    right: 12,
-    bottom: 12,
-    child: TweenAnimationBuilder<double>(
-      key: ValueKey('gain$_i'),
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutBack,
-      builder: (_, v, child) => Transform.scale(scale: v, child: child),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(color: const Color(0xFF1C4A2C), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF3DD68C), width: 1.6)),
-        child: Text('+$_myGain', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
-      ),
-    ),
-  );
-
   Widget _options() {
     final q = _qs[_i];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final (k, o) in q.options.indexed)
+        for (final o in q.options)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: _OptionButton(
-              letter: 'ABCD'[k % 4],
               label: o.name,
               state: !_reveal
                   ? (_myPick == o ? _Opt.picked : _Opt.idle)
@@ -595,14 +540,12 @@ enum _Opt { idle, picked, right, wrong }
 
 class _OptionButton extends StatelessWidget {
   const _OptionButton({
-    required this.letter,
     required this.label,
     required this.state,
     required this.rival,
     required this.rivalColor,
     required this.onTap,
   });
-  final String letter;
   final String label;
   final _Opt state;
   final bool rival;
@@ -627,14 +570,6 @@ class _OptionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
             children: [
-              Container(
-                width: 24,
-                height: 24,
-                margin: const EdgeInsets.only(right: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: border.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(7)),
-                child: Text(letter, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xCCFFFFFF))),
-              ),
               Expanded(
                 child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
               ),
