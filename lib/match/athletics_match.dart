@@ -9,6 +9,7 @@ import '../core/models.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
+import 'landscape.dart';
 import 'match_audio.dart';
 import 'creatures.dart';
 import 'player_look.dart';
@@ -362,12 +363,14 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
   @override
   void initState() {
     super.initState();
+    allowLandscape();
     _loop.start();
     _audio.start();
   }
 
   @override
   void dispose() {
+    portraitOnly();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
@@ -429,7 +432,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
       backgroundColor: const Color(0xFF101418),
       body: Stack(
         children: [
-          Positioned.fill(child: CustomPaint(painter: _TrackPainter(sim, widget.me.color, widget.rival.color, widget.theme))),
+          Positioned.fill(child: sportCanvas(context, (_) => _TrackPainter(sim, widget.me.color, widget.rival.color, widget.theme), 0)),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
           Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
           Positioned(

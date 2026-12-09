@@ -10,6 +10,7 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
+import 'landscape.dart';
 import 'match_audio.dart';
 import 'player_look.dart';
 import 'tennis_match.dart' show bestOf;
@@ -422,12 +423,14 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   @override
   void initState() {
     super.initState();
+    allowLandscape();
     _loop.start();
     _audio.start();
   }
 
   @override
   void dispose() {
+    portraitOnly();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
@@ -482,7 +485,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
       backgroundColor: const Color(0xFF0E0E12),
       body: Stack(
         children: [
-          Positioned.fill(child: CustomPaint(painter: _RingPainter(sim, widget.me.color, widget.rival.color))),
+          Positioned.fill(child: sportCanvas(context, (_) => _RingPainter(sim, widget.me.color, widget.rival.color), 0)),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
           Positioned(
             top: pad.top + 4,
@@ -523,7 +526,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
               padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
               child: Row(
                 children: [
-                  GameJoystick(size: 150, onChanged: (v) => _joy = v),
+                  GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
                   const Spacer(),
                   SizedBox(
                     width: 206,

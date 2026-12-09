@@ -10,6 +10,7 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
+import 'landscape.dart';
 import 'match_audio.dart';
 import '../sports/sport_core.dart' show athleteNumber;
 import 'player_look.dart';
@@ -465,12 +466,14 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
   @override
   void initState() {
     super.initState();
+    allowLandscape();
     _ticker.start();
     _audio.start();
   }
 
   @override
   void dispose() {
+    portraitOnly();
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
@@ -530,7 +533,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
       body: Stack(
         children: [
           Positioned.fill(
-            child: CustomPaint(painter: _CourtPainter(sim, widget.me.color, widget.rival.color, pad.top + 84)),
+            child: sportCanvas(context, (t) => _CourtPainter(sim, widget.me.color, widget.rival.color, t), pad.top + 84),
           ),
           // Skor tablosu
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
@@ -582,7 +585,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
               ),
               child: Row(
                 children: [
-                  GameJoystick(size: 150, onChanged: (v) => _joy = v),
+                  GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
                   const Spacer(),
                   SizedBox(
                     width: 206,

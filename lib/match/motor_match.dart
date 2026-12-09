@@ -11,6 +11,7 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
+import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue.dart';
 
@@ -440,6 +441,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   @override
   void initState() {
     super.initState();
+    allowLandscape();
     _ticker.start();
     _audio.start();
     _audio.startEngine();
@@ -447,6 +449,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
 
   @override
   void dispose() {
+    portraitOnly();
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
@@ -504,7 +507,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       backgroundColor: const Color(0xFF101418),
       body: Stack(
         children: [
-          Positioned.fill(child: CustomPaint(painter: _CircuitPainter(sim, widget.me.color, widget.rival.color, pad.top + 84))),
+          Positioned.fill(child: sportCanvas(context, (t) => _CircuitPainter(sim, widget.me.color, widget.rival.color, t), pad.top + 84)),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
           Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
           Positioned(
@@ -547,7 +550,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
               padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
               child: Row(
                 children: [
-                  GameJoystick(size: 150, onChanged: (v) => _joy = v),
+                  GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
                   const Spacer(),
                   SizedBox(
                     width: 206,

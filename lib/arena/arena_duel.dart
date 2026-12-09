@@ -9,6 +9,7 @@ import '../core/models.dart';
 import '../core/wallet.dart';
 import '../game/lineup.dart';
 import '../match/football_match.dart' show MatchTeam, matchAds;
+import '../match/landscape.dart';
 import '../match/match_audio.dart';
 import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
 import '../widgets/character_avatar.dart';
@@ -838,6 +839,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   @override
   void initState() {
     super.initState();
+    allowLandscape();
     _ticker.start();
     _audio.start();
     ItemColors.load().then((_) {
@@ -847,6 +849,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
 
   @override
   void dispose() {
+    portraitOnly();
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
@@ -943,7 +946,31 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                   _scoreboard(),
                   if (sim.sports && sim.phase == ArenaPhase.fight)
                     Expanded(child: _sportGame())
-                  else ...[
+                  else if (isLand(context)) ...[
+                    // Yatay: sahne solda, tuşlar sağda, kartlar altta.
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(child: _stage()),
+                          if (!sim.sports)
+                            SizedBox(
+                              width: 330,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  _needleBar(),
+                                  const SizedBox(height: 6),
+                                  FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 390, child: _controls())),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SizedBox(height: 96, child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 520, child: _bench()))),
+                    const SizedBox(height: 4),
+                  ] else ...[
                     Expanded(child: _stage()),
                     if (!sim.sports) _needleBar(),
                     const SizedBox(height: 10),
@@ -1889,7 +1916,7 @@ class _ArenaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final u = max(3.0, (w / 96).floorToDouble());
+    final u = max(2.0, (min(w, h * 0.5) / 96).floorToDouble());
     canvas.drawRect(
       Offset.zero & size,
       Paint()
