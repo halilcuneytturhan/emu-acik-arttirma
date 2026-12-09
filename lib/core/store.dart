@@ -28,8 +28,8 @@ class Store extends ChangeNotifier {
 
   /// Elmas paketlerinin liste fiyatı (App Store / Play Console'da bu
   /// kademelere ayarlanır). Mağaza fiyatı yüklenince onun yerine yerel fiyat
-  /// gösterilir. 1 maç (1 jeton) = 10 elmas ≈ ₺2,5–4; büyük paket daha avantajlı.
-  static const listPrices = {'emu_gems_50': '₺19,99', 'emu_gems_150': '₺49,99', 'emu_gems_400': '₺99,99'};
+  /// gösterilir. 1 maç (1 jeton) = 10 elmas ≈ ₺4–6; büyük paket daha avantajlı.
+  static const listPrices = {'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99'};
 
   /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
   static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
