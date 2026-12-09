@@ -954,13 +954,16 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                           Expanded(child: _stage()),
                           if (!sim.sports)
                             SizedBox(
-                              width: 330,
+                              width: 300,
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   _needleBar(),
                                   const SizedBox(height: 6),
-                                  FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 390, child: _controls())),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: SizedBox(width: 390, child: _controls()),
+                                  ),
                                 ],
                               ),
                             ),
@@ -968,7 +971,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                       ),
                     ),
                     const SizedBox(height: 4),
-                    SizedBox(height: 96, child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 520, child: _bench()))),
+                    SizedBox(
+                      height: 96,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(width: 520, child: _bench()),
+                      ),
+                    ),
                     const SizedBox(height: 4),
                   ] else ...[
                     Expanded(child: _stage()),
@@ -1346,23 +1355,26 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.8)),
         ),
         const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CustomPaint(
-              painter: PixelFramePainter(edge: widget.rival.color, fill: const Color(0xFF15141A), u: 3),
-              child: SizedBox(
-                width: 74,
-                height: 74,
-                child: Center(
-                  child: Opacity(
-                    opacity: picking ? 0.6 + 0.4 * sin(_time * 5).abs() : 1,
-                    child: const Sprite('question', size: 40, cells: 12, shadow: false),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CustomPaint(
+                painter: PixelFramePainter(edge: widget.rival.color, fill: const Color(0xFF15141A), u: 3),
+                child: SizedBox(
+                  width: 74,
+                  height: 74,
+                  child: Center(
+                    child: Opacity(
+                      opacity: picking ? 0.6 + 0.4 * sin(_time * 5).abs() : 1,
+                      child: const Sprite('question', size: 40, cells: 12, shadow: false),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -1719,34 +1731,42 @@ class _HpBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            textDirection: right ? TextDirection.rtl : TextDirection.ltr,
-            children: [
-              PixelPortrait(item: f.item, size: 30, edge: color, u: 2),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  f.item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))],
+          SizedBox(
+            width: width,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: right ? Alignment.centerRight : Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                textDirection: right ? TextDirection.rtl : TextDirection.ltr,
+                children: [
+                  PixelPortrait(item: f.item, size: 30, edge: color, u: 2),
+                  const SizedBox(width: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 160),
+                    child: Text(
+                      f.item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))],
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${f.synergyPct >= 0 ? '+' : ''}${f.synergyPct}%',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: _ArenaDuelScreenState._bondColor(f.bond),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
-              Text(
-                '${f.synergyPct >= 0 ? '+' : ''}${f.synergyPct}%',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  color: _ArenaDuelScreenState._bondColor(f.bond),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 3),
           Container(
