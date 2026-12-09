@@ -227,8 +227,72 @@ class _Sim {
   final goals = <Goal>[];
   final events = <String>[]; // ekrana titreşim ipuçları
 
-  bool get over => time >= _matchSeconds;
-  int get minute => (time / _matchSeconds * 90).clamp(0, 90).floor();
+  /// Uzatma (15+15, toplam 30 saniye) ve penaltı atışları.
+  static const extraSeconds = 30.0;
+  bool extra = false, pens = false, pensDone = false;
+  final penGoals = [0, 0];
+  final penKicks = <List<bool>>[[], []];
+  double penT = 0;
+  double get endTime => _matchSeconds + (extra ? extraSeconds : 0);
+  bool get over => time >= endTime && (!pens || pensDone);
+  int get minute => time <= _matchSeconds
+      ? (time / _matchSeconds * 90).clamp(0, 90).floor()
+      : (90 + (time - _matchSeconds) / extraSeconds * 30).clamp(90, 120).floor();
+
+  /// Maç sonucu. Penaltıyla biten maçta kazanan, sonucu kullanan ekranlar
+  /// (turnuva, kart) kazananı görsün diye bir fazla sayılır.
+  (int, int) get result => switch (penWinner) {
+    0 => (score0 + 1, score1),
+    1 => (score0, score1 + 1),
+    _ => (score0, score1),
+  };
+
+  /// Penaltı kazananı (yoksa null).
+  int? get penWinner => pensDone ? (penGoals[0] > penGoals[1] ? 0 : 1) : null;
+
+  void _bigBanner(String t, String? sub, double secs) {
+    banner = t;
+    bannerSub = sub;
+    bannerT = bannerMax = secs;
+    bigBanner = true;
+    pause = secs;
+  }
+
+  /// Penaltılar: takımlar sırayla atar; 5'er atıştan sonra eşitse tek tek devam.
+  void _penaltyStep(double dt) {
+    penT -= dt;
+    if (penT > 0) return;
+    final n0 = penKicks[0].length, n1 = penKicks[1].length;
+    final team = n0 <= n1 ? 0 : 1;
+    final shooters = players.where((p) => p.team == team && !p.gk).toList()
+      ..sort((a, b) => b.shot.compareTo(a.shot));
+    final k = shooters[penKicks[team].length % shooters.length];
+    final keeper = players.firstWhere((p) => p.team != team && p.gk);
+    final chance = (0.74 + 0.025 * (k.shot - 5) - 0.02 * (keeper.keeper - 5)).clamp(0.55, 0.92);
+    final scored = rng.nextDouble() < chance;
+    penKicks[team].add(scored);
+    if (scored) penGoals[team]++;
+    events.add(scored ? (team == 0 ? 'goal' : 'conceded') : 'save');
+    ball = Offset(kW / 2, team == 0 ? 0.6 : kH - 0.6);
+    final a0 = penKicks[0].length, a1 = penKicks[1].length;
+    var done = false;
+    if (a0 <= 5 && a1 <= 5) {
+      final left0 = 5 - a0, left1 = 5 - a1;
+      if (penGoals[0] + left0 < penGoals[1] || penGoals[1] + left1 < penGoals[0]) done = true;
+      if (a0 == 5 && a1 == 5 && penGoals[0] != penGoals[1]) done = true;
+    } else if (a0 == a1 && penGoals[0] != penGoals[1]) {
+      done = true;
+    }
+    banner = scored ? 'PENALTI GOL!' : 'KAÇTI!';
+    bannerSub = '${k.label}  •  ${penGoals[0]} - ${penGoals[1]}';
+    bannerT = bannerMax = 1.3;
+    bigBanner = true;
+    penT = 1.5;
+    if (done) {
+      pensDone = true;
+      events.add('whistle_end');
+    }
+  }
   double aiThink = 0;
 
   void kickoff(int conceded) {
@@ -466,6 +530,10 @@ class _Sim {
       return;
     }
     if (over) return;
+    if (pens) {
+      _penaltyStep(dt);
+      return;
+    }
     if (pause > 0) {
       pause -= dt;
       if (pause <= 0) {
@@ -475,7 +543,28 @@ class _Sim {
       return;
     }
     time += dt;
-    if (time >= _matchSeconds) events.add('whistle_end');
+    if (time >= endTime) {
+      if (score0 == score1 && !extra) {
+        extra = true;
+        time = _matchSeconds;
+        events.add('whistle');
+        _bigBanner('UZATMALAR', '15 + 15', 2.2);
+        kickoff(1);
+        return;
+      } else if (score0 == score1 && extra) {
+        pens = true;
+        time = endTime;
+        penT = 2.2;
+        events.add('whistle');
+        _bigBanner('PENALTILAR', 'Kazanan penaltılarla belli olacak', 2.0);
+        return;
+      }
+      events.add('whistle_end');
+    } else if (extra && time - dt < _matchSeconds + extraSeconds / 2 && time >= _matchSeconds + extraSeconds / 2) {
+      events.add('whistle');
+      _bigBanner('UZATMA 2. YARI', null, 1.5);
+      kickoff(0);
+    }
     noPickup = max(0, noPickup - dt);
     for (final p in players) {
       p.tackleCd = max(0, p.tackleCd - dt);
@@ -875,6 +964,11 @@ class _Sim {
       bannerT,
       bannerMax,
       bigBanner ? 1 : 0,
+      extra ? 1 : 0,
+      pens ? 1 : 0,
+      pensDone ? 1 : 0,
+      penGoals[0],
+      penGoals[1],
     ].map((v) => _r3(v.toDouble())).toList(),
     'B': [ball.dx, ball.dy, ballZ, ballSpin].map(_r3).toList(),
     'P': [
@@ -921,6 +1015,13 @@ class _Sim {
     bannerT = t[10];
     bannerMax = t[11];
     bigBanner = t[12] > 0;
+    if (t.length > 17) {
+      extra = t[13] > 0;
+      pens = t[14] > 0;
+      pensDone = t[15] > 0;
+      penGoals[0] = t[17].toInt();
+      penGoals[1] = t[16].toInt();
+    }
     final b = [for (final v in m['B'] as List) (v as num).toDouble()];
     _tball = mirror(b[0], b[1]);
     ballZ = b[2];
@@ -1910,7 +2011,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(2),
                     child: LinearProgressIndicator(
-                      value: (sim.time / _matchSeconds).clamp(0.0, 1.0),
+                      value: (sim.time / sim.endTime).clamp(0.0, 1.0),
                       minHeight: 2,
                       color: _gold,
                       backgroundColor: const Color(0x22FFFFFF),
@@ -2095,7 +2196,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   }
 
   Widget _endView() {
-    final r = sim.score0 > sim.score1 ? 'GALİBİYET' : (sim.score0 < sim.score1 ? 'MAĞLUBİYET' : 'BERABERLİK');
+    final (w0, w1) = sim.result;
+    final r = w0 > w1 ? 'GALİBİYET' : (w0 < w1 ? 'MAĞLUBİYET' : 'BERABERLİK');
     final total = sim.poss[0] + sim.poss[1];
     final p0 = total == 0 ? 50 : (sim.poss[0] / total * 100).round();
     Widget stat(String label, num a, num b, {String suffix = ''}) {
@@ -2187,6 +2289,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   ),
                 ],
               ),
+              if (sim.pensDone)
+                Text(
+                  'Penaltılar ${sim.penGoals[0]} - ${sim.penGoals[1]}',
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white70),
+                )
+              else if (sim.extra)
+                const Text('Uzatmalar sonunda', style: TextStyle(fontSize: 13, color: Colors.white54)),
               Text(
                 r,
                 style: const TextStyle(fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight),
@@ -2241,7 +2350,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               if (widget.tournament != null)
                 FilledButton(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  onPressed: () => Navigator.pop(context, (sim.score0, sim.score1)),
+                  onPressed: () => Navigator.pop(context, sim.result),
                   child: const Text('Devam', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 )
               else ...[
@@ -2254,7 +2363,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 else
                   _rematchButton(widget.link!),
                 const SizedBox(height: 8),
-                TextButton(onPressed: () => Navigator.pop(context, (sim.score0, sim.score1)), child: const Text('Kapat')),
+                TextButton(onPressed: () => Navigator.pop(context, sim.result), child: const Text('Kapat')),
               ],
             ],
           ),
@@ -3074,4 +3183,29 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
     }
   }
   return (hu / n, ai / n);
+}
+
+/// Testler için: berabere biten maç uzatmaya, o da berabere biterse penaltıya
+/// gider. Dönen: (uzatma oldu mu, penaltı oldu mu, penaltı skoru, sonuç).
+@visibleForTesting
+(bool, bool, List<int>, (int, int)) debugDrawToPenalties(MatchTeam a, MatchTeam b) {
+  final s = _Sim(a, b)..intro = 0;
+  // Topu kimse alamasın: skor 0-0 kalsın.
+  void tick(double secs) {
+    for (var t = 0.0; t < secs; t += 0.05) {
+      s.noPickup = 1;
+      s.owner = null;
+      s.ball = const Offset(kW / 2, kH / 2);
+      s.ballV = Offset.zero;
+      s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
+    }
+  }
+  tick(_matchSeconds + 3);
+  final ex = s.extra;
+  tick(_Sim.extraSeconds + 6);
+  final pn = s.pens;
+  for (var i = 0; i < 2000 && !s.over; i++) {
+    s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
+  }
+  return (ex, pn, [...s.penGoals], s.result);
 }

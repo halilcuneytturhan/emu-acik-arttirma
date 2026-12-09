@@ -1,0 +1,17 @@
+import 'package:emu_acik_artirma/game/lineup.dart';
+import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('Berabere maç uzatmaya, sonra penaltılara gider ve kazanan çıkar', () {
+    final f = Formation.all.first;
+    final a = MatchTeam(name: 'A', color: Colors.amber, formation: f, items: List.filled(5, null));
+    final b = MatchTeam(name: 'B', color: Colors.red, formation: f, items: List.filled(5, null));
+    final (extra, pens, pg, res) = debugDrawToPenalties(a, b);
+    expect(extra, isTrue);
+    expect(pens, isTrue);
+    expect(pg[0] != pg[1], isTrue);
+    expect(res.$1 != res.$2, isTrue);
+  });
+}
