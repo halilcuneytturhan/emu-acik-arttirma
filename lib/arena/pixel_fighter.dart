@@ -597,7 +597,11 @@ class PixelFighterPainter extends CustomPainter {
     this.ko = 0,
     this.shield = false,
     this.custom,
+    this.airborne = false,
   });
+
+  /// Havadayken kendi gölgesini çizmez (gölge yerde ayrıca çizilir).
+  final bool airborne;
 
   /// Kendine özel çizimi olan kart (süper kahramanlar): ızgara + renkler.
   final (List<String>, Map<String, Color>)? custom;
@@ -617,6 +621,7 @@ class PixelFighterPainter extends CustomPainter {
     int frame = 0,
     double ko = 0,
     bool shield = false,
+    bool airborne = false,
   }) {
     final cols = ItemColors.of(item);
     final p = _vivid(cols?.first ?? fallback);
@@ -632,6 +637,7 @@ class PixelFighterPainter extends CustomPainter {
       frame: frame,
       ko: ko,
       shield: shield,
+      airborne: airborne,
       custom: c.id == 'superheroes' ? _heroCache.putIfAbsent(item.name, () => HeroLook.of(item.name)?.build()) : null,
     );
   }
@@ -649,7 +655,7 @@ class PixelFighterPainter extends CustomPainter {
     final oy = (size.height - (rows + 1) * u).roundToDouble();
     canvas.save();
     // Gölge
-    canvas.drawOval(
+    if (!airborne) canvas.drawOval(
       Rect.fromCenter(center: Offset(size.width / 2, oy + rows * u + u * 0.4), width: cols * u * 0.75, height: u * 1.6),
       Paint()..color = const Color(0x55000000),
     );

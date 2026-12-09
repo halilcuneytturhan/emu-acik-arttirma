@@ -742,6 +742,16 @@ class ArenaDuelScreen extends StatefulWidget {
 }
 
 class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProviderStateMixin {
+  /// Sahnenin zemini: arka plandaki ufuk çizgisi dövüşçülerin ayağına oturur.
+  final _stageKey = GlobalKey();
+  double? _horizonPx;
+
+  /// Kanatlı ya da süzülen kartlar havada durur.
+  bool _flies(Item it) {
+    final b = bodyFor(it, widget.category);
+    return b == Body.bird || b == Body.dragon || b == Body.bug || b == Body.orb || b == Body.planet;
+  }
+
   late ArenaSim sim = ArenaSim(widget.category, widget.me, widget.rival);
   late final ArenaTheme theme = arenaThemeFor(widget.category);
   late final Ticker _ticker = createTicker(_tick);
@@ -858,7 +868,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         style: TextStyle(fontFamily: AppFonts.family, color: Colors.white),
         child: Stack(
           children: [
-            Positioned.fill(child: CustomPaint(painter: _ArenaPainter(theme, _time))),
+            Positioned.fill(child: CustomPaint(painter: _ArenaPainter(theme, _time, horizon: _horizonPx))),
             SafeArea(
               child: Column(
                 children: [
@@ -1002,10 +1012,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         final bob = (frame.isOdd ? -1.5 : 0.0);
         final dx = side == 0 ? lunge - knock : -lunge + knock;
         final koK = koing ? ((1.8 - sim.phaseT) / 0.5).clamp(0.0, 1.0) : 0.0;
+        // Uçabilenler (kuş, ejderha, böcek…) havada süzülür, diğerleri yerde durur.
+        final air = _flies(f.item) && koK == 0;
+        final lift = air ? fh * 0.6 + sin(_time * 3 + side * 1.7) * fh * 0.08 : 0.0;
         return Positioned(
-          left: (side == 0 ? sim.myX : sim.foeX) * w - fw / 2 + dx + shake,
+          left: ((side == 0 ? sim.myX : sim.foeX) * w - fw / 2 + dx + shake).clamp(-fw * 0.1, w - fw * 0.9),
           // Derinlik: arkadaki biraz yukarıda ve küçük görünür.
-          top: groundY - fh + bob + zY(z),
+          top: groundY - fh + bob + zY(z) - lift,
           child: Opacity(
             opacity: 1 - koK * 0.6,
             child: SizedBox(
@@ -1021,6 +1034,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                   frame: frame,
                   ko: koK,
                   shield: side == 0 ? _block : sim.botBlocking,
+                  airborne: air,
                 ),
               ),
             ),
@@ -1028,9 +1042,33 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         );
       }
 
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final box = _stageKey.currentContext?.findRenderObject() as RenderBox?;
+        if (box == null || !box.attached) return;
+        final y = box.localToGlobal(Offset(0, groundY + zY(0) - fhBase * 0.2)).dy;
+        if (_horizonPx == null || (_horizonPx! - y).abs() > 0.5) _horizonPx = y;
+      });
+      Widget airShadow(int side) {
+        final f = sim.cur(side);
+        if (!_flies(f.item)) return const SizedBox.shrink();
+        final z = side == 0 ? sim.myZ : sim.foeZ;
+        final sw = fwBase * (0.86 + 0.28 * z) * 0.55;
+        return Positioned(
+          left: (side == 0 ? sim.myX : sim.foeX) * w - sw / 2,
+          top: groundY + zY(z) - fhBase * 0.1,
+          child: Container(
+            width: sw,
+            height: sw * 0.16,
+            decoration: BoxDecoration(color: const Color(0x44000000), borderRadius: BorderRadius.circular(sw)),
+          ),
+        );
+      }
+
       return Stack(
+        key: _stageKey,
         clipBehavior: Clip.none,
         children: [
+          if (showFighters) ...[airShadow(0), airShadow(1)],
           // Üstte dövüş oyunu tarzı can barları
           if (sim.phase == ArenaPhase.pick || sim.phase == ArenaPhase.intro) Positioned.fill(child: _pickPrompt()),
           if (showFighters)
@@ -1751,9 +1789,10 @@ class _PixelButtonState extends State<_PixelButton> {
 
 /// Arena arka planı: alan türüne göre piksel manzara.
 class _ArenaPainter extends CustomPainter {
-  _ArenaPainter(this.t, this.time);
+  _ArenaPainter(this.t, this.time, {this.horizon});
   final ArenaTheme t;
   final double time;
+  final double? horizon;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1768,7 +1807,7 @@ class _ArenaPainter extends CustomPainter {
           colors: [t.top, t.bottom],
         ).createShader(Offset.zero & size),
     );
-    final horizon = h * 0.64;
+    final horizon = this.horizon ?? h * 0.64;
     void px(double x, double y, Color c, [double s = 1]) =>
         canvas.drawRect(Rect.fromLTWH((x / u).floor() * u, (y / u).floor() * u, u * s, u * s), Paint()..color = c);
 
@@ -2126,3 +2165,4 @@ class _ArenaPainter extends CustomPainter {
   }
   return s.score;
 }
+
