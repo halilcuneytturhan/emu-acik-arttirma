@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/ads.dart';
 import '../core/models.dart' show Item;
+import '../core/char_level.dart';
 import '../core/wallet.dart';
 
 import '../app/config.dart';
@@ -75,7 +76,9 @@ class _ResultScreenState extends State<ResultScreen> {
     if (_recorded || v == null) return;
     _recorded = true;
     final kind = !widget.isLocal ? 'online' : (s.seats.any((x) => x.isBot) ? 'bots' : 'local');
-    MatchHistory.add(MatchRecord.from(s, v, kind: kind));
+    final rec = MatchRecord.from(s, v, kind: kind);
+    MatchHistory.add(rec);
+    if (rec.counted) CharLevel.addMatch(won: rec.won);
     // Ücretsiz oyuncuya 2 maçta bir, sonuç açılmadan önce geçiş reklamı (Pro'da yok).
     WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.matchFinished());
   }

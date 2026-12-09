@@ -1,3 +1,4 @@
+import '../core/char_level.dart';
 import 'package:flutter/material.dart';
 
 import '../core/profile_style.dart';
@@ -203,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ],
                         ),
-                        FramedAvatar(frame: ProfileStyle.frame, size: 170, child: CharacterAvatar(me, size: 140)),
+                        TierGlow(tier: CharLevel.tierIndex(me.id), size: 170, child: FramedAvatar(frame: ProfileStyle.frame, size: 170, child: CharacterAvatar(me, size: 140))),
                         const SizedBox(height: 8),
                         Semantics(
                           button: true,
@@ -256,7 +257,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           '${me.name} · ${me.pack.name} seti',
                           style: TextStyle(color: Color.lerp(col, Colors.white, 0.55), fontWeight: FontWeight.w700),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 10),
+                        _TierCard(id: me.id, onChanged: () => setState(() {})),
+                        const SizedBox(height: 14),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Row(
@@ -874,7 +877,15 @@ class _MyCharacters extends StatelessWidget {
                     color: sel ? const Color(0x33E6B53A) : const Color(0x14FFFFFF),
                     border: Border.all(color: sel ? EmuColors.gold : const Color(0x22FFFFFF), width: sel ? 2.5 : 1),
                   ),
-                  child: Center(child: CharacterAvatar(c, size: 58, aura: false)),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      CharacterAvatar(c, size: 58, aura: false),
+                      if (CharLevel.tierIndex(c.id) > 0)
+                        Positioned(bottom: -4, child: TierChip(CharLevel.tierIndex(c.id), small: true)),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -1172,4 +1183,95 @@ class _BigBuy extends StatelessWidget {
       ),
     ),
   );
+}
+
+
+/// Seçili karakterin kademesi, ilerleme çubuğu ve elmasla yükseltme.
+class _TierCard extends StatelessWidget {
+  const _TierCard({required this.id, required this.onChanged});
+  final String id;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ti = CharLevel.tierIndex(id);
+    final t = charTiers[ti];
+    final n = CharLevel.next(id);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(colors: [t.color.withValues(alpha: 0.22), const Color(0xFF15141A)]),
+        border: Border.all(color: t.color.withValues(alpha: 0.55)),
+      ),
+      child: Row(
+        children: [
+          const Sprite('medal', size: 34, cells: 16, shadow: false),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  TierChip(ti),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      n == null ? 'En üst kademe!' : '${n.name} için ${n.xp - CharLevel.xp(id)} XP',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: CharLevel.progress(id),
+                    minHeight: 7,
+                    backgroundColor: const Color(0x22FFFFFF),
+                    valueColor: AlwaysStoppedAnimation(n?.color ?? t.color),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text('Galibiyet +50 XP · her maç +20 XP',
+                    style: TextStyle(fontSize: 10.5, color: Colors.white38, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+          if (n != null) ...[
+            const SizedBox(width: 10),
+            GestureDetector(
+              onTap: () {
+                final ok = CharLevel.upgrade(id);
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(ok ? 'Karakterin ${n.name} oldu!' : 'Yeterli elmasın yok (${n.upgradePrice} gerekli).'),
+                ));
+                onChanged();
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  gradient: LinearGradient(colors: [n.color, Color.lerp(n.color, Colors.black, 0.3)!]),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('YÜKSELT', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Color(0xFF15110A))),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Sprite('gem', size: 14, cells: 16, shadow: false),
+                      const SizedBox(width: 3),
+                      Text('${n.upgradePrice}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF15110A))),
+                    ]),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
