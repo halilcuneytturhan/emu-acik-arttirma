@@ -27,4 +27,9 @@ void main() {
     expect(olympicGame([_c('Eskrim', 8)]), 'combat');
     expect(olympicGame([_c('Bilinmeyen dal', 8)]), isNull);
   });
+  test('Gol kralları, kaleciler ve teknik direktörler futbol maçında oynanır', () {
+    for (final id in ['top_scorers', 'goalkeepers', 'coaches']) {
+      expect(sportCategoryGame[id], 'football');
+    }
+  });
 }

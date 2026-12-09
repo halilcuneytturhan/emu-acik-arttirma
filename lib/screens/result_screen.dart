@@ -757,6 +757,10 @@ const sportCategoryGame = <String, String>{
   'cycling_stars': 'cycling',
   'rowing_stars': 'rowing',
   'curling_stars': 'curling',
+  // Futbolun mevkisiz kategorileri de futbol maçında oynanır.
+  'top_scorers': 'football',
+  'goalkeepers': 'football',
+  'coaches': 'football',
 };
 
 String? olympicGame(List<Item> cards) {
