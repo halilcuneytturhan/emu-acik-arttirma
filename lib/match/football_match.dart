@@ -228,8 +228,8 @@ class _Sim {
   final events = <String>[]; // ekrana titreşim ipuçları
 
   /// Uzatma (15+15, toplam 30 saniye) ve penaltı atışları.
-  static const extraSeconds = 30.0;
-  bool extra = false, pens = false, pensDone = false;
+  static const extraSeconds = 30.0 * _pace;
+  bool extra = false, pens = false, pensDone = false, extraHalf = false;
   final penGoals = [0, 0];
   final penKicks = <List<bool>>[[], []];
   double penT = 0;
@@ -560,7 +560,8 @@ class _Sim {
         return;
       }
       events.add('whistle_end');
-    } else if (extra && time - dt < _matchSeconds + extraSeconds / 2 && time >= _matchSeconds + extraSeconds / 2) {
+    } else if (extra && !extraHalf && time >= _matchSeconds + extraSeconds / 2) {
+      extraHalf = true;
       events.add('whistle');
       _bigBanner('UZATMA 2. YARI', null, 1.5);
       kickoff(0);
@@ -3209,3 +3210,4 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
   }
   return (ex, pn, [...s.penGoals], s.result);
 }
+

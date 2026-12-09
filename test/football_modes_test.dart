@@ -166,10 +166,13 @@ void main() {
         File('$dir/online.png').writeAsBytesSync(bytes!.buffer.asUint8List());
       });
     }
-    for (var i = 0; i < 2400; i++) {
+    for (var i = 0; i < 4400; i++) {
       link.lastPeer = DateTime.now();
       await t.pump(const Duration(milliseconds: 33));
     }
+    // ignore: avoid_print
+
+    expect(find.text('MAÇ SONU'), findsOneWidget);
     expect(find.text('Rövanş'), findsOneWidget);
     await t.tap(find.text('Rövanş'));
     await t.pump();
