@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 import 'dart:math';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -44,6 +45,12 @@ class ShopScreen extends StatefulWidget {
 class _ShopScreenState extends State<ShopScreen> {
   final _store = Store.instance;
   int _tab = 0;
+  final _pages = PageController();
+
+  void _goTab(int i) {
+    setState(() => _tab = i);
+    _pages.animateToPage(i, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  }
 
   /// Sekmeler: ad, simge, içerdiği bölümler (aşağıdaki part() numaraları), renk.
   static const _tabs = <(String, String, List<int>, Color)>[
@@ -63,6 +70,7 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void dispose() {
     _store.removeListener(_onStore);
+    _pages.dispose();
     super.dispose();
   }
 
@@ -399,9 +407,9 @@ class _ShopScreenState extends State<ShopScreen> {
           title: const Text('MAĞAZA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 4, fontSize: 18)),
           centerTitle: true,
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(54),
+            preferredSize: const Size.fromHeight(78),
             child: SizedBox(
-              height: 54,
+              height: 78,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
                 child: Row(
@@ -415,7 +423,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             label: _tabs[i].$1,
                             color: _tabs[i].$4,
                             active: i == _tab,
-                            onTap: () => setState(() => _tab = i),
+                            onTap: () => _goTab(i),
                           ),
                         ),
                       ),
@@ -443,17 +451,21 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
           ],
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: KeyedSubtree(
-                key: ValueKey(_tab),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_tab == 0) ...[
+        // Sekmeler arasında parmakla kaydırarak da geçilir.
+        body: PageView.builder(
+          controller: _pages,
+          scrollBehavior: ScrollConfiguration.of(context).copyWith(
+            dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad, PointerDeviceKind.stylus},
+          ),
+          itemCount: _tabs.length,
+          onPageChanged: (i) => setState(() => _tab = i),
+          itemBuilder: (context, tab) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
+            children: [
+              if (tab == 0) ...[
+                const _ShowcaseHeader(),
+                const SizedBox(height: 16),
+                const _Title('FIRSATLAR', sub: 'Süreli teklifler'),
             if (w.offerVisible) ...[
               _StarterOffer(
                 price: _store.displayPrice(Store.starterOfferId),
@@ -477,32 +489,36 @@ class _ShopScreenState extends State<ShopScreen> {
               },
               onMoney: _store.busy ? null : () => _buy(Store.limitedId(limitedThisWeek())),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 22),
+            const _Title('ETKİNLİKLER', sub: 'Oyna, ilerle, ödül kazan'),
             _SeasonEntry(onTap: () async {
               await showSeason(context);
               if (mounted) setState(() {});
             }),
             const SizedBox(height: 14),
             _CupEntry(onTap: () => _startCup(w)),
-                      const SizedBox(height: 14),
-                    ],
-                    for (final p in _tabs[_tab].$3) ...[...part(p), const SizedBox(height: 18)],
-                  ],
+            const SizedBox(height: 22),
+            _Title('ELMAS', sub: 'Tümü için kaydır ya da dokun'),
+            _QuickGems(
+              packs: [for (final b in bundles) (b.value, _store.displayPrice(b.key))],
+              onTap: () => _goTab(1),
+            ),
+            const SizedBox(height: 22),
+            const _Title('ÜYELİK'),
+                                  ],
+              for (final p in _tabs[tab].$3) ...[...part(p), const SizedBox(height: 18)],
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: _store.busy ? null : _store.restore,
+                  child: const Text(
+                    'Satın alımları geri yükle',
+                    style: TextStyle(color: Color(0x99FFFFFF), fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 18),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton(
-                onPressed: _store.busy ? null : _store.restore,
-                child: const Text(
-                  'Satın alımları geri yükle',
-                  style: TextStyle(color: Color(0x99FFFFFF), fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     },
@@ -521,23 +537,31 @@ class _TabChip extends StatelessWidget {
     onTap: onTap,
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         color: active ? color.withValues(alpha: 0.22) : const Color(0xFF17161D),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: active ? color : const Color(0x22FFFFFF), width: 1.4),
       ),
-      child: Row(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Sprite(icon, size: 16, shadow: false),
-          const SizedBox(width: 4),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-            label,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: active ? Colors.white : const Color(0xAAFFFFFF)),
+          AnimatedScale(
+            scale: active ? 1.12 : 1,
+            duration: const Duration(milliseconds: 180),
+            child: Sprite(icon, size: 24, shadow: false),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.2,
+                color: active ? Colors.white : const Color(0xCCFFFFFF),
               ),
             ),
           ),
@@ -1256,7 +1280,13 @@ class _SeasonEntry extends StatelessWidget {
               height: 54,
               alignment: Alignment.center,
               decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33FFFFFF), border: Border.all(color: Colors.white54)),
-              child: Text('$lv', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('SV', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white70)),
+                  Text('$lv', style: const TextStyle(fontSize: 20, height: 1, fontWeight: FontWeight.w900, color: Colors.white)),
+                ],
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1278,6 +1308,11 @@ class _SeasonEntry extends StatelessWidget {
                       backgroundColor: const Color(0x33FFFFFF),
                       valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD36B)),
                     ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    lv >= Season.levels ? 'En üst seviye!' : '$inLv / ${Season.xpPerLevel} XP · sonraki seviyeye',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white70),
                   ),
                 ],
               ),
@@ -1911,5 +1946,112 @@ class _GiftPanel extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+
+/// Öne Çıkan sayfasının başlığı: vitrin adı ve günlük yenilenmeye kalan süre.
+class _ShowcaseHeader extends StatelessWidget {
+  const _ShowcaseHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final left = DateTime(now.year, now.month, now.day + 1).difference(now);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2B2210), Color(0xFF17140C)],
+        ),
+        border: Border.all(color: EmuColors.gold.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        children: [
+          const Sprite('star', size: 34, shadow: false),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'GÜNÜN VİTRİNİ',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Seçilmiş teklifler, etkinlikler ve paketler',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xAAFFFFFF)),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(12)),
+            child: Column(
+              children: [
+                const Text('YENİLENİR', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0x99FFFFFF))),
+                Text(
+                  '${left.inHours} sa ${left.inMinutes % 60} dk',
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Öne Çıkan'da elmas paketlerinin kısa önizlemesi; dokununca Elmas sekmesine geçer.
+class _QuickGems extends StatelessWidget {
+  const _QuickGems({required this.packs, required this.onTap});
+  final List<(int, String)> packs;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var i = 0; i < packs.length; i++) ...[
+        if (i > 0) const SizedBox(width: 10),
+        Expanded(
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF1D2B52), Color(0xFF121A33)],
+                ),
+                border: Border.all(color: const Color(0x557FD8FF)),
+              ),
+              child: Column(
+                children: [
+                  SpinningGem(size: 26 + i * 4.0),
+                  const SizedBox(height: 6),
+                  Text('${packs[i].$1}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      packs[i].$2,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF9FD8FF)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
   );
 }
