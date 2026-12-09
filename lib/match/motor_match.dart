@@ -519,10 +519,10 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
               style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
             ),
           ),
-          if (sim.countdown > 0) Positioned(top: pad.top + 150, left: 0, right: 0, child: Center(child: _lights())),
+          if (sim.countdown > 0) Positioned(top: pad.top + (isLand(context) ? 74 : 150), left: 0, right: 0, child: Center(child: _lights())),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(
-              top: pad.top + 150,
+              top: pad.top + (isLand(context) ? 74 : 150),
               left: 0,
               right: 0,
               child: Center(

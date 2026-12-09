@@ -510,7 +510,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           ),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(
-              top: pad.top + 150,
+              top: pad.top + (isLand(context) ? 74 : 150),
               left: 0,
               right: 0,
               child: Center(

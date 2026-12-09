@@ -550,7 +550,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           ),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(
-              top: pad.top + 140,
+              top: pad.top + (isLand(context) ? 74 : 140),
               left: 0,
               right: 0,
               child: Center(

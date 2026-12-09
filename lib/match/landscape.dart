@@ -26,12 +26,15 @@ Widget sportCanvas(BuildContext c, CustomPainter Function(double top) make, doub
   sportLand = isLand(c);
   if (!sportLand) return CustomPaint(painter: make(top));
   final pad = MediaQuery.paddingOf(c);
-  return Padding(
-    // Futboldaki gibi: üstte skorbord payı (64), altta 12.
-    padding: EdgeInsets.only(top: pad.top + 64, bottom: 12),
-    child: RotatedBox(quarterTurns: 1, child: CustomPaint(painter: make(0), size: Size.infinite)),
-  );
+  // Tuval tüm ekranı kaplar (şehir köşelere kadar uzansın); skorbord payı
+  // (üstte 64, altta 12) sahayı yerleştirirken bırakılır. Dönük tuvalde
+  // ekranın üstü tuvalin solu, altı sağıdır.
+  sportLandInsets = (pad.top + 64, 12);
+  return RotatedBox(quarterTurns: 1, child: CustomPaint(painter: make(0), size: Size.infinite));
 }
+
+/// Yatay tuvalde sahanın solunda/sağında bırakılacak pay (ekranda üst/alt).
+(double, double) sportLandInsets = (0, 0);
 
 /// Ekrandaki joystick yönü → saha yönü.
 Offset landJoy(BuildContext c, Offset j) => isLand(c) ? Offset(j.dy, -j.dx) : j;
