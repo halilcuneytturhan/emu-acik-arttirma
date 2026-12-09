@@ -508,8 +508,8 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       body: Stack(
         children: [
           Positioned.fill(child: sportCanvas(context, (t) => _CircuitPainter(sim, widget.me.color, widget.rival.color, t), pad.top + 84)),
-          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
-          Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
+          scoreboardAt(context, _scoreboard()),
+          nameStripAt(context, _nameStrip()),
           Positioned(
             top: pad.top + 4,
             left: 4,

@@ -55,3 +55,39 @@ Offset uprightDir(Offset d) => sportLand ? Offset(-d.dy, d.dx) : d;
 
 /// [upright] içinde, ekranda aynı yerde kalması gereken bir nokta.
 Offset uprightPt(Offset at, Offset p) => sportLand ? at + uprightDir(p - at) : p;
+
+/// İsim şeridi: dikeyde skor tablosunun altında boydan boya; yatayda futboldaki
+/// oyuncu kartı gibi sol üstte, sahanın solundaki tribün boşluğunda küçük bir blok.
+Widget nameStripAt(BuildContext context, Widget strip) {
+  final pad = MediaQuery.paddingOf(context);
+  if (!isLand(context)) return Positioned(top: pad.top + 70, left: 6, right: 6, child: strip);
+  final w = (MediaQuery.sizeOf(context).width * 0.22).clamp(120.0, 190.0);
+  return Positioned(
+    top: pad.top + 56,
+    left: pad.left + 8,
+    width: w,
+    height: MediaQuery.sizeOf(context).height * 0.36,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topLeft,
+      child: SizedBox(width: w, child: strip),
+    ),
+  );
+}
+
+/// Skor tablosu: yatayda futboldaki gibi sahanın üstündeki tribün bandına
+/// sığacak kadar küçülür (saha çizgilerine binmez).
+Widget scoreboardAt(BuildContext context, Widget board) {
+  final pad = MediaQuery.paddingOf(context);
+  if (!isLand(context)) return Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: board));
+  final s = MediaQuery.sizeOf(context);
+  return Positioned(
+    top: pad.top + 4,
+    left: 0,
+    right: 0,
+    height: s.height * 0.16,
+    child: Center(
+      child: SizedBox(width: s.width * 0.5, child: FittedBox(fit: BoxFit.scaleDown, child: board)),
+    ),
+  );
+}

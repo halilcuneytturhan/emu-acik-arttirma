@@ -486,7 +486,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
       body: Stack(
         children: [
           Positioned.fill(child: sportCanvas(context, (_) => _RingPainter(sim, widget.me.color, widget.rival.color), 0)),
-          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
+          scoreboardAt(context, _scoreboard()),
           Positioned(
             top: pad.top + 4,
             left: 4,

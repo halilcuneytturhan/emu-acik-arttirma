@@ -383,8 +383,8 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
       body: Stack(
         children: [
           Positioned.fill(child: sportCanvas(context, (_) => _PoolPainter(sim, widget.me.color, widget.rival.color), 0)),
-          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
-          Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
+          scoreboardAt(context, _scoreboard()),
+          nameStripAt(context, _nameStrip()),
           Positioned(
             top: pad.top + 4,
             left: 4,

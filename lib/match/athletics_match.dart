@@ -435,8 +435,8 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
       body: Stack(
         children: [
           Positioned.fill(child: sportCanvas(context, (_) => _TrackPainter(sim, widget.me.color, widget.rival.color, widget.theme), 0)),
-          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
-          Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
+          scoreboardAt(context, _scoreboard()),
+          nameStripAt(context, _nameStrip()),
           Positioned(
             top: pad.top + 4,
             left: 4,

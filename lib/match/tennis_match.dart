@@ -560,7 +560,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
           Positioned.fill(
             child: sportCanvas(context, (t) => _CourtPainter(sim, widget.me.color, widget.rival.color, t), pad.top + 84),
           ),
-          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
+          scoreboardAt(context, _scoreboard()),
           Positioned(
             top: pad.top + 4,
             left: 4,
