@@ -188,7 +188,7 @@ class _TrackPainter extends CustomPainter {
 /// Sürücünün aracı. Bilinen sürücüler kendi efsane renkleri ve numarasıyla
 /// (Hamilton 44 gümüş-turkuaz, Senna 12 kırmızı-beyaz + sarı kask, Rossi 46
 /// sarı motosiklet); diğerleri kart renginde F1.
-enum VehicleKind { f1, moto, rally, classic, road }
+enum VehicleKind { f1, moto, rally, classic, road, craft }
 
 /// Yol arabası gövde tipi.
 enum RoadShape { sport, suv, sedan, hatch, round, luxury, fins, roadster }
@@ -367,7 +367,24 @@ class VehicleLook {
 
 /// Her yola uygun araçlar: iki tekerlilere motosiklet, diğerlerine arazi kasası.
 VehicleLook? _offroad(String n, Color team) {
-  const two = ['motosiklet', 'atv', 'bisiklet', 'kızak', 'kano', 'deve'];
+  const two = ['motosiklet', 'atv', 'bisiklet', 'kızak', 'deve'];
+  // Kara aracı olmayanlar: üstten kendi biçimleriyle (tekne, yelken, helikopter…).
+  const craft = <String, (Color, String)>{
+    'sürat teknesi': (Color(0xFFF4F4F4), 'boat'),
+    'yelkenli': (Color(0xFFF4F4F4), 'sail'),
+    'helikopter': (Color(0xFFD7262E), 'heli'),
+    'deniz uçağı': (Color(0xFFF2C21C), 'plane'),
+    'denizaltı': (Color(0xFFF2C21C), 'sub'),
+    'balon': (Color(0xFFE24A2A), 'balloon'),
+    'hovercraft': (Color(0xFF1F6FD1), 'hover'),
+    'kano': (Color(0xFFE0782A), 'kano'),
+  };
+  for (final e in craft.entries) {
+    if (n.contains(e.key)) {
+      final (body, kind) = e.value;
+      return VehicleLook(body: body, accent: team, kind: VehicleKind.craft, feats: {kind}, sponsor: 'EMU');
+    }
+  }
   const table = <String, (Color, String, Set<String>)>{
     'land cruiser': (Color(0xFFE8E4DA), 'TOYOTA', {'boxy', 'spare'}),
     'wrangler': (Color(0xFF2F6B3A), 'JEEP', {'boxy', 'spare', 'round'}),
@@ -438,7 +455,7 @@ Color _contrast(Color want, Color bg, Color alt) {
 }
 
 /// Aracın üstüne sponsor yazısı (yeterince büyükse).
-void _sponsorText(Canvas c, double cx, double cy, double u, double w, String txt, Color col, {double rot = 0}) {
+void _sponsorText(Canvas c, double cx, double cy, double u, double w, String txt, Color col, {double rot = 0, Color? plate}) {
   final fs = u * 1.15;
   if (fs < 2.6 || txt.isEmpty) return;
   final tp = TextPainter(
@@ -450,6 +467,13 @@ void _sponsorText(Canvas c, double cx, double cy, double u, double w, String txt
   if (rot != 0) c.rotate(rot);
   final sc = min(1.0, w * u / tp.width);
   c.scale(sc, sc);
+  // Şeritli kaputta yazı şeridin üstünde, gövde renginde küçük bir plaka içinde.
+  if (plate != null) {
+    c.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: tp.width + fs * 0.7, height: tp.height + fs * 0.4), Radius.circular(fs * 0.25)),
+      Paint()..color = plate,
+    );
+  }
   tp.paint(c, Offset(-tp.width / 2, -tp.height / 2));
   c.restore();
 }
@@ -466,6 +490,8 @@ void paintTopVehicle(Canvas c, double cx, double cy, double u, VehicleLook v) {
       return _paintTopClassic(c, cx, cy, u, v);
     case VehicleKind.road:
       return _paintTopRoad(c, cx, cy, u, v);
+    case VehicleKind.craft:
+      return _paintTopCraft(c, cx, cy, u, v);
     case VehicleKind.f1:
       break;
   }
@@ -727,7 +753,7 @@ void _paintTopRoad(Canvas c, double cx, double cy, double u, VehicleLook v) {
   c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * (wm / 2 + 0.6), my, u * 0.8, u * 0.5), Radius.circular(u * 0.2)), mir);
   c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx + u * (wm / 2 - 0.2), my, u * 0.8, u * 0.5), Radius.circular(u * 0.2)), mir);
   // marka kaputta
-  _sponsorText(c, cx, y(cs * 0.5) + u * 0.2, u * 0.9, wn - 1.0, v.sponsor, v.sponsorColor);
+  _sponsorText(c, cx, y(cs * 0.5) + u * 0.2, u * 0.9, wn - 1.0, v.sponsor, v.sponsorColor, plate: v.stripe ? v.body : null);
 }
 
 /// Klasik 50-60'lar yarış arabası: puro gövde, açık tekerler, yuvarlak numara dairesi.
@@ -770,3 +796,119 @@ void _paintVehicleNumber(Canvas c, double cx, double cy, double size, VehicleLoo
   tp.paint(c, Offset(cx - tp.width / 2, cy - tp.height / 2));
 }
 
+
+
+/// Tekne, yelkenli, helikopter, deniz uçağı, denizaltı, balon, hovercraft,
+/// kano: kuşbakışı, burnu yukarıda. [v.accent] takım rengi (şerit/işaret).
+void _paintTopCraft(Canvas c, double cx, double cy, double u, VehicleLook v) {
+  final kind = v.feats.first;
+  final body = Paint()..color = v.body;
+  final team = Paint()..color = v.accent;
+  final dark = Paint()..color = const Color(0xFF15161A);
+  final glass = Paint()..color = const Color(0xFF2A3A4C);
+  final shadow = Paint()..color = const Color(0x40000000);
+  Path hull(double w, double l) => Path()
+    ..moveTo(cx, cy - l / 2)
+    ..quadraticBezierTo(cx + w / 2, cy - l * 0.2, cx + w / 2, cy + l * 0.25)
+    ..lineTo(cx + w * 0.42, cy + l / 2)
+    ..lineTo(cx - w * 0.42, cy + l / 2)
+    ..lineTo(cx - w / 2, cy + l * 0.25)
+    ..quadraticBezierTo(cx - w / 2, cy - l * 0.2, cx, cy - l / 2)
+    ..close();
+  void wake(double w, double l) {
+    final p = Paint()
+      ..color = const Color(0x88FFFFFF)
+      ..strokeWidth = u * 0.5
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(Offset(cx - w * 0.4, cy + l / 2), Offset(cx - w * 1.1, cy + l / 2 + u * 5), p);
+    c.drawLine(Offset(cx + w * 0.4, cy + l / 2), Offset(cx + w * 1.1, cy + l / 2 + u * 5), p);
+  }
+
+  switch (kind) {
+    case 'boat':
+      wake(u * 6, u * 15);
+      c.drawPath(hull(u * 6.6, u * 15).shift(Offset(u * 0.5, u * 0.6)), shadow);
+      c.drawPath(hull(u * 6.6, u * 15), body);
+      c.drawPath(hull(u * 6.6, u * 15), Paint()..color = v.accent..style = PaintingStyle.stroke..strokeWidth = u * 0.6);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 1.2), width: u * 4.4, height: u * 1.4), Radius.circular(u * 0.6)), glass);
+      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 2.6), width: u * 4.6, height: u * 4), Paint()..color = const Color(0xFF8A6A48));
+      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 6.8), width: u * 2.4, height: u * 1.2), dark); // motor
+    case 'kano':
+      wake(u * 3, u * 15);
+      c.drawPath(hull(u * 3.2, u * 15), body);
+      c.drawOval(Rect.fromCenter(center: Offset(cx, cy + u * 1), width: u * 1.8, height: u * 3), dark);
+      c.drawCircle(Offset(cx, cy + u * 1), u * 0.9, team); // kürekçi
+      c.drawLine(Offset(cx - u * 4.5, cy - u * 0.5), Offset(cx + u * 4.5, cy + u * 2.5), Paint()..color = const Color(0xFF6A4A2A)..strokeWidth = u * 0.4);
+    case 'sail':
+      wake(u * 5, u * 15);
+      c.drawPath(hull(u * 5.6, u * 15), body);
+      c.drawPath(hull(u * 5.6, u * 15), Paint()..color = v.accent..style = PaintingStyle.stroke..strokeWidth = u * 0.5);
+      // yelken: direkten kıça doğru şişmiş üçgen
+      final sail = Path()
+        ..moveTo(cx, cy - u * 3)
+        ..quadraticBezierTo(cx + u * 6, cy + u * 1, cx + u * 1.5, cy + u * 6)
+        ..lineTo(cx, cy + u * 6)
+        ..close();
+      c.drawPath(sail.shift(Offset(u * 1.2, u * 1.2)), shadow);
+      c.drawPath(sail, Paint()..color = const Color(0xFFF7F3E8));
+      c.drawLine(Offset(cx, cy + u * 1.5), Offset(cx + u * 2.6, cy + u * 1.5), team..strokeWidth = u * 0.5);
+      c.drawCircle(Offset(cx, cy - u * 3), u * 0.6, dark); // direk
+    case 'heli':
+      c.drawOval(Rect.fromCenter(center: Offset(cx + u * 2.5, cy + u * 3.5), width: u * 6, height: u * 9), shadow); // yerde gölge
+      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 4.5), width: u * 1.2, height: u * 8), body); // kuyruk
+      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 8.2), width: u * 3.6, height: u * 0.9), team); // kuyruk pervanesi
+      c.drawOval(Rect.fromCenter(center: Offset(cx, cy - u * 1.5), width: u * 5.4, height: u * 8.4), body);
+      c.drawOval(Rect.fromCenter(center: Offset(cx, cy - u * 3.6), width: u * 4, height: u * 3.4), glass);
+      c.drawLine(Offset(cx - u * 3.3, cy - u * 3.5), Offset(cx - u * 3.3, cy + u * 1.5), dark..strokeWidth = u * 0.4); // kızaklar
+      c.drawLine(Offset(cx + u * 3.3, cy - u * 3.5), Offset(cx + u * 3.3, cy + u * 1.5), dark);
+      // dönen pervane: bulanık disk + iki pal
+      c.drawCircle(Offset(cx, cy - u * 1.5), u * 7.5, Paint()..color = const Color(0x22FFFFFF));
+      final blade = Paint()
+        ..color = const Color(0xCC1A1A1E)
+        ..strokeWidth = u * 0.6
+        ..strokeCap = StrokeCap.round;
+      c.drawLine(Offset(cx - u * 7, cy - u * 4), Offset(cx + u * 7, cy + u * 1), blade);
+      c.drawLine(Offset(cx - u * 2.5, cy + u * 5), Offset(cx + u * 2.5, cy - u * 8), blade);
+      c.drawCircle(Offset(cx, cy - u * 1.5), u * 0.8, dark);
+    case 'plane':
+      c.drawRect(Rect.fromCenter(center: Offset(cx + u * 2, cy + u * 3), width: u * 13, height: u * 2.2), shadow);
+      for (final sd in [-1.0, 1.0]) {
+        c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + sd * u * 2.6, cy + u * 0.5), width: u * 1.1, height: u * 9), Radius.circular(u * 0.5)), Paint()..color = const Color(0xFFE6E6E6)); // şamandıra
+      }
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 1.6), width: u * 15, height: u * 2.2), Radius.circular(u * 0.6)), body); // kanat
+      c.drawRect(Rect.fromCenter(center: Offset(cx, cy - u * 1.6), width: u * 1.2, height: u * 2.2), team);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy + u * 1), width: u * 2.2, height: u * 12), Radius.circular(u * 1.1)), body); // gövde
+      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 6.4), width: u * 5.5, height: u * 1.2), body); // kuyruk
+      c.drawOval(Rect.fromCenter(center: Offset(cx, cy - u * 2.8), width: u * 1.6, height: u * 2), glass);
+      c.drawLine(Offset(cx - u * 2, cy - u * 5.3), Offset(cx + u * 2, cy - u * 5.3), dark..strokeWidth = u * 0.5); // pervane
+    case 'sub':
+      c.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: u * 5, height: u * 14), Paint()..color = const Color(0x4410305A)); // su altında gölge
+      c.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: u * 4.4, height: u * 13), body);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 1), width: u * 2, height: u * 3.4), Radius.circular(u * 0.8)), team); // kule
+      c.drawCircle(Offset(cx, cy - u * 3.3), u * 0.4, dark); // periskop
+      for (final y in [-4.5, 2.5, 4.5]) {
+        c.drawCircle(Offset(cx, cy + u * y), u * 0.6, glass);
+      }
+      c.drawLine(Offset(cx - u * 2, cy + u * 6.4), Offset(cx + u * 2, cy + u * 6.4), dark..strokeWidth = u * 0.6);
+    case 'balloon':
+      c.drawOval(Rect.fromCenter(center: Offset(cx + u * 4, cy + u * 5), width: u * 10, height: u * 10), Paint()..color = const Color(0x33000000)); // uzakta gölge
+      final r = u * 6.5;
+      final o = Offset(cx, cy);
+      const cols = [Color(0xFFE24A2A), Color(0xFFF2C21C), Color(0xFF1F6FD1), Color(0xFFF4F4F4)];
+      for (var i = 0; i < 8; i++) {
+        c.drawArc(Rect.fromCircle(center: o, radius: r), i * pi / 4, pi / 4, true, Paint()..color = i.isEven ? v.body : cols[(i ~/ 2) % cols.length]);
+      }
+      c.drawCircle(o, r, Paint()..color = const Color(0x55000000)..style = PaintingStyle.stroke..strokeWidth = u * 0.4);
+      c.drawCircle(o + Offset(-r * 0.3, -r * 0.3), r * 0.3, Paint()..color = const Color(0x33FFFFFF));
+      c.drawRect(Rect.fromCenter(center: o, width: u * 2, height: u * 2), Paint()..color = const Color(0xFF8A6A48)); // sepet
+    case 'hover':
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * 8, height: u * 13), Radius.circular(u * 3)), shadow);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: u * 8, height: u * 13), Radius.circular(u * 3)), dark); // etek
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 0.5), width: u * 6.2, height: u * 10), Radius.circular(u * 2)), body);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 2.5), width: u * 4.4, height: u * 3), Radius.circular(u)), glass);
+      for (final sd in [-1.0, 1.0]) {
+        c.drawCircle(Offset(cx + sd * u * 1.8, cy + u * 4.6), u * 1.5, team); // pervane kafesleri
+        c.drawCircle(Offset(cx + sd * u * 1.8, cy + u * 4.6), u * 1.5, Paint()..color = const Color(0xFF15161A)..style = PaintingStyle.stroke..strokeWidth = u * 0.3);
+      }
+  }
+}

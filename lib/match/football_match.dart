@@ -391,7 +391,8 @@ class _Sim {
   /// topa doğru atılır, arkadan gelmek ve iyi savunmacı olmak şansı artırır.
   bool tryTackle(_P d, {bool human = false}) {
     final o = owner;
-    if (o == null || o.team == d.team || d.tackleCd > 0) return false;
+    // Kaleci topu elleriyle tutuyorsa top alınamaz.
+    if (o == null || o.team == d.team || d.tackleCd > 0 || o.gk) return false;
     final gap = o.pos - d.pos;
     if (gap.distance > (human ? 2.5 : 2.0)) return false;
     d.tackleCd = human ? 0.45 : 0.7;
@@ -646,7 +647,9 @@ class _Sim {
         saves[best.team]++;
         _flash(best.team == 0 ? 'KURTARIŞ!' : 'Kaleci çıkardı', best.label);
         events.add('save');
-        if (rng.nextDouble() < 0.45) {
+        // Kaleci çoğunlukla topu tutar; çok sert ya da yüksek şutları yana çeler.
+        final parry = (0.08 + 0.006 * max(0.0, ballV.distance - 26) + 0.12 * ballZ).clamp(0.05, 0.4);
+        if (rng.nextDouble() < parry) {
           // Çeldi: top yana seker.
           ballV = Offset((rng.nextBool() ? 1 : -1) * (6 + rng.nextDouble() * 8), -ballV.dy * 0.35);
           ballVz = 4;
@@ -654,7 +657,11 @@ class _Sim {
           lastKicker = best;
         } else {
           owner = best;
-          aiThink = 0.6;
+          ballV = Offset.zero;
+          ballVz = 0;
+          ballZ = 0;
+          shotLive = false;
+          aiThink = 1.2; // topu tutup biraz bekler, sonra oyunu başlatır
         }
       } else {
         ballV = ballV * 0.85;
@@ -665,6 +672,7 @@ class _Sim {
       noPickup = 0.15;
     } else {
       owner = best;
+      if (best.gk) aiThink = 0.9;
     }
   }
 
@@ -691,7 +699,8 @@ class _Sim {
     final near = (ball - g).distance;
     final out = near < 16 ? 2.2 + (16 - near) * 0.12 : 2.2;
     final target = Offset(tx.clamp(kW / 2 - kGoal / 2 + 0.5, kW / 2 + kGoal / 2 - 0.5), g.dy + towards * out);
-    moveTo(p, target, dt, 1.1);
+    // Şut geliyorsa kaleci topa doğru atılır.
+    moveTo(p, target, dt, shotLive && owner == null ? 1.7 : 1.1);
     p.face = Offset(0, towards);
     if (owner != null && owner!.team != p.team && (owner!.pos - p.pos).distance < 2.5) tryTackle(p);
   }

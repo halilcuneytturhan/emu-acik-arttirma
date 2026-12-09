@@ -86,6 +86,10 @@ class _F {
   final Item? item;
   final double guc, cev, day;
   final Discipline disc;
+
+  /// Siklete göre boy: güçlü/ağır dövüşçüler tam boy kalır, çevik/hafif
+  /// sikletler biraz (en çok %8) küçük çizilir.
+  double get bodyScale => 1 - 0.08 * ((cev - guc) / 3).clamp(0.0, 1.0);
   Offset pos = Offset.zero, vel = Offset.zero;
   double hp = 100, stamina = 1;
   double atk = 0; // saldırı animasyonu kalan süre
@@ -966,7 +970,7 @@ class _RingPainter extends CustomPainter {
       upright(canvas, at, () => _fighterRaw(canvas, x, at, uprightPt(at, target), s));
 
   void _fighterRaw(Canvas canvas, _F x, Offset at, Offset target, double s) {
-    final r = s * 0.55;
+    final r = s * 0.55 * x.bodyScale;
     final kit = x.side == 0 ? c0 : c1;
     final face = faceFor(x.item?.name ?? 'dovus${x.side}');
     final skin = face.look.skinColor;

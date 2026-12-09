@@ -151,7 +151,7 @@ class _TSim {
       } else {
         // Karşılayan: çapraz kutunun arkasında
         final rx = pl.side == 0 ? (right ? _cw / 2 + 2.6 : _cw / 2 - 2.6) : (right ? _cw / 2 - 2.6 : _cw / 2 + 2.6);
-        pl.pos = Offset(rx, bottom ? _cl + 0.4 : -0.4);
+        pl.pos = Offset(rx, bottom ? _cl + 0.4 : 0.3);
       }
       pl.vel = Offset.zero;
     }
@@ -386,7 +386,7 @@ class _TSim {
     final sp = b.speed * (botBoost ? 1.15 : 0.92);
     b.vel = d.distance > 0.15 ? d / d.distance * min(sp, d.distance * 6) : Offset.zero;
     b.pos += b.vel * dt;
-    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-1.9, _net - 0.6));
+    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-0.9, _net - 0.6));
 
     // Auta gidecek topa vurmaz, bırakır.
     final goingOut = live && bounces == 0 && !(serveBall ? _inServiceBox(landing(), 0) : _inSingles(landing(), 0));
