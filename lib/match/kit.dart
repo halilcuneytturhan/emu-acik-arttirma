@@ -267,13 +267,71 @@ class KitStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Maçta kullanılacak forma: Pro ve kayıtlı tasarım varsa o, yoksa null.
+  void touch() => notifyListeners();
+
+  /// Maçta kullanılacak forma: Pro ve kayıtlı tasarım varsa o; yoksa
+  /// mağazadan alınıp seçilen forma seti; o da yoksa null.
   Kit? get active {
     try {
-      if (!Wallet.instance.pro) return null;
+      if (Wallet.instance.pro && saved != null) return saved;
+    } catch (_) {}
+    return KitSetStore.selected?.kit;
+  }
+}
+
+/// Mağazada elmasla satılan hazır forma seti.
+class KitSet {
+  const KitSet(this.id, this.name, this.price, this.kit);
+  final String id, name;
+  final int price;
+  final Kit kit;
+}
+
+const kitSets = <KitSet>[
+  KitSet('gece', 'Altın Gece', 60, Kit(primary: Color(0xFF0C0C0F), secondary: Color(0xFFE6B53A), pattern: KitPattern.pinstripe, number: Color(0xFFE6B53A))),
+  KitSet('ates', 'Ateş', 60, Kit(primary: Color(0xFFD7262E), secondary: Color(0xFFFFE15A), pattern: KitPattern.halves, number: Colors.white)),
+  KitSet('okyanus', 'Okyanus', 60, Kit(primary: Color(0xFF1F4FD1), secondary: Color(0xFFF4F4F6), pattern: KitPattern.stripes, number: Colors.white)),
+  KitSet('orman', 'Orman', 80, Kit(primary: Color(0xFF0B5E36), secondary: Color(0xFFF4F4F6), pattern: KitPattern.hoops, number: Colors.white)),
+  KitSet('simsek', 'Şimşek', 80, Kit(primary: Color(0xFFF4F4F6), secondary: Color(0xFF7B3FD0), pattern: KitPattern.sash, number: Color(0xFF7B3FD0))),
+  KitSet('gunbatimi', 'Gün Batımı', 80, Kit(primary: Color(0xFFF08A24), secondary: Color(0xFF8E1B2B), pattern: KitPattern.checker, number: Colors.white)),
+  KitSet('buz', 'Buz', 100, Kit(primary: Color(0xFF3FA9F5), secondary: Color(0xFFF4F4F6), pattern: KitPattern.sash, number: Colors.white)),
+  KitSet('efsane', 'Efsane', 150, Kit(primary: Color(0xFF7B3FD0), secondary: Color(0xFFE6B53A), pattern: KitPattern.stripes, number: Color(0xFFE6B53A))),
+];
+
+class KitSetStore {
+  static const _owned = 'kitset_owned_v1', _sel = 'kitset_sel_v1';
+
+  static Set<String> get owned {
+    try {
+      return (AppSettings.instance.prefs.getStringList(_owned) ?? const []).toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static KitSet? get selected {
+    try {
+      final id = AppSettings.instance.prefs.getString(_sel);
+      if (id == null || !owned.contains(id)) return null;
+      return kitSets.where((k) => k.id == id).firstOrNull;
     } catch (_) {
       return null;
     }
-    return saved;
+  }
+
+  static void select(String? id) {
+    final p = AppSettings.instance.prefs;
+    id == null ? p.remove(_sel) : p.setString(_sel, id);
+    KitStore.instance.touch();
+  }
+
+  static bool buy(KitSet k) {
+    if (owned.contains(k.id)) return true;
+    final w = Wallet.instance;
+    if (w.gems < k.price) return false;
+    w.addGems(-k.price);
+    AppSettings.instance.prefs.setStringList(_owned, [...owned, k.id]);
+    select(k.id);
+    return true;
   }
 }

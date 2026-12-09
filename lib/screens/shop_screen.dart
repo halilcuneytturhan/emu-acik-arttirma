@@ -8,6 +8,7 @@ import '../core/ball_skin.dart';
 import '../core/cup.dart';
 import '../core/goal_fx.dart';
 import '../widgets/name_sheet.dart';
+import '../match/kit.dart';
 import '../match/tournament_screen.dart';
 import '../core/profile_style.dart';
 import '../core/season.dart';
@@ -53,6 +54,7 @@ class _ShopScreenState extends State<ShopScreen> {
     ('Gol Efektleri', 'star', Color(0xFF22D3EE)),
     ('Toplar', 'ball', Color(0xFFFFD54F)),
     ('Profil', 'medal', Color(0xFFFF6FD8)),
+    ('Formalar', 'flag', Color(0xFFFF5252)),
   ];
 
   String _bigFor(int i, Wallet w) => switch (i) {
@@ -63,6 +65,7 @@ class _ShopScreenState extends State<ShopScreen> {
     4 => w.pro ? '∞' : '${w.tokens}',
     5 => '${GoalFxStore.owned.length}/${goalEffects.length}',
     6 => '${BallSkinStore.owned.length}/${ballSkins.length}',
+    8 => '${KitSetStore.owned.length}/${kitSets.length}',
     _ => '${ProfileStyle.ownedFrames.length + ProfileStyle.ownedTitles.length - 2}/${profileFrames.length + profileTitles.length - 2}',
   };
 
@@ -74,6 +77,7 @@ class _ShopScreenState extends State<ShopScreen> {
     4 => 'Her maç 1 jeton',
     5 => 'Golünde ekranda patlar',
     6 => 'Maçta senin topun',
+    8 => 'Maçta takımın bununla çıkar',
     _ => 'Çerçeve ve unvan',
   };
 
@@ -404,6 +408,38 @@ class _ShopScreenState extends State<ShopScreen> {
                                 } else {
                                   _snack(context, 'Yeterli elmasın yok (${w.gems}/${b.price}).');
                                 }
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                    8 => [
+                      GridView.count(
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.82,
+                        children: [
+                          for (final k in kitSets)
+                            _StyleCard(
+                              selected: KitSetStore.selected?.id == k.id,
+                              owned: KitSetStore.owned.contains(k.id),
+                              price: k.price,
+                              name: k.name,
+                              accent: k.kit.primary.computeLuminance() < 0.05 ? k.kit.secondary : k.kit.primary,
+                              kind: 'Forma',
+                              preview: SizedBox(width: 110, height: 110, child: CustomPaint(painter: _ShirtPreview(k.kit))),
+                              onTap: () {
+                                if (KitSetStore.owned.contains(k.id)) {
+                                  KitSetStore.select(KitSetStore.selected?.id == k.id ? null : k.id);
+                                } else if (KitSetStore.buy(k)) {
+                                  _snack(context, '${k.name} forması artık senin! Maçta bununla çıkacaksın.');
+                                } else {
+                                  _snack(context, 'Yeterli elmasın yok (${w.gems}/${k.price}).');
+                                }
+                                setState(() {});
                               },
                             ),
                         ],
@@ -1581,7 +1617,8 @@ class _BallPreview extends CustomPainter {
 
 /// Kozmetik kartı (çerçeve gibi): önizleme, ad, fiyat ya da seçili.
 class _StyleCard extends StatelessWidget {
-  const _StyleCard({required this.selected, required this.owned, required this.price, required this.name, required this.accent, required this.preview, required this.onTap});
+  const _StyleCard({required this.selected, required this.owned, required this.price, required this.name, required this.accent, required this.preview, required this.onTap, this.kind = 'Çerçeve'});
+  final String kind;
   final bool selected, owned;
   final int price;
   final String name;
@@ -1614,7 +1651,7 @@ class _StyleCard extends StatelessWidget {
               ),
             ),
             Align(alignment: const Alignment(0, -0.35), child: preview),
-            Positioned(left: 0, right: 0, bottom: 0, child: _GlassStrip(title: name, sub: selected ? 'Kullanılıyor' : (owned ? 'Senin' : 'Çerçeve'), accent: accent, selected: selected, owned: owned, price: price)),
+            Positioned(left: 0, right: 0, bottom: 0, child: _GlassStrip(title: name, sub: selected ? 'Kullanılıyor' : (owned ? 'Senin' : kind), accent: accent, selected: selected, owned: owned, price: price)),
             if (!owned) const Positioned(top: 10, right: 10, child: Sprite('lock', size: 18, cells: 16, shadow: false)),
           ],
         ),
@@ -1769,4 +1806,14 @@ class _TitleChipState extends State<_TitleChip> with SingleTickerProviderStateMi
       ),
     );
   }
+}
+
+
+class _ShirtPreview extends CustomPainter {
+  _ShirtPreview(this.kit);
+  final Kit kit;
+  @override
+  void paint(Canvas canvas, Size size) => kit.paintShirt(canvas, Offset.zero & size, numberText: '10');
+  @override
+  bool shouldRepaint(_ShirtPreview o) => o.kit != kit;
 }
