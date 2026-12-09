@@ -6,6 +6,7 @@ import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:emu_acik_artirma/online/match_link.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -66,6 +67,9 @@ Future<void> _run(WidgetTester t, Size size, Widget screen, String name) async {
   Sfx.disabled = true;
   await _fonts(t);
   await t.binding.setSurfaceSize(size);
+  t.view.physicalSize = size;
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
   final key = GlobalKey();
   await t.pumpWidget(
     MaterialApp(
@@ -118,5 +122,60 @@ void main() {
 
   testWidgets('aynı telefonda iki kişilik maç çalışır', (t) async {
     await _run(t, const Size(390, 844), FootballMatchScreen(me: _me, rival: _rival, twoPlayer: true), 'iki_kisilik');
+  });
+
+  testWidgets('çevrimiçi: bağlantı göstergesi, emoji ve rövanş', (t) async {
+    Sfx.disabled = true;
+    await _fonts(t);
+    await t.binding.setSurfaceSize(const Size(390, 844));
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final link = MatchLink(matchId: 'test', host: true)
+      ..started = true
+      ..connected = true
+      ..rtt = 86;
+    final key = GlobalKey();
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: 'Roboto'),
+        home: RepaintBoundary(
+          key: key,
+          child: FootballMatchScreen(me: _me, rival: _rival, link: link),
+        ),
+      ),
+    );
+    for (var i = 0; i < 90; i++) {
+      link.lastPeer = DateTime.now();
+      await t.pump(const Duration(milliseconds: 33));
+    }
+    expect(find.text('86 ms'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.emoji_emotions_outlined));
+    await t.pump();
+    await t.tap(find.text('🔥'));
+    for (var i = 0; i < 12; i++) {
+      link.lastPeer = DateTime.now();
+      await t.pump(const Duration(milliseconds: 33));
+    }
+    expect(find.text('🔥'), findsNWidgets(2)); // çubukta + uçuşan
+    final dir = Platform.environment['SHOT_DIR'];
+    if (dir != null) {
+      await t.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 2);
+        final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('$dir/online.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+    for (var i = 0; i < 2400; i++) {
+      link.lastPeer = DateTime.now();
+      await t.pump(const Duration(milliseconds: 33));
+    }
+    expect(find.text('Rövanş'), findsOneWidget);
+    await t.tap(find.text('Rövanş'));
+    await t.pump();
+    expect(find.text('Rakip bekleniyor…'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 3));
   });
 }
