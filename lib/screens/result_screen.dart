@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/ads.dart';
 import '../core/models.dart' show Item;
 import '../core/wallet.dart';
 
@@ -74,6 +75,8 @@ class _ResultScreenState extends State<ResultScreen> {
     _recorded = true;
     final kind = !widget.isLocal ? 'online' : (s.seats.any((x) => x.isBot) ? 'bots' : 'local');
     MatchHistory.add(MatchRecord.from(s, v, kind: kind));
+    // Ücretsiz oyuncuya 2 maçta bir, sonuç açılmadan önce geçiş reklamı (Pro'da yok).
+    WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.matchFinished());
   }
 
   @override

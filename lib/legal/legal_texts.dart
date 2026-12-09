@@ -4,11 +4,11 @@
 import 'legal_document.dart';
 
 /// Metin sürümü. Metin değişince artar; kullanıcıdan yeniden onay istenir.
-const legalTextsVersion = '1.1';
+const legalTextsVersion = '1.2';
 
 const LegalDocument privacyPolicy = LegalDocument(
   title: 'Emu Açık Artırma Gizlilik Politikası ve KVKK Aydınlatma Metni',
-  version: 'Sürüm 1.1 · Yürürlük tarihi: 8 Aralık 2026',
+  version: 'Sürüm 1.2 · Yürürlük tarihi: 9 Aralık 2026',
   sections: [
     (
       'Giriş',
@@ -32,11 +32,11 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     (
       'Kullanma amaçlarımız',
-      '• Online odaları kurmak, oyuncuları eşleştirmek ve maçı herkes için aynı kurallarla yürütmek,\n\n• EMU Pro aboneliğini doğrulamak ve sana tanımlamak,\n\n• Hile ve kötüye kullanımı önlemek, hizmetin güvenliğini sağlamak,\n\n• Yasal yükümlülükleri yerine getirmek (KVKK m. 5/2-ç).\n\nUygulamada reklam, profilleme, pazarlama analizi veya kullanıcı izleme (tracking) aracı yoktur. Bilgilerini satmayız ve pazarlama amacıyla kullanmayız.',
+      '• Online odaları kurmak, oyuncuları eşleştirmek ve maçı herkes için aynı kurallarla yürütmek,\n\n• EMU Pro aboneliğini doğrulamak ve sana tanımlamak,\n\n• Hile ve kötüye kullanımı önlemek, hizmetin güvenliğini sağlamak,\n\n• Yasal yükümlülükleri yerine getirmek (KVKK m. 5/2-ç).\n\nÜcretsiz sürümde Google AdMob aracılığıyla kişiselleştirilmemiş reklam gösterilir; EMU Pro\'da reklam yoktur. Kişiselleştirilmiş reklam, profilleme veya kullanıcı izleme (tracking) yapmayız ve reklam kimliğini izleme amacıyla kullanmayız. Bilgilerini satmayız.',
     ),
     (
       'Hizmet sağlayıcılar ve yurt dışına aktarım',
-      '• Supabase (veri işleyen): Online oda, maç, abonelik doğrulama ve anonim kullanıcı kimliği bilgilerini veri sorumlusunun talimatıyla barındırır. Sunucular Türkiye dışındadır.\n\n• Apple ve Google: Abonelik ödemesini kendi koşullarıyla alır; aboneliğin durumu doğrulama için bu şirketlerin sunucularına sorulur.\n\n• Google (Gemini) ve Groq: Maç puanlaması için yalnızca kategori ve öğe adları gönderilir; kişisel veri gönderilmez.\n\n• GitHub Pages (altyapı sağlayıcısı): Bu metnin yayınlandığı web sayfasıdır; sayfayı ziyaret ettiğinde IP adresin GitHub sunucularına ulaşır.\n\nSunucuların Türkiye dışında bulunması nedeniyle online modda işlenen sınırlı veriler (anonim kimlik, takma ad, oyun hareketleri, abonelik doğrulama bilgileri, IP adresi) KVKK\'nın 9. maddesine uygun olarak yurt dışına aktarılır. Çevrimdışı modlardaki bilgiler hiçbir yere aktarılmaz.\n\nYetkili bir kamu kurumu veya adli merci mevzuata uygun olarak talep ettiğinde ilgili bilgileri yalnızca talep edilen kapsamla sınırlı olarak paylaşabiliriz.',
+      '• Supabase (veri işleyen): Online oda, maç, abonelik doğrulama ve anonim kullanıcı kimliği bilgilerini veri sorumlusunun talimatıyla barındırır. Sunucular Türkiye dışındadır.\n\n• Apple ve Google: Abonelik ödemesini kendi koşullarıyla alır; aboneliğin durumu doğrulama için bu şirketlerin sunucularına sorulur.\n\n• Google (Gemini) ve Groq: Maç puanlaması için yalnızca kategori ve öğe adları gönderilir; kişisel veri gönderilmez.\n\n• Google (AdMob): Ücretsiz sürümde reklam göstermek için cihaz ve uygulama bilgisi, IP adresi ve reklam etkileşimlerini kendi gizlilik politikasıyla (policies.google.com/privacy) işler. Avrupa gibi izin gereken bölgelerde önce Google\'ın izin formu gösterilir.\n\n• GitHub Pages (altyapı sağlayıcısı): Bu metnin yayınlandığı web sayfasıdır; sayfayı ziyaret ettiğinde IP adresin GitHub sunucularına ulaşır.\n\nSunucuların Türkiye dışında bulunması nedeniyle online modda işlenen sınırlı veriler (anonim kimlik, takma ad, oyun hareketleri, abonelik doğrulama bilgileri, IP adresi) KVKK\'nın 9. maddesine uygun olarak yurt dışına aktarılır. Çevrimdışı modlardaki bilgiler hiçbir yere aktarılmaz.\n\nYetkili bir kamu kurumu veya adli merci mevzuata uygun olarak talep ettiğinde ilgili bilgileri yalnızca talep edilen kapsamla sınırlı olarak paylaşabiliriz.',
     ),
     (
       'Saklama ve silme',
@@ -64,7 +64,7 @@ const LegalDocument privacyPolicy = LegalDocument(
 
 const LegalDocument termsOfUse = LegalDocument(
   title: 'Emu Açık Artırma Kullanım Koşulları',
-  version: 'Sürüm 1.1 · Yürürlük tarihi: 8 Aralık 2026',
+  version: 'Sürüm 1.2 · Yürürlük tarihi: 9 Aralık 2026',
   sections: [
     (
       'Giriş',

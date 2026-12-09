@@ -1,0 +1,233 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+import '../app/config.dart';
+import 'wallet.dart';
+
+/// AdMob reklam birimleri.
+///
+/// Gerçek birimler yalnız yayın (release) derlemesinde ve doluysa kullanılır;
+/// debug/profile derlemelerinde ve gerçek kimlik girilmemişse Google'ın resmî
+/// TEST birimleri kullanılır (kendi reklamına tıklamak hesabı riske atar).
+/// Uygulama kimlikleri (App ID) Info.plist ve AndroidManifest.xml içindedir.
+abstract final class AdConfig {
+  // AdMob'da "Emu Açık Artırma" uygulamaları açılınca doldurulur.
+  static const _iosInterstitial = '';
+  static const _iosRewarded = '';
+  static const _androidInterstitial = '';
+  static const _androidRewarded = '';
+
+  static const _testIosInterstitial = 'ca-app-pub-3940256099942544/4411468910';
+  static const _testIosRewarded = 'ca-app-pub-3940256099942544/1712485313';
+  static const _testAndroidInterstitial = 'ca-app-pub-3940256099942544/1033173712';
+  static const _testAndroidRewarded = 'ca-app-pub-3940256099942544/5224354917';
+
+  static bool get supported =>
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
+  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  static String _pick(String real, String test) => kReleaseMode && real.isNotEmpty ? real : test;
+
+  static String get interstitial =>
+      _ios ? _pick(_iosInterstitial, _testIosInterstitial) : _pick(_androidInterstitial, _testAndroidInterstitial);
+  static String get rewarded =>
+      _ios ? _pick(_iosRewarded, _testIosRewarded) : _pick(_androidRewarded, _testAndroidRewarded);
+
+  /// Geçiş reklamı kaç bitmiş maçta bir gösterilir.
+  static const interstitialEvery = 2;
+
+  /// İki geçiş reklamı arasında en az bu kadar süre olur.
+  static const interstitialMinGap = Duration(minutes: 3);
+
+  /// Günde en çok kaç kez "reklam izle → jeton" alınabilir.
+  static const rewardedPerDay = 3;
+}
+
+/// Reklamlar: maç sonunda geçiş reklamı ve isteğe bağlı ödüllü reklam.
+/// EMU Pro'da hiç reklam gösterilmez. Reklamlar kişiselleştirilmeden istenir
+/// (kullanıcı izleme / ATT yok).
+class Ads extends ChangeNotifier {
+  Ads._();
+  static final Ads instance = Ads._();
+
+  /// Testlerde reklam altyapısı hiç çalışmaz.
+  static bool disabled = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+
+  bool get _on => !disabled && AdConfig.supported && !Wallet.instance.pro;
+
+  static const _request = AdRequest(nonPersonalizedAds: true);
+
+  Future<bool>? _ready;
+  InterstitialAd? _interstitial;
+  RewardedAd? _rewarded;
+  bool _loadingI = false, _loadingR = false;
+  DateTime? _lastInterstitial;
+
+  /// Ödüllü reklam şu an izlenebilir mi.
+  bool get rewardedReady => _rewarded != null;
+
+  Future<bool> init() => _ready ??= _init();
+
+  Future<bool> _init() async {
+    if (disabled || !AdConfig.supported) return false;
+    try {
+      await _gatherConsent();
+      if (!await ConsentInformation.instance.canRequestAds()) return false;
+      await MobileAds.instance.updateRequestConfiguration(
+        RequestConfiguration(maxAdContentRating: MaxAdContentRating.pg),
+      );
+      await MobileAds.instance.initialize();
+      _loadInterstitial();
+      _loadRewarded();
+      return true;
+    } catch (e) {
+      debugPrint('Reklamlar başlatılamadı: $e');
+      _ready = null;
+      return false;
+    }
+  }
+
+  /// AB/İngiltere gibi yerlerde gerekiyorsa Google'ın izin formunu gösterir.
+  Future<void> _gatherConsent() {
+    final done = Completer<void>();
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () async {
+        await ConsentForm.loadAndShowConsentFormIfRequired((_) {
+          if (!done.isCompleted) done.complete();
+        });
+      },
+      (_) {
+        if (!done.isCompleted) done.complete();
+      },
+    );
+    return done.future;
+  }
+
+  void _loadInterstitial() {
+    if (!_on || _interstitial != null || _loadingI) return;
+    _loadingI = true;
+    InterstitialAd.load(
+      adUnitId: AdConfig.interstitial,
+      request: _request,
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          _loadingI = false;
+          _interstitial = ad;
+        },
+        onAdFailedToLoad: (_) => _loadingI = false,
+      ),
+    );
+  }
+
+  void _loadRewarded() {
+    if (!_on || _rewarded != null || _loadingR) return;
+    _loadingR = true;
+    RewardedAd.load(
+      adUnitId: AdConfig.rewarded,
+      request: _request,
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _loadingR = false;
+          _rewarded = ad;
+          notifyListeners();
+        },
+        onAdFailedToLoad: (_) => _loadingR = false,
+      ),
+    );
+  }
+
+  /// Bir maç bitti: her [AdConfig.interstitialEvery] maçta bir (ve araya en az
+  /// [AdConfig.interstitialMinGap] girerek) geçiş reklamı gösterir.
+  Future<void> matchFinished() async {
+    if (!_on) return;
+    final prefs = AppSettings.instance.prefs;
+    final n = (prefs.getInt('ads_matches') ?? 0) + 1;
+    await prefs.setInt('ads_matches', n);
+    if (n % AdConfig.interstitialEvery != 0) return;
+    final last = _lastInterstitial;
+    if (last != null && DateTime.now().difference(last) < AdConfig.interstitialMinGap) return;
+    final ad = _interstitial;
+    if (ad == null) {
+      _loadInterstitial();
+      return;
+    }
+    _interstitial = null;
+    _lastInterstitial = DateTime.now();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        _loadInterstitial();
+      },
+      onAdFailedToShowFullScreenContent: (ad, _) {
+        ad.dispose();
+        _loadInterstitial();
+      },
+    );
+    await ad.show();
+  }
+
+  String get _today {
+    final d = DateTime.now();
+    return '${d.year}-${d.month}-${d.day}';
+  }
+
+  /// Bugün kalan ödüllü reklam hakkı.
+  int get rewardedLeft {
+    final prefs = AppSettings.instance.prefs;
+    if (prefs.getString('ads_rw_day') != _today) return AdConfig.rewardedPerDay;
+    return AdConfig.rewardedPerDay - (prefs.getInt('ads_rw_count') ?? 0);
+  }
+
+  /// Ödüllü reklamı gösterir; sonuna kadar izlenirse 1 jeton verir.
+  /// Dönüş: jeton verildiyse true.
+  Future<bool> watchForToken() async {
+    if (!_on || rewardedLeft <= 0) return false;
+    await init();
+    final ad = _rewarded;
+    if (ad == null) {
+      _loadRewarded();
+      return false;
+    }
+    _rewarded = null;
+    notifyListeners();
+    final done = Completer<bool>();
+    var earned = false;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        _loadRewarded();
+        if (!done.isCompleted) done.complete(earned);
+      },
+      onAdFailedToShowFullScreenContent: (ad, _) {
+        ad.dispose();
+        _loadRewarded();
+        if (!done.isCompleted) done.complete(false);
+      },
+    );
+    await ad.show(
+      onUserEarnedReward: (_, _) {
+        earned = true;
+        final prefs = AppSettings.instance.prefs;
+        final used = prefs.getString('ads_rw_day') == _today ? (prefs.getInt('ads_rw_count') ?? 0) : 0;
+        prefs.setString('ads_rw_day', _today);
+        prefs.setInt('ads_rw_count', used + 1);
+        Wallet.instance.addTokens(1);
+      },
+    );
+    return done.future;
+  }
+
+  /// Pro alınınca önbellekteki reklamları bırakır.
+  void release() {
+    _interstitial?.dispose();
+    _interstitial = null;
+    _rewarded?.dispose();
+    _rewarded = null;
+    notifyListeners();
+  }
+}

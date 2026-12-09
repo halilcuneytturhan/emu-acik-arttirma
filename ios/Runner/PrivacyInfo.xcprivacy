@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   Emu Açık Artırma gizlilik bildirimi (Apple privacy manifest).
-  Yalnız online oyun için; takip (tracking) yok, reklam yok.
+  Online oyun ve ücretsiz sürümde kişiselleştirilmemiş AdMob reklamı; takip (tracking) yok.
   App Store Connect'teki "App Privacy" cevaplarıyla uyumlu tutulmalı.
 -->
 <plist version="1.0">
@@ -37,6 +37,19 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Ücretsiz sürümde kişiselleştirilmemiş AdMob reklamı (kimliğe bağlanmaz, izleme yok). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeAdvertisingData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
 			</array>
 		</dict>
 	</array>

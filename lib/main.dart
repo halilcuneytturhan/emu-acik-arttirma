@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'app/app.dart';
 import 'app/config.dart';
+import 'core/ads.dart';
 import 'core/store.dart';
 import 'online/backend.dart';
 import 'online/invite_links.dart';
@@ -24,4 +25,5 @@ Future<void> main() async {
   runApp(const EmuApp());
   InviteLinks.init();
   unawaited(Store.instance.init());
+  unawaited(Ads.instance.init());
 }

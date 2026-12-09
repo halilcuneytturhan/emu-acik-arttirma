@@ -148,6 +148,7 @@ class _ProScreenState extends State<ProScreen> {
                       ),
                       const SizedBox(height: 10),
                       const _Perk('bolt', 'Sınırsız jeton', 'Jeton beklemeden istediğin kadar maç'),
+                      const _Perk('bolt', 'Reklamsız', 'Maç sonlarında reklam yok'),
                       const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
                       const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
                       const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
