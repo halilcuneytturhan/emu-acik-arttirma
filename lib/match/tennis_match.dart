@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
+import '../online/match_link.dart';
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
@@ -26,8 +28,9 @@ Future<(int, int)?> showTennisMatch(
   required MatchTeam rival,
   String? tournament,
   bool volley = false,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley)),
+  MaterialPageRoute(builder: (_) => TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link)),
 );
 
 bool isTennisCategory(Category c) => c.id == 'tennis_stars';
@@ -92,7 +95,13 @@ class _TSim {
   final Random rng;
   late final List<_TP> p;
   final score = [0, 0];
-  late final int firstServer;
+  late int firstServer;
+
+  /// Çevrimiçi host: üstteki oyuncuyu misafir yönetir (bot değil).
+  bool remote = false;
+  Offset rMove = Offset.zero;
+  bool rHit = false, rLob = false, rSprint = false;
+  double stamina2 = 1;
 
   // Top
   Offset ball = Offset.zero;
@@ -124,7 +133,7 @@ class _TSim {
   bool get deuceSide => (score[0] + score[1]).isEven;
 
   /// Rakip 2+ sayı gerideyse biraz toparlanır (maç kopmasın).
-  bool get botBoost => score[0] - score[1] >= 2;
+  bool get botBoost => !remote && score[0] - score[1] >= 2;
 
   _TP get me => p[0];
   _TP get foe => p[1];
@@ -161,7 +170,7 @@ class _TSim {
     z = 1.0;
     vz = 0;
     bv = Offset.zero;
-    serveWait = s == 1 ? 0.9 : 3.0; // sen 3 sn içinde atmazsan otomatik
+    serveWait = s == 1 && !remote ? 0.9 : 3.0; // sen 3 sn içinde atmazsan otomatik
   }
 
   // ------------------------------------------------------------------ fizik
@@ -338,7 +347,11 @@ class _TSim {
     me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(_net + 0.6, _cl + 1.4));
 
     // Rakip
-    _bot(dt);
+    if (remote) {
+      _remote(dt);
+    } else {
+      _bot(dt);
+    }
 
     if (serving) {
       serveWait -= dt;
@@ -347,9 +360,10 @@ class _TSim {
       z = 1.0 + max(0, sin(time * 3)) * 0.4;
       if (s.side == 0 && (hit || serveWait <= 0)) {
         _serve(s, human: true, quality: hit ? 0.85 : 0.6);
-      } else if (s.side == 1 && serveWait <= 0) {
-        _serve(s, human: false);
+      } else if (s.side == 1 && (serveWait <= 0 || (remote && rHit))) {
+        _serve(s, human: remote, quality: remote && rHit ? 0.85 : 0.6);
       }
+      rHit = rLob = false;
       return;
     }
     if (!live) return;
@@ -367,6 +381,105 @@ class _TSim {
     }
 
     _ballStep(dt);
+  }
+
+  /// Çevrimiçi host: misafirin oyuncusu (üstte). [rMove] hostun yönünde gelir.
+  void _remote(double dt) {
+    final b = foe;
+    final run = rSprint && stamina2 > 0.05;
+    stamina2 = (stamina2 + (run ? -0.45 : 0.22) * dt).clamp(0.0, 1.0);
+    if (!serving) {
+      b.vel = rMove * b.speed * (run ? 1.35 : 1);
+      b.pos += b.vel * dt;
+    } else {
+      b.vel = Offset.zero;
+    }
+    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-1.4, _net - 0.6));
+    if (!live || serving || !(rHit || rLob)) {
+      rHit = rLob = false;
+      return;
+    }
+    final d = (ball - b.pos).distance;
+    if (lastHitter == 0 && d < b.reach && z < 3.0 && ball.dy < _net) {
+      final aim = rMove.dx.abs() > 0.2 ? rMove.dx.clamp(-1.0, 1.0) : (me.pos.dx < _cw / 2 ? 0.75 : -0.75) * (rng.nextDouble() * 0.6 + 0.4);
+      _hit(b, aim, lob: rLob);
+    } else {
+      b.swing = 0.25;
+    }
+    rHit = rLob = false;
+  }
+
+  /// Misafirin joystick'i: boştayken topa doğru hafif yardım (kendi bakışında).
+  Offset assistMove(Offset joy) {
+    if (joy.distance >= 0.15 || !live || bv.dy <= 0) return joy;
+    final spot = predictHit(me) + const Offset(-0.5, 0.3);
+    final d = spot - me.pos;
+    return d.distance > 0.3 ? d / d.distance * 0.55 : Offset.zero;
+  }
+
+  /// Host → misafir: maçın tüm durumu (hostun bakışıyla).
+  Map<String, dynamic> snapshot() => {
+    'pl': [for (final x in p) [x.pos.dx, x.pos.dy, x.vel.dx, x.vel.dy, x.swing]],
+    'sc': score,
+    'fs': firstServer,
+    'b': [ball.dx, ball.dy, z, vz, bv.dx, bv.dy],
+    'f': [live, serving, secondServe, bouncedValid, serveBall, _done],
+    'lh': lastHitter,
+    'bo': bounces,
+    't': time,
+    'in': intro,
+    'pa': pause,
+    'bn': banner,
+    'bt': bannerText,
+    'ra': rally,
+    'st2': stamina2,
+  };
+
+  /// Misafir: hostun durumunu kortu 180° çevirerek uygular (misafir hep altta).
+  void apply(Map<String, dynamic> m) {
+    Offset flip(num x, num y) => Offset(_cw - x.toDouble(), _cl - y.toDouble());
+    final pl = m['pl'] as List;
+    final before = (score[0], score[1], bounces, p[1].swing);
+    for (var i = 0; i < 2; i++) {
+      final x = (pl[1 - i] as List).cast<num>();
+      p[i].pos = flip(x[0], x[1]);
+      p[i].vel = Offset(-x[2].toDouble(), -x[3].toDouble());
+      p[i].swing = x[4].toDouble();
+    }
+    final sc = (m['sc'] as List).cast<num>();
+    score[0] = sc[1].toInt();
+    score[1] = sc[0].toInt();
+    firstServer = 1 - (m['fs'] as num).toInt();
+    final b = (m['b'] as List).cast<num>();
+    ball = flip(b[0], b[1]);
+    z = b[2].toDouble();
+    vz = b[3].toDouble();
+    bv = Offset(-b[4].toDouble(), -b[5].toDouble());
+    final f = (m['f'] as List).cast<bool>();
+    live = f[0];
+    serving = f[1];
+    secondServe = f[2];
+    bouncedValid = f[3];
+    serveBall = f[4];
+    _done = f[5];
+    lastHitter = 1 - (m['lh'] as num).toInt();
+    bounces = (m['bo'] as num).toInt();
+    time = (m['t'] as num).toDouble();
+    intro = (m['in'] as num).toDouble();
+    pause = (m['pa'] as num).toDouble();
+    banner = (m['bn'] as num).toDouble();
+    // Sayı yazıları misafirin bakışına çevrilir.
+    bannerText = switch (m['bt'] as String?) {
+      'KAZANAN VURUŞ!' => 'SAYI RAKİBİN',
+      'SAYI RAKİBİN' => 'KAZANAN VURUŞ!',
+      final t => t,
+    };
+    rally = (m['ra'] as num).toInt();
+    stamina = (m['st2'] as num).toDouble();
+    if (score[0] > before.$1) events.add('score');
+    if (score[1] > before.$2) events.add('concede');
+    if (bounces > before.$3) events.add('bounce');
+    if (p[1].swing > before.$4 + 0.1 || p[0].swing > 0.29) events.add('hit');
   }
 
   void _bot(double dt) {
@@ -473,7 +586,7 @@ class _TSim {
     ball = s.pos;
     z = 1;
     bv = Offset.zero;
-    serveWait = s.side == 1 ? 0.9 : 3.0;
+    serveWait = s.side == 1 && !remote ? 0.9 : 3.0;
     // ikinci servise küçük bekleme
     pause = 0;
   }
@@ -482,9 +595,13 @@ class _TSim {
 // ======================================================================= ekran
 
 class TennisMatchScreen extends StatefulWidget {
-  const TennisMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.volley = false});
+  const TennisMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.volley = false, this.link});
   final MatchTeam me, rival;
   final String? tournament;
+
+  /// Çevrimiçi: iki telefon aynı maçı görür. Maçı host (küçük koltuk)
+  /// yönetir; misafir yalnız hareketini ve vuruşlarını yollar.
+  final MatchLink? link;
 
   /// Voleybol: aynı oyun, salon sahası, yüksek file, voleybol topu, raketsiz.
   final bool volley;
@@ -501,10 +618,51 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
   Offset _joy = Offset.zero;
   bool _hit = false, _lob = false, _sprint = false, _ended = false;
 
+  // ------------------------------------------------------------ çevrimiçi
+  bool _offline = false;
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _guest => _link != null && !_link!.host;
+  int _hits = 0, _lobs = 0, _seenHits = 0, _seenLobs = 0;
+  Timer? _net;
+
+  void _openLink() {
+    final l = widget.link!;
+    sim.remote = l.host;
+    l.onChange = () {
+      if (mounted) setState(() {});
+    };
+    l.onState = l.host
+        ? null
+        : (st) {
+            if (!_offline && mounted) sim.apply(st);
+          };
+    unawaited(l.open());
+    _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final l = _link;
+      if (l == null || !l.started) return;
+      if (l.peerGone && !sim.over) {
+        // Rakip gitti: maç bu telefonda bota karşı sürer.
+        setState(() {
+          _offline = true;
+          sim.remote = false;
+        });
+        return;
+      }
+      if (l.host) {
+        l.sendState(sim.snapshot());
+      } else {
+        // Misafirin yönü hostun kortunda terstir.
+        final mv = sim.assistMove(_joy);
+        l.sendInput({'m': [-mv.dx, -mv.dy], 'h': _hits, 'l': _lobs, 's': _sprint});
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     allowLandscape();
+    if (widget.link != null) _openLink();
     _ticker.start();
     _audio.start();
   }
@@ -512,6 +670,8 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    widget.link?.close();
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
@@ -521,12 +681,39 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    var left = dt * _pace;
-    while (left > 0) {
-      final s = min(1 / 120, left);
-      sim.step(s, _joy, hit: _hit, lob: _lob, sprint: _sprint);
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return; // rakip bekleniyor
+    }
+    if (l != null && l.host) {
+      final inp = l.input;
+      final m = inp['m'] as List?;
+      sim.rMove = m == null ? Offset.zero : Offset((m[0] as num).toDouble(), (m[1] as num).toDouble());
+      sim.rSprint = inp['s'] == true;
+      final h = (inp['h'] as num?)?.toInt() ?? 0, lb = (inp['l'] as num?)?.toInt() ?? 0;
+      if (h > _seenHits) {
+        _seenHits = h;
+        sim.rHit = true;
+      }
+      if (lb > _seenLobs) {
+        _seenLobs = lb;
+        sim.rLob = true;
+      }
+    }
+    if (_guest) {
+      // Misafir hesaplamaz: maçı hosttan alır, basışlarını sayar.
+      if (_hit) _hits++;
+      if (_lob) _lobs++;
       _hit = _lob = false;
-      left -= s;
+    } else {
+      var left = dt * _pace;
+      while (left > 0) {
+        final s = min(1 / 120, left);
+        sim.step(s, _joy, hit: _hit, lob: _lob, sprint: _sprint);
+        _hit = _lob = false;
+        left -= s;
+      }
     }
     for (final e in sim.events) {
       switch (e) {
@@ -655,7 +842,28 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
               ),
             ),
           ),
-          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (_link != null && !_link!.started)
+            Positioned.fill(
+              child: ColoredBox(
+                color: const Color(0xDD0E1A14),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFE15A))),
+                      const SizedBox(height: 16),
+                      Text(
+                        _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor…',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text('Aynı kortta karşılaşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
         ],
       ),
@@ -1024,4 +1232,41 @@ final debugTennisTally = <String, int>{};
     sim.events.clear();
   }
   return (sim.score[0], sim.score[1]);
+}
+
+/// Test: çevrimiçi tenis. Misafir kendi (çevrilmiş) kortunda topa koşar ve
+/// vurur; host maçı yönetir. (hostun skoru, misafirin gördüğü skor, misafirin vuruş sayısı)
+@visibleForTesting
+((int, int), (int, int), int) debugTennisOnline(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
+  final host = _TSim(a, b, seed: seed)..remote = true;
+  final guest = _TSim(b, a, seed: seed + 3);
+  guest.apply(host.snapshot());
+  const dt = 1 / 120;
+  var guestHits = 0;
+  for (var i = 0; i < 120 * 200 && !host.over; i++) {
+    // Host oyuncusu: topa koşar, menzildeyse vurur.
+    var hj = Offset.zero;
+    var hHit = false;
+    if (host.live && host.lastHitter == 1) {
+      final d = host.predictHit(host.me) + const Offset(-0.5, 0.3) - host.me.pos;
+      hj = d.distance > 0.3 ? d / d.distance : Offset.zero;
+      hHit = (host.ball - host.me.pos).distance < host.me.reach && host.ball.dy > _net && host.z < 2.2;
+    }
+    if (host.serving && host.server == 0) hHit = true;
+    // Misafir: kendi bakışında aynı şeyi yapar, girdisi çevrilip hosta gider.
+    if (play) {
+      final mv = guest.assistMove(Offset.zero);
+      host.rMove = Offset(-mv.dx, -mv.dy);
+      final canHit = guest.live && guest.lastHitter == 1 && (guest.ball - guest.me.pos).distance < guest.me.reach && guest.ball.dy > _net && guest.z < 2.2;
+      if (canHit || (guest.serving && guest.server == 0)) {
+        host.rHit = true;
+        if (canHit) guestHits++;
+      }
+    }
+    host.step(dt, hj, hit: hHit);
+    host.events.clear();
+    guest.apply(host.snapshot());
+    guest.events.clear();
+  }
+  return ((host.score[0], host.score[1]), (guest.score[0], guest.score[1]), guestHits);
 }

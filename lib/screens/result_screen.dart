@@ -427,7 +427,8 @@ class _ResultScreenState extends State<ResultScreen> {
       } else if (basket) {
         showBasketballMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (tennis) {
-        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley);
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley, link: link);
       } else if (motor) {
         final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
         showMotorMatch(context, category: category, me: team(_view), rival: team(r), link: link);

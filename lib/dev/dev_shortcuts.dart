@@ -10,6 +10,7 @@ import '../match/archery_match.dart';
 import '../match/football_match.dart';
 import '../match/motor_match.dart';
 import '../match/quiz_match.dart';
+import '../match/tennis_match.dart';
 import '../online/match_link.dart';
 
 /// Yalnızca yerel deneme derlemesinde (--dart-define=DEV_TOOLS=true) açık.
@@ -22,17 +23,23 @@ Future<void> maybeOpenDevArena(BuildContext context, Catalog catalog) async {
   if (!devTools) return;
   final q = Uri.base.queryParameters;
   // `?quiz=` ya da `?archery=<kategori>&link=<kod>&host=1|0`: iki sekmede çevrimiçi deneme.
-  // `?motor=<kategori>`: motor yarışı botlara karşı (link= ile çevrimiçi).
-  if (q['motor'] != null && q['link'] == null) {
-    final cat = catalog.category(q['motor']!.isEmpty ? 'motorsport_stars' : q['motor']!);
+  // `?motor=` / `?tennis=<kategori>`: botlara karşı (link= ile çevrimiçi).
+  final solo = q['motor'] != null ? 'motor' : (q['tennis'] != null ? 'tennis' : null);
+  if (solo != null && q['link'] == null) {
+    final cat = catalog.category(q[solo]!.isEmpty ? (solo == 'motor' ? 'motorsport_stars' : 'tennis_stars') : q[solo]!);
     if (cat == null) return;
     final items = [...cat.items]..shuffle(Random());
     MatchTeam t(String n, Color c, int from) =>
         MatchTeam(name: n, color: c, items: items.sublist(from, from + 5), formation: Formation.diamond, arena: true);
-    await showMotorMatch(context, category: cat, me: t('Sen', EmuColors.players[0], 0), rival: t('Bot', EmuColors.players[1], 5));
+    final me = t('Sen', EmuColors.players[0], 0), bot = t('Bot', EmuColors.players[1], 5);
+    if (solo == 'tennis') {
+      await showTennisMatch(context, category: cat, me: me, rival: bot);
+    } else {
+      await showMotorMatch(context, category: cat, me: me, rival: bot);
+    }
     return;
   }
-  final game = q['quiz'] != null ? 'quiz' : (q['archery'] != null ? 'archery' : (q['motor'] != null ? 'motor' : null));
+  final game = q['quiz'] != null ? 'quiz' : (q['archery'] != null ? 'archery' : (q['motor'] != null ? 'motor' : (q['tennis'] != null ? 'tennis' : null)));
   if (game != null && q['link'] != null) {
     final cat = catalog.category(q[game]!);
     if (cat == null) return;
@@ -42,7 +49,9 @@ Future<void> maybeOpenDevArena(BuildContext context, Catalog catalog) async {
         MatchTeam(name: n, color: c, items: items.sublist(from, from + 5), formation: Formation.diamond, arena: true);
     final a = t('Host', EmuColors.players[0], 0), b = t('Misafir', EmuColors.players[1], 5);
     final link = MatchLink(matchId: 'dev-${q['link']}', host: host);
-    if (game == 'motor') {
+    if (game == 'tennis') {
+      await showTennisMatch(context, category: cat, me: host ? a : b, rival: host ? b : a, link: link);
+    } else if (game == 'motor') {
       await showMotorMatch(context, category: cat, me: host ? a : b, rival: host ? b : a, link: link);
     } else if (game == 'archery') {
       await showArcheryMatch(context, category: cat, me: host ? a : b, rival: host ? b : a, link: link);
