@@ -236,11 +236,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   onPressed: _playMatch,
-                  icon: Icon(
-                    isPositional(s.category)
-                        ? Icons.sports_soccer_rounded
-                        : (isSportsCategory(s.category) ? Icons.sports_basketball_rounded : Icons.flash_on_rounded),
-                  ),
+                  icon: Sprite(_playLook().$1, size: 24, shadow: false),
                   label: Text(
                     [
                               for (var i = 0; i < seats.length; i++)
@@ -248,7 +244,7 @@ class _ResultScreenState extends State<ResultScreen> {
                             ].length >=
                             3
                         ? 'Turnuvayı oyna'
-                        : (isPositional(s.category) ? 'Maçı oyna' : (isSportsCategory(s.category) ? 'Sahaya çık' : 'Arenaya çık')),
+                        : _playLook().$2,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                   ),
                 ),
@@ -281,6 +277,25 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       ),
     );
+  }
+
+  /// "Sahaya çık" düğmesinin simgesi ve yazısı: açılacak oyuna göre.
+  (String, String) _playLook() {
+    final c = s.category;
+    if (isPositional(c) || isClubCategory(c)) return ('ball', 'Maça çık');
+    final o = sportCategoryGame[c.id] ??
+        (c.id == 'olympic_sports' ? olympicGame([for (var i = 0; i < s.seats.length; i++) ...s.picks(i)]) : null);
+    if (isBasketballCategory(c) || o == 'basket') return ('basket', 'Parkeye çık');
+    if (o == 'volley') return ('ball', 'Fileye geç');
+    if (isTennisCategory(c) || o == 'tennis') return ('tennis', 'Korta çık');
+    if (isMotorCategory(c)) return ('car', 'Piste çık');
+    if (isCombatCategory(c) || o == 'combat') return ('glove', 'Ringe çık');
+    if (o == 'football' || o == 'hockey' || o == 'handball' || o == 'waterpolo') return ('ball', 'Maça çık');
+    if (o == 'archery' || o == 'curling' || o == 'weights' || o == 'gym') return ('medal', 'Sahneye çık');
+    if (isAthleticsCategory(c) || o == 'athletics' || o == 'cycling' || o == 'ski' || o == 'skating') return ('flag', 'Yarışa başla');
+    if (isSwimmingCategory(c) || o == 'swimming' || o == 'rowing') return ('fish', 'Suya gir');
+    if (isQuizCategory(c)) return ('mystery', 'Yarışmaya başla');
+    return ('sword', 'Arenaya çık');
   }
 
   Future<void> _playMatch() async {
