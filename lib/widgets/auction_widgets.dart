@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import 'auction_board.dart' show coins;
-import 'panorama_view.dart';
 import 'sprites.dart';
 
 /// Büyük yuvarlak artı butonu. Basma anında (parmak kalkmadan) tepki verir;
@@ -196,27 +195,6 @@ class LotArt extends StatelessWidget {
                   child: Sprite(spriteForCategory(category.id, category.arena), size: side * 0.62, cells: 24),
                 );
               },
-            ),
-          // 360° görünüm: meşhur mekanlarda etrafa bakılabilir.
-          if (!mystery && !compact && item != null && Pano.of(item!.id) != null)
-            Positioned(
-              right: 8,
-              top: 8,
-              child: GestureDetector(
-                onTap: () => showPanorama(context, item!.name, Pano.of(item!.id)!),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(color: const Color(0xCC0B0A0E), borderRadius: BorderRadius.circular(20), border: Border.all(color: Board.gold, width: 1.5)),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.threesixty_rounded, size: 18, color: Board.goldLight),
-                      SizedBox(width: 4),
-                      Text('360°', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Board.goldLight)),
-                    ],
-                  ),
-                ),
-              ),
             ),
         ],
       ),
