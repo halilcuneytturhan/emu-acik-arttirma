@@ -238,7 +238,8 @@ const _fbW = 40.0, _fbH = 60.0;
 
 /// Futboldaki saha dikdörtgeni (ekran pikseli) ve metre başına piksel.
 (Rect, double) footballFrame(Size size) {
-  const topPad = 175.0, bottomPad = 180.0;
+  // Yatayda (saha dönük) futboldaki gibi: üst-alt pay yok, saha ekran genişliğini doldurur.
+  final topPad = sportLand ? 4.0 : 175.0, bottomPad = sportLand ? 4.0 : 180.0;
   final scale = min(size.width / (_fbW + 5.6), (size.height - topPad - bottomPad) / (_fbH + 5.6));
   final o = Offset((size.width - _fbW * scale) / 2, topPad + (size.height - topPad - bottomPad - _fbH * scale) / 2);
   return (o & Size(_fbW * scale, _fbH * scale), scale);

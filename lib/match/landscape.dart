@@ -27,7 +27,8 @@ Widget sportCanvas(BuildContext c, CustomPainter Function(double top) make, doub
   if (!sportLand) return CustomPaint(painter: make(top));
   final pad = MediaQuery.paddingOf(c);
   return Padding(
-    padding: EdgeInsets.only(top: pad.top + 64),
+    // Futboldaki gibi: üstte skorbord payı (64), altta 12.
+    padding: EdgeInsets.only(top: pad.top + 64, bottom: 12),
     child: RotatedBox(quarterTurns: 1, child: CustomPaint(painter: make(0), size: Size.infinite)),
   );
 }

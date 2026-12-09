@@ -25,8 +25,9 @@ Future<(int, int)?> showAthleticsMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  RaceTheme? theme,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: RaceTheme.of(category))),
+  MaterialPageRoute(builder: (_) => AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category))),
 );
 
 bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_animals', 'sky_rulers'}.contains(c.id);
@@ -35,7 +36,8 @@ bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_anima
 enum RaceTheme {
   humans,
   animals,
-  sky;
+  sky,
+  cycling;
 
   static RaceTheme of(Category c) => switch (c.id) {
     'fastest_animals' => animals,
@@ -43,7 +45,7 @@ enum RaceTheme {
     _ => humans,
   };
 
-  bool get creatures => this != humans;
+  bool get creatures => this == animals || this == sky;
 }
 
 /// Hayvanlarda isim kısaltılmaz (parantez atılır).
@@ -131,7 +133,7 @@ class _R {
 }
 
 class _ASim {
-  _ASim(MatchTeam a, MatchTeam b, {int seed = 7, bool sprintOnly = false}) : rng = Random(seed) {
+  _ASim(MatchTeam a, MatchTeam b, {int seed = 7, bool sprintOnly = false, RaceKind? force}) : rng = Random(seed) {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
@@ -139,7 +141,7 @@ class _ASim {
     }
 
     final ta = top4(a), tb = top4(b);
-    kind = sprintOnly ? RaceKind.sprint : RaceKind.of(ta.first);
+    kind = force ?? (sprintOnly ? RaceKind.sprint : RaceKind.of(ta.first));
     // Kulvarlar: sen 4. kulvarda (en iyi), diğerleri dönüşümlü
     const mineLanes = [3, 1, 5, 7], theirLanes = [4, 2, 6, 0];
     for (var i = 0; i < 4; i++) {
@@ -354,7 +356,7 @@ class AthleticsMatchScreen extends StatefulWidget {
 }
 
 class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with SingleTickerProviderStateMixin {
-  late final _ASim sim = _ASim(widget.me, widget.rival, sprintOnly: widget.theme.creatures);
+  late final _ASim sim = _ASim(widget.me, widget.rival, sprintOnly: widget.theme.creatures, force: widget.theme == RaceTheme.cycling ? RaceKind.distance : null);
   late final Ticker _loop = createTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
@@ -475,7 +477,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : 'SOL', sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : 'SOL'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
                   const Spacer(),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 60),
@@ -489,7 +491,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                     ),
                   ),
                   const Spacer(),
-                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : 'SAĞ', sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : 'SAĞ'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
                 ],
               ),
             ),
@@ -596,11 +598,11 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI' }, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET' }, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text(widget.theme.creatures ? 'Takımların en hızlı 4 hayvanı yarışıyor' : 'Takımların en güçlü 4 atleti piste çıkıyor', style: const TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(widget.theme.creatures ? 'Takımların en hızlı 4 hayvanı yarışıyor' : (widget.theme == RaceTheme.cycling ? 'Velodromda 800 metre: sırayla bas, pedal çevir' : 'Takımların en güçlü 4 atleti piste çıkıyor'), style: const TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
           'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? 'Engele gelince ZIPLA' : 'Son düzlükte ATAK ile hızlan (güç harcar)'}',
@@ -693,17 +695,25 @@ class _TrackPainter extends CustomPainter {
       Rect.fromCenter(center: w(const Offset(_cx, _cy)), width: 2 * r * s, height: (2 * r + _ls) * s),
       Radius.circular(r * s),
     );
-    canvas.drawRRect(oval(outerR + 0.3), Paint()..color = const Color(0xFFC4553A));
-    canvas.drawRRect(oval(_r0), Paint()..color = const Color(0xFF2F7A3E));
+    final velo = theme == RaceTheme.cycling;
+    canvas.drawRRect(oval(outerR + 0.3), Paint()..color = velo ? const Color(0xFFC8925A) : const Color(0xFFC4553A));
+    canvas.drawRRect(oval(_r0), Paint()..color = velo ? const Color(0xFF2F5E9A) : const Color(0xFF2F7A3E));
+    if (velo) {
+      // Ahşap velodrom: tahta çizgileri ve virajlarda eğim gölgesi
+      for (var i = 0; i < _lanes * 3; i++) {
+        canvas.drawRRect(oval(_r0 + i * _lw / 3), Paint()..color = const Color(0x18402010)..style = PaintingStyle.stroke..strokeWidth = 1);
+      }
+    }
     // iç saha çim şeritleri
     canvas.save();
     canvas.clipRRect(oval(_r0 - 0.2));
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < (velo ? 0 : 12); i++) {
       if (i.isOdd) continue;
       final y0 = _cy - _ls / 2 - _r0 + i * (2 * _r0 + _ls) / 12;
       canvas.drawRect(Rect.fromPoints(w(Offset(_cx - _r0, y0)), w(Offset(_cx + _r0, y0 + (2 * _r0 + _ls) / 12))), Paint()..color = const Color(0xFF368546));
     }
-    // Uzun atlama kum havuzu ve gülle atma çemberi
+    // Uzun atlama kum havuzu ve gülle atma çemberi (velodromda yok)
+    if (!velo) {
     final pit = Rect.fromCenter(center: w(const Offset(_cx - 5.5, _cy)), width: 2.2 * s, height: 7 * s);
     canvas.drawRect(Rect.fromLTWH(pit.left + pit.width * 0.35, pit.top - 9 * s, pit.width * 0.3, 9 * s), Paint()..color = const Color(0xFFC4553A));
     canvas.drawRect(pit, Paint()..color = const Color(0xFFE8D29A));
@@ -716,6 +726,7 @@ class _TrackPainter extends CustomPainter {
       ..moveTo(ring.dx, ring.dy)
       ..lineTo(ring.dx + 3 * s, ring.dy + 9 * s);
     canvas.drawPath(sector, Paint()..color = Colors.white70..style = PaintingStyle.stroke..strokeWidth = 1.2);
+    }
     _text(canvas, 'EMU', w(const Offset(_cx + 3, _cy + 6)), s * 2.6, const Color(0x33FFFFFF));
     canvas.restore();
     // Kulvar çizgileri
@@ -766,6 +777,8 @@ class _TrackPainter extends CustomPainter {
       final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
       if (theme.creatures) {
         _creature(canvas, r, w(p), dir, s);
+      } else if (velo) {
+        _cyclist(canvas, r, w(p), dir, s);
       } else {
         _runner(canvas, r, w(p), dir, s);
       }
@@ -846,6 +859,33 @@ class _TrackPainter extends CustomPainter {
   }
 
   void _runner(Canvas canvas, _R x, Offset at, Offset dir, double s) => upright(canvas, at, () => _runnerRaw(canvas, x, at, uprightDir(dir), s));
+
+  /// Yukarıdan bisikletçi: iki teker, kadro, takım renginde forma ve kask; pedal çevirirken bacaklar oynar.
+  void _cyclist(Canvas canvas, _R x, Offset at, Offset dir, double s) {
+    final kit = x.team == 0 ? c0 : c1;
+    final n = Offset(-dir.dy, dir.dx);
+    final L = s * 0.95;
+    if (x.human) canvas.drawCircle(at, s * 1.2, Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 2);
+    canvas.drawLine(at - dir * L + n * s * 0.12, at + dir * L + n * s * 0.12, Paint()..color = const Color(0x55000000)..strokeWidth = s * 0.3);
+    final tyre = Paint()..color = const Color(0xFF15161A)..strokeWidth = s * 0.22..strokeCap = StrokeCap.round;
+    for (final k in [-1.0, 1.0]) {
+      canvas.drawLine(at + dir * (k * L - s * 0.32), at + dir * (k * L + s * 0.32), tyre);
+    }
+    canvas.drawLine(at - dir * L * 0.7, at + dir * L * 0.8, Paint()..color = Colors.white70..strokeWidth = s * 0.1);
+    final ph = x.stride * 3.2;
+    for (final sd in [-1.0, 1.0]) {
+      final knee = at + n * sd * s * 0.28 + dir * (sin(ph + (sd > 0 ? 0 : pi)) * s * 0.25);
+      canvas.drawLine(at - dir * s * 0.15 + n * sd * s * 0.12, knee, Paint()..color = const Color(0xFF15161A)..strokeWidth = s * 0.16..strokeCap = StrokeCap.round);
+    }
+    canvas.drawOval(Rect.fromCenter(center: at + dir * s * 0.05, width: s * 0.75, height: s * 0.75), Paint()..color = kit);
+    for (final sd in [-1.0, 1.0]) {
+      canvas.drawLine(at + dir * s * 0.2 + n * sd * s * 0.22, at + dir * L * 0.75 + n * sd * s * 0.25, Paint()..color = kit..strokeWidth = s * 0.14..strokeCap = StrokeCap.round);
+    }
+    final head = at + dir * s * 0.45;
+    canvas.drawCircle(head, s * 0.3, Paint()..color = kit);
+    canvas.drawLine(head - dir * s * 0.28, head + dir * s * 0.28, Paint()..color = Colors.white..strokeWidth = s * 0.08);
+    canvas.drawCircle(head, s * 0.3, Paint()..color = const Color(0xFF0B0A0E)..style = PaintingStyle.stroke..strokeWidth = 1.2);
+  }
 
   void _runnerRaw(Canvas canvas, _R x, Offset at, Offset dir, double s) {
     final r = s * 0.62;

@@ -25,13 +25,17 @@ Future<(int, int)?> showSwimmingMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  bool rowing = false,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers')),
+  MaterialPageRoute(builder: (_) => SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)),
 );
 
 bool isSwimmingCategory(Category c) => c.id == 'swimming_stars' || c.id == 'sea_rulers';
 
 bool _sea = false;
+
+/// Kürek/kano: yüzücü yerine tekne çizilir.
+bool _row = false;
 String _snm(String n) => _sea ? n.replaceAll(RegExp(r'\s*\(.*?\)'), '') : shortName(n);
 
 /// Stil: en güçlü yüzücünün branşına göre.
@@ -292,9 +296,9 @@ class _WSim {
 // ======================================================================= ekran
 
 class SwimmingMatchScreen extends StatefulWidget {
-  const SwimmingMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.sea = false});
+  const SwimmingMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.sea = false, this.rowing = false});
   final MatchTeam me, rival;
-  final bool sea;
+  final bool sea, rowing;
   final String? tournament;
 
   @override
@@ -304,6 +308,7 @@ class SwimmingMatchScreen extends StatefulWidget {
 class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTickerProviderStateMixin {
   late final _WSim sim = (() {
     _sea = widget.sea;
+    _row = widget.rowing;
     return _WSim(widget.me, widget.rival);
   })();
   late final Ticker _loop = createTicker(_tick);
@@ -485,7 +490,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('P${sim.position(m)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF5FC8F0))),
-              Text(_sea ? 'AÇIK DENİZ' : sim.style.title, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
+              Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
           const SizedBox(width: 14),
@@ -542,7 +547,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
       children: [
         const Text('YÜZME', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFF5FC8F0))),
         const SizedBox(height: 6),
-        Text(_sea ? 'AÇIK DENİZ' : sim.style.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
         const Text('Takımların en güçlü 4 yüzücüsü havuzda', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
@@ -726,6 +731,8 @@ class _PoolPainter extends CustomPainter {
       final p = w(Offset(_px + (x.lane + 0.5) * _lw, _py + (sim.started ? x.y : _poolL + 1.0)));
       if (_sea) {
         _creature(canvas, x, p, s);
+      } else if (_row) {
+        _boat(canvas, x, p, s);
       } else {
         _swimmer(canvas, x, p, s);
       }
@@ -738,6 +745,36 @@ class _PoolPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  /// Yukarıdan kürek teknesi: takım renginde ince gövde, kürekçi ve iki kürek; kürek çektikçe kürekler süpürür.
+  void _boat(Canvas canvas, _S x, Offset at, double s) {
+    final kit = x.team == 0 ? c0 : c1;
+    final up = sim.started && x.goingUp || !sim.started;
+    final dir = Offset(0, up ? -1.0 : 1.0);
+    final L = s * 2.2;
+    if (sim.started && x.v > 0.2 && x.finish == null) {
+      for (var i = 1; i <= 5; i++) {
+        canvas.drawCircle(at - dir * (L + i * s * 0.5), s * (0.3 - i * 0.04), Paint()..color = Color.fromRGBO(255, 255, 255, 0.45 - i * 0.07));
+      }
+    }
+    if (x.human) canvas.drawOval(Rect.fromCenter(center: at, width: s * 2.6, height: L * 2.4), Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 2);
+    final hull = Path()
+      ..moveTo(at.dx, at.dy + dir.dy * L)
+      ..quadraticBezierTo(at.dx + s * 0.45, at.dy, at.dx, at.dy - dir.dy * L)
+      ..quadraticBezierTo(at.dx - s * 0.45, at.dy, at.dx, at.dy + dir.dy * L)
+      ..close();
+    canvas.drawPath(hull, Paint()..color = kit);
+    canvas.drawPath(hull, Paint()..color = const Color(0xFF0B0A0E)..style = PaintingStyle.stroke..strokeWidth = 1.2);
+    final sweep = sin(x.stroke * 1.6) * 0.6;
+    for (final sd in [-1.0, 1.0]) {
+      final lock = at + Offset(sd * s * 0.3, 0);
+      final blade = lock + Offset(sd * s * 1.5 * cos(sweep), -dir.dy * s * 1.5 * sin(sweep) * sd * sd);
+      canvas.drawLine(lock, blade, Paint()..color = const Color(0xFFE8E2D0)..strokeWidth = s * 0.12);
+      canvas.drawOval(Rect.fromCenter(center: blade, width: s * 0.5, height: s * 0.28), Paint()..color = kit);
+    }
+    canvas.drawCircle(at, s * 0.36, Paint()..color = Colors.white);
+    canvas.drawCircle(at, s * 0.28, Paint()..color = kit);
   }
 
   void _creature(Canvas canvas, _S x, Offset at, double s) {
