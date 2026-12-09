@@ -566,7 +566,7 @@ class _ResultScreenState extends State<ResultScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            ai ? 'YAPAY ZEKÂ HAKEMİ' : (AppConfig.aiJudge ? 'YEREL KURAL DEĞERLENDİRMESİ' : 'HAKEMİN KARARI'),
+            ai ? 'YAPAY ZEKÂ HAKEMİ' : 'HAKEMİN KARARI',
             style: TextStyle(
               color: EmuColors.bordoSheen,
               fontSize: 12,
@@ -574,39 +574,20 @@ class _ResultScreenState extends State<ResultScreen> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            v.isDraw
-                ? (ai
-                      ? 'Yapay zekâ hakemine sorduk; kafası karıştı, seçemedi'
-                      : 'Hakeme sorduk; uzun uzun düşündü, seçemedi')
-                : (ai
-                      ? 'Yapay zekâ hakemine sorduk, gözünü bile kırpmadan söyledi'
-                      : 'Hakeme sorduk, hiç düşünmeden söyledi'),
-            style: const TextStyle(fontSize: 14.5, height: 1.3, color: Color(0xE6F2F0F7)),
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             v.isDraw ? '$names berabere! 🤝' : 'Kazanan $names! 🏆',
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
           ),
-          if (v.tieBrokenBy != null && !v.isDraw)
+          if (v.tieBrokenBy != null)
             Text(
-              'Eşitlik "${v.tieBrokenBy}" ölçütüyle bozuldu.',
+              v.isDraw ? '"${v.tieBrokenBy}" ölçütünde de eşit.' : 'Eşitliği "${v.tieBrokenBy}" bozdu.',
               style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13),
             ),
-          if (v.tieBrokenBy != null && v.isDraw)
-            Text(
-              '"${v.tieBrokenBy}" ölçütünde de eşitlik var.',
-              style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13),
-            ),
-          const SizedBox(height: 8),
-          Text(v.summary, style: const TextStyle(height: 1.35)),
-          const SizedBox(height: 6),
-          Text(
-            'Puanlar ilan edilen oyun ölçütlerine göre eğlence amaçlıdır.',
-            style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5),
-          ),
+          if (v.summary.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _ShortSummary(v.summary),
+          ],
           if (!ai && AppConfig.aiJudge && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
             Align(
               alignment: Alignment.centerLeft,
@@ -802,4 +783,40 @@ String? olympicGame(List<Item> cards) {
     if (n.contains('kürek') || n.contains('kano')) return 'rowing';
   }
   return null;
+}
+
+
+/// Hakem yorumunun ilk iki satırı; dokununca tamamı açılır/kapanır.
+class _ShortSummary extends StatefulWidget {
+  const _ShortSummary(this.text);
+  final String text;
+  @override
+  State<_ShortSummary> createState() => _ShortSummaryState();
+}
+
+class _ShortSummaryState extends State<_ShortSummary> {
+  bool _open = false;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: () => setState(() => _open = !_open),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.text,
+          maxLines: _open ? null : 2,
+          overflow: _open ? null : TextOverflow.ellipsis,
+          style: const TextStyle(height: 1.35, color: Color(0xE6F2F0F7)),
+        ),
+        if (widget.text.length > 90)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              _open ? 'Daha az' : 'Devamını oku',
+              style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12.5, fontWeight: FontWeight.w800),
+            ),
+          ),
+      ],
+    ),
+  );
 }
