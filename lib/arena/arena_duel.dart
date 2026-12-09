@@ -1060,7 +1060,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _stage() => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final fwBase = min(w * 0.34, h * 0.44);
+      final fwBase = min(w * 0.24, h * 0.32);
       final fhBase = fwBase * 0.72;
       final fw = fwBase, fh = fhBase;
       double zY(double z) => (z - 0.5) * h * 0.22;
