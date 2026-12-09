@@ -10,12 +10,14 @@ class LeaderRow {
 }
 
 /// Haftalık liderlik tablosu (sunucuda; galibiyet +3, maç +1 puan).
+/// Yalnızca çevrimiçi maçlar sayılır: sonucu sunucu kendi kaydından okur,
+/// telefon sadece "bu maçı say" der; kazanıp kazanmadığını söyleyemez.
 abstract final class Leaderboard {
-  static Future<void> report({required String name, required bool won}) async {
+  static Future<void> reportOnline({required String matchId, required String name}) async {
     if (!Backend.instance.available) return;
     try {
       await Backend.instance.ensureSession();
-      await Backend.instance.db.rpc('report_match', params: {'p_name': name, 'p_won': won});
+      await Backend.instance.db.rpc('report_online', params: {'p_match': matchId, 'p_name': name});
     } catch (e) {
       debugPrint('Leaderboard.report: $e');
     }

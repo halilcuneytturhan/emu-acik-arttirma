@@ -89,7 +89,8 @@ class _ResultScreenState extends State<ResultScreen> {
       Missions.instance.onMatch(won: rec.won, sport: isSportsCategory(s.category), kind: kind);
       CloudSave.instance.scheduleBackup();
       Notifs.instance.askOnce();
-      Leaderboard.report(name: playerDisplayName(), won: rec.won);
+      final s0 = s;
+      if (s0 is OnlineSession) Leaderboard.reportOnline(matchId: s0.matchId, name: playerDisplayName());
     }
     // Ücretsiz oyuncuya 2 maçta bir, sonuç açılmadan önce geçiş reklamı (Pro'da yok).
     WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.matchFinished());

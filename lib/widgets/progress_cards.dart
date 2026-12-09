@@ -60,7 +60,10 @@ class MissionsCard extends StatelessWidget {
 
 /// Başarımlar: kalıcı rozetler; tamamlananın ödülü bir kez alınır.
 class AchievementsCard extends StatelessWidget {
-  const AchievementsCard({super.key});
+  const AchievementsCard({super.key, this.all = false});
+
+  /// false: profilde yalnızca en önemli 3 başarım (alınabilir/sıradaki).
+  final bool all;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -80,7 +83,7 @@ class AchievementsCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            for (final a in list)
+            for (final a in (all ? list : list.take(3)))
               _Row(
                 sprite: a.sprite,
                 title: a.title,
@@ -90,6 +93,24 @@ class AchievementsCard extends StatelessWidget {
                 gems: a.gems,
                 done: Missions.achClaimed(a),
                 onClaim: Missions.canClaimAch(a) ? () => Missions.instance.claimAch(a) : null,
+              ),
+            if (!all)
+              TextButton(
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: const Color(0xFF15110A),
+                  builder: (_) => SafeArea(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(12),
+                      child: const AchievementsCard(all: true),
+                    ),
+                  ),
+                ),
+                child: Text(
+                  'Tümünü gör (${list.where(Missions.achClaimed).length}/${list.length})',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
           ],
         ),
@@ -382,7 +403,7 @@ class LeaderboardCard extends StatelessWidget {
               children: [
                 Text('HAFTALIK SIRALAMA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.4, color: _gold)),
                 SizedBox(height: 2),
-                Text('Galibiyet +3, her maç +1 puan. Her pazartesi sıfırlanır.',
+                Text('Çevrimiçi maçlar sayılır: galibiyet +3, maç +1. Pazartesi sıfırlanır.',
                     style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w600)),
               ],
             ),
