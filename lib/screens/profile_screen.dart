@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/sprites.dart';
 
 import '../app/theme.dart';
+import '../core/ads.dart';
 import '../core/catalog.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
@@ -58,11 +59,24 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                 action: 'Al',
                 onTap: w.gems >= Wallet.gemsPerToken ? () => w.buyTokenWithGems() : null,
               ),
+              if (!w.pro && Ads.instance.rewardedLeft > 0)
+                _SheetRow(
+                  icon: Icons.ondemand_video_rounded,
+                  iconColor: Colors.white,
+                  title: 'Reklam izle → 1 jeton',
+                  subtitle: 'Kısa bir reklam · bugün ${Ads.instance.rewardedLeft} hak',
+                  action: 'İzle',
+                  onTap: () async {
+                    final ok = await Ads.instance.watchForToken();
+                    if (!ctx.mounted) return;
+                    _snack(ctx, ok ? '+1 jeton!' : 'Şu an reklam yok, biraz sonra tekrar dene.');
+                  },
+                ),
               _SheetRow(
                 icon: Icons.workspace_premium_rounded,
                 iconColor: EmuColors.gold,
                 title: 'EMU Pro',
-                subtitle: 'Sınırsız jeton, günde 2 çark, Efsane paketi',
+                subtitle: 'Sınırsız jeton, reklamsız, günde 2 çark, Efsane paketi',
                 action: 'Pro ol',
                 onTap: () => showPro(ctx),
               ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/ads.dart';
 import '../core/models.dart' show Item;
 import '../core/wallet.dart';
 
@@ -17,6 +18,7 @@ import '../widgets/common.dart';
 import '../widgets/result_card.dart';
 import '../widgets/sprites.dart';
 import '../online/backend.dart';
+import '../online/match_link.dart';
 import '../online/online_session.dart';
 import 'game_flow.dart';
 import 'auction_screen.dart';
@@ -51,6 +53,9 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   void initState() {
     super.initState();
+    // Çevrimiçi odada ilk açılışta kendi takımını göster.
+    final s0 = s;
+    if (s0 is OnlineSession) _view = s0.mySeat ?? 0;
     s.addListener(_on);
     if (s.verdict == null) s.requestJudge();
     _record();
@@ -70,6 +75,8 @@ class _ResultScreenState extends State<ResultScreen> {
     _recorded = true;
     final kind = !widget.isLocal ? 'online' : (s.seats.any((x) => x.isBot) ? 'bots' : 'local');
     MatchHistory.add(MatchRecord.from(s, v, kind: kind));
+    // Ücretsiz oyuncuya 2 maçta bir, sonuç açılmadan önce geçiş reklamı (Pro'da yok).
+    WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.matchFinished());
   }
 
   @override
@@ -261,6 +268,11 @@ class _ResultScreenState extends State<ResultScreen> {
   void _playMatch() {
     _cancelCountdown();
     final seats = s.seats;
+    // Çevrimiçide maçta her zaman kendi koltuğunla oynarsın; sekmede hangi
+    // takıma baktığın önemli değil (yoksa iki telefon da kurucunun takımıyla oynar).
+    final s0 = s;
+    final _view = (s0 is OnlineSession ? s0.mySeat : null) ?? this._view;
+    if (s.picks(_view).isEmpty) return;
     double power(int i) => s.picks(i).fold(0.0, (a, x) => a + x.scores.values.fold(0, (p, v) => p + v));
     final others = [
       for (var i = 0; i < seats.length; i++)
@@ -340,7 +352,12 @@ class _ResultScreenState extends State<ResultScreen> {
         showArenaDuel(context, category: category, me: team(_view), rival: team(r));
       }
     } else {
-      showFootballMatch(context, me: team(_view), rival: team(r));
+      // Çevrimiçide rakip gerçek bir oyuncuysa maç canlı oynanır: iki telefon
+      // aynı maçı görür, rakip takımı arkadaşın yönetir.
+      final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+      // Aynı telefonda iki gerçek oyuncu: karşılıklı iki kişilik maç.
+      final twoPlayer = widget.isLocal && !seats[_view].isBot && !seats[r].isBot;
+      showFootballMatch(context, me: team(_view), rival: team(r), link: link, twoPlayer: twoPlayer);
     }
   }
 

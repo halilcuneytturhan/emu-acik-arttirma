@@ -1,5 +1,8 @@
 // verify-purchase için mağazadan bağımsız saf mantık (test edilebilir).
 
+/** Elmas paketleri (tüketilebilir): ürün kimliği → elmas. Uygulamadaki Store.gemBundles ile aynı. */
+export const GEM_BUNDLES: Record<string, number> = { emu_gems_50: 50, emu_gems_150: 150, emu_gems_400: 400 };
+
 export const PRO_IDS = new Set(["emu_pro_weekly", "emu_pro_monthly", "emu_pro_yearly"]);
 
 export interface Entitlement {

@@ -13,6 +13,7 @@ import '../core/wallet.dart';
 import '../widgets/character_avatar.dart';
 import '../game/lineup.dart';
 import '../widgets/sprites.dart';
+import '../online/match_link.dart';
 import 'kit.dart';
 import 'match_audio.dart';
 import 'player_look.dart';
@@ -24,14 +25,7 @@ import 'tournament_screen.dart' show trUpper;
 /// Oyuncuların gücü seçimlerinden gelir: hız (hücum + form), şut (hücum +
 /// kalite), top kapma (savunma), kalecide kurtarış (savunma + kalite).
 class MatchTeam {
-  const MatchTeam({
-    required this.name,
-    required this.color,
-    required this.items,
-    required this.formation,
-    this.kit,
-    this.arena = false,
-  });
+  const MatchTeam({required this.name, required this.color, required this.items, required this.formation, this.kit, this.arena = false});
 
   /// Futbol dışı (arena düellosu) takımı: kurada forma yerine kart görseli.
   final bool arena;
@@ -53,6 +47,8 @@ Future<(int, int)?> showFootballMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
+  bool twoPlayer = false,
 }) {
   // İki takım sahada karışmasın: rakibin rengi seninkine benziyorsa değiştir.
   final mine = [me.kit?.primary ?? me.color, if (me.kit != null) me.kit!.secondary];
@@ -62,7 +58,7 @@ Future<(int, int)?> showFootballMatch(
       : rival;
   return Navigator.of(context).push<(int, int)?>(
     MaterialPageRoute<(int, int)?>(
-      builder: (_) => FootballMatchScreen(me: me, rival: r, tournament: tournament),
+      builder: (_) => FootballMatchScreen(me: me, rival: r, tournament: tournament, link: link, twoPlayer: twoPlayer),
     ),
   );
 }
@@ -131,8 +127,12 @@ class _P {
   Offset pos = Offset.zero;
   Offset face = const Offset(0, -1);
   double tackleCd = 0;
+  double tackleBuf = 0; // KAP basıldı: kısa süre topa atılma isteği
+  double lunge = 0; // topa atılma (kayarak müdahale) süresi
+  double stun = 0; // top kaptırınca kısa sersemleme
   double run = 0; // koşu animasyonu fazı
   double moved = 0; // bu karede ne kadar koştu
+  Offset? tpos; // çevrimiçi misafir: hosttan gelen hedef konum
 
   int _s(String k) => (item?.scores[k] ?? 5).clamp(1, 10);
   int get _form => (item?.scores['form'] ?? _s('quality')).clamp(1, 10);
@@ -149,6 +149,16 @@ class Goal {
   final int team, minute;
   final String name;
 }
+
+/// Çevrimiçi maçta misafirin (üst takım) o anki girdisi, host koordinatlarında.
+class FootballInput {
+  const FootballInput({this.joy = Offset.zero, this.pass = false, this.tackle = false, this.shot, this.sprint = false});
+  final Offset joy;
+  final bool pass, tackle, sprint;
+  final double? shot;
+}
+
+double _r3(double v) => (v * 1000).roundToDouble() / 1000;
 
 class _Sim {
   _Sim(this.me, this.rival) {
@@ -239,13 +249,19 @@ class _Sim {
   /// Oyuncunun dokunarak seçtiği takım arkadaşı (yalnızca kendi takımı, kaleci hariç).
   _P? picked;
 
+  /// Çevrimiçi maçta üst takımı da bir insan (misafir telefon) yönetir.
+  bool human1 = false;
+  _P? picked1;
+  double stamina1 = 1;
+  bool sprinting1 = false;
+
   /// Sahada [p] noktasına en yakın kendi oyuncunu seçer. Rakip ya da kaleciye
   /// dokunmak hiçbir şey yapmaz.
-  bool pickAt(Offset p, {double radius = 2.2}) {
+  bool pickAt(Offset p, {double radius = 2.2, int team = 0}) {
     _P? best;
     var bd = radius;
     for (final q in players) {
-      if (q.team != 0 || q.gk) continue;
+      if (q.team != team || q.gk) continue;
       final d = (q.pos - p).distance;
       if (d < bd) {
         bd = d;
@@ -257,18 +273,23 @@ class _Sim {
       return false;
     }
     for (final q in players) {
-      if (q.team == 1 && (q.pos - p).distance < bd * 0.6) return false;
+      if (q.team != team && (q.pos - p).distance < bd * 0.6) return false;
     }
-    picked = best;
+    if (team == 0) {
+      picked = best;
+    } else {
+      picked1 = best;
+    }
     return true;
   }
 
-  _P controlled() {
-    if (setPiece != null && setTaker != null && setTaker!.team == 0 && !setTaker!.gk) return setTaker!;
-    if (owner != null && owner!.team == 0 && !owner!.gk) return owner!;
-    if (picked != null) return picked!;
-    if (owner == null && passTo != null && passTo!.team == 0) return passTo!;
-    final mine = players.where((p) => p.team == 0 && !p.gk);
+  _P controlled([int team = 0]) {
+    if (setPiece != null && setTaker != null && setTaker!.team == team && !setTaker!.gk) return setTaker!;
+    if (owner != null && owner!.team == team && !owner!.gk) return owner!;
+    final pk = team == 0 ? picked : picked1;
+    if (pk != null) return pk;
+    if (owner == null && passTo != null && passTo!.team == team) return passTo!;
+    final mine = players.where((p) => p.team == team && !p.gk);
     return mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
   }
 
@@ -289,7 +310,11 @@ class _Sim {
   }
 
   void pass(_P p, {Offset? hint}) {
-    picked = null; // pas sonrası kontrol alıcıya geçer
+    if (p.team == 0) {
+      picked = null; // pas sonrası kontrol alıcıya geçer
+    } else {
+      picked1 = null;
+    }
     final mates = players.where((q) => q.team == p.team && q != p && !q.gk).toList();
     if (mates.isEmpty) return;
     final toGoal = attackGoal(p.team) - p.pos;
@@ -339,22 +364,45 @@ class _Sim {
     );
   }
 
-  bool tryTackle(_P d) {
+  /// Top kapma. İnsanın KAP'ı daha geniş menzilli ve daha etkilidir: oyuncu
+  /// topa doğru atılır, arkadan gelmek ve iyi savunmacı olmak şansı artırır.
+  bool tryTackle(_P d, {bool human = false}) {
     final o = owner;
     if (o == null || o.team == d.team || d.tackleCd > 0) return false;
-    if ((o.pos - d.pos).distance > 2.0) return false;
-    d.tackleCd = 0.7;
-    final p = (0.35 + 0.06 * (d.tackle - o.dribble)).clamp(0.12, 0.8);
-    if (rng.nextDouble() < p) {
+    final gap = o.pos - d.pos;
+    if (gap.distance > (human ? 2.5 : 2.0)) return false;
+    d.tackleCd = human ? 0.45 : 0.7;
+    var p = human ? 0.62 + 0.06 * (d.tackle - o.dribble) : 0.35 + 0.06 * (d.tackle - o.dribble);
+    if (human) {
+      // Önden (taşıyanın baktığı yönden) girmek temiz kapma; arkadan riskli değil ama zor.
+      final facing = gap.distance > 0.01 ? -(gap.dx * o.face.dx + gap.dy * o.face.dy) / gap.distance : 0.0;
+      p += facing * 0.08;
+      if (d.lunge > 0) p += 0.08;
+    }
+    if (rng.nextDouble() < p.clamp(human ? 0.35 : 0.12, human ? 0.92 : 0.8)) {
       owner = d;
       noPickup = 0;
+      aiThink = 0.6;
+      o.stun = 0.5; // top kaptıran hemen geri alamaz
+      o.tackleCd = 0.6;
+      d.lunge = 0;
+      // Top kapanın önüne düşer, hemen hücuma döner.
+      d.face = gap.distance > 0.01 ? gap / gap.distance : d.face;
       events.add('tackle');
+      if (human || o.team == 0 || d.team == 0) {
+        _flash(d.team == 0 ? 'TOPU KAPTIN!' : 'TOP KAPILDI', d.label);
+      }
       return true;
+    }
+    if (human) {
+      d.stun = 0.3; // boşa atıldı: kısa toparlanma
+      events.add('miss');
     }
     return false;
   }
 
   void _go(_P p, Offset dir, double step) {
+    if (p.stun > 0) step *= 0.35;
     p.pos += dir * step;
     final f = Offset.lerp(p.face, dir, 0.35)!;
     if (f.distance > 0.01) p.face = f / f.distance;
@@ -376,9 +424,11 @@ class _Sim {
     required double? shotPower,
     required bool sprint,
     bool tackleTap = false,
+    FootballInput? remote,
   }) {
     // Top başka bir oyuncuya geçince dokunarak seçim bırakılır.
     if (picked != null && owner != null && owner != picked) picked = null;
+    if (picked1 != null && owner != null && owner != picked1) picked1 = null;
     for (final p in players) {
       p.moved = 0;
     }
@@ -405,35 +455,17 @@ class _Sim {
     noPickup = max(0, noPickup - dt);
     for (final p in players) {
       p.tackleCd = max(0, p.tackleCd - dt);
+      p.stun = max(0, p.stun - dt);
     }
     if (owner != null) poss[owner!.team] += dt;
 
-    // ---- senin oyuncun ----
+    // ---- senin oyuncun (ve çevrimiçide rakibin oyuncusu) ----
     final c = controlled();
-    sprinting = sprint && stamina > 0.05 && joy.distance > 0.1;
-    stamina = (stamina + (sprinting ? -0.45 : 0.18) * dt).clamp(0.0, 1.0);
-    final frozen = setPiece != null && setTaker == c;
-    if (frozen && joy.distance > 0.2) {
-      c.face = joy / joy.distance; // yerinden oynamaz, yalnızca yönünü çevirir
-    }
-    if (!frozen && joy.distance > 0.08) {
-      final v = joy.distance > 1 ? joy / joy.distance : joy;
-      final f = (sprinting ? 1.32 : 1.0) * (owner == c ? 0.9 : 1.0);
-      _go(c, v / v.distance, v.distance * c.speed * f * dt);
-    } else if (c == passTo && owner == null) {
-      moveTo(c, ball + ballV * 0.18, dt, 1.0); // joystick boştaysa pası kendisi karşılar
-    }
-    if (passTap && owner == c) pass(c, hint: joy);
-    if (tackleTap && owner != null && owner!.team != 0) tryTackle(c);
-    if (shotPower != null && owner == c) {
-      if (setPiece == 'throw') {
-        pass(c, hint: joy); // taç elle atılır: şut yok
-      } else if (setPiece == 'corner') {
-        final g = attackGoal(0);
-        kick(c, Offset(kW / 2 + joy.dx * 5, g.dy + 5), 24 + shotPower * 10, spread: 0.04, lift: 6 + shotPower * 6);
-      } else {
-        shoot(c, aimX: joy.dx.clamp(-1.0, 1.0), power: shotPower);
-      }
+    _human(0, c, joy, passTap: passTap, shotPower: shotPower, sprint: sprint, tackleTap: tackleTap, dt: dt);
+    final c1 = human1 ? controlled(1) : null;
+    if (c1 != null) {
+      final r = remote ?? const FootballInput();
+      _human(1, c1, r.joy, passTap: r.pass, shotPower: r.shot, sprint: r.sprint, tackleTap: r.tackle, dt: dt);
     }
 
     // ---- diğer oyuncular ----
@@ -441,7 +473,7 @@ class _Sim {
     if (owner != null || passT <= 0) passTo = null;
     passT -= dt;
     for (final p in players) {
-      if (p == c) continue;
+      if (p == c || p == c1) continue;
       if (p == passTo && owner == null) {
         // Pası karşıla: topun birazdan geleceği yere koş.
         moveTo(p, ball + ballV * 0.18, dt, 1.0);
@@ -505,6 +537,65 @@ class _Sim {
       p.pos = Offset(p.pos.dx.clamp(1.0, kW - 1), p.pos.dy.clamp(1.0, kH - 1));
     }
     _separate();
+  }
+
+  void _human(
+    int team,
+    _P c,
+    Offset joy, {
+    required bool passTap,
+    required double? shotPower,
+    required bool sprint,
+    required bool tackleTap,
+    required double dt,
+  }) {
+    final run = sprint && (team == 0 ? stamina : stamina1) > 0.05 && joy.distance > 0.1;
+    if (team == 0) {
+      sprinting = run;
+      stamina = (stamina + (run ? -0.45 : 0.18) * dt).clamp(0.0, 1.0);
+    } else {
+      sprinting1 = run;
+      stamina1 = (stamina1 + (run ? -0.45 : 0.18) * dt).clamp(0.0, 1.0);
+    }
+    final frozen = setPiece != null && setTaker == c;
+    if (frozen && joy.distance > 0.2) {
+      c.face = joy / joy.distance; // yerinden oynamaz, yalnızca yönünü çevirir
+    }
+    if (!frozen && joy.distance > 0.08) {
+      final v = joy.distance > 1 ? joy / joy.distance : joy;
+      final f = (run ? 1.32 : 1.0) * (owner == c ? 0.9 : 1.0);
+      _go(c, v / v.distance, v.distance * c.speed * f * dt);
+    } else if (c == passTo && owner == null) {
+      moveTo(c, ball + ballV * 0.18, dt, 1.0); // joystick boştaysa pası kendisi karşılar
+    }
+    if (passTap && owner == c) pass(c, hint: joy);
+    // KAP: kısa süre "atılma" isteği kalır; rakip menzile girince kapar.
+    if (tackleTap) c.tackleBuf = 0.35;
+    if (c.tackleBuf > 0) {
+      c.tackleBuf -= dt;
+      final o = owner;
+      if (o == null || o.team == team) {
+        c.tackleBuf = 0;
+      } else {
+        final d = o.pos - c.pos;
+        if (d.distance > 1.4 && d.distance < 5.5 && c.stun <= 0) {
+          c.lunge = 0.18;
+          _go(c, d / d.distance, min(d.distance - 1.2, c.speed * 2.6 * dt)); // topa atıl
+        }
+        if (tryTackle(c, human: true)) c.tackleBuf = 0;
+      }
+    }
+    c.lunge = max(0, c.lunge - dt);
+    if (shotPower != null && owner == c) {
+      if (setPiece == 'throw') {
+        pass(c, hint: joy); // taç elle atılır: şut yok
+      } else if (setPiece == 'corner') {
+        final g = attackGoal(team);
+        kick(c, Offset(kW / 2 + joy.dx * 5, g.dy + (team == 0 ? 5 : -5)), 24 + shotPower * 10, spread: 0.04, lift: 6 + shotPower * 6);
+      } else {
+        shoot(c, aimX: joy.dx.clamp(-1.0, 1.0), power: shotPower);
+      }
+    }
   }
 
   void _pickup() {
@@ -727,6 +818,145 @@ class _Sim {
     }
   }
 
+  // ---- çevrimiçi: saha durumunu aktarma ----
+
+  int _ix(_P? p) => p == null ? -1 : players.indexOf(p);
+
+  /// Host: saha durumunun özeti (host koordinatlarında).
+  Map<String, dynamic> snapshot(List<String> evs) => {
+    'T': [
+      time,
+      intro,
+      pause,
+      clock,
+      stamina,
+      stamina1,
+      sprinting ? 1 : 0,
+      sprinting1 ? 1 : 0,
+      score0,
+      score1,
+      bannerT,
+      bannerMax,
+      bigBanner ? 1 : 0,
+    ].map((v) => _r3(v.toDouble())).toList(),
+    'B': [ball.dx, ball.dy, ballZ, ballSpin].map(_r3).toList(),
+    'P': [
+      for (final p in players) ...[p.pos.dx, p.pos.dy, p.face.dx, p.face.dy, p.run, p.moved].map(_r3),
+    ],
+    'o': _ix(owner),
+    'st': _ix(setTaker),
+    'sp': setPiece,
+    'pt': _ix(passTo),
+    'k0': _ix(picked),
+    'k1': _ix(picked1),
+    'bn': banner,
+    'bs': bannerSub,
+    'S': [...poss.map(_r3), ...shots, ...onTarget, ...saves],
+    'G': [
+      for (final g in goals) [g.team, g.minute, g.name],
+    ],
+    'e': evs,
+  };
+
+  Offset? _tball;
+
+  /// Misafir: hosttan gelen durumu aynalayarak uygular (misafir hep alttaki
+  /// takımdır). Ekranda çalınacak olayları (misafirin bakışından) döndürür.
+  List<String> applySnapshot(Map<String, dynamic> m) {
+    int mi(int i) => i < 0 ? -1 : (i < 5 ? i + 5 : i - 5);
+    _P? at(Object? i) {
+      final k = mi((i as num?)?.toInt() ?? -1);
+      return k < 0 || k >= players.length ? null : players[k];
+    }
+
+    Offset mirror(double x, double y) => Offset(kW - x, kH - y);
+    final t = [for (final v in m['T'] as List) (v as num).toDouble()];
+    time = t[0];
+    intro = t[1];
+    pause = t[2];
+    clock = t[3];
+    stamina = t[5];
+    stamina1 = t[4];
+    sprinting = t[7] > 0;
+    sprinting1 = t[6] > 0;
+    score0 = t[9].toInt();
+    score1 = t[8].toInt();
+    bannerT = t[10];
+    bannerMax = t[11];
+    bigBanner = t[12] > 0;
+    final b = [for (final v in m['B'] as List) (v as num).toDouble()];
+    _tball = mirror(b[0], b[1]);
+    ballZ = b[2];
+    ballSpin = b[3];
+    final ps = [for (final v in m['P'] as List) (v as num).toDouble()];
+    for (var i = 0; i < 10 && i * 6 + 5 < ps.length; i++) {
+      final p = players[mi(i)];
+      final o = i * 6;
+      p.tpos = mirror(ps[o], ps[o + 1]);
+      p.face = Offset(-ps[o + 2], -ps[o + 3]);
+      p.run = ps[o + 4];
+      p.moved = ps[o + 5];
+    }
+    owner = at(m['o']);
+    setTaker = at(m['st']);
+    setPiece = m['sp'] as String?;
+    passTo = at(m['pt']);
+    picked = at(m['k1']);
+    picked1 = at(m['k0']);
+    banner = switch (m['bn'] as String?) {
+      'KURTARIŞ!' => 'Kaleci çıkardı',
+      'Kaleci çıkardı' => 'KURTARIŞ!',
+      'TOPU KAPTIN!' => 'TOP KAPILDI',
+      'TOP KAPILDI' => 'TOPU KAPTIN!',
+      final x => x,
+    };
+    bannerSub = m['bs'] as String?;
+    final st = [for (final v in m['S'] as List) (v as num).toDouble()];
+    if (st.length >= 8) {
+      poss[0] = st[1];
+      poss[1] = st[0];
+      shots[0] = st[3].toInt();
+      shots[1] = st[2].toInt();
+      onTarget[0] = st[5].toInt();
+      onTarget[1] = st[4].toInt();
+      saves[0] = st[7].toInt();
+      saves[1] = st[6].toInt();
+    }
+    goals
+      ..clear()
+      ..addAll([for (final g in m['G'] as List) Goal(1 - ((g as List)[0] as num).toInt(), (g[1] as num).toInt(), g[2] as String)]);
+    return [
+      for (final e in (m['e'] as List? ?? const []).cast<String>())
+        switch (e) {
+          'goal' => 'conceded',
+          'conceded' => 'goal',
+          _ => e,
+        },
+    ];
+  }
+
+  /// Misafir: iki durum arasında oyuncuları ve topu yumuşakça kaydırır.
+  void smooth(double dt) {
+    final k = min(1.0, dt * 14);
+    for (final p in players) {
+      final t = p.tpos;
+      if (t == null) continue;
+      p.pos = (t - p.pos).distance > 6 ? t : Offset.lerp(p.pos, t, k)!;
+    }
+    final tb = _tball;
+    if (tb != null) {
+      final jump = (tb - ball).distance;
+      ball = jump > 8 ? tb : Offset.lerp(ball, tb, min(1.0, dt * 18))!;
+      if (owner == null && jump < 8) {
+        trail.add(ball);
+        if (trail.length > 8) trail.removeAt(0);
+      } else {
+        trail.clear();
+      }
+    }
+    cam += (ball + const Offset(0, 4) - cam) * min(1.0, dt * 2.6);
+  }
+
   /// Maçın yıldızı: en çok gol atan; gol yoksa kazanan (berabere: senin) kalecin.
   String mvp() {
     final count = <String, int>{};
@@ -742,8 +972,15 @@ class _Sim {
 }
 
 class FootballMatchScreen extends StatefulWidget {
-  const FootballMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  const FootballMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.link, this.twoPlayer = false});
+
+  /// Aynı telefonda iki kişi: üst takımı karşıdaki oyuncu, üstteki ters
+  /// çevrilmiş tuşlarla yönetir.
+  final bool twoPlayer;
   final MatchTeam me, rival;
+
+  /// Çevrimiçi maç: rakibi arkadaşın yönetir (host fiziği çalıştırır).
+  final MatchLink? link;
 
   /// Turnuva turu adı ("Yarı final" gibi); varsa maç sonunda Devam çıkar.
   final String? tournament;
@@ -773,20 +1010,117 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   static const _step = 1 / 120;
   double _acc = 0;
   Duration _last = Duration.zero;
-  Offset _joy = Offset.zero;
-  bool _pass = false, _tackle = false, _sprint = false;
-  double? _charge; // ŞUT basılıyken 0..1
-  double? _release;
+
+  /// Alttaki oyuncunun (sen) ve aynı telefonda ikinci oyuncunun tuşları.
+  final _p1 = _Pad(), _p2 = _Pad();
+
+  // ---- çevrimiçi ----
+  MatchLink? get _link => widget.link;
+  Map<String, dynamic>? _inState; // misafir: işlenmemiş son durum
+  final _outEvents = <String>[]; // host: gönderilecek olaylar
+  double _sendAcc = 0;
+  // host: misafirin işlenmiş dokunuş sayaçları
+  int _rP = 0, _rK = 0, _rH = 0, _rPk = 0;
+  // misafir: gönderilen dokunuş sayaçları
+  int _cP = 0, _cK = 0, _cH = 0, _cPk = 0;
+  double _hp = 0;
+  Offset _pk = Offset.zero;
+  bool _inputDirty = false;
 
   @override
   void initState() {
     super.initState();
+    if (widget.twoPlayer) sim.human1 = true;
+    // Tek kişilik ve çevrimiçi maçta telefon yan çevrilebilir; iki kişilikte
+    // telefon masada dik durur.
+    if (!widget.twoPlayer) {
+      unawaited(
+        SystemChrome.setPreferredOrientations(const [
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]),
+      );
+    }
+    final l = _link;
+    if (l != null) {
+      sim.human1 = l.host;
+      l.onState = (m) => _inState = m;
+      l.onChange = () {
+        if (mounted) setState(() {});
+      };
+      l.onRematch = () {
+        if (mounted) setState(_restartOnline);
+      };
+      l.onEmoji = (e) => _float(e, mine: false);
+      unawaited(l.open().catchError((_) {}));
+    }
     _ticker.start();
     unawaited(_audio.start());
   }
 
+  /// Host: misafirin son girdisini tek adımlık girdiye çevirir.
+  FootballInput _remoteInput() {
+    final i = _link!.input;
+    int n(String k) => (i[k] as num?)?.toInt() ?? 0;
+    final j = i['j'] as List?;
+    final joy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
+    final pass = n('p') > _rP, tackle = n('k') > _rK, shot = n('h') > _rH;
+    _rP = max(_rP, n('p'));
+    _rK = max(_rK, n('k'));
+    _rH = max(_rH, n('h'));
+    if (n('pk') > _rPk) {
+      _rPk = n('pk');
+      final q = i['q'] as List?;
+      if (q != null) sim.pickAt(Offset((q[0] as num).toDouble(), (q[1] as num).toDouble()), team: 1);
+    }
+    return FootballInput(
+      joy: joy,
+      pass: pass,
+      tackle: tackle,
+      shot: shot ? ((i['hp'] as num?)?.toDouble() ?? 0.5) : null,
+      sprint: i['s'] == true,
+    );
+  }
+
+  /// Misafir: tuş/joystick durumunu hosta gönderir (host koordinatlarında).
+  void _guestTick(double dt) {
+    final l = _link!;
+    if (_p1.pass) _cP++;
+    if (_p1.tackle) _cK++;
+    if (_p1.release != null) {
+      _cH++;
+      _hp = _p1.release!;
+    }
+    if (_p1.pass || _p1.tackle || _p1.release != null) _inputDirty = true;
+    _p1.pass = _p1.tackle = false;
+    _p1.release = null;
+    final m = _inState;
+    _inState = null;
+    if (m != null) _play(sim.applySnapshot(m));
+    sim.smooth(dt);
+    _sendAcc += dt;
+    if (_inputDirty || _sendAcc >= 0.05) {
+      _sendAcc = 0;
+      _inputDirty = false;
+      l.sendInput({
+        'j': [-_pitchJoy(_p1.joy).dx, -_pitchJoy(_p1.joy).dy],
+        's': _p1.sprint,
+        'p': _cP,
+        'k': _cK,
+        'h': _cH,
+        'hp': _hp,
+        'pk': _cPk,
+        'q': [_pk.dx, _pk.dy],
+      });
+    }
+  }
+
   @override
   void dispose() {
+    final l = _link;
+    if (l != null) unawaited(l.close());
+    unawaited(SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]));
     _ticker.dispose();
     unawaited(_audio.dispose());
     super.dispose();
@@ -796,28 +1130,87 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    if (_charge != null) _charge = min(1, _charge! + dt * 1.4);
+    for (final q in [_p1, _p2]) {
+      if (q.charge != null) q.charge = min(1, q.charge! + dt * 1.4);
+    }
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return;
+    }
+    if (l != null && !l.host) {
+      _guestTick(dt);
+      setState(() {});
+      return;
+    }
+    if (l != null && sim.human1 && l.peerLost) {
+      sim.human1 = false; // arkadaş koptu: dönene kadar takımını bilgisayar oynar
+      _aiCover = true;
+      _notice('Rakibin bağlantısı koptu', 'Dönene kadar takımını bilgisayar oynuyor');
+    } else if (l != null && _aiCover && !l.peerLost) {
+      sim.human1 = true; // geri bağlandı: maç kaldığı yerden sürer
+      _aiCover = false;
+      _notice('Rakip geri döndü', null);
+    }
     // Sabit adımlı fizik: her cihazda aynı hız ve davranış (çevrimiçi için şart).
     _acc += dt * _pace;
     var first = true;
     while (_acc >= _step) {
       sim.step(
         _step,
-        _joy,
-        passTap: _pass && first,
-        tackleTap: _tackle && first,
-        shotPower: first ? _release : null,
-        sprint: _sprint,
+        _pitchJoy(_p1.joy),
+        passTap: _p1.pass && first,
+        tackleTap: _p1.tackle && first,
+        shotPower: first ? _p1.release : null,
+        sprint: _p1.sprint,
+        remote: _input1(first),
       );
       if (first) {
-        _pass = false;
-        _tackle = false;
-        _release = null;
+        for (final q in [_p1, _p2]) {
+          q.pass = false;
+          q.tackle = false;
+          q.release = null;
+        }
       }
       first = false;
       _acc -= _step;
     }
-    for (final e in sim.events) {
+    if (l != null) {
+      _outEvents.addAll(sim.events);
+      _sendAcc += dt;
+      if (_sendAcc >= 0.05) {
+        _sendAcc = 0;
+        l.sendState(sim.snapshot(List.of(_outEvents)));
+        _outEvents.clear();
+      }
+    }
+    _play(sim.events);
+    sim.events.clear();
+    setState(() {});
+  }
+
+  /// Joystick ekran yönü → saha yönü (yan ekranda saha 90° dönük: sağ = hücum).
+  Offset _pitchJoy(Offset j) => _land ? Offset(j.dy, -j.dx) : j;
+
+  /// Üst takımın insan girdisi: aynı telefondaki ikinci oyuncu ya da
+  /// çevrimiçi misafir. Üstteki tuşlar ters durduğu için yönler aynalanır.
+  FootballInput? _input1(bool first) {
+    if (!sim.human1) return null;
+    if (widget.twoPlayer) {
+      final q = _p2;
+      return FootballInput(joy: -q.joy, pass: first && q.pass, tackle: first && q.tackle, shot: first ? q.release : null, sprint: q.sprint);
+    }
+    return first ? _remoteInput() : FootballInput(joy: _remoteJoy(), sprint: _link!.input['s'] == true);
+  }
+
+  Offset _remoteJoy() {
+    final j = _link!.input['j'] as List?;
+    return j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
+  }
+
+  /// Maç olaylarının sesi ve titreşimi.
+  void _play(List<String> events) {
+    for (final e in events) {
       switch (e) {
         case 'goal':
           HapticFeedback.heavyImpact();
@@ -845,18 +1238,208 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     // Top kaleye yaklaştıkça tribün coşar.
     final dGoal = min((sim.ball - const Offset(kW / 2, 0)).distance, (sim.ball - const Offset(kW / 2, kH)).distance);
     _audio.intensity(sim.over ? 0.2 : 1 - dGoal / 26);
-    sim.events.clear();
-    setState(() {});
   }
+
+  Widget _overlay(String title, String sub, {bool spinner = false}) => ColoredBox(
+    color: const Color(0xE607080A),
+    child: SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (spinner) const CircularProgressIndicator(color: _gold),
+              if (spinner) const SizedBox(height: 22),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: _goldLight, fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                sub,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70, fontSize: 15),
+              ),
+              const SizedBox(height: 26),
+              OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(spinner ? 'Vazgeç' : 'Çık')),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _waitView() => _overlay('Rakip bekleniyor…', '${widget.rival.name} da "Maçı oyna"ya bastığında maç başlar.', spinner: true);
+
+  Widget _rematchButton(MatchLink l) {
+    final gone = l.peerGone;
+    final label = gone ? 'Rakip ayrıldı' : (l.myRematch ? 'Rakip bekleniyor…' : (l.peerRematch ? 'Rövanş! Rakip istiyor' : 'Rövanş'));
+    return FilledButton(
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      onPressed: gone || l.myRematch ? null : l.requestRematch,
+      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+    );
+  }
+
+  Widget _reconnectView() => _overlay('Yeniden bağlanılıyor…', 'Bağlantı bir anlığına koptu. Maç kaldığı yerden sürecek.', spinner: true);
+
+  Widget _lostView() => _overlay('Bağlantı koptu', 'Rakibinle bağlantı kesildi. Biraz bekleyip yeniden dene.');
 
   void _restart() => setState(() {
     sim = _Sim(widget.me, widget.rival);
   });
 
+  /// Kopukluğu bilgisayarın üstlendiği an (geri dönünce insan devralır).
+  bool _aiCover = false;
+
+  void _notice(String t, String? sub) {
+    sim.banner = t;
+    sim.bannerSub = sub;
+    sim.bannerT = sim.bannerMax = 3;
+    sim.bigBanner = false;
+  }
+
+  /// Çevrimiçi rövanş: iki taraf da sıfırdan, aynı kimliklerle yeni maça başlar.
+  void _restartOnline() {
+    final l = _link!;
+    sim = _Sim(widget.me, widget.rival)..human1 = l.host;
+    _aiCover = false;
+    _rP = _rK = _rH = _rPk = 0;
+    _cP = _cK = _cH = _cPk = 0;
+    _outEvents.clear();
+    _inState = null;
+    _acc = 0;
+    _floaters.clear();
+  }
+
+  // ---- emoji tepkileri ----
+  static const _emojis = ['😂', '🔥', '😱', '👏', '😡'];
+  final _floaters = <(String, bool, DateTime)>[];
+  bool _emojiOpen = false;
+  DateTime _lastEmoji = DateTime(2000);
+
+  void _float(String e, {required bool mine}) {
+    if (!mounted) return;
+    setState(() {
+      _floaters.add((e, mine, DateTime.now()));
+      if (_floaters.length > 8) _floaters.removeAt(0);
+    });
+    if (!mine) HapticFeedback.selectionClick();
+  }
+
+  void _sendEmoji(String e) {
+    final now = DateTime.now();
+    if (now.difference(_lastEmoji) < const Duration(milliseconds: 700)) return;
+    _lastEmoji = now;
+    _link?.sendEmoji(e);
+    _float(e, mine: true);
+  }
+
+  /// Uçuşan emojiler: seninkiler aşağıdan, rakibinki yukarıdan gelir.
+  List<Widget> _floaterViews(Size screen) {
+    final now = DateTime.now();
+    _floaters.removeWhere((f) => now.difference(f.$3) > const Duration(milliseconds: 2200));
+    return [
+      for (final (i, f) in _floaters.indexed)
+        () {
+          final t = now.difference(f.$3).inMilliseconds / 2200;
+          final rise = Curves.easeOut.transform(t.clamp(0.0, 1.0)) * 140;
+          final x = screen.width * (f.$2 ? 0.30 : 0.70) + ((i * 37) % 60 - 30);
+          final y = f.$2 ? screen.height * 0.62 - rise : screen.height * 0.18 + rise * 0.6;
+          return Positioned(
+            left: x - 24,
+            top: y,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: t < 0.75 ? 1 : ((1 - t) / 0.25).clamp(0.0, 1.0),
+                child: Transform.scale(
+                  scale: 0.6 + min(1.0, t * 6) * 0.6,
+                  child: Text(f.$1, style: const TextStyle(fontSize: 40)),
+                ),
+              ),
+            ),
+          );
+        }(),
+    ];
+  }
+
+  // ---- bağlantı göstergesi ----
+  Widget _netBadge() {
+    final l = _link!;
+    final ms = l.rtt;
+    final lost = l.peerLost || !l.connected;
+    final color = lost
+        ? const Color(0xFFE5484D)
+        : (ms == null
+              ? Colors.white54
+              : (ms < 150 ? const Color(0xFF3DD68C) : (ms < 300 ? const Color(0xFFF5C542) : const Color(0xFFE5484D))));
+    final text = lost ? 'koptu' : (ms == null ? '…' : '$ms ms');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 3; i++)
+            Container(
+              width: 4,
+              height: 6.0 + i * 4,
+              margin: const EdgeInsets.only(right: 2),
+              decoration: BoxDecoration(
+                color: (lost ? 0 : (ms == null ? 1 : (ms < 150 ? 3 : (ms < 300 ? 2 : 1)))) > i ? color : Colors.white24,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emojiBar() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (_emojiOpen)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(color: const Color(0xCC000000), borderRadius: BorderRadius.circular(22)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final e in _emojis)
+                GestureDetector(
+                  onTap: () => _sendEmoji(e),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Text(e, style: const TextStyle(fontSize: 24)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      const SizedBox(width: 4),
+      IconButton(
+        onPressed: () => setState(() => _emojiOpen = !_emojiOpen),
+        icon: Icon(_emojiOpen ? Icons.close_rounded : Icons.emoji_emotions_outlined, color: Colors.white),
+        style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
-    final mine = sim.owner?.team == 0;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final topInset = MediaQuery.paddingOf(context).top;
+    final screen = MediaQuery.sizeOf(context);
+    _land = !widget.twoPlayer && screen.width > screen.height;
+    final two = widget.twoPlayer;
+    final frame = _Frame(land: _land, top: _land ? 64 : (two ? 212 + topInset : 175), bottom: _land ? 12 : (two ? 212 + bottomInset : 180));
     return Scaffold(
       backgroundColor: const Color(0xFF07080A),
       body: Stack(
@@ -866,12 +1449,19 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               builder: (context, box) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapDown: (d) {
-                  final p = _PitchPainter.toPitch(box.biggest, d.localPosition);
-                  if (sim.pickAt(p)) HapticFeedback.selectionClick();
+                  final p = frame.toPitch(box.biggest, d.localPosition);
+                  // İki kişilikte ekranın üst yarısı üstteki oyuncunun.
+                  final team = two && d.localPosition.dy < box.maxHeight / 2 ? 1 : 0;
+                  if (sim.pickAt(p, team: team)) HapticFeedback.selectionClick();
+                  if (_link != null && !_link!.host) {
+                    _pk = Offset(kW - p.dx, kH - p.dy);
+                    _cPk++;
+                    _inputDirty = true;
+                  }
                 },
                 child: CustomPaint(
                   size: box.biggest,
-                  painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit]),
+                  painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit], frame),
                 ),
               ),
             ),
@@ -879,10 +1469,29 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           SafeArea(
             child: Stack(
               children: [
-                Align(alignment: Alignment.topCenter, child: _scoreboard()),
+                if (two)
+                  // İki kişilikte skorbord yan durur: iki taraf da okuyabilir.
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: RotatedBox(
+                        quarterTurns: 1,
+                        child: SizedBox(
+                          width: max(200.0, screen.height - 2 * 212 - topInset - bottomInset - 20),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: _scoreboard()),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Align(alignment: Alignment.topCenter, child: _scoreboard()),
                 Positioned(
-                  top: 4,
-                  left: 4,
+                  top: two ? null : 4,
+                  left: two ? null : 4,
+                  right: two ? 4 : null,
+                  bottom: two ? (screen.height - topInset - bottomInset) / 2 - 24 : null,
                   child: IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close_rounded, color: Colors.white),
@@ -891,112 +1500,159 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 ),
                 if (sim.banner != null && sim.bannerT > 0) _bannerView(),
                 // Kontrol ettiğin oyuncu: skor tablosunun hemen altında, tribün üstünde (kaleyi kapatmaz).
-                Positioned(top: 74, left: 0, right: 0, child: Center(child: _controlledChip())),
+                if (!two)
+                  Positioned(
+                    top: _land ? 70 : 74,
+                    left: _land ? 12 : 0,
+                    right: _land ? null : 0,
+                    child: _land ? _controlledChip() : Center(child: _controlledChip()),
+                  ),
               ],
             ),
           ),
-          // ---- kontroller: sahanın üstünde, hafif kararan şeffaf şerit ----
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              height: 212 + bottomInset,
-              padding: EdgeInsets.fromLTRB(12, 10, 12, 8 + bottomInset),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0x99000000)],
-                ),
+          if (_land)
+            Positioned(left: 0, right: 0, bottom: 0, child: _controls(_p1, 0, height: 206, inset: bottomInset))
+          else ...[
+            Positioned(left: 0, right: 0, bottom: 0, child: _controls(_p1, 0, height: 212, inset: bottomInset)),
+            if (widget.twoPlayer)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: RotatedBox(quarterTurns: 2, child: _controls(_p2, 1, height: 212, inset: topInset)),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final center = Offset(min(66, box.maxWidth / 2), box.maxHeight / 2);
-                        void update(Offset local) => setState(() {
-                          final v = (local - center) / 44;
-                          _joy = v.distance > 1 ? v / v.distance : v;
-                        });
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onPanStart: (d) => update(d.localPosition),
-                          onPanUpdate: (d) => update(d.localPosition),
-                          onPanEnd: (_) => setState(() => _joy = Offset.zero),
-                          onPanCancel: () => setState(() => _joy = Offset.zero),
-                          child: CustomPaint(size: Size.infinite, painter: _JoyPainter(center, _joy)),
-                        );
-                      },
-                    ),
-                  ),
-                  // Konsol düzeni: büyük ŞUT sağ altta, KAP yanında; PAS ve KOŞ üstte yay çizer.
-                  SizedBox(
-                    width: 212,
-                    height: 186,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned(right: 0, bottom: 0, child: _HoldBtn(
-                            label: 'ŞUT',
-                            sprite: 'ball',
-                            size: 100,
-                            ramp: rampGold,
-                            barRamp: rampRed,
-                            dim: !mine,
-                            charge: _charge ?? 0,
-                            onDown: () => setState(() => _charge = 0),
-                            onUp: () => setState(() {
-                              if (_charge != null) _release = max(0.15, _charge!);
-                              _charge = null;
-                            }),
-                          )),
-                        Positioned(right: 108, bottom: 0, child: _HoldBtn(
-                            label: 'KAP',
-                            sprite: 'shield',
-                            size: 88,
-                            ramp: rampRed,
-                            dim: mine || sim.owner == null,
-                            onDown: () => _tackle = true,
-                            onUp: () {},
-                          )),
-                        Positioned(right: 4, bottom: 100, child: _HoldBtn(
-                            label: 'PAS',
-                            sprite: 'swap',
-                            size: 66,
-                            ramp: rampBlue,
-                            dim: !mine,
-                            onDown: () => _pass = true,
-                            onUp: () {},
-                          )),
-                        Positioned(right: 90, bottom: 86, child: _HoldBtn(
-                            label: 'KOŞ',
-                            sprite: 'bolt',
-                            size: 62,
-                            ramp: rampGreen,
-                            charge: sim.stamina,
-                            barRamp: rampGreen,
-                            onDown: () => setState(() => _sprint = true),
-                            onUp: () => setState(() => _sprint = false),
-                          )),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          ],
           if (sim.intro > 0) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
+          if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
+          if (_link != null && _link!.started) ...[
+            ..._floaterViews(screen),
+            Positioned(
+              // Yan ekranda sağ üst köşe boş; dikte skorbordu kapatmasın diye tuşların üstünde.
+              top: _land ? topInset + 10 : null,
+              bottom: _land ? null : 222 + bottomInset,
+              right: 8,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [_netBadge(), const SizedBox(height: 6), _emojiBar()]),
+            ),
+          ],
+          if (_link != null && !_link!.host && _link!.peerLost && !sim.over)
+            Positioned.fill(child: _link!.peerGone ? _lostView() : _reconnectView()),
         ],
       ),
     );
   }
 
   /// Kontrol ettiğin oyuncu: yüz, numara, isim ve dayanıklılık.
+  /// Bir oyuncunun joystick + tuş şeridi ([team] 0: alttaki, 1: üstteki).
+  Widget _controls(_Pad pad, int team, {required double height, required double inset}) {
+    final mine = sim.owner?.team == team;
+    final land = _land;
+    return Container(
+      height: height + inset,
+      padding: EdgeInsets.fromLTRB(land ? 20 : 12, 10, land ? 20 : 12, 8 + inset),
+      decoration: BoxDecoration(
+        gradient: land
+            ? null
+            : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x99000000)]),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final center = Offset(min(land ? 96 : 66, box.maxWidth / 2), box.maxHeight / 2);
+                void update(Offset local) => setState(() {
+                  final v = (local - center) / 44;
+                  pad.joy = v.distance > 1 ? v / v.distance : v;
+                });
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (d) => update(d.localPosition),
+                  onPanUpdate: (d) => update(d.localPosition),
+                  onPanEnd: (_) => setState(() => pad.joy = Offset.zero),
+                  onPanCancel: () => setState(() => pad.joy = Offset.zero),
+                  child: CustomPaint(size: Size.infinite, painter: _JoyPainter(center, pad.joy)),
+                );
+              },
+            ),
+          ),
+          // Konsol düzeni: büyük ŞUT sağ altta, KAP yanında; PAS ve KOŞ üstte yay çizer.
+          SizedBox(
+            width: 212,
+            height: 186,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: _HoldBtn(
+                    label: 'ŞUT',
+                    sprite: 'ball',
+                    size: 100,
+                    ramp: rampGold,
+                    barRamp: rampRed,
+                    dim: !mine,
+                    charge: pad.charge ?? 0,
+                    onDown: () => setState(() => pad.charge = 0),
+                    onUp: () => setState(() {
+                      if (pad.charge != null) pad.release = max(0.15, pad.charge!);
+                      pad.charge = null;
+                    }),
+                  ),
+                ),
+                Positioned(
+                  right: 108,
+                  bottom: 0,
+                  child: _HoldBtn(
+                    label: 'KAP',
+                    sprite: 'shield',
+                    size: 88,
+                    ramp: rampRed,
+                    dim: mine || sim.owner == null,
+                    onDown: () => pad.tackle = true,
+                    onUp: () {},
+                  ),
+                ),
+                Positioned(
+                  right: 4,
+                  bottom: 100,
+                  child: _HoldBtn(
+                    label: 'PAS',
+                    sprite: 'swap',
+                    size: 66,
+                    ramp: rampBlue,
+                    dim: !mine,
+                    onDown: () => pad.pass = true,
+                    onUp: () {},
+                  ),
+                ),
+                Positioned(
+                  right: 90,
+                  bottom: 86,
+                  child: _HoldBtn(
+                    label: 'KOŞ',
+                    sprite: 'bolt',
+                    size: 62,
+                    ramp: rampGreen,
+                    charge: (team == 0 ? sim.stamina : sim.stamina1),
+                    barRamp: rampGreen,
+                    onDown: () => setState(() => pad.sprint = true),
+                    onUp: () => setState(() => pad.sprint = false),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _land = false;
+
   Widget _controlledChip() {
     final c = sim.controlled();
     final hasBall = sim.owner == c;
@@ -1014,10 +1670,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             width: 34,
             height: 34,
             padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: widget.me.color.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(9),
-            ),
+            decoration: BoxDecoration(color: widget.me.color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(9)),
             child: PixelFaceIcon(c.item?.name, size: 30),
           ),
           const SizedBox(width: 8),
@@ -1172,9 +1825,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                                 height: 6,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: sim.over
-                                      ? const Color(0xFF777777)
-                                      : (live ? const Color(0xFFFF3B3B) : const Color(0x55FF3B3B)),
+                                  color: sim.over ? const Color(0xFF777777) : (live ? const Color(0xFFFF3B3B) : const Color(0x55FF3B3B)),
                                 ),
                               ),
                               const SizedBox(width: 3),
@@ -1222,9 +1873,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               decoration: BoxDecoration(
                 color: const Color(0xCC0D0D11),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: (last.team == 0 ? widget.me.color : widget.rival.color).withValues(alpha: 0.7),
-                ),
+                border: Border.all(color: (last.team == 0 ? widget.me.color : widget.rival.color).withValues(alpha: 0.7)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1260,9 +1909,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               width: big ? double.infinity : null,
               padding: EdgeInsets.symmetric(horizontal: 22, vertical: big ? 18 : 10),
               decoration: BoxDecoration(
-                gradient: big
-                    ? LinearGradient(colors: [Colors.transparent, tint.withValues(alpha: 0.92), Colors.transparent])
-                    : null,
+                gradient: big ? LinearGradient(colors: [Colors.transparent, tint.withValues(alpha: 0.92), Colors.transparent]) : null,
                 color: big ? null : const Color(0xCC000000),
                 borderRadius: big ? null : BorderRadius.circular(14),
               ),
@@ -1282,11 +1929,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   if (sim.bannerSub != null)
                     Text(
                       sim.bannerSub!,
-                      style: TextStyle(
-                        fontSize: big ? 16 : 13,
-                        fontWeight: FontWeight.w800,
-                        color: big ? ink : Colors.white,
-                      ),
+                      style: TextStyle(fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
                     ),
                 ],
               ),
@@ -1326,9 +1969,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   if (!left) ...[PixelFaceIcon(team.items[i]?.name, size: 26), const SizedBox(width: 6)],
                   Flexible(
                     child: Text(
-                      left
-                          ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}'
-                          : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
+                      left ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}' : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
@@ -1346,49 +1987,52 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         opacity: sim.intro < 0.4 ? (sim.intro / 0.4).clamp(0.0, 1.0) : 1,
         child: Container(
           color: const Color(0xE6050608),
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                (widget.tournament == null ? null : trUpper(widget.tournament!)) ?? 'HALISAHA DERBİSİ',
-                style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          alignment: Alignment.center,
+          // Yan ekranda yükseklik az: tanıtım sığacak kadar küçülür.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: min(MediaQuery.sizeOf(context).width - 48, 440),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  col(widget.me, true),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Transform.scale(
-                      scale: 1 + 0.15 * sin(t * 6).abs(),
-                      child: const Text(
-                        'VS',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w900,
-                          fontStyle: FontStyle.italic,
-                          color: _goldLight,
+                  Text(
+                    (widget.tournament == null ? null : trUpper(widget.tournament!)) ?? 'HALISAHA DERBİSİ',
+                    style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      col(widget.me, true),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Transform.scale(
+                          scale: 1 + 0.15 * sin(t * 6).abs(),
+                          child: const Text(
+                            'VS',
+                            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, color: _goldLight),
+                          ),
                         ),
                       ),
-                    ),
+                      col(widget.rival, false),
+                    ],
                   ),
-                  col(widget.rival, false),
+                  const SizedBox(height: 36),
+                  Text(
+                    '$count',
+                    style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
+                  ),
                 ],
               ),
-              const SizedBox(height: 36),
-              Text(
-                '$count',
-                style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1546,16 +2190,16 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   child: const Text('Devam', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 )
               else ...[
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  onPressed: _restart,
-                  child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                ),
+                if (widget.link == null)
+                  FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                    onPressed: _restart,
+                    child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  )
+                else
+                  _rematchButton(widget.link!),
                 const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, (sim.score0, sim.score1)),
-                  child: const Text('Kapat'),
-                ),
+                TextButton(onPressed: () => Navigator.pop(context, (sim.score0, sim.score1)), child: const Text('Kapat')),
               ],
             ],
           ),
@@ -1563,6 +2207,38 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       ),
     );
   }
+}
+
+/// Sahanın ekrana yerleşimi: dik ya da yan ekran, üst/alt boşluklar.
+class _Frame {
+  const _Frame({required this.land, required this.top, required this.bottom});
+  final bool land;
+  final double top, bottom;
+
+  /// Ölçek ve sahanın sol üst köşesinin ekrandaki yeri.
+  (double, Offset) geom(Size size) {
+    final h = size.height - top - bottom;
+    final (fw, fh) = land ? (kH, kW) : (kW, kH);
+    final scale = min(size.width / (fw + 5.6), h / (fh + 5.6));
+    return (scale, Offset((size.width - fw * scale) / 2, top + (h - fh * scale) / 2));
+  }
+
+  /// Saha noktası → ekran. Yan ekranda oyuncular dik kalır, yalnız konumlar döner.
+  Offset at(Offset o, double scale, Offset p) => land ? o + Offset(kH - p.dy, p.dx) * scale : o + p * scale;
+
+  Offset toPitch(Size size, Offset s) {
+    final (scale, o) = geom(size);
+    final q = (s - o) / scale;
+    return land ? Offset(q.dy, kH - q.dx) : q;
+  }
+}
+
+/// Bir oyuncunun joystick ve tuş durumu.
+class _Pad {
+  Offset joy = Offset.zero;
+  bool pass = false, tackle = false, sprint = false;
+  double? charge; // ŞUT basılıyken 0..1
+  double? release;
 }
 
 /// Emote paketiyle aynı piksel dilinde, basılı tutulabilen düğme:
@@ -1621,9 +2297,7 @@ class _HoldBtnState extends State<_HoldBtn> {
           height: s + u,
           child: Stack(
             children: [
-              Positioned.fill(
-                child: CustomPaint(painter: _RoundBtnPainter(widget.ramp, _down, widget.charge, widget.barRamp, full)),
-              ),
+              Positioned.fill(child: CustomPaint(painter: _RoundBtnPainter(widget.ramp, _down, widget.charge, widget.barRamp, full))),
               Positioned(
                 left: 0,
                 right: 0,
@@ -1691,10 +2365,7 @@ class _RoundBtnPainter extends CustomPainter {
         final a = -pi / 2 + i / n * 2 * pi;
         final at = c + Offset(cos(a), sin(a)) * (r + u * 0.3);
         final on = i < filled;
-        canvas.drawRect(
-          Rect.fromCenter(center: at, width: u * 2.2, height: u * 2.2),
-          Paint()..color = const Color(0xFF0B0A0E),
-        );
+        canvas.drawRect(Rect.fromCenter(center: at, width: u * 2.2, height: u * 2.2), Paint()..color = const Color(0xFF0B0A0E));
         canvas.drawRect(
           Rect.fromCenter(center: at, width: u * 1.4, height: u * 1.4),
           Paint()..color = on ? (full ? barRamp[5] : barRamp[4]) : const Color(0xFF2A2931),
@@ -1818,7 +2489,8 @@ class _JoyPainter extends CustomPainter {
 }
 
 class _PitchPainter extends CustomPainter {
-  _PitchPainter(this.sim, this.c0, this.c1, this.kits);
+  _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame);
+  final _Frame frame;
   final _Sim sim;
   final Color c0, c1;
   final List<Kit?> kits;
@@ -1878,12 +2550,7 @@ class _PitchPainter extends CustomPainter {
     canvas.drawRect(grass, Paint()..color = const Color(0xFF2B7A3B));
     for (var i = 0; i < 12; i += 2) {
       canvas.drawRect(
-        Rect.fromLTRB(
-          grass.left,
-          field.top + field.height * i / 12,
-          grass.right,
-          field.top + field.height * (i + 1) / 12,
-        ),
+        Rect.fromLTRB(grass.left, field.top + field.height * i / 12, grass.right, field.top + field.height * (i + 1) / 12),
         Paint()..color = const Color(0xFF318A43),
       );
     }
@@ -1929,26 +2596,17 @@ class _PitchPainter extends CustomPainter {
   }
 
   /// Ekran noktasını saha koordinatına çevirir (paint ile aynı yerleşim).
-  static Offset toPitch(Size size, Offset s) {
-    const topPad = 175.0, bottomPad = 180.0;
-    final scale = min(size.width / (kW + 5.6), (size.height - topPad - bottomPad) / (kH + 5.6));
-    final o = Offset((size.width - kW * scale) / 2, topPad + (size.height - topPad - bottomPad - kH * scale) / 2);
-    return (s - o) / scale;
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
     // Saha tam ekrana sığdırılır ve ortalanır: her yeri her an görünür.
     // Üstte skorbord, altta kontroller için pay bırakılır.
-    const topPad = 175.0, bottomPad = 180.0;
-    final scale = min(size.width / (kW + 5.6), (size.height - topPad - bottomPad) / (kH + 5.6));
-    final o = Offset((size.width - kW * scale) / 2, topPad + (size.height - topPad - bottomPad - kH * scale) / 2);
-    Offset at(Offset p) => o + p * scale;
+    final (scale, o) = frame.geom(size);
+    Offset at(Offset p) => frame.at(o, scale, p);
 
     // Sabit katman (tribün, panolar, çim, çizgiler, kaleler) bir kez çizilip saklanır.
     canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1014));
-    final key = '$scale|${c0.toARGB32()}|${c1.toARGB32()}';
+    final key = '$scale|${c0.toARGB32()}|${c1.toARGB32()}|${frame.land}';
     if (_staticKey != key) {
       final rec = ui.PictureRecorder();
       _drawStatic(Canvas(rec), scale);
@@ -1956,7 +2614,13 @@ class _PitchPainter extends CustomPainter {
       _staticKey = key;
     }
     canvas.save();
-    canvas.translate(o.dx, o.dy);
+    if (frame.land) {
+      // Yan ekran: saha 90° döner, kendi kalen solda, hücum sağa.
+      canvas.translate(o.dx + kH * scale, o.dy);
+      canvas.rotate(pi / 2);
+    } else {
+      canvas.translate(o.dx, o.dy);
+    }
     canvas.drawPicture(_staticPic!);
     canvas.restore();
     _adBoards(canvas, at, scale);
@@ -2034,30 +2698,17 @@ class _PitchPainter extends CustomPainter {
       final cycle = (local / period).floor();
       final into = local - cycle * period;
       final n = matchAds.length;
-      _board(
-        canvas,
-        at(c),
-        len * scale,
-        rot,
-        scale,
-        matchAds[(cycle + s * 2) % n],
-        matchAds[(cycle + s * 2 + 1) % n],
-        into,
-      );
+      var r = rot;
+      if (frame.land) {
+        r += pi / 2;
+        if ((r - pi).abs() < 0.01) r = 0; // yazı ters durmasın
+      }
+      _board(canvas, at(c), len * scale, r, scale, matchAds[(cycle + s * 2) % n], matchAds[(cycle + s * 2 + 1) % n], into);
     }
   }
 
   /// Tek pano: dilimler [into] süresine göre [cur] → [next] döner.
-  void _board(
-    Canvas canvas,
-    Offset q,
-    double length,
-    double rot,
-    double scale,
-    MatchAd cur,
-    MatchAd next,
-    double into,
-  ) {
+  void _board(Canvas canvas, Offset q, double length, double rot, double scale, MatchAd cur, MatchAd next, double into) {
     const flipStart = 3.4, flipDur = 0.22, stagger = 0.025;
     canvas.save();
     canvas.translate(q.dx, q.dy);
@@ -2187,19 +2838,13 @@ class _PitchPainter extends CustomPainter {
       final x = g.dx + s * u * 0.32;
       final lift = running ? max(0.0, s * swing) * u * 0.28 : 0.0;
       final fx = x + (running ? s * swing * u * 0.12 : 0);
-      canvas.drawRect(
-        Rect.fromLTRB(x - u * 0.17, legTop, x + u * 0.17, g.dy - u * 0.2 - lift),
-        Paint()..color = p.skin,
-      );
+      canvas.drawRect(Rect.fromLTRB(x - u * 0.17, legTop, x + u * 0.17, g.dy - u * 0.2 - lift), Paint()..color = p.skin);
       canvas.drawRect(
         Rect.fromLTRB(x - u * 0.19, g.dy - u * 0.55 - lift, x + u * 0.19, g.dy - u * 0.18 - lift),
         Paint()..color = p.gk ? const Color(0xFF15151A) : Colors.white,
       );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(fx - u * 0.24, g.dy - u * 0.24 - lift, fx + u * 0.26, g.dy - lift),
-          Radius.circular(u * 0.1),
-        ),
+        RRect.fromRectAndRadius(Rect.fromLTRB(fx - u * 0.24, g.dy - u * 0.24 - lift, fx + u * 0.26, g.dy - lift), Radius.circular(u * 0.1)),
         Paint()..color = const Color(0xFF111114),
       );
     }
@@ -2322,4 +2967,56 @@ List<String> debugPick(MatchTeam a, MatchTeam b) {
   final r1 = s.pickAt(foe.pos);
   final r2 = s.pickAt(mate.pos + const Offset(0.5, 0.3));
   return ['$r1', '$r2', '${s.controlled() == mate}'];
+}
+
+/// Testler için: host durumunu misafire aktarır; misafirde takımlar ve saha
+/// aynalanmış olmalı (misafir kendi takımını altta görür).
+@visibleForTesting
+List<String> debugMirror(MatchTeam host, MatchTeam guest) {
+  final h = _Sim(host, guest)
+    ..human1 = true
+    ..intro = 0;
+  for (var i = 0; i < 240; i++) {
+    h.step(1 / 120, const Offset(0, -1), passTap: false, shotPower: null, sprint: false, remote: const FootballInput(joy: Offset(0, 1)));
+  }
+  h.score0 = 2;
+  h.score1 = 1;
+  final g = _Sim(guest, host)..applySnapshot(h.snapshot(const ['goal']));
+  for (var i = 0; i < 200; i++) {
+    g.smooth(1 / 60);
+  }
+  final hp = h.players[0].pos, gp = g.players[5].pos;
+  return [
+    '${g.score0}-${g.score1}',
+    '${((hp.dx + gp.dx) - kW).abs() < 0.01 && ((hp.dy + gp.dy) - kH).abs() < 0.01}',
+    '${(g.ball - Offset(kW - h.ball.dx, kH - h.ball.dy)).distance < 0.01}',
+    '${g.owner == null ? -1 : g.players.indexOf(g.owner!)}:${h.owner == null ? -1 : (h.players.indexOf(h.owner!) + 5) % 10}',
+  ];
+}
+
+/// Testler için: KAP ile top kapma oranı (insan / bilgisayar), [n] denemede.
+@visibleForTesting
+(double, double) debugTackleRates(MatchTeam a, MatchTeam b, {int n = 400}) {
+  final s = _Sim(a, b)..intro = 0;
+  final d = s.players.firstWhere((p) => p.team == 0 && p.slot == 3);
+  final o = s.players.firstWhere((p) => p.team == 1 && p.slot == 0);
+  var hu = 0, ai = 0;
+  for (var i = 0; i < n; i++) {
+    for (final human in [true, false]) {
+      o.pos = const Offset(20, 30);
+      o.face = const Offset(0, 1);
+      d.pos = const Offset(20, 32);
+      d.tackleCd = 0;
+      d.lunge = 0;
+      s.owner = o;
+      if (s.tryTackle(d, human: human)) {
+        if (human) {
+          hu++;
+        } else {
+          ai++;
+        }
+      }
+    }
+  }
+  return (hu / n, ai / n);
 }
