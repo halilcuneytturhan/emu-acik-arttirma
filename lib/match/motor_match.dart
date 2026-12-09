@@ -548,11 +548,10 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             child: Container(
               height: 212 + pad.bottom,
               padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
-              child: Row(
-                children: [
-                  GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
-                  const Spacer(),
-                  SizedBox(
+              child: sideRow(
+                context,
+                GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
+                SizedBox(
                     width: 206,
                     height: 186,
                     child: Stack(
@@ -585,7 +584,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                       ],
                     ),
                   ),
-                ],
+                inset: 14,
               ),
             ),
           ),

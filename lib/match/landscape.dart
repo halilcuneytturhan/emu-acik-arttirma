@@ -96,6 +96,48 @@ Widget scoreboardAt(BuildContext context, Widget board) {
 
 /// Alt tuş sırası: dikeyde [sol, orta, sağ]; yatayda futboldaki gibi orta tuş
 /// sahanın ortasına düşmesin diye sağ tuşun hemen üstüne çıkar.
-List<Widget> orbRow(BuildContext context, Widget left, Widget mid, Widget right) => isLand(context)
-    ? [left, const Spacer(), Column(mainAxisSize: MainAxisSize.min, children: [mid, const SizedBox(height: 4), right])]
-    : [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 60), child: mid), const Spacer(), right];
+List<Widget> orbRow(BuildContext context, Widget left, Widget mid, Widget right) {
+  if (!isLand(context)) {
+    return [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 60), child: mid), const Spacer(), right];
+  }
+  final side = landSideWidth(context) - 22;
+  return [
+    SizedBox(width: side, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomLeft, child: left)),
+    const Spacer(),
+    SizedBox(
+      width: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomRight,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [mid, const SizedBox(height: 4), right]),
+      ),
+    ),
+  ];
+}
+
+/// Yatayda sahanın (panolar dahil) iki yanında kalan boşluğun genişliği.
+/// Futboldaki yatay çerçeveyle aynı hesap (saha 60 x 40 m + pano payı).
+double landSideWidth(BuildContext context) {
+  final s = MediaQuery.sizeOf(context);
+  final pad = MediaQuery.paddingOf(context);
+  final scale = min(s.width / 65.6, (s.height - pad.top - 64 - 12) / 45.6);
+  return max(90.0, (s.width - 65.6 * scale) / 2);
+}
+
+/// Alt kontrol sırası: dikeyde [sol, boşluk, sağ]; yatayda iki grup da
+/// sahanın yanındaki boşluğa sığacak kadar küçülür, tuşlar stadı ve
+/// panoları kapatmaz.
+Widget sideRow(BuildContext context, Widget left, Widget right, {double inset = 14}) {
+  if (!isLand(context)) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [left, const Spacer(), right]);
+  }
+  final side = landSideWidth(context) - inset - 4;
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      SizedBox(width: side, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomLeft, child: left)),
+      const Spacer(),
+      SizedBox(width: side, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomRight, child: right)),
+    ],
+  );
+}

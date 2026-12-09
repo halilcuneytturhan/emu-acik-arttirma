@@ -606,11 +606,10 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                   colors: [Color(0x00000000), Color(0x33000000)],
                 ),
               ),
-              child: Row(
-                children: [
-                  GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
-                  const Spacer(),
-                  SizedBox(
+              child: sideRow(
+                context,
+                GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
+                SizedBox(
                     width: 206,
                     height: 186,
                     child: Stack(
@@ -648,7 +647,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                       ],
                     ),
                   ),
-                ],
+                inset: 14,
               ),
             ),
           ),

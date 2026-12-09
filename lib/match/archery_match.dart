@@ -274,12 +274,10 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
             bottom: 0,
             child: Padding(
               padding: EdgeInsets.fromLTRB(18, 10, 18, 14 + pad.bottom),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  GameJoystick(size: 140, onChanged: (v) => _joy = v),
-                  const Spacer(),
-                  Opacity(
+              child: sideRow(
+                context,
+                GameJoystick(size: 140, onChanged: (v) => _joy = v),
+                Opacity(
                     opacity: mine ? 1 : 0.45,
                     child: GameOrb(
                       label: sim.drawing ? 'BIRAK' : 'ÇEK',
@@ -292,7 +290,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
                       onUp: sim.release,
                     ),
                   ),
-                ],
+                inset: 18,
               ),
             ),
           ),

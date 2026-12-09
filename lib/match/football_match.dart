@@ -15,6 +15,7 @@ import '../game/lineup.dart';
 import '../widgets/sprites.dart';
 import '../online/match_link.dart';
 import 'kit.dart';
+import 'landscape.dart' show landSideWidth;
 import 'match_audio.dart';
 import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper;
@@ -1572,6 +1573,14 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   /// Kontrol ettiğin oyuncu: yüz, numara, isim ve dayanıklılık.
   /// Bir oyuncunun joystick + tuş şeridi ([team] 0: alttaki, 1: üstteki).
+  /// Yatayda tuş kümesi sahanın yanındaki boşluğa sığacak kadar küçülür:
+  /// tuşlar panoları ve sahayı kapatmaz.
+  Widget _fitSide(bool land, Widget cluster) {
+    if (!land) return cluster;
+    final side = landSideWidth(context) - 24;
+    return SizedBox(width: side, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomRight, child: cluster));
+  }
+
   Widget _controls(_Pad pad, int team, {required double height, required double inset}) {
     final mine = sim.owner?.team == team;
     final land = _land;
@@ -1607,7 +1616,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             ),
           ),
           // Konsol düzeni: büyük ŞUT sağ altta, KAP yanında; PAS ve KOŞ üstte yay çizer.
-          SizedBox(
+          _fitSide(
+            land,
+            SizedBox(
             width: 212,
             height: 186,
             child: Stack(
@@ -1679,6 +1690,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 ),
               ],
             ),
+          ),
           ),
         ],
       ),

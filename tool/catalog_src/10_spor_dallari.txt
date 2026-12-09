@@ -106,6 +106,27 @@ Rıza Kayaalp|Türk güreşçi.|Grekoromen 130 kiloda birden çok dünya şampiy
 Yasemin Adar Yiğit|Türk güreşçi.|Dünya şampiyonu olmuş ilk Türk kadın güreşçi.|Güreş|8,8,9
 Servet Tazegül|Türk taekwondocu.|2012'de Türkiye'ye taekwondoda ilk olimpiyat altınını getirmiş sporcu.|Taekwondo|8,10,8
 Teddy Riner|Fransız judocu.|Birden çok olimpiyat altını ve onlarca dünya şampiyonluğu olan ağır siklet judocu.|Judo|10,7,10
+Joe Frazier|"Smokin' Joe".|1971'deki "Asrın Maçı"nda Ali'ye profesyonel kariyerindeki ilk yenilgiyi tattıran boksör.|Boks|10,7,10
+George Foreman|"Büyük George".|45 yaşında yeniden ağır sıklet şampiyonu olarak en yaşlı şampiyon unvanını almış boksör.|Boks|10,6,9
+Evander Holyfield|"Gerçek Anlaşma".|Ağır sıklet dünya şampiyonluğunu dört kez kazanan tek boksör.|Boks|9,8,10
+Tyson Fury|"Çingene Kral".|2015'te Klitschko'yu yenerek kemerleri alan 2,06 metrelik İngiliz boksör.|Boks|9,8,9
+Lennox Lewis|İngiliz ağır sıklet.|1988 olimpiyat altınını alıp sonra ağır siklette tartışmasız şampiyon olmuş boksör.|Boks|9,7,9
+Georges St-Pierre|Kanadalı dövüşçü.|Welter siklet unvanını dokuz kez üst üste korumuş, orta siklette de şampiyon olmuş dövüşçü.|MMA|8,9,9
+Anderson Silva|"Örümcek".|Orta siklet unvanını on kez üst üste korumuş Brezilyalı dövüşçü.|MMA|8,10,8
+Israel Adesanya|"The Last Stylebender".|Kick boks geçmişinden gelip UFC orta siklet şampiyonu olmuş Yeni Zelandalı.|MMA|8,10,8
+Francis Ngannou|"Predator".|Ölçülen en sert yumruk rekoruna sahip Kamerunlu UFC ağır siklet şampiyonu.|MMA|10,7,9
+Amanda Nunes|Brezilyalı dövüşçü.|UFC'de aynı anda iki sıklette şampiyon olan ilk kadın.|MMA|9,8,9
+Ronda Rousey|Amerikalı dövüşçü.|UFC'nin ilk kadın şampiyonu olmuş olimpiyat madalyalı judocu.|MMA|8,8,8
+Fedor Emelianenko|"Son İmparator".|Yaklaşık on yıl yenilmeden kalmış Rus ağır siklet efsanesi.|MMA|9,8,10
+Yaşar Doğu|Efsane Türk güreşçi.|1948 Londra'da serbest stilde olimpiyat şampiyonu olmuş, adı salonlara verilen güreşçi.|Güreş|9,9,10
+Hamit Kaplan|Türk ağır sıklet.|1956'da olimpiyat şampiyonu olup üç olimpiyatta madalya kazanmış güreşçi.|Güreş|10,7,10
+Mijaín López|Kübalı güreşçi.|Beş olimpiyatta üst üste altın kazanmış grekoromen ağır sıklet.|Güreş|10,7,10
+Kaori Icho|Japon güreşçi.|Dört olimpiyatta üst üste altın kazanan ilk kadın sporcu.|Güreş|7,10,10
+Yasuhiro Yamashita|Japon judocu.|1984 olimpiyat şampiyonu olup kariyerini 203 maç üst üste yenilmeden bitirmiş judocu.|Judo|10,8,10
+Ryoko Tani|Japon judocu.|İki olimpiyat altını ve yedi dünya şampiyonluğu kazanmış minyon judocu.|Judo|7,10,9
+Tadahiro Nomura|Japon judocu.|Üç olimpiyatta üst üste altın kazanan ilk judocu.|Judo|8,10,9
+Steven López|Amerikalı taekwondocu.|2000 ve 2004'te olimpiyat altını kazanmış sporcu.|Taekwondo|8,10,9
+Nur Tatar|Türk taekwondocu.|2012'de gümüş, 2016'da bronz olimpiyat madalyası kazanmış Türk.|Taekwondo|8,9,9
 
 @boxing_stars|Boksun Yıldızları|Futbol ve Spor|team|Ringin en güçlü beş boksörünü topla.|guc|Boksörler kariyer zirvelerine göre değerlendirilir.
 !guc|Güç|0.35|Vuruş ve kaldırma gücü.
@@ -133,6 +154,28 @@ Naoya Inoue|"Canavar".|İki ayrı sıklette tüm kemerleri birleştirmiş Japon 
 Terence Crawford|Amerikalı boksör.|Birden çok sıklette tüm kemerleri birleştirmiş, yenilgisiz boksör.|Boks|8,9,9
 Sugar Ray Leonard|Amerikalı boksör.|1976 olimpiyat altınından sonra beş sıklette dünya şampiyonu olmuş boksör.|Boks|8,10,9
 Marvin Hagler|"Muhteşem" Marvin.|Orta siklet unvanını yaklaşık yedi yıl elinde tutmuş kel boksör.|Boks|9,8,10
+Jack Dempsey|"Manassa Mauler".|1920'lerde ağır sıklet şampiyonu olup ilk milyon dolarlık maçların yıldızı olmuş boksör.|Boks|10,8,9
+Jack Johnson|"Galveston Devi".|1908'de ilk siyahi ağır sıklet dünya şampiyonu olmuş boksör.|Boks|9,8,9
+Larry Holmes|"Easton Suikastçısı".|Ağır sıklet unvanını 20 kez korumuş, sol direktiyle ünlü boksör.|Boks|9,8,9
+Julio César Chávez|Meksikalı efsane.|Yıllarca yenilmeden 80'i aşkın maç kazanmış Meksikalı boksör.|Boks|9,8,10
+Roberto Durán|"Taş Eller".|Dört ayrı sıklette dünya şampiyonu olmuş Panamalı boksör.|Boks|9,8,10
+Thomas Hearns|"Hitman".|Beş sıklette dünya şampiyonu olmuş, uzun kollarıyla ünlü boksör.|Boks|10,8,8
+Oscar De La Hoya|"Golden Boy".|1992 olimpiyat altınından sonra altı sıklette dünya şampiyonu olmuş boksör.|Boks|8,9,8
+Bernard Hopkins|"Infaz Memuru".|Kırklı yaşlarının sonunda dünya şampiyonu olarak en yaşlı şampiyon rekorunu kırmış boksör.|Boks|8,8,10
+Roy Jones Jr.|Amerikalı boksör.|Orta siklette başlayıp ağır siklette de dünya şampiyonu olmuş boksör.|Boks|9,10,8
+Pernell Whitaker|"Sweet Pea".|1984 olimpiyat altını olan, savunmasıyla ün yapmış boksör.|Boks|7,10,9
+Gennady Golovkin|"GGG".|Orta siklette uzun süre şampiyon kalmış, nakavt gücüyle ünlü Kazak boksör.|Boks|10,8,9
+Anthony Joshua|İngiliz ağır sıklet.|2012 olimpiyat altınından sonra ağır siklette dünya şampiyonu olmuş boksör.|Boks|9,7,8
+Deontay Wilder|"Bronze Bomber".|2008 olimpiyat bronzu olan, sağ yumruğuyla ünlü ağır sıklet.|Boks|10,7,8
+Vitali Klitschko|"Dr. Ironfist".|Kardeşiyle birlikte ağır sıklete hükmetmiş, sonra Kiev belediye başkanı olmuş boksör.|Boks|9,6,10
+Archie Moore|"Old Mongoose".|Tarihte en çok nakavt galibiyeti olduğu kabul edilen boksör.|Boks|9,7,10
+Henry Armstrong|"Hammerin' Hank".|1938'de aynı anda üç sıklette dünya şampiyonu olmuş boksör.|Boks|8,9,10
+Willie Pep|"Will o' the Wisp".|Kariyerinde 200'ü aşkın galibiyet almış tüy siklet ustası.|Boks|7,10,9
+Claressa Shields|Amerikalı boksör.|İki olimpiyat altınından sonra profesyonelde üç sıklette şampiyon olmuş kadın boksör.|Boks|8,9,9
+Katie Taylor|İrlandalı boksör.|2012 olimpiyat altınından sonra hafif siklette tüm kemerleri toplamış kadın boksör.|Boks|8,9,9
+Sinan Şamil Sam|Türk ağır sıklet.|Profesyonel olarak Avrupa ağır sıklet şampiyonu olmuş Türk boksör.|Boks|9,7,9
+Ricky Hatton|"Hitman".|Manchester'lı, süper hafif siklet dünya şampiyonu boksör.|Boks|8,8,9
+Naseem Hamed|"Prens".|Ringe gösterişli girişleri ve şaşırtıcı stiliyle ünlü İngiliz tüy siklet.|Boks|9,10,7
 
 @mma_stars|MMA'nın Yıldızları|Futbol ve Spor|team|Kafesin en güçlü beş dövüşçüsünü topla.|guc|Dövüşçüler kariyer zirvelerine göre değerlendirilir.
 !guc|Güç|0.35|Vuruş ve kaldırma gücü.
@@ -160,6 +203,28 @@ Demetrious Johnson|"Mighty Mouse".|Sinek siklet unvanını on bir kez üst üste
 Valentina Shevchenko|"Bullet".|Kırgızistan doğumlu UFC kadın sinek siklet şampiyonu.|MMA|8,10,9
 Charles Oliveira|"Do Bronx".|UFC'de en çok boğma ve kilit galibiyeti olan Brezilyalı.|MMA|8,9,9
 Henry Cejudo|Amerikalı dövüşçü.|Olimpiyat güreş altını da olan, UFC'de iki sıklette şampiyon olmuş dövüşçü.|MMA|8,9,8
+Cain Velasquez|Amerikalı dövüşçü.|Meksika asıllı, dayanıklılığıyla ünlü UFC ağır siklet şampiyonu.|MMA|9,8,10
+Brock Lesnar|Amerikalı dövüşçü.|Güreş ve şov dünyasından gelip UFC ağır siklet şampiyonu olmuş dev.|MMA|10,6,8
+Chuck Liddell|"Iceman".|Mohikan saçıyla tanınan UFC yarı ağır siklet şampiyonu.|MMA|9,7,8
+Randy Couture|"Kaptan Amerika".|Kırklı yaşlarında iki sıklette UFC şampiyonu olmuş dövüşçü.|MMA|8,7,10
+B.J. Penn|"Prodigy".|İki ayrı sıklette UFC şampiyonu olmuş Hawaii'li dövüşçü.|MMA|8,9,8
+José Aldo|Brezilyalı dövüşçü.|UFC'nin ilk tüy siklet şampiyonu, yıllarca yenilmemiş Brezilyalı.|MMA|9,9,9
+Khamzat Chimaev|"Borz".|İsveç adına dövüşen, rakiplerini ezen Çeçen dövüşçü.|MMA|9,8,9
+Tom Aspinall|İngiliz dövüşçü.|Hızıyla şaşırtan İngiliz UFC ağır siklet şampiyonu.|MMA|9,9,8
+Ilia Topuria|"El Matador".|Volkanovski'yi nakavtla yenip tüy siklet şampiyonu olmuş Gürcü asıllı İspanyol.|MMA|9,9,9
+Leon Edwards|"Rocky".|Usman'ı son dakikada attığı tekmeyle nakavt edip şampiyon olmuş İngiliz.|MMA|8,8,9
+Jiří Procházka|"Samuray".|Samuray felsefesiyle yaşayan Çek UFC yarı ağır siklet şampiyonu.|MMA|9,9,8
+Zhang Weili|"Magnum".|Çin'in ilk UFC şampiyonu olan kadın dövüşçü.|MMA|8,9,9
+Rose Namajunas|"Thug Rose".|Saman siklet unvanını iki kez kazanmış Amerikalı kadın dövüşçü.|MMA|7,9,9
+Joanna Jędrzejczyk|Polonyalı dövüşçü.|Muay thai geçmişiyle UFC saman siklet şampiyonu olmuş kadın.|MMA|7,9,9
+Holly Holm|"Preacher's Daughter".|Rousey'i tekmeyle nakavt ederek şampiyon olmuş eski boksör.|MMA|8,8,9
+Nate Diaz|Amerikalı dövüşçü.|2016'da McGregor'u boğarak yenmiş dövüşçü.|MMA|7,8,10
+Tony Ferguson|"El Cucuy".|Hafif siklette uzun bir galibiyet serisi yakalamış, öngörülemez dövüşçü.|MMA|8,8,10
+Justin Gaethje|"Highlight".|Güreş kökenli, savaş gibi maçlarıyla ünlü dövüşçü.|MMA|9,7,9
+Sean O'Malley|"Suga".|Renkli saçlarıyla tanınan UFC horoz siklet şampiyonu.|MMA|8,10,7
+Mirko Cro Cop|Hırvat dövüşçü.|Sol yüksek tekmesiyle ünlü, eski polis ve milletvekili dövüşçü.|MMA|9,8,8
+Royce Gracie|Brezilyalı dövüşçü.|İlk UFC turnuvasını jiu-jitsu ile kazanmış, sporu tanıtan isim.|MMA|6,8,9
+Merab Dvalishvili|"Makine".|Hiç durmayan güreşiyle horoz siklet şampiyonu olmuş Gürcü.|MMA|7,9,10
 
 @wrestling_stars|Güreşin Yıldızları|Futbol ve Spor|team|Minderin en güçlü beş güreşçisini topla.|guc|Güreşçiler kariyer zirvelerine göre değerlendirilir.
 !guc|Güç|0.35|Vuruş ve kaldırma gücü.
@@ -187,6 +252,27 @@ Kaori Icho|Japon güreşçi.|Dört olimpiyatta üst üste altın kazanan ilk kad
 Saori Yoshida|Japon güreşçi.|Üç olimpiyat altını ve on üç dünya şampiyonluğu kazanmış kadın güreşçi.|Güreş|8,9,10
 Abdulrashid Sadulaev|"Rus Tankı".|2016 ve 2020'de serbest stilde olimpiyat şampiyonu olmuş güreşçi.|Güreş|9,9,9
 Dan Gable|Amerikalı güreşçi.|1972 olimpiyatlarında rakiplerine tek puan vermeden altın kazanmış güreşçi.|Güreş|8,9,10
+Yaşar Erkan|Türk güreşçi.|1936 Berlin'de Türkiye'ye ilk olimpiyat altınını getirmiş grekoromen güreşçi.|Güreş|8,9,9
+Mustafa Dağıstanlı|Türk güreşçi.|1956 ve 1960'ta serbest stilde iki olimpiyat altını kazanmış Türk.|Güreş|8,9,10
+Hasan Gemici|Türk güreşçi.|1952 Helsinki'de serbest stil sinek siklette olimpiyat şampiyonu olmuş Türk.|Güreş|7,10,9
+Bayram Şit|Türk güreşçi.|1952'de serbest stil tüy siklette olimpiyat şampiyonu olmuş Türk.|Güreş|8,9,9
+İsmet Atlı|Türk güreşçi.|1960 Roma'da serbest stil 87 kiloda olimpiyat şampiyonu olmuş Türk.|Güreş|9,8,9
+Müzahir Sille|Türk güreşçi.|1960'ta grekoromen tüy siklette olimpiyat şampiyonu olmuş Türk.|Güreş|8,9,9
+Tevfik Kış|Türk güreşçi.|1960'ta grekoromen 87 kiloda olimpiyat şampiyonu olmuş Türk.|Güreş|9,8,9
+Ahmet Bilek|Türk güreşçi.|1960'ta serbest stil sinek siklette olimpiyat şampiyonu olmuş Türk.|Güreş|7,10,9
+Mehmet Oktav|Türk güreşçi.|1948'de grekoromen tüy siklette olimpiyat şampiyonu olmuş Türk.|Güreş|8,9,9
+Ahmet Kireççi|Türk güreşçi.|1948'de grekoromen orta siklette olimpiyat şampiyonu olmuş Türk.|Güreş|9,8,9
+Selçuk Çebi|Türk güreşçi.|Grekoromen stilde dünya şampiyonu olmuş Türk güreşçi.|Güreş|8,8,9
+Metehan Başar|Türk güreşçi.|Grekoromen stilde dünya şampiyonu olmuş Türk güreşçi.|Güreş|8,9,9
+Soner Demirtaş|Türk güreşçi.|Serbest stilde dünya şampiyonu olmuş Türk güreşçi.|Güreş|8,9,9
+Kurtdereli Mehmet Pehlivan|Osmanlı başpehlivanı.|Osmanlı döneminin yenilmez sayılan efsane yağlı güreş başpehlivanı.|Güreş|10,7,10
+Koca Yusuf|Osmanlı pehlivanı.|Amerika'da güreşip ün kazanmış, dönüşte batan gemide hayatını kaybetmiş pehlivan.|Güreş|10,6,10
+Bruce Baumgartner|Amerikalı güreşçi.|Serbest stil ağır sıklette dört olimpiyat madalyası kazanmış güreşçi.|Güreş|10,6,10
+John Smith|Amerikalı güreşçi.|1988 ve 1992'de serbest stilde olimpiyat şampiyonu olmuş güreşçi.|Güreş|7,10,9
+Kyle Snyder|Amerikalı güreşçi.|2016'da ABD'nin en genç olimpiyat güreş şampiyonu olmuş sporcu.|Güreş|9,9,9
+Helen Maroulis|Amerikalı güreşçi.|ABD'ye kadın güreşinde ilk olimpiyat altınını getirmiş sporcu.|Güreş|7,9,9
+Gable Steveson|Amerikalı güreşçi.|Tokyo 2020'de ağır siklette son saniyede olimpiyat şampiyonu olmuş güreşçi.|Güreş|10,8,8
+Ivar Johansson|İsveçli güreşçi.|1932'de hem serbest hem grekoromen stilde olimpiyat altını kazanmış güreşçi.|Güreş|9,8,9
 
 @judo_stars|Judonun Yıldızları|Futbol ve Spor|team|Tataminin en güçlü beş judocusunu topla.|guc|Judocular kariyer zirvelerine göre değerlendirilir.
 !guc|Güç|0.35|Vuruş ve kaldırma gücü.
@@ -212,6 +298,28 @@ Lukáš Krpálek|Çek judocu.|İki farklı siklette olimpiyat altını kazanmı�
 Jigoro Kano|Judonun kurucusu.|1882'de kendi okulunu açıp bu sporu kurmuş Japon eğitimci.|Judo|7,10,8
 Daria Bilodid|Ukraynalı judocu.|2018'de 17 yaşında tarihin en genç judo dünya şampiyonu olmuş sporcu.|Judo|7,10,8
 Aaron Wolf|Japon judocu.|Tokyo 2020'de 100 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|9,8,9
+Masato Uchishiba|Japon judocu.|2004 ve 2008'de 66 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|8,9,9
+Keiji Suzuki|Japon judocu.|2004 Atina'da ağır siklette olimpiyat şampiyonu olmuş judocu.|Judo|9,8,9
+Satoshi Ishii|Japon judocu.|2008'de ağır siklette olimpiyat şampiyonu olup sonra MMA'ya geçmiş judocu.|Judo|10,7,9
+Naohisa Takato|Japon judocu.|Tokyo 2020'de 60 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|7,10,8
+Takanori Nagase|Japon judocu.|Tokyo 2020'de 81 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|8,9,9
+Rafaela Silva|Brezilyalı judocu.|2016'da kendi ülkesindeki olimpiyatlarda altın kazanmış kadın judocu.|Judo|8,9,9
+Mayra Aguiar|Brezilyalı judocu.|Üç olimpiyatta bronz madalya kazanmış kadın judocu.|Judo|8,8,9
+Distria Krasniqi|Kosovalı judocu.|Tokyo 2020'de 48 kiloda olimpiyat şampiyonu olmuş kadın judocu.|Judo|7,10,8
+Nora Gjakova|Kosovalı judocu.|Tokyo 2020'de 57 kiloda olimpiyat şampiyonu olmuş kadın judocu.|Judo|7,9,8
+Lasha Bekauri|Gürcü judocu.|Tokyo 2020'de 90 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|9,8,9
+Beslan Mudranov|Rus judocu.|2016'da 60 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|7,9,8
+Khasan Khalmurzaev|Rus judocu.|2016'da 81 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|8,9,8
+Fabio Basile|İtalyan judocu.|2016'da 66 kiloda sürpriz bir olimpiyat altını kazanmış judocu.|Judo|8,9,8
+Kaori Matsumoto|Japon judocu.|2012 Londra'da 57 kiloda olimpiyat şampiyonu olmuş kadın judocu.|Judo|7,9,9
+Mashu Baker|Japon judocu.|2016'da 90 kiloda olimpiyat şampiyonu olmuş judocu.|Judo|9,8,9
+Akira Sone|Japon judocu.|Tokyo 2020'de 78 kilo üstünde olimpiyat şampiyonu olmuş kadın judocu.|Judo|9,7,9
+Chizuru Arai|Japon judocu.|Tokyo 2020'de 70 kiloda olimpiyat şampiyonu olmuş kadın judocu.|Judo|8,8,9
+Idalys Ortiz|Kübalı judocu.|2012'de 78 kilo üstünde olimpiyat şampiyonu olmuş kadın judocu.|Judo|9,7,9
+Driulis González|Kübalı judocu.|1996'da olimpiyat şampiyonu olmuş, dört olimpiyatta madalya kazanmış kadın judocu.|Judo|7,9,9
+Robert Van de Walle|Belçikalı judocu.|1980'de olimpiyat şampiyonu olmuş Belçikalı efsane.|Judo|9,8,9
+Wilhelm Ruska|Hollandalı judocu.|1972'de iki ayrı kategoride olimpiyat altını kazanmış judocu.|Judo|10,7,9
+Hidehiko Yoshida|Japon judocu.|1992'de olimpiyat şampiyonu olup sonra MMA'da dövüşmüş judocu.|Judo|8,9,9
 
 @taekwondo_stars|Taekwondonun Yıldızları|Futbol ve Spor|team|Tataminin en hızlı beş tekmecisini topla.|guc|Sporcular kariyer zirvelerine göre değerlendirilir.
 !guc|Güç|0.35|Vuruş ve kaldırma gücü.
@@ -237,6 +345,27 @@ Lee Dae-hoon|Koreli taekwondocu.|Birden çok dünya şampiyonluğu ve iki olimpi
 Chen Shih-hsin|Tayvanlı taekwondocu.|2004'te ülkesine ilk olimpiyat altınını getirmiş kadın sporcu.|Taekwondo|7,9,8
 Joel González|İspanyol taekwondocu.|2012 Londra'da 58 kiloda olimpiyat şampiyonu olmuş sporcu.|Taekwondo|7,10,8
 Anastasija Zolotic|Amerikalı taekwondocu.|ABD'ye taekwondoda ilk kadın olimpiyat altınını getirmiş sporcu.|Taekwondo|8,9,8
+Milica Mandić|Sırp taekwondocu.|2012 ve 2020'de olimpiyat şampiyonu olmuş ağır sıklet kadın sporcu.|Taekwondo|9,8,9
+Bianca Walkden|İngiliz taekwondocu.|Üç kez dünya şampiyonu olmuş ağır sıklet kadın sporcu.|Taekwondo|9,8,9
+Kim So-hui|Koreli taekwondocu.|2016'da 49 kiloda olimpiyat şampiyonu olmuş kadın sporcu.|Taekwondo|7,10,8
+Oh Hye-ri|Koreli taekwondocu.|2016'da 67 kiloda olimpiyat şampiyonu olmuş kadın sporcu.|Taekwondo|8,9,8
+Panipak Wongpattanakit|Taylandlı taekwondocu.|Üst üste iki olimpiyatta 49 kiloda altın kazanmış kadın sporcu.|Taekwondo|7,10,9
+Matea Jelić|Hırvat taekwondocu.|Tokyo 2020'de 67 kiloda olimpiyat şampiyonu olmuş kadın sporcu.|Taekwondo|8,9,9
+Maksim Khramtsov|Rus taekwondocu.|Tokyo 2020'de 80 kiloda olimpiyat şampiyonu olmuş sporcu.|Taekwondo|8,9,9
+Vladislav Larin|Rus taekwondocu.|Tokyo 2020'de 80 kilo üstünde olimpiyat şampiyonu olmuş sporcu.|Taekwondo|9,8,9
+Sebastián Crismanich|Arjantinli taekwondocu.|2012'de 80 kiloda olimpiyat şampiyonu olmuş sporcu.|Taekwondo|8,9,8
+Carlo Molfetta|İtalyan taekwondocu.|2012'de 80 kilo üstünde olimpiyat şampiyonu olmuş sporcu.|Taekwondo|9,8,8
+Kim Kyong-hun|Koreli taekwondocu.|2000'de ağır siklette olimpiyat şampiyonu olmuş sporcu.|Taekwondo|9,8,9
+Pascal Gentil|Fransız taekwondocu.|İki olimpiyatta bronz madalya kazanmış ağır sıklet sporcu.|Taekwondo|9,7,8
+Sarah Stevenson|İngiliz taekwondocu.|2008'de olimpiyat bronzu kazanmış dünya şampiyonu kadın sporcu.|Taekwondo|8,8,9
+Ángel Matos|Kübalı taekwondocu.|2000'de 80 kiloda olimpiyat şampiyonu olmuş sporcu.|Taekwondo|8,9,8
+Zhao Shuai|Çinli taekwondocu.|2016'da 58 kiloda olimpiyat şampiyonu olmuş sporcu.|Taekwondo|7,10,8
+Chen Zhong|Çinli taekwondocu.|2000 ve 2004'te olimpiyat şampiyonu olmuş ağır sıklet kadın sporcu.|Taekwondo|9,8,9
+Mark López|Amerikalı taekwondocu.|2004'te olimpiyat gümüşü kazanmış, taekwondocu bir ailenin oğlu.|Taekwondo|8,9,8
+Diana López|Amerikalı taekwondocu.|2008'de olimpiyat bronzu kazanmış, ağabeyleri de taekwondocu olan kadın sporcu.|Taekwondo|7,9,8
+Rohullah Nikpai|Afgan taekwondocu.|2008'de ülkesine ilk olimpiyat madalyasını getirmiş sporcu.|Taekwondo|7,9,9
+Aaron Cook|İngiliz taekwondocu.|Avrupa şampiyonluklarıyla tanınan, sonra Moldova adına yarışmış sporcu.|Taekwondo|8,9,8
+Lutalo Muhammad|İngiliz taekwondocu.|2012'de bronz, 2016'da gümüş olimpiyat madalyası kazanmış sporcu.|Taekwondo|8,9,8
 
 @athletics_stars|Atletizmin Yıldızları|Futbol ve Spor|team|Pistin ve sahanın en hızlı beşini topla.|hiz|Atletler kariyer zirvelerine göre değerlendirilir.
 !hiz|Hız|0.4|Patlayıcılık ve sürat.
