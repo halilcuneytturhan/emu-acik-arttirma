@@ -12,9 +12,9 @@ Ek bir hizmet ya da API anahtarı gerekmez; ürünleri iki mağazada tanımlaman
 | `emu_pro_yearly` | Otomatik yenilenen abonelik | ₺399,99 / yıl |
 | `emu_pack_forest` | Tek seferlik (tüketilmeyen) | ₺24,99 |
 | `emu_pack_space` | Tek seferlik (tüketilmeyen) | ₺39,99 |
-| `emu_gems_50` | Tüketilebilir (50 elmas) | ₺9,99 |
-| `emu_gems_150` | Tüketilebilir (150 elmas) | ₺24,99 |
-| `emu_gems_400` | Tüketilebilir (400 elmas) | ₺49,99 |
+| `emu_gems_50` | Tüketilebilir (50 elmas) | ₺19,99 |
+| `emu_gems_150` | Tüketilebilir (150 elmas) | ₺49,99 |
+| `emu_gems_400` | Tüketilebilir (400 elmas) | ₺99,99 |
 | `emu_char_vak`, `emu_char_vrak`, `emu_char_kizil`, `emu_char_zibo`, `emu_char_bip`, `emu_char_roket` | Tek seferlik (tüketilmeyen), tek karakter | ₺4,99 |
 
 Ekrandaki fiyatlar ve indirim yüzdeleri mağazadan otomatik gelir.
