@@ -5,6 +5,12 @@
 //   { "platform": "android", "purchaseToken": "..." }   (verificationData.serverVerificationData)
 // Yanıt: { "pro": true|false, "productId": "...", "expiresAt": "<ISO>" }
 //
+// Elmas paketi (tüketilebilir) için "kind": "gems" eklenir; Android'de "productId" de:
+//   { "kind": "gems", "platform": "ios", "transactionId": "..." }
+//   { "kind": "gems", "platform": "android", "productId": "emu_gems_50", "purchaseToken": "..." }
+// Yanıt: { "gems": 50, "granted": true }  (granted=false: bu işlem daha önce verilmiş)
+//        { "gems": 0, "granted": false, "invalid": true }  (mağazada geçerli değil)
+//
 // Gerekli sırlar (Supabase > Edge Functions > Secrets):
 //   iOS:     APPLE_IAP_KEY_ID, APPLE_IAP_ISSUER_ID, APPLE_IAP_PRIVATE_KEY (.p8 dosyasının içeriği)
 //   Android: GOOGLE_SERVICE_ACCOUNT_JSON (hizmet hesabı JSON anahtarının tamamı)
@@ -12,7 +18,7 @@
 // Bir platformun sırları yoksa o platform için 503 döner; Pro VERİLMEZ.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { importPKCS8, SignJWT } from "https://esm.sh/jose@5.9.6";
-import { appleEntitlement, type Entitlement, googleEntitlement, isEntitled } from "./verify_core.ts";
+import { appleEntitlement, decodeJws, type Entitlement, GEM_BUNDLES, googleEntitlement, isEntitled } from "./verify_core.ts";
 
 const BUNDLE = Deno.env.get("APP_BUNDLE_ID") ?? "com.emuacikartirma.app";
 const cors = {
@@ -24,7 +30,7 @@ const json = (body: unknown, status = 200) =>
 
 class Unconfigured extends Error {}
 
-async function appleCheck(transactionId: string): Promise<Entitlement | null> {
+async function appleToken(): Promise<string> {
   // Panele yapıştırırken gelen boşluk / tırnak / satır sonları temizlenir.
   const clean = (v?: string) => v?.trim().replace(/^["']|["']$/g, "").trim();
   const kid = clean(Deno.env.get("APPLE_IAP_KEY_ID")), iss = clean(Deno.env.get("APPLE_IAP_ISSUER_ID"));
@@ -35,6 +41,11 @@ async function appleCheck(transactionId: string): Promise<Entitlement | null> {
     .setProtectedHeader({ alg: "ES256", kid, typ: "JWT" })
     .setIssuer(iss).setAudience("appstoreconnect-v1").setIssuedAt().setExpirationTime("5m")
     .sign(key);
+  return token;
+}
+
+async function appleCheck(transactionId: string): Promise<Entitlement | null> {
+  const token = await appleToken();
   // Önce canlı ortam; işlem orada yoksa (TestFlight / sandbox) sandbox'a bakılır.
   // Uygulama henüz mağazada yayında değilken canlı ortam 401 döner; o da sandbox'a düşer.
   for (const host of ["api.storekit.itunes.apple.com", "api.storekit-sandbox.itunes.apple.com"]) {
@@ -46,6 +57,44 @@ async function appleCheck(transactionId: string): Promise<Entitlement | null> {
     return appleEntitlement(await r.json(), BUNDLE);
   }
   return null;
+}
+
+interface GemTx {
+  id: string;
+  productId: string;
+  environment: string;
+}
+
+/** Apple: tek işlemi getirir; elmas paketi, bu uygulamanın ve iade edilmemiş olmalı. */
+async function appleGemCheck(transactionId: string): Promise<GemTx | null> {
+  const token = await appleToken();
+  for (const host of ["api.storekit.itunes.apple.com", "api.storekit-sandbox.itunes.apple.com"]) {
+    const r = await fetch(`https://${host}/inApps/v1/transactions/${encodeURIComponent(transactionId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (r.status === 404 || (r.status === 401 && host.startsWith("api.storekit."))) continue;
+    if (!r.ok) throw new Error(`apple_${r.status}`);
+    const info = decodeJws((await r.json()).signedTransactionInfo);
+    const productId = String(info.productId ?? "");
+    if (info.bundleId !== BUNDLE || !(productId in GEM_BUNDLES) || info.revocationDate) return null;
+    return { id: String(info.transactionId ?? transactionId), productId, environment: String(info.environment ?? "") };
+  }
+  return null;
+}
+
+/** Google: ürün satın alımı ödenmiş (purchaseState 0) olmalı. */
+async function googleGemCheck(productId: string, purchaseToken: string): Promise<GemTx | null> {
+  if (!(productId in GEM_BUNDLES)) return null;
+  const token = await googleAccessToken();
+  const r = await fetch(
+    `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${BUNDLE}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (r.status === 404 || r.status === 410) return null;
+  if (!r.ok) throw new Error(`google_${r.status}`);
+  const p = await r.json();
+  if (p.purchaseState !== 0) return null;
+  return { id: String(p.orderId ?? purchaseToken), productId, environment: p.purchaseType === 0 ? "test" : "production" };
 }
 
 async function googleAccessToken(): Promise<string> {
@@ -85,11 +134,42 @@ Deno.serve(async (req) => {
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return json({ error: "not_authenticated" }, 401);
 
-  let body: { platform?: string; transactionId?: string; purchaseToken?: string };
+  let body: { kind?: string; platform?: string; productId?: string; transactionId?: string; purchaseToken?: string };
   try {
     body = await req.json();
   } catch {
     return json({ error: "bad_request" }, 400);
+  }
+
+  if (body.kind === "gems") {
+    let tx: GemTx | null;
+    try {
+      if (body.platform === "ios" && body.transactionId) tx = await appleGemCheck(body.transactionId);
+      else if (body.platform === "android" && body.purchaseToken && body.productId) {
+        tx = await googleGemCheck(body.productId, body.purchaseToken);
+      } else return json({ error: "bad_request" }, 400);
+    } catch (e) {
+      if (e instanceof Unconfigured) return json({ error: "store_not_configured" }, 503);
+      console.error("gem verify failed", e);
+      return json({ error: "store_unreachable", detail: e instanceof Error ? e.message : String(e) }, 502);
+    }
+    if (!tx) return json({ gems: 0, granted: false, invalid: true });
+    const gems = GEM_BUNDLES[tx.productId];
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { error } = await admin.schema("emu_aa").from("gem_purchases").insert({
+      platform: body.platform,
+      transaction_id: tx.id,
+      user_id: user.id,
+      product_id: tx.productId,
+      gems,
+      environment: tx.environment,
+    });
+    if (error) {
+      if (error.code === "23505") return json({ gems, granted: false }); // zaten verilmiş
+      console.error("gem_purchases insert", error);
+      return json({ error: "db_error" }, 500);
+    }
+    return json({ gems, granted: true });
   }
 
   let ent: Entitlement | null;
