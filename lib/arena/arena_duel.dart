@@ -8,7 +8,7 @@ import '../app/fonts.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
 import '../game/lineup.dart';
-import '../match/football_match.dart' show MatchTeam;
+import '../match/football_match.dart' show MatchTeam, matchAds;
 import '../match/match_audio.dart';
 import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
 import '../widgets/character_avatar.dart';
@@ -301,15 +301,53 @@ String specialMoveFor(Item item, Category c) {
   if (c.id == 'cute_animals') return 'TATLI BAKIŞ';
   if (has(['kaplan_bocegi', 'kaplan_kopek', 'leopar_foku', 'leopar_geko'])) {
     // adı yırtıcıya benzeyen ama kükremeyenler aşağıdaki kurallara düşer
-  } else if (has(['aslan', 'kaplan', 'jaguar', 'leopar', 'tyrannosaurus', 'giganotosaurus', 'allosaurus', 'spinosaurus', 'carnotaurus'])) {
+  } else if (has([
+    'aslan',
+    'kaplan',
+    'jaguar',
+    'leopar',
+    'tyrannosaurus',
+    'giganotosaurus',
+    'allosaurus',
+    'spinosaurus',
+    'carnotaurus',
+  ])) {
     return 'KÜKRE';
   }
-  if (has(['kobra', 'mamba', 'taipan', 'kurbaga', 'akrep', 'orumcek', 'denizanasi', 'halkali_ahtapot', 'tas_baligi'])) return 'ZEHİR';
+  if (has(['kobra', 'mamba', 'taipan', 'kurbaga', 'akrep', 'orumcek', 'denizanasi', 'halkali_ahtapot', 'tas_baligi']))
+    return 'ZEHİR';
   if (has(['arisi', 'karinca', 'sivrisinek', 'kaplan_bocegi', 'yusufcuk'])) return 'İĞNE';
   if (has(['anakonda'])) return 'SIKIŞTIR';
   if (has(['bok_bocegi'])) return 'YUVARLA';
-  if (has(['timsah', 'kopek_baligi', 'orka', 'komodo', 'barakuda', 'kurt', 'raptor', 'kangal', 'fok', 'leopar_foku', 'piranha'])) return 'ISIR';
-  if (has(['fil', 'gergedan', 'su_aygiri', 'bizon', 'manda', 'gaur', 'yaban_domuzu', 'triceratops', 'styracosaurus', 'pachycephalosaurus', 'mors', 'okuz'])) return 'TOSLA';
+  if (has([
+    'timsah',
+    'kopek_baligi',
+    'orka',
+    'komodo',
+    'barakuda',
+    'kurt',
+    'raptor',
+    'kangal',
+    'fok',
+    'leopar_foku',
+    'piranha',
+  ]))
+    return 'ISIR';
+  if (has([
+    'fil',
+    'gergedan',
+    'su_aygiri',
+    'bizon',
+    'manda',
+    'gaur',
+    'yaban_domuzu',
+    'triceratops',
+    'styracosaurus',
+    'pachycephalosaurus',
+    'mors',
+    'okuz',
+  ]))
+    return 'TOSLA';
   if (has(['ayi'])) return 'PENÇE';
   if (has(['goril'])) return 'GÖĞÜS DÖV';
   if (has(['kartal', 'dogan', 'atmaca', 'sahin', 'kondor', 'akbaba', 'firkateyn', 'baykus', 'puhu'])) return 'PİKE';
@@ -317,12 +355,15 @@ String specialMoveFor(Item item, Category c) {
   if (has(['yunus'])) return 'SONAR';
   if (has(['ahtapot', 'murekkep', 'sepya'])) return 'MÜREKKEP';
   if (has(['kilic_baligi', 'marlin', 'yelken_baligi', 'narval'])) return 'MIZRAK';
-  if (has(['cita', 'antilop', 'springbok', '_ati', 'tazi', 'devekusu', 'tavsan', 'orkinos', 'ebabil', 'sumru'])) return 'SPRİNT';
+  if (has(['cita', 'antilop', 'springbok', '_ati', 'tazi', 'devekusu', 'tavsan', 'orkinos', 'ebabil', 'sumru']))
+    return 'SPRİNT';
   if (has(['ankylosaurus', 'stegosaurus'])) return 'KUYRUK';
-  if (has(['brachiosaurus', 'argentinosaurus', 'diplodocus', 'edmontosaurus', 'iguanodon', 'parasaurolophus'])) return 'EZ';
+  if (has(['brachiosaurus', 'argentinosaurus', 'diplodocus', 'edmontosaurus', 'iguanodon', 'parasaurolophus']))
+    return 'EZ';
   if (has(['kedi', 'tilki', 'gelincik'])) return 'TIRMALA';
   if (has(['kopek', 'retriever', 'labrador', 'pug', 'pomeranian'])) return 'HAV!';
-  if (has(['kus', 'papagan', 'kanarya', 'marti', 'karga', 'leylek', 'pelikan', 'flamingo', 'yarasa', 'albatros'])) return 'GAGALA';
+  if (has(['kus', 'papagan', 'kanarya', 'marti', 'karga', 'leylek', 'pelikan', 'flamingo', 'yarasa', 'albatros']))
+    return 'GAGALA';
   if (has(['kaplumbaga'])) return 'KABUK';
   return switch (c.arena) {
     'ocean' => 'DALGA',
@@ -423,6 +464,7 @@ class ArenaSim {
   void finishSport(int winner) {
     if (phase == ArenaPhase.fight) _endRound(winner);
   }
+
   late final int rounds;
 
   /// Kadrodaki kartlar, dizilişteki bağlarına göre uyum puanıyla.
@@ -473,6 +515,12 @@ class ArenaSim {
   /// yalnız menzildeyken tutar. Rakip vurmadan önce kısa bir hazırlık yapar
   /// (kırmızı !): geri çekilerek kaçabilir ya da savunabilirsin.
   double myX = 0.3, foeX = 0.7;
+
+  /// Uçabilen kartlar: yükseklik (0 yerde .. 1 en yüksek). Joystick yukarı-aşağı yüksekliği değiştirir.
+  bool Function(Item)? canFly;
+  double myAlt = 0.45, foeAlt = 0.45;
+  bool get myFly => canFly?.call(cur(0).item) ?? false;
+  bool get foeFly => canFly?.call(cur(1).item) ?? false;
 
   /// Derinlik (0 arka … 1 ön): joystick'le yukarı-aşağı da yürünür.
   double myZ = 0.5, foeZ = 0.5;
@@ -534,6 +582,7 @@ class ArenaSim {
     foeX = 0.7;
     myZ = 0.5;
     foeZ = 0.5;
+    myAlt = foeAlt = 0.45;
     foeWind = 0;
     _botRetreat = 0;
     phaseT = 3.0; // kart seçilince 3'ten geri sayım
@@ -585,7 +634,14 @@ class ArenaSim {
     }
   }
 
-  void step(double dt, {bool attack = false, bool special = false, bool block = false, double dir = 0, double dirZ = 0}) {
+  void step(
+    double dt, {
+    bool attack = false,
+    bool special = false,
+    bool block = false,
+    double dir = 0,
+    double dirZ = 0,
+  }) {
     if (over) return;
     for (final t in teams) {
       for (final f in t) {
@@ -638,7 +694,12 @@ class ArenaSim {
     // Yürüme: savunurken yavaş.
     final walk = (0.2 + me.spd * 0.012) * (block ? 0.4 : 1);
     myX = (myX + dir * walk * dt).clamp(0.08, foeX - 0.1);
-    myZ = (myZ + dirZ * walk * 1.4 * dt).clamp(0.0, 1.0);
+    if (myFly) {
+      myAlt = (myAlt - dirZ * walk * 2.2 * dt).clamp(0.0, 1.0);
+    } else {
+      myZ = (myZ + dirZ * walk * 1.4 * dt).clamp(0.0, 1.0);
+    }
+    if (foeFly) foeAlt = 0.45 + 0.3 * sin(roundClock * 0.9);
     if (roundClock >= roundLength) {
       // Süre bitti: kalan canı (oran olarak) fazla olan kazanır.
       _endRound(me.hp / me.maxHp >= foe.hp / foe.maxHp ? 0 : 1);
@@ -717,6 +778,11 @@ class ArenaSim {
   }
 
   void _botStrike(_Fighter foe) {
+    // Yüksekte uçan kuşa yerdeki hayvan zor yetişir.
+    if (myFly && !foeFly && myAlt > 0.7 && rng.nextDouble() < 0.6) {
+      floats.add(_Float('HAVADA!', const Color(0xFF7CE38B), true, false));
+      return;
+    }
     {
       final r = rng.nextDouble();
       final (mult, label, crit) = r < 0.3
@@ -752,7 +818,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     return b == Body.bird || b == Body.dragon || b == Body.bug || b == Body.orb || b == Body.planet;
   }
 
-  late ArenaSim sim = ArenaSim(widget.category, widget.me, widget.rival);
+  late ArenaSim sim = ArenaSim(widget.category, widget.me, widget.rival)..canFly = _flies;
   late final ArenaTheme theme = arenaThemeFor(widget.category);
   late final Ticker _ticker = createTicker(_tick);
   final _audio = MatchAudio();
@@ -856,7 +922,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   }
 
   void _restart() => setState(() {
-    sim = ArenaSim(widget.category, widget.me, widget.rival);
+    sim = ArenaSim(widget.category, widget.me, widget.rival)..canFly = _flies;
   });
 
   @override
@@ -868,7 +934,9 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         style: TextStyle(fontFamily: AppFonts.family, color: Colors.white),
         child: Stack(
           children: [
-            Positioned.fill(child: CustomPaint(painter: _ArenaPainter(theme, _time, horizon: _horizonPx))),
+            Positioned.fill(
+              child: CustomPaint(painter: _ArenaPainter(theme, _time, horizon: _horizonPx)),
+            ),
             SafeArea(
               child: Column(
                 children: [
@@ -992,11 +1060,11 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _stage() => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final fwBase = min(w * 0.28, h * 0.38);
+      final fwBase = min(w * 0.34, h * 0.44);
       final fhBase = fwBase * 0.72;
       final fw = fwBase, fh = fhBase;
       double zY(double z) => (z - 0.5) * h * 0.22;
-      final groundY = h * 0.86;
+      final groundY = h * 0.8;
       final frame = (_time * 4).floor();
       final showFighters =
           sim.phase == ArenaPhase.reveal || sim.phase == ArenaPhase.fight || sim.phase == ArenaPhase.roundEnd;
@@ -1014,27 +1082,47 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         final koK = koing ? ((1.8 - sim.phaseT) / 0.5).clamp(0.0, 1.0) : 0.0;
         // Uçabilenler (kuş, ejderha, böcek…) havada süzülür, diğerleri yerde durur.
         final air = _flies(f.item) && koK == 0;
-        final lift = air ? fh * 0.6 + sin(_time * 3 + side * 1.7) * fh * 0.08 : 0.0;
+        final body = bodyFor(f.item, widget.category);
+        final l = _lunge(f); // 0..1 saldırı anı
+        final alt = side == 0 ? sim.myAlt : sim.foeAlt;
+        // Türüne göre saldırı: uçan dalış yapar, kedi/at/dinozor atılıp sıçrar,
+        // yılan/ahtapot uzanıp sıkar, iri hayvanlar yeri sarsar.
+        var lift = air ? fh * (0.25 + 0.75 * alt) * (1 - l * 0.85) + sin(_time * 3 + side * 1.7) * fh * 0.08 : 0.0;
+        var sx = 1.0, sy = 1.0;
+        switch (body) {
+          case Body.cat || Body.quad || Body.horse || Body.ape || Body.rex || Body.lizard || Body.human:
+            lift += sin(l * pi) * fh * 0.35;
+          case Body.serpent || Body.octo || Body.fish || Body.shark:
+            sx = 1 + 0.3 * l;
+            sy = 1 - 0.15 * l;
+          case Body.elephant || Body.big || Body.sauropod || Body.stego || Body.bear:
+            sy = 1 + 0.08 * sin(l * pi);
+          default:
+        }
         return Positioned(
           left: ((side == 0 ? sim.myX : sim.foeX) * w - fw / 2 + dx + shake).clamp(-fw * 0.1, w - fw * 0.9),
           // Derinlik: arkadaki biraz yukarıda ve küçük görünür.
           top: groundY - fh + bob + zY(z) - lift,
           child: Opacity(
             opacity: 1 - koK * 0.6,
-            child: SizedBox(
-              width: fw,
-              height: fh,
-              child: CustomPaint(
-                painter: PixelFighterPainter.forItem(
-                  f.item,
-                  widget.category,
-                  fallback: side == 0 ? widget.me.color : widget.rival.color,
-                  facingLeft: side == 1,
-                  flash: f.flash,
-                  frame: frame,
-                  ko: koK,
-                  shield: side == 0 ? _block : sim.botBlocking,
-                  airborne: air,
+            child: Transform(
+              alignment: side == 0 ? Alignment.bottomLeft : Alignment.bottomRight,
+              transform: Matrix4.diagonal3Values(sx, sy, 1),
+              child: SizedBox(
+                width: fw,
+                height: fh,
+                child: CustomPaint(
+                  painter: PixelFighterPainter.forItem(
+                    f.item,
+                    widget.category,
+                    fallback: side == 0 ? widget.me.color : widget.rival.color,
+                    facingLeft: side == 1,
+                    flash: f.flash,
+                    frame: frame,
+                    ko: koK,
+                    shield: side == 0 ? _block : sim.botBlocking,
+                    airborne: air,
+                  ),
                 ),
               ),
             ),
@@ -1050,7 +1138,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       });
       Widget airShadow(int side) {
         final f = sim.cur(side);
-        if (!_flies(f.item)) return const SizedBox.shrink();
+        if (!_flies(f.item)) return const Positioned(left: 0, top: 0, child: SizedBox.shrink());
         final z = side == 0 ? sim.myZ : sim.foeZ;
         final sw = fwBase * (0.86 + 0.28 * z) * 0.55;
         return Positioned(
@@ -1092,7 +1180,10 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Positioned(
               left: sim.foeX * w - 12,
               top: groundY - fh - 30 + zY(sim.foeZ),
-              child: const Text('!', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFFFF4A4A))),
+              child: const Text(
+                '!',
+                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFFFF4A4A)),
+              ),
             ),
           if (sim.phase == ArenaPhase.reveal)
             Positioned(
@@ -1452,10 +1543,10 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               color: Colors.black54,
               child: Text(
-              'Altın düğme (${sim.cur(0).move}) vurdukça dolar; dolunca bas, 2 kat hasar!',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, color: Color(0xFFFFD45A), fontWeight: FontWeight.w800),
-            ),
+                'Altın düğme (${sim.cur(0).move}) vurdukça dolar; dolunca bas, 2 kat hasar!',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: Color(0xFFFFD45A), fontWeight: FontWeight.w800),
+              ),
             ),
           ],
         ),
@@ -1758,7 +1849,8 @@ class _PixelButtonState extends State<_PixelButton> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (widget.icon.isNotEmpty) Sprite(widget.icon, size: widget.height * 0.4, cells: 16, shadow: false),
+                      if (widget.icon.isNotEmpty)
+                        Sprite(widget.icon, size: widget.height * 0.4, cells: 16, shadow: false),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: FittedBox(
@@ -1810,6 +1902,53 @@ class _ArenaPainter extends CustomPainter {
     final horizon = this.horizon ?? h * 0.64;
     void px(double x, double y, Color c, [double s = 1]) =>
         canvas.drawRect(Rect.fromLTWH((x / u).floor() * u, (y / u).floor() * u, u * s, u * s), Paint()..color = c);
+
+    // Futbol stadındaki gibi: arkada seyirci dolu tribün ve EMU reklam panoları.
+    final standTop = horizon - u * 22;
+    canvas.drawRect(Rect.fromLTWH(0, standTop, w, horizon - standTop), Paint()..color = const Color(0xFF1A1C22));
+    const fans = [
+      Color(0xFFD7262E),
+      Color(0xFFF4F4F6),
+      Color(0xFF1F4FD1),
+      Color(0xFFE6B53A),
+      Color(0xFF2EA84E),
+      Color(0xFFFF8A1C),
+    ];
+    const skins = [Color(0xFFF1C9A5), Color(0xFFC68C5A), Color(0xFF8A5A3A)];
+    final fr = Random(21);
+    for (var row = 0; row < 4; row++) {
+      final y = standTop + u * 2 + row * u * 4;
+      canvas.drawRect(Rect.fromLTWH(0, y + u * 3, w, u), Paint()..color = const Color(0xFF2A2C33));
+      for (var x = (row.isOdd ? u * 2 : 0.0); x < w; x += u * 4) {
+        if (fr.nextDouble() < 0.12) continue;
+        final i = (x / u).floor() + row * 31;
+        final jump = sin(time * 5 + i * 0.7) > 0.85 ? -u : 0.0;
+        px(x, y + u + jump, fans[fr.nextInt(fans.length)], 2);
+        px(x + u * 0.5, y + jump, skins[fr.nextInt(skins.length)]);
+        if (jump < 0) px(x - u * 0.5, y - u * 0.5, skins[0]);
+      }
+    }
+    final boardH = u * 5;
+    final bw = w / 3;
+    final shift = (time * 30) % bw;
+    for (var k = -1; k < 4; k++) {
+      final ad = matchAds[((k + (time * 30 / bw).floor()) % matchAds.length + matchAds.length) % matchAds.length];
+      final r = Rect.fromLTWH(k * bw - shift, horizon - boardH, bw - u, boardH);
+      canvas.drawRect(r, Paint()..color = ad.bg);
+      final tp = TextPainter(
+        text: TextSpan(
+          text: ad.text,
+          style: TextStyle(
+            fontFamily: AppFonts.family,
+            fontSize: boardH * 0.6,
+            fontWeight: FontWeight.w900,
+            color: ad.fg,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, r.center - Offset(tp.width / 2, tp.height / 2));
+    }
 
     switch (t.deco) {
       case ArenaDeco.savanna:
@@ -2165,4 +2304,3 @@ class _ArenaPainter extends CustomPainter {
   }
   return s.score;
 }
-
