@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../arena/arena_duel.dart';
 import '../core/catalog.dart';
 import '../game/lineup.dart';
+import '../match/archery_match.dart';
 import '../match/football_match.dart';
 import '../match/quiz_match.dart';
 import '../online/match_link.dart';
@@ -19,22 +20,22 @@ const devTools = bool.fromEnvironment('DEV_TOOLS');
 Future<void> maybeOpenDevArena(BuildContext context, Catalog catalog) async {
   if (!devTools) return;
   final q = Uri.base.queryParameters;
-  // `?quiz=<kategori>&link=<kod>&host=1|0`: iki sekmede çevrimiçi bilgi yarışı denemesi.
-  if (q['quiz'] != null && q['link'] != null) {
-    final cat = catalog.category(q['quiz']!);
+  // `?quiz=` ya da `?archery=<kategori>&link=<kod>&host=1|0`: iki sekmede çevrimiçi deneme.
+  final game = q['quiz'] != null ? 'quiz' : (q['archery'] != null ? 'archery' : null);
+  if (game != null && q['link'] != null) {
+    final cat = catalog.category(q[game]!);
     if (cat == null) return;
     final items = [...cat.items]..shuffle(Random(q['link']!.hashCode));
     final host = q['host'] == '1';
     MatchTeam t(String n, Color c, int from) =>
         MatchTeam(name: n, color: c, items: items.sublist(from, from + 5), formation: Formation.diamond, arena: true);
     final a = t('Host', EmuColors.players[0], 0), b = t('Misafir', EmuColors.players[1], 5);
-    await showQuizMatch(
-      context,
-      category: cat,
-      me: host ? a : b,
-      rival: host ? b : a,
-      link: MatchLink(matchId: 'dev-${q['link']}', host: host),
-    );
+    final link = MatchLink(matchId: 'dev-${q['link']}', host: host);
+    if (game == 'archery') {
+      await showArcheryMatch(context, category: cat, me: host ? a : b, rival: host ? b : a, link: link);
+    } else {
+      await showQuizMatch(context, category: cat, me: host ? a : b, rival: host ? b : a, link: link);
+    }
     return;
   }
   final id = q['arena'];

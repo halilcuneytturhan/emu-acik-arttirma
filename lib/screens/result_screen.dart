@@ -433,7 +433,8 @@ class _ResultScreenState extends State<ResultScreen> {
       } else if (combat) {
         showCombatMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (archery) {
-        showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim);
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim, link: link);
       } else if (athletics) {
         showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle);
       } else if (swimming) {
