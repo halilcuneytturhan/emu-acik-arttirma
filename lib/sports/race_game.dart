@@ -141,7 +141,7 @@ class _RacePainter extends CustomPainter {
         c.px(fx, y + j * u, u * 1.5, u, j.isEven ? Colors.white : Colors.black);
       }
     }
-    void runner(double m, double v, double y, Color kit) {
+    void runner(double m, double v, double y, Color kit, String name) {
       final pose = (m / 1.6) % 1;
       if (g.look == RaceLook.water) {
         final x = sx(m);
@@ -152,7 +152,7 @@ class _RacePainter extends CustomPainter {
         c.px(x - u * 2, y - u * 4 - arm, u, u * 3, const Color(0xFFD9A066));
         c.px(x - u * 5, y - u, u * 5, u, kit);
       } else {
-        paintAthlete(c, sx(m), y, u, kit, pose: pose);
+        paintAthlete(c, sx(m), y, u, kit, pose: pose, name: name);
         if (g.look == RaceLook.road) {
           c.drawCircle(Offset(sx(m) - u * 4, y), u * 2.5, Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = u * 0.7);
           c.drawCircle(Offset(sx(m) + u * 4, y), u * 2.5, Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = u * 0.7);
@@ -160,8 +160,8 @@ class _RacePainter extends CustomPainter {
       }
     }
 
-    runner(g.foeX, g.foeV, s.height * 0.32 + laneH * 0.8, g.foe.color);
-    runner(g.myX, g.myV, s.height * 0.32 + laneH + u * 4 + laneH * 0.8, g.me.color);
+    runner(g.foeX, g.foeV, s.height * 0.32 + laneH * 0.8, g.foe.color, g.foe.name);
+    runner(g.myX, g.myV, s.height * 0.32 + laneH + u * 4 + laneH * 0.8, g.me.color, g.me.name);
     // ritim çubuğu
     final bx = s.width * 0.1, by = s.height * 0.9, bw = s.width * 0.8, bh = u * 3;
     c.px(bx - u, by - u, bw + u * 2, bh + u * 2, Colors.black);

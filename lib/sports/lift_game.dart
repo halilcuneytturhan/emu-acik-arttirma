@@ -106,7 +106,7 @@ class _GymPainter extends CustomPainter {
     // sporcu ve bar
     final cx = s.width / 2;
     final shake = g.shake > 0 ? sin(time * 60) * u : 0.0;
-    paintAthlete(c, cx, floor, u, g.me.color, arm: g.raise * 1.2);
+    paintAthlete(c, cx, floor, u, g.me.color, arm: g.raise * 1.2, name: g.me.name);
     final barY = floor - u * (6 + g.raise * 14) + shake;
     c.px(cx - s.width * 0.32, barY, s.width * 0.64, u, const Color(0xFFCCCCCC));
     for (final side in [-1, 1]) {

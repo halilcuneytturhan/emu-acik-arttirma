@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/models.dart';
+import 'hero_sprites.dart';
 
 /// Arena için piksel dövüşçüler: her kart, türüne uygun bir piksel gövde
 /// şablonuyla (kedi, ayı, kuş, balık, dinozor, ejderha, insan…) ve kendi
@@ -595,7 +596,11 @@ class PixelFighterPainter extends CustomPainter {
     this.frame = 0,
     this.ko = 0,
     this.shield = false,
+    this.custom,
   });
+
+  /// Kendine özel çizimi olan kart (süper kahramanlar): ızgara + renkler.
+  final (List<String>, Map<String, Color>)? custom;
 
   final Body body;
   final Color primary, secondary;
@@ -627,12 +632,16 @@ class PixelFighterPainter extends CustomPainter {
       frame: frame,
       ko: ko,
       shield: shield,
+      custom: c.id == 'superheroes' ? _heroCache.putIfAbsent(item.name, () => HeroLook.of(item.name)?.build()) : null,
     );
   }
 
+  static final _heroCache = <String, (List<String>, Map<String, Color>)?>{};
+
   @override
   void paint(Canvas canvas, Size size) {
-    final shape = _shapes[body]!;
+    final shape = custom?.$1 ?? _shapes[body]!;
+    final pal = custom?.$2;
     const cols = 20, rows = 12;
     final u = min(size.width / (cols + 2), size.height / (rows + 2)).floorToDouble();
     if (u <= 0) return;
@@ -678,7 +687,7 @@ class PixelFighterPainter extends CustomPainter {
       for (var x = 0; x < cols; x++) {
         final ch = at(x, y);
         if (ch == '.') continue;
-        var c = switch (ch) {
+        var c = pal != null ? (pal[ch] ?? primary) : switch (ch) {
           '#' => primary,
           'd' => secondary,
           'l' => light,
@@ -729,5 +738,6 @@ class PixelFighterPainter extends CustomPainter {
       o.ko != ko ||
       o.shield != shield ||
       o.body != body ||
-      o.primary != primary;
+      o.primary != primary ||
+      o.custom != custom;
 }

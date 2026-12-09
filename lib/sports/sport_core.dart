@@ -2,7 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../app/fonts.dart';
 import '../core/models.dart';
+import '../match/player_look.dart';
 import '../match/tournament_screen.dart' show PixelFramePainter;
 import '../widgets/sprites.dart';
 
@@ -22,7 +24,16 @@ enum SportKind {
 }
 
 /// Spor kategorileri: kartlar branşa göre mini oyunlarda karşılaşır.
-bool isSportsCategory(Category c) => c.id == 'other_sports' || c.id == 'olympic_sports';
+bool isSportsCategory(Category c) => const {
+  'other_sports',
+  'olympic_sports',
+  'basketball_stars',
+  'tennis_stars',
+  'motorsport_stars',
+  'combat_stars',
+  'athletics_stars',
+  'swimming_stars',
+}.contains(c.id);
 
 String _low(String s) => s
     .replaceAll('İ', 'i')
@@ -49,7 +60,7 @@ SportKind sportOf(String branch) {
   bool has(List<String> ws) => ws.any(b.contains);
   if (has(['masa tenisi', 'tenis', 'voleybol', 'badminton'])) return SportKind.tennis;
   if (has(['basketbol', 'hentbol', 'hokey', 'amerikan', 'su topu', 'futbol'])) return SportKind.basketball;
-  if (has(['boks', 'gures', 'eskrim', 'taekwondo', 'judo', 'karate'])) return SportKind.fight;
+  if (has(['boks', 'gures', 'eskrim', 'taekwondo', 'judo', 'karate', 'mma'])) return SportKind.fight;
   if (has(['motor', 'formula', 'ralli', 'f1'])) return SportKind.motor;
   if (has(['okculuk', 'curling', 'atici', 'dart'])) return SportKind.archery;
   if (has(['halter', 'jimnastik', 'cimnastik'])) return SportKind.lift;
@@ -165,8 +176,12 @@ abstract class SportGame {
     floats.removeWhere((f) => f.t > 1.1);
     bannerT = max(0, bannerT - dt);
     clock += dt;
-    update(dt, input);
+    // Oyun içi hız: süre gerçek saniyeyle akar, hareketler [pace] oranında.
+    update(dt * pace, input);
   }
+
+  /// Oyunun akış hızı (1 = ilk sürüm). Daha düşük = daha sakin, keyifli tempo.
+  double get pace => 0.8;
 
   void update(double dt, SportInput input);
 
@@ -193,7 +208,10 @@ void paintAthlete(
   bool facingLeft = false,
   double arm = 0,
   Color skin = const Color(0xFFD9A066),
+  String? name,
 }) {
+  final face = name == null ? null : faceFor(name);
+  if (face != null) skin = face.look.skinColor;
   final dark = Color.lerp(kit, Colors.black, 0.45)!;
   final leg = sin(pose * pi * 2);
   final ox = x - 3 * u;
@@ -213,11 +231,59 @@ void paintAthlete(
   final back = facingLeft ? ox + 6 * u : ox - u;
   c.px(back, y - 10 * u - leg * u * 0.5, u, 4 * u, skin);
   c.px(front, y - 10 * u + ay, u, 4 * u, skin);
-  // kafa
+  // forma numarası (bilinen sporcular: Jordan 23, Gretzky 99…)
+  final no = name == null ? null : athleteNumber(name);
+  if (no != null) {
+    final tp = TextPainter(
+      text: TextSpan(text: '$no', style: TextStyle(fontFamily: AppFonts.family, fontSize: u * 2.4, height: 1, fontWeight: FontWeight.w900, color: Colors.white)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(c, Offset(x - tp.width / 2, y - 9.9 * u));
+  }
+  // kafa: kartın kendi piksel yüzü (futboldaki gibi), yoksa sade kafa
+  if (face != null) {
+    final head = 6.5 * u;
+    c.save();
+    c.translate(x - head / 2, y - 11 * u - head * 0.92);
+    c.scale(head / 13);
+    c.drawPicture(face.picture);
+    c.restore();
+    return;
+  }
   c.px(ox + 1 * u, y - 15 * u, 4 * u, 4 * u, skin);
   c.px(ox + 1 * u, y - 15 * u, 4 * u, u, const Color(0xFF3A2416));
   c.px(facingLeft ? ox + 1.5 * u : ox + 3.5 * u, y - 13.5 * u, u, u, Colors.black);
 }
+
+/// Sporcunun simgeleşmiş forma / yarış numarası.
+int? athleteNumber(String name) => const {
+  'Michael Jordan': 23,
+  'Kareem Abdul-Jabbar': 33,
+  'Magic Johnson': 32,
+  'Larry Bird': 33,
+  'Kobe Bryant': 24,
+  "Shaquille O'Neal": 34,
+  'Tim Duncan': 21,
+  'Stephen Curry': 30,
+  'Kevin Durant': 35,
+  'Giannis Antetokounmpo': 34,
+  'Nikola Jokić': 15,
+  'Hakeem Olajuwon': 34,
+  'Wilt Chamberlain': 13,
+  'Bill Russell': 6,
+  'Dirk Nowitzki': 41,
+  'Luka Dončić': 77,
+  'Victor Wembanyama': 1,
+  'Kevin Garnett': 5,
+  'Mehmet Okur': 13,
+  'LeBron James': 23,
+  'Hidayet Türkoğlu': 15,
+  'Alperen Şengün': 28,
+  'Tom Brady': 12,
+  'Wayne Gretzky': 99,
+  'Eda Erdem Dündar': 14,
+  'Melissa Vargas': 10,
+}[name];
 
 /// Emote paketindeki piksel tuş: çerçeve, sprite ikon, etiket.
 class SportPixelButton extends StatefulWidget {

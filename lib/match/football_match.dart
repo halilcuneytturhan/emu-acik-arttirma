@@ -69,8 +69,14 @@ Future<(int, int)?> showFootballMatch(
 
 // ---- saha ölçüleri ----
 const double kW = 40, kH = 60, kGoal = 10, kBar = 2.4;
-const _matchSeconds = 60.0;
-const _introSeconds = 3.2;
+
+/// Maçın akış hızı: fizik sabit adımlı kalır, gerçek zamana göre %72 hızda
+/// ilerler (daha sakin, okunur bir maç).
+const _pace = 0.72;
+
+/// Maç gerçek zamanda 60 sn sürer (oyun saatinde 60 × [_pace]).
+const _matchSeconds = 60.0 * _pace;
+const _introSeconds = 3.2 * _pace;
 const _gold = Color(0xFFE6B53A);
 const _goldLight = Color(0xFFFFE9A8);
 const _numbers = [9, 10, 7, 4, 1];
@@ -792,7 +798,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     if (dt <= 0) return;
     if (_charge != null) _charge = min(1, _charge! + dt * 1.4);
     // Sabit adımlı fizik: her cihazda aynı hız ve davranış (çevrimiçi için şart).
-    _acc += dt;
+    _acc += dt * _pace;
     var first = true;
     while (_acc >= _step) {
       sim.step(
@@ -884,7 +890,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   ),
                 ),
                 if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-                Positioned(top: 124, left: 0, right: 0, child: Center(child: _controlledChip())),
+                // Kontrol ettiğin oyuncu: skor tablosunun hemen altında, tribün üstünde (kaleyi kapatmaz).
+                Positioned(top: 74, left: 0, right: 0, child: Center(child: _controlledChip())),
               ],
             ),
           ),
@@ -894,7 +901,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             right: 0,
             bottom: 0,
             child: Container(
-              height: 178 + bottomInset,
+              height: 212 + bottomInset,
               padding: EdgeInsets.fromLTRB(12, 10, 12, 8 + bottomInset),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -926,27 +933,17 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       },
                     ),
                   ),
-                  // 2x2 düzen: üstte PAS - ŞUT, altta KOŞ - KAP
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _HoldBtn(
-                            label: 'PAS',
-                            sprite: 'swap',
-                            size: 72,
-                            ramp: rampBlue,
-                            dim: !mine,
-                            onDown: () => _pass = true,
-                            onUp: () {},
-                          ),
-                          const SizedBox(width: 8),
-                          _HoldBtn(
+                  // Konsol düzeni: büyük ŞUT sağ altta, KAP yanında; PAS ve KOŞ üstte yay çizer.
+                  SizedBox(
+                    width: 212,
+                    height: 186,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(right: 0, bottom: 0, child: _HoldBtn(
                             label: 'ŞUT',
                             sprite: 'ball',
-                            size: 72,
+                            size: 100,
                             ramp: rampGold,
                             barRamp: rampRed,
                             dim: !mine,
@@ -956,36 +953,37 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                               if (_charge != null) _release = max(0.15, _charge!);
                               _charge = null;
                             }),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _HoldBtn(
+                          )),
+                        Positioned(right: 108, bottom: 0, child: _HoldBtn(
+                            label: 'KAP',
+                            sprite: 'shield',
+                            size: 88,
+                            ramp: rampRed,
+                            dim: mine || sim.owner == null,
+                            onDown: () => _tackle = true,
+                            onUp: () {},
+                          )),
+                        Positioned(right: 4, bottom: 100, child: _HoldBtn(
+                            label: 'PAS',
+                            sprite: 'swap',
+                            size: 66,
+                            ramp: rampBlue,
+                            dim: !mine,
+                            onDown: () => _pass = true,
+                            onUp: () {},
+                          )),
+                        Positioned(right: 90, bottom: 86, child: _HoldBtn(
                             label: 'KOŞ',
                             sprite: 'bolt',
-                            size: 72,
+                            size: 62,
                             ramp: rampGreen,
                             charge: sim.stamina,
                             barRamp: rampGreen,
                             onDown: () => setState(() => _sprint = true),
                             onUp: () => setState(() => _sprint = false),
-                          ),
-                          const SizedBox(width: 8),
-                          _HoldBtn(
-                            label: 'KAP',
-                            sprite: 'shield',
-                            size: 72,
-                            ramp: rampRed,
-                            dim: mine || sim.owner == null,
-                            onDown: () => _tackle = true,
-                            onUp: () {},
-                          ),
-                        ],
-                      ),
-                    ],
+                          )),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -1624,22 +1622,22 @@ class _HoldBtnState extends State<_HoldBtn> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: CustomPaint(painter: _PixelBtnPainter(widget.ramp, _down, widget.charge, widget.barRamp, full)),
+                child: CustomPaint(painter: _RoundBtnPainter(widget.ramp, _down, widget.charge, widget.barRamp, full)),
               ),
               Positioned(
                 left: 0,
                 right: 0,
-                top: (_down ? u : 0) + u * 2.2,
+                top: (_down ? u : 0) + s * 0.2,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Sprite(widget.sprite, size: s * 0.42, cells: 16),
+                    Sprite(widget.sprite, size: s * 0.36, cells: 16),
                     SizedBox(height: u * 0.4),
                     Text(
                       widget.label,
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
-                        fontSize: s * 0.15,
+                        fontSize: max(11.0, s * 0.14),
                         letterSpacing: 1.5,
                         color: widget.ramp[5],
                         shadows: [Shadow(color: widget.ramp[0], offset: Offset(u * 0.5, u * 0.5))],
@@ -1654,6 +1652,59 @@ class _HoldBtnState extends State<_HoldBtn> {
       ),
     );
   }
+}
+
+/// Yuvarlak piksel tuş (konsol tarzı): koyu dış hat, ışıklı üst, dolum
+/// halkası (ŞUT gücü, KOŞ dayanıklılığı) tuşun çevresinde bloklar halinde.
+class _RoundBtnPainter extends CustomPainter {
+  _RoundBtnPainter(this.ramp, this.down, this.charge, this.barRamp, this.full);
+  final List<Color> ramp, barRamp;
+  final bool down, full;
+  final double? charge;
+
+  void _disc(Canvas c, Offset o, double r, double u, Color col) {
+    final p = Paint()..color = col;
+    final n = (r / u).round();
+    for (var y = -n; y < n; y++) {
+      final yy = y + 0.5;
+      final w = sqrt(max(0, n * n - yy * yy)).round();
+      c.drawRect(Rect.fromLTWH(o.dx - w * u, o.dy + y * u, w * 2 * u + 0.5, u + 0.5), p);
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = (size.width / 30).clamp(1.5, 4.0);
+    final r = size.width / 2 - u * 2;
+    final c = Offset(size.width / 2, size.width / 2 + (down ? u : 0));
+    if (!down) _disc(canvas, c + Offset(0, u * 1.5), r, u, const Color(0x88000000));
+    _disc(canvas, c, r, u, const Color(0xFF0B0A0E));
+    _disc(canvas, c, r - u, u, ramp[1]);
+    _disc(canvas, c - Offset(0, u * 0.6), r - u * 2, u, down ? ramp[2] : ramp[3]);
+    _disc(canvas, c + Offset(0, r * 0.35), r * 0.55, u, down ? ramp[1] : ramp[2]);
+    _disc(canvas, c - Offset(r * 0.42, r * 0.5), r * 0.16, u, ramp[5]);
+    // Dolum halkası
+    if (charge != null) {
+      const n = 20;
+      final filled = (charge! * n).floor();
+      for (var i = 0; i < n; i++) {
+        final a = -pi / 2 + i / n * 2 * pi;
+        final at = c + Offset(cos(a), sin(a)) * (r + u * 0.3);
+        final on = i < filled;
+        canvas.drawRect(
+          Rect.fromCenter(center: at, width: u * 2.2, height: u * 2.2),
+          Paint()..color = const Color(0xFF0B0A0E),
+        );
+        canvas.drawRect(
+          Rect.fromCenter(center: at, width: u * 1.4, height: u * 1.4),
+          Paint()..color = on ? (full ? barRamp[5] : barRamp[4]) : const Color(0xFF2A2931),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RoundBtnPainter o) => o.down != down || o.charge != charge || o.full != full || o.ramp != ramp;
 }
 
 class _PixelBtnPainter extends CustomPainter {

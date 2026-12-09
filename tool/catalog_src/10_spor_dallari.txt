@@ -1,0 +1,161 @@
+# Spor dalları: eski "Diğer Sporların Yıldızları" kategorisi büyük branşlara ayrıldı.
+# Her kategorinin kendi mini oyunu var (lib/sports). Ölçüt sırası: hücum/güç, hız, dayanıklılık.
+
+@basketball_stars|Basketbolun Yıldızları|Futbol ve Spor|team|Parkenin efsanelerinden en güçlü beşini kur.|hucum|Oyuncular kariyer zirvelerine göre değerlendirilir.
+!hucum|Hücum|0.4|Sayı üretme ve şut.
+!atletizm|Atletizm|0.3|Hız, sıçrama ve fizik.
+!savunma|Savunma|0.3|Blok, top çalma ve ribaunt.
+Michael Jordan|Basketbol efsanesi.|Altı NBA şampiyonluğunun hepsinde finalin en değerli oyuncusu seçilmiş basketbolcu.|Basketbol|10,10,9
+LeBron James|Basketbol yıldızı.|NBA'in tüm zamanlar sayı rekorunu kırmış basketbolcu.|Basketbol|10,10,8
+Kareem Abdul-Jabbar|Efsane pivot.|"Skyhook" adlı kanca şutuyla altı kez en değerli oyuncu seçilmiş pivot.|Basketbol|10,7,9
+Magic Johnson|Efsane oyun kurucu.|İki metreyi aşan boyuna rağmen oyun kurucu oynayan, Lakers'la beş şampiyonluk yaşamış basketbolcu.|Basketbol|9,8,7
+Larry Bird|Celtics efsanesi.|Üç sezon üst üste en değerli oyuncu seçilmiş Bostonlu forvet.|Basketbol|10,6,7
+Kobe Bryant|Lakers efsanesi.|Tek maçta 81 sayı atmış, "Black Mamba" lakaplı basketbolcu.|Basketbol|10,9,8
+Shaquille O'Neal|Dev pivot.|2000-2002 arasında üç finalin üçünde de en değerli oyuncu seçilmiş pivot.|Basketbol|9,8,9
+Tim Duncan|Spurs efsanesi.|San Antonio ile beş şampiyonluk kazanmış, sessiz ve istikrarlı uzun.|Basketbol|8,6,10
+Stephen Curry|Üçlük ustası.|NBA tarihinde en çok üç sayılık atış sokmuş oyuncu.|Basketbol|10,8,6
+Kevin Durant|Skorer forvet.|İki final en değerli oyuncusu ödülü ve dört olimpiyat altını olan forvet.|Basketbol|10,8,7
+Giannis Antetokounmpo|"Yunan Canavarı".|2021'de Milwaukee'yi şampiyonluğa taşımış Yunan forvet.|Basketbol|9,10,9
+Nikola Jokić|Sırp pivot.|Üç kez en değerli oyuncu seçilmiş, pas yeteneğiyle şaşırtan pivot.|Basketbol|9,5,8
+Hakeem Olajuwon|"The Dream".|Houston'ı 1994 ve 1995'te üst üste şampiyon yapmış Nijerya doğumlu pivot.|Basketbol|9,8,10
+Wilt Chamberlain|Rekorların adamı.|Tek maçta 100 sayı atmış efsane pivot.|Basketbol|10,9,9
+Bill Russell|Celtics'in kalbi.|On bir NBA şampiyonluğu kazanmış savunma ustası.|Basketbol|6,8,10
+Dirk Nowitzki|Alman forvet.|Tek ayak üstünde geriye düşerek attığı şutla ünlü, 2011'de Dallas'ı şampiyon yapmış forvet.|Basketbol|9,5,6
+Luka Dončić|Sloven yıldız.|Henüz 19 yaşındayken Real Madrid'le EuroLeague şampiyonu olmuş oyun kurucu.|Basketbol|10,6,6
+Victor Wembanyama|Fransız dev.|2023 draftında birinci sıradan seçilip yılın çaylağı olmuş uzun oyuncu.|Basketbol|8,8,10
+Kevin Garnett|"The Big Ticket".|2004'te en değerli oyuncu seçilmiş, 2008'de Boston'la şampiyon olmuş uzun.|Basketbol|8,8,9
+Hidayet Türkoğlu|Türk basketbolcu.|NBA'de en çok gelişme gösteren oyuncu ödülünü almış Türk forvet.|Basketbol|8,6,6
+Alperen Şengün|Türk pivot.|NBA All-Star seçilmiş genç Türk pivot.|Basketbol|8,6,7
+Mehmet Okur|Türk pivot.|2004'te Detroit ile NBA şampiyonu olan ilk Türk basketbolcu.|Basketbol|7,5,7
+
+@tennis_stars|Tenisin Yıldızları|Futbol ve Spor|team|Kortların efsanelerinden en güçlü beşini kur.|vurus|Tenisçiler kariyer zirvelerine göre değerlendirilir.
+!vurus|Vuruş gücü|0.35|Servis ve forehand.
+!hareket|Kort hareketi|0.3|Hız ve savunma.
+!mental|Mental güç|0.35|Baskı altında kazanmak.
+Serena Williams|Amerikalı tenisçi.|23 Grand Slam tekler şampiyonluğu kazanmış tenisçi.|Tenis|10,9,10
+Novak Đoković|Sırp tenisçi.|En çok Grand Slam tekler şampiyonluğu kazanmış erkek tenisçi.|Tenis|9,10,10
+Roger Federer|İsviçreli tenisçi.|Zarif oyunuyla tanınan, Wimbledon'ı sekiz kez kazanmış tenisçi.|Tenis|10,9,9
+Rafael Nadal|İspanyol tenisçi.|Roland Garros'u on dört kez kazanmış tenisçi.|Tenis|9,10,10
+Carlos Alcaraz|İspanyol genç yıldız.|19 yaşında dünya bir numarası olmuş, tarihin en genç erkek lideri.|Tenis|9,10,8
+Jannik Sinner|İtalyan tenisçi.|Dünya bir numarasına yükselen ilk İtalyan erkek tenisçi.|Tenis|9,9,9
+Pete Sampras|Amerikalı servis ustası.|Wimbledon'ı yedi kez kazanmış, servisiyle korkutan tenisçi.|Tenis|10,7,9
+Andre Agassi|Amerikalı tenisçi.|Dört Grand Slam'in yanında olimpiyat altını da kazanarak "Altın Slam" yapmış tenisçi.|Tenis|9,8,8
+Steffi Graf|Alman tenisçi.|1988'de dört Grand Slam'i ve olimpiyat altınını aynı yıl kazanmış tenisçi.|Tenis|9,10,9
+Martina Navratilova|Efsane tenisçi.|Wimbledon teklerini dokuz kez kazanmış file ustası.|Tenis|9,9,9
+Björn Borg|İsveçli efsane.|Wimbledon'ı beş yıl üst üste kazanmış, buz gibi sakin tenisçi.|Tenis|8,9,10
+John McEnroe|Amerikalı efsane.|Hakemlere "Ciddi olamazsın!" diye bağırışıyla ünlü, file önünün sanatçısı.|Tenis|8,8,7
+Venus Williams|Amerikalı tenisçi.|Wimbledon teklerini beş kez kazanmış, kız kardeşiyle birlikte tenisi değiştiren oyuncu.|Tenis|9,8,8
+Maria Sharapova|Rus tenisçi.|Wimbledon'ı 17 yaşında kazanmış tenisçi.|Tenis|8,7,8
+Iga Świątek|Polonyalı tenisçi.|Roland Garros'u birden çok kez kazanmış toprak kort ustası.|Tenis|8,9,8
+Aryna Sabalenka|Belaruslu tenisçi.|Avustralya Açık'ı 2023 ve 2024'te üst üste kazanmış sert vuruşlu tenisçi.|Tenis|10,7,8
+Andy Murray|İskoç tenisçi.|İki olimpiyat tekler altını kazanmış, 2013'te Wimbledon'da 77 yıllık İngiliz hasretini bitirmiş tenisçi.|Tenis|8,9,9
+Rod Laver|Avustralyalı efsane.|Dört Grand Slam'i aynı yıl içinde iki kez kazanmış tek tenisçi.|Tenis|8,9,10
+Naomi Osaka|Japon tenisçi.|Dört Grand Slam tekler şampiyonluğu kazanmış Japon tenisçi.|Tenis|9,7,7
+Monica Seles|Efsane tenisçi.|Roland Garros'u 16 yaşında kazanmış, iki elle vuruşlarıyla ünlü tenisçi.|Tenis|9,8,9
+Çağla Büyükakçay|Türk tenisçi.|WTA turnuvasında tekler şampiyonu olan ilk Türk kadın tenisçi.|Tenis|6,7,7
+
+@motorsport_stars|Motor Sporlarının Yıldızları|Futbol ve Spor|team|Pistlerin en hızlı beş pilotunu topla.|hiz|Pilotlar kariyer zirvelerine göre değerlendirilir.
+!hiz|Hız|0.4|Tek tur hızı ve cesaret.
+!zeka|Yarış zekâsı|0.3|Strateji ve lastik yönetimi.
+!sampiyonluk|Şampiyonluklar|0.3|Dünya şampiyonlukları.
+Lewis Hamilton|İngiliz F1 pilotu.|Yedi kez dünya şampiyonu olmuş, en çok yarış kazanan F1 pilotu.|Motor|10,9,10
+Ayrton Senna|Brezilyalı efsane.|Yağmurda sürüşüyle efsaneleşmiş üç kez F1 şampiyonu.|Motor|10,9,8
+Michael Schumacher|Alman efsane.|Ferrari ile beş yıl üst üste şampiyon olmuş yedi kez dünya şampiyonu pilot.|Motor|10,10,10
+Max Verstappen|Hollandalı pilot.|Red Bull ile dört yıl üst üste F1 şampiyonu olmuş pilot.|Motor|10,9,9
+Valentino Rossi|İtalyan motosikletçi.|46 numarasıyla tanınan dokuz kez dünya şampiyonu motosikletçi.|Motor|9,10,9
+Alain Prost|"Profesör".|Hesaplı sürüşüyle dört kez F1 şampiyonu olmuş Fransız.|Motor|8,10,9
+Juan Manuel Fangio|Arjantinli efsane.|1950'lerde beş kez dünya şampiyonu olmuş F1'in ilk büyük yıldızı.|Motor|9,9,9
+Niki Lauda|Avusturyalı efsane.|1976'daki ağır yangın kazasından haftalar sonra piste dönmüş üç kez şampiyon.|Motor|8,10,8
+Sebastian Vettel|Alman pilot.|Red Bull ile dört yıl üst üste F1 şampiyonu olmuş pilot.|Motor|9,8,9
+Fernando Alonso|İspanyol pilot.|2005 ve 2006'da Renault ile şampiyon olmuş, yıllarca zirvede kalan pilot.|Motor|9,10,8
+Kimi Räikkönen|"Buz Adam".|2007'de Ferrari ile şampiyon olmuş az konuşan Finli.|Motor|9,7,7
+Jim Clark|İskoç efsane.|1963 ve 1965'te F1 şampiyonu olmuş, döneminin en hızlısı sayılan pilot.|Motor|10,8,8
+Jackie Stewart|İskoç pilot.|Üç kez F1 şampiyonu olmuş, pist güvenliği için savaşmış pilot.|Motor|8,9,8
+Nigel Mansell|İngiliz pilot.|1992'de F1, ertesi yıl IndyCar şampiyonu olmuş cesur pilot.|Motor|9,7,7
+Mika Häkkinen|"Uçan Finli".|1998 ve 1999'da McLaren ile şampiyon olmuş pilot.|Motor|9,8,8
+Charles Leclerc|Monakolu pilot.|2024'te kendi şehrinin yarışını kazanmış Ferrari pilotu.|Motor|10,7,6
+Lando Norris|İngiliz pilot.|İlk F1 galibiyetini 2024 Miami'de almış McLaren pilotu.|Motor|9,8,7
+Sébastien Loeb|Fransız rallici.|Dünya Ralli Şampiyonası'nı dokuz yıl üst üste kazanmış pilot.|Motor|9,10,10
+Marc Márquez|İspanyol motosikletçi.|Honda ile altı MotoGP şampiyonluğu kazanmış atak motosikletçi.|Motor|10,8,9
+Giacomo Agostini|İtalyan efsane.|On beş motosiklet dünya şampiyonluğuyla rekor sahibi.|Motor|9,9,10
+Kenan Sofuoğlu|Türk motosikletçi.|Supersport'ta beş kez dünya şampiyonu olmuş Türk.|Motor|9,8,8
+Toprak Razgatlıoğlu|Türk motosikletçi.|2021'de Superbike dünya şampiyonu olan ilk Türk.|Motor|9,8,8
+
+@combat_stars|Dövüş Sporlarının Yıldızları|Futbol ve Spor|team|Ringin ve minderin en güçlü beşini kur.|guc|Sporcular kendi sporlarındaki zirvelerine göre değerlendirilir.
+!guc|Güç|0.35|Vuruş ve kaldırma gücü.
+!ceviklik|Çeviklik|0.3|Hız ve refleks.
+!dayaniklilik|Dayanıklılık|0.35|Darbeye ve yorgunluğa direnç.
+Muhammad Ali|Efsane boksör.|"Kelebek gibi uçar, arı gibi sokarım" diyen boksör.|Boks|9,10,10
+Mike Tyson|Ağır sıklet efsanesi.|20 yaşında tarihin en genç ağır sıklet şampiyonu olmuş boksör.|Boks|10,9,8
+Floyd Mayweather Jr.|Yenilmez boksör.|Profesyonel kariyerini 50 galibiyet, sıfır yenilgiyle bitirmiş boksör.|Boks|8,10,9
+Manny Pacquiao|Filipinli boksör.|Sekiz farklı sıklette dünya şampiyonu olmuş boksör.|Boks|9,10,8
+Sugar Ray Robinson|Efsane boksör.|Sıklet fark etmeksizin tarihin en iyisi sayılan boksör.|Boks|9,10,9
+Joe Louis|"Kahverengi Bombardıman".|Ağır sıklet unvanını 25 kez korumuş boksör.|Boks|10,8,9
+Rocky Marciano|Yenilmez ağır sıklet.|Kariyerini 49 maçta hiç yenilmeden bitirmiş ağır sıklet boksör.|Boks|10,7,10
+Canelo Álvarez|Meksikalı boksör.|Süper orta siklette tüm kemerleri birleştirmiş boksör.|Boks|9,8,9
+Oleksandr Usyk|Ukraynalı boksör.|Hem ağır sıklet hem yarı ağır siklette tüm kemerleri toplamış olimpiyat şampiyonu.|Boks|8,9,10
+Vasyl Lomachenko|Ukraynalı boksör.|İki olimpiyat altını kazanmış, ayak oyunlarıyla büyüleyen boksör.|Boks|8,10,8
+Busenaz Sürmeneli|Türk boksör.|İki kez dünya şampiyonu olmuş Türk kadın boksör.|Boks|8,9,8
+Khabib Nurmagomedov|Dağıstanlı dövüşçü.|Kariyerini 29 galibiyet, sıfır yenilgiyle bitirmiş UFC şampiyonu.|MMA|8,8,10
+Conor McGregor|İrlandalı dövüşçü.|UFC'de aynı anda iki sıklette şampiyon olan ilk dövüşçü.|MMA|9,9,7
+Jon Jones|Amerikalı dövüşçü.|23 yaşında UFC'nin en genç şampiyonu olmuş dövüşçü.|MMA|9,9,9
+Aleksandr Karelin|"Rus Ayısı".|Üç olimpiyat altını kazanmış, yıllarca yenilmemiş grekoromen güreşçi.|Güreş|10,7,10
+Hamza Yerlikaya|Türk güreşçi.|Grekoromen stilde iki dünya şampiyonluğu kazanmış Türk güreşçi.|Güreş|9,8,9
+Taha Akgül|Türk güreşçi.|2016'da serbest stil 125 kiloda olimpiyat şampiyonu olmuş Türk.|Güreş|10,7,9
+Rıza Kayaalp|Türk güreşçi.|Grekoromen 130 kiloda birden çok dünya şampiyonluğu kazanmış Türk.|Güreş|10,6,10
+Yasemin Adar Yiğit|Türk güreşçi.|Dünya şampiyonu olmuş ilk Türk kadın güreşçi.|Güreş|8,8,9
+Servet Tazegül|Türk taekwondocu.|2012'de Türkiye'ye taekwondoda ilk olimpiyat altınını getirmiş sporcu.|Taekwondo|8,10,8
+Teddy Riner|Fransız judocu.|Birden çok olimpiyat altını ve onlarca dünya şampiyonluğu olan ağır siklet judocu.|Judo|10,7,10
+
+@athletics_stars|Atletizmin Yıldızları|Futbol ve Spor|team|Pistin ve sahanın en hızlı beşini topla.|hiz|Atletler kariyer zirvelerine göre değerlendirilir.
+!hiz|Hız|0.4|Patlayıcılık ve sürat.
+!dayaniklilik|Dayanıklılık|0.3|Uzun mesafede sabır.
+!teknik|Teknik|0.3|Adım, atlayış ve ritim.
+Usain Bolt|Jamaikalı sprinter.|100 ve 200 metrede hâlâ duran dünya rekorlarının sahibi.|Atletizm|10,7,9
+Carl Lewis|Amerikalı efsane.|Koşu ve uzun atlamada dokuz olimpiyat altını kazanmış atlet.|Atletizm|10,7,10
+Jesse Owens|Amerikalı efsane.|1936 Berlin Olimpiyatları'nda dört altın kazanmış atlet.|Atletizm|10,6,9
+Florence Griffith-Joyner|"Flo-Jo".|1988'den beri kırılamayan 100 ve 200 metre rekorlarının sahibi.|Atletizm|10,6,9
+Eliud Kipchoge|Kenyalı maratoncu.|Maratonu iki saatin altında koşan ilk insan.|Atletizm|6,10,10
+Mo Farah|İngiliz uzun mesafeci.|2012 ve 2016'da hem 5000 hem 10000 metrede olimpiyat şampiyonu.|Atletizm|7,10,9
+Haile Gebrselassie|Etiyopyalı efsane.|Uzun mesafede onlarca dünya rekoru kırmış atlet.|Atletizm|7,10,9
+Kenenisa Bekele|Etiyopyalı atlet.|5000 ve 10000 metrede uzun yıllar dünya rekorlarını elinde tutmuş atlet.|Atletizm|7,10,9
+Sergey Bubka|Ukraynalı sırıkla atlayıcı.|Sırıkla atlamada 35 dünya rekoru kırmış atlet.|Atletizm|8,6,10
+Armand Duplantis|İsveçli sırıkla atlayıcı.|Sırıkla atlama dünya rekorunu tekrar tekrar yükselten genç atlet.|Atletizm|9,6,10
+Yelena İsinbayeva|Rus sırıkla atlayıcı.|Sırıkla atlamada 5 metreyi aşan ilk kadın.|Atletizm|8,6,10
+Michael Johnson|Amerikalı sprinter.|1996'da 200 ve 400 metrede altın kazanan, altın ayakkabılı sprinter.|Atletizm|10,8,8
+Allyson Felix|Amerikalı sprinter.|En çok olimpiyat madalyası kazanan Amerikalı atlet.|Atletizm|9,8,9
+Shelly-Ann Fraser-Pryce|Jamaikalı sprinter.|İki kez olimpiyat 100 metre şampiyonu olmuş "Cep Roketi".|Atletizm|10,6,9
+Jackie Joyner-Kersee|Amerikalı yedili atlet.|Yedi branşlı yarışmanın tüm zamanların en iyisi sayılan atleti.|Atletizm|9,8,10
+Faith Kipyegon|Kenyalı orta mesafeci.|1500 metrede üç olimpiyat altını kazanmış atlet.|Atletizm|8,9,9
+Noah Lyles|Amerikalı sprinter.|2024 olimpiyatlarında 100 metreyi kazanmış gösterişli sprinter.|Atletizm|10,6,8
+Sydney McLaughlin-Levrone|Amerikalı engelli koşucu.|400 metre engellide dünya rekorunu defalarca kırmış atlet.|Atletizm|9,8,10
+Paavo Nurmi|"Uçan Finli".|Dokuz olimpiyat altını kazanmış uzun mesafe efsanesi.|Atletizm|7,10,8
+Wilma Rudolph|Amerikalı sprinter.|Çocuklukta çocuk felcini yenip 1960'ta üç olimpiyat altını kazanmış atlet.|Atletizm|9,7,8
+Ramil Guliyev|Türk sprinter.|2017'de 200 metrede dünya şampiyonu olmuş Türk atlet.|Atletizm|9,6,8
+Yasemin Can|Türk uzun mesafeci.|2016'da 5000 ve 10000 metrede Avrupa şampiyonu olmuş Türk atlet.|Atletizm|6,9,8
+
+@swimming_stars|Yüzmenin Yıldızları|Futbol ve Spor|team|Havuzun en hızlı beş yüzücüsünü topla.|hiz|Yüzücüler kariyer zirvelerine göre değerlendirilir.
+!hiz|Hız|0.4|Kısa mesafe sürati.
+!dayaniklilik|Dayanıklılık|0.3|Uzun mesafede tempo.
+!teknik|Teknik|0.3|Stil, dönüş ve çıkış.
+Michael Phelps|Amerikalı yüzücü.|En çok olimpiyat altını kazanmış sporcu.|Yüzme|10,10,10
+Mark Spitz|Amerikalı efsane.|1972'de tek olimpiyatta yedi altın kazanmış yüzücü.|Yüzme|10,8,9
+Katie Ledecky|Amerikalı yüzücü.|Uzun mesafe serbestte yıllardır rakipsiz kalan yüzücü.|Yüzme|8,10,9
+Ian Thorpe|"Thorpedo".|Beş olimpiyat altını kazanmış Avustralyalı serbest stil ustası.|Yüzme|9,9,9
+Caeleb Dressel|Amerikalı sprinter.|Tokyo Olimpiyatları'nda beş altın kazanmış sürat yüzücüsü.|Yüzme|10,7,9
+Léon Marchand|Fransız yüzücü.|2024'te kendi ülkesindeki olimpiyatlarda dört bireysel altın kazanmış yüzücü.|Yüzme|9,9,10
+Ryan Lochte|Amerikalı yüzücü.|On iki olimpiyat madalyası olan karışık stil ustası.|Yüzme|9,8,9
+Missy Franklin|Amerikalı yüzücü.|17 yaşında 2012 olimpiyatlarında dört altın kazanmış sırtüstü ustası.|Yüzme|8,8,9
+Sarah Sjöström|İsveçli yüzücü.|Sürat serbest ve kelebekte birçok dünya rekoru kırmış yüzücü.|Yüzme|10,7,9
+Adam Peaty|İngiliz yüzücü.|100 metre kurbağalamayı 57 saniyenin altında yüzen ilk insan.|Yüzme|10,7,9
+Federica Pellegrini|İtalyan yüzücü.|2008 olimpiyat şampiyonu, 200 metre serbest dünya rekortmeni.|Yüzme|9,8,9
+Summer McIntosh|Kanadalı yüzücü.|17 yaşında 2024 olimpiyatlarında üç altın kazanmış yüzücü.|Yüzme|8,10,9
+Dara Torres|Amerikalı yüzücü.|Beş olimpiyata katılmış, 41 yaşında madalya kazanmış yüzücü.|Yüzme|9,7,8
+Matt Biondi|Amerikalı yüzücü.|Sekiz olimpiyat altını kazanmış sürat yüzücüsü.|Yüzme|10,7,8
+Kyle Chalmers|Avustralyalı yüzücü.|18 yaşında 100 metre serbestte olimpiyat şampiyonu olmuş yüzücü.|Yüzme|10,6,8
+Ariarne Titmus|"Terminatör".|Tokyo'da 400 metre serbestte efsane rakibini geçerek altın almış Avustralyalı.|Yüzme|8,10,9
+Katinka Hosszú|"Demir Leydi".|2016 olimpiyatlarında üç altın kazanmış Macar karışık stil yüzücüsü.|Yüzme|8,9,9
+Alexander Popov|Rus sürat ustası.|1992 ve 1996'da hem 50 hem 100 metre serbestte olimpiyat şampiyonu.|Yüzme|10,6,9
+Krisztina Egerszegi|Macar yüzücü.|Beş olimpiyat altını kazanmış sırtüstü efsanesi.|Yüzme|8,9,10
+Emre Sakçı|Türk yüzücü.|Kurbağalama süratinde rekorlar kırmış Türk yüzücü.|Yüzme|9,6,8
+Derya Büyükuncu|Türk yüzücü.|Altı olimpiyata katılmış Türk sırtüstü yüzücüsü.|Yüzme|7,8,8

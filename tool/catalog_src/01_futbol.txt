@@ -290,33 +290,3 @@ Vicente del Bosque|İspanyol teknik direktör.|Hem dünya hem Avrupa şampiyonlu
 Xabi Alonso|İspanyol genç teknik direktör.|Leverkusen'i yenilgisiz şampiyonluğa taşımış teknik direktör.|Possession|9,6,8
 Ernst Happel|Avusturyalı efsane hoca.|İki farklı kulüple Avrupa Kupası kazanmış Avusturyalı.|Pressing|9,9,7
 Mustafa Denizli|Türk teknik direktör.|Türkiye'nin üç büyük kulübünü de şampiyon yapmış teknik direktör.|Manager|7,7,8
-
-@other_sports|Diğer Sporların Yıldızları|Futbol ve Spor|team|Farklı sporların yıldızlarından en etkileyici beşli kadroyu kur.|greatness|Sporcular kendi branşlarındaki kariyer zirvelerine göre değerlendirilir; branşlar arası karşılaştırma eğlence amaçlıdır.
-!greatness|Branşındaki büyüklük|0.4|Kendi sporundaki etkisi.
-!titles|Başarılar|0.25|Şampiyonluk ve madalyalar.
-!icon|İkonik etki|0.15|Sporun ötesindeki etkisi.
-!*balance|Branş çeşitliliği|0.2|Farklı sporlardan sporcular.
-Michael Jordan|Basketbol efsanesi.|Altı NBA şampiyonluğunda finalin en değerli oyuncusu seçilmiş basketbolcu.|Basketbol|10,10,10
-LeBron James|Basketbol yıldızı.|NBA'in tüm zamanlar sayı rekorunu kırmış basketbolcu.|Basketbol|10,9,10
-Usain Bolt|Jamaikalı sprinter.|100 ve 200 metrede dünya rekorları kırmış sprinter.|Atletizm|10,10,10
-Michael Phelps|Amerikalı yüzücü.|En çok olimpiyat altını kazanmış sporcu.|Yüzme|10,10,9
-Serena Williams|Amerikalı tenisçi.|23 Grand Slam tekler şampiyonluğu kazanmış tenisçi.|Tenis|10,10,10
-Novak Đoković|Sırp tenisçi.|En çok Grand Slam tekler şampiyonluğu kazanmış erkek tenisçi.|Tenis|10,10,8
-Roger Federer|İsviçreli tenisçi.|Zarif oyunuyla tanınan, Wimbledon'ı sekiz kez kazanmış tenisçi.|Tenis|10,9,10
-Rafael Nadal|İspanyol tenisçi.|Roland Garros'u on dört kez kazanmış tenisçi.|Tenis|10,10,9
-Simone Biles|Amerikalı jimnastikçi.|Adını taşıyan birden çok hareketi olan jimnastikçi.|Jimnastik|10,10,9
-Lewis Hamilton|İngiliz Formula 1 pilotu.|Yedi kez dünya şampiyonu olmuş F1 pilotu.|Motor|10,10,9
-Ayrton Senna|Brezilyalı efsane F1 pilotu.|Yağmurda sürüşüyle efsaneleşmiş F1 pilotu.|Motor|10,8,10
-Muhammad Ali|Efsane boksör.|"Kelebek gibi uçar, arı gibi sokarım" diyen boksör.|Boks|10,9,10
-Naim Süleymanoğlu|"Cep Herkülü".|Üç olimpiyat altını kazanmış Türk halterci.|Halter|10,10,9
-Hidayet Türkoğlu|Türk basketbolcu.|NBA'de en gelişen oyuncu ödülünü almış Türk.|Basketbol|8,6,8
-Alperen Şengün|Türk basketbolcu.|NBA All-Star seçilmiş genç Türk pivot.|Basketbol|8,4,8
-Eda Erdem Dündar|Türk voleybolcu.|Millî takımın uzun yıllar kaptanlığını yapmış orta oyuncu.|Voleybol|9,8,8
-Melissa Vargas|Türk voleybolcu.|Küba doğumlu, çok güçlü smaçlarıyla bilinen pasör çaprazı.|Voleybol|9,8,7
-Yasemin Adar Yiğit|Türk güreşçi.|Dünya şampiyonu olmuş ilk Türk kadın güreşçi.|Güreş|9,8,8
-Hamza Yerlikaya|Türk güreşçi.|Grekoromen stilde iki olimpiyat altını kazanmış Türk güreşçi.|Güreş|10,9,8
-Tom Brady|Amerikan futbolu efsanesi.|Yedi Super Bowl kazanmış oyun kurucu.|Amerikan futbolu|10,10,9
-Wayne Gretzky|Buz hokeyi efsanesi.|"Büyük Olan" lakaplı buz hokeyi oyuncusu.|Hokey|10,10,9
-Valentino Rossi|İtalyan motosiklet pilotu.|46 numarasıyla tanınan dokuz kez dünya şampiyonu motosikletçi.|Motor|10,9,10
-Mete Gazoz|Türk okçu.|Olimpiyat altın madalyası kazanmış ilk Türk okçu.|Okçuluk|9,8,8
-Busenaz Sürmeneli|Türk boksör.|İki kez dünya şampiyonu olmuş Türk kadın boksör.|Boks|9,8,7

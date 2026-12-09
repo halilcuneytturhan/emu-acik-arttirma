@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/models.dart' show Item;
 import '../core/wallet.dart';
 
 import '../app/config.dart';
@@ -21,6 +22,12 @@ import 'game_flow.dart';
 import 'auction_screen.dart';
 import '../arena/arena_duel.dart';
 import '../sports/sport_core.dart' show isSportsCategory;
+import '../match/basketball_match.dart';
+import '../match/tennis_match.dart';
+import '../match/athletics_match.dart';
+import '../match/combat_match.dart';
+import '../match/motor_match.dart';
+import '../match/swimming_match.dart';
 import '../match/club_match.dart';
 import '../match/club_rosters.dart';
 import '../match/football_match.dart';
@@ -273,8 +280,29 @@ class _ResultScreenState extends State<ResultScreen> {
     );
     final category = s.category;
     final clubs = isClubCategory(category);
+    // Olimpik sporlar: kartlar spor dalının kendisi; en güçlü kartın dalına göre
+    // hazır oyunlardan biri açılır (oyunu olmayan dallar düelloda kalır).
+    final olympic = category.id == 'olympic_sports' ? olympicGame([...s.picks(_view), ...s.picks(r)]) : null;
+    final basket = isBasketballCategory(category) || olympic == 'basket';
+    final tennis = isTennisCategory(category) || olympic == 'tennis';
+    final motor = isMotorCategory(category);
+    final combat = isCombatCategory(category) || olympic == 'combat';
+    final athletics = isAthleticsCategory(category) || olympic == 'athletics';
+    final swimming = isSwimmingCategory(category) || olympic == 'swimming';
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => clubs
         ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : basket
+        ? showBasketballMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : tennis
+        ? showTennisMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : motor
+        ? showMotorMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : combat
+        ? showCombatMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : athletics
+        ? showAthleticsMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : swimming
+        ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
     final playing = [
@@ -296,6 +324,18 @@ class _ResultScreenState extends State<ResultScreen> {
     if (arena) {
       if (clubs) {
         showClubMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (basket) {
+        showBasketballMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (tennis) {
+        showTennisMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (motor) {
+        showMotorMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (combat) {
+        showCombatMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (athletics) {
+        showAthleticsMatch(context, category: category, me: team(_view), rival: team(r));
+      } else if (swimming) {
+        showSwimmingMatch(context, category: category, me: team(_view), rival: team(r));
       } else {
         showArenaDuel(context, category: category, me: team(_view), rival: team(r));
       }
@@ -635,4 +675,19 @@ class _ResultScreenState extends State<ResultScreen> {
       Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.3))),
     ],
   );
+}
+
+/// Olimpik kategoride kartın dalına uygun oyun ('basket', 'tennis', 'combat',
+/// 'athletics', 'swimming'); kartlar güç sırasıyla denenir, hiçbiri uymazsa null.
+String? olympicGame(List<Item> cards) {
+  final sorted = [...cards]..sort((a, b) => b.scores.values.fold<int>(0, (p, q) => p + q).compareTo(a.scores.values.fold<int>(0, (p, q) => p + q)));
+  for (final c in sorted) {
+    final n = c.name.toLowerCase();
+    if (n.contains('atletizm')) return 'athletics';
+    if (n.startsWith('yüzme')) return 'swimming';
+    if (n.contains('basketbol')) return 'basket';
+    if (n.contains('tenis')) return 'tennis';
+    if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo')) return 'combat';
+  }
+  return null;
 }

@@ -145,7 +145,7 @@ class Kit {
       // Göğüste kalın numara: kontrast kenar çizgisi + ince gölge, her desende okunur.
       final light = number.computeLuminance() > 0.5;
       final edge = light ? const Color(0xFF15110A) : Colors.white;
-      final fs = h * .3;
+      final fs = h * .27;
       TextPainter tp(Paint? stroke, Color? fill) => TextPainter(
         text: TextSpan(
           text: numberText,
@@ -164,9 +164,9 @@ class Kit {
       final outline = tp(
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = fs * 0.14
+          ..strokeWidth = fs * 0.09
           ..strokeJoin = StrokeJoin.round
-          ..color = edge,
+          ..color = edge.withValues(alpha: 0.85),
         null,
       );
       final shadow = tp(
@@ -178,7 +178,7 @@ class Kit {
         null,
       );
       final fill = tp(null, number);
-      final at = q(.5, .6) - Offset(fill.width / 2, fill.height / 2);
+      final at = q(.5, .44) - Offset(fill.width / 2, fill.height / 2);
       shadow.paint(canvas, at + Offset(fs * .04, fs * .05));
       outline.paint(canvas, at);
       fill.paint(canvas, at);

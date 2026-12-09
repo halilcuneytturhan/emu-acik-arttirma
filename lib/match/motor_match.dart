@@ -1,0 +1,932 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import '../app/fonts.dart';
+import '../core/models.dart';
+import '../sports/motor_game.dart' show VehicleKind, VehicleLook, paintTopVehicle;
+import '../widgets/game_joystick.dart';
+import '../widgets/game_orb.dart';
+import '../widgets/sprites.dart';
+import 'football_match.dart' show MatchTeam, shortName;
+import 'match_audio.dart';
+import 'venue.dart';
+
+/// Motor sporları: futbol gibi tam ekran pist. İki takımın beşer pilotu
+/// (10 araç) 3 tur yarışır; sen takımının en güçlü pilotunu joystick ile
+/// sürersin (joystick'i gitmek istediğin yöne it, ne kadar itersen o kadar
+/// hızlı). Bitiş sırasına göre F1 puanları takım skorunu verir.
+Future<(int, int)?> showMotorMatch(
+  BuildContext context, {
+  required Category category,
+  required MatchTeam me,
+  required MatchTeam rival,
+  String? tournament,
+}) => Navigator.of(context).push<(int, int)?>(
+  MaterialPageRoute(builder: (_) => MotorMatchScreen(me: me, rival: rival, tournament: tournament)),
+);
+
+/// Pilotlarda soyadı; arabalarda model adı (uzunsa markasız).
+String _label(_Car c) {
+  if (c.look.type != VehicleKind.road) return shortName(c.name);
+  final n = c.name.replaceAll(RegExp(r'\(.*?\)'), '').replaceAll('"', '').trim();
+  if (n.length <= 13) return n;
+  final rest = n.substring(n.indexOf(' ') + 1);
+  return rest.length <= 16 ? rest : rest.split(' ').first;
+}
+
+bool isMotorCategory(Category c) => const {'motorsport_stars', 'dream_garage', 'classic_cars'}.contains(c.id);
+
+// Pist alanı (birim ≈ metre/2). Saha futboldaki gibi ekrana sabit sığar.
+const _fw = 100.0, _fh = 150.0;
+const _half = 4.6; // pist yarı genişliği
+const _laps = 3;
+const _points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+const _matchSeconds = 75.0; // güvenlik sınırı; yarış normalde ~50 sn
+
+/// Parkurlar: orta çizginin Catmull-Rom kontrol noktaları. Hepsi sol
+/// düzlükte (x=12) yukarı doğru start alır; pit binası bu düzlüğün solunda.
+const _layouts = <(String, List<Offset>)>[
+  ('BOĞAZ GP', [
+    Offset(12, 104), Offset(12, 50), Offset(18, 16), Offset(46, 9), Offset(80, 14), Offset(88, 38), Offset(66, 50), //
+    Offset(46, 62), Offset(54, 82), Offset(86, 86), Offset(90, 118), Offset(78, 140), Offset(44, 143), Offset(16, 134),
+  ]),
+  ('ANADOLU OVALİ', [
+    Offset(12, 100), Offset(12, 40), Offset(24, 11), Offset(50, 7), Offset(76, 11), Offset(88, 40), Offset(80, 75), //
+    Offset(88, 110), Offset(76, 139), Offset(50, 143), Offset(24, 139),
+  ]),
+  ('KAPADOKYA VİRAJLARI', [
+    Offset(12, 110), Offset(12, 32), Offset(24, 10), Offset(40, 16), Offset(42, 44), Offset(60, 48), Offset(64, 18), //
+    Offset(84, 13), Offset(90, 40), Offset(80, 68), Offset(56, 76), Offset(58, 96), Offset(88, 104), Offset(90, 134), //
+    Offset(60, 143), Offset(30, 141), Offset(14, 130),
+  ]),
+  ('EGE SAHİL', [
+    Offset(12, 98), Offset(12, 30), Offset(30, 10), Offset(52, 24), Offset(70, 10), Offset(90, 24), Offset(84, 56), //
+    Offset(60, 64), Offset(84, 82), Offset(90, 114), Offset(70, 141), Offset(48, 124), Offset(28, 142), Offset(12, 128),
+  ]),
+];
+
+class _Track {
+  _Track(this.name, List<Offset> ctrl) {
+    const per = 60;
+    final n = ctrl.length;
+    for (var i = 0; i < n; i++) {
+      final p0 = ctrl[(i - 1 + n) % n], p1 = ctrl[i], p2 = ctrl[(i + 1) % n], p3 = ctrl[(i + 2) % n];
+      for (var k = 0; k < per; k++) {
+        final t = k / per, t2 = t * t, t3 = t2 * t;
+        pts.add(
+          (p1 * 2 + (p2 - p0) * t + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * t2 + (p1 * 3 - p0 - p2 * 3 + p3) * t3) * 0.5,
+        );
+      }
+    }
+    cum.add(0);
+    for (var i = 1; i <= pts.length; i++) {
+      cum.add(cum.last + (pts[i % pts.length] - pts[i - 1]).distance);
+    }
+    length = cum.last;
+    for (var i = 0; i < pts.length; i++) {
+      final d = pts[(i + 1) % pts.length] - pts[i];
+      tan.add(d / d.distance);
+    }
+    for (var i = 0; i < pts.length; i++) {
+      curve.add(_angle(tan[(i - 6 + pts.length) % pts.length], tan[(i + 6) % pts.length]).abs());
+    }
+  }
+
+  final String name;
+  final pts = <Offset>[];
+  final cum = <double>[];
+  final tan = <Offset>[];
+  final curve = <double>[];
+  late final double length;
+  int get n => pts.length;
+
+  static double _angle(Offset a, Offset b) => atan2(a.dx * b.dy - a.dy * b.dx, a.dx * b.dx + a.dy * b.dy);
+
+  /// [guess] çevresinde en yakın nokta.
+  int nearest(Offset p, int guess) {
+    var best = guess, bd = double.infinity;
+    for (var k = -30; k <= 30; k++) {
+      final i = (guess + k + n) % n;
+      final d = (pts[i] - p).distanceSquared;
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /// [i]'den [dist] birim ilerideki indeks.
+  int ahead(int i, double dist) {
+    final step = length / n;
+    return (i + (dist / step).round()) % n;
+  }
+
+  /// Pist ortasından sola dik birim vektör.
+  Offset normal(int i) => Offset(-tan[i].dy, tan[i].dx);
+}
+
+final _tracks = [for (final (n, c) in _layouts) _Track(n, c)];
+
+/// Bu yarışın parkuru (yarış başında seçilir).
+var _track = _tracks.first;
+
+class _Car {
+  _Car(this.team, this.item, this.color)
+    : hiz = _score(item, 0),
+      zeka = _score(item, 1),
+      samp = _score(item, 2),
+      look = VehicleLook.forName(item?.name ?? '', color);
+  final int team;
+  final Item? item;
+  final Color color;
+  final double hiz, zeka, samp;
+  final VehicleLook look;
+  Offset pos = Offset.zero;
+  double h = -pi / 2, v = 0, lane = 0, laneT = 0;
+  int idx = 0, lap = -1;
+  bool human = false, off = false;
+  double? finishTime;
+  double wobble = 0;
+
+  static double _score(Item? it, int i) {
+    if (it == null) return 5;
+    final v = it.scores.values.toList();
+    return (i < v.length ? v[i] : 5).toDouble();
+  }
+
+  double get vmax => 25 + hiz * 1.0;
+  double get progress => lap * _track.length + _track.cum[idx];
+  String get name => item?.name ?? '';
+}
+
+class _MSim {
+  _MSim(MatchTeam a, MatchTeam b, {int seed = 7, int? layout}) : rng = Random(seed) {
+    _track = _tracks[(layout ?? seed) % _tracks.length];
+    List<Item?> five(MatchTeam t) {
+      final list = t.items.whereType<Item>().toList()
+        ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      return [for (var i = 0; i < 5; i++) i < list.length ? list[i] : null];
+    }
+
+    final fa = five(a), fb = five(b);
+    // Izgara: güçlü pilotlar önde, takımlar karışık (bir senden, bir rakipten).
+    final order = <_Car>[];
+    for (var i = 0; i < 5; i++) {
+      final mine = _Car(0, fa[i], a.color), theirs = _Car(1, fb[i], b.color);
+      if (i == 0) mine.human = true;
+      // Sen ilk sırada değil, ikinci sıradan başlarsın (yarışın tadı).
+      order.addAll(i.isEven ? [theirs, mine] : [mine, theirs]);
+    }
+    cars = order;
+    for (var g = 0; g < cars.length; g++) {
+      final c = cars[g];
+      final back = 5.0 + g * 5.2;
+      final i = _track.ahead(0, -back);
+      c.idx = i;
+      c.pos = _track.pts[i] + _track.normal(i) * (g.isEven ? 2.0 : -2.0);
+      c.h = atan2(_track.tan[i].dy, _track.tan[i].dx);
+      c.lane = g.isEven ? 1.6 : -1.6;
+    }
+    me = cars.firstWhere((c) => c.human);
+  }
+
+  final Random rng;
+  late final List<_Car> cars;
+  late final _Car me;
+  double time = 0, countdown = 4.2, banner = 0, nitro = 1, boost = 0;
+  String? bannerText;
+  final events = <String>[];
+  bool _done = false;
+  bool get over => _done;
+  int finishedCount = 0;
+
+  bool get racing => countdown <= 0 && !_done;
+
+  /// Sıralama: bitirenler bitiş zamanına göre, diğerleri ilerlemeye göre.
+  List<_Car> standings() {
+    final l = [...cars];
+    l.sort((a, b) {
+      final fa = a.finishTime, fb = b.finishTime;
+      if (fa != null && fb != null) return fa.compareTo(fb);
+      if (fa != null) return -1;
+      if (fb != null) return 1;
+      return b.progress.compareTo(a.progress);
+    });
+    return l;
+  }
+
+  (int, int) teamPoints() {
+    final s = standings();
+    var a = 0, b = 0;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i].team == 0) {
+        a += _points[i];
+      } else {
+        b += _points[i];
+      }
+    }
+    return (a, b);
+  }
+
+  int position(_Car c) => standings().indexOf(c) + 1;
+
+  void _say(String s) {
+    bannerText = s;
+    banner = 1.5;
+  }
+
+  void step(double dt, Offset joy, {bool brake = false, bool useNitro = false}) {
+    if (_done) return;
+    time += dt;
+    banner = max(0, banner - dt);
+    if (countdown > 0) {
+      final before = countdown;
+      countdown -= dt;
+      for (final k in [3.2, 2.4, 1.6, 0.8]) {
+        if (before > k && countdown <= k) events.add('beep');
+      }
+      if (countdown <= 0) {
+        events.add('go');
+        _say('BAŞLA!');
+      }
+      return;
+    }
+    nitro = min(1, nitro + dt / 9);
+    boost = max(0, boost - dt);
+    if (useNitro && nitro >= 1) {
+      nitro = 0;
+      boost = 1.6;
+      events.add('rev');
+    }
+    for (final c in cars) {
+      if (c.human) {
+        _drive(c, dt, joy, brake);
+      } else {
+        _ai(c, dt);
+      }
+    }
+    _collide();
+    for (final c in cars) {
+      final prev = c.idx;
+      c.idx = _track.nearest(c.pos, c.idx);
+      if (prev > _track.n * 0.8 && c.idx < _track.n * 0.2) {
+        c.lap++;
+        if (c.lap >= _laps && c.finishTime == null) {
+          c.finishTime = time;
+          finishedCount++;
+          if (c.human) {
+            final p = position(c);
+            _say(p == 1 ? 'KAZANDIN! P1' : 'BİTİŞ: P$p');
+            events.add(p <= 3 ? 'score' : 'finish');
+          } else if (finishedCount == 1) {
+            _say('${_label(c)} kazandı');
+          }
+        } else if (c.human && c.lap > 0 && c.lap < _laps) {
+          _say(c.lap == _laps - 1 ? 'SON TUR!' : 'TUR ${c.lap + 1}/$_laps');
+          events.add('lap');
+        }
+      } else if (prev < _track.n * 0.2 && c.idx > _track.n * 0.8) {
+        c.lap--;
+      }
+      final d = (c.pos - _track.pts[c.idx]).distance;
+      final wasOff = c.off;
+      c.off = d > _half + 0.6;
+      if (c.human && c.off && !wasOff) events.add('skid');
+    }
+    // Sen bitirince diğerleri 4 sn daha sürer, sonra sıra kesinleşir.
+    if (me.finishTime != null && time - me.finishTime! > 4) _done = true;
+    if (finishedCount == cars.length || time >= _matchSeconds) _done = true;
+  }
+
+  void _move(_Car c, double dt) {
+    var cap = c.vmax * (c.human && boost > 0 ? 1.3 : 1);
+    if (c.off) cap *= 0.45;
+    if (c.v > cap) c.v = max(cap, c.v - 40 * dt);
+    c.pos += Offset(cos(c.h), sin(c.h)) * c.v * dt;
+    c.pos = Offset(c.pos.dx.clamp(1.5, _fw - 1.5), c.pos.dy.clamp(1.5, _fh - 1.5));
+  }
+
+  void _turn(_Car c, double target, double dt, double rate) {
+    var d = target - c.h;
+    while (d > pi) {
+      d -= 2 * pi;
+    }
+    while (d < -pi) {
+      d += 2 * pi;
+    }
+    c.h += d.clamp(-rate * dt, rate * dt);
+  }
+
+  void _drive(_Car c, double dt, Offset joy, bool brake) {
+    final m = joy.distance.clamp(0.0, 1.0);
+    if (c.finishTime != null) {
+      _ai(c, dt);
+      return;
+    }
+    if (m > 0.2) {
+      _turn(c, atan2(joy.dy, joy.dx), dt, 3.6);
+      final target = c.vmax * (0.35 + 0.65 * m) * (boost > 0 ? 1.3 : 1);
+      c.v += (target - c.v).clamp(-20 * dt, 16 * dt);
+    } else {
+      c.v = max(0, c.v - 7 * dt);
+    }
+    if (brake) c.v = max(0, c.v - 34 * dt);
+    _move(c, dt);
+  }
+
+  void _ai(_Car c, double dt) {
+    // Şerit: ara sıra hafifçe değişir (araçlar üst üste binmez).
+    c.laneT -= dt;
+    if (c.laneT <= 0) {
+      c.laneT = 1.5 + rng.nextDouble() * 2.5;
+      c.lane = (rng.nextDouble() - 0.5) * 4.4;
+    }
+    // Sollama: önde yakın ve daha yavaş araç varsa boş tarafa geç.
+    final fwd = Offset(cos(c.h), sin(c.h));
+    final nrm = _track.normal(c.idx);
+    for (final o in cars) {
+      if (o == c) continue;
+      final d = o.pos - c.pos;
+      final ahead = d.dx * fwd.dx + d.dy * fwd.dy;
+      if (ahead > 0 && ahead < 10 && (d.dx * nrm.dx + d.dy * nrm.dy).abs() < 3.2 && o.v < c.v + 2) {
+        final oLat = (o.pos - _track.pts[c.idx]).dx * nrm.dx + (o.pos - _track.pts[c.idx]).dy * nrm.dy;
+        c.lane = oLat > 0 ? -3.0 : 3.0;
+        c.laneT = 1.2;
+        break;
+      }
+    }
+    final look = 6 + c.v * 0.3;
+    final ti = _track.ahead(c.idx, look);
+    final target = _track.pts[ti] + _track.normal(ti) * c.lane;
+    _turn(c, atan2(target.dy - c.pos.dy, target.dx - c.pos.dx), dt, 3.2);
+    // Önümüzdeki virajın keskinliğine göre hız
+    var curve = 0.0;
+    for (var k = 1; k <= 6; k++) {
+      curve = max(curve, _track.curve[_track.ahead(c.idx, k * 5.0)]);
+    }
+    final corner = (curve * (0.95 - c.zeka * 0.04)).clamp(0.0, 0.55);
+    // Hata: zayıf pilot ara sıra geniş açar
+    c.wobble = max(0, c.wobble - dt);
+    if (c.wobble <= 0 && rng.nextDouble() < dt * (0.08 - c.samp * 0.007)) c.wobble = 0.7;
+    final skill = 0.86 + c.hiz * 0.012;
+    final vt = c.vmax * skill * (1 - corner) * (c.wobble > 0 ? 0.7 : 1);
+    c.v += (vt - c.v).clamp(-26 * dt, 13 * dt);
+    _move(c, dt);
+  }
+
+  void _collide() {
+    for (var i = 0; i < cars.length; i++) {
+      for (var j = i + 1; j < cars.length; j++) {
+        final a = cars[i], b = cars[j];
+        final d = b.pos - a.pos;
+        final dist = d.distance;
+        if (dist < 3.8 && dist > 0.001) {
+          final n = d / dist;
+          final push = (3.8 - dist) * 0.5;
+          a.pos -= n * push;
+          b.pos += n * push;
+          final rel = (a.v - b.v).abs();
+          // Arkadan vuran yavaşlar
+          final aBehind = Offset(cos(a.h), sin(a.h)).dx * n.dx + Offset(cos(a.h), sin(a.h)).dy * n.dy > 0;
+          if (aBehind) {
+            a.v *= 0.9;
+          } else {
+            b.v *= 0.9;
+          }
+          if ((a.human || b.human) && rel > 6) events.add('crash');
+        }
+      }
+    }
+  }
+}
+
+// ======================================================================= ekran
+
+class MotorMatchScreen extends StatefulWidget {
+  const MotorMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.layout});
+  final MatchTeam me, rival;
+
+  /// Parkur (boşsa rastgele).
+  final int? layout;
+  final String? tournament;
+
+  @override
+  State<MotorMatchScreen> createState() => _MotorMatchScreenState();
+}
+
+class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerProviderStateMixin {
+  late final _MSim sim = _MSim(widget.me, widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout);
+  late final Ticker _ticker = createTicker(_tick);
+  final _audio = MatchAudio();
+  Duration _last = Duration.zero;
+  Offset _joy = Offset.zero;
+  bool _brake = false, _nitro = false, _ended = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker.start();
+    _audio.start();
+    _audio.startEngine();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _audio.dispose();
+    super.dispose();
+  }
+
+  void _tick(Duration t) {
+    final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
+    _last = t;
+    if (dt <= 0) return;
+    var left = dt;
+    while (left > 0) {
+      final s = min(1 / 120, left);
+      sim.step(s, _joy, brake: _brake, useNitro: _nitro);
+      _nitro = false;
+      left -= s;
+    }
+    for (final e in sim.events) {
+      switch (e) {
+        case 'beep':
+          _audio.play('beep', volume: 0.8);
+        case 'go':
+          _audio.play('beep_go', volume: 0.9);
+          _audio.play('goal', volume: 0.4);
+        case 'rev':
+          _audio.play('rev', volume: 0.8);
+          HapticFeedback.mediumImpact();
+        case 'crash':
+          _audio.play('crash', volume: 0.7);
+          HapticFeedback.heavyImpact();
+        case 'skid':
+          _audio.play('skid', volume: 0.6);
+        case 'lap':
+          _audio.play('ooh', volume: 0.4);
+        case 'score':
+          _audio.play('goal', volume: 0.7);
+        case 'finish':
+          _audio.play('applause', volume: 0.7);
+      }
+    }
+    sim.events.clear();
+    _audio.engine(sim.me.v / sim.me.vmax);
+    _audio.intensity(sim.racing ? 0.5 : 0.2);
+    if (sim.over && !_ended) {
+      _ended = true;
+      _audio.engine(0);
+      _audio.play('whistle_end', volume: 0.5);
+    }
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = MediaQuery.paddingOf(context);
+    return Scaffold(
+      backgroundColor: const Color(0xFF101418),
+      body: Stack(
+        children: [
+          Positioned.fill(child: CustomPaint(painter: _CircuitPainter(sim, widget.me.color, widget.rival.color, pad.top + 84))),
+          Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard())),
+          Positioned(top: pad.top + 70, left: 6, right: 6, child: _nameStrip()),
+          Positioned(
+            top: pad.top + 4,
+            left: 4,
+            child: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
+              style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
+            ),
+          ),
+          if (sim.countdown > 0) Positioned(top: pad.top + 150, left: 0, right: 0, child: Center(child: _lights())),
+          if (sim.banner > 0 && sim.bannerText != null)
+            Positioned(
+              top: pad.top + 150,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Opacity(
+                  opacity: sim.banner.clamp(0.0, 1.0),
+                  child: Text(
+                    sim.bannerText!,
+                    style: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFFFFE15A),
+                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              height: 212 + pad.bottom,
+              padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
+              child: Row(
+                children: [
+                  GameJoystick(size: 150, onChanged: (v) => _joy = v),
+                  const Spacer(),
+                  SizedBox(
+                    width: 206,
+                    height: 186,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: GameOrb(
+                            label: 'NİTRO',
+                            sprite: 'flame',
+                            size: 100,
+                            ramp: rampOrange,
+                            charge: sim.nitro,
+                            onDown: () => _nitro = true,
+                          ),
+                        ),
+                        Positioned(
+                          right: 106,
+                          bottom: 0,
+                          child: GameOrb(
+                            label: 'FREN',
+                            sprite: 'shield',
+                            size: 84,
+                            ramp: rampRed,
+                            onDown: () => _brake = true,
+                            onUp: () => _brake = false,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (sim.over) Positioned.fill(child: _endView()),
+        ],
+      ),
+    );
+  }
+
+  Widget _lights() {
+    // 4 ışık sırayla yanar, hepsi sönünce yarış başlar.
+    final lit = ((4.2 - sim.countdown) / 0.8).floor().clamp(0, 4);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: const Color(0xEE111114), borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_track.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFFB13A))),
+          const SizedBox(height: 8),
+          Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 4; i++)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 6),
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i < lit ? const Color(0xFFFF2A2A) : const Color(0xFF3A1414),
+                boxShadow: i < lit ? const [BoxShadow(color: Color(0xAAFF2A2A), blurRadius: 12)] : null,
+              ),
+            ),
+        ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _scoreboard() {
+    final (a, b) = sim.teamPoints();
+    final lap = (sim.me.lap + 1).clamp(1, _laps);
+    Widget side(MatchTeam team, int s, bool left) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!left) Text('$s', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+        if (!left) const SizedBox(width: 8),
+        Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
+        const SizedBox(width: 6),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 84),
+          child: Text(
+            team.name.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+          ),
+        ),
+        if (left) const SizedBox(width: 8),
+        if (left) Text('$s', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+      ],
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xE60D0D11),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x33FFFFFF)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          side(widget.me, a, true),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('P${sim.position(sim.me)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('TUR $lap/$_laps', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
+              ],
+            ),
+          ),
+          side(widget.rival, b, false),
+        ],
+      ),
+    );
+  }
+
+  /// Futboldaki gibi isimler üstte: canlı sıralama şeridi.
+  Widget _nameStrip() {
+    final st = sim.standings();
+    Widget chip(int i) {
+      final c = st[i];
+      return Container(
+        margin: const EdgeInsets.all(1.5),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        decoration: BoxDecoration(
+          color: c.human ? const Color(0xFF3A3010) : const Color(0xCC111418),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: c.human ? const Color(0xFFFFE15A) : const Color(0x22FFFFFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${i + 1}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
+            const SizedBox(width: 3),
+            Container(width: 3, height: 9, color: c.color),
+            const SizedBox(width: 3),
+            Text(
+              _label(c),
+              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: c.human ? const Color(0xFFFFE15A) : Colors.white),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Wrap(alignment: WrapAlignment.center, children: [for (var i = 0; i < st.length; i++) chip(i)]);
+  }
+
+  Widget _endView() {
+    final (a, b) = sim.teamPoints();
+    final win = a > b;
+    final st = sim.standings();
+    return Container(
+      color: const Color(0xDD000000),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'),
+            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white),
+          ),
+          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
+          for (var i = 0; i < st.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1.5),
+              child: SizedBox(
+                width: 260,
+                child: Row(
+                  children: [
+                    SizedBox(width: 30, child: Text('P${i + 1}', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
+                    Container(width: 8, height: 16, color: st[i].color),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _label(st[i]),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
+                      ),
+                    ),
+                    Text('+${_points[i]}', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70)),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, (a, b)),
+            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================================= pist
+
+const _reserve = 190.0;
+
+class _CircuitPainter extends CustomPainter {
+  _CircuitPainter(this.sim, this.c0, this.c1, this.top);
+  final _MSim sim;
+  final Color c0, c1;
+  final double top;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Stadyum futboldakinin birebir aynısı; pist (100x150) aynı orana sahip, tam oturur.
+    final (fr, _) = paintFootballStadium(
+      canvas,
+      size,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: const Color(0xFF2F6E3A),
+      excite: sim.banner > 0 ? 0.8 : 0.0,
+      crowd: CrowdStyle.motor,
+      stand: const Color(0xFF1A1C20),
+    );
+    final s = min(fr.width / _fw, fr.height / _fh);
+    final o = Offset(fr.center.dx - _fw * s / 2, fr.center.dy - _fh * s / 2);
+    Offset w(Offset p) => o + p * s;
+    final field = Rect.fromLTWH(o.dx, o.dy, _fw * s, _fh * s);
+    for (var y = 0.0; y < _fh; y += 10) {
+      canvas.drawRect(Rect.fromLTWH(field.left, o.dy + y * s, field.width, 5 * s), Paint()..color = const Color(0xFF357A41));
+    }
+
+    // Pit binası ve pit yolu (start düzlüğünün solunda)
+    final pit = Rect.fromPoints(w(const Offset(0.8, 50)), w(const Offset(5.0, 94)));
+    canvas.drawRect(pit.inflate(s * 0.5), Paint()..color = const Color(0xFF55595F));
+    for (var i = 0; i < 10; i++) {
+      final g = Rect.fromLTWH(pit.left, pit.top + i * pit.height / 10, pit.width * 0.55, pit.height / 10 - s * 0.4);
+      canvas.drawRect(g, Paint()..color = (i.isEven ? c0 : c1).withValues(alpha: 0.85));
+    }
+    canvas.drawRect(Rect.fromLTWH(pit.left + pit.width * 0.6, pit.top, pit.width * 0.4, pit.height), Paint()..color = const Color(0xFF6A6E75));
+    // Ağaçlar (iç saha)
+    final tr = Random(4);
+    for (var i = 0; i < 26; i++) {
+      final p = Offset(30 + tr.nextDouble() * 50, 30 + tr.nextDouble() * 95);
+      final idx = _track.nearest(p, (tr.nextDouble() * _track.n).floor());
+      if ((_track.pts[idx] - p).distance < _half + 4) continue;
+      // Gerçek en yakın noktayı tam taramayla doğrula
+      var ok = true;
+      for (var k = 0; k < _track.n; k += 6) {
+        if ((_track.pts[k] - p).distance < _half + 4) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      canvas.drawCircle(w(p) + Offset(s * 0.5, s * 0.6), s * 2.2, Paint()..color = const Color(0x55000000));
+      canvas.drawCircle(w(p), s * 2.2, Paint()..color = const Color(0xFF1F5A2C));
+      canvas.drawCircle(w(p) - Offset(s * 0.6, s * 0.6), s * 1.2, Paint()..color = const Color(0xFF2D7A3D));
+    }
+
+    // Pist: kaçış alanı, bordürler, asfalt
+    final path = Path()..moveTo(w(_track.pts[0]).dx, w(_track.pts[0]).dy);
+    for (final p in _track.pts.skip(1)) {
+      path.lineTo(w(p).dx, w(p).dy);
+    }
+    path.close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFCDBB8A)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (_half * 2 + 3.2) * s
+        ..strokeJoin = StrokeJoin.round,
+    );
+    // Bordür: virajlarda kırmızı-beyaz
+    for (var i = 0; i < _track.n; i += 2) {
+      if (_track.curve[i] < 0.1) continue;
+      final nrm = _track.normal(i);
+      for (final side in [-1.0, 1.0]) {
+        final c = w(_track.pts[i] + nrm * side * (_half + 0.45));
+        canvas.drawCircle(c, s * 0.75, Paint()..color = (i ~/ 2).isEven ? const Color(0xFFD7262E) : Colors.white);
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFF4A4D53)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _half * 2 * s
+        ..strokeJoin = StrokeJoin.round,
+    );
+    // Kenar çizgileri
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0x22FFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.5,
+    );
+    // Start/bitiş çizgisi (damalı) ve grid kutuları
+    final n0 = _track.normal(0), t0 = _track.tan[0];
+    for (var r = 0; r < 2; r++) {
+      for (var k = 0; k < 8; k++) {
+        final a = _track.pts[0] + n0 * (-_half + k * _half / 4) + t0 * (r * 0.9);
+        final quad = Path()
+          ..moveTo(w(a).dx, w(a).dy)
+          ..lineTo(w(a + n0 * (_half / 4)).dx, w(a + n0 * (_half / 4)).dy)
+          ..lineTo(w(a + n0 * (_half / 4) + t0 * 0.9).dx, w(a + n0 * (_half / 4) + t0 * 0.9).dy)
+          ..lineTo(w(a + t0 * 0.9).dx, w(a + t0 * 0.9).dy)
+          ..close();
+        canvas.drawPath(quad, Paint()..color = (k + r).isEven ? Colors.white : const Color(0xFF111114));
+      }
+    }
+    for (var g = 0; g < 10; g++) {
+      final i = _track.ahead(0, -(5.0 + g * 5.2));
+      final c = w(_track.pts[i] + _track.normal(i) * (g.isEven ? 2.0 : -2.0));
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(atan2(_track.tan[i].dy, _track.tan[i].dx) + pi / 2);
+      canvas.drawRect(Rect.fromLTWH(-s * 1.4, -s * 1.6, s * 2.8, s * 0.3), Paint()..color = const Color(0x88FFFFFF));
+      canvas.restore();
+    }
+
+    // Araçlar
+    for (final c in sim.cars) {
+      final p = w(c.pos);
+      canvas.drawOval(Rect.fromCenter(center: p + Offset(s * 0.4, s * 0.6), width: s * 4.4, height: s * 4.4), Paint()..color = const Color(0x44000000));
+      if (c.human) {
+        canvas.drawCircle(
+          p,
+          s * 4.2,
+          Paint()
+            ..color = const Color(0xFFFFE15A)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
+      canvas.save();
+      canvas.translate(p.dx, p.dy);
+      canvas.rotate(c.h + pi / 2);
+      final u = s * 7.6 / 16; // araç ≈ 7.6 birim
+      paintTopVehicle(canvas, 0, 0, u, c.look);
+      if (c.human && sim.boost > 0) {
+        final fl = Paint()..color = const Color(0xCCFFB13A);
+        canvas.drawPath(
+          Path()
+            ..moveTo(-u * 2, u * 8)
+            ..lineTo(u * 2, u * 8)
+            ..lineTo(0, u * (12 + sin(sim.time * 40) * 2))
+            ..close(),
+          fl,
+        );
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => true;
+}
+
+/// Testler için: yarışı ekransız oynatır. [play] ise "insan" pilot pisti
+/// takip eder (joystick'i önündeki noktaya iter), virajlarda biraz yavaşlar.
+(int, int) debugMotorRun(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
+  final sim = _MSim(a, b, seed: seed);
+  final rng = Random(seed * 13 + 1);
+  const dt = 1 / 120;
+  var noise = Offset.zero;
+  for (var i = 0; i < 120 * 120 && !sim.over; i++) {
+    var joy = Offset.zero;
+    if (play) {
+      final c = sim.me;
+      final ti = _track.ahead(c.idx, 8 + c.v * 0.3);
+      final d = _track.pts[ti] - c.pos;
+      if (i % 30 == 0) noise = Offset(rng.nextDouble() - 0.5, rng.nextDouble() - 0.5) * 0.5;
+      var curve = 0.0;
+      for (var k = 1; k <= 5; k++) {
+        curve = max(curve, _track.curve[_track.ahead(c.idx, k * 5.0)]);
+      }
+      final mag = (1 - curve * 0.9).clamp(0.45, 1.0);
+      final dir = d / d.distance + noise;
+      joy = dir / dir.distance * mag;
+    }
+    sim.step(dt, joy, useNitro: play && rng.nextDouble() < 0.01);
+  }
+  return sim.teamPoints();
+}

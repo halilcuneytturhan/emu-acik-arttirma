@@ -21,7 +21,9 @@ class BasketballGame extends SportGame {
   @override
   String get hint => 'Hücum: ŞUT basılı tut, ibre yeşildeyken bırak. Savunma: top sekerken ÇAL, şutta BLOK.';
   @override
-  double get duration => 30;
+  double get duration => 40;
+  @override
+  double get pace => 0.6;
   @override
   bool get usesDirection => true;
 
@@ -242,8 +244,8 @@ class _CourtPainter extends CustomPainter {
     final defKit = g.attacking == 0 ? g.foe.color : g.me.color;
     final ax = px(g.atkX), dx = px(g.defX);
     final jump = g.shotT >= 0 ? sin(min(1.0, g.shotT * 2) * pi) * u * 8 : 0.0;
-    paintAthlete(c, dx, groundY - (g.blockWindow > 0 ? u * 4 : 0), u, defKit, pose: time * 1.5, facingLeft: true, arm: g.blockWindow > 0 ? 1 : 0.3);
-    paintAthlete(c, ax, groundY - jump, u, atkKit, pose: g.shotT >= 0 ? 0 : time * 2, arm: g.charging || g.shotT >= 0 ? 1 : 0);
+    paintAthlete(c, dx, groundY - (g.blockWindow > 0 ? u * 4 : 0), u, defKit, pose: time * 1.5, facingLeft: true, arm: g.blockWindow > 0 ? 1 : 0.3, name: g.attacking == 0 ? g.foe.name : g.me.name);
+    paintAthlete(c, ax, groundY - jump, u, atkKit, pose: g.shotT >= 0 ? 0 : time * 2, arm: g.charging || g.shotT >= 0 ? 1 : 0, name: g.attacking == 0 ? g.me.name : g.foe.name);
     // top
     Offset ball;
     if (g.shotT >= 0) {

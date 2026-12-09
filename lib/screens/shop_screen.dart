@@ -13,6 +13,11 @@ void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).sho
 Future<void> showShop(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShopScreen()));
 
+const _card = Color(0xFF16151C);
+const _cardEdge = Color(0x1FFFFFFF);
+const _goldGrad = LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFE6B53A), Color(0xFFC98E1F)]);
+const _ink = Color(0xFF1A1206);
+
 /// Mağaza: elmas paketleri, jeton, karakterler (tek tek elmasla ya da düşük
 /// ücretle), setler ve Pro.
 class ShopScreen extends StatefulWidget {
@@ -46,7 +51,13 @@ class _ShopScreenState extends State<ShopScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _buy(String id) => _store.buy(id);
+  void _buy(String id) {
+    if (_store.price(id) == null) {
+      _snack(context, 'Mağazaya şu an bağlanılamadı. Biraz sonra tekrar dene.');
+      return;
+    }
+    _store.buy(id);
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -54,69 +65,79 @@ class _ShopScreenState extends State<ShopScreen> {
     builder: (context, _) {
       final w = Wallet.instance;
       final sellable = characters.where((c) => Wallet.characterPrice(c) > 0).toList();
+      final bundles = Store.gemBundles.entries.toList();
       return Scaffold(
-        backgroundColor: EmuColors.page,
+        backgroundColor: const Color(0xFF0B0A0F),
         appBar: AppBar(
-          backgroundColor: EmuColors.page,
-          title: const Text('MAĞAZA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3)),
+          backgroundColor: const Color(0xFF0B0A0F),
+          surfaceTintColor: Colors.transparent,
+          title: const Text('MAĞAZA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 4, fontSize: 18)),
           centerTitle: true,
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 14),
+            Container(
+              margin: const EdgeInsets.only(right: 14),
+              padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1B2A44),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0x557FD8FF)),
+              ),
               child: Row(
                 children: [
-                  const Sprite('gem', size: 22, cells: 16),
-                  const SizedBox(width: 4),
-                  Text('${w.gems}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                  const Sprite('gem', size: 18, cells: 16, shadow: false),
+                  const SizedBox(width: 5),
+                  Text('${w.gems}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
                 ],
               ),
             ),
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
           children: [
-            const _Title('ELMAS'),
-            if (!_store.available)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 10),
-                child: Text(
-                  'Mağazaya şu an bağlanılamadı. Elmasları günlük çark ve galibiyetlerle de kazanabilirsin.',
-                  style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5),
-                ),
-              ),
-            Row(
-              children: [
-                for (final e in Store.gemBundles.entries)
-                  Expanded(
-                    child: _GemCard(
-                      gems: e.value,
-                      price: _store.price(e.key),
-                      onTap: _store.busy ? null : () => _buy(e.key),
+            // Pro: en üstte, premium afiş
+            _ProBanner(active: w.pro, onTap: () => showPro(context)),
+            const SizedBox(height: 26),
+            const _Title('ELMAS', sub: 'Jeton, karakter ve setler için'),
+            SizedBox(
+              height: 214,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < bundles.length; i++)
+                    Expanded(
+                      child: _GemCard(
+                        gems: bundles[i].value,
+                        price: _store.displayPrice(bundles[i].key),
+                        tag: i == 1 ? 'EN POPÜLER' : (i == 2 ? 'EN AVANTAJLI' : null),
+                        bonus: i == 1 ? '+%15' : (i == 2 ? '+%33' : null),
+                        featured: i == 1,
+                        onTap: _store.busy ? null : () => _buy(bundles[i].key),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 22),
-            const _Title('JETON'),
+            const SizedBox(height: 26),
+            const _Title('JETON', sub: 'Her maç 1 jeton'),
             _Row(
-              leading: const Sprite('bolt', size: 30, cells: 16),
+              leading: const _IconTile(child: Sprite('bolt', size: 28, cells: 16)),
               title: '1 jeton',
-              subtitle: 'Her maç 1 jeton · Jetonun: ${w.pro ? '∞' : w.tokens}',
-              action: '${Wallet.gemsPerToken} elmas',
+              subtitle: w.pro ? 'Pro ile sınırsız oynuyorsun' : 'Elindeki jeton: ${w.tokens}',
+              action: _GemPrice(Wallet.gemsPerToken),
               onTap: () {
                 if (!w.buyTokenWithGems()) _snack(context, 'Yeterli elmasın yok (${w.gems}/${Wallet.gemsPerToken}).');
               },
             ),
-            const SizedBox(height: 22),
-            const _Title('KARAKTERLER'),
+            const SizedBox(height: 26),
+            const _Title('KARAKTERLER', sub: 'Oyunda seni temsil eder'),
             GridView.count(
               crossAxisCount: 3,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 0.62,
+              childAspectRatio: 0.66,
               children: [
                 for (final c in sellable)
                   _CharCard(
@@ -138,37 +159,29 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 22),
-            const _Title('SETLER'),
+            const SizedBox(height: 26),
+            const _Title('SETLER', sub: 'Bir setteki tüm karakterler'),
             for (final p in packs.where((p) => p.price > 0 || p.pro))
               _Row(
-                leading: SizedBox(
-                  width: 44,
-                  child: CharacterAvatar(
-                    characters.firstWhere((c) => c.pack == p),
-                    size: 40,
-                    animate: false,
-                    aura: false,
-                  ),
+                leading: _IconTile(
+                  color: Color(p.color),
+                  child: CharacterAvatar(characters.firstWhere((c) => c.pack == p), size: 40, animate: false, aura: false),
                 ),
                 title: '${p.name} seti',
                 subtitle: p.tagline,
-                action: w.ownsPack(p) ? 'Senin' : (p.pro ? 'Pro' : '${p.price} elmas'),
+                action: w.ownsPack(p)
+                    ? const _Pill('Senin', owned: true)
+                    : (p.pro ? const _Pill('Pro') : _GemPrice(p.price)),
                 onTap: () => showPackSheet(context, p),
               ),
-            const SizedBox(height: 22),
-            const _Title('EMU PRO'),
-            _Row(
-              leading: const PixelIcon(Icons.workspace_premium_rounded, color: EmuColors.gold, size: 30),
-              title: 'EMU Pro',
-              subtitle: 'Sınırsız jeton, günde 2 çark, Efsane seti, özel forma',
-              action: w.pro ? 'Aktif' : 'İncele',
-              onTap: () => showPro(context),
-            ),
+            const SizedBox(height: 8),
             Center(
               child: TextButton(
                 onPressed: _store.busy ? null : _store.restore,
-                child: const Text('Satın alımları geri yükle'),
+                child: const Text(
+                  'Satın alımları geri yükle',
+                  style: TextStyle(color: Color(0x99FFFFFF), fontWeight: FontWeight.w700, fontSize: 13),
+                ),
               ),
             ),
           ],
@@ -179,65 +192,229 @@ class _ShopScreenState extends State<ShopScreen> {
 }
 
 class _Title extends StatelessWidget {
-  const _Title(this.text);
+  const _Title(this.text, {this.sub});
   final String text;
+  final String? sub;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
+    padding: const EdgeInsets.only(bottom: 12, left: 2),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          text,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
+        ),
+        if (sub != null) ...[
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              sub!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5, color: Color(0x73FFFFFF), fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+class _ProBanner extends StatelessWidget {
+  const _ProBanner({required this.active, required this.onTap});
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3A2A0C), Color(0xFF1C1508), Color(0xFF2B1F0A)],
+        ),
+        border: Border.all(color: const Color(0x99E6B53A), width: 1.2),
+        boxShadow: const [BoxShadow(color: Color(0x40E6B53A), blurRadius: 24, spreadRadius: -6)],
+      ),
+      child: Row(
+        children: [
+          const PixelIcon(Icons.workspace_premium_rounded, color: EmuColors.gold, size: 40),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ShaderMask(
+                  shaderCallback: (r) => _goldGrad.createShader(r),
+                  child: const Text(
+                    'EMU PRO',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2, color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Sınırsız jeton · Günde 2 çark\nEfsane seti · Özel forma',
+                  style: TextStyle(fontSize: 12.5, height: 1.35, color: Color(0xCCFFFFFF), fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          _Pill(active ? 'Aktif' : 'İncele', owned: active),
+        ],
+      ),
     ),
   );
 }
 
 class _GemCard extends StatelessWidget {
-  const _GemCard({required this.gems, required this.price, required this.onTap});
+  const _GemCard({
+    required this.gems,
+    required this.price,
+    required this.onTap,
+    this.tag,
+    this.bonus,
+    this.featured = false,
+  });
   final int gems;
-  final String? price;
+  final String price;
+  final String? tag, bonus;
+  final bool featured;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    onTap: price == null ? null : onTap,
+    onTap: onTap,
     child: Container(
+      height: featured ? 214 : 196,
       margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: const LinearGradient(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF1F3A55), Color(0xFF14202E)],
+          colors: featured
+              ? const [Color(0xFF2A4C78), Color(0xFF142238)]
+              : const [Color(0xFF1C2C42), Color(0xFF11161F)],
         ),
-        border: Border.all(color: const Color(0x667FD8FF), width: 1.3),
+        border: Border.all(color: featured ? const Color(0xFF7FD8FF) : const Color(0x447FD8FF), width: featured ? 1.6 : 1),
+        boxShadow: featured ? const [BoxShadow(color: Color(0x557FD8FF), blurRadius: 20, spreadRadius: -6)] : null,
       ),
       child: Column(
         children: [
-          Sprite('gem', size: gems >= 400 ? 44 : (gems >= 150 ? 38 : 32), cells: 16),
-          const SizedBox(height: 6),
-          Text('$gems', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-          const Text(
-            'elmas',
-            style: TextStyle(fontSize: 11.5, color: Color(0xB3FFFFFF), fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            height: 22,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: price == null ? const Color(0x22FFFFFF) : const Color(0xFF7FD8FF),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
+              gradient: tag == null ? null : (featured ? _goldGrad : const LinearGradient(colors: [Color(0xFF7FD8FF), Color(0xFF4FA8E0)])),
             ),
-            child: Text(
-              price ?? '—',
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                color: price == null ? const Color(0x88FFFFFF) : const Color(0xFF0E1A26),
+            child: tag == null
+                ? null
+                : Text(tag!, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: _ink)),
+          ),
+          const Spacer(),
+          Sprite('gem', size: gems >= 400 ? 50 : (gems >= 150 ? 44 : 36), cells: 16),
+          const SizedBox(height: 8),
+          Text('$gems', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1)),
+          const SizedBox(height: 2),
+          Text(
+            bonus == null ? 'elmas' : 'elmas · $bonus',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: bonus == null ? const Color(0x99FFFFFF) : const Color(0xFF7CE38B),
+            ),
+          ),
+          const Spacer(),
+          Container(
+            margin: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              gradient: featured ? _goldGrad : null,
+              color: featured ? null : const Color(0xFF7FD8FF),
+            ),
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Text(price, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: _ink)),
               ),
             ),
           ),
         ],
       ),
+    ),
+  );
+}
+
+class _IconTile extends StatelessWidget {
+  const _IconTile({required this.child, this.color = const Color(0xFFE6B53A)});
+  final Widget child;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 50,
+    height: 50,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(14),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [color.withValues(alpha: 0.32), color.withValues(alpha: 0.08)],
+      ),
+      border: Border.all(color: color.withValues(alpha: 0.35)),
+    ),
+    child: child,
+  );
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill(this.text, {this.owned = false});
+  final String text;
+  final bool owned;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(12),
+      gradient: owned ? null : _goldGrad,
+      color: owned ? const Color(0x22FFFFFF) : null,
+      border: owned ? Border.all(color: const Color(0x55E6B53A)) : null,
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (owned) ...[const Icon(Icons.check_rounded, size: 16, color: EmuColors.gold), const SizedBox(width: 4)],
+        Text(
+          text,
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: owned ? EmuColors.gold : _ink),
+        ),
+      ],
+    ),
+  );
+}
+
+class _GemPrice extends StatelessWidget {
+  const _GemPrice(this.gems);
+  final int gems;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), gradient: _goldGrad),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Sprite('gem', size: 16, cells: 16, shadow: false),
+        const SizedBox(width: 5),
+        Text('$gems', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _ink)),
+      ],
     ),
   );
 }
@@ -263,12 +440,13 @@ class _CharCard extends StatelessWidget {
   Widget _btn(String text, VoidCallback? onTap, {bool gem = false, bool gold = false}) => GestureDetector(
     onTap: onTap,
     child: Container(
-      height: 28,
-      margin: const EdgeInsets.only(top: 5),
+      height: 30,
+      margin: const EdgeInsets.only(top: 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(9),
-        gradient: gold ? const LinearGradient(colors: [Color(0xFFF3CF5E), Color(0xFFD9A12A)]) : null,
-        color: gold ? null : const Color(0x22FFFFFF),
+        borderRadius: BorderRadius.circular(10),
+        gradient: gold ? _goldGrad : null,
+        color: gold ? null : const Color(0x1AFFFFFF),
+        border: gold ? null : Border.all(color: const Color(0x22FFFFFF)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -276,11 +454,7 @@ class _CharCard extends StatelessWidget {
           if (gem) ...[const Sprite('gem', size: 14, cells: 16, shadow: false), const SizedBox(width: 4)],
           Text(
             text,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w900,
-              color: gold ? EmuColors.bordoDark : Colors.white,
-            ),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: gold ? _ink : Colors.white),
           ),
         ],
       ),
@@ -293,24 +467,34 @@ class _CharCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        color: Color.lerp(col, Colors.black, 0.78),
-        border: Border.all(color: selected ? EmuColors.gold : col.withValues(alpha: 0.5), width: selected ? 2 : 1.2),
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(col, Colors.black, 0.62)!, Color.lerp(col, Colors.black, 0.86)!],
+        ),
+        border: Border.all(color: selected ? EmuColors.gold : col.withValues(alpha: 0.35), width: selected ? 2 : 1),
+        boxShadow: selected ? const [BoxShadow(color: Color(0x55E6B53A), blurRadius: 16, spreadRadius: -4)] : null,
       ),
       child: Column(
         children: [
-          Expanded(child: Center(child: CharacterAvatar(character, size: 62, animate: false))),
-          Text(character.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+          Expanded(child: Center(child: CharacterAvatar(character, size: 64, animate: false))),
+          Text(character.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
           Text(
-            character.pack.name,
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color.lerp(col, Colors.white, 0.5)),
+            character.pack.name.toUpperCase(),
+            style: TextStyle(
+              fontSize: 9.5,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w800,
+              color: Color.lerp(col, Colors.white, 0.45),
+            ),
           ),
           if (owned)
-            _btn(selected ? 'Seçili' : 'Seç', selected ? null : onSelect, gold: !selected)
+            _btn(selected ? '✓ Seçili' : 'Seç', selected ? null : onSelect, gold: !selected)
           else ...[
-            _btn('$gemPrice', onGems, gem: true),
+            _btn('$gemPrice', onGems, gem: true, gold: true),
             // Para ile satış yalnızca ürün mağazada yüklendiyse görünür.
-            if (moneyPrice != null) _btn(moneyPrice!, onMoney, gold: true),
+            if (moneyPrice != null) _btn(moneyPrice!, onMoney),
           ],
         ],
       ),
@@ -327,30 +511,46 @@ class _Row extends StatelessWidget {
     required this.onTap,
   });
   final Widget leading;
-  final String title, subtitle, action;
+  final String title, subtitle;
+  final Widget action;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        children: [
-          leading,
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                Text(subtitle, style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
-              ],
-            ),
+    child: Material(
+      color: _card,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: _cardEdge)),
+          child: Row(
+            children: [
+              leading,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              action,
+            ],
           ),
-          FilledButton(onPressed: onTap, child: Text(action)),
-        ],
+        ),
       ),
     ),
   );
