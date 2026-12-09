@@ -156,8 +156,8 @@ class _CSim {
   void _reset() {
     if (disc.sword) {
       // Eskrim: pistin iki ucunda, karşılıklı
-      me.pos = const Offset(_ring * 0.3, _ring / 2);
-      foe.pos = const Offset(_ring * 0.7, _ring / 2);
+      me.pos = const Offset(_ring / 2, _ring * 0.7);
+      foe.pos = const Offset(_ring / 2, _ring * 0.3);
     } else {
       me.pos = const Offset(_ring / 2, _ring * 0.72);
       foe.pos = const Offset(_ring / 2, _ring * 0.28);
@@ -267,7 +267,7 @@ class _CSim {
     for (final x in f) {
       // Eskrimde dövüş dar pistte, ileri-geri olur.
       x.pos = disc.sword
-          ? Offset(x.pos.dx.clamp(0.4, _ring - 0.4), x.pos.dy.clamp(_ring / 2 - 0.45, _ring / 2 + 0.45))
+          ? Offset(x.pos.dx.clamp(_ring / 2 - 0.45, _ring / 2 + 0.45), x.pos.dy.clamp(0.4, _ring - 0.4))
           : Offset(x.pos.dx.clamp(0.4, _ring - 0.4), x.pos.dy.clamp(0.4, _ring - 0.4));
     }
   }
@@ -951,24 +951,21 @@ class _RingPainter extends CustomPainter {
   }
 
   void _piste(Canvas c, Rect ring, double s) {
-    // Koyu salon zemini üstünde uzun, metal eskrim pisti; uçlarda ışıklı skor lambaları.
+    // Koyu salon zemini üstünde uzun, metal eskrim pisti (dövüşçüler boyunca
+    // karşılıklı); uçlarda ışıklı skor lambaları. Yatayda saha dönünce pist yatay olur.
     c.drawRect(ring.inflate(s * 0.6), Paint()..color = const Color(0xFF23232B));
-    final p = Rect.fromCenter(center: ring.center, width: ring.width + s * 0.8, height: s * 1.7);
+    final p = Rect.fromCenter(center: ring.center, width: s * 1.7, height: ring.height + s * 0.8);
     c.drawRect(p.inflate(2), Paint()..color = const Color(0xFF0B0A0E));
-    c.drawRect(p, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFB9C0CA), Color(0xFF8C939E)]).createShader(p));
-    final line = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 2;
+    c.drawRect(p, Paint()..shader = const LinearGradient(colors: [Color(0xFFB9C0CA), Color(0xFF8C939E)]).createShader(p));
     for (final f in [0.5, 0.36, 0.64, 0.1, 0.9]) {
-      final x = p.left + p.width * f;
-      c.drawLine(Offset(x, p.top), Offset(x, p.bottom), line..strokeWidth = f == 0.5 ? 2.4 : 1.4);
+      final y = p.top + p.height * f;
+      c.drawLine(Offset(p.left, y), Offset(p.right, y), Paint()..color = Colors.white..strokeWidth = f == 0.5 ? 2.4 : 1.4);
     }
-    for (final (f, col) in [(0.03, const Color(0xFFD7262E)), (0.97, const Color(0xFF13A86B))]) {
-      final at = Offset(p.left + p.width * f, p.top - s * 0.55);
-      c.drawCircle(at, s * 0.22, Paint()..color = col);
+    for (final (f, col) in [(0.03, const Color(0xFF1F4FD1)), (0.97, const Color(0xFFD7262E))]) {
+      final at = Offset(p.right + s * 0.55, p.top + p.height * f);
       c.drawCircle(at, s * 0.42, Paint()..color = col.withValues(alpha: 0.25));
+      c.drawCircle(at, s * 0.22, Paint()..color = col);
     }
-    _logo(c, Offset(ring.center.dx, p.bottom + s * 0.9), s * 0.9, const Color(0x33FFFFFF));
   }
 
   void _logo(Canvas c, Offset at, double size, Color col) {
