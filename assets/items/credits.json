@@ -1605,10 +1605,10 @@
  },
  "street_food.ayran": {
   "asset": "assets/items/ayran.jpg",
-  "source": "https://www.flickr.com/photos/10559879@N00/4104879051",
-  "author": "avlxyz",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Ayran Yoghurt - Middle Eastern Restaurant AUD2.50 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:Naneli_ayran_-_Dara.jpg",
+  "author": "Hamdigumus",
+  "license": "CC0",
+  "attribution": "Naneli_ayran_-_Dara.jpg — Hamdigumus, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "street_food.pamuk_seker": {
   "asset": "assets/items/pamuk_seker.jpg",

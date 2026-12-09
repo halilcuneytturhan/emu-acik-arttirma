@@ -57,7 +57,6 @@ enum ArenaDeco {
   kingdom,
   garage,
   room,
-  kitchen,
   map,
   stadium,
   generic,
@@ -235,17 +234,6 @@ ArenaTheme arenaThemeFor(Category c) => switch (c.arena) {
     deco: ArenaDeco.room,
     attack: 'BİP',
     special: 'TURBO',
-  ),
-  'table' || 'dessert' => const ArenaTheme(
-    title: 'Mutfak Kapışması',
-    top: Color(0xFFF4E6C8),
-    bottom: Color(0xFFE8D2A8),
-    ground: Color(0xFFF4F4F6),
-    groundDark: Color(0xFFD7262E),
-    accent: Color(0xFFD7262E),
-    deco: ArenaDeco.kitchen,
-    attack: 'LEZZET',
-    special: 'ŞEF',
   ),
   'map' => const ArenaTheme(
     title: 'Dünya Haritası',
@@ -2278,18 +2266,6 @@ class _ArenaPainter extends CustomPainter {
             Rect.fromLTWH(w * 0.1 + i * u * 4, horizon * 0.45 - u * (4 + i % 3), u * 3, u * (4 + i % 3)),
             Paint()..color = [const Color(0xFFD7262E), const Color(0xFF1F4FD1), const Color(0xFFE6B53A)][i % 3],
           );
-        }
-      case ArenaDeco.kitchen:
-        // Fayans duvar
-        for (var y = 0.0; y < horizon; y += u * 6) {
-          for (var x = 0.0; x < w; x += u * 6) {
-            canvas.drawRect(Rect.fromLTWH(x, y, u * 6 - 1, u * 6 - 1), Paint()..color = const Color(0x22000000));
-          }
-        }
-        // Buhar
-        for (var i = 0; i < 8; i++) {
-          final y = horizon - ((time * 30 + i * 40) % (horizon * 0.6));
-          px(w * 0.5 + sin(time * 2 + i) * 20, y, Colors.white.withValues(alpha: 0.6));
         }
       case ArenaDeco.map:
         // Kıta lekeleri ve uçak
