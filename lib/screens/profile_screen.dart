@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/profile_style.dart';
 import '../widgets/sprites.dart';
 
 import '../app/theme.dart';
@@ -202,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ],
                         ),
-                        CharacterAvatar(me, size: 140),
+                        FramedAvatar(frame: ProfileStyle.frame, size: 170, child: CharacterAvatar(me, size: 140)),
                         const SizedBox(height: 8),
                         Semantics(
                           button: true,
@@ -237,6 +238,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ),
                         ),
+                        if (ProfileStyle.title.id != 'none')
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              color: ProfileStyle.title.color.withValues(alpha: 0.16),
+                              border: Border.all(color: ProfileStyle.title.color.withValues(alpha: 0.6)),
+                            ),
+                            child: Text(
+                              ProfileStyle.title.name.toUpperCase(),
+                              style: TextStyle(color: ProfileStyle.title.color, fontWeight: FontWeight.w900, letterSpacing: 1.5, fontSize: 12),
+                            ),
+                          ),
                         Text(
                           '${me.name} · ${me.pack.name} seti',
                           style: TextStyle(color: Color.lerp(col, Colors.white, 0.55), fontWeight: FontWeight.w700),

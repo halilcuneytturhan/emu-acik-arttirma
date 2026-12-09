@@ -9,6 +9,7 @@ import '../core/cup.dart';
 import '../core/goal_fx.dart';
 import '../widgets/name_sheet.dart';
 import '../match/tournament_screen.dart';
+import '../core/profile_style.dart';
 import '../core/season.dart';
 import '../core/store.dart';
 import '../core/wallet.dart';
@@ -51,6 +52,7 @@ class _ShopScreenState extends State<ShopScreen> {
     ('Jeton', Icons.bolt, Color(0xFFFF7A2E)),
     ('Gol Efektleri', Icons.celebration, Color(0xFF22D3EE)),
     ('Toplar', Icons.sports_soccer, Color(0xFFFFD54F)),
+    ('Profil', Icons.badge, Color(0xFFFF6FD8)),
   ];
 
   String _bigFor(int i, Wallet w) => switch (i) {
@@ -60,7 +62,8 @@ class _ShopScreenState extends State<ShopScreen> {
     3 => '${packs.where(w.ownsPack).length}/${packs.length}',
     4 => w.pro ? '∞' : '${w.tokens}',
     5 => '${GoalFxStore.owned.length}/${goalEffects.length}',
-    _ => '${BallSkinStore.owned.length}/${ballSkins.length}',
+    6 => '${BallSkinStore.owned.length}/${ballSkins.length}',
+    _ => '${ProfileStyle.ownedFrames.length + ProfileStyle.ownedTitles.length - 2}/${profileFrames.length + profileTitles.length - 2}',
   };
 
   String _subFor(int i, Wallet w) => switch (i) {
@@ -70,7 +73,8 @@ class _ShopScreenState extends State<ShopScreen> {
     3 => 'Bir setteki tüm karakterler',
     4 => 'Her maç 1 jeton',
     5 => 'Golünde ekranda patlar',
-    _ => 'Maçta senin topun',
+    6 => 'Maçta senin topun',
+    _ => 'Çerçeve ve unvan',
   };
 
   @override
@@ -399,6 +403,69 @@ class _ShopScreenState extends State<ShopScreen> {
                                   _snack(context, '${b.name} topu artık senin!');
                                 } else {
                                   _snack(context, 'Yeterli elmasın yok (${w.gems}/${b.price}).');
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                    7 => [
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 10),
+                        child: Text('ÇERÇEVELER', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold, fontSize: 13)),
+                      ),
+                      GridView.count(
+                        crossAxisCount: 3,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 0.74,
+                        children: [
+                          for (final f in profileFrames)
+                            _StyleCard(
+                              selected: ProfileStyle.frame.id == f.id,
+                              owned: ProfileStyle.ownedFrames.contains(f.id),
+                              price: f.price,
+                              name: f.name,
+                              accent: f.colors.isEmpty ? Colors.white54 : f.colors[1],
+                              preview: FramedAvatar(
+                                frame: f,
+                                size: 78,
+                                child: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 58, aura: false),
+                              ),
+                              onTap: () {
+                                if (ProfileStyle.ownedFrames.contains(f.id)) {
+                                  ProfileStyle.selectFrame(f.id);
+                                } else if (ProfileStyle.buyFrame(f)) {
+                                  _snack(context, '${f.name} çerçevesi artık senin!');
+                                } else {
+                                  _snack(context, 'Yeterli elmasın yok (${w.gems}/${f.price}).');
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 20, bottom: 10),
+                        child: Text('UNVANLAR', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold, fontSize: 13)),
+                      ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 10,
+                        children: [
+                          for (final t in profileTitles)
+                            _TitleChip(
+                              title: t,
+                              owned: ProfileStyle.ownedTitles.contains(t.id),
+                              selected: ProfileStyle.title.id == t.id,
+                              onTap: () {
+                                if (ProfileStyle.ownedTitles.contains(t.id)) {
+                                  ProfileStyle.selectTitle(t.id);
+                                } else if (ProfileStyle.buyTitle(t)) {
+                                  _snack(context, '"${t.name}" unvanı artık senin!');
+                                } else {
+                                  _snack(context, 'Yeterli elmasın yok (${w.gems}/${t.price}).');
                                 }
                               },
                             ),
@@ -1511,4 +1578,90 @@ class _BallPreview extends CustomPainter {
 
   @override
   bool shouldRepaint(_BallPreview o) => o.spin != spin;
+}
+
+
+/// Kozmetik kartı (çerçeve gibi): önizleme, ad, fiyat ya da seçili.
+class _StyleCard extends StatelessWidget {
+  const _StyleCard({required this.selected, required this.owned, required this.price, required this.name, required this.accent, required this.preview, required this.onTap});
+  final bool selected, owned;
+  final int price;
+  final String name;
+  final Color accent;
+  final Widget preview;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [const Color(0xFF15131C), Color.lerp(const Color(0xFF15131C), accent, 0.22)!],
+        ),
+        border: Border.all(color: selected ? accent : const Color(0x22FFFFFF), width: selected ? 2 : 1),
+        boxShadow: selected ? [BoxShadow(color: accent.withValues(alpha: 0.4), blurRadius: 18)] : null,
+      ),
+      child: Column(
+        children: [
+          Expanded(child: Center(child: preview)),
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white)),
+          const SizedBox(height: 4),
+          if (selected)
+            Icon(Icons.check_circle_rounded, size: 20, color: accent)
+          else if (owned)
+            const Text('Seç', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70))
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Sprite('gem', size: 12, cells: 16, shadow: false),
+                const SizedBox(width: 3),
+                Text('$price', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white)),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _TitleChip extends StatelessWidget {
+  const _TitleChip({required this.title, required this.owned, required this.selected, required this.onTap});
+  final ProfileTitle title;
+  final bool owned, selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        color: title.color.withValues(alpha: selected ? 0.22 : 0.08),
+        border: Border.all(color: title.color.withValues(alpha: selected ? 1 : 0.4), width: selected ? 2 : 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title.name, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: title.color)),
+          const SizedBox(width: 8),
+          if (selected)
+            Icon(Icons.check_rounded, size: 16, color: title.color)
+          else if (!owned) ...[
+            const Sprite('gem', size: 11, cells: 16, shadow: false),
+            const SizedBox(width: 2),
+            Text('${title.price}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
+          ],
+        ],
+      ),
+    ),
+  );
 }

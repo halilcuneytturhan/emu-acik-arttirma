@@ -1,0 +1,151 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../app/config.dart';
+import 'wallet.dart';
+
+/// Profil çerçevesi: karakterin etrafında dönen renkli halka.
+class ProfileFrame {
+  const ProfileFrame(this.id, this.name, this.price, this.colors);
+  final String id, name;
+  final int price;
+  final List<Color> colors; // boşsa çerçeve yok
+}
+
+const profileFrames = <ProfileFrame>[
+  ProfileFrame('none', 'Yok', 0, []),
+  ProfileFrame('gold', 'Altın', 80, [Color(0xFFFFF0B3), Color(0xFFE6B53A), Color(0xFF8B6914), Color(0xFFE6B53A)]),
+  ProfileFrame('neon', 'Neon', 80, [Color(0xFF39FF9E), Color(0xFF00E5FF), Color(0xFF39FF9E)]),
+  ProfileFrame('fire', 'Alev', 100, [Color(0xFFFFE082), Color(0xFFFF5722), Color(0xFFB71C1C), Color(0xFFFF9800)]),
+  ProfileFrame('rainbow', 'Gökkuşağı', 120, [Color(0xFFFF4F8B), Color(0xFFFFD447), Color(0xFF39FF9E), Color(0xFF4FC3F7), Color(0xFF7C6CF0), Color(0xFFFF4F8B)]),
+  ProfileFrame('galaxy', 'Galaksi', 150, [Color(0xFF311B92), Color(0xFF7C4DFF), Color(0xFFE040FB), Color(0xFF311B92)]),
+];
+
+/// Profilde adının altında görünen unvan.
+class ProfileTitle {
+  const ProfileTitle(this.id, this.name, this.price, this.color);
+  final String id, name;
+  final int price;
+  final Color color;
+}
+
+const profileTitles = <ProfileTitle>[
+  ProfileTitle('none', 'Unvan yok', 0, Colors.white54),
+  ProfileTitle('rookie', 'Çaylak Yıldız', 30, Color(0xFF80D8FF)),
+  ProfileTitle('golking', 'Gol Kralı', 60, Color(0xFFFFD447)),
+  ProfileTitle('wall', 'Aşılmaz Duvar', 60, Color(0xFF90A4AE)),
+  ProfileTitle('cup', 'Kupa Avcısı', 80, Color(0xFF39FF9E)),
+  ProfileTitle('collector', 'Büyük Koleksiyoncu', 80, Color(0xFFE040FB)),
+  ProfileTitle('legend', 'Efsane', 150, Color(0xFFFF7A2E)),
+];
+
+abstract final class ProfileStyle {
+  static Set<String> _set(String k) {
+    final raw = AppSettings.instance.prefs.getString(k);
+    return {'none', if (raw != null) ...(jsonDecode(raw) as List).cast<String>()};
+  }
+
+  static Set<String> get ownedFrames => _set('pf_frames');
+  static Set<String> get ownedTitles => _set('pf_titles');
+
+  static ProfileFrame get frame {
+    final id = AppSettings.instance.prefs.getString('pf_frame') ?? 'none';
+    return profileFrames.firstWhere((f) => f.id == id && ownedFrames.contains(id), orElse: () => profileFrames.first);
+  }
+
+  static ProfileTitle get title {
+    final id = AppSettings.instance.prefs.getString('pf_title') ?? 'none';
+    return profileTitles.firstWhere((t) => t.id == id && ownedTitles.contains(id), orElse: () => profileTitles.first);
+  }
+
+  static void selectFrame(String id) {
+    if (!ownedFrames.contains(id)) return;
+    AppSettings.instance.prefs.setString('pf_frame', id);
+    Wallet.instance.notifyListeners();
+  }
+
+  static void selectTitle(String id) {
+    if (!ownedTitles.contains(id)) return;
+    AppSettings.instance.prefs.setString('pf_title', id);
+    Wallet.instance.notifyListeners();
+  }
+
+  static bool _buy(String key, String id, int price) {
+    final w = Wallet.instance;
+    final own = _set(key);
+    if (own.contains(id) || w.gems < price) return false;
+    w.addGems(-price);
+    AppSettings.instance.prefs.setString(key, jsonEncode([...own.where((e) => e != 'none'), id]));
+    return true;
+  }
+
+  static bool buyFrame(ProfileFrame f) {
+    if (!_buy('pf_frames', f.id, f.price)) return false;
+    selectFrame(f.id);
+    return true;
+  }
+
+  static bool buyTitle(ProfileTitle t) {
+    if (!_buy('pf_titles', t.id, t.price)) return false;
+    selectTitle(t.id);
+    return true;
+  }
+}
+
+/// [child] etrafında dönen çerçeve.
+class FramedAvatar extends StatefulWidget {
+  const FramedAvatar({super.key, required this.frame, required this.size, required this.child});
+  final ProfileFrame frame;
+  final double size;
+  final Widget child;
+  @override
+  State<FramedAvatar> createState() => _FramedAvatarState();
+}
+
+class _FramedAvatarState extends State<FramedAvatar> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.frame.colors.isEmpty) return widget.child;
+    final s = widget.size;
+    return SizedBox.square(
+      dimension: s,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => CustomPaint(size: Size.square(s), painter: _FramePainter(widget.frame.colors, _c.value * 2 * pi)),
+          ),
+          widget.child,
+        ],
+      ),
+    );
+  }
+}
+
+class _FramePainter extends CustomPainter {
+  _FramePainter(this.colors, this.rot);
+  final List<Color> colors;
+  final double rot;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - size.width * 0.05;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final sweep = SweepGradient(colors: colors, transform: GradientRotation(rot)).createShader(rect);
+    canvas.drawCircle(c, r, Paint()..shader = sweep..style = PaintingStyle.stroke..strokeWidth = size.width * 0.06..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.04));
+    canvas.drawCircle(c, r, Paint()..shader = sweep..style = PaintingStyle.stroke..strokeWidth = size.width * 0.035);
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter o) => o.rot != rot;
+}
