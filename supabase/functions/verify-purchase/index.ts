@@ -8,6 +8,7 @@
 // Elmas paketi (tüketilebilir) için "kind": "gems" eklenir; Android'de "productId" de:
 //   { "kind": "gems", "platform": "ios", "transactionId": "..." }
 //   { "kind": "gems", "platform": "android", "productId": "emu_gems_50", "purchaseToken": "..." }
+// Hediye paketi için "kind": "gift" (emu_gift_150 / emu_gift_400). Yanıt: { "code": "ABCD2345", "gems": 150 }
 // Yanıt: { "gems": 50, "granted": true }  (granted=false: bu işlem daha önce verilmiş)
 //        { "gems": 0, "granted": false, "invalid": true }  (mağazada geçerli değil)
 //
@@ -18,7 +19,9 @@
 // Bir platformun sırları yoksa o platform için 503 döner; Pro VERİLMEZ.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { importPKCS8, SignJWT } from "https://esm.sh/jose@5.9.6";
-import { appleEntitlement, decodeJws, type Entitlement, GEM_BUNDLES, googleEntitlement, isEntitled } from "./verify_core.ts";
+import { appleEntitlement, decodeJws, type Entitlement, GEM_BUNDLES, GIFT_BUNDLES, giftCode, googleEntitlement, isEntitled } from "./verify_core.ts";
+
+const isGemOrGift = (id: string) => id in GEM_BUNDLES || id in GIFT_BUNDLES;
 
 const BUNDLE = Deno.env.get("APP_BUNDLE_ID") ?? "com.emuacikartirma.app";
 const cors = {
@@ -76,7 +79,7 @@ async function appleGemCheck(transactionId: string): Promise<GemTx | null> {
     if (!r.ok) throw new Error(`apple_${r.status}`);
     const info = decodeJws((await r.json()).signedTransactionInfo);
     const productId = String(info.productId ?? "");
-    if (info.bundleId !== BUNDLE || !(productId in GEM_BUNDLES) || info.revocationDate) return null;
+    if (info.bundleId !== BUNDLE || !isGemOrGift(productId) || info.revocationDate) return null;
     return { id: String(info.transactionId ?? transactionId), productId, environment: String(info.environment ?? "") };
   }
   return null;
@@ -84,7 +87,7 @@ async function appleGemCheck(transactionId: string): Promise<GemTx | null> {
 
 /** Google: ürün satın alımı ödenmiş (purchaseState 0) olmalı. */
 async function googleGemCheck(productId: string, purchaseToken: string): Promise<GemTx | null> {
-  if (!(productId in GEM_BUNDLES)) return null;
+  if (!isGemOrGift(productId)) return null;
   const token = await googleAccessToken();
   const r = await fetch(
     `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${BUNDLE}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`,
@@ -153,7 +156,7 @@ Deno.serve(async (req) => {
       console.error("gem verify failed", e);
       return json({ error: "store_unreachable", detail: e instanceof Error ? e.message : String(e) }, 502);
     }
-    if (!tx) return json({ gems: 0, granted: false, invalid: true });
+    if (!tx || !(tx.productId in GEM_BUNDLES)) return json({ gems: 0, granted: false, invalid: true });
     const gems = GEM_BUNDLES[tx.productId];
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { error } = await admin.schema("emu_aa").from("gem_purchases").insert({
@@ -170,6 +173,45 @@ Deno.serve(async (req) => {
       return json({ error: "db_error" }, 500);
     }
     return json({ gems, granted: true });
+  }
+
+  if (body.kind === "gift") {
+    let tx: GemTx | null;
+    try {
+      if (body.platform === "ios" && body.transactionId) tx = await appleGemCheck(body.transactionId);
+      else if (body.platform === "android" && body.purchaseToken && body.productId) {
+        tx = await googleGemCheck(body.productId, body.purchaseToken);
+      } else return json({ error: "bad_request" }, 400);
+    } catch (e) {
+      if (e instanceof Unconfigured) return json({ error: "store_not_configured" }, 503);
+      console.error("gift verify failed", e);
+      return json({ error: "store_unreachable", detail: e instanceof Error ? e.message : String(e) }, 502);
+    }
+    if (!tx || !(tx.productId in GIFT_BUNDLES)) return json({ invalid: true });
+    const gems = GIFT_BUNDLES[tx.productId];
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const table = () => admin.schema("emu_aa").from("gift_codes");
+    // Aynı işlem tekrar gelirse (yeniden deneme) aynı kod döner.
+    const { data: old } = await table().select("code, gems").eq("platform", body.platform).eq("transaction_id", tx.id).maybeSingle();
+    if (old) return json({ code: old.code, gems: old.gems });
+    for (let i = 0; i < 5; i++) {
+      const code = giftCode();
+      const { error } = await table().insert({
+        code,
+        gems,
+        from_user: user.id,
+        platform: body.platform,
+        transaction_id: tx.id,
+      });
+      if (!error) return json({ code, gems });
+      if (error.code !== "23505") {
+        console.error("gift_codes insert", error);
+        return json({ error: "db_error" }, 500);
+      }
+      const { data: again } = await table().select("code, gems").eq("platform", body.platform).eq("transaction_id", tx.id).maybeSingle();
+      if (again) return json({ code: again.code, gems: again.gems });
+    }
+    return json({ error: "db_error" }, 500);
   }
 
   let ent: Entitlement | null;

@@ -1,11 +1,13 @@
 import 'dart:ui' show ImageFilter;
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app/theme.dart';
 import '../core/ads.dart';
 import '../core/ball_skin.dart';
 import '../core/cup.dart';
+import '../core/gift.dart';
 import '../core/goal_fx.dart';
 import '../widgets/name_sheet.dart';
 import '../match/kit.dart';
@@ -311,6 +313,8 @@ class _ShopScreenState extends State<ShopScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 18),
+            _GiftPanel(store: _store, onBuy: _buy),
                     ],
                     2 => [
             const _Title('KARAKTERLER', sub: 'Oyunda seni temsil eder'),
@@ -1816,4 +1820,146 @@ class _ShirtPreview extends CustomPainter {
   void paint(Canvas canvas, Size size) => kit.paintShirt(canvas, Offset.zero & size, numberText: '10');
   @override
   bool shouldRepaint(_ShirtPreview o) => o.kit != kit;
+}
+
+
+/// Hediye et: arkadaşa elmas kodu satın al, ya da sana gelen kodu kullan.
+class _GiftPanel extends StatelessWidget {
+  const _GiftPanel({required this.store, required this.onBuy});
+  final Store store;
+  final void Function(String id) onBuy;
+
+  Future<void> _redeem(BuildContext context) async {
+    final ctl = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF15141A),
+        title: const Row(children: [
+          Sprite('chest', size: 26, cells: 16, shadow: false),
+          SizedBox(width: 10),
+          Text('Hediye kodu', style: TextStyle(fontWeight: FontWeight.w900)),
+        ]),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 20),
+          decoration: const InputDecoration(hintText: 'ABCD-2345'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(c, ctl.text), child: const Text('Kullan')),
+        ],
+      ),
+    );
+    if (code == null || code.trim().isEmpty || !context.mounted) return;
+    final err = await Gifts.instance.redeem(code);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err ?? 'Hediye elmasların hesabına eklendi!')));
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Gifts.instance,
+    builder: (context, _) {
+      final codes = Gifts.instance.myCodes;
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A1450), Color(0xFF15141A)]),
+          border: Border.all(color: const Color(0x55E040FB)),
+          boxShadow: const [BoxShadow(color: Color(0x33E040FB), blurRadius: 24, offset: Offset(0, 10))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(children: [
+              Sprite('chest', size: 34, cells: 16, shadow: false),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('HEDİYE ET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFF8BF0))),
+                  SizedBox(height: 2),
+                  Text('Arkadaşına elmas kodu al, kodu ona gönder.',
+                      style: TextStyle(fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w600)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            Row(children: [
+              for (final e in Gifts.bundles.entries) ...[
+                Expanded(
+                  child: GestureDetector(
+                    onTap: store.busy ? null : () => onBuy(e.key),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        color: const Color(0x1AFFFFFF),
+                        border: Border.all(color: const Color(0x33FFFFFF)),
+                      ),
+                      child: Column(children: [
+                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          const Sprite('gem', size: 20, cells: 16, shadow: false),
+                          const SizedBox(width: 5),
+                          Text('${e.value}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20)),
+                        ]),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFFFF8BF0)),
+                          child: Text(store.displayPrice(e.key),
+                              style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF15110A))),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+                if (e.key != Gifts.bundles.keys.last) const SizedBox(width: 10),
+              ],
+            ]),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0x66FF8BF0)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () => _redeem(context),
+                child: const Text('Hediye kodu kullan', style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+              ),
+            ),
+            if (codes.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              const Text('ALDIĞIN KODLAR', style: TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900, color: Colors.white54)),
+              for (final c in codes)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(children: [
+                    Expanded(
+                      child: SelectableText(Gifts.pretty(c.$1),
+                          style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 16)),
+                    ),
+                    const Sprite('gem', size: 14, cells: 16, shadow: false),
+                    const SizedBox(width: 3),
+                    Text('${c.$2}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    IconButton(
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: Gifts.pretty(c.$1)));
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kod kopyalandı, arkadaşına gönder.')));
+                      },
+                      icon: const Sprite('gallery', size: 20, cells: 16, shadow: false),
+                    ),
+                  ]),
+                ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
 }

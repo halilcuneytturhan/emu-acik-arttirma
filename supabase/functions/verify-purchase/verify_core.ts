@@ -3,6 +3,17 @@
 /** Elmas paketleri (tüketilebilir): ürün kimliği → elmas. Uygulamadaki Store.gemBundles ile aynı. */
 export const GEM_BUNDLES: Record<string, number> = { emu_gems_50: 50, emu_gems_150: 150, emu_gems_400: 400 };
 
+/** Hediye elmas paketleri: alan kişiye değil, üretilen koda yazılır. */
+export const GIFT_BUNDLES: Record<string, number> = { emu_gift_150: 150, emu_gift_400: 400 };
+
+/** Karışması kolay harfler (0/O, 1/I) olmadan 10 haneli kod: EMU-XXXX-XXXX gibi gösterilir. */
+export function giftCode(rand: (n: number) => number = (n) => Math.floor(Math.random() * n)): string {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 8; i++) s += abc[rand(abc.length)];
+  return s;
+}
+
 export const PRO_IDS = new Set(["emu_pro_weekly", "emu_pro_monthly", "emu_pro_yearly"]);
 
 export interface Entitlement {
