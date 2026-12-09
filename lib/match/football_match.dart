@@ -190,6 +190,10 @@ class _Sim {
   _P? owner;
   _P? lastKicker;
 
+  /// Havadaki şut: sürtünme az, kaleci şutun gücüne ve atanın şut değerine göre kurtarır.
+  bool shotLive = false;
+  double shotDist = 0;
+
   /// Duran top (taç / korner / aut atışı) ve kullanan oyuncu.
   String? setPiece;
   _P? setTaker;
@@ -283,6 +287,18 @@ class _Sim {
     return true;
   }
 
+  /// KAP'a iki kez basınca: topa en yakın oyuncuya geç.
+  void pickNearest([int team = 0]) {
+    if (owner != null && owner!.team == team) return;
+    final mine = players.where((p) => p.team == team && !p.gk);
+    final best = mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
+    if (team == 0) {
+      picked = best;
+    } else {
+      picked1 = best;
+    }
+  }
+
   _P controlled([int team = 0]) {
     if (setPiece != null && setTaker != null && setTaker!.team == team && !setTaker!.gk) return setTaker!;
     if (owner != null && owner!.team == team && !owner!.gk) return owner!;
@@ -302,6 +318,7 @@ class _Sim {
     ballVz = lift;
     ball = p.pos + Offset(cos(a), sin(a)) * 1.2;
     lastKicker = p;
+    shotLive = false;
     owner = null;
     noPickup = 0.25;
     setPiece = null;
@@ -355,13 +372,17 @@ class _Sim {
     final target = Offset(g.dx + aimX * kGoal * 0.42 + (rng.nextDouble() * 2 - 1) * 1.2, g.dy);
     shots[p.team]++;
     passTo = null;
+    final dist = (g - p.pos).distance;
     kick(
       p,
       target,
-      24 + power * 20 + p.shot * 1.1,
-      spread: max(0.02, 0.05 + power * 0.1 - p.shot * 0.008),
-      lift: power > 0.75 ? (power - 0.6) * 16 : 1.5,
+      // Gerçek şut gücü: iyi forvet uzaktan da sert ve isabetli vurur.
+      26 + power * 22 + p.shot * 1.7,
+      spread: max(0.012, 0.045 + power * 0.08 - p.shot * 0.0065) * (dist > 18 ? 0.8 : 1),
+      lift: power > 0.75 ? (power - 0.6) * 14 : 1.5,
     );
+    shotLive = true;
+    shotDist = dist;
   }
 
   /// Top kapma. İnsanın KAP'ı daha geniş menzilli ve daha etkilidir: oyuncu
@@ -390,7 +411,7 @@ class _Sim {
       d.face = gap.distance > 0.01 ? gap / gap.distance : d.face;
       events.add('tackle');
       if (human || o.team == 0 || d.team == 0) {
-        _flash(d.team == 0 ? 'TOPU KAPTIN!' : 'TOP KAPILDI', d.label);
+        // Bilgi yazısı yok: oyun akışı kesilmesin (ses yeterli).
       }
       return true;
     }
@@ -516,7 +537,8 @@ class _Sim {
     } else {
       ball += ballV * dt;
       ballSpin += ballV.distance * dt;
-      ballV *= exp(-(ballZ > 0.05 ? 0.25 : 1.1) * dt);
+      ballV *= exp(-(shotLive ? 0.3 : (ballZ > 0.05 ? 0.25 : 1.1)) * dt);
+      if (ballV.distance < 12) shotLive = false;
       if (ballV.distance < 0.4) ballV = Offset.zero;
       if (ballZ > 0 || ballVz != 0) {
         ballZ += ballVz * dt;
@@ -611,10 +633,13 @@ class _Sim {
       }
     }
     if (best == null) return;
-    final fast = ballV.distance > 24 && lastKicker?.team != best.team;
+    final fast = (ballV.distance > 24 || shotLive) && lastKicker?.team != best.team;
     if (best.gk && fast) {
       onTarget[1 - best.team]++;
-      final save = (0.42 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ).clamp(0.15, 0.9);
+      final shooter = lastKicker;
+      final power = shotLive && shooter != null ? (shooter.shot - 5) * 0.035 : 0.0;
+      final far = shotLive ? max(0.0, shotDist - 16) * 0.006 : 0.0;
+      final save = (0.36 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ - power + far).clamp(0.12, 0.9);
       if (rng.nextDouble() < save) {
         saves[best.team]++;
         _flash(best.team == 0 ? 'KURTARIŞ!' : 'Kaleci çıkardı', best.label);
@@ -676,7 +701,8 @@ class _Sim {
     final pressure = rivals.map((o) => (o.pos - p.pos).distance).reduce(min);
     aiThink -= dt;
     if (aiThink <= 0) {
-      if (distGoal < 17 && (pressure > 2.5 || distGoal < 11)) {
+      final range = 17 + max(0.0, p.shot - 6) * 3; // iyi şutörler uzaktan dener
+      if (distGoal < range && (pressure > 2.5 || distGoal < 11)) {
         shoot(p, aimX: (rng.nextDouble() * 2 - 1), power: 0.45 + rng.nextDouble() * 0.45);
         aiThink = 0.5;
         return;
@@ -1013,6 +1039,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   /// Alttaki oyuncunun (sen) ve aynı telefonda ikinci oyuncunun tuşları.
   final _p1 = _Pad(), _p2 = _Pad();
+  DateTime _lastKap = DateTime(2000);
 
   // ---- çevrimiçi ----
   MatchLink? get _link => widget.link;
@@ -1612,7 +1639,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     size: 88,
                     ramp: rampRed,
                     dim: mine || sim.owner == null,
-                    onDown: () => pad.tackle = true,
+                    onDown: () {
+                      // İki kez hızlı basış: topa en yakın oyuncuya geç.
+                      final now = DateTime.now();
+                      if (now.difference(_lastKap).inMilliseconds < 350) sim.pickNearest(team);
+                      _lastKap = now;
+                      pad.tackle = true;
+                    },
                     onUp: () {},
                   ),
                 ),
