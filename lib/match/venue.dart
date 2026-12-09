@@ -5,6 +5,7 @@ import 'dart:ui' show PointMode;
 import 'package:flutter/material.dart';
 
 import '../app/fonts.dart';
+import 'landscape.dart';
 import 'football_match.dart' show MatchAd, matchAds;
 
 /// Basketbol salonu ve tenis kortu için ortak "stadyum" katmanı:
@@ -158,7 +159,14 @@ void paintAdBoards(Canvas canvas, List<(Offset, double, double)> segs, double un
     final local = clock - s * 0.18;
     final cycle = (local / period).floor();
     final into = local - cycle * period;
-    _board(canvas, c, len, rot, unit, matchAds[(cycle + s * 2) % n], matchAds[(cycle + s * 2 + 1) % n], into);
+    var r = rot;
+    if (sportLand) {
+      // Saha yatay dönükken yazılar futboldaki gibi düz okunsun.
+      var screen = rot + pi / 2;
+      if ((screen - pi).abs() < 0.01) screen = 0;
+      r = screen - pi / 2;
+    }
+    _board(canvas, c, len, r, unit, matchAds[(cycle + s * 2) % n], matchAds[(cycle + s * 2 + 1) % n], into);
   }
 }
 

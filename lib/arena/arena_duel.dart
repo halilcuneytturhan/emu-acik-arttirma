@@ -694,7 +694,7 @@ class ArenaSim {
     final me = cur(0), foe = cur(1);
     // Yürüme: savunurken yavaş.
     final walk = (0.2 + me.spd * 0.012) * (block ? 0.4 : 1);
-    myX = (myX + dir * walk * dt).clamp(0.08, foeX - 0.1);
+    myX = (myX + dir * walk * dt).clamp(0.08, foeX - 0.27);
     if (myFly) {
       myAlt = (myAlt - dirZ * walk * 2.2 * dt).clamp(0.0, 1.0);
     } else {
@@ -749,7 +749,7 @@ class ArenaSim {
     final fWalk = 0.2 + foe.spd * 0.012;
     final want = _botRetreat > 0 ? 1.0 : (gap > reach * 0.8 ? -1.0 : 0.0);
     if (foeWind <= 0) {
-      foeX = (foeX + want * fWalk * dt).clamp(myX + 0.1, 0.92);
+      foeX = (foeX + want * fWalk * dt).clamp(myX + 0.27, 0.92);
       // Derinlikte de seni takip eder (kaçarken bırakır).
       final dz = myZ - foeZ;
       if (_botRetreat <= 0 && dz.abs() > 0.05) foeZ += dz.sign * fWalk * 1.2 * dt;
@@ -1097,11 +1097,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _stage() => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final fwBase = min(w * 0.24, h * (isLand(context) ? 0.42 : 0.32));
+      // Yatayda dövüş oyunu gibi: dövüşçüler büyük, zemin altta, derinlik az.
+      final land = isLand(context);
+      final fwBase = land ? min(w * 0.24, h * 0.55) : min(w * 0.24, h * 0.32);
       final fhBase = fwBase * 0.72;
       final fw = fwBase, fh = fhBase;
-      double zY(double z) => (z - 0.5) * h * 0.22;
-      final groundY = h * 0.8;
+      double zY(double z) => (z - 0.5) * h * (land ? 0.08 : 0.22);
+      final groundY = h * (land ? 0.6 : 0.8); // yatayda tuşlar zeminin önünde kalır
       final frame = (_time * 4).floor();
       final showFighters =
           sim.phase == ArenaPhase.reveal || sim.phase == ArenaPhase.fight || sim.phase == ArenaPhase.roundEnd;
@@ -1112,7 +1114,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         final koing = sim.phase == ArenaPhase.roundEnd && sim.roundWinner != side;
         final f = sim.cur(side);
         final shake = f.shake > 0 ? sin(f.shake * 70) * 5 : 0.0;
-        final lunge = _lunge(f) * w * 0.2;
+        final lunge = _lunge(f) * w * (land ? 0.07 : 0.2);
         final knock = f.shake * 40;
         final bob = (frame.isOdd ? -1.5 : 0.0);
         final dx = side == 0 ? lunge - knock : -lunge + knock;
