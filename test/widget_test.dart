@@ -52,7 +52,7 @@ void main() {
   }
 
   test('Her grubun öne çıkan dört kategorisi var ve katalog korunmuş', () {
-    expect(catalog.categories.length, 72);
+    expect(catalog.categories.length, 77);
     expect(catalog.groupInfo.length, 8);
     for (final g in catalog.groupInfo) {
       expect(catalog.featured(g).length, 4, reason: g.name);
