@@ -23,13 +23,17 @@ class Store extends ChangeNotifier {
   static const packForestId = 'emu_pack_forest';
   static const packSpaceId = 'emu_pack_space';
 
+  /// Başlangıç paketi (tek seferlik) ve haftanın sınırlı karakteri.
+  static const starterOfferId = 'emu_starter_offer';
+  static String limitedId(EmuCharacter c) => 'emu_limited_${c.id}';
+
   /// Elmas paketleri (tüketilebilir): ürün kimliği → elmas.
   static const gemBundles = {'emu_gems_50': 50, 'emu_gems_150': 150, 'emu_gems_400': 400};
 
   /// Elmas paketlerinin liste fiyatı (App Store / Play Console'da bu
   /// kademelere ayarlanır). Mağaza fiyatı yüklenince onun yerine yerel fiyat
   /// gösterilir. 1 maç (1 jeton) = 10 elmas ≈ ₺4–6; büyük paket daha avantajlı.
-  static const listPrices = {'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99'};
+  static const listPrices = {'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99', starterOfferId: '₺39,99'};
 
   /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
   static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
@@ -40,7 +44,16 @@ class Store extends ChangeNotifier {
 
   static const proIds = {proWeekly, proMonthly, proYearly};
   static const _packIds = {packForestId: 'Orman', packSpaceId: 'Uzay'};
-  static Set<String> get allIds => {...proIds, packForestId, packSpaceId, ...gemBundles.keys, ...characterIds};
+  static Set<String> get allIds => {
+    ...proIds,
+    packForestId,
+    packSpaceId,
+    starterOfferId,
+    for (final c in characters)
+      if (c.pack == packLimited) limitedId(c),
+    ...gemBundles.keys,
+    ...characterIds,
+  };
 
   /// Set adı → mağaza ürün kimliği.
   static String? idForPack(CharacterPack p) {
@@ -217,6 +230,14 @@ class Store extends ChangeNotifier {
       // Sunucuya ulaşılamazsa (para çekildi) kullanıcı mağdur olmasın: verilir.
       if (v != false) w.addGems(gems);
       return v != false;
+    }
+    if (id == starterOfferId) {
+      w.grantStarterOffer();
+      return true;
+    }
+    if (id.startsWith('emu_limited_')) {
+      w.unlockCharacter(id.substring('emu_limited_'.length));
+      return true;
     }
     if (id.startsWith('emu_char_')) {
       w.unlockCharacter(id.substring('emu_char_'.length));

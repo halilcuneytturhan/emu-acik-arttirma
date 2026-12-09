@@ -159,7 +159,7 @@ class Wallet extends ChangeNotifier {
     final raw = _p.getString('w_chars');
     final base = {
       for (final c in characters)
-        if (c.pack.price == 0 && !c.pack.pro) c.id,
+        if (c.pack.price == 0 && !c.pack.pro && !c.pack.special) c.id,
     };
     if (raw == null) return base;
     return {...base, ...(jsonDecode(raw) as List).cast<String>()};
@@ -188,9 +188,45 @@ class Wallet extends ChangeNotifier {
   }
 
   /// Tek karakterin elmas fiyatı: setin yarısı (set almak daha kârlı).
-  static int characterPrice(EmuCharacter c) => c.pack.pro || c.pack.price == 0 ? 0 : (c.pack.price / 2).round();
+  static int characterPrice(EmuCharacter c) => c.pack.pro || c.pack.special || c.pack.price == 0 ? 0 : (c.pack.price / 2).round();
 
   /// Tek karakteri elmasla açar. Pro ve ücretsiz karakterler satılmaz.
+  /// Bu haftanın sınırlı karakterini elmasla alır.
+  bool buyLimited() {
+    final c = limitedThisWeek();
+    if (owns(c.id) || gems < limitedGemPrice) return false;
+    _setGems(gems - limitedGemPrice);
+    _own(c.id);
+    notifyListeners();
+    return true;
+  }
+
+  /// Başlangıç paketi: ilk açılıştan sonra 48 saat, bir kez alınabilir.
+  static const offerWindow = Duration(hours: 48);
+  static const offerGems = 200, offerTokens = 10;
+
+  DateTime get firstOpen {
+    final v = _p.getInt('w_first_open');
+    if (v != null) return DateTime.fromMillisecondsSinceEpoch(v);
+    final now = DateTime.now();
+    _p.setInt('w_first_open', now.millisecondsSinceEpoch);
+    return now;
+  }
+
+  bool get offerBought => _p.getBool('w_offer_bought') ?? false;
+  Duration get offerLeft => offerWindow - DateTime.now().difference(firstOpen);
+  bool get offerVisible => !offerBought && offerLeft > Duration.zero;
+
+  /// Başlangıç paketi satın alındı: elmas, jeton ve özel karakter.
+  void grantStarterOffer() {
+    if (offerBought) return;
+    _p.setBool('w_offer_bought', true);
+    _setGems(gems + offerGems);
+    addTokens(offerTokens);
+    if (!owns('simsek')) _own('simsek');
+    notifyListeners();
+  }
+
   bool buyCharacter(EmuCharacter c) {
     final price = characterPrice(c);
     if (price == 0 || owns(c.id) || gems < price) return false;
@@ -228,8 +264,13 @@ class CharacterPack {
     required this.color,
     required this.tagline,
     this.perks = const [],
+    this.special = false,
   });
   final String name;
+
+  /// Özel (sınırlı süreli ya da teklif) karakterler: mağaza ızgarasında ve
+  /// rastgele rakiplerde görünmez, yalnızca kendi vitrininden alınır.
+  final bool special;
 
   /// Elmas fiyatı; 0 ise ücretsiz.
   final int price;
@@ -274,6 +315,22 @@ const packLegend = CharacterPack(
 );
 const packs = [packStarter, packForest, packSpace, packLegend];
 
+/// Haftalık sınırlı karakterler (her hafta biri vitrinde).
+const packLimited = CharacterPack(
+  'Sınırlı',
+  special: true,
+  color: 0xFFFF4F8B,
+  tagline: 'Sadece bu hafta. Bir daha gelmeyebilir.',
+);
+
+/// Başlangıç teklifine özel karakter.
+const packOffer = CharacterPack(
+  'Teklif',
+  special: true,
+  color: 0xFFFFC23A,
+  tagline: 'Yalnızca başlangıç paketinde.',
+);
+
 /// Tatlı, yuvarlak karakter: gövde rengi, kulak/aksesuar türü.
 class EmuCharacter {
   const EmuCharacter(this.id, this.name, this.pack, this.body, this.belly, this.kind);
@@ -299,7 +356,35 @@ const characters = <EmuCharacter>[
   EmuCharacter('roket', 'Roket', packSpace, 0xFF7C6CF0, 0xFFD9D3FF, 'roket'),
   EmuCharacter('kral', 'Kral Emu', packLegend, 0xFFE6B53A, 0xFFFFF0C2, 'crown'),
   EmuCharacter('gece', 'Gece', packLegend, 0xFF2E2A4F, 0xFF6C66A8, 'cat'),
+  // Sınırlı süreli (haftalık dönen) karakterler
+  EmuCharacter('kor', 'Kor', packLimited, 0xFFFF5A36, 0xFFFFD08A, 'cat'),
+  EmuCharacter('buzul', 'Buzul', packLimited, 0xFF9FE6FF, 0xFFF2FCFF, 'bear'),
+  EmuCharacter('sakura', 'Sakura', packLimited, 0xFFFF9EC7, 0xFFFFE6F1, 'bunny'),
+  EmuCharacter('neon', 'Neon', packLimited, 0xFF39FF9E, 0xFFCFFFE6, 'alien'),
+  EmuCharacter('altin_bip', 'Altın Bip', packLimited, 0xFFFFC94A, 0xFFFFF1C4, 'robot'),
+  EmuCharacter('zumrut', 'Zümrüt', packLimited, 0xFF1FB57A, 0xFFB9F5D8, 'frog'),
+  // Başlangıç paketine özel
+  EmuCharacter('simsek', 'Şimşek', packOffer, 0xFFFFE04A, 0xFFFFF7C2, 'chick'),
 ];
+
+/// Bu haftanın sınırlı karakteri (her pazartesi değişir).
+EmuCharacter limitedThisWeek([DateTime? now]) {
+  final list = characters.where((c) => c.pack == packLimited).toList();
+  final d = (now ?? DateTime.now()).toUtc();
+  final week = d.difference(DateTime.utc(2024, 1, 1)).inDays ~/ 7; // 1 Oca 2024 pazartesi
+  return list[week % list.length];
+}
+
+/// Sınırlı karakterin vitrinden kalkmasına kalan süre.
+Duration limitedTimeLeft([DateTime? now]) {
+  final d = (now ?? DateTime.now()).toUtc();
+  final days = d.difference(DateTime.utc(2024, 1, 1)).inSeconds / 86400;
+  final next = DateTime.utc(2024, 1, 1).add(Duration(days: ((days ~/ 7) + 1) * 7));
+  return next.difference(d);
+}
+
+/// Sınırlı karakterin elmas fiyatı.
+const limitedGemPrice = 90;
 
 EmuCharacter? characterById(String id) {
   for (final c in characters) {
@@ -313,7 +398,7 @@ EmuCharacter? characterById(String id) {
 /// Efsane (Pro) karakterler yalnızca sahibinde görünür.
 List<EmuCharacter> seatCharacters(List<({String name, bool me})> seats) {
   final mine = characterById(Wallet.instance.selected) ?? characters.first;
-  final pool = characters.where((c) => !c.pack.pro && c != mine).toList();
+  final pool = characters.where((c) => !c.pack.pro && !c.pack.special && c != mine).toList();
   final used = <EmuCharacter>{mine};
   return [
     for (final s in seats)

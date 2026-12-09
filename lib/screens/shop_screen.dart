@@ -135,6 +135,30 @@ class _ShopScreenState extends State<ShopScreen> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
           children: [
+            if (w.offerVisible) ...[
+              _StarterOffer(
+                price: _store.displayPrice(Store.starterOfferId),
+                left: w.offerLeft,
+                onTap: _store.busy ? null : () => _buy(Store.starterOfferId),
+              ),
+              const SizedBox(height: 14),
+            ],
+            _LimitedCard(
+              character: limitedThisWeek(),
+              left: limitedTimeLeft(),
+              owned: w.owns(limitedThisWeek().id),
+              moneyPrice: _store.price(Store.limitedId(limitedThisWeek())),
+              onGems: () {
+                if (w.buyLimited()) {
+                  w.selected = limitedThisWeek().id;
+                  _snack(context, '${limitedThisWeek().name} artık senin!');
+                } else {
+                  _snack(context, 'Yeterli elmasın yok (${w.gems}/$limitedGemPrice).');
+                }
+              },
+              onMoney: _store.busy ? null : () => _buy(Store.limitedId(limitedThisWeek())),
+            ),
+            const SizedBox(height: 8),
             _DotRing(value: w.gems, label: 'elmasın var', color: _sections[_page].$3),
             const SizedBox(height: 18),
             SizedBox(
@@ -862,4 +886,159 @@ class _GlowCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+
+String _fmtLeft(Duration d) {
+  if (d.isNegative) return '0 sa';
+  final days = d.inDays, h = d.inHours % 24, m = d.inMinutes % 60;
+  if (days > 0) return '$days gün $h sa';
+  return '$h sa $m dk';
+}
+
+/// Başlangıç paketi: ilk 48 saat, tek seferlik, geri sayımlı.
+class _StarterOffer extends StatelessWidget {
+  const _StarterOffer({required this.price, required this.left, this.onTap});
+  final String price;
+  final Duration left;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = characters.firstWhere((c) => c.id == 'simsek');
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(colors: [Color(0xFFFF8A00), Color(0xFFFF3D77)]),
+          boxShadow: const [BoxShadow(color: Color(0x66FF5A3C), blurRadius: 24, offset: Offset(0, 8))],
+        ),
+        child: Row(
+          children: [
+            CharacterAvatar(c, size: 62),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('BAŞLANGIÇ PAKETİ', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 1.2, color: Colors.white)),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                        child: const Text('TEK SEFER', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Color(0xFFFF3D77))),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${Wallet.offerGems} elmas · ${Wallet.offerTokens} jeton · ${c.name} karakteri',
+                    maxLines: 2,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      const Icon(Icons.timer_outlined, size: 13, color: Colors.white70),
+                      const SizedBox(width: 3),
+                      Text('Bir kez · ${_fmtLeft(left)} kaldı', style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              child: Text(price, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFFFF3D77))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Haftanın sınırlı karakteri: geri sayım, elmas ya da para ile alınır.
+class _LimitedCard extends StatelessWidget {
+  const _LimitedCard({required this.character, required this.left, required this.owned, this.moneyPrice, this.onGems, this.onMoney});
+  final EmuCharacter character;
+  final Duration left;
+  final bool owned;
+  final String? moneyPrice;
+  final VoidCallback? onGems, onMoney;
+
+  @override
+  Widget build(BuildContext context) {
+    final col = Color(character.body);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: col.withValues(alpha: 0.6)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [const Color(0xFF15131C), Color.lerp(const Color(0xFF15131C), col, 0.35)!],
+        ),
+        boxShadow: [BoxShadow(color: col.withValues(alpha: 0.25), blurRadius: 22, offset: const Offset(0, 8))],
+      ),
+      child: Row(
+        children: [
+          CharacterAvatar(character, size: 70),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('HAFTANIN KARAKTERİ', style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w900, color: col)),
+                const SizedBox(height: 2),
+                Text(character.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white)),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    const Icon(Icons.local_fire_department, size: 13, color: Color(0xFFFF7A2E)),
+                    const SizedBox(width: 3),
+                    Expanded(
+                      child: Text(
+                        owned ? 'Koleksiyonunda' : 'Son ${_fmtLeft(left)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (owned)
+            const _Pill('Senin', owned: true)
+          else
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(onTap: onGems, child: const _GemPrice(limitedGemPrice)),
+                if (moneyPrice != null) ...[
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: onMoney,
+                    child: Text(moneyPrice!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white70)),
+                  ),
+                ],
+              ],
+            ),
+        ],
+      ),
+    );
+  }
 }

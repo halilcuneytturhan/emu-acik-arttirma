@@ -1142,7 +1142,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     }
   }();
   late final EmuCharacter? _rivalChar = () {
-    final pool = characters.where((c) => !c.pack.pro && c != _myChar).toList();
+    final pool = characters.where((c) => !c.pack.pro && !c.pack.special && c != _myChar).toList();
     if (pool.isEmpty || _myChar == null) return null;
     return pool[widget.rival.name.hashCode.abs() % pool.length];
   }();
