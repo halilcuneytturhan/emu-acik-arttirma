@@ -157,4 +157,10 @@ void main() {
     final b = MatchTeam(name: 'B', color: Colors.red, formation: f, items: List.filled(5, null));
     expect(debugPick(a, b), ['false', 'true', 'true']);
   });
+  test('kaleciye geri pas: kaleci alır, kontrol ona geçer, pas atar', () {
+    final f = Formation.all.first;
+    final a = MatchTeam(name: 'A', color: Colors.amber, formation: f, items: List.filled(5, null));
+    final b = MatchTeam(name: 'B', color: Colors.red, formation: f, items: List.filled(5, null));
+    expect(debugBackPass(a, b), ['true', 'true', 'true', 'true', 'true']);
+  });
 }

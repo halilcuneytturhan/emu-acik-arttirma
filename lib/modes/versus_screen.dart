@@ -400,16 +400,20 @@ class _VersusScreenState extends State<VersusScreen> {
             child: Center(
               child: person
                   ? PixelFaceIcon(it.name, size: side * 0.62)
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Sprite(spriteForCategory(cat.id, cat.arena), size: side * 0.4, cells: 24),
-                        SizedBox(width: side * 0.06),
-                        Text(
-                          LotArt.initialsOf(it.name),
-                          style: TextStyle(fontSize: side * 0.3, fontWeight: FontWeight.w900, height: 1, color: EmuColors.gold),
-                        ),
-                      ],
+                  // Dar kartta taşmasın: sığmazsa birlikte küçülür.
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Sprite(spriteForCategory(cat.id, cat.arena), size: side * 0.4, cells: 24),
+                          SizedBox(width: side * 0.06),
+                          Text(
+                            LotArt.initialsOf(it.name),
+                            style: TextStyle(fontSize: side * 0.3, fontWeight: FontWeight.w900, height: 1, color: EmuColors.gold),
+                          ),
+                        ],
+                      ),
                     ),
             ),
           );

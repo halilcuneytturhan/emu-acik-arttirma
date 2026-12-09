@@ -297,6 +297,9 @@ class _Sim {
   }
   double aiThink = 0;
 
+  /// Senin kontrolündeki kalecinin topu tuttuğu süre (çok uzarsa kendiliğinden pas).
+  double gkHold = 0;
+
   void kickoff(int conceded) {
     for (final p in players) {
       p.pos = p.home;
@@ -317,6 +320,9 @@ class _Sim {
 
   Offset goalOf(int team) => Offset(kW / 2, team == 0 ? kH : 0);
   Offset attackGoal(int team) => goalOf(1 - team);
+
+  /// Oyuncu kendi ceza sahasında mı (22 x 9 m).
+  bool inOwnBox(_P p) => (p.pos.dx - kW / 2).abs() <= 11 && (p.pos.dy - goalOf(p.team).dy).abs() <= 9;
 
   /// Oyuncunun dokunarak seçtiği takım arkadaşı (yalnızca kendi takımı, kaleci hariç).
   _P? picked;
@@ -369,7 +375,8 @@ class _Sim {
 
   _P controlled([int team = 0]) {
     if (setPiece != null && setTaker != null && setTaker!.team == team && !setTaker!.gk) return setTaker!;
-    if (owner != null && owner!.team == team && !owner!.gk) return owner!;
+    // Top kendi kalecindeyse (geri pas, kurtarış) kontrol ona geçer: oradan pas atılır.
+    if (owner != null && owner!.team == team) return owner!;
     final pk = team == 0 ? picked : picked1;
     if (pk != null) return pk;
     if (owner == null && passTo != null && passTo!.team == team) return passTo!;
@@ -400,7 +407,8 @@ class _Sim {
     } else {
       picked1 = null;
     }
-    final mates = players.where((q) => q.team == p.team && q != p && !q.gk).toList();
+    // Kaleci de pas seçeneği: joystick geriye (kaleye) bakıyorsa geri pas ona gider.
+    final mates = players.where((q) => q.team == p.team && q != p).toList();
     if (mates.isEmpty) return;
     final toGoal = attackGoal(p.team) - p.pos;
     final fwd = hint != null && hint.distance > 0.2 ? hint / hint.distance : toGoal / toGoal.distance;
@@ -457,8 +465,9 @@ class _Sim {
   /// topa doğru atılır, arkadan gelmek ve iyi savunmacı olmak şansı artırır.
   bool tryTackle(_P d, {bool human = false}) {
     final o = owner;
-    // Kaleci topu elleriyle tutuyorsa top alınamaz.
-    if (o == null || o.team == d.team || d.tackleCd > 0 || o.gk) return false;
+    // Kaleci ceza sahasında topu elleriyle tutuyorsa alınamaz; sahanın dışına
+    // taşırsa her oyuncu gibi top kapılabilir.
+    if (o == null || o.team == d.team || d.tackleCd > 0 || (o.gk && inOwnBox(o))) return false;
     final gap = o.pos - d.pos;
     if (gap.distance > (human ? 2.5 : 2.0)) return false;
     d.tackleCd = human ? 0.45 : 0.7;
@@ -582,6 +591,15 @@ class _Sim {
     if (c1 != null) {
       final r = remote ?? const FootballInput();
       _human(1, c1, r.joy, passTap: r.pass, shotPower: r.shot, sprint: r.sprint, tackleTap: r.tackle, dt: dt);
+    }
+
+    // Kaleci topu en fazla 4 sn tutar; sonra kendiliğinden oyunu başlatır.
+    final hold = owner;
+    if (hold != null && hold.gk && (hold == c || hold == c1)) {
+      gkHold += dt;
+      if (gkHold > 4) pass(hold);
+    } else {
+      gkHold = 0;
     }
 
     // ---- diğer oyuncular ----
@@ -3181,6 +3199,44 @@ List<String> debugOutOfBounds(MatchTeam a, MatchTeam b) {
   run(const Offset(3, 1), const Offset(0, -40), 0); // rakip kale çizgisi, hücumcu dokundu: aut
   run(const Offset(3, 1), const Offset(0, -40), 1); // kendi çizgisinden çıkardı: korner
   return out;
+}
+
+/// Testler için: kaleciye geri pas. Kaleci topu alır, kontrol ona geçer ve
+/// oradan pas atılabilir; ceza sahası dışında top kaleciden kapılabilir.
+@visibleForTesting
+List<String> debugBackPass(MatchTeam a, MatchTeam b) {
+  final s = _Sim(a, b)..intro = 0;
+  final gk = s.players.firstWhere((p) => p.team == 0 && p.gk);
+  final mate = s.players.firstWhere((p) => p.team == 0 && !p.gk);
+  for (final p in s.players) {
+    if (p.team == 1) p.pos = Offset(p.pos.dx, 5); // rakipler uzakta
+    if (p.team == 0 && !p.gk) p.pos = Offset(p.pos.dx, kH / 2 - 8); // takım arkadaşları önde
+  }
+  gk.pos = const Offset(kW / 2, kH - 3);
+  mate.pos = const Offset(kW / 2, kH - 16);
+  s.owner = mate;
+  s.pass(mate, hint: const Offset(0, 1)); // joystick geriye: kaleye doğru
+  final target = s.passTo == gk;
+  for (var i = 0; i < 360 && s.owner == null; i++) {
+    s.step(1 / 120, Offset.zero, passTap: false, shotPower: null, sprint: false);
+  }
+  final got = s.owner == gk;
+  final ctrl = s.controlled() == gk;
+  s.pass(gk, hint: const Offset(0, -1));
+  final out = s.passTo != null && s.passTo != gk && s.owner == null;
+  // Kaleci ceza sahası dışına taşırsa rakip topu kapabilir.
+  final foe = s.players.firstWhere((p) => p.team == 1 && !p.gk);
+  gk.pos = const Offset(kW / 2, kH / 2);
+  s.owner = gk;
+  foe.pos = gk.pos + const Offset(0, -1);
+  var stolen = false;
+  for (var i = 0; i < 40 && !stolen; i++) {
+    foe.tackleCd = 0;
+    s.tryTackle(foe, human: true);
+    stolen = s.owner != gk;
+    if (!stolen) s.owner = gk;
+  }
+  return ['$target', '$got', '$ctrl', '$out', '$stolen'];
 }
 
 /// Testler için: kendi oyuncuna ve rakibe dokunmanın sonucu.
