@@ -298,7 +298,8 @@ class _ResultScreenState extends State<ResultScreen> {
     final clubs = isClubCategory(category);
     // Olimpik sporlar: kartlar spor dalının kendisi; en güçlü kartın dalına göre
     // hazır oyunlardan biri açılır (oyunu olmayan dallar düelloda kalır).
-    final olympic = category.id == 'olympic_sports' ? olympicGame([...s.picks(_view), ...s.picks(r)]) : null;
+    final olympic = sportCategoryGame[category.id] ??
+        (category.id == 'olympic_sports' ? olympicGame([...s.picks(_view), ...s.picks(r)]) : null);
     final basket = isBasketballCategory(category) || olympic == 'basket';
     final tennis = isTennisCategory(category) || olympic == 'tennis' || olympic == 'volley';
     final volley = olympic == 'volley';
@@ -723,6 +724,23 @@ class _ResultScreenState extends State<ResultScreen> {
 
 /// Olimpik kategoride kartın dalına uygun oyun ('basket', 'tennis', 'combat',
 /// 'athletics', 'swimming'); kartlar güç sırasıyla denenir, hiçbiri uymazsa null.
+/// Ayrı dal kategorilerinin oyunları.
+const sportCategoryGame = <String, String>{
+  'volleyball_stars': 'volley',
+  'fencing_stars': 'combat',
+  'weightlifting_stars': 'weights',
+  'gymnastics_stars': 'gym',
+  'hockey_stars': 'hockey',
+  'handball_stars': 'handball',
+  'waterpolo_stars': 'waterpolo',
+  'ski_stars': 'ski',
+  'skating_stars': 'skating',
+  'archery_stars': 'archery',
+  'cycling_stars': 'cycling',
+  'rowing_stars': 'rowing',
+  'curling_stars': 'curling',
+};
+
 String? olympicGame(List<Item> cards) {
   final sorted = [...cards]..sort((a, b) => b.scores.values.fold<int>(0, (p, q) => p + q).compareTo(a.scores.values.fold<int>(0, (p, q) => p + q)));
   for (final c in sorted) {

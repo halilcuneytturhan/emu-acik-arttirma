@@ -1,0 +1,328 @@
+# Olimpik dalların yıldızları: her dal kendi oyununda oynanır (voleybol, eskrim,
+# halter, jimnastik, buz hokeyi, hentbol, su topu, kayak, buz pateni, okçuluk,
+# bisiklet, kürek, curling). Ölçütler: güç, teknik, dayanıklılık.
+
+@volleyball_stars|Voleybolun Yıldızları|Futbol ve Spor|team|Filenin en güçlü beş voleybolcusunu topla.|guc|Voleybolcular kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.35|Smaç, servis ve sıçrama gücü.
+!teknik|Teknik|0.35|Manşet, pas ve blok ustalığı.
+!dayaniklilik|Dayanıklılık|0.3|Uzun setlerde tempo.
+Karch Kiraly|Amerikalı voleybolcu.|Hem salon hem plaj voleybolunda olimpiyat altını kazanmış tek oyuncu.|Voleybol|9,10,9
+Giba|Brezilyalı voleybolcu.|2004'te olimpiyat altını kazanan Brezilya'nın efsane smaçörü.|Voleybol|9,10,9
+Zhu Ting|Çinli voleybolcu.|2016'da Çin'i olimpiyat şampiyonu yapıp turnuvanın en değerlisi seçilen smaçör.|Voleybol|10,9,9
+Eda Erdem Dündar|Türk voleybolcu.|Filenin Sultanları'nın uzun yıllar kaptanlığını yapan orta oyuncu.|Voleybol|8,10,9
+Melissa Vargas|Türk voleybolcu.|Dünyanın en sert servis ve smaçlarından birine sahip pasör çaprazı.|Voleybol|10,8,9
+Ebrar Karakurt|Türk voleybolcu.|Milli takımla Milletler Ligi ve Avrupa şampiyonluğu kazanan pasör çaprazı.|Voleybol|10,8,8
+Zehra Güneş|Türk voleybolcu.|Blokları ve uzun boyuyla bilinen milli orta oyuncu.|Voleybol|9,9,9
+Naz Aydemir Akyol|Türk voleybolcu.|Milli takımın uzun yıllar oyun kurucusu olan pasör.|Voleybol|7,10,9
+Paola Egonu|İtalyan voleybolcu.|İtalya'yı 2024'te olimpiyat şampiyonu yapan sert smaçlı pasör çaprazı.|Voleybol|10,8,9
+Wilfredo León|Polonyalı voleybolcu.|Küba doğumlu, servis hızı rekorlarıyla anılan smaçör.|Voleybol|10,9,8
+Earvin N'Gapeth|Fransız voleybolcu.|Fransa'yı üst üste iki olimpiyat altınına taşıyan şov ustası smaçör.|Voleybol|9,10,9
+Ivan Zaytsev|İtalyan voleybolcu.|"Çar" lakaplı, sıçrayışlı servisiyle tanınan pasör çaprazı.|Voleybol|10,8,8
+Sergio Santos|Brezilyalı voleybolcu.|"Escadinha" lakaplı, iki olimpiyat altını olan libero.|Voleybol|6,10,10
+Kim Yeon-koung|Koreli voleybolcu.|Türkiye'de de oynayıp Avrupa şampiyonu olan Koreli efsane smaçör.|Voleybol|9,10,9
+Gabi Guimarães|Brezilyalı voleybolcu.|Brezilya milli takımının uzun yıllar kaptanlığını yapan smaçör.|Voleybol|8,10,9
+Tijana Bošković|Sırp voleybolcu.|Sırbistan'ı dünya ve Avrupa şampiyonu yapan pasör çaprazı.|Voleybol|10,8,9
+Misty May-Treanor|Amerikalı voleybolcu.|Plaj voleybolunda üst üste üç olimpiyat altını kazanan oyuncu.|Voleybol|7,10,10
+Kerri Walsh Jennings|Amerikalı voleybolcu.|Plaj voleybolunda üç olimpiyat altını olan uzun boylu oyuncu.|Voleybol|9,9,10
+Yuji Nishida|Japon voleybolcu.|Kısa boyuna rağmen çok sert servisleriyle ünlü pasör çaprazı.|Voleybol|9,9,8
+Matt Anderson|Amerikalı voleybolcu.|ABD milli takımının uzun yıllar skorer smaçörü.|Voleybol|9,8,9
+
+@fencing_stars|Eskrimin Yıldızları|Futbol ve Spor|team|Pistin en usta beş eskrimcisini topla.|teknik|Eskrimciler kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.3|Hamle ve atak sertliği.
+!teknik|Teknik|0.4|Kılıç ustalığı ve zamanlama.
+!dayaniklilik|Dayanıklılık|0.3|Uzun turnuvada konsantrasyon.
+Aladár Gerevich|Macar eskrimci.|Altı farklı olimpiyattan altın madalyayla dönmüş kılıççı.|Eskrim|8,10,10
+Edoardo Mangiarotti|İtalyan eskrimci.|Olimpiyatlarda toplam on üç madalya kazanmış epeci.|Eskrim|8,10,10
+Valentina Vezzali|İtalyan eskrimci.|Floret bireyselde üç olimpiyat üst üste altın kazanan sporcu.|Eskrim|8,10,10
+Áron Szilágyi|Macar eskrimci.|Kılıçta üç olimpiyat üst üste bireysel altın kazanan eskrimci.|Eskrim|9,10,9
+Ramón Fonst|Kübalı eskrimci.|Latin Amerika'nın ilk olimpiyat şampiyonu sayılan eski çağ eskrimcisi.|Eskrim|7,9,8
+Christian d'Oriola|Fransız eskrimci.|Floretten iki olimpiyat ve dört dünya şampiyonluğu kazanmış eskrimci.|Eskrim|7,10,9
+Stanislav Pozdnyakov|Rus eskrimci.|Kılıçta olimpiyat ve sayısız dünya şampiyonluğu olan eskrimci.|Eskrim|9,10,9
+Mariel Zagunis|Amerikalı eskrimci.|ABD'ye eskrimde yüzyılı aşkın sürenin ilk altınını getiren kılıççı.|Eskrim|9,9,9
+Inna Deriglazova|Rus eskrimci.|2016'da floret bireysel olimpiyat şampiyonu olan eskrimci.|Eskrim|8,10,9
+Lee Kiefer|Amerikalı eskrimci.|Floret bireyselde üst üste iki olimpiyat altını kazanan eskrimci.|Eskrim|8,10,9
+Romain Cannone|Fransız eskrimci.|2021'de sürpriz bir şekilde epe olimpiyat şampiyonu olan eskrimci.|Eskrim|8,9,9
+Daniele Garozzo|İtalyan eskrimci.|2016'da floret bireysel olimpiyat şampiyonu olan eskrimci.|Eskrim|8,10,8
+Ruben Limardo|Venezuelalı eskrimci.|Ülkesine eskrimde ilk olimpiyat altınını getiren epeci.|Eskrim|8,9,9
+Sofya Velikaya|Rus eskrimci.|Kılıçta çok sayıda dünya şampiyonluğu olan kadın eskrimci.|Eskrim|9,9,9
+Olga Kharlan|Ukraynalı eskrimci.|Dört olimpiyat madalyası ve birçok dünya şampiyonluğu olan kılıççı.|Eskrim|9,10,9
+Oh Sang-uk|Koreli eskrimci.|2024'te kılıçta bireysel olimpiyat şampiyonu olan eskrimci.|Eskrim|9,9,9
+Gu Bon-gil|Koreli eskrimci.|Kore'yi kılıç takımında üst üste olimpiyat şampiyonu yapan eskrimci.|Eskrim|8,10,9
+Cheung Ka-long|Hong Konglu eskrimci.|Floret bireyselde üst üste iki olimpiyat altını kazanan eskrimci.|Eskrim|8,10,9
+Nathalie Moellhausen|Brezilyalı eskrimci.|Epede dünya şampiyonu olmuş İtalyan kökenli eskrimci.|Eskrim|8,9,9
+Elisa Di Francisca|İtalyan eskrimci.|2012'de floret bireysel ve takımda olimpiyat altını kazanan eskrimci.|Eskrim|8,10,9
+
+@weightlifting_stars|Halterin Yıldızları|Futbol ve Spor|team|Platformun en güçlü beş haltercisini topla.|guc|Halterciler kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.45|Kaldırılan ağırlık.
+!teknik|Teknik|0.3|Koparma ve silkmede teknik.
+!dayaniklilik|Dayanıklılık|0.25|Üç deneme boyunca odak.
+Naim Süleymanoğlu|Türk halterci.|"Cep Herkülü" lakaplı, üç olimpiyat üst üste altın kazanan halterci.|Halter|10,10,10
+Halil Mutlu|Türk halterci.|En hafif sıklette üç olimpiyat üst üste şampiyon olan halterci.|Halter|9,10,10
+Nurcan Taylan|Türk halterci.|Türkiye'ye halterde ilk kadın olimpiyat altınını getiren sporcu.|Halter|9,9,9
+Taner Sağır|Türk halterci.|2004'te 19 yaşında olimpiyat şampiyonu olan halterci.|Halter|9,9,9
+Lasha Talakhadze|Gürcü halterci.|Süper ağır sıklette dünya rekorlarını defalarca kıran halterci.|Halter|10,9,9
+Pyrros Dimas|Yunan halterci.|Üç olimpiyat üst üste altın kazanan Yunan halterci.|Halter|9,10,9
+Lü Xiaojun|Çinli halterci.|Tekniğiyle ders kitabı sayılan, uzun kariyerli olimpiyat şampiyonu.|Halter|9,10,10
+Shi Zhiyong|Çinli halterci.|73 kiloda iki olimpiyat altını ve dünya rekorları olan halterci.|Halter|9,10,9
+Hossein Rezazadeh|İranlı halterci.|"İran'ın Herkülü" lakaplı, iki olimpiyat şampiyonluğu olan süper ağır.|Halter|10,8,9
+Vasily Alekseyev|Sovyet halterci.|Seksenden fazla dünya rekoru kırmış efsane ağır sıklet.|Halter|10,8,10
+Tommy Kono|Amerikalı halterci.|Üç farklı sıklette dünya rekoru kırmış halterci.|Halter|9,10,9
+Leonid Taranenko|Sovyet halterci.|Silkmede onlarca yıl kırılamayan rekoru olan ağır sıklet.|Halter|10,8,9
+Hidilyn Diaz|Filipinli halterci.|Filipinler'e tarihindeki ilk olimpiyat altınını getiren halterci.|Halter|8,9,9
+Tatiana Kashirina|Rus halterci.|Süper ağırda çok sayıda dünya rekoru kıran kadın halterci.|Halter|10,8,9
+Li Wenwen|Çinli halterci.|Kadınlar süper ağırda olimpiyat ve dünya şampiyonu olan halterci.|Halter|10,9,9
+Hou Zhihui|Çinli halterci.|49 kiloda üst üste iki olimpiyat altını kazanan halterci.|Halter|8,10,9
+Akakios Kakiasvili|Yunan halterci.|Farklı ülke bayraklarıyla üç olimpiyat altını kazanan halterci.|Halter|9,9,9
+Karlos Nasar|Bulgar halterci.|Genç yaşta dünya rekorları kırıp 2024'te olimpiyat şampiyonu olan halterci.|Halter|10,9,8
+Mohamed Ehab|Mısırlı halterci.|Mısır'ın dünya şampiyonu ve olimpiyat madalyalı halterci.|Halter|9,8,8
+Sevdalin Minchev|Bulgar halterci.|Avrupa şampiyonluklarıyla bilinen Bulgar halterci.|Halter|8,9,8
+
+@gymnastics_stars|Jimnastiğin Yıldızları|Futbol ve Spor|team|Minderin en zarif beş jimnastikçisini topla.|teknik|Jimnastikçiler kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.3|Sıçrama ve tutunma gücü.
+!teknik|Teknik|0.45|Zorluk ve kusursuz uygulama.
+!dayaniklilik|Dayanıklılık|0.25|Baskı altında soğukkanlılık.
+Simone Biles|Amerikalı jimnastikçi.|Kendi adını taşıyan birçok hareketi olan, en çok madalyalı kadın jimnastikçi.|Jimnastik|10,10,9
+Nadia Comăneci|Romen jimnastikçi.|Olimpiyat tarihinin ilk kusursuz 10 puanını alan jimnastikçi.|Jimnastik|8,10,9
+Larisa Latynina|Sovyet jimnastikçi.|On sekiz olimpiyat madalyasıyla uzun yıllar rekoru elinde tutan sporcu.|Jimnastik|8,10,10
+Kōhei Uchimura|Japon jimnastikçi.|İki olimpiyat ve altı dünya şampiyonluğu olan "Kral" lakaplı jimnastikçi.|Jimnastik|9,10,10
+Ferhat Arıcan|Türk jimnastikçi.|Türkiye'ye jimnastikte ilk olimpiyat madalyasını getiren sporcu.|Jimnastik|9,9,9
+Adem Asil|Türk jimnastikçi.|Halkada dünya ve Avrupa şampiyonu olan Türk jimnastikçi.|Jimnastik|10,9,9
+İbrahim Çolak|Türk jimnastikçi.|Türkiye'nin halkada ilk dünya şampiyonu olan jimnastikçi.|Jimnastik|10,9,9
+Olga Korbut|Sovyet jimnastikçi.|1972'deki cesur hareketleriyle sporu dünyaya sevdiren jimnastikçi.|Jimnastik|8,9,8
+Vitaly Scherbo|Belaruslu jimnastikçi.|Tek olimpiyatta altı altın madalya kazanan jimnastikçi.|Jimnastik|9,10,9
+Nikolai Andrianov|Sovyet jimnastikçi.|On beş olimpiyat madalyasıyla erkeklerin uzun süreli rekortmeni.|Jimnastik|9,10,9
+Sawao Kato|Japon jimnastikçi.|Sekiz olimpiyat altını kazanan Japon jimnastikçi.|Jimnastik|9,10,9
+Věra Čáslavská|Çek jimnastikçi.|Yedi olimpiyat altını kazanan Çekoslovak efsane.|Jimnastik|8,10,9
+Svetlana Khorkina|Rus jimnastikçi.|Asimetrik paralelde birçok dünya şampiyonluğu olan uzun boylu jimnastikçi.|Jimnastik|8,10,9
+Daiki Hashimoto|Japon jimnastikçi.|2020'de çok yönlü olimpiyat şampiyonu olan genç jimnastikçi.|Jimnastik|9,10,9
+Rebeca Andrade|Brezilyalı jimnastikçi.|Brezilya'ya kadın jimnastiğinde ilk olimpiyat altınını getiren sporcu.|Jimnastik|9,10,9
+Aliya Mustafina|Rus jimnastikçi.|Asimetrik paralelde iki olimpiyat altını olan jimnastikçi.|Jimnastik|8,10,9
+Max Whitlock|İngiliz jimnastikçi.|Kulplu beygirde üç olimpiyat altını kazanan jimnastikçi.|Jimnastik|9,10,9
+Kim Zmeskal|Amerikalı jimnastikçi.|ABD'nin ilk kadın çok yönlü dünya şampiyonu olan jimnastikçi.|Jimnastik|8,9,8
+Sunisa Lee|Amerikalı jimnastikçi.|2020'de çok yönlü olimpiyat şampiyonu olan jimnastikçi.|Jimnastik|8,10,9
+Oksana Chusovitina|Özbek jimnastikçi.|Sekiz olimpiyata katılmış, uzun ömürlü kariyeriyle ünlü jimnastikçi.|Jimnastik|8,9,10
+
+@hockey_stars|Buz Hokeyinin Yıldızları|Futbol ve Spor|team|Buzun en hızlı beş hokeycisini topla.|teknik|Hokeyciler kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.3|Şut ve çarpışma gücü.
+!teknik|Teknik|0.4|Paten, pas ve gol vuruşu.
+!dayaniklilik|Dayanıklılık|0.3|Tempolu periyotlarda direnç.
+Wayne Gretzky|Kanadalı hokeyci.|"Büyük Olan" lakaplı, NHL'nin gol ve asist rekorlarını kıran efsane.|Buz Hokeyi|8,10,10
+Mario Lemieux|Kanadalı hokeyci.|Hastalığı yenip buza dönen, iki kez Stanley Kupası kaldıran forvet.|Buz Hokeyi|9,10,9
+Gordie Howe|Kanadalı hokeyci.|"Bay Hokey" lakaplı, beş farklı on yılda oynamış dayanıklı forvet.|Buz Hokeyi|10,9,10
+Bobby Orr|Kanadalı hokeyci.|Savunma oyuncusu olarak sayı krallığı kazanmış efsane bek.|Buz Hokeyi|9,10,9
+Sidney Crosby|Kanadalı hokeyci.|Kanada'ya olimpiyatta "altın gol"ü atan, üç Stanley Kupalı kaptan.|Buz Hokeyi|9,10,9
+Alexander Ovechkin|Rus hokeyci.|NHL'de tüm zamanların en golcü oyuncusu olan güçlü forvet.|Buz Hokeyi|10,9,9
+Connor McDavid|Kanadalı hokeyci.|Patendeki baş döndüren hızıyla bilinen forvet.|Buz Hokeyi|8,10,9
+Jaromír Jágr|Çek hokeyci.|Elli yaşına kadar profesyonel oynamış uzun ömürlü forvet.|Buz Hokeyi|9,10,10
+Maurice Richard|Kanadalı hokeyci.|"Roket" lakaplı, bir sezonda elli gol atan ilk oyuncu.|Buz Hokeyi|9,9,9
+Patrick Roy|Kanadalı hokeyci.|Dört Stanley Kupası kazanmış efsane kaleci.|Buz Hokeyi|8,10,10
+Dominik Hašek|Çek hokeyci.|"Dominatör" lakaplı, 1998 olimpiyat altınının kahramanı kaleci.|Buz Hokeyi|8,10,10
+Vladislav Tretiak|Sovyet hokeyci.|Sovyetler'e üç olimpiyat altını kazandıran efsane kaleci.|Buz Hokeyi|8,10,10
+Nicklas Lidström|İsveçli hokeyci.|Yedi kez yılın en iyi savunmacısı seçilen sakin bek.|Buz Hokeyi|8,10,10
+Teemu Selänne|Finli hokeyci.|"Fin Flaş" lakaplı, çaylak sezonunda 76 gol atan forvet.|Buz Hokeyi|9,9,9
+Pavel Datsyuk|Rus hokeyci.|Pak kontrolü ve çalımlarıyla "Sihirbaz" denen forvet.|Buz Hokeyi|8,10,9
+Auston Matthews|Amerikalı hokeyci.|Sert ve isabetli şutuyla gol krallıkları kazanan forvet.|Buz Hokeyi|9,9,9
+Nathan MacKinnon|Kanadalı hokeyci.|Patlayıcı hızıyla Stanley Kupası kazanmış forvet.|Buz Hokeyi|9,9,9
+Hayley Wickenheiser|Kanadalı hokeyci.|Kanada'ya dört olimpiyat altını kazandıran kadın hokey efsanesi.|Buz Hokeyi|9,10,10
+Marie-Philip Poulin|Kanadalı hokeyci.|Olimpiyat finallerinde defalarca altın golü atan kaptan.|Buz Hokeyi|8,10,9
+Mark Messier|Kanadalı hokeyci.|İki farklı takımla Stanley Kupası kaldıran tek kaptan.|Buz Hokeyi|10,9,10
+
+@handball_stars|Hentbolun Yıldızları|Futbol ve Spor|team|Salonun en golcü beş hentbolcusunu topla.|guc|Hentbolcular kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.35|Şut ve sıçrama gücü.
+!teknik|Teknik|0.35|Pas, aldatma ve kale önü bitiricilik.
+!dayaniklilik|Dayanıklılık|0.3|Temaslı oyunda direnç.
+Nikola Karabatić|Fransız hentbolcu.|Üç olimpiyat altını ve dört dünya şampiyonluğu olan efsane oyun kurucu.|Hentbol|9,10,10
+Mikkel Hansen|Danimarkalı hentbolcu.|Üç kez dünyanın en iyisi seçilen sert şutlu sol oyun kurucu.|Hentbol|10,9,9
+Ivano Balić|Hırvat hentbolcu.|İki kez dünyanın en iyisi seçilen, sihirli paslarıyla bilinen oyun kurucu.|Hentbol|8,10,9
+Talant Dujshebaev|İspanyol hentbolcu.|Hem oyuncu hem antrenör olarak efsaneleşen Kırgız kökenli oyun kurucu.|Hentbol|9,10,9
+Thierry Omeyer|Fransız hentbolcu.|Fransa'ya olimpiyat ve dünya şampiyonlukları kazandıran efsane kaleci.|Hentbol|8,10,10
+Niklas Landin|Danimarkalı hentbolcu.|Danimarka'yı olimpiyat ve dünya şampiyonu yapan uzun boylu kaleci.|Hentbol|8,10,9
+Domagoj Duvnjak|Hırvat hentbolcu.|Hırvat milli takımının uzun yıllar kaptanı olan oyun kurucu.|Hentbol|9,9,10
+Mathias Gidsel|Danimarkalı hentbolcu.|2024 olimpiyatında gol kralı olan hızlı sağ oyun kurucu.|Hentbol|9,10,9
+Sander Sagosen|Norveçli hentbolcu.|Norveç'in yaratıcı ve golcü oyun kurucusu.|Hentbol|9,10,9
+Aron Pálmarsson|İzlandalı hentbolcu.|Avrupa kupalarını defalarca kazanan İzlandalı oyun kurucu.|Hentbol|9,10,8
+Daniel Narcisse|Fransız hentbolcu.|"Air France" lakaplı, sıçrayışlarıyla ünlü oyun kurucu.|Hentbol|9,10,9
+Uwe Gensheimer|Alman hentbolcu.|Almanya'nın uzun yıllar kaptanlığını yapan sol kanat.|Hentbol|8,10,9
+Kiril Lazarov|Makedon hentbolcu.|Büyük turnuvalarda gol rekorları kıran sağ oyun kurucu.|Hentbol|9,10,9
+Laszlo Nagy|Macar hentbolcu.|Avrupa kupalarında başarılı, uzun boylu sağ oyun kurucu.|Hentbol|10,9,9
+Anja Andersen|Danimarkalı hentbolcu.|Danimarka'ya kadınlarda olimpiyat ve dünya şampiyonlukları kazandıran yıldız.|Hentbol|8,10,9
+Cristina Neagu|Romen hentbolcu.|Dört kez dünyanın en iyi kadın hentbolcusu seçilen sol oyun kurucu.|Hentbol|10,9,9
+Stine Oftedal|Norveçli hentbolcu.|Norveç'i olimpiyat ve dünya şampiyonu yapan oyun kurucu.|Hentbol|8,10,9
+Nora Mørk|Norveçli hentbolcu.|Büyük turnuvalarda gol krallıkları kazanan sağ oyun kurucu.|Hentbol|9,10,9
+Dika Mem|Fransız hentbolcu.|Fransa ve Barcelona'nın sert şutlu sağ oyun kurucusu.|Hentbol|10,9,9
+Remili Ludovic|Fransız hentbolcu.|Fransa'yı 2020'de olimpiyat şampiyonu yapan sol oyun kurucu.|Hentbol|10,9,8
+
+@waterpolo_stars|Su Topunun Yıldızları|Futbol ve Spor|team|Havuzun en güçlü beş su topçusunu topla.|guc|Su topçular kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.35|Şut ve suda mücadele gücü.
+!teknik|Teknik|0.35|Pas ve bitiricilik.
+!dayaniklilik|Dayanıklılık|0.3|Sürekli yüzerek oyunda kalma.
+Dezső Gyarmati|Macar su topçu.|Beş olimpiyattan madalyayla dönen efsane su topçu.|Su Topu|9,10,10
+Tibor Benedek|Macar su topçu.|Macaristan'ın üst üste üç olimpiyat altınının yıldızı.|Su Topu|9,10,10
+Manuel Estiarte|İspanyol su topçu.|"Su topunun Maradona'sı" lakaplı, altı olimpiyata katılmış golcü.|Su Topu|8,10,10
+Tamás Kásás|Macar su topçu.|Üç olimpiyat altını olan, uzun boylu savunma ustası.|Su Topu|10,9,9
+Filip Filipović|Sırp su topçu.|Sırbistan'a iki olimpiyat altını kazandıran sert şutlu golcü.|Su Topu|10,10,9
+Dušan Mandić|Sırp su topçu.|Uzaktan bomba şutlarıyla bilinen solak golcü.|Su Topu|10,9,9
+Felipe Perrone|İspanyol su topçu.|Üç farklı ülke için oynamış yaratıcı su topçu.|Su Topu|8,10,9
+Aleksandar Šapić|Sırp su topçu.|Uluslararası maçlarda gol rekorları kıran Sırp golcü.|Su Topu|9,10,9
+Ratko Rudić|Hırvat su topçu.|Oyuncu ve antrenör olarak birçok olimpiyat altınına imza atan efsane.|Su Topu|8,10,9
+Maggie Steffens|Amerikalı su topçu.|ABD'ye üç olimpiyat altını kazandıran kaptan.|Su Topu|8,10,10
+Brenda Villa|Amerikalı su topçu.|Dört olimpiyat madalyası kazanan kadın su topu efsanesi.|Su Topu|8,10,9
+Tony Azevedo|Amerikalı su topçu.|Beş olimpiyata katılan ABD'nin en tanınmış su topçusu.|Su Topu|8,10,10
+Pietro Figlioli|İtalyan su topçu.|Avustralya ve İtalya formasıyla olimpiyatta oynamış golcü.|Su Topu|9,9,9
+Dénes Varga|Macar su topçu.|Dünya şampiyonluklarıyla bilinen Macar golcü.|Su Topu|9,10,9
+Francesco Di Fulvio|İtalyan su topçu.|İtalya'yı dünya şampiyonu yapan sert şutlu oyuncu.|Su Topu|9,10,9
+Gergely Kiss|Macar su topçu.|Macaristan'ın üç olimpiyat altını kazanan sol kanadı.|Su Topu|9,9,9
+Ashleigh Johnson|Amerikalı su topçu.|ABD'nin olimpiyat şampiyonu olan refleks ustası kaleci.|Su Topu|8,10,9
+Stefano Tempesti|İtalyan su topçu.|Beş olimpiyata katılmış İtalyan efsane kaleci.|Su Topu|8,10,10
+Viktor Nagy|Macar su topçu.|Macaristan'a dünya şampiyonluğu kazandıran kaleci.|Su Topu|8,9,9
+Bea Ortiz|İspanyol su topçu.|İspanya'yı dünya şampiyonu yapan genç kadın golcü.|Su Topu|9,9,9
+
+@ski_stars|Kayağın Yıldızları|Futbol ve Spor|team|Karlı pistin en hızlı beş kayakçısını topla.|hiz|Kayakçılar kariyer zirvelerine göre değerlendirilir.
+!hiz|Hız|0.4|İniş ve parkur hızı.
+!teknik|Teknik|0.35|Dönüş ve kapı geçişi.
+!dayaniklilik|Dayanıklılık|0.25|Uzun sezonda form.
+Ingemar Stenmark|İsveçli kayakçı.|Dünya Kupası'nda seksenden fazla yarış kazanmış slalom efsanesi.|Kayak|9,10,10
+Mikaela Shiffrin|Amerikalı kayakçı.|Dünya Kupası'nda en çok yarış kazanan kayakçı rekorunu kıran sporcu.|Kayak|9,10,10
+Lindsey Vonn|Amerikalı kayakçı.|İnişte olimpiyat şampiyonu olup uzun yıllar rekorlar kıran kayakçı.|Kayak|10,9,9
+Marcel Hirscher|Avusturyalı kayakçı.|Dünya Kupası'nı üst üste sekiz kez kazanmış kayakçı.|Kayak|9,10,10
+Hermann Maier|Avusturyalı kayakçı.|"Herminator" lakaplı, korkunç bir düşüşten sonra olimpiyat altını kazanan kayakçı.|Kayak|10,9,9
+Alberto Tomba|İtalyan kayakçı.|"La Bomba" lakaplı, üç olimpiyat altınlı slalom yıldızı.|Kayak|9,10,9
+Jean-Claude Killy|Fransız kayakçı.|1968'de üç alp disiplininin hepsinde olimpiyat altını kazanan kayakçı.|Kayak|10,10,9
+Marit Bjørgen|Norveçli kayakçı.|Kış olimpiyatlarında en çok madalya kazanan kadın kayakçı.|Kayak|9,9,10
+Bjørn Dæhlie|Norveçli kayakçı.|Kros kayakta sekiz olimpiyat altını kazanan efsane.|Kayak|9,9,10
+Ole Einar Bjørndalen|Norveçli biatloncu.|"Biatlon Kralı" lakaplı, on üç olimpiyat madalyalı sporcu.|Kayak|9,10,10
+Johannes Høsflot Klæbo|Norveçli kayakçı.|Kros kayakta olimpiyat ve dünya şampiyonluklarını toplayan sprinter.|Kayak|10,9,9
+Aksel Lund Svindal|Norveçli kayakçı.|İnişte olimpiyat şampiyonu olan Norveçli hız kayakçısı.|Kayak|10,9,9
+Lasse Kjus|Norveçli kayakçı.|Bir dünya şampiyonasında beş disiplinin hepsinde madalya kazanan kayakçı.|Kayak|9,10,9
+Janica Kostelić|Hırvat kayakçı.|Tek kış olimpiyatında üç altın kazanan kayakçı.|Kayak|9,10,9
+Annemarie Moser-Pröll|Avusturyalı kayakçı.|Altı kez Dünya Kupası şampiyonu olan efsane kadın kayakçı.|Kayak|10,9,9
+Bode Miller|Amerikalı kayakçı.|Cesur ve riskli inişleriyle ünlü, olimpiyat şampiyonu kayakçı.|Kayak|10,9,8
+Marco Odermatt|İsviçreli kayakçı.|Dev slalomda olimpiyat ve dünya şampiyonu olan genç yıldız.|Kayak|9,10,9
+Tina Maze|Sloven kayakçı.|Bir sezonda rekor puan toplayan çok yönlü kayakçı.|Kayak|9,10,9
+Kjetil André Aamodt|Norveçli kayakçı.|Alp disiplinlerinde sekiz olimpiyat madalyası kazanan kayakçı.|Kayak|9,10,9
+Petra Vlhová|Slovak kayakçı.|Slalomda olimpiyat şampiyonu olan Slovak kayakçı.|Kayak|9,10,9
+
+@skating_stars|Buz Pateninin Yıldızları|Futbol ve Spor|team|Buzun en hızlı ve zarif beş patencisini topla.|hiz|Patenciler kariyer zirvelerine göre değerlendirilir.
+!hiz|Hız|0.4|Buzda sürat ve kayış.
+!teknik|Teknik|0.35|Viraj, atlayış ve denge.
+!dayaniklilik|Dayanıklılık|0.25|Uzun mesafede direnç.
+Eric Heiden|Amerikalı patenci.|Tek kış olimpiyatında beş sürat pateni altını kazanan sporcu.|Buz Pateni|10,9,10
+Sven Kramer|Hollandalı patenci.|Uzun mesafede dört olimpiyat altını kazanan sürat patencisi.|Buz Pateni|10,9,10
+Ireen Wüst|Hollandalı patenci.|Beş farklı kış olimpiyatında altın kazanan sürat patencisi.|Buz Pateni|10,9,10
+Bonnie Blair|Amerikalı patenci.|Beş olimpiyat altını kazanan kısa mesafe sürat patencisi.|Buz Pateni|10,9,9
+Claudia Pechstein|Alman patenci.|Kırk yaşından sonra da olimpiyatta yarışan uzun ömürlü patenci.|Buz Pateni|9,9,10
+Apolo Ohno|Amerikalı patenci.|Kısa pistte sekiz olimpiyat madalyası kazanan patenci.|Buz Pateni|10,9,9
+Viktor Ahn|Rus-Koreli patenci.|İki farklı ülke için kısa pistte olimpiyat altını kazanan patenci.|Buz Pateni|10,10,9
+Arianna Fontana|İtalyan patenci.|Kısa pistte en çok olimpiyat madalyası kazanan patenci.|Buz Pateni|10,9,10
+Yuzuru Hanyu|Japon patenci.|Artistik patinajda üst üste iki olimpiyat altını kazanan sporcu.|Buz Pateni|8,10,9
+Kim Yuna|Koreli patenci.|2010'da rekor puanla olimpiyat şampiyonu olan artistik patenci.|Buz Pateni|8,10,9
+Katarina Witt|Alman patenci.|Artistik patinajda iki olimpiyat altını kazanan efsane.|Buz Pateni|8,10,9
+Evgeni Plushenko|Rus patenci.|Dört olimpiyattan madalyayla dönen artistik patenci.|Buz Pateni|9,10,9
+Nathan Chen|Amerikalı patenci.|Dörtlü atlayışlarıyla 2022'de olimpiyat şampiyonu olan patenci.|Buz Pateni|9,10,9
+Scott Hamilton|Amerikalı patenci.|Ters taklalarıyla tanınan 1984 olimpiyat şampiyonu.|Buz Pateni|8,10,9
+Sonja Henie|Norveçli patenci.|Üç olimpiyat altınlı, sonra sinemaya geçen artistik patinaj efsanesi.|Buz Pateni|8,10,9
+Irina Rodnina|Sovyet patenci.|Çiftlerde üç olimpiyat ve on dünya şampiyonluğu kazanan patenci.|Buz Pateni|8,10,10
+Tessa Virtue|Kanadalı patenci.|Buz dansında en çok olimpiyat madalyası kazanan çiftin yarısı.|Buz Pateni|7,10,9
+Kjeld Nuis|Hollandalı patenci.|Orta mesafede iki olimpiyat altını kazanan sürat patencisi.|Buz Pateni|10,9,9
+Nao Kodaira|Japon patenci.|500 metrede olimpiyat rekoru kıran Japon sürat patencisi.|Buz Pateni|10,9,9
+Jordan Stolz|Amerikalı patenci.|Genç yaşta birden çok mesafede dünya şampiyonu olan sürat patencisi.|Buz Pateni|10,9,9
+
+@archery_stars|Okçuluğun Yıldızları|Futbol ve Spor|team|Hedefin ortasını bulan beş okçuyu topla.|teknik|Okçular kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.25|Yay çekme gücü.
+!teknik|Teknik|0.5|Nişan ve isabet.
+!dayaniklilik|Dayanıklılık|0.25|Baskı altında sakinlik.
+Mete Gazoz|Türk okçu.|Türkiye'ye okçulukta ilk olimpiyat altınını getiren sporcu.|Okçuluk|8,10,9
+Yasemin Anagöz|Türk okçu.|Avrupa şampiyonu olup olimpiyatta madalya mücadelesi veren okçu.|Okçuluk|8,9,9
+Natalia Avdeeva|Rus okçu.|Avrupa kupalarında başarılı Rus olimpik okçu.|Okçuluk|7,9,8
+Kim Woo-jin|Koreli okçu.|Olimpiyatlarda rekor sayıda altın kazanan erkek okçu.|Okçuluk|8,10,10
+An San|Koreli okçu.|Tek olimpiyatta üç altın kazanan ilk okçu.|Okçuluk|8,10,9
+Lim Si-hyeon|Koreli okçu.|2024'te üç olimpiyat altını kazanan genç okçu.|Okçuluk|8,10,9
+Kim Soo-nyung|Koreli okçu.|Dört olimpiyat altını kazanan "okçuluğun kraliçesi".|Okçuluk|8,10,10
+Darrell Pace|Amerikalı okçu.|İki olimpiyat altını kazanan efsane Amerikalı okçu.|Okçuluk|8,10,9
+Brady Ellison|Amerikalı okçu.|Dünya Kupası finallerini defalarca kazanan Amerikalı okçu.|Okçuluk|9,10,9
+Mauro Nespoli|İtalyan okçu.|Olimpiyat madalyaları ve dünya şampiyonluğu olan İtalyan okçu.|Okçuluk|8,9,9
+Marco Galiazzo|İtalyan okçu.|İtalya'ya okçulukta ilk bireysel olimpiyat altınını getiren sporcu.|Okçuluk|8,10,9
+Ku Bon-chan|Koreli okçu.|2016'da bireysel ve takımda olimpiyat altını kazanan okçu.|Okçuluk|8,10,9
+Deepika Kumari|Hintli okçu.|Dünya sıralamasında bir numaraya yükselmiş Hintli okçu.|Okçuluk|7,10,8
+Ki Bo-bae|Koreli okçu.|2012'de bireysel ve takımda olimpiyat altını kazanan okçu.|Okçuluk|8,10,9
+Park Sung-hyun|Koreli okçu.|Olimpiyat rekoruyla şampiyon olan Koreli kadın okçu.|Okçuluk|8,10,9
+Florian Unruh|Alman okçu.|2024'te olimpiyat finaline çıkan Alman okçu.|Okçuluk|8,9,9
+Sjef van den Berg|Hollandalı okçu.|Avrupa şampiyonu olan Hollandalı olimpik okçu.|Okçuluk|8,9,8
+Steve Wijler|Hollandalı okçu.|Avrupa ve dünya yarışlarında madalyalar kazanan Hollandalı okçu.|Okçuluk|8,9,8
+Justin Huish|Amerikalı okçu.|1996'da bireysel ve takımda olimpiyat altını kazanan okçu.|Okçuluk|8,10,8
+Mackenzie Brown|Amerikalı okçu.|Dünya kupası yarışlarında madalyalar kazanan Amerikalı okçu.|Okçuluk|7,9,9
+
+@cycling_stars|Bisikletin Yıldızları|Futbol ve Spor|team|Yolun en hızlı beş bisikletçisini topla.|hiz|Bisikletçiler kariyer zirvelerine göre değerlendirilir.
+!hiz|Hız|0.4|Sprint ve kopuş.
+!teknik|Teknik|0.25|Taktik ve iniş becerisi.
+!dayaniklilik|Dayanıklılık|0.35|Dağ etaplarında direnç.
+Eddy Merckx|Belçikalı bisikletçi.|"Yamyam" lakaplı, Fransa Turu'nu beş kez kazanmış efsane.|Bisiklet|10,10,10
+Bernard Hinault|Fransız bisikletçi.|"Porsuk" lakaplı, beş Fransa Turu zaferi olan bisikletçi.|Bisiklet|9,10,10
+Miguel Induráin|İspanyol bisikletçi.|Fransa Turu'nu üst üste beş kez kazanan ilk bisikletçi.|Bisiklet|9,10,10
+Jacques Anquetil|Fransız bisikletçi.|Fransa Turu'nu beş kez kazanan ilk bisikletçi.|Bisiklet|9,10,9
+Fausto Coppi|İtalyan bisikletçi.|"Il Campionissimo" lakaplı, İtalya ve Fransa turlarının efsanesi.|Bisiklet|9,10,10
+Tadej Pogačar|Sloven bisikletçi.|Aynı yıl İtalya ve Fransa turlarını kazanan çok yönlü bisikletçi.|Bisiklet|10,10,10
+Jonas Vingegaard|Danimarkalı bisikletçi.|Fransa Turu'nu üst üste iki kez kazanan tırmanışçı.|Bisiklet|9,9,10
+Chris Froome|İngiliz bisikletçi.|Dört Fransa Turu zaferi olan İngiliz bisikletçi.|Bisiklet|9,9,10
+Mark Cavendish|İngiliz bisikletçi.|Fransa Turu'nda en çok etap kazanan sprinter.|Bisiklet|10,9,8
+Peter Sagan|Slovak bisikletçi.|Üst üste üç yol dünya şampiyonluğu kazanan bisikletçi.|Bisiklet|10,10,9
+Wout van Aert|Belçikalı bisikletçi.|Sprint, tırmanış ve zamana karşıda kazanabilen çok yönlü bisikletçi.|Bisiklet|10,10,9
+Mathieu van der Poel|Hollandalı bisikletçi.|Klasik yarışları ve dünya şampiyonluğu olan çok disiplinli bisikletçi.|Bisiklet|10,10,9
+Remco Evenepoel|Belçikalı bisikletçi.|2024'te yol yarışı ve zamana karşıda olimpiyat altını kazanan bisikletçi.|Bisiklet|10,9,10
+Marianne Vos|Hollandalı bisikletçi.|Yol, pist ve arazi bisikletinde dünya şampiyonu olan kadın efsane.|Bisiklet|10,10,9
+Chris Hoy|İngiliz bisikletçi.|Pistte altı olimpiyat altını kazanan sprinter.|Bisiklet|10,9,9
+Jason Kenny|İngiliz bisikletçi.|Pistte yedi olimpiyat altını kazanan İngiliz bisikletçi.|Bisiklet|10,9,9
+Laura Kenny|İngiliz bisikletçi.|Pistte beş olimpiyat altını kazanan kadın bisikletçi.|Bisiklet|9,10,9
+Greg LeMond|Amerikalı bisikletçi.|Fransa Turu'nu kazanan ilk Amerikalı bisikletçi.|Bisiklet|9,9,10
+Ahmet Örken|Türk bisikletçi.|Türkiye'nin uluslararası yarışlarda başarılı yol bisikletçisi.|Bisiklet|8,8,9
+Primož Roglič|Sloven bisikletçi.|Eski kayakla atlayıcı olup İspanya Turu'nu defalarca kazanan bisikletçi.|Bisiklet|9,9,10
+
+@rowing_stars|Kürek ve Kanonun Yıldızları|Futbol ve Spor|team|Suyun en güçlü beş kürekçisini topla.|guc|Kürekçiler kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.4|Çekiş gücü.
+!teknik|Teknik|0.25|Ritim ve teknik.
+!dayaniklilik|Dayanıklılık|0.35|2000 metre boyunca direnç.
+Steve Redgrave|İngiliz kürekçi.|Beş olimpiyat üst üste altın kazanan efsane kürekçi.|Kürek|10,10,10
+Matthew Pinsent|İngiliz kürekçi.|Dört olimpiyat altını kazanan güçlü İngiliz kürekçi.|Kürek|10,9,10
+Elisabeta Lipă|Romen kürekçi.|Altı farklı olimpiyattan madalyayla dönen kadın kürekçi.|Kürek|9,10,10
+Pertti Karppinen|Finli kürekçi.|Tekli skiffte üç olimpiyat üst üste altın kazanan kürekçi.|Kürek|10,9,10
+Mahé Drysdale|Yeni Zelandalı kürekçi.|Tekli skiffte iki olimpiyat altını kazanan uzun boylu kürekçi.|Kürek|10,9,10
+Hamish Bond|Yeni Zelandalı kürekçi.|Çiftli kürekte yıllarca yenilmeyen ikilinin yarısı.|Kürek|10,10,10
+Eric Murray|Yeni Zelandalı kürekçi.|Çiftli kürekte iki olimpiyat altını kazanan kürekçi.|Kürek|10,10,10
+Kim Brennan|Avustralyalı kürekçi.|2016'da tekli skiffte olimpiyat şampiyonu olan kürekçi.|Kürek|9,9,10
+Ekaterina Karsten|Belaruslu kürekçi.|Tekli skiffte iki olimpiyat altını kazanan kürekçi.|Kürek|9,9,10
+Oliver Zeidler|Alman kürekçi.|Tekli skiffte dünya şampiyonu olup 2024'te olimpiyat altını kazanan kürekçi.|Kürek|10,9,9
+Helen Glover|İngiliz kürekçi.|Çiftli kürekte iki olimpiyat altını kazanan İngiliz kürekçi.|Kürek|9,9,10
+Birgit Fischer|Alman kanocu.|Altı olimpiyatta sekiz altın kazanan kano efsanesi.|Kano|9,10,10
+Gert Fredriksson|İsveçli kanocu.|Altı olimpiyat altınlı kano efsanesi.|Kano|9,10,10
+Isaquias Queiroz|Brezilyalı kanocu.|Kano kanadiyende olimpiyat şampiyonu olan Brezilyalı sporcu.|Kano|10,9,9
+Lisa Carrington|Yeni Zelandalı kanocu.|Kayakta sekiz olimpiyat altını kazanan sporcu.|Kano|10,10,10
+Sebastian Brendel|Alman kanocu.|Kanadiyende üç olimpiyat altını kazanan kanocu.|Kano|9,10,9
+Adam van Koeverden|Kanadalı kanocu.|Kayakta olimpiyat şampiyonu olan Kanadalı sporcu.|Kano|9,9,9
+Tony Estanguet|Fransız kanocu.|Slalom kanoda üç olimpiyat altını kazanan sporcu.|Kano|8,10,9
+Danuta Kozák|Macar kanocu.|Kayakta altı olimpiyat altını kazanan Macar sporcu.|Kano|9,10,10
+Jessica Fox|Avustralyalı kanocu.|Slalom kano ve kayakta olimpiyat şampiyonlukları olan sporcu.|Kano|8,10,9
+
+@curling_stars|Curlingin Yıldızları|Futbol ve Spor|team|Buzun en isabetli beş curling oyuncusunu topla.|teknik|Curling oyuncuları kariyer zirvelerine göre değerlendirilir.
+!guc|Güç|0.2|Taşı ve süpürgeyi kontrol gücü.
+!teknik|Teknik|0.55|Atış isabeti ve strateji.
+!dayaniklilik|Dayanıklılık|0.25|Uzun maçlarda sakinlik.
+Kevin Martin|Kanadalı curlingci.|2010'da ev sahibi Kanada'ya olimpiyat altını kazandıran kaptan.|Curling|7,10,9
+Brad Gushue|Kanadalı curlingci.|Olimpiyat ve dünya şampiyonu olan Kanadalı kaptan.|Curling|7,10,9
+Niklas Edin|İsveçli curlingci.|İsveç'i olimpiyat ve birçok dünya şampiyonluğuna taşıyan kaptan.|Curling|7,10,10
+Anna Hasselborg|İsveçli curlingci.|İsveç'i 2018'de olimpiyat şampiyonu yapan kaptan.|Curling|7,10,9
+Jennifer Jones|Kanadalı curlingci.|Turnuvayı kayıpsız bitirip olimpiyat altını kazanan kaptan.|Curling|7,10,9
+Eve Muirhead|İskoç curlingci.|Büyük Britanya'yı 2022'de olimpiyat şampiyonu yapan kaptan.|Curling|7,10,9
+Thomas Ulsrud|Norveçli curlingci.|Renkli pantolonlu takımıyla ünlü Norveçli kaptan.|Curling|7,9,9
+Rachel Homan|Kanadalı curlingci.|Dünya şampiyonlukları olan güçlü atışlı Kanadalı kaptan.|Curling|8,10,9
+John Shuster|Amerikalı curlingci.|ABD'ye 2018'de ilk olimpiyat curling altınını getiren kaptan.|Curling|7,9,9
+Bruce Mouat|İskoç curlingci.|Dünya şampiyonu olup olimpiyat finali oynayan İskoç kaptan.|Curling|7,10,9
+Silvana Tirinzoni|İsviçreli curlingci.|İsviçre'yi üst üste dünya şampiyonu yapan kaptan.|Curling|7,10,9
+Peja Lindholm|İsveçli curlingci.|Üç dünya şampiyonluğu kazanmış İsveçli kaptan.|Curling|7,10,9
+Pål Trulsen|Norveçli curlingci.|Norveç'i 2002'de olimpiyat şampiyonu yapan kaptan.|Curling|7,9,9
+Mirjam Ott|İsviçreli curlingci.|İki olimpiyat gümüşü olan İsviçreli kaptan.|Curling|7,9,9
+Rhona Martin|İskoç curlingci.|2002'de son taşıyla Britanya'ya olimpiyat altını kazandıran kaptan.|Curling|7,10,9
+Satsuki Fujisawa|Japon curlingci.|Japonya'yı olimpiyat madalyalarına taşıyan kaptan.|Curling|7,10,9
+Kim Eun-jung|Koreli curlingci.|Gözlüğüyle ünlenen, Kore'ye olimpiyat gümüşü kazandıran kaptan.|Curling|7,10,9
+Stefania Constantini|İtalyan curlingci.|Karışık çiftlerde 2022'de olimpiyat şampiyonu olan oyuncu.|Curling|7,10,9
+Amos Mosaner|İtalyan curlingci.|Karışık çiftlerde 2022'de olimpiyat şampiyonu olan oyuncu.|Curling|7,10,9
+Glenn Howard|Kanadalı curlingci.|Dört dünya şampiyonluğu kazanan uzun kariyerli Kanadalı oyuncu.|Curling|7,10,10
