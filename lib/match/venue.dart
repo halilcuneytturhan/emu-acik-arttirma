@@ -415,7 +415,7 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
   final (field, scale) = footballFrame(size);
   Offset at(Offset p) => field.topLeft + p * scale;
   paintOutside(canvas, size, time);
-  paintStadiumShell(canvas, Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(_fbW + 13, _fbH + 13))), scale);
+  paintStadiumShell(canvas, Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(_fbW + 13, _fbH + 13))), scale, turned: sportLand);
   canvas.drawRect(
     Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(_fbW + 13, _fbH + 13))),
     Paint()..color = stand,
@@ -591,7 +591,20 @@ void paintOutside(Canvas canvas, Size size, double time) {
 /// Stadyum yapısı: tribünleri ([stands]) şehirden ayıran dış cephe halkası,
 /// çatı kirişleri, köşelerde ışık kuleleri ve çevresinde ağaçlı, otoparklı
 /// beton meydan. Şehir artık tribünün dibine kadar gelmez.
-void paintStadiumShell(Canvas canvas, Rect stands, double scale) {
+///
+/// [turned]: tuval yatay ekran için 90° dönükse (diğer sporlar) yapı da
+/// döndürülür; böylece otopark/ağaçlar ekranda futboldakiyle aynı yerde durur.
+void paintStadiumShell(Canvas canvas, Rect stands, double scale, {bool turned = false}) {
+  if (turned) {
+    final o = stands.center;
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(-pi / 2);
+    canvas.translate(-o.dx, -o.dy);
+    paintStadiumShell(canvas, Rect.fromCenter(center: o, width: stands.height, height: stands.width), scale);
+    canvas.restore();
+    return;
+  }
   final m = scale; // metre başına piksel
   // Meydan (beton) + kenarında yeşil şerit
   final plaza = RRect.fromRectAndRadius(stands.inflate(m * 9), Radius.circular(m * 7));
