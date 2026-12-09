@@ -5371,5 +5371,350 @@
   "author": "NASA Goddard Photo and Video",
   "license": "CC BY 2.0",
   "attribution": "NASA's SDO Observes an X-class Solar Flare — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.gelincik": {
+  "asset": "assets/items/pets__gelincik.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ferret_2008.png",
+  "author": "Alfredo Gutiérrez",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ferret 2008.png — Alfredo Gutiérrez, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.bulasik_makinesi": {
+  "asset": "assets/items/home_appliances__bulasik_makinesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Geschirrspuelmaschine.JPG",
+  "author": "The original uploader was Tim Simms at German Wikipedia.",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Geschirrspuelmaschine.JPG — The original uploader was Tim Simms at German Wikipedia., CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.elektrikli_supurge": {
+  "asset": "assets/items/home_appliances__elektrikli_supurge.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Blue_vacuum_cleaner.svg",
+  "author": "Bilinmiyor",
+  "license": "CC0",
+  "attribution": "Blue vacuum cleaner.svg — Bilinmiyor, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.jimnastik": {
+  "asset": "assets/items/olympic_sports__jimnastik.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gym_combination.JPG",
+  "author": "Jade_barbosa.jpg: Fotoprili\nShawn_Johnson_competes.jpg: bryangeek\nFabianHambuechen-WM07.jpg: Original uploader was Enghd",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Gym combination.JPG — Jade_barbosa.jpg: Fotoprili\nShawn_Johnson_competes.jpg: bryangeek\nFabianHambuechen-WM07.jpg: Original uploader was Enghd, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.curling": {
+  "asset": "assets/items/olympic_sports__curling.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:12-01-20-yog-674.jpg",
+  "author": "Ralf Roletschek",
+  "license": "CC BY-SA 3.0 at",
+  "attribution": "12-01-20-yog-674.jpg — Ralf Roletschek, CC BY-SA 3.0 at (https://creativecommons.org/licenses/by-sa/3.0/at/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "olympic_sports.boks": {
+  "asset": "assets/items/olympic_sports__boks.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Boxing080905_photoshop.jpg",
+  "author": "Wayne Short",
+  "license": "Public domain",
+  "attribution": "Boxing080905 photoshop.jpg — Wayne Short, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "island_bag.olta_takimi": {
+  "asset": "assets/items/island_bag__olta_takimi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:K%C3%BChlungsborn,_Blick_von_der_Seebr%C3%BCcke,_Sonnenuntergang_--_2024_--_4895-9.jpg",
+  "author": "Dietmar Rabich",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Kühlungsborn, Blick von der Seebrücke, Sonnenuntergang -- 2024 -- 4895-9.jpg — Dietmar Rabich, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.kocbasi_ekibi": {
+  "asset": "assets/items/medieval_army__kocbasi_ekibi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Battering_ram.jpg",
+  "author": "Bilinmiyor",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Battering ram.jpg — Bilinmiyor, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tale_heroes.dede_korkut": {
+  "asset": "assets/items/tale_heroes__dede_korkut.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kitab-%C4%B1_Dede_Korkut_ala-lisan-i_Ta%27ife-i_O%C4%9Fuzhan,_Dresden.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "attribution": "Kitab-ı Dede Korkut ala-lisan-i Ta'ife-i Oğuzhan, Dresden.jpg — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tale_heroes.sinbad": {
+  "asset": "assets/items/tale_heroes__sinbad.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sinbad_1.jpg",
+  "author": "René Bull",
+  "license": "Public domain",
+  "attribution": "Sinbad 1.jpg — René Bull, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures.harpi": {
+  "asset": "assets/items/mythic_creatures__harpi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Achilles_Fighting_Hektor_and_Aineas_over_the_body_of_Troilos_Attic_Black-Figure_vessel_from_Staatliche_Antikensammlungen,_Munich_by_Carole_Raddato_Flickr_8958378098_67b7fae0b7_k_glare_reduced_white_bg.png",
+  "author": "Unknown, near the Tyrrhenian Group?",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Achilles Fighting Hektor and Aineas over the body of Troilos Attic Black-Figure vessel from Staatliche Antikensammlungen, Munich by Carole Raddato Flickr 8958378098 67b7fae0b7 k glare reduced white bg.png — Unknown, near the Tyrrhenian Group?, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "legendary_items.gorunmezlik_pelerini": {
+  "asset": "assets/items/legendary_items__gorunmezlik_pelerini.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cloak_(AM_741043-2).jpg",
+  "author": "not researched",
+  "license": "CC BY 4.0",
+  "attribution": "Cloak (AM 741043-2).jpg — not researched, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "legendary_items.yedi_fersah_cizmeleri": {
+  "asset": "assets/items/legendary_items__yedi_fersah_cizmeleri.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tummeliten_1899.jpg",
+  "author": "Svensk läraretidnings förlag",
+  "license": "Public domain",
+  "attribution": "Tummeliten 1899.jpg — Svensk läraretidnings förlag, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "legendary_items.pandora_nin_kutusu": {
+  "asset": "assets/items/legendary_items__pandora_nin_kutusu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Frederick_Stuart_Church_-_Opened_up_a_Pandora%27s_box.jpg",
+  "author": "Frederick Stuart Church",
+  "license": "Public domain",
+  "attribution": "Frederick Stuart Church - Opened up a Pandora's box.jpg — Frederick Stuart Church, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "legendary_items.aegis_kalkani": {
+  "asset": "assets/items/legendary_items__aegis_kalkani.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lemnia_torso03_pushkin.jpg",
+  "author": "shakko",
+  "license": "CC BY 3.0",
+  "attribution": "Lemnia torso03 pushkin.jpg — shakko, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "legendary_items.zulfikar": {
+  "asset": "assets/items/legendary_items__zulfikar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dsulfiquar-Shamshir.jpg",
+  "author": "MittlererWeg",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Dsulfiquar-Shamshir.jpg — MittlererWeg, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "legendary_items.dilek_tasi": {
+  "asset": "assets/items/legendary_items__dilek_tasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Michael_Maier_Atalanta_Fugiens_Emblem_21.jpeg",
+  "author": "Michael Maier",
+  "license": "Public domain",
+  "attribution": "Michael Maier Atalanta Fugiens Emblem 21.jpeg — Michael Maier, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "zombie_team.ciftci": {
+  "asset": "assets/items/zombie_team__ciftci.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:04-09-12-Schaupfl%C3%BCgen-Fahrenwalde-RalfR-IMG_1232.jpg",
+  "author": "Ralf Roletschek",
+  "license": "CC BY-SA 2.5",
+  "attribution": "04-09-12-Schaupflügen-Fahrenwalde-RalfR-IMG 1232.jpg — Ralf Roletschek, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "zombie_team.dagci": {
+  "asset": "assets/items/zombie_team__dagci.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Climber_Summit_Manaslu_8163m.jpg",
+  "author": "Martin",
+  "license": "CC BY 3.0",
+  "attribution": "Climber Summit Manaslu 8163m.jpg — Martin, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "zombie_team.eczaci": {
+  "asset": "assets/items/zombie_team__eczaci.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-W0129-0019,_Leipzig,_Apothekerin_mit_Feinwaage.jpg",
+  "author": "Waltraud Grubitzsch",
+  "license": "CC BY-SA 3.0 de",
+  "attribution": "Bundesarchiv Bild 183-W0129-0019, Leipzig, Apothekerin mit Feinwaage.jpg — Waltraud Grubitzsch, CC BY-SA 3.0 de (https://creativecommons.org/licenses/by-sa/3.0/de/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.gunes_enerjili_fener": {
+  "asset": "assets/items/island_bag__gunes_enerjili_fener.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Solar_garden_light.jpg",
+  "author": "Leon Brooks",
+  "license": "Public domain",
+  "attribution": "Solar garden light.jpg — Leon Brooks, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.mizrak_ucu": {
+  "asset": "assets/items/island_bag__mizrak_ucu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:A_spear_and_a_series_of_javelins..png",
+  "author": "Master z0b",
+  "license": "CC BY-SA 3.0",
+  "attribution": "A spear and a series of javelins..png — Master z0b, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag.yagmurluk": {
+  "asset": "assets/items/island_bag__yagmurluk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Chilean_Man_Chile_Chamanto_Poncho.JPG",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "attribution": "Chilean Man Chile Chamanto Poncho.JPG — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "space_mission.jeolog": {
+  "asset": "assets/items/space_mission__jeolog.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Exploration_geologist.jpg",
+  "author": "No machine-readable author provided. Geoz assumed (based on copyright claims).",
+  "license": "Public domain",
+  "attribution": "Exploration geologist.jpg — No machine-readable author provided. Geoz assumed (based on copyright claims)., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "space_mission.malzeme_bilimci": {
+  "asset": "assets/items/space_mission__malzeme_bilimci.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Diamond_cuboctahedron.jpg",
+  "author": "Ludvig14",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Diamond cuboctahedron.jpg — Ludvig14, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.mizrakli_piyade": {
+  "asset": "assets/items/medieval_army__mizrakli_piyade.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pikenerare-1.jpg",
+  "author": "Moritz av Oranien",
+  "license": "Public domain",
+  "attribution": "Pikenerare-1.jpg — Moritz av Oranien, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.muhendis": {
+  "asset": "assets/items/medieval_army__muhendis.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Roman_siege_machines.gif",
+  "author": "The Air War college",
+  "license": "Public domain",
+  "attribution": "Roman siege machines.gif — The Air War college, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.rum_atesi_ekibi": {
+  "asset": "assets/items/medieval_army__rum_atesi_ekibi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Greekfire-madridskylitzes1.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "attribution": "Greekfire-madridskylitzes1.jpg — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army.okcu_kulesi_muhafizi": {
+  "asset": "assets/items/medieval_army__okcu_kulesi_muhafizi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Equipement.arbaletrier.2.png",
+  "author": "Bilinmiyor",
+  "license": "Public domain",
+  "attribution": "Equipement.arbaletrier.2.png — Bilinmiyor, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.muze": {
+  "asset": "assets/items/city_building__muze.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:GD-EG-Caire-Mus%C3%A9e007.JPG",
+  "author": "Gérard Ducher (user:Néfermaât)",
+  "license": "CC BY-SA 2.5",
+  "attribution": "GD-EG-Caire-Musée007.JPG — Gérard Ducher (user:Néfermaât), CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.sanayi_bolgesi": {
+  "asset": "assets/items/city_building__sanayi_bolgesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Alcal%C3%A1_de_Henares_(RPS_06-09-2015)_pol%C3%ADgonos_industriales.png",
+  "author": "Raimundo Pastor",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Alcalá de Henares (RPS 06-09-2015) polígonos industriales.png — Raimundo Pastor, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building.veri_merkezi_ve_fiber_altyapi": {
+  "asset": "assets/items/city_building__veri_merkezi_ve_fiber_altyapi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:CERN_Server_03.jpg",
+  "author": "Florian Hirzinger - www.fh-ap.com",
+  "license": "CC BY-SA 3.0",
+  "attribution": "CERN Server 03.jpg — Florian Hirzinger - www.fh-ap.com, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.sinema_odasi": {
+  "asset": "assets/items/dream_house__sinema_odasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dedicated_home_theater.jpg",
+  "author": "Geoff Sloan",
+  "license": "CC BY 2.0",
+  "attribution": "Dedicated home theater.jpg — Geoff Sloan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house.cati_terasi": {
+  "asset": "assets/items/dream_house__cati_terasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:A_Solarpunk_tower.png",
+  "author": "The.lemonaut.ukr",
+  "license": "CC BY 4.0",
+  "attribution": "A Solarpunk tower.png — The.lemonaut.ukr, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan.yoga_kampi": {
+  "asset": "assets/items/holiday_plan__yoga_kampi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bharadwaja.jpg",
+  "author": "Company School",
+  "license": "Public domain",
+  "attribution": "Bharadwaja.jpg — Company School, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "profession_team.satis_uzmani": {
+  "asset": "assets/items/profession_team__satis_uzmani.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Saluhallen_i_Helsingfors_(2).jpg",
+  "author": "Johannes Jansson",
+  "license": "CC BY 2.5 dk",
+  "attribution": "Saluhallen i Helsingfors (2).jpg — Johannes Jansson, CC BY 2.5 dk (https://creativecommons.org/licenses/by/2.5/dk/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "profession_team.insan_kaynaklari_uzmani": {
+  "asset": "assets/items/profession_team__insan_kaynaklari_uzmani.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Human_Resource_Management.jpg",
+  "author": "Vikaschuahan",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Human Resource Management.jpg — Vikaschuahan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "profession_team.yapay_zeka_muhendisi": {
+  "asset": "assets/items/profession_team__yapay_zeka_muhendisi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Humanoider-Roboter-DASA.JPG",
+  "author": "Sven Volkens",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Humanoider-Roboter-DASA.JPG — Sven Volkens, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports.masa_tenisi": {
+  "asset": "assets/items/olympic_sports__masa_tenisi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mondial_Ping_-_Men%27s_Singles_-_Round_4_-_Kenta_Matsudaira-Vladimir_Samsonov_-_57.jpg",
+  "author": "Pierre-Yves Beaudouin",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Mondial Ping - Men's Singles - Round 4 - Kenta Matsudaira-Vladimir Samsonov - 57.jpg — Pierre-Yves Beaudouin, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tale_heroes.koroglu": {
+  "asset": "assets/items/tale_heroes__koroglu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Koroglu_by_A._Hajiyev.jpg",
+  "author": "Scanned and processed by A. Sdobnikov",
+  "license": "Public domain",
+  "attribution": "Koroglu by A. Hajiyev.jpg — Scanned and processed by A. Sdobnikov, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tale_heroes.alpamis": {
+  "asset": "assets/items/tale_heroes__alpamis.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1988_CPA_5990_stamp_(Alpamysh,_Uzbek_epic_poem._R._Khalilov).jpg",
+  "author": "USSR Post",
+  "license": "Public domain",
+  "attribution": "The Soviet Union 1988 CPA 5990 stamp (Alpamysh, Uzbek epic poem. R. Khalilov).jpg — USSR Post, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pirate_crew.gozcu": {
+  "asset": "assets/items/pirate_crew__gozcu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:(1867)_p184_I_SCORESBYS_TUNNA.jpg",
+  "author": "Bilinmiyor",
+  "license": "Public domain",
+  "attribution": "(1867) p184 I SCORESBYS TUNNA.jpg — Bilinmiyor, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pirate_crew.lostromo": {
+  "asset": "assets/items/pirate_crew__lostromo.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bosun2.jpg",
+  "author": "The original uploader was Fishdecoy at English Wikipedia.",
+  "license": "CC BY-SA 2.5",
+  "attribution": "Bosun2.jpg — The original uploader was Fishdecoy at English Wikipedia., CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pirate_crew.kaptan_yardimcisi": {
+  "asset": "assets/items/pirate_crew__kaptan_yardimcisi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:23a.Trinovid-MONocular.jpg",
+  "author": "Geof",
+  "license": "CC BY-SA 3.0",
+  "attribution": "23a.Trinovid-MONocular.jpg — Geof, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pirate_crew.hazine_haritasi_okuyucu": {
+  "asset": "assets/items/pirate_crew__hazine_haritasi_okuyucu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mappa_del_tesoro.png",
+  "author": "Pixabay.com",
+  "license": "CC0",
+  "attribution": "Mappa del tesoro.png — Pixabay.com, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pirate_crew.kamarot": {
+  "asset": "assets/items/pirate_crew__kamarot.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cabin_boy_ou_mousse_1799.jpg",
+  "author": "Rowlandson Thomas",
+  "license": "Public domain",
+  "attribution": "Cabin boy ou mousse 1799.jpg — Rowlandson Thomas, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.cay_makinesi": {
+  "asset": "assets/items/home_appliances__cay_makinesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Caydanlik.jpg",
+  "author": "The original uploader was Ahmetan at Turkish Wikipedia.",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Caydanlik.jpg — The original uploader was Ahmetan at Turkish Wikipedia., CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances.kurutma_makinesi": {
+  "asset": "assets/items/home_appliances__kurutma_makinesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lehorgailua-115.jpg",
+  "author": "Luistxo",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Lehorgailua-115.jpg — Luistxo, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits.incir": {
+  "asset": "assets/items/fruits__incir.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Smokve_na_grani.jpg",
+  "author": "Silverije",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Smokve na grani.jpg — Silverije, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
