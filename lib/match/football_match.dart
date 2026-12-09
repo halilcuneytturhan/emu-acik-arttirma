@@ -1049,6 +1049,10 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       l.onChange = () {
         if (mounted) setState(() {});
       };
+      l.onRematch = () {
+        if (mounted) setState(_restartOnline);
+      };
+      l.onEmoji = (e) => _float(e, mine: false);
       unawaited(l.open().catchError((_) {}));
     }
     _ticker.start();
@@ -1140,11 +1144,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       return;
     }
     if (l != null && sim.human1 && l.peerLost) {
-      sim.human1 = false; // arkadaş koptu: takımını bilgisayar oynar
-      sim.banner = 'Rakibin bağlantısı koptu';
-      sim.bannerSub = 'Takımını bilgisayar oynuyor';
-      sim.bannerT = sim.bannerMax = 3;
-      sim.bigBanner = false;
+      sim.human1 = false; // arkadaş koptu: dönene kadar takımını bilgisayar oynar
+      _aiCover = true;
+      _notice('Rakibin bağlantısı koptu', 'Dönene kadar takımını bilgisayar oynuyor');
+    } else if (l != null && _aiCover && !l.peerLost) {
+      sim.human1 = true; // geri bağlandı: maç kaldığı yerden sürer
+      _aiCover = false;
+      _notice('Rakip geri döndü', null);
     }
     // Sabit adımlı fizik: her cihazda aynı hız ve davranış (çevrimiçi için şart).
     _acc += dt * _pace;
@@ -1267,11 +1273,164 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   Widget _waitView() => _overlay('Rakip bekleniyor…', '${widget.rival.name} da "Maçı oyna"ya bastığında maç başlar.', spinner: true);
 
+  Widget _rematchButton(MatchLink l) {
+    final gone = l.peerGone;
+    final label = gone ? 'Rakip ayrıldı' : (l.myRematch ? 'Rakip bekleniyor…' : (l.peerRematch ? 'Rövanş! Rakip istiyor' : 'Rövanş'));
+    return FilledButton(
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      onPressed: gone || l.myRematch ? null : l.requestRematch,
+      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+    );
+  }
+
+  Widget _reconnectView() => _overlay('Yeniden bağlanılıyor…', 'Bağlantı bir anlığına koptu. Maç kaldığı yerden sürecek.', spinner: true);
+
   Widget _lostView() => _overlay('Bağlantı koptu', 'Rakibinle bağlantı kesildi. Biraz bekleyip yeniden dene.');
 
   void _restart() => setState(() {
     sim = _Sim(widget.me, widget.rival);
   });
+
+  /// Kopukluğu bilgisayarın üstlendiği an (geri dönünce insan devralır).
+  bool _aiCover = false;
+
+  void _notice(String t, String? sub) {
+    sim.banner = t;
+    sim.bannerSub = sub;
+    sim.bannerT = sim.bannerMax = 3;
+    sim.bigBanner = false;
+  }
+
+  /// Çevrimiçi rövanş: iki taraf da sıfırdan, aynı kimliklerle yeni maça başlar.
+  void _restartOnline() {
+    final l = _link!;
+    sim = _Sim(widget.me, widget.rival)..human1 = l.host;
+    _aiCover = false;
+    _rP = _rK = _rH = _rPk = 0;
+    _cP = _cK = _cH = _cPk = 0;
+    _outEvents.clear();
+    _inState = null;
+    _acc = 0;
+    _floaters.clear();
+  }
+
+  // ---- emoji tepkileri ----
+  static const _emojis = ['😂', '🔥', '😱', '👏', '😡'];
+  final _floaters = <(String, bool, DateTime)>[];
+  bool _emojiOpen = false;
+  DateTime _lastEmoji = DateTime(2000);
+
+  void _float(String e, {required bool mine}) {
+    if (!mounted) return;
+    setState(() {
+      _floaters.add((e, mine, DateTime.now()));
+      if (_floaters.length > 8) _floaters.removeAt(0);
+    });
+    if (!mine) HapticFeedback.selectionClick();
+  }
+
+  void _sendEmoji(String e) {
+    final now = DateTime.now();
+    if (now.difference(_lastEmoji) < const Duration(milliseconds: 700)) return;
+    _lastEmoji = now;
+    _link?.sendEmoji(e);
+    _float(e, mine: true);
+  }
+
+  /// Uçuşan emojiler: seninkiler aşağıdan, rakibinki yukarıdan gelir.
+  List<Widget> _floaterViews(Size screen) {
+    final now = DateTime.now();
+    _floaters.removeWhere((f) => now.difference(f.$3) > const Duration(milliseconds: 2200));
+    return [
+      for (final (i, f) in _floaters.indexed)
+        () {
+          final t = now.difference(f.$3).inMilliseconds / 2200;
+          final rise = Curves.easeOut.transform(t.clamp(0.0, 1.0)) * 140;
+          final x = screen.width * (f.$2 ? 0.30 : 0.70) + ((i * 37) % 60 - 30);
+          final y = f.$2 ? screen.height * 0.62 - rise : screen.height * 0.18 + rise * 0.6;
+          return Positioned(
+            left: x - 24,
+            top: y,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: t < 0.75 ? 1 : ((1 - t) / 0.25).clamp(0.0, 1.0),
+                child: Transform.scale(
+                  scale: 0.6 + min(1.0, t * 6) * 0.6,
+                  child: Text(f.$1, style: const TextStyle(fontSize: 40)),
+                ),
+              ),
+            ),
+          );
+        }(),
+    ];
+  }
+
+  // ---- bağlantı göstergesi ----
+  Widget _netBadge() {
+    final l = _link!;
+    final ms = l.rtt;
+    final lost = l.peerLost || !l.connected;
+    final color = lost
+        ? const Color(0xFFE5484D)
+        : (ms == null
+              ? Colors.white54
+              : (ms < 150 ? const Color(0xFF3DD68C) : (ms < 300 ? const Color(0xFFF5C542) : const Color(0xFFE5484D))));
+    final text = lost ? 'koptu' : (ms == null ? '…' : '$ms ms');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 3; i++)
+            Container(
+              width: 4,
+              height: 6.0 + i * 4,
+              margin: const EdgeInsets.only(right: 2),
+              decoration: BoxDecoration(
+                color: (lost ? 0 : (ms == null ? 1 : (ms < 150 ? 3 : (ms < 300 ? 2 : 1)))) > i ? color : Colors.white24,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emojiBar() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (_emojiOpen)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(color: const Color(0xCC000000), borderRadius: BorderRadius.circular(22)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final e in _emojis)
+                GestureDetector(
+                  onTap: () => _sendEmoji(e),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Text(e, style: const TextStyle(fontSize: 24)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      const SizedBox(width: 4),
+      IconButton(
+        onPressed: () => setState(() => _emojiOpen = !_emojiOpen),
+        icon: Icon(_emojiOpen ? Icons.close_rounded : Icons.emoji_emotions_outlined, color: Colors.white),
+        style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1366,7 +1525,18 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           if (sim.intro > 0) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
-          if (_link != null && !_link!.host && _link!.peerLost && !sim.over) Positioned.fill(child: _lostView()),
+          if (_link != null && _link!.started) ...[
+            ..._floaterViews(screen),
+            Positioned(
+              // Yan ekranda sağ üst köşe boş; dikte skorbordu kapatmasın diye tuşların üstünde.
+              top: _land ? topInset + 10 : null,
+              bottom: _land ? null : 222 + bottomInset,
+              right: 8,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [_netBadge(), const SizedBox(height: 6), _emojiBar()]),
+            ),
+          ],
+          if (_link != null && !_link!.host && _link!.peerLost && !sim.over)
+            Positioned.fill(child: _link!.peerGone ? _lostView() : _reconnectView()),
         ],
       ),
     );
@@ -2025,7 +2195,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                     onPressed: _restart,
                     child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                  ),
+                  )
+                else
+                  _rematchButton(widget.link!),
                 const SizedBox(height: 8),
                 TextButton(onPressed: () => Navigator.pop(context, (sim.score0, sim.score1)), child: const Text('Kapat')),
               ],
@@ -2037,9 +2209,6 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   }
 }
 
-/// Emote paketiyle aynı piksel dilinde, basılı tutulabilen düğme:
-/// kademeli piksel köşeler, sol üstten ışık, alt gölge, içinde piksel ikon
-/// ve [charge] varsa altta bloklardan oluşan dolum çubuğu.
 /// Sahanın ekrana yerleşimi: dik ya da yan ekran, üst/alt boşluklar.
 class _Frame {
   const _Frame({required this.land, required this.top, required this.bottom});
@@ -2072,6 +2241,9 @@ class _Pad {
   double? release;
 }
 
+/// Emote paketiyle aynı piksel dilinde, basılı tutulabilen düğme:
+/// kademeli piksel köşeler, sol üstten ışık, alt gölge, içinde piksel ikon
+/// ve [charge] varsa altta bloklardan oluşan dolum çubuğu.
 class _HoldBtn extends StatefulWidget {
   const _HoldBtn({
     required this.label,
