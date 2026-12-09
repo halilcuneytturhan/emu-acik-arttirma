@@ -15,8 +15,8 @@ import 'wallet.dart';
 /// Uygulama kimlikleri (App ID) Info.plist ve AndroidManifest.xml içindedir.
 abstract final class AdConfig {
   // AdMob'da "Emu Açık Artırma" uygulamaları açılınca doldurulur.
-  static const _iosInterstitial = '';
-  static const _iosRewarded = '';
+  static const _iosInterstitial = 'ca-app-pub-6421157294075465/7971649775';
+  static const _iosRewarded = 'ca-app-pub-6421157294075465/7073180276';
   static const _androidInterstitial = '';
   static const _androidRewarded = '';
 
