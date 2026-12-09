@@ -424,12 +424,10 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
               padding: EdgeInsets.fromLTRB(18, 10, 18, 12 + pad.bottom),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+                children: orbRow(
+                  context,
                   GameOrb(label: 'SOL', sprite: 'fish', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
-                  const Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 60),
-                    child: GameOrb(
+                  GameOrb(
                       label: wall ? 'DÖNÜŞ' : 'NEFES',
                       sprite: wall ? 'bolt' : 'cloud',
                       size: 74,
@@ -438,10 +436,8 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                       sweet: wall,
                       onDown: sim.action,
                     ),
-                  ),
-                  const Spacer(),
                   GameOrb(label: 'SAĞ', sprite: 'fish', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
-                ],
+                ),
               ),
             ),
           ),

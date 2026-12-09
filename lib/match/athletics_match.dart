@@ -476,12 +476,10 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
               padding: EdgeInsets.fromLTRB(18, 10, 18, 12 + pad.bottom),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+                children: orbRow(
+                  context,
                   GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : 'SOL'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
-                  const Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 60),
-                    child: GameOrb(
+                  GameOrb(
                       label: hurdles ? 'ZIPLA' : 'ATAK',
                       sprite: hurdles ? 'flag' : 'flame',
                       size: 74,
@@ -489,10 +487,8 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                       charge: hurdles ? null : sim.me.stamina,
                       onDown: sim.action,
                     ),
-                  ),
-                  const Spacer(),
                   GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : 'SAĞ'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
-                ],
+                ),
               ),
             ),
           ),

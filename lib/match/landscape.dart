@@ -91,3 +91,9 @@ Widget scoreboardAt(BuildContext context, Widget board) {
     ),
   );
 }
+
+/// Alt tuş sırası: dikeyde [sol, orta, sağ]; yatayda futboldaki gibi orta tuş
+/// sahanın ortasına düşmesin diye futboldaki KOŞ tuşu gibi sağ tuşun sol üstüne geçer.
+List<Widget> orbRow(BuildContext context, Widget left, Widget mid, Widget right) => isLand(context)
+    ? [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 70), child: mid), const SizedBox(width: 6), right]
+    : [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 60), child: mid), const Spacer(), right];

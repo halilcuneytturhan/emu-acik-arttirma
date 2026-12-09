@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'dart:ui' show PointMode;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -411,7 +412,7 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
 }) {
   final (field, scale) = footballFrame(size);
   Offset at(Offset p) => field.topLeft + p * scale;
-  canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1014));
+  paintOutside(canvas, size, time);
   canvas.drawRect(
     Rect.fromPoints(at(const Offset(-14, -16)), at(const Offset(_fbW + 14, _fbH + 16))),
     Paint()..color = stand,
@@ -452,4 +453,132 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
   paintAdBoards(canvas, segs, scale * 1.6, time);
   canvas.drawRect(Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(_fbW + 1.4, _fbH + 1.4))), Paint()..color = surface);
   return (field, scale);
+}
+
+// ── Stadyumun dışı: kuşbakışı mini şehir + süzülen bulutlar ──────────────────
+// Kuşbakışı çizildiği için saha yatayda dönse de yönü bozulmaz.
+ui.Picture? _cityPic;
+Size? _citySize;
+
+ui.Picture _city(Size size) {
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec);
+  final r = Random(11);
+  c.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF12161C));
+  const cell = 46.0, road = 9.0;
+  final roadP = Paint()..color = const Color(0xFF0A0C10);
+  final lineP = Paint()..color = const Color(0x55E8C45A);
+  // Yollar
+  for (var x = 0.0; x < size.width + cell; x += cell) {
+    c.drawRect(Rect.fromLTWH(x, 0, road, size.height), roadP);
+    for (var y = 0.0; y < size.height; y += 8) {
+      c.drawRect(Rect.fromLTWH(x + road / 2 - 0.5, y, 1, 3), lineP);
+    }
+  }
+  for (var y = 0.0; y < size.height + cell; y += cell) {
+    c.drawRect(Rect.fromLTWH(0, y, size.width, road), roadP);
+    for (var x = 0.0; x < size.width; x += 8) {
+      c.drawRect(Rect.fromLTWH(x, y + road / 2 - 0.5, 3, 1), lineP);
+    }
+  }
+  const roofs = [Color(0xFF2B3340), Color(0xFF3A3236), Color(0xFF2E3A36), Color(0xFF3B3A44), Color(0xFF433A2E), Color(0xFF283546)];
+  final win = Paint()..color = const Color(0xFFFFD27A);
+  for (var bx = 0.0; bx < size.width; bx += cell) {
+    for (var by = 0.0; by < size.height; by += cell) {
+      final block = Rect.fromLTWH(bx + road + 2, by + road + 2, cell - road - 4, cell - road - 4);
+      if (r.nextDouble() < 0.18) {
+        // Park: çim + ağaçlar
+        c.drawRect(block, Paint()..color = const Color(0xFF1E3524));
+        for (var k = 0; k < 4; k++) {
+          final p = block.topLeft + Offset(4 + r.nextDouble() * (block.width - 8), 4 + r.nextDouble() * (block.height - 8));
+          c.drawCircle(p + const Offset(1.5, 1.5), 4, Paint()..color = const Color(0x66000000));
+          c.drawCircle(p, 4, Paint()..color = const Color(0xFF2F5A34));
+          c.drawCircle(p - const Offset(1.2, 1.2), 1.8, Paint()..color = const Color(0xFF4A7D45));
+        }
+        continue;
+      }
+      // Blokta 1-4 bina (çatı + gölge + çatı detayı + yanan pencere ışıkları)
+      final split = r.nextInt(3);
+      final parts = <Rect>[];
+      if (split == 0) {
+        parts.add(block);
+      } else if (split == 1) {
+        final h = block.width / 2;
+        parts..add(Rect.fromLTWH(block.left, block.top, h - 1.5, block.height))..add(Rect.fromLTWH(block.left + h + 1.5, block.top, h - 1.5, block.height));
+      } else {
+        final h = block.width / 2;
+        for (final dx in [0.0, h + 1.5]) {
+          for (final dy in [0.0, h + 1.5]) {
+            parts.add(Rect.fromLTWH(block.left + dx, block.top + dy, h - 1.5, h - 1.5));
+          }
+        }
+      }
+      for (final b in parts) {
+        final tall = 2.0 + r.nextDouble() * 4;
+        c.drawRect(b.shift(Offset(tall, tall)), Paint()..color = const Color(0x88000000));
+        final col = roofs[r.nextInt(roofs.length)];
+        c.drawRect(b, Paint()..color = col);
+        c.drawRect(Rect.fromLTWH(b.left, b.top, b.width, 1.5), Paint()..color = Color.lerp(col, Colors.white, 0.18)!);
+        c.drawRect(Rect.fromLTWH(b.left, b.top, 1.5, b.height), Paint()..color = Color.lerp(col, Colors.white, 0.12)!);
+        if (b.width > 10 && r.nextBool()) {
+          // Çatıda klima / su deposu
+          c.drawRect(Rect.fromLTWH(b.left + 3, b.top + 3, 4, 4), Paint()..color = Color.lerp(col, Colors.black, 0.35)!);
+        }
+        for (var k = 0; k < 3; k++) {
+          if (r.nextDouble() < 0.55) {
+            c.drawRect(Rect.fromLTWH(b.left + 2 + r.nextDouble() * (b.width - 5), b.top + 2 + r.nextDouble() * (b.height - 5), 1.6, 1.6), win);
+          }
+        }
+      }
+    }
+  }
+  return rec.endRecording();
+}
+
+/// Tribünlerin dışındaki boşluğu doldurur: şehir (sabit) + yollarda farlı
+/// arabalar + yavaşça süzülen yarı saydam bulutlar.
+void paintOutside(Canvas canvas, Size size, double time) {
+  if (_citySize != size) {
+    _cityPic = _city(size);
+    _citySize = size;
+  }
+  canvas.drawPicture(_cityPic!);
+  // Arabalar: yollarda gidip gelen ışık noktaları
+  const cell = 46.0, road = 9.0;
+  final r = Random(5);
+  final head = Paint()..color = const Color(0xFFFFF1C2);
+  final tail = Paint()..color = const Color(0xFFFF4A3A);
+  for (var i = 0; i < 26; i++) {
+    final vertical = r.nextBool();
+    final lane = (r.nextInt(40)) * cell + (r.nextBool() ? 2.5 : road - 4.5);
+    final speed = 14 + r.nextDouble() * 22;
+    final dir = r.nextBool() ? 1.0 : -1.0;
+    final len = vertical ? size.height : size.width;
+    if (lane > (vertical ? size.width : size.height)) continue;
+    var t = (r.nextDouble() * len + dir * time * speed) % (len + 20);
+    if (t < 0) t += len + 20;
+    final body = Paint()..color = [const Color(0xFFB8402E), const Color(0xFF3A6FB8), const Color(0xFFD9D9D9), const Color(0xFFE0B23A)][i % 4];
+    final rect = vertical ? Rect.fromLTWH(lane, t - 10, 2.2, 4.5) : Rect.fromLTWH(t - 10, lane, 4.5, 2.2);
+    canvas.drawRect(rect, body);
+    final front = dir > 0 ? (vertical ? rect.bottomLeft : rect.topRight) : (vertical ? rect.topLeft : rect.topLeft);
+    canvas.drawRect((vertical ? Rect.fromLTWH(front.dx, front.dy - (dir > 0 ? 1 : 0), 2.2, 1) : Rect.fromLTWH(front.dx - (dir > 0 ? 1 : 0), front.dy, 1, 2.2)), head);
+    final back = dir > 0 ? (vertical ? rect.topLeft : rect.topLeft) : (vertical ? rect.bottomLeft : rect.topRight);
+    canvas.drawRect((vertical ? Rect.fromLTWH(back.dx, back.dy - (dir > 0 ? 0 : 1), 2.2, 1) : Rect.fromLTWH(back.dx - (dir > 0 ? 0 : 1), back.dy, 1, 2.2)), tail);
+  }
+  // Bulutlar: gölgesi yerde, kendisi üstte, rüzgârla kayar
+  final cr = Random(3);
+  for (var i = 0; i < 7; i++) {
+    final w = 60 + cr.nextDouble() * 70;
+    final span = size.width + w * 2;
+    final x = (cr.nextDouble() * span + time * (5 + cr.nextDouble() * 5)) % span - w;
+    final y = cr.nextDouble() * size.height;
+    void blob(Offset o, Paint p) {
+      for (var k = 0; k < 5; k++) {
+        final rr = Random(i * 17 + k);
+        canvas.drawOval(Rect.fromCenter(center: o + Offset((k - 2) * w * 0.18, (rr.nextDouble() - 0.5) * w * 0.18), width: w * (0.35 + rr.nextDouble() * 0.2), height: w * (0.25 + rr.nextDouble() * 0.15)), p);
+      }
+    }
+    blob(Offset(x + 14, y + 18), Paint()..color = const Color(0x33000000));
+    blob(Offset(x, y), Paint()..color = const Color(0x2EFFFFFF));
+  }
 }
