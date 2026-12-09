@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 
 import '../app/config.dart';
 import '../online/backend.dart';
+import 'season.dart';
 import 'wallet.dart';
 
 /// App Store / Google Play satın alımları.
@@ -25,6 +26,9 @@ class Store extends ChangeNotifier {
 
   /// Başlangıç paketi (tek seferlik) ve haftanın sınırlı karakteri.
   static const starterOfferId = 'emu_starter_offer';
+
+  /// Aylık Sezon Kartı (her ay yeniden alınır: tüketilir).
+  static const seasonPassId = 'emu_season_pass';
   static String limitedId(EmuCharacter c) => 'emu_limited_${c.id}';
 
   /// Elmas paketleri (tüketilebilir): ürün kimliği → elmas.
@@ -33,7 +37,7 @@ class Store extends ChangeNotifier {
   /// Elmas paketlerinin liste fiyatı (App Store / Play Console'da bu
   /// kademelere ayarlanır). Mağaza fiyatı yüklenince onun yerine yerel fiyat
   /// gösterilir. 1 maç (1 jeton) = 10 elmas ≈ ₺4–6; büyük paket daha avantajlı.
-  static const listPrices = {'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99', starterOfferId: '₺39,99'};
+  static const listPrices = {'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99', starterOfferId: '₺39,99', seasonPassId: '₺99,99'};
 
   /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
   static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
@@ -49,6 +53,7 @@ class Store extends ChangeNotifier {
     packForestId,
     packSpaceId,
     starterOfferId,
+    seasonPassId,
     for (final c in characters)
       if (c.pack == packLimited) limitedId(c),
     ...gemBundles.keys,
@@ -126,7 +131,7 @@ class Store extends ChangeNotifier {
     notifyListeners();
     try {
       // Elmas paketleri tüketilir; abonelik, set ve karakter tüketilmez.
-      if (gemBundles.containsKey(id)) {
+      if (gemBundles.containsKey(id) || id == seasonPassId) {
         return await iap.buyConsumable(purchaseParam: PurchaseParam(productDetails: p));
       }
       return await iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
@@ -230,6 +235,11 @@ class Store extends ChangeNotifier {
       // Sunucuya ulaşılamazsa (para çekildi) kullanıcı mağdur olmasın: verilir.
       if (v != false) w.addGems(gems);
       return v != false;
+    }
+    if (id == seasonPassId) {
+      if (p.status == PurchaseStatus.purchased) Season.grantPass();
+      w.notifyListeners();
+      return true;
     }
     if (id == starterOfferId) {
       w.grantStarterOffer();

@@ -2,12 +2,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import '../core/season.dart';
 import '../core/store.dart';
 import '../core/wallet.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 import 'pro_screen.dart';
 import 'profile_screen.dart';
+import 'season_screen.dart';
 
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
@@ -158,6 +160,11 @@ class _ShopScreenState extends State<ShopScreen> {
               },
               onMoney: _store.busy ? null : () => _buy(Store.limitedId(limitedThisWeek())),
             ),
+            const SizedBox(height: 14),
+            _SeasonEntry(onTap: () async {
+              await showSeason(context);
+              if (mounted) setState(() {});
+            }),
             const SizedBox(height: 8),
             _DotRing(value: w.gems, label: 'elmasın var', color: _sections[_page].$3),
             const SizedBox(height: 18),
@@ -1038,6 +1045,76 @@ class _LimitedCard extends StatelessWidget {
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Mağazada Sezon Kartı girişi: seviye, ilerleme, alınmamış ödül sayısı.
+class _SeasonEntry extends StatelessWidget {
+  const _SeasonEntry({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final lv = Season.level();
+    final xp = Season.xp();
+    final n = Season.unclaimed;
+    final inLv = lv >= Season.levels ? Season.xpPerLevel : xp % Season.xpPerLevel;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(colors: [Color(0xFF2A1B4F), Color(0xFF5B2A86), Color(0xFFB0486F)]),
+          boxShadow: const [BoxShadow(color: Color(0x558B5CF6), blurRadius: 22, offset: Offset(0, 8))],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33FFFFFF), border: Border.all(color: Colors.white54)),
+              child: Text('$lv', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Season.hasPass ? 'SEZON KARTI · AKTİF' : 'SEZON KARTI',
+                    style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.4, fontSize: 12, color: Color(0xFFFFD36B)),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(Season.name(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: inLv / Season.xpPerLevel,
+                      minHeight: 6,
+                      backgroundColor: const Color(0x33FFFFFF),
+                      valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD36B)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            if (n > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(color: const Color(0xFFFF3D77), borderRadius: BorderRadius.circular(12)),
+                child: Text('$n ödül', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
+              )
+            else
+              const Icon(Icons.chevron_right, color: Colors.white),
+          ],
+        ),
       ),
     );
   }
