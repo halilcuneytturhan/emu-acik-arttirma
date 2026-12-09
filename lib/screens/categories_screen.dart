@@ -10,7 +10,7 @@ import 'game_flow.dart';
 
 /// Kategori seçimi: konu grupları, her grupta 2×2 dört kapak ve kendi
 /// yüzey rengi. Arama, referans videodaki gibi sol altta yüzen "Ara"
-/// düğmesiyle açılır; aşağı inince sağ üstte "Başa dön" belirir.
+/// düğmesiyle açılır; aşağı inince sağ altta "Başa dön" belirir.
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key, required this.catalog, this.onPick, this.title, this.subtitle});
   final Catalog catalog;
@@ -85,13 +85,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               ),
             ],
           ),
-          // Başa dön (sağ üst)
+          // Başa dön (sağ alt; üstteki ayar şeridini kapatmasın)
           Positioned(
-            top: pad.top + 64,
-            right: 14,
+            bottom: 16 + pad.bottom,
+            right: 16,
             child: AnimatedSlide(
               duration: const Duration(milliseconds: 220),
-              offset: _showTop ? Offset.zero : const Offset(0, -2),
+              offset: _showTop ? Offset.zero : const Offset(0, 2),
               child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 220),
                 opacity: _showTop ? 1 : 0,
