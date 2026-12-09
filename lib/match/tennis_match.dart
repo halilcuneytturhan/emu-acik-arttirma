@@ -25,8 +25,9 @@ Future<(int, int)?> showTennisMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  bool volley = false,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => TennisMatchScreen(me: me, rival: rival, tournament: tournament)),
+  MaterialPageRoute(builder: (_) => TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley)),
 );
 
 bool isTennisCategory(Category c) => c.id == 'tennis_stars';
@@ -481,9 +482,12 @@ class _TSim {
 // ======================================================================= ekran
 
 class TennisMatchScreen extends StatefulWidget {
-  const TennisMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  const TennisMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.volley = false});
   final MatchTeam me, rival;
   final String? tournament;
+
+  /// Voleybol: aynı oyun, salon sahası, yüksek file, voleybol topu, raketsiz.
+  final bool volley;
 
   @override
   State<TennisMatchScreen> createState() => _TennisMatchScreenState();
@@ -559,7 +563,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
       body: Stack(
         children: [
           Positioned.fill(
-            child: sportCanvas(context, (t) => _CourtPainter(sim, widget.me.color, widget.rival.color, t), pad.top + 84),
+            child: sportCanvas(context, (t) => _CourtPainter(sim, widget.me.color, widget.rival.color, t, volley: widget.volley), pad.top + 84),
           ),
           scoreboardAt(context, _scoreboard()),
           Positioned(
@@ -619,8 +623,8 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                           right: 0,
                           bottom: 0,
                           child: GameOrb(
-                            label: myServe ? 'SERVİS' : 'VUR',
-                            sprite: 'tennis',
+                            label: myServe ? 'SERVİS' : (widget.volley ? 'SMAÇ' : 'VUR'),
+                            sprite: widget.volley ? 'ball' : 'tennis',
                             size: 100,
                             ramp: rampGreen,
                             onDown: () => _hit = true,
@@ -629,7 +633,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                         Positioned(
                           right: 106,
                           bottom: 0,
-                          child: GameOrb(label: 'LOB', sprite: 'cloud', size: 84, ramp: rampBlue, onDown: () => _lob = true),
+                          child: GameOrb(label: widget.volley ? 'MANŞET' : 'LOB', sprite: 'cloud', size: 84, ramp: rampBlue, onDown: () => _lob = true),
                         ),
                         Positioned(
                           right: 30,
@@ -728,7 +732,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('TENİS', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFD7F03A))),
+        Text(widget.volley ? 'VOLEYBOL' : 'TENİS', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFD7F03A))),
         const SizedBox(height: 8),
         Text(
           '${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}',
@@ -778,8 +782,9 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
 const _reserve = 190.0;
 
 class _CourtPainter extends CustomPainter {
-  _CourtPainter(this.sim, this.c0, this.c1, this.top);
+  _CourtPainter(this.sim, this.c0, this.c1, this.top, {this.volley = false});
   final double top;
+  final bool volley;
   final _TSim sim;
   final Color c0, c1;
 
@@ -792,10 +797,10 @@ class _CourtPainter extends CustomPainter {
       c0: c0,
       c1: c1,
       time: sim.time,
-      surface: const Color(0xFF3E8E5E),
+      surface: volley ? const Color(0xFF1F5FA8) : const Color(0xFF3E8E5E),
       excite: sim.banner > 0 ? 0.8 : 0.0,
-      crowd: CrowdStyle.tennis,
-      stand: const Color(0xFF15241A),
+      crowd: volley ? CrowdStyle.arena : CrowdStyle.tennis,
+      stand: volley ? const Color(0xFF141A26) : const Color(0xFF15241A),
     );
     _u = fu;
     final s = min(field.width / (_cw + 3.4), field.height / (_cl + 5.4));
@@ -803,23 +808,27 @@ class _CourtPainter extends CustomPainter {
     Offset w(Offset p) => o + p * s;
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
 
+    if (volley) {
+      _volleyCourt(canvas, w, s, courtRect);
+    } else {
     // Sert kort: dış yeşil, iç mavi
-    canvas.drawRect(courtRect, Paint()..color = const Color(0xFF2F6FB3));
-    final line = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = max(1.4, s * 0.07);
-    canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s), line);
-    canvas.drawLine(w(const Offset(_sx0, 0)), w(const Offset(_sx0, _cl)), line);
-    canvas.drawLine(w(const Offset(_sx1, 0)), w(const Offset(_sx1, _cl)), line);
-    canvas.drawLine(w(const Offset(_sx0, _net - _svc)), w(const Offset(_sx1, _net - _svc)), line);
-    canvas.drawLine(w(const Offset(_sx0, _net + _svc)), w(const Offset(_sx1, _net + _svc)), line);
-    canvas.drawLine(w(const Offset(_cw / 2, _net - _svc)), w(const Offset(_cw / 2, _net + _svc)), line);
-    canvas.drawLine(w(const Offset(_cw / 2, 0)), w(const Offset(_cw / 2, 0.3)), line);
-    canvas.drawLine(w(const Offset(_cw / 2, _cl)), w(const Offset(_cw / 2, _cl - 0.3)), line);
+      canvas.drawRect(courtRect, Paint()..color = const Color(0xFF2F6FB3));
+      final line = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(1.4, s * 0.07);
+      canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s), line);
+      canvas.drawLine(w(const Offset(_sx0, 0)), w(const Offset(_sx0, _cl)), line);
+      canvas.drawLine(w(const Offset(_sx1, 0)), w(const Offset(_sx1, _cl)), line);
+      canvas.drawLine(w(const Offset(_sx0, _net - _svc)), w(const Offset(_sx1, _net - _svc)), line);
+      canvas.drawLine(w(const Offset(_sx0, _net + _svc)), w(const Offset(_sx1, _net + _svc)), line);
+      canvas.drawLine(w(const Offset(_cw / 2, _net - _svc)), w(const Offset(_cw / 2, _net + _svc)), line);
+      canvas.drawLine(w(const Offset(_cw / 2, 0)), w(const Offset(_cw / 2, 0.3)), line);
+      canvas.drawLine(w(const Offset(_cw / 2, _cl)), w(const Offset(_cw / 2, _cl - 0.3)), line);
 
+    }
     // Servis kutusu vurgusu (servis sırasında)
-    if (sim.serving) {
+    if (sim.serving && !volley) {
       final bottom = sim.server == 0;
       final right = sim.deuceSide;
       final x0 = (bottom == right) ? _sx0 : _cw / 2;
@@ -864,9 +873,30 @@ class _CourtPainter extends CustomPainter {
     }
   }
 
+  void _volleyCourt(Canvas canvas, Offset Function(Offset) w, double s, Rect court) {
+    // Salon sahası: dışı mavi serbest bölge, içi turuncu; 3 m hücum çizgileri.
+    canvas.drawRect(court.inflate(s * 1.4), Paint()..color = const Color(0xFF1F5FA8));
+    canvas.drawRect(court, Paint()..color = const Color(0xFFE8873A));
+    final line = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(1.6, s * 0.08);
+    canvas.drawRect(court, line);
+    const atk = _cl / 6; // hücum çizgisi (gerçekte 3 m / 9 m)
+    canvas.drawLine(w(const Offset(0, _net - atk)), w(const Offset(_cw, _net - atk)), line);
+    canvas.drawLine(w(const Offset(0, _net + atk)), w(const Offset(_cw, _net + atk)), line);
+    final tp = TextPainter(
+      text: TextSpan(text: 'EMU', style: TextStyle(fontSize: s * 1.6, fontWeight: FontWeight.w900, color: const Color(0x33FFFFFF), letterSpacing: s * 0.2)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    for (final y in [_net / 2, _net * 1.5]) {
+      tp.paint(canvas, w(Offset(_cw / 2, y)) - Offset(tp.width / 2, tp.height / 2));
+    }
+  }
+
   void _netPaint(Canvas c, Offset Function(Offset) w, double s) {
     final a = w(const Offset(-0.9, _net)), b = w(const Offset(_cw + 0.9, _net));
-    final h = s * 0.75;
+    final h = s * (volley ? 1.7 : 0.75);
     c.drawRect(Rect.fromLTRB(a.dx, a.dy - h, b.dx, a.dy), Paint()..color = const Color(0x55101010));
     final mesh = Paint()
       ..color = const Color(0x88FFFFFF)
@@ -878,6 +908,14 @@ class _CourtPainter extends CustomPainter {
     for (final x in [a.dx, b.dx]) {
       c.drawRect(Rect.fromLTWH(x - 2, a.dy - h - 4, 4, h + 4), Paint()..color = const Color(0xFF222222));
     }
+    if (volley) {
+      // Kırmızı-beyaz antenler (saha çizgisinin üstünde)
+      for (final x in [w(const Offset(0, _net)).dx, w(const Offset(_cw, _net)).dx]) {
+        for (var i = 0; i < 6; i++) {
+          c.drawRect(Rect.fromLTWH(x - 1.5, a.dy - h - s * 0.9 + i * s * 0.15, 3, s * 0.15), Paint()..color = i.isEven ? const Color(0xFFD7262E) : Colors.white);
+        }
+      }
+    }
   }
 
   void _ball(Canvas c, Offset Function(Offset) w, double s, {required bool beforeNet}) {
@@ -887,6 +925,18 @@ class _CourtPainter extends CustomPainter {
     final r = s * 0.16 + 1.2;
     c.drawOval(Rect.fromCenter(center: g, width: r * 2.4, height: r * 1.0), Paint()..color = const Color(0x55000000));
     final at = g - Offset(0, sim.z * s * 1.1);
+    if (volley) {
+      // Voleybol topu: büyük, sarı-mavi-beyaz paneller
+      final vr = r * 1.7;
+      c.drawCircle(at, vr + 1, Paint()..color = const Color(0xFF1A2440));
+      c.drawCircle(at, vr, Paint()..color = Colors.white);
+      final rect = Rect.fromCircle(center: at, radius: vr);
+      final spin = sim.time * 6;
+      for (final (k, col) in [(0, const Color(0xFFFFD23F)), (2, const Color(0xFF1F5FD1)), (4, const Color(0xFFFFD23F))]) {
+        c.drawArc(rect.deflate(vr * 0.15), spin + k * pi / 3, pi / 3, false, Paint()..color = col..style = PaintingStyle.stroke..strokeWidth = vr * 0.55);
+      }
+      return;
+    }
     c.drawCircle(at, r + 1, Paint()..color = const Color(0xFF3B4A10));
     c.drawCircle(at, r, Paint()..color = const Color(0xFFD7F03A));
   }
@@ -917,9 +967,12 @@ class _CourtPainter extends CustomPainter {
       running: moving,
       phase: sim.time * 14 + p.side,
       ctrl: p.side == 0,
-      hands: racketSide > 0 ? (off, hand) : (hand, off),
-      shorts: Colors.white,
+      hands: volley
+          ? (p.swing > 0 ? (ls + Offset(-u * 0.15, -u * 1.1), rs + Offset(u * 0.15, -u * 1.1)) : (ls + Offset(u * 0.3, u * 0.55), rs + Offset(-u * 0.3, u * 0.55)))
+          : (racketSide > 0 ? (off, hand) : (hand, off)),
+      shorts: volley ? const Color(0xFF15141A) : Colors.white,
     );
+    if (volley) return;
     // Raket
     final dir = (hand - sh) / max(0.001, (hand - sh).distance);
     final head = hand + dir * u * 1.0;

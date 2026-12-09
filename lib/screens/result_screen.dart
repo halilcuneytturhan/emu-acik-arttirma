@@ -300,7 +300,8 @@ class _ResultScreenState extends State<ResultScreen> {
     // hazır oyunlardan biri açılır (oyunu olmayan dallar düelloda kalır).
     final olympic = category.id == 'olympic_sports' ? olympicGame([...s.picks(_view), ...s.picks(r)]) : null;
     final basket = isBasketballCategory(category) || olympic == 'basket';
-    final tennis = isTennisCategory(category) || olympic == 'tennis';
+    final tennis = isTennisCategory(category) || olympic == 'tennis' || olympic == 'volley';
+    final volley = olympic == 'volley';
     final motor = isMotorCategory(category);
     final combat = isCombatCategory(category) || olympic == 'combat';
     final athletics = isAthleticsCategory(category) || olympic == 'athletics' || olympic == 'cycling';
@@ -313,7 +314,7 @@ class _ResultScreenState extends State<ResultScreen> {
         : basket
         ? showBasketballMatch(c, category: category, me: me, rival: rival, tournament: title)
         : tennis
-        ? showTennisMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showTennisMatch(c, category: category, me: me, rival: rival, tournament: title, volley: volley)
         : motor
         ? showMotorMatch(c, category: category, me: me, rival: rival, tournament: title)
         : combat
@@ -348,7 +349,7 @@ class _ResultScreenState extends State<ResultScreen> {
       } else if (basket) {
         showBasketballMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (tennis) {
-        showTennisMatch(context, category: category, me: team(_view), rival: team(r));
+        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley);
       } else if (motor) {
         showMotorMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (combat) {
@@ -714,6 +715,7 @@ String? olympicGame(List<Item> cards) {
     if (n.contains('atletizm')) return 'athletics';
     if (n.startsWith('yüzme')) return 'swimming';
     if (n.contains('basketbol')) return 'basket';
+    if (n.contains('voleybol')) return 'volley';
     if (n.contains('tenis')) return 'tennis';
     if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo') || n.contains('eskrim') || n.contains('judo')) return 'combat';
     if (n.contains('okçu')) return 'archery';
