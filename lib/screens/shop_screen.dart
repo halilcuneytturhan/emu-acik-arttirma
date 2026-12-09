@@ -30,6 +30,33 @@ class ShopScreen extends StatefulWidget {
 
 class _ShopScreenState extends State<ShopScreen> {
   final _store = Store.instance;
+  final _pc = PageController(viewportFraction: 0.66, initialPage: 1);
+  int _page = 1;
+
+  /// Kaydırmalı kartlar: ad, simge, parıltı rengi.
+  static const _sections = <(String, IconData, Color)>[
+    ('EMU PRO', Icons.workspace_premium, Color(0xFFFFB534)),
+    ('Elmas', Icons.diamond, Color(0xFF5B7CFF)),
+    ('Karakterler', Icons.face_retouching_natural, Color(0xFFE040FB)),
+    ('Setler', Icons.collections, Color(0xFF2EDB8F)),
+    ('Jeton', Icons.bolt, Color(0xFFFF7A2E)),
+  ];
+
+  String _bigFor(int i, Wallet w) => switch (i) {
+    0 => w.pro ? 'Aktif' : 'PRO',
+    1 => '${w.gems}',
+    2 => '${characters.where((c) => w.owns(c.id)).length}/${characters.length}',
+    3 => '${packs.where(w.ownsPack).length}/${packs.length}',
+    _ => w.pro ? '∞' : '${w.tokens}',
+  };
+
+  String _subFor(int i, Wallet w) => switch (i) {
+    0 => 'Sınırsız jeton · Günde 2 çark',
+    1 => 'Jeton, karakter ve setler için',
+    2 => 'Oyunda seni temsil eder',
+    3 => 'Bir setteki tüm karakterler',
+    _ => 'Her maç 1 jeton',
+  };
 
   @override
   void initState() {
@@ -40,6 +67,7 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void dispose() {
     _store.removeListener(_onStore);
+    _pc.dispose();
     super.dispose();
   }
 
@@ -107,9 +135,66 @@ class _ShopScreenState extends State<ShopScreen> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
           children: [
+            _DotRing(value: w.gems, label: 'elmasın var', color: _sections[_page].$3),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 230,
+              child: PageView.builder(
+                controller: _pc,
+                itemCount: _sections.length,
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (_, i) => AnimatedBuilder(
+                  animation: _pc,
+                  builder: (_, child) {
+                    final pg = _pc.position.haveDimensions ? (_pc.page ?? _page.toDouble()) : _page.toDouble();
+                    final d = (pg - i).abs().clamp(0.0, 1.0);
+                    return Transform.scale(scale: 1 - d * 0.16, child: Opacity(opacity: 1 - d * 0.45, child: child));
+                  },
+                  child: _GlowCard(
+                    icon: _sections[i].$2,
+                    title: _sections[i].$1,
+                    big: _bigFor(i, w),
+                    sub: _subFor(i, w),
+                    color: _sections[i].$3,
+                    onTap: () => _pc.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < _sections.length; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: i == _page ? 18 : 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i == _page ? Colors.white : const Color(0x44FFFFFF),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              transitionBuilder: (child, an) => FadeTransition(
+                opacity: an,
+                child: SlideTransition(position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(an), child: child),
+              ),
+              child: KeyedSubtree(
+                key: ValueKey(_page),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: switch (_page) {
+                    0 => [
             // Pro: en üstte, premium afiş
             _ProBanner(active: w.pro, onTap: () => showPro(context)),
-            const SizedBox(height: 26),
+                    ],
+                    1 => [
             const _Title('ELMAS', sub: 'Jeton, karakter ve setler için'),
             SizedBox(
               height: 214,
@@ -130,18 +215,8 @@ class _ShopScreenState extends State<ShopScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 26),
-            const _Title('JETON', sub: 'Her maç 1 jeton'),
-            _Row(
-              leading: const _IconTile(child: Sprite('bolt', size: 28, cells: 16)),
-              title: '1 jeton',
-              subtitle: w.pro ? 'Pro ile sınırsız oynuyorsun' : 'Elindeki jeton: ${w.tokens}',
-              action: _GemPrice(Wallet.gemsPerToken),
-              onTap: () {
-                if (!w.buyTokenWithGems()) _snack(context, 'Yeterli elmasın yok (${w.gems}/${Wallet.gemsPerToken}).');
-              },
-            ),
-            const SizedBox(height: 26),
+                    ],
+                    2 => [
             const _Title('KARAKTERLER', sub: 'Oyunda seni temsil eder'),
             GridView.count(
               crossAxisCount: 3,
@@ -171,7 +246,8 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 26),
+                    ],
+                    3 => [
             const _Title('SETLER', sub: 'Bir setteki tüm karakterler'),
             for (final p in packs.where((p) => p.price > 0 || p.pro))
               _Row(
@@ -186,6 +262,24 @@ class _ShopScreenState extends State<ShopScreen> {
                     : (p.pro ? const _Pill('Pro') : _GemPrice(p.price)),
                 onTap: () => showPackSheet(context, p),
               ),
+                    ],
+                    _ => [
+            const _Title('JETON', sub: 'Her maç 1 jeton'),
+            _Row(
+              leading: const _IconTile(child: Sprite('bolt', size: 28, cells: 16)),
+              title: '1 jeton',
+              subtitle: w.pro ? 'Pro ile sınırsız oynuyorsun' : 'Elindeki jeton: ${w.tokens}',
+              action: _GemPrice(Wallet.gemsPerToken),
+              onTap: () {
+                if (!w.buyTokenWithGems()) _snack(context, 'Yeterli elmasın yok (${w.gems}/${Wallet.gemsPerToken}).');
+              },
+            ),
+                    ],
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
             const SizedBox(height: 8),
             Center(
               child: TextButton(
@@ -601,18 +695,24 @@ class _SpinningGemState extends State<SpinningGem> with SingleTickerProviderStat
         final glow = pow(max(0.0, cos(a)), 6).toDouble();
         return Transform.translate(
           offset: Offset(0, bob),
-          child: Stack(
+          child: SizedBox.square(
+            dimension: widget.size,
+            child: Stack(
             alignment: Alignment.center,
             clipBehavior: Clip.none,
             children: [
-              Container(
+              Positioned(
+                left: -widget.size * 0.25,
+                top: -widget.size * 0.25,
                 width: widget.size * 1.5,
                 height: widget.size * 1.5,
+                child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [Color.fromRGBO(120, 170, 255, 0.28 + 0.25 * glow), const Color(0x00000000)],
                   ),
+                ),
                 ),
               ),
               Transform(
@@ -633,9 +733,133 @@ class _SpinningGemState extends State<SpinningGem> with SingleTickerProviderStat
                 ),
             ],
           ),
+          ),
         );
       },
       child: gem,
     );
   }
+}
+
+
+/// Üstte noktalardan halka: bir parıltı halkanın etrafında döner (premium his).
+class _DotRing extends StatefulWidget {
+  const _DotRing({required this.value, required this.label, required this.color});
+  final int value;
+  final String label;
+  final Color color;
+  @override
+  State<_DotRing> createState() => _DotRingState();
+}
+
+class _DotRingState extends State<_DotRing> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 190,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        AnimatedBuilder(
+          animation: _c,
+          builder: (_, _) => CustomPaint(size: const Size(190, 190), painter: _DotRingPainter(_c.value, widget.color)),
+        ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: widget.value.toDouble()),
+              duration: const Duration(milliseconds: 700),
+              builder: (_, v, _) => Text(
+                '${v.round()}',
+                style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(widget.label, style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF), fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _DotRingPainter extends CustomPainter {
+  _DotRingPainter(this.t, this.color);
+  final double t;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final head = t * 2 * pi;
+    for (var ring = 0; ring < 3; ring++) {
+      final r = size.width / 2 - 8 - ring * 9;
+      final n = 64 - ring * 10;
+      for (var i = 0; i < n; i++) {
+        final a = i / n * 2 * pi;
+        // Parıltının arkasında kalan noktalar daha parlak ve büyük.
+        var d = (head - a) % (2 * pi);
+        final lit = d < 1.6 ? pow(1 - d / 1.6, 2).toDouble() : 0.0;
+        final p = c + Offset(cos(a - pi / 2), sin(a - pi / 2)) * r;
+        final col = Color.lerp(const Color(0x33FFFFFF), color, lit)!;
+        canvas.drawCircle(p, 1.3 + lit * 2.2, Paint()..color = col.withValues(alpha: 0.25 + 0.75 * max(lit, 0.15)));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotRingPainter o) => o.t != t || o.color != color;
+}
+
+/// Parlayan degrade kart (kaydırmalı menüde).
+class _GlowCard extends StatelessWidget {
+  const _GlowCard({required this.icon, required this.title, required this.big, required this.sub, required this.color, this.onTap});
+  final IconData icon;
+  final String title, big, sub;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [const Color(0xFF15131C), Color.lerp(const Color(0xFF15131C), color, 0.55)!, color],
+          stops: const [0.25, 0.7, 1],
+        ),
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 10))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: Colors.white),
+              const SizedBox(width: 6),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white)),
+            ],
+          ),
+          const Spacer(),
+          FittedBox(
+            child: Text(big, style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
+          ),
+          const SizedBox(height: 4),
+          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xDDFFFFFF), fontWeight: FontWeight.w700)),
+        ],
+      ),
+    ),
+  );
 }
