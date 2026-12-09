@@ -50,6 +50,29 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
     super.dispose();
   }
 
+  void _showOdds() => showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Ödül olasılıkları'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final e in Wallet.odds.entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  Expanded(child: Text(e.key, style: const TextStyle(fontWeight: FontWeight.w700))),
+                  Text('%${e.value.toStringAsFixed(e.value == e.value.roundToDouble() ? 0 : 1)}', style: const TextStyle(fontWeight: FontWeight.w900)),
+                ],
+              ),
+            ),
+        ],
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Tamam'))],
+    ),
+  );
+
   void _spin() {
     if (!w.canSpin || _c.isAnimating) return;
     final i = w.spin();
@@ -100,7 +123,14 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                     w.pro ? 'Pro: günde 2 ücretsiz çevirme' : 'Günde 1 ücretsiz çevirme',
                     style: const TextStyle(color: Color(0xB3FFFFFF)),
                   ),
-                  const SizedBox(height: 20),
+                  TextButton(
+                    onPressed: _showOdds,
+                    child: const Text(
+                      'Olasılıklar',
+                      style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800, decoration: TextDecoration.underline, decorationColor: EmuColors.gold),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   SizedBox.square(
                     dimension: 300,
                     child: Stack(

@@ -45,6 +45,17 @@ class Wallet extends ChangeNotifier {
   /// Dilim olasılık ağırlıkları (büyük ödüller daha nadir).
   static const _weights = [22, 20, 14, 12, 18, 4, 7, 3];
 
+  /// Ödül olasılıkları (yüzde), aynı ödülün dilimleri toplanır. App Store
+  /// kuralı (3.1.1): rastgele ödül veren mekanizmalarda oranlar gösterilir.
+  static Map<String, double> get odds {
+    final total = _weights.reduce((a, b) => a + b);
+    final out = <String, double>{};
+    for (var i = 0; i < prizes.length; i++) {
+      out[prizes[i].label] = (out[prizes[i].label] ?? 0) + _weights[i] * 100 / total;
+    }
+    return out;
+  }
+
   SharedPreferences get _p => AppSettings.instance.prefs;
 
   static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
