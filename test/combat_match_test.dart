@@ -33,4 +33,16 @@ void main() {
       expect(myWins, inInclusiveRange(2, 9), reason: '$role: dengeli olmalı');
     }
   });
+
+  test('Çevrimiçi dövüş: misafir çevrilmiş ringde dövüşür, iki telefon aynı sonucu ters görür', () {
+    for (var seed = 1; seed <= 3; seed++) {
+      final (h, g, landed) = debugCombatOnline(_team('H', 7, Colors.red, 'Boks'), _team('G', 7, Colors.blue, 'Boks'), seed: seed);
+      expect(g, (h.$2, h.$1));
+      expect(landed, greaterThan(0)); // misafir gerçekten vurdu
+    }
+    // Misafir hiç oynamazsa hiç vuramaz: girdi gerçekten hosta gidiyor.
+    final (h, _, landed) = debugCombatOnline(_team('H', 7, Colors.red, 'Boks'), _team('G', 7, Colors.blue, 'Boks'), play: false);
+    expect(landed, 0);
+    expect(h.$1, greaterThan(h.$2));
+  });
 }

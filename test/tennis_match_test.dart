@@ -38,4 +38,16 @@ void main() {
     }
     expect(strong, greaterThanOrEqualTo(7));
   });
+
+  test('Çevrimiçi tenis: misafir çevrilmiş kortta oynar, iki telefon aynı skoru ters görür', () {
+    for (var seed = 1; seed <= 3; seed++) {
+      final (h, g, hits) = debugTennisOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), seed: seed);
+      expect(g, (h.$2, h.$1));
+      expect(h.$1 + h.$2, greaterThan(0));
+      expect(hits, greaterThan(0)); // misafir topa gerçekten vurdu
+    }
+    // Misafir hiç oynamazsa host her sayıyı alır: girdi gerçekten hosta gidiyor.
+    final (h, _, _) = debugTennisOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), play: false);
+    expect(h.$1, greaterThan(h.$2));
+  });
 }

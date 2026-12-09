@@ -10,6 +10,7 @@ import '../widgets/sprites.dart';
 import '../widgets/common.dart' show TexturedSurface;
 import '../modes/mode_scaffold.dart' show cardDecoration;
 import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import 'football_match.dart' show MatchTeam;
 import 'landscape.dart';
 import 'match_audio.dart';
@@ -109,6 +110,9 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
 
   /// Rakip uzun süre koptu: maç bu telefonda bota karşı sürer.
   bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
   bool _begun = false;
   double? _myAt; // cevap verdiğim kalan süre
   Item? _peerPick; // host: misafirin bu turdaki cevabı
@@ -139,15 +143,18 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     // Host durumu düzenli yollar; misafir cevabını kaybolmasın diye tekrarlar.
     _net = Timer.periodic(const Duration(milliseconds: 150), (_) {
       final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
       if (l == null || !l.started) return;
       if (l.peerGone && !_done) {
-        // Rakip gitti: kalan sorular bota karşı.
-        setState(() => _offline = true);
-        if (!_begun || _qs.isEmpty) {
-          _qs = _build();
-          _begun = true;
-          _start();
-        }
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        _timer?.cancel();
+        setState(() => _cut = 'disconnect');
         return;
       }
       if (l.host) {
@@ -261,6 +268,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   }
 
   void _tick() {
+    if (_cut != null) return;
     if (_reveal) return;
     setState(() => _left = max(0, _left - 0.1));
     final l = _link;
@@ -330,7 +338,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
         const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.gold)),
         const SizedBox(height: 16),
         Text(
-          _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor…',
+          _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
         ),
         const SizedBox(height: 6),
@@ -355,7 +363,9 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF120E16),
       // Kategorinin kendi dokulu zemini (ana ekrandaki gibi), düz koyu renk değil.
-      body: TexturedSurface(
+      body: Stack(
+        children: [
+          Positioned.fill(child: TexturedSurface(
         theme: GroupTheme.forGroup(widget.category.group),
         child: SafeArea(
           child: Padding(
@@ -373,6 +383,15 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
             ),
           ),
         ),
+      )),
+          if (widget.link != null && (_cut != null || _done))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = _result;
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
+        ],
       ),
     );
   }

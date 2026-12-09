@@ -425,19 +425,26 @@ class _ResultScreenState extends State<ResultScreen> {
       } else if (clubs) {
         showClubMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (basket) {
-        showBasketballMatch(context, category: category, me: team(_view), rival: team(r));
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showBasketballMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else if (tennis) {
-        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley);
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley, link: link);
       } else if (motor) {
-        showMotorMatch(context, category: category, me: team(_view), rival: team(r));
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showMotorMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else if (combat) {
-        showCombatMatch(context, category: category, me: team(_view), rival: team(r));
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showCombatMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else if (archery) {
-        showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim);
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim, link: link);
       } else if (athletics) {
-        showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle);
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle, link: link);
       } else if (swimming) {
-        showSwimmingMatch(context, category: category, me: team(_view), rival: team(r), rowing: row);
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showSwimmingMatch(context, category: category, me: team(_view), rival: team(r), rowing: row, link: link);
       } else if (quiz) {
         // Çevrimiçide rakip gerçek oyuncuysa iki telefon aynı soruları cevaplar.
         final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
