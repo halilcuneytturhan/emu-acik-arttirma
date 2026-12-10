@@ -7,8 +7,6 @@ import '../social/friends.dart';
 import '../widgets/pixel_text.dart';
 import 'clan_screen.dart';
 
-void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
-
 Future<void> showFriends(BuildContext context, {String? roomCode}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FriendsScreen(roomCode: roomCode)));
 

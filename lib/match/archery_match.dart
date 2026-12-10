@@ -10,7 +10,6 @@ import 'tournament_screen.dart' show trUpper;
 import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
 
 import '../widgets/pixel_text.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';

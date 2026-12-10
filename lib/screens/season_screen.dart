@@ -5,9 +5,8 @@ import 'package:flutter/material.dart';
 import '../core/season.dart';
 import '../core/store.dart';
 import '../core/wallet.dart';
-import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
-import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelCard, PixelButton;
+import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
 import '../core/ads.dart';
 import '../widgets/pixel_text.dart';
 
@@ -15,7 +14,6 @@ Future<void> showSeason(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SeasonScreen()));
 
 const _gold = Color(0xFFE6B53A);
-const _violet = Color(0xFF8B5CF6);
 
 /// Sezon kartı: üstte seviye ve XP, altta iki yollu ödül listesi.
 class SeasonScreen extends StatefulWidget {
@@ -262,6 +260,25 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   ),
                 );
               }),
+            ),
+            // Üst barın arkası: yol altından kayınca karışmasın.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: MediaQuery.paddingOf(context).top + 170,
+              child: const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF2B2440), Color(0xF02B2440), Color(0x002B2440)],
+                      stops: [0, 0.7, 1],
+                    ),
+                  ),
+                ),
+              ),
             ),
             // Üst bar: oyuncu, XP, jeton, elmas, menü / kart.
             SafeArea(
