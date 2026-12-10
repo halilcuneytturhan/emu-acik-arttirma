@@ -96,7 +96,7 @@ class LocalSession extends AuctionSession {
       lots: football ?? order.take(need).toList(),
       reserveOrder: order,
     );
-    markSeen(category.id, state.lots.take(1).toList());
+    markSeen(category.id, state.lots);
     final s = LocalSession._(
       catalog: catalog,
       category: category,
