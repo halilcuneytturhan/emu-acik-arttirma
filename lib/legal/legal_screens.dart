@@ -9,6 +9,7 @@ import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
 import '../screens/credits_screen.dart';
+import '../screens/result_screen.dart' show aiJudgeConsentKey;
 import '../widgets/common.dart';
 import 'legal_config.dart';
 import 'legal_document.dart';
@@ -222,6 +223,17 @@ class AboutScreen extends StatelessWidget {
             () => _contact(context),
             subtitle: LegalConfig.contactEmail,
           ),
+          if (AppConfig.aiJudge)
+            tile(
+              Icons.smart_toy_outlined,
+              'Yapay zekâ hakemi',
+              () => _aiConsent(context),
+              subtitle: switch (AppSettings.instance.prefs.getBool(aiJudgeConsentKey)) {
+                true => 'İzin verildi: kadrolar Gemini/Groq ile değerlendirilir',
+                false => 'Kapalı: sonuç cihazda hesaplanır',
+                null => 'İlk maç sonunda sorulur',
+              },
+            ),
           if (AppConfig.onlineConfigured)
             tile(
               Icons.delete_forever_outlined,
@@ -233,6 +245,27 @@ class AboutScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _aiConsent(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Yapay zekâ hakemi', style: TextStyle(fontWeight: FontWeight.w900)),
+        content: const Text(
+          'İzin verirsen maç sonunda kategori ve kadrolar (isimler, dizilişler) Google Gemini ve '
+          'Groq yapay zekâ hizmetlerine gönderilir. Kişisel bilgi gönderilmez. İzin vermezsen '
+          'sonuç cihazında hesaplanır.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Kapat')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('İzin ver')),
+        ],
+      ),
+    );
+    if (ok == null) return;
+    await AppSettings.instance.prefs.setBool(aiJudgeConsentKey, ok);
+    if (context.mounted) (context as Element).markNeedsBuild();
   }
 
   void _contact(BuildContext context) => showDialog<void>(

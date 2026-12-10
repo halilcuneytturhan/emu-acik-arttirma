@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "-d",
+        "build/web"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "sport-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8770",
+        "-d",
+        "build/sport_demo"
+      ],
+      "port": 8770
+    }
+  ]
+}

@@ -156,6 +156,7 @@ class Store extends ChangeNotifier {
     busy = true;
     message = null;
     _restoredAny = false;
+    _restoredPro = false;
     notifyListeners();
     try {
       await iap.restorePurchases();
@@ -166,7 +167,7 @@ class Store extends ChangeNotifier {
         message = Wallet.instance.pro
             ? 'Pro üyeliğin zaten aktif.'
             : 'Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.';
-      } else if (!Wallet.instance.pro) {
+      } else if (_restoredPro && !Wallet.instance.pro) {
         message = 'Etkin bir abonelik bulunamadı; süresi dolmuş olabilir.';
       }
     } catch (_) {
@@ -177,6 +178,7 @@ class Store extends ChangeNotifier {
   }
 
   bool _restoredAny = false;
+  bool _restoredPro = false;
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
@@ -185,7 +187,10 @@ class Store extends ChangeNotifier {
           busy = true;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          if (p.status == PurchaseStatus.restored) _restoredAny = true;
+          if (p.status == PurchaseStatus.restored) {
+            _restoredAny = true;
+            if (proIds.contains(p.productID)) _restoredPro = true;
+          }
           final ok = await _deliver(p);
           busy = false;
           message = !ok
@@ -247,7 +252,12 @@ class Store extends ChangeNotifier {
       return true;
     }
     if (id == starterOfferId) {
-      w.grantStarterOffer();
+      // Geri yüklemede elmas/jeton yeniden verilmez; yalnız karakter geri gelir.
+      if (p.status == PurchaseStatus.purchased) {
+        w.grantStarterOffer();
+      } else {
+        w.restoreStarterOffer();
+      }
       return true;
     }
     if (id.startsWith('emu_limited_')) {

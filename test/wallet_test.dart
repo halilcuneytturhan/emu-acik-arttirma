@@ -56,4 +56,18 @@ void main() {
     w.proUntil = null;
     expect(w.pro, isFalse);
   });
+
+  test('Başlangıç paketi geri yüklenince elmas/jeton tekrar verilmez', () {
+    final w = Wallet.instance..refresh();
+    final gems = w.gems, tokens = w.tokens;
+    w.restoreStarterOffer();
+    expect(w.owns('simsek'), isTrue);
+    expect(w.offerBought, isTrue);
+    expect(w.offerVisible, isFalse);
+    expect(w.gems, gems);
+    expect(w.tokens, tokens);
+    // Sonra satın alma akışı gelse bile ikinci kez verilmez.
+    w.grantStarterOffer();
+    expect(w.gems, gems);
+  });
 }

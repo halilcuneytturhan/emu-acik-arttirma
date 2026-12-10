@@ -56,6 +56,9 @@ class ResultScreen extends StatefulWidget {
   State<ResultScreen> createState() => _ResultScreenState();
 }
 
+/// Yapay zekâ hakemi izni (null: henüz sorulmadı).
+const aiJudgeConsentKey = 'ai_judge_consent';
+
 class _ResultScreenState extends State<ResultScreen> {
   AuctionSession get s => widget.session;
   int _view = 0;
@@ -67,8 +70,45 @@ class _ResultScreenState extends State<ResultScreen> {
     final s0 = s;
     if (s0 is OnlineSession) _view = s0.mySeat ?? 0;
     s.addListener(_on);
-    if (s.verdict == null) s.requestJudge();
+    if (s.verdict == null) WidgetsBinding.instance.addPostFrameCallback((_) => _judge());
     _record();
+  }
+
+  static const _aiConsentKey = aiJudgeConsentKey;
+
+  /// Kadrolar üçüncü taraf yapay zekâ hizmetine gitmeden önce bir kez izin
+  /// istenir (App Store 5.1.2). Reddedilirse sonuç cihazda hesaplanır.
+  Future<void> _judge() async {
+    if (!AppConfig.aiJudge) return s.requestJudge();
+    final prefs = AppSettings.instance.prefs;
+    var ok = prefs.getBool(_aiConsentKey);
+    if (ok == null && mounted) {
+      ok = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (c) => AlertDialog(
+          title: const Text('Yapay zekâ hakemi', style: TextStyle(fontWeight: FontWeight.w900)),
+          content: const Text(
+            'Kazananı belirlemek için kategori ve seçtiğiniz kadrolar (isimler, dizilişler) '
+            'Google Gemini ve Groq yapay zekâ hizmetlerine gönderilir. Ad, e-posta veya '
+            'başka kişisel bilgi gönderilmez.\n\nİzin vermezsen sonuç, ilan edilen ölçütlerle '
+            'cihazında hesaplanır. Bu tercihi Hakkında bölümünden değiştirebilirsin.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cihazda hesapla')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('İzin ver')),
+          ],
+        ),
+      );
+      ok ??= false;
+      await prefs.setBool(_aiConsentKey, ok);
+    }
+    if (!mounted) return;
+    if (ok == true) {
+      await s.requestJudge();
+    } else {
+      s.useLocalEvaluation();
+    }
   }
 
   void _on() {
