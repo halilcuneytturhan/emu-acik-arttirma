@@ -50,6 +50,66 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
+  /// Kutu olasılıkları (App Store 3.1.1: ücretli rastgele ödüllerde zorunlu).
+  void _odds() {
+    String pc(double x) {
+      final v = (x * 1000).round() / 10;
+      return '%${v == v.roundToDouble() ? v.round() : v.toString().replaceAll('.', ',')}';
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.all(8),
+          child: CustomPaint(
+            painter: PixelPanelPainter(4, const Color(0xF2141220), rampGold),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Center(child: Text('KUTU OLASILIKLARI', style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: _gold))),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Ürün çıkarsa sahip olmadığın, değeri kutuya uyan karakter, forma, top ve gol efektleri arasından eşit şansla seçilir (karakterler 2 kat şanslı). Hepsine sahipsen kutunun değeri kadar elmas verilir.',
+                    style: TextStyle(fontSize: 12.5, height: 1.35, color: Color(0xCCFFFFFF)),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final b in SeasonBox.all) ...[
+                    Row(
+                      children: [
+                        Box3D(tier: b.id, size: 34),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(b.name.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: boxRamp(b.id)[4])),
+                              Text(
+                                'Ürün ${pc(1 - b.currency.$1)} (${b.valueLabel})\n'
+                                'Elmas ${pc(b.currency.$1 / 2)} (${b.currency.$2}–${b.currency.$3}) · Jeton ${pc(b.currency.$1 / 2)} (${b.currency.$4})',
+                                style: const TextStyle(fontSize: 12, height: 1.35, color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  PixelButton(label: 'TAMAM', height: 44, fontSize: 16, onTap: () => Navigator.pop(c)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _watchAd() async {
     if (Season.level() >= Season.levels) return _snack('Sezonu zaten tamamladın!');
     if (Season.adsLeftToday <= 0) return _snack('Bugünlük reklam hakkın bitti, yarın yine gel.');
@@ -246,6 +306,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                         _pill('SEVİYE $lv', rampGold, const Color(0xFF2A1A04)),
                         const SizedBox(width: 8),
                         _pill('${Season.timeLeft().inDays} GÜN', rampViolet, Colors.white),
+                        const SizedBox(width: 8),
+                        GestureDetector(onTap: _odds, child: _pill('%', rampBlue, Colors.white, icon: 'info')),
                         const Spacer(),
                         GestureDetector(
                           onTap: pass ? null : _buyPass,
@@ -391,8 +453,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _boxTag(int i) {
     final b = _boxOf(i);
     final ramp = boxRamp(b.id);
-    // Kutunun yanında duran etiket: adı ve elmas değeri.
-    return CustomPaint(
+    // Kutunun yanında duran etiket: adı ve elmas değeri; dokununca olasılıklar.
+    return GestureDetector(onTap: _odds, child: CustomPaint(
       painter: PixelPanelPainter(2.5, const Color(0xF2141220), ramp, thin: true),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 5, 8, 6),
@@ -413,7 +475,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _badge(SeasonReward r, bool pass) => CustomPaint(

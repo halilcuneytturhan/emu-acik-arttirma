@@ -84,7 +84,7 @@ class _Q {
   final Item answer;
   final List<Item> options;
 
-  /// Milyoner: soru metni (yoksa fotoğraf/ipucu sorusu).
+  /// Bilgi Merdiveni: soru metni (yoksa fotoğraf/ipucu sorusu).
   final String? text;
 }
 
@@ -107,7 +107,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   int get _rounds => _mil ? _ladder.length : 8;
   double get _seconds => _mil ? 15.0 : 10.0;
 
-  // Milyoner jokerleri (yalnız bu telefonda; her maçta birer kez).
+  // Bilgi Merdiveni jokerleri (yalnız bu telefonda; her maçta birer kez).
   bool _usedHalf = false, _usedCrowd = false;
   Set<Item> _hidden = {};
   Map<Item, int>? _crowd;
@@ -146,7 +146,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     ];
   }
 
-  /// Milyoner soruları: kart açıklamasından "hangisi?" ve puan
+  /// Bilgi Merdiveni soruları: kart açıklamasından "hangisi?" ve puan
   /// karşılaştırması ("hangisinin X puanı en yüksek?"); zorluk artar.
   List<_Q> _buildMil() {
     // Sorular masaya seçilen kartlardan (iki tarafın 10-12 kartı) üretilir;
@@ -496,7 +496,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   (int, int) get _result {
     var a = _myOk, b = _rivalOk;
     if (_mil) {
-      // Milyoner: merdivendeki puan belirler; skor yine doğru sayısıyla.
+      // Bilgi Merdiveni: merdivendeki puan belirler; skor yine doğru sayısıyla.
       if (_myPts > _rivalPts && a <= b) return (b + 1, b);
       if (_rivalPts > _myPts && b <= a) return (a, a + 1);
       return (a, b);
@@ -655,7 +655,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     );
   }
 
-  /// Milyoner: soru kartı, puan merdiveni ve jokerler.
+  /// Bilgi Merdiveni: soru kartı, puan merdiveni ve jokerler.
   Widget _milPrompt(_Q q) {
     Widget joker(String label, bool used, VoidCallback onTap) => Expanded(
       child: Opacity(

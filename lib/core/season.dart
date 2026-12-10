@@ -40,6 +40,16 @@ class SeasonBox {
   static const gold = SeasonBox('gold', 'Altın kutu', 80, 150);
   static const legend = SeasonBox('legend', 'Efsane kutu', 120, 9999);
 
+  /// Elmas/jeton çıkma olasılığı ve miktarları (kutu açılışıyla aynı).
+  (double, int, int, int) get currency => switch (id) {
+    'bronze' => (0.35, 8, 15, 1),
+    'silver' => (0.3, 15, 30, 2),
+    'gold' => (0.25, 30, 60, 4),
+    _ => (0.25, 150, 250, 12),
+  };
+
+  static const all = [bronze, silver, gold, legend];
+
   String get valueLabel => max >= 9999 ? '$min+ elmas değerinde' : '$min–$max elmas değerinde';
 }
 
@@ -121,12 +131,7 @@ abstract final class Season {
     ];
     // Bazen ürün yerine elmas/jeton çıkar: miktar kutunun kademesine göre
     // (küçük kutularda az, Efsane kutuda bol).
-    final (chance, gemLo, gemHi, tok) = switch (b.id) {
-      'bronze' => (0.35, 8, 15, 1),
-      'silver' => (0.3, 15, 30, 2),
-      'gold' => (0.25, 30, 60, 4),
-      _ => (0.25, 150, 250, 12),
-    };
+    final (chance, gemLo, gemHi, tok) = b.currency;
     if (pool.isNotEmpty && r.nextDouble() < chance) {
       if (r.nextBool()) {
         final g = gemLo + r.nextInt(gemHi - gemLo + 1);

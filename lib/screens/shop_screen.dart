@@ -536,6 +536,9 @@ class _ShopScreenState extends State<ShopScreen> {
   // ------------------------------------------------------------ alt vitrin
   // Karuselin altında: Pro paketi, başlangıç paketi ve ürün ızgarası
   // (emote paketinin piksel tarzında).
+  /// Mağaza fiyatı henüz yüklenmediyse "—" yerine "Paket" yazar.
+  String _price(String id) => _store.price(id) ?? 'Paket';
+
   Widget _offers(BuildContext context, Wallet w) {
     final bundles = Store.gemBundles.entries.toList();
     Widget price(String t, VoidCallback? onTap, {double w = 132}) =>
@@ -723,8 +726,8 @@ class _ShopScreenState extends State<ShopScreen> {
                     tag: i == 1 ? 'POPÜLER' : (i == 2 ? 'EN AVANTAJLI' : null),
                     tagRamp: i == 1 ? rampOrange : rampPink),
               tile('crown', 1, 'Sezon', _store.displayPrice(Store.seasonPassId), () => showSeason(context)),
-              tile('palm', 2, 'Orman', _store.displayPrice(Store.packForestId), _store.busy ? () {} : () => _buy(Store.packForestId)),
-              tile('rocket', 2, 'Uzay', _store.displayPrice(Store.packSpaceId), _store.busy ? () {} : () => _buy(Store.packSpaceId)),
+              tile('palm', 2, 'Orman', _price(Store.packForestId), _store.busy ? () {} : () => _buy(Store.packForestId)),
+              tile('rocket', 2, 'Uzay', _price(Store.packSpaceId), _store.busy ? () {} : () => _buy(Store.packSpaceId)),
             ],
           ),
         ],
