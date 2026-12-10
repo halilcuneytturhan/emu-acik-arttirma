@@ -85,15 +85,18 @@ class LocalSession extends AuctionSession {
     required bool mystery,
   }) {
     final seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-    final pool = freshPool(category, lotsFor(players.length));
+    final rng = Random(seed);
+    final need = lotsFor(players.length);
+    final order = preferredOrder(category, rng);
+    final football = footballLots(category, order, players.length, rng);
     final state = _engine.start(
       playerCount: players.length,
-      pool: pool,
+      pool: order,
       seed: seed,
-      extra: category.items.map((i) => i.id).toList(),
-      lots: footballLots(category, pool, players.length, Random(seed)),
+      lots: football ?? order.take(need).toList(),
+      reserveOrder: order,
     );
-    markSeen(category.id, state.lots);
+    markSeen(category.id, state.lots.take(1).toList());
     final s = LocalSession._(
       catalog: catalog,
       category: category,
@@ -125,16 +128,17 @@ class LocalSession extends AuctionSession {
     final roles = {for (final it in category.items) it.id: it.role};
     final football = roles.values.where((r) => r != null && groups.any((g) => g.$1.contains(r))).length;
     if (football < need) return null;
-    final fresh = pool.toSet();
+    final rank = {for (var i = 0; i < pool.length; i++) pool[i]: i};
+    int r(String id) => rank[id] ?? pool.length;
     final out = <String>[];
     for (final (set, per) in groups) {
       final cands = category.items.where((it) => set.contains(it.role) && !out.contains(it.id)).map((it) => it.id).toList()..shuffle(rng);
-      // Daha önce çıkmamışlar öne.
-      cands.sort((a, b) => (fresh.contains(a) ? 0 : 1).compareTo(fresh.contains(b) ? 0 : 1));
+      // Hiç çıkmamışlar öne, pas geçilenler en sona.
+      cands.sort((a, b) => r(a).compareTo(r(b)));
       out.addAll(cands.take(per * players));
     }
     final rest = category.items.map((it) => it.id).where((id) => !out.contains(id)).toList()..shuffle(rng);
-    rest.sort((a, b) => (fresh.contains(a) ? 0 : 1).compareTo(fresh.contains(b) ? 0 : 1));
+    rest.sort((a, b) => r(a).compareTo(r(b)));
     out.addAll(rest.take(need - out.length));
     return out..shuffle(rng);
   }
@@ -143,22 +147,43 @@ class LocalSession extends AuctionSession {
 
   static String _seenKey(String categoryId) => 'seen_$categoryId';
 
-  /// Kategoride daha önce çıkmamış seçenekler; yetmiyorsa liste sıfırlanır
-  /// ve tüm kategori yeniden havuza girer.
-  static List<String> freshPool(Category category, int need) {
+  static String _passedKey(String categoryId) => 'passed_$categoryId';
+
+  /// Açık artırmaya çıkma sırası: önce bu kategoride hiç görülmemişler
+  /// (karışık), sonra en uzun süredir görülmeyenler, en sonda kimsenin
+  /// almadığı (pas geçilen) seçenekler. Böylece aynı seçenekler art arda
+  /// gelmez ve pas geçilen bir seçenek, başka seçenek kaldıkça bir daha çıkmaz.
+  static List<String> preferredOrder(Category category, Random rng) {
     final prefs = AppSettings.instance.prefs;
-    final seen = (prefs.getStringList(_seenKey(category.id)) ?? const <String>[]).toSet();
     final all = category.items.map((i) => i.id).toList();
-    final fresh = all.where((id) => !seen.contains(id)).toList();
-    if (fresh.length >= need) return fresh;
-    prefs.remove(_seenKey(category.id));
-    return all;
+    final known = all.toSet();
+    final seen = [for (final id in prefs.getStringList(_seenKey(category.id)) ?? const <String>[]) if (known.contains(id)) id];
+    final passed = {for (final id in prefs.getStringList(_passedKey(category.id)) ?? const <String>[]) if (known.contains(id)) id};
+    final seenSet = seen.toSet();
+    final unseen = all.where((id) => !seenSet.contains(id) && !passed.contains(id)).toList()..shuffle(rng);
+    final old = seen.where((id) => !passed.contains(id)).toList();
+    // Aynı "yaştaki" seçenekler hep aynı sırada gelmesin: küçük gruplar halinde karıştır.
+    final oldMixed = <String>[];
+    for (var i = 0; i < old.length; i += 4) {
+      oldMixed.addAll(old.sublist(i, min(i + 4, old.length))..shuffle(rng));
+    }
+    final passedL = [...seen.where(passed.contains), ...passed.where((id) => !seenSet.contains(id))];
+    return [...unseen, ...oldMixed, ...passedL];
   }
 
+  /// Görülen seçenekleri en yeni sona gelecek şekilde kaydeder.
   static void markSeen(String categoryId, List<String> ids) {
     final prefs = AppSettings.instance.prefs;
-    final seen = {...?prefs.getStringList(_seenKey(categoryId)), ...ids};
-    prefs.setStringList(_seenKey(categoryId), seen.toList());
+    final fresh = ids.toSet();
+    final seen = [...?prefs.getStringList(_seenKey(categoryId))]..removeWhere(fresh.contains);
+    prefs.setStringList(_seenKey(categoryId), [...seen, ...ids]);
+  }
+
+  /// Kimsenin almadığı seçenekleri kaydeder; satılan bir seçenek listeden çıkar.
+  static void markPassed(String categoryId, Iterable<String> passed, Iterable<String> sold) {
+    final prefs = AppSettings.instance.prefs;
+    final set = {...?prefs.getStringList(_passedKey(categoryId)), ...passed}..removeAll(sold);
+    prefs.setStringList(_passedKey(categoryId), set.toList());
   }
 
   // ---- kayıt / devam ----
@@ -328,6 +353,14 @@ class LocalSession extends AuctionSession {
     _scheduleBot();
   }
 
+  /// Açılmış seçenekleri görüldü, kimsenin almadıklarını pas geçildi say.
+  void _markShown() {
+    final st = _state;
+    final shown = st.lots.take(min(st.lotIndex + 1, st.lots.length)).toList();
+    markSeen(_category.id, shown);
+    markPassed(_category.id, [for (final i in st.unsold) if (i < st.lots.length) st.lots[i]], [for (final s in st.sales) s.itemId]);
+  }
+
   void _apply(StepResult r) {
     final before = _state.sales.length;
     _state = r.state;
@@ -343,7 +376,7 @@ class LocalSession extends AuctionSession {
       );
       if (_humanCount > 1) _confirmedSeat = null;
     }
-    if (_state.finished) markSeen(_category.id, _state.lots);
+    _markShown();
     if (_state.finished && !awaitingLineup) unawaited(requestJudge());
   }
 
