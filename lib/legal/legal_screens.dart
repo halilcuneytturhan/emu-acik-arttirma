@@ -8,6 +8,7 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
+import '../social/clan.dart';
 import '../screens/credits_screen.dart';
 import '../screens/result_screen.dart' show aiJudgeConsentKey;
 import '../widgets/common.dart';
@@ -314,6 +315,7 @@ class AboutScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await Backend.instance.deleteMyData();
+      Clan.instance.forgetLocal();
       messenger.showSnackBar(const SnackBar(content: Text('Online verilerin silindi.')));
     } catch (_) {
       messenger.showSnackBar(

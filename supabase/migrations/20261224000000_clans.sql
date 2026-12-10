@@ -145,6 +145,26 @@ begin
   end if;
 end $$;
 
+-- Bir üye hangi yolla silinirse silinsin (ayrılma, çıkarılma, "Online
+-- verilerimi sil", 30 günlük anonim kimlik temizliği): boş klan silinir,
+-- kurucusu kalmayan klanın kurucusu en yüksek XP'li üye olur.
+create or replace function emu_aa._clan_after_member_delete()
+returns trigger language plpgsql security definer set search_path = emu_aa, public as $$
+declare v_next uuid;
+begin
+  select user_id into v_next from emu_aa.clan_members where clan_id = old.clan_id order by xp desc, joined_at limit 1;
+  if v_next is null then
+    delete from emu_aa.clans where id = old.clan_id;
+  else
+    update emu_aa.clans set owner = v_next where id = old.clan_id and (owner is null or owner = old.user_id);
+  end if;
+  return null;
+end $$;
+revoke all on function emu_aa._clan_after_member_delete() from public, anon, authenticated;
+drop trigger if exists clan_member_deleted on emu_aa.clan_members;
+create trigger clan_member_deleted after delete on emu_aa.clan_members
+  for each row execute function emu_aa._clan_after_member_delete();
+
 -- Kurucu bir üyeyi klandan çıkarır.
 create or replace function emu_aa.clan_kick(p_user uuid)
 returns jsonb language plpgsql security definer set search_path = emu_aa, public as $$

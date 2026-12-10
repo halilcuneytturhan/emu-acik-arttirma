@@ -192,6 +192,9 @@ class Clan extends ChangeNotifier {
   }
 
   /// Sunucudan son hâli alır, kendi XP'ini gönderir; eski yerel klanı taşır.
+  /// "Online verilerimi sil" sonrası: klan üyeliği sunucuda silindi.
+  void forgetLocal() => _save(null);
+
   Future<void> refresh() async {
     if (!Backend.instance.available) return;
     final legacy = AppSettings.instance.prefs.getString(_legacyKey);
