@@ -14,6 +14,7 @@ import '../online/online_verdict.dart';
 import 'football_match.dart' show MatchTeam;
 import 'landscape.dart';
 import 'match_audio.dart';
+import 'match_pause.dart';
 
 /// Dövüşe uymayan kategoriler (yemek, gezi, ev, ekip kurma, diziler…):
 /// "Bil bakalım" yarışması. Kartın fotoğrafı (yoksa ipucu) çıkar, dört
@@ -36,7 +37,7 @@ Future<(int, int)?> showQuizMatch(
   String? tournament,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => QuizMatchScreen(category: category, me: me, rival: rival, tournament: tournament, link: link)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: QuizMatchScreen(category: category, me: me, rival: rival, tournament: tournament, link: link))),
 );
 
 String _question(Category c, bool photo) => switch (c.group) {
@@ -268,7 +269,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   }
 
   void _tick() {
-    if (_cut != null) return;
+    if (_cut != null || PausableMatch.paused.value) return;
     if (_reveal) return;
     setState(() => _left = max(0, _left - 0.1));
     final l = _link;

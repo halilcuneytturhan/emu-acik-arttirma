@@ -19,6 +19,7 @@ import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Okçuluk: iki takımın en iyi okçusu sırayla 6 ok atar.
 /// Nişangâh elde titrer (iyi okçuda az), rüzgâr oku kaydırır. ÇEK'e basılı
@@ -32,7 +33,7 @@ Future<(int, int)?> showArcheryMatch(
   AimSport sport = AimSport.archery,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport, link: link)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport, link: link))),
 );
 
 /// Aynı nişan + güç zamanlaması oyunu, farklı dallar:

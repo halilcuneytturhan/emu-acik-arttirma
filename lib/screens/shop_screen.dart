@@ -45,21 +45,23 @@ class ShopScreen extends StatefulWidget {
 class _ShopScreenState extends State<ShopScreen> {
   final _store = Store.instance;
   int _tab = 0;
-  final _pages = PageController();
+  final _pages = PageController(viewportFraction: 0.56);
 
   void _goTab(int i) {
     setState(() => _tab = i);
     _pages.animateToPage(i, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
   }
 
-  /// Sekmeler: ad, simge, içerdiği bölümler (aşağıdaki part() numaraları), renk.
-  static const _tabs = <(String, String, List<int>, Color)>[
-    ('Öne Çıkan', 'star', [0], Color(0xFFFFB534)),
-    ('Elmas', 'gem', [1, 4], Color(0xFF5B7CFF)),
-    ('Karakterler', 'smile', [2, 3], Color(0xFFE040FB)),
-    ('Görünüm', 'medal', [5, 6, 8, 7], Color(0xFF22D3EE)),
+  /// Kartlar: ad, simge, içerdiği bölümler (aşağıdaki part() numaraları), iki renk.
+  static const _tabs = <(String, String, List<int>, Color, Color)>[
+    ('Öne Çıkan', 'star', [0], Color(0xFFFFB534), Color(0xFFFF6A3D)),
+    ('Elmas', 'gem', [1, 4], Color(0xFF5B7CFF), Color(0xFF22D3EE)),
+    ('Karakterler', 'smile', [2, 3], Color(0xFFE040FB), Color(0xFF7C3AED)),
+    ('Gol Efekti', 'bolt', [5], Color(0xFFFF4D8D), Color(0xFFFFB534)),
+    ('Toplar', 'ball', [6], Color(0xFF34D399), Color(0xFF0EA5E9)),
+    ('Formalar', 'person', [8], Color(0xFFF43F5E), Color(0xFF8B5CF6)),
+    ('Profil', 'crown', [7], Color(0xFF22D3EE), Color(0xFF6366F1)),
   ];
-
 
   @override
   void initState() {
@@ -399,6 +401,17 @@ class _ShopScreenState extends State<ShopScreen> {
               ),
                     ],
       };
+      // Karttaki büyük sayı ve alt yazı.
+      (String, String) stat(int i) => switch (i) {
+        0 => ('${limitedTimeLeft().inDays > 0 ? '${limitedTimeLeft().inDays}g' : '${limitedTimeLeft().inHours}sa'}', 'vitrin yenilenir'),
+        1 => ('${w.gems}', 'elmasın'),
+        2 => ('${sellable.where((c) => w.owns(c.id)).length}/${sellable.length}', 'karakter senin'),
+        3 => ('${goalEffects.where((f) => GoalFxStore.owns(f.id)).length}/${goalEffects.length}', 'efekt senin'),
+        4 => ('${ballSkins.where((b) => BallSkinStore.owns(b.id)).length}/${ballSkins.length}', 'top senin'),
+        5 => ('${KitSetStore.owned.length}/${kitSets.length}', 'forma senin'),
+        _ => ('${ProfileStyle.ownedFrames.length + ProfileStyle.ownedTitles.length}', 'çerçeve ve unvan'),
+      };
+      final tab = _tab;
       return Scaffold(
         backgroundColor: const Color(0xFF0B0A0F),
         appBar: AppBar(
@@ -406,62 +419,67 @@ class _ShopScreenState extends State<ShopScreen> {
           surfaceTintColor: Colors.transparent,
           title: const Text('MAĞAZA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 4, fontSize: 18)),
           centerTitle: true,
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(78),
-            child: SizedBox(
-              height: 78,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _tabs.length; i++)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: _TabChip(
-                            icon: _tabs[i].$2,
-                            label: _tabs[i].$1,
-                            color: _tabs[i].$4,
-                            active: i == _tab,
-                            onTap: () => _goTab(i),
-                          ),
-                        ),
+        ),
+        body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 36),
+            children: [
+              // Videodaki gibi: noktalı halka, ortada elmas; seçili kartın rengi halkada parlar.
+              _StoreRing(
+                value: w.gems,
+                index: tab,
+                count: _tabs.length,
+                color: _tabs[tab].$4,
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 196,
+                child: OverflowBox(
+                  maxWidth: MediaQuery.sizeOf(context).width,
+                  child: PageView.builder(
+                    controller: _pages,
+                    scrollBehavior: ScrollConfiguration.of(context).copyWith(
+                      dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad, PointerDeviceKind.stylus},
+                    ),
+                    itemCount: _tabs.length,
+                    onPageChanged: (i) => setState(() => _tab = i),
+                    itemBuilder: (context, i) => AnimatedBuilder(
+                      animation: _pages,
+                      builder: (context, child) {
+                        final page = _pages.hasClients && _pages.position.haveDimensions ? (_pages.page ?? 0) : _tab.toDouble();
+                        final d = (page - i).abs().clamp(0.0, 1.0);
+                        return Transform.scale(scale: 1 - d * 0.14, child: Opacity(opacity: 1 - d * 0.45, child: child));
+                      },
+                      child: _GlowCard(
+                        icon: _tabs[i].$2,
+                        label: _tabs[i].$1,
+                        big: stat(i).$1,
+                        small: stat(i).$2,
+                        a: _tabs[i].$4,
+                        b: _tabs[i].$5,
+                        onTap: () => _goTab(i),
                       ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          actions: [
-            Container(
-              margin: const EdgeInsets.only(right: 14),
-              padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1B2A44),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0x557FD8FF)),
-              ),
-              child: Row(
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SpinningGem(size: 18),
-                  const SizedBox(width: 5),
-                  Text('${w.gems}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                  for (var i = 0; i < _tabs.length; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == tab ? 16 : 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: i == tab ? _tabs[tab].$4 : const Color(0x44FFFFFF),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
                 ],
               ),
-            ),
-          ],
-        ),
-        // Sekmeler arasında parmakla kaydırarak da geçilir.
-        body: PageView.builder(
-          controller: _pages,
-          scrollBehavior: ScrollConfiguration.of(context).copyWith(
-            dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad, PointerDeviceKind.stylus},
-          ),
-          itemCount: _tabs.length,
-          onPageChanged: (i) => setState(() => _tab = i),
-          itemBuilder: (context, tab) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
-            children: [
+              const SizedBox(height: 18),
               if (tab == 0) ...[
                 const _ShowcaseHeader(),
                 const SizedBox(height: 16),
@@ -519,52 +537,151 @@ class _ShopScreenState extends State<ShopScreen> {
               ),
             ],
           ),
-        ),
       );
     },
   );
 }
 
-class _TabChip extends StatelessWidget {
-  const _TabChip({required this.icon, required this.label, required this.color, required this.active, required this.onTap});
-  final String icon, label;
+/// Mağaza başındaki noktalı halka: ortada elmas sayısı, seçili kartın yerinde
+/// o kartın renginde parlayan bir nokta kümesi (kart değişince oraya kayar).
+class _StoreRing extends StatefulWidget {
+  const _StoreRing({required this.value, required this.index, required this.count, required this.color});
+  final int value, index, count;
   final Color color;
-  final bool active;
+  @override
+  State<_StoreRing> createState() => _StoreRingState();
+}
+
+class _StoreRingState extends State<_StoreRing> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 210,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: widget.index / widget.count),
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutCubic,
+      builder: (_, pos, _) => TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: widget.color),
+        duration: const Duration(milliseconds: 420),
+        builder: (_, col, _) => Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: _c,
+              builder: (_, _) => CustomPaint(size: const Size(210, 210), painter: _StoreRingPainter(pos, col ?? widget.color, _c.value)),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: widget.value.toDouble()),
+                      duration: const Duration(milliseconds: 700),
+                      builder: (_, v, _) => Text(
+                        '${v.round()}',
+                        style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Padding(padding: EdgeInsets.only(bottom: 4), child: SpinningGem(size: 18)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                const Text('Elmasın', style: TextStyle(fontSize: 11, color: Color(0x99FFFFFF), fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _StoreRingPainter extends CustomPainter {
+  _StoreRingPainter(this.pos, this.color, this.t);
+  final double pos, t;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final head = pos * 2 * pi;
+    for (var ring = 0; ring < 4; ring++) {
+      final r = size.width / 2 - 10 - ring * 8;
+      final n = 72 - ring * 9;
+      for (var i = 0; i < n; i++) {
+        final a = i / n * 2 * pi;
+        var d = (a - head).abs() % (2 * pi);
+        if (d > pi) d = 2 * pi - d;
+        // Seçili kartın yerindeki küme parlak ve iri, hafifçe titreşir.
+        final lit = d < 0.42 ? pow(1 - d / 0.42, 1.6).toDouble() : 0.0;
+        final tw = 0.5 + 0.5 * sin(t * 2 * pi + i * 1.7 + ring);
+        final p = c + Offset(cos(a - pi / 2), sin(a - pi / 2)) * r;
+        final base = Color.fromRGBO(255, 255, 255, 0.18 + 0.12 * tw);
+        final col = Color.lerp(base, color, lit)!;
+        if (lit > 0) canvas.drawCircle(p, 2 + lit * 3, Paint()..color = color.withValues(alpha: 0.25 * lit)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+        canvas.drawCircle(p, 1.2 + lit * 2.0, Paint()..color = col);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StoreRingPainter o) => o.pos != pos || o.color != color || o.t != t;
+}
+
+/// Kaydırılan parlak kart: üstte simge ve ad, altta büyük sayı; altı kartın renginde parlar.
+class _GlowCard extends StatelessWidget {
+  const _GlowCard({required this.icon, required this.label, required this.big, required this.small, required this.a, required this.b, required this.onTap});
+  final String icon, label, big, small;
+  final Color a, b;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       decoration: BoxDecoration(
-        color: active ? color.withValues(alpha: 0.22) : const Color(0xFF17161D),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: active ? color : const Color(0x22FFFFFF), width: 1.4),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: a.withValues(alpha: 0.55), width: 1.2),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [const Color(0xFF15131C), Color.lerp(const Color(0xFF15131C), a, 0.55)!, a, b],
+          stops: const [0, 0.42, 0.78, 1],
+        ),
+        boxShadow: [BoxShadow(color: a.withValues(alpha: 0.35), blurRadius: 22, offset: const Offset(0, 8))],
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AnimatedScale(
-            scale: active ? 1.12 : 1,
-            duration: const Duration(milliseconds: 180),
-            child: Sprite(icon, size: 24, shadow: false),
+          Row(
+            children: [
+              Sprite(icon, size: 20, shadow: false),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
+          const Spacer(),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.2,
-                color: active ? Colors.white : const Color(0xCCFFFFFF),
-              ),
-            ),
+            alignment: Alignment.centerLeft,
+            child: Text(big, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
           ),
+          const SizedBox(height: 4),
+          Text(small, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF))),
         ],
       ),
     ),

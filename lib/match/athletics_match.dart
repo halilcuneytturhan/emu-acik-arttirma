@@ -18,6 +18,7 @@ import 'landscape.dart';
 import 'match_audio.dart';
 import 'creatures.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Atletizm yarışı: futbol stadının içinde 8 kulvarlı pist. Her takımın en
 /// güçlü 4 atleti koşar; sen en güçlünü SOL / SAĞ tuşlarına sırayla basarak
@@ -32,7 +33,7 @@ Future<(int, int)?> showAthleticsMatch(
   MatchLink? link,
   RaceTheme? theme,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link))),
 );
 
 bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_animals', 'sky_rulers'}.contains(c.id);

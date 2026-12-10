@@ -17,6 +17,7 @@ import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Motor sporları: futbol gibi tam ekran pist. İki takımın beşer pilotu
 /// (10 araç) 3 tur yarışır; sen takımının en güçlü pilotunu joystick ile
@@ -30,7 +31,7 @@ Future<(int, int)?> showMotorMatch(
   String? tournament,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link))),
 );
 
 /// Arazi parkuru (toprak pist); her yola uygun araçlar kategorisi.

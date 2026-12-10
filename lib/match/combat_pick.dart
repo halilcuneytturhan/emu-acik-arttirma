@@ -8,6 +8,7 @@ import 'combat_match.dart';
 import 'football_match.dart';
 import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
+import 'match_pause.dart';
 
 /// Karışık "Dövüş Sporları" kategorisi: futbol takımlarındaki gibi maça
 /// hangi dövüşçünle çıkacağını sen seçersin, rakip de gizlice seçer; seçimler
@@ -64,10 +65,12 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
   Future<void> _play() async {
     final res = await Navigator.of(context).push<(int, int)?>(
       MaterialPageRoute(
-        builder: (_) => CombatMatchScreen(
-          me: _solo(widget.me, _myPick!),
-          rival: _solo(widget.rival, _theirPick!),
-          tournament: widget.tournament,
+        builder: (_) => PausableMatch(
+          child: CombatMatchScreen(
+            me: _solo(widget.me, _myPick!),
+            rival: _solo(widget.rival, _theirPick!),
+            tournament: widget.tournament,
+          ),
         ),
       ),
     );

@@ -23,6 +23,7 @@ import 'match_audio.dart';
 import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper;
 import 'venue.dart' show paintOutside, paintStadiumShell;
+import 'match_pause.dart';
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
@@ -63,7 +64,7 @@ Future<(int, int)?> showFootballMatch(
       : rival;
   return Navigator.of(context).push<(int, int)?>(
     MaterialPageRoute<(int, int)?>(
-      builder: (_) => FootballMatchScreen(me: me, rival: r, tournament: tournament, link: link, twoPlayer: twoPlayer),
+      builder: (_) => PausableMatch(link: link, child: FootballMatchScreen(me: me, rival: r, tournament: tournament, link: link, twoPlayer: twoPlayer)),
     ),
   );
 }
@@ -455,7 +456,8 @@ class _Sim {
       target,
       // Gerçek şut gücü: iyi forvet uzaktan da sert ve isabetli vurur.
       26 + power * 22 + p.shot * 1.7,
-      spread: max(0.012, 0.045 + power * 0.08 - p.shot * 0.0065) * (dist > 18 ? 0.8 : 1),
+      // Uzaktan şut daha az isabetli: mesafe arttıkça sapma büyür.
+      spread: max(0.012, 0.045 + power * 0.08 - p.shot * 0.0065) * (1 + max(0.0, dist - 14) * 0.04),
       lift: power > 0.75 ? (power - 0.6) * 14 : 1.5,
     );
     shotLive = true;
@@ -739,7 +741,7 @@ class _Sim {
     var bd = 99.0;
     for (final p in players) {
       final d = (p.pos - ball).distance;
-      final reach = p.gk ? 2.1 : 1.4;
+      final reach = p.gk ? 2.35 : 1.4;
       final maxZ = p.gk ? kBar + 0.3 : 1.1;
       if (d < reach && ballZ < maxZ && d < bd) {
         best = p;
@@ -752,8 +754,9 @@ class _Sim {
       onTarget[1 - best.team]++;
       final shooter = lastKicker;
       final power = shotLive && shooter != null ? (shooter.shot - 5) * 0.035 : 0.0;
-      final far = shotLive ? max(0.0, shotDist - 16) * 0.006 : 0.0;
-      final save = (0.36 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ - power + far).clamp(0.12, 0.9);
+      // Uzaktan gelen şutu kaleci çok daha kolay görür ve çıkarır.
+      final far = shotLive ? max(0.0, shotDist - 14) * 0.022 : 0.0;
+      final save = (0.44 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ - power + far).clamp(0.15, 0.93);
       if (rng.nextDouble() < save) {
         saves[best.team]++;
         _flash(best.team == 0 ? 'KURTARIŞ!' : 'Kaleci çıkardı', best.label);
@@ -3343,3 +3346,27 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
   return (ex, pn, [...s.penGoals], s.result);
 }
 
+
+/// Testler için: sadece kaleciye karşı belli mesafeden sert şutların gol oranı.
+@visibleForTesting
+double debugShotGoalRate(MatchTeam a, MatchTeam b, double dist, {int n = 200}) {
+  var goals = 0;
+  for (var i = 0; i < n; i++) {
+    final s = _Sim(a, b)..intro = 0;
+    final g = s.attackGoal(0);
+    final shooter = s.players.firstWhere((p) => p.team == 0 && !p.gk);
+    for (final p in s.players) {
+      if (p != shooter && !(p.gk && p.team == 1)) p.pos = Offset(2, kH / 2 + (p.team == 0 ? 3 : -3));
+    }
+    shooter.pos = Offset(g.dx + (i % 5 - 2) * 2.0, g.dy + (g.dy < kH / 2 ? dist : -dist));
+    s.owner = null;
+    s.ball = shooter.pos;
+    s.shoot(shooter, aimX: (i % 3 - 1) * 0.8, power: 0.9);
+    final before = s.goals.length;
+    for (var t = 0.0; t < 3 && s.goals.length == before && s.owner == null; t += 0.02) {
+      s.step(0.02, Offset.zero, passTap: false, shotPower: null, sprint: false);
+    }
+    if (s.goals.length > before) goals++;
+  }
+  return goals / n;
+}

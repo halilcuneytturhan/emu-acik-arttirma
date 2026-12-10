@@ -19,6 +19,7 @@ import 'landscape.dart';
 import 'match_audio.dart';
 import '../sports/sport_core.dart' show athleteNumber;
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Basketbol maçı: futboldaki gibi joystick'le kendi oyuncunu yönetirsin.
 /// Yukarıdan görünen tam saha, 5'e 5. Sen yukarıdaki potaya hücum edersin.
@@ -33,7 +34,7 @@ Future<(int, int)?> showBasketballMatch(
   String? tournament,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => BasketballMatchScreen(me: me, rival: rival, tournament: tournament, link: link)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: BasketballMatchScreen(me: me, rival: rival, tournament: tournament, link: link))),
 );
 
 bool isBasketballCategory(Category c) => c.id == 'basketball_stars';

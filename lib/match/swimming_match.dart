@@ -17,6 +17,7 @@ import 'match_audio.dart';
 import 'player_look.dart';
 import 'creatures.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Yüzme yarışı: futbol stadının içinde 8 kulvarlı olimpik havuz (50 m).
 /// Her takımın en güçlü 4 yüzücüsü 100 metre (gidiş-dönüş) yüzer. SOL / SAĞ
@@ -31,7 +32,7 @@ Future<(int, int)?> showSwimmingMatch(
   bool rowing = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link))),
 );
 
 bool isSwimmingCategory(Category c) => c.id == 'swimming_stars' || c.id == 'sea_rulers';

@@ -45,6 +45,7 @@ import '../match/football_match.dart';
 import '../match/kit.dart';
 import '../match/kit_screen.dart';
 import '../match/tournament_screen.dart';
+import '../match/match_pause.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -353,7 +354,7 @@ class _ResultScreenState extends State<ResultScreen> {
       _ => null,
     };
     Future<(int, int)?> ballGame(BuildContext c, MatchTeam me, MatchTeam rival, String? title) => Navigator.of(c).push<(int, int)?>(
-      MaterialPageRoute(builder: (_) => FootballMatchScreen(me: me, rival: rival, tournament: title, pitch: pitchSport!)),
+      MaterialPageRoute(builder: (_) => PausableMatch(child: FootballMatchScreen(me: me, rival: rival, tournament: title, pitch: pitchSport!))),
     );
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => pitchSport != null
         ? ballGame(c, me, rival, title)

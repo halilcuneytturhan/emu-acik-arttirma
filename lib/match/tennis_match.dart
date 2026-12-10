@@ -18,6 +18,7 @@ import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Tenis maçı: futbol ve basketbol gibi tam ekran, joystick'li.
 /// Takımın en güçlü kartı kortta oynar; skor tie-break gibi sayılır
@@ -31,7 +32,7 @@ Future<(int, int)?> showTennisMatch(
   bool volley = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link))),
 );
 
 bool isTennisCategory(Category c) => c.id == 'tennis_stars';

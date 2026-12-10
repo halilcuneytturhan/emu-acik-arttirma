@@ -19,6 +19,7 @@ import 'match_audio.dart';
 import 'player_look.dart';
 import 'tennis_match.dart' show bestOf;
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Dövüş maçı: futbol gibi tam stat, ortada ring (boks), kafes (MMA), minder
 /// (güreş) ya da tatami (judo, taekwondo). Takımların en güçlü dövüşçüleri
@@ -35,7 +36,7 @@ Future<(int, int)?> showCombatMatch(
     // Çevrimiçide seçim ekranı atlanır: iki taraf en güçlü dövüşçüsüyle çıkar.
     builder: (_) => combatNeedsPick(category) && link == null
         ? CombatPickScreen(me: me, rival: rival, tournament: tournament)
-        : CombatMatchScreen(me: me, rival: rival, tournament: tournament, link: link),
+        : PausableMatch(link: link, child: CombatMatchScreen(me: me, rival: rival, tournament: tournament, link: link)),
   ),
 );
 

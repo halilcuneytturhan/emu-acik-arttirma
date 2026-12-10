@@ -18,6 +18,7 @@ import '../widgets/game_joystick.dart';
 import 'pixel_fighter.dart';
 import '../sports/sport_core.dart';
 import '../sports/sport_view.dart';
+import '../match/match_pause.dart';
 
 /// Futbol dışı kategoriler için ortak, elle oynanan arena düellosu.
 ///
@@ -37,7 +38,7 @@ Future<(int, int)?> showArenaDuel(
   String? tournament,
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
-    builder: (_) => ArenaDuelScreen(category: category, me: me, rival: rival, tournament: tournament),
+    builder: (_) => PausableMatch(child: ArenaDuelScreen(category: category, me: me, rival: rival, tournament: tournament)),
   ),
 );
 

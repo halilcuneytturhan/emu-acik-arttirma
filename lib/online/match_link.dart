@@ -54,6 +54,9 @@ class MatchLink {
   /// Rakip emoji gönderdi.
   void Function(String emoji)? onEmoji;
 
+  /// Rakip maçı duraklattı (true) ya da devam ettirdi (false).
+  void Function(bool paused)? onPause;
+
   /// Durum değişti (başladı / koptu / rövanş isteği): ekran yeniden çizilsin.
   void Function()? onChange;
 
@@ -162,6 +165,12 @@ class MatchLink {
             if (mine(p) && p['e'] is String) onEmoji?.call(p['e'] as String);
           },
         )
+        .onBroadcast(
+          event: 'pause',
+          callback: (p) {
+            if (mine(p) && (p['r'] as num?)?.toInt() == round) onPause?.call(p['p'] == true);
+          },
+        )
         .onBroadcast(event: 'rematch', callback: _onRematch)
         .onBroadcast(
           event: 'restart',
@@ -265,6 +274,7 @@ class MatchLink {
   }
 
   void sendEmoji(String e) => _send('emoji', {'e': e});
+  void sendPause(bool paused) => _send('pause', {'p': paused, 'r': round});
   void sendState(Map<String, dynamic> s) => _send('state', {...s, 'r': round});
   void sendInput(Map<String, dynamic> i) => _send('input', {...i, 'r': round});
 
