@@ -16,7 +16,7 @@ class CreditsScreen extends StatelessWidget {
         if (c.cover != null) ('${c.title} · kapak', c.cover!),
       for (final c in catalog.categories)
         for (final it in c.items)
-          if (it.image != null) ('${it.name} · ${c.coverTitle}', it.image!),
+          if (it.image != null && it.image!.source.isNotEmpty) ('${it.name} · ${c.coverTitle}', it.image!),
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('Görsel kaynakları')),
