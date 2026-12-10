@@ -42,6 +42,10 @@ def download(url, tries=8):
             if e.code != 429 or i == tries - 1:
                 raise
             time.sleep(int(e.headers.get("Retry-After") or 0) or 10 * (i + 1))
+        except urllib.error.URLError:  # bağlantı kopması: bekleyip yeniden dene
+            if i == tries - 1:
+                raise
+            time.sleep(30)
 
 
 def strip_html(s):
