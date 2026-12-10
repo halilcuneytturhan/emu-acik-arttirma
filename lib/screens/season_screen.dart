@@ -5,7 +5,8 @@ import '../core/store.dart';
 import '../core/wallet.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
-import '../widgets/game_tutorial.dart' show PixelPanelPainter;
+import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelCard, PixelButton;
+import '../core/ads.dart';
 import '../widgets/pixel_text.dart';
 
 Future<void> showSeason(BuildContext context) =>
@@ -29,9 +30,48 @@ class _SeasonScreenState extends State<SeasonScreen> {
   void _claim(int lv, bool prem) {
     if (Season.claim(lv, prem)) {
       final r = prem ? Season.premium(lv) : Season.free(lv);
-      _snack('${r.label} kazandın!');
+      if (Season.lastBox != null) {
+        _boxOpened(r.box!, Season.lastBox!);
+      } else {
+        _snack('${r.label} kazandın!');
+      }
       setState(() {});
     }
+  }
+
+  void _boxOpened(SeasonBox b, String got) {
+    showDialog<void>(
+      context: context,
+      builder: (c) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: PixelCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(b.name.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 20, color: _gold)),
+              const SizedBox(height: 12),
+              const _Bounce(child: Sprite('chest', size: 72, cells: 16)),
+              const SizedBox(height: 12),
+              const Text('İçinden çıktı:', style: TextStyle(color: Color(0xAAFFFFFF), fontSize: 13)),
+              const SizedBox(height: 4),
+              Text(got, textAlign: TextAlign.center, style: const TextStyle(fontFamily: pixelFont, fontSize: 19, color: Colors.white)),
+              const SizedBox(height: 18),
+              PixelButton(label: 'SÜPER!', width: 200, onTap: () => Navigator.pop(c)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _watchAd() async {
+    if (Season.level() >= Season.levels) return _snack('Sezonu zaten tamamladın!');
+    if (Season.adsLeftToday <= 0) return _snack('Bugünlük reklam hakkın bitti, yarın yine gel.');
+    final ok = await Ads.instance.watchForSeason();
+    if (!mounted) return;
+    if (!ok) return _snack('Reklam şu an hazır değil. Biraz sonra tekrar dene.');
+    setState(() {});
+    _snack(Season.adProgress == 0 ? '1 kademe açıldı!' : 'Reklam ${Season.adProgress}/${Season.adsPerLevel} · 5 reklamda 1 kademe');
   }
 
   void _buyPass() {
@@ -47,7 +87,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             const Text('SEZON KARTI', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, color: _gold, fontSize: 16)),
             const SizedBox(height: 8),
             const Text(
-              '4 özel karakter, her seviyede ekstra elmas ve jeton. Seviyeye ulaştığın tüm ödüller hemen açılır.',
+              '5 sürpriz kutu (karakter, forma, top, gol efekti), her seviyede ekstra elmas ve jeton. Ulaştığın seviyelerin ödülleri hemen açılır.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
             ),
@@ -123,7 +163,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (!Season.hasPass && lv <= Season.level() && !Season.claimed(lv, true)) {
       _buyPass();
     } else if (lv > Season.level()) {
-      _snack('Seviye $lv için ${(lv * Season.xpPerLevel) - Season.xp()} XP daha gerekiyor.');
+      _snack('Seviye $lv için ${(lv * Season.xpPerLevel) - Season.xp() - Season.adLevels * Season.xpPerLevel} XP daha gerekiyor.');
     }
   }
 
@@ -140,6 +180,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       final inLv = lv >= Season.levels ? Season.xpPerLevel : xp % Season.xpPerLevel;
       final pass = Season.hasPass;
       final w = Wallet.instance;
+      final ads = Season.adProgress;
       return Scaffold(
         backgroundColor: const Color(0xFF120E1C),
         body: Stack(
@@ -226,6 +267,30 @@ class _SeasonScreenState extends State<SeasonScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    // 5 reklam = 1 kademe.
+                    GestureDetector(
+                      onTap: _watchAd,
+                      child: CustomPaint(
+                        painter: PixelPanelPainter(2.5, const Color(0xF21A1528), rampBlue, thin: true),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Sprite('play', size: 15, cells: 16, shadow: false),
+                              const SizedBox(width: 6),
+                              const Text('REKLAM İZLE', style: TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white)),
+                              const SizedBox(width: 8),
+                              for (var k = 0; k < Season.adsPerLevel; k++)
+                                Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 3), color: k < ads ? _gold : const Color(0x44FFFFFF)),
+                              const SizedBox(width: 4),
+                              const Text('= 1 KADEME', style: TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0xAAFFFFFF))),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -261,14 +326,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _node(int i, int lv, bool pass, double width, double h) {
     final x = _xs[(i - 1) % _xs.length] * width;
     final y = h - 150 - (i - 1) * _step;
-    final big = i % 5 == 0;
+    final big = Season.isBox(i);
     final done = i <= lv;
     final claimable = Season.canClaim(i, false) || Season.canClaim(i, true);
     final premLocked = !pass && i <= lv && !Season.claimed(i, true);
     final next = i == lv + 1;
     final size = big ? 128.0 : 80.0;
     // Sıradaki büyük ödülün üstünde konuşma balonu.
-    final bubble = big && (i > lv ? i == ((lv ~/ 5) + 1) * 5 : premLocked);
+    final bubble = big && (i > lv ? i == [for (var k = lv + 1; k <= Season.levels; k++) if (Season.isBox(k)) k].firstOrNull : premLocked);
     return Positioned(
       left: x - size / 2,
       top: y - size / 2,
@@ -288,7 +353,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             ),
             if (big)
               Positioned(
-                top: -14,
+                top: -40,
                 child: Opacity(
                   opacity: done ? 1 : 0.55,
                   child: _bigReward(i),
@@ -307,21 +372,38 @@ class _SeasonScreenState extends State<SeasonScreen> {
             if (claimable)
               Positioned(top: big ? -40 : -24, child: const _Bounce(child: Sprite('chest', size: 22, cells: 16, shadow: false))),
             if (bubble)
-              Positioned(top: -62, child: _Bubble(text: i > lv ? 'Seviye $i ödülü!' : 'Sezon Kartı ile aç!')),
+              Positioned(top: -86, child: _Bubble(text: i > lv ? 'Sürpriz kutu!' : 'Sezon Kartı ile aç!')),
           ],
         ),
       ),
     );
   }
 
+  /// Sürpriz kutu kaidesi: kutu, adı ve değeri; kart kutusu kilitliyse kilit.
   Widget _bigReward(int i) {
-    final r = Season.premium(i);
-    final ch = r.character == null ? null : characterById(r.character!);
+    final prem = Season.premium(i).box != null;
+    final b = (prem ? Season.premium(i) : Season.free(i)).box!;
+    final ramp = switch (b.id) { 'bronze' => rampOrange, 'silver' => rampSteel, 'gold' => rampGold, _ => rampPink };
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (ch != null) CharacterAvatar(ch, size: 70, aura: false) else Sprite('chest', size: 56, cells: 16, shadow: false),
-        if (!Season.hasPass) const Sprite('lock', size: 16, cells: 16, shadow: false),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Sprite('chest', size: 58, cells: 16),
+            if (prem && !Season.hasPass) const Positioned(right: -4, bottom: -2, child: Sprite('lock', size: 18, cells: 16, shadow: false)),
+            const Positioned(left: 20, top: 14, child: Text('?', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: Colors.white))),
+          ],
+        ),
+        CustomPaint(
+          painter: PixelPanelPainter(2, ramp[3], ramp, thin: true),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            child: Text(b.name.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 10, color: Colors.white)),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(b.valueLabel, style: const TextStyle(fontFamily: pixelFont, fontSize: 9, color: Color(0xCCFFFFFF))),
       ],
     );
   }

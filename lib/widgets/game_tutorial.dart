@@ -69,9 +69,9 @@ const gameHelps = <String, GameHelp>{
     'Ne kadar hızlı bilirsen o kadar çok puan: 10 saniyen var.',
     '8 soru sonunda en çok doğru bilen kazanır.',
   ]),
-  'millionaire': GameHelp('Milyoner', 'trophy', [
-    'Soruyu oku, dört şıktan doğrusuna dokun: rakibin de aynı soruyu ayrı cevaplıyor.',
-    'Her soru merdivende bir basamak: sorular zorlaştıkça puan 100\'den 125.000\'e çıkar.',
+  'millionaire': GameHelp('Bilgi Merdiveni', 'trophy', [
+    'Sorular masaya seçtiğiniz kartlardan gelir: dört şıktan doğrusuna dokun, rakibin de ayrı cevaplıyor.',
+    '10 soru, her soru merdivende bir basamak: sorular zorlaştıkça puan 100\'den 32.000\'e çıkar.',
     'Jokerler maçta birer kez: 50:50 iki yanlışı siler, SEYİRCİ yüzdeleri gösterir.',
   ]),
 };

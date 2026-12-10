@@ -33,7 +33,7 @@ const _quizGroups = {
   'Dizi, Film ve Oyun Karakterleri',
 };
 
-/// Dövüşmesi anlamsız, fotoğrafı az kategoriler: "Milyoner" yarışması.
+/// Dövüşmesi anlamsız, fotoğrafı az kategoriler: "Bilgi Merdiveni" yarışması.
 /// Puan merdiveni, 50:50 ve seyirci jokeri; iki oyuncu da her soruyu ayrı
 /// ayrı cevaplar, bilen merdivendeki puanı alır.
 const millionaireCategories = {
@@ -48,8 +48,8 @@ bool isMillionaireCategory(Category c) => millionaireCategories.contains(c.id);
 
 bool isQuizCategory(Category c) => _quizGroups.contains(c.group) || isMillionaireCategory(c);
 
-/// Milyoner puan merdiveni (12 soru).
-const _ladder = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000];
+/// Bilgi Merdiveni puan basamakları (10 soru).
+const _ladder = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000];
 
 String _fmt(int v) {
   final t = v.toString();
@@ -149,13 +149,21 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   /// Milyoner soruları: kart açıklamasından "hangisi?" ve puan
   /// karşılaştırması ("hangisinin X puanı en yüksek?"); zorluk artar.
   List<_Q> _buildMil() {
-    final all = [...widget.category.items]..shuffle(_rng);
+    // Sorular masaya seçilen kartlardan (iki tarafın 10-12 kartı) üretilir;
+    // şıklar da önce bu kartlardan, yetmezse kategoriden gelir.
+    final picked = <Item>[];
+    for (final x in [...widget.me.items, ...widget.rival.items].whereType<Item>()) {
+      if (!picked.any((p) => p.id == x.id)) picked.add(x);
+    }
+    final all = (picked.length >= 4 ? picked : [...picked, ...widget.category.items.where((x) => !picked.any((p) => p.id == x.id))])
+      ..shuffle(_rng);
+    final extra = widget.category.items.where((x) => !all.any((p) => p.id == x.id)).toList()..shuffle(_rng);
     final crits = widget.category.criteria.where((c) => !c.computed).toList();
     final out = <_Q>[];
     final used = <String>{};
     var guard = 0;
     while (out.length < _ladder.length && guard++ < 400) {
-      final hard = out.length >= 6;
+      final hard = out.length >= 5;
       if (crits.isNotEmpty && _rng.nextDouble() < (hard ? 0.55 : 0.35)) {
         final c = crits[_rng.nextInt(crits.length)];
         final pool = (all.where((x) => x.scores.containsKey(c.key)).toList()..shuffle(_rng));
@@ -173,15 +181,20 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
             'Hangisinin "${c.label}" puanı en ${low ? 'düşük' : 'yüksek'}?'));
         continue;
       }
-      final cand = all.where((x) => !used.contains(x.id) && x.description.trim().isNotEmpty).toList();
-      if (cand.isEmpty) break;
+      var cand = all.where((x) => !used.contains(x.id) && x.description.trim().isNotEmpty).toList();
+      if (cand.isEmpty) {
+        // Kartlar bitti: ikinci turda ipucuyla tekrar sorulur.
+        used.clear();
+        cand = all.where((x) => x.description.trim().isNotEmpty).toList();
+        if (cand.isEmpty) break;
+      }
       final a = cand[_rng.nextInt(cand.length)];
       used.add(a.id);
       // Kolay sorularda açıklama, zorlarda yalnız ipucu; zorda şıklar aynı rolden.
       final text = hard && a.hint.isNotEmpty ? a.hint : a.description;
       final same = all.where((x) => x.id != a.id && x.role == a.role).toList()..shuffle(_rng);
       final rest = all.where((x) => x.id != a.id && !same.contains(x)).toList()..shuffle(_rng);
-      final wrong = [...(hard ? same : <Item>[]), ...rest, ...same].take(3).toList();
+      final wrong = [...(hard ? same : <Item>[]), ...rest, ...same, ...extra].take(3).toList();
       if (wrong.length < 3) continue;
       out.add(_Q(a, [a, ...wrong]..shuffle(_rng), '"$text" — Bu hangisi?'));
     }

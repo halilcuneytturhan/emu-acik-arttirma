@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../app/config.dart';
+import 'season.dart';
 import 'wallet.dart';
 
 /// AdMob reklam birimleri.
@@ -183,10 +184,27 @@ class Ads extends ChangeNotifier {
     return AdConfig.rewardedPerDay - (prefs.getInt('ads_rw_count') ?? 0);
   }
 
+  /// Sezon kartı: ödüllü reklam izlenirse sayılır (5 reklam = 1 kademe).
+  /// Jeton günlük hakkından ayrı; günde [Season.adsPerDay] reklam.
+  Future<bool> watchForSeason() async {
+    if (!_on || Season.adsLeftToday <= 0) return false;
+    return _watch(() => Season.countAd());
+  }
+
   /// Ödüllü reklamı gösterir; sonuna kadar izlenirse 1 jeton verir.
   /// Dönüş: jeton verildiyse true.
   Future<bool> watchForToken() async {
     if (!_on || rewardedLeft <= 0) return false;
+    return _watch(() {
+      final prefs = AppSettings.instance.prefs;
+      final used = prefs.getString('ads_rw_day') == _today ? (prefs.getInt('ads_rw_count') ?? 0) : 0;
+      prefs.setString('ads_rw_day', _today);
+      prefs.setInt('ads_rw_count', used + 1);
+      Wallet.instance.addTokens(1);
+    });
+  }
+
+  Future<bool> _watch(void Function() onEarned) async {
     await init();
     final ad = _rewarded;
     if (ad == null) {
@@ -212,11 +230,7 @@ class Ads extends ChangeNotifier {
     await ad.show(
       onUserEarnedReward: (_, _) {
         earned = true;
-        final prefs = AppSettings.instance.prefs;
-        final used = prefs.getString('ads_rw_day') == _today ? (prefs.getInt('ads_rw_count') ?? 0) : 0;
-        prefs.setString('ads_rw_day', _today);
-        prefs.setInt('ads_rw_count', used + 1);
-        Wallet.instance.addTokens(1);
+        onEarned();
       },
     );
     return done.future;
