@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -32,7 +34,7 @@ Future<(int, int)?> showTennisMatch(
   bool volley = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: volley ? 'OYUNCUNU SEÇ' : 'TENİSÇİNİ SEÇ', question: volley ? 'Bu maça hangi oyuncunla çıkıyorsun?' : 'Bu maça hangi tenisçinle çıkıyorsun?', play: (a, b) => PausableMatch(child: TennisMatchScreen(me: a, rival: b, tournament: tournament, volley: volley)))),
 );
 
 bool isTennisCategory(Category c) => c.id == 'tennis_stars';
@@ -74,6 +76,7 @@ class _TP {
 
 /// En güçlü kart (puan toplamı en yüksek olan).
 Item? bestOf(MatchTeam t) {
+  if (t.lead != null) return t.lead;
   Item? best;
   var bv = -1.0;
   for (final it in t.items) {
@@ -614,7 +617,7 @@ class TennisMatchScreen extends StatefulWidget {
 
 class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTickerProviderStateMixin {
   late final _TSim sim = _TSim(widget.me, widget.rival);
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;

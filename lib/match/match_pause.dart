@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/theme.dart';
+import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
+import '../widgets/sprites.dart';
 import '../online/match_link.dart';
 import '../widgets/joy_settings.dart';
 
@@ -88,84 +89,143 @@ class _PausableMatchState extends State<PausableMatch> {
         Positioned(
           top: MediaQuery.paddingOf(context).top + 6,
           right: 8,
-          child: Material(
-            color: const Color(0x99000000),
-            shape: const CircleBorder(side: BorderSide(color: Color(0x55FFFFFF))),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => _start(byMe: true),
-              child: const SizedBox(width: 38, height: 38, child: Icon(Icons.pause_rounded, color: Colors.white, size: 22)),
+          child: GestureDetector(
+            onTap: () => _start(byMe: true),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: CustomPaint(
+                painter: PixelPanelPainter(2.5, const Color(0xCC1A1522), rampGold, thin: true),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Container(width: 5, height: 15, color: Colors.white),
+                  const SizedBox(width: 5),
+                  Container(width: 5, height: 15, color: Colors.white),
+                ]),
+              ),
             ),
           ),
         ),
       if (_paused)
         Positioned.fill(
-          child: ColoredBox(
+          child: Material(
             color: const Color(0xCC000000),
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _byMe ? 'DURAKLATILDI' : 'RAKİP DURAKLATTI',
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3, color: Colors.white, decoration: TextDecoration.none),
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: 120,
-                    height: 120,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox.expand(
-                          child: CircularProgressIndicator(
-                            value: _left / PausableMatch.limit,
-                            strokeWidth: 7,
-                            color: EmuColors.gold,
-                            backgroundColor: const Color(0x33FFFFFF),
-                          ),
-                        ),
-                        Text(
-                          '$_left',
-                          style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w900, color: Colors.white, decoration: TextDecoration.none),
-                        ),
-                      ],
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 360),
+                    child: _PixelPause(
+                      left: _left,
+                      byMe: _byMe,
+                      onResume: () => _stop(send: true),
+                      onSettings: () => showJoySettings(context),
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Text(
-                    _byMe ? 'Süre bitince maç kendiliğinden devam eder' : 'En fazla $_left saniye içinde maç devam eder',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xBBFFFFFF), decoration: TextDecoration.none),
-                  ),
-                  if (_byMe) ...[
-                    const SizedBox(height: 22),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: EmuColors.gold,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                      ),
-                      onPressed: () => _stop(send: true),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('DEVAM ET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0x66FFFFFF)),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    ),
-                    onPressed: () => showJoySettings(context),
-                    icon: const Icon(Icons.tune_rounded, size: 20),
-                    label: const Text('Kontrol ayarları', style: TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         ),
     ],
   );
+}
+
+const _px = 'PixelifySans';
+
+/// Emote paketi tarzında duraklatma paneli: büyük piksel sayaç geriye sayar,
+/// altında boşalan piksel bloklar.
+class _PixelPause extends StatelessWidget {
+  const _PixelPause({required this.left, required this.byMe, required this.onResume, required this.onSettings});
+  final int left;
+  final bool byMe;
+  final VoidCallback onResume, onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    const u = 3.0;
+    final urgent = left <= 10;
+    final ramp = urgent ? rampRed : rampGold;
+    return CustomPaint(
+      painter: PixelPanelPainter(u, const Color(0xFF1A1522), rampGold),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              byMe ? 'DURAKLATILDI' : 'RAKİP DURAKLATTI',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: _px,
+                fontSize: 26,
+                letterSpacing: 2,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))],
+              ),
+            ),
+            const SizedBox(height: 14),
+            // Sayaç: her saniye hafifçe zıplar, son 10 saniye kırmızı
+            Center(
+              child: SizedBox(
+                width: 130,
+                height: 110,
+                child: CustomPaint(
+                  painter: PixelPanelPainter(u, const Color(0xFF0F0C14), ramp, thin: true),
+                  child: Center(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(left),
+                      tween: Tween(begin: 1.35, end: 1),
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutBack,
+                      builder: (_, k, child) => Transform.scale(scale: k, child: child),
+                      child: Text(
+                        '$left',
+                        style: TextStyle(
+                          fontFamily: _px,
+                          fontSize: 58,
+                          height: 1,
+                          color: ramp[4],
+                          decoration: TextDecoration.none,
+                          shadows: [Shadow(color: ramp[0], offset: const Offset(3, 3))],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Boşalan piksel bloklar (her blok 3 saniye)
+            Row(
+              children: [
+                for (var i = 0; i < 20; i++)
+                  Expanded(
+                    child: Container(
+                      height: 10,
+                      margin: const EdgeInsets.symmetric(horizontal: 1),
+                      color: i < (left / PausableMatch.limit * 20).ceil() ? ramp[3] : const Color(0x22FFFFFF),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              byMe ? 'Süre bitince maç kendiliğinden devam eder' : 'En geç $left saniye sonra maç devam eder',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xBBFFFFFF), decoration: TextDecoration.none),
+            ),
+            const SizedBox(height: 16),
+            if (byMe) ...[
+              PixelButton(label: 'DEVAM ET', onTap: onResume),
+              const SizedBox(height: 10),
+            ],
+            PixelButton(label: 'KONTROL AYARLARI', onTap: onSettings, ramp: rampViolet, height: 46, fontSize: 15),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -34,7 +35,7 @@ Future<(int, int)?> showCombatMatch(
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
     // Çevrimiçide seçim ekranı atlanır: iki taraf en güçlü dövüşçüsüyle çıkar.
-    builder: (_) => combatNeedsPick(category) && link == null
+    builder: (_) => link == null && me.items.whereType<Item>().length > 1 && rival.items.any((i) => i != null)
         ? CombatPickScreen(me: me, rival: rival, tournament: tournament)
         : PausableMatch(link: link, child: CombatMatchScreen(me: me, rival: rival, tournament: tournament, link: link)),
   ),
@@ -72,6 +73,9 @@ enum Discipline {
   }
 
   bool get grapple => this == wrestling || this == judo;
+
+  /// Yere alma (bacaklara dalış): MMA ve güreşte üçüncü hamle.
+  bool get takedown => this == mma || this == wrestling;
   bool get kicksHeavy => this == mma || this == taekwondo;
   bool get kicksLight => this == taekwondo;
   bool get gloves => this == boxing || this == mma;
@@ -103,7 +107,8 @@ class _F {
   Offset pos = Offset.zero, vel = Offset.zero;
   double hp = 100, stamina = 1;
   double atk = 0; // saldırı animasyonu kalan süre
-  int atkKind = 0; // 0 hafif, 1 ağır
+  int atkKind = 0; // 0 hafif, 1 ağır, 2 yere alma
+  double ground = 0; // yere alındı: yerde kalan süre (üstteki rakip serbest vurur)
   bool atkHit = false; // bu saldırı darbe anını geçti mi
   double cd = 0, stun = 0, flash = 0;
   bool block = false;
@@ -119,9 +124,9 @@ class _F {
 
   double get maxHp => 160 + day * 8;
   double get speed => 2.0 + cev * 0.12;
-  double get reach => disc.sword ? 1.9 : (atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2);
-  double windup(int k) => (k == 0 ? 0.16 : 0.34) - cev * 0.006;
-  double total(int k) => windup(k) + (k == 0 ? 0.14 : 0.22);
+  double get reach => disc.sword ? 1.9 : (atkKind == 2 ? 1.55 : (atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2));
+  double windup(int k) => (k == 0 ? 0.16 : (k == 1 ? 0.34 : 0.3)) - cev * 0.006;
+  double total(int k) => windup(k) + (k == 0 ? 0.14 : (k == 1 ? 0.22 : 0.32));
   String get name => item?.name ?? '';
 }
 
@@ -148,10 +153,13 @@ class _CSim {
   _F get me => f[0];
   _F get foe => f[1];
 
+  /// Botun bu maçtaki tarzı: her maçta farklı (hep aynı dövüşmesin).
+  late final _BotPlan plan = _BotPlan.all[rng.nextInt(_BotPlan.all.length)];
+
   /// Çevrimiçi host: rakip dövüşçüyü misafir yönetir (bot değil).
   bool remote = false;
   Offset rJoy = Offset.zero;
-  bool rLight = false, rHeavy = false, rBlock = false;
+  bool rLight = false, rHeavy = false, rBlock = false, rTake = false;
 
   /// Rakip çok gerideyse toparlanır, çok öndeyse biraz geri çekilir (maç kopmasın).
   double get botEdge {
@@ -182,7 +190,7 @@ class _CSim {
     }
   }
 
-  void step(double dt, Offset joy, {bool light = false, bool heavy = false, bool block = false}) {
+  void step(double dt, Offset joy, {bool light = false, bool heavy = false, bool block = false, bool take = false}) {
     time += dt;
     for (final x in f) {
       x.flash = max(0, x.flash - dt);
@@ -264,22 +272,31 @@ class _CSim {
     _move(me, joy, dt);
     if (light) _attack(me, 0);
     if (heavy) _attack(me, 1);
+    if (take && disc.takedown) _attack(me, 2);
     if (remote) {
       foe.block = rBlock && foe.stun <= 0 && foe.atk <= 0;
       _move(foe, rJoy, dt);
       if (rLight) _attack(foe, 0);
       if (rHeavy) _attack(foe, 1);
-      rLight = rHeavy = false;
+      if (rTake && disc.takedown) _attack(foe, 2);
+      rLight = rHeavy = rTake = false;
     } else {
       _bot(dt);
     }
     for (final x in f) {
       _update(x, dt);
     }
+    // Yere alınan rakibin üstünde kal (yerde vuruş / tuş denemesi)
+    for (final x in f) {
+      if (x.ground <= 0) continue;
+      final top = f[1 - x.side];
+      final want = x.pos + Offset(0, x.side == 0 ? -0.55 : 0.55);
+      top.pos = Offset.lerp(top.pos, want, min(1, dt * 8))!;
+    }
     // Ayrılma
     final d = foe.pos - me.pos;
     final dist = d.distance;
-    if (dist < 0.75 && dist > 0) {
+    if (dist < 0.75 && dist > 0 && me.ground <= 0 && foe.ground <= 0) {
       final push = d / dist * (0.75 - dist) / 2;
       me.pos -= push;
       foe.pos += push;
@@ -298,7 +315,7 @@ class _CSim {
   Map<String, dynamic> snapshot() => {
     'f': [
       for (final x in f)
-        [x.pos.dx, x.pos.dy, x.vel.dx, x.vel.dy, x.hp, x.stamina, x.atk, x.atkKind, x.atkHit ? 1 : 0, x.cd, x.stun, x.flash, x.block ? 1 : 0, x.down ? 1 : 0, x.knockdowns, x.points, x.landed, x.downT],
+        [x.pos.dx, x.pos.dy, x.vel.dx, x.vel.dy, x.hp, x.stamina, x.atk, x.atkKind, x.atkHit ? 1 : 0, x.cd, x.stun, x.flash, x.block ? 1 : 0, x.down ? 1 : 0, x.knockdowns, x.points, x.landed, x.downT, x.ground],
     ],
     'g': [round, time, clock, pause, intro, banner, shake, _done ? 1 : 0, ko ? 1 : 0, koWinner ?? -1],
     'bt': bannerText,
@@ -330,6 +347,7 @@ class _CSim {
       x.points = v[15].toInt();
       x.landed = v[16].toInt();
       x.downT = v[17].toDouble();
+      x.ground = v.length > 18 ? v[18].toDouble() : 0;
     }
     round = g[0].toInt();
     time = g[1].toDouble();
@@ -373,25 +391,32 @@ class _CSim {
   }
 
   void _attack(_F x, int k) {
-    if (x.cd > 0 || x.stun > 0 || x.down || x.atk > 0) return;
-    final cost = k == 0 ? 0.07 : 0.22;
+    if (x.cd > 0 || x.stun > 0 || x.down || x.atk > 0 || x.ground > 0) return;
+    final cost = k == 0 ? 0.07 : (k == 1 ? 0.22 : 0.2);
     if (x.stamina < cost * 0.6) return;
     x.stamina = max(0, x.stamina - cost);
     x.atk = x.total(k);
     x.atkKind = k;
     x.atkHit = false;
     x.block = false;
-    x.cd = x.total(k) + (k == 0 ? 0.12 : 0.35);
+    x.cd = x.total(k) + (k == 0 ? 0.12 : (k == 1 ? 0.35 : 1.1));
     events.add('swing');
   }
 
   void _update(_F x, double dt) {
     x.cd = max(0, x.cd - dt);
     x.stun = max(0, x.stun - dt);
+    x.ground = max(0, x.ground - dt);
     x.stamina = min(1, x.stamina + dt * (0.1 + x.day * 0.012) * (x.block ? 0.5 : 1));
     if (x.atk > 0) {
       x.atk -= dt;
       final elapsed = x.total(x.atkKind) - x.atk;
+      // Yere almada bacaklara dalış: rakibe doğru hızla atılır.
+      if (x.atkKind == 2 && !x.atkHit) {
+        final o = f[1 - x.side];
+        final to = o.pos - x.pos;
+        if (to.distance > 0.6) x.vel = to / to.distance * (4.2 + x.cev * 0.15);
+      }
       if (!x.atkHit && elapsed >= x.windup(x.atkKind)) {
         x.atkHit = true;
         _resolve(x, f[1 - x.side]);
@@ -406,7 +431,14 @@ class _CSim {
     if (d > a.reach + 0.15 || b.down) return; // boşa
     final at = Offset.lerp(a.pos, b.pos, 0.7)!;
     final edge = a.side == 1 ? botEdge : 1.0;
+    if (a.atkKind == 2) {
+      _takedown(a, b, at, edge);
+      return;
+    }
     var dmg = (heavy ? 8 + a.guc * 1.1 : 3.5 + a.guc * 0.45) * edge;
+    // Yerdeki rakibe vuruş: MMA'da yerde yumruk daha sert iner.
+    final onGround = b.ground > 0;
+    if (onGround) dmg *= disc == Discipline.mma ? 1.3 : 1.1;
     dmg *= 1.15 - b.day * 0.025;
     if (b.block) {
       dmg *= heavy ? 0.3 : 0.12;
@@ -422,7 +454,7 @@ class _CSim {
     b.stun = heavy ? 0.45 : 0.18;
     final dir = (b.pos - a.pos) / max(0.01, d);
     b.vel = dir * (heavy ? 3.2 : 1.4);
-    a.points += heavy ? 2 : 1;
+    a.points += (heavy ? 2 : 1) + (onGround && disc == Discipline.wrestling && heavy ? 2 : 0);
     a.landed++;
     sparks.add((at, heavy ? 0.35 : 0.22, heavy));
     events.add(heavy ? 'hit_heavy' : 'hit');
@@ -447,6 +479,36 @@ class _CSim {
     }
   }
 
+  /// Yere alma: rakip BLOK'taysa sprawl ile savunabilir (dalan yorulur).
+  void _takedown(_F a, _F b, Offset at, double edge) {
+    if (b.block && rng.nextDouble() < 0.45 + b.cev * 0.03) {
+      a.stun = 0.7;
+      a.vel = Offset.zero;
+      events.add('block');
+      sparks.add((at, 0.2, false));
+      if (a.side == 0 || b.side == 0) _say(b.side == 0 ? 'SAVUNDUN!' : 'SAVUNDU', 0.8);
+      return;
+    }
+    b.ground = 1.6 + a.guc * 0.05;
+    b.stun = b.ground;
+    b.block = false;
+    b.atk = 0;
+    b.vel = Offset.zero;
+    a.vel = Offset.zero;
+    b.hp -= (6 + a.guc * 0.6) * edge;
+    b.stamina = max(0, b.stamina - 0.15);
+    b.flash = 0.2;
+    a.points += disc == Discipline.wrestling ? 3 : 2;
+    a.landed++;
+    shake = 0.22;
+    sparks.add((at, 0.35, true));
+    events.add('hit_heavy');
+    _say(a.side == 0 ? 'YERE ALDIN!' : 'YERE ALINDIN', 0.9);
+    if (b.hp <= 0) {
+      b.hp = 1; // yere alma tek başına nakavt etmez
+    }
+  }
+
   // ------------------------------------------------------------- bot
   double _think = 0, _strafe = 1;
   bool _sawThreat = false;
@@ -466,7 +528,7 @@ class _CSim {
     // Her saldırıya bir kez karar verir (refleks: çeviklik)
     if (threat && !_sawThreat) {
       _sawThreat = true;
-      final p = (0.12 + b.cev * 0.025) * (botEdge > 1 ? 1.25 : (botEdge < 1 ? 0.7 : 1));
+      final p = (0.12 + b.cev * 0.025) * plan.guard * (botEdge > 1 ? 1.25 : (botEdge < 1 ? 0.7 : 1));
       if (b.atk <= 0 && rng.nextDouble() < p) b.block = true;
     } else if (!threat) {
       _sawThreat = false;
@@ -478,21 +540,27 @@ class _CSim {
       return;
     }
     final tired = b.stamina < 0.25;
-    final ideal = tired ? 2.4 : 1.05;
+    final ideal = tired ? 2.4 : plan.range;
     var joy = Offset.zero;
     if (dist > ideal + 0.25) {
       joy = dir;
     } else if (dist < ideal - 0.3) {
       joy = -dir;
     }
-    joy += Offset(-dir.dy, dir.dx) * _strafe * 0.55;
+    joy += Offset(-dir.dy, dir.dx) * _strafe * 0.55 * plan.circle;
     // Köşeye sıkışmasın: merkeze çekil
     const c = Offset(_ring / 2, _ring / 2);
     if ((b.pos - c).distance > _ring * 0.36) joy += (c - b.pos) / _ring;
     _move(b, joy, dt);
+    // Yerdeki oyuncuya üstten vur
+    if (m.ground > 0 && b.cd <= 0 && rng.nextDouble() < dt * 4) _attack(b, rng.nextDouble() < 0.4 ? 1 : 0);
+    // Yere alma denemesi (MMA/güreş): orta mesafeden dalar
+    if (disc.takedown && !b.block && b.cd <= 0 && m.ground <= 0 && dist > 0.9 && dist < 1.7 && b.stamina > 0.3) {
+      if (rng.nextDouble() < plan.shoot * botEdge * dt * 0.9) _attack(b, 2);
+    }
     if (!b.block && dist < b.reach + 0.05 && b.cd <= 0) {
-      final aggro = (0.9 + b.guc * 0.06) * botEdge * (tired ? 0.4 : 1);
-      if (rng.nextDouble() < aggro * dt * 2.2) _attack(b, rng.nextDouble() < 0.28 ? 1 : 0);
+      final aggro = (0.9 + b.guc * 0.06) * botEdge * plan.aggro * (tired ? 0.4 : 1);
+      if (rng.nextDouble() < aggro * dt * 2.2) _attack(b, rng.nextDouble() < plan.heavy ? 1 : 0);
     }
   }
 
@@ -517,6 +585,20 @@ class _CSim {
   }
 }
 
+/// Dövüş botunun maçlık tarzı.
+class _BotPlan {
+  const _BotPlan({this.aggro = 1, this.guard = 1, this.range = 1.05, this.circle = 1, this.heavy = 0.28, this.shoot = 1});
+  final double aggro, guard, range, circle, heavy, shoot;
+  static const all = [
+    _BotPlan(), // dengeli
+    _BotPlan(aggro: 1.35, guard: 0.7, range: 0.95, circle: 0.6, heavy: 0.22), // saldırgan
+    _BotPlan(aggro: 0.8, guard: 1.5, range: 1.35, circle: 1.3, heavy: 0.4), // kontracı
+    _BotPlan(aggro: 0.9, guard: 1.1, range: 1.15, circle: 1.6, heavy: 0.3, shoot: 0.6), // hareketli
+    _BotPlan(aggro: 1.05, guard: 0.9, range: 1.2, circle: 0.8, heavy: 0.35, shoot: 2.2), // güreşçi
+    _BotPlan(aggro: 1.15, guard: 1.0, range: 1.0, circle: 0.9, heavy: 0.5), // sert vurucu
+  ];
+}
+
 // ======================================================================= ekran
 
 class CombatMatchScreen extends StatefulWidget {
@@ -537,11 +619,11 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   late final _CSim sim = widget.link != null && !widget.link!.host
       ? _CSim(widget.me, widget.rival, discipline: Discipline.of(bestOf(widget.rival)))
       : _CSim(widget.me, widget.rival);
-  late final Ticker _loop = createTicker(_tick);
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
-  bool _light = false, _heavy = false, _block = false;
+  bool _light = false, _heavy = false, _block = false, _take = false;
 
   // ------------------------------------------------------------ çevrimiçi
   bool _offline = false;
@@ -550,7 +632,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   String? _cut;
   MatchLink? get _link => _offline ? null : widget.link;
   bool get _guest => _link != null && !_link!.host;
-  int _lights = 0, _heavies = 0, _seenL = 0, _seenH = 0;
+  int _lights = 0, _heavies = 0, _seenL = 0, _seenH = 0, _takes = 0, _seenT = 0;
   Timer? _net;
 
   void _openLink() {
@@ -584,7 +666,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         l.sendState(sim.snapshot());
       } else {
         // Misafirin yönü hostun ringinde terstir.
-        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'l': _lights, 'h': _heavies, 'b': _block});
+        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'l': _lights, 'h': _heavies, 't': _takes, 'b': _block});
       }
     });
   }
@@ -632,18 +714,24 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         _seenH = nh;
         sim.rHeavy = true;
       }
+      final nt = (inp['t'] as num?)?.toInt() ?? 0;
+      if (nt > _seenT) {
+        _seenT = nt;
+        sim.rTake = true;
+      }
     }
     if (_guest) {
       // Misafir hesaplamaz: maçı hosttan alır, basışlarını sayar.
       if (_light) _lights++;
       if (_heavy) _heavies++;
-      _light = _heavy = false;
+      if (_take) _takes++;
+      _light = _heavy = _take = false;
     } else {
       var left = dt;
       while (left > 0) {
         final s = min(1 / 120, left);
-        sim.step(s, _joy, light: _light, heavy: _heavy, block: _block);
-        _light = _heavy = false;
+        sim.step(s, _joy, light: _light, heavy: _heavy, block: _block, take: _take);
+        _light = _heavy = _take = false;
         left -= s;
       }
     }
@@ -750,6 +838,12 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                             onDown: () => _heavy = true,
                           ),
                         ),
+                        if (d.takedown)
+                          Positioned(
+                            right: 112,
+                            bottom: 96,
+                            child: GameOrb(label: 'YERE AL', sprite: 'up', size: 64, ramp: rampGold, onDown: () => _take = true),
+                          ),
                         Positioned(
                           right: 30,
                           bottom: 108,
@@ -890,7 +984,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         const Text('Takımların en güçlü dövüşçüleri karşı karşıya', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
-          'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\nBLOK basılı tut, darbeyi azalt\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
+          'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\n${sim.disc.takedown ? 'YERE AL: bacaklara dal, yerdeki rakibe serbest vur\n' : ''}BLOK basılı tut, darbeyi azalt (yere almayı da savuşturur)\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
@@ -1217,8 +1311,8 @@ class _RingPainter extends CustomPainter {
           ..strokeWidth = 2,
       );
     }
-    if (x.down) {
-      // Yerde yatıyor
+    if (x.down || x.ground > 0) {
+      // Yerde yatıyor (nakavt ya da yere alındı)
       final body = RRect.fromRectAndRadius(Rect.fromCenter(center: at + Offset(0, r * 0.4), width: r * 3.2, height: r * 1.1), Radius.circular(r * 0.4));
       canvas.drawRRect(body.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
       canvas.drawRRect(body, Paint()..color = d.whiteSuit ? Colors.white : skin);
@@ -1228,8 +1322,8 @@ class _RingPainter extends CustomPainter {
       canvas.scale(r * 1.4 / 13);
       canvas.drawPicture(face.picture);
       canvas.restore();
-      // dönen yıldızlar
-      for (var i = 0; i < 3; i++) {
+      // dönen yıldızlar (yalnız nakavtta)
+      for (var i = 0; i < (x.down ? 3 : 0); i++) {
         final a = sim.time * 5 + i * 2.1;
         canvas.drawCircle(at + Offset(-r * 1.8 + cos(a) * r * 0.7, -r * 0.6 + sin(a) * r * 0.3), r * 0.14, Paint()..color = const Color(0xFFFFE15A));
       }
@@ -1313,7 +1407,8 @@ class _RingPainter extends CustomPainter {
       if (x.block) {
         hand = body + Offset(k * r * 0.3, -r * 1.25);
       } else {
-        final lead = front ? (x.atkKind == 0 ? 1.0 : 0.0) : (x.atkKind == 1 ? 1.0 : 0.0);
+        // Güreş/judoda yumruk yok: iki el birden rakibi kavramaya uzanır.
+        final lead = d.grapple || x.atkKind == 2 ? 1.0 : (front ? (x.atkKind == 0 ? 1.0 : 0.0) : (x.atkKind == 1 ? 1.0 : 0.0));
         final e = kick ? 0.0 : ext * lead;
         final guard = sh + Offset(dir.dx * r * 0.55 - k * r * 0.25, -r * 0.35 + dir.dy * r * 0.3);
         final grab = d.grapple ? r * 0.3 : 0.0;

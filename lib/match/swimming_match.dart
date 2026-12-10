@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -32,7 +34,7 @@ Future<(int, int)?> showSwimmingMatch(
   bool rowing = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: category.id == 'sea_rulers' ? 'YÜZÜCÜNÜ SEÇ' : 'SPORCUNU SEÇ', question: 'Bu yarışta hangisini sen yöneteceksin?', play: (a, b) => PausableMatch(child: SwimmingMatchScreen(me: a, rival: b, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)))),
 );
 
 bool isSwimmingCategory(Category c) => c.id == 'swimming_stars' || c.id == 'sea_rulers';
@@ -106,6 +108,8 @@ class _WSim {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      // Seçilen sporcu öne: oyuncunun kendisi o olur.
+      if (t.lead != null && list.remove(t.lead)) list.insert(0, t.lead!);
       return [for (var i = 0; i < 4; i++) i < list.length ? list[i] : null];
     }
 
@@ -400,7 +404,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
 
   /// Misafir: yarış hostun sırasıyla kurulur (0 = host), görünüm buna göre çevrilir.
   bool get _guestView => widget.link != null && !widget.link!.host;
-  late final Ticker _loop = createTicker(_tick);
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
 

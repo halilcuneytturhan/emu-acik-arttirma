@@ -4,6 +4,7 @@ import '../core/goal_fx.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'dart:ui' show PointMode;
+import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -32,7 +33,12 @@ import '../widgets/joy_settings.dart';
 /// Oyuncuların gücü seçimlerinden gelir: hız (hücum + form), şut (hücum +
 /// kalite), top kapma (savunma), kalecide kurtarış (savunma + kalite).
 class MatchTeam {
-  const MatchTeam({required this.name, required this.color, required this.items, required this.formation, this.kit, this.arena = false});
+  const MatchTeam({required this.name, required this.color, required this.items, required this.formation, this.kit, this.arena = false, this.lead});
+
+  /// Bireysel sporlarda maça seçilen sporcu (seçim ekranından); yoksa en güçlüsü.
+  final Item? lead;
+
+  MatchTeam withLead(Item it) => MatchTeam(name: name, color: color, items: items, formation: formation, kit: kit, arena: arena, lead: it);
 
   /// Futbol dışı (arena düellosu) takımı: kurada forma yerine kart görseli.
   final bool arena;
@@ -165,6 +171,31 @@ class FootballInput {
   final double? shot;
 }
 
+/// Botların oyun tarzı: her maçta her takıma rastgele biri düşer, böylece
+/// botlar hep aynı oynamaz. Maçın sonlarında geride olan takım öne açılır.
+class BotStyle {
+  const BotStyle(this.name, {this.shoot = 1, this.passRate = 0.6, this.passPressure = 2.6, this.press = 1, this.push = 1, this.deep = 1, this.wide = 0, this.pressers = 1});
+  final String name;
+  final double shoot; // şut mesafesi çarpanı
+  final double passRate; // baskı yokken pas verme olasılığı
+  final double passPressure; // rakip bu kadar yakınsa pas düşünür
+  final double press; // topa basma hızı
+  final double push; // hücumda öne çıkma
+  final double deep; // savunmada geri çekilme
+  final double wide; // kanatlara açılma
+  final int pressers; // topa aynı anda basan oyuncu
+
+  static const all = [
+    BotStyle('Dengeli'),
+    BotStyle('Hücumcu', shoot: 1.25, passRate: 0.4, press: 1.08, push: 1.35, deep: 0.6),
+    BotStyle('Pas oyunu', shoot: 0.8, passRate: 0.85, passPressure: 3.4, push: 1.1),
+    BotStyle('Kontra', shoot: 1.2, passRate: 0.5, press: 0.85, push: 1.25, deep: 2.2),
+    BotStyle('Kanat', shoot: 0.95, passRate: 0.6, push: 1.15, wide: 0.5),
+    BotStyle('Ağır pres', shoot: 1.05, passRate: 0.55, press: 1.12, push: 1.2, deep: 0.4, pressers: 2),
+    BotStyle('Bireysel', shoot: 1.1, passRate: 0.25, passPressure: 1.8, push: 1.2),
+  ];
+}
+
 double _r3(double v) => (v * 1000).roundToDouble() / 1000;
 
 class _Sim {
@@ -190,6 +221,19 @@ class _Sim {
   final MatchTeam me, rival;
   final players = <_P>[];
   final rng = Random();
+
+  /// Takımların bu maçtaki bot tarzı (senin takım arkadaşların da buna göre oynar).
+  late final List<BotStyle> styles = [
+    BotStyle.all[rng.nextInt(BotStyle.all.length)],
+    BotStyle.all[rng.nextInt(BotStyle.all.length)],
+  ];
+
+  /// Son bölümde geride olan takım daha çok öne çıkar.
+  double _urgency(int team) {
+    final behind = team == 0 ? score1 - score0 : score0 - score1;
+    if (behind <= 0 || time < endTime * 0.6) return 1;
+    return 1.3;
+  }
   Offset ball = const Offset(kW / 2, kH / 2);
   Offset ballV = Offset.zero;
   double ballZ = 0, ballVz = 0, ballSpin = 0;
@@ -630,15 +674,18 @@ class _Sim {
         _carrier(p, dt);
         continue;
       }
+      final st = styles[p.team];
       final chaser = _chaserOf(p.team);
-      if (att != p.team && chaser == p) {
-        moveTo(p, owner?.pos ?? ball, dt, 0.92);
+      final second = st.pressers > 1 && owner != null ? _chaserOf(p.team, skip: chaser) : null;
+      if (att != p.team && (chaser == p || second == p)) {
+        moveTo(p, owner?.pos ?? ball, dt, (chaser == p ? 0.92 : 0.8) * st.press);
         if (owner != null && p.team == 1) tryTackle(p);
         continue;
       }
       final dirUp = p.team == 0 ? -1.0 : 1.0;
-      final shift = att == p.team ? 11.0 : (att == null ? 4.0 : -3.0);
-      var target = Offset(p.home.dx * 0.7 + ball.dx * 0.3, p.home.dy + dirUp * shift + (ball.dy - kH / 2) * 0.35);
+      final shift = att == p.team ? 11.0 * st.push * _urgency(p.team) : (att == null ? 4.0 : -3.0 * st.deep);
+      final hx = p.home.dx + (p.home.dx - kW / 2) * (att == p.team ? st.wide : 0);
+      var target = Offset(hx * 0.7 + ball.dx * 0.3, p.home.dy + dirUp * shift + (ball.dy - kH / 2) * 0.35);
       target = Offset(target.dx.clamp(2.0, kW - 2), target.dy.clamp(3.0, kH - 3));
       moveTo(p, target, dt, 0.7);
     }
@@ -791,8 +838,8 @@ class _Sim {
     }
   }
 
-  _P _chaserOf(int team) {
-    final ps = players.where((p) => p.team == team && !p.gk);
+  _P _chaserOf(int team, {_P? skip}) {
+    final ps = players.where((p) => p.team == team && !p.gk && p != skip);
     return ps.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
   }
 
@@ -827,13 +874,14 @@ class _Sim {
     final pressure = rivals.map((o) => (o.pos - p.pos).distance).reduce(min);
     aiThink -= dt;
     if (aiThink <= 0) {
-      final range = 17 + max(0.0, p.shot - 6) * 3; // iyi şutörler uzaktan dener
+      final st = styles[p.team];
+      final range = (17 + max(0.0, p.shot - 6) * 3) * st.shoot * (_urgency(p.team) > 1 ? 1.1 : 1); // iyi şutörler uzaktan dener
       if (distGoal < range && (pressure > 2.5 || distGoal < 11)) {
         shoot(p, aimX: (rng.nextDouble() * 2 - 1), power: 0.45 + rng.nextDouble() * 0.45);
         aiThink = 0.5;
         return;
       }
-      if (pressure < 2.6 && rng.nextDouble() < 0.6) {
+      if (pressure < st.passPressure && rng.nextDouble() < st.passRate) {
         pass(p);
         aiThink = 0.5;
         return;
@@ -841,6 +889,9 @@ class _Sim {
       aiThink = 0.25 + rng.nextDouble() * 0.2;
     }
     var dir = (g - p.pos) / distGoal;
+    // Kanat tarzı: top taşıyan önce çizgiye açılır, sonra içeri kat eder.
+    final wide = styles[p.team].wide;
+    if (wide > 0 && distGoal > 14) dir += Offset((p.pos.dx < kW / 2 ? -1 : 1) * wide * 0.8, 0);
     final near = rivals.reduce((a, b) => (a.pos - p.pos).distance < (b.pos - p.pos).distance ? a : b);
     final away = p.pos - near.pos;
     if (away.distance < 5 && away.distance > 0.01) dir += away / away.distance * (5 - away.distance) * 0.18;
@@ -1160,7 +1211,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   late _Sim sim = _Sim(widget.me, widget.rival);
   final GoalFx _goalFx = GoalFxStore.selected;
 
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
 
   /// Skorbordda: senin seçtiğin karakter ve rakibe paketten farklı bir hayvan.

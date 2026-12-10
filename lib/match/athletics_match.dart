@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -33,7 +35,7 @@ Future<(int, int)?> showAthleticsMatch(
   MatchLink? link,
   RaceTheme? theme,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, question: 'Bu yarışta hangi sporcuyu sen yöneteceksin?', play: (a, b) => PausableMatch(child: AthleticsMatchScreen(me: a, rival: b, tournament: tournament, theme: theme ?? RaceTheme.of(category))))),
 );
 
 bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_animals', 'sky_rulers'}.contains(c.id);
@@ -149,6 +151,8 @@ class _ASim {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      // Seçilen sporcu öne: oyuncunun kendisi o olur.
+      if (t.lead != null && list.remove(t.lead)) list.insert(0, t.lead!);
       return [for (var i = 0; i < 4; i++) i < list.length ? list[i] : null];
     }
 
@@ -458,7 +462,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
   /// Misafir: yarış hostun sırasıyla kurulur (0 = host), görünüm buna göre çevrilir.
   bool get _guestView => widget.link != null && !widget.link!.host;
   late final _ASim sim = _ASim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival, sprintOnly: widget.theme.creatures, force: widget.theme == RaceTheme.cycling || widget.theme.winter ? RaceKind.distance : null);
-  late final Ticker _loop = createTicker(_tick);
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   double _stepT = 0;

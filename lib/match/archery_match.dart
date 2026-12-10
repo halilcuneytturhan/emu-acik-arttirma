@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -33,7 +35,7 @@ Future<(int, int)?> showArcheryMatch(
   AimSport sport = AimSport.archery,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport, link: link))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, play: (a, b) => PausableMatch(child: ArcheryMatchScreen(me: a, rival: b, tournament: tournament, sport: sport)))),
 );
 
 /// Aynı nişan + güç zamanlaması oyunu, farklı dallar:
@@ -64,6 +66,7 @@ class _Arrow {
 class _ArcSim {
   _ArcSim(MatchTeam a, MatchTeam b, {int seed = 3}) : rng = Random(seed) {
     Item? best(MatchTeam t) {
+      if (t.lead != null) return t.lead;
       final l = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
       return l.isEmpty ? null : l.first;
@@ -283,7 +286,7 @@ class ArcheryMatchScreen extends StatefulWidget {
 
 class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTickerProviderStateMixin {
   late final _ArcSim sim = _ArcSim(widget.me, widget.rival, seed: Random().nextInt(1 << 20));
-  late final Ticker _loop = createTicker(_tick);
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;

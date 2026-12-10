@@ -16,6 +16,9 @@ import 'football_match.dart' show MatchAd, matchAds;
 /// Tribün: futboldaki gibi [field] (panoların dış kenarı) dışındaki her yer
 /// yoğun, takım renklerinde seyirci noktalarıyla dolu. [excite] (0..1)
 /// arttıkça kalabalık dalgalanır (zıplar).
+String? _standsKey;
+List<List<Offset>> _standsGroups = const [];
+
 void paintStands(
   Canvas canvas,
   Size size,
@@ -28,18 +31,25 @@ void paintStands(
   Color floor = const Color(0xFF15181E),
 }) {
   canvas.drawRect(Offset.zero & size, Paint()..color = floor);
-  final r = Random(7);
   final step = max(3.0, unit * 0.24);
   final cols = [c0, c1, const Color(0xFFDADDE3), const Color(0xFF4A505C)];
-  final groups = List.generate(8, (_) => <Offset>[]);
-  final count = (size.width * size.height / (step * step) * 0.32).round();
-  for (var i = 0; i < count; i++) {
-    final p = Offset(r.nextDouble() * size.width, r.nextDouble() * size.height);
-    final k = r.nextInt(10);
-    final phase = r.nextBool() ? 1 : 0;
-    if (field.inflate(step * 0.4).contains(p)) continue;
-    groups[(k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))) * 2 + phase].add(p);
+  // Seyirci noktaları her karede yeniden üretilmez (ısınma): boyut değişince bir kez.
+  final key = '$size|$field|$step';
+  if (_standsKey != key) {
+    final r = Random(7);
+    final groups = List.generate(8, (_) => <Offset>[]);
+    final count = (size.width * size.height / (step * step) * 0.32).round();
+    for (var i = 0; i < count; i++) {
+      final p = Offset(r.nextDouble() * size.width, r.nextDouble() * size.height);
+      final k = r.nextInt(10);
+      final phase = r.nextBool() ? 1 : 0;
+      if (field.inflate(step * 0.4).contains(p)) continue;
+      groups[(k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))) * 2 + phase].add(p);
+    }
+    _standsGroups = groups;
+    _standsKey = key;
   }
+  final groups = _standsGroups;
   for (var g = 0; g < 8; g++) {
     final jump = excite > 0.05 ? max(0.0, sin(time * 9 + (g.isOdd ? pi : 0))) * excite * step * 0.8 : 0.0;
     canvas.drawPoints(
@@ -56,6 +66,31 @@ void paintStands(
 /// Salon/kort tribünü: basamaklı sıralar, koltuklar ve oturan seyirciler.
 /// Sıralar sahaya paralel uzanır; alt ve üst kısımlar tam genişlikte dolar.
 void paintSeatedStands(
+  Canvas canvas,
+  Size size,
+  Rect field,
+  double unit, {
+  required Color c0,
+  required Color c1,
+  required double time,
+  double excite = 0,
+  Color floor = const Color(0xFF17141E),
+  Color seat = const Color(0xFF7A1F2B),
+  Color stepNear = const Color(0xFF2A2633),
+  Color stepFar = const Color(0xFF15121B),
+  int maxRows = 4,
+}) {
+  void draw(Canvas c, double t, double e) => _paintSeatedStandsRaw(c, size, field, unit,
+      c0: c0, c1: c1, time: t, excite: e, floor: floor, seat: seat, stepNear: stepNear, stepFar: stepFar, maxRows: maxRows);
+  if (excite <= 0.05) {
+    final key = 'seat|$size|$field|$unit|${c0.toARGB32()}|${c1.toARGB32()}|${floor.toARGB32()}|${seat.toARGB32()}|$maxRows';
+    canvas.drawPicture(_cachedStill(key, (c) => draw(c, 0, 0))!);
+    return;
+  }
+  draw(canvas, time, excite);
+}
+
+void _paintSeatedStandsRaw(
   Canvas canvas,
   Size size,
   Rect field,
@@ -270,7 +305,30 @@ enum CrowdStyle { dots, arena, tennis, motor, fight, track, pool }
 
 /// Futbol kalabalığının kapladığı bantta (sahadan 3.4–12.4 m dışarıda)
 /// sıra sıra seyirci figürleri.
+final _crowdPics = <String, ui.Picture>{};
+
+/// Coşku yokken seyirci hareketsizdir: bir kez kaydedilip yeniden kullanılır.
+ui.Picture? _cachedStill(String key, void Function(Canvas c) draw) {
+  var pic = _crowdPics[key];
+  if (pic == null) {
+    if (_crowdPics.length > 8) _crowdPics.clear();
+    final rec = ui.PictureRecorder();
+    draw(Canvas(rec));
+    pic = _crowdPics[key] = rec.endRecording();
+  }
+  return pic;
+}
+
 void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Color c0, Color c1, double time, double excite) {
+  if (excite <= 0.05 && style != CrowdStyle.track && style != CrowdStyle.motor) {
+    canvas.drawPicture(_cachedStill('fig|$field|$scale|$style|${c0.toARGB32()}|${c1.toARGB32()}',
+        (c) => _figureCrowdRaw(c, field, scale, style, c0, c1, 0, 0))!);
+    return;
+  }
+  _figureCrowdRaw(canvas, field, scale, style, c0, c1, time, excite);
+}
+
+void _figureCrowdRaw(Canvas canvas, Rect field, double scale, CrowdStyle style, Color c0, Color c1, double time, double excite) {
   final r = Random(11);
   final step = scale * 1.05; // koltuk aralığı
   final skins = [const Color(0xFFE8C39E), const Color(0xFFC68E5E), const Color(0xFF8D5A3B), const Color(0xFFF1D2B6)];
@@ -594,7 +652,22 @@ void paintOutside(Canvas canvas, Size size, double time) {
 ///
 /// [turned]: tuval yatay ekran için 90° dönükse (diğer sporlar) yapı da
 /// döndürülür; böylece otopark/ağaçlar ekranda futboldakiyle aynı yerde durur.
+final _shellPics = <String, ui.Picture>{};
+
 void paintStadiumShell(Canvas canvas, Rect stands, double scale, {bool turned = false}) {
+  // Sabit yapı bir kez kaydedilir, her karede yeniden hesaplanmaz (ısınma).
+  final key = '$stands|$scale|$turned';
+  var pic = _shellPics[key];
+  if (pic == null) {
+    if (_shellPics.length > 6) _shellPics.clear();
+    final rec = ui.PictureRecorder();
+    _paintShell(Canvas(rec), stands, scale, turned: turned);
+    pic = _shellPics[key] = rec.endRecording();
+  }
+  canvas.drawPicture(pic);
+}
+
+void _paintShell(Canvas canvas, Rect stands, double scale, {bool turned = false}) {
   if (turned) {
     final o = stands.center;
     canvas.save();

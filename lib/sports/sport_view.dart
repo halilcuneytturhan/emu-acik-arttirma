@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../match/game_ticker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -42,7 +43,7 @@ class SportGameView extends StatefulWidget {
 }
 
 class _SportGameViewState extends State<SportGameView> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   Duration _last = Duration.zero;
   double _time = 0, _intro = 1.6, _outro = 1.6;
   double _dir = 0;

@@ -40,7 +40,8 @@ const gameHelps = <String, GameHelp>{
   'combat': GameHelp('Dövüş', 'glove', [
     'Joystick ile hareket et, rakibe yaklaş.',
     'İki vuruş tuşu var (branşa göre YUMRUK/KROŞE, TEKME/DÖNER, KAVRA/FIRLAT, HAMLE/ATAK): ilki hızlı, ikincisi daha sert ama gücünü tüketir.',
-    'BLOK\'u basılı tut: gelen darbe azalır.',
+    'MMA ve güreşte YERE AL ile rakibin bacaklarına dal: yere düşen rakip birkaç saniye savunmasız kalır, üstten vurursun.',
+    'BLOK\'u basılı tut: gelen darbe azalır, yere alma denemesini de savuşturabilirsin.',
     'Nakavt olmazsa isabet puanı çok olan kazanır.',
   ]),
   'athletics': GameHelp('Yarış', 'flame', [
@@ -100,7 +101,7 @@ class _PixelTutorial extends StatelessWidget {
   Widget build(BuildContext context) {
     const u = 3.0;
     return CustomPaint(
-      painter: _PixelPanelPainter(u, const Color(0xFF1A1522), rampGold),
+      painter: PixelPanelPainter(u, const Color(0xFF1A1522), rampGold),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
         child: Column(
@@ -112,7 +113,7 @@ class _PixelTutorial extends StatelessWidget {
                 width: 58,
                 height: 58,
                 child: CustomPaint(
-                  painter: _PixelPanelPainter(u, const Color(0xFF2A2233), rampGold, thin: true),
+                  painter: PixelPanelPainter(u, const Color(0xFF2A2233), rampGold, thin: true),
                   child: Center(child: Sprite(help.sprite, size: 38, shadow: false)),
                 ),
               ),
@@ -145,7 +146,7 @@ class _PixelTutorial extends StatelessWidget {
                     width: 24,
                     height: 24,
                     child: CustomPaint(
-                      painter: _PixelPanelPainter(2, rampGold[2], [Colors.black, ...rampGold.skip(1)], thin: true),
+                      painter: PixelPanelPainter(2, rampGold[2], [Colors.black, ...rampGold.skip(1)], thin: true),
                       child: Center(
                         child: Text('${i + 1}',
                             style: TextStyle(fontFamily: 'PixelifySans', fontSize: 14, color: rampGold[0])),
@@ -163,7 +164,7 @@ class _PixelTutorial extends StatelessWidget {
                 ]),
               ),
             const SizedBox(height: 16),
-            _PixelGoldButton(label: 'ANLADIM, BAŞLA', onTap: onDone),
+            PixelButton(label: 'ANLADIM, BAŞLA', onTap: onDone),
           ],
         ),
       ),
@@ -171,8 +172,9 @@ class _PixelTutorial extends StatelessWidget {
   }
 }
 
-class _PixelPanelPainter extends CustomPainter {
-  _PixelPanelPainter(this.u, this.fill, this.ramp, {this.thin = false});
+/// Emote tarzı piksel panel: kademeli köşe, koyu kontur, renkli çerçeve, sol üst ışık.
+class PixelPanelPainter extends CustomPainter {
+  PixelPanelPainter(this.u, this.fill, this.ramp, {this.thin = false});
   final double u;
   final Color fill;
   final List<Color> ramp;
@@ -200,18 +202,21 @@ class _PixelPanelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PixelPanelPainter o) => o.fill != fill || o.u != u;
+  bool shouldRepaint(PixelPanelPainter o) => o.fill != fill || o.u != u;
 }
 
-class _PixelGoldButton extends StatefulWidget {
-  const _PixelGoldButton({required this.label, required this.onTap});
+/// Emote tarzı piksel düğme (altın varsayılan).
+class PixelButton extends StatefulWidget {
+  const PixelButton({super.key, required this.label, required this.onTap, this.ramp = rampGold, this.height = 54, this.fontSize = 18});
   final String label;
   final VoidCallback onTap;
+  final List<Color> ramp;
+  final double height, fontSize;
   @override
-  State<_PixelGoldButton> createState() => _PixelGoldButtonState();
+  State<PixelButton> createState() => _PixelButtonState();
 }
 
-class _PixelGoldButtonState extends State<_PixelGoldButton> {
+class _PixelButtonState extends State<PixelButton> {
   bool _down = false;
   @override
   Widget build(BuildContext context) {
@@ -224,27 +229,27 @@ class _PixelGoldButtonState extends State<_PixelGoldButton> {
         widget.onTap();
       },
       child: SizedBox(
-        height: 54,
+        height: widget.height,
         child: Stack(children: [
           Positioned.fill(
             top: _down ? u * 2 : 0,
             bottom: _down ? 0 : u * 2,
             child: CustomPaint(
-              painter: _PixelPanelPainter(u, _down ? rampGold[2] : rampGold[3], rampGold, thin: true),
+              painter: PixelPanelPainter(u, _down ? widget.ramp[2] : widget.ramp[3], widget.ramp, thin: true),
               child: Center(
                 child: Text(widget.label,
                     style: TextStyle(
                       fontFamily: 'PixelifySans',
-                      fontSize: 18,
+                      fontSize: widget.fontSize,
                       letterSpacing: 2,
-                      color: rampGold[0],
-                      shadows: [Shadow(color: rampGold[5], offset: const Offset(1, 1))],
+                      color: widget.ramp[0],
+                      shadows: [Shadow(color: widget.ramp[5], offset: const Offset(1, 1))],
                     )),
               ),
             ),
           ),
           if (!_down)
-            Positioned(left: u * 2, right: u * 2, bottom: 0, height: u * 2, child: Container(color: rampGold[0])),
+            Positioned(left: u * 2, right: u * 2, bottom: 0, height: u * 2, child: Container(color: widget.ramp[0])),
         ]),
       ),
     );

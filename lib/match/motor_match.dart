@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -31,7 +33,7 @@ Future<(int, int)?> showMotorMatch(
   String? tournament,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: 'PİLOTUNU SEÇ', question: 'Bu yarışta hangi pilotu sen süreceksin?', play: (a, b) => PausableMatch(child: MotorMatchScreen(me: a, rival: b, tournament: tournament, dirt: category.id == 'all_terrain')))),
 );
 
 /// Arazi parkuru (toprak pist); her yola uygun araçlar kategorisi.
@@ -186,6 +188,8 @@ class _MSim {
     List<Item?> five(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      // Seçilen sporcu öne: oyuncunun kendisi o olur.
+      if (t.lead != null && list.remove(t.lead)) list.insert(0, t.lead!);
       return [for (var i = 0; i < 5; i++) i < list.length ? list[i] : null];
     }
 
@@ -590,7 +594,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       }
     });
   }
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;

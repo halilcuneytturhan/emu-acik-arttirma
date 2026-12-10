@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../match/game_ticker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -810,7 +811,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
 
   late ArenaSim sim = ArenaSim(widget.category, widget.me, widget.rival)..canFly = _flies;
   late final ArenaTheme theme = arenaThemeFor(widget.category);
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   bool _attack = false, _special = false, _block = false;

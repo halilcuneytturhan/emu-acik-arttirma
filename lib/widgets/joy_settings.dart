@@ -51,6 +51,11 @@ class JoySettings {
   static bool get floating => _b('joy_float', true);
   static set floating(bool v) => _set('joy_float', v);
 
+  /// Yüksek kare hızı (60 FPS): daha akıcı ama telefonu ısıtır. Kapalıyken 30.
+  static bool get smooth => _b('fps60', false);
+  static set smooth(bool v) => _set('fps60', v);
+  static int get fps => smooth ? 60 : 30;
+
   static void reset() {
     sensitivity = 1.15;
     deadZone = 0.08;
@@ -129,6 +134,14 @@ class _JoySheetState extends State<_JoySheet> {
             subtitle: const Text('Merkez parmağının dokunduğu yere gelir', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
             value: JoySettings.floating,
             onChanged: (v) => setState(() => JoySettings.floating = v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            activeThumbColor: EmuColors.gold,
+            title: const Text('Yüksek kare hızı (60 FPS)', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+            subtitle: const Text('Daha akıcı ama telefonu ısıtır ve pili hızlı bitirir', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+            value: JoySettings.smooth,
+            onChanged: (v) => setState(() => JoySettings.smooth = v),
           ),
           _slider('Hassasiyet', 'Yavaş', 'Hızlı', JoySettings.sensitivity, 0.6, 1.6, (x) => JoySettings.sensitivity = x),
           _slider('Ölü bölge', 'Yok', 'Geniş', JoySettings.deadZone, 0, 0.3, (x) => JoySettings.deadZone = x),

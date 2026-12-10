@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -585,7 +586,7 @@ class BasketballMatchScreen extends StatefulWidget {
 
 class _BasketballMatchScreenState extends State<BasketballMatchScreen> with SingleTickerProviderStateMixin {
   late final _BSim sim = _BSim(widget.me, widget.rival);
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
