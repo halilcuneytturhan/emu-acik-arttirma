@@ -639,7 +639,7 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            const SectionLabel('Rengin'),
+            SectionLabel('Rengin · ${EmuColors.playerColorNames[g.colorOf(0)]}'),
             _ColorPicker(seat: 0, seats: g.playerCount),
           ],
         );
@@ -1579,8 +1579,9 @@ class _TopBar extends StatelessWidget {
 }
 
 
-/// Oyuncu rengi seçici: boş renkler seçilebilir; başka oyuncunun rengi
-/// soluk ve üstü çizili görünür, dokunulamaz. Aynı renk iki kişide olmaz.
+/// Oyuncu rengi seçici: yuvarlak renk düğmeleri. Seçili renk beyaz
+/// halkayla işaretlenir; başka oyuncunun rengi soluk görünür ve üzerinde o
+/// oyuncunun numarası yazar, seçilemez. Aynı renk iki kişide olmaz.
 class _ColorPicker extends StatelessWidget {
   const _ColorPicker({required this.seat, required this.seats});
   final int seat;
@@ -1593,37 +1594,73 @@ class _ColorPicker extends StatelessWidget {
       listenable: g,
       builder: (context, _) {
         final mine = g.colorOf(seat);
-        final taken = {for (var i = 0; i < seats; i++) if (i != seat) g.colorOf(i)};
-        return Wrap(
-          spacing: 7,
-          runSpacing: 7,
-          children: [
-            for (var c = 0; c < EmuColors.players.length; c++)
-              Semantics(
-                button: true,
-                selected: c == mine,
-                label: EmuColors.playerColorNames[c].toLowerCase(),
-                child: GestureDetector(
-                  onTap: taken.contains(c) || c == mine ? null : () => g.setColor(seat, c),
-                  child: Opacity(
-                    opacity: taken.contains(c) ? 0.25 : 1,
-                    child: Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: EmuColors.players[c],
-                        border: Border.all(color: c == mine ? Colors.white : const Color(0x55000000), width: c == mine ? 3 : 2),
-                      ),
-                      child: c == mine
-                          ? Icon(Icons.check_rounded, size: 16, color: EmuColors.onColor(EmuColors.players[c]))
-                          : taken.contains(c)
-                              ? const Icon(Icons.close_rounded, size: 16, color: Colors.white)
+        final owner = <int, int>{for (var i = 0; i < seats; i++) if (i != seat) g.colorOf(i): i};
+        return LayoutBuilder(
+          builder: (context, box) {
+            const n = 8;
+            final d = ((box.maxWidth - 6 * (n - 1)) / n).clamp(22.0, 32.0);
+            return Row(
+              children: [
+                for (var c = 0; c < n; c++) ...[
+                  if (c > 0) const SizedBox(width: 6),
+                  Semantics(
+                    button: true,
+                    selected: c == mine,
+                    enabled: !owner.containsKey(c),
+                    label: EmuColors.playerColorNames[c].toLowerCase(),
+                    child: GestureDetector(
+                      onTap: owner.containsKey(c) || c == mine ? null : () => g.setColor(seat, c),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOut,
+                        width: d,
+                        height: d,
+                        padding: EdgeInsets.all(c == mine ? 3 : 0),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: c == mine ? Colors.white : Colors.transparent,
+                            width: 2,
+                          ),
+                          boxShadow: c == mine
+                              ? [BoxShadow(color: EmuColors.players[c].withValues(alpha: 0.6), blurRadius: 10)]
                               : null,
+                        ),
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: owner.containsKey(c)
+                                ? EmuColors.players[c].withValues(alpha: 0.22)
+                                : EmuColors.players[c],
+                            border: owner.containsKey(c)
+                                ? Border.all(color: EmuColors.players[c].withValues(alpha: 0.55), width: 1.5)
+                                : null,
+                            gradient: owner.containsKey(c)
+                                ? null
+                                : RadialGradient(
+                                    center: const Alignment(-0.35, -0.4),
+                                    colors: [Color.lerp(EmuColors.players[c], Colors.white, 0.28)!, EmuColors.players[c]],
+                                  ),
+                          ),
+                          child: owner.containsKey(c)
+                              ? Text(
+                                  '${owner[c]! + 1}',
+                                  style: TextStyle(
+                                    fontSize: d * 0.42,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white.withValues(alpha: 0.75),
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-          ],
+                ],
+              ],
+            );
+          },
         );
       },
     );
