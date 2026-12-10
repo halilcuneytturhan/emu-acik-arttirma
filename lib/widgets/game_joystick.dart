@@ -7,7 +7,10 @@ import 'joy_settings.dart';
 /// Futboldaki piksel joystick: sabit merkez, bölgenin herhangi bir yerinden
 /// sürüklenir. [onChanged] -1..1 aralığında yön verir (bırakınca sıfır).
 class GameJoystick extends StatefulWidget {
-  const GameJoystick({super.key, required this.onChanged, this.size = 132, this.horizontalOnly = false});
+  const GameJoystick({super.key, required this.onChanged, this.size = 132, this.horizontalOnly = false, this.register = true});
+
+  /// false: maçtaki sol alt bölgeye bağlanmaz (ör. ayarlardaki deneme).
+  final bool register;
   final ValueChanged<Offset> onChanged;
   final double size;
 
@@ -26,7 +29,7 @@ class _GameJoystickState extends State<GameJoystick> {
   @override
   void initState() {
     super.initState();
-    active = this;
+    if (widget.register) active = this;
   }
 
   @override
@@ -157,8 +160,8 @@ class JoystickPainter extends CustomPainter {
         : const [Offset(0, -1), Offset(1, 0), Offset(0, 1), Offset(-1, 0)]) {
       canvas.drawRect(Rect.fromCenter(center: o + d * 8.5 * u, width: u * 2, height: u * 2), tick);
     }
-    var k = o + joy * (u * 8);
-    k = Offset((k.dx / u).roundToDouble() * u, (k.dy / u).roundToDouble() * u);
+    // Topuz piksel ızgarasına oturtulmaz: parmağı pürüzsüz izler.
+    final k = o + joy * (u * 8);
     disc(canvas, k + Offset(0, u), 6, u, const Color(0x88000000));
     disc(canvas, k, 6, u, const Color(0xFF0B0A0E));
     disc(canvas, k, 5, u, _gold[1]);

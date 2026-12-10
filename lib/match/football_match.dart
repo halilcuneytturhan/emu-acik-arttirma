@@ -2703,8 +2703,8 @@ class _JoyPainter extends CustomPainter {
       final c = o + d * 8.5 * u;
       canvas.drawRect(Rect.fromCenter(center: c, width: u * 2, height: u * 2), tick);
     }
-    var k = o + joy * 40 * scale;
-    k = Offset((k.dx / u).roundToDouble() * u, (k.dy / u).roundToDouble() * u);
+    // Topuz ızgaraya oturtulmaz: parmağı pürüzsüz izler.
+    final k = o + joy * 40 * scale;
     _disc(canvas, k + Offset(0, u), 6, u, const Color(0x88000000));
     _disc(canvas, k, 6, u, const Color(0xFF0B0A0E));
     _disc(canvas, k, 5, u, rampGold[1]);

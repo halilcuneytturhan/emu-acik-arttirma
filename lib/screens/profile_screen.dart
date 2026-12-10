@@ -2,6 +2,7 @@ import '../core/char_level.dart';
 import 'package:flutter/material.dart';
 
 import '../core/profile_style.dart';
+import '../widgets/joy_settings.dart' show showJoySettings;
 import '../widgets/progress_cards.dart';
 import '../widgets/sprites.dart';
 
@@ -195,6 +196,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onPressed: () =>
                                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
                               icon: const PixelIcon(Icons.bar_chart_rounded, size: 26),
+                            ),
+                            IconButton(
+                              tooltip: 'Kontrol ayarları',
+                              onPressed: () => showJoySettings(context),
+                              icon: const PixelIcon(Icons.sports_esports_rounded, size: 26),
                             ),
                             IconButton(
                               tooltip: 'Hakkında',

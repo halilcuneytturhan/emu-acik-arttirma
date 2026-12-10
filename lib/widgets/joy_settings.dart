@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'game_joystick.dart';
+
 import '../app/config.dart';
 import '../app/theme.dart';
 
@@ -35,13 +37,19 @@ class JoySettings {
     changed.value++;
   }
 
-  /// Hassasiyet 0.6..1.6: yüksekse parmağı az oynatmak tam hıza yeter.
-  static double get sensitivity => _d('joy_sens', 1.15);
-  static set sensitivity(double v) => _set('joy_sens', v);
+  /// Hassasiyet 0.6..2.6: yüksekse parmağı az oynatmak tam hıza yeter.
+  /// (Anahtar yenilendi: eski düşük varsayılan herkeste sıfırlansın.)
+  static double get sensitivity => _d('joy_sens2', 1.7);
+  static set sensitivity(double v) => _set('joy_sens2', v);
 
   /// Ölü bölge 0..0.3: merkezdeki küçük titremeler yok sayılır.
-  static double get deadZone => _d('joy_dead', 0.08);
-  static set deadZone(double v) => _set('joy_dead', v);
+  static double get deadZone => _d('joy_dead2', 0.04);
+  static set deadZone(double v) => _set('joy_dead2', v);
+
+  /// Tepki eğrisi 0.4..1.2: düşükse küçük hareket bile hızlı koşturur,
+  /// yüksekse yavaş yürüyüş için ince ayar kolaylaşır.
+  static double get curve => _d('joy_curve', 0.7);
+  static set curve(double v) => _set('joy_curve', v);
 
   /// Boyut 0.8..1.3.
   static double get scale => _d('joy_scale', 1.0);
@@ -67,10 +75,11 @@ class JoySettings {
   }
 
   static void reset() {
-    sensitivity = 1.15;
-    deadZone = 0.08;
+    sensitivity = 1.7;
+    deadZone = 0.04;
     scale = 1.0;
     floating = true;
+    curve = 0.7;
   }
 
   /// Parmağın merkezden farkını (piksel) -1..1 yöne çevirir: ölü bölge ve
@@ -82,7 +91,7 @@ class JoySettings {
     if (m <= dz || delta.distance < 0.001) return Offset.zero;
     final t = ((m - dz) / (1 - dz)).clamp(0.0, 1.0);
     // Başta biraz yumuşak, sonra hızlı: ince ayar kolay, tam hıza kolay ulaşılır.
-    final out = pow(t, 0.8).toDouble();
+    final out = pow(t, curve).toDouble();
     return delta / delta.distance * out;
   }
 }
@@ -129,7 +138,7 @@ class _JoySheetState extends State<_JoySheet> {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 18),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -153,7 +162,11 @@ class _JoySheetState extends State<_JoySheet> {
             value: JoySettings.smooth,
             onChanged: (v) => setState(() => JoySettings.smooth = v),
           ),
-          _slider('Hassasiyet', 'Yavaş', 'Hızlı', JoySettings.sensitivity, 0.6, 1.6, (x) => JoySettings.sensitivity = x),
+          // Canlı deneme: ayarı değiştir, burada hemen dene.
+          const SizedBox(height: 6),
+          const _TryPad(),
+          _slider('Hassasiyet', 'Yavaş', 'Çok hızlı', JoySettings.sensitivity, 0.6, 2.6, (x) => JoySettings.sensitivity = x),
+          _slider('Tepki', 'Anında tam hız', 'İnce ayar', JoySettings.curve, 0.4, 1.2, (x) => JoySettings.curve = x),
           _slider('Ölü bölge', 'Yok', 'Geniş', JoySettings.deadZone, 0, 0.3, (x) => JoySettings.deadZone = x),
           _slider('Boyut', 'Küçük', 'Büyük', JoySettings.scale, 0.8, 1.3, (x) => JoySettings.scale = x),
           const SizedBox(height: 12),
@@ -163,6 +176,43 @@ class _JoySheetState extends State<_JoySheet> {
           ),
         ],
       ),
+    ),
+  );
+}
+
+/// Ayar penceresindeki deneme joystick'i: yönü ve hızı canlı gösterir.
+class _TryPad extends StatefulWidget {
+  const _TryPad();
+  @override
+  State<_TryPad> createState() => _TryPadState();
+}
+
+class _TryPadState extends State<_TryPad> {
+  Offset _v = Offset.zero;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(color: const Color(0xFF1E1C28), borderRadius: BorderRadius.circular(16)),
+    child: Row(
+      children: [
+        GameJoystick(size: 120, onChanged: (v) => setState(() => _v = v), register: false),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Burada dene', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(value: _v.distance.clamp(0.0, 1.0), minHeight: 10, color: EmuColors.gold, backgroundColor: const Color(0x22FFFFFF)),
+              ),
+              const SizedBox(height: 6),
+              Text('Hız %${(_v.distance.clamp(0.0, 1.0) * 100).round()}', style: const TextStyle(fontSize: 12, color: Color(0xAAFFFFFF))),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 }
