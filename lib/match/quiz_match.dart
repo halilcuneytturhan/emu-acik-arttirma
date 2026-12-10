@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
 import '../app/theme.dart';
@@ -455,7 +457,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
       children: [
         Text(
           _question(widget.category, asset != null),
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontFamily: pixelFont, fontSize: 20, ),
         ),
         const SizedBox(height: 6),
         ClipRRect(
@@ -555,7 +557,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           const SizedBox(height: 12),
           Text(
             win ? 'KAZANDIN!' : 'KAYBETTİN',
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: win ? EmuColors.gold : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: win ? EmuColors.gold : Colors.white),
           ),
           const SizedBox(height: 6),
           Text('$_myOk – $_rivalOk doğru  ·  $_myPts – $_rivalPts puan', style: const TextStyle(fontSize: 15)),

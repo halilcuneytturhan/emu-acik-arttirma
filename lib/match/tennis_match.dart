@@ -4,6 +4,8 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -785,12 +787,10 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 25,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -895,7 +895,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     Widget side(MatchTeam team, _TP pl, int s, bool left, bool serve) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+        if (!left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, )),
         if (!left) const SizedBox(width: 10),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -921,7 +921,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
           ),
         ),
         if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+        if (left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, )),
       ],
     );
     return Container(
@@ -942,7 +942,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
               children: [
                 Text(
                   sim.golden ? 'ALTIN' : '$t',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFD7F03A)),
+                  style: const TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFD7F03A)),
                 ),
                 const Text('TIE-BREAK', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
@@ -960,7 +960,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.volley ? 'VOLEYBOL' : 'TENİS', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFD7F03A))),
+        Text(widget.volley ? 'VOLEYBOL' : 'TENİS', style: const TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFD7F03A))),
         const SizedBox(height: 8),
         Text(
           '${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}',
@@ -989,10 +989,10 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
         children: [
           Text(
             win ? 'KAZANDIN!' : 'KAYBETTİN',
-            style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           const SizedBox(height: 10),
-          Text('$a - $b', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
+          Text('$a - $b', style: const TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => Navigator.pop(context, (a, b)),

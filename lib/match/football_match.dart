@@ -7,6 +7,8 @@ import 'dart:ui' show PointMode;
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -1482,7 +1484,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: _goldLight, fontSize: 22, fontWeight: FontWeight.w900),
+                style: const TextStyle(fontFamily: pixelFont, color: _goldLight, fontSize: 22, ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -2057,7 +2059,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       ),
       child: Text(
         '$v',
-        style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Colors.white),
+        style: const TextStyle(fontFamily: pixelFont, fontSize: 21, color: Colors.white),
       ),
     );
 
@@ -2293,7 +2295,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                           scale: 1 + 0.15 * sin(t * 6).abs(),
                           child: const Text(
                             'VS',
-                            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, color: _goldLight),
+                            style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: _goldLight),
                           ),
                         ),
                       ),
@@ -2303,7 +2305,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   const SizedBox(height: 36),
                   Text(
                     '$count',
-                    style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Colors.white, height: 1),
+                    style: const TextStyle(fontFamily: pixelFont, fontSize: 50, color: Colors.white, height: 1),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -2402,7 +2404,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Text(
                       '${sim.score0} - ${sim.score1}',
-                      style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: Colors.white),
+                      style: const TextStyle(fontFamily: pixelFont, fontSize: 36, color: Colors.white),
                     ),
                   ),
                   Expanded(

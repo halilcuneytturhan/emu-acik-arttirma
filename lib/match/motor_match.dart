@@ -4,6 +4,8 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -718,12 +720,10 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 23,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -819,7 +819,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(_track.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFFB13A))),
+          Text(_track.name, style: const TextStyle(fontFamily: pixelFont, fontSize: 13, letterSpacing: 2, color: Color(0xFFFFB13A))),
           const SizedBox(height: 8),
           Row(
         mainAxisSize: MainAxisSize.min,
@@ -848,7 +848,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+        if (!left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 24, )),
         if (!left) const SizedBox(width: 8),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -862,7 +862,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
           ),
         ),
         if (left) const SizedBox(width: 8),
-        if (left) Text('$s', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+        if (left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 24, )),
       ],
     );
     return Container(
@@ -881,7 +881,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('P${sim.position(sim.me)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('P${sim.position(sim.me)}', style: const TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFFFB13A))),
                 Text('TUR $lap/$_laps', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
@@ -936,9 +936,9 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         children: [
           Text(
             win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'),
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          Text('$a - $b puan', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(

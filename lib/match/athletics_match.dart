@@ -4,6 +4,8 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -660,12 +662,10 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 25,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -749,7 +749,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P$pos', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+              Text('P$pos', style: const TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFFFFB13A))),
               Text(sim.kind.title, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
@@ -806,7 +806,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET', RaceTheme.ski => 'KAYAK', RaceTheme.skating => 'SÜRAT PATENİ' }, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET', RaceTheme.ski => 'KAYAK', RaceTheme.skating => 'SÜRAT PATENİ' }, style: const TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -852,9 +852,9 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
         children: [
           Text(
             win ? 'KAZANDIN!' : 'KAYBETTİN',
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          Text('$a - $b puan', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(

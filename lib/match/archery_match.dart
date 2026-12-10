@@ -4,6 +4,8 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -179,17 +181,27 @@ class _ArcSim {
         }
       }
     } else {
-      // Rakip: rüzgâra göre nişan alır, çeker ve bırakır.
+      // Rakip: rüzgâra göre nişan alır, çeker ve bırakır. Her ok farklı:
+      // iyi okçu çoğunlukla 9-10 vurur ama her seferinde 12'den değil; ara
+      // sıra kötü bir ok da çıkar. Maç başına "form" da değişir.
       botT += dt;
-      final err = (0.9 - sk * 0.07).clamp(0.15, 0.9);
-      aim = Offset(-wind * 0.45, 0) + Offset(sin(botT * 2) * 0.2, cos(botT * 1.6) * 0.2);
-      draw = min(1.0, botT / 1.6);
+      aim = Offset(sin(botT * 2) * 0.2, cos(botT * 1.6) * 0.2);
+      draw = min(0.88, botT / 1.6 * 0.88);
       _live = aim + sway * 0.6;
       if (botT >= 1.7) {
-        _release(_live + Offset((rng.nextDouble() * 2 - 1) * err, (rng.nextDouble() * 2 - 1) * err));
+        var sigma = (0.3 + (10 - sk) * 0.09) * botForm;
+        if (rng.nextDouble() < 0.12) sigma *= 2.6; // kaçan ok
+        final ang = rng.nextDouble() * pi * 2;
+        final rad = (sqrt(-2 * log(max(1e-9, rng.nextDouble())))) * sigma; // Rayleigh dağılımı
+        // Rüzgâr düzeltmesi de kusursuz değil
+        final windErr = wind * 0.45 * (rng.nextDouble() * 0.5 - 0.25);
+        _release(Offset(-wind * 0.45 + cos(ang) * rad + windErr, sin(ang) * rad), bot: true);
       }
     }
   }
+
+  /// Botun bu maçtaki formu: düşükse daha isabetli.
+  late final double botForm = 0.85 + rng.nextDouble() * 0.45;
 
   Offset _live = Offset.zero;
 
@@ -261,9 +273,9 @@ class _ArcSim {
     _release(_live);
   }
 
-  void _release(Offset at) {
+  void _release(Offset at, {bool bot = false}) {
     // Güç: 0.75-0.95 ideal; zayıf ok düşer (aşağı), rüzgâr kaydırır.
-    final drop = draw < 0.75 ? (0.75 - draw) * 6 : (draw > 0.97 ? 0.4 : 0.0);
+    final drop = bot ? 0.0 : (draw < 0.75 ? (0.75 - draw) * 6 : (draw > 0.97 ? 0.4 : 0.0));
     flightHit = at + Offset(wind * 0.45, drop);
     flight = 0;
     events.add('shoot');
@@ -452,7 +464,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
               child: Center(
                 child: Text(
                   sim.banner!,
-                  style: TextStyle(fontFamily: AppFonts.family, fontSize: 40, fontWeight: FontWeight.w900, color: const Color(0xFFFFE15A), shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)]),
+                  style: TextStyle(fontFamily: pixelFont, fontSize: 31, color: const Color(0xFFFFE15A), shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))]),
                 ),
               ),
             ),
@@ -544,7 +556,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_name(t).toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: sim.turn == t ? const Color(0xFFFFE15A) : Colors.white70)),
-            Text('$pts', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1)),
+            Text('$pts', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
           ],
         ),
       ],
@@ -562,7 +574,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('OK', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white38)),
-                Text('$n/$arrowsEach', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('$n/$arrowsEach', style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFB13A))),
               ],
             ),
           ),
@@ -580,7 +592,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       children: [
         const Sprite('bolt', size: 54, cells: 12),
         const SizedBox(height: 8),
-        Text(widget.sport.title, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(widget.sport.title, style: const TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text('${_name(0)}  vs  ${_name(1)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
@@ -597,8 +609,8 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'), style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white)),
-          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white)),
+          Text('$a - $b puan', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 18),
           FilledButton(onPressed: () => Navigator.pop(context, (a, b)), child: Text(widget.tournament != null ? 'Devam' : 'Bitir')),
         ],

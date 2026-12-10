@@ -3,6 +3,8 @@ import 'dart:math';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -769,12 +771,10 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 27,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -934,7 +934,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+        if (!left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, )),
         if (!left) const SizedBox(width: 10),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -948,7 +948,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           ),
         ),
         if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+        if (left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, )),
       ],
     );
     return Container(
@@ -967,7 +967,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$t', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('$t', style: const TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFFFB13A))),
                 const Text('SN', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
@@ -984,7 +984,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('BASKETBOL', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        const Text('BASKETBOL', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
         Text('${widget.me.name}  vs  ${widget.rival.name}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 18),
@@ -1008,15 +1008,14 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         children: [
           Text(
             draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
-            style: TextStyle(
-              fontSize: 36,
-              fontWeight: FontWeight.w900,
+            style: TextStyle(fontFamily: pixelFont, 
+              fontSize: 28,
               letterSpacing: 2,
               color: win ? const Color(0xFFFFE15A) : Colors.white,
             ),
           ),
           const SizedBox(height: 10),
-          Text('$a - $b', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
+          Text('$a - $b', style: const TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => Navigator.pop(context, (a, b)),

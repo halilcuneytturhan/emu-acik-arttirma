@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/pixel_text.dart';
+
 import '../widgets/sprites.dart';
 import '../arena/arena_duel.dart' show PixelPortrait;
 import '../core/models.dart';
@@ -418,7 +420,7 @@ class _ChampionCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           you ? 'ŞAMPİYONSUN!' : 'ŞAMPİYON',
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFFE9A8)),
+          style: const TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 2, color: Color(0xFFFFE9A8)),
         ),
         const SizedBox(height: 4),
         Text(

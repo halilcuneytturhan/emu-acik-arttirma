@@ -3,6 +3,8 @@ import 'dart:math';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -64,7 +66,8 @@ enum Discipline {
 
   static Discipline of(Item? it) {
     final r = '${it?.role ?? ''} ${it?.name ?? ''}'.toLowerCase();
-    if (r.contains('mma')) return mma;
+    // Tam kelime: "Muhammad" gibi adlardaki "mma" MMA sayılmasın.
+    if (RegExp(r'(^|[^a-zçğıöşü])mma([^a-zçğıöşü]|$)').hasMatch(r)) return mma;
     if (r.contains('güreş') || r.contains('gures')) return wrestling;
     if (r.contains('judo')) return judo;
     if (r.contains('taekwondo')) return taekwondo;
@@ -794,12 +797,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 27,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -960,7 +961,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('${sim.clock.ceil()}', style: const TextStyle(fontFamily: pixelFont, fontSize: 20, color: Color(0xFFFFB13A))),
                 Text('R${sim.round}/$_rounds', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
@@ -977,7 +978,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(sim.disc.title, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(sim.disc.title, style: const TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
         Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -1003,7 +1004,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         children: [
           Text(
             win ? 'KAZANDIN!' : 'KAYBETTİN',
-            style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1011,7 +1012,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
           ),
           const SizedBox(height: 8),
-          Text('$a - $b', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
+          Text('$a - $b', style: const TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           Text(
             'İsabet: ${sim.me.landed} - ${sim.foe.landed}',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),

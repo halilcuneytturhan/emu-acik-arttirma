@@ -2,6 +2,8 @@ import 'dart:math';
 import '../match/game_ticker.dart';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -1061,7 +1063,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                         children: [
                           Text(
                             '${sim.wins[0]} - ${sim.wins[1]}',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8)),
+                            style: const TextStyle(fontFamily: pixelFont, fontSize: 22, color: Color(0xFFFFE9A8)),
                           ),
                           Text(
                             sim.fighting
@@ -1211,7 +1213,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               top: groundY - fh - 30 + zY(sim.foeZ),
               child: const Text(
                 '!',
-                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFFFF4A4A)),
+                style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: Color(0xFFFF4A4A)),
               ),
             ),
           if (sim.phase == ArenaPhase.reveal)
@@ -1229,9 +1231,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                     ),
                     Text(
                       '${sim.phaseT.ceil().clamp(1, 3)}',
-                      style: const TextStyle(
-                        fontSize: 48,
-                        fontWeight: FontWeight.w900,
+                      style: const TextStyle(fontFamily: pixelFont, 
+                        fontSize: 37,
                         color: Color(0xFFFFE9A8),
                         shadows: [Shadow(color: Colors.black87, offset: Offset(2, 2))],
                       ),
@@ -1280,9 +1281,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Center(
               child: Text(
                 sim.banner ?? '',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w900,
+                style: TextStyle(fontFamily: pixelFont, 
+                  fontSize: 31,
                   color: theme.accent,
                   shadows: const [Shadow(color: Colors.black, offset: Offset(3, 3))],
                 ),
@@ -1292,9 +1292,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Center(
               child: Text(
                 sim.roundWinner == 0 ? 'ROUND SENİN!' : 'ROUND RAKİBİN',
-                style: const TextStyle(
-                  fontSize: 44,
-                  fontWeight: FontWeight.w900,
+                style: const TextStyle(fontFamily: pixelFont, 
+                  fontSize: 34,
                   color: Color(0xFFFFE15A),
                   shadows: [Shadow(color: Colors.black, offset: Offset(3, 3))],
                 ),
@@ -1336,9 +1335,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         const SizedBox(height: 6),
         const Text(
           'Bu round kimi gönderiyorsun?',
-          style: TextStyle(
+          style: TextStyle(fontFamily: pixelFont, 
             fontSize: 22,
-            fontWeight: FontWeight.w900,
             shadows: [Shadow(color: Colors.black, offset: Offset(2, 2))],
           ),
         ),
@@ -1574,13 +1572,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             Text(
               trUpper(theme.title),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2),
+              style: const TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 2),
             ),
             const SizedBox(height: 10),
             const PixelVs(size: 70),
             Text(
               '$n',
-              style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8)),
+              style: const TextStyle(fontFamily: pixelFont, fontSize: 50, color: Color(0xFFFFE9A8)),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -1617,9 +1615,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           children: [
             Text(
               draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
-              style: TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w900,
+              style: TextStyle(fontFamily: pixelFont, 
+                fontSize: 27,
                 letterSpacing: 2,
                 color: win ? const Color(0xFFFFE15A) : Colors.white,
               ),
