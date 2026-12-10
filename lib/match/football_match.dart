@@ -1858,7 +1858,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           // Konsol düzeni: büyük ŞUT sağ altta, KAP yanında; PAS ve KOŞ üstte yay çizer.
           _fitSide(
             land,
-            SizedBox(
+            // Oyuncunun tuş boyutu ayarı (sağ alttan büyür/küçülür).
+            Transform.scale(
+            scale: JoySettings.buttons,
+            alignment: Alignment.bottomRight,
+            child: SizedBox(
             width: 212,
             height: 186,
             child: Stack(
@@ -1930,6 +1934,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 ),
               ],
             ),
+          ),
           ),
           ),
         ],

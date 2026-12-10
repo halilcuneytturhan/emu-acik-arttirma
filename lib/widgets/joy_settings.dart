@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'game_joystick.dart';
+import 'game_tutorial.dart' show PixelPanelPainter, PixelButton;
+import 'pixel_text.dart';
+import 'sprites.dart' show rampGold, rampViolet;
 
 import '../app/config.dart';
 import '../app/theme.dart';
@@ -51,6 +54,10 @@ class JoySettings {
   static double get curve => _d('joy_curve', 0.7);
   static set curve(double v) => _set('joy_curve', v);
 
+  /// Tuş boyutu 0.75..1.25 (ŞUT, PAS, vuruş tuşları…).
+  static double get buttons => _d('btn_scale', 1.0);
+  static set buttons(double v) => _set('btn_scale', v);
+
   /// Boyut 0.8..1.3.
   static double get scale => _d('joy_scale', 1.0);
   static set scale(double v) => _set('joy_scale', v);
@@ -80,6 +87,7 @@ class JoySettings {
     scale = 1.0;
     floating = true;
     curve = 0.7;
+    buttons = 1.0;
   }
 
   /// Parmağın merkezden farkını (piksel) -1..1 yöne çevirir: ölü bölge ve
@@ -99,9 +107,8 @@ class JoySettings {
 /// Oyun içinden açılan joystick ayar penceresi.
 Future<void> showJoySettings(BuildContext context) => showModalBottomSheet<void>(
   context: context,
-  backgroundColor: const Color(0xFF14131A),
+  backgroundColor: Colors.transparent,
   isScrollControlled: true,
-  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
   builder: (_) => const _JoySheet(),
 );
 
@@ -112,69 +119,144 @@ class _JoySheet extends StatefulWidget {
 }
 
 class _JoySheetState extends State<_JoySheet> {
-  Widget _slider(String title, String left, String right, double v, double min, double max, ValueChanged<double> on) => Padding(
-    padding: const EdgeInsets.only(top: 10),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white)),
-        Slider(
-          value: v.clamp(min, max),
-          min: min,
-          max: max,
-          activeColor: EmuColors.gold,
-          onChanged: (x) => setState(() => on(x)),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(left, style: const TextStyle(fontSize: 11, color: Color(0x99FFFFFF))),
-            Text(right, style: const TextStyle(fontSize: 11, color: Color(0x99FFFFFF))),
-          ],
-        ),
-      ],
+  /// Kare kare ayar: önerilen kare yeşil; üstü önce turuncu sonra kırmızı,
+  /// önerilenin altı kırmızı.
+  Widget _blocks(String title, String left, String right, double v, double lo, double hi, double rec, ValueChanged<double> on) {
+    const n = 11;
+    int idx(double x) => (((x - lo) / (hi - lo)) * (n - 1)).round().clamp(0, n - 1);
+    final sel = idx(v), r = idx(rec);
+    Color col(int k) {
+      final d = k - r;
+      if (d.abs() <= 1) return const Color(0xFF3FBF5A);
+      if (d > 0 && d <= 3) return const Color(0xFFF08A24);
+      return const Color(0xFFE5484D);
+    }
+    void pick(double dx, double w) {
+      final k = (dx / w * n).floor().clamp(0, n - 1);
+      setState(() => on(lo + (hi - lo) * k / (n - 1)));
+    }
+    final c = col(sel);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(title.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
+              const Spacer(),
+              Text(
+                (sel - r).abs() <= 1 ? 'ÖNERİLEN' : ((sel > r) ? (sel - r <= 3 ? 'YÜKSEK' : 'ÇOK YÜKSEK') : 'DÜŞÜK'),
+                style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: c),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          LayoutBuilder(builder: (context, cs) {
+            final w = cs.maxWidth;
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (d) => pick(d.localPosition.dx, w),
+              onHorizontalDragUpdate: (d) => pick(d.localPosition.dx, w),
+              child: Row(
+                children: [
+                  for (var k = 0; k < n; k++)
+                    Expanded(
+                      child: Container(
+                        height: 22,
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        decoration: BoxDecoration(
+                          // Dolu kareler seçili bölgenin renginde; boşlar bölgelerini soluk gösterir.
+                          color: k <= sel ? c : Color.lerp(const Color(0xFF2A2638), col(k), 0.28),
+                          border: Border.all(color: k == r ? Colors.white : const Color(0xFF0B0A0E), width: k == r ? 2 : 2),
+                          boxShadow: k <= sel ? [BoxShadow(color: Color.lerp(c, Colors.black, 0.5)!, offset: const Offset(0, 3))] : null,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(left, style: const TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0x99FFFFFF))),
+              Text(right, style: const TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0x99FFFFFF))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Piksel aç/kapa.
+  Widget _toggle(String title, String sub, bool v, ValueChanged<bool> on) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => setState(() => on(!v)),
+    child: Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
+                const SizedBox(height: 2),
+                Text(sub, style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 56,
+            height: 28,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(color: v ? const Color(0xFF2E7D3E) : const Color(0xFF2A2638), border: Border.all(color: const Color(0xFF0B0A0E), width: 2)),
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 120),
+              alignment: v ? Alignment.centerRight : Alignment.centerLeft,
+              child: Container(width: 22, color: v ? const Color(0xFF7CFC9A) : const Color(0xFF6B6680)),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 16, 22, 18),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text('KONTROL AYARLARI', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 17, color: EmuColors.gold)),
-          const SizedBox(height: 6),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: EmuColors.gold,
-            title: const Text('Hareketli joystick', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
-            subtitle: const Text('Dokunduğun yer merkez sayılır; joystick yerinde kalır', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
-            value: JoySettings.floating,
-            onChanged: (v) => setState(() => JoySettings.floating = v),
+    child: Container(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+      child: CustomPaint(
+        painter: PixelPanelPainter(4, const Color(0xF2141220), rampGold),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('KONTROL AYARLARI', textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 20, color: EmuColors.gold, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
+              const SizedBox(height: 4),
+              const Text('Yeşil kare önerilen ayar', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+              const SizedBox(height: 10),
+              const _TryPad(),
+              _blocks('Hassasiyet', 'Yavaş', 'Çok hızlı', JoySettings.sensitivity, 0.6, 2.6, 1.7, (x) => JoySettings.sensitivity = x),
+              _blocks('Tepki', 'Anında tam hız', 'İnce ayar', JoySettings.curve, 0.4, 1.2, 0.7, (x) => JoySettings.curve = x),
+              _blocks('Ölü bölge', 'Yok', 'Geniş', JoySettings.deadZone, 0, 0.3, 0.04, (x) => JoySettings.deadZone = x),
+              _blocks('Joystick boyutu', 'Küçük', 'Büyük', JoySettings.scale, 0.8, 1.3, 1.0, (x) => JoySettings.scale = x),
+              _blocks('Tuş boyutu', 'Küçük', 'Büyük', JoySettings.buttons, 0.75, 1.25, 1.0, (x) => JoySettings.buttons = x),
+              _toggle('Hareketli joystick', 'Dokunduğun yer merkez sayılır; joystick yerinde kalır', JoySettings.floating, (v) => JoySettings.floating = v),
+              _toggle('Akıcı oynanış (60 FPS)', 'Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar', JoySettings.smooth, (v) => JoySettings.smooth = v),
+              const SizedBox(height: 18),
+              PixelButton(label: 'TAMAM', onTap: () => Navigator.pop(context), height: 48, fontSize: 17),
+              const SizedBox(height: 8),
+              PixelButton(label: 'VARSAYILANA DÖN', onTap: () => setState(JoySettings.reset), height: 42, fontSize: 14, ramp: rampViolet),
+            ],
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: EmuColors.gold,
-            title: const Text('Akıcı oynanış (60 FPS)', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
-            subtitle: const Text('Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
-            value: JoySettings.smooth,
-            onChanged: (v) => setState(() => JoySettings.smooth = v),
-          ),
-          // Canlı deneme: ayarı değiştir, burada hemen dene.
-          const SizedBox(height: 6),
-          const _TryPad(),
-          _slider('Hassasiyet', 'Yavaş', 'Çok hızlı', JoySettings.sensitivity, 0.6, 2.6, (x) => JoySettings.sensitivity = x),
-          _slider('Tepki', 'Anında tam hız', 'İnce ayar', JoySettings.curve, 0.4, 1.2, (x) => JoySettings.curve = x),
-          _slider('Ölü bölge', 'Yok', 'Geniş', JoySettings.deadZone, 0, 0.3, (x) => JoySettings.deadZone = x),
-          _slider('Boyut', 'Küçük', 'Büyük', JoySettings.scale, 0.8, 1.3, (x) => JoySettings.scale = x),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: () => setState(JoySettings.reset),
-            child: const Text('Varsayılana dön', style: TextStyle(color: Color(0xBBFFFFFF), fontWeight: FontWeight.w700)),
-          ),
-        ],
+        ),
       ),
     ),
   );
@@ -192,7 +274,7 @@ class _TryPadState extends State<_TryPad> {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(color: const Color(0xFF1E1C28), borderRadius: BorderRadius.circular(16)),
+    decoration: BoxDecoration(color: const Color(0xFF1E1C28), border: Border.all(color: const Color(0xFF0B0A0E), width: 2)),
     child: Row(
       children: [
         GameJoystick(size: 120, onChanged: (v) => setState(() => _v = v), register: false),
@@ -201,7 +283,7 @@ class _TryPadState extends State<_TryPad> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Burada dene', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+              const Text('BURADA DENE', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white)),
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
