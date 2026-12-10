@@ -90,8 +90,6 @@
 	</array>
 	<key>UIRequiresFullScreen</key>
 	<true/>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>İzin verirsen sana daha ilgili reklamlar gösterilir. Vermezsen de reklamlar ve oyun aynı şekilde çalışır.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Çekim modu kaydına sesinin eklenmesi için mikrofon kullanılır.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
