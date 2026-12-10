@@ -16,6 +16,7 @@ import '../match/kit.dart';
 import '../match/tournament_screen.dart';
 import '../core/profile_style.dart';
 import '../core/store.dart';
+import '../onboarding/coach.dart';
 import '../core/wallet.dart';
 import '../core/catalog.dart';
 import '../widgets/character_avatar.dart';
@@ -52,6 +53,9 @@ class ShopScreen extends StatefulWidget {
 }
 
 class _ShopScreenState extends State<ShopScreen> {
+  final _ringKey = GlobalKey();
+  final _carouselKey = GlobalKey();
+  final _rowsKey = GlobalKey();
   final _store = Store.instance;
   int _tab = 0;
   final _pages = PageController(viewportFraction: 0.72);
@@ -485,12 +489,16 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
           ],
         ),
-        body: ListView(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: ListView(
           padding: const EdgeInsets.only(bottom: 30),
           children: [
-            _StoreRing(value: w.gems, index: tab, count: cards.length, color: card.glow[1]),
+            KeyedSubtree(key: _ringKey, child: _StoreRing(value: w.gems, index: tab, count: cards.length, color: card.glow[1])),
             const SizedBox(height: 26),
             SizedBox(
+              key: _carouselKey,
               height: 270,
               child: PageView.builder(
                 controller: _pages,
@@ -530,6 +538,7 @@ class _ShopScreenState extends State<ShopScreen> {
             const SizedBox(height: 22),
             // Kartın altında, karta göre değişen ilk satırlar (sonrakiler soluklaşır).
             AnimatedSwitcher(
+              key: _rowsKey,
               duration: const Duration(milliseconds: 260),
               child: Padding(
                 key: ValueKey(tab),
@@ -549,6 +558,21 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
             const SizedBox(height: 26),
             _offers(context, w),
+          ],
+              ),
+            ),
+            Positioned.fill(
+              child: CoachTour(
+                id: 'shop',
+                title: 'MAĞAZA',
+                steps: [
+                  CoachStep(_ringKey, 'Ortadaki sayı elmas bakiyen. Elmasla karakter, forma, top ve gol efekti alırsın.'),
+                  CoachStep(_carouselKey, 'Kartları sağa sola kaydır: Pro, elmas paketleri, karakterler, formalar… Bir karta dokununca detayı açılır.'),
+                  CoachStep(_rowsKey, 'Seçili kartın içindekiler burada listelenir. Satıra dokunarak doğrudan alabilirsin.'),
+                  const CoachStep(null, 'Aşağı kaydırınca Pro paketi, başlangıç paketi ve elmas paketleri var. Satın aldıklarını sağ üstteki “Geri yükle” ile geri alabilirsin.'),
+                ],
+              ),
+            ),
           ],
         ),
       );
