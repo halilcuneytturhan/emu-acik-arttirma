@@ -22,6 +22,8 @@ import '../widgets/sprites.dart';
 import 'pro_screen.dart';
 import 'profile_screen.dart';
 import 'season_screen.dart';
+import '../widgets/game_tutorial.dart' show PixelButton, PixelPanelPainter;
+import '../widgets/pixel_text.dart';
 
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
@@ -523,11 +525,212 @@ class _ShopScreenState extends State<ShopScreen> {
                       ),
               ),
             ),
+            const SizedBox(height: 26),
+            _offers(context, w),
           ],
         ),
       );
     },
   );
+
+  // ------------------------------------------------------------ alt vitrin
+  // Karuselin altında: Pro paketi, başlangıç paketi ve ürün ızgarası
+  // (emote paketinin piksel tarzında).
+  Widget _offers(BuildContext context, Wallet w) {
+    final bundles = Store.gemBundles.entries.toList();
+    Widget price(String t, VoidCallback? onTap, {double w = 132}) =>
+        PixelButton(label: t, width: w, height: 46, fontSize: 16, ramp: rampGreen, onTap: onTap ?? () {});
+    Widget perk(String icon, String t) => Expanded(
+      child: CustomPaint(
+        painter: PixelPanelPainter(2.5, const Color(0xFF2B2346), rampIndigo, thin: true),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            children: [
+              Sprite(icon, size: 24, cells: 16, shadow: false),
+              const SizedBox(width: 6),
+              Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white))),
+            ],
+          ),
+        ),
+      ),
+    );
+    Widget tile(String icon, int stack, String amount, String sub, VoidCallback onTap, {String? tag, List<Color>? tagRamp}) => GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          CustomPaint(
+            painter: PixelPanelPainter(3, const Color(0xFF2456B8), rampBlue),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
+              child: Column(
+                children: [
+                  // İç açık panel: ürün görseli ve miktar.
+                  CustomPaint(
+                    painter: PixelPanelPainter(2.5, const Color(0xFFE8EEFF), rampWhite, thin: true),
+                    child: SizedBox(
+                      height: 92,
+                      width: double.infinity,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            height: 46,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                for (var k = 0; k < stack; k++)
+                                  Transform.translate(
+                                    offset: Offset((k - (stack - 1) / 2) * 14, k.isEven ? 0 : -6),
+                                    child: Sprite(icon, size: 34, cells: 16),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Text(amount, style: const TextStyle(fontFamily: pixelFont, fontSize: 19, color: Color(0xFF1E2A5A))),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  FittedBox(child: Text(sub, style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white, shadows: [Shadow(color: Color(0xFF0E1E4A), offset: Offset(2, 2))]))),
+                ],
+              ),
+            ),
+          ),
+          if (tag != null)
+            Transform.translate(
+              offset: const Offset(0, -3),
+              child: CustomPaint(
+                painter: PixelPanelPainter(2.5, tagRamp![3], tagRamp, thin: true),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  alignment: Alignment.center,
+                  child: FittedBox(child: Text(tag, style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white))),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    Widget header(String t) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        children: [
+          const Expanded(child: Divider(color: Color(0x44FFFFFF), thickness: 2)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(t, style: const TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
+          ),
+          const Expanded(child: Divider(color: Color(0x44FFFFFF), thickness: 2)),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Column(
+        children: [
+          // Pro paketi: büyük kart (açık iç panel + mor alt şerit).
+          if (!w.pro)
+            GestureDetector(
+              onTap: () => showPro(context),
+              child: CustomPaint(
+                painter: PixelPanelPainter(4, const Color(0xFF7A2FB0), rampViolet),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+                  child: Column(
+                    children: [
+                      CustomPaint(
+                        painter: PixelPanelPainter(3, const Color(0xFF1C1630), rampIndigo, thin: true),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              Column(
+                                children: [
+                                  const Sprite('crown', size: 64, cells: 16),
+                                  const SizedBox(height: 4),
+                                  Text('Reklamsız\nsınırsız oyna', textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                                ],
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Row(children: [perk('bolt', 'Sınırsız'), const SizedBox(width: 6), perk('star', '2× çark')]),
+                                    const SizedBox(height: 6),
+                                    Row(children: [perk('trophy', 'Efsane'), const SizedBox(width: 6), perk('medal', 'Forma')]),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          const SizedBox(width: 4),
+                          const Expanded(child: Text('PRO PAKETİ', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A0E44), offset: Offset(3, 3))]))),
+                          price('İNCELE', () => showPro(context), w: 120),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (w.offerVisible) ...[
+            const SizedBox(height: 14),
+            // Başlangıç paketi: tek satırlık kart.
+            CustomPaint(
+              painter: PixelPanelPainter(4, const Color(0xFF7A2FB0), rampViolet),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                child: Row(
+                  children: [
+                    const Sprite('chest', size: 54, cells: 16),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('BAŞLANGIÇ', style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: Colors.white)),
+                          Text('Son ${_fmtLeft(w.offerLeft)}', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Color(0xFFFFD86A))),
+                          const Text('200 elmas · 10 jeton · Şimşek', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                        ],
+                      ),
+                    ),
+                    price(_store.displayPrice(Store.starterOfferId), _store.busy ? null : () => _buy(Store.starterOfferId), w: 118),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          header('ELMAS'),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.66,
+            children: [
+              for (var i = 0; i < bundles.length; i++)
+                tile('gem', i + 1, '${bundles[i].value}', _store.displayPrice(bundles[i].key),
+                    _store.busy ? () {} : () => _buy(bundles[i].key),
+                    tag: i == 1 ? 'POPÜLER' : (i == 2 ? 'EN AVANTAJLI' : null),
+                    tagRamp: i == 1 ? rampOrange : rampPink),
+              tile('crown', 1, 'Sezon', _store.displayPrice(Store.seasonPassId), () => showSeason(context)),
+              tile('palm', 2, 'Orman', _store.displayPrice(Store.packForestId), _store.busy ? () {} : () => _buy(Store.packForestId)),
+              tile('rocket', 2, 'Uzay', _store.displayPrice(Store.packSpaceId), _store.busy ? () {} : () => _buy(Store.packSpaceId)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ShopCard {
