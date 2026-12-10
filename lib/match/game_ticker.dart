@@ -8,7 +8,7 @@ import 'match_pause.dart';
 /// Isınmayı önleyen oyun döngüsü. Flutter'ın Ticker'ı ekranın her
 /// yenilemesinde (60/120 Hz) tüm stadyumu yeniden çizer; telefon bu yüzden
 /// ısınır. GameTicker kareyi yine ekran yenilemesine hizalı ama saniyede en
-/// çok [JoySettings.fps] kez (varsayılan 30) ister: aradaki yenilemelerde
+/// çok [JoySettings.fps] kez (varsayılan 60) ister: aradaki yenilemelerde
 /// hiç çizim yapılmaz, GPU dinlenir. Duraklatılmış maçta oyun ilerlemez.
 class GameTicker {
   GameTicker(this.onTick);

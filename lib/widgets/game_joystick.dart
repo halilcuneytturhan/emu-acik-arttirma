@@ -103,12 +103,11 @@ class _GameJoystickState extends State<GameJoystick> {
       onPointerCancel: _end,
       child: SizedBox.square(
         dimension: _size,
-        child: Transform.translate(
-          offset: (_anchor ?? _center) - _center,
-          child: CustomPaint(
-            size: Size.square(_size),
-            painter: JoystickPainter(_joy, horizontalOnly: widget.horizontalOnly),
-          ),
+        // Joystick her zaman kendi yerinde çizilir; parmak nereden sürüklerse
+        // sürüklesin yalnız topuz yönü gösterir (sahanın ortasına kaymaz).
+        child: CustomPaint(
+          size: Size.square(_size),
+          painter: JoystickPainter(_joy, horizontalOnly: widget.horizontalOnly),
         ),
       ),
     ),
@@ -172,7 +171,7 @@ class JoystickPainter extends CustomPainter {
 }
 
 /// Maç ekranını saran dokunma bölgesi: ekranın sol alt kısmında herhangi bir
-/// yere değen parmak etkin joystick'i çalıştırır (hareketli merkez oraya gelir).
+/// yere değen parmak etkin joystick'i çalıştırır (joystick yerinde kalır).
 /// Tuşlar sağda olduğundan çakışmaz; kendi kutusundaki dokunuşları joystick
 /// zaten alır (aynı parmak iki kez sayılmaz).
 class JoyZone extends StatelessWidget {

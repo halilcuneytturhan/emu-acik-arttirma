@@ -1850,7 +1850,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   },
                   onPointerUp: end,
                   onPointerCancel: end,
-                  child: CustomPaint(size: Size.infinite, painter: _JoyPainter(pad.anchor ?? center, pad.joy, scale: sc)),
+                  child: CustomPaint(size: Size.infinite, painter: _JoyPainter(center, pad.joy, scale: sc)),
                 );
               },
             ),

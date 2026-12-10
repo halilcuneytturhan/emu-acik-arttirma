@@ -52,7 +52,7 @@ class JoySettings {
   static set floating(bool v) => _set('joy_float', v);
 
   /// Yüksek kare hızı (60 FPS): daha akıcı ama telefonu ısıtır. Kapalıyken 30.
-  static bool get smooth => _b('fps60', false);
+  static bool get smooth => _b('fps60', true);
   static set smooth(bool v) => _set('fps60', v);
   static int get fps => smooth ? 60 : 30;
 
@@ -141,15 +141,15 @@ class _JoySheetState extends State<_JoySheet> {
             contentPadding: EdgeInsets.zero,
             activeThumbColor: EmuColors.gold,
             title: const Text('Hareketli joystick', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
-            subtitle: const Text('Merkez parmağının dokunduğu yere gelir', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+            subtitle: const Text('Dokunduğun yer merkez sayılır; joystick yerinde kalır', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
             value: JoySettings.floating,
             onChanged: (v) => setState(() => JoySettings.floating = v),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: EmuColors.gold,
-            title: const Text('Yüksek kare hızı (60 FPS)', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
-            subtitle: const Text('Daha akıcı ama telefonu ısıtır ve pili hızlı bitirir', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+            title: const Text('Akıcı oynanış (60 FPS)', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+            subtitle: const Text('Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
             value: JoySettings.smooth,
             onChanged: (v) => setState(() => JoySettings.smooth = v),
           ),
