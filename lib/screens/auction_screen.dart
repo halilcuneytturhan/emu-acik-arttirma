@@ -17,6 +17,8 @@ import '../online/moderation.dart';
 import '../online/online_session.dart';
 import '../widgets/arena.dart';
 import '../widgets/auction_board.dart';
+import '../app/game_setup.dart';
+import '../widgets/draft_board.dart';
 import '../widgets/auction_widgets.dart';
 import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
@@ -250,7 +252,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (sold != null) {
       final pick = s.picks(sold.winner).length - 1;
       // Kadronun mini alanında yerleştiği yuvaya iner.
-      final slot = max(0, s.lineup(sold.winner).indexOf(pick));
+      final slot = _list ? pick : max(0, s.lineup(sold.winner).indexOf(pick));
       final from = _rect(_artKey);
       setState(() {
         _winSeat = sold.winner;
@@ -703,10 +705,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                             _header(),
                             if (!s.connected) _notice(Icons.wifi_off_rounded, 'Bağlantı koptu, yeniden bağlanılıyor…'),
                             if (s.lastError != null) _notice(Icons.info_outline_rounded, s.lastError!),
-                            SizedBox(height: topH, child: _topRow(activeAccent)),
-                            const SizedBox(height: 12),
+                            if (!_list) ...[
+                              SizedBox(height: topH, child: _topRow(activeAccent)),
+                              const SizedBox(height: 12),
+                            ],
                             Expanded(
-                              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: _board()),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 14),
+                                child: _list ? _listBoard() : _board(),
+                              ),
                             ),
                             const SizedBox(height: 8),
                             _status(acting),
@@ -938,6 +945,132 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         ),
       ),
     ),
+  );
+
+  /// Liste modu (kurulumdaki "LİSTE"): yalnızca görünüm değişir, kurallar aynı.
+  bool get _list => GameSetup.instance.listStyle;
+
+  Widget _listBoard() => LayoutBuilder(
+    builder: (context, c) {
+      final n = s.seats.length;
+      final w = c.maxWidth, h = c.maxHeight;
+      final two = n == 2;
+      final lotW = (w * (two ? 0.42 : 0.36)).clamp(120.0, 220.0);
+      final lotH = lotW * 0.62 + 40;
+      final pool = (min(w, h) * (two ? 0.32 : 0.26)).clamp(96.0, 128.0);
+      // İki kişide ürün tam ortada, teklif çemberi boş kalan sol alt köşede;
+      // kalabalıkta ürün ve çember ortada üst üste.
+      final top = two ? (h - lotH) / 2 : (h - lotH - 6 - pool) / 2;
+      final center = two ? Offset(w * 0.25, h * 0.5 + lotH / 2 + (h * 0.5 - lotH / 2) / 2) : Offset(w / 2, top + lotH + 6 + pool / 2);
+      // Oyuncu sütunları: iki kişide sol üst ve sağ alt (videodaki gibi çapraz);
+      // daha kalabalıkta dört köşe.
+      final colW = two ? w * 0.36 : w * 0.31;
+      final scale = two ? 1.0 : 0.78;
+      final corners = [
+        Rect.fromLTWH(0, 0, colW, h * 0.5),
+        Rect.fromLTWH(w - colW, h * 0.5, colW, h * 0.5),
+        Rect.fromLTWH(w - colW, 0, colW, h * 0.5),
+        Rect.fromLTWH(0, h * 0.5, colW, h * 0.5),
+      ];
+      final order = two ? [0, 1] : [0, 2, 1, 3];
+      final rects = [for (var i = 0; i < n; i++) corners[order[i]]];
+      final sectors = [
+        for (var i = 0; i < n; i++)
+          (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
+      ];
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (var i = 0; i < n; i++)
+            Positioned.fromRect(
+              rect: rects[i],
+              child: KeyedSubtree(
+                key: _regionKey(i),
+                child: Align(
+                  alignment: rects[i].top == 0
+                      ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
+                      : (rects[i].left == 0 ? Alignment.bottomLeft : Alignment.bottomRight),
+                  child: AnimatedBuilder(
+                    animation: _winC,
+                    builder: (_, _) {
+                      final picks = s.picks(i);
+                      final prices = s.pickPrices(i);
+                      // Listede satırlar alış sırasıyla yukarıdan aşağı dolar.
+                      bool hidden(int k) => k >= picks.length || (_hiddenSeat == i && _hiddenIndex == k);
+                      String? nameAt(int k) => hidden(k) ? null : picks[k].name;
+                      int? priceAt(int k) => hidden(k) || k >= prices.length ? null : prices[k];
+                      return DraftColumn(
+                        name: s.seats[i].name,
+                        color: _color(i),
+                        budget: s.budget(i),
+                        offer: table.offer(i),
+                        slots: [for (var k = 0; k < 5; k++) nameAt(k)],
+                        prices: [for (var k = 0; k < 5; k++) priceAt(k)],
+                        active: s.turn == i && !_busyAnim,
+                        passed: s.passedSeats.contains(i) && !_busyAnim,
+                        slotKey: (k) => _slotKey(i, k),
+                        alignRight: rects[i].left > 0,
+                        scale: scale,
+                        onTap: () => _showCollection(i),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            left: (w - lotW) / 2,
+            top: top,
+            child: Opacity(
+              opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,
+              child: DraftLot(
+                key: _cardKey,
+                item: _shownItem,
+                category: s.category,
+                mystery: s.mystery,
+                hint: _shownHint,
+                width: lotW,
+                artKey: _artKey,
+                onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
+              ),
+            ),
+          ),
+          Positioned(
+            left: center.dx - pool / 2 - 8,
+            top: center.dy - pool / 2 - 8,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_winC, _shakeC]),
+              builder: (_, _) {
+                final hb = _winSeat ?? (!_introActive && table.poolLeader >= 0 ? table.poolLeader : null);
+                final amount = _winSeat != null ? (s.lastSold?.price ?? 0) : (_introActive ? 0 : table.poolHigh);
+                final sh = _shakeC.isAnimating ? sin(_shakeC.value * pi * 6) * 7 * (1 - _shakeC.value) : 0.0;
+                return Transform.translate(
+                  offset: Offset(sh, 0),
+                  child: PoolTimer(
+                    table: table,
+                    size: pool,
+                    color: _winSeat == null && s.turn != null && !_introActive
+                        ? _accent(s.turn!)
+                        : (hb == null ? Board.gold : _accent(hb)),
+                    onTick: (urgent) => Sfx.instance.tick(urgent: urgent),
+                    child: AuctionPool(
+                      size: pool,
+                      amount: amount,
+                      leader: hb == null || amount == 0 ? null : s.seats[hb].name,
+                      leaderColor: hb == null || amount == 0 ? null : _color(hb),
+                      turnColor: _winSeat == null && s.turn != null && !_introActive ? _color(s.turn!) : null,
+                      celebrate: _winSeat != null ? sin(_winC.value * pi) : 0,
+                      coinKey: _poolCoinKey,
+                      sectors: sectors,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    },
   );
 
   Widget _board() => LayoutBuilder(

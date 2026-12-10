@@ -79,6 +79,13 @@ class GameSetup extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Liste modu: açık artırma masası yerine isim/bütçe/çizgili satır görünümü.
+  bool get listStyle => AppSettings.instance.prefs.getBool('list_style') ?? false;
+  set listStyle(bool v) {
+    AppSettings.instance.prefs.setBool('list_style', v);
+    notifyListeners();
+  }
+
   String get nickname => AppSettings.instance.nickname;
   set nickname(String v) => AppSettings.instance.nickname = v;
 
