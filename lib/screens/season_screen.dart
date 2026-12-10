@@ -260,18 +260,23 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       child: CustomPaint(
                         painter: PixelPanelPainter(2.5, const Color(0xF21A1528), rampBlue, thin: true),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
+                          padding: const EdgeInsets.fromLTRB(12, 9, 14, 9),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Sprite('play', size: 15, cells: 16, shadow: false),
-                              const SizedBox(width: 6),
-                              const Text('REKLAM İZLE', style: TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white)),
+                              const Sprite('play', size: 20, cells: 16, shadow: false),
                               const SizedBox(width: 8),
+                              const Text('REKLAM İZLE', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white)),
+                              const SizedBox(width: 10),
                               for (var k = 0; k < Season.adsPerLevel; k++)
-                                Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 3), color: k < ads ? _gold : const Color(0x44FFFFFF)),
-                              const SizedBox(width: 4),
-                              const Text('= 1 KADEME', style: TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0xAAFFFFFF))),
+                                Container(
+                                  width: 13,
+                                  height: 13,
+                                  margin: const EdgeInsets.only(right: 4),
+                                  decoration: BoxDecoration(color: k < ads ? _gold : const Color(0x33FFFFFF), border: Border.all(color: const Color(0xFF0B0A0E), width: 2)),
+                                ),
+                              const SizedBox(width: 6),
+                              const Text('= 1 KADEME', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Color(0xCCFFFFFF))),
                             ],
                           ),
                         ),
@@ -319,7 +324,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final next = i == lv + 1;
     final size = big ? 128.0 : 80.0;
     // Sıradaki büyük ödülün üstünde konuşma balonu.
-    final bubble = big && (i > lv ? i == [for (var k = lv + 1; k <= Season.levels; k++) if (Season.isBox(k)) k].firstOrNull : premLocked);
+    final bubble = big && premLocked;
     return Positioned(
       left: x - size / 2,
       top: y - size / 2,
@@ -343,7 +348,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 top: 12 + size / 2 - size * 0.8,
                 child: Opacity(opacity: done ? 1 : 0.75, child: _bigReward(i, size * 0.8)),
               ),
-              Positioned(top: 12 + size / 2 - size * 0.8 - 40, child: _boxTag(i)),
+              // Etiket yolun boş tarafında, kutunun yanında.
+              if (x < width / 2)
+                Positioned(left: size * 0.86, top: 12 + size / 2 - size * 0.55, child: _boxTag(i))
+              else
+                Positioned(right: size * 0.86, top: 12 + size / 2 - size * 0.55, child: _boxTag(i)),
             ],
             if (!big)
               // Kart ödülü: küçük altın rozet.
@@ -358,7 +367,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             if (claimable && !big)
               Positioned(top: -24, child: const _Bounce(child: Sprite('chest', size: 22, cells: 16, shadow: false))),
             if (bubble)
-              Positioned(top: 12 + size / 2 - size * 0.8 - 92, child: _Bubble(text: i > lv ? 'Sürpriz kutu!' : 'Sezon Kartı ile aç!')),
+              Positioned(top: 12 + size / 2 - size * 0.8 - 50, child: const _Bubble(text: 'Sezon Kartı ile aç!')),
           ],
         ),
       ),
@@ -382,19 +391,28 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _boxTag(int i) {
     final b = _boxOf(i);
     final ramp = boxRamp(b.id);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CustomPaint(
-          painter: PixelPanelPainter(2, ramp[3], ramp, thin: true),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: Text(b.name.toUpperCase(), softWrap: false, style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white)),
-          ),
+    // Kutunun yanında duran etiket: adı ve elmas değeri.
+    return CustomPaint(
+      painter: PixelPanelPainter(2.5, const Color(0xF2141220), ramp, thin: true),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 5, 8, 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(b.name.toUpperCase(), softWrap: false, style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: ramp[4])),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Sprite('gem', size: 13, cells: 16, shadow: false),
+                const SizedBox(width: 3),
+                Text(b.max >= 9999 ? '${b.min}+' : '${b.min}–${b.max}', softWrap: false, style: const TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white)),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 2),
-        Text(b.valueLabel, softWrap: false, style: const TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0xDDFFFFFF))),
-      ],
+      ),
     );
   }
 
