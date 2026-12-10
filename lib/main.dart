@@ -1,3 +1,4 @@
+import 'social/friend_net.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ Future<void> main() async {
   Wallet.instance.addListener(CloudSave.instance.scheduleBackup);
   Missions.instance.addListener(CloudSave.instance.scheduleBackup);
   InviteLinks.init();
+  FriendNet.instance.boot();
   unawaited(Store.instance.init());
   unawaited(Ads.instance.init());
   unawaited(Notifs.instance.init());

@@ -1,3 +1,4 @@
+import '../social/friend_net.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/sprites.dart';
@@ -317,6 +318,7 @@ class AboutScreen extends StatelessWidget {
     try {
       await Backend.instance.deleteMyData();
       Clan.instance.forgetLocal();
+      FriendNet.instance.forgetLocal();
       messenger.showSnackBar(emuSnack('Online verilerin silindi.'));
     } catch (_) {
       messenger.showSnackBar(

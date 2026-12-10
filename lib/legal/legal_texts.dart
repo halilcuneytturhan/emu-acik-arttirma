@@ -4,11 +4,11 @@
 import 'legal_document.dart';
 
 /// Metin sürümü. Metin değişince artar; kullanıcıdan yeniden onay istenir.
-const legalTextsVersion = '1.3';
+const legalTextsVersion = '1.4';
 
 const LegalDocument privacyPolicy = LegalDocument(
   title: 'Emu Açık Artırma Gizlilik Politikası ve KVKK Aydınlatma Metni',
-  version: 'Sürüm 1.3 · Yürürlük tarihi: 10 Aralık 2026',
+  version: 'Sürüm 1.4 · Yürürlük tarihi: 10 Aralık 2026',
   sections: [
     (
       'Giriş',
@@ -31,6 +31,10 @@ const LegalDocument privacyPolicy = LegalDocument(
       'Bir klan kurarsan veya bir klana katılırsan klanın adı, kısaltması, rengi, rozeti ve kodu ile senin takma adın, klan XP\'n ve klan emotların sunucumuzda saklanır. Bu bilgileri aynı klandaki diğer oyuncular görür; klan dışındakiler göremez.\n\n• Klandan ayrıldığında veya kurucu seni çıkardığında üyelik kaydın silinir. Son üye ayrılınca klan da silinir.\n\n• "Online verilerimi sil" seçeneği ve 30 gün kullanılmayan anonim kimliklerin silinmesi klan üyeliğini de siler.',
     ),
     (
+      'Arkadaşlar',
+      'Arkadaşlar ekranını açtığında takma adın sunucumuzda saklanır; böylece diğer oyuncular seni bu adla bulup arkadaşlık isteği gönderebilir. Uygulama açıkken son görülme zamanın kaydedilir ve yalnızca arkadaşlarına "çevrimiçi" ya da "çevrimdışı" olarak gösterilir. Arkadaşlık istekleri, onaylanan arkadaşlıklar ve oda davetleri de sunucuda tutulur.\n\n• Bir isteği reddettiğinde, bir arkadaşını sildiğinde veya bir daveti kapattığında ilgili kayıt silinir. Oda davetleri en geç bir gün sonra silinir.\n\n• "Online verilerimi sil" seçeneği ve 30 gün kullanılmayan anonim kimliklerin silinmesi takma adını, arkadaşlıklarını ve davetlerini de siler.',
+    ),
+    (
       'Maç puanlaması ve yapay zekâ',
       'Maç sonunda kadroların puanlanması için yalnızca seçilen kategori ile kadrolardaki öğelerin adları ve açıklamaları yapay zekâ hizmet sağlayıcılarına (Google Gemini, yedek olarak Groq) gönderilir. Takma adın, anonim kimliğin veya başka bir kişisel bilgin bu hizmetlere gönderilmez. Hizmete ulaşılamazsa puanlar önceden ilan edilen kurallarla hesaplanır.',
     ),
@@ -40,7 +44,7 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     (
       'Hizmet sağlayıcılar ve yurt dışına aktarım',
-      '• Supabase (veri işleyen): Online oda, maç, klan, abonelik doğrulama ve anonim kullanıcı kimliği bilgilerini veri sorumlusunun talimatıyla barındırır. Sunucular Türkiye dışındadır.\n\n• Apple ve Google: Abonelik ödemesini kendi koşullarıyla alır; aboneliğin durumu doğrulama için bu şirketlerin sunucularına sorulur.\n\n• Google (Gemini) ve Groq: Maç puanlaması için yalnızca kategori ve öğe adları gönderilir; kişisel veri gönderilmez.\n\n• Google (AdMob): Ücretsiz sürümde reklam göstermek için cihaz ve uygulama bilgisi, IP adresi ve reklam etkileşimlerini kendi gizlilik politikasıyla (policies.google.com/privacy) işler. Avrupa gibi izin gereken bölgelerde önce Google\'ın izin formu gösterilir.\n\n• GitHub Pages (altyapı sağlayıcısı): Bu metnin yayınlandığı web sayfasıdır; sayfayı ziyaret ettiğinde IP adresin GitHub sunucularına ulaşır.\n\nSunucuların Türkiye dışında bulunması nedeniyle online modda işlenen sınırlı veriler (anonim kimlik, takma ad, oyun hareketleri, abonelik doğrulama bilgileri, IP adresi) KVKK\'nın 9. maddesine uygun olarak yurt dışına aktarılır. Çevrimdışı modlardaki bilgiler hiçbir yere aktarılmaz.\n\nYetkili bir kamu kurumu veya adli merci mevzuata uygun olarak talep ettiğinde ilgili bilgileri yalnızca talep edilen kapsamla sınırlı olarak paylaşabiliriz.',
+      '• Supabase (veri işleyen): Online oda, maç, klan, arkadaşlık, abonelik doğrulama ve anonim kullanıcı kimliği bilgilerini veri sorumlusunun talimatıyla barındırır. Sunucular Türkiye dışındadır.\n\n• Apple ve Google: Abonelik ödemesini kendi koşullarıyla alır; aboneliğin durumu doğrulama için bu şirketlerin sunucularına sorulur.\n\n• Google (Gemini) ve Groq: Maç puanlaması için yalnızca kategori ve öğe adları gönderilir; kişisel veri gönderilmez.\n\n• Google (AdMob): Ücretsiz sürümde reklam göstermek için cihaz ve uygulama bilgisi, IP adresi ve reklam etkileşimlerini kendi gizlilik politikasıyla (policies.google.com/privacy) işler. Avrupa gibi izin gereken bölgelerde önce Google\'ın izin formu gösterilir.\n\n• GitHub Pages (altyapı sağlayıcısı): Bu metnin yayınlandığı web sayfasıdır; sayfayı ziyaret ettiğinde IP adresin GitHub sunucularına ulaşır.\n\nSunucuların Türkiye dışında bulunması nedeniyle online modda işlenen sınırlı veriler (anonim kimlik, takma ad, oyun hareketleri, abonelik doğrulama bilgileri, IP adresi) KVKK\'nın 9. maddesine uygun olarak yurt dışına aktarılır. Çevrimdışı modlardaki bilgiler hiçbir yere aktarılmaz.\n\nYetkili bir kamu kurumu veya adli merci mevzuata uygun olarak talep ettiğinde ilgili bilgileri yalnızca talep edilen kapsamla sınırlı olarak paylaşabiliriz.',
     ),
     (
       'Saklama ve silme',
@@ -68,7 +72,7 @@ const LegalDocument privacyPolicy = LegalDocument(
 
 const LegalDocument termsOfUse = LegalDocument(
   title: 'Emu Açık Artırma Kullanım Koşulları',
-  version: 'Sürüm 1.3 · Yürürlük tarihi: 10 Aralık 2026',
+  version: 'Sürüm 1.4 · Yürürlük tarihi: 10 Aralık 2026',
   sections: [
     (
       'Giriş',

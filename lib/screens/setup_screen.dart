@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../social/friend_net.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -66,6 +68,8 @@ class _SetupScreenState extends State<SetupScreen> {
       ..refresh()
       ..addListener(_rebuild);
     InviteLinks.pendingCode.addListener(_onInvite);
+    FriendNet.instance.newInvite.addListener(_onFriendInvite);
+    FriendNet.instance.addListener(_rebuild);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _onInvite();
       maybeOpenDevArena(context, widget.catalog); // yalnız yerel deneme derlemesi
@@ -90,7 +94,28 @@ class _SetupScreenState extends State<SetupScreen> {
     }
   }
 
-  void _rebuild() => setState(() {});
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
+
+  /// Arkadaştan oda daveti geldi: maçta değilsek sorulur.
+  Future<void> _onFriendInvite() async {
+    final inv = FriendNet.instance.newInvite.value;
+    if (inv == null || !mounted) return;
+    FriendNet.instance.newInvite.value = null;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) {
+      _snack('${inv.nickname} seni odasına çağırıyor. Arkadaşlar ekranından katılabilirsin.');
+      return;
+    }
+    final join = await showFriendInviteDialog(context, inv);
+    if (join == true) {
+      unawaited(FriendNet.instance.dismiss(inv));
+      InviteLinks.pendingCode.value = inv.room;
+    } else if (join == false) {
+      unawaited(FriendNet.instance.dismiss(inv));
+    }
+  }
 
   String get _myName => playerDisplayName();
 
@@ -112,6 +137,8 @@ class _SetupScreenState extends State<SetupScreen> {
     g.removeListener(_rebuild);
     Wallet.instance.removeListener(_rebuild);
     InviteLinks.pendingCode.removeListener(_onInvite);
+    FriendNet.instance.newInvite.removeListener(_onFriendInvite);
+    FriendNet.instance.removeListener(_rebuild);
     _me.dispose();
     for (final c in _humans) {
       c.dispose();
@@ -605,7 +632,9 @@ class _SetupScreenState extends State<SetupScreen> {
                               const SizedBox(width: 10),
                               _LinkText(
                                 icon: Icons.group_add_rounded,
-                                text: 'Arkadaşlar',
+                                text: FriendNet.instance.incomingCount + FriendNet.instance.invites.length > 0
+                                    ? 'Arkadaşlar (${FriendNet.instance.incomingCount + FriendNet.instance.invites.length})'
+                                    : 'Arkadaşlar',
                                 onTap: () => showFriends(context),
                               ),
                             ],
