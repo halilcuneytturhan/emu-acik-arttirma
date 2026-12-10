@@ -1753,7 +1753,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             ),
           ),
           if (_land)
-            Positioned(left: 0, right: 0, bottom: 0, child: _controls(_p1, 0, height: 206, inset: bottomInset))
+            Positioned(left: 0, right: 0, bottom: 0, child: _controls(_p1, 0, height: 280, inset: bottomInset))
           else ...[
             Positioned(left: 0, right: 0, bottom: 0, child: _controls(_p1, 0, height: 212, inset: bottomInset)),
             if (widget.twoPlayer)
@@ -1800,8 +1800,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   /// tuşlar panoları ve sahayı kapatmaz.
   Widget _fitSide(bool land, Widget cluster) {
     if (!land) return cluster;
+    // Yatayda tuşlar sahanın yanındaki boşluğu doldurana kadar büyür (küçük kalmasın).
     final side = landSideWidth(context) - 24;
-    return SizedBox(width: side, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomRight, child: cluster));
+    return SizedBox(width: side, child: FittedBox(fit: BoxFit.contain, alignment: Alignment.bottomRight, child: cluster));
   }
 
   Widget _controls(_Pad pad, int team, {required double height, required double inset}) {

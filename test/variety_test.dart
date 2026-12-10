@@ -18,7 +18,7 @@ void main() {
 
   LocalSession start() => LocalSession.start(
     catalog: catalog,
-    category: catalog.categories.first,
+    category: catalog.categories.firstWhere((c) => c.arena != 'pitch'),
     players: [
       LocalPlayer(name: 'A'),
       LocalPlayer(name: 'B'),
@@ -27,7 +27,7 @@ void main() {
   );
 
   test('çıkan seçenekler sonraki oyunda tekrar gelmez, havuz bitince sıfırlanır', () {
-    final cat = catalog.categories.first;
+    final cat = catalog.categories.firstWhere((c) => c.arena != 'pitch');
     final a = start();
     final first = a.lots.toSet();
     a.dispose();

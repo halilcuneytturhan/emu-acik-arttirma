@@ -41,6 +41,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   bool _busy = false;
   bool _entered = false;
   String? _error;
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -71,10 +72,26 @@ class _LobbyScreenState extends State<LobbyScreen> {
       final r = await _b.rpc('get_room', {'p_room': widget.roomId});
       if (!mounted) return;
       if (_wasKicked(r)) return;
+      final before = (_room?['players'] as List?)?.length;
+      final now = (r['players'] as List?)?.length ?? 0;
       setState(() {
         _room = r;
         _error = null;
       });
+      // Odaya biri girince oda sahibi fark etsin: ekran aşağı (oyuncular ve
+      // başlat düğmesine) kayar ve kısa bir bildirim çıkar.
+      if (before != null && now > before) {
+        final players = (r['players'] as List).cast<Map>();
+        final name = players.last['nickname']?.toString() ?? 'Bir oyuncu';
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text('$name odaya katıldı!'), duration: const Duration(seconds: 3)));
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scroll.hasClients) {
+            _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 600), curve: Curves.easeOutCubic);
+          }
+        });
+      }
       if (r['status'] == 'playing' && r['matchId'] != null) _enterMatch(r['matchId'] as String);
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
@@ -123,6 +140,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void dispose() {
     _poll?.cancel();
     _ch?.unsubscribe();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -153,6 +171,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           child: SafeArea(
             top: false,
             child: ListView(
+              controller: _scroll,
               padding: const EdgeInsets.all(16),
               children: [
                 Container(

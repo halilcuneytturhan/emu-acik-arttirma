@@ -171,6 +171,7 @@ class AuctionEngine {
     required List<String> pool,
     required int seed,
     List<String> extra = const [],
+    List<String>? lots,
   }) {
     if (playerCount < 2 || playerCount > 4) {
       throw RuleError('Oyuncu sayısı 2-4 olmalı');
@@ -181,8 +182,10 @@ class AuctionEngine {
       throw RuleError('Kategori havuzu yetersiz: ${unique.length} < $need');
     }
     unique.shuffle(Random(seed));
+    // [lots] verildiyse (ör. futbolda mevkiye göre seçilmiş) açık artırmaya onlar çıkar.
+    final chosen = lots != null && lots.toSet().length == need ? (lots.toSet().toList()..sort()..shuffle(Random(seed))) : unique.take(need).toList();
     // Yedekler: önce havuzun kalanı, sonra [extra] (ör. daha önce çıkmışlar).
-    final rest = unique.skip(need).toList();
+    final rest = unique.where((id) => !chosen.contains(id)).toList();
     final more = (extra.toSet()..removeAll(unique)).toList()
       ..sort()
       ..shuffle(Random(seed ^ 0x5bd1e995));
@@ -190,7 +193,7 @@ class AuctionEngine {
     final first = Random(seed ^ 0x2545F491).nextInt(playerCount);
     final s = GameState(
       players: List.generate(playerCount, (_) => PlayerState(budget: kStartBudget)),
-      lots: unique.take(need).toList(),
+      lots: chosen,
       reserve: [...rest, ...more],
       lotIndex: 0,
       nextOpener: first,

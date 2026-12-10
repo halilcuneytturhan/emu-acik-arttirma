@@ -1240,6 +1240,16 @@ class _TimerRingPainter extends CustomPainter {
   bool shouldRepaint(_TimerRingPainter o) => o.frac != frac || o.color != color;
 }
 
+const _boardRoles = {'GK', 'CB', 'FB', 'DM', 'CM', 'AM', 'W', 'FW'};
+
+/// Mevki rozetinin rengi: kaleci sarı, defans mavi, orta saha yeşil, forvet kırmızı.
+Color _posColor(String role) => switch (role) {
+  'GK' => const Color(0xFFC9931E),
+  'CB' || 'FB' => const Color(0xFF2F6FD0),
+  'FW' => const Color(0xFFD0453A),
+  _ => const Color(0xFF2E9A55),
+};
+
 /// Ürün sahnesi: büyük görsel ve ad, yatay geniş kart.
 class ProductStage extends StatelessWidget {
   const ProductStage({
@@ -1262,6 +1272,8 @@ class ProductStage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = mystery ? 'GİZEMLİ ÜRÜN' : (item?.name ?? '');
+    final role = item?.role;
+    final pos = !mystery && role != null && _boardRoles.contains(role) ? roleLabel(role) : null;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -1323,12 +1335,38 @@ class ProductStage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  mystery ? (hint == null ? 'İpucu için dokun' : 'İpucunu görmek için dokun') : category.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute),
-                ),
+                if (pos != null) ...[
+                  // Futbolcunun mevkisi ve kısa tanıtımı: oyuncuları tanımayan da kadrosunu kurabilsin.
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(color: _posColor(item!.role!), borderRadius: BorderRadius.circular(6)),
+                        child: Text(
+                          pos.toUpperCase(),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (item!.description.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Flexible(
+                      child: Text(
+                        item!.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: Board.mute),
+                      ),
+                    ),
+                  ],
+                ] else
+                  Text(
+                    mystery ? (hint == null ? 'İpucu için dokun' : 'İpucunu görmek için dokun') : category.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute),
+                  ),
               ],
             ),
           ),
