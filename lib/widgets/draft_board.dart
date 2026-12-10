@@ -112,10 +112,10 @@ class DraftColumn extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 6 * s, vertical: 1),
                     decoration: BoxDecoration(
-                      color: active ? color.withValues(alpha: 0.35) : Colors.transparent,
+                      color: active ? Colors.white.withValues(alpha: 0.14) : Colors.transparent,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: OutlinedText(name, size: 26 * s, underline: true),
+                    child: OutlinedText(name, size: 26 * s, underline: true, color: Color.lerp(color, Colors.white, 0.12)!),
                   ),
                   if (active && alignRight) _turnMark(s),
                 ],
