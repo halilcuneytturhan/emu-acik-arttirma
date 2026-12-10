@@ -150,13 +150,17 @@ class _SetupScreenState extends State<SetupScreen> {
     await _openCategories();
   }
 
-  PlayMode get _mode => SoloModeSetting.value ?? (g.listStyle ? PlayMode.list : (g.mystery ? PlayMode.mystery : PlayMode.normal));
+  PlayMode get _mode =>
+      SoloModeSetting.value ??
+      (g.listStyle
+          ? (g.mystery ? PlayMode.listMystery : PlayMode.list)
+          : (g.mystery ? PlayMode.mystery : PlayMode.normal));
 
   void _setMode(PlayMode m) {
     SoloModeSetting.value = m;
     if (!m.solo) {
-      g.mystery = m == PlayMode.mystery;
-      g.listStyle = m == PlayMode.list;
+      g.mystery = m == PlayMode.mystery || m == PlayMode.listMystery;
+      g.listStyle = m == PlayMode.list || m == PlayMode.listMystery;
     }
     setState(() {});
   }
@@ -1232,7 +1236,7 @@ class _ModePill extends StatelessWidget {
               child: Center(
                 child: mode.solo
                     ? PixelIcon(mode.icon, size: 18, color: EmuColors.gold)
-                    : Sprite(mode == PlayMode.mystery ? 'mystery' : (mode == PlayMode.list ? 'pencil' : 'eye'), size: 22, cells: 16, shadow: false),
+                    : Sprite(mode == PlayMode.mystery || mode == PlayMode.listMystery ? 'mystery' : (mode == PlayMode.list ? 'pencil' : 'eye'), size: 22, cells: 16, shadow: false),
               ),
             ),
             const SizedBox(width: 10),

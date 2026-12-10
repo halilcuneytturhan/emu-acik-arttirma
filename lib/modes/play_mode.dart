@@ -7,7 +7,8 @@ import '../app/config.dart';
 enum PlayMode {
   normal('NORMAL', 'Açık artırma, seçenekler açık', Icons.visibility_rounded),
   mystery('GİZEMLİ', 'Açık artırma, yalnızca ipucu görünür', Icons.help_outline_rounded),
-  list('LİSTE', 'Açık artırma · isim, bütçe ve çizgili liste görünümü', Icons.edit_rounded),
+  list('LİSTE', 'Liste görünümü · seçenekler açık', Icons.edit_rounded),
+  listMystery('GİZEMLİ LİSTE', 'Liste görünümü · yalnızca ipucu görünür', Icons.help_outline_rounded),
   rank('1\'DEN 10\'A', 'Tek kişilik · 10 seçeneği sırala', Icons.format_list_numbered_rounded),
   versus('O MU BU MU', 'Tek kişilik · eleme turnuvası', Icons.compare_arrows_rounded);
 
