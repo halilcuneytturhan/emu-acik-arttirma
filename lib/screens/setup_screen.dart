@@ -32,6 +32,7 @@ import '../dev/dev_shortcuts.dart';
 import 'categories_screen.dart';
 import 'game_flow.dart';
 import '../widgets/toast.dart';
+import '../widgets/joy_settings.dart' show showJoySettings;
 
 /// Oyuna giriş: önce nasıl ve kaç kişi oynanacağı, sonra açık artırma modu.
 /// Üyelik ekranı değildir; yalnızca tercihler.
@@ -408,7 +409,7 @@ class _SetupScreenState extends State<SetupScreen> {
   void _opponents() {
     if (g.type == PlayType.online) g.type = PlayType.bots;
     _sheet(
-      title: 'Rakipler',
+      title: 'Ayarlar',
       body: () => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -429,6 +430,15 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           const SizedBox(height: 18),
           _players(),
+          const SizedBox(height: 18),
+          const SectionLabel('Ayarlar'),
+          ChoiceTile(
+            icon: 'gamepad',
+            title: 'Kontrol ayarları',
+            subtitle: 'Joystick hassasiyeti, tepki, ölü bölge ve tuş boyutu.',
+            selected: false,
+            onTap: () => showJoySettings(context),
+          ),
         ],
       ),
       action: 'Tamam',
@@ -1573,7 +1583,7 @@ class _TopBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        _RoundIcon(sprite: 'gear', tooltip: 'Rakipler', onTap: onSettings),
+        _RoundIcon(sprite: 'gear', tooltip: 'Ayarlar', onTap: onSettings),
       ],
     );
   }
