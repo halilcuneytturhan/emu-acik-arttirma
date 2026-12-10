@@ -51,6 +51,34 @@ class GameSetup extends ChangeNotifier {
   String humanName(int i) => AppSettings.instance.prefs.getString('setup_human_$i') ?? '';
   void setHumanName(int i, String v) => AppSettings.instance.prefs.setString('setup_human_$i', v);
 
+  // ---- oyuncu renkleri (kalıcı) ----
+  /// Koltuk → renk sırası (EmuColors.players içindeki indeks). Botlara karşı
+  /// modda 0 sensin, botlar sıradakileri alır. İki koltuk aynı rengi almaz.
+  List<int> get seatColors {
+    final raw = AppSettings.instance.prefs.getStringList('setup_colors');
+    final l = <int>[];
+    for (final e in raw ?? const <String>[]) {
+      final v = int.tryParse(e);
+      if (v != null && v >= 0 && v < 8 && !l.contains(v)) l.add(v);
+    }
+    for (var c = 0; l.length < 4; c++) {
+      if (!l.contains(c)) l.add(c);
+    }
+    return l.take(4).toList();
+  }
+
+  int colorOf(int seat) => seatColors[seat.clamp(0, 3)];
+
+  /// Koltuğun rengini değiştirir; renk başka koltuktaysa ikisi yer değiştirir.
+  void setColor(int seat, int color) {
+    final l = seatColors;
+    final j = l.indexOf(color);
+    if (j >= 0 && j != seat) l[j] = l[seat];
+    l[seat] = color;
+    AppSettings.instance.prefs.setStringList('setup_colors', [for (final v in l) '$v']);
+    notifyListeners();
+  }
+
   String get nickname => AppSettings.instance.nickname;
   set nickname(String v) => AppSettings.instance.nickname = v;
 

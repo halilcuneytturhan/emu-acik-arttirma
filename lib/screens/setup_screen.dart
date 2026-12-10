@@ -638,6 +638,9 @@ class _SetupScreenState extends State<SetupScreen> {
                 prefixIcon: PixelIcon(Icons.person_outline_rounded),
               ),
             ),
+            const SizedBox(height: 10),
+            const SectionLabel('Rengin'),
+            _ColorPicker(seat: 0, seats: g.playerCount),
           ],
         );
       case PlayType.sameDevice:
@@ -654,8 +657,11 @@ class _SetupScreenState extends State<SetupScreen> {
             const SizedBox(height: 14),
             for (var i = 0; i < g.humans; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: TextField(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                TextField(
                   controller: _humans[i],
                   maxLength: 16,
                   onChanged: (v) => g.setHumanName(i, v),
@@ -667,18 +673,22 @@ class _SetupScreenState extends State<SetupScreen> {
                       padding: const EdgeInsets.all(12),
                       child: CircleAvatar(
                         radius: 11,
-                        backgroundColor: EmuColors.players[i],
+                        backgroundColor: EmuColors.players[g.colorOf(i)],
                         child: Text(
                           '${i + 1}',
                           style: TextStyle(
                             fontSize: 11,
-                            color: EmuColors.onColor(EmuColors.players[i]),
+                            color: EmuColors.onColor(EmuColors.players[g.colorOf(i)]),
                             fontWeight: FontWeight.w900,
                           ),
                         ),
                       ),
                     ),
                   ),
+                ),
+                const SizedBox(height: 6),
+                Padding(padding: const EdgeInsets.only(left: 12), child: _ColorPicker(seat: i, seats: g.humans)),
+                  ],
                 ),
               ),
           ],
@@ -1564,6 +1574,58 @@ class _TopBar extends StatelessWidget {
         const SizedBox(width: 6),
         _RoundIcon(sprite: 'gear', tooltip: 'Rakipler', onTap: onSettings),
       ],
+    );
+  }
+}
+
+
+/// Oyuncu rengi seçici: boş renkler seçilebilir; başka oyuncunun rengi
+/// soluk ve üstü çizili görünür, dokunulamaz. Aynı renk iki kişide olmaz.
+class _ColorPicker extends StatelessWidget {
+  const _ColorPicker({required this.seat, required this.seats});
+  final int seat;
+  final int seats;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = GameSetup.instance;
+    return ListenableBuilder(
+      listenable: g,
+      builder: (context, _) {
+        final mine = g.colorOf(seat);
+        final taken = {for (var i = 0; i < seats; i++) if (i != seat) g.colorOf(i)};
+        return Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: [
+            for (var c = 0; c < EmuColors.players.length; c++)
+              Semantics(
+                button: true,
+                selected: c == mine,
+                label: EmuColors.playerColorNames[c].toLowerCase(),
+                child: GestureDetector(
+                  onTap: taken.contains(c) || c == mine ? null : () => g.setColor(seat, c),
+                  child: Opacity(
+                    opacity: taken.contains(c) ? 0.25 : 1,
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: EmuColors.players[c],
+                        border: Border.all(color: c == mine ? Colors.white : const Color(0x55000000), width: c == mine ? 3 : 2),
+                      ),
+                      child: c == mine
+                          ? Icon(Icons.check_rounded, size: 16, color: EmuColors.onColor(EmuColors.players[c]))
+                          : taken.contains(c)
+                              ? const Icon(Icons.close_rounded, size: 16, color: Colors.white)
+                              : null,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

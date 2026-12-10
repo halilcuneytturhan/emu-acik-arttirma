@@ -13,15 +13,22 @@ import 'lineup.dart';
 import 'session.dart';
 
 class LocalPlayer {
-  const LocalPlayer({required this.name, this.bot});
+  const LocalPlayer({required this.name, this.bot, this.color});
   final String name;
+
+  /// Kurulumda seçilen renk (EmuColors.players indeksi); null ise koltuk sırası.
+  final int? color;
 
   /// null ise insan oyuncu.
   final BotLevel? bot;
 
-  Map<String, dynamic> toJson() => {'name': name, 'bot': bot?.name};
+  Map<String, dynamic> toJson() => {'name': name, 'bot': bot?.name, if (color != null) 'color': color};
   factory LocalPlayer.fromJson(Map<String, dynamic> j) =>
-      LocalPlayer(name: j['name'] as String, bot: j['bot'] == null ? null : BotLevel.values.byName(j['bot'] as String));
+      LocalPlayer(
+        name: j['name'] as String,
+        bot: j['bot'] == null ? null : BotLevel.values.byName(j['bot'] as String),
+        color: (j['color'] as num?)?.toInt(),
+      );
 }
 
 /// Cihazda oynanan maç (botlara karşı veya aynı telefonda). İnternet
@@ -196,7 +203,7 @@ class LocalSession extends AuctionSession {
     for (var i = 0; i < players.length; i++)
       Seat(
         name: players[i].name,
-        color: i,
+        color: players[i].color ?? i,
         isBot: players[i].bot != null,
         isMe: players[i].bot == null && _humanCount == 1,
       ),

@@ -80,13 +80,13 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
   final players = <LocalPlayer>[];
   if (setup.type == PlayType.bots) {
     final me = setup.myName.trim();
-    players.add(LocalPlayer(name: me.isEmpty ? 'Sen' : me));
+    players.add(LocalPlayer(name: me.isEmpty ? 'Sen' : me, color: setup.colorOf(0)));
     for (final n in LocalSession.botNames(setup.bots, DateTime.now().millisecond)) {
-      players.add(LocalPlayer(name: n, bot: setup.level));
+      players.add(LocalPlayer(name: n, bot: setup.level, color: setup.colorOf(players.length)));
     }
   } else {
     for (final n in setup.resolvedHumanNames()) {
-      players.add(LocalPlayer(name: n));
+      players.add(LocalPlayer(name: n, color: setup.colorOf(players.length)));
     }
   }
   Wallet.instance.spendToken();
