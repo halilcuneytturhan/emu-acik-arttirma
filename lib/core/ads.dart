@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -77,6 +78,7 @@ class Ads extends ChangeNotifier {
     try {
       await _gatherConsent();
       if (!await ConsentInformation.instance.canRequestAds()) return false;
+      await _askTracking();
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(maxAdContentRating: MaxAdContentRating.pg),
       );
@@ -88,6 +90,21 @@ class Ads extends ChangeNotifier {
       debugPrint('Reklamlar başlatılamadı: $e');
       _ready = null;
       return false;
+    }
+  }
+
+  /// iOS: reklam kimliği için Apple'ın izin penceresi (App Tracking
+  /// Transparency). Yalnız ilk kez sorulur; reddedilirse reklamlar kişiselleştirilmeden gösterilir.
+  Future<void> _askTracking() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    try {
+      if (await AppTrackingTransparency.trackingAuthorizationStatus == TrackingStatus.notDetermined) {
+        // Pencere uygulama tam açılmadan istenirse iOS göstermeyebilir.
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await AppTrackingTransparency.requestTrackingAuthorization();
+      }
+    } catch (e) {
+      debugPrint('ATT: $e');
     }
   }
 

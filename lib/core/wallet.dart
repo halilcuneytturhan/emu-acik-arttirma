@@ -241,6 +241,14 @@ class Wallet extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Geri yüklenen başlangıç paketi: teklif kapanır, Şimşek açılır; elmas ve
+  /// jeton ilk satın almada verildiği için yeniden verilmez.
+  void restoreStarterOffer() {
+    _p.setBool('w_offer_bought', true);
+    if (!owns('simsek')) _own('simsek');
+    notifyListeners();
+  }
+
   bool buyCharacter(EmuCharacter c) {
     final price = characterPrice(c);
     if (price == 0 || owns(c.id) || gems < price) return false;
