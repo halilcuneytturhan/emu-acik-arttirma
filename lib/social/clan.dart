@@ -8,6 +8,8 @@ import '../app/config.dart';
 import '../core/history.dart';
 import '../core/wallet.dart';
 import '../creator/app_qr.dart';
+import '../core/nickname.dart';
+import '../online/backend.dart';
 
 /// Klan rütbesi: klana katıldıktan sonra oynanan maç ve galibiyetlerle yükselir.
 class ClanRank {
@@ -46,8 +48,28 @@ class ClanEmote {
   ];
 }
 
-/// Oyuncunun klanı. Klan bu telefonda tutulur; klan kodu paylaşılarak
-/// arkadaşlar aynı klana katılır.
+/// Klan üyesi (sunucudan).
+class ClanMember {
+  const ClanMember(this.user, this.nickname, this.xp, this.owner, this.me, this.emotes);
+  final String user, nickname;
+  final int xp;
+  final bool owner, me;
+  final List<String> emotes;
+
+  ClanRank get rank => ClanRank.all.lastWhere((r) => xp >= r.xp);
+
+  factory ClanMember.fromJson(Map<String, dynamic> j) => ClanMember(
+    '${j['user']}',
+    '${j['nickname']}',
+    ((j['xp'] as num?) ?? 0).toInt(),
+    j['owner'] == true,
+    j['me'] == true,
+    [for (final e in (j['emotes'] as List? ?? const [])) '$e'],
+  );
+}
+
+/// Oyuncunun klanı: çevrimiçi. Klan, üyeler ve rütbeler sunucuda tutulur;
+/// telefonda son hâli saklanır (bağlantı yokken de görünsün diye).
 class Clan extends ChangeNotifier {
   Clan._();
   static final instance = Clan._();
@@ -63,7 +85,12 @@ class Clan extends ChangeNotifier {
     Color(0xFF8F4FD8), Color(0xFFFF7A2A), Color(0xFF1FB5B0), Color(0xFFE0E0E8),
   ];
 
-  static const _key = 'clan.v1';
+  /// Eski (yalnız telefonda tutulan) klan: ilk açılışta sunucuya taşınır.
+  static const _legacyKey = 'clan.v1';
+  static const _key = 'clan.v2';
+  static const _sinceKey = 'clan.since';
+
+  bool busy = false;
 
   Map<String, dynamic>? get _data {
     final raw = AppSettings.instance.prefs.getString(_key);
@@ -77,7 +104,12 @@ class Clan extends ChangeNotifier {
 
   void _save(Map<String, dynamic>? d) {
     final p = AppSettings.instance.prefs;
-    d == null ? p.remove(_key) : p.setString(_key, jsonEncode(d));
+    if (d == null || d.isEmpty || d['code'] == null) {
+      p.remove(_key);
+      p.remove(_sinceKey);
+    } else {
+      p.setString(_key, jsonEncode(d));
+    }
     notifyListeners();
   }
 
@@ -91,19 +123,31 @@ class Clan extends ChangeNotifier {
   bool get founder => _data?['founder'] == true;
   Color get color => colors[((_data?['color'] as num?) ?? 0).toInt().clamp(0, colors.length - 1)];
   String get badge => '${_data?['badge'] ?? 'shield'}';
-  List<String> get emotes => [for (final e in (_data?['emotes'] as List? ?? const [])) '$e'];
+
+  List<ClanMember> get members => [
+    for (final m in (_data?['members'] as List? ?? const [])) ClanMember.fromJson(Map<String, dynamic>.from(m as Map)),
+  ];
+
+  ClanMember? get _me => members.where((m) => m.me).firstOrNull;
+  /// Satın alınan emotlar oyuncunundur: klandan ayrılınca da kaybolmaz.
+  static const _emoteKey = 'clan.emotes';
+  List<String> get emotes => {...(AppSettings.instance.prefs.getStringList(_emoteKey) ?? const []), ...?_me?.emotes}.toList();
 
   /// Klana katıldığı andaki maç sayısı: XP ondan sonrası için sayılır.
-  int get _since => ((_data?['since'] as num?) ?? 0).toInt();
+  int get _since => AppSettings.instance.prefs.getInt(_sinceKey) ?? gamesPlayed;
 
-  int get xp {
+  /// Bu telefonda klana katıldıktan sonra oynanan maçlardan XP. Sunucudaki
+  /// XP hiç düşmez (başka telefondan kazanılanı da korur).
+  int get _localXp {
     final list = MatchHistory.all();
     final after = list.length - _since;
-    if (after <= 0) return founder ? 20 : 0;
-    final recent = list.take(after);
-    final wins = recent.where((r) => r.won).length;
-    return after * 10 + wins * 15 + (founder ? 20 : 0);
+    final base = founder ? 20 : 0;
+    if (after <= 0) return base;
+    final wins = list.take(after).where((r) => r.won).length;
+    return base + after * 10 + wins * 15;
   }
+
+  int get xp => max(_localXp, _me?.xp ?? 0);
 
   ClanRank get rank => ClanRank.all.lastWhere((r) => xp >= r.xp);
   ClanRank? get nextRank {
@@ -111,52 +155,125 @@ class Clan extends ChangeNotifier {
     return i + 1 < ClanRank.all.length ? ClanRank.all[i + 1] : null;
   }
 
-  static String _makeCode(String name) {
-    final r = Random();
-    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    final h = name.codeUnits.fold<int>(7, (a, b) => (a * 31 + b) & 0xFFFF);
-    return '${abc[h % abc.length]}${List.generate(5, (_) => abc[r.nextInt(abc.length)]).join()}';
+  String get _nick {
+    final n = AppSettings.instance.nickname.trim();
+    return n.isEmpty ? 'Oyuncu' : n;
   }
 
-  /// Klan kurar: elmas yetmezse ya da ad uygunsuzsa mesaj döner.
-  String? create(String name, String tag, int color, String badge) {
+  static String _err(Object e) {
+    final m = '$e';
+    if (e is BackendUnavailable) return 'Klan için çevrimiçi bağlantı gerekli.';
+    if (m.contains('clan_not_found')) return 'Bu kodla bir klan bulunamadı.';
+    if (m.contains('clan_full')) return 'Bu klan dolu (en çok 30 kişi).';
+    if (m.contains('already_in_clan')) return 'Zaten bir klandasın.';
+    if (m.contains('not_owner')) return 'Bunu yalnız klan kurucusu yapabilir.';
+    return 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+  }
+
+  Future<String?> _call(String fn, Map<String, dynamic> params) async {
+    if (!Backend.instance.available) return _err(const BackendUnavailable());
+    busy = true;
+    notifyListeners();
+    try {
+      await Backend.instance.ensureSession();
+      final res = await Backend.instance.db.rpc(fn, params: params);
+      if (res is Map) {
+        _save(Map<String, dynamic>.from(res));
+      } else if (fn == 'clan_get' || fn == 'clan_leave') {
+        _save(null);
+      }
+      return null;
+    } catch (e) {
+      return _err(e);
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Sunucudan son hâli alır, kendi XP'ini gönderir; eski yerel klanı taşır.
+  Future<void> refresh() async {
+    if (!Backend.instance.available) return;
+    final legacy = AppSettings.instance.prefs.getString(_legacyKey);
+    if (legacy != null) {
+      AppSettings.instance.prefs.remove(_legacyKey);
+      try {
+        final d = Map<String, dynamic>.from(jsonDecode(legacy) as Map);
+        if (d['founder'] == true) {
+          await _call('clan_create', {'p_name': d['name'], 'p_tag': d['tag'], 'p_color': d['color'] ?? 0, 'p_badge': d['badge'] ?? 'shield', 'p_nickname': _nick});
+        } else if (d['code'] != null) {
+          await _call('clan_join', {'p_code': d['code'], 'p_nickname': _nick});
+        }
+        AppSettings.instance.prefs.setInt(_sinceKey, ((d['since'] as num?) ?? gamesPlayed).toInt());
+      } catch (_) {}
+    }
+    final err = await _call('clan_get', {});
+    if (err == null && inClan) await _sync();
+  }
+
+  Future<String?> _sync({String? badgeChange}) =>
+      _call('clan_update_me', {'p_xp': xp, 'p_emotes': emotes, 'p_nickname': _nick, 'p_badge': badgeChange});
+
+  /// Klan kurar: elmas yetmezse ya da ad uygunsuzsa mesaj döner. Elmas,
+  /// klan sunucuda kurulduktan sonra düşülür.
+  Future<String?> create(String name, String tag, int color, String badge) async {
     final n = name.trim(), t = tag.trim().toUpperCase();
     if (!unlocked) return 'Klan için önce $unlockGames maç oyna.';
-    if (n.length < 3) return 'Klan adı en az 3 harf olmalı.';
-    if (t.length < 2 || t.length > 4) return 'Kısaltma 2-4 harf olmalı.';
+    if (n.length < 3 || n.length > 18) return 'Klan adı 3-18 harf olmalı.';
+    if (!RegExp(r'^[A-Z0-9ÇĞİÖŞÜ]{2,4}$').hasMatch(t)) return 'Kısaltma 2-4 harf/rakam olmalı.';
+    final bad = nicknameProblem(n) ?? nicknameProblem(t);
+    if (bad != null) return 'Bu klan adı uygun değil, başka bir ad seç.';
     if (Wallet.instance.gems < createPrice) return 'Klan kurmak için $createPrice elmas gerekir.';
+    final err = await _call('clan_create', {'p_name': n, 'p_tag': t, 'p_color': color, 'p_badge': badge, 'p_nickname': _nick});
+    if (err != null) return err;
     Wallet.instance.addGems(-createPrice);
-    _save({'name': n, 'tag': t, 'code': _makeCode(n), 'founder': true, 'color': color, 'badge': badge, 'emotes': <String>[], 'since': gamesPlayed});
+    AppSettings.instance.prefs.setInt(_sinceKey, gamesPlayed);
+    notifyListeners();
     return null;
   }
 
   /// Arkadaşının paylaştığı klan koduyla katılır.
-  String? join(String code, String name) {
+  Future<String?> join(String code) async {
     final c = code.trim().toUpperCase();
     if (!unlocked) return 'Klan için önce $unlockGames maç oyna.';
     if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(c)) return 'Klan kodu 6 karakter olmalı.';
-    final n = name.trim().isEmpty ? 'Klan $c' : name.trim();
-    _save({'name': n, 'tag': c.substring(0, 3), 'code': c, 'founder': false, 'color': c.codeUnitAt(0) % colors.length, 'badge': 'shield', 'emotes': <String>[], 'since': gamesPlayed});
+    final err = await _call('clan_join', {'p_code': c, 'p_nickname': _nick});
+    if (err != null) return err;
+    AppSettings.instance.prefs.setInt(_sinceKey, gamesPlayed);
+    notifyListeners();
     return null;
   }
 
-  void leave() => _save(null);
+  Future<String?> leave() async {
+    final err = await _call('clan_leave', {});
+    if (err == null) _save(null);
+    return err;
+  }
+
+  Future<String?> kick(ClanMember m) => _call('clan_kick', {'p_user': m.user});
 
   bool owns(ClanEmote e) => emotes.contains(e.id);
 
-  String? buyEmote(ClanEmote e) {
+  Future<String?> buyEmote(ClanEmote e) async {
     if (owns(e)) return null;
     if (Wallet.instance.gems < e.price) return '${e.price} elmas gerekir.';
+    final before = _data;
+    // Önce sunucuya yazılır; olmazsa elmas düşülmez.
+    final mine = [...emotes, e.id];
+    final err = await _call('clan_update_me', {'p_xp': xp, 'p_emotes': mine, 'p_nickname': _nick, 'p_badge': null});
+    if (err != null) {
+      if (before != null) _save(before);
+      return err;
+    }
     Wallet.instance.addGems(-e.price);
-    final d = _data!..['emotes'] = [...emotes, e.id];
-    _save(d);
+    AppSettings.instance.prefs.setStringList(_emoteKey, mine);
+    notifyListeners();
     return null;
   }
 
-  void setBadge(String sprite) {
-    final d = _data;
-    if (d == null) return;
-    _save(d..['badge'] = sprite);
+  Future<String?> setBadge(String sprite) async {
+    if (!founder) return 'Klan rozetini yalnız kurucu değiştirebilir.';
+    return _sync(badgeChange: sprite);
   }
 
   String get inviteText => '$name [$tag] klanıma katıl! Emu Açık Artırma\'da Arkadaşlar > Klan > "Koda katıl" ile bu kodu yaz: $code\n$kAppSiteUrl';

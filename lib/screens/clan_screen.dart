@@ -39,8 +39,19 @@ List<Color> _ramp(Color c) => [
   Color.lerp(c, Colors.white, 0.85)!,
 ];
 
-class ClanScreen extends StatelessWidget {
+class ClanScreen extends StatefulWidget {
   const ClanScreen({super.key});
+  @override
+  State<ClanScreen> createState() => _ClanScreenState();
+}
+
+class _ClanScreenState extends State<ClanScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Üye listesi ve rütbeler sunucudan tazelenir.
+    Clan.instance.refresh();
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -63,9 +74,15 @@ class ClanScreen extends StatelessWidget {
             ),
           ],
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
-          children: !c.unlocked ? [_Locked(played: c.gamesPlayed)] : (c.inClan ? _inClan(context, c) : _noClan(context)),
+        body: RefreshIndicator(
+          onRefresh: c.refresh,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
+            children: [
+              if (c.busy) const LinearProgressIndicator(minHeight: 3, color: Color(0xFFE6B53A), backgroundColor: Colors.transparent),
+              ...(!c.unlocked ? [_Locked(played: c.gamesPlayed)] : (c.inClan ? _inClan(context, c) : _noClan(context))),
+            ],
+          ),
         ),
       );
     },
@@ -80,7 +97,7 @@ class ClanScreen extends StatelessWidget {
           const Text('KENDİ KLANINI KUR', style: TextStyle(fontFamily: pixelFont, fontSize: 20, color: Colors.white)),
           const SizedBox(height: 6),
           const Text(
-            'Ad, kısaltma, renk ve rozet seç. Kodunu arkadaşlarına gönder, aynı klanda oynayın. Maç oynadıkça rütben yükselir.',
+            'Ad, kısaltma, renk ve rozet seç. Kodunu arkadaşlarına gönder: katılan herkes klan listesinde görünür. Maç oynadıkça rütben yükselir.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: Color(0xAAFFFFFF), height: 1.35),
           ),
@@ -157,9 +174,11 @@ class ClanScreen extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 18),
+      _membersPanel(context, c),
+      const SizedBox(height: 18),
       const Text('KLAN EMOTLARI', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFE6B53A), letterSpacing: 2)),
       const SizedBox(height: 4),
-      const Text('Açtığın emota dokun: klan rozetin olur.', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+      Text(c.founder ? 'Açtığın emota dokun: klan rozeti olur.' : 'Emotlar senin; klan rozetini kurucu seçer.', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
       const SizedBox(height: 10),
       GridView.count(
         crossAxisCount: 4,
@@ -179,18 +198,93 @@ class ClanScreen extends StatelessWidget {
             context: context,
             builder: (d) => AlertDialog(
               title: const Text('Klandan ayrıl?'),
-              content: Text(c.founder ? 'Kurucusu olduğun klan bu telefondan silinir; ödediğin elmas geri gelmez.' : 'Klandan ayrılırsın, rütben sıfırlanır.'),
+              content: Text(c.founder ? 'Kurucusu olduğun klandan ayrılırsın; kurucu en yüksek rütbeli üye olur. Ödediğin elmas geri gelmez.' : 'Klandan ayrılırsın, klan rütben sıfırlanır. Emotların sende kalır.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
                 TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Ayrıl')),
               ],
             ),
           );
-          if (ok == true) Clan.instance.leave();
+          if (ok == true) {
+            final e = await Clan.instance.leave();
+            if (e != null && context.mounted) _snack(context, e);
+          }
         },
         child: const Text('Klandan ayrıl', style: TextStyle(color: Color(0x88FFFFFF))),
       ),
     ];
+  }
+
+  /// Üyeler: rütbe ve XP'ye göre; kurucu üyeyi çıkarabilir.
+  Widget _membersPanel(BuildContext context, Clan c) {
+    final ms = c.members;
+    return _Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Text('ÜYELER', style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Color(0xFFE6B53A), letterSpacing: 2)),
+              const Spacer(),
+              Text('${ms.length}/30', style: const TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white70)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (ms.isEmpty)
+            const Text('Üye listesi yükleniyor…', style: TextStyle(fontSize: 12.5, color: Color(0x99FFFFFF))),
+          for (var i = 0; i < ms.length; i++)
+            Container(
+              margin: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: ms[i].me ? const Color(0x22E6B53A) : const Color(0x0FFFFFFF),
+                border: Border.all(color: ms[i].me ? const Color(0x88E6B53A) : const Color(0x1FFFFFFF), width: 2),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(width: 22, child: Text('${i + 1}', style: const TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white54))),
+                  Sprite(ms[i].rank.sprite, size: 20, shadow: false),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${ms[i].nickname}${ms[i].me ? ' (sen)' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white),
+                        ),
+                        Text('${ms[i].rank.title} · ${ms[i].xp} XP', style: const TextStyle(fontSize: 11, color: Color(0x99FFFFFF))),
+                      ],
+                    ),
+                  ),
+                  if (ms[i].owner) const Sprite('crown', size: 18, shadow: false),
+                  if (c.founder && !ms[i].me)
+                    GestureDetector(
+                      onTap: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (d) => AlertDialog(
+                            title: Text('${ms[i].nickname} çıkarılsın mı?'),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
+                              TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Çıkar')),
+                            ],
+                          ),
+                        );
+                        if (ok != true) return;
+                        final e = await c.kick(ms[i]);
+                        if (e != null && context.mounted) _snack(context, e);
+                      },
+                      child: const Padding(padding: EdgeInsets.only(left: 8), child: Sprite('block', size: 18, shadow: false)),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _rankTable(ClanRank? cur) => _Panel(
@@ -279,10 +373,12 @@ class ClanScreen extends StatelessWidget {
               const SizedBox(height: 16),
               PixelButton(
                 label: 'KUR · ${Clan.createPrice} ◆',
-                onTap: () {
-                  final e = Clan.instance.create(name.text, tag.text, color, badge);
+                onTap: () async {
+                  if (Clan.instance.busy) return;
+                  set(() => err = 'Kuruluyor…');
+                  final e = await Clan.instance.create(name.text, tag.text, color, badge);
                   if (e != null) return set(() => err = e);
-                  Navigator.pop(ctx);
+                  if (ctx.mounted) Navigator.pop(ctx);
                 },
               ),
             ],
@@ -293,7 +389,7 @@ class ClanScreen extends StatelessWidget {
   }
 
   Future<void> _join(BuildContext context) async {
-    final code = TextEditingController(), name = TextEditingController();
+    final code = TextEditingController();
     String? err;
     await showModalBottomSheet<void>(
       context: context,
@@ -310,16 +406,16 @@ class ClanScreen extends StatelessWidget {
               const Text('KODA KATIL', textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 20)),
               const SizedBox(height: 12),
               TextField(controller: code, maxLength: 6, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(hintText: 'Klan kodu (6 karakter)', counterText: '')),
-              const SizedBox(height: 8),
-              TextField(controller: name, maxLength: 18, decoration: const InputDecoration(hintText: 'Klanın adı (davet mesajında yazar)', counterText: '')),
               if (err != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700))),
               const SizedBox(height: 16),
               PixelButton(
                 label: 'KATIL',
-                onTap: () {
-                  final e = Clan.instance.join(code.text, name.text);
+                onTap: () async {
+                  if (Clan.instance.busy) return;
+                  set(() => err = 'Aranıyor…');
+                  final e = await Clan.instance.join(code.text);
                   if (e != null) return set(() => err = e);
-                  Navigator.pop(ctx);
+                  if (ctx.mounted) Navigator.pop(ctx);
                 },
               ),
             ],
@@ -367,14 +463,15 @@ class _EmoteTile extends StatelessWidget {
     final c = Clan.instance;
     final owned = c.owns(e);
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
+        if (c.busy) return;
         if (owned) {
-          c.setBadge(e.sprite);
-          _snack(context, '${e.name} klan rozetin oldu.');
+          final err = await c.setBadge(e.sprite);
+          if (context.mounted) _snack(context, err ?? '${e.name} klan rozetin oldu.');
           return;
         }
-        final err = c.buyEmote(e);
-        _snack(context, err ?? '${e.name} açıldı!');
+        final err = await c.buyEmote(e);
+        if (context.mounted) _snack(context, err ?? '${e.name} açıldı!');
       },
       child: Column(
         children: [
