@@ -1,0 +1,758 @@
+{
+ "superheroes.superman": {
+  "name": "Superman",
+  "file": "File:Superman Can See How Smoking Harms Your Lungs and Your Heart.jpg",
+  "desc": "superhero appearing in DC Comics publications",
+  "via": "karakter"
+ },
+ "superheroes.wonder_woman": {
+  "name": "Wonder Woman",
+  "file": "File:Lynda Carter Wonder Woman.JPG",
+  "desc": "superhero appearing in DC Comics publications and related media",
+  "via": "karakter"
+ },
+ "superheroes.batman": {
+  "name": "Batman",
+  "file": "File:Batman in Justice League TV series.png",
+  "desc": "fictional character in DC Comics",
+  "via": "karakter"
+ },
+ "superheroes.orumcek_adam": {
+  "name": "Örümcek Adam",
+  "file": "File:Madame Tussauds London - Spider-Man statue.jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.demir_adam": {
+  "name": "Demir Adam",
+  "file": "File:Iron Man transparent background.png",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.kaptan_amerika": {
+  "name": "Kaptan Amerika",
+  "file": "File:Museo de las Ciencias Príncipe Felipe (7202221662).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.thor": {
+  "name": "Thor",
+  "file": "File:Shanghai Disneyland (29331143590).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.hulk": {
+  "name": "Hulk",
+  "file": "File:Hulk (2540708438).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.flash": {
+  "name": "Flash",
+  "file": "File:LA Auto Show 2012 (8256493255).jpg",
+  "desc": "superhero appearing in DC Comics publications and related media",
+  "via": "karakter"
+ },
+ "superheroes.kara_panter": {
+  "name": "Kara Panter",
+  "file": "File:San Diego Comic-Con 2014 - Black Panther (14768387231).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.wolverine": {
+  "name": "Wolverine",
+  "file": "File:FanimeCon 2012 711 (7295946516).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.yesil_fener": {
+  "name": "Yeşil Fener",
+  "file": "File:Dragon Con 2013 - Injustice Green Lantern (9694254229).jpg",
+  "desc": "fictional superhero published by DC Comics",
+  "via": "karakter"
+ },
+ "superheroes.aquaman": {
+  "name": "Aquaman",
+  "file": "File:King of the seven seas (15345830087).jpg",
+  "desc": "comic book superhero",
+  "via": "karakter"
+ },
+ "superheroes.scarlet_witch": {
+  "name": "Scarlet Witch",
+  "file": "File:Scarlet Witch (16571810588).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.hawkeye": {
+  "name": "Hawkeye",
+  "file": "File:Phoenix Comicon 2011 Hawkeye from the Avengers.jpg",
+  "desc": "fictional character in Marvel Comics, introduced in 1964",
+  "via": "karakter"
+ },
+ "superheroes.cyborg": {
+  "name": "Cyborg",
+  "file": "File:Cyborg (Teen Titans Go!).svg",
+  "desc": "DC comics character",
+  "via": "karakter"
+ },
+ "superheroes.profesor_x": {
+  "name": "Profesör X",
+  "file": "File:SDCC13 - Professor X.jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.storm": {
+  "name": "Storm",
+  "file": "File:Anime Expo 2011 - Storm of the X-Men.jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.vision": {
+  "name": "Vision",
+  "file": "File:Scarlet Witch and the Vision.jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "superheroes.shazam": {
+  "name": "Shazam",
+  "file": "File:WhizComicsNo02.jpg",
+  "desc": "fictional character in DC Comics",
+  "via": "karakter"
+ },
+ "supervillains.thanos": {
+  "name": "Thanos",
+  "file": "File:THANOS-Cosplay.jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "supervillains.joker": {
+  "name": "Joker",
+  "file": "File:The Dark NIght trilogy Joker.jpg",
+  "desc": "fictional character throughout the DC Universe",
+  "via": "karakter"
+ },
+ "supervillains.lex_luthor": {
+  "name": "Lex Luthor",
+  "file": "File:Lex Luthor (13736288014).jpg",
+  "desc": "fictional character in DC Comics",
+  "via": "karakter"
+ },
+ "supervillains.magneto": {
+  "name": "Magneto",
+  "file": "File:SDCC13 - Magneto (9345253655).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "supervillains.loki": {
+  "name": "Loki",
+  "file": "File:SDCC 15 - Loki (19683519581).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "supervillains.darkseid": {
+  "name": "Darkseid",
+  "file": "File:Bow before... Darkseid.jpg",
+  "desc": "fictional character in DC Comics",
+  "via": "karakter"
+ },
+ "supervillains.ultron": {
+  "name": "Ultron",
+  "file": "File:Cosplay Ultron Dragon Con 2013.jpg",
+  "desc": "Marvel Comics character",
+  "via": "karakter"
+ },
+ "supervillains.venom": {
+  "name": "Venom",
+  "file": "File:Venom Cosplay.jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "supervillains.bane": {
+  "name": "Bane",
+  "file": "File:The Dark Knight Rises (7590755186).jpg",
+  "desc": "fictional character in the DC Comics universe, a supervillain",
+  "via": "karakter"
+ },
+ "supervillains.harley_quinn": {
+  "name": "Harley Quinn",
+  "file": "File:Harley Quinn MultiVersus.png",
+  "desc": "fictional character in DC Comics",
+  "via": "karakter"
+ },
+ "supervillains.avci_kraven": {
+  "name": "Avcı Kraven",
+  "file": "File:SDCC - Kraven the Hunter Cosplay (35308456084).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "supervillains.galactus": {
+  "name": "Galactus",
+  "file": "File:San Diego Comic-Con 2013-8754 (9342513254).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "supervillains.brainiac": {
+  "name": "Brainiac",
+  "file": "File:New York Comic Con 2015 - Brainiac (21442078224).jpg",
+  "desc": "recurring antagonist of DC Comics",
+  "via": "karakter"
+ },
+ "supervillains.penguen": {
+  "name": "Penguen",
+  "file": "File:Burgess Meredith The Penguin Batman 1966.JPG",
+  "desc": "supervillain appearing in DC Comics publications and related media",
+  "via": "karakter"
+ },
+ "supervillains.mystique": {
+  "name": "Mystique",
+  "file": "File:Wondercon 2016 - Mystique Cosplay (26054985946).jpg",
+  "desc": "fictional character in Marvel Comics",
+  "via": "karakter"
+ },
+ "supervillains.deathstroke": {
+  "name": "Deathstroke",
+  "file": "File:C2E2 2015 - Deathstroke (17306134175) (cropped).jpg",
+  "desc": "fictional comic book supervillain who appears in books published by DC Comics",
+  "via": "karakter"
+ },
+ "supervillains.kingpin": {
+  "name": "Kingpin",
+  "file": "File:Kingping.jpg",
+  "desc": "fictional character in Marvel Comics, introduced in 1967",
+  "via": "karakter"
+ },
+ "tr_series.ezel_bayraktar_ezel": {
+  "name": "Ezel Bayraktar (Ezel)",
+  "file": "File:Kenan İmirzalıoğlu.jpg",
+  "desc": "character in the series Ezel",
+  "via": "oyuncu: Kenan İmirzalıoğlu"
+ },
+ "tr_series.erdal_bakkal_leyla_ile_mecnun": {
+  "name": "Erdal Bakkal (Leyla ile Mecnun)",
+  "file": "File:Cengiz Bozkurt ODTÜ'de.jpg",
+  "desc": "",
+  "via": "oyuncu: Cengiz Bozkurt"
+ },
+ "tr_series.burhan_altintop_avrupa_yakasi": {
+  "name": "Burhan Altıntop (Avrupa Yakası)",
+  "file": "File:Engin Günaydın.png",
+  "desc": "fictional character portrait by Engin Günaydın",
+  "via": "oyuncu: Engin Günaydın"
+ },
+ "foreign_series.walter_white_breaking_bad": {
+  "name": "Walter White (Breaking Bad)",
+  "file": "File:Bryan Cranston (9362418167).jpg",
+  "desc": "fictional character in the television drama series Breaking Bad",
+  "via": "karakter"
+ },
+ "foreign_series.sherlock_holmes_sherlock": {
+  "name": "Sherlock Holmes (Sherlock)",
+  "file": "File:Statue of Sherlock Holmes in Edinburgh.jpg",
+  "desc": "fictional character (consulting detective) created by Sir Arthur Conan Doyle",
+  "via": "karakter"
+ },
+ "foreign_series.tyrion_lannister_game_of_thrones": {
+  "name": "Tyrion Lannister (Game of Thrones)",
+  "file": "File:Peter Dinklage by Gage Skidmore 2.jpg",
+  "desc": "character in A Song of Ice and Fire",
+  "via": "oyuncu: Peter Dinklage"
+ },
+ "foreign_series.arya_stark_game_of_thrones": {
+  "name": "Arya Stark (Game of Thrones)",
+  "file": "File:Arya Stark in MultiVersus 2.png",
+  "desc": "fictional character from A Song of Ice and Fire",
+  "via": "karakter"
+ },
+ "foreign_series.jon_snow_game_of_thrones": {
+  "name": "Jon Snow (Game of Thrones)",
+  "file": "File:Kit harrington by sachyn mital (cropped 2).jpg",
+  "desc": "character in A Song of Ice and Fire",
+  "via": "oyuncu: Kit Harington"
+ },
+ "foreign_series.daenerys_targaryen_game_of_thrones": {
+  "name": "Daenerys Targaryen (Game of Thrones)",
+  "file": "File:Daenerys.jpg",
+  "desc": "character in A Song of Ice and Fire",
+  "via": "karakter"
+ },
+ "foreign_series.eleven_stranger_things": {
+  "name": "Eleven (Stranger Things)",
+  "file": "File:Millie Bobby Brown by Gage Skidmore 3.jpg",
+  "desc": "fictional character from Stranger Things",
+  "via": "karakter"
+ },
+ "foreign_series.jim_hopper_stranger_things": {
+  "name": "Jim Hopper (Stranger Things)",
+  "file": "File:David Harbour by Gage Skidmore.jpg",
+  "desc": "fictional character from Netflix series Stranger Things",
+  "via": "karakter"
+ },
+ "foreign_series.professor_la_casa_de_papel": {
+  "name": "Professor (La Casa de Papel)",
+  "file": "File:Premios Goya 2020 - Álvaro Morte (Cropped).jpg",
+  "desc": "fictional character from Money Heist",
+  "via": "oyuncu: Álvaro Morte"
+ },
+ "foreign_series.tokyo_la_casa_de_papel": {
+  "name": "Tokyo (La Casa de Papel)",
+  "file": "File:Úrsula Corberó-65339.jpg",
+  "desc": "character in « Money Heist »",
+  "via": "oyuncu: Úrsula Corberó"
+ },
+ "foreign_series.michael_scofield_prison_break": {
+  "name": "Michael Scofield (Prison Break)",
+  "file": "File:Dylan Minnette 3 (cropped).jpg",
+  "desc": "fictional character from Prison Break",
+  "via": "oyuncu: Dylan Minnette"
+ },
+ "foreign_series.rick_grimes_the_walking_dead": {
+  "name": "Rick Grimes (The Walking Dead)",
+  "file": "File:Andrew Lincoln (42749683025) (cropped).jpg",
+  "desc": "fictional character in The Walking Dead",
+  "via": "oyuncu: Andrew Lincoln"
+ },
+ "foreign_series.daryl_dixon_the_walking_dead": {
+  "name": "Daryl Dixon (The Walking Dead)",
+  "file": "File:Norman Reedus by Gage Skidmore 3.jpg",
+  "desc": "character from the television series The Walking Dead",
+  "via": "karakter"
+ },
+ "foreign_series.geralt_the_witcher": {
+  "name": "Geralt (The Witcher)",
+  "file": "File:The Witcher 3 - Standard Edition Unboxing (Official Trailer) cover.jpg",
+  "desc": "fictional character from the Witcher series",
+  "via": "karakter"
+ },
+ "foreign_series.ragnar_lothbrok_vikings": {
+  "name": "Ragnar Lothbrok (Vikings)",
+  "file": "File:Drawing of Travis Fimmel as Ragnar Lothbrok.jpg",
+  "desc": "fictional human in \"Vikings\" series, inspired by legendary king of Sweden and Denmark",
+  "via": "karakter"
+ },
+ "foreign_series.thomas_shelby_peaky_blinders": {
+  "name": "Thomas Shelby (Peaky Blinders)",
+  "file": "File:CillianMurphy-TIFF2025-01-Cropped (cropped).png",
+  "desc": "fictional character from Peaky Blinders",
+  "via": "oyuncu: Cillian Murphy"
+ },
+ "foreign_series.mike_ehrmantraut_breaking_bad": {
+  "name": "Mike Ehrmantraut (Breaking Bad)",
+  "file": "File:Jonathan Banks 2012 2.jpg",
+  "desc": "fictional character in the television drama series Breaking Bad",
+  "via": "oyuncu: Jonathan Banks"
+ },
+ "foreign_series.saul_goodman_better_call_saul": {
+  "name": "Saul Goodman (Better Call Saul)",
+  "file": "File:Bob Odenkirk at 53rd Saturn Awards 2026-02.jpg",
+  "desc": "fictional character in the television drama series Breaking Bad and Better Call Saul",
+  "via": "oyuncu: Bob Odenkirk"
+ },
+ "foreign_series.sheldon_cooper_the_big_bang_theory": {
+  "name": "Sheldon Cooper (The Big Bang Theory)",
+  "file": "File:Jim Parsons.png",
+  "desc": "fictional character in The Big Bang Theory and Young Sheldon",
+  "via": "karakter"
+ },
+ "foreign_series.joey_tribbiani_friends": {
+  "name": "Joey Tribbiani (Friends)",
+  "file": "File:Matt Le Blanc.jpg",
+  "desc": "fictional character from Friends",
+  "via": "karakter"
+ },
+ "foreign_series.hannibal_lecter_hannibal": {
+  "name": "Hannibal Lecter (Hannibal)",
+  "file": "File:Hagbourne Hannibal Scarecrow.jpg",
+  "desc": "fictional character created by Thomas Harris",
+  "via": "karakter"
+ },
+ "foreign_series.lucifer_morningstar_lucifer": {
+  "name": "Lucifer Morningstar (Lucifer)",
+  "file": "File:Gwendoline Christie at the 2025 Berlin International Film Festival-68565.jpg",
+  "desc": "DC Comics character",
+  "via": "oyuncu: Gwendoline Christie"
+ },
+ "movie_characters.indiana_jones": {
+  "name": "Indiana Jones",
+  "file": "File:Indianajones4.jpg",
+  "desc": "fictional archaeologist",
+  "via": "karakter"
+ },
+ "movie_characters.james_bond": {
+  "name": "James Bond",
+  "file": "File:Aston Martin DB5, James Bond 01.jpg",
+  "desc": "secret agent, invented by novellist Ian Fleming",
+  "via": "karakter"
+ },
+ "movie_characters.john_wick": {
+  "name": "John Wick",
+  "file": "File:Keanu Reeves – Dogstar – Tons of Rock 2026-3.jpg",
+  "desc": "titular character of the John Wick series",
+  "via": "oyuncu: Keanu Reeves"
+ },
+ "movie_characters.ellen_ripley_alien": {
+  "name": "Ellen Ripley (Alien)",
+  "file": "File:Ontario, Canada (253736445).jpg",
+  "desc": "character in the Alien franchise",
+  "via": "karakter"
+ },
+ "movie_characters.neo_matrix": {
+  "name": "Neo (Matrix)",
+  "file": "File:Neopolitan RWBY.png",
+  "desc": "minor RWBY character",
+  "via": "karakter"
+ },
+ "movie_characters.gandalf_yuzuklerin_efendisi": {
+  "name": "Gandalf (Yüzüklerin Efendisi)",
+  "file": "File:GANDALF.jpg",
+  "desc": "fictional character from J.R.R. Tolkien's legendarium",
+  "via": "karakter"
+ },
+ "movie_characters.aragorn_yuzuklerin_efendisi": {
+  "name": "Aragorn (Yüzüklerin Efendisi)",
+  "file": "File:Frodo meeting Strider in The Prancing Pony inn at Bree.jpg",
+  "desc": "fictional character from J.R.R. Tolkien's legendarium",
+  "via": "karakter"
+ },
+ "movie_characters.hermione_granger_harry_potter": {
+  "name": "Hermione Granger (Harry Potter)",
+  "file": "File:Hermione Granger.jpg",
+  "desc": "fictional character from the Harry Potter stories",
+  "via": "karakter"
+ },
+ "movie_characters.harry_potter": {
+  "name": "Harry Potter",
+  "file": "File:Daniel Radcliffe as Harry Potter.jpg",
+  "desc": "main character of the book, film and video game series of the same name",
+  "via": "karakter"
+ },
+ "movie_characters.darth_vader_star_wars": {
+  "name": "Darth Vader (Star Wars)",
+  "file": "File:Darth Vader at Galaxy’s Edge (cropped).jpg",
+  "desc": "fictional character from the Star Wars media franchise",
+  "via": "karakter"
+ },
+ "movie_characters.yoda_star_wars": {
+  "name": "Yoda (Star Wars)",
+  "file": "File:2021-10-31 11-09-16 sf-connexion-Colmar.jpg",
+  "desc": "fictional character from Star Wars",
+  "via": "karakter"
+ },
+ "movie_characters.han_solo_star_wars": {
+  "name": "Han Solo (Star Wars)",
+  "file": "File:Han Solo in Carbonite (31649435213).jpg",
+  "desc": "fictional character from Star Wars",
+  "via": "karakter"
+ },
+ "movie_characters.jack_sparrow_karayip_korsanlari": {
+  "name": "Jack Sparrow (Karayip Korsanları)",
+  "file": "File:Johnny Depp as Captain Jack Sparrow in Queensland, Australia.jpg",
+  "desc": "Pirates of the Caribbean character",
+  "via": "karakter"
+ },
+ "movie_characters.marty_mcfly_gelecege_donus": {
+  "name": "Marty McFly (Geleceğe Dönüş)",
+  "file": "File:Michael j fox 1988 emmy.jpg",
+  "desc": "fictional character from the American sci-fi film trilogy Back to the Future",
+  "via": "oyuncu: Michael J. Fox"
+ },
+ "movie_characters.doc_brown_gelecege_donus": {
+  "name": "Doc Brown (Geleceğe Dönüş)",
+  "file": "File:Dan Castellaneta 1988 Press Photo (3x4 cropped).jpg",
+  "desc": "fictional character from the American sci-fi film trilogy Back to the Future",
+  "via": "oyuncu: Dan Castellaneta"
+ },
+ "movie_characters.lara_croft_tomb_raider": {
+  "name": "Lara Croft (Tomb Raider)",
+  "file": "File:Alison Carroll 20080926 Festival du jeu video 01.jpg",
+  "desc": "Tomb Raider protagonist character",
+  "via": "karakter"
+ },
+ "movie_characters.terminator_t_800": {
+  "name": "Terminatör (T-800)",
+  "file": "File:Arnold Schwarzenegger as Terminator figure at Madame Tussauds London (31103391906).jpg",
+  "desc": "fictional series of cyborgs portrayed by Arnold Schwarzenegger",
+  "via": "karakter"
+ },
+ "movie_characters.rocky_balboa": {
+  "name": "Rocky Balboa",
+  "file": "File:Rocky vs. Thunderlips (cropped to Rocky).jpg",
+  "desc": "fictional character in the Rocky film series",
+  "via": "karakter"
+ },
+ "movie_characters.forrest_gump": {
+  "name": "Forrest Gump",
+  "file": "File:TomHanksForrestGump94.jpg",
+  "desc": "fictional character",
+  "via": "karakter"
+ },
+ "movie_characters.vito_corleone_baba": {
+  "name": "Vito Corleone (Baba)",
+  "file": "File:Marlon Brando as Vito Corleone.png",
+  "desc": "fictional character from Mario Puzo's 1969 novel The Godfather",
+  "via": "karakter"
+ },
+ "movie_characters.katniss_everdeen_aclik_oyunlari": {
+  "name": "Katniss Everdeen (Açlık Oyunları)",
+  "file": "File:Katniss Everdeen (Jennifer Lawrence) figure at Madame Tussauds London (31139647115).jpg",
+  "desc": "character in the Hunger Games story",
+  "via": "karakter"
+ },
+ "anime_characters.goku_dragon_ball": {
+  "name": "Goku (Dragon Ball)",
+  "file": "File:CPBR2015 - 02 (cropped).jpg",
+  "desc": "protagonist of the Dragon Ball franchise",
+  "via": "karakter"
+ },
+ "anime_characters.vegeta_dragon_ball": {
+  "name": "Vegeta (Dragon Ball)",
+  "file": "File:NYCC 2018 pics 28.jpg",
+  "desc": "fictional character in the Dragon Ball franchise",
+  "via": "karakter"
+ },
+ "anime_characters.monkey_d_luffy_one_piece": {
+  "name": "Monkey D. Luffy (One Piece)",
+  "file": "File:Figura Monkey D Luffy A74007320250206.jpg",
+  "desc": "fictional character from One Piece",
+  "via": "karakter"
+ },
+ "cartoon_characters.bugs_bunny": {
+  "name": "Bugs Bunny",
+  "file": "File:Bugs Bunny MultiVersus.png",
+  "desc": "Warner Bros. cartoon character",
+  "via": "karakter"
+ },
+ "cartoon_characters.mickey_mouse": {
+  "name": "Mickey Mouse",
+  "file": "File:Mickey Mouse (poster version).svg",
+  "desc": "American cartoon character and mascot of The Walt Disney Company",
+  "via": "karakter"
+ },
+ "cartoon_characters.homer_simpson": {
+  "name": "Homer Simpson",
+  "file": "File:Simpsons 500th Episode Marathon - Homer (6950944797).jpg",
+  "desc": "character from The Simpsons franchise",
+  "via": "karakter"
+ },
+ "cartoon_characters.bart_simpson": {
+  "name": "Bart Simpson",
+  "file": "File:Bart Simpson statue.jpg",
+  "desc": "fictional character from The Simpsons",
+  "via": "karakter"
+ },
+ "cartoon_characters.shrek": {
+  "name": "Shrek",
+  "file": "File:Happy Shrek (cropped).jpg",
+  "desc": "fictional ogre character",
+  "via": "karakter"
+ },
+ "cartoon_characters.temel_reis": {
+  "name": "Temel Reis",
+  "file": "File:Popeye transparent.png",
+  "desc": "cartoon fictional character",
+  "via": "karakter"
+ },
+ "cartoon_characters.pink_panther": {
+  "name": "Pink Panther",
+  "file": "File:The Pink Panther in The Pink Panther trailer (1963) 04.png",
+  "desc": "fictional animated character",
+  "via": "karakter"
+ },
+ "cartoon_characters.tom_tom_ve_jerry": {
+  "name": "Tom (Tom ve Jerry)",
+  "file": "File:Tom and Jerry art in MultiVersus.png",
+  "desc": "fictional cat from the Tom & Jerry animation series",
+  "via": "karakter"
+ },
+ "cartoon_characters.jerry_tom_ve_jerry": {
+  "name": "Jerry (Tom ve Jerry)",
+  "file": "File:Jerry art in MultiVersus.png",
+  "desc": "fictional mouse from the Tom and Jerry animated series",
+  "via": "karakter"
+ },
+ "cartoon_characters.rick_sanchez_rick_and_morty": {
+  "name": "Rick Sanchez (Rick and Morty)",
+  "file": "File:Rick Sanchez MultiVersus.png",
+  "desc": "main version (C-137) of Rick in Rick and Morty",
+  "via": "karakter"
+ },
+ "cartoon_characters.woody_oyuncak_hikayesi": {
+  "name": "Woody (Oyuncak Hikâyesi)",
+  "file": "File:Woody at Toy Story Land, Hong Kong.jpg",
+  "desc": "fictional toy cowboy character from Disney and Pixar's Toy Story franchise",
+  "via": "karakter"
+ },
+ "cartoon_characters.buzz_lightyear": {
+  "name": "Buzz Lightyear",
+  "file": "File:Buzz Lightyear sculpture of Toy Story Hotel Shanghai.jpg",
+  "desc": "fictional Toy Story character",
+  "via": "karakter"
+ },
+ "cartoon_characters.elsa_karlar_ulkesi": {
+  "name": "Elsa (Karlar Ülkesi)",
+  "file": "File:For the First Time in Forever- A Frozen Sing-Along Celebration.jpg",
+  "desc": "fictional character from Disney's Frozen franchise",
+  "via": "karakter"
+ },
+ "cartoon_characters.garfield": {
+  "name": "Garfield",
+  "file": "File:Original Garfield.svg",
+  "desc": "fictional cartoon cat",
+  "via": "karakter"
+ },
+ "cartoon_characters.ben_10": {
+  "name": "Ben 10",
+  "file": "File:Ben Tennyson (Ben 10 2016 reboot).svg",
+  "desc": "protagonist of Ben 10",
+  "via": "karakter"
+ },
+ "game_characters.mario": {
+  "name": "Mario",
+  "file": "File:Naval Engineer Builds Success through Creative Expression (8823389).jpg",
+  "desc": "fictional character in the Mario video game franchise",
+  "via": "karakter"
+ },
+ "game_characters.master_chief_halo": {
+  "name": "Master Chief (Halo)",
+  "file": "File:Halo 4 - Master Chief.jpg",
+  "desc": "fictional character in the Halo video game series",
+  "via": "karakter"
+ },
+ "game_characters.lara_croft_tomb_raider": {
+  "name": "Lara Croft (Tomb Raider)",
+  "file": "File:Alison Carroll 20080926 Festival du jeu video 01.jpg",
+  "desc": "Tomb Raider protagonist character",
+  "via": "karakter"
+ },
+ "game_characters.sonic": {
+  "name": "Sonic",
+  "file": "File:Modern Sonic.png",
+  "desc": "video game character from the eponymous video game franchise Sonic the Hedgehog",
+  "via": "karakter"
+ },
+ "game_characters.pikachu": {
+  "name": "Pikachu",
+  "file": "File:Pikachu Parade (14905092432).jpg",
+  "desc": "Pokémon species, mascot of the Pokémon franchise",
+  "via": "karakter"
+ },
+ "game_characters.geralt_the_witcher_3": {
+  "name": "Geralt (The Witcher 3)",
+  "file": "File:The Witcher 3 - Standard Edition Unboxing (Official Trailer) cover.jpg",
+  "desc": "fictional character from the Witcher series",
+  "via": "karakter"
+ },
+ "game_characters.doom_slayer_doom": {
+  "name": "Doom Slayer (DOOM)",
+  "file": "File:Doomguy 2016.png",
+  "desc": "fictional character from the Doom video game series",
+  "via": "karakter"
+ },
+ "game_characters.steve_minecraft": {
+  "name": "Steve (Minecraft)",
+  "file": "File:Steve? 2.png",
+  "desc": "protagonist of Minecraft",
+  "via": "karakter"
+ },
+ "game_characters.pac_man": {
+  "name": "Pac-Man",
+  "file": "File:Original PacMan.svg",
+  "desc": "protagonist character of the franchise of the same name by Namco",
+  "via": "karakter"
+ },
+ "game_characters.aloy_horizon": {
+  "name": "Aloy (Horizon)",
+  "file": "File:Aloy from The Frozen Wilds trailer.jpg",
+  "desc": "fictional character from the video game series Horizon",
+  "via": "karakter"
+ },
+ "game_characters.ellie_the_last_of_us": {
+  "name": "Ellie (The Last of Us)",
+  "file": "File:Ellie The Elephant.png",
+  "desc": "mascot for the New York Liberty",
+  "via": "karakter"
+ },
+ "horror_characters.drakula": {
+  "name": "Drakula",
+  "file": "File:Bela Lugosi as Dracula.jpg",
+  "desc": "title character of Bram Stoker's 1897 gothic horror novel Dracula",
+  "via": "karakter"
+ },
+ "horror_characters.freddy_krueger": {
+  "name": "Freddy Krueger",
+  "file": "File:Jackie Earle Haley at WonderCon 2010 4.JPG",
+  "desc": "the main antagonist of the A Nightmare on Elm Street film series",
+  "via": "oyuncu: Jackie Earle Haley"
+ },
+ "horror_characters.jason_voorhees": {
+  "name": "Jason Voorhees",
+  "file": "File:JasonVoorheesMask.jpg",
+  "desc": "main character of the Friday the 13th series",
+  "via": "karakter"
+ },
+ "horror_characters.michael_myers": {
+  "name": "Michael Myers",
+  "file": "File:Nick Castle Photo Op GalaxyCon Raleigh 2024.jpg",
+  "desc": "fictional character in the Halloween franchise",
+  "via": "oyuncu: Nick Castle"
+ },
+ "horror_characters.pennywise": {
+  "name": "Pennywise",
+  "file": "File:Bill Skarsgård (42716999885) (cropped).jpg",
+  "desc": "main antagonist of Stephen King's novel It",
+  "via": "oyuncu: Bill Skarsgård"
+ },
+ "horror_characters.chucky": {
+  "name": "Chucky",
+  "file": "File:Brad Dourif 2002.jpg",
+  "desc": "horror film villain",
+  "via": "oyuncu: Brad Dourif"
+ },
+ "horror_characters.annabelle": {
+  "name": "Annabelle",
+  "file": "File:Muñeca Annabelle Download.jpg",
+  "desc": "allegedly haunted Raggedy Ann doll",
+  "via": "karakter"
+ },
+ "horror_characters.hannibal_lecter": {
+  "name": "Hannibal Lecter",
+  "file": "File:Hagbourne Hannibal Scarecrow.jpg",
+  "desc": "fictional character created by Thomas Harris",
+  "via": "karakter"
+ },
+ "horror_characters.ghostface_ciglik": {
+  "name": "Ghostface (Çığlık)",
+  "file": "File:Roger L. Jackson - Creep I.E. Con 2025.jpg",
+  "desc": "shared identity of the antagonists in the Scream media franchise",
+  "via": "oyuncu: Roger L. Jackson"
+ },
+ "horror_characters.leatherface": {
+  "name": "Leatherface",
+  "file": "File:The Texas Chain Saw Massacre, 1973 publicity still (cropped).jpg",
+  "desc": "fictional character in the Texas Chainsaw Massacre franchise",
+  "via": "karakter"
+ },
+ "horror_characters.pinhead_hellraiser": {
+  "name": "Pinhead (Hellraiser)",
+  "file": "File:Paris Manga 13 - Doug Bradley - 001.jpg",
+  "desc": "fictional character from the Hellraiser series",
+  "via": "oyuncu: Doug Bradley"
+ },
+ "horror_characters.jigsaw_testere": {
+  "name": "Jigsaw (Testere)",
+  "file": "File:Tobin Bell At For The Love Of Horror 2019 (cropped 3).jpg",
+  "desc": "fictional character from the film series Saw",
+  "via": "oyuncu: Tobin Bell"
+ },
+ "horror_characters.slender_man": {
+  "name": "Slender Man",
+  "file": "File:Тонкий человек.jpg",
+  "desc": "fictional character",
+  "via": "karakter"
+ },
+ "horror_characters.regan_seytan_the_exorcist": {
+  "name": "Regan (Şeytan / The Exorcist)",
+  "file": "File:Goneril and Regan from King Lear.jpg",
+  "desc": "legendary character",
+  "via": "karakter"
+ }
+}

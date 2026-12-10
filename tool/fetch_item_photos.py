@@ -42,6 +42,10 @@ def download(url, tries=8):
             if e.code != 429 or i == tries - 1:
                 raise
             time.sleep(int(e.headers.get("Retry-After") or 0) or 10 * (i + 1))
+        except urllib.error.URLError:  # bağlantı kopması: bekleyip yeniden dene
+            if i == tries - 1:
+                raise
+            time.sleep(30)
 
 
 def strip_html(s):
@@ -65,7 +69,9 @@ def info(title):
 
 
 def square(raw):
-    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    im = Image.open(io.BytesIO(raw)).convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))  # saydam PNG/SVG beyaz zemine
+    im = Image.alpha_composite(bg, im).convert("RGB")
     w, h = im.size
     s = min(w, h)
     # Portrelerde yüz genelde üst kısımdadır: dikeyde üstten %12 kayık kırp.
