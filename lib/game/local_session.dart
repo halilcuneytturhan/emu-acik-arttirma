@@ -85,11 +85,13 @@ class LocalSession extends AuctionSession {
     required bool mystery,
   }) {
     final seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
+    final pool = freshPool(category, lotsFor(players.length));
     final state = _engine.start(
       playerCount: players.length,
-      pool: freshPool(category, lotsFor(players.length)),
+      pool: pool,
       seed: seed,
       extra: category.items.map((i) => i.id).toList(),
+      lots: footballLots(category, pool, players.length, Random(seed)),
     );
     markSeen(category.id, state.lots);
     final s = LocalSession._(
@@ -103,6 +105,38 @@ class LocalSession extends AuctionSession {
     s._save();
     s._scheduleBot();
     return s;
+  }
+
+  // ---- futbol: mevkiye göre seçim ----
+
+  /// Futbol kategorilerinde açık artırmaya çıkacak oyuncular: her oyuncu başına
+  /// 1 kaleci, 1 defans, 2 orta saha/kanat, 1 forvet (1-2-1 elmas dizilişi).
+  /// Önce [pool]dan (daha önce çıkmamışlar), yetmezse tüm kategoriden seçilir;
+  /// bir mevkide hiç kalmazsa yer rastgele dolar. Futbol değilse null.
+  /// Sunucudaki emu_aa._pick_lots ile aynı kural.
+  static List<String>? footballLots(Category category, List<String> pool, int players, Random rng) {
+    const groups = [
+      ({'GK'}, 1),
+      ({'CB', 'FB'}, 1),
+      ({'DM', 'CM', 'AM', 'W'}, 2),
+      ({'FW'}, 1),
+    ];
+    final need = lotsFor(players);
+    final roles = {for (final it in category.items) it.id: it.role};
+    final football = roles.values.where((r) => r != null && groups.any((g) => g.$1.contains(r))).length;
+    if (football < need) return null;
+    final fresh = pool.toSet();
+    final out = <String>[];
+    for (final (set, per) in groups) {
+      final cands = category.items.where((it) => set.contains(it.role) && !out.contains(it.id)).map((it) => it.id).toList()..shuffle(rng);
+      // Daha önce çıkmamışlar öne.
+      cands.sort((a, b) => (fresh.contains(a) ? 0 : 1).compareTo(fresh.contains(b) ? 0 : 1));
+      out.addAll(cands.take(per * players));
+    }
+    final rest = category.items.map((it) => it.id).where((id) => !out.contains(id)).toList()..shuffle(rng);
+    rest.sort((a, b) => (fresh.contains(a) ? 0 : 1).compareTo(fresh.contains(b) ? 0 : 1));
+    out.addAll(rest.take(need - out.length));
+    return out..shuffle(rng);
   }
 
   // ---- çeşitlilik: çıkan seçenekler havuz bitene kadar tekrar gelmez ----

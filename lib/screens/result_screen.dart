@@ -236,6 +236,32 @@ class _ResultScreenState extends State<ResultScreen> {
             children: [
               if (v == null) _pending() else _winner(v),
               const SizedBox(height: 16),
+              // Maçı oyna en üstte: kazanan belli olunca hemen sahaya çıkılsın.
+              if (seats.length > 1 && s.picks(_view).isNotEmpty) ...[
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                  onPressed: _playMatch,
+                  icon: Sprite(_playLook().$1, size: 24, shadow: false),
+                  label: Text(
+                    [
+                              for (var i = 0; i < seats.length; i++)
+                                if (s.picks(i).isNotEmpty) i,
+                            ].length >=
+                            3
+                        ? 'Turnuvayı oyna'
+                        : _playLook().$2,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                if (isPositional(s.category)) const SizedBox(height: 8),
+                if (isPositional(s.category))
+                  OutlinedButton.icon(
+                    onPressed: () => showKitDesigner(context),
+                    icon: const KitBadge(size: 22),
+                    label: const Text('Formanı tasarla · Pro'),
+                  ),
+                const SizedBox(height: 16),
+              ],
               if (v != null) ...[
                 _scores(v),
                 const SizedBox(height: 10),
@@ -272,31 +298,6 @@ class _ResultScreenState extends State<ResultScreen> {
               if (v != null) ...[
                 const SizedBox(height: 10),
                 _teamNotes(v.teams.firstWhere((t) => t.team == _view, orElse: () => v.teams.first)),
-              ],
-              if (seats.length > 1 && s.picks(_view).isNotEmpty) ...[
-                const SizedBox(height: 14),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-                  onPressed: _playMatch,
-                  icon: Sprite(_playLook().$1, size: 24, shadow: false),
-                  label: Text(
-                    [
-                              for (var i = 0; i < seats.length; i++)
-                                if (s.picks(i).isNotEmpty) i,
-                            ].length >=
-                            3
-                        ? 'Turnuvayı oyna'
-                        : _playLook().$2,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-                  ),
-                ),
-                if (isPositional(s.category)) const SizedBox(height: 8),
-                if (isPositional(s.category))
-                  OutlinedButton.icon(
-                    onPressed: () => showKitDesigner(context),
-                    icon: const KitBadge(size: 22),
-                    label: const Text('Formanı tasarla · Pro'),
-                  ),
               ],
               const SizedBox(height: 22),
               _playAgainButton(),

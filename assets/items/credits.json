@@ -12737,5 +12737,1419 @@
   "license": "CC BY-SA 4.0",
   "attribution": "Тонкий человек.jpg — LuxAmber, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
   "restrictions": "fan-art"
+ },
+ "superpowers.ucma": {
+  "asset": "assets/items/px_ucma_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uçma — EMU özgün piksel çizimi."
+ },
+ "superpowers.gorunmezlik": {
+  "asset": "assets/items/px_gorunmezlik_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Görünmezlik — EMU özgün piksel çizimi."
+ },
+ "superpowers.isinlanma": {
+  "asset": "assets/items/px_isinlanma_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Işınlanma — EMU özgün piksel çizimi."
+ },
+ "superpowers.zihin_okuma": {
+  "asset": "assets/items/px_zihin_okuma_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zihin okuma — EMU özgün piksel çizimi."
+ },
+ "superpowers.super_guc": {
+  "asset": "assets/items/px_super_guc_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Süper güç — EMU özgün piksel çizimi."
+ },
+ "superpowers.hizli_iyilesme": {
+  "asset": "assets/items/px_hizli_iyilesme_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hızlı iyileşme — EMU özgün piksel çizimi."
+ },
+ "superpowers.zaman_durdurma": {
+  "asset": "assets/items/px_zaman_durdurma_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zaman durdurma — EMU özgün piksel çizimi."
+ },
+ "superpowers.telekinezi": {
+  "asset": "assets/items/px_telekinezi_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Telekinezi — EMU özgün piksel çizimi."
+ },
+ "superpowers.super_hiz": {
+  "asset": "assets/items/px_super_hiz_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Süper hız — EMU özgün piksel çizimi."
+ },
+ "superpowers.sekil_degistirme": {
+  "asset": "assets/items/px_sekil_degistirme_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Şekil değiştirme — EMU özgün piksel çizimi."
+ },
+ "superpowers.kuvvet_kalkani": {
+  "asset": "assets/items/px_kuvvet_kalkani_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kuvvet kalkanı — EMU özgün piksel çizimi."
+ },
+ "superpowers.hayvanlarla_konusma": {
+  "asset": "assets/items/px_hayvanlarla_konusma_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hayvanlarla konuşma — EMU özgün piksel çizimi."
+ },
+ "superpowers.gelecegi_gorme": {
+  "asset": "assets/items/px_gelecegi_gorme_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Geleceği görme — EMU özgün piksel çizimi."
+ },
+ "superpowers.super_zeka": {
+  "asset": "assets/items/px_super_zeka_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Süper zekâ — EMU özgün piksel çizimi."
+ },
+ "superpowers.kopyalanma": {
+  "asset": "assets/items/px_kopyalanma_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kopyalanma — EMU özgün piksel çizimi."
+ },
+ "superpowers.duvardan_gecme": {
+  "asset": "assets/items/px_duvardan_gecme_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Duvardan geçme — EMU özgün piksel çizimi."
+ },
+ "superpowers.x_isini_gorusu": {
+  "asset": "assets/items/px_x_isini_gorusu_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "X-ışını görüşü — EMU özgün piksel çizimi."
+ },
+ "superpowers.su_altinda_nefes": {
+  "asset": "assets/items/px_su_altinda_nefes_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Su altında nefes — EMU özgün piksel çizimi."
+ },
+ "superpowers.gece_gorusu": {
+  "asset": "assets/items/px_gece_gorusu_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gece görüşü — EMU özgün piksel çizimi."
+ },
+ "superpowers.esneklik": {
+  "asset": "assets/items/px_esneklik_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Esneklik — EMU özgün piksel çizimi."
+ },
+ "superpowers.enerji_emme": {
+  "asset": "assets/items/px_enerji_emme_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Enerji emme — EMU özgün piksel çizimi."
+ },
+ "superpowers.yaslanmama": {
+  "asset": "assets/items/px_yaslanmama_superpowers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yaşlanmama — EMU özgün piksel çizimi."
+ },
+ "element_powers.su": {
+  "asset": "assets/items/px_su_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Su — EMU özgün piksel çizimi."
+ },
+ "element_powers.toprak": {
+  "asset": "assets/items/px_toprak_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Toprak — EMU özgün piksel çizimi."
+ },
+ "element_powers.hava": {
+  "asset": "assets/items/px_hava_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hava — EMU özgün piksel çizimi."
+ },
+ "element_powers.simsek": {
+  "asset": "assets/items/px_simsek_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Şimşek — EMU özgün piksel çizimi."
+ },
+ "element_powers.buz": {
+  "asset": "assets/items/px_buz_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Buz — EMU özgün piksel çizimi."
+ },
+ "element_powers.metal": {
+  "asset": "assets/items/px_metal_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Metal — EMU özgün piksel çizimi."
+ },
+ "element_powers.isik": {
+  "asset": "assets/items/px_isik_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Işık — EMU özgün piksel çizimi."
+ },
+ "element_powers.bitki": {
+  "asset": "assets/items/px_bitki_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bitki — EMU özgün piksel çizimi."
+ },
+ "element_powers.lav": {
+  "asset": "assets/items/px_lav_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lav — EMU özgün piksel çizimi."
+ },
+ "element_powers.kum": {
+  "asset": "assets/items/px_kum_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kum — EMU özgün piksel çizimi."
+ },
+ "element_powers.ses": {
+  "asset": "assets/items/px_ses_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ses — EMU özgün piksel çizimi."
+ },
+ "element_powers.manyetizma": {
+  "asset": "assets/items/px_manyetizma_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Manyetizma — EMU özgün piksel çizimi."
+ },
+ "element_powers.sis": {
+  "asset": "assets/items/px_sis_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sis — EMU özgün piksel çizimi."
+ },
+ "element_powers.kristal": {
+  "asset": "assets/items/px_kristal_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kristal — EMU özgün piksel çizimi."
+ },
+ "element_powers.yercekimi": {
+  "asset": "assets/items/px_yercekimi_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yerçekimi — EMU özgün piksel çizimi."
+ },
+ "element_powers.duman": {
+  "asset": "assets/items/px_duman_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Duman — EMU özgün piksel çizimi."
+ },
+ "element_powers.plazma": {
+  "asset": "assets/items/px_plazma_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Plazma — EMU özgün piksel çizimi."
+ },
+ "element_powers.zehir": {
+  "asset": "assets/items/px_zehir_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zehir — EMU özgün piksel çizimi."
+ },
+ "element_powers.hava_durumu": {
+  "asset": "assets/items/px_hava_durumu_element_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hava durumu — EMU özgün piksel çizimi."
+ },
+ "daily_powers.asla_trafik": {
+  "asset": "assets/items/px_asla_trafik_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Asla trafik — EMU özgün piksel çizimi."
+ },
+ "daily_powers.aninda_temizlik": {
+  "asset": "assets/items/px_aninda_temizlik_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Anında temizlik — EMU özgün piksel çizimi."
+ },
+ "daily_powers.hic_kaybolmayan_esyalar": {
+  "asset": "assets/items/px_hic_kaybolmayan_esyalar_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hiç kaybolmayan eşyalar — EMU özgün piksel çizimi."
+ },
+ "daily_powers.mukemmel_uyku": {
+  "asset": "assets/items/px_mukemmel_uyku_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mükemmel uyku — EMU özgün piksel çizimi."
+ },
+ "daily_powers.aninda_dil_ogrenme": {
+  "asset": "assets/items/px_aninda_dil_ogrenme_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Anında dil öğrenme — EMU özgün piksel çizimi."
+ },
+ "daily_powers.sinirsiz_sarj": {
+  "asset": "assets/items/px_sinirsiz_sarj_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sınırsız şarj — EMU özgün piksel çizimi."
+ },
+ "daily_powers.mukemmel_yemek": {
+  "asset": "assets/items/px_mukemmel_yemek_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mükemmel yemek — EMU özgün piksel çizimi."
+ },
+ "daily_powers.hizli_okuma": {
+  "asset": "assets/items/px_hizli_okuma_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hızlı okuma — EMU özgün piksel çizimi."
+ },
+ "daily_powers.park_yeri_bulma": {
+  "asset": "assets/items/px_park_yeri_bulma_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Park yeri bulma — EMU özgün piksel çizimi."
+ },
+ "daily_powers.hava_durumunu_bilme": {
+  "asset": "assets/items/px_hava_durumunu_bilme_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hava durumunu bilme — EMU özgün piksel çizimi."
+ },
+ "daily_powers.aninda_giyinme": {
+  "asset": "assets/items/px_aninda_giyinme_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Anında giyinme — EMU özgün piksel çizimi."
+ },
+ "daily_powers.kuyruk_atlama": {
+  "asset": "assets/items/px_kuyruk_atlama_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kuyruk atlama — EMU özgün piksel çizimi."
+ },
+ "daily_powers.unutmamak": {
+  "asset": "assets/items/px_unutmamak_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Unutmamak — EMU özgün piksel çizimi."
+ },
+ "daily_powers.saglikli_kalmak": {
+  "asset": "assets/items/px_saglikli_kalmak_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sağlıklı kalmak — EMU özgün piksel çizimi."
+ },
+ "daily_powers.bitki_yetistirme": {
+  "asset": "assets/items/px_bitki_yetistirme_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bitki yetiştirme — EMU özgün piksel çizimi."
+ },
+ "daily_powers.aninda_ulasim_5_km": {
+  "asset": "assets/items/px_aninda_ulasim_5_km_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Anında ulaşım (5 km) — EMU özgün piksel çizimi."
+ },
+ "daily_powers.hayvan_dostu": {
+  "asset": "assets/items/px_hayvan_dostu_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hayvan dostu — EMU özgün piksel çizimi."
+ },
+ "daily_powers.kusursuz_yon_bulma": {
+  "asset": "assets/items/px_kusursuz_yon_bulma_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kusursuz yön bulma — EMU özgün piksel çizimi."
+ },
+ "daily_powers.ikna_yetenegi": {
+  "asset": "assets/items/px_ikna_yetenegi_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İkna yeteneği — EMU özgün piksel çizimi."
+ },
+ "daily_powers.sessiz_komsu": {
+  "asset": "assets/items/px_sessiz_komsu_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sessiz komşu — EMU özgün piksel çizimi."
+ },
+ "daily_powers.hizli_alisveris": {
+  "asset": "assets/items/px_hizli_alisveris_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hızlı alışveriş — EMU özgün piksel çizimi."
+ },
+ "daily_powers.bulasik_yikayan_bakis": {
+  "asset": "assets/items/px_bulasik_yikayan_bakis_daily_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bulaşık yıkayan bakış — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.sadece_geceleri_ucma": {
+  "asset": "assets/items/px_sadece_geceleri_ucma_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sadece geceleri uçma — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.sadece_gordugun_yere_isinlanma": {
+  "asset": "assets/items/px_sadece_gordugun_yere_isinlanma_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sadece gördüğün yere ışınlanma — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.gorunmezlik_ama_golgen_gorunur": {
+  "asset": "assets/items/px_gorunmezlik_ama_golgen_gorunur_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Görünmezlik ama gölgen görünür — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.zihin_okuma_ama_hep_acik": {
+  "asset": "assets/items/px_zihin_okuma_ama_hep_acik_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zihin okuma ama hep açık — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.super_guc_ama_10_saniye": {
+  "asset": "assets/items/px_super_guc_ama_10_saniye_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Süper güç ama 10 saniye — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.zaman_durdurma_ama_sen_de_yaslanirsin": {
+  "asset": "assets/items/px_zaman_durdurma_ama_sen_de_yaslanirsin_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zaman durdurma ama sen de yaşlanırsın — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.hayvanlarla_konusma_ama_sadece_boceklerl": {
+  "asset": "assets/items/px_hayvanlarla_konusma_ama_sadece_boceklerl_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hayvanlarla konuşma ama sadece böceklerle — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.gelecegi_gorme_ama_sadece_5_saniye": {
+  "asset": "assets/items/px_gelecegi_gorme_ama_sadece_5_saniye_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Geleceği görme ama sadece 5 saniye — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.hizli_kosma_ama_durmasi_zor": {
+  "asset": "assets/items/px_hizli_kosma_ama_durmasi_zor_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hızlı koşma ama durması zor — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.telekinezi_ama_sadece_1_kg": {
+  "asset": "assets/items/px_telekinezi_ama_sadece_1_kg_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Telekinezi ama sadece 1 kg — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.duvardan_gecme_ama_giysiler_gecmez": {
+  "asset": "assets/items/px_duvardan_gecme_ama_giysiler_gecmez_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Duvardan geçme ama giysiler geçmez — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.iyilesme_ama_aciyi_iki_kat_hissetme": {
+  "asset": "assets/items/px_iyilesme_ama_aciyi_iki_kat_hissetme_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İyileşme ama acıyı iki kat hissetme — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.ucma_ama_1_metre_yukseklik": {
+  "asset": "assets/items/px_ucma_ama_1_metre_yukseklik_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uçma ama 1 metre yükseklik — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.kopyalanma_ama_kopyalar_tembel": {
+  "asset": "assets/items/px_kopyalanma_ama_kopyalar_tembel_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kopyalanma ama kopyalar tembel — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.dil_ogrenme_ama_aksanla": {
+  "asset": "assets/items/px_dil_ogrenme_ama_aksanla_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dil öğrenme ama aksanla — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.su_altinda_nefes_ama_karada_nefes_zor": {
+  "asset": "assets/items/px_su_altinda_nefes_ama_karada_nefes_zor_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Su altında nefes ama karada nefes zor — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.sekil_degistirme_ama_sadece_hayvanlara": {
+  "asset": "assets/items/px_sekil_degistirme_ama_sadece_hayvanlara_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Şekil değiştirme ama sadece hayvanlara — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.gormek_icin_gozunu_kapatma": {
+  "asset": "assets/items/px_gormek_icin_gozunu_kapatma_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Görmek için gözünü kapatma — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.sansli_olma_ama_her_gun_degil": {
+  "asset": "assets/items/px_sansli_olma_ama_her_gun_degil_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Şanslı olma ama her gün değil — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.kuvvet_kalkani_ama_hareket_edemezsin": {
+  "asset": "assets/items/px_kuvvet_kalkani_ama_hareket_edemezsin_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kuvvet kalkanı ama hareket edemezsin — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.super_hafiza_ama_unutmak_imkansiz": {
+  "asset": "assets/items/px_super_hafiza_ama_unutmak_imkansiz_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Süper hafıza ama unutmak imkânsız — EMU özgün piksel çizimi."
+ },
+ "flawed_powers.aninda_uyku_ama_istemsiz": {
+  "asset": "assets/items/px_aninda_uyku_ama_istemsiz_flawed_powers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Anında uyku ama istemsiz — EMU özgün piksel çizimi."
+ },
+ "spells.kalkan_buyusu": {
+  "asset": "assets/items/px_kalkan_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kalkan büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.iyilestirme_buyusu": {
+  "asset": "assets/items/px_iyilestirme_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İyileştirme büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.ates_topu": {
+  "asset": "assets/items/px_ates_topu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ateş topu — EMU özgün piksel çizimi."
+ },
+ "spells.gorunmezlik_pelerini_buyusu": {
+  "asset": "assets/items/px_gorunmezlik_pelerini_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Görünmezlik pelerini büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.isinlanma_buyusu": {
+  "asset": "assets/items/px_isinlanma_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Işınlanma büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.zaman_geri_sarma": {
+  "asset": "assets/items/px_zaman_geri_sarma_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zaman geri sarma — EMU özgün piksel çizimi."
+ },
+ "spells.dondurma_buyusu": {
+  "asset": "assets/items/px_dondurma_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dondurma büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.cagirma_buyusu": {
+  "asset": "assets/items/px_cagirma_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Çağırma büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.ucma_buyusu": {
+  "asset": "assets/items/px_ucma_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uçma büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.donusum_buyusu": {
+  "asset": "assets/items/px_donusum_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dönüşüm büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.simsek_buyusu": {
+  "asset": "assets/items/px_simsek_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Şimşek büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.illuzyon_buyusu": {
+  "asset": "assets/items/px_illuzyon_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İllüzyon büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.kilit_acma_buyusu": {
+  "asset": "assets/items/px_kilit_acma_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kilit açma büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.isik_buyusu": {
+  "asset": "assets/items/px_isik_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Işık büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.uyku_buyusu": {
+  "asset": "assets/items/px_uyku_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uyku büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.hiz_buyusu": {
+  "asset": "assets/items/px_hiz_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hız büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.gercek_soyletme_buyusu": {
+  "asset": "assets/items/px_gercek_soyletme_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gerçek söyletme büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.firtina_cagirma": {
+  "asset": "assets/items/px_firtina_cagirma_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Fırtına çağırma — EMU özgün piksel çizimi."
+ },
+ "spells.tas_deri": {
+  "asset": "assets/items/px_tas_deri_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Taş deri — EMU özgün piksel çizimi."
+ },
+ "spells.kehanet_buyusu": {
+  "asset": "assets/items/px_kehanet_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kehanet büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.bitki_buyusu": {
+  "asset": "assets/items/px_bitki_buyusu_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bitki büyüsü — EMU özgün piksel çizimi."
+ },
+ "spells.lanet_kirma": {
+  "asset": "assets/items/px_lanet_kirma_spells.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lanet kırma — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.guclu_ordu": {
+  "asset": "assets/items/px_guclu_ordu_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Güçlü ordu — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.bilge_danisman": {
+  "asset": "assets/items/px_bilge_danisman_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bilge danışman — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.verimli_tarim_arazisi": {
+  "asset": "assets/items/px_verimli_tarim_arazisi_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Verimli tarım arazisi — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.altin_madeni": {
+  "asset": "assets/items/px_altin_madeni_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Altın madeni — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.saglam_kale": {
+  "asset": "assets/items/px_saglam_kale_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sağlam kale — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.ticaret_limani": {
+  "asset": "assets/items/px_ticaret_limani_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ticaret limanı — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.adil_yasa_sistemi": {
+  "asset": "assets/items/px_adil_yasa_sistemi_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Adil yasa sistemi — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.kutuphane_ve_okul": {
+  "asset": "assets/items/px_kutuphane_ve_okul_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kütüphane ve okul — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.guclu_donanma": {
+  "asset": "assets/items/px_guclu_donanma_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Güçlü donanma — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.istihbarat_agi": {
+  "asset": "assets/items/px_istihbarat_agi_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İstihbarat ağı — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.saglik_evleri": {
+  "asset": "assets/items/px_saglik_evleri_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sağlık evleri — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.ustalar_loncasi": {
+  "asset": "assets/items/px_ustalar_loncasi_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ustalar loncası — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.su_kemerleri": {
+  "asset": "assets/items/px_su_kemerleri_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Su kemerleri — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.muttefik_krallik": {
+  "asset": "assets/items/px_muttefik_krallik_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Müttefik krallık — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.pazar_meydani": {
+  "asset": "assets/items/px_pazar_meydani_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pazar meydanı — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.yol_agi": {
+  "asset": "assets/items/px_yol_agi_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yol ağı — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.sanatcilar_ve_senlikler": {
+  "asset": "assets/items/px_sanatcilar_ve_senlikler_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sanatçılar ve şenlikler — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.ambar_ve_erzak_deposu": {
+  "asset": "assets/items/px_ambar_ve_erzak_deposu_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ambar ve erzak deposu — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.atli_haberciler": {
+  "asset": "assets/items/px_atli_haberciler_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Atlı haberciler — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.gozcu_kuleleri": {
+  "asset": "assets/items/px_gozcu_kuleleri_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gözcü kuleleri — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.veraset_duzeni": {
+  "asset": "assets/items/px_veraset_duzeni_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Veraset düzeni — EMU özgün piksel çizimi."
+ },
+ "own_kingdom.bilim_akademisi": {
+  "asset": "assets/items/px_bilim_akademisi_own_kingdom.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bilim akademisi — EMU özgün piksel çizimi."
+ },
+ "restaurant.yildizli_sef": {
+  "asset": "assets/items/px_yildizli_sef_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yıldızlı şef — EMU özgün piksel çizimi."
+ },
+ "restaurant.islek_cadde_konumu": {
+  "asset": "assets/items/px_islek_cadde_konumu_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İşlek cadde konumu — EMU özgün piksel çizimi."
+ },
+ "restaurant.deniz_manzarali_teras": {
+  "asset": "assets/items/px_deniz_manzarali_teras_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Deniz manzaralı teras — EMU özgün piksel çizimi."
+ },
+ "restaurant.ozel_imza_tarif": {
+  "asset": "assets/items/px_ozel_imza_tarif_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Özel imza tarif — EMU özgün piksel çizimi."
+ },
+ "restaurant.dekorasyon_ve_ic_mimari": {
+  "asset": "assets/items/px_dekorasyon_ve_ic_mimari_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dekorasyon ve iç mimari — EMU özgün piksel çizimi."
+ },
+ "restaurant.hizli_servis_sistemi": {
+  "asset": "assets/items/px_hizli_servis_sistemi_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hızlı servis sistemi — EMU özgün piksel çizimi."
+ },
+ "restaurant.yerel_ciftlik_tedarikcisi": {
+  "asset": "assets/items/px_yerel_ciftlik_tedarikcisi_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yerel çiftlik tedarikçisi — EMU özgün piksel çizimi."
+ },
+ "restaurant.deneyimli_salon_muduru": {
+  "asset": "assets/items/px_deneyimli_salon_muduru_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Deneyimli salon müdürü — EMU özgün piksel çizimi."
+ },
+ "restaurant.sosyal_medya_pazarlamasi": {
+  "asset": "assets/items/px_sosyal_medya_pazarlamasi_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sosyal medya pazarlaması — EMU özgün piksel çizimi."
+ },
+ "restaurant.paket_servis_agi": {
+  "asset": "assets/items/px_paket_servis_agi_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Paket servis ağı — EMU özgün piksel çizimi."
+ },
+ "restaurant.sarap_ve_icecek_uzmani": {
+  "asset": "assets/items/px_sarap_ve_icecek_uzmani_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Şarap ve içecek uzmanı — EMU özgün piksel çizimi."
+ },
+ "restaurant.pastane_bolumu": {
+  "asset": "assets/items/px_pastane_bolumu_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pastane bölümü — EMU özgün piksel çizimi."
+ },
+ "restaurant.acik_mutfak": {
+  "asset": "assets/items/px_acik_mutfak_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Açık mutfak — EMU özgün piksel çizimi."
+ },
+ "restaurant.canli_muzik": {
+  "asset": "assets/items/px_canli_muzik_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Canlı müzik — EMU özgün piksel çizimi."
+ },
+ "restaurant.muhasebe_ve_maliyet_kontrolu": {
+  "asset": "assets/items/px_muhasebe_ve_maliyet_kontrolu_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Muhasebe ve maliyet kontrolü — EMU özgün piksel çizimi."
+ },
+ "restaurant.sadakat_programi": {
+  "asset": "assets/items/px_sadakat_programi_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sadakat programı — EMU özgün piksel çizimi."
+ },
+ "restaurant.mevsimlik_menu": {
+  "asset": "assets/items/px_mevsimlik_menu_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mevsimlik menü — EMU özgün piksel çizimi."
+ },
+ "restaurant.odun_atesli_firin": {
+  "asset": "assets/items/px_odun_atesli_firin_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Odun ateşli fırın — EMU özgün piksel çizimi."
+ },
+ "restaurant.otopark_ve_vale": {
+  "asset": "assets/items/px_otopark_ve_vale_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Otopark ve vale — EMU özgün piksel çizimi."
+ },
+ "restaurant.cocuk_oyun_alani": {
+  "asset": "assets/items/px_cocuk_oyun_alani_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Çocuk oyun alanı — EMU özgün piksel çizimi."
+ },
+ "restaurant.rezervasyon_uygulamasi": {
+  "asset": "assets/items/px_rezervasyon_uygulamasi_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Rezervasyon uygulaması — EMU özgün piksel çizimi."
+ },
+ "restaurant.tadim_menusu": {
+  "asset": "assets/items/px_tadim_menusu_restaurant.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tadım menüsü — EMU özgün piksel çizimi."
+ },
+ "dream_five.dunya_turu_bileti": {
+  "asset": "assets/items/px_dunya_turu_bileti_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dünya turu bileti — EMU özgün piksel çizimi."
+ },
+ "dream_five.sahil_evi": {
+  "asset": "assets/items/px_sahil_evi_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sahil evi — EMU özgün piksel çizimi."
+ },
+ "dream_five.hayalindeki_araba": {
+  "asset": "assets/items/px_hayalindeki_araba_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hayalindeki araba — EMU özgün piksel çizimi."
+ },
+ "dream_five.bir_yil_izin": {
+  "asset": "assets/items/px_bir_yil_izin_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bir yıl izin — EMU özgün piksel çizimi."
+ },
+ "dream_five.kopek_dostu": {
+  "asset": "assets/items/px_kopek_dostu_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Köpek dostu — EMU özgün piksel çizimi."
+ },
+ "dream_five.kisisel_sef": {
+  "asset": "assets/items/px_kisisel_sef_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kişisel şef — EMU özgün piksel çizimi."
+ },
+ "dream_five.konser_biletleri_yil_boyu": {
+  "asset": "assets/items/px_konser_biletleri_yil_boyu_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Konser biletleri (yıl boyu) — EMU özgün piksel çizimi."
+ },
+ "dream_five.yeni_bir_yetenek": {
+  "asset": "assets/items/px_yeni_bir_yetenek_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yeni bir yetenek — EMU özgün piksel çizimi."
+ },
+ "dream_five.aile_ve_arkadas_tatili": {
+  "asset": "assets/items/px_aile_ve_arkadas_tatili_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Aile ve arkadaş tatili — EMU özgün piksel çizimi."
+ },
+ "dream_five.ev_kutuphanesi": {
+  "asset": "assets/items/px_ev_kutuphanesi_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ev kütüphanesi — EMU özgün piksel çizimi."
+ },
+ "dream_five.kisisel_antrenor": {
+  "asset": "assets/items/px_kisisel_antrenor_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kişisel antrenör — EMU özgün piksel çizimi."
+ },
+ "dream_five.sinirsiz_ucus_karti": {
+  "asset": "assets/items/px_sinirsiz_ucus_karti_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sınırsız uçuş kartı — EMU özgün piksel çizimi."
+ },
+ "dream_five.bahceli_dag_evi": {
+  "asset": "assets/items/px_bahceli_dag_evi_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bahçeli dağ evi — EMU özgün piksel çizimi."
+ },
+ "dream_five.gonulluluk_projesi": {
+  "asset": "assets/items/px_gonulluluk_projesi_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gönüllülük projesi — EMU özgün piksel çizimi."
+ },
+ "dream_five.tekne": {
+  "asset": "assets/items/px_tekne_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tekne — EMU özgün piksel çizimi."
+ },
+ "dream_five.kurs_ve_egitim_bursu": {
+  "asset": "assets/items/px_kurs_ve_egitim_bursu_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kurs ve eğitim bursu — EMU özgün piksel çizimi."
+ },
+ "dream_five.uzay_yolculugu_bileti": {
+  "asset": "assets/items/px_uzay_yolculugu_bileti_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uzay yolculuğu bileti — EMU özgün piksel çizimi."
+ },
+ "dream_five.evde_temizlik_hizmeti": {
+  "asset": "assets/items/px_evde_temizlik_hizmeti_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Evde temizlik hizmeti — EMU özgün piksel çizimi."
+ },
+ "dream_five.tam_teknoloji_seti": {
+  "asset": "assets/items/px_tam_teknoloji_seti_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tam teknoloji seti — EMU özgün piksel çizimi."
+ },
+ "dream_five.masaj_ve_spa_uyeligi": {
+  "asset": "assets/items/px_masaj_ve_spa_uyeligi_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Masaj ve spa üyeliği — EMU özgün piksel çizimi."
+ },
+ "dream_five.bahce_ve_sebzelik": {
+  "asset": "assets/items/px_bahce_ve_sebzelik_dream_five.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bahçe ve sebzelik — EMU özgün piksel çizimi."
+ },
+ "game_room.playstation_5": {
+  "asset": "assets/items/px_playstation_5_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "PlayStation 5 — EMU özgün piksel çizimi."
+ },
+ "game_room.oyun_bilgisayari": {
+  "asset": "assets/items/px_oyun_bilgisayari_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Oyun bilgisayarı — EMU özgün piksel çizimi."
+ },
+ "game_room.masa_tenisi": {
+  "asset": "assets/items/px_masa_tenisi_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Masa tenisi — EMU özgün piksel çizimi."
+ },
+ "game_room.retro_arcade_makinesi": {
+  "asset": "assets/items/px_retro_arcade_makinesi_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Retro arcade makinesi — EMU özgün piksel çizimi."
+ },
+ "game_room.projeksiyon_ve_dev_perde": {
+  "asset": "assets/items/px_projeksiyon_ve_dev_perde_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Projeksiyon ve dev perde — EMU özgün piksel çizimi."
+ },
+ "game_room.puf_ve_oyun_koltuklari": {
+  "asset": "assets/items/px_puf_ve_oyun_koltuklari_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Puf ve oyun koltukları — EMU özgün piksel çizimi."
+ },
+ "game_room.karaoke_seti": {
+  "asset": "assets/items/px_karaoke_seti_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Karaoke seti — EMU özgün piksel çizimi."
+ },
+ "game_room.atari_direksiyonu_ve_koltuk": {
+  "asset": "assets/items/px_atari_direksiyonu_ve_koltuk_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Atari direksiyonu ve koltuk — EMU özgün piksel çizimi."
+ },
+ "game_room.mini_buzdolabi_ve_atistirmalik_kosesi": {
+  "asset": "assets/items/px_mini_buzdolabi_ve_atistirmalik_kosesi_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mini buzdolabı ve atıştırmalık köşesi — EMU özgün piksel çizimi."
+ },
+ "game_room.dans_platformu": {
+  "asset": "assets/items/px_dans_platformu_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dans platformu — EMU özgün piksel çizimi."
+ },
+ "game_room.neon_isiklandirma": {
+  "asset": "assets/items/px_neon_isiklandirma_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Neon ışıklandırma — EMU özgün piksel çizimi."
+ },
+ "game_room.kart_oyunlari_masasi": {
+  "asset": "assets/items/px_kart_oyunlari_masasi_game_room.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kart oyunları masası — EMU özgün piksel çizimi."
+ },
+ "tech_basket.gurultu_engelleyici_kulaklik": {
+  "asset": "assets/items/px_gurultu_engelleyici_kulaklik_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gürültü engelleyici kulaklık — EMU özgün piksel çizimi."
+ },
+ "tech_basket.kahve_makinesi": {
+  "asset": "assets/items/px_kahve_makinesi_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kahve makinesi — EMU özgün piksel çizimi."
+ },
+ "tech_basket.oyun_konsolu": {
+  "asset": "assets/items/px_oyun_konsolu_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Oyun konsolu — EMU özgün piksel çizimi."
+ },
+ "tech_basket.akilli_televizyon": {
+  "asset": "assets/items/px_akilli_televizyon_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Akıllı televizyon — EMU özgün piksel çizimi."
+ },
+ "tech_basket.tasinabilir_sarj_cihazi": {
+  "asset": "assets/items/px_tasinabilir_sarj_cihazi_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Taşınabilir şarj cihazı — EMU özgün piksel çizimi."
+ },
+ "tech_basket.aynasiz_fotograf_makinesi": {
+  "asset": "assets/items/px_aynasiz_fotograf_makinesi_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Aynasız fotoğraf makinesi — EMU özgün piksel çizimi."
+ },
+ "tech_basket.akilli_ev_guvenlik_kamerasi": {
+  "asset": "assets/items/px_akilli_ev_guvenlik_kamerasi_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Akıllı ev güvenlik kamerası — EMU özgün piksel çizimi."
+ },
+ "tech_basket.bulasik_makinesi": {
+  "asset": "assets/items/px_bulasik_makinesi_tech_basket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bulaşık makinesi — EMU özgün piksel çizimi."
+ },
+ "profession_team.avukat": {
+  "asset": "assets/items/px_avukat_profession_team.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Avukat — EMU özgün piksel çizimi."
+ },
+ "profession_team.urun_yoneticisi": {
+  "asset": "assets/items/px_urun_yoneticisi_profession_team.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ürün yöneticisi — EMU özgün piksel çizimi."
+ },
+ "legendary_items.altin_post": {
+  "asset": "assets/items/px_altin_post_legendary_items.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Altın post — EMU özgün piksel çizimi."
+ },
+ "legendary_items.sihirli_asa": {
+  "asset": "assets/items/px_sihirli_asa_legendary_items.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sihirli asa — EMU özgün piksel çizimi."
+ },
+ "zombie_team.avci": {
+  "asset": "assets/items/px_avci_zombie_team.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Avcı — EMU özgün piksel çizimi."
+ },
+ "island_bag.pala": {
+  "asset": "assets/items/px_pala_island_bag.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pala — EMU özgün piksel çizimi."
+ },
+ "pirate_crew.kaptan": {
+  "asset": "assets/items/px_kaptan_pirate_crew.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kaptan — EMU özgün piksel çizimi."
+ },
+ "pirate_crew.kilic_ustasi": {
+  "asset": "assets/items/px_kilic_ustasi_pirate_crew.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kılıç ustası — EMU özgün piksel çizimi."
+ },
+ "tale_heroes.deli_dumrul": {
+  "asset": "assets/items/px_deli_dumrul_tale_heroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Deli Dumrul — EMU özgün piksel çizimi."
+ },
+ "home_appliances.buharli_temizleyici": {
+  "asset": "assets/items/px_buharli_temizleyici_home_appliances.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Buharlı temizleyici — EMU özgün piksel çizimi."
  }
 }
