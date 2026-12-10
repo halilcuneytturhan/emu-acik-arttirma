@@ -405,7 +405,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final home = _center(_regionKey(seat)) ?? r.center.translate(0, 1);
     final v = home - r.center;
     final dir = v.distance == 0 ? const Offset(0, 1) : v / v.distance;
-    final base = r.center + dir * (r.width / 2 * 0.74);
+    // Yandan gelen yığınlar rakamın yanına değil, biraz altına ve kenara iner:
+    // yoksa "6 MDH" gibi rakamın üstüne biner.
+    final base = r.center + dir * (r.width / 2 * 0.8) + Offset(0, r.width * 0.17 * dir.dx.abs());
     final col = k ~/ 7, row = k % 7;
     final side = dir.dx >= 0 ? 1.0 : -1.0;
     return base + Offset(col * 7.0 * side, 8 - row * 3.4);

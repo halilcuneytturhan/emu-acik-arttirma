@@ -834,7 +834,7 @@ class AuctionPool extends StatelessWidget {
                 scale: 1 + 0.12 * sin(celebrate * pi),
                 child: Padding(
                   // Yanlarda biriken paralar rakamı örtmesin diye yanlar daha geniş.
-                  padding: EdgeInsets.symmetric(horizontal: s * 0.23, vertical: s * 0.14),
+                  padding: EdgeInsets.symmetric(horizontal: s * 0.26, vertical: s * 0.14),
                   child: FittedBox(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
