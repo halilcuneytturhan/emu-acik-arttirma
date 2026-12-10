@@ -73,14 +73,14 @@
   "attribution": "Ciro Immobile.jpg — Devil90, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "superlig_best.semih_kilicsoy": {
-  "asset": "assets/items/semih_kilicsoy.jpg",
+  "asset": "assets/items/semih_kilicsoy_superlig_best.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Semih_K%C4%B1l%C4%B1%C3%A7soy_20240803.jpg",
   "author": "Beşiktaş JK",
   "license": "CC BY 2.0",
   "attribution": "Semih Kılıçsoy 20240803.jpg — Beşiktaş JK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "superlig_best.fernando_muslera": {
-  "asset": "assets/items/fernando_muslera.jpg",
+  "asset": "assets/items/fernando_muslera_superlig_best.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Fernando-muslera.jpg",
   "author": "jikatu",
   "license": "CC BY-SA 2.0",
@@ -117,7 +117,7 @@
   "attribution": "Gabriel Sara with a fan (cropped).jpg — Timmy96, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "superlig_best.ugurcan_cakir": {
-  "asset": "assets/items/ugurcan_cakir.jpg",
+  "asset": "assets/items/ugurcan_cakir_superlig_best.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:U%C4%9Furcan_%C3%87ak%C4%B1r_-_beIN-Sports-Reklam_(2021)_(cropped).png",
   "author": "beIN SPORTS Türkiye",
   "license": "CC BY 3.0",
@@ -2937,7 +2937,7 @@
   "attribution": "Kure_midget_subs1.jpg — Official U.S. Navy Photograph, now in the collections of the National Archives., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "all_terrain.sicak_hava_balonu": {
-  "asset": "assets/items/sicak_hava_balonu.jpg",
+  "asset": "assets/items/sicak_hava_balonu_all_terrain.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg",
   "author": "Kropsoq",
   "license": "CC BY-SA 3.0",
@@ -3273,7 +3273,7 @@
   "attribution": "027_Cycling_Torres_del_Paine.jpg — https://www.flickr.com/photos/magical-world/, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "holiday_plan.sicak_hava_balonu": {
-  "asset": "assets/items/sicak_hava_balonu.jpg",
+  "asset": "assets/items/sicak_hava_balonu_holiday_plan.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Hotair_balloons_amk.jpg",
   "author": "user:AngMoKio",
   "license": "CC BY-SA 2.5",
@@ -6550,7 +6550,7 @@
   "attribution": "Mathys Tel en 2026.png — Zack Nani, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "future_stars.semih_kilicsoy": {
-  "asset": "assets/items/semih_kilicsoy.jpg",
+  "asset": "assets/items/semih_kilicsoy_future_stars.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Semih_K%C4%B1l%C4%B1%C3%A7soy_20231008_(cropped).jpg",
   "author": "Beşiktaş JK",
   "license": "CC BY 2.0",
@@ -6831,7 +6831,7 @@
   "attribution": "Volkan demirel.jpg — Mark Freeman from Hornchurch, UK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "goalkeepers.ugurcan_cakir": {
-  "asset": "assets/items/ugurcan_cakir.jpg",
+  "asset": "assets/items/ugurcan_cakir_goalkeepers.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:U%C4%9Furcan_%C3%87ak%C4%B1r_at_Antalyaspor_vs_Trabzonspor_20211211_(2)_(cropped).jpg",
   "author": "Antalyaspor A.Ş.",
   "license": "CC BY 2.0",
@@ -6846,7 +6846,7 @@
   "restrictions": "personality"
  },
  "goalkeepers.fernando_muslera": {
-  "asset": "assets/items/fernando_muslera.jpg",
+  "asset": "assets/items/fernando_muslera_goalkeepers.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Fernando_Muslera_in_2021.jpg",
   "author": "Анна Нэсси",
   "license": "CC BY-SA 3.0",
