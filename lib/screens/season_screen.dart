@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../core/season.dart';
@@ -40,27 +42,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
   }
 
   void _boxOpened(SeasonBox b, String got) {
-    showDialog<void>(
+    showGeneralDialog<void>(
       context: context,
-      builder: (c) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: PixelCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(b.name.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 20, color: _gold)),
-              const SizedBox(height: 12),
-              const _Bounce(child: Sprite('chest', size: 72, cells: 16)),
-              const SizedBox(height: 12),
-              const Text('İçinden çıktı:', style: TextStyle(color: Color(0xAAFFFFFF), fontSize: 13)),
-              const SizedBox(height: 4),
-              Text(got, textAlign: TextAlign.center, style: const TextStyle(fontFamily: pixelFont, fontSize: 19, color: Colors.white)),
-              const SizedBox(height: 18),
-              PixelButton(label: 'SÜPER!', width: 200, onTap: () => Navigator.pop(c)),
-            ],
-          ),
-        ),
-      ),
+      barrierDismissible: false,
+      barrierColor: const Color(0xDD000000),
+      pageBuilder: (c, _, _) => BoxOpening(box: b, got: got),
     );
   }
 
@@ -351,14 +337,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
               big: big,
               label: big ? null : _IsoLabel(reward: Season.free(i), faded: !done, claimed: Season.claimed(i, false)),
             ),
-            if (big)
+            if (big) ...[
+              // 3B kutu basamağın tam ortasına oturur.
               Positioned(
-                top: -40,
-                child: Opacity(
-                  opacity: done ? 1 : 0.55,
-                  child: _bigReward(i),
-                ),
+                top: 12 + size / 2 - size * 0.8,
+                child: Opacity(opacity: done ? 1 : 0.75, child: _bigReward(i, size * 0.8)),
               ),
+              Positioned(top: 12 + size / 2 - size * 0.8 - 40, child: _boxTag(i)),
+            ],
             if (!big)
               // Kart ödülü: küçük altın rozet.
               Positioned(
@@ -369,10 +355,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   child: _badge(Season.premium(i), pass),
                 ),
               ),
-            if (claimable)
-              Positioned(top: big ? -40 : -24, child: const _Bounce(child: Sprite('chest', size: 22, cells: 16, shadow: false))),
+            if (claimable && !big)
+              Positioned(top: -24, child: const _Bounce(child: Sprite('chest', size: 22, cells: 16, shadow: false))),
             if (bubble)
-              Positioned(top: -86, child: _Bubble(text: i > lv ? 'Sürpriz kutu!' : 'Sezon Kartı ile aç!')),
+              Positioned(top: 12 + size / 2 - size * 0.8 - 92, child: _Bubble(text: i > lv ? 'Sürpriz kutu!' : 'Sezon Kartı ile aç!')),
           ],
         ),
       ),
@@ -380,30 +366,34 @@ class _SeasonScreenState extends State<SeasonScreen> {
   }
 
   /// Sürpriz kutu kaidesi: kutu, adı ve değeri; kart kutusu kilitliyse kilit.
-  Widget _bigReward(int i) {
+  SeasonBox _boxOf(int i) => (Season.premium(i).box ?? Season.free(i).box)!;
+
+  Widget _bigReward(int i, double s) {
     final prem = Season.premium(i).box != null;
-    final b = (prem ? Season.premium(i) : Season.free(i)).box!;
-    final ramp = switch (b.id) { 'bronze' => rampOrange, 'silver' => rampSteel, 'gold' => rampGold, _ => rampPink };
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        _Bounce(child: Box3D(tier: _boxOf(i).id, size: s)),
+        if (prem && !Season.hasPass) Positioned(right: -2, bottom: 0, child: Sprite('lock', size: s * 0.3, cells: 16, shadow: false)),
+      ],
+    );
+  }
+
+  Widget _boxTag(int i) {
+    final b = _boxOf(i);
+    final ramp = boxRamp(b.id);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            const Sprite('chest', size: 58, cells: 16),
-            if (prem && !Season.hasPass) const Positioned(right: -4, bottom: -2, child: Sprite('lock', size: 18, cells: 16, shadow: false)),
-            const Positioned(left: 20, top: 14, child: Text('?', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: Colors.white))),
-          ],
-        ),
         CustomPaint(
           painter: PixelPanelPainter(2, ramp[3], ramp, thin: true),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: Text(b.name.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 10, color: Colors.white)),
+            child: Text(b.name.toUpperCase(), softWrap: false, style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white)),
           ),
         ),
         const SizedBox(height: 2),
-        Text(b.valueLabel, style: const TextStyle(fontFamily: pixelFont, fontSize: 9, color: Color(0xCCFFFFFF))),
+        Text(b.valueLabel, softWrap: false, style: const TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0xDDFFFFFF))),
       ],
     );
   }
@@ -555,4 +545,217 @@ class _BounceState extends State<_Bounce> with SingleTickerProviderStateMixin {
     builder: (_, child) => Transform.translate(offset: Offset(0, -5 * _c.value), child: child),
     child: widget.child,
   );
+}
+
+List<Color> boxRamp(String tier) => switch (tier) {
+  'bronze' => rampOrange,
+  'silver' => rampSteel,
+  'gold' => rampGold,
+  _ => rampPink,
+};
+
+/// İzometrik 3B piksel kutu: üst, sol ve sağ yüz, kurdele ve "?".
+/// [lid] 0..1: kapak yukarı kalkıp eğilir (açılış).
+class Box3D extends StatelessWidget {
+  const Box3D({super.key, required this.tier, required this.size, this.lid = 0});
+  final String tier;
+  final double size, lid;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: _BoxPainter(boxRamp(tier), lid)),
+  );
+}
+
+class _BoxPainter extends CustomPainter {
+  _BoxPainter(this.ramp, this.lid);
+  final List<Color> ramp;
+  final double lid;
+
+  @override
+  void paint(Canvas c, Size sz) {
+    final w = sz.width, h = sz.height;
+    final u = (w / 24).floorToDouble().clamp(1.0, 8.0);
+    Offset px(double x, double y) => Offset((x / u).roundToDouble() * u, (y / u).roundToDouble() * u);
+    // Küp köşeleri (izometrik): üst rombus + iki yan yüz.
+    final cx = w / 2, top = h * 0.22, half = w * 0.42, dh = h * 0.21, body = h * 0.46;
+    final t = px(cx, top), r = px(cx + half, top + dh), b = px(cx, top + dh * 2), l = px(cx - half, top + dh);
+    final rb = r + Offset(0, body), bb = b + Offset(0, body), lb = l + Offset(0, body);
+    final out = Paint()..color = const Color(0xFF120C08);
+    Path poly(List<Offset> p) => Path()..addPolygon(p, true);
+    // Gölge.
+    c.drawOval(Rect.fromCenter(center: bb + Offset(0, u), width: half * 1.9, height: dh * 0.9), Paint()..color = const Color(0x55000000));
+    // Yanlar.
+    final left = poly([l, b, bb, lb]), right = poly([b, r, rb, bb]);
+    c.drawPath(left, Paint()..color = ramp[2]);
+    c.drawPath(right, Paint()..color = ramp[1]);
+    // Dikey kurdele (iki yüzde).
+    final rib = Paint()..color = const Color(0xFFFFF0B8);
+    final ribD = Paint()..color = const Color(0xFFD9A93A);
+    Offset mix(Offset a, Offset b2, double k) => Offset.lerp(a, b2, k)!;
+    c.drawPath(poly([mix(l, b, .42), mix(l, b, .58), mix(lb, bb, .58), mix(lb, bb, .42)]), rib);
+    c.drawPath(poly([mix(b, r, .42), mix(b, r, .58), mix(bb, rb, .58), mix(bb, rb, .42)]), ribD);
+    // "?" sağ yüzde.
+    final tp = TextPainter(
+      text: TextSpan(text: '?', style: TextStyle(fontFamily: 'PixelifySans', fontSize: body * 0.62, color: Colors.white, shadows: const [Shadow(color: Color(0xAA000000), offset: Offset(1, 1))])),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final fc = mix(mix(l, b, .2), mix(lb, bb, .2), .5);
+    tp.paint(c, fc - Offset(tp.width / 2, tp.height / 2));
+    // Kenarlar.
+    final edge = Paint()
+      ..color = out.color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = u;
+    c.drawPath(left, edge);
+    c.drawPath(right, edge);
+    // Açıkken kutunun içi (koyu) ve içeriden ışık.
+    if (lid > 0) {
+      c.drawPath(poly([t, r, b, l]), Paint()..color = const Color(0xFF1A1008));
+      c.drawPath(poly([t, r, b, l]), Paint()..color = ramp[5].withValues(alpha: 0.5 * lid));
+    }
+    // Kapak: açılırken kalkar ve eğilir.
+    c.save();
+    final lift = lid * h * 0.35;
+    c.translate(0, -lift);
+    if (lid > 0) {
+      c.translate(l.dx, l.dy);
+      c.rotate(-lid * 0.6);
+      c.translate(-l.dx, -l.dy);
+    }
+    final thick = Offset(0, u * 2.5);
+    final lidTop = poly([t, r, b, l]);
+    c.drawPath(poly([l, b, b + thick, l + thick]), Paint()..color = ramp[3]);
+    c.drawPath(poly([b, r, r + thick, b + thick]), Paint()..color = ramp[2]);
+    c.drawPath(lidTop, Paint()..color = ramp[4]);
+    c.drawPath(poly([mix(t, l, .42), mix(t, l, .58), mix(r, b, .58), mix(r, b, .42)]), rib);
+    c.drawPath(poly([mix(t, r, .42), mix(t, r, .58), mix(l, b, .58), mix(l, b, .42)]), rib);
+    // Parlama.
+    c.drawPath(poly([mix(t, l, .1), mix(t, l, .3), mix(t, r, .3), mix(t, r, .1)]), Paint()..color = ramp[5].withValues(alpha: 0.7));
+    c.drawPath(lidTop, edge);
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BoxPainter o) => o.lid != lid || o.ramp != ramp;
+}
+
+/// Kutu açılışı: kutu dönerek büyür, sallanır, kapak fırlar, ışık patlar
+/// ve içinden çıkan ödül görünür.
+class BoxOpening extends StatefulWidget {
+  const BoxOpening({super.key, required this.box, required this.got});
+  final SeasonBox box;
+  final String got;
+  @override
+  State<BoxOpening> createState() => _BoxOpeningState();
+}
+
+class _BoxOpeningState extends State<BoxOpening> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value;
+        // 0-0.45: dönerek gelir; 0.45-0.62: sallanır; 0.62-0.75: kapak; sonra ödül.
+        final spin = Curves.easeOutCubic.transform((t / 0.45).clamp(0.0, 1.0));
+        final shake = t > 0.45 && t < 0.62 ? sin((t - 0.45) * 90) * 0.12 * (1 - (t - 0.45) / 0.17) : 0.0;
+        final lid = Curves.easeOutBack.transform(((t - 0.62) / 0.13).clamp(0.0, 1.0));
+        final reveal = ((t - 0.72) / 0.2).clamp(0.0, 1.0);
+        final ramp = boxRamp(widget.box.id);
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.box.name.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: ramp[4], shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: 260,
+                height: 260,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Işık patlaması: dönen ışınlar.
+                    if (lid > 0)
+                      Transform.rotate(
+                        angle: t * 3,
+                        child: Opacity(
+                          opacity: lid.clamp(0.0, 1.0),
+                          child: CustomPaint(size: const Size(260, 260), painter: _Rays(ramp[5])),
+                        ),
+                      ),
+                    Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.002)
+                        ..rotateY((1 - spin) * pi * 6)
+                        ..rotateZ(shake)
+                        ..scaleByDouble(0.3 + 0.7 * spin, 0.3 + 0.7 * spin, 1, 1),
+                      child: Box3D(tier: widget.box.id, size: 170, lid: lid),
+                    ),
+                    if (reveal > 0)
+                      Transform.translate(
+                        offset: Offset(0, -40 - 30 * reveal),
+                        child: Transform.scale(
+                          scale: 0.4 + 0.6 * Curves.easeOutBack.transform(reveal),
+                          child: Opacity(opacity: reveal, child: const Sprite('star', size: 56, cells: 16)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Opacity(
+                opacity: reveal,
+                child: Column(
+                  children: [
+                    const Text('İçinden çıktı:', style: TextStyle(color: Color(0xAAFFFFFF), fontSize: 14)),
+                    const SizedBox(height: 6),
+                    Text(widget.got, textAlign: TextAlign.center, style: const TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white)),
+                    const SizedBox(height: 22),
+                    PixelButton(label: 'SÜPER!', width: 220, onTap: () { if (reveal >= 1) Navigator.pop(context); }),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _Rays extends CustomPainter {
+  _Rays(this.color);
+  final Color color;
+  @override
+  void paint(Canvas c, Size s) {
+    final o = s.center(Offset.zero);
+    final p = Paint()..color = color.withValues(alpha: 0.35);
+    for (var k = 0; k < 12; k++) {
+      final a = k * pi / 6;
+      c.drawPath(
+        Path()
+          ..moveTo(o.dx, o.dy)
+          ..lineTo(o.dx + cos(a - 0.12) * s.width / 2, o.dy + sin(a - 0.12) * s.height / 2)
+          ..lineTo(o.dx + cos(a + 0.12) * s.width / 2, o.dy + sin(a + 0.12) * s.height / 2)
+          ..close(),
+        p,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
 }
