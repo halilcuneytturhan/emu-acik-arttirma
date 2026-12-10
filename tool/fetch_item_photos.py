@@ -69,7 +69,9 @@ def info(title):
 
 
 def square(raw):
-    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    im = Image.open(io.BytesIO(raw)).convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))  # saydam PNG/SVG beyaz zemine
+    im = Image.alpha_composite(bg, im).convert("RGB")
     w, h = im.size
     s = min(w, h)
     # Portrelerde yüz genelde üst kısımdadır: dikeyde üstten %12 kayık kırp.

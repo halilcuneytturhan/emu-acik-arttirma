@@ -11958,5 +11958,784 @@
   "author": "New Zealand Government, Office of the Governor-General",
   "license": "CC BY 4.0",
   "attribution": "Emma Twigg MNZM (cropped).jpg — New Zealand Government, Office of the Governor-General, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.wonder_woman": {
+  "asset": "assets/items/wonder_woman.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lynda_Carter_Wonder_Woman.JPG",
+  "author": "ABC Television",
+  "license": "Public domain",
+  "attribution": "Lynda Carter Wonder Woman.JPG — ABC Television, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.batman": {
+  "asset": "assets/items/batman.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Batman_in_Justice_League_TV_series.png",
+  "author": "DC Kids",
+  "license": "CC BY 3.0",
+  "attribution": "Batman in Justice League TV series.png — DC Kids, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "trademarked|design"
+ },
+ "superheroes.orumcek_adam": {
+  "asset": "assets/items/orumcek_adam.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Madame_Tussauds_London_-_Spider-Man_statue.jpg",
+  "author": "Cristian Bortes / bortescristian",
+  "license": "CC BY 2.0",
+  "attribution": "Madame Tussauds London - Spider-Man statue.jpg — Cristian Bortes / bortescristian, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.demir_adam": {
+  "asset": "assets/items/demir_adam.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Iron_Man_transparent_background.png",
+  "author": "David Blaikie from Hampshire, UK",
+  "license": "CC BY 2.0",
+  "attribution": "Iron Man transparent background.png — David Blaikie from Hampshire, UK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "superheroes.thor": {
+  "asset": "assets/items/thor.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Shanghai_Disneyland_(29331143590).jpg",
+  "author": "Jeremy Thompson from Los Angeles, California",
+  "license": "CC BY 2.0",
+  "attribution": "Shanghai Disneyland (29331143590).jpg — Jeremy Thompson from Los Angeles, California, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "superheroes.hulk": {
+  "asset": "assets/items/hulk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hulk_(2540708438).jpg",
+  "author": "Eneas De Troya",
+  "license": "CC BY 2.0",
+  "attribution": "Hulk (2540708438).jpg — Eneas De Troya, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.kara_panter": {
+  "asset": "assets/items/kara_panter.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:San_Diego_Comic-Con_2014_-_Black_Panther_(14768387231).jpg",
+  "author": "William Tung from USA",
+  "license": "CC BY-SA 2.0",
+  "attribution": "San Diego Comic-Con 2014 - Black Panther (14768387231).jpg — William Tung from USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.wolverine": {
+  "asset": "assets/items/wolverine.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:FanimeCon_2012_711_(7295946516).jpg",
+  "author": "Michael Ocampo from United States",
+  "license": "CC BY 2.0",
+  "attribution": "FanimeCon 2012 711 (7295946516).jpg — Michael Ocampo from United States, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.yesil_fener": {
+  "asset": "assets/items/yesil_fener.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dragon_Con_2013_-_Injustice_Green_Lantern_(9694254229).jpg",
+  "author": "Pat Loika",
+  "license": "CC BY 2.0",
+  "attribution": "Dragon Con 2013 - Injustice Green Lantern (9694254229).jpg — Pat Loika, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.aquaman": {
+  "asset": "assets/items/aquaman.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:King_of_the_seven_seas_(15345830087).jpg",
+  "author": "istolethetv from NYC, USA",
+  "license": "CC BY 2.0",
+  "attribution": "King of the seven seas (15345830087).jpg — istolethetv from NYC, USA, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.scarlet_witch": {
+  "asset": "assets/items/scarlet_witch.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Scarlet_Witch_(16571810588).jpg",
+  "author": "greyloch from Washington, DC, area, U.S.A.",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Scarlet Witch (16571810588).jpg — greyloch from Washington, DC, area, U.S.A., CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "superheroes.hawkeye": {
+  "asset": "assets/items/hawkeye.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Phoenix_Comicon_2011_Hawkeye_from_the_Avengers.jpg",
+  "author": "Kevin Dooley",
+  "license": "CC BY 2.0",
+  "attribution": "Phoenix Comicon 2011 Hawkeye from the Avengers.jpg — Kevin Dooley, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.cyborg": {
+  "asset": "assets/items/cyborg.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cyborg_(Teen_Titans_Go!).svg",
+  "author": "https://scratch.mit.edu/users/cartoonnetwork/",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Cyborg (Teen Titans Go!).svg — https://scratch.mit.edu/users/cartoonnetwork/, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "superheroes.profesor_x": {
+  "asset": "assets/items/profesor_x.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:SDCC13_-_Professor_X.jpg",
+  "author": "William Tung from USA",
+  "license": "CC BY-SA 2.0",
+  "attribution": "SDCC13 - Professor X.jpg — William Tung from USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.storm": {
+  "asset": "assets/items/storm.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Anime_Expo_2011_-_Storm_of_the_X-Men.jpg",
+  "author": "Doug Kline",
+  "license": "CC BY 2.0",
+  "attribution": "Anime Expo 2011 - Storm of the X-Men.jpg — Doug Kline, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.vision": {
+  "asset": "assets/items/vision.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Scarlet_Witch_and_the_Vision.jpg",
+  "author": "5of7",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Scarlet Witch and the Vision.jpg — 5of7, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes.shazam": {
+  "asset": "assets/items/shazam.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:WhizComicsNo02.jpg",
+  "author": "C. C. Beck",
+  "license": "Public domain",
+  "attribution": "WhizComicsNo02.jpg — C. C. Beck, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "trademarked"
+ },
+ "supervillains.thanos": {
+  "asset": "assets/items/thanos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:THANOS-Cosplay.jpg",
+  "author": "Gab99999",
+  "license": "CC BY-SA 4.0",
+  "attribution": "THANOS-Cosplay.jpg — Gab99999, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.joker": {
+  "asset": "assets/items/joker.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Dark_NIght_trilogy_Joker.jpg",
+  "author": "DC",
+  "license": "CC BY 4.0",
+  "attribution": "The Dark NIght trilogy Joker.jpg — DC, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "supervillains.lex_luthor": {
+  "asset": "assets/items/lex_luthor.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lex_Luthor_(13736288014).jpg",
+  "author": "greyloch from Washington, DC, area, U.S.A.",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Lex Luthor (13736288014).jpg — greyloch from Washington, DC, area, U.S.A., CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.magneto": {
+  "asset": "assets/items/magneto.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:SDCC13_-_Magneto_(9345253655).jpg",
+  "author": "William Tung from USA",
+  "license": "CC BY-SA 2.0",
+  "attribution": "SDCC13 - Magneto (9345253655).jpg — William Tung from USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.loki": {
+  "asset": "assets/items/loki.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:SDCC_15_-_Loki_(19683519581).jpg",
+  "author": "William Tung from USA",
+  "license": "CC BY-SA 2.0",
+  "attribution": "SDCC 15 - Loki (19683519581).jpg — William Tung from USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.darkseid": {
+  "asset": "assets/items/darkseid.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bow_before..._Darkseid.jpg",
+  "author": "greyloch",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Bow before... Darkseid.jpg — greyloch, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "supervillains.ultron": {
+  "asset": "assets/items/ultron.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cosplay_Ultron_Dragon_Con_2013.jpg",
+  "author": "Pat Loika",
+  "license": "CC BY 2.0",
+  "attribution": "Cosplay Ultron Dragon Con 2013.jpg — Pat Loika, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.venom": {
+  "asset": "assets/items/venom.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Venom_Cosplay.jpg",
+  "author": "Gage Skidmore",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Venom Cosplay.jpg — Gage Skidmore, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.bane": {
+  "asset": "assets/items/bane.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Dark_Knight_Rises_(7590755186).jpg",
+  "author": "Eva Rinaldi",
+  "license": "CC BY-SA 2.0",
+  "attribution": "The Dark Knight Rises (7590755186).jpg — Eva Rinaldi, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.harley_quinn": {
+  "asset": "assets/items/harley_quinn.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Harley_Quinn_MultiVersus.png",
+  "author": "MultiVersus",
+  "license": "CC BY 3.0",
+  "attribution": "Harley Quinn MultiVersus.png — MultiVersus, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "supervillains.avci_kraven": {
+  "asset": "assets/items/avci_kraven.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:SDCC_-_Kraven_the_Hunter_Cosplay_(35308456084).jpg",
+  "author": "William Tung from USA",
+  "license": "CC BY-SA 2.0",
+  "attribution": "SDCC - Kraven the Hunter Cosplay (35308456084).jpg — William Tung from USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.brainiac": {
+  "asset": "assets/items/brainiac.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:New_York_Comic_Con_2015_-_Brainiac_(21442078224).jpg",
+  "author": "Richie S from Brooklyn, NY, United States",
+  "license": "CC BY 2.0",
+  "attribution": "New York Comic Con 2015 - Brainiac (21442078224).jpg — Richie S from Brooklyn, NY, United States, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.penguen": {
+  "asset": "assets/items/penguen_kotu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Burgess_Meredith_The_Penguin_Batman_1966.JPG",
+  "author": "ABC Television",
+  "license": "Public domain",
+  "attribution": "Burgess Meredith The Penguin Batman 1966.JPG — ABC Television, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "supervillains.mystique": {
+  "asset": "assets/items/mystique.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wondercon_2016_-_Mystique_Cosplay_(26054985946).jpg",
+  "author": "William Tung from USA",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Wondercon 2016 - Mystique Cosplay (26054985946).jpg — William Tung from USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.deathstroke": {
+  "asset": "assets/items/deathstroke.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:C2E2_2015_-_Deathstroke_(17306134175)_(cropped).jpg",
+  "author": "GabboT",
+  "license": "CC BY-SA 2.0",
+  "attribution": "C2E2 2015 - Deathstroke (17306134175) (cropped).jpg — GabboT, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.kingpin": {
+  "asset": "assets/items/kingpin.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kingping.jpg",
+  "author": "Chris Favero",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Kingping.jpg — Chris Favero, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tr_series.ezel_bayraktar_ezel": {
+  "asset": "assets/items/ezel_bayraktar_ezel.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kenan_%C4%B0mirzal%C4%B1o%C4%9Flu.jpg",
+  "author": "This photo is available from Serkan Yakın and https://www.sekoloji.com/detay/.\n\n This file is licensed under the Creativ",
+  "license": "CC BY 3.0",
+  "attribution": "Kenan İmirzalıoğlu.jpg — This photo is available from Serkan Yakın and https://www.sekoloji.com/detay/.\n\n This file is licensed under the Creativ, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tr_series.erdal_bakkal_leyla_ile_mecnun": {
+  "asset": "assets/items/erdal_bakkal_leyla_ile_mecnun.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cengiz_Bozkurt_ODT%C3%9C%27de.jpg",
+  "author": "Sabri76",
+  "license": "CC0",
+  "attribution": "Cengiz Bozkurt ODTÜ'de.jpg — Sabri76, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tr_series.burhan_altintop_avrupa_yakasi": {
+  "asset": "assets/items/burhan_altintop_avrupa_yakasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Engin_G%C3%BCnayd%C4%B1n.png",
+  "author": "35milimetre",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Engin Günaydın.png — 35milimetre, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.walter_white_breaking_bad": {
+  "asset": "assets/items/walter_white_breaking_bad.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bryan_Cranston_(9362418167).jpg",
+  "author": "Gage Skidmore from Peoria, AZ, United States of America",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Bryan Cranston (9362418167).jpg — Gage Skidmore from Peoria, AZ, United States of America, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "foreign_series.sherlock_holmes_sherlock": {
+  "asset": "assets/items/sherlock_holmes_sherlock.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Statue_of_Sherlock_Holmes_in_Edinburgh.jpg",
+  "author": "Siddharth Krish.\n\nThe original uploader was Siddharthkrish at English Wikipedia.",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Statue of Sherlock Holmes in Edinburgh.jpg — Siddharth Krish.\n\nThe original uploader was Siddharthkrish at English Wikipedia., CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.tyrion_lannister_game_of_thrones": {
+  "asset": "assets/items/tyrion_lannister_game_of_thrones.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Peter_Dinklage_by_Gage_Skidmore_2.jpg",
+  "author": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Peter Dinklage by Gage Skidmore 2.jpg — Gage Skidmore, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.arya_stark_game_of_thrones": {
+  "asset": "assets/items/arya_stark_game_of_thrones.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Arya_Stark_in_MultiVersus_2.png",
+  "author": "Warner Bros. Games",
+  "license": "CC BY 3.0",
+  "attribution": "Arya Stark in MultiVersus 2.png — Warner Bros. Games, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design|trademarked"
+ },
+ "foreign_series.jon_snow_game_of_thrones": {
+  "asset": "assets/items/jon_snow_game_of_thrones.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kit_harrington_by_sachyn_mital_(cropped_2).jpg",
+  "author": "Sachyn",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Kit harrington by sachyn mital (cropped 2).jpg — Sachyn, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.daenerys_targaryen_game_of_thrones": {
+  "asset": "assets/items/daenerys_targaryen_game_of_thrones.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Daenerys.jpg",
+  "author": "Vathanna",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Daenerys.jpg — Vathanna, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "fan-art"
+ },
+ "foreign_series.eleven_stranger_things": {
+  "asset": "assets/items/eleven_stranger_things.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Millie_Bobby_Brown_by_Gage_Skidmore_3.jpg",
+  "author": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Millie Bobby Brown by Gage Skidmore 3.jpg — Gage Skidmore, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.jim_hopper_stranger_things": {
+  "asset": "assets/items/jim_hopper_stranger_things.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:David_Harbour_by_Gage_Skidmore.jpg",
+  "author": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "attribution": "David Harbour by Gage Skidmore.jpg — Gage Skidmore, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.professor_la_casa_de_papel": {
+  "asset": "assets/items/professor_la_casa_de_papel.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Premios_Goya_2020_-_%C3%81lvaro_Morte_(Cropped).jpg",
+  "author": "Pedro J Pacheco",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Premios Goya 2020 - Álvaro Morte (Cropped).jpg — Pedro J Pacheco, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.tokyo_la_casa_de_papel": {
+  "asset": "assets/items/tokyo_la_casa_de_papel.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:%C3%9Arsula_Corber%C3%B3-65339.jpg",
+  "author": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Úrsula Corberó-65339.jpg — Harald Krichel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "foreign_series.rick_grimes_the_walking_dead": {
+  "asset": "assets/items/rick_grimes_the_walking_dead.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Andrew_Lincoln_(42749683025)_(cropped).jpg",
+  "author": "Gage Skidmore from Peoria, AZ, United States of America",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Andrew Lincoln (42749683025) (cropped).jpg — Gage Skidmore from Peoria, AZ, United States of America, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.daryl_dixon_the_walking_dead": {
+  "asset": "assets/items/daryl_dixon_the_walking_dead.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Norman_Reedus_by_Gage_Skidmore_3.jpg",
+  "author": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Norman Reedus by Gage Skidmore 3.jpg — Gage Skidmore, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.ragnar_lothbrok_vikings": {
+  "asset": "assets/items/ragnar_lothbrok_vikings.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Drawing_of_Travis_Fimmel_as_Ragnar_Lothbrok.jpg",
+  "author": "Ya30n ka",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Drawing of Travis Fimmel as Ragnar Lothbrok.jpg — Ya30n ka, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.thomas_shelby_peaky_blinders": {
+  "asset": "assets/items/thomas_shelby_peaky_blinders.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:CillianMurphy-TIFF2025-01-Cropped_(cropped).png",
+  "author": "JoshPopov",
+  "license": "CC BY 4.0",
+  "attribution": "CillianMurphy-TIFF2025-01-Cropped (cropped).png — JoshPopov, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "foreign_series.mike_ehrmantraut_breaking_bad": {
+  "asset": "assets/items/mike_ehrmantraut_breaking_bad.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jonathan_Banks_2012_2.jpg",
+  "author": "Gage Skidmore, derivative editing by Poke2001",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Jonathan Banks 2012 2.jpg — Gage Skidmore, derivative editing by Poke2001, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.saul_goodman_better_call_saul": {
+  "asset": "assets/items/saul_goodman_better_call_saul.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bob_Odenkirk_at_53rd_Saturn_Awards_2026-02.jpg",
+  "author": "Kevin Paul",
+  "license": "CC BY 4.0",
+  "attribution": "Bob Odenkirk at 53rd Saturn Awards 2026-02.jpg — Kevin Paul, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "foreign_series.sheldon_cooper_the_big_bang_theory": {
+  "asset": "assets/items/sheldon_cooper_the_big_bang_theory.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jim_Parsons.png",
+  "author": "Martini",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Jim Parsons.png — Martini, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series.joey_tribbiani_friends": {
+  "asset": "assets/items/joey_tribbiani_friends.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Matt_Le_Blanc.jpg",
+  "author": "Photo by Alan Light. Cropped by Dr. Blofeld",
+  "license": "CC BY 2.0",
+  "attribution": "Matt Le Blanc.jpg — Photo by Alan Light. Cropped by Dr. Blofeld, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.indiana_jones": {
+  "asset": "assets/items/indiana_jones.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Indianajones4.jpg",
+  "author": "John Griffiths",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Indianajones4.jpg — John Griffiths, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "movie_characters.james_bond": {
+  "asset": "assets/items/james_bond.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Aston_Martin_DB5,_James_Bond_01.jpg",
+  "author": "Ank kumar",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Aston Martin DB5, James Bond 01.jpg — Ank kumar, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.john_wick": {
+  "asset": "assets/items/john_wick.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg",
+  "author": "Birgit Fostervold",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Keanu Reeves – Dogstar – Tons of Rock 2026-3.jpg — Birgit Fostervold, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "movie_characters.gandalf_yuzuklerin_efendisi": {
+  "asset": "assets/items/gandalf_yuzuklerin_efendisi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:GANDALF.jpg",
+  "author": "Nidoart",
+  "license": "CC BY-SA 3.0",
+  "attribution": "GANDALF.jpg — Nidoart, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "fan-art"
+ },
+ "movie_characters.aragorn_yuzuklerin_efendisi": {
+  "asset": "assets/items/aragorn_yuzuklerin_efendisi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Frodo_meeting_Strider_in_The_Prancing_Pony_inn_at_Bree.jpg",
+  "author": "Александр Коротич",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Frodo meeting Strider in The Prancing Pony inn at Bree.jpg — Александр Коротич, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.hermione_granger_harry_potter": {
+  "asset": "assets/items/hermione_granger_harry_potter.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hermione_Granger.jpg",
+  "author": "Mademoiselle Ortie / Elodie Tihange",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Hermione Granger.jpg — Mademoiselle Ortie / Elodie Tihange, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "fan-art"
+ },
+ "movie_characters.harry_potter": {
+  "asset": "assets/items/harry_potter.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Daniel_Radcliffe_as_Harry_Potter.jpg",
+  "author": "Dee Jarvis, Panache Imagery",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Daniel Radcliffe as Harry Potter.jpg — Dee Jarvis, Panache Imagery, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "movie_characters.darth_vader_star_wars": {
+  "asset": "assets/items/darth_vader_star_wars.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Darth_Vader_at_Galaxy%E2%80%99s_Edge_(cropped).jpg",
+  "author": "TalkTuahLunchly",
+  "license": "CC BY 4.0",
+  "attribution": "Darth Vader at Galaxy’s Edge (cropped).jpg — TalkTuahLunchly, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "movie_characters.han_solo_star_wars": {
+  "asset": "assets/items/han_solo_star_wars.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Han_Solo_in_Carbonite_(31649435213).jpg",
+  "author": "William Warby from London, England",
+  "license": "CC BY 2.0",
+  "attribution": "Han Solo in Carbonite (31649435213).jpg — William Warby from London, England, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.jack_sparrow_karayip_korsanlari": {
+  "asset": "assets/items/jack_sparrow_karayip_korsanlari.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Johnny_Depp_as_Captain_Jack_Sparrow_in_Queensland,_Australia.jpg",
+  "author": "Author: NJM2010  Cropped by: Islam90",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Johnny Depp as Captain Jack Sparrow in Queensland, Australia.jpg — Author: NJM2010  Cropped by: Islam90, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.marty_mcfly_gelecege_donus": {
+  "asset": "assets/items/marty_mcfly_gelecege_donus.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Michael_j_fox_1988_emmy.jpg",
+  "author": "Alan Light",
+  "license": "CC BY 2.0",
+  "attribution": "Michael j fox 1988 emmy.jpg — Alan Light, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.lara_croft_tomb_raider": {
+  "asset": "assets/items/lara_croft_tomb_raider.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Alison_Carroll_20080926_Festival_du_jeu_video_01.jpg",
+  "author": "Georges Seguin (Okki)",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Alison Carroll 20080926 Festival du jeu video 01.jpg — Georges Seguin (Okki), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "movie_characters.terminator_t_800": {
+  "asset": "assets/items/terminator_t_800.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_as_Terminator_figure_at_Madame_Tussauds_London_(31103391906).jpg",
+  "author": "Luke Rauscher",
+  "license": "CC BY 2.0",
+  "attribution": "Arnold Schwarzenegger as Terminator figure at Madame Tussauds London (31103391906).jpg — Luke Rauscher, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.rocky_balboa": {
+  "asset": "assets/items/rocky_balboa.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rocky_vs._Thunderlips_(cropped_to_Rocky).jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "attribution": "Rocky vs. Thunderlips (cropped to Rocky).jpg — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters.forrest_gump": {
+  "asset": "assets/items/forrest_gump.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:TomHanksForrestGump94.jpg",
+  "author": "lakesbutta",
+  "license": "CC BY-SA 3.0",
+  "attribution": "TomHanksForrestGump94.jpg — lakesbutta, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "movie_characters.vito_corleone_baba": {
+  "asset": "assets/items/vito_corleone_baba.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Marlon_Brando_as_Vito_Corleone.png",
+  "author": "NBC Television",
+  "license": "Public domain",
+  "attribution": "Marlon Brando as Vito Corleone.png — NBC Television, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "movie_characters.katniss_everdeen_aclik_oyunlari": {
+  "asset": "assets/items/katniss_everdeen_aclik_oyunlari.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Katniss_Everdeen_(Jennifer_Lawrence)_figure_at_Madame_Tussauds_London_(31139647115).jpg",
+  "author": "https://www.flickr.com/photos/100061098@N03/",
+  "license": "CC BY 2.0",
+  "attribution": "Katniss Everdeen (Jennifer Lawrence) figure at Madame Tussauds London (31139647115).jpg — https://www.flickr.com/photos/100061098@N03/, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design|trademarked"
+ },
+ "anime_characters.goku_dragon_ball": {
+  "asset": "assets/items/goku_dragon_ball.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:CPBR2015_-_02_(cropped).jpg",
+  "author": "Rovena Rosa/Agência Brasil",
+  "license": "CC BY 3.0 br",
+  "attribution": "CPBR2015 - 02 (cropped).jpg — Rovena Rosa/Agência Brasil, CC BY 3.0 br (https://creativecommons.org/licenses/by/3.0/br/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "anime_characters.monkey_d_luffy_one_piece": {
+  "asset": "assets/items/monkey_d_luffy_one_piece.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Figura_Monkey_D_Luffy_A74007320250206.jpg",
+  "author": "Rjcastillo",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Figura Monkey D Luffy A74007320250206.jpg — Rjcastillo, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.bugs_bunny": {
+  "asset": "assets/items/bugs_bunny.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bugs_Bunny_MultiVersus.png",
+  "author": "MultiVersus",
+  "license": "CC BY 3.0",
+  "attribution": "Bugs Bunny MultiVersus.png — MultiVersus, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.mickey_mouse": {
+  "asset": "assets/items/mickey_mouse.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mickey_Mouse_(poster_version).svg",
+  "author": "Walt Disney / Ub Iwerks / Wilfredo Rodríguez (Wilfredor)",
+  "license": "Public domain",
+  "attribution": "Mickey Mouse (poster version).svg — Walt Disney / Ub Iwerks / Wilfredo Rodríguez (Wilfredor), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "trademarked"
+ },
+ "cartoon_characters.bart_simpson": {
+  "asset": "assets/items/bart_simpson.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bart_Simpson_statue.jpg",
+  "author": "mendhak",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Bart Simpson statue.jpg — mendhak, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.shrek": {
+  "asset": "assets/items/shrek.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Happy_Shrek_(cropped).jpg",
+  "author": "Enrique Dans from Madrid, Spain",
+  "license": "CC BY 2.0",
+  "attribution": "Happy Shrek (cropped).jpg — Enrique Dans from Madrid, Spain, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.temel_reis": {
+  "asset": "assets/items/temel_reis.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Popeye_transparent.png",
+  "author": "Bela Zaboly for King Features Syndicate, Inc.",
+  "license": "Public domain",
+  "attribution": "Popeye transparent.png — Bela Zaboly for King Features Syndicate, Inc., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.pink_panther": {
+  "asset": "assets/items/pink_panther.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Pink_Panther_in_The_Pink_Panther_trailer_(1963)_04.png",
+  "author": "Blake Edwards / Hawley Pratt",
+  "license": "Public domain",
+  "attribution": "The Pink Panther in The Pink Panther trailer (1963) 04.png — Blake Edwards / Hawley Pratt, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.tom_tom_ve_jerry": {
+  "asset": "assets/items/tom_tom_ve_jerry.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tom_and_Jerry_art_in_MultiVersus.png",
+  "author": "Warner Bros",
+  "license": "CC BY 3.0",
+  "attribution": "Tom and Jerry art in MultiVersus.png — Warner Bros, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design|trademarked"
+ },
+ "cartoon_characters.jerry_tom_ve_jerry": {
+  "asset": "assets/items/jerry_tom_ve_jerry.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jerry_art_in_MultiVersus.png",
+  "author": "Warner Bros",
+  "license": "CC BY 3.0",
+  "attribution": "Jerry art in MultiVersus.png — Warner Bros, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design|trademarked"
+ },
+ "cartoon_characters.rick_sanchez_rick_and_morty": {
+  "asset": "assets/items/rick_sanchez_rick_and_morty.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rick_Sanchez_MultiVersus.png",
+  "author": "MultiVersus",
+  "license": "CC BY 3.0",
+  "attribution": "Rick Sanchez MultiVersus.png — MultiVersus, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.woody_oyuncak_hikayesi": {
+  "asset": "assets/items/woody_oyuncak_hikayesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Woody_at_Toy_Story_Land,_Hong_Kong.jpg",
+  "author": "Deror_avi",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Woody at Toy Story Land, Hong Kong.jpg — Deror_avi, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "trademarked"
+ },
+ "cartoon_characters.buzz_lightyear": {
+  "asset": "assets/items/buzz_lightyear.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Buzz_Lightyear_sculpture_of_Toy_Story_Hotel_Shanghai.jpg",
+  "author": "Edo-biscuit",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Buzz Lightyear sculpture of Toy Story Hotel Shanghai.jpg — Edo-biscuit, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "trademarked"
+ },
+ "cartoon_characters.elsa_karlar_ulkesi": {
+  "asset": "assets/items/elsa_karlar_ulkesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:For_the_First_Time_in_Forever-_A_Frozen_Sing-Along_Celebration.jpg",
+  "author": "HarshLight",
+  "license": "CC BY 2.0",
+  "attribution": "For the First Time in Forever- A Frozen Sing-Along Celebration.jpg — HarshLight, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.garfield": {
+  "asset": "assets/items/garfield.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Original_Garfield.svg",
+  "author": "Jim Davis",
+  "license": "Public domain",
+  "attribution": "Original Garfield.svg — Jim Davis, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters.ben_10": {
+  "asset": "assets/items/ben_10.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ben_Tennyson_(Ben_10_2016_reboot).svg",
+  "author": "https://scratch.mit.edu/users/cartoonnetwork/",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Ben Tennyson (Ben 10 2016 reboot).svg — https://scratch.mit.edu/users/cartoonnetwork/, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "game_characters.master_chief_halo": {
+  "asset": "assets/items/master_chief_halo.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Halo_4_-_Master_Chief.jpg",
+  "author": "Xbox MENA",
+  "license": "CC BY 3.0",
+  "attribution": "Halo 4 - Master Chief.jpg — Xbox MENA, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "game_characters.lara_croft_tomb_raider": {
+  "asset": "assets/items/lara_croft_tomb_raider.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Alison_Carroll_20080926_Festival_du_jeu_video_01.jpg",
+  "author": "Georges Seguin (Okki)",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Alison Carroll 20080926 Festival du jeu video 01.jpg — Georges Seguin (Okki), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "game_characters.sonic": {
+  "asset": "assets/items/sonic.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Modern_Sonic.png",
+  "author": "SEGA",
+  "license": "CC BY 3.0",
+  "attribution": "Modern Sonic.png — SEGA, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "game_characters.pikachu": {
+  "asset": "assets/items/pikachu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pikachu_Parade_(14905092432).jpg",
+  "author": "Yoshikazu TAKADA from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "attribution": "Pikachu Parade (14905092432).jpg — Yoshikazu TAKADA from Tokyo, Japan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "costume"
+ },
+ "game_characters.doom_slayer_doom": {
+  "asset": "assets/items/doom_slayer_doom.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Doomguy_2016.png",
+  "author": "Xbox México",
+  "license": "CC BY 3.0",
+  "attribution": "Doomguy 2016.png — Xbox México, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "trademarked|design"
+ },
+ "game_characters.steve_minecraft": {
+  "asset": "assets/items/steve_minecraft.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Steve%3F_2.png",
+  "author": "Xbox México",
+  "license": "CC BY 3.0",
+  "attribution": "Steve? 2.png — Xbox México, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "game_characters.pac_man": {
+  "asset": "assets/items/pac_man.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Original_PacMan.svg",
+  "author": "Namco",
+  "license": "Public domain",
+  "attribution": "Original PacMan.svg — Namco, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "trademarked|design"
+ },
+ "game_characters.aloy_horizon": {
+  "asset": "assets/items/aloy_horizon.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Aloy_from_The_Frozen_Wilds_trailer.jpg",
+  "author": "PlayStation Taiwan",
+  "license": "CC BY 3.0",
+  "attribution": "Aloy from The Frozen Wilds trailer.jpg — PlayStation Taiwan, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "design"
+ },
+ "horror_characters.drakula": {
+  "asset": "assets/items/drakula.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bela_Lugosi_as_Dracula.jpg",
+  "author": "Screenshot from \"Internet Archive\" of the movie Dracula (1931)",
+  "license": "Public domain",
+  "attribution": "Bela Lugosi as Dracula.jpg — Screenshot from \"Internet Archive\" of the movie Dracula (1931), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters.freddy_krueger": {
+  "asset": "assets/items/freddy_krueger.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jackie_Earle_Haley_at_WonderCon_2010_4.JPG",
+  "author": "BrokenSphere",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Jackie Earle Haley at WonderCon 2010 4.JPG — BrokenSphere, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "horror_characters.jason_voorhees": {
+  "asset": "assets/items/jason_voorhees.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:JasonVoorheesMask.jpg",
+  "author": "Esparta",
+  "license": "CC BY 2.0",
+  "attribution": "JasonVoorheesMask.jpg — Esparta, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters.michael_myers": {
+  "asset": "assets/items/michael_myers.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Nick_Castle_Photo_Op_GalaxyCon_Raleigh_2024.jpg",
+  "author": "Super Festivals from Ft. Lauderdale, USA",
+  "license": "CC BY 2.0",
+  "attribution": "Nick Castle Photo Op GalaxyCon Raleigh 2024.jpg — Super Festivals from Ft. Lauderdale, USA, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters.pennywise": {
+  "asset": "assets/items/pennywise.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bill_Skarsg%C3%A5rd_(42716999885)_(cropped).jpg",
+  "author": "Gage Skidmore from Peoria, AZ, United States of America",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Bill Skarsgård (42716999885) (cropped).jpg — Gage Skidmore from Peoria, AZ, United States of America, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters.annabelle": {
+  "asset": "assets/items/annabelle.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mu%C3%B1eca_Annabelle_Download.jpg",
+  "author": "Opnaout",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Muñeca Annabelle Download.jpg — Opnaout, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters.leatherface": {
+  "asset": "assets/items/leatherface.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Texas_Chain_Saw_Massacre,_1973_publicity_still_(cropped).jpg",
+  "author": "Unknown; likely Robert A. Burns or Mary Church, who photographed many behind-the-scenes stills. Cropped and edited sligh",
+  "license": "Public domain",
+  "attribution": "The Texas Chain Saw Massacre, 1973 publicity still (cropped).jpg — Unknown; likely Robert A. Burns or Mary Church, who photographed many behind-the-scenes stills. Cropped and edited sligh, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters.pinhead_hellraiser": {
+  "asset": "assets/items/pinhead_hellraiser.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Paris_Manga_13_-_Doug_Bradley_-_001.jpg",
+  "author": "Thesupermat",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Paris Manga 13 - Doug Bradley - 001.jpg — Thesupermat, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "horror_characters.jigsaw_testere": {
+  "asset": "assets/items/jigsaw_testere.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tobin_Bell_At_For_The_Love_Of_Horror_2019_(cropped_3).jpg",
+  "author": "Surflou",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Tobin Bell At For The Love Of Horror 2019 (cropped 3).jpg — Surflou, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters.slender_man": {
+  "asset": "assets/items/slender_man.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%BE%D0%BD%D0%BA%D0%B8%D0%B9_%D1%87%D0%B5%D0%BB%D0%BE%D0%B2%D0%B5%D0%BA.jpg",
+  "author": "LuxAmber",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Тонкий человек.jpg — LuxAmber, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "fan-art"
  }
 }
