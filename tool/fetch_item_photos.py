@@ -50,7 +50,7 @@ def strip_html(s):
 
 def info(title):
     q = urllib.parse.urlencode(dict(action="query", titles=title, prop="imageinfo", format="json",
-                                    formatversion="2", iiprop="url|extmetadata|size", iiurlwidth=str(SIZE * 2)))
+                                    formatversion="2", iiprop="url|extmetadata|size", iiurlwidth="500"))
     page = json.loads(download(API + "?" + q))["query"]["pages"][0]
     ii = page["imageinfo"][0]
     meta = ii.get("extmetadata", {})
@@ -107,7 +107,7 @@ def main():
         )
         credits_path.write_text(json.dumps(credits, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{iid}] {m['license']}" + (f" · uyarı: {m['restrictions'][:60]}" if m["restrictions"] else ""))
-        time.sleep(2)
+        time.sleep(6)
     missing = [w["item"] for w in wanted if w["item"] not in credits]
     print(f"Tamamlanan: {len(wanted) - len(missing)}/{len(wanted)}; eksik: {missing}")
     return 0 if not missing else 2
