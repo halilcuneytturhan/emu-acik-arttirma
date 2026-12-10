@@ -965,7 +965,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       // kalabalıkta ürün ve çember ortada üst üste.
       final top = two ? 0.0 : (h - lotH - 6 - pool) / 2;
       final below = lotH + 14;
-      final center = two ? Offset(w / 2, below + pool / 2 + 8) : Offset(w / 2, top + lotH + 6 + pool / 2);
+      final center = two ? Offset(w / 2, below + pool / 2 + 40) : Offset(w / 2, top + lotH + 6 + pool / 2);
       // Oyuncu sütunları: iki kişide sol üst ve sağ alt (videodaki gibi çapraz);
       // daha kalabalıkta dört köşe.
       final colW = two ? (w - pool) / 2 - 8 : w * 0.31;
