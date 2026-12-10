@@ -88,8 +88,9 @@ class _PausableMatchState extends State<PausableMatch> {
       TickerMode(enabled: !_paused, child: JoyZone(child: widget.child)),
       if (!_paused)
         Positioned(
-          top: MediaQuery.paddingOf(context).top + 6,
-          right: 8,
+          // Yatayda ekranın yuvarlak köşesi ve çentik payı: tuş kesilmesin.
+          top: MediaQuery.paddingOf(context).top + 10,
+          right: MediaQuery.paddingOf(context).right + 12,
           child: GestureDetector(
             onTap: () => _start(byMe: true),
             child: SizedBox(

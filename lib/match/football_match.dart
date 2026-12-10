@@ -1771,9 +1771,10 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             ..._floaterViews(screen),
             Positioned(
               // Yan ekranda sağ üst köşe boş; dikte skorbordu kapatmasın diye tuşların üstünde.
-              top: _land ? topInset + 10 : null,
+              // Yatayda duraklatma tuşunun altına iner.
+              top: _land ? topInset + 62 : null,
               bottom: _land ? null : 222 + bottomInset,
-              right: 8,
+              right: 8 + MediaQuery.paddingOf(context).right,
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [_netBadge(), const SizedBox(height: 6), _emojiBar()]),
             ),
           ],
