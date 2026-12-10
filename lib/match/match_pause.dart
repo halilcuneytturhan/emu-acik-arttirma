@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
 import '../widgets/sprites.dart';
 import '../online/match_link.dart';
+import '../widgets/game_joystick.dart';
 import '../widgets/joy_settings.dart';
 
 /// Maç ekranlarını saran duraklatma katmanı.
@@ -84,7 +85,7 @@ class _PausableMatchState extends State<PausableMatch> {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      TickerMode(enabled: !_paused, child: widget.child),
+      TickerMode(enabled: !_paused, child: JoyZone(child: widget.child)),
       if (!_paused)
         Positioned(
           top: MediaQuery.paddingOf(context).top + 6,

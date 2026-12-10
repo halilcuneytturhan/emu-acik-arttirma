@@ -1822,8 +1822,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 final center = Offset(min(land ? 96 : 66, box.maxWidth / 2), box.maxHeight / 2);
                 final sc = JoySettings.scale;
                 void update(Offset local) {
+                  if (pad.anchor != null) pad.anchor = JoySettings.follow(pad.anchor!, local, 44 * sc);
                   final v = JoySettings.vector(local - (pad.anchor ?? center), 44 * sc);
-                  if (v != pad.joy) setState(() => pad.joy = v);
+                  setState(() => pad.joy = v);
                 }
                 void end(PointerEvent e) {
                   if (e.pointer != pad.pointer) return;

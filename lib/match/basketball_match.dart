@@ -1092,19 +1092,47 @@ class _CourtPainter extends CustomPainter {
         false,
         line,
       );
-      // Pota: panya + çember
+      // Pota: dikme + koruma pedi, cam panya (beyaz çerçeve, kırmızı kare),
+      // turuncu çember ve file.
+      final px = s;
+      final pole = w2s(Offset(_w / 2, top ? -0.9 : _l + 0.9));
+      final boardC = w2s(Offset(_w / 2, hy - dir * 0.45));
+      canvas.drawRect(Rect.fromPoints(pole - Offset(px * 0.16, 0), boardC + Offset(px * 0.16, 0)), Paint()..color = const Color(0xFF2B2F38));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: pole, width: px * 0.9, height: px * 0.6), Radius.circular(px * 0.12)),
+        Paint()..color = const Color(0xFF1F4FD1),
+      );
+      // Panya: gölge, cam, çerçeve, hedef kare
+      final board = Rect.fromCenter(center: boardC, width: 2.2 * px, height: px * 0.42);
+      canvas.drawRect(board.shift(Offset(px * 0.08, px * 0.1)), Paint()..color = const Color(0x55000000));
+      canvas.drawRect(board, Paint()..color = const Color(0xCCDDEFFF));
+      canvas.drawRect(Rect.fromLTWH(board.left, board.top, board.width * 0.45, board.height * 0.35), Paint()..color = const Color(0x88FFFFFF));
+      canvas.drawRect(board, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = max(1.5, px * 0.07));
       canvas.drawRect(
-        Rect.fromCenter(center: w2s(Offset(_w / 2, hy - dir * 0.45)), width: 1.8 * s, height: s * 0.18),
-        Paint()..color = Colors.white,
+        Rect.fromCenter(center: boardC, width: px * 0.75, height: px * 0.26),
+        Paint()..color = const Color(0xFFD7262E)..style = PaintingStyle.stroke..strokeWidth = max(1.2, px * 0.05),
       );
-      canvas.drawCircle(
-        hc,
-        0.32 * s,
-        Paint()
-          ..color = const Color(0xFFFF6A1A)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = max(2, s * 0.1),
-      );
+      // Çemberi panyaya bağlayan demir
+      canvas.drawLine(boardC, hc, Paint()..color = const Color(0xFFE0571A)..strokeWidth = max(1.5, px * 0.08));
+      // File: çemberden aşağı daralan ağ
+      final net = Paint()
+        ..color = const Color(0xDDFFFFFF)
+        ..strokeWidth = max(0.8, px * 0.035);
+      final rimR = 0.42 * px, low = hc + Offset(0, rimR * 0.9), lowR = rimR * 0.55;
+      for (var k = 0; k < 8; k++) {
+        final a = pi * k / 7;
+        final up = hc + Offset(cos(a) * rimR, sin(a) * rimR * 0.85);
+        final dn = low + Offset(cos(a + 0.35) * lowR, sin(a + 0.35) * lowR * 0.6);
+        canvas.drawLine(up, dn, net);
+        final dn2 = low + Offset(cos(a - 0.35) * lowR, sin(a - 0.35) * lowR * 0.6);
+        canvas.drawLine(up, dn2, net);
+      }
+      canvas.drawOval(Rect.fromCenter(center: low, width: lowR * 2, height: lowR * 1.2), net..style = PaintingStyle.stroke);
+      // Çember: koyu kontur, turuncu, parlak üst
+      canvas.drawCircle(hc, rimR, Paint()..color = const Color(0xFF7A2A06)..style = PaintingStyle.stroke..strokeWidth = max(3, px * 0.15));
+      canvas.drawCircle(hc, rimR, Paint()..color = const Color(0xFFFF6A1A)..style = PaintingStyle.stroke..strokeWidth = max(2, px * 0.09));
+      canvas.drawArc(Rect.fromCircle(center: hc, radius: rimR), pi * 1.1, pi * 0.6, false,
+          Paint()..color = const Color(0xFFFFB98A)..style = PaintingStyle.stroke..strokeWidth = max(1, px * 0.04));
     }
 
     // Oyuncular (yukarıdakiler önce)

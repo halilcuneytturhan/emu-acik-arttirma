@@ -56,6 +56,16 @@ class JoySettings {
   static set smooth(bool v) => _set('fps60', v);
   static int get fps => smooth ? 60 : 30;
 
+  /// Hareketli joystick'te merkez, parmak menzilden çıkınca onu izler: ters
+  /// yöne dönmek için parmağı tüm yolu geri getirmek gerekmez.
+  static Offset follow(Offset anchor, Offset finger, double radius) {
+    if (!floating) return anchor;
+    final r = radius / sensitivity;
+    final d = finger - anchor;
+    if (d.distance <= r) return anchor;
+    return finger - d / d.distance * r;
+  }
+
   static void reset() {
     sensitivity = 1.15;
     deadZone = 0.08;
