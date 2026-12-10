@@ -3,6 +3,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
 import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
@@ -550,7 +554,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     final (a, b) = _result;
     final win = a > b;
     return Center(
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Sprite(win ? 'trophy' : 'medal', size: 72, shadow: false),
@@ -562,17 +566,9 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           const SizedBox(height: 6),
           Text('$_myOk – $_rivalOk doğru  ·  $_myPts – $_rivalPts puan', style: const TextStyle(fontSize: 15)),
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(_result),
-            style: FilledButton.styleFrom(
-              backgroundColor: EmuColors.gold,
-              foregroundColor: const Color(0xFF15110A),
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-            ),
-            child: const Text('DEVAM', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
-          ),
+          PixelButton(width: 240, label: trUpper('DEVAM'), onTap: () => Navigator.of(context).pop(_result)),
         ],
-      ),
+      )),
     );
   }
 }

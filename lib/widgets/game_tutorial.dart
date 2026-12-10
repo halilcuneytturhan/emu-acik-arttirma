@@ -207,11 +207,12 @@ class PixelPanelPainter extends CustomPainter {
 
 /// Emote tarzı piksel düğme (altın varsayılan).
 class PixelButton extends StatefulWidget {
-  const PixelButton({super.key, required this.label, required this.onTap, this.ramp = rampGold, this.height = 54, this.fontSize = 18});
+  const PixelButton({super.key, required this.label, required this.onTap, this.ramp = rampGold, this.height = 54, this.fontSize = 18, this.width});
   final String label;
   final VoidCallback onTap;
   final List<Color> ramp;
   final double height, fontSize;
+  final double? width;
   @override
   State<PixelButton> createState() => _PixelButtonState();
 }
@@ -229,6 +230,7 @@ class _PixelButtonState extends State<PixelButton> {
         widget.onTap();
       },
       child: SizedBox(
+        width: widget.width,
         height: widget.height,
         child: Stack(children: [
           Positioned.fill(
@@ -254,4 +256,20 @@ class _PixelButtonState extends State<PixelButton> {
       ),
     );
   }
+}
+
+/// Maç sonu gibi pencereler için emote tarzı piksel kart (ortalanmış, dar).
+class PixelCard extends StatelessWidget {
+  const PixelCard({super.key, required this.child, this.maxWidth = 330});
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: maxWidth),
+    child: CustomPaint(
+      painter: PixelPanelPainter(3, const Color(0xF21A1522), rampGold),
+      child: Padding(padding: const EdgeInsets.fromLTRB(22, 18, 22, 20), child: child),
+    ),
+  );
 }

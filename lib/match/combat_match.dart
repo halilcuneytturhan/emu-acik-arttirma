@@ -4,6 +4,10 @@ import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
 import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -999,7 +1003,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     return Container(
       color: const Color(0xCC000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -1018,12 +1022,9 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),
           ),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (a, b)),
-            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
-          ),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }

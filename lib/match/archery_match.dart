@@ -5,6 +5,10 @@ import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
 
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
 import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -606,15 +610,15 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
     return Container(
       color: const Color(0xDD000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white)),
           Text('$a - $b puan', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 18),
-          FilledButton(onPressed: () => Navigator.pop(context, (a, b)), child: Text(widget.tournament != null ? 'Devam' : 'Bitir')),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }

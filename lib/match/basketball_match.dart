@@ -4,6 +4,10 @@ import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
 import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -1003,7 +1007,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     return Container(
       color: const Color(0xCC000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -1017,12 +1021,9 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           const SizedBox(height: 10),
           Text('$a - $b', style: const TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (a, b)),
-            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
-          ),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }

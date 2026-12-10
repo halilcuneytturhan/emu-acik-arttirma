@@ -18,6 +18,7 @@ import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelV
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 import '../widgets/game_joystick.dart';
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter;
 import 'pixel_fighter.dart';
 import '../sports/sport_core.dart';
 import '../sports/sport_view.dart';
@@ -992,57 +993,60 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     );
   }
 
-  // -------- skorbord
+  // -------- skorbord: emote tarzı küçük piksel panel, ortada
   Widget _scoreboard() {
-    Widget side(int s) {
-      final team = s == 0 ? widget.me : widget.rival;
-      final pips = [
+    Widget pips(int s, Color c) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         for (var r = 0; r < sim.rounds; r++)
           Container(
-            width: 10,
-            height: 10,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            color: r < sim.history.length
-                ? (sim.history[r] == s ? team.color : const Color(0xFF2A2C33))
-                : const Color(0xFF15141A),
+            width: 7,
+            height: 7,
+            margin: const EdgeInsets.symmetric(horizontal: 1),
+            color: r < sim.history.length ? (sim.history[r] == s ? c : const Color(0xFF3A3944)) : const Color(0xFF241F2C),
           ),
-      ];
-      return Expanded(
-        child: Column(
-          crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (s == 0 && _myChar != null) ...[
-                  CharacterAvatar(_myChar, size: 26, aura: false),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    s == 0 ? 'SEN' : trUpper(team.name),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.4),
-                  ),
+      ],
+    );
+    Widget side(int s) {
+      final team = s == 0 ? widget.me : widget.rival;
+      final name = s == 0 ? 'SEN' : trUpper(team.name).replaceFirst('BOT ', '');
+      final chem = sim.chem(s);
+      final col = Column(
+        crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (s == 1) Container(width: 4, height: 11, color: team.color),
+              if (s == 1) const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: pixelFont, fontSize: 12, letterSpacing: 1, color: Colors.white, height: 1),
                 ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(mainAxisSize: MainAxisSize.min, children: pips),
-            const SizedBox(height: 3),
-            Text(
-              '${synergyName(widget.category)} ${sim.chem(s).toStringAsFixed(1)}',
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: _bondColor(sim.chem(s) / 10)),
-            ),
-          ],
-        ),
+              ),
+              if (s == 0) const SizedBox(width: 4),
+              if (s == 0) Container(width: 4, height: 11, color: team.color),
+            ],
+          ),
+          const SizedBox(height: 3),
+          pips(s, team.color),
+          const SizedBox(height: 2),
+          Text(
+            '${synergyName(widget.category)} ${chem.toStringAsFixed(1)}',
+            style: TextStyle(fontFamily: pixelFont, fontSize: 9, color: _bondColor(chem / 10), height: 1),
+          ),
+        ],
       );
+      return Expanded(child: col);
     }
 
     final t = sim.timeLeft.ceil();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 12, 0),
+      padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
       child: Row(
         children: [
           IconButton(
@@ -1050,36 +1054,43 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             icon: const Icon(Icons.close_rounded, color: Colors.white),
           ),
           Expanded(
-            child: CustomPaint(
-              painter: PixelFramePainter(edge: const Color(0xFF3A3944), fill: const Color(0xEE0B0A0E), u: 3),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: Row(
-                  children: [
-                    side(0),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Column(
-                        children: [
-                          Text(
-                            '${sim.wins[0]} - ${sim.wins[1]}',
-                            style: const TextStyle(fontFamily: pixelFont, fontSize: 22, color: Color(0xFFFFE9A8)),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 330),
+                child: CustomPaint(
+                  painter: PixelPanelPainter(2.5, const Color(0xF0141019), rampGold, thin: true),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                    child: Row(
+                      children: [
+                        if (_myChar != null) ...[CharacterAvatar(_myChar, size: 20, aura: false), const SizedBox(width: 5)],
+                        side(0),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${sim.wins[0]}-${sim.wins[1]}',
+                                style: TextStyle(fontFamily: pixelFont, fontSize: 20, height: 1, color: rampGold[4], shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))]),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                sim.fighting ? 'R${sim.round + 1}/${sim.rounds} · ${t}s' : 'R${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
+                                style: const TextStyle(fontFamily: pixelFont, fontSize: 9, color: Colors.white60, height: 1),
+                              ),
+                            ],
                           ),
-                          Text(
-                            sim.fighting
-                                ? 'R${sim.round + 1}/${sim.rounds} · ${t}s'
-                                : 'ROUND ${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white70),
-                          ),
-                        ],
-                      ),
+                        ),
+                        side(1),
+                      ],
                     ),
-                    side(1),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
+          const SizedBox(width: 44), // sağdaki duraklatma tuşuna yer
         ],
       ),
     );
@@ -1610,46 +1621,39 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       child: Container(
         color: Colors.black.withValues(alpha: 0.72),
         alignment: Alignment.center,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
-              style: TextStyle(fontFamily: pixelFont, 
-                fontSize: 27,
-                letterSpacing: 2,
-                color: win ? const Color(0xFFFFE15A) : Colors.white,
+        child: PixelCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
+                style: TextStyle(
+                  fontFamily: pixelFont,
+                  fontSize: 27,
+                  letterSpacing: 2,
+                  color: win ? rampGold[4] : Colors.white,
+                  shadows: [Shadow(color: win ? rampGold[0] : const Color(0xFF2A1A04), offset: const Offset(3, 3))],
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text('$a - $b round', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 22),
-            if (widget.tournament != null)
-              _endButton('Devam', () => Navigator.pop(context, (a, b)))
-            else ...[
-              _endButton('Rövanş', _restart),
-              const SizedBox(height: 10),
-              _endButton('Kapat', () => Navigator.pop(context, (a, b)), primary: false),
+              const SizedBox(height: 6),
+              Text('$a - $b ROUND', style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white70)),
+              const SizedBox(height: 18),
+              if (widget.tournament != null)
+                _endButton('Devam', () => Navigator.pop(context, (a, b)))
+              else ...[
+                _endButton('Rövanş', _restart),
+                const SizedBox(height: 10),
+                _endButton('Kapat', () => Navigator.pop(context, (a, b)), primary: false),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _endButton(String text, VoidCallback onTap, {bool primary = true}) => SizedBox(
-    width: 220,
-    child: FilledButton(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(50),
-        backgroundColor: primary ? const Color(0xFFE6B53A) : const Color(0xFF2A2C33),
-        foregroundColor: primary ? const Color(0xFF15110A) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      onPressed: onTap,
-      child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-    ),
-  );
+  Widget _endButton(String text, VoidCallback onTap, {bool primary = true}) =>
+      PixelButton(width: 240, label: trUpper(text), onTap: onTap, ramp: primary ? rampGold : rampViolet, height: primary ? 54 : 46, fontSize: primary ? 18 : 15);
 }
 
 // ---------------------------------------------------------------- parçalar

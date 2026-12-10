@@ -8,6 +8,8 @@ import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/game_tutorial.dart' show PixelButton;
+
 import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -2476,22 +2478,14 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               ),
               const SizedBox(height: 24),
               if (widget.tournament != null)
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  onPressed: () => Navigator.pop(context, sim.result),
-                  child: const Text('Devam', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                )
+                PixelButton(label: 'DEVAM', onTap: () => Navigator.pop(context, sim.result))
               else ...[
                 if (widget.link == null)
-                  FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                    onPressed: _restart,
-                    child: const Text('Rövanş', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                  )
+                  PixelButton(label: 'RÖVANŞ', onTap: _restart)
                 else
                   _rematchButton(widget.link!),
                 const SizedBox(height: 8),
-                TextButton(onPressed: () => Navigator.pop(context, sim.result), child: const Text('Kapat')),
+                PixelButton(label: 'KAPAT', onTap: () => Navigator.pop(context, sim.result), ramp: rampViolet, height: 46, fontSize: 15),
               ],
             ],
           ),
