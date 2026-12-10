@@ -10,7 +10,7 @@ import 'game_flow.dart';
 
 /// Kategori seçimi: konu grupları, her grupta 2×2 dört kapak ve kendi
 /// yüzey rengi. Arama, referans videodaki gibi sol altta yüzen "Ara"
-/// düğmesiyle açılır; aşağı inince sağ altta "Başa dön" belirir.
+/// düğmesiyle açılır; aşağı inince sağ üstte "Başa dön" belirir.
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key, required this.catalog, this.onPick, this.title, this.subtitle});
   final Catalog catalog;
@@ -58,7 +58,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             children: [
               _Header(onEdit: () => Navigator.of(context).pop(), title: widget.title, subtitle: widget.subtitle),
               Expanded(
-                child: MediaQuery.removePadding(
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: MediaQuery.removePadding(
                   context: context,
                   removeTop: true,
                   child: CustomScrollView(
@@ -82,16 +85,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
-          // Başa dön (sağ alt; üstteki ayar şeridini kapatmasın)
+                    ),
+          // Başa dön: sağ üstte, listenin başında
           Positioned(
-            bottom: 16 + pad.bottom,
+            top: 10,
             right: 16,
             child: AnimatedSlide(
               duration: const Duration(milliseconds: 220),
-              offset: _showTop ? Offset.zero : const Offset(0, 2),
+              offset: _showTop ? Offset.zero : const Offset(0, -2),
               child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 220),
                 opacity: _showTop ? 1 : 0,
@@ -103,6 +104,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 ),
               ),
             ),
+          ),
+                  ],
+                ),
+              ),
+            ],
           ),
           // Ara (sol alt)
           Positioned(

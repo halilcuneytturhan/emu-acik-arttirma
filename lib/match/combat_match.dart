@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
-import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter;
 
 import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
@@ -815,29 +815,29 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             right: 0,
             bottom: 0,
             child: Container(
-              height: 212 + pad.bottom,
+              height: 180 + pad.bottom,
               padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
               child: sideRow(
                 context,
-                GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
+                GameJoystick(size: 128, onChanged: (v) => _joy = landJoy(context, v)),
                 SizedBox(
-                    width: 206,
-                    height: 186,
+                    width: 176,
+                    height: 158,
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Positioned(
                           right: 0,
                           bottom: 0,
-                          child: GameOrb(label: d.light, sprite: 'glove', size: 100, ramp: rampRed, onDown: () => _light = true),
+                          child: GameOrb(label: d.light, sprite: 'glove', size: 82, ramp: rampRed, onDown: () => _light = true),
                         ),
                         Positioned(
-                          right: 106,
+                          right: 88,
                           bottom: 0,
                           child: GameOrb(
                             label: d.heavy,
                             sprite: 'flame',
-                            size: 84,
+                            size: 70,
                             ramp: rampOrange,
                             charge: sim.me.stamina,
                             onDown: () => _heavy = true,
@@ -845,17 +845,17 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                         ),
                         if (d.takedown)
                           Positioned(
-                            right: 112,
-                            bottom: 96,
-                            child: GameOrb(label: 'YERE AL', sprite: 'up', size: 64, ramp: rampGold, onDown: () => _take = true),
+                            right: 96,
+                            bottom: 80,
+                            child: GameOrb(label: 'YERE AL', sprite: 'up', size: 54, ramp: rampGold, onDown: () => _take = true),
                           ),
                         Positioned(
-                          right: 30,
-                          bottom: 108,
+                          right: 24,
+                          bottom: 90,
                           child: GameOrb(
                             label: 'BLOK',
                             sprite: 'shield',
-                            size: 64,
+                            size: 54,
                             ramp: rampBlue,
                             onDown: () => _block = true,
                             onUp: () => _block = false,
@@ -907,15 +907,14 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   Widget _scoreboard() {
     Widget side(MatchTeam team, _F x, bool left) {
       final hp = (x.hp / x.maxHp).clamp(0.0, 1.0);
-      Widget bar(double v, Color c, double h) => Container(
-        width: 112,
-        height: h,
-        decoration: BoxDecoration(color: const Color(0xFF2A2A30), borderRadius: BorderRadius.circular(2)),
-        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-        child: FractionallySizedBox(
-          widthFactor: v,
-          child: Container(decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2))),
-        ),
+      // Piksel can çubuğu: 12 blok, emote tarzı
+      Widget bar(double v, Color c, double h) => Row(
+        mainAxisSize: MainAxisSize.min,
+        textDirection: left ? TextDirection.ltr : TextDirection.rtl,
+        children: [
+          for (var i = 0; i < 12; i++)
+            Container(width: 5.5, height: h, margin: const EdgeInsets.only(right: 1), color: i < (v * 12).ceil() ? c : const Color(0xFF2A2A30)),
+        ],
       );
       return Column(
         crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
@@ -924,38 +923,35 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!left) Text('${x.points}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white70)),
+              if (!left) Text('${x.points}', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white70)),
               if (!left) const SizedBox(width: 6),
-              Container(width: 4, height: 13, color: team.color),
+              Container(width: 3, height: 10, color: team.color),
               const SizedBox(width: 4),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 82),
+                constraints: const BoxConstraints(maxWidth: 64),
                 child: Text(
                   shortName(x.name).toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
+                  style: TextStyle(fontFamily: pixelFont, fontSize: 10.5, height: 1, color: left ? const Color(0xFFFFE15A) : Colors.white),
                 ),
               ),
               if (left) const SizedBox(width: 6),
-              if (left) Text('${x.points}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white70)),
+              if (left) Text('${x.points}', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white70)),
             ],
           ),
-          const SizedBox(height: 4),
-          bar(hp, Color.lerp(const Color(0xFFE53935), const Color(0xFF5FD35F), hp)!, 8),
-          const SizedBox(height: 2),
-          bar(x.stamina, const Color(0xFFFFB13A), 3),
+          const SizedBox(height: 3),
+          bar(hp, Color.lerp(const Color(0xFFE53935), const Color(0xFF5FD35F), hp)!, 5),
+          const SizedBox(height: 1.5),
+          bar(x.stamina, const Color(0xFFFFB13A), 2),
         ],
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xE60D0D11),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
+    return CustomPaint(
+      painter: PixelPanelPainter(2.5, const Color(0xF0141019), rampGold, thin: true),
+      child: Padding(
+      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -965,13 +961,14 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: const TextStyle(fontFamily: pixelFont, fontSize: 20, color: Color(0xFFFFB13A))),
-                Text('R${sim.round}/$_rounds', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
+                Text('${sim.clock.ceil()}', style: const TextStyle(fontFamily: pixelFont, fontSize: 17, height: 1, color: Color(0xFFFFB13A))),
+                Text('R${sim.round}/$_rounds', style: const TextStyle(fontFamily: pixelFont, fontSize: 8.5, color: Colors.white54)),
               ],
             ),
           ),
           side(widget.rival, sim.foe, false),
         ],
+      ),
       ),
     );
   }

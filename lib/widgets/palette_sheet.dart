@@ -39,10 +39,13 @@ Future<void> showPaletteSheet(BuildContext context) => showModalBottomSheet<void
   context: context,
   backgroundColor: EmuColors.panel,
   showDragHandle: true,
+  // Palet çok: pencere ekranın büyük kısmına açılır ve aşağı kaydırılır.
+  isScrollControlled: true,
+  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
   builder: (ctx) => ValueListenableBuilder<AppPalette>(
     valueListenable: appPalette,
     builder: (ctx, cur, _) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,

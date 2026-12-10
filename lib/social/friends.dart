@@ -2,13 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../app/config.dart';
 import '../creator/app_qr.dart';
 import '../online/invite_links.dart';
 
-/// Arkadaş: ad ve (isteğe bağlı) telefon numarası. Yalnızca bu telefonda saklanır.
+/// Arkadaş: ad (eski kayıtlarda telefon alanı boş kalır). Yalnızca bu telefonda saklanır.
 class Friend {
   const Friend(this.name, this.phone);
   final String name;
@@ -72,18 +71,6 @@ class Friends extends ChangeNotifier {
   static String inviteText({String? roomCode}) => roomCode != null
       ? InviteLinks.shareText(roomCode)
       : 'Emu Açık Artırma\'da benimle oyna! Kategoriyi seç, açık artırmada en iyi kadroyu kur.\n$kAppSiteUrl';
-
-  /// WhatsApp ile davet (numara varsa doğrudan o kişiye).
-  static Future<bool> inviteWhatsApp(String text, {String phone = ''}) {
-    final uri = Uri.parse('https://wa.me/${phone.isEmpty ? '' : phone}?text=${Uri.encodeComponent(text)}');
-    return launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
-  }
-
-  /// SMS ile davet (numaraya).
-  static Future<bool> inviteSms(String text, String phone) {
-    final uri = Uri(scheme: 'sms', path: '+$phone', queryParameters: {'body': text});
-    return launchUrl(uri).catchError((_) => false);
-  }
 
   static Future<void> shareOther(String text) =>
       SharePlus.instance.share(ShareParams(text: text, subject: 'Emu Açık Artırma daveti'));

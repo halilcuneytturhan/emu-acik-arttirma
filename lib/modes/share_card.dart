@@ -145,7 +145,7 @@ class _ShareDialogState extends State<_ShareDialog> {
             PixelIcon(Icons.info_outline_rounded, size: 13, color: Color(0xB3FFFFFF)),
             SizedBox(width: 6),
             Text(
-              'TikTok, Instagram, WhatsApp… paylaş listesinde çıkar',
+              'Telefonunun paylaş listesinden istediğin yere gönder',
               style: TextStyle(fontSize: 11.5, color: Color(0xB3FFFFFF), fontWeight: FontWeight.w600),
             ),
           ],

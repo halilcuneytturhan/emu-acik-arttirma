@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import '../core/wallet.dart';
+import '../social/clan.dart';
 import '../social/friends.dart';
+import '../widgets/pixel_text.dart';
+import 'clan_screen.dart';
 
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
 Future<void> showFriends(BuildContext context, {String? roomCode}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FriendsScreen(roomCode: roomCode)));
 
-/// Arkadaşlar: ekle, WhatsApp'tan ya da numaradan (SMS) davet et.
+/// Arkadaşlar: ekle, davet bağlantısını paylaş, klan kur.
 /// [roomCode] verilirse davet o odaya çağırır.
 class FriendsScreen extends StatelessWidget {
   const FriendsScreen({super.key, this.roomCode});
@@ -18,7 +22,6 @@ class FriendsScreen extends StatelessWidget {
 
   Future<void> _add(BuildContext context) async {
     final name = TextEditingController();
-    final phone = TextEditingController();
     String? err;
     await showModalBottomSheet<void>(
       context: context,
@@ -45,15 +48,6 @@ class FriendsScreen extends StatelessWidget {
                   prefixIcon: Icon(Icons.person_rounded),
                 ),
               ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  hintText: 'Telefon (ör. 0532 123 45 67)',
-                  prefixIcon: Icon(Icons.phone_rounded),
-                ),
-              ),
               if (err != null) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -64,7 +58,7 @@ class FriendsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () {
-                  final e = Friends.instance.add(name.text, phone.text);
+                  final e = Friends.instance.add(name.text, '');
                   if (e != null) return set(() => err = e);
                   Navigator.pop(ctx);
                 },
@@ -104,32 +98,9 @@ class FriendsScreen extends StatelessWidget {
               ),
             const SizedBox(height: 14),
             _InviteButton(
-              icon: Icons.chat_rounded,
-              color: const Color(0xFF25D366),
-              label: 'WhatsApp\'tan davet et',
-              onTap: () async {
-                Navigator.pop(ctx);
-                if (!await Friends.inviteWhatsApp(_text, phone: f.phone) && context.mounted) {
-                  _snack(context, 'WhatsApp açılamadı.');
-                }
-              },
-            ),
-            if (f.phone.isNotEmpty)
-              _InviteButton(
-                icon: Icons.sms_rounded,
-                color: const Color(0xFF4F8DF0),
-                label: 'Numarasına SMS gönder',
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  if (!await Friends.inviteSms(_text, f.phone) && context.mounted) {
-                    _snack(context, 'Mesajlar uygulaması açılamadı.');
-                  }
-                },
-              ),
-            _InviteButton(
               icon: Icons.ios_share_rounded,
               color: const Color(0xFF6E6B78),
-              label: 'Başka uygulamayla paylaş',
+              label: 'Davet bağlantısını paylaş',
               onTap: () {
                 Navigator.pop(ctx);
                 Friends.shareOther(_text);
@@ -169,13 +140,9 @@ class FriendsScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
           children: [
-            _InviteHero(
-              roomCode: roomCode,
-              onWhatsApp: () async {
-                if (!await Friends.inviteWhatsApp(_text) && context.mounted) _snack(context, 'WhatsApp açılamadı.');
-              },
-              onShare: () => Friends.shareOther(_text),
-            ),
+            _InviteHero(roomCode: roomCode, onShare: () => Friends.shareOther(_text)),
+            const SizedBox(height: 14),
+            const _ClanCard(),
             const SizedBox(height: 24),
             Padding(
               padding: const EdgeInsets.only(left: 2, bottom: 12),
@@ -209,7 +176,7 @@ class FriendsScreen extends StatelessWidget {
                     const Text('Listen henüz boş', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 6),
                     const Text(
-                      'Arkadaşının adını ve numarasını bir kez kaydet,\nsonra tek dokunuşla maça çağır.',
+                      'Arkadaşının adını bir kez kaydet,\nsonra tek dokunuşla maça çağır.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Color(0x8CFFFFFF), height: 1.45, fontSize: 13, fontWeight: FontWeight.w600),
                     ),
@@ -247,11 +214,6 @@ class FriendsScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(f.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                            if (f.phone.isNotEmpty)
-                              Text(
-                                '+${f.phone}',
-                                style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
-                              ),
                           ],
                         ),
                       ),
@@ -272,11 +234,11 @@ class FriendsScreen extends StatelessWidget {
   );
 }
 
-/// Üstteki davet kartı: kısa başlık, WhatsApp ve paylaş düğmeleri yan yana.
+/// Üstteki davet kartı: kısa başlık ve paylaş düğmesi.
 class _InviteHero extends StatelessWidget {
-  const _InviteHero({required this.roomCode, required this.onWhatsApp, required this.onShare});
+  const _InviteHero({required this.roomCode, required this.onShare});
   final String? roomCode;
-  final VoidCallback onWhatsApp, onShare;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -325,28 +287,11 @@ class _InviteHero extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: _InviteButton(
-                icon: Icons.chat_rounded,
-                color: const Color(0xFF25D366),
-                label: 'WhatsApp',
-                onTap: onWhatsApp,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: _InviteButton(
-                icon: Icons.ios_share_rounded,
-                color: const Color(0x26FFFFFF),
-                label: 'Paylaş',
-                onTap: onShare,
-              ),
-            ),
-          ],
+        _InviteButton(
+          icon: Icons.ios_share_rounded,
+          color: const Color(0x26FFFFFF),
+          label: 'Davet bağlantısını paylaş',
+          onTap: onShare,
         ),
       ],
     ),
@@ -438,5 +383,50 @@ class _InviteButton extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Klan girişi: kilitliyse kaç maç kaldığını, klandaysa rütbeyi gösterir.
+class _ClanCard extends StatelessWidget {
+  const _ClanCard();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([Clan.instance, Wallet.instance]),
+    builder: (context, _) {
+      final c = Clan.instance;
+      final sub = !c.unlocked
+          ? '${Clan.unlockGames - c.gamesPlayed} maç sonra açılır'
+          : c.inClan
+          ? '[${c.tag}] ${c.name} · ${c.rank.title}'
+          : 'Klan kur (${Clan.createPrice} ◆) ya da koda katıl';
+      return GestureDetector(
+        onTap: () => showClan(context),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF16151C),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0x55E6B53A)),
+          ),
+          child: Row(
+            children: [
+              ClanBadge(color: c.inClan ? c.color : const Color(0xFFE6B53A), sprite: c.unlocked ? (c.inClan ? c.badge : 'crown') : 'lock', size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('KLAN', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: EmuColors.gold, letterSpacing: 2)),
+                    Text(sub, style: const TextStyle(fontSize: 12.5, color: Color(0xAAFFFFFF), fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white54),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }
