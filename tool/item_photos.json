@@ -5936,138 +5936,6 @@
   "file": "File:Emma Twigg MNZM (cropped).jpg"
  },
  {
-  "item": "superheroes.wonder_woman",
-  "file": "File:Lynda Carter Wonder Woman.JPG"
- },
- {
-  "item": "superheroes.batman",
-  "file": "File:Batman in Justice League TV series.png"
- },
- {
-  "item": "superheroes.orumcek_adam",
-  "file": "File:Madame Tussauds London - Spider-Man statue.jpg"
- },
- {
-  "item": "superheroes.demir_adam",
-  "file": "File:Iron Man transparent background.png"
- },
- {
-  "item": "superheroes.thor",
-  "file": "File:Shanghai Disneyland (29331143590).jpg"
- },
- {
-  "item": "superheroes.hulk",
-  "file": "File:Hulk (2540708438).jpg"
- },
- {
-  "item": "superheroes.kara_panter",
-  "file": "File:San Diego Comic-Con 2014 - Black Panther (14768387231).jpg"
- },
- {
-  "item": "superheroes.wolverine",
-  "file": "File:FanimeCon 2012 711 (7295946516).jpg"
- },
- {
-  "item": "superheroes.yesil_fener",
-  "file": "File:Dragon Con 2013 - Injustice Green Lantern (9694254229).jpg"
- },
- {
-  "item": "superheroes.aquaman",
-  "file": "File:King of the seven seas (15345830087).jpg"
- },
- {
-  "item": "superheroes.scarlet_witch",
-  "file": "File:Scarlet Witch (16571810588).jpg"
- },
- {
-  "item": "superheroes.hawkeye",
-  "file": "File:Phoenix Comicon 2011 Hawkeye from the Avengers.jpg"
- },
- {
-  "item": "superheroes.cyborg",
-  "file": "File:Cyborg (Teen Titans Go!).svg"
- },
- {
-  "item": "superheroes.profesor_x",
-  "file": "File:SDCC13 - Professor X.jpg"
- },
- {
-  "item": "superheroes.storm",
-  "file": "File:Anime Expo 2011 - Storm of the X-Men.jpg"
- },
- {
-  "item": "superheroes.vision",
-  "file": "File:Scarlet Witch and the Vision.jpg"
- },
- {
-  "item": "superheroes.shazam",
-  "file": "File:WhizComicsNo02.jpg"
- },
- {
-  "item": "supervillains.thanos",
-  "file": "File:THANOS-Cosplay.jpg"
- },
- {
-  "item": "supervillains.joker",
-  "file": "File:The Dark NIght trilogy Joker.jpg"
- },
- {
-  "item": "supervillains.lex_luthor",
-  "file": "File:Lex Luthor (13736288014).jpg"
- },
- {
-  "item": "supervillains.magneto",
-  "file": "File:SDCC13 - Magneto (9345253655).jpg"
- },
- {
-  "item": "supervillains.loki",
-  "file": "File:SDCC 15 - Loki (19683519581).jpg"
- },
- {
-  "item": "supervillains.darkseid",
-  "file": "File:Bow before... Darkseid.jpg"
- },
- {
-  "item": "supervillains.ultron",
-  "file": "File:Cosplay Ultron Dragon Con 2013.jpg"
- },
- {
-  "item": "supervillains.venom",
-  "file": "File:Venom Cosplay.jpg"
- },
- {
-  "item": "supervillains.bane",
-  "file": "File:The Dark Knight Rises (7590755186).jpg"
- },
- {
-  "item": "supervillains.harley_quinn",
-  "file": "File:Harley Quinn MultiVersus.png"
- },
- {
-  "item": "supervillains.avci_kraven",
-  "file": "File:SDCC - Kraven the Hunter Cosplay (35308456084).jpg"
- },
- {
-  "item": "supervillains.brainiac",
-  "file": "File:New York Comic Con 2015 - Brainiac (21442078224).jpg"
- },
- {
-  "item": "supervillains.penguen",
-  "file": "File:Burgess Meredith The Penguin Batman 1966.JPG"
- },
- {
-  "item": "supervillains.mystique",
-  "file": "File:Wondercon 2016 - Mystique Cosplay (26054985946).jpg"
- },
- {
-  "item": "supervillains.deathstroke",
-  "file": "File:C2E2 2015 - Deathstroke (17306134175) (cropped).jpg"
- },
- {
-  "item": "supervillains.kingpin",
-  "file": "File:Kingping.jpg"
- },
- {
   "item": "tr_series.ezel_bayraktar_ezel",
   "file": "File:Kenan İmirzalıoğlu.jpg"
  },
@@ -6084,24 +5952,12 @@
   "file": "File:Bryan Cranston (9362418167).jpg"
  },
  {
-  "item": "foreign_series.sherlock_holmes_sherlock",
-  "file": "File:Statue of Sherlock Holmes in Edinburgh.jpg"
- },
- {
   "item": "foreign_series.tyrion_lannister_game_of_thrones",
   "file": "File:Peter Dinklage by Gage Skidmore 2.jpg"
  },
  {
-  "item": "foreign_series.arya_stark_game_of_thrones",
-  "file": "File:Arya Stark in MultiVersus 2.png"
- },
- {
   "item": "foreign_series.jon_snow_game_of_thrones",
   "file": "File:Kit harrington by sachyn mital (cropped 2).jpg"
- },
- {
-  "item": "foreign_series.daenerys_targaryen_game_of_thrones",
-  "file": "File:Daenerys.jpg"
  },
  {
   "item": "foreign_series.eleven_stranger_things",
@@ -6128,10 +5984,6 @@
   "file": "File:Norman Reedus by Gage Skidmore 3.jpg"
  },
  {
-  "item": "foreign_series.ragnar_lothbrok_vikings",
-  "file": "File:Drawing of Travis Fimmel as Ragnar Lothbrok.jpg"
- },
- {
   "item": "foreign_series.thomas_shelby_peaky_blinders",
   "file": "File:CillianMurphy-TIFF2025-01-Cropped (cropped).png"
  },
@@ -6152,56 +6004,16 @@
   "file": "File:Matt Le Blanc.jpg"
  },
  {
-  "item": "movie_characters.indiana_jones",
-  "file": "File:Indianajones4.jpg"
- },
- {
-  "item": "movie_characters.james_bond",
-  "file": "File:Aston Martin DB5, James Bond 01.jpg"
- },
- {
   "item": "movie_characters.john_wick",
   "file": "File:Keanu Reeves – Dogstar – Tons of Rock 2026-3.jpg"
- },
- {
-  "item": "movie_characters.gandalf_yuzuklerin_efendisi",
-  "file": "File:GANDALF.jpg"
- },
- {
-  "item": "movie_characters.aragorn_yuzuklerin_efendisi",
-  "file": "File:Frodo meeting Strider in The Prancing Pony inn at Bree.jpg"
- },
- {
-  "item": "movie_characters.hermione_granger_harry_potter",
-  "file": "File:Hermione Granger.jpg"
  },
  {
   "item": "movie_characters.harry_potter",
   "file": "File:Daniel Radcliffe as Harry Potter.jpg"
  },
  {
-  "item": "movie_characters.darth_vader_star_wars",
-  "file": "File:Darth Vader at Galaxy’s Edge (cropped).jpg"
- },
- {
-  "item": "movie_characters.han_solo_star_wars",
-  "file": "File:Han Solo in Carbonite (31649435213).jpg"
- },
- {
-  "item": "movie_characters.jack_sparrow_karayip_korsanlari",
-  "file": "File:Johnny Depp as Captain Jack Sparrow in Queensland, Australia.jpg"
- },
- {
   "item": "movie_characters.marty_mcfly_gelecege_donus",
   "file": "File:Michael j fox 1988 emmy.jpg"
- },
- {
-  "item": "movie_characters.lara_croft_tomb_raider",
-  "file": "File:Alison Carroll 20080926 Festival du jeu video 01.jpg"
- },
- {
-  "item": "movie_characters.terminator_t_800",
-  "file": "File:Arnold Schwarzenegger as Terminator figure at Madame Tussauds London (31103391906).jpg"
  },
  {
   "item": "movie_characters.rocky_balboa",
@@ -6216,116 +6028,12 @@
   "file": "File:Marlon Brando as Vito Corleone.png"
  },
  {
-  "item": "movie_characters.katniss_everdeen_aclik_oyunlari",
-  "file": "File:Katniss Everdeen (Jennifer Lawrence) figure at Madame Tussauds London (31139647115).jpg"
- },
- {
-  "item": "anime_characters.goku_dragon_ball",
-  "file": "File:CPBR2015 - 02 (cropped).jpg"
- },
- {
-  "item": "anime_characters.monkey_d_luffy_one_piece",
-  "file": "File:Figura Monkey D Luffy A74007320250206.jpg"
- },
- {
-  "item": "cartoon_characters.bugs_bunny",
-  "file": "File:Bugs Bunny MultiVersus.png"
- },
- {
-  "item": "cartoon_characters.mickey_mouse",
-  "file": "File:Mickey Mouse (poster version).svg"
- },
- {
-  "item": "cartoon_characters.bart_simpson",
-  "file": "File:Bart Simpson statue.jpg"
- },
- {
-  "item": "cartoon_characters.shrek",
-  "file": "File:Happy Shrek (cropped).jpg"
- },
- {
-  "item": "cartoon_characters.temel_reis",
-  "file": "File:Popeye transparent.png"
- },
- {
-  "item": "cartoon_characters.pink_panther",
-  "file": "File:The Pink Panther in The Pink Panther trailer (1963) 04.png"
- },
- {
-  "item": "cartoon_characters.tom_tom_ve_jerry",
-  "file": "File:Tom and Jerry art in MultiVersus.png"
- },
- {
-  "item": "cartoon_characters.jerry_tom_ve_jerry",
-  "file": "File:Jerry art in MultiVersus.png"
- },
- {
-  "item": "cartoon_characters.rick_sanchez_rick_and_morty",
-  "file": "File:Rick Sanchez MultiVersus.png"
- },
- {
-  "item": "cartoon_characters.woody_oyuncak_hikayesi",
-  "file": "File:Woody at Toy Story Land, Hong Kong.jpg"
- },
- {
-  "item": "cartoon_characters.buzz_lightyear",
-  "file": "File:Buzz Lightyear sculpture of Toy Story Hotel Shanghai.jpg"
- },
- {
-  "item": "cartoon_characters.elsa_karlar_ulkesi",
-  "file": "File:For the First Time in Forever- A Frozen Sing-Along Celebration.jpg"
- },
- {
-  "item": "cartoon_characters.garfield",
-  "file": "File:Original Garfield.svg"
- },
- {
-  "item": "cartoon_characters.ben_10",
-  "file": "File:Ben Tennyson (Ben 10 2016 reboot).svg"
- },
- {
-  "item": "game_characters.master_chief_halo",
-  "file": "File:Halo 4 - Master Chief.jpg"
- },
- {
-  "item": "game_characters.lara_croft_tomb_raider",
-  "file": "File:Alison Carroll 20080926 Festival du jeu video 01.jpg"
- },
- {
-  "item": "game_characters.sonic",
-  "file": "File:Modern Sonic.png"
- },
- {
-  "item": "game_characters.pikachu",
-  "file": "File:Pikachu Parade (14905092432).jpg"
- },
- {
-  "item": "game_characters.doom_slayer_doom",
-  "file": "File:Doomguy 2016.png"
- },
- {
-  "item": "game_characters.steve_minecraft",
-  "file": "File:Steve? 2.png"
- },
- {
-  "item": "game_characters.pac_man",
-  "file": "File:Original PacMan.svg"
- },
- {
-  "item": "game_characters.aloy_horizon",
-  "file": "File:Aloy from The Frozen Wilds trailer.jpg"
- },
- {
   "item": "horror_characters.drakula",
   "file": "File:Bela Lugosi as Dracula.jpg"
  },
  {
   "item": "horror_characters.freddy_krueger",
   "file": "File:Jackie Earle Haley at WonderCon 2010 4.JPG"
- },
- {
-  "item": "horror_characters.jason_voorhees",
-  "file": "File:JasonVoorheesMask.jpg"
  },
  {
   "item": "horror_characters.michael_myers",
@@ -6350,9 +6058,5 @@
  {
   "item": "horror_characters.jigsaw_testere",
   "file": "File:Tobin Bell At For The Love Of Horror 2019 (cropped 3).jpg"
- },
- {
-  "item": "horror_characters.slender_man",
-  "file": "File:Тонкий человек.jpg"
  }
 ]
