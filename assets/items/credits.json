@@ -2230,10 +2230,10 @@
  },
  "inventions.ucak": {
   "asset": "assets/items/ucak.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:First_flight2.jpg",
-  "author": "John T. Daniels",
-  "license": "Public domain",
-  "attribution": "First flight2.jpg — John T. Daniels, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:A350_First_Flight_-_Low_pass_03.jpg",
+  "author": "Don-vip",
+  "license": "CC BY-SA 3.0",
+  "attribution": "A350_First_Flight_-_Low_pass_03.jpg — Don-vip, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "inventions.bilgisayar": {
   "asset": "assets/items/bilgisayar.jpg",
@@ -3190,10 +3190,10 @@
  },
  "tech_basket.elektrikli_scooter": {
   "asset": "assets/items/elektrikli_scooter.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:2026-11-05_\"Windows_and_Scooter\"_(Z5-14541E)_by_Achim_Lammerts.jpg",
-  "author": "Achim Lammerts (Syntaxys)",
+  "source": "https://commons.wikimedia.org/wiki/File:Columbus_electric_scooters.jpg",
+  "author": "Ɱ",
   "license": "CC BY-SA 4.0",
-  "attribution": "2026-11-05 \"Windows and Scooter\" (Z5-14541E) by Achim Lammerts.jpg — Achim Lammerts (Syntaxys), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "attribution": "Columbus_electric_scooters.jpg — Ɱ, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "tech_basket.drone": {
   "asset": "assets/items/drone.jpg",
@@ -3260,10 +3260,10 @@
  },
  "holiday_plan.kayak": {
   "asset": "assets/items/kayak.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Skier_and_snowboarder_come_down_Aiguille_slope,_Saint-Sorlin-d'Arves,_2023.jpg",
-  "author": "DimiTalen",
-  "license": "CC0",
-  "attribution": "Skier and snowboarder come down Aiguille slope, Saint-Sorlin-d'Arves, 2023.jpg — DimiTalen, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:SkiCollection.jpg",
+  "author": "Fancy-cats-are-happy-cats",
+  "license": "Attribution",
+  "attribution": "SkiCollection.jpg — Fancy-cats-are-happy-cats, Attribution, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "holiday_plan.bisiklet_turu": {
   "asset": "assets/items/bisiklet_turu.jpg",
@@ -3771,24 +3771,24 @@
  },
  "home_appliances.airfryer": {
   "asset": "assets/items/airfryer.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Airfryer,_falafel.jpg",
-  "author": "Jepz11",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Airfryer, falafel.jpg — Jepz11, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/146425936@N07/29163308021",
+  "author": "amyhartmann",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Philips Air Fryers Infographic — amyhartmann, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "home_appliances.blender": {
   "asset": "assets/items/blender.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Preparing_a_fresh_fruit_smoothie_with_vibrant_ingredients_on_a_sunny_kitchen_counter.jpg",
-  "author": "Shixart1985",
+  "source": "https://www.flickr.com/photos/101592688@N07/12317651403",
+  "author": "YourCastlesDecor",
   "license": "CC BY 2.0",
-  "attribution": "Preparing a fresh fruit smoothie with vibrant ingredients on a sunny kitchen counter.jpg — Shixart1985, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "attribution": "retro Osterizer kitchen blender — YourCastlesDecor, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "home_appliances.utu": {
   "asset": "assets/items/utu.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Clothes_iron_on_ironing_board.jpg",
-  "author": "Michael Slaten",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Clothes iron on ironing board.jpg — Michael Slaten, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/7940758@N07/4431404308",
+  "author": "MIKI Yoshihito. (#mikiyoshihito)",
+  "license": "CC BY 2.0",
+  "attribution": "New clothes iron from Panasonic. — MIKI Yoshihito. (#mikiyoshihito), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "home_appliances.su_isitici": {
   "asset": "assets/items/su_isitici.jpg",
@@ -3820,17 +3820,17 @@
  },
  "tech_basket.robot_supurge": {
   "asset": "assets/items/robot_supurge.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Mopping_vacuum_cleaner_robotic.jpg",
-  "author": "Mamirobothk",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Mopping vacuum cleaner robotic.jpg — Mamirobothk, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/16105436@N00/176405578",
+  "author": "Kai Hendry",
+  "license": "CC BY 2.0",
+  "attribution": "Robot vacuum in charge dock — Kai Hendry, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "tech_basket.hava_fritozu": {
   "asset": "assets/items/hava_fritozu.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Airfryer,_falafel.jpg",
-  "author": "Jepz11",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Airfryer, falafel.jpg — Jepz11, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/146425936@N07/29163308021",
+  "author": "amyhartmann",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Philips Air Fryers Infographic — amyhartmann, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "tech_basket.e_kitap_okuyucu": {
   "asset": "assets/items/e_kitap_okuyucu.jpg",
@@ -3911,10 +3911,10 @@
  },
  "home_appliances.robot_supurge": {
   "asset": "assets/items/home_appliances__robot_supurge.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Mopping_vacuum_cleaner_robotic.jpg",
-  "author": "Mamirobothk",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Mopping vacuum cleaner robotic.jpg — Mamirobothk, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/16105436@N00/176405578",
+  "author": "Kai Hendry",
+  "license": "CC BY 2.0",
+  "attribution": "Robot vacuum in charge dock — Kai Hendry, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "tech_basket.dizustu_bilgisayar": {
   "asset": "assets/items/dizustu_bilgisayar.jpg",
@@ -3932,10 +3932,10 @@
  },
  "island_bag.konserve_stoku_10_kutu": {
   "asset": "assets/items/konserve_stoku_10_kutu.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Heap_of_cans_South_Korea_Pavilion_Expo_2015.JPG",
-  "author": "Gzzz",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Heap of cans South Korea Pavilion Expo 2015.JPG — Gzzz, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/36323811@N07/8508069576",
+  "author": "Salvation Army USA West",
+  "license": "CC BY 2.0",
+  "attribution": "Collection of canned food items in the pantry — Salvation Army USA West, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "medieval_army.atli_okcu": {
   "asset": "assets/items/atli_okcu.jpg",
@@ -4254,10 +4254,10 @@
  },
  "all_terrain.elektrikli_dag_bisikleti": {
   "asset": "assets/items/elektrikli_dag_bisikleti.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Cube_Mountain_ebike_(50198895002).jpg",
-  "author": "Tony Hisgett from Birmingham, UK",
-  "license": "CC BY 2.0",
-  "attribution": "Cube Mountain ebike (50198895002).jpg — Tony Hisgett from Birmingham, UK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/99247795@N00/13861772945",
+  "author": "Richard Masoner / Cyclelicious",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Full suspension electric mountain bike from Felt Bicycles — Richard Masoner / Cyclelicious, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "all_terrain.kamp_karavani_4x4": {
   "asset": "assets/items/kamp_karavani_4x4.jpg",
@@ -4268,10 +4268,10 @@
  },
  "all_terrain.monster_truck": {
   "asset": "assets/items/monster_truck.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Red_Dragon_Monster_Truck,_Snetterton,_September_2018_(43702465145).jpg",
-  "author": "Spencer Wright from North Walsham, England",
-  "license": "CC BY 2.0",
-  "attribution": "Red Dragon Monster Truck, Snetterton, September 2018 (43702465145).jpg — Spencer Wright from North Walsham, England, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/74488297@N00/385705610",
+  "author": "snorp",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Monster Truck Lloyd — snorp, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "dream_house.ev_ofisi": {
   "asset": "assets/items/ev_ofisi.jpg",
@@ -4674,10 +4674,10 @@
  },
  "profession_team.video_produktoru": {
   "asset": "assets/items/video_produktoru.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:A_Mini_Professional_Video_Camera_at_Che_Kung_Temple.jpg",
-  "author": "Peachyeung316",
-  "license": "CC BY-SA 4.0",
-  "attribution": "A Mini Professional Video Camera at Che Kung Temple.jpg — Peachyeung316, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/32697416@N00/3202192284",
+  "author": "bennorz",
+  "license": "CC BY 2.0",
+  "attribution": "Nikon D200, MB-D200, 85/1.4 — bennorz, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "profession_team.siber_guvenlik_uzmani": {
   "asset": "assets/items/siber_guvenlik_uzmani.jpg",
@@ -4856,10 +4856,10 @@
  },
  "space_mission.dilbilimci": {
   "asset": "assets/items/dilbilimci.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Books_in_a_stack_(a_stack_of_books)_-_Flickr_-_austinevan.jpg",
-  "author": "Evan Bench from paris, france",
-  "license": "CC BY 2.0",
-  "attribution": "Books in a stack (a stack of books) - Flickr - austinevan.jpg — Evan Bench from paris, france, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/21437097@N00/8695759249",
+  "author": "graham.james.campbell",
+  "license": "CC BY-SA 2.0",
+  "attribution": "All the words — graham.james.campbell, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "medieval_army.savas_fili": {
   "asset": "assets/items/savas_fili.jpg",
@@ -5705,10 +5705,10 @@
  },
  "home_appliances.kurutma_makinesi": {
   "asset": "assets/items/home_appliances__kurutma_makinesi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Tumble_Dryer_2.JPG",
-  "author": "Sweetie candykim",
-  "license": "CC0",
-  "attribution": "Tumble Dryer 2.JPG — Sweetie candykim, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:Lehorgailua-115.jpg",
+  "author": "Luistxo",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Lehorgailua-115.jpg — Luistxo, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "fruits.incir": {
   "asset": "assets/items/fruits__incir.jpg",
@@ -5775,10 +5775,10 @@
  },
  "island_bag.su_filtresi": {
   "asset": "assets/items/island_bag__su_filtresi.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Cnoc_Outdoors_Vecto_2L_Water_Bag_(49052147112).jpg",
-  "author": "Tony Webster from United States",
-  "license": "CC BY 2.0",
-  "attribution": "Cnoc Outdoors Vecto 2L Water Bag (49052147112).jpg — Tony Webster from United States, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://commons.wikimedia.org/wiki/File:PAUL_-_Portable_Aqua_Unit_for_Lifesaving.jpg",
+  "author": "Fgsww, University of Kassel",
+  "license": "CC BY-SA 3.0",
+  "attribution": "PAUL - Portable Aqua Unit for Lifesaving.jpg — Fgsww, University of Kassel, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "island_bag.ilk_yardim_cantasi": {
   "asset": "assets/items/island_bag__ilk_yardim_cantasi.jpg",
@@ -9630,5 +9630,104 @@
   "author": "Jindřich Nosek (NoJin)",
   "license": "CC BY-SA 4.0",
   "attribution": "Lukáš Krpálek (2020) IV.jpg — Jindřich Nosek (NoJin), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "judo_stars.idalys_ortiz": {
+  "asset": "assets/items/idalys_ortiz.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Idalys_Ortiz_Rio2016.jpg",
+  "author": "Roberto Castro/Brasil2016.gov.br",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Idalys Ortiz Rio2016.jpg — Roberto Castro/Brasil2016.gov.br, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "judo_stars.robert_van_de_walle": {
+  "asset": "assets/items/robert_van_de_walle.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:RIAN_archive_563360_Award_ceremony_for_judo_at_1980_Olympics.jpg",
+  "author": "Vladimir Fedorenko / Владимир Федоренко",
+  "license": "CC BY-SA 3.0",
+  "attribution": "RIAN archive 563360 Award ceremony for judo at 1980 Olympics.jpg — Vladimir Fedorenko / Владимир Федоренко, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "judo_stars.hidehiko_yoshida": {
+  "asset": "assets/items/hidehiko_yoshida.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hidehiko_Yoshida_IMG_7738_20130908.JPG",
+  "author": "Ogiyoshisan",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Hidehiko Yoshida IMG 7738 20130908.JPG — Ogiyoshisan, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "taekwondo_stars.servet_tazegul": {
+  "asset": "assets/items/servet_tazegul.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Servet_Tazeg%C3%BCl_at_the_Duch_Taekwondo_Open_(NL)_15.03.2014.jpg",
+  "author": "Renano",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Servet Tazegül at the Duch Taekwondo Open (NL) 15.03.2014.jpg — Renano, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.steven_lopez": {
+  "asset": "assets/items/steven_lopez.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Steven_L%C3%B3pez_(cropped).jpg",
+  "author": "US Embassy London",
+  "license": "Public domain",
+  "attribution": "Steven López (cropped).jpg — US Embassy London, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.hadi_saei": {
+  "asset": "assets/items/hadi_saei.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hadi_Saei_(cropped).jpg",
+  "author": "Khamenei.ir",
+  "license": "CC BY 4.0",
+  "attribution": "Hadi Saei (cropped).jpg — Khamenei.ir, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.jade_jones": {
+  "asset": "assets/items/jade_jones.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jade_Jones.jpg",
+  "author": "Mohammad Hassanzadeh",
+  "license": "CC BY 4.0",
+  "attribution": "Jade Jones.jpg — Mohammad Hassanzadeh, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.wu_jingyu": {
+  "asset": "assets/items/wu_jingyu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wu_Jingyu_2008_Somalia_stamp.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "attribution": "Wu Jingyu 2008 Somalia stamp.jpg — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.hatice_kubra_ilgun": {
+  "asset": "assets/items/hatice_kubra_ilgun.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hatice_K%C3%BCbra_%C4%B0lg%C3%BCn_(51830030058)_(cropped).jpg",
+  "author": "Türkiye Milli Olimpiyat Komitesi",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Hatice Kübra İlgün (51830030058) (cropped).jpg — Türkiye Milli Olimpiyat Komitesi, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.ahmad_abughaush": {
+  "asset": "assets/items/ahmad_abughaush.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ahmad_Abughaush,_2016_Summer_Olympics_in_Rio_de_Janeiro,_men%27s_72_kg.jpg",
+  "author": "Salem Khamis , سالم خميس",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ahmad Abughaush, 2016 Summer Olympics in Rio de Janeiro, men's 72 kg.jpg — Salem Khamis , سالم خميس, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.vito_dell_aquila": {
+  "asset": "assets/items/vito_dell_aquila.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Vito_Dell%27Aquila.JPG",
+  "author": "Presidenza della Repubblica",
+  "license": "Attribution",
+  "attribution": "Vito Dell'Aquila.JPG — Presidenza della Repubblica, Attribution, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.ulugbek_rashitov": {
+  "asset": "assets/items/ulugbek_rashitov.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ulugbek_Rashitov_at_the_2024_Summer_Olympics_01.jpg",
+  "author": "Anvar Ilyasov",
+  "license": "CC BY 4.0",
+  "attribution": "Ulugbek Rashitov at the 2024 Summer Olympics 01.jpg — Anvar Ilyasov, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.lee_dae_hoon": {
+  "asset": "assets/items/lee_dae_hoon.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lee_Dae-Hoon_London2012.jpg",
+  "author": "Republic of  Korea",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Lee Dae-Hoon London2012.jpg — Republic of  Korea, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars.chen_shih_hsin": {
+  "asset": "assets/items/chen_shih_hsin.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:2006TaiwanSportEliteAwards_SSChen.jpg",
+  "author": "Rico Shen",
+  "license": "CC BY-SA 3.0",
+  "attribution": "2006TaiwanSportEliteAwards SSChen.jpg — Rico Shen, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
