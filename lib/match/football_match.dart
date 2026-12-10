@@ -24,6 +24,7 @@ import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper;
 import 'venue.dart' show paintOutside, paintStadiumShell;
 import 'match_pause.dart';
+import '../widgets/joy_settings.dart';
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
@@ -1766,17 +1767,34 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             child: LayoutBuilder(
               builder: (context, box) {
                 final center = Offset(min(land ? 96 : 66, box.maxWidth / 2), box.maxHeight / 2);
-                void update(Offset local) => setState(() {
-                  final v = (local - center) / 44;
-                  pad.joy = v.distance > 1 ? v / v.distance : v;
-                });
-                return GestureDetector(
+                final sc = JoySettings.scale;
+                void update(Offset local) {
+                  final v = JoySettings.vector(local - (pad.anchor ?? center), 44 * sc);
+                  if (v != pad.joy) setState(() => pad.joy = v);
+                }
+                void end(PointerEvent e) {
+                  if (e.pointer != pad.pointer) return;
+                  setState(() {
+                    pad.pointer = null;
+                    pad.anchor = null;
+                    pad.joy = Offset.zero;
+                  });
+                }
+                // Ham dokunuş: sürükleme eşiği beklenmez, parmak değdiği an oyuncu döner.
+                return Listener(
                   behavior: HitTestBehavior.opaque,
-                  onPanStart: (d) => update(d.localPosition),
-                  onPanUpdate: (d) => update(d.localPosition),
-                  onPanEnd: (_) => setState(() => pad.joy = Offset.zero),
-                  onPanCancel: () => setState(() => pad.joy = Offset.zero),
-                  child: CustomPaint(size: Size.infinite, painter: _JoyPainter(center, pad.joy)),
+                  onPointerDown: (e) {
+                    if (pad.pointer != null) return;
+                    pad.pointer = e.pointer;
+                    pad.anchor = JoySettings.floating ? e.localPosition : center;
+                    update(e.localPosition);
+                  },
+                  onPointerMove: (e) {
+                    if (e.pointer == pad.pointer) update(e.localPosition);
+                  },
+                  onPointerUp: end,
+                  onPointerCancel: end,
+                  child: CustomPaint(size: Size.infinite, painter: _JoyPainter(pad.anchor ?? center, pad.joy, scale: sc)),
                 );
               },
             ),
@@ -2456,6 +2474,8 @@ class _Frame {
 /// Bir oyuncunun joystick ve tuş durumu.
 class _Pad {
   Offset joy = Offset.zero;
+  Offset? anchor; // hareketli joystickte parmağın ilk dokunduğu yer
+  int? pointer;
   bool pass = false, tackle = false, sprint = false;
   double? charge; // ŞUT basılıyken 0..1
   double? release;
@@ -2599,9 +2619,10 @@ class _RoundBtnPainter extends CustomPainter {
 }
 
 class _JoyPainter extends CustomPainter {
-  _JoyPainter(this.origin, this.joy);
+  _JoyPainter(this.origin, this.joy, {this.scale = 1});
   final Offset? origin;
   final Offset joy;
+  final double scale;
 
   /// Piksel daire: [r] birim yarıçaplı, [u] piksel boyu.
   static void _disc(Canvas c, Offset o, int r, double u, Color col, {bool ring = false}) {
@@ -2622,7 +2643,7 @@ class _JoyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const u = 5.0;
+    final u = 5.0 * scale;
     final raw = origin ?? Offset(70, size.height / 2);
     final o = Offset((raw.dx / u).roundToDouble() * u, (raw.dy / u).roundToDouble() * u);
     _disc(canvas, o, 12, u, const Color(0x44000000));
@@ -2634,13 +2655,13 @@ class _JoyPainter extends CustomPainter {
       final c = o + d * 8.5 * u;
       canvas.drawRect(Rect.fromCenter(center: c, width: u * 2, height: u * 2), tick);
     }
-    var k = o + joy * 40;
+    var k = o + joy * 40 * scale;
     k = Offset((k.dx / u).roundToDouble() * u, (k.dy / u).roundToDouble() * u);
-    _disc(canvas, k + const Offset(0, u), 6, u, const Color(0x88000000));
+    _disc(canvas, k + Offset(0, u), 6, u, const Color(0x88000000));
     _disc(canvas, k, 6, u, const Color(0xFF0B0A0E));
     _disc(canvas, k, 5, u, rampGold[1]);
-    _disc(canvas, k - const Offset(u * .5, u * .5), 4, u, rampGold[3]);
-    _disc(canvas, k - const Offset(u * 1.5, u * 1.5), 2, u, rampGold[5]);
+    _disc(canvas, k - Offset(u * .5, u * .5), 4, u, rampGold[3]);
+    _disc(canvas, k - Offset(u * 1.5, u * 1.5), 2, u, rampGold[5]);
   }
 
   @override

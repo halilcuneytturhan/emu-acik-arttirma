@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../online/match_link.dart';
+import '../widgets/joy_settings.dart';
 
 /// Maç ekranlarını saran duraklatma katmanı.
 ///
@@ -149,6 +150,17 @@ class _PausableMatchState extends State<PausableMatch> {
                       label: const Text('DEVAM ET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
                     ),
                   ],
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Color(0x66FFFFFF)),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    ),
+                    onPressed: () => showJoySettings(context),
+                    icon: const Icon(Icons.tune_rounded, size: 20),
+                    label: const Text('Kontrol ayarları', style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
                 ],
               ),
             ),

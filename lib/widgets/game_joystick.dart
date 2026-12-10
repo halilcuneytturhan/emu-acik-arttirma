@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'joy_settings.dart';
+
 /// Futboldaki piksel joystick: sabit merkez, bölgenin herhangi bir yerinden
 /// sürüklenir. [onChanged] -1..1 aralığında yön verir (bırakınca sıfır).
 class GameJoystick extends StatefulWidget {
@@ -18,31 +20,60 @@ class GameJoystick extends StatefulWidget {
 
 class _GameJoystickState extends State<GameJoystick> {
   Offset _joy = Offset.zero;
+  Offset? _anchor;
+  int? _pointer;
+
+  double get _size => widget.size * JoySettings.scale;
+  Offset get _center => Offset(_size / 2, _size / 2);
+
+  void _down(PointerDownEvent e) {
+    if (_pointer != null) return;
+    _pointer = e.pointer;
+    // Hareketli: merkez parmağın dokunduğu yer (kutunun içinde kalacak şekilde).
+    _anchor = JoySettings.floating ? e.localPosition : _center;
+    _update(e.localPosition);
+  }
 
   void _update(Offset local) {
-    final center = Offset(widget.size / 2, widget.size / 2);
-    var v = (local - center) / (widget.size * 0.33);
+    var v = JoySettings.vector(local - (_anchor ?? _center), _size * 0.3);
     if (widget.horizontalOnly) v = Offset(v.dx, 0);
-    if (v.distance > 1) v = v / v.distance;
+    if (v == _joy) return;
     setState(() => _joy = v);
     widget.onChanged(v);
   }
 
-  void _end() {
-    setState(() => _joy = Offset.zero);
+  void _end(PointerEvent e) {
+    if (e.pointer != _pointer) return;
+    _pointer = null;
+    setState(() {
+      _joy = Offset.zero;
+      _anchor = null;
+    });
     widget.onChanged(Offset.zero);
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onPanStart: (d) => _update(d.localPosition),
-    onPanUpdate: (d) => _update(d.localPosition),
-    onPanEnd: (_) => _end(),
-    onPanCancel: _end,
-    child: CustomPaint(
-      size: Size.square(widget.size),
-      painter: JoystickPainter(_joy, horizontalOnly: widget.horizontalOnly),
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: JoySettings.changed,
+    builder: (context, _, _) => Listener(
+      // Ham dokunuş: sürükleme eşiği beklenmez, ilk dokunuşta tepki verir.
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: _down,
+      onPointerMove: (e) {
+        if (e.pointer == _pointer) _update(e.localPosition);
+      },
+      onPointerUp: _end,
+      onPointerCancel: _end,
+      child: SizedBox.square(
+        dimension: _size,
+        child: Transform.translate(
+          offset: (_anchor ?? _center) - _center,
+          child: CustomPaint(
+            size: Size.square(_size),
+            painter: JoystickPainter(_joy, horizontalOnly: widget.horizontalOnly),
+          ),
+        ),
+      ),
     ),
   );
 }
