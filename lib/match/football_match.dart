@@ -16,6 +16,7 @@ import '../widgets/character_avatar.dart';
 import '../game/lineup.dart';
 import '../widgets/sprites.dart';
 import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import 'kit.dart';
 import 'landscape.dart' show landSideWidth;
 import 'match_audio.dart';
@@ -1301,6 +1302,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       if (q.charge != null) q.charge = min(1, q.charge! + dt * 1.4);
     }
     final l = _link;
+    if (l != null && _cut == null && !sim.over && (l.waitedTooLong || l.peerGone)) {
+      // Rakip gelmedi ya da uzun süre koptu: maç biter, sonuç sunucuda tek olur.
+      setState(() => _cut = l.started ? 'disconnect' : 'noshow');
+    }
+    if (_cut != null) return;
     if (l != null && !l.started) {
       setState(() {});
       return;
@@ -1438,7 +1444,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     ),
   );
 
-  Widget _waitView() => _overlay('Rakip bekleniyor…', '${widget.rival.name} da "Maçı oyna"ya bastığında maç başlar.', spinner: true);
+  Widget _waitView() => _overlay('Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn', '${widget.rival.name} da "Maçı oyna"ya bastığında maç başlar.', spinner: true);
 
   Widget _rematchButton(MatchLink l) {
     final gone = l.peerGone;
@@ -1452,14 +1458,15 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   Widget _reconnectView() => _overlay('Yeniden bağlanılıyor…', 'Bağlantı bir anlığına koptu. Maç kaldığı yerden sürecek.', spinner: true);
 
-  Widget _lostView() => _overlay('Bağlantı koptu', 'Rakibinle bağlantı kesildi. Biraz bekleyip yeniden dene.');
-
   void _restart() => setState(() {
     sim = _Sim(widget.me, widget.rival);
   });
 
   /// Kopukluğu bilgisayarın üstlendiği an (geri dönünce insan devralır).
   bool _aiCover = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
 
   void _notice(String t, String? sub) {
     sim.banner = t;
@@ -1711,8 +1718,17 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [_netBadge(), const SizedBox(height: 6), _emojiBar()]),
             ),
           ],
-          if (_link != null && !_link!.host && _link!.peerLost && !sim.over)
-            Positioned.fill(child: _link!.peerGone ? _lostView() : _reconnectView()),
+          if (_link != null && !_link!.host && _link!.peerLost && !sim.over && _cut == null)
+            Positioned.fill(child: _reconnectView()),
+          if (_cut != null && _link != null)
+            Positioned.fill(
+              child: OnlineVerdict(
+                link: _link!,
+                mine: _cut == 'noshow' ? 1 : sim.score0,
+                theirs: _cut == 'noshow' ? 0 : sim.score1,
+                reason: _cut!,
+              ),
+            ),
         ],
       ),
     );
