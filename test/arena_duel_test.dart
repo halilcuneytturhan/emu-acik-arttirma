@@ -48,8 +48,8 @@ MatchTeam _real(List<String> imgs, String n, Color c) => MatchTeam(
         description: '',
         hint: '',
         scores: const {'power': 8, 'speed': 6, 'endurance': 7},
-        image: File('assets/items/$i.jpg').existsSync()
-            ? ImageCredit(asset: 'assets/items/$i.jpg', source: '', author: '', license: '', attribution: '')
+        image: File('assets/items/$i.webp').existsSync()
+            ? ImageCredit(asset: 'assets/items/$i.webp', source: '', author: '', license: '', attribution: '')
             : null,
       ),
   ],

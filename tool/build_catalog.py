@@ -147,8 +147,14 @@ def main():
     for c in cats:
         for it in c["items"]:
             cr = icredits.get(it["id"])
-            if cr and (ROOT / cr["asset"]).exists():
-                it["image"] = {k: cr[k] for k in ("asset", "source", "author", "license", "attribution")}
+            if not cr:
+                continue
+            # tool/compress_items.py fotoğrafları .webp'ye çevirir; credits.json'da .jpg kalır.
+            asset = cr["asset"]
+            if not (ROOT / asset).exists() and asset.endswith(".jpg") and (ROOT / asset[:-4]).with_suffix(".webp").exists():
+                asset = asset[:-4] + ".webp"
+            if (ROOT / asset).exists():
+                it["image"] = {**{k: cr[k] for k in ("source", "author", "license", "attribution")}, "asset": asset}
     # Futbolcu uyrukları: tool/football_meta.json (tool/fetch_football_meta.py,
     # Wikidata). Yalnızca doğrulanan (tek ülke) kayıtlar eklenir.
     meta_path = ROOT / "tool" / "football_meta.json"
