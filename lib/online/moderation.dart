@@ -30,11 +30,12 @@ const _reasons = {'nickname': 'Uygunsuz takma ad', 'cheating': 'Hile veya oyunu 
 /// [onChanged] engelleme ya da çıkarma sonrası ekranı yenilemek içindir.
 Future<void> showPlayerActions(
   BuildContext context, {
-  required String roomId,
+  String? roomId,
   required String user,
   required String nickname,
   bool canKick = false,
   VoidCallback? onChanged,
+  VoidCallback? onKick,
 }) async {
   final blocked = Blocklist.isBlocked(user);
   final action = await showModalBottomSheet<String>(
@@ -70,8 +71,8 @@ Future<void> showPlayerActions(
           if (canKick)
             ListTile(
               leading: const PixelIcon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
-              title: const Text('Odadan çıkar'),
-              subtitle: const Text('Bu odaya tekrar katılamaz'),
+              title: Text(roomId == null ? 'Klandan çıkar' : 'Odadan çıkar'),
+              subtitle: Text(roomId == null ? 'Klan üyeliği silinir' : 'Bu odaya tekrar katılamaz'),
               onTap: () => Navigator.pop(ctx, 'kick'),
             ),
           const SizedBox(height: 8),
@@ -96,7 +97,11 @@ Future<void> showPlayerActions(
       );
       if (reason == null) return;
       try {
-        await Backend.instance.rpc('report_player', {'p_room': roomId, 'p_user': user, 'p_reason': reason});
+        if (roomId == null) {
+          await Backend.instance.rpc('clan_report', {'p_user': user, 'p_reason': reason});
+        } else {
+          await Backend.instance.rpc('report_player', {'p_room': roomId, 'p_user': user, 'p_reason': reason});
+        }
         say('Şikâyetin alındı. 24 saat içinde incelenecek.');
       } catch (e) {
         say(friendlyError(e));
@@ -123,6 +128,10 @@ Future<void> showPlayerActions(
       await Blocklist.unblock(user);
       say('Engel kaldırıldı.');
     case 'kick':
+      if (roomId == null) {
+        onKick?.call();
+        return;
+      }
       try {
         await Backend.instance.rpc('kick_player', {'p_room': roomId, 'p_user': user});
         say('Oyuncu odadan çıkarıldı.');

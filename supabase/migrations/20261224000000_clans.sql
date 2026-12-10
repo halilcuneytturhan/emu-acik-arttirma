@@ -193,3 +193,24 @@ grant execute on function emu_aa.clan_get() to authenticated;
 grant execute on function emu_aa.clan_update_me(int, text[], text, text) to authenticated;
 grant execute on function emu_aa.clan_leave() to authenticated;
 grant execute on function emu_aa.clan_kick(uuid) to authenticated;
+
+-- App Store 1.2: klan üyesi şikâyeti. Şikâyetler emu_aa.reports tablosuna
+-- yazılır (oda yerine klan kodu room_code alanında, başında "KLAN:").
+create or replace function emu_aa.clan_report(p_user uuid, p_reason text)
+returns void language plpgsql security definer set search_path = emu_aa, public as $$
+declare uid uuid := auth.uid(); v_clan uuid; v_nick text; v_code text;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if p_user = uid then raise exception 'cannot_report_self'; end if;
+  if p_reason not in ('nickname', 'cheating', 'other') then raise exception 'bad_reason'; end if;
+  select clan_id into v_clan from emu_aa.clan_members where user_id = uid;
+  select m.nickname, c.code into v_nick, v_code
+    from emu_aa.clan_members m join emu_aa.clans c on c.id = m.clan_id
+   where m.user_id = p_user and m.clan_id = v_clan;
+  if v_nick is null then raise exception 'not_in_clan'; end if;
+  if exists(select 1 from emu_aa.reports where reporter = uid and reported = p_user and room_code = 'KLAN:' || v_code) then return; end if;
+  insert into emu_aa.reports(room_id, room_code, reporter, reported, reported_nickname, reason)
+    values (null, 'KLAN:' || v_code, uid, p_user, v_nick, p_reason);
+end $$;
+revoke all on function emu_aa.clan_report(uuid, text) from public, anon;
+grant execute on function emu_aa.clan_report(uuid, text) to authenticated;

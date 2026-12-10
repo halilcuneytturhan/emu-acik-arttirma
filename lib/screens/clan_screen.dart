@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/wallet.dart';
+import '../online/moderation.dart';
 import '../social/clan.dart';
 import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
 import '../widgets/pixel_text.dart';
@@ -250,7 +251,7 @@ class _ClanScreenState extends State<ClanScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${ms[i].nickname}${ms[i].me ? ' (sen)' : ''}',
+                          '${Blocklist.display(ms[i].user, ms[i].nickname)}${ms[i].me ? ' (sen)' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white),
@@ -260,24 +261,20 @@ class _ClanScreenState extends State<ClanScreen> {
                     ),
                   ),
                   if (ms[i].owner) const Sprite('crown', size: 18, shadow: false),
-                  if (c.founder && !ms[i].me)
+                  if (!ms[i].me)
                     GestureDetector(
-                      onTap: () async {
-                        final ok = await showDialog<bool>(
-                          context: context,
-                          builder: (d) => AlertDialog(
-                            title: Text('${ms[i].nickname} çıkarılsın mı?'),
-                            actions: [
-                              TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-                              TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Çıkar')),
-                            ],
-                          ),
-                        );
-                        if (ok != true) return;
-                        final e = await c.kick(ms[i]);
-                        if (e != null && context.mounted) _snack(context, e);
-                      },
-                      child: const Padding(padding: EdgeInsets.only(left: 8), child: Sprite('block', size: 18, shadow: false)),
+                      onTap: () => showPlayerActions(
+                        context,
+                        user: ms[i].user,
+                        nickname: ms[i].nickname,
+                        canKick: c.founder,
+                        onChanged: () => setState(() {}),
+                        onKick: () async {
+                          final e = await c.kick(ms[i]);
+                          if (context.mounted) _snack(context, e ?? '${ms[i].nickname} klandan çıkarıldı.');
+                        },
+                      ),
+                      child: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.more_vert, size: 20, color: Colors.white70)),
                     ),
                 ],
               ),
