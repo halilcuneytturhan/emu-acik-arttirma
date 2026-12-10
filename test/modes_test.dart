@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   late Catalog catalog;
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'tour_rank': true, 'tour_versus': true});
     await AppSettings.init();
     Sfx.disabled = true;
     catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());

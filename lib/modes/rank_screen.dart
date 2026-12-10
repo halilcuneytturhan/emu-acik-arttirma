@@ -9,6 +9,7 @@ import '../creator/creator_hud.dart';
 import '../creator/creator_layout.dart';
 import '../creator/draggable_blocks.dart';
 import '../widgets/auction_widgets.dart';
+import '../onboarding/coach.dart';
 import 'mode_scaffold.dart';
 import 'share_card.dart';
 
@@ -48,6 +49,8 @@ class RankScreen extends StatefulWidget {
 }
 
 class _RankScreenState extends State<RankScreen> {
+  final _stageKey = GlobalKey();
+  final _listKey = GlobalKey();
   late List<Item> _queue;
   final _placed = List<Item?>.filled(RankScreen.slots, null);
   int _index = 0;
@@ -132,12 +135,22 @@ class _RankScreenState extends State<RankScreen> {
     return ModeScaffold(
       title: '1\'den 10\'a',
       subtitle: widget.category.title,
+      tour: CoachTour(
+        id: 'rank',
+        title: '1\'DEN 10\'A',
+        steps: [
+          CoachStep(_stageKey, 'Seçenekler sırayla tek tek gelir. Sıradakini burada görürsün; sonrakileri bilemezsin.'),
+          CoachStep(_listKey, 'Gelen seçeneği 1\'den 10\'a kadar bir sıraya dokunup yerleştir. Bir kez koydun mu yeri değişmez!'),
+          const CoachStep(null, '10 seçeneğin hepsi yerleşince sıralaman hazır. Paylaşıp arkadaşlarınla karşılaştırabilirsin.'),
+        ],
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 4, 16, 12 + bottom),
         child: Column(
           children: [
             // Sıradaki seçenek
             Container(
+              key: _stageKey,
               height: art + 24,
               padding: const EdgeInsets.all(12),
               decoration: stageDecoration(),
@@ -208,6 +221,7 @@ class _RankScreenState extends State<RankScreen> {
             // 1..10
             Expanded(
               child: Container(
+                key: _listKey,
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: stageDecoration(),
                 child: LayoutBuilder(

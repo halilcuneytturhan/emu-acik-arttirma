@@ -1,4 +1,5 @@
 import '../onboarding/onboarding.dart';
+import '../onboarding/coach.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -25,8 +26,6 @@ import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
 import '../widgets/sprites.dart';
-import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
-import '../widgets/pixel_text.dart';
 import 'lineup_edit_screen.dart';
 import 'result_screen.dart';
 import '../creator/creator_hud.dart';
@@ -735,14 +734,16 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
                   if (_guideTip() case final tip?)
                     Positioned.fill(
-                      child: _Coach(
+                      child: CoachOverlay(
                         key: ValueKey(tip.$1),
                         target: tip.$3,
                         text: tip.$2,
                         step: tip.$1,
                         onOk: () => setState(() => _guideSeen.add(tip.$1)),
                       ),
-                    ),
+                    )
+                  else if (!Onboarding.guiding)
+                    Positioned.fill(child: _modeTour()),
                 ],
               ),
             ),
@@ -1436,6 +1437,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (!widget.isLocal || !Onboarding.guiding || _introActive || _countdown != null || _busyAnim) return null;
     if (s.finished) {
       Onboarding.guiding = false;
+      ModeTour.done('normal');
       return null;
     }
     final me = s.seats.indexWhere((x) => x.isMe);
@@ -1458,6 +1460,56 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       if (!_guideSeen.contains(t.$1)) return t;
     }
     return null;
+  }
+
+  /// Bir moda ilk girişte o modun tanıtımı (bir kez gösterilir).
+  Widget _modeTour() {
+    final ready = !_introActive && _countdown == null && !_busyAnim && !s.finished && !s.needsHandoff;
+    final me = s.seats.indexWhere((x) => x.isMe);
+    final mine = me >= 0 ? _regionKey(me) : null;
+    final myst = s.mystery;
+    if (_list) {
+      return CoachTour(
+        id: myst ? 'listMystery' : 'list',
+        title: myst ? 'GİZEMLİ LİSTE' : 'LİSTE MODU',
+        ready: ready,
+        steps: [
+          CoachStep(mine, 'Liste modunda her oyuncunun bir listesi var. Adının altında bütçen ve verdiğin teklif yazar; aldıkların çizgilere tek tek yazılır.'),
+          CoachStep(
+            _artKey,
+            myst
+                ? 'Satılık seçenek ortada, ama gizli: yalnızca ipucu görünür. Ne olduğu satıştan sonra listeye yazılınca ortaya çıkar.'
+                : 'Satılık seçenek ortada. Dokunursan büyütüp yakından bakabilirsin.',
+          ),
+          CoachStep(_poolCoinKey, 'Çember en yüksek teklifi gösterir. Süre dolunca en yüksek teklifi veren seçeneği alır.'),
+          CoachStep(_plusKey, 'Sıra sendeyken artıya dokun: her dokunuş 1 EMU. Listen dolmadan paranı bitirme!'),
+        ],
+      );
+    }
+    if (myst) {
+      return CoachTour(
+        id: 'mystery',
+        title: 'GİZEMLİ MOD',
+        ready: ready,
+        steps: [
+          CoachStep(_artKey, 'Gizemli modda seçenek gizli: yalnızca bir ipucu görürsün. İpucunu okuyup ne olabileceğini tahmin et.'),
+          CoachStep(_poolCoinKey, 'Teklifler yine burada toplanır. Herkes aynı ipucunu görüyor; kim daha iyi tahmin ederse o kazanır.'),
+          CoachStep(_plusKey, 'İpucu hoşuna gittiyse artıya dokun. Ama dikkat: ucuz sandığın şey bomba da çıkabilir, iyi bir şey de!'),
+          if (mine != null) CoachStep(mine, 'Satış bitince seçeneğin ne olduğu açılır ve kazananın alanına düşer.'),
+        ],
+      );
+    }
+    return CoachTour(
+      id: 'normal',
+      title: 'NORMAL MOD',
+      ready: ready,
+      steps: [
+        CoachStep(_artKey, 'Açık artırmadaki seçenek bu. Herkes onu almak için teklif verir.'),
+        CoachStep(_poolCoinKey, 'Ortadaki çember en yüksek teklifi gösterir. Teklif verildikçe para buraya yığılır.'),
+        CoachStep(_plusKey, 'Sıra sendeyken artıya dokun: her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.'),
+        if (mine != null) CoachStep(mine, 'Kazandığın seçenekler buraya düşer. Yalnızca kazanan öder; kaybedenin parası geri döner.'),
+      ],
+    );
   }
 
   Widget _controls(int? acting, Color accent, double plus) {
@@ -1933,143 +1985,3 @@ class _FormationPreview extends CustomPainter {
 
 
 /// İlk maç öğreticisinin ipucu balonu.
-/// İlk maç ipucu: ekranı karartır, anlatılan bölgeyi parlayan bir çerçeveyle
-/// açıkta bırakır ve yanına bir piksel balon koyar. Dokunuşlar alttaki oyuna geçer.
-class _Coach extends StatefulWidget {
-  const _Coach({super.key, required this.target, required this.text, required this.step, required this.onOk});
-  final GlobalKey? target;
-  final String text;
-  final int step;
-  final VoidCallback onOk;
-
-  @override
-  State<_Coach> createState() => _CoachState();
-}
-
-class _CoachState extends State<_Coach> with SingleTickerProviderStateMixin {
-  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
-  Rect? _hole;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-  }
-
-  void _measure() {
-    if (!mounted) return;
-    final me = context.findRenderObject() as RenderBox?;
-    final t = widget.target?.currentContext?.findRenderObject() as RenderBox?;
-    Rect? r;
-    if (me != null && t != null && t.attached && t.hasSize) {
-      final o = t.localToGlobal(Offset.zero, ancestor: me);
-      r = (o & t.size).inflate(8);
-    }
-    if (r != _hole) setState(() => _hole = r);
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-    return LayoutBuilder(
-      builder: (context, box) {
-        final hole = _hole;
-        final h = box.maxHeight;
-        // Balon: bölge ekranın alt yarısındaysa üstüne, değilse altına.
-        final below = hole == null || hole.center.dy < h * 0.5;
-        final bubble = _bubble();
-        return Stack(
-          children: [
-            IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _pulse,
-                builder: (_, _) => CustomPaint(size: box.biggest, painter: _CoachPainter(hole, _pulse.value)),
-              ),
-            ),
-            if (hole == null)
-              Positioned(left: 14, right: 14, bottom: MediaQuery.paddingOf(context).bottom + 150, child: bubble)
-            else if (below)
-              Positioned(left: 14, right: 14, top: (hole.bottom + 12).clamp(0, h - 150), child: bubble)
-            else
-              Positioned(left: 14, right: 14, bottom: (h - hole.top + 12).clamp(0, h - 150), child: bubble),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _bubble() => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: const Duration(milliseconds: 340),
-    curve: Curves.easeOutBack,
-    builder: (_, v, child) => Opacity(
-      opacity: v.clamp(0, 1),
-      child: Transform.scale(scale: 0.9 + 0.1 * v, child: child),
-    ),
-    child: CustomPaint(
-      painter: PixelPanelPainter(3, const Color(0xF7141220), rampGold),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                const Sprite('info', size: 22),
-                const SizedBox(width: 8),
-                Text(
-                  'İPUCU ${widget.step + 1}/5',
-                  style: TextStyle(fontFamily: pixelFont, fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFFEFC64A)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(widget.text, style: const TextStyle(fontSize: 14, height: 1.38, fontWeight: FontWeight.w700, color: Colors.white)),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerRight,
-              child: SizedBox(width: 132, child: PixelButton(label: 'ANLADIM', onTap: widget.onOk, height: 38, fontSize: 14)),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _CoachPainter extends CustomPainter {
-  _CoachPainter(this.hole, this.t);
-  final Rect? hole;
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final dim = Paint()..color = const Color(0xB3000000);
-    final h = hole;
-    if (h == null) {
-      canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x66000000));
-      return;
-    }
-    final rr = RRect.fromRectAndRadius(h, const Radius.circular(14));
-    canvas.drawPath(Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), Path()..addRRect(rr)), dim);
-    // Parlayan altın çerçeve + dışa yayılan halka.
-    canvas.drawRRect(rr.inflate(3 + 5 * t), Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..color = const Color(0xFFEFC64A).withValues(alpha: 0.55 * (1 - t)));
-    canvas.drawRRect(rr, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..color = const Color(0xFFFBE58E));
-  }
-
-  @override
-  bool shouldRepaint(_CoachPainter old) => old.hole != hole || old.t != t;
-}

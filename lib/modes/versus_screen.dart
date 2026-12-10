@@ -7,6 +7,7 @@ import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../widgets/auction_widgets.dart';
+import '../onboarding/coach.dart';
 import 'mode_scaffold.dart';
 import 'share_card.dart';
 import '../creator/creator_layout.dart';
@@ -68,6 +69,9 @@ class VersusScreen extends StatefulWidget {
 }
 
 class _VersusScreenState extends State<VersusScreen> {
+  final _aKey = GlobalKey();
+  final _bKey = GlobalKey();
+  final _progressKey = GlobalKey();
   late List<Item> _round;
   final _next = <Item>[];
   int _pair = 0;
@@ -163,6 +167,17 @@ class _VersusScreenState extends State<VersusScreen> {
     return ModeScaffold(
       title: 'O mu bu mu',
       subtitle: champ != null ? widget.title : '${roundName(_round.length)} · ${widget.title}',
+      tour: champ != null
+          ? null
+          : CoachTour(
+              id: 'versus',
+              title: 'O MU BU MU',
+              steps: [
+                CoachStep(_aKey, 'İki seçenek karşı karşıya. Hangisini daha çok seviyorsan ona dokun.'),
+                CoachStep(_bKey, 'Seçtiğin bir sonraki tura geçer, diğeri elenir. Doğru ya da yanlış yok, tamamen senin zevkin.'),
+                CoachStep(_progressKey, 'Burada kaçıncı eşleşmede olduğun ve kaç seçenek kaldığı yazar. Tur tur ilerleyip şampiyonu bulursun.'),
+              ],
+            ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 4, 16, 14 + bottom),
         child: champ != null ? _championView(champ) : _duel(),
@@ -271,6 +286,7 @@ class _VersusScreenState extends State<VersusScreen> {
     return Column(
       children: [
         Row(
+          key: _progressKey,
           children: [
             modeText('Eşleşme ${_pair + 1} / $total', 13, color: const Color(0xCCFFFFFF), weight: FontWeight.w700),
             const Spacer(),
@@ -295,9 +311,9 @@ class _VersusScreenState extends State<VersusScreen> {
             children: [
               Column(
                 children: [
-                  Expanded(child: _option(a, 0)),
+                  Expanded(child: KeyedSubtree(key: _aKey, child: _option(a, 0))),
                   const SizedBox(height: 14),
-                  Expanded(child: _option(b, 1)),
+                  Expanded(child: KeyedSubtree(key: _bKey, child: _option(b, 1))),
                 ],
               ),
               IgnorePointer(

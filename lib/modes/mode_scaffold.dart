@@ -76,8 +76,11 @@ class ModeHeader extends StatelessWidget {
 /// Tekli modların ortak iskeleti. Çekim modu açıksa zemin saydamdır ve
 /// ekran kameranın üstüne çizilir; kapalıysa ana ekranın zemini kullanılır.
 class ModeScaffold extends StatefulWidget {
-  const ModeScaffold({super.key, required this.title, required this.child, this.subtitle});
+  const ModeScaffold({super.key, required this.title, required this.child, this.subtitle, this.tour});
   final String title;
+
+  /// İlk girişte gösterilecek mod tanıtımı (çekim modunda gösterilmez).
+  final Widget? tour;
   final String? subtitle;
   final Widget child;
 
@@ -117,7 +120,14 @@ class _ModeScaffoldState extends State<ModeScaffold> {
     );
     return Scaffold(
       backgroundColor: cam ? Colors.transparent : homeTheme.bottom,
-      body: cam ? body : TexturedSurface(theme: homeTheme, child: body),
+      body: cam
+          ? body
+          : Stack(
+              children: [
+                Positioned.fill(child: TexturedSurface(theme: homeTheme, child: body)),
+                if (widget.tour != null) Positioned.fill(child: widget.tour!),
+              ],
+            ),
     );
   }
 }

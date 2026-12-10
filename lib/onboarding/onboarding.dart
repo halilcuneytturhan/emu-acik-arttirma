@@ -23,6 +23,8 @@ abstract final class Onboarding {
     if (p.getBool(_doneKey) == true) return false;
     if (MatchHistory.all().isNotEmpty) {
       p.setBool(_doneKey, true);
+      // Oyunu zaten bilen oyuncuya normal modu yeniden tanıtma.
+      p.setBool('tour_normal', true);
       return false;
     }
     return true;
