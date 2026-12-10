@@ -957,15 +957,18 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       final two = n == 2;
       // İki kişide ürün en üstte tam genişlikte büyük; altında iki sütun
       // ve aralarında teklif çemberi.
-      final lotW = two ? w : (w * 0.36).clamp(120.0, 220.0);
+      final lotW = two ? w : (w * 0.56).clamp(150.0, 240.0);
       final artH = two ? min(w * 0.66, h * 0.52) : null;
       final lotH = two ? artH! : lotW * 0.62 + 40;
       final pool = two ? (w * 0.26).clamp(88.0, 118.0) : (min(w, h) * 0.26).clamp(96.0, 128.0);
       // İki kişide ürün tam ortada, teklif çemberi boş kalan sol alt köşede;
       // kalabalıkta ürün ve çember ortada üst üste.
-      final top = two ? 0.0 : (h - lotH - 6 - pool) / 2;
+      // Kalabalıkta ürün ve çember ortadaki bantta yan yana: ürün solda büyük,
+      // çember sağda.
+      final top = two ? 0.0 : (h - lotH) / 2;
+      final lotLeft = two ? 0.0 : 6.0;
       final below = lotH + 14;
-      final center = two ? Offset(w / 2, below + pool / 2 + 40) : Offset(w / 2, top + lotH + 6 + pool / 2);
+      final center = two ? Offset(w / 2, below + pool / 2 + 40) : Offset(lotLeft + lotW + (w - lotLeft - lotW) / 2, h / 2 - 12);
       // Oyuncu sütunları: iki kişide sol üst ve sağ alt (videodaki gibi çapraz);
       // daha kalabalıkta dört köşe.
       final colW = two ? (w - pool) / 2 - 8 : w * 0.31;
@@ -980,6 +983,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       ];
       final order = two ? [0, 1] : [0, 2, 1, 3];
       final rects = [for (var i = 0; i < n; i++) corners[order[i]]];
+      if (n == 3) rects[2] = Rect.fromLTWH((w - colW) / 2, h * 0.5, colW, h * 0.5);
       final sectors = [
         for (var i = 0; i < n; i++)
           (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
@@ -995,6 +999,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 child: Align(
                   alignment: two
                       ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
+                      : n == 3 && i == 2
+                      ? Alignment.bottomCenter
                       : rects[i].top == 0
                       ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
                       : (rects[i].left == 0 ? Alignment.bottomLeft : Alignment.bottomRight),
@@ -1017,7 +1023,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                         active: s.turn == i && !_busyAnim,
                         passed: s.passedSeats.contains(i) && !_busyAnim,
                         slotKey: (k) => _slotKey(i, k),
-                        alignRight: rects[i].left > 0,
+                        alignRight: rects[i].left > w / 2,
                         scale: scale,
                         onTap: () => _showCollection(i),
                       );
@@ -1027,7 +1033,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               ),
             ),
           Positioned(
-            left: (w - lotW) / 2,
+            left: two ? 0 : lotLeft,
             top: top,
             child: Opacity(
               opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,
