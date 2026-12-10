@@ -1,3 +1,4 @@
+import '../onboarding/onboarding.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -24,6 +25,7 @@ import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
 import '../widgets/sprites.dart';
+import '../widgets/game_tutorial.dart' show PixelPanelPainter;
 import 'lineup_edit_screen.dart';
 import 'result_screen.dart';
 import '../creator/creator_hud.dart';
@@ -730,6 +732,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (_toast != null) _toastView(),
                   if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
+                  if (_guideTip() case final tip?)
+                    Positioned(
+                      left: 14,
+                      right: 14,
+                      bottom: mq.padding.bottom + 150,
+                      child: _GuideBubble(text: tip.$2, onOk: () => setState(() => _guideSeen.add(tip.$1))),
+                    ),
                 ],
               ),
             ),
@@ -1416,6 +1425,34 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     );
   }
 
+  /// İlk maç öğreticisi: hangi aşamadaysa o ipucu (bir kez kapatılınca gizlenir).
+  final Set<int> _guideSeen = {};
+
+  (int, String)? _guideTip() {
+    if (!widget.isLocal || !Onboarding.guiding || _introActive || _countdown != null || _busyAnim) return null;
+    if (s.finished) {
+      Onboarding.guiding = false;
+      return null;
+    }
+    final me = s.seats.indexWhere((x) => x.isMe);
+    if (me < 0) return null;
+    final sold = [for (var i = 0; i < s.seats.length; i++) s.picks(i).length].fold(0, (a, b) => a + b);
+    final mine = s.picks(me).length;
+    final (int, String) tip;
+    if (sold == 0) {
+      tip = s.turn == me
+          ? (0, 'Sıra sende! Ortadaki seçeneği almak için büyük artıya dokun: her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.')
+          : (1, 'Şu an rakip teklif veriyor. Sıra sana gelince artıya dokunup teklifi yükseltebilirsin.');
+    } else if (sold < 3) {
+      tip = (2, 'Satış oldu! Yalnızca kazanan öder; kaybedenin parası geri döner. Ucuz kalan seçenekleri kaçırma.');
+    } else if (mine < 5) {
+      tip = (3, 'Her oyuncu 5 seçenek toplar. Boş kalan her yerin için en az 1 EMU sakla, sonra kadronu kurup yarışacaksın.');
+    } else {
+      return null;
+    }
+    return _guideSeen.contains(tip.$1) ? null : tip;
+  }
+
   Widget _controls(int? acting, Color accent, double plus) {
     final turn = s.turn;
     final money = turn == null ? null : table.available(turn);
@@ -1885,4 +1922,43 @@ class _FormationPreview extends CustomPainter {
 
   @override
   bool shouldRepaint(_FormationPreview o) => o.f.id != f.id;
+}
+
+
+/// İlk maç öğreticisinin ipucu balonu.
+class _GuideBubble extends StatelessWidget {
+  const _GuideBubble({required this.text, required this.onOk});
+  final String text;
+  final VoidCallback onOk;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    key: ValueKey(text),
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 320),
+    curve: Curves.easeOutBack,
+    builder: (_, v, child) => Opacity(
+      opacity: v.clamp(0, 1),
+      child: Transform.translate(offset: Offset(0, (1 - v) * 18), child: child),
+    ),
+    child: CustomPaint(
+      painter: PixelPanelPainter(3, const Color(0xF2141220), rampGold),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 8, 10),
+        child: Row(
+          children: [
+            const Sprite('info', size: 30),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w700, color: Colors.white),
+              ),
+            ),
+            TextButton(onPressed: onOk, child: const Text('Anladım')),
+          ],
+        ),
+      ),
+    ),
+  );
 }

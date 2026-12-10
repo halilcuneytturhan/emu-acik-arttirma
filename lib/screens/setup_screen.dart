@@ -1,3 +1,4 @@
+import '../onboarding/onboarding.dart';
 import 'dart:async';
 import '../social/friend_net.dart';
 import 'dart:ui' as ui;
@@ -39,8 +40,11 @@ import '../widgets/joy_settings.dart' show showJoySettings;
 /// Oyuna giriş: önce nasıl ve kaç kişi oynanacağı, sonra açık artırma modu.
 /// Üyelik ekranı değildir; yalnızca tercihler.
 class SetupScreen extends StatefulWidget {
-  const SetupScreen({super.key, required this.catalog});
+  const SetupScreen({super.key, required this.catalog, this.firstCategory});
   final Catalog catalog;
+
+  /// Öğreticide seçilen kategori: ilk maç bununla botlara karşı başlar.
+  final Category? firstCategory;
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
@@ -72,6 +76,18 @@ class _SetupScreenState extends State<SetupScreen> {
     FriendNet.instance.addListener(_rebuild);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _onInvite();
+      final first = widget.firstCategory;
+      if (first != null) {
+        g
+          ..type = PlayType.bots
+          ..bots = 1
+          ..level = BotLevel.easy
+          ..mystery = false
+          ..listStyle = false;
+        SoloModeSetting.value = null;
+        Onboarding.guiding = true;
+        unawaited(startWithCategory(context, widget.catalog, first));
+      }
       maybeOpenDevArena(context, widget.catalog); // yalnız yerel deneme derlemesi
     });
   }

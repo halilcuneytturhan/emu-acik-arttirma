@@ -1,3 +1,5 @@
+import '../onboarding/onboarding.dart';
+import '../core/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -83,6 +85,8 @@ class AppGate extends StatefulWidget {
 class _AppGateState extends State<AppGate> {
   late bool _introDone = widget.skipIntro;
   late bool _legalOk = widget.skipLegal || widget.skipIntro || legalAccepted();
+  late bool _onboarded = widget.skipIntro || !Onboarding.needed;
+  Category? _firstCategory;
   Catalog? _catalog;
 
   @override
@@ -112,8 +116,22 @@ class _AppGateState extends State<AppGate> {
       child = LegalConsentScreen(key: const ValueKey('legal'), onAccepted: () => setState(() => _legalOk = true));
     } else if (_catalog == null) {
       child = ColoredBox(key: const ValueKey('wait'), color: IntroScreen.background);
+    } else if (!_onboarded) {
+      child = OnboardingScreen(
+        key: const ValueKey('onboarding'),
+        catalog: _catalog!,
+        onPick: (c) => setState(() {
+          Onboarding.finish();
+          _firstCategory = c;
+          _onboarded = true;
+        }),
+        onSkip: () => setState(() {
+          Onboarding.finish();
+          _onboarded = true;
+        }),
+      );
     } else {
-      child = SetupScreen(key: const ValueKey('setup'), catalog: _catalog!);
+      child = SetupScreen(key: const ValueKey('setup'), catalog: _catalog!, firstCategory: _firstCategory);
     }
     return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: child);
   }
