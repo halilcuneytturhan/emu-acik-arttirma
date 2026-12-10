@@ -204,6 +204,28 @@ class Wallet extends ChangeNotifier {
   /// Tek karakterin elmas fiyatı: setin yarısı (set almak daha kârlı).
   static int characterPrice(EmuCharacter c) => c.pack.pro || c.pack.special || c.pack.price == 0 ? 0 : (c.pack.price / 2).round();
 
+  /// Mağazadaki elmas fiyatı: set karakterleri yarım set fiyatı; bu haftanın
+  /// sınırlı karakteri [limitedGemPrice]; vitrinde olmayan sınırlı ve teklif
+  /// karakterleri [rareGemPrice]. Başlangıç (ücretsiz) ve Pro karakterleri 0.
+  static int shopGemPrice(EmuCharacter c) {
+    if (c.pack.pro || c.pack.price == 0 && !c.pack.special) return 0;
+    if (c.pack == packLimited) return c.id == limitedThisWeek().id ? limitedGemPrice : rareGemPrice;
+    if (c.pack.special) return rareGemPrice;
+    return characterPrice(c);
+  }
+
+  static const rareGemPrice = 150;
+
+  /// Mağazadan herhangi bir karakteri elmasla alır.
+  bool buyWithGems(EmuCharacter c) {
+    final price = shopGemPrice(c);
+    if (price == 0 || owns(c.id) || gems < price) return false;
+    _setGems(gems - price);
+    _own(c.id);
+    notifyListeners();
+    return true;
+  }
+
   /// Tek karakteri elmasla açar. Pro ve ücretsiz karakterler satılmaz.
   /// Bu haftanın sınırlı karakterini elmasla alır.
   bool buyLimited() {
@@ -335,7 +357,14 @@ const packLegend = CharacterPack(
   tagline: 'Sadece Pro üyelere özel.',
   perks: ['Etrafında dönen altın parıltılar', 'Taç ve pelerin', 'Gece gibi parlayan gözler'],
 );
-const packs = [packStarter, packForest, packSpace, packLegend];
+const packTreats = CharacterPack(
+  'Şekerleme',
+  price: 100,
+  color: 0xFFFF8FB8,
+  tagline: 'Tatlıcı dükkânından altı tatlı dost.',
+  perks: ['Pastel set parıltısı', 'Şeker renkli gövdeler'],
+);
+const packs = [packStarter, packForest, packSpace, packTreats, packLegend];
 
 /// Haftalık sınırlı karakterler (her hafta biri vitrinde).
 const packLimited = CharacterPack(
@@ -378,6 +407,12 @@ const characters = <EmuCharacter>[
   EmuCharacter('roket', 'Roket', packSpace, 0xFF7C6CF0, 0xFFD9D3FF, 'roket'),
   EmuCharacter('kral', 'Kral Emu', packLegend, 0xFFE6B53A, 0xFFFFF0C2, 'crown'),
   EmuCharacter('gece', 'Gece', packLegend, 0xFF2E2A4F, 0xFF6C66A8, 'cat'),
+  EmuCharacter('lokum', 'Lokum', packTreats, 0xFFFFB3CF, 0xFFFFEAF2, 'bunny'),
+  EmuCharacter('fistik', 'Fıstık', packTreats, 0xFFA8C97A, 0xFFEAF5D6, 'bear'),
+  EmuCharacter('duman', 'Duman', packTreats, 0xFF5E6472, 0xFFB9BECB, 'cat'),
+  EmuCharacter('kiraz', 'Kiraz', packTreats, 0xFFE8434F, 0xFFFFD2D6, 'chick'),
+  EmuCharacter('bulut', 'Bulut', packTreats, 0xFF8EC5FF, 0xFFE6F3FF, 'frog'),
+  EmuCharacter('piril', 'Pırıl', packTreats, 0xFFF4F0FF, 0xFFFFFFFF, 'alien'),
   // Sınırlı süreli (haftalık dönen) karakterler
   EmuCharacter('kor', 'Kor', packLimited, 0xFFFF5A36, 0xFFFFD08A, 'cat'),
   EmuCharacter('buzul', 'Buzul', packLimited, 0xFF9FE6FF, 0xFFF2FCFF, 'bear'),

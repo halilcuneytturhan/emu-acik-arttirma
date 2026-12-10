@@ -17,6 +17,7 @@ import '../match/tournament_screen.dart';
 import '../core/profile_style.dart';
 import '../core/store.dart';
 import '../core/wallet.dart';
+import '../core/catalog.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 import 'pro_screen.dart';
@@ -27,6 +28,15 @@ import '../widgets/pixel_text.dart';
 import '../widgets/toast.dart';
 
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
+
+/// Karakter alınınca/seçilince profile geçilir: karakter orada seçili görünür.
+Future<void> _openProfile(BuildContext context, String message) async {
+  final nav = Navigator.of(context);
+  final catalog = await Catalog.load();
+  if (!nav.mounted) return;
+  await nav.push(MaterialPageRoute<void>(builder: (_) => ProfileScreen(catalog: catalog)));
+  if (context.mounted) _snack(context, message);
+}
 
 Future<void> showShop(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShopScreen()));
@@ -146,7 +156,7 @@ class _ShopScreenState extends State<ShopScreen> {
   String _gemErr(Wallet w, int need) => 'Yeterli elmasın yok (${w.gems}/$need).';
 
   List<_ShopCard> _cards(BuildContext context, Wallet w) {
-    final sellable = characters.where((c) => Wallet.characterPrice(c) > 0).toList();
+    final sellable = characters.where((c) => c.pack != packStarter).toList();
     final bundles = Store.gemBundles.entries.toList();
     final lim = limitedThisWeek();
     final left = limitedTimeLeft();
@@ -235,18 +245,29 @@ class _ShopScreenState extends State<ShopScreen> {
           for (final c in sellable)
             _ShopRow(
               c.name,
-              subtitle: c.pack.name,
+              subtitle: c.pack == packLimited
+                  ? (c.id == lim.id ? 'Sınırlı · bu hafta indirimde' : 'Sınırlı · nadir')
+                  : c.pack == packOffer
+                      ? 'Başlangıç paketi · nadir'
+                      : '${c.pack.name} seti',
               leading: CharacterAvatar(c, size: 34, animate: false, aura: false),
-              right: w.selected == c.id ? 'Seçili' : (w.owns(c.id) ? 'Senin' : gem(Wallet.characterPrice(c))),
+              right: w.selected == c.id
+                  ? 'Seçili'
+                  : w.owns(c.id)
+                      ? 'Senin'
+                      : (c.pack.pro ? 'Pro' : gem(Wallet.shopGemPrice(c))),
               done: w.owns(c.id),
               onTap: () {
                 if (w.owns(c.id)) {
                   w.selected = c.id;
-                } else if (w.buyCharacter(c)) {
+                  _openProfile(context, '${c.name} seçildi.');
+                } else if (c.pack.pro) {
+                  showPackSheet(context, c.pack);
+                } else if (w.buyWithGems(c)) {
                   w.selected = c.id;
-                  _snack(context, '${c.name} artık senin!');
+                  _openProfile(context, '${c.name} artık senin! Maçta onunla çıkacaksın.');
                 } else {
-                  _snack(context, _gemErr(w, Wallet.characterPrice(c)));
+                  _snack(context, _gemErr(w, Wallet.shopGemPrice(c)));
                 }
               },
             ),
