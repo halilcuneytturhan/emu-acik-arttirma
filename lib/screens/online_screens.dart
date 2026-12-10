@@ -20,6 +20,7 @@ import '../online/moderation.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
 import 'friends_screen.dart';
+import '../widgets/toast.dart';
 
 /// Kısa oda koduyla katılma.
 /// Oda: kod, oyuncular, hazır durumu, kategori ve mod.
@@ -87,7 +88,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     if (inRoom) _seenSelf = true;
     if (!_seenSelf || inRoom || r['status'] != 'lobby' || _entered) return false;
     _entered = true; // ayrılma çağrısı yapılmasın
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Oda sahibi seni odadan çıkardı.')));
+    ScaffoldMessenger.of(context).showSnackBar(emuSnack('Oda sahibi seni odadan çıkardı.'));
     Navigator.of(context).pop();
     return true;
   }
@@ -112,7 +113,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         if (r.isNotEmpty) setState(() => _room = r);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(friendlyError(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -203,7 +204,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             onPressed: () {
                               Clipboard.setData(ClipboardData(text: r['code'] as String));
                               ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(content: Text('Oda kodu kopyalandı')));
+                                  .showSnackBar(emuSnack('Oda kodu kopyalandı'));
                             },
                             icon: const PixelIcon(Icons.copy_rounded, size: 18),
                             label: const Text('Kodu kopyala'),

@@ -9,6 +9,7 @@ import '../widgets/sprites.dart';
 import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
 import '../core/ads.dart';
 import '../widgets/pixel_text.dart';
+import '../widgets/toast.dart';
 
 Future<void> showSeason(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SeasonScreen()));
@@ -25,7 +26,7 @@ class SeasonScreen extends StatefulWidget {
 class _SeasonScreenState extends State<SeasonScreen> {
   final _store = Store.instance;
 
-  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
   void _claim(int lv, bool prem) {
     if (Season.claim(lv, prem)) {

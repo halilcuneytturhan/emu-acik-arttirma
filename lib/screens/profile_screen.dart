@@ -19,8 +19,9 @@ import '../core/history.dart';
 import '../core/store.dart';
 import 'pro_screen.dart';
 import 'stats_screen.dart';
+import '../widgets/toast.dart';
 
-void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
 /// Jeton bittiğinde ya da üstteki jetona basınca açılan pencere.
 Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -1266,9 +1267,9 @@ class _TierCard extends StatelessWidget {
             GestureDetector(
               onTap: () {
                 final ok = CharLevel.upgrade(id);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(ok ? 'Karakterin ${n.name} oldu!' : 'Yeterli elmasın yok (${n.upgradePrice} gerekli).'),
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  emuSnack(ok ? 'Karakterin ${n.name} oldu!' : 'Yeterli elmasın yok (${n.upgradePrice} gerekli).', error: !ok),
+                );
                 onChanged();
               },
               child: Container(

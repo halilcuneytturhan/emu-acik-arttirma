@@ -11,6 +11,7 @@ import '../app/theme.dart';
 import '../game/evaluator.dart';
 import '../game/session.dart';
 import 'common.dart';
+import 'toast.dart';
 
 /// Maç sonucunu paylaşılabilir bir görsel kart olarak önizler ve paylaşır.
 Future<void> showResultCard(BuildContext context, AuctionSession s, Verdict v) => showDialog<void>(
@@ -50,7 +51,7 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Görsel paylaşılamadı. Tekrar dene.')));
+        ScaffoldMessenger.of(context).showSnackBar(emuSnack('Görsel paylaşılamadı. Tekrar dene.'));
         setState(() => _busy = false);
       }
     }

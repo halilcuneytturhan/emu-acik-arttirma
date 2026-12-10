@@ -7,6 +7,7 @@ import '../legal/legal_screens.dart';
 import '../legal/legal_texts.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
+import '../widgets/toast.dart';
 
 /// EMU Pro abonelik ekranı: tam sayfa, planlar ve tek büyük "Abone ol".
 Future<void> showPro(BuildContext context) =>
@@ -60,7 +61,7 @@ class _ProScreenState extends State<ProScreen> {
     final m = _store.message;
     if (m != null) {
       _store.message = null;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+      ScaffoldMessenger.of(context).showSnackBar(emuSnack(m));
     }
     setState(() {});
   }

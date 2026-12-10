@@ -31,6 +31,7 @@ import '../widgets/name_sheet.dart';
 import '../dev/dev_shortcuts.dart';
 import 'categories_screen.dart';
 import 'game_flow.dart';
+import '../widgets/toast.dart';
 
 /// Oyuna giriş: önce nasıl ve kaç kişi oynanacağı, sonra açık artırma modu.
 /// Üyelik ekranı değildir; yalnızca tercihler.
@@ -121,7 +122,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   bool get _joining => g.type == PlayType.online && g.onlineAction == OnlineAction.join;
 
-  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
   Future<void> _continue() async {
     FocusScope.of(context).unfocus();

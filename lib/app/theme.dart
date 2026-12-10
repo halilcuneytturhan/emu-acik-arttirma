@@ -641,9 +641,14 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: EmuColors.panel,
-      contentTextStyle: TextStyle(color: EmuColors.ink),
+      backgroundColor: const Color(0xF2191422),
+      contentTextStyle: const TextStyle(fontFamily: 'PixelifySans', fontSize: 15, height: 1.25, color: Color(0xFFF4F0E6)),
       behavior: SnackBarBehavior.floating,
+      elevation: 0,
+      shape: BeveledRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: const BorderSide(color: Color(0xFFD8B65C), width: 2),
+      ),
     ),
   );
 }

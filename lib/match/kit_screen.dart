@@ -4,6 +4,7 @@ import '../core/wallet.dart';
 import '../screens/pro_screen.dart';
 import '../widgets/sprites.dart';
 import 'kit.dart';
+import '../widgets/toast.dart';
 
 Future<void> showKitDesigner(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KitScreen()));
@@ -65,7 +66,7 @@ class _KitScreenState extends State<KitScreen> {
     }
     KitStore.instance.saved = _kit;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Forman kaydedildi. Maçta bununla çıkacaksın!')));
+        .showSnackBar(emuSnack('Forman kaydedildi. Maçta bununla çıkacaksın!'));
     Navigator.pop(context);
   }
 

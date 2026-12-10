@@ -5,6 +5,7 @@ import '../widgets/sprites.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import 'backend.dart';
+import '../widgets/toast.dart';
 
 /// Engellenen oyuncular yalnızca bu cihazda tutulur (anonim kullanıcı kimliği).
 abstract final class Blocklist {
@@ -82,7 +83,7 @@ Future<void> showPlayerActions(
   );
   if (action == null || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
-  void say(String t) => messenger.showSnackBar(SnackBar(content: Text(t)));
+  void say(String t) => messenger.showSnackBar(emuSnack(t));
   switch (action) {
     case 'report':
       final reason = await showDialog<String>(

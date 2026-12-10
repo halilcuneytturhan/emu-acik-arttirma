@@ -7,8 +7,9 @@ import '../social/clan.dart';
 import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
 import '../widgets/pixel_text.dart';
 import '../widgets/sprites.dart';
+import '../widgets/toast.dart';
 
-void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
 Future<void> showClan(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ClanScreen()));

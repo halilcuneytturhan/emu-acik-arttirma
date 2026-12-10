@@ -46,6 +46,7 @@ import '../match/kit.dart';
 import '../match/kit_screen.dart';
 import '../match/tournament_screen.dart';
 import '../match/match_pause.dart';
+import '../widgets/toast.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -164,7 +165,7 @@ class _ResultScreenState extends State<ResultScreen> {
         await online.voteRematch();
         _voted = true;
       } catch (e) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e))));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(friendlyError(e)));
       } finally {
         if (mounted) setState(() => _voteBusy = false);
       }
@@ -626,7 +627,7 @@ class _ResultScreenState extends State<ResultScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Herkese açık maçı kazandın: +5 elmas 💎')));
+              .showSnackBar(emuSnack('Herkese açık maçı kazandın: +5 elmas 💎'));
         }
       });
     }

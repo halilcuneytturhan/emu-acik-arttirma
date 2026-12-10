@@ -24,8 +24,9 @@ import 'profile_screen.dart';
 import 'season_screen.dart';
 import '../widgets/game_tutorial.dart' show PixelButton, PixelPanelPainter;
 import '../widgets/pixel_text.dart';
+import '../widgets/toast.dart';
 
-void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
 Future<void> showShop(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShopScreen()));
@@ -1622,7 +1623,7 @@ class _GiftPanel extends StatelessWidget {
     if (code == null || code.trim().isEmpty || !context.mounted) return;
     final err = await Gifts.instance.redeem(code);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err ?? 'Hediye elmasların hesabına eklendi!')));
+    ScaffoldMessenger.of(context).showSnackBar(emuSnack(err ?? 'Hediye elmasların hesabına eklendi!'));
   }
 
   @override
@@ -1716,7 +1717,7 @@ class _GiftPanel extends StatelessWidget {
                     IconButton(
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: Gifts.pretty(c.$1)));
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kod kopyalandı, arkadaşına gönder.')));
+                        ScaffoldMessenger.of(context).showSnackBar(emuSnack('Kod kopyalandı, arkadaşına gönder.'));
                       },
                       icon: const Sprite('gallery', size: 20, cells: 16, shadow: false),
                     ),

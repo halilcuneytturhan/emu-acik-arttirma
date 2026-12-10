@@ -9,6 +9,7 @@ import '../creator/app_qr.dart';
 import '../widgets/common.dart';
 import '../widgets/sprites.dart';
 import 'mode_scaffold.dart';
+import '../widgets/toast.dart';
 
 /// Sonucu dikey (9:16) görsel kart olarak önizler ve resim olarak paylaşır;
 /// resim paylaşıldığı için telefonun paylaş listesinde TikTok, Instagram,
@@ -56,7 +57,7 @@ class _ShareDialogState extends State<_ShareDialog> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)
-            ?.showSnackBar(const SnackBar(content: Text('Görsel paylaşılamadı. Tekrar dene.')));
+            ?.showSnackBar(emuSnack('Görsel paylaşılamadı. Tekrar dene.'));
         setState(() => _busy = false);
       }
     }

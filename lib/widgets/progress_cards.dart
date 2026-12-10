@@ -8,6 +8,7 @@ import '../core/notifs.dart';
 import '../online/backend.dart';
 import '../screens/shop_screen.dart' show SpinningGem;
 import 'sprites.dart';
+import 'toast.dart';
 
 const _panel = Color(0xFF1C1418);
 const _gold = Color(0xFFE6B53A);
@@ -212,7 +213,7 @@ class CloudCard extends StatefulWidget {
 class _CloudCardState extends State<CloudCard> {
   bool _busy = false;
 
-  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
   Future<void> _run(Future<void> Function() f) async {
     if (_busy) return;

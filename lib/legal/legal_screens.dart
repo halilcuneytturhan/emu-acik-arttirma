@@ -15,6 +15,7 @@ import '../widgets/common.dart';
 import 'legal_config.dart';
 import 'legal_document.dart';
 import 'legal_texts.dart';
+import '../widgets/toast.dart';
 
 /// Yasal onayın cihazda saklandığı anahtar: "sürüm|UTC zamanı".
 const _acceptedKey = 'legal.accepted';
@@ -284,7 +285,7 @@ class AboutScreen extends StatelessWidget {
           onPressed: () {
             Clipboard.setData(const ClipboardData(text: LegalConfig.contactEmail));
             Navigator.pop(ctx);
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('E-posta adresi kopyalandı.')));
+            ScaffoldMessenger.of(context).showSnackBar(emuSnack('E-posta adresi kopyalandı.'));
           },
           child: const Text('Adresi kopyala'),
         ),
@@ -316,12 +317,10 @@ class AboutScreen extends StatelessWidget {
     try {
       await Backend.instance.deleteMyData();
       Clan.instance.forgetLocal();
-      messenger.showSnackBar(const SnackBar(content: Text('Online verilerin silindi.')));
+      messenger.showSnackBar(emuSnack('Online verilerin silindi.'));
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Silinemedi. İnternet bağlantını kontrol edip tekrar dene ya da bize e-posta gönder.'),
-        ),
+        emuSnack('Silinemedi. İnternet bağlantını kontrol edip tekrar dene ya da bize e-posta gönder.', error: true),
       );
     }
   }

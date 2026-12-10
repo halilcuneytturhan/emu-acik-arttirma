@@ -10,6 +10,7 @@ import '../online/online_session.dart';
 import 'auction_screen.dart';
 import 'online_screens.dart';
 import 'profile_screen.dart';
+import '../widgets/toast.dart';
 
 /// Kategori ekranının rota adı: "Kategori değiştir" ve "Tekrar oyna" buraya döner.
 const categoriesRoute = '/categories';
@@ -23,7 +24,7 @@ void popToCategories(NavigatorState nav) {
 }
 
 void _snack(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(emuSnack(text));
 
 /// Kurulumdaki tercihlerle seçilen kategoride oyunu başlatır. Kurulum bir
 /// kez yapılır; burada yeniden sorulmaz.
