@@ -119,6 +119,23 @@ abstract final class Season {
       for (final x in goalEffects)
         if (!GoalFxStore.owns(x.id) && fits(x.price)) ('Gol efekti: ${x.name}', x.price, () { w.addGems(x.price); GoalFxStore.buy(x); }),
     ];
+    // Bazen ürün yerine elmas/jeton çıkar: miktar kutunun kademesine göre
+    // (küçük kutularda az, Efsane kutuda bol).
+    final (chance, gemLo, gemHi, tok) = switch (b.id) {
+      'bronze' => (0.35, 8, 15, 1),
+      'silver' => (0.3, 15, 30, 2),
+      'gold' => (0.25, 30, 60, 4),
+      _ => (0.25, 150, 250, 12),
+    };
+    if (pool.isNotEmpty && r.nextDouble() < chance) {
+      if (r.nextBool()) {
+        final g = gemLo + r.nextInt(gemHi - gemLo + 1);
+        w.addGems(g);
+        return '$g elmas';
+      }
+      w.addTokens(tok);
+      return '$tok jeton';
+    }
     if (pool.isEmpty) {
       // Hepsi sende: kutunun değeri kadar elmas.
       final g = b.max >= 9999 ? b.min * 2 : (b.min + b.max) ~/ 2;
