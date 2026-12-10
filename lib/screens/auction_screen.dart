@@ -153,6 +153,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   @override
   void dispose() {
+    // İlk maç yarıda bırakılsa da ipuçları sonraki maçlara taşınmasın.
+    if (widget.isLocal && Onboarding.guiding) {
+      Onboarding.guiding = false;
+      ModeTour.done('normal');
+    }
     table.removeListener(_onTable);
     s.removeListener(_onSession);
     CreatorMode.instance.leaveHud();
@@ -1464,6 +1469,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   /// Bir moda ilk girişte o modun tanıtımı (bir kez gösterilir).
   Widget _modeTour() {
+    if (CreatorMode.instance.on) return const SizedBox.shrink();
     final ready = !_introActive && _countdown == null && !_busyAnim && !s.finished && !s.needsHandoff;
     final me = s.seats.indexWhere((x) => x.isMe);
     final mine = me >= 0 ? _regionKey(me) : null;
