@@ -35,7 +35,7 @@ class RulesScreen extends StatelessWidget {
                         'Herkes ${c(20)} ile başlar',
                         'Her oyuncu 5 seçim yapar; ${playerCount * 5} seçenek sırayla satışa çıkar.',
                       ),
-                      ('İlk açan rastgele', 'Sıra döner. Açan oyuncu ${c(1)} ile açar ya da pas geçer.'),
+                      ('İlk açan rastgele', 'Sıra döner. Açan oyuncu ${c(1)} ile açar; süresinde teklif vermezse sıra geçer.'),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -44,7 +44,7 @@ class RulesScreen extends StatelessWidget {
                     title: 'TEKLİF',
                     steps: [
                       ('Artıya dokun', 'Her dokunuş teklifi +${c(1)} artırır; 3 saniye sonra kesinleşir.'),
-                      ('Süre dolarsa pas', 'Pas yalnızca o seçenek içindir.'),
+                      ('Süre dolarsa çekilirsin', 'Teklif vermeyen oyuncu yalnızca o seçenekten çekilir.'),
                       ('Yalnızca kazanan öder', 'Diğerlerinin parası geri döner.'),
                       ('Boş yerlere para ayır', 'Her boş yer için en az ${c(1)} kalmalı.'),
                     ],

@@ -34,7 +34,7 @@ import '../creator/creator_layout.dart';
 /// Yukarıdan aşağıya: EMU AÇIK ARTIRMA başlığı ve tur; solda geri sayım ve kum
 /// saati, ortada ürün fotoğrafı ve adı, sağda aktif oyuncunun kalan parası;
 /// oyuncuların renkli bölgeleri ve birleşim noktasında ortak açık artırma
-/// havuzu; en altta PAS GEÇ, büyük artı butonu ve +1 EMU.
+/// havuzu; en altta büyük artı butonu ve +1 EMU.
 ///
 /// Akış: ürün tanıtımı (büyük → üstteki yerine küçülür) → teklifler (her
 /// dokunuş +1 EMU, 3 sn) → kazanma (tokmak, ürün kazananın yuvasına uçar) →
@@ -1425,32 +1425,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                height: 50,
-                child: OutlinedButton(
-                  onPressed: on ? _onPass : null,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: on ? const Color(0x1AFFFFFF) : Board.panel,
-                    disabledForegroundColor: const Color(0x55FFFFFF),
-                    side: BorderSide(color: on ? const Color(0xB3FFFFFF) : Board.line, width: 1.6),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    textStyle: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2,
-                      fontSize: 14.5,
-                    ),
-                  ),
-                  child: const FittedBox(child: Text('PAS GEÇ')),
-                ),
-              ),
-            ),
-          ),
+          // PAS GEÇ düğmesi yok: süre teklifsiz dolunca oyuncu o seçenekten çekilir.
+          const Expanded(child: SizedBox()),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [

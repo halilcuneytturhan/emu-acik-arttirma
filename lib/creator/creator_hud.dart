@@ -210,8 +210,6 @@ class CreatorHud extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _HudButton(label: 'PAS', onTap: acting != null ? onPass : null),
-                  const SizedBox(width: 14),
                   _HudButton(
                     label: '+1',
                     icon: Icons.add_rounded,
