@@ -312,21 +312,120 @@ class _Sim {
   }
 
   /// Penaltılar: takımlar sırayla atar; 5'er atıştan sonra eşitse tek tek devam.
-  void _penaltyStep(double dt) {
-    penT -= dt;
-    if (penT > 0) return;
-    final n0 = penKicks[0].length, n1 = penKicks[1].length;
-    final team = n0 <= n1 ? 0 : 1;
-    final shooters = players.where((p) => p.team == team && !p.gk).toList()
-      ..sort((a, b) => b.shot.compareTo(a.shot));
-    final k = shooters[penKicks[team].length % shooters.length];
-    final keeper = players.firstWhere((p) => p.team != team && p.gk);
-    final chance = (0.74 + 0.025 * (k.shot - 5) - 0.02 * (keeper.keeper - 5)).clamp(0.55, 0.92);
-    final scored = rng.nextDouble() < chance;
-    penKicks[team].add(scored);
-    if (scored) penGoals[team]++;
-    events.add(scored ? (team == 0 ? 'goal' : 'conceded') : 'save');
-    ball = Offset(kW / 2, team == 0 ? 0.6 : kH - 0.6);
+  /// Atışları insan oyuncular kendisi yapar: atan taraf joystick'le köşe seçip
+  /// ŞUT/PAS'a basar; kaleci taraf joystick'le atlayacağı yönü seçer. Süre
+  /// dolarsa o anki seçim geçerli olur. Botlar rastgele seçer.
+  bool penAiming = false;
+  double penAimT = 0;
+  int penTeam = 0;
+  int penShot = 0; // -1 sol, 0 orta, 1 sağ (saha yönü)
+  int penDive = 0;
+  double _penBotAt = 0;
+  _P? _penKicker;
+  static const penAimSeconds = 3.5;
+
+  /// Bu takımı şu an bir insan mı oynuyor?
+  bool penHuman(int team) => team == 0 || human1;
+
+  static int _dir(double x) => x < -0.35 ? -1 : (x > 0.35 ? 1 : 0);
+  static String dirName(int d) => d < 0 ? 'SOL' : (d > 0 ? 'SAĞ' : 'ORTA');
+
+  void _penaltyStep(double dt, Offset joy0, bool commit0, FootballInput? remote) {
+    if (!penAiming) {
+      penT -= dt;
+      if (penT > 0) return;
+      if (pensDone) return;
+      // Yeni atış: top beyaz noktada, kaleci çizgide.
+      final n0 = penKicks[0].length, n1 = penKicks[1].length;
+      penTeam = n0 <= n1 ? 0 : 1;
+      final shooters = players.where((p) => p.team == penTeam && !p.gk).toList()
+        ..sort((a, b) => b.shot.compareTo(a.shot));
+      final k = _penKicker = shooters[penKicks[penTeam].length % shooters.length];
+      final keeper = players.firstWhere((p) => p.team != penTeam && p.gk);
+      final g = attackGoal(penTeam);
+      final towards = g.dy < kH / 2 ? 1.0 : -1.0;
+      final spot = Offset(kW / 2, g.dy + towards * 9);
+      for (final p in players) {
+        if (p != k && p != keeper) p.pos = Offset(kW / 2 + (p.slot - 2) * 2.2, kH / 2);
+      }
+      k.pos = spot + Offset(0, towards * 1.6);
+      keeper.pos = Offset(kW / 2, g.dy + towards * 0.6);
+      ball = spot;
+      penShot = 0;
+      penDive = 0;
+      penAimT = penAimSeconds;
+      _penBotAt = 0.9 + rng.nextDouble() * 1.4;
+      penAiming = true;
+      final shooterHuman = penHuman(penTeam);
+      final keeperHuman = penHuman(1 - penTeam);
+      banner = shooterHuman && penTeam == 0
+          ? 'PENALTI SENDE'
+          : (keeperHuman && penTeam == 1 ? 'KALECİ SENSİN' : 'PENALTI');
+      bannerSub = shooterHuman && penTeam == 0
+          ? 'Joystick ile köşe seç, ŞUT\'a bas'
+          : (keeperHuman && penTeam == 1 ? 'Joystick ile atlayacağın yönü seç' : k.label);
+      bannerT = bannerMax = penAimSeconds;
+      bigBanner = false;
+      return;
+    }
+
+    penAimT -= dt;
+    // İnsan seçimleri: takım 0 bu cihazın oyuncusu, takım 1 ikinci oyuncu/misafir.
+    int? read(int team) {
+      if (team == 0) return _dir(joy0.dx);
+      if (human1 && remote != null) return _dir(remote.joy.dx);
+      return null;
+    }
+
+    bool fired(int team) {
+      if (team == 0) return commit0;
+      return human1 && remote != null && (remote.pass || remote.shot != null);
+    }
+
+    final st = penTeam, kt = 1 - penTeam;
+    final sDir = read(st), kDir = read(kt);
+    if (sDir != null && (sDir != 0 || (st == 0 ? joy0 : remote!.joy).distance < 0.2)) penShot = sDir;
+    if (kDir != null && kDir != 0) penDive = kDir;
+    final elapsed = penAimSeconds - penAimT;
+    var shoot = penAimT <= 0;
+    if (penHuman(st)) {
+      if (fired(st)) shoot = true;
+    } else if (elapsed >= _penBotAt) {
+      shoot = true;
+    }
+    if (penHuman(st)) {
+      bannerSub = st == 0 ? 'Nişan: ${dirName(penShot)}  •  ŞUT\'a bas' : 'Rakip nişan alıyor…';
+    } else if (penHuman(kt) && kt == 0) {
+      bannerSub = 'Atlayacağın yön: ${dirName(penDive)}';
+    }
+    if (!shoot) return;
+
+    // Atış: bot taraflar rastgele seçer.
+    final k = _penKicker!;
+    final keeper = players.firstWhere((p) => p.team == kt && p.gk);
+    if (!penHuman(st)) penShot = rng.nextInt(3) - 1;
+    if (!penHuman(kt)) penDive = rng.nextInt(3) - 1;
+    final bool scored;
+    if (penShot == penDive) {
+      // Kaleci doğru tarafa attı: çoğunlukla kurtarır.
+      final save = (penShot == 0 ? 0.85 : 0.7) + 0.02 * (keeper.keeper - 5) - 0.02 * (k.shot - 5);
+      scored = rng.nextDouble() > save.clamp(0.45, 0.92);
+    } else {
+      // Yanlış taraf: köşeler bazen auta gider.
+      final miss = (penShot == 0 ? 0.02 : 0.08) - 0.01 * (k.shot - 5);
+      scored = rng.nextDouble() > miss.clamp(0.0, 0.15);
+    }
+    penAiming = false;
+    penKicks[st].add(scored);
+    if (scored) penGoals[st]++;
+    events.add(scored ? (st == 0 ? 'goal' : 'conceded') : 'save');
+    final g = attackGoal(st);
+    final towards = g.dy < kH / 2 ? 1.0 : -1.0;
+    keeper.pos = Offset(kW / 2 + penDive * kGoal * 0.32, g.dy + towards * 0.6);
+    ball = Offset(
+      kW / 2 + penShot * kGoal * (scored ? 0.36 : (penShot == penDive ? 0.3 : 0.62)),
+      g.dy + (scored ? -towards * 0.4 : towards * 0.9),
+    );
     final a0 = penKicks[0].length, a1 = penKicks[1].length;
     var done = false;
     if (a0 <= 5 && a1 <= 5) {
@@ -336,16 +435,17 @@ class _Sim {
     } else if (a0 == a1 && penGoals[0] != penGoals[1]) {
       done = true;
     }
-    banner = scored ? 'PENALTI GOL!' : 'KAÇTI!';
+    banner = scored ? 'PENALTI GOL!' : (penShot == penDive ? 'KURTARDI!' : 'KAÇTI!');
     bannerSub = '${k.label}  •  ${penGoals[0]} - ${penGoals[1]}';
-    bannerT = bannerMax = 1.3;
+    bannerT = bannerMax = 1.6;
     bigBanner = true;
-    penT = 1.5;
+    penT = 1.8;
     if (done) {
       pensDone = true;
       events.add('whistle_end');
     }
   }
+
   double aiThink = 0;
 
   /// Senin kontrolündeki kalecinin topu tuttuğu süre (çok uzarsa kendiliğinden pas).
@@ -594,7 +694,7 @@ class _Sim {
     }
     if (over) return;
     if (pens) {
-      _penaltyStep(dt);
+      _penaltyStep(dt, joy, passTap || shotPower != null, human1 ? (remote ?? const FootballInput()) : null);
       return;
     }
     if (pause > 0) {
@@ -3422,6 +3522,32 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
   return (ex, pn, [...s.penGoals], s.result);
 }
 
+
+/// Testler için: penaltıda oyuncu joystick'i sola tutup ŞUT'a basar.
+/// Dönen: senin atışlarının yönleri, rakip atışlarda kalecinin yönleri, bitti mi.
+@visibleForTesting
+(List<int>, List<int>, bool) debugHumanPenalties(MatchTeam a, MatchTeam b) {
+  final s = _Sim(a, b)..intro = 0;
+  void tick(double secs) {
+    for (var t = 0.0; t < secs; t += 0.05) {
+      s.noPickup = 1;
+      s.owner = null;
+      s.ball = const Offset(kW / 2, kH / 2);
+      s.ballV = Offset.zero;
+      s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
+    }
+  }
+  tick(_matchSeconds + 3);
+  tick(_Sim.extraSeconds + 6);
+  final mine = <int>[], dives = <int>[];
+  for (var i = 0; i < 4000 && !s.over; i++) {
+    final before = [s.penKicks[0].length, s.penKicks[1].length];
+    s.step(0.05, const Offset(-1, 0), passTap: s.penAiming && s.penTeam == 0, shotPower: null, sprint: false);
+    if (s.penKicks[0].length > before[0]) mine.add(s.penShot);
+    if (s.penKicks[1].length > before[1]) dives.add(s.penDive);
+  }
+  return (mine, dives, s.pensDone);
+}
 
 /// Testler için: sadece kaleciye karşı belli mesafeden sert şutların gol oranı.
 @visibleForTesting

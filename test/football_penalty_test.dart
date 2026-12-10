@@ -14,4 +14,15 @@ void main() {
     expect(pg[0] != pg[1], isTrue);
     expect(res.$1 != res.$2, isTrue);
   });
+
+  test('Penaltıyı oyuncu atar: joystick yönü atışın yönü olur, kaleciyi de oyuncu yönetir', () {
+    final f = Formation.all.first;
+    final a = MatchTeam(name: 'A', color: Colors.amber, formation: f, items: List.filled(5, null));
+    final b = MatchTeam(name: 'B', color: Colors.red, formation: f, items: List.filled(5, null));
+    final (mine, dives, done) = debugHumanPenalties(a, b);
+    expect(done, isTrue);
+    expect(mine, isNotEmpty);
+    expect(mine.every((d) => d == -1), isTrue, reason: 'sola nişan alındı');
+    expect(dives.every((d) => d == -1), isTrue, reason: 'kaleci sola atladı');
+  });
 }

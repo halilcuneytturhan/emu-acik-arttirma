@@ -166,6 +166,20 @@ class _LobbyScreenState extends State<LobbyScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Oda')),
+        // Hazır ol / Başlat her zaman ekranın altında, büyük ve görünür.
+        bottomNavigationBar: _ReadyBar(
+          isHost: isHost,
+          ready: mine['ready'] == true,
+          busy: _busy,
+          label: isHost
+              ? (players.length < 2
+                    ? 'En az 2 oyuncu gerekli'
+                    : (allReady ? 'MAÇI BAŞLAT' : 'Herkesin hazır olması bekleniyor'))
+              : (mine['ready'] == true ? 'HAZIRSIN ✓  (geri al)' : 'HAZIR OL'),
+          onTap: isHost
+              ? (canStart ? () => _call('start_match', {'p_room': widget.roomId}) : null)
+              : () => _call('set_ready', {'p_room': widget.roomId, 'p_ready': mine['ready'] != true}),
+        ),
         body: TexturedSurface(
           theme: GroupTheme.forGroup(cat?.group ?? ''),
           child: SafeArea(
@@ -319,23 +333,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 18),
-                if (isHost)
-                  FilledButton(
-                    onPressed: canStart && !_busy ? () => _call('start_match', {'p_room': widget.roomId}) : null,
-                    child: Text(
-                      players.length < 2
-                          ? 'En az 2 oyuncu gerekli'
-                          : (allReady ? 'Başlat' : 'Herkesin hazır olması bekleniyor'),
-                    ),
-                  )
-                else
-                  FilledButton(
-                    onPressed: _busy
-                        ? null
-                        : () => _call('set_ready', {'p_room': widget.roomId, 'p_ready': mine['ready'] != true}),
-                    child: Text(mine['ready'] == true ? 'Hazır değilim' : 'Hazırım'),
-                  ),
+                const SizedBox(height: 90),
               ],
             ),
           ),
@@ -798,4 +796,65 @@ class _CardStat extends StatelessWidget {
       ],
     ),
   );
+}
+
+
+/// Odanın altındaki büyük düğme: misafirde HAZIR OL, oda sahibinde MAÇI BAŞLAT.
+class _ReadyBar extends StatelessWidget {
+  const _ReadyBar({
+    required this.isHost,
+    required this.ready,
+    required this.busy,
+    required this.label,
+    required this.onTap,
+  });
+  final bool isHost, ready, busy;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null && !busy;
+    // Hazır olmayan misafir: parlak yeşil, dikkat çeker. Hazırsa sakin koyu yeşil.
+    final colors = !enabled
+        ? const [Color(0xFF3A3842), Color(0xFF2A2830)]
+        : isHost
+        ? const [Color(0xFFFFE08A), Color(0xFFD9A21F)]
+        : ready
+        ? const [Color(0xFF1F6B43), Color(0xFF15502F)]
+        : const [Color(0xFF4BEA8F), Color(0xFF1FA85A)];
+    final fg = !enabled ? const Color(0x99FFFFFF) : (isHost ? const Color(0xFF241703) : Colors.white);
+    return Container(
+      color: const Color(0xE60B0A0F),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 12 + MediaQuery.paddingOf(context).bottom),
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 64,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+            border: Border(bottom: BorderSide(color: Colors.black.withValues(alpha: 0.35), width: 5)),
+            boxShadow: enabled && !ready
+                ? [BoxShadow(color: colors.first.withValues(alpha: 0.45), blurRadius: 22, spreadRadius: 1)]
+                : null,
+          ),
+          child: busy
+              ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3))
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      label,
+                      style: TextStyle(color: fg, fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
 }

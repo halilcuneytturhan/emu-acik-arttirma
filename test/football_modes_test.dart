@@ -171,7 +171,9 @@ void main() {
         File('$dir/online.png').writeAsBytesSync(bytes!.buffer.asUint8List());
       });
     }
-    for (var i = 0; i < 4400; i++) {
+    // Berabere biterse uzatma ve penaltılar (oyuncular atış yapmazsa
+    // her atış süre dolunca yapılır) eklenir.
+    for (var i = 0; i < 7000 && find.text('MAÇ SONU').evaluate().isEmpty; i++) {
       link.lastPeer = DateTime.now();
       await t.pump(const Duration(milliseconds: 33));
     }
