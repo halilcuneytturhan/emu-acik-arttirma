@@ -955,18 +955,24 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       final n = s.seats.length;
       final w = c.maxWidth, h = c.maxHeight;
       final two = n == 2;
-      final lotW = (w * (two ? 0.42 : 0.36)).clamp(120.0, 220.0);
-      final lotH = lotW * 0.62 + 40;
-      final pool = (min(w, h) * (two ? 0.32 : 0.26)).clamp(96.0, 128.0);
+      // İki kişide ürün en üstte tam genişlikte büyük; altında iki sütun
+      // ve aralarında teklif çemberi.
+      final lotW = two ? w : (w * 0.36).clamp(120.0, 220.0);
+      final artH = two ? min(w * 0.66, h * 0.52) : null;
+      final lotH = two ? artH! : lotW * 0.62 + 40;
+      final pool = two ? (w * 0.26).clamp(88.0, 118.0) : (min(w, h) * 0.26).clamp(96.0, 128.0);
       // İki kişide ürün tam ortada, teklif çemberi boş kalan sol alt köşede;
       // kalabalıkta ürün ve çember ortada üst üste.
-      final top = two ? (h - lotH) / 2 : (h - lotH - 6 - pool) / 2;
-      final center = two ? Offset(w * 0.25, h * 0.5 + lotH / 2 + (h * 0.5 - lotH / 2) / 2) : Offset(w / 2, top + lotH + 6 + pool / 2);
+      final top = two ? 0.0 : (h - lotH - 6 - pool) / 2;
+      final below = lotH + 14;
+      final center = two ? Offset(w / 2, below + pool / 2 + 8) : Offset(w / 2, top + lotH + 6 + pool / 2);
       // Oyuncu sütunları: iki kişide sol üst ve sağ alt (videodaki gibi çapraz);
       // daha kalabalıkta dört köşe.
-      final colW = two ? w * 0.36 : w * 0.31;
-      final scale = two ? 1.0 : 0.78;
-      final corners = [
+      final colW = two ? (w - pool) / 2 - 8 : w * 0.31;
+      final scale = two ? 0.74 : 0.78;
+      final corners = two
+          ? [Rect.fromLTWH(0, below, colW, h - below), Rect.fromLTWH(w - colW, below, colW, h - below)]
+          : [
         Rect.fromLTWH(0, 0, colW, h * 0.5),
         Rect.fromLTWH(w - colW, h * 0.5, colW, h * 0.5),
         Rect.fromLTWH(w - colW, 0, colW, h * 0.5),
@@ -987,7 +993,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               child: KeyedSubtree(
                 key: _regionKey(i),
                 child: Align(
-                  alignment: rects[i].top == 0
+                  alignment: two
+                      ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
+                      : rects[i].top == 0
                       ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
                       : (rects[i].left == 0 ? Alignment.bottomLeft : Alignment.bottomRight),
                   child: AnimatedBuilder(
@@ -1030,6 +1038,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 mystery: s.mystery,
                 hint: _shownHint,
                 width: lotW,
+                artHeight: artH,
+                showName: !two,
+                framed: two,
                 artKey: _artKey,
                 onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
               ),
@@ -1068,6 +1079,21 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               },
             ),
           ),
+          if (two)
+            Positioned(
+              left: center.dx - pool,
+              width: pool * 2,
+              top: center.dy + pool / 2 + 14,
+              child: AnimatedBuilder(
+                animation: _winC,
+                builder: (_, _) {
+                  final amount = _winSeat != null ? (s.lastSold?.price ?? 0) : (_introActive ? 0 : table.poolHigh);
+                  return Center(
+                    child: OutlinedText(coins(amount), size: 26, color: const Color(0xFFF4D35E)),
+                  );
+                },
+              ),
+            ),
         ],
       );
     },

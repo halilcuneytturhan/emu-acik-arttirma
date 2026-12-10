@@ -177,7 +177,13 @@ class DraftLot extends StatelessWidget {
     this.artKey,
     this.hint,
     this.onTap,
+    this.artHeight,
+    this.showName = true,
+    this.framed = false,
   });
+  final double? artHeight;
+  final bool showName;
+  final bool framed;
   final Item? item;
   final Category category;
   final bool mystery;
@@ -199,20 +205,23 @@ class DraftLot extends StatelessWidget {
             Container(
               key: artKey,
               width: width,
-              height: width * 0.62,
+              height: artHeight ?? width * 0.62,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(framed ? 16 : 10),
                 color: const Color(0xFF2A2A2A),
+                border: framed ? Border.all(color: const Color(0xFFE9C46A), width: 2) : null,
                 boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 8))],
               ),
               clipBehavior: Clip.antiAlias,
-              child: LotArt(item: item, category: category, mystery: mystery, hint: hint, radius: 10),
+              child: LotArt(item: item, category: category, mystery: mystery, hint: hint, radius: framed ? 14 : 10),
             ),
-            const SizedBox(height: 6),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: OutlinedText(name, size: 26, align: TextAlign.center),
-            ),
+            if (showName) ...[
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: OutlinedText(name, size: 26, align: TextAlign.center),
+              ),
+            ],
           ],
         ),
       ),
