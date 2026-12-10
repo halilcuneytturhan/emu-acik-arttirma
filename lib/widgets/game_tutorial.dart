@@ -80,39 +80,173 @@ Future<void> showGameTutorialOnce(BuildContext context, String key) async {
   if (!context.mounted) return;
   await showDialog<void>(
     context: context,
-    builder: (c) => AlertDialog(
-      backgroundColor: const Color(0xFF17131C),
-      title: Row(
-        children: [
-          Sprite(help.sprite, size: 30, shadow: false),
-          const SizedBox(width: 10),
-          Expanded(child: Text('Nasıl oynanır: ${help.title}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17))),
-        ],
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final l in help.lines)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('•  ', style: TextStyle(color: Color(0xFFE6B53A), fontWeight: FontWeight.w900)),
-                  Expanded(child: Text(l, style: const TextStyle(fontSize: 14, height: 1.3))),
-                ],
-              ),
-            ),
-        ],
-      ),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.pop(c),
-          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE6B53A), foregroundColor: const Color(0xFF15110A)),
-          child: const Text('Anladım, başla', style: TextStyle(fontWeight: FontWeight.w900)),
-        ),
-      ],
+    barrierColor: const Color(0xCC000000),
+    builder: (c) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 26),
+      child: _PixelTutorial(help: help, onDone: () => Navigator.pop(c)),
     ),
   );
+}
+
+/// Emote paketiyle aynı piksel dil: kademeli köşeli koyu panel, altın
+/// çerçeve, sol üstten ışık, piksel rozetli ikon, numaralı piksel kareler.
+class _PixelTutorial extends StatelessWidget {
+  const _PixelTutorial({required this.help, required this.onDone});
+  final GameHelp help;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    const u = 3.0;
+    return CustomPaint(
+      painter: _PixelPanelPainter(u, const Color(0xFF1A1522), rampGold),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              SizedBox(
+                width: 58,
+                height: 58,
+                child: CustomPaint(
+                  painter: _PixelPanelPainter(u, const Color(0xFF2A2233), rampGold, thin: true),
+                  child: Center(child: Sprite(help.sprite, size: 38, shadow: false)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('NASIL OYNANIR',
+                      style: TextStyle(fontFamily: 'PixelifySans', fontSize: 13, letterSpacing: 2, color: rampGold[3])),
+                  const SizedBox(height: 2),
+                  Text(help.title.toUpperCase(),
+                      style: TextStyle(
+                        fontFamily: 'PixelifySans',
+                        fontSize: 24,
+                        height: 1.05,
+                        color: Colors.white,
+                        shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))],
+                      )),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            Row(children: List.generate(
+                24, (i) => Expanded(child: Container(height: u, color: i.isEven ? rampGold[1] : Colors.transparent)))),
+            const SizedBox(height: 12),
+            for (var i = 0; i < help.lines.length; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CustomPaint(
+                      painter: _PixelPanelPainter(2, rampGold[2], [Colors.black, ...rampGold.skip(1)], thin: true),
+                      child: Center(
+                        child: Text('${i + 1}',
+                            style: TextStyle(fontFamily: 'PixelifySans', fontSize: 14, color: rampGold[0])),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(help.lines[i],
+                          style: const TextStyle(fontSize: 14.5, height: 1.35, color: Color(0xFFEDE6F2))),
+                    ),
+                  ),
+                ]),
+              ),
+            const SizedBox(height: 16),
+            _PixelGoldButton(label: 'ANLADIM, BAŞLA', onTap: onDone),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PixelPanelPainter extends CustomPainter {
+  _PixelPanelPainter(this.u, this.fill, this.ramp, {this.thin = false});
+  final double u;
+  final Color fill;
+  final List<Color> ramp;
+  final bool thin;
+
+  // Kademeli piksel köşeli dikdörtgen.
+  void _stepped(Canvas c, Rect r, double s, Paint p) {
+    c.drawRect(Rect.fromLTRB(r.left + 2 * s, r.top, r.right - 2 * s, r.bottom), p);
+    c.drawRect(Rect.fromLTRB(r.left + s, r.top + s, r.right - s, r.bottom - s), p);
+    c.drawRect(Rect.fromLTRB(r.left, r.top + 2 * s, r.right, r.bottom - 2 * s), p);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    if (!thin) _stepped(canvas, r.shift(Offset(0, u * 2)), u, Paint()..color = const Color(0x99000000));
+    _stepped(canvas, r, u, Paint()..color = const Color(0xFF0B0A0E));
+    _stepped(canvas, r.deflate(u), u, Paint()..color = ramp[thin ? 2 : 1]);
+    _stepped(canvas, r.deflate(u * 2), u, Paint()..color = fill);
+    // Sol üstten ışık, alttan gölge
+    final inner = r.deflate(u * 2);
+    canvas.drawRect(Rect.fromLTWH(inner.left + 2 * u, inner.top, inner.width * 0.45, u), Paint()..color = ramp[4].withValues(alpha: 0.55));
+    canvas.drawRect(Rect.fromLTWH(inner.left, inner.top + 2 * u, u, inner.height * 0.3), Paint()..color = ramp[4].withValues(alpha: 0.35));
+    canvas.drawRect(Rect.fromLTWH(inner.left + 2 * u, inner.bottom - u, inner.width - 4 * u, u), Paint()..color = const Color(0x55000000));
+  }
+
+  @override
+  bool shouldRepaint(_PixelPanelPainter o) => o.fill != fill || o.u != u;
+}
+
+class _PixelGoldButton extends StatefulWidget {
+  const _PixelGoldButton({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  State<_PixelGoldButton> createState() => _PixelGoldButtonState();
+}
+
+class _PixelGoldButtonState extends State<_PixelGoldButton> {
+  bool _down = false;
+  @override
+  Widget build(BuildContext context) {
+    const u = 3.0;
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) {
+        setState(() => _down = false);
+        widget.onTap();
+      },
+      child: SizedBox(
+        height: 54,
+        child: Stack(children: [
+          Positioned.fill(
+            top: _down ? u * 2 : 0,
+            bottom: _down ? 0 : u * 2,
+            child: CustomPaint(
+              painter: _PixelPanelPainter(u, _down ? rampGold[2] : rampGold[3], rampGold, thin: true),
+              child: Center(
+                child: Text(widget.label,
+                    style: TextStyle(
+                      fontFamily: 'PixelifySans',
+                      fontSize: 18,
+                      letterSpacing: 2,
+                      color: rampGold[0],
+                      shadows: [Shadow(color: rampGold[5], offset: const Offset(1, 1))],
+                    )),
+              ),
+            ),
+          ),
+          if (!_down)
+            Positioned(left: u * 2, right: u * 2, bottom: 0, height: u * 2, child: Container(color: rampGold[0])),
+        ]),
+      ),
+    );
+  }
 }
