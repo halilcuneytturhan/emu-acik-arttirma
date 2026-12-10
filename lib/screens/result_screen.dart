@@ -299,6 +299,7 @@ class _ResultScreenState extends State<ResultScreen> {
     if (o == 'archery' || o == 'curling' || o == 'weights' || o == 'gym') return ('medal', 'Sahneye çık');
     if (isAthleticsCategory(c) || o == 'athletics' || o == 'cycling' || o == 'ski' || o == 'skating') return ('flag', 'Yarışa başla');
     if (isSwimmingCategory(c) || o == 'swimming' || o == 'rowing') return ('fish', 'Suya gir');
+    if (isMillionaireCategory(c)) return ('trophy', 'Yarışmaya başla');
     if (isQuizCategory(c)) return ('mystery', 'Yarışmaya başla');
     return ('sword', 'Arenaya çık');
   }
@@ -399,7 +400,7 @@ class _ResultScreenState extends State<ResultScreen> {
         : swimming
         ? 'swimming'
         : quiz
-        ? 'quiz'
+        ? (isMillionaireCategory(category) ? 'millionaire' : 'quiz')
         : 'arena';
     await showGameTutorialOnce(context, tut);
     if (!mounted) return;

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
-import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter;
 
 import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
@@ -33,7 +33,33 @@ const _quizGroups = {
   'Dizi, Film ve Oyun Karakterleri',
 };
 
-bool isQuizCategory(Category c) => _quizGroups.contains(c.group);
+/// Dövüşmesi anlamsız, fotoğrafı az kategoriler: "Milyoner" yarışması.
+/// Puan merdiveni, 50:50 ve seyirci jokeri; iki oyuncu da her soruyu ayrı
+/// ayrı cevaplar, bilen merdivendeki puanı alır.
+const millionaireCategories = {
+  'superpowers', 'element_powers', 'daily_powers', 'flawed_powers', 'spells', 'legendary_items',
+  'island_bag', 'space_mission', 'own_kingdom', 'city_building',
+  'dream_house', 'game_room', 'tech_basket', 'home_appliances',
+  'holiday_plan', 'concert_lineup', 'profession_team', 'inventions', 'dream_five', 'solar_system',
+  'restaurant', 'cute_animals', 'pets',
+};
+
+bool isMillionaireCategory(Category c) => millionaireCategories.contains(c.id);
+
+bool isQuizCategory(Category c) => _quizGroups.contains(c.group) || isMillionaireCategory(c);
+
+/// Milyoner puan merdiveni (12 soru).
+const _ladder = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000];
+
+String _fmt(int v) {
+  final t = v.toString();
+  final b = StringBuffer();
+  for (var i = 0; i < t.length; i++) {
+    if (i > 0 && (t.length - i) % 3 == 0) b.write('.');
+    b.write(t[i]);
+  }
+  return b.toString();
+}
 
 Future<(int, int)?> showQuizMatch(
   BuildContext context, {
@@ -54,9 +80,12 @@ String _question(Category c, bool photo) => switch (c.group) {
 };
 
 class _Q {
-  _Q(this.answer, this.options);
+  _Q(this.answer, this.options, [this.text]);
   final Item answer;
   final List<Item> options;
+
+  /// Milyoner: soru metni (yoksa fotoğraf/ipucu sorusu).
+  final String? text;
 }
 
 class QuizMatchScreen extends StatefulWidget {
@@ -74,15 +103,21 @@ class QuizMatchScreen extends StatefulWidget {
 }
 
 class _QuizMatchScreenState extends State<QuizMatchScreen> {
-  static const _rounds = 8;
-  static const _seconds = 10.0;
+  late final bool _mil = isMillionaireCategory(widget.category);
+  int get _rounds => _mil ? _ladder.length : 8;
+  double get _seconds => _mil ? 15.0 : 10.0;
+
+  // Milyoner jokerleri (yalnız bu telefonda; her maçta birer kez).
+  bool _usedHalf = false, _usedCrowd = false;
+  Set<Item> _hidden = {};
+  Map<Item, int>? _crowd;
 
   final _rng = Random();
   final _audio = MatchAudio();
   late List<_Q> _qs = _guest ? const [] : _build();
   int _i = 0;
   int _myPts = 0, _rivalPts = 0, _myOk = 0, _rivalOk = 0;
-  double _left = _seconds;
+  late double _left = _seconds;
   Item? _myPick, _rivalPick;
   double? _rivalAt; // rakibin cevap vereceği kalan süre
   bool _reveal = false, _done = false;
@@ -92,6 +127,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
       t.items.whereType<Item>().fold(0.0, (a, x) => a + x.scores.values.fold(0, (p, v) => p + v));
 
   List<_Q> _build() {
+    if (_mil) return _buildMil();
     final all = [...widget.category.items]..shuffle(_rng);
     final mine = widget.me.items.whereType<Item>().toList()..shuffle(_rng);
     final theirs = widget.rival.items.whereType<Item>().toList()..shuffle(_rng);
@@ -108,6 +144,85 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
       for (final a in order.take(_rounds))
         _Q(a, ([a, ...(all.where((x) => x.id != a.id).toList()..shuffle(_rng)).take(3)])..shuffle(_rng)),
     ];
+  }
+
+  /// Milyoner soruları: kart açıklamasından "hangisi?" ve puan
+  /// karşılaştırması ("hangisinin X puanı en yüksek?"); zorluk artar.
+  List<_Q> _buildMil() {
+    final all = [...widget.category.items]..shuffle(_rng);
+    final crits = widget.category.criteria.where((c) => !c.computed).toList();
+    final out = <_Q>[];
+    final used = <String>{};
+    var guard = 0;
+    while (out.length < _ladder.length && guard++ < 400) {
+      final hard = out.length >= 6;
+      if (crits.isNotEmpty && _rng.nextDouble() < (hard ? 0.55 : 0.35)) {
+        final c = crits[_rng.nextInt(crits.length)];
+        final pool = (all.where((x) => x.scores.containsKey(c.key)).toList()..shuffle(_rng));
+        // Dört farklı puan; en yüksek tek olmalı.
+        final pick = <Item>[];
+        for (final x in pool) {
+          if (pick.every((p) => p.scores[c.key] != x.scores[c.key])) pick.add(x);
+          if (pick.length == 4) break;
+        }
+        if (pick.length < 4) continue;
+        final low = !hard && _rng.nextBool();
+        pick.sort((a, b) => (b.scores[c.key]!).compareTo(a.scores[c.key]!));
+        final ans = low ? pick.last : pick.first;
+        out.add(_Q(ans, pick..shuffle(_rng),
+            'Hangisinin "${c.label}" puanı en ${low ? 'düşük' : 'yüksek'}?'));
+        continue;
+      }
+      final cand = all.where((x) => !used.contains(x.id) && x.description.trim().isNotEmpty).toList();
+      if (cand.isEmpty) break;
+      final a = cand[_rng.nextInt(cand.length)];
+      used.add(a.id);
+      // Kolay sorularda açıklama, zorlarda yalnız ipucu; zorda şıklar aynı rolden.
+      final text = hard && a.hint.isNotEmpty ? a.hint : a.description;
+      final same = all.where((x) => x.id != a.id && x.role == a.role).toList()..shuffle(_rng);
+      final rest = all.where((x) => x.id != a.id && !same.contains(x)).toList()..shuffle(_rng);
+      final wrong = [...(hard ? same : <Item>[]), ...rest, ...same].take(3).toList();
+      if (wrong.length < 3) continue;
+      out.add(_Q(a, [a, ...wrong]..shuffle(_rng), '"$text" — Bu hangisi?'));
+    }
+    return out;
+  }
+
+  void _useHalf() {
+    if (_usedHalf || _reveal || _myPick != null) return;
+    final q = _qs[_i];
+    final wrong = q.options.where((o) => o != q.answer).toList()..shuffle(_rng);
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _usedHalf = true;
+      _hidden = wrong.take(2).toSet();
+    });
+  }
+
+  void _useCrowd() {
+    if (_usedCrowd || _reveal || _myPick != null) return;
+    final q = _qs[_i];
+    // Seyirci çoğunlukla doğruyu söyler; zor sorularda emin değil.
+    final sure = 0.75 - _i * 0.03;
+    final right = _rng.nextDouble() < sure;
+    final top = right ? q.answer : q.options.where((o) => o != q.answer && !_hidden.contains(o)).first;
+    final vis = q.options.where((o) => !_hidden.contains(o)).toList();
+    var left = 100;
+    final m = <Item, int>{};
+    final big = 40 + _rng.nextInt(30);
+    m[top] = big;
+    left -= big;
+    final others = vis.where((o) => o != top).toList();
+    for (var k = 0; k < others.length; k++) {
+      final v = k == others.length - 1 ? left : _rng.nextInt(left + 1);
+      m[others[k]] = v;
+      left -= v;
+    }
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _usedCrowd = true;
+      _crowd = m;
+    });
   }
 
   // ------------------------------------------------------------ çevrimiçi
@@ -176,6 +291,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     'qs': [
       for (final q in _qs) [q.answer.id, for (final o in q.options) o.id],
     ],
+    'qt': [for (final q in _qs) q.text ?? ''],
     'i': _i,
     'left': _left,
     'rev': _reveal,
@@ -191,12 +307,14 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     if (!mounted || _offline) return;
     if (_qs.isEmpty) {
       final qs = <_Q>[];
+      final qt = (st['qt'] as List? ?? const []).cast<String>();
       for (final row in (st['qs'] as List? ?? const [])) {
         final ids = (row as List).cast<String>();
         final a = _byId(ids.first);
         final opts = [for (final id in ids.skip(1)) _byId(id)].whereType<Item>().toList();
         if (a == null || opts.length != ids.length - 1) return;
-        qs.add(_Q(a, opts));
+        final t = qs.length < qt.length ? qt[qs.length] : '';
+        qs.add(_Q(a, opts, t.isEmpty ? null : t));
       }
       if (qs.isEmpty) return;
       _qs = qs;
@@ -206,6 +324,8 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     if (i != _i) {
       _i = i;
       _myPick = null;
+      _hidden = {};
+      _crowd = null;
     }
     final rev = st['rev'] == true;
     final hs = (st['hs'] as List).cast<num>(), gs = (st['gs'] as List).cast<num>();
@@ -259,11 +379,13 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     final mp = _power(widget.me), rp = _power(widget.rival);
     // Rakip güçlüyse daha hızlı ve isabetli; eşit güçte yaklaşık %60.
     final edge = rp / max(1.0, mp + rp);
-    final ok = _rng.nextDouble() < 0.35 + 0.5 * edge;
+    final ok = _rng.nextDouble() < 0.35 + 0.5 * edge - (_mil ? _i * 0.025 : 0);
     final q = _qs[_i];
     _myPick = null;
+    _hidden = {};
+    _crowd = null;
     _rivalPick = ok ? q.answer : (q.options.where((o) => o != q.answer).toList()..shuffle(_rng)).first;
-    _rivalAt = _seconds - (2.5 + _rng.nextDouble() * 6.5);
+    _rivalAt = _seconds - (2.5 + _rng.nextDouble() * (_seconds - 3.5));
     _peerPick = null;
     _peerAt = null;
     _myAt = null;
@@ -317,16 +439,16 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     if (!rivalAnswered) _rivalPick = null;
     if (myOk) {
       _myOk++;
-      _myPts += 100 + ((_myAt ?? _left) * 10).round();
+      _myPts += _mil ? _ladder[_i] : 100 + ((_myAt ?? _left) * 10).round();
     }
     if (rivalOk) {
       _rivalOk++;
-      _rivalPts += 100 + ((_rivalAt ?? 0) * 10).round();
+      _rivalPts += _mil ? _ladder[_i] : 100 + ((_rivalAt ?? 0) * 10).round();
     }
     _audio.play(myOk ? 'applause' : 'groan', volume: 0.8);
     if (myOk) HapticFeedback.mediumImpact();
     setState(() => _reveal = true);
-    Future.delayed(const Duration(milliseconds: 1700), () {
+    Future.delayed(Duration(milliseconds: _mil ? 2200 : 1700), () {
       if (!mounted) return;
       if (_i + 1 >= _qs.length) {
         _audio.play('whistle_end');
@@ -360,6 +482,12 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   /// Sonuç: doğru sayısı; eşitse puanı yüksek olan bir fazla alır.
   (int, int) get _result {
     var a = _myOk, b = _rivalOk;
+    if (_mil) {
+      // Milyoner: merdivendeki puan belirler; skor yine doğru sayısıyla.
+      if (_myPts > _rivalPts && a <= b) return (b + 1, b);
+      if (_rivalPts > _myPts && b <= a) return (a, a + 1);
+      return (a, b);
+    }
     if (a == b && _myPts != _rivalPts) _myPts > _rivalPts ? a++ : b++;
     return (a, b);
   }
@@ -425,12 +553,14 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text('$pts puan · $ok doğru', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12)),
+            child: Text(_mil ? '${_fmt(pts)} · $ok doğru' : '$pts puan · $ok doğru', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12)),
           ),
         ],
       ),
     );
     return Container(
+      // Sağda duraklatma tuşuna yer bırak.
+      margin: const EdgeInsets.only(right: 48),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: cardDecoration(radius: 16),
       child: Row(
@@ -456,6 +586,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
 
   Widget _prompt() {
     final q = _qs[_i];
+    if (q.text != null) return _milPrompt(q);
     final asset = q.answer.image?.asset;
     return Column(
       children: [
@@ -511,16 +642,96 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
     );
   }
 
+  /// Milyoner: soru kartı, puan merdiveni ve jokerler.
+  Widget _milPrompt(_Q q) {
+    Widget joker(String label, bool used, VoidCallback onTap) => Expanded(
+      child: Opacity(
+        opacity: used ? 0.35 : 1,
+        child: PixelButton(label: label, height: 42, fontSize: 17, ramp: rampViolet, onTap: used ? () {} : onTap),
+      ),
+    );
+    return Column(
+      children: [
+        // Merdivenin şu anki basamağı.
+        Row(
+          children: [
+            Text('SORU ${_i + 1}', style: const TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
+            const Spacer(),
+            Text('${_fmt(_ladder[_i])} PUAN', style: TextStyle(fontFamily: pixelFont, fontSize: 17, color: EmuColors.gold)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        // Basamaklar: geçilen soru altın, şu anki parlak.
+        Row(
+          children: [
+            for (var k = 0; k < _qs.length; k++)
+              Expanded(
+                child: Container(
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                  color: k < _i ? EmuColors.gold : (k == _i ? Colors.white : const Color(0x33FFFFFF)),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: _left / _seconds,
+            minHeight: 6,
+            backgroundColor: const Color(0x22FFFFFF),
+            color: _left > 4 ? EmuColors.gold : const Color(0xFFE5484D),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Expanded(
+          child: CustomPaint(
+            painter: PixelPanelPainter(4, const Color(0xE6140F1C), rampGold),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              alignment: Alignment.center,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Sprite('mystery', size: 40, shadow: false),
+                    const SizedBox(height: 10),
+                    Text(
+                      q.text!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 22, height: 1.35, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            joker('50:50', _usedHalf, _useHalf),
+            const SizedBox(width: 10),
+            joker('SEYİRCİ', _usedCrowd, _useCrowd),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _options() {
     final q = _qs[_i];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final o in q.options)
+          if (!_hidden.contains(o) || _reveal)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: _OptionButton(
-              label: o.name,
+              label: _crowd?[o] != null && !_reveal ? '${o.name}  ·  %${_crowd![o]}' : o.name,
               state: !_reveal
                   ? (_myPick == o ? _Opt.picked : _Opt.idle)
                   : o == q.answer
