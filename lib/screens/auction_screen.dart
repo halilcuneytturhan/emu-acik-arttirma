@@ -25,7 +25,8 @@ import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
 import '../widgets/emu_coin.dart';
 import '../widgets/sprites.dart';
-import '../widgets/game_tutorial.dart' show PixelPanelPainter;
+import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
+import '../widgets/pixel_text.dart';
 import 'lineup_edit_screen.dart';
 import 'result_screen.dart';
 import '../creator/creator_hud.dart';
@@ -733,11 +734,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
                   if (_guideTip() case final tip?)
-                    Positioned(
-                      left: 14,
-                      right: 14,
-                      bottom: mq.padding.bottom + 150,
-                      child: _GuideBubble(text: tip.$2, onOk: () => setState(() => _guideSeen.add(tip.$1))),
+                    Positioned.fill(
+                      child: _Coach(
+                        key: ValueKey(tip.$1),
+                        target: tip.$3,
+                        text: tip.$2,
+                        step: tip.$1,
+                        onOk: () => setState(() => _guideSeen.add(tip.$1)),
+                      ),
                     ),
                 ],
               ),
@@ -1428,7 +1432,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   /// İlk maç öğreticisi: hangi aşamadaysa o ipucu (bir kez kapatılınca gizlenir).
   final Set<int> _guideSeen = {};
 
-  (int, String)? _guideTip() {
+  (int, String, GlobalKey?)? _guideTip() {
     if (!widget.isLocal || !Onboarding.guiding || _introActive || _countdown != null || _busyAnim) return null;
     if (s.finished) {
       Onboarding.guiding = false;
@@ -1438,19 +1442,22 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (me < 0) return null;
     final sold = [for (var i = 0; i < s.seats.length; i++) s.picks(i).length].fold(0, (a, b) => a + b);
     final mine = s.picks(me).length;
-    final (int, String) tip;
+    final tips = <(int, String, GlobalKey?)>[];
     if (sold == 0) {
-      tip = s.turn == me
-          ? (0, 'Sıra sende! Ortadaki seçeneği almak için büyük artıya dokun: her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.')
-          : (1, 'Şu an rakip teklif veriyor. Sıra sana gelince artıya dokunup teklifi yükseltebilirsin.');
-    } else if (sold < 3) {
-      tip = (2, 'Satış oldu! Yalnızca kazanan öder; kaybedenin parası geri döner. Ucuz kalan seçenekleri kaçırma.');
+      tips.add((0, 'Açık artırmadaki seçenek bu. Herkes onu almak için teklif verir.', _artKey));
+      tips.add((1, 'Ortadaki çember en yüksek teklifi gösterir. Teklif verildikçe para buraya yığılır.', _poolCoinKey));
+      if (s.turn == me) {
+        tips.add((2, 'Sıra sende! Artıya dokun: her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.', _plusKey));
+      }
+    } else if (sold < 4) {
+      tips.add((3, 'Kazandığın seçenekler buraya, senin alanına düşer. Yalnızca kazanan öder; kaybedenin parası geri döner.', _regionKey(me)));
     } else if (mine < 5) {
-      tip = (3, 'Her oyuncu 5 seçenek toplar. Boş kalan her yerin için en az 1 EMU sakla, sonra kadronu kurup yarışacaksın.');
-    } else {
-      return null;
+      tips.add((4, 'Kasa: ödenen paralar burada birikir. Her oyuncu 5 seçenek toplar; boş kalan her yerin için en az 1 EMU sakla.', _kasaKey));
     }
-    return _guideSeen.contains(tip.$1) ? null : tip;
+    for (final t in tips) {
+      if (!_guideSeen.contains(t.$1)) return t;
+    }
+    return null;
   }
 
   Widget _controls(int? acting, Color accent, double plus) {
@@ -1926,39 +1933,143 @@ class _FormationPreview extends CustomPainter {
 
 
 /// İlk maç öğreticisinin ipucu balonu.
-class _GuideBubble extends StatelessWidget {
-  const _GuideBubble({required this.text, required this.onOk});
+/// İlk maç ipucu: ekranı karartır, anlatılan bölgeyi parlayan bir çerçeveyle
+/// açıkta bırakır ve yanına bir piksel balon koyar. Dokunuşlar alttaki oyuna geçer.
+class _Coach extends StatefulWidget {
+  const _Coach({super.key, required this.target, required this.text, required this.step, required this.onOk});
+  final GlobalKey? target;
   final String text;
+  final int step;
   final VoidCallback onOk;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    key: ValueKey(text),
+  State<_Coach> createState() => _CoachState();
+}
+
+class _CoachState extends State<_Coach> with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  Rect? _hole;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+  }
+
+  void _measure() {
+    if (!mounted) return;
+    final me = context.findRenderObject() as RenderBox?;
+    final t = widget.target?.currentContext?.findRenderObject() as RenderBox?;
+    Rect? r;
+    if (me != null && t != null && t.attached && t.hasSize) {
+      final o = t.localToGlobal(Offset.zero, ancestor: me);
+      r = (o & t.size).inflate(8);
+    }
+    if (r != _hole) setState(() => _hole = r);
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    return LayoutBuilder(
+      builder: (context, box) {
+        final hole = _hole;
+        final h = box.maxHeight;
+        // Balon: bölge ekranın alt yarısındaysa üstüne, değilse altına.
+        final below = hole == null || hole.center.dy < h * 0.5;
+        final bubble = _bubble();
+        return Stack(
+          children: [
+            IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _pulse,
+                builder: (_, _) => CustomPaint(size: box.biggest, painter: _CoachPainter(hole, _pulse.value)),
+              ),
+            ),
+            if (hole == null)
+              Positioned(left: 14, right: 14, bottom: MediaQuery.paddingOf(context).bottom + 150, child: bubble)
+            else if (below)
+              Positioned(left: 14, right: 14, top: (hole.bottom + 12).clamp(0, h - 150), child: bubble)
+            else
+              Positioned(left: 14, right: 14, bottom: (h - hole.top + 12).clamp(0, h - 150), child: bubble),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _bubble() => TweenAnimationBuilder<double>(
     tween: Tween(begin: 0, end: 1),
-    duration: const Duration(milliseconds: 320),
+    duration: const Duration(milliseconds: 340),
     curve: Curves.easeOutBack,
     builder: (_, v, child) => Opacity(
       opacity: v.clamp(0, 1),
-      child: Transform.translate(offset: Offset(0, (1 - v) * 18), child: child),
+      child: Transform.scale(scale: 0.9 + 0.1 * v, child: child),
     ),
     child: CustomPaint(
-      painter: PixelPanelPainter(3, const Color(0xF2141220), rampGold),
+      painter: PixelPanelPainter(3, const Color(0xF7141220), rampGold),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 10),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Sprite('info', size: 30),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                text,
-                style: const TextStyle(fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w700, color: Colors.white),
-              ),
+            Row(
+              children: [
+                const Sprite('info', size: 22),
+                const SizedBox(width: 8),
+                Text(
+                  'İPUCU ${widget.step + 1}/5',
+                  style: TextStyle(fontFamily: pixelFont, fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFFEFC64A)),
+                ),
+              ],
             ),
-            TextButton(onPressed: onOk, child: const Text('Anladım')),
+            const SizedBox(height: 8),
+            Text(widget.text, style: const TextStyle(fontSize: 14, height: 1.38, fontWeight: FontWeight.w700, color: Colors.white)),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(width: 132, child: PixelButton(label: 'ANLADIM', onTap: widget.onOk, height: 38, fontSize: 14)),
+            ),
           ],
         ),
       ),
     ),
   );
+}
+
+class _CoachPainter extends CustomPainter {
+  _CoachPainter(this.hole, this.t);
+  final Rect? hole;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dim = Paint()..color = const Color(0xB3000000);
+    final h = hole;
+    if (h == null) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x66000000));
+      return;
+    }
+    final rr = RRect.fromRectAndRadius(h, const Radius.circular(14));
+    canvas.drawPath(Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), Path()..addRRect(rr)), dim);
+    // Parlayan altın çerçeve + dışa yayılan halka.
+    canvas.drawRRect(rr.inflate(3 + 5 * t), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = const Color(0xFFEFC64A).withValues(alpha: 0.55 * (1 - t)));
+    canvas.drawRRect(rr, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = const Color(0xFFFBE58E));
+  }
+
+  @override
+  bool shouldRepaint(_CoachPainter old) => old.hole != hole || old.t != t;
 }

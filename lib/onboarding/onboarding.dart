@@ -43,32 +43,33 @@ const _panel = Color(0xFF17151F);
 const _mute = Color(0xB3FFFFFF);
 
 class _Step {
-  const _Step(this.sprite, this.title, this.lines);
+  const _Step(this.sprite, this.title, this.lines, this.ramp);
   final String sprite;
   final String title;
   final List<(String, String)> lines;
+  final List<Color> ramp;
 }
 
 const _steps = [
   _Step('trophy', 'HOŞ GELDİN!', [
     ('Emu Açık Artırma nedir?', 'Bir kategori seçersin, içindeki seçenekleri açık artırmayla toplarsın ve en iyi kadroyu kurmaya çalışırsın.'),
     ('Kısa sürer', 'Bir maç birkaç dakika. Botlara, arkadaşlarına ya da çevrimiçi rakiplere karşı oynayabilirsin.'),
-  ]),
+  ], rampGold),
   _Step('coin', 'AÇIK ARTIRMA', [
     ('20 EMU ile başlarsın', 'Herkesin bütçesi aynı. Her oyuncu 5 seçenek toplar.'),
     ('Artıya dokun', 'Her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.'),
     ('Yalnızca kazanan öder', 'Kaybedenlerin parası geri döner. Her boş yerin için en az 1 EMU sakla.'),
-  ]),
+  ], rampOrange),
   _Step('star', 'KADRONU KUR', [
     ('Seçenekler yerine oturur', 'Aldıkların kadronda yerine yerleşir. Maç sonunda kadroyu düzenleyebilirsin.'),
     ('Kazanan belli olur', 'Kadrolar puanlanır; birçok kategoride kadronla bir maç da oynarsın: futbol, basketbol, dövüş, yarış…'),
-  ]),
+  ], rampBlue),
   _Step('dice', 'OYUN MODLARI', [
     ('Normal', 'Seçeneği görürsün, ona göre teklif verirsin.'),
     ('Gizemli', 'Yalnızca ipucu görünür. Ne aldığını satıştan sonra öğrenirsin.'),
     ('Liste', 'Açık artırmayı liste görünümünde oynarsın.'),
     ('Rakipler', 'Botlara karşı, aynı telefonda ya da çevrimiçi. Hepsini ana ekrandan değiştirebilirsin.'),
-  ]),
+  ], rampViolet),
 ];
 
 /// Öğretici ekranı. [onPick] bir kategori seçilince, [onSkip] atlanınca çağrılır.
@@ -117,7 +118,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final char = characterById(Wallet.instance.selected) ?? characters.first;
     return Scaffold(
       backgroundColor: _bg,
-      body: SafeArea(
+      body: CustomPaint(
+        painter: _Backdrop(),
+        child: SafeArea(
         child: Column(
           children: [
             Padding(
@@ -158,61 +161,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
           ],
         ),
+        ),
       ),
     );
   }
 
-  Widget _stepPage(_Step s, EmuCharacter? char) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-    child: Column(
-      children: [
-        if (char != null)
-          CharacterAvatar(char, size: 120)
-        else
-          Sprite(s.sprite, size: 96),
-        const SizedBox(height: 16),
-        Text(s.title, textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 28, fontWeight: FontWeight.w700, color: const Color(0xFFE9C46A))),
-        const SizedBox(height: 18),
-        CustomPaint(
-          painter: PixelPanelPainter(3, _panel, rampGold),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-            child: Column(
-              children: [
-                for (var k = 0; k < s.lines.length; k++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 26,
-                          height: 26,
-                          alignment: Alignment.center,
-                          color: const Color(0xFFE9C46A),
-                          child: Text('${k + 1}', textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFF241703))),
+  Widget _stepPage(_Step s, EmuCharacter? char) {
+    final accent = s.ramp[3];
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight - 26),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _Hero(
+                accent: accent,
+                child: char != null ? CharacterAvatar(char, size: 112) : Sprite(s.sprite, size: 88),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                s.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: pixelFont,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: accent,
+                  shadows: const [Shadow(color: Colors.black, offset: Offset(2, 2))],
+                ),
+              ),
+              const SizedBox(height: 18),
+              for (var k = 0; k < s.lines.length; k++)
+                _Rise(
+                  key: ValueKey('${s.title}$k'),
+                  delay: 120 + k * 110,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: CustomPaint(
+                      painter: PixelPanelPainter(3, _panel, s.ramp, thin: true),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomPaint(
+                              painter: PixelPanelPainter(2, accent, s.ramp, thin: true),
+                              child: SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: Center(
+                                  child: Text(
+                                    '${k + 1}',
+                                    style: TextStyle(fontFamily: pixelFont, fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFF14101C)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(s.lines[k].$1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                                  const SizedBox(height: 3),
+                                  Text(s.lines[k].$2, style: const TextStyle(color: _mute, fontSize: 14, height: 1.4)),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(s.lines[k].$1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                              const SizedBox(height: 3),
-                              Text(s.lines[k].$2, style: const TextStyle(color: _mute, fontSize: 14, height: 1.4)),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Widget _pickPage() {
     final list = _starters;
@@ -220,8 +249,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
         children: [
-          const Sprite('gamepad', size: 80),
-          const SizedBox(height: 14),
+          const _Hero(accent: Color(0xFF9B7BFF), child: Sprite('gamepad', size: 76)),
+          const SizedBox(height: 12),
           Text('İLK MAÇINI SEÇ', textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFFE9C46A))),
           const SizedBox(height: 8),
           const Text(
@@ -238,20 +267,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             crossAxisSpacing: 12,
             childAspectRatio: 1.05,
             children: [
-              for (final c in list)
+              for (var k = 0; k < list.length; k++)
                 GestureDetector(
-                  onTap: () => widget.onPick(c),
+                  onTap: () => widget.onPick(list[k]),
                   child: CustomPaint(
-                    painter: PixelPanelPainter(3, _panel, rampGold, thin: true),
+                    painter: PixelPanelPainter(3, _panel, _cardRamps[k % _cardRamps.length], thin: true),
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Sprite(spriteForCategory(c.id, c.arena), size: 54),
+                          Sprite(spriteForCategory(list[k].id, list[k].arena), size: 54),
                           const SizedBox(height: 10),
                           Text(
-                            c.title,
+                            list[k].title,
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -268,4 +297,98 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ),
     );
   }
+}
+
+const _cardRamps = [rampOrange, rampGold, rampRed, rampPink, rampBlue, rampGreen];
+
+/// Arkada hafif bir piksel ızgara ve üstten yayılan ışık.
+class _Backdrop extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, -0.55),
+          radius: 0.9,
+          colors: [Color(0xFF231B38), _bg],
+        ).createShader(Offset.zero & size),
+    );
+    final dot = Paint()..color = const Color(0x0FFFFFFF);
+    for (double y = 6; y < size.height; y += 18) {
+      for (double x = 6; x < size.width; x += 18) {
+        canvas.drawRect(Rect.fromLTWH(x, y, 2, 2), dot);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Backdrop old) => false;
+}
+
+/// Görselin arkasında parlayan halka; görsel hafifçe süzülür.
+class _Hero extends StatefulWidget {
+  const _Hero({required this.accent, required this.child});
+  final Color accent;
+  final Widget child;
+
+  @override
+  State<_Hero> createState() => _HeroState();
+}
+
+class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 170,
+    height: 150,
+    child: AnimatedBuilder(
+      animation: _c,
+      builder: (_, child) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [widget.accent.withValues(alpha: 0.30 + 0.10 * t), widget.accent.withValues(alpha: 0)]),
+              ),
+            ),
+            Positioned(
+              bottom: 14,
+              child: Container(width: 70 - 10 * t, height: 8, decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(8))),
+            ),
+            Transform.translate(offset: Offset(0, -6 * t), child: child),
+          ],
+        );
+      },
+      child: widget.child,
+    ),
+  );
+}
+
+/// Kartlar sırayla aşağıdan yükselerek gelir.
+class _Rise extends StatelessWidget {
+  const _Rise({super.key, required this.delay, required this.child});
+  final int delay;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: Duration(milliseconds: 380 + delay),
+    curve: Interval(delay / (380 + delay), 1, curve: Curves.easeOutCubic),
+    builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 22 * (1 - v)), child: c)),
+    child: child,
+  );
 }
