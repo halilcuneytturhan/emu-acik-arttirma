@@ -913,7 +913,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         textDirection: left ? TextDirection.ltr : TextDirection.rtl,
         children: [
           for (var i = 0; i < 12; i++)
-            Container(width: 5.5, height: h, margin: const EdgeInsets.only(right: 1), color: i < (v * 12).ceil() ? c : const Color(0xFF2A2A30)),
+            Container(width: 8, height: h, margin: const EdgeInsets.only(right: 1.5), color: i < (v * 12).ceil() ? c : const Color(0xFF2A2A30)),
         ],
       );
       return Column(
@@ -923,27 +923,28 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!left) Text('${x.points}', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white70)),
+              if (!left) Text('${x.points}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
               if (!left) const SizedBox(width: 6),
-              Container(width: 3, height: 10, color: team.color),
+              Container(width: 4, height: 15, color: team.color),
               const SizedBox(width: 4),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 64),
+                constraints: const BoxConstraints(maxWidth: 96),
                 child: Text(
                   shortName(x.name).toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: pixelFont, fontSize: 10.5, height: 1, color: left ? const Color(0xFFFFE15A) : Colors.white),
+                  // Düz yazı tipi: piksel yazıda S ve Z ters gibi görünüyordu.
+                  style: TextStyle(fontSize: 15, height: 1, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
                 ),
               ),
               if (left) const SizedBox(width: 6),
-              if (left) Text('${x.points}', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white70)),
+              if (left) Text('${x.points}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
             ],
           ),
           const SizedBox(height: 3),
-          bar(hp, Color.lerp(const Color(0xFFE53935), const Color(0xFF5FD35F), hp)!, 5),
+          bar(hp, Color.lerp(const Color(0xFFE53935), const Color(0xFF5FD35F), hp)!, 8),
           const SizedBox(height: 1.5),
-          bar(x.stamina, const Color(0xFFFFB13A), 2),
+          bar(x.stamina, const Color(0xFFFFB13A), 3),
         ],
       );
     }
@@ -961,8 +962,8 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: const TextStyle(fontFamily: pixelFont, fontSize: 17, height: 1, color: Color(0xFFFFB13A))),
-                Text('R${sim.round}/$_rounds', style: const TextStyle(fontFamily: pixelFont, fontSize: 8.5, color: Colors.white54)),
+                Text('${sim.clock.ceil()}', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
+                Text('RAUNT ${sim.round}/$_rounds', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
               ],
             ),
           ),

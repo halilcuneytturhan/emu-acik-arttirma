@@ -77,7 +77,15 @@ class _SetupScreenState extends State<SetupScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _onInvite();
       final first = widget.firstCategory;
-      if (first != null) {
+      if (first != null) _startGuided(first);
+      maybeOpenDevArena(context, widget.catalog); // yalnız yerel deneme derlemesi
+    });
+  }
+
+  /// Öğreticiden seçilen kategoriyle ilk maç: kolay botla, ipuçlarıyla.
+  void _startGuided(Category first) {
+    {
+      {
         g
           ..type = PlayType.bots
           ..bots = 1
@@ -88,8 +96,21 @@ class _SetupScreenState extends State<SetupScreen> {
         Onboarding.guiding = true;
         unawaited(startWithCategory(context, widget.catalog, first));
       }
-      maybeOpenDevArena(context, widget.catalog); // yalnız yerel deneme derlemesi
-    });
+    }
+  }
+
+  /// Ayarlardan öğreticiyi yeniden aç: adımları anlatır, kategori seçtirir, oynatır.
+  Future<void> _replayTutorial() async {
+    final nav = Navigator.of(context);
+    nav.pop(); // ayarlar penceresi
+    final picked = await nav.push<Category>(MaterialPageRoute(
+      builder: (c) => OnboardingScreen(
+        catalog: widget.catalog,
+        onPick: (cat) => Navigator.of(c).pop(cat),
+        onSkip: () => Navigator.of(c).pop(),
+      ),
+    ));
+    if (picked != null && mounted) _startGuided(picked);
   }
 
   /// Davet bağlantısıyla açıldı: "Odaya katıl" kodu dolu gelir. Takma ad
@@ -488,6 +509,14 @@ class _SetupScreenState extends State<SetupScreen> {
             subtitle: 'Joystick hassasiyeti, tepki, ölü bölge ve tuş boyutu.',
             selected: false,
             onTap: () => showJoySettings(context),
+          ),
+          const SizedBox(height: 8),
+          ChoiceTile(
+            icon: 'book',
+            title: 'Öğreticiyi izle',
+            subtitle: 'Oyunu adım adım anlatır, bir kategori seçtirip botla oynatır.',
+            selected: false,
+            onTap: _replayTutorial,
           ),
         ],
       ),
