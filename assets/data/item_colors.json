@@ -1083,125 +1083,129 @@
 "#7A533A",
 "#A67F5F"
 ],
+"assets/items/charles_leclerc.webp": [
+"#181016",
+"#8B8287"
+],
 "assets/items/charles_oliveira.webp": [
 "#8D654C",
 "#462F21"
 ],
 "assets/items/cheesecake.webp": [
-"#C48E59",
-"#2E190B"
+"#C58F5A",
+"#2F1A0B"
 ],
 "assets/items/chen_shih_hsin.webp": [
-"#EFB372",
+"#EEB372",
 "#FAE8A2"
 ],
 "assets/items/cheung_ka_long.webp": [
-"#CBC4BA",
-"#785551"
+"#CFC7BE",
+"#603F41"
 ],
 "assets/items/chevrolet_bel_air_1957.webp": [
-"#F8FAFA",
+"#F7FAFA",
 "#8E9E9F"
 ],
 "assets/items/chevrolet_corvette_z06.webp": [
-"#373436",
-"#8F767E"
+"#2C201C",
+"#A5231E"
 ],
 "assets/items/chinchilla.webp": [
-"#1D0D0E",
-"#642E0E"
+"#1B0C0E",
+"#53290E"
 ],
 "assets/items/choi_min_jeong.webp": [
-"#2E2E40",
-"#5E4E50"
+"#2C2C3E",
+"#4B454F"
 ],
 "assets/items/chris_froome.webp": [
-"#C7927B",
-"#403937"
+"#BD8871",
+"#DEC126"
 ],
 "assets/items/chris_hoy.webp": [
-"#C79485",
-"#AA7E6D"
+"#C79585",
+"#AA7F6E"
 ],
 "assets/items/christian_d_oriola.webp": [
-"#D2DAE5",
-"#839F89"
+"#ABBCD3",
+"#EBEDEF"
 ],
 "assets/items/chuck_liddell.webp": [
-"#7A7A7A",
-"#CDCDCD"
+"#CACACA",
+"#747474"
 ],
 "assets/items/churros.webp": [
-"#524235",
-"#A0723C"
+"#544335",
+"#A5763F"
 ],
 "assets/items/ciftci.webp": [
-"#51512C",
-"#816F51"
+"#4E4C2C",
+"#8F8255"
 ],
 "assets/items/cig_kofte_durum.webp": [
 "#616424",
-"#873222"
+"#883322"
 ],
 "assets/items/cig_kofte_etsiz.webp": [
-"#2D2410",
-"#566127"
+"#2C2210",
+"#535C25"
 ],
 "assets/items/cikolatali_sufle.webp": [
 "#F7F8F9",
 "#C39A7E"
 ],
 "assets/items/cilek.webp": [
-"#D74548",
-"#A91F20"
+"#AB1F21",
+"#D84549"
 ],
 "assets/items/cin_seddi.webp": [
-"#3B5225",
+"#3B5125",
 "#233B1D"
 ],
 "assets/items/cincilla.webp": [
-"#4F585E",
-"#99A1AA"
+"#525C62",
+"#2D2E32"
 ],
 "assets/items/ciro_immobile.webp": [
-"#B77263",
-"#925F52"
+"#946054",
+"#BA7464"
 ],
 "assets/items/cita.webp": [
-"#A87B43",
-"#D5A661"
+"#AC7E45",
+"#D7A962"
 ],
 "assets/items/citroen_ds.webp": [
-"#B8D1CC",
-"#9BB0AE"
+"#B9D2CD",
+"#9CB1AF"
 ],
 "assets/items/city_building__muze.webp": [
-"#6F4927",
-"#BDA487"
+"#805834",
+"#4E2D17"
 ],
 "assets/items/city_building__sanayi_bolgesi.webp": [
-"#ADA79E",
-"#D4D4CE"
+"#AEA89F",
+"#D5D6D0"
 ],
 "assets/items/city_building__veri_merkezi_ve_fiber_altyapi.webp": [
 "#B8B1A8",
-"#585656"
+"#565455"
 ],
 "assets/items/claressa_shields.webp": [
 "#DAAA45",
-"#855F4B"
+"#85604C"
 ],
 "assets/items/clarisse_agbegnenou.webp": [
-"#F4F2F0",
-"#E1CFB3"
+"#F4F1F0",
+"#DFCCB0"
 ],
 "assets/items/claudia_pechstein.webp": [
-"#29201F",
+"#2A2120",
 "#1B1513"
 ],
 "assets/items/club_ac_milan.png": [
-"#BE1A2C",
-"#E0DDD5"
+"#BD112C",
+"#E6E3DB"
 ],
 "assets/items/club_ajax.png": [
 "#F3F0E6",
@@ -1212,32 +1216,32 @@
 "#F3EDE4"
 ],
 "assets/items/club_atletico_madrid.png": [
-"#242F5A",
-"#E2DFD7"
+"#422950",
+"#F3F0E7"
 ],
 "assets/items/club_bayer_leverkusen.png": [
-"#1B1515",
-"#BC122C"
+"#C71E2D",
+"#E0DDD5"
 ],
 "assets/items/club_bayern_munih.png": [
-"#191615",
-"#F2EBE3"
+"#E7E0D7",
+"#C41631"
 ],
 "assets/items/club_benfica.png": [
 "#C2122D",
 "#F3EDE4"
 ],
 "assets/items/club_besiktas.png": [
-"#F3F0E7",
-"#191917"
+"#F0EDE3",
+"#968E75"
 ],
 "assets/items/club_borussia_dortmund.png": [
-"#F0C102",
-"#DCDAD2"
+"#EABB02",
+"#201D15"
 ],
 "assets/items/club_chelsea.png": [
-"#306ED2",
-"#1A1D20"
+"#2F6FD7",
+"#1B1D20"
 ],
 "assets/items/club_fc_barcelona.png": [
 "#7A323F",
@@ -1248,48 +1252,48 @@
 "#1C1F21"
 ],
 "assets/items/club_fenerbahce.png": [
-"#2A3455",
-"#DEDCD4"
+"#283359",
+"#191816"
 ],
 "assets/items/club_galatasaray.png": [
-"#C2142E",
+"#C1152E",
 "#1F1916"
 ],
 "assets/items/club_inter.png": [
-"#7D9ED2",
-"#151515"
+"#171819",
+"#2F6DD0"
 ],
 "assets/items/club_juventus.png": [
-"#C09B26",
-"#F1EEE4"
+"#F1EEE4",
+"#C6A027"
 ],
 "assets/items/club_liverpool.png": [
-"#C8162D",
-"#E0DDD5"
+"#C2112D",
+"#1D1515"
 ],
 "assets/items/club_manchester_city.png": [
-"#1F1F1E",
-"#8AB5C2"
+"#F2EFE5",
+"#86BAD4"
 ],
 "assets/items/club_manchester_united.png": [
-"#C3192C",
-"#DEDCD4"
+"#1C1615",
+"#C1112D"
 ],
 "assets/items/club_napoli.png": [
-"#9CD2EE",
-"#4D6876"
+"#7EC8F0",
+"#1A1D1D"
 ],
 "assets/items/club_paris_saint_germain.png": [
 "#1B223B",
 "#BA112E"
 ],
 "assets/items/club_real_madrid.png": [
-"#F4F1E7",
-"#C7A22E"
+"#BD9A2C",
+"#262520"
 ],
 "assets/items/club_trabzonspor.png": [
-"#42212C",
-"#7EC6ED"
+"#B3D9EA",
+"#703543"
 ],
 "assets/items/cok_amacli_bicak.webp": [
 "#151A24",
@@ -1300,244 +1304,244 @@
 "#876F6D"
 ],
 "assets/items/connor_mcdavid.webp": [
-"#0A080C",
+"#0A080D",
 "#B0B1B5"
 ],
 "assets/items/conor_mcgregor.webp": [
-"#3A291F",
-"#99654B"
+"#301F16",
+"#A77159"
 ],
 "assets/items/cristiano_ronaldo.webp": [
-"#A1735C",
-"#C3D1D8"
+"#8B6353",
+"#CBD6DD"
 ],
 "assets/items/cristina_neagu.webp": [
-"#A1784D",
+"#A2774D",
 "#D8E734"
 ],
 "assets/items/croissant.webp": [
-"#A36135",
-"#753E1C"
+"#93562D",
+"#B98250"
 ],
 "assets/items/curling.webp": [
-"#2D2D2D",
-"#494949"
+"#292929",
+"#424242"
 ],
 "assets/items/daft_punk.webp": [
 "#626E8B",
 "#25262D"
 ],
 "assets/items/dagci.webp": [
-"#D4D4D4",
-"#9D9D9D"
+"#DEDEDE",
+"#B6B7B6"
 ],
 "assets/items/daiki_hashimoto.webp": [
-"#7E5D50",
-"#A8877B"
+"#A57963",
+"#D3BAB0"
 ],
 "assets/items/dalgic.webp": [
-"#191919",
-"#202020"
+"#1B1B1B",
+"#222222"
 ],
 "assets/items/dalis.webp": [
-"#0B66B5",
-"#020222"
+"#0C64B2",
+"#02011B"
 ],
 "assets/items/dan_gable.webp": [
-"#CD9184",
-"#A16759"
+"#B57668",
+"#D29A8D"
 ],
 "assets/items/daniel_cormier.webp": [
-"#8F6755",
-"#BF795D"
+"#AB7259",
+"#E98D6C"
 ],
 "assets/items/daniel_narcisse.webp": [
-"#24307A",
-"#1D1529"
+"#25317C",
+"#1A142C"
 ],
 "assets/items/daniele_garozzo.webp": [
-"#2C1E24",
-"#886554"
+"#2B1F27",
+"#886351"
 ],
 "assets/items/danimarka.webp": [
 "#C60D2C",
 "#FEFEFE"
 ],
 "assets/items/dara_torres.webp": [
-"#7C5133",
-"#D0D7DC"
+"#6D482C",
+"#CDD4D9"
 ],
 "assets/items/daria_bilodid.webp": [
-"#B87E51",
-"#DAB8B2"
+"#A07975",
+"#714E49"
 ],
 "assets/items/dart_tahtasi.webp": [
-"#C9A764",
-"#604926"
+"#C8A562",
+"#EEE8B4"
 ],
 "assets/items/daryl_dixon_the_walking_dead.webp": [
-"#1F1311",
-"#E3A094"
+"#D9978C",
+"#180E0D"
 ],
 "assets/items/david_douillet.webp": [
-"#B37F73",
-"#C89991"
+"#B27E72",
+"#C79990"
 ],
 "assets/items/david_murdoch.webp": [
-"#F0EDEB",
-"#413542"
+"#F0ECEB",
+"#413643"
 ],
 "assets/items/davinson_sanchez.webp": [
-"#34271D",
-"#654E55"
+"#413329",
+"#271C15"
 ],
 "assets/items/declan_rice.webp": [
-"#BB9387",
-"#80605C"
+"#BC9488",
+"#82625D"
 ],
 "assets/items/deepika_kumari.webp": [
-"#68453C",
-"#3A2724"
+"#5B3D36",
+"#80584E"
 ],
 "assets/items/delorean_dmc_12.webp": [
 "#A29B62",
 "#DBD8DC"
 ],
 "assets/items/demetrious_johnson.webp": [
-"#261D1B",
-"#7D4F42"
+"#271E1C",
+"#835345"
 ],
 "assets/items/denes_varga.webp": [
-"#A77A53",
-"#7DBFBE"
+"#C4916E",
+"#8D6940"
 ],
 "assets/items/deniz_manzarasi.webp": [
-"#DAD2C4",
-"#A6A6AA"
+"#D8D0C3",
+"#A4A4A8"
 ],
 "assets/items/deniz_samuru.webp": [
-"#4E433C",
-"#28201C"
+"#4E433B",
+"#271F1C"
 ],
 "assets/items/denizalti_mini.webp": [
-"#787878",
-"#9E9E9E"
+"#9C9C9C",
+"#282828"
 ],
 "assets/items/deontay_wilder.webp": [
-"#552F20",
-"#291D18"
+"#49291E",
+"#6F3C2A"
 ],
 "assets/items/desire_doue.webp": [
-"#D1E1E4",
-"#A97B67"
+"#D0E1E4",
+"#A48576"
 ],
 "assets/items/dev_ahtapot.webp": [
-"#BAA38C",
-"#9A8572"
+"#A48D79",
+"#BFA890"
 ],
 "assets/items/dev_murekkep_baligi.webp": [
-"#A3A3A3",
-"#D0D0D0"
+"#A9A9A9",
+"#D7D7D7"
 ],
 "assets/items/dev_panda.webp": [
-"#181C1D",
-"#EAEAEE"
+"#131719",
+"#E1E2E5"
 ],
 "assets/items/deve.webp": [
 "#806540",
-"#B27E4E"
+"#B17D4D"
 ],
 "assets/items/deve_kervani.webp": [
-"#B0987D",
-"#4A3121"
+"#B2A089",
+"#4F3524"
 ],
 "assets/items/devekusu.webp": [
-"#8E6549",
+"#8F6649",
 "#171716"
 ],
 "assets/items/devrim.webp": [
-"#1C231E",
-"#4A5141"
+"#1D241F",
+"#D8DEDB"
 ],
 "assets/items/dezso_gyarmati.webp": [
-"#A39985",
+"#A39885",
 "#F3F0DD"
 ],
 "assets/items/diana_lopez.webp": [
-"#2F3556",
-"#1F1E30"
+"#2F3555",
+"#1F1E2F"
 ],
 "assets/items/didier_cuche.webp": [
 "#B78368",
 "#D59F84"
 ],
 "assets/items/diego_maradona.webp": [
-"#CFD0D8",
-"#CD9F89"
+"#B8AFB3",
+"#E1DBDD"
 ],
 "assets/items/diego_simeone.webp": [
-"#A05B4A",
-"#CC8F7F"
+"#985545",
+"#C48271"
 ],
 "assets/items/dika_mem.webp": [
-"#2738A5",
-"#BEC8D7"
+"#232DA2",
+"#592531"
 ],
 "assets/items/dilbilimci.webp": [
-"#535353",
-"#828282"
+"#787878",
+"#4A4A4A"
 ],
 "assets/items/dilek_tasi.webp": [
 "#2B261B",
 "#446E52"
 ],
 "assets/items/dilophosaurus.webp": [
-"#897264",
-"#342324"
+"#8F7969",
+"#382526"
 ],
 "assets/items/dino_zoff.webp": [
-"#221C23",
-"#CEB0A2"
+"#1E1920",
+"#9B9990"
 ],
 "assets/items/diplodocus.webp": [
-"#74797A",
-"#A3ACB3"
+"#727677",
+"#A0A9B0"
 ],
 "assets/items/distria_krasniqi.webp": [
-"#BFA792",
-"#213149"
+"#18222E",
+"#C9B6A2"
 ],
 "assets/items/dizustu_bilgisayar.webp": [
-"#2A2C2F",
-"#AB9F9A"
+"#282A2D",
+"#8E8788"
 ],
 "assets/items/doga_yuruyusu.webp": [
-"#454F2D",
-"#2D351C"
+"#434C2B",
+"#62773D"
 ],
 "assets/items/domagoj_duvnjak.webp": [
-"#252323",
-"#CDB798"
+"#2A2727",
+"#84766C"
 ],
 "assets/items/domates_ve_salatalik.webp": [
 "#982007",
 "#45320B"
 ],
 "assets/items/dominik_hasek.webp": [
-"#A87054",
-"#E2A987"
+"#A66F52",
+"#E0A785"
 ],
 "assets/items/dominik_livakovic.webp": [
-"#986861",
-"#AD8F82"
+"#90615B",
+"#63514E"
 ],
 "assets/items/dondurma_kulahi.webp": [
-"#F2B0A7",
-"#E0916E"
+"#F1ADA4",
+"#DC8E62"
 ],
 "assets/items/dondurma_maras_usulu.webp": [
-"#B29F70",
-"#AFA997"
+"#B09D6F",
+"#B0A996"
 ],
 "assets/items/doner_durum.webp": [
 "#333815",
@@ -1548,228 +1552,228 @@
 "#E7E7E7"
 ],
 "assets/items/drakula.webp": [
-"#404040",
-"#939393"
+"#0B0B0B",
+"#949494"
 ],
 "assets/items/dream_house__cati_terasi.webp": [
-"#4B4134",
-"#B6814E"
+"#514538",
+"#B37E49"
 ],
 "assets/items/dream_house__kutuphane.webp": [
-"#4B3E32",
-"#7B6354"
+"#72594A",
+"#453A2F"
 ],
 "assets/items/dream_house__sinema_odasi.webp": [
 "#170C07",
-"#4F301A"
+"#51311A"
 ],
 "assets/items/dries_mertens.webp": [
-"#E6B49D",
-"#B4846D"
+"#5E3930",
+"#E9B7A0"
 ],
 "assets/items/drone.webp": [
 "#B5BBC4",
 "#977D4C"
 ],
 "assets/items/dubai.webp": [
-"#D2DFE0",
-"#746458"
+"#5C5047",
+"#D1E0E2"
 ],
 "assets/items/duman.webp": [
-"#6E5D60",
-"#A099A0"
+"#685658",
+"#C6C4CC"
 ],
 "assets/items/dumenci.webp": [
-"#6E5C4E",
-"#48352B"
+"#6D5A4C",
+"#46342B"
 ],
 "assets/items/dusan_mandic.webp": [
-"#0DBBCF",
-"#45BEBF"
+"#0ABBD0",
+"#38BCC1"
 ],
 "assets/items/dusan_tadic.webp": [
-"#BB1328",
-"#B96E6D"
+"#AC081B",
+"#C72B3E"
 ],
 "assets/items/dusan_vlahovic.webp": [
-"#111315",
+"#111316",
 "#9C7A6D"
 ],
 "assets/items/dustin_poirier.webp": [
-"#2A2424",
-"#B3997D"
+"#2D2727",
+"#BFA485"
 ],
 "assets/items/e_kitap_okuyucu.webp": [
-"#9EA8B1",
-"#171719"
+"#8F9BA5",
+"#1D1E20"
 ],
 "assets/items/earvin_n_gapeth.webp": [
 "#A47754",
-"#CFA37C"
+"#CFA37B"
 ],
 "assets/items/ebrar_karakurt.webp": [
-"#B1A090",
-"#E65655"
+"#EB684A",
+"#C4A99A"
 ],
 "assets/items/eczaci.webp": [
-"#ADB6C1",
-"#664E2D"
+"#AEB7C2",
+"#68502F"
 ],
 "assets/items/ed_sheeran.webp": [
-"#927062",
-"#4E372D"
+"#916F62",
+"#4E362C"
 ],
 "assets/items/eda_erdem_dundar.webp": [
 "#0C0D0F",
-"#AF9D71"
+"#AF9D72"
 ],
 "assets/items/ederson.webp": [
-"#324160",
-"#B7BEAF"
+"#304060",
+"#A39467"
 ],
 "assets/items/edin_dzeko.webp": [
-"#2C2D2E",
-"#4C4C4C"
+"#2C2C2D",
+"#4A4A4B"
 ],
 "assets/items/edmontosaurus.webp": [
-"#32252F",
-"#554B57"
+"#30232E",
+"#504551"
 ],
 "assets/items/edoardo_mangiarotti.webp": [
-"#3C3C3C",
-"#0C0C0C"
+"#181818",
+"#F5F5F5"
 ],
 "assets/items/efes.webp": [
-"#6F6355",
-"#857C73"
+"#73685B",
+"#8B837A"
 ],
 "assets/items/ejderha.webp": [
-"#71645B",
-"#E6E7E6"
+"#7D6C60",
+"#E7E8E7"
 ],
 "assets/items/ekaterina_karsten.webp": [
-"#999B9E",
-"#838790"
+"#868A93",
+"#9B9E9F"
 ],
 "assets/items/ekmek_yapma_makinesi.webp": [
 "#353025",
-"#BABCB9"
+"#BABBB9"
 ],
 "assets/items/elektrik.webp": [
-"#BBC6E8",
-"#9FB0DF"
+"#A8B7E2",
+"#8B9CD2"
 ],
 "assets/items/elektrik_muhendisi.webp": [
-"#5A674F",
-"#A5A593"
+"#58654D",
+"#A3A392"
 ],
 "assets/items/elektrikci.webp": [
-"#1C0F0A",
-"#4A2A15"
+"#1E100B",
+"#523016"
 ],
 "assets/items/elektrikli_dag_bisikleti.webp": [
-"#232322",
-"#C9C9CB"
+"#C3C3C4",
+"#1F1F1E"
 ],
 "assets/items/elektrikli_scooter.webp": [
-"#5C5D60",
-"#4D4F54"
+"#54565A",
+"#237AC2"
 ],
 "assets/items/elektrikli_supurge.webp": [
-"#542F0B",
-"#BF8A4C"
+"#532F0B",
+"#BD884A"
 ],
 "assets/items/elektronik_muhendisi.webp": [
 "#257F41",
-"#3B5630"
+"#3C5731"
 ],
 "assets/items/eleven_stranger_things.webp": [
-"#C2936F",
-"#EBE2D6"
+"#D1A47F",
+"#8A724A"
 ],
 "assets/items/elia_viviani.webp": [
-"#1B191E",
-"#A79EA6"
+"#1A191E",
+"#A599A0"
 ],
 "assets/items/elisa_di_francisca.webp": [
-"#1D1D1F",
-"#090B0B"
+"#161618",
+"#BA8B6E"
 ],
 "assets/items/elisabeta_lipa.webp": [
 "#0E668F",
-"#D39B87"
+"#D39A87"
 ],
 "assets/items/eliud_kipchoge.webp": [
 "#432E29",
 "#96ADBA"
 ],
 "assets/items/elma.webp": [
-"#D2D456",
-"#AC3135"
+"#D3D557",
+"#AC3336"
 ],
 "assets/items/emiliano_martinez.webp": [
-"#B8F3CE",
-"#958670"
+"#B8F2CD",
+"#91846E"
 ],
 "assets/items/eminem.webp": [
 "#B38F81",
-"#866352"
+"#856351"
 ],
 "assets/items/emma_twigg.webp": [
-"#8E6A3C",
-"#51412E"
+"#8F6B3D",
+"#52422D"
 ],
 "assets/items/emre_belozoglu.webp": [
-"#703D1E",
+"#6F3D1E",
 "#0B0A0A"
 ],
 "assets/items/enceladus.webp": [
-"#E5DEE1",
-"#C0C1C6"
+"#E5DFE1",
+"#C0C2C7"
 ],
 "assets/items/endrick.webp": [
-"#A4AF58",
-"#4D542E"
+"#D6E181",
+"#929E4F"
 ],
 "assets/items/enzo_lefort.webp": [
-"#25181C",
-"#5B3528"
+"#4C312E",
+"#221418"
 ],
 "assets/items/epke_zonderland.webp": [
-"#AD7B6C",
-"#232917"
+"#242918",
+"#B28072"
 ],
 "assets/items/erdal_bakkal_leyla_ile_mecnun.webp": [
-"#3F2C30",
-"#4D4959"
+"#3F2D31",
+"#504B5B"
 ],
 "assets/items/eric_heiden.webp": [
-"#0D1A3F",
-"#202F5E"
+"#1D2C59",
+"#0B173B"
 ],
 "assets/items/eric_murray.webp": [
 "#412E2C",
 "#291D1A"
 ],
 "assets/items/erik.webp": [
-"#262112",
-"#502C25"
+"#292113",
+"#562F29"
 ],
 "assets/items/erling_haaland.webp": [
 "#D50C30",
 "#233E53"
 ],
 "assets/items/ernst_happel.webp": [
-"#4F3C2D",
-"#AE9590"
+"#A0867D",
+"#CCB6BB"
 ],
 "assets/items/eskrim.webp": [
-"#602607",
-"#768F9E"
+"#708999",
+"#57260E"
 ],
 "assets/items/estevao.webp": [
-"#577BE0",
-"#2D51B3"
+"#567AE0",
+"#2B50B2"
 ],
 "assets/items/europa.webp": [
 "#0F3772",
@@ -1780,180 +1784,180 @@
 "#E3B385"
 ],
 "assets/items/ev_ofisi.webp": [
-"#14100F",
-"#C7AF83"
+"#120F0E",
+"#BFA478"
 ],
 "assets/items/ev_sinemasi.webp": [
-"#170C07",
-"#50301A"
+"#1B0E08",
+"#5C381F"
 ],
 "assets/items/evander_holyfield.webp": [
 "#874F28",
 "#63391F"
 ],
 "assets/items/eve_muirhead.webp": [
-"#CDC9C9",
-"#899CA3"
+"#CCC8C8",
+"#8499A0"
 ],
 "assets/items/evgeni_plushenko.webp": [
-"#E4DCE3",
-"#2051E0"
+"#E0D8E1",
+"#5576F2"
 ],
 "assets/items/excalibur.webp": [
-"#22261C",
-"#777A6E"
+"#6C6F62",
+"#1E221A"
 ],
 "assets/items/eyfel_kulesi.webp": [
-"#4E4B46",
-"#2B4E76"
+"#676564",
+"#4C4842"
 ],
 "assets/items/ezel_bayraktar_ezel.webp": [
-"#826558",
-"#B6968C"
+"#7B6052",
+"#B4938A"
 ],
 "assets/items/ezhel.webp": [
-"#211617",
-"#8A513B"
+"#221617",
+"#8D533C"
 ],
 "assets/items/ezogelin_corbasi.webp": [
-"#5D2A0C",
-"#A4B8C1"
+"#592609",
+"#633111"
 ],
 "assets/items/fabian_cancellara.webp": [
-"#B37666",
-"#CB9083"
+"#C68A7C",
+"#A66B5C"
 ],
 "assets/items/fabio_basile.webp": [
-"#141B19",
-"#685A46"
+"#121817",
+"#99806D"
 ],
 "assets/items/falafel.webp": [
-"#4B210E",
-"#200F0A"
+"#51230F",
+"#26110A"
 ],
 "assets/items/fas.webp": [
-"#C3262D",
-"#165B30"
+"#C2272D",
+"#145C30"
 ],
 "assets/items/fatih_terim.webp": [
-"#A38265",
+"#A38264",
 "#BFA894"
 ],
 "assets/items/fausto_coppi.webp": [
-"#B5B5B5",
-"#969696"
+"#A8A8A8",
+"#BCBCBC"
 ],
 "assets/items/federica_pellegrini.webp": [
-"#AD633F",
-"#C37954"
+"#AE6440",
+"#C47A54"
 ],
 "assets/items/fedor_emelianenko.webp": [
 "#AC111D",
-"#DAD0B4"
+"#DCD2B6"
 ],
 "assets/items/feijoada.webp": [
-"#653D37",
-"#8F6C56"
+"#8E6B55",
+"#633C36"
 ],
 "assets/items/felipe_perrone.webp": [
 "#08554D",
 "#322718"
 ],
 "assets/items/fenek_tilkisi.webp": [
-"#B79D63",
-"#C5B382"
+"#C6B17C",
+"#A7966D"
 ],
 "assets/items/ferenc_puskas.webp": [
 "#F5F5F5",
-"#A0A0A0"
+"#606060"
 ],
 "assets/items/ferhat_arican.webp": [
-"#51413C",
-"#FBF9F3"
+"#F7F4ED",
+"#73564A"
 ],
 "assets/items/fernando_alonso.webp": [
-"#0D9198",
-"#172123"
+"#0A9097",
+"#1C2425"
 ],
 "assets/items/fernando_muslera_goalkeepers.webp": [
-"#9674BA",
-"#CABADF"
+"#A180C4",
+"#CDBFE1"
 ],
 "assets/items/fernando_muslera_superlig_best.webp": [
-"#3C8B30",
-"#163D0E"
+"#479238",
+"#878564"
 ],
 "assets/items/ferrari_250_gto.webp": [
-"#B6181F",
-"#B5A3A0"
+"#BE2026",
+"#D68E8D"
 ],
 "assets/items/ferrari_sf90_stradale.webp": [
-"#F0CC06",
-"#0D1917"
+"#F0CD06",
+"#0E1C1B"
 ],
 "assets/items/fethiye_kelebekler_vadisi.webp": [
-"#415967",
-"#778480"
+"#2A5171",
+"#536976"
 ],
 "assets/items/feyyaz_ucar.webp": [
-"#0F0C0C",
-"#88372D"
+"#100C0C",
+"#682C1E"
 ],
 "assets/items/fiat_500_1957.webp": [
-"#827174",
-"#AEAFAB"
+"#C3C5C0",
+"#725960"
 ],
 "assets/items/fil_yavrusu.webp": [
-"#A6A6A6",
-"#CACACA"
+"#C8C8C8",
+"#A1A1A1"
 ],
 "assets/items/filip_filipovic.webp": [
-"#75655B",
-"#A29B94"
+"#6F6059",
+"#A78D82"
 ],
 "assets/items/firkateyn_kusu.webp": [
 "#B63A30",
 "#DD9E96"
 ],
 "assets/items/fish_and_chips.webp": [
-"#CB933D",
-"#A35D15"
+"#BC7F29",
+"#D5A14A"
 ],
 "assets/items/flamingo.webp": [
-"#BE9993",
-"#F3D3CA"
+"#BB9892",
+"#F2D1C8"
 ],
 "assets/items/florence_griffith_joyner.webp": [
 "#4A6CBF",
 "#A55E62"
 ],
 "assets/items/florian_unruh.webp": [
-"#D2ABA9",
-"#AA807D"
+"#D4ADAC",
+"#8B6763"
 ],
 "assets/items/florian_wirtz.webp": [
 "#946E5F",
 "#14447F"
 ],
 "assets/items/floyd_mayweather_jr.webp": [
-"#A85F3B",
-"#733C26"
+"#9A5231",
+"#5A3121"
 ],
 "assets/items/fok.webp": [
-"#D7DBE0",
-"#7C6F60"
+"#51453B",
+"#857A6C"
 ],
 "assets/items/ford_model_t.webp": [
-"#191A14",
-"#E5D29D"
+"#161812",
+"#E2CF9A"
 ],
 "assets/items/ford_mustang_gt.webp": [
-"#F2D60F",
+"#F3D80D",
 "#2B2821"
 ],
 "assets/items/forrest_gump.webp": [
-"#8A6757",
-"#272C2A"
+"#4A4740",
+"#B0AA7D"
 ],
 "assets/items/fotograf_turu.webp": [
 "#746B64",
@@ -1968,91 +1972,91 @@
 "#794B3A"
 ],
 "assets/items/franco_baresi.webp": [
-"#3F4141",
-"#F9C088"
+"#F8B37B",
+"#2F323A"
 ],
 "assets/items/franco_mastantuono.webp": [
-"#AE7E74",
-"#FBF3E3"
+"#BE8C81",
+"#F9ECDC"
 ],
 "assets/items/fransa.webp": [
 "#FFFFFF",
 "#FEFFFD"
 ],
 "assets/items/franz_beckenbauer.webp": [
-"#8D685B",
-"#D29D78"
+"#D19B76",
+"#8B665A"
 ],
 "assets/items/franz_klammer.webp": [
-"#D88E72",
-"#EBA68E"
+"#D68C70",
+"#EAA48D"
 ],
 "assets/items/fred.webp": [
-"#1F1715",
-"#6A3C2C"
+"#231916",
+"#B9A068"
 ],
 "assets/items/freddy_krueger.webp": [
 "#C29278",
 "#7A5643"
 ],
 "assets/items/fruits__incir.webp": [
-"#495415",
-"#868D42"
+"#6B6F24",
+"#334410"
 ],
 "assets/items/futbol.webp": [
-"#A9CCC9",
-"#96B3BA"
+"#9EC8C6",
+"#B5CBC8"
 ],
 "assets/items/gabby_douglas.webp": [
-"#78563E",
-"#97715B"
+"#77563E",
+"#96715B"
 ],
 "assets/items/gable_steveson.webp": [
-"#262544",
-"#EAC3C3"
+"#E1BABB",
+"#21213F"
 ],
 "assets/items/gabriel_sara.webp": [
-"#BB7456",
-"#E19079"
+"#BD7557",
+"#26170F"
 ],
 "assets/items/galata_kulesi.webp": [
-"#2E2E2E",
-"#969696"
+"#2D2D2D",
+"#BBBABB"
 ],
 "assets/items/gallimimus.webp": [
-"#86695B",
-"#A38975"
+"#957D71",
+"#805F49"
 ],
 "assets/items/ganymede.webp": [
 "#938E82",
 "#736F64"
 ],
 "assets/items/garaj_ve_atolye.webp": [
-"#827D7A",
-"#595959"
+"#7D7977",
+"#8392BC"
 ],
 "assets/items/gaziantep.webp": [
-"#866C51",
-"#694D2F"
+"#7B6245",
+"#AD947C"
 ],
 "assets/items/gelincik.webp": [
-"#A69E9E",
-"#D3D5D6"
+"#8C8587",
+"#B4AEAE"
 ],
 "assets/items/gemi_doktoru.webp": [
-"#C4B5B0",
-"#906985"
+"#5E405F",
+"#A78094"
 ],
 "assets/items/genis_mutfak.webp": [
 "#403C37",
 "#B0AEAB"
 ],
 "assets/items/gennady_golovkin.webp": [
-"#B6918A",
-"#896963"
+"#B5908A",
+"#876761"
 ],
 "assets/items/george_foreman.webp": [
-"#1A1A1A",
+"#191919",
 "#323232"
 ],
 "assets/items/georges_st_pierre.webp": [
@@ -2060,576 +2064,580 @@
 "#797270"
 ],
 "assets/items/geraint_thomas.webp": [
-"#8F6555",
-"#282629"
+"#343033",
+"#AA7059"
 ],
 "assets/items/gerd_muller.webp": [
 "#DFAE94",
 "#B14D34"
 ],
 "assets/items/gergedan.webp": [
-"#413D3C",
-"#797473"
+"#54504F",
+"#312F2D"
 ],
 "assets/items/gergely_kiss.webp": [
-"#D0B3B2",
-"#B89791"
+"#D0B2B1",
+"#B7958F"
 ],
 "assets/items/geri_donusum_tesisi.webp": [
-"#777359",
-"#211F18"
+"#6C623D",
+"#7B7762"
 ],
 "assets/items/gezgin_albatros.webp": [
-"#E7E5E5",
-"#526D83"
+"#DEDDDE",
+"#8F8F91"
 ],
 "assets/items/gheorghe_hagi.webp": [
-"#825047",
-"#A2645B"
+"#9C6056",
+"#754942"
 ],
 "assets/items/gheorghe_popescu.webp": [
-"#503D35",
-"#161212"
+"#5C483F",
+"#1C1615"
 ],
 "assets/items/gianluigi_buffon.webp": [
-"#1D1008",
-"#433429"
+"#1C1008",
+"#413327"
 ],
 "assets/items/gianluigi_donnarumma.webp": [
-"#DADA85",
-"#2F2D2B"
+"#D8D884",
+"#A79370"
 ],
 "assets/items/giba.webp": [
-"#B5814F",
-"#7C4F2C"
+"#A06D3F",
+"#5F4027"
 ],
 "assets/items/giganotosaurus.webp": [
-"#59453B",
-"#3C2D27"
+"#564339",
+"#3A2C26"
 ],
 "assets/items/gine_domuzu.webp": [
-"#D2BEA2",
-"#C4B094"
+"#D2BEA3",
+"#C5B195"
 ],
 "assets/items/giyinme_odasi.webp": [
-"#836F74",
-"#4D4343"
+"#736A66",
+"#2C292A"
 ],
 "assets/items/gize_piramitleri.webp": [
-"#D7B27E",
+"#D7B17E",
 "#EBCA9E"
 ],
 "assets/items/gizem_orge.webp": [
 "#A2A5A8",
-"#704B41"
+"#704B42"
 ],
 "assets/items/glenn_howard.webp": [
-"#9B1723",
-"#221414"
+"#8D101B",
+"#201617"
 ],
 "assets/items/gobeklitepe.webp": [
-"#715D4D",
-"#A59380"
+"#6B5748",
+"#A2907C"
 ],
 "assets/items/gokkusagi_koprusu_bifrost_anahtari.webp": [
-"#FDFDFE",
-"#1F1F1B"
+"#FDFEFE",
+"#272823"
 ],
 "assets/items/goksu_uctas_sanli.webp": [
 "#1B2442",
 "#DEC6A5"
 ],
 "assets/items/golden_retriever.webp": [
-"#F1E0C5",
-"#80723E"
+"#EEDDC1",
+"#AA966A"
 ],
 "assets/items/golem.webp": [
-"#BDBDBD",
-"#919191"
+"#969696",
+"#C1C1C1"
 ],
 "assets/items/golge.webp": [
 "#444E60",
-"#545C6D"
+"#535C6D"
 ],
 "assets/items/gordie_howe.webp": [
 "#13181B",
-"#A99990"
+"#A89990"
 ],
 "assets/items/gordon_banks.webp": [
-"#F2C0AB",
-"#DE957B"
+"#F3C3AF",
+"#E49F86"
 ],
 "assets/items/goril.webp": [
-"#29272E",
-"#44424B"
+"#2C2A31",
+"#4A4751"
 ],
 "assets/items/gorunmezlik_pelerini.webp": [
-"#716F6A",
-"#83817B"
+"#706F6A",
+"#83807A"
 ],
 "assets/items/gozcu.webp": [
-"#100A0A",
+"#0E0909",
 "#7E574C"
 ],
 "assets/items/gozleme.webp": [
-"#CBB6A2",
-"#B98777"
+"#CFBBA7",
+"#BE9D8A"
 ],
 "assets/items/greg_lemond.webp": [
 "#524A6C",
 "#A78E86"
 ],
 "assets/items/grifon.webp": [
-"#C3AF8E",
-"#E2DDC1"
+"#C8B897",
+"#EAE7CC"
 ],
 "assets/items/gu_bon_gil.webp": [
 "#E1E6E9",
-"#625A65"
+"#635A65"
 ],
 "assets/items/gullac.webp": [
-"#7E6358",
-"#532E25"
+"#755246",
+"#4B261E"
 ],
 "assets/items/gun_batimi_yemegi.webp": [
 "#243E89",
-"#714339"
+"#0F080B"
 ],
 "assets/items/gunda_niemann_stirnemann.webp": [
 "#313131",
-"#F3F3F3"
+"#F4F4F4"
 ],
 "assets/items/gunes.webp": [
-"#062727",
-"#064040"
+"#063A39",
+"#065554"
 ],
 "assets/items/gunes_enerji_santrali.webp": [
-"#88A1BE",
-"#487DAF"
+"#849CB7",
+"#93ADC8"
 ],
 "assets/items/gunes_enerjili_fener.webp": [
-"#503C33",
-"#1F110C"
+"#4F3A32",
+"#1D100B"
 ],
 "assets/items/gunes_panelleri.webp": [
 "#31497A",
-"#465E8C"
+"#455D8C"
 ],
 "assets/items/guney_kore.webp": [
 "#CD313E",
 "#02479D"
 ],
 "assets/items/gures.webp": [
-"#3F3A39",
-"#E0D3C2"
+"#DDD1C0",
+"#3C3737"
 ],
 "assets/items/guy_lafleur.webp": [
-"#AB0210",
-"#670308"
+"#A2020E",
+"#624950"
 ],
 "assets/items/haberci_kus_ustasi.webp": [
-"#434542",
-"#1E2020"
+"#3D3F3E",
+"#1B1E1D"
 ],
 "assets/items/hadi_saei.webp": [
 "#C59587",
 "#875B54"
 ],
 "assets/items/hafif_deniz_ucagi.webp": [
-"#44565D",
-"#151B22"
+"#1A2128",
+"#9DABB2"
+],
+"assets/items/haile_gebrselassie.webp": [
+"#2D262E",
+"#9D7C84"
 ],
 "assets/items/halk_pazari.webp": [
-"#5C3E2C",
-"#9F8D7C"
+"#5D4130",
+"#A28F7C"
 ],
 "assets/items/halley_kuyruklu_yildizi.webp": [
 "#1A1A2A",
-"#282E3E"
+"#292F3F"
 ],
 "assets/items/halter.webp": [
-"#F03335",
-"#F94F4E"
+"#F53E3F",
+"#E22227"
 ],
 "assets/items/hamburger.webp": [
-"#BAA86B",
-"#9A7C33"
+"#8A6C2C",
+"#4D3525"
 ],
 "assets/items/hami_mandirali.webp": [
-"#435B5A",
+"#435B5B",
 "#314A49"
 ],
 "assets/items/hamish_bond.webp": [
-"#694943",
-"#341E1A"
+"#674740",
+"#331D1A"
 ],
 "assets/items/hamsi_tava.webp": [
-"#5E4F3E",
-"#433728"
+"#493C2D",
+"#6B5C4A"
 ],
 "assets/items/hamster.webp": [
-"#1D3709",
-"#B4B299"
+"#B2AF94",
+"#7D8046"
 ],
 "assets/items/hamza_yerlikaya.webp": [
-"#E5E7F3",
-"#C6C3D3"
+"#E7EAF5",
+"#CDCCDB"
 ],
 "assets/items/hande_baladin.webp": [
-"#884D3B",
-"#B98970"
+"#121116",
+"#7E4D3E"
 ],
 "assets/items/hansel_ile_gretel.webp": [
-"#917B4F",
-"#ACAC84"
+"#AC995A",
+"#635028"
 ],
 "assets/items/harpi_kartali.webp": [
-"#1C1D1E",
-"#3C4337"
+"#202223",
+"#767572"
 ],
 "assets/items/harry_kane.webp": [
-"#D5DBEB",
-"#845D51"
+"#997065",
+"#DFE7F5"
 ],
 "assets/items/harry_potter.webp": [
-"#171717",
-"#AFAFAF"
+"#161616",
+"#A8A8A8"
 ],
 "assets/items/haslanmis_yumurta.webp": [
 "#B19169",
-"#9C7149"
+"#9B7148"
 ],
 "assets/items/hastane.webp": [
-"#4B565D",
-"#939388"
+"#49535A",
+"#919287"
 ],
 "assets/items/hatice_kubra_ilgun.webp": [
 "#B3B1AD",
 "#391818"
 ],
 "assets/items/hava_fritozu.webp": [
-"#4D443F",
-"#7F6E5C"
+"#504844",
+"#F2B42C"
 ],
 "assets/items/hava_temizleyici.webp": [
-"#B8B07C",
-"#453F27"
+"#453F27",
+"#B5AC78"
 ],
 "assets/items/havalimani.webp": [
 "#505D5E",
 "#697879"
 ],
 "assets/items/havuz.webp": [
-"#3E97A4",
-"#84B7C2"
+"#54A2AF",
+"#338E9C"
 ],
 "assets/items/hayley_wickenheiser.webp": [
-"#CF1B35",
-"#D6C5AE"
+"#C81730",
+"#C2A187"
 ],
 "assets/items/hazine_haritasi_okuyucu.webp": [
-"#B37648",
-"#BF7F52"
+"#B27547",
+"#BF7F51"
 ],
 "assets/items/heidi_l_ke.webp": [
-"#EBF0FD",
-"#C5A18D"
+"#E7EBFB",
+"#C6A497"
 ],
 "assets/items/hekim.webp": [
-"#99734F",
-"#CBB188"
+"#C7AB82",
+"#8F6947"
 ],
 "assets/items/helen_glover.webp": [
-"#0C0708",
-"#492920"
+"#0D0808",
+"#4C2A21"
 ],
 "assets/items/helen_maroulis.webp": [
 "#846F57",
-"#202136"
+"#212238"
 ],
 "assets/items/helikopter.webp": [
-"#1E2223",
-"#B9BFBD"
+"#181D1F",
+"#525040"
 ],
 "assets/items/hemsire.webp": [
 "#DBD8D0",
 "#545454"
 ],
 "assets/items/henrik_kristoffersen.webp": [
-"#D9B299",
-"#C19980"
+"#D9B39A",
+"#C29A81"
 ],
 "assets/items/henrik_lundqvist.webp": [
-"#D4D3D0",
-"#40332D"
+"#C8C4C3",
+"#483A32"
 ],
 "assets/items/henry_armstrong.webp": [
-"#1B1B1B",
-"#3D3D3D"
+"#1E1E1E",
+"#484848"
 ],
 "assets/items/henry_cejudo.webp": [
-"#D1968A",
-"#A97170"
+"#CD9287",
+"#9C6566"
 ],
 "assets/items/hentbol.webp": [
-"#3A2F3A",
-"#746462"
+"#382A35",
+"#595056"
 ],
 "assets/items/her_sey_dahil_otel.webp": [
-"#85A4AB",
-"#D2D9DD"
+"#85A5AB",
+"#D2DADD"
 ],
 "assets/items/herkul.webp": [
-"#7B6A56",
-"#6B5A45"
+"#705F4B",
+"#5E4C34"
 ],
 "assets/items/hermann_maier.webp": [
-"#ECA16B",
-"#BE372F"
+"#EB9F6A",
+"#562019"
 ],
 "assets/items/hermes_in_kanatli_sandaletleri.webp": [
-"#75706E",
-"#9F9EA3"
+"#8C898C",
+"#D3C5AB"
 ],
 "assets/items/hidayet_turkoglu.webp": [
 "#090A0F",
-"#B2BECD"
+"#B2BECC"
 ],
 "assets/items/hidehiko_yoshida.webp": [
-"#B2B8C2",
-"#D5D8DD"
+"#B2B8C1",
+"#D4D7DD"
 ],
 "assets/items/hidra.webp": [
-"#2A2D25",
-"#60503F"
+"#292D25",
+"#B38E6F"
 ],
 "assets/items/hifumi_abe.webp": [
-"#0E0C0C",
-"#C9C0BC"
+"#0F0D0D",
+"#CCC3BF"
 ],
 "assets/items/hindistan_cevizi.webp": [
-"#AEB4B2",
-"#C8CDCF"
+"#AEB5B2",
+"#C8CED0"
 ],
 "assets/items/hirvatistan.webp": [
-"#FAF4F4",
-"#F50D0E"
+"#FDFAFA",
+"#F41616"
 ],
 "assets/items/hitoshi_saito.webp": [
-"#4F392A",
-"#C9BCAC"
+"#3B3026",
+"#734834"
 ],
 "assets/items/holiday_plan__yoga_kampi.webp": [
-"#EFDFBE",
-"#CCC0A3"
+"#EDDEBD",
+"#CBBEA2"
 ],
 "assets/items/hollanda.webp": [
 "#FEFEFF",
 "#663058"
 ],
 "assets/items/hollanda_cuce_tavsani.webp": [
-"#8E9AA9",
-"#2C363A"
+"#919CAB",
+"#2D373B"
 ],
 "assets/items/holly_holm.webp": [
-"#E79D7F",
-"#CF8867"
+"#E79D80",
+"#D08968"
 ],
 "assets/items/home_appliances__akilli_hoparlor.webp": [
-"#858C89",
-"#8E9591"
+"#8D9390",
+"#79807B"
 ],
 "assets/items/home_appliances__bulasik_makinesi.webp": [
-"#545355",
-"#342E2C"
+"#585759",
+"#362F2D"
 ],
 "assets/items/home_appliances__buzdolabi.webp": [
-"#928E97",
-"#A9A6B1"
+"#918D96",
+"#A8A5AF"
 ],
 "assets/items/home_appliances__camasir_makinesi.webp": [
 "#070403",
-"#191A1A"
+"#181919"
 ],
 "assets/items/home_appliances__cay_makinesi.webp": [
 "#FBFAF7",
-"#D6D2CB"
+"#D8D4CD"
 ],
 "assets/items/home_appliances__elektrikli_supurge.webp": [
 "#4E6D90",
-"#30455C"
+"#30455D"
 ],
 "assets/items/home_appliances__kurutma_makinesi.webp": [
-"#121210",
-"#878383"
+"#939090",
+"#10100E"
 ],
 "assets/items/home_appliances__mikrodalga_firin.webp": [
-"#514839",
-"#16150F"
+"#504738",
+"#16150E"
 ],
 "assets/items/home_appliances__robot_supurge.webp": [
-"#B0ADA6",
-"#D2D0CB"
+"#B1AEA7",
+"#D2D0CC"
 ],
 "assets/items/home_appliances__sac_kurutma_makinesi.webp": [
 "#DF1E03",
-"#361C12"
+"#3A1E13"
 ],
 "assets/items/hot_dog.webp": [
-"#9C4211",
-"#D3993B"
+"#983E11",
+"#CB8A1F"
 ],
 "assets/items/hovercraft.webp": [
-"#292726",
-"#6A4745"
+"#282726",
+"#7C7878"
 ],
 "assets/items/hubert_van_innis.webp": [
-"#616364",
-"#BBBDBE"
+"#606263",
+"#B9BABB"
 ],
 "assets/items/hummus.webp": [
-"#DEC48A",
-"#B69761"
+"#E1C88E",
+"#BFA168"
 ],
 "assets/items/hunkar_begendi.webp": [
-"#4D2815",
-"#A1460A"
+"#D27A10",
+"#91430F"
 ],
 "assets/items/hurrem_sultan_muhtesem_yuzyil.webp": [
-"#694A36",
-"#AB7A4E"
+"#664835",
+"#A9794D"
 ],
 "assets/items/ian_thorpe.webp": [
-"#1C212A",
-"#CF9387"
+"#13171F",
+"#3B3641"
 ],
 "assets/items/ibrahim_colak.webp": [
-"#D09CA7",
-"#EFD1E1"
+"#C6949F",
+"#EDCBDA"
 ],
 "assets/items/ic_tayvan_taipani.webp": [
-"#E7C098",
-"#806A66"
+"#E4BD95",
+"#7A6460"
 ],
 "assets/items/icli_kofte.webp": [
-"#70A91A",
-"#CB7835"
+"#7DB62D",
+"#D67E39"
 ],
 "assets/items/idalys_ortiz.webp": [
-"#3569CB",
-"#822F3F"
+"#376BCD",
+"#822E3E"
 ],
 "assets/items/iga_swiatek.webp": [
 "#131214",
-"#BAA29F"
+"#323868"
 ],
 "assets/items/igor_milanovic.webp": [
 "#1F1A15",
 "#8D7B80"
 ],
 "assets/items/iguanodon.webp": [
-"#191914",
-"#30312D"
+"#272721",
+"#14150F"
 ],
 "assets/items/iker_casillas.webp": [
 "#ABADB0",
 "#939697"
 ],
 "assets/items/iker_romero.webp": [
-"#532214",
-"#DC9686"
+"#592617",
+"#C56F5C"
 ],
 "assets/items/iletisim_uzmani.webp": [
-"#14190F",
-"#7A7066"
+"#13180E",
+"#7A6F65"
 ],
 "assets/items/ilia_topuria.webp": [
-"#292D48",
-"#1B1E33"
+"#292C48",
+"#1B1D32"
 ],
 "assets/items/ilias_iliadis.webp": [
-"#B1B2AE",
-"#CFD3D0"
+"#B8B9B6",
+"#D3D6D3"
 ],
 "assets/items/ilk_yardim_cantasi.webp": [
 "#000000",
 "#3F3F3F"
 ],
 "assets/items/ilkay_gundogan.webp": [
-"#251F24",
-"#B14B5C"
+"#382D34",
+"#BD5965"
 ],
 "assets/items/ilona_elek.webp": [
 "#F5F5F5",
 "#D4D4D4"
 ],
 "assets/items/incir.webp": [
-"#AD9489",
-"#E5D7BB"
+"#AE968B",
+"#422E22"
 ],
 "assets/items/ingemar_stenmark.webp": [
-"#BA856A",
-"#855F4D"
+"#C99074",
+"#996D57"
 ],
 "assets/items/ingiltere.webp": [
-"#C60E2C",
-"#FEFEFF"
+"#C70E2C",
+"#FEFEFE"
 ],
 "assets/items/inna_deriglazova.webp": [
-"#E2AA85",
-"#A35D3E"
+"#E0A883",
+"#9F593B"
 ],
 "assets/items/insan_kaynaklari_uzmani.webp": [
-"#938068",
-"#1E2427"
+"#97856C",
+"#202628"
 ],
 "assets/items/internet.webp": [
-"#6D691C",
-"#55471D"
+"#665A1C",
+"#87831E"
 ],
 "assets/items/io.webp": [
-"#967F64",
-"#B2A384"
+"#A49274",
+"#DBDECD"
 ],
 "assets/items/ip_30_m.webp": [
-"#C1BB96",
-"#262918"
+"#282C19",
+"#C4BE99"
 ],
 "assets/items/iran_kedisi.webp": [
 "#B4AFA8",
 "#8E8883"
 ],
 "assets/items/ireen_wust.webp": [
-"#B67559",
-"#E2A486"
+"#B8765A",
+"#2C1B11"
 ],
 "assets/items/irina_rodnina.webp": [
-"#B99C7F",
-"#E1CDB2"
+"#C4A98B",
+"#604732"
 ],
 "assets/items/iskender_kebap.webp": [
-"#AC6E40",
-"#C99272"
+"#A76A38",
+"#C38A67"
 ],
 "assets/items/islak_hamburger.webp": [
-"#D8863A",
-"#B24C18"
+"#CF6B21",
+"#8E3B1B"
 ],
 "assets/items/islam_makhachev.webp": [
-"#79746E",
+"#79756E",
 "#CEB29D"
 ],
 "assets/items/island_bag__gunes_enerjili_fener.webp": [
-"#8F9CA5",
-"#555957"
+"#221D13",
+"#B0BCC2"
 ],
 "assets/items/island_bag__ilk_yardim_cantasi.webp": [
 "#ABADB2",
-"#896674"
+"#74778B"
 ],
 "assets/items/island_bag__mizrak_ucu.webp": [
-"#D9D9CD",
-"#D6D5C8"
+"#D9D8CB",
+"#DCDCD1"
 ],
 "assets/items/island_bag__olta_takimi.webp": [
 "#8D8881",
@@ -2640,35 +2648,35 @@
 "#968660"
 ],
 "assets/items/island_bag__su_filtresi.webp": [
-"#C4CECA",
-"#DEE5DF"
+"#CAD4D0",
+"#4D3C2E"
 ],
 "assets/items/island_bag__yagmurluk.webp": [
-"#4D414A",
-"#1E1C2D"
+"#493D48",
+"#1C1A2B"
 ],
 "assets/items/ismail_yuksek.webp": [
-"#191D2B",
-"#9B917A"
+"#1E232F",
+"#80766B"
 ],
 "assets/items/ispanya.webp": [
-"#FABE00",
-"#97564C"
+"#F9BC02",
+"#8F3824"
 ],
 "assets/items/ispermecet_balinasi.webp": [
-"#1D2C43",
-"#465368"
+"#26334A",
+"#657288"
 ],
 "assets/items/israel_adesanya.webp": [
-"#504346",
-"#CFE1DB"
+"#514447",
+"#D0E1DC"
 ],
 "assets/items/istanbul.webp": [
-"#A8968A",
-"#53565D"
+"#A89689",
+"#52555D"
 ],
 "assets/items/isvicre.webp": [
-"#FFFEFE",
+"#FEFEFE",
 "#FB0404"
 ],
 "assets/items/italya.webp": [
@@ -2676,32 +2684,32 @@
 "#F0F0EB"
 ],
 "assets/items/itfaiye_merkezi.webp": [
-"#C03940",
-"#73514C"
+"#73534E",
+"#C63D44"
 ],
 "assets/items/itfaiyeci.webp": [
-"#D47B56",
-"#B05E48"
+"#D57C57",
+"#B25F48"
 ],
 "assets/items/ivan_zaytsev.webp": [
-"#C29A83",
-"#926C56"
+"#C19982",
+"#916C55"
 ],
 "assets/items/ivano_balic.webp": [
 "#183483",
 "#996364"
 ],
 "assets/items/ivar_johansson.webp": [
-"#D0D0D0",
-"#A8A8A8"
+"#D1D1D1",
+"#ACACAC"
 ],
 "assets/items/izlanda.webp": [
-"#BCC4CC",
-"#E9E9E7"
+"#B0B8BF",
+"#E3E4E3"
 ],
 "assets/items/jack_beresford.webp": [
-"#D8D8D8",
-"#B6B6B6"
+"#D7D7D7",
+"#B5B5B5"
 ],
 "assets/items/jack_dempsey.webp": [
 "#DDDDDD",
@@ -2709,54 +2717,54 @@
 ],
 "assets/items/jack_johnson.webp": [
 "#1B1B1B",
-"#333333"
+"#343434"
 ],
 "assets/items/jackie_joyner_kersee.webp": [
-"#673D29",
-"#9B5D40"
+"#653C29",
+"#995C3F"
 ],
 "assets/items/jackie_stewart.webp": [
-"#825E4B",
-"#1E2443"
+"#8A6753",
+"#212542"
 ],
 "assets/items/jackson_richardson.webp": [
-"#1B1A1A",
-"#B5BCAE"
+"#1D1B1A",
+"#BCC2B2"
 ],
 "assets/items/jade_jones.webp": [
 "#C1A782",
 "#E2E4ED"
 ],
 "assets/items/jaguar.webp": [
-"#A5773E",
-"#D2B37E"
+"#B58D55",
+"#E0C38D"
 ],
 "assets/items/jaguar_e_type.webp": [
 "#89634C",
 "#593C2E"
 ],
 "assets/items/jakuzi.webp": [
-"#97CEC4",
-"#81C0B5"
+"#96CEC3",
+"#80BFB4"
 ],
 "assets/items/jamal_musiala.webp": [
-"#A8795E",
-"#3C5575"
+"#95684F",
+"#BD8C71"
 ],
 "assets/items/jan_oblak.webp": [
-"#EE3321",
-"#F6634D"
+"#F74C37",
+"#C42216"
 ],
 "assets/items/janica_kostelic.webp": [
 "#B6613E",
-"#BECBDF"
+"#BECCDF"
 ],
 "assets/items/jannik_sinner.webp": [
-"#943A1B",
-"#BE7A50"
+"#953A1A",
+"#A76F5B"
 ],
 "assets/items/japon_baligi.webp": [
-"#734F46",
+"#725147",
 "#B86056"
 ],
 "assets/items/japonya.webp": [
@@ -2764,212 +2772,216 @@
 "#B40026"
 ],
 "assets/items/jaromir_jagr.webp": [
-"#9D9BAE",
-"#6A5859"
+"#3F3339",
+"#A7A5B9"
 ],
 "assets/items/jason_kenny.webp": [
-"#22253B",
+"#22263B",
 "#F0E5DC"
 ],
 "assets/items/jayden_oosterwolde.webp": [
-"#897459",
-"#323850"
+"#8C7557",
+"#2F2E3E"
 ],
 "assets/items/jean_beliveau.webp": [
-"#D4998C",
-"#262B34"
+"#D8AFA4",
+"#B57E77"
 ],
 "assets/items/jean_claude_killy.webp": [
-"#838383",
-"#5C5C5C"
+"#606060",
+"#888888"
 ],
 "assets/items/jeep_wrangler.webp": [
 "#B2DA74",
 "#464A48"
 ],
+"assets/items/jeep_wrangler_rubicon.webp": [
+"#12131B",
+"#6A7675"
+],
 "assets/items/jennifer_jones.webp": [
-"#2F241B",
-"#AD7F61"
+"#2E231B",
+"#5F4738"
 ],
 "assets/items/jeolog.webp": [
-"#B8B7B7",
-"#6A6B6B"
+"#B8B8B8",
+"#6B6B6C"
 ],
 "assets/items/jesse_owens.webp": [
-"#575757",
-"#E4E4E4"
+"#E3E3E3",
+"#535353"
 ],
 "assets/items/jigoro_kano.webp": [
-"#323232",
-"#C1C1C1"
+"#2E2E2E",
+"#414141"
 ],
 "assets/items/jigsaw_testere.webp": [
-"#917361",
-"#442E20"
+"#8E6F5D",
+"#B59583"
 ],
 "assets/items/jim_clark.webp": [
-"#B0B0B0",
-"#7A7A7A"
+"#434343",
+"#8E8E8E"
 ],
 "assets/items/jim_hopper_stranger_things.webp": [
-"#A96859",
-"#210B07"
+"#A26255",
+"#1E0906"
 ],
 "assets/items/jimnastik.webp": [
-"#1B0D0B",
-"#868279"
+"#190B09",
+"#848077"
 ],
 "assets/items/jiri_prochazka.webp": [
-"#824837",
-"#4B281A"
+"#7B4434",
+"#482618"
 ],
 "assets/items/joanna_jedrzejczyk.webp": [
-"#2F2424",
+"#2E2423",
 "#E7B5B1"
 ],
 "assets/items/joe_frazier.webp": [
-"#31305E",
+"#31305F",
 "#A83E47"
 ],
 "assets/items/joe_louis.webp": [
-"#CDC4B0",
-"#A8A18D"
+"#CCC3AF",
+"#A69E8B"
 ],
 "assets/items/joe_sakic.webp": [
-"#6E4339",
-"#9E9A90"
+"#5F2728",
+"#756755"
 ],
 "assets/items/joel_gonzalez.webp": [
-"#D6DAE1",
-"#AA8B4D"
+"#D6DAE0",
+"#AB8C4D"
 ],
 "assets/items/joey_tribbiani_friends.webp": [
-"#DAA88E",
-"#A2786A"
+"#DBA98F",
+"#A2796A"
 ],
 "assets/items/johan_cruyff.webp": [
-"#E39D27",
-"#2C191A"
+"#E39D28",
+"#281619"
 ],
 "assets/items/johann_olav_koss.webp": [
-"#39302A",
-"#211A18"
+"#2C2521",
+"#BA7631"
 ],
 "assets/items/johannes_h_sflot_kl_bo.webp": [
-"#8D5349",
-"#BA938C"
+"#A4716D",
+"#7D483D"
 ],
 "assets/items/john_mcenroe.webp": [
-"#9A857B",
-"#41342D"
+"#4F3E37",
+"#A18D83"
 ],
 "assets/items/john_morris.webp": [
 "#1F1F20",
 "#7E8385"
 ],
 "assets/items/john_shuster.webp": [
-"#9D8C7B",
-"#3C303D"
+"#907E6F",
+"#B2A08E"
 ],
 "assets/items/john_smith.webp": [
-"#DCCFB6",
-"#CC976A"
+"#DCCFB5",
+"#CC9668"
 ],
 "assets/items/john_wick.webp": [
-"#B87E6C",
-"#72584D"
+"#B77D6B",
+"#6E554B"
 ],
 "assets/items/jon_jones.webp": [
-"#7E5C43",
+"#7D5B42",
 "#3F2C20"
 ],
 "assets/items/jon_snow_game_of_thrones.webp": [
-"#0C0E13",
-"#E6AF9A"
+"#111218",
+"#F0B8A4"
 ],
 "assets/items/jonas_vingegaard.webp": [
-"#EAD46E",
-"#B5A171"
+"#EBD567",
+"#6E6E75"
 ],
 "assets/items/jordan_burroughs.webp": [
-"#343322",
-"#818370"
+"#343323",
+"#838471"
 ],
 "assets/items/jordan_stolz.webp": [
-"#39292A",
-"#D09B77"
+"#CB9874",
+"#4E3131"
 ],
 "assets/items/jorrel_hato.webp": [
-"#503D38",
-"#201210"
+"#4C3631",
+"#6A5A58"
 ],
 "assets/items/jose_aldo.webp": [
-"#61413A",
-"#A05E48"
+"#563D39",
+"#975944"
 ],
 "assets/items/jose_mourinho.webp": [
 "#A3ABA2",
-"#C0CBD2"
+"#BFCAD2"
 ],
 "assets/items/josip_pavic.webp": [
 "#AF2941",
 "#9A736F"
 ],
 "assets/items/josko_gvardiol.webp": [
-"#1069C9",
-"#70383A"
+"#1269C8",
+"#4F413F"
 ],
 "assets/items/juan_manuel_fangio.webp": [
-"#323232",
-"#949494"
+"#353535",
+"#777777"
 ],
 "assets/items/jude_bellingham.webp": [
-"#A06D51",
-"#69432E"
+"#9F6C50",
+"#68432E"
 ],
 "assets/items/julio_cesar_chavez.webp": [
-"#C58B7C",
-"#E0A290"
+"#C28979",
+"#DFA08F"
 ],
 "assets/items/jupiter.webp": [
-"#B4A18E",
-"#C7D0CC"
+"#C7CCC6",
+"#BDA895"
 ],
 "assets/items/jurgen_klopp.webp": [
-"#5B4F41",
-"#937E6C"
+"#5C4F41",
+"#947F6D"
 ],
 "assets/items/justin_gaethje.webp": [
-"#1F2129",
-"#2F2F36"
+"#202129",
+"#313038"
 ],
 "assets/items/kagit.webp": [
-"#D8D8D8",
+"#D9D8D8",
 "#98938F"
 ],
 "assets/items/kahire_ve_gize.webp": [
 "#9AB9E4",
-"#C5AA89"
+"#C5A989"
 ],
 "assets/items/kaitlyn_lawes.webp": [
-"#5D514A",
+"#5D524A",
 "#251F20"
 ],
 "assets/items/kaka.webp": [
-"#6A5A59",
-"#8F767D"
+"#796467",
+"#46403B"
 ],
 "assets/items/kalkanli_piyade.webp": [
-"#52453D",
-"#A89580"
+"#573A32",
+"#C3B69E"
 ],
 "assets/items/kamarot.webp": [
-"#73541E",
-"#FBF3DD"
+"#7B5315",
+"#9F8445"
 ],
 "assets/items/kamaru_usman.webp": [
-"#130805",
-"#632B17"
+"#97492B",
+"#0E0604"
 ],
 "assets/items/kambur_balina.webp": [
 "#013685",
@@ -2980,48 +2992,48 @@
 "#755E5A"
 ],
 "assets/items/kamp_karavani_4x4.webp": [
-"#1D1B21",
-"#D5D2D5"
+"#201E24",
+"#918789"
 ],
 "assets/items/kamyon_soforu.webp": [
 "#FDD702",
-"#201E15"
+"#1F1E15"
 ],
 "assets/items/kanarya.webp": [
-"#3D3E11",
-"#E9E486"
+"#EBE068",
+"#30360C"
 ],
 "assets/items/kang_chae_young.webp": [
 "#BEC2D3",
 "#94A9C1"
 ],
 "assets/items/kangal.webp": [
-"#A09683",
-"#C3BCAB"
+"#8C806D",
+"#AAA595"
 ],
 "assets/items/kano.webp": [
-"#6C4927",
-"#907C60"
+"#4F381C",
+"#806342"
 ],
 "assets/items/kanuni_sultan_suleyman_muhtesem_yuzyil.webp": [
-"#E4EBED",
-"#999AA4"
+"#DEE5E6",
+"#B9502F"
 ],
 "assets/items/kaori_icho.webp": [
-"#C7BFB9",
-"#563431"
+"#C9C1BB",
+"#C4410F"
 ],
 "assets/items/kapadokya.webp": [
-"#34394A",
-"#A59C76"
+"#DACFB4",
+"#31364A"
 ],
 "assets/items/kaplan.webp": [
-"#BE752E",
-"#413224"
+"#C17831",
+"#3E3023"
 ],
 "assets/items/kaplan_bocegi.webp": [
-"#3A3834",
-"#776D61"
+"#393733",
+"#756B5F"
 ],
 "assets/items/kaplan_kopek_baligi.webp": [
 "#2A414E",
@@ -3032,8 +3044,8 @@
 "#BAA977"
 ],
 "assets/items/kaptan.webp": [
-"#8C8061",
-"#ADA292"
+"#88806B",
+"#ABA090"
 ],
 "assets/items/kaptan_yardimcisi.webp": [
 "#8C8C8C",
@@ -3044,120 +3056,120 @@
 "#C7DEF2"
 ],
 "assets/items/kara_mamba.webp": [
-"#22210E",
-"#847B66"
+"#23230F",
+"#877C69"
 ],
 "assets/items/kara_surmeli.webp": [
-"#A8A29B",
-"#3F392E"
+"#ABA7A2",
+"#423C31"
 ],
 "assets/items/kara_surmeli_ebabil.webp": [
-"#A8A29B",
-"#3F392E"
+"#9E9381",
+"#B6B3B2"
 ],
 "assets/items/karch_kiraly.webp": [
-"#DA9B87",
-"#C28772"
+"#DA9B88",
+"#C38772"
 ],
 "assets/items/karga.webp": [
-"#51545B",
-"#181A1F"
+"#4B4E56",
+"#868485"
 ],
 "assets/items/karim_benzema.webp": [
-"#161915",
-"#8F7C6E"
+"#161916",
+"#403F37"
 ],
 "assets/items/karniyarik.webp": [
-"#301D12",
-"#787365"
+"#342115",
+"#817E6F"
 ],
 "assets/items/karpuz.webp": [
-"#E13A0C",
-"#DB2106"
+"#DC2407",
+"#E23F0D"
 ],
 "assets/items/kartal.webp": [
-"#C3D0D2",
-"#51583D"
+"#C4D0D3",
+"#405555"
 ],
 "assets/items/kartal_baykusu_blakiston.webp": [
-"#D6C1AE",
-"#A9907D"
+"#D7C2AF",
+"#4A3B33"
 ],
 "assets/items/kas_ve_kalkan.webp": [
-"#7D807E",
-"#B7B1A7"
+"#7F8280",
+"#BAB3A9"
 ],
 "assets/items/kasar_peyniri.webp": [
-"#CAB678",
+"#CBB678",
 "#F0D99A"
 ],
 "assets/items/katarina_witt.webp": [
-"#B9856F",
-"#956B58"
+"#BB8770",
+"#986D59"
 ],
 "assets/items/katie_ledecky.webp": [
-"#92816E",
-"#B7AF9B"
+"#938370",
+"#B9B29D"
 ],
 "assets/items/katie_taylor.webp": [
 "#B63445",
-"#CED4E0"
+"#CED5E0"
 ],
 "assets/items/katinka_hosszu.webp": [
-"#814F50",
-"#B2AFB6"
+"#7E4C4E",
+"#D3D6DA"
 ],
 "assets/items/katja_seizinger.webp": [
-"#E3E1D8",
-"#160E0B"
+"#1B110E",
+"#EBEAE0"
 ],
 "assets/items/kavun.webp": [
-"#E5AD7F",
-"#D98D47"
+"#E3AB7B",
+"#D1843C"
 ],
 "assets/items/kayak.webp": [
-"#9BC4F0",
+"#9BC4EF",
 "#A5CAF3"
 ],
 "assets/items/kayak_alp_disiplini.webp": [
-"#605C6B",
+"#5F5D6E",
 "#373341"
 ],
 "assets/items/kayisi.webp": [
-"#8DA05B",
-"#839517"
+"#90A25D",
+"#849516"
 ],
 "assets/items/kayla_harrison.webp": [
-"#BD7862",
-"#DCBCA4"
+"#B8745F",
+"#DDBAA1"
 ],
 "assets/items/kazandibi.webp": [
-"#5F2612",
-"#895226"
+"#5D2411",
+"#854E24"
 ],
 "assets/items/kedi_yavrusu.webp": [
-"#D4DDEA",
-"#856D5D"
+"#D6E0ED",
+"#715C50"
 ],
 "assets/items/keiji_suzuki.webp": [
-"#EBE1D1",
-"#C3BBA5"
+"#ECE2D2",
+"#C6BDA7"
 ],
 "assets/items/kel_kartal.webp": [
-"#685646",
-"#2A211A"
+"#6B5949",
+"#2C231B"
 ],
 "assets/items/keloglan.webp": [
-"#A3A3A0",
-"#62555B"
+"#A6A6A3",
+"#665C61"
 ],
 "assets/items/kemalpasa_tatlisi.webp": [
-"#6A3D27",
-"#4E2213"
+"#6E432C",
+"#512415"
 ],
 "assets/items/kenan_sofuoglu.webp": [
-"#262837",
-"#EEEFEC"
+"#282938",
+"#EDEEEC"
 ],
 "assets/items/kenan_yildiz.webp": [
 "#D22B31",
@@ -3169,42 +3181,46 @@
 ],
 "assets/items/kentaur.webp": [
 "#DADAD9",
-"#CE8A3B"
+"#CD893B"
 ],
 "assets/items/kerberos.webp": [
-"#2B2220",
-"#AE8C74"
+"#997560",
+"#E2C199"
 ],
 "assets/items/kerem_akturkoglu.webp": [
-"#DADC61",
-"#253346"
+"#DFE069",
+"#989D55"
 ],
 "assets/items/kerri_walsh_jennings.webp": [
-"#4C3953",
-"#C39A7B"
+"#D8B190",
+"#B8A32F"
 ],
 "assets/items/kestane_kebap.webp": [
-"#986031",
-"#30190D"
+"#A87A4F",
+"#22130D"
 ],
 "assets/items/kevin_de_bruyne.webp": [
-"#242E36",
-"#987565"
+"#B3D7E1",
+"#202C34"
+],
+"assets/items/kevin_durant.webp": [
+"#656660",
+"#C69C74"
 ],
 "assets/items/kevin_martin.webp": [
-"#0D0D0D",
-"#BDA347"
+"#0E0E0C",
+"#A68917"
 ],
 "assets/items/khabib_nurmagomedov.webp": [
-"#E9A78E",
-"#AC6A58"
+"#E9A88E",
+"#AD6A58"
 ],
 "assets/items/khamzat_chimaev.webp": [
-"#333433",
-"#21201D"
+"#313232",
+"#201F1C"
 ],
 "assets/items/khasan_khalmurzaev.webp": [
-"#D9DCD7",
+"#D9DCD6",
 "#1E151A"
 ],
 "assets/items/ki_bo_bae.webp": [
@@ -3212,180 +3228,184 @@
 "#D9A78B"
 ],
 "assets/items/kilic_baligi.webp": [
-"#717F91",
-"#CDD1D6"
+"#6E7D8F",
+"#CCD0D5"
 ],
 "assets/items/kilic_ustasi.webp": [
-"#143D14",
-"#166D2D"
+"#12682A",
+"#123711"
 ],
 "assets/items/kilit_ustasi.webp": [
 "#2D2833",
 "#816560"
 ],
 "assets/items/kim_brennan.webp": [
-"#A9A6AD",
-"#6C4C3B"
+"#ABA8B1",
+"#735342"
 ],
 "assets/items/kim_eun_jung.webp": [
-"#BF9E94",
-"#08070B"
+"#AC847C",
+"#0E0C11"
 ],
 "assets/items/kim_so_hui.webp": [
-"#555A29",
-"#8A6C4A"
+"#9E7455",
+"#322E1B"
 ],
 "assets/items/kim_woo_jin.webp": [
 "#0F1227",
 "#3D4981"
 ],
 "assets/items/kim_yeon_koung.webp": [
-"#0A0E1A",
-"#462730"
+"#0B0F1A",
+"#4B2A33"
 ],
 "assets/items/kim_yuna.webp": [
 "#151742",
 "#112E9F"
 ],
 "assets/items/kim_zmeskal.webp": [
-"#B68E6D",
-"#CCA17F"
+"#997357",
+"#BA9271"
 ],
 "assets/items/kimchi.webp": [
-"#C5732E",
-"#974B17"
+"#964D18",
+"#C9702A"
 ],
 "assets/items/kimi_raikkonen.webp": [
-"#C09688",
-"#946E64"
+"#9F7368",
+"#C49D8F"
 ],
 "assets/items/kimyager.webp": [
-"#4E4E4E",
-"#383838"
+"#3A3A3A",
+"#535353"
 ],
 "assets/items/kiraz.webp": [
-"#98252A",
-"#471212"
+"#962227",
+"#451212"
 ],
 "assets/items/kiril_lazarov.webp": [
-"#1F2955",
-"#9D6F50"
+"#9C6E50",
+"#1C254F"
 ],
 "assets/items/kirmizi_baslikli_kiz.webp": [
-"#313131",
-"#404040"
+"#343434",
+"#4D4D4D"
 ],
 "assets/items/kirmizi_panda.webp": [
-"#05050B",
-"#292B2E"
+"#06060C",
+"#2E3332"
 ],
 "assets/items/kirpi.webp": [
-"#81696A",
-"#665154"
+"#776163",
+"#5B474A"
 ],
 "assets/items/kis_bahcesi.webp": [
-"#767D80",
-"#494E4D"
+"#757D80",
+"#484E4C"
 ],
 "assets/items/kisir.webp": [
-"#31490F",
-"#818059"
+"#48661D",
+"#3B280D"
 ],
 "assets/items/kitsune.webp": [
-"#3D3C42",
-"#5F5D5E"
+"#3C3C41",
+"#5D5B5C"
 ],
 "assets/items/kivi.webp": [
 "#8CB106",
 "#E5E9E5"
 ],
 "assets/items/kizak_ve_kopek_takimi.webp": [
-"#3D3E5C",
-"#222034"
+"#3A3A57",
+"#1F1C2F"
 ],
 "assets/items/kjeld_nuis.webp": [
-"#472D25",
-"#BA8170"
+"#946759",
+"#6B463B"
 ],
 "assets/items/kjetil_andre_aamodt.webp": [
-"#B38161",
-"#A16C4E"
+"#B48161",
+"#A36F51"
 ],
 "assets/items/klima.webp": [
-"#B2B2B2",
-"#272727"
+"#B3B3B3",
+"#282828"
 ],
 "assets/items/koala.webp": [
-"#595350",
-"#352D2C"
+"#38302F",
+"#605A58"
 ],
 "assets/items/kobbie_mainoo.webp": [
-"#373339",
-"#1F1A1D"
+"#322F35",
+"#1B1619"
+],
+"assets/items/kobe_bryant.webp": [
+"#E4CC19",
+"#907C44"
 ],
 "assets/items/kocbasi_ekibi.webp": [
-"#4C443B",
-"#060403"
+"#4C433B",
+"#050303"
 ],
 "assets/items/kohei_uchimura.webp": [
-"#B48C55",
-"#D5B188"
+"#B38B55",
+"#D5B087"
 ],
 "assets/items/kokorec.webp": [
-"#6A2E18",
-"#150A05"
+"#6B2E18",
+"#160A05"
 ],
 "assets/items/kolezyum.webp": [
 "#84634D",
 "#E2EFF5"
 ],
 "assets/items/kolombiya.webp": [
-"#FDCC02",
-"#012F89"
+"#FFCD00",
+"#002F89"
 ],
 "assets/items/komodo_ejderi.webp": [
-"#AB9E91",
-"#5F574F"
+"#524B43",
+"#231C16"
 ],
 "assets/items/komutan_pilot.webp": [
-"#090B17",
-"#CFCCC5"
+"#11111C",
+"#A6A092"
 ],
 "assets/items/konser_veya_festival.webp": [
-"#53423D",
-"#DEDFDF"
+"#D9DADB",
+"#675751"
 ],
 "assets/items/konserve_stoku_10_kutu.webp": [
-"#3C3B38",
-"#94938F"
+"#8B8A86",
+"#353531"
 ],
 "assets/items/kosei_inoue.webp": [
-"#CFC9C0",
-"#E0DCD5"
+"#DBD6CE",
+"#C0BAAF"
 ],
 "assets/items/kraken.webp": [
-"#8A7F66",
-"#6A5F4B"
+"#706651",
+"#90856B"
 ],
 "assets/items/kral_arthur.webp": [
-"#110E19",
-"#D0D2D7"
+"#130F1A",
+"#D6D8DC"
 ],
 "assets/items/kral_kobra.webp": [
-"#D8BB99",
-"#13100F"
+"#AA8D6C",
+"#DABE9C"
 ],
 "assets/items/kral_suleyman_in_muhru.webp": [
-"#396616",
-"#80AE65"
+"#467723",
+"#315C0D"
 ],
 "assets/items/kremlin_ve_kizil_meydan.webp": [
-"#C7C9CE",
-"#90919B"
+"#CFD1D4",
+"#4D4A4B"
 ],
 "assets/items/krep.webp": [
-"#ADA477",
-"#6A5630"
+"#ADA579",
+"#6D5830"
 ],
 "assets/items/krisztina_egerszegi.webp": [
 "#CACACA",
@@ -3396,72 +3416,72 @@
 "#485D5D"
 ],
 "assets/items/kumpir.webp": [
-"#8F6C3B",
-"#B8995D"
+"#97733F",
+"#BDA167"
 ],
 "assets/items/kunefe.webp": [
-"#B38A42",
-"#765C2F"
+"#B38A41",
+"#755C2E"
 ],
 "assets/items/kurek.webp": [
 "#5E353A",
 "#674549"
 ],
 "assets/items/kurt.webp": [
-"#6E5541",
-"#E3E1DF"
+"#E3E0DE",
+"#6C5440"
 ],
 "assets/items/kurtarici_isa_heykeli.webp": [
-"#374250",
-"#C5C0AD"
+"#394452",
+"#C5C0AE"
 ],
 "assets/items/kurtdereli_mehmet_pehlivan.webp": [
-"#BFB59F",
-"#474941"
+"#BFB49E",
+"#99917E"
 ],
 "assets/items/kuru_fasulye_ve_pilav.webp": [
 "#C73C06",
 "#CD7619"
 ],
 "assets/items/kurutma_makinesi.webp": [
-"#4B3F41",
-"#B4B5A6"
+"#4D4041",
+"#99735F"
 ],
 "assets/items/kusatma_kulesi.webp": [
-"#D7D5C3",
-"#9B9979"
+"#D5D3C1",
+"#949270"
 ],
 "assets/items/kutsal_kase.webp": [
 "#D2E6F9",
 "#6D5E58"
 ],
 "assets/items/kutu_denizanasi.webp": [
-"#1C6FE0",
-"#628DC9"
+"#1D78E4",
+"#658DC8"
 ],
 "assets/items/kutu_oyunu_koleksiyonu.webp": [
-"#C3AD53",
-"#A27C43"
+"#853F2A",
+"#9C6A3D"
 ],
 "assets/items/kutup_ayisi.webp": [
-"#E5DABA",
+"#E6DBBA",
 "#E2F3F5"
 ],
 "assets/items/kutup_sumrusu.webp": [
-"#C0C3D6",
-"#989BAD"
+"#B7BACE",
+"#8E8C74"
 ],
 "assets/items/kutuphane.webp": [
 "#6C6B64",
-"#B1BDCF"
+"#B6C1D2"
 ],
 "assets/items/kuymak_mihlama.webp": [
 "#9C9790",
 "#4F4241"
 ],
 "assets/items/kyle_snyder.webp": [
-"#BE9480",
-"#5F352C"
+"#AF7E66",
+"#B39C95"
 ],
 "assets/items/kylian_mbappe.webp": [
 "#112C58",
@@ -3472,312 +3492,316 @@
 "#4D4D4D"
 ],
 "assets/items/labrador.webp": [
-"#252726",
-"#464646"
+"#454545",
+"#242625"
 ],
 "assets/items/lahmacun.webp": [
 "#CB6512",
 "#AE4F12"
 ],
 "assets/items/lamborghini_miura.webp": [
-"#D2DEE2",
-"#912D2E"
+"#321515",
+"#9C3739"
 ],
 "assets/items/lamborghini_revuelto.webp": [
-"#111111",
-"#E0DFDF"
+"#121312",
+"#E2E2E2"
 ],
 "assets/items/lamine_yamal.webp": [
-"#5D3A23",
-"#576B95"
+"#734B33",
+"#422B1C"
 ],
 "assets/items/lance_armstrong.webp": [
-"#DF9375",
-"#C1795A"
+"#E09577",
+"#C47B5B"
 ],
 "assets/items/lancia_stratos.webp": [
-"#201208",
-"#593A28"
+"#503221",
+"#1A0E06"
 ],
 "assets/items/land_rover_series_i.webp": [
-"#5D5F59",
-"#3A3932"
+"#5B5D56",
+"#383730"
 ],
 "assets/items/lando_norris.webp": [
-"#A05039",
-"#BA745E"
+"#B56B54",
+"#944732"
 ],
 "assets/items/langirt.webp": [
-"#B4B18E",
-"#8B956B"
+"#C8C4A2",
+"#6EA065"
 ],
 "assets/items/larisa_latynina.webp": [
 "#31322C",
-"#80563E"
+"#81573F"
+],
+"assets/items/larry_bird.webp": [
+"#A38987",
+"#243029"
 ],
 "assets/items/larry_holmes.webp": [
-"#171818",
-"#6E5E50"
+"#111314",
+"#90806F"
 ],
 "assets/items/lasha_bekauri.webp": [
-"#B57562",
-"#2B3C77"
+"#35467F",
+"#C6846E"
 ],
 "assets/items/lasse_kjus.webp": [
-"#322425",
-"#826763"
+"#2E2021",
+"#735B57"
 ],
 "assets/items/laura_ester.webp": [
-"#403E46",
-"#4D758F"
+"#363E4A",
+"#59879F"
 ],
 "assets/items/laura_flessel.webp": [
-"#9A5D24",
-"#5E3618"
+"#985C23",
+"#5B3517"
 ],
 "assets/items/laura_kenny.webp": [
-"#BE9076",
-"#332824"
+"#C3967D",
+"#362925"
 ],
 "assets/items/lautaro_martinez.webp": [
-"#5D3F36",
-"#8A716F"
+"#593B31",
+"#725A59"
 ],
 "assets/items/lazanya.webp": [
 "#6A260D",
-"#B05E20"
+"#B16021"
 ],
 "assets/items/leandro_trossard.webp": [
-"#322727",
-"#AEB8C8"
+"#2B282F",
+"#89919D"
 ],
 "assets/items/leatherface.webp": [
 "#2D2D2D",
 "#EAEAEA"
 ],
 "assets/items/lebron_james.webp": [
-"#F9CE0F",
-"#A97F47"
+"#FACC08",
+"#C9BB97"
 ],
 "assets/items/lee_dae_hoon.webp": [
-"#A37C8A",
-"#4C3946"
+"#AA838E",
+"#5C4455"
 ],
 "assets/items/lee_kiefer.webp": [
-"#B98973",
-"#8F6457"
+"#B88872",
+"#8E6357"
 ],
 "assets/items/lefter_kucukandonyadis.webp": [
-"#CCCCCC",
-"#6F6F6F"
+"#5E5E5E",
+"#CDCDCD"
 ],
 "assets/items/legendary_items__aegis_kalkani.webp": [
-"#91978E",
-"#AAB1A8"
+"#92988F",
+"#AAB1A9"
 ],
 "assets/items/legendary_items__ariadne_nin_ip_yumagi.webp": [
-"#56331E",
-"#76604A"
+"#5B3721",
+"#78644F"
 ],
 "assets/items/legendary_items__dilek_tasi.webp": [
 "#C2C2C2",
-"#595959"
+"#7F7F7F"
 ],
 "assets/items/legendary_items__excalibur.webp": [
 "#636364",
 "#333334"
 ],
 "assets/items/legendary_items__gorunmezlik_pelerini.webp": [
-"#3D3D35",
-"#161613"
+"#494A40",
+"#1A1A16"
 ],
 "assets/items/legendary_items__kral_suleyman_in_muhru.webp": [
-"#5B583D",
-"#181917"
+"#87814E",
+"#504F38"
 ],
 "assets/items/legendary_items__kutsal_kase.webp": [
-"#25231E",
-"#2D2C25"
+"#282721",
+"#8A7545"
 ],
 "assets/items/legendary_items__pandora_nin_kutusu.webp": [
-"#E3D9E3",
-"#918B99"
+"#E2D9E3",
+"#8D8794"
 ],
 "assets/items/legendary_items__ucan_hali.webp": [
-"#1A1210",
-"#C4B2A6"
+"#D2C3B6",
+"#18110F"
 ],
 "assets/items/legendary_items__yedi_fersah_cizmeleri.webp": [
-"#B8ACA5",
-"#878567"
+"#918E75",
+"#AB211A"
 ],
 "assets/items/legendary_items__zulfikar.webp": [
 "#E3E1E3",
 "#FDFDFD"
 ],
 "assets/items/lennox_lewis.webp": [
-"#95624E",
-"#BA8C7B"
+"#94614E",
+"#BA8C7A"
 ],
 "assets/items/leny_yoro.webp": [
 "#D5F8B9",
-"#94886B"
+"#9F7C62"
 ],
 "assets/items/leon_draisaitl.webp": [
-"#45454F",
-"#262831"
+"#4B4B54",
+"#292B34"
 ],
 "assets/items/leon_edwards.webp": [
 "#5E4548",
 "#32292D"
 ],
 "assets/items/leon_marchand.webp": [
-"#685442",
-"#C8BBAF"
+"#594636",
+"#B29984"
 ],
 "assets/items/leopar_foku.webp": [
-"#6C6E66",
-"#363531"
+"#6A6C65",
+"#353431"
 ],
 "assets/items/leopar_geko.webp": [
-"#13110D",
-"#A6A6A3"
+"#15130F",
+"#56544D"
 ],
 "assets/items/leroy_sane.webp": [
-"#1A1318",
-"#937776"
+"#1C151A",
+"#B38288"
 ],
 "assets/items/lev_yashin.webp": [
-"#D5C6C0",
-"#F5E7DD"
+"#F3E5DD",
+"#D4C3BD"
 ],
 "assets/items/leviathan.webp": [
-"#141414",
-"#565656"
+"#131313",
+"#545454"
 ],
 "assets/items/leylek.webp": [
-"#889B53",
-"#374217"
+"#99A671",
+"#E0E0DC"
 ],
 "assets/items/li_ning.webp": [
-"#75696C",
-"#A1A4B0"
+"#716163",
+"#9D9FAA"
 ],
 "assets/items/lidia_skoblikova.webp": [
-"#2B2B2B",
-"#4E4E4E"
+"#2A2A2A",
+"#4D4D4D"
 ],
 "assets/items/lim_si_hyeon.webp": [
-"#191F2A",
-"#AC9C98"
+"#131A25",
+"#474852"
 ],
 "assets/items/liman.webp": [
-"#CEB599",
-"#B09A83"
+"#CDB498",
+"#AE9883"
 ],
 "assets/items/lindsey_vonn.webp": [
 "#B88E9A",
 "#CED4E7"
 ],
 "assets/items/lionel_messi.webp": [
-"#D0D7DB",
-"#AA7E68"
+"#A87C66",
+"#585350"
 ],
 "assets/items/logan_tom.webp": [
-"#AD9090",
-"#5A3E47"
+"#BFA5A3",
+"#504448"
 ],
 "assets/items/lojistik_uzmani.webp": [
-"#B14D35",
-"#6D3C3C"
+"#6E4142",
+"#A3432F"
 ],
 "assets/items/lokma.webp": [
-"#EF9631",
-"#C0560F"
+"#F3A543",
+"#E27F1E"
 ],
 "assets/items/lokum.webp": [
-"#CD7D47",
-"#702613"
+"#CE7F48",
+"#702512"
 ],
 "assets/items/lorenzo_bernardi.webp": [
-"#D99277",
-"#89513B"
+"#D89276",
+"#85503A"
 ],
 "assets/items/lostromo.webp": [
-"#E7E9ED",
+"#E6E9ED",
 "#47484D"
 ],
 "assets/items/lothar_matthaus.webp": [
-"#B37C6E",
-"#2A292B"
+"#D49785",
+"#9B7167"
 ],
 "assets/items/luc_abalo.webp": [
-"#1F3240",
-"#61615B"
+"#203341",
+"#63635D"
 ],
 "assets/items/lucas_torreira.webp": [
-"#302931",
-"#4E4644"
+"#302930",
+"#4C4543"
 ],
 "assets/items/luis_enrique.webp": [
-"#929F66",
-"#7D4545"
+"#989D6E",
+"#C7B9C7"
 ],
 "assets/items/luis_suarez.webp": [
 "#D9A670",
-"#AF7D58"
+"#AC7B58"
 ],
 "assets/items/luka_doncic.webp": [
-"#857B8D",
-"#B0ADC2"
+"#867C8D",
+"#B1ADC3"
 ],
 "assets/items/lukas_krpalek.webp": [
-"#C08770",
-"#966551"
+"#B8806A",
+"#E0A58F"
 ],
 "assets/items/lunapark_veya_tema_parki.webp": [
-"#95838F",
-"#905A39"
+"#7D6869",
+"#BEBEDA"
 ],
 "assets/items/lutalo_muhammad.webp": [
-"#C9C7CD",
-"#3D312A"
+"#3D3129",
+"#AAA8B1"
 ],
 "assets/items/machu_picchu.webp": [
-"#73693B",
-"#2C2D29"
+"#585C57",
+"#2C2D27"
 ],
 "assets/items/mackenzie_brown.webp": [
-"#A75048",
-"#3D312D"
+"#3C322D",
+"#A44742"
 ],
 "assets/items/magic_johnson.webp": [
-"#6A5642",
-"#50402F"
+"#685440",
+"#896E57"
 ],
 "assets/items/magnus_wislander.webp": [
 "#BA7769",
-"#924A3F"
+"#934B3F"
 ],
 "assets/items/mahe_drysdale.webp": [
-"#A67064",
-"#C38D85"
+"#BA837A",
+"#946357"
 ],
 "assets/items/mahmut_atalay.webp": [
 "#919191",
 "#2F2F2F"
 ],
 "assets/items/majlinda_kelmendi.webp": [
-"#E9E6DC",
-"#50443B"
+"#E9E5DB",
+"#BDA592"
 ],
 "assets/items/makaron.webp": [
-"#4E1D18",
-"#D74259"
+"#491E18",
+"#BD3C40"
 ],
 "assets/items/makine_muhendisi.webp": [
-"#101314",
-"#3E383A"
+"#0D1012",
+"#768698"
 ],
 "assets/items/mako_kopek_baligi.webp": [
 "#6587B9",
@@ -3785,315 +3809,319 @@
 ],
 "assets/items/maksim_khramtsov.webp": [
 "#1F1E21",
-"#C18C7C"
+"#C08B7C"
 ],
 "assets/items/maldivler.webp": [
 "#8EBBCF",
 "#BFD5DF"
 ],
 "assets/items/malzeme_bilimci.webp": [
-"#0E1038",
-"#305F4C"
+"#141F59",
+"#0F0F28"
 ],
 "assets/items/mancinik_ekibi.webp": [
-"#39382E",
-"#7D6F60"
+"#E0E0E3",
+"#524F43"
 ],
 "assets/items/mandalina.webp": [
 "#798952",
-"#3D290B"
+"#3C290B"
 ],
 "assets/items/mango.webp": [
-"#ECC04A",
-"#FBE275"
+"#FADB67",
+"#E4B643"
 ],
 "assets/items/manny_pacquiao.webp": [
-"#8E7573",
-"#6C5856"
+"#907776",
+"#705B59"
 ],
 "assets/items/manti.webp": [
-"#6A3C19",
-"#EBC597"
+"#975A32",
+"#E9C395"
 ],
 "assets/items/manuel_estiarte.webp": [
-"#AA7860",
-"#3D3F5E"
+"#2E314F",
+"#AC7052"
 ],
 "assets/items/manuel_neuer.webp": [
-"#F79989",
-"#A79CAA"
+"#F89A89",
+"#A999A4"
 ],
 "assets/items/marakes.webp": [
-"#6D5E54",
-"#BAC4C9"
+"#B8C1C5",
+"#575048"
 ],
 "assets/items/marangoz.webp": [
-"#2E1E0F",
-"#A28363"
+"#281A0C",
+"#9F8060"
 ],
 "assets/items/marc_andre_ter_stegen.webp": [
-"#0D1319",
-"#292C2F"
+"#0D1318",
+"#282B2F"
 ],
 "assets/items/marc_gagnon.webp": [
-"#262F5A",
-"#C6A6C3"
+"#252F59",
+"#C5A6C3"
 ],
 "assets/items/marc_marquez.webp": [
-"#A08073",
-"#292A3B"
+"#A57B69",
+"#AB1522"
 ],
 "assets/items/marcel_hirscher.webp": [
-"#574432",
-"#9D8C86"
+"#9C8B85",
+"#564332"
 ],
 "assets/items/marcelo_bielsa.webp": [
-"#CD8664",
-"#AB6C52"
+"#CF8765",
+"#AF6E53"
 ],
 "assets/items/marco_asensio.webp": [
-"#AE896B",
-"#252832"
+"#A58163",
+"#21242F"
 ],
 "assets/items/marco_galiazzo.webp": [
-"#222631",
-"#B2787C"
+"#B68179",
+"#272934"
 ],
 "assets/items/marco_odermatt.webp": [
-"#A27C6D",
-"#7C6255"
+"#A37D6D",
+"#7D6255"
 ],
 "assets/items/marco_pantani.webp": [
-"#3E291D",
-"#825828"
+"#3D281D",
+"#7E5427"
 ],
 "assets/items/marco_van_basten.webp": [
-"#CF9B8C",
-"#BB8571"
+"#BE8874",
+"#D09C8E"
 ],
 "assets/items/mardin.webp": [
-"#4788CA",
-"#7A5740"
+"#4182C7",
+"#684938"
 ],
 "assets/items/maria_sharapova.webp": [
-"#876057",
-"#5C433B"
+"#5E443C",
+"#916153"
 ],
 "assets/items/marianne_vos.webp": [
-"#CDBA3B",
-"#9A8B83"
+"#A09799",
+"#CEB928"
 ],
 "assets/items/marie_philip_poulin.webp": [
-"#141419",
-"#A39D8B"
+"#141519",
+"#A39E8B"
 ],
 "assets/items/mariel_zagunis.webp": [
-"#C8C9C4",
-"#A6A49E"
+"#C3C4BF",
+"#D6D7D2"
 ],
 "assets/items/mario_jardel.webp": [
-"#DADFEE",
-"#413A4C"
+"#DDE1EF",
+"#433C4E"
 ],
 "assets/items/mario_lemieux.webp": [
 "#221B1B",
-"#D3CCA9"
+"#D2CBA9"
 ],
 "assets/items/mario_lemina.webp": [
-"#0D090C",
-"#BB7F80"
+"#0F0B0E",
+"#755652"
 ],
 "assets/items/marit_bj_rgen.webp": [
-"#D7D9E7",
-"#7D373C"
+"#DDDEEB",
+"#99A7C4"
 ],
 "assets/items/mark_cavendish.webp": [
-"#D29A80",
-"#EFBDA8"
+"#D39A81",
+"#F0BEA9"
 ],
 "assets/items/mark_messier.webp": [
-"#A15A48",
-"#C0826F"
+"#A55D4B",
+"#C18470"
 ],
 "assets/items/mark_spitz.webp": [
-"#C7806E",
-"#A45B56"
+"#BA7165",
+"#DA998B"
 ],
 "assets/items/marlin.webp": [
-"#71849D",
-"#0D1D2F"
+"#687C95",
+"#0B1B2D"
 ],
 "assets/items/mars.webp": [
-"#F6AB5E",
-"#CF8E58"
+"#F7AC5E",
+"#D49057"
 ],
 "assets/items/marti.webp": [
-"#95929C",
-"#574F4D"
+"#9A97A1",
+"#595150"
 ],
 "assets/items/martin_brodeur.webp": [
-"#D5252C",
+"#D8242B",
 "#27181E"
 ],
 "assets/items/martin_sinkovic.webp": [
-"#80292E",
-"#DCE0E5"
+"#BF7768",
+"#6C191B"
 ],
 "assets/items/martina_navratilova.webp": [
-"#E2E2E2",
-"#A8A8A8"
+"#E8E8E8",
+"#BABABA"
 ],
 "assets/items/marty_mcfly_gelecege_donus.webp": [
-"#C09286",
-"#2D2A28"
+"#3D3635",
+"#D9ADA2"
 ],
 "assets/items/marvin_hagler.webp": [
-"#583323",
-"#19110A"
+"#673D2C",
+"#1E130C"
 ],
 "assets/items/mary_lou_retton.webp": [
 "#1A151C",
-"#EBBDB3"
+"#EABCB3"
 ],
 "assets/items/masa_tenisi.webp": [
-"#000001",
-"#2E2D2F"
+"#000000",
+"#070609"
 ],
 "assets/items/masato_uchishiba.webp": [
-"#C6BEB8",
-"#614B3F"
+"#CAC2BD",
+"#A89F99"
 ],
 "assets/items/mashu_baker.webp": [
-"#3A393D",
-"#E6D7B3"
+"#A3704A",
+"#E4D5B0"
 ],
 "assets/items/mason_greenwood.webp": [
 "#917558",
 "#D5CF76"
 ],
 "assets/items/matbaa.webp": [
-"#B17544",
-"#FAF8F5"
+"#B88252",
+"#7E4D2F"
 ],
 "assets/items/mathias_gidsel.webp": [
-"#2F2E30",
-"#999A9B"
+"#908E8D",
+"#17181C"
 ],
 "assets/items/mathieu_van_der_poel.webp": [
-"#A05D47",
-"#814432"
+"#864733",
+"#A2604A"
 ],
 "assets/items/mathys_tel.webp": [
-"#61331D",
-"#221716"
+"#552A17",
+"#C3AB8E"
 ],
 "assets/items/matt_anderson.webp": [
-"#EBB290",
-"#CB9475"
+"#EAB18F",
+"#C99274"
 ],
 "assets/items/matteo_guendouzi.webp": [
-"#232327",
+"#222227",
 "#BDBB4B"
 ],
 "assets/items/matthew_pinsent.webp": [
-"#BE8685",
-"#D1ADA4"
+"#BB8483",
+"#D0AAA2"
 ],
 "assets/items/maurice_richard.webp": [
-"#CECECE",
-"#464646"
+"#4B4B4B",
+"#D2D2D2"
 ],
 "assets/items/mauro_icardi.webp": [
-"#CC7D70",
-"#A76055"
+"#8A4A3E",
+"#CE7E72"
 ],
 "assets/items/mauro_nespoli.webp": [
-"#3F1B1B",
-"#985D3E"
+"#411E1D",
+"#BDC3C5"
 ],
 "assets/items/mavi_balina.webp": [
-"#303C45",
-"#626869"
+"#313D46",
+"#64696A"
 ],
 "assets/items/mavi_halkali_ahtapot.webp": [
-"#B09D73",
-"#DAD0B0"
+"#B6A67D",
+"#DED4B5"
 ],
 "assets/items/mavi_yuzgecli_orkinos.webp": [
 "#31353D",
 "#CED5C7"
 ],
 "assets/items/max_holloway.webp": [
-"#936C4C",
-"#493322"
+"#916A4B",
+"#473322"
+],
+"assets/items/max_verstappen.webp": [
+"#181B2A",
+"#575A6C"
 ],
 "assets/items/max_whitlock.webp": [
-"#AD7C66",
-"#8A4A39"
+"#723427",
+"#92624D"
 ],
 "assets/items/mayra_aguiar.webp": [
-"#D8CBBD",
-"#7B9078"
+"#CCBFB2",
+"#E2D7CE"
 ],
 "assets/items/mazda_mx_5.webp": [
-"#44433B",
-"#CACAC9"
+"#8FA1A5",
+"#DBDBDB"
 ],
 "assets/items/mclaren_720s.webp": [
-"#F17B06",
-"#352C34"
+"#F07B06",
+"#362A2F"
 ],
 "assets/items/medieval_army__kocbasi_ekibi.webp": [
-"#19161B",
-"#5B5153"
+"#18141A",
+"#594F52"
 ],
 "assets/items/medieval_army__mizrakli_piyade.webp": [
 "#FEFEFE",
-"#7E7E7E"
+"#818181"
 ],
 "assets/items/medieval_army__muhendis.webp": [
-"#B6B6B6",
-"#808080"
+"#B4B4B4",
+"#7B7B7B"
 ],
 "assets/items/medieval_army__okcu_kulesi_muhafizi.webp": [
-"#D5D4D5",
-"#AFAFAF"
+"#D3D3D3",
+"#AEAEAE"
 ],
 "assets/items/medieval_army__rum_atesi_ekibi.webp": [
-"#F1EDE5",
-"#957668"
+"#F2EDE6",
+"#98796A"
 ],
 "assets/items/medusa.webp": [
-"#927145",
-"#C0A26F"
+"#4D3115",
+"#A07F52"
 ],
 "assets/items/medusa_nin_basi.webp": [
 "#705E52",
-"#48382B"
+"#99847E"
 ],
 "assets/items/mehmet_okur.webp": [
-"#A84F17",
-"#E39343"
+"#AA5016",
+"#E29445"
 ],
 "assets/items/mekanik_klavye.webp": [
-"#611E09",
-"#B19D8F"
+"#806B5A",
+"#B09D8E"
 ],
 "assets/items/meksika.webp": [
-"#FCFCFA",
-"#C4BC9D"
+"#FDFDFC",
+"#70583A"
 ],
 "assets/items/meliha_ismailoglu.webp": [
-"#F55E2D",
-"#C43F22"
+"#F7602E",
+"#CD4323"
 ],
 "assets/items/melissa_vargas.webp": [
-"#866550",
-"#BAA69C"
+"#8F6B4E",
+"#C1AD7B"
 ],
 "assets/items/menemen.webp": [
-"#62561D",
-"#B7A867"
+"#8C7330",
+"#C9A847"
 ],
 "assets/items/merab_dvalishvili.webp": [
 "#70332D",
@@ -4104,176 +4132,180 @@
 "#334256"
 ],
 "assets/items/mercedes_benz_300_sl.webp": [
-"#585562",
-"#0F0E12"
+"#5D5B69",
+"#121016"
 ],
 "assets/items/mercimek_corbasi.webp": [
-"#453F14",
-"#987C71"
+"#917568",
+"#635124"
 ],
 "assets/items/merkur.webp": [
-"#3F3F3F",
-"#525252"
+"#575757",
+"#666666"
 ],
 "assets/items/mert_gunok.webp": [
-"#94D994",
-"#76CF7F"
+"#88DA8D",
+"#66B86F"
 ],
 "assets/items/metallica.webp": [
-"#191819",
-"#3B3A3A"
+"#1A1A1A",
+"#434141"
 ],
 "assets/items/mete_gazoz.webp": [
-"#A09796",
-"#C1D0DD"
+"#A6A2A5",
+"#4C424A"
 ],
 "assets/items/metehan_basar.webp": [
-"#0B183C",
-"#062776"
+"#062774",
+"#0C183B"
 ],
 "assets/items/meteorolog.webp": [
-"#B8BCC4",
-"#C3C7CD"
+"#B7BCC4",
+"#C2C5CB"
 ],
 "assets/items/metin_oktay.webp": [
-"#DBDBDB",
-"#5C5C5C"
+"#DDDDDD",
+"#5E5E5E"
 ],
 "assets/items/metin_yazari.webp": [
 "#14162A",
-"#57474C"
+"#54444B"
 ],
 "assets/items/metro_hatti.webp": [
-"#E34912",
-"#B65617"
+"#D94710",
+"#E3772D"
 ],
 "assets/items/meyveli_tart.webp": [
-"#C28827",
-"#881E0B"
+"#C78B24",
+"#832C16"
 ],
 "assets/items/michael_jackson.webp": [
-"#303030",
-"#D7D6D7"
+"#3F3F3F",
+"#151515"
 ],
 "assets/items/michael_johnson.webp": [
 "#E3EAEC",
-"#BCBFB6"
+"#8C8877"
 ],
 "assets/items/michael_jordan.webp": [
-"#634A40",
-"#432F25"
+"#61483E",
+"#412D24"
 ],
 "assets/items/michael_myers.webp": [
-"#9D7968",
-"#785645"
+"#AC9487",
+"#875944"
 ],
 "assets/items/michael_olise.webp": [
-"#3E6AA7",
-"#68483B"
+"#3F6AA7",
+"#272939"
 ],
 "assets/items/michael_phelps.webp": [
-"#3F271E",
-"#E1A080"
+"#D89777",
+"#43281F"
 ],
 "assets/items/michael_schumacher.webp": [
-"#A06B55",
+"#A06C55",
 "#744D3F"
 ],
 "assets/items/midye_dolma.webp": [
-"#423424",
-"#211612"
+"#3B3120",
+"#1E1410"
 ],
 "assets/items/miguel_indurain.webp": [
-"#D0967B",
+"#D1967C",
 "#EBB59F"
 ],
 "assets/items/mijain_lopez.webp": [
-"#AE4850",
-"#583635"
+"#BA444F",
+"#784B49"
 ],
 "assets/items/mika_hakkinen.webp": [
-"#DBB09A",
-"#BA8E77"
+"#D9AE97",
+"#B78A72"
 ],
 "assets/items/mikaela_shiffrin.webp": [
-"#C89E8D",
-"#EAC7BA"
+"#9C7562",
+"#EBCABD"
 ],
 "assets/items/mike_ehrmantraut_breaking_bad.webp": [
-"#C17D63",
-"#DB9F85"
+"#BF7B61",
+"#DA9E83"
 ],
 "assets/items/mike_tyson.webp": [
-"#7C5C4D",
-"#5A3D2F"
+"#805E4E",
+"#5B3F31"
 ],
 "assets/items/mikel_arteta.webp": [
-"#12121A",
-"#845F51"
+"#171822",
+"#936D5D"
 ],
 "assets/items/mikkel_hansen.webp": [
-"#3F3856",
-"#16184C"
+"#1B1D50",
+"#4C4E74"
 ],
 "assets/items/mikrodalga_firin.webp": [
-"#9F573D",
-"#502419"
+"#9E533A",
+"#C5987C"
 ],
 "assets/items/mikroskop.webp": [
-"#ADADAD",
-"#838383"
+"#A6A6A6",
+"#7D7D7D"
 ],
 "assets/items/milan_skriniar.webp": [
-"#0E141D",
-"#1C4696"
+"#121722",
+"#1D448F"
 ],
 "assets/items/milica_mandic.webp": [
-"#AF8B77",
-"#CBA895"
+"#C5A28D",
+"#A5816D"
+],
+"assets/items/mini_cooper_klasik.webp": [
+"#4E4D47",
+"#F3F3EF"
 ],
 "assets/items/minotor.webp": [
-"#C86528",
-"#52462D"
+"#C96529",
+"#53462D"
 ],
 "assets/items/mircea_lucescu.webp": [
-"#886357",
-"#888293"
+"#8D7C83",
+"#785345"
 ],
 "assets/items/mirjam_ott.webp": [
-"#23407C",
-"#B0C1C5"
+"#234280",
+"#B1C2C5"
 ],
 "assets/items/mirko_cro_cop.webp": [
-"#69504A",
-"#AE9C8E"
+"#9D9A92",
+"#BB8874"
 ],
 "assets/items/miroslav_klose.webp": [
-"#E9BFAB",
-"#B77851"
+"#E8C0AD",
+"#B87A52"
 ],
 "assets/items/misafir_dairesi.webp": [
-"#374347",
-"#382212"
+"#372315",
+"#3D4748"
 ],
 "assets/items/misir_haslama_kozleme.webp": [
-"#383D0E",
-"#D29E30"
+"#3D4210",
+"#DCA831"
 ],
 "assets/items/missy_franklin.webp": [
-"#68402E",
-"#F3CABA"
+"#F0C6B6",
+"#C38E7D"
 ],
 "assets/items/misty_may_treanor.webp": [
-"#8F603A",
-"#9B8D95"
+"#8C5D38",
+"#9C8D95"
 ],
 "assets/items/mizrak_ucu.webp": [
-"#AFC3DE",
-"#2A2725"
+"#AEC1DC",
+"#282524"
 ],
 "assets/items/mizrakli_piyade.webp": [
-"#636950",
-"#3B3F31"
+"#4B503C",
+"#74B2C4"
 ],
 "assets/items/moai_heykelleri.webp": [
 "#71A1D3",
@@ -4288,20 +4320,20 @@
 "#CAA398"
 ],
 "assets/items/monster_truck.webp": [
-"#C7C6D1",
-"#2D2D2F"
+"#333335",
+"#6D6266"
 ],
 "assets/items/mors.webp": [
 "#232522",
-"#4B3E36"
+"#4C3E37"
 ],
 "assets/items/moussaka.webp": [
-"#692B0D",
+"#67290D",
 "#250A05"
 ],
 "assets/items/muhabbet_kusu.webp": [
-"#52544C",
-"#818D5A"
+"#51534B",
+"#808C5A"
 ],
 "assets/items/muhammad_ali.webp": [
 "#9E736E",
@@ -4309,95 +4341,95 @@
 ],
 "assets/items/muhasebeci.webp": [
 "#DCDCD1",
-"#707270"
+"#717271"
 ],
 "assets/items/muhendis.webp": [
-"#432E27",
-"#79705B"
+"#432D26",
+"#776D5A"
 ],
 "assets/items/mulan.webp": [
-"#707070",
-"#494949"
+"#777777",
+"#4E4D4E"
 ],
 "assets/items/murekkep_baligi_sepya.webp": [
-"#8F7867",
-"#B19E91"
+"#907867",
+"#B2A092"
 ],
 "assets/items/murettebat_tercumani.webp": [
-"#ADA49C",
-"#5E5658"
+"#B1A8A0",
+"#61595A"
 ],
 "assets/items/mustafa_dagistanli.webp": [
 "#FBFAF7",
 "#C9B9A1"
 ],
 "assets/items/mustafa_denizli.webp": [
-"#865B57",
-"#AD7C7C"
+"#A27270",
+"#A9909B"
 ],
 "assets/items/musteri_temsilcisi.webp": [
-"#DBCAC3",
-"#B79685"
+"#E1D9DA",
+"#C5A697"
 ],
 "assets/items/muz.webp": [
-"#BEA331",
-"#E5D9AB"
+"#E4D7A8",
+"#BFA330"
 ],
 "assets/items/muze.webp": [
-"#ABA89F",
-"#DDDCD5"
+"#67645A",
+"#D7D6CE"
 ],
 "assets/items/muze_ve_antik_kent_gezisi.webp": [
-"#7D6A53",
-"#1F1711"
+"#201812",
+"#7F6C54"
 ],
 "assets/items/muzisyen.webp": [
-"#E75B43",
-"#F69965"
+"#F1674A",
+"#F6B384"
 ],
 "assets/items/mythic_creatures__anka_kusu.webp": [
 "#A18171",
-"#512835"
+"#512735"
 ],
 "assets/items/mythic_creatures__harpi.webp": [
-"#604136",
-"#93634C"
+"#624236",
+"#94634C"
 ],
 "assets/items/n_golo_kante.webp": [
-"#B99DBB",
-"#4C3E3F"
+"#544648",
+"#B298B4"
 ],
 "assets/items/nadia_comaneci.webp": [
-"#AA1016",
-"#E7BA9F"
+"#AB1318",
+"#EAC0A5"
 ],
 "assets/items/nao_kodaira.webp": [
-"#EEF4FA",
-"#BFC8D3"
+"#E4ECF4",
+"#263241"
 ],
 "assets/items/naomi_osaka.webp": [
-"#AF8E6A",
-"#18140E"
+"#B2936E",
+"#1D1710"
 ],
 "assets/items/naoya_inoue.webp": [
-"#6F5D52",
-"#2D2B26"
+"#695A4F",
+"#2C2A25"
 ],
 "assets/items/nar.webp": [
-"#7B0A06",
-"#983026"
+"#710B08",
+"#9A1C11"
 ],
 "assets/items/naseem_hamed.webp": [
-"#9C704F",
-"#CFA27E"
+"#A57855",
+"#C23D33"
 ],
 "assets/items/nasreddin_hoca.webp": [
-"#898780",
-"#C4C3BE"
+"#2F302E",
+"#9B9A94"
 ],
 "assets/items/natalia_avdeeva.webp": [
-"#DDADA2",
-"#CD444B"
+"#D79B8E",
+"#CC434B"
 ],
 "assets/items/nate_diaz.webp": [
 "#CF3150",
@@ -4408,39 +4440,39 @@
 "#302B2F"
 ],
 "assets/items/nathan_ake.webp": [
-"#857D69",
-"#B2B6B3"
+"#877E6A",
+"#B3B6B2"
 ],
 "assets/items/nathan_chen.webp": [
 "#BDAB85",
-"#A1ADC9"
+"#A0ADC8"
 ],
 "assets/items/nathan_mackinnon.webp": [
-"#3A1C1D",
-"#7A6154"
+"#3A1B1D",
+"#796053"
 ],
 "assets/items/navigasyon_uzmani.webp": [
-"#908743",
-"#424220"
+"#888040",
+"#383A1E"
 ],
 "assets/items/naz_aydemir_akyol.webp": [
 "#E5B711",
-"#B49373"
+"#B89977"
 ],
 "assets/items/nedo_nadi.webp": [
-"#C8C8C8",
-"#363636"
+"#CBCBCB",
+"#A7A7A7"
 ],
 "assets/items/nelson_semedo.webp": [
-"#A2C9D3",
-"#5F433C"
+"#60433C",
+"#A4C9D3"
 ],
 "assets/items/nemrut_dagi.webp": [
-"#897B75",
-"#5E524E"
+"#847670",
+"#5B4F4B"
 ],
 "assets/items/neptun.webp": [
-"#7CACC8",
+"#7CAEC9",
 "#000000"
 ],
 "assets/items/neriman_ozsoy.webp": [
@@ -4452,192 +4484,192 @@
 "#CDC5BC"
 ],
 "assets/items/new_york.webp": [
-"#D0BAB0",
-"#2A323C"
+"#2F373F",
+"#D5BDB0"
 ],
 "assets/items/niagara_selaleleri.webp": [
-"#2C4645",
-"#ADBCC1"
+"#2B4543",
+"#ADBCC0"
 ],
 "assets/items/nicklas_lidstrom.webp": [
-"#D6BDB5",
-"#B88878"
+"#D5B8AE",
+"#AE8070"
 ],
 "assets/items/nigel_mansell.webp": [
-"#272646",
-"#817E9E"
+"#282647",
+"#8280A2"
 ],
 "assets/items/niki_lauda.webp": [
-"#414141",
-"#6D6D6D"
+"#404040",
+"#696969"
 ],
 "assets/items/niklas_edin.webp": [
-"#141213",
-"#C6A07C"
+"#131113",
+"#C19C78"
 ],
 "assets/items/niklas_landin.webp": [
-"#DD312B",
-"#222E4D"
+"#DF362F",
+"#12274F"
 ],
 "assets/items/nikola_jaksic.webp": [
 "#BFCADD",
-"#BC1C27"
+"#BC1C26"
 ],
 "assets/items/nikola_jokic.webp": [
-"#D5A187",
-"#8A634D"
+"#D49F86",
+"#89634D"
 ],
 "assets/items/nikola_karabatic.webp": [
 "#262121",
-"#F4CFC5"
+"#F6D2CA"
 ],
 "assets/items/nikolai_andrianov.webp": [
-"#7B7B7B",
-"#282828"
+"#626262",
+"#2B2B2B"
 ],
 "assets/items/nintendo_switch.webp": [
-"#484747",
-"#F5F5F5"
+"#464444",
+"#FDFDFD"
 ],
 "assets/items/nissan_gt_r.webp": [
-"#C7CDD0",
-"#9FA7AE"
+"#A3ABB0",
+"#C8CED2"
 ],
 "assets/items/nora_m_rk.webp": [
-"#DFDCF5",
-"#87B1F8"
+"#DEDBF3",
+"#87B0F7"
 ],
 "assets/items/novak_okovic.webp": [
-"#8F604A",
-"#C98D74"
+"#94644D",
+"#4B3327"
 ],
 "assets/items/odysseus.webp": [
-"#A2956A",
-"#BDB38C"
+"#A3966B",
+"#BFB48D"
 ],
 "assets/items/ogretmen.webp": [
-"#F2EFF1",
-"#181012"
+"#F3F1F4",
+"#191113"
 ],
 "assets/items/ogun_temizkanoglu.webp": [
-"#BA2C32",
-"#9B6C59"
+"#BD2E34",
+"#8A624B"
 ],
 "assets/items/oguz_cetin.webp": [
-"#794938",
-"#161417"
+"#774837",
+"#151417"
 ],
 "assets/items/oh_hye_ri.webp": [
-"#F1D9AA",
-"#DCAA70"
+"#F1D9AB",
+"#DDAE73"
 ],
 "assets/items/oh_jin_hyek.webp": [
-"#FAFAFB",
-"#5F4D43"
+"#FAFAFC",
+"#665046"
 ],
 "assets/items/oh_sang_uk.webp": [
-"#E8EBF4",
-"#D5D3D9"
+"#E8EBF3",
+"#D5D3D8"
 ],
 "assets/items/okcu_kulesi_muhafizi.webp": [
-"#78A5C9",
-"#323A1C"
+"#93B3CB",
+"#474D1F"
 ],
 "assets/items/okculuk.webp": [
-"#8B8367",
-"#6B614D"
+"#8D8468",
+"#6C614E"
 ],
 "assets/items/oksana_chusovitina.webp": [
-"#B08C50",
-"#787257"
+"#8C7853",
+"#BE9F5C"
 ],
 "assets/items/okul.webp": [
-"#707268",
-"#4B5146"
+"#6D7065",
+"#BAB9B9"
 ],
 "assets/items/ole_einar_bj_rndalen.webp": [
-"#C26659",
-"#2E4380"
+"#29335C",
+"#DA685B"
 ],
 "assets/items/oleg_verniaiev.webp": [
-"#C5C3C6",
-"#B36141"
+"#C2C0C3",
+"#AF4D33"
 ],
 "assets/items/oleksandr_usyk.webp": [
-"#9B775C",
-"#CA9A7D"
+"#C9997C",
+"#E6B99D"
 ],
 "assets/items/olga_korbut.webp": [
-"#D0D0C7",
-"#BEA695"
+"#CFCEC5",
+"#100B0A"
 ],
 "assets/items/oliver_kahn.webp": [
-"#9E7E6F",
-"#C2A291"
+"#A78778",
+"#6F5248"
 ],
 "assets/items/oliver_zeidler.webp": [
-"#342E4C",
-"#515070"
+"#2E3150",
+"#525172"
 ],
 "assets/items/olta_takimi.webp": [
-"#50423A",
-"#59BDA8"
+"#4F4138",
+"#775B47"
 ],
 "assets/items/oludeniz.webp": [
 "#0250B2",
-"#53755F"
+"#C0CBB2"
 ],
 "assets/items/olumsuzluk_iksiri.webp": [
-"#262743",
-"#A8A48C"
+"#BBB69F",
+"#1E1E32"
 ],
 "assets/items/olympic_sports__boks.webp": [
 "#361E12",
 "#8C3D22"
 ],
 "assets/items/olympic_sports__buz_pateni.webp": [
-"#DCDADB",
-"#866856"
+"#DEDCDD",
+"#8A6D5B"
 ],
 "assets/items/olympic_sports__curling.webp": [
-"#C3BAAF",
-"#9D7861"
+"#6F2A3D",
+"#9E6B57"
 ],
 "assets/items/olympic_sports__eskrim.webp": [
-"#010102",
-"#A8A0A0"
+"#020102",
+"#7E7678"
 ],
 "assets/items/olympic_sports__hentbol.webp": [
-"#827232",
-"#BAB057"
+"#857432",
+"#564433"
 ],
 "assets/items/olympic_sports__jimnastik.webp": [
 "#407FB4",
 "#171817"
 ],
 "assets/items/olympic_sports__kurek.webp": [
-"#818A8F",
-"#5E5047"
+"#64554F",
+"#7E868B"
 ],
 "assets/items/olympic_sports__masa_tenisi.webp": [
 "#942A2A",
-"#714966"
+"#714865"
 ],
 "assets/items/ordek.webp": [
-"#A5A6AE",
-"#2F2A20"
+"#312C20",
+"#A5A6AF"
 ],
 "assets/items/orka.webp": [
-"#13181E",
-"#CBD2D3"
+"#151A20",
+"#465059"
 ],
 "assets/items/orkun_kokcu.webp": [
-"#7C5645",
-"#17120F"
+"#140F0D",
+"#6D4C3E"
 ],
 "assets/items/orman_manzarasi.webp": [
-"#C2824A",
-"#DBA765"
+"#C1814A",
+"#DAA664"
 ],
 "assets/items/oscar_de_la_hoya.webp": [
 "#815538",
@@ -4656,24 +4688,24 @@
 "#65989A"
 ],
 "assets/items/paavo_nurmi.webp": [
-"#EFEFEF",
-"#C8C8C8"
+"#EBEBEB",
+"#B9B9B9"
 ],
 "assets/items/pachycephalosaurus.webp": [
-"#2D2524",
-"#DFE0DD"
+"#2A2422",
+"#DDDFDC"
 ],
 "assets/items/pad_thai.webp": [
-"#6E693C",
-"#4D3B1D"
+"#C5B29C",
+"#454A25"
 ],
 "assets/items/paella.webp": [
-"#927A1B",
-"#B68C1F"
+"#90791B",
+"#B28A1F"
 ],
 "assets/items/pal_trulsen.webp": [
-"#2E1B25",
-"#5D5555"
+"#342D3D",
+"#301113"
 ],
 "assets/items/pala.webp": [
 "#2D2B2B",
@@ -4681,78 +4713,78 @@
 ],
 "assets/items/paletli_kar_araci.webp": [
 "#B35446",
-"#221E1D"
+"#211D1D"
 ],
 "assets/items/pamuk_prenses.webp": [
-"#EBF1F3",
-"#786155"
+"#E7EEEF",
+"#937C6F"
 ],
 "assets/items/pamuk_seker.webp": [
-"#D7D6D2",
-"#B0B1AD"
+"#D8D7D3",
+"#B2B3AF"
 ],
 "assets/items/pamukkale.webp": [
-"#727C8F",
-"#A4B6BD"
+"#7A8294",
+"#8BA7B6"
 ],
 "assets/items/pandora_nin_kutusu.webp": [
-"#9DB1A1",
-"#484236"
+"#4E4B3E",
+"#A6C3BB"
 ],
 "assets/items/panipak_wongpattanakit.webp": [
-"#392727",
-"#BD5D55"
+"#392828",
+"#3C5F9D"
 ],
 "assets/items/pankek.webp": [
-"#8D5D35",
-"#482512"
+"#8E5D36",
+"#492512"
 ],
 "assets/items/paola_egonu.webp": [
-"#5594EF",
-"#866E70"
+"#4F8FEE",
+"#93767B"
 ],
 "assets/items/paolo_maldini.webp": [
-"#403836",
+"#413836",
 "#846959"
 ],
 "assets/items/paolo_pizzo.webp": [
-"#E3C3AE",
-"#604C4A"
+"#E2C1AB",
+"#5E4B4A"
 ],
 "assets/items/papagan.webp": [
-"#372C1B",
-"#B4DBE0"
+"#3D3321",
+"#80B6BD"
 ],
 "assets/items/parasaurolophus.webp": [
-"#534432",
-"#BAA58D"
+"#574835",
+"#BDA890"
 ],
 "assets/items/parasutcu_asker.webp": [
-"#998C83",
-"#77695F"
+"#9E9189",
+"#807268"
 ],
 "assets/items/paris.webp": [
-"#C1D3E8",
-"#737D8D"
+"#C1D2E8",
+"#6E7888"
 ],
 "assets/items/parkur_sporcusu.webp": [
-"#C59687",
-"#9E7771"
+"#BB958C",
+"#4B3441"
 ],
 "assets/items/pascal_gentil.webp": [
-"#664D3C",
-"#3D2A1A"
+"#674D3D",
+"#3E2B1A"
 ],
 "assets/items/patrick_chan.webp": [
 "#AC978C",
 "#DBC9BE"
 ],
 "assets/items/patrick_roy.webp": [
-"#D38C64",
-"#9F6842"
+"#D28C63",
+"#9D6742"
 ],
 "assets/items/pau_cubarsi.webp": [
-"#2D2F48",
+"#2C2D47",
 "#C70B24"
 ],
 "assets/items/paul_o_donovan.webp": [
@@ -4760,276 +4792,276 @@
 "#295448"
 ],
 "assets/items/pavel_datsyuk.webp": [
-"#312C2E",
-"#E4D1C1"
+"#312B2E",
+"#E4D0C1"
 ],
 "assets/items/pazarlamaci.webp": [
-"#C5DEF7",
-"#1B1B26"
+"#22232F",
+"#99B8E7"
 ],
 "assets/items/peceli_baykus.webp": [
-"#8E7866",
-"#AEA69F"
+"#917C6A",
+"#D2D5DB"
 ],
 "assets/items/pedri.webp": [
-"#A47E55",
-"#53484E"
+"#CCCFCA",
+"#A8845E"
 ],
 "assets/items/pegasus.webp": [
-"#46362D",
-"#201715"
+"#44352C",
+"#1F1715"
 ],
 "assets/items/pekin_ordegi.webp": [
 "#373333",
 "#988882"
 ],
 "assets/items/pele.webp": [
-"#362B21",
-"#F2F3F4"
+"#2F241A",
+"#F4F4F5"
 ],
 "assets/items/pelikan.webp": [
 "#1E2117",
-"#A3A3A1"
+"#A4A3A1"
 ],
 "assets/items/penguen.webp": [
-"#67625C",
-"#C2C6CA"
+"#69645F",
+"#232122"
 ],
 "assets/items/penisilin.webp": [
-"#7D7977",
-"#63403F"
+"#7E7A78",
+"#644241"
 ],
 "assets/items/pennywise.webp": [
 "#AE8160",
-"#6D4E3A"
+"#6E4E3A"
 ],
 "assets/items/pep_guardiola.webp": [
-"#CA8C79",
-"#895545"
+"#CF917E",
+"#996252"
 ],
 "assets/items/pertti_karppinen.webp": [
-"#C3C3C3",
-"#1B1B1B"
+"#1D1D1D",
+"#C6C6C6"
 ],
 "assets/items/pete_sampras.webp": [
 "#163C90",
 "#2D6ABF"
 ],
 "assets/items/peter_forsberg.webp": [
-"#F2A799",
-"#C97E72"
+"#CD8275",
+"#F4AA9C"
 ],
 "assets/items/peter_sagan.webp": [
 "#745432",
 "#33261C"
 ],
 "assets/items/peter_schmeichel.webp": [
-"#1C1D1F",
-"#DEDAD1"
+"#1A1B1D",
+"#D6D2C9"
 ],
 "assets/items/peter_seisenbacher.webp": [
-"#21221D",
-"#D7C9BD"
+"#242622",
+"#1D1D18"
 ],
 "assets/items/petr_cech.webp": [
-"#937955",
-"#BEA38A"
+"#947A56",
+"#211E21"
 ],
 "assets/items/petra.webp": [
-"#AE8379",
-"#D1ADA6"
+"#B48B81",
+"#724033"
 ],
 "assets/items/petra_vlhova.webp": [
-"#574630",
-"#B78874"
+"#594731",
+"#B88976"
 ],
 "assets/items/pets__gelincik.webp": [
-"#6D5E55",
-"#372C28"
+"#726359",
+"#392E2A"
 ],
 "assets/items/pets__golden_retriever.webp": [
-"#B49572",
-"#8C6F4F"
+"#957756",
+"#BA9C79"
 ],
 "assets/items/pets__hamster.webp": [
-"#815B5E",
-"#5B393D"
+"#825C5F",
+"#5C3B3F"
 ],
 "assets/items/pets__japon_baligi.webp": [
-"#9A3415",
-"#C86311"
+"#AE4411",
+"#754F41"
 ],
 "assets/items/pets__kanarya.webp": [
 "#DAC467",
 "#CEB545"
 ],
 "assets/items/pets__kaplumbaga.webp": [
-"#37312B",
-"#796E62"
+"#37312C",
+"#7B7064"
 ],
 "assets/items/pets__tavsan.webp": [
-"#503D31",
-"#362620"
+"#4E3C30",
+"#352620"
 ],
 "assets/items/philippe_riboud.webp": [
 "#23252E",
-"#18191E"
+"#19191E"
 ],
 "assets/items/pho.webp": [
 "#F0AF75",
-"#7E5C2C"
+"#BA9563"
 ],
 "assets/items/phobos.webp": [
 "#686868",
 "#4B4B4B"
 ],
 "assets/items/pickup_cift_kabin.webp": [
-"#3C4758",
-"#838585"
+"#171A24",
+"#8D8E8D"
 ],
 "assets/items/pide.webp": [
-"#9D8B5B",
-"#826C41"
+"#9C8A5B",
+"#80693F"
 ],
 "assets/items/pierre_van_hooijdonk.webp": [
-"#6B5447",
-"#32292A"
+"#6C5547",
+"#332A2A"
 ],
 "assets/items/pietro_figlioli.webp": [
-"#0C5360",
-"#446256"
+"#10626C",
+"#777154"
 ],
 "assets/items/pilot.webp": [
-"#8FA2A7",
-"#162125"
+"#243236",
+"#597F8B"
 ],
 "assets/items/pinhead_hellraiser.webp": [
-"#C9936E",
-"#A4714F"
+"#CA946E",
+"#A57250"
 ],
 "assets/items/pinokyo.webp": [
-"#AA412A",
-"#BC8557"
+"#A95134",
+"#D19C72"
 ],
 "assets/items/pirate_crew__asci.webp": [
-"#262428",
-"#4A484C"
+"#242226",
+"#454348"
 ],
 "assets/items/pirate_crew__gemi_doktoru.webp": [
-"#363338",
-"#776A6A"
+"#2E2C31",
+"#5A5254"
 ],
 "assets/items/pirate_crew__gozcu.webp": [
-"#CCCBB8",
-"#A6A494"
+"#D5D3C0",
+"#B2B09E"
 ],
 "assets/items/pirate_crew__hazine_haritasi_okuyucu.webp": [
-"#F3B68D",
-"#B8A191"
+"#ECB693",
+"#A89584"
 ],
 "assets/items/pirate_crew__kamarot.webp": [
-"#E4E3D4",
-"#92816C"
+"#E5E5D6",
+"#9C8B75"
 ],
 "assets/items/pirate_crew__kaptan_yardimcisi.webp": [
-"#494C45",
-"#123019"
+"#14311A",
+"#494C45"
 ],
 "assets/items/pirate_crew__lostromo.webp": [
 "#F6F6F6",
-"#414141"
+"#424242"
 ],
 "assets/items/pirate_crew__marangoz.webp": [
-"#261A13",
-"#92774C"
+"#251A12",
+"#90764B"
 ],
 "assets/items/pirate_crew__murettebat_tercumani.webp": [
-"#BFBDB4",
+"#BEBCB4",
 "#D1CDC5"
 ],
 "assets/items/pirate_crew__muzisyen.webp": [
 "#B4AC8C",
-"#181514"
+"#171414"
 ],
 "assets/items/pirate_crew__yelkenci.webp": [
-"#332B26",
-"#5E5246"
+"#352D27",
+"#6B5E50"
 ],
 "assets/items/pirmin_zurbriggen.webp": [
-"#C27E59",
-"#BA836D"
+"#B57A5E",
+"#C98B6D"
 ],
 "assets/items/pisi.webp": [
-"#E7891A",
-"#B74411"
+"#F29B2D",
+"#B94612"
 ],
 "assets/items/pizza_dilimi.webp": [
 "#AB9666",
 "#926022"
 ],
 "assets/items/pizza_margherita.webp": [
-"#B37236",
-"#DDD9AC"
+"#B16E35",
+"#DCD8AA"
 ],
 "assets/items/plaj_gunu.webp": [
-"#CDB6A8",
-"#8A8996"
+"#D4BBA9",
+"#737686"
 ],
 "assets/items/pluton.webp": [
-"#B4B8A2",
-"#ACAE98"
+"#AFB29C",
+"#76614C"
 ],
 "assets/items/pogaca.webp": [
-"#C38331",
-"#A0591F"
+"#C17E2C",
+"#CD9A5E"
 ],
 "assets/items/polis_memuru.webp": [
-"#333039",
-"#C8C9C5"
+"#2D2932",
+"#685C68"
 ],
 "assets/items/polis_merkezi.webp": [
-"#0E0E0E",
-"#D5D5D5"
+"#131313",
+"#505050"
 ],
 "assets/items/pomeranian.webp": [
-"#9E7355",
-"#B89174"
+"#A2785A",
+"#844B2D"
 ],
 "assets/items/porsche_911_turbo_s.webp": [
-"#080708",
-"#BBBDC1"
+"#B2B4B8",
+"#0C0A0B"
 ],
 "assets/items/porsche_taycan.webp": [
-"#1E319D",
-"#1E202B"
+"#1E32A0",
+"#404A66"
 ],
 "assets/items/portakal.webp": [
-"#DEC085",
-"#4F1402"
+"#DEC086",
+"#4C1202"
 ],
 "assets/items/portekiz.webp": [
 "#F90201",
 "#A4AA24"
 ],
 "assets/items/primoz_roglic.webp": [
-"#C79089",
-"#9B655C"
+"#9F675F",
+"#C9938C"
 ],
 "assets/items/profession_team__asci.webp": [
-"#C2B093",
-"#5C3E30"
+"#C4B294",
+"#5D4031"
 ],
 "assets/items/profession_team__insan_kaynaklari_uzmani.webp": [
 "#C8C5BE",
 "#B5B3AF"
 ],
 "assets/items/profession_team__psikolog.webp": [
-"#4A5553",
-"#72898D"
+"#4A5452",
+"#B6D6DD"
 ],
 "assets/items/profession_team__satis_uzmani.webp": [
-"#EDEDDD",
-"#5D6165"
+"#F0F0E0",
+"#B8B49D"
 ],
 "assets/items/profession_team__tasarimci.webp": [
 "#18130C",
@@ -5040,32 +5072,32 @@
 "#2A2E29"
 ],
 "assets/items/profession_team__yapay_zeka_muhendisi.webp": [
-"#D0BDD9",
-"#8F8A92"
+"#2B2820",
+"#A199A7"
 ],
 "assets/items/professor_la_casa_de_papel.webp": [
-"#740617",
+"#750617",
 "#EEEAEA"
 ],
 "assets/items/profiterol.webp": [
-"#331301",
-"#4F2407"
+"#341401",
+"#B38461"
 ],
 "assets/items/proje_yoneticisi.webp": [
 "#1E1A19",
-"#575855"
+"#585B57"
 ],
 "assets/items/pronghorn_antilobu.webp": [
-"#977D4B",
-"#D39E5B"
+"#997E4C",
+"#D59E5B"
 ],
 "assets/items/psikolog.webp": [
-"#E49B6E",
-"#0A0904"
+"#0B0A05",
+"#E9A072"
 ],
 "assets/items/pug.webp": [
-"#252323",
-"#130F10"
+"#282626",
+"#151112"
 ],
 "assets/items/puhu.webp": [
 "#3F3E43",
@@ -5076,19 +5108,19 @@
 "#1E242A"
 ],
 "assets/items/pusula_ve_harita.webp": [
-"#090D11",
-"#1D2329"
+"#080D10",
+"#1B2228"
 ],
 "assets/items/px_acik_mutfak_restaurant.webp": [
 "#8D94A7",
 "#585C6D"
 ],
 "assets/items/px_adil_yasa_sistemi_own_kingdom.webp": [
-"#1A1927",
+"#1D1A24",
 "#E4C13F"
 ],
 "assets/items/px_aile_ve_arkadas_tatili_dream_five.webp": [
-"#161D29",
+"#15212E",
 "#F0B967"
 ],
 "assets/items/px_akilli_ev_guvenlik_kamerasi_tech_basket.webp": [
@@ -5096,52 +5128,52 @@
 "#3D404E"
 ],
 "assets/items/px_akilli_televizyon_tech_basket.webp": [
-"#41ABF5",
-"#4CBC69"
+"#44B2C3",
+"#4A5A65"
 ],
 "assets/items/px_altin_madeni_own_kingdom.webp": [
-"#FCC73D",
-"#1A1927"
+"#1B1A27",
+"#FCD140"
 ],
 "assets/items/px_altin_post_legendary_items.webp": [
-"#FED03F",
-"#FED741"
+"#FED23F",
+"#1A162B"
 ],
 "assets/items/px_ambar_ve_erzak_deposu_own_kingdom.webp": [
-"#EBC640",
-"#4C4221"
+"#1C1B21",
+"#ECC741"
 ],
 "assets/items/px_aninda_dil_ogrenme_daily_powers.webp": [
-"#C3DDEF",
-"#19232B"
+"#FCFEFE",
+"#6CA9D6"
 ],
 "assets/items/px_aninda_giyinme_daily_powers.webp": [
-"#2DC1A6",
-"#1A2B2F"
+"#2EC4A8",
+"#181D28"
 ],
 "assets/items/px_aninda_temizlik_daily_powers.webp": [
-"#22443B",
-"#FDCF40"
+"#FCB838",
+"#181F27"
 ],
 "assets/items/px_aninda_ulasim_5_km_daily_powers.webp": [
 "#298677",
 "#3EB5A0"
 ],
 "assets/items/px_aninda_uyku_ama_istemsiz_flawed_powers.webp": [
-"#211928",
-"#76C2F7"
+"#231A28",
+"#603140"
 ],
 "assets/items/px_asla_trafik_daily_powers.webp": [
 "#E2424B",
 "#1B202B"
 ],
 "assets/items/px_atari_direksiyonu_ve_koltuk_game_room.webp": [
-"#191829",
-"#474C61"
+"#4A5065",
+"#414659"
 ],
 "assets/items/px_ates_topu_spells.webp": [
-"#F57F30",
-"#FECE40"
+"#F68130",
+"#FED658"
 ],
 "assets/items/px_atli_haberciler_own_kingdom.webp": [
 "#FEFEFE",
@@ -5156,40 +5188,40 @@
 "#191927"
 ],
 "assets/items/px_aynasiz_fotograf_makinesi_tech_basket.webp": [
-"#41475B",
-"#819FBE"
+"#4E5166",
+"#7E98B6"
 ],
 "assets/items/px_bahce_ve_sebzelik_dream_five.webp": [
-"#9E6438",
-"#1A2C38"
+"#161A29",
+"#7E9652"
 ],
 "assets/items/px_bahceli_dag_evi_dream_five.webp": [
-"#B25F40",
-"#23212B"
+"#BD6A4D",
+"#1C1E2A"
 ],
 "assets/items/px_bilge_danisman_own_kingdom.webp": [
-"#F3D7A8",
-"#B0653F"
+"#F1D3A4",
+"#B9744D"
 ],
 "assets/items/px_bilim_akademisi_own_kingdom.webp": [
-"#62D9EE",
-"#CBD9E3"
+"#57D4EB",
+"#C9D9E3"
 ],
 "assets/items/px_bir_yil_izin_dream_five.webp": [
 "#191E2B",
 "#4DAEF2"
 ],
 "assets/items/px_bitki_buyusu_spells.webp": [
-"#4BC468",
-"#1A1529"
+"#4CC769",
+"#251C39"
 ],
 "assets/items/px_bitki_element_powers.webp": [
 "#4CC769",
-"#162A37"
+"#2E7343"
 ],
 "assets/items/px_bitki_yetistirme_daily_powers.webp": [
-"#7E9652",
-"#1A1829"
+"#171C27",
+"#9E6438"
 ],
 "assets/items/px_buharli_temizleyici_home_appliances.webp": [
 "#56B1F1",
@@ -5208,19 +5240,19 @@
 "#131B29"
 ],
 "assets/items/px_cagirma_buyusu_spells.webp": [
-"#F3D8A9",
-"#B26943"
+"#F3D6A7",
+"#A56342"
 ],
 "assets/items/px_canli_muzik_restaurant.webp": [
 "#F47CB8",
 "#1F1922"
 ],
 "assets/items/px_cocuk_oyun_alani_restaurant.webp": [
-"#37231F",
-"#AE594F"
+"#1F1923",
+"#8AB8CD"
 ],
 "assets/items/px_dans_platformu_game_room.webp": [
-"#191829",
+"#19192A",
 "#F4AA86"
 ],
 "assets/items/px_dekorasyon_ve_ic_mimari_restaurant.webp": [
@@ -5228,28 +5260,28 @@
 "#D76506"
 ],
 "assets/items/px_deli_dumrul_tale_heroes.webp": [
-"#1D1A21",
-"#C2BEAA"
+"#1F1C22",
+"#4F3F20"
 ],
 "assets/items/px_deneyimli_salon_muduru_restaurant.webp": [
-"#FBC13C",
-"#1B1823"
+"#FDD140",
+"#352222"
 ],
 "assets/items/px_deniz_manzarali_teras_restaurant.webp": [
-"#221D24",
-"#4EAFF4"
+"#211E25",
+"#4DAEF2"
 ],
 "assets/items/px_dil_ogrenme_ama_aksanla_flawed_powers.webp": [
-"#F7FBFD",
-"#1B1524"
+"#F6FBFD",
+"#391A2F"
 ],
 "assets/items/px_dondurma_buyusu_spells.webp": [
-"#A1DEED",
-"#1A1429"
+"#1B152A",
+"#A9ECF9"
 ],
 "assets/items/px_donusum_buyusu_spells.webp": [
-"#A66EFA",
-"#291D3D"
+"#A56CF9",
+"#1C172D"
 ],
 "assets/items/px_duman_element_powers.webp": [
 "#8B93A7",
@@ -5276,23 +5308,23 @@
 "#F88725"
 ],
 "assets/items/px_ev_kutuphanesi_dream_five.webp": [
-"#4CC769",
-"#1A1D2A"
+"#3C8E54",
+"#FEFEFE"
 ],
 "assets/items/px_evde_temizlik_hizmeti_dream_five.webp": [
-"#FCB838",
-"#1D212B"
+"#1D212B",
+"#FCC53C"
 ],
 "assets/items/px_firtina_cagirma_spells.webp": [
-"#FEFEFE",
-"#608FB8"
+"#F9FAFB",
+"#6B9AC2"
 ],
 "assets/items/px_gece_gorusu_superpowers.webp": [
 "#FDD342",
 "#16162B"
 ],
 "assets/items/px_gelecegi_gorme_ama_sadece_5_saniye_flawed_powers.webp": [
-"#A469FE",
+"#A86FFE",
 "#6304FB"
 ],
 "assets/items/px_gelecegi_gorme_superpowers.webp": [
@@ -5301,27 +5333,27 @@
 ],
 "assets/items/px_gercek_soyletme_buyusu_spells.webp": [
 "#FBF8FD",
-"#181527"
+"#291A3E"
 ],
 "assets/items/px_gonulluluk_projesi_dream_five.webp": [
-"#F0D4A6",
-"#191E2C"
+"#F0D5A6",
+"#1B3A48"
 ],
 "assets/items/px_gormek_icin_gozunu_kapatma_flawed_powers.webp": [
-"#FCFCFC",
-"#A37FD9"
+"#FBFBFB",
+"#904AFB"
 ],
 "assets/items/px_gorunmezlik_ama_golgen_gorunur_flawed_powers.webp": [
 "#C6CBD5",
 "#CCD1DB"
 ],
 "assets/items/px_gorunmezlik_pelerini_buyusu_spells.webp": [
-"#CDADFE",
-"#27223A"
+"#CCADFE",
+"#D2B2FE"
 ],
 "assets/items/px_gorunmezlik_superpowers.webp": [
-"#A7E9F7",
-"#ACF0FD"
+"#A8EAF8",
+"#181727"
 ],
 "assets/items/px_gozcu_kuleleri_own_kingdom.webp": [
 "#8D94A5",
@@ -5333,7 +5365,7 @@
 ],
 "assets/items/px_guclu_ordu_own_kingdom.webp": [
 "#1F1C22",
-"#4F3F20"
+"#514123"
 ],
 "assets/items/px_gurultu_engelleyici_kulaklik_tech_basket.webp": [
 "#282D3A",
@@ -5344,36 +5376,36 @@
 "#6B9BC2"
 ],
 "assets/items/px_hava_durumunu_bilme_daily_powers.webp": [
-"#F9FAFB",
-"#17292A"
+"#FEFEFE",
+"#6093B8"
 ],
 "assets/items/px_hava_element_powers.webp": [
 "#151827",
 "#F5F7FA"
 ],
 "assets/items/px_hayalindeki_araba_dream_five.webp": [
-"#E6434B",
-"#654B5B"
+"#E2434B",
+"#1A1F2D"
 ],
 "assets/items/px_hayvan_dostu_daily_powers.webp": [
 "#FB8B2A",
-"#181E28"
+"#191E28"
 ],
 "assets/items/px_hayvanlarla_konusma_ama_sadece_boceklerl_flawed_powers.webp": [
-"#4BC568",
-"#311D2E"
+"#4CC669",
+"#1E1826"
 ],
 "assets/items/px_hayvanlarla_konusma_superpowers.webp": [
-"#AF7A48",
-"#4A3933"
+"#AE7A48",
+"#1E1C3A"
 ],
 "assets/items/px_hic_kaybolmayan_esyalar_daily_powers.webp": [
 "#151A26",
 "#ECC740"
 ],
 "assets/items/px_hiz_buyusu_spells.webp": [
-"#FADB6F",
-"#181729"
+"#F9CF40",
+"#1D192D"
 ],
 "assets/items/px_hizli_alisveris_daily_powers.webp": [
 "#E66870",
@@ -5381,15 +5413,15 @@
 ],
 "assets/items/px_hizli_iyilesme_superpowers.webp": [
 "#4CC669",
-"#318047"
+"#307E47"
 ],
 "assets/items/px_hizli_kosma_ama_durmasi_zor_flawed_powers.webp": [
-"#F98A2A",
-"#20192A"
+"#FCA960",
+"#181728"
 ],
 "assets/items/px_hizli_okuma_daily_powers.webp": [
-"#E9434B",
-"#241F2E"
+"#E85A61",
+"#161828"
 ],
 "assets/items/px_hizli_servis_sistemi_restaurant.webp": [
 "#F8CF41",
@@ -5401,26 +5433,26 @@
 ],
 "assets/items/px_illuzyon_buyusu_spells.webp": [
 "#FCFCFC",
-"#D78CB5"
+"#FB5BAD"
 ],
 "assets/items/px_isik_buyusu_spells.webp": [
-"#FBCC3F",
-"#251939"
+"#FBCE45",
+"#19152A"
 ],
 "assets/items/px_isik_element_powers.webp": [
-"#FBCE45",
-"#141929"
+"#FED548",
+"#152737"
 ],
 "assets/items/px_isinlanma_buyusu_spells.webp": [
-"#E66DAD",
-"#FEBCDF"
+"#FB2C97",
+"#FCABD6"
 ],
 "assets/items/px_isinlanma_superpowers.webp": [
-"#BF9AF6",
-"#7621F9"
+"#955EE7",
+"#D0B0FE"
 ],
 "assets/items/px_islek_cadde_konumu_restaurant.webp": [
-"#4A5064",
+"#4A4F64",
 "#2A222A"
 ],
 "assets/items/px_istihbarat_agi_own_kingdom.webp": [
@@ -5429,11 +5461,11 @@
 ],
 "assets/items/px_iyilesme_ama_aciyi_iki_kat_hissetme_flawed_powers.webp": [
 "#4CC669",
-"#301D2C"
+"#307D46"
 ],
 "assets/items/px_iyilestirme_buyusu_spells.webp": [
-"#4CC669",
-"#307D46"
+"#4EC76A",
+"#1B1E2B"
 ],
 "assets/items/px_kahve_makinesi_tech_basket.webp": [
 "#FAFAF9",
@@ -5444,56 +5476,56 @@
 "#671AE2"
 ],
 "assets/items/px_kaptan_pirate_crew.webp": [
-"#D3D8E0",
-"#51566A"
+"#D5DBE3",
+"#2E3F59"
 ],
 "assets/items/px_karaoke_seti_game_room.webp": [
-"#1D1936",
-"#302956"
+"#271E4E",
+"#4F5366"
 ],
 "assets/items/px_kart_oyunlari_masasi_game_room.webp": [
 "#FDFCFC",
 "#24203A"
 ],
 "assets/items/px_kehanet_buyusu_spells.webp": [
-"#5ED8EE",
+"#67DAEF",
 "#58453C"
 ],
 "assets/items/px_kilic_ustasi_pirate_crew.webp": [
-"#192E49",
-"#897E6E"
+"#182E49",
+"#857764"
 ],
 "assets/items/px_kilit_acma_buyusu_spells.webp": [
 "#1D172E",
 "#EEC840"
 ],
 "assets/items/px_kisisel_antrenor_dream_five.webp": [
-"#171B29",
-"#234959"
+"#171B2A",
+"#254A5A"
 ],
 "assets/items/px_kisisel_sef_dream_five.webp": [
-"#FDFEFE",
-"#1B2E3C"
+"#FAFBFC",
+"#151928"
 ],
 "assets/items/px_konser_biletleri_yil_boyu_dream_five.webp": [
-"#FC82BF",
-"#263143"
+"#FC7FBD",
+"#FCF3F8"
 ],
 "assets/items/px_kopek_dostu_dream_five.webp": [
 "#AF7A48",
-"#171C2A"
+"#1B1F2B"
 ],
 "assets/items/px_kopyalanma_ama_kopyalar_tembel_flawed_powers.webp": [
-"#4498D6",
-"#94CFF7"
+"#211727",
+"#AAD0E2"
 ],
 "assets/items/px_kopyalanma_superpowers.webp": [
-"#4597D4",
-"#94CFF7"
+"#4999D4",
+"#96D2FA"
 ],
 "assets/items/px_kristal_element_powers.webp": [
-"#70DCF0",
-"#161928"
+"#61D8EE",
+"#192F3F"
 ],
 "assets/items/px_kum_element_powers.webp": [
 "#FCCB3D",
@@ -5504,11 +5536,11 @@
 "#1D4956"
 ],
 "assets/items/px_kusursuz_yon_bulma_daily_powers.webp": [
-"#D8DEE7",
-"#1F1E2C"
+"#D7DDE6",
+"#B06572"
 ],
 "assets/items/px_kutuphane_ve_okul_own_kingdom.webp": [
-"#3FA9F4",
+"#57B2F2",
 "#1F2133"
 ],
 "assets/items/px_kuvvet_kalkani_ama_hareket_edemezsin_flawed_powers.webp": [
@@ -5528,8 +5560,8 @@
 "#331E4A"
 ],
 "assets/items/px_lav_element_powers.webp": [
-"#A86A3B",
-"#67432C"
+"#BC7338",
+"#21202C"
 ],
 "assets/items/px_manyetizma_element_powers.webp": [
 "#161B2A",
@@ -5544,16 +5576,16 @@
 "#15212F"
 ],
 "assets/items/px_metal_element_powers.webp": [
-"#9BA4B5",
-"#687286"
+"#9BA4B4",
+"#656E82"
 ],
 "assets/items/px_mevsimlik_menu_restaurant.webp": [
-"#4BC468",
-"#1D1D25"
+"#4CC769",
+"#2B6A40"
 ],
 "assets/items/px_mini_buzdolabi_ve_atistirmalik_kosesi_game_room.webp": [
-"#D9DFE8",
-"#595B69"
+"#D7DDE6",
+"#171627"
 ],
 "assets/items/px_muhasebe_ve_maliyet_kontrolu_restaurant.webp": [
 "#1F1D27",
@@ -5561,54 +5593,54 @@
 ],
 "assets/items/px_mukemmel_uyku_daily_powers.webp": [
 "#1B1D28",
-"#76C2F7"
+"#BA9B84"
 ],
 "assets/items/px_mukemmel_yemek_daily_powers.webp": [
 "#9DA5B6",
-"#171A27"
+"#191C29"
 ],
 "assets/items/px_muttefik_krallik_own_kingdom.webp": [
-"#F0D5A6",
-"#443826"
+"#EBD0A3",
+"#1E1D28"
 ],
 "assets/items/px_neon_isiklandirma_game_room.webp": [
-"#EF8AC1",
-"#80F1FB"
+"#B6C6E5",
+"#737196"
 ],
 "assets/items/px_odun_atesli_firin_restaurant.webp": [
-"#FC8F2B",
-"#FED758"
+"#FA9E3D",
+"#181826"
 ],
 "assets/items/px_otopark_ve_vale_restaurant.webp": [
 "#3EA9F4",
 "#2B242A"
 ],
 "assets/items/px_oyun_bilgisayari_game_room.webp": [
-"#40A7F2",
+"#3FA8F4",
 "#2E3047"
 ],
 "assets/items/px_oyun_konsolu_tech_basket.webp": [
-"#4A5165",
-"#262A38"
+"#4B5467",
+"#323746"
 ],
 "assets/items/px_ozel_imza_tarif_restaurant.webp": [
-"#F4D8A9",
-"#B16943"
+"#F3D6A7",
+"#2B232B"
 ],
 "assets/items/px_paket_servis_agi_restaurant.webp": [
-"#FEFEFE",
-"#422B27"
+"#F5F4F4",
+"#1C1825"
 ],
 "assets/items/px_pala_island_bag.webp": [
-"#171D2A",
-"#1A414F"
+"#151C29",
+"#1C414E"
 ],
 "assets/items/px_park_yeri_bulma_daily_powers.webp": [
 "#44ABF4",
-"#F3F9FD"
+"#192C2C"
 ],
 "assets/items/px_pastane_bolumu_restaurant.webp": [
-"#201820",
+"#1D1821",
 "#D9DEE7"
 ],
 "assets/items/px_pazar_meydani_own_kingdom.webp": [
@@ -5616,47 +5648,47 @@
 "#221E27"
 ],
 "assets/items/px_playstation_5_game_room.webp": [
-"#505666",
-"#1C1A32"
+"#4B5165",
+"#302858"
 ],
 "assets/items/px_plazma_element_powers.webp": [
-"#FDC2E1",
-"#EB7EB7"
+"#F554A7",
+"#FBBEDE"
 ],
 "assets/items/px_projeksiyon_ve_dev_perde_game_room.webp": [
-"#D8DEE7",
-"#53545E"
+"#DBDEDA",
+"#171628"
 ],
 "assets/items/px_puf_ve_oyun_koltuklari_game_room.webp": [
-"#D9353C",
-"#602430"
+"#E8434B",
+"#B51F27"
 ],
 "assets/items/px_retro_arcade_makinesi_game_room.webp": [
-"#4B4F63",
-"#7581EE"
+"#4A5063",
+"#42AEB1"
 ],
 "assets/items/px_rezervasyon_uygulamasi_restaurant.webp": [
-"#495066",
-"#44A2E6"
+"#444C62",
+"#6DB7EB"
 ],
 "assets/items/px_sadakat_programi_restaurant.webp": [
-"#FED446",
-"#1E1822"
+"#FED546",
+"#38231F"
 ],
 "assets/items/px_sadece_geceleri_ucma_flawed_powers.webp": [
-"#FED342",
-"#1D1525"
+"#FAD040",
+"#1E1525"
 ],
 "assets/items/px_sadece_gordugun_yere_isinlanma_flawed_powers.webp": [
-"#7621FA",
-"#C49EFC"
+"#955EE7",
+"#D0B0FE"
 ],
 "assets/items/px_saglam_kale_own_kingdom.webp": [
-"#8A91A5",
-"#2D282C"
+"#8A92A6",
+"#2C272A"
 ],
 "assets/items/px_saglik_evleri_own_kingdom.webp": [
-"#E9454D",
+"#E8454D",
 "#1A1A22"
 ],
 "assets/items/px_saglikli_kalmak_daily_powers.webp": [
@@ -5664,100 +5696,100 @@
 "#223131"
 ],
 "assets/items/px_sahil_evi_dream_five.webp": [
-"#1A1A2A",
-"#CBD0DA"
+"#CBD0DA",
+"#3FA9F4"
 ],
 "assets/items/px_sanatcilar_ve_senlikler_own_kingdom.webp": [
-"#1D1B24",
+"#252025",
 "#F3CC40"
 ],
 "assets/items/px_sansli_olma_ama_her_gun_degil_flawed_powers.webp": [
-"#FED546",
-"#381D2E"
+"#FED446",
+"#361C2E"
 ],
 "assets/items/px_sarap_ve_icecek_uzmani_restaurant.webp": [
-"#E2676F",
-"#201923"
+"#E6474F",
+"#D5CFD7"
 ],
 "assets/items/px_sekil_degistirme_ama_sadece_hayvanlara_flawed_powers.webp": [
-"#48CAB2",
-"#1A1726"
+"#32C4A9",
+"#7FDDCC"
 ],
 "assets/items/px_sekil_degistirme_superpowers.webp": [
 "#48CBB3",
-"#181627"
+"#18162A"
 ],
 "assets/items/px_ses_element_powers.webp": [
-"#193042",
-"#FE82C2"
+"#171D2C",
+"#FD80BF"
 ],
 "assets/items/px_sessiz_komsu_daily_powers.webp": [
-"#90CCA7",
-"#191728"
+"#53BE71",
+"#D2D7E1"
 ],
 "assets/items/px_sihirli_asa_legendary_items.webp": [
-"#191428",
-"#331E4A"
+"#161326",
+"#E4BE4C"
 ],
 "assets/items/px_simsek_buyusu_spells.webp": [
-"#5ED3E9",
-"#1A1528"
+"#5ED5EB",
+"#1A1529"
 ],
 "assets/items/px_simsek_element_powers.webp": [
 "#F8CF41",
-"#152D3C"
+"#151B29"
 ],
 "assets/items/px_sinirsiz_sarj_daily_powers.webp": [
-"#1B252D",
-"#D9DFE8"
+"#171726",
+"#599C70"
 ],
 "assets/items/px_sinirsiz_ucus_karti_dream_five.webp": [
-"#DADFE9",
-"#19303F"
+"#181D2B",
+"#D8DEE7"
 ],
 "assets/items/px_sis_element_powers.webp": [
 "#F7F8FA",
 "#151B2A"
 ],
 "assets/items/px_sosyal_medya_pazarlamasi_restaurant.webp": [
-"#444C62",
-"#6DB7EB"
+"#444A5F",
+"#44A2E6"
 ],
 "assets/items/px_su_altinda_nefes_ama_karada_nefes_zor_flawed_powers.webp": [
-"#41A2E7",
-"#1B1929"
+"#359EE8",
+"#241829"
 ],
 "assets/items/px_su_altinda_nefes_superpowers.webp": [
-"#40A9F4",
-"#257CBF"
+"#4DAEF2",
+"#1D1D46"
 ],
 "assets/items/px_su_element_powers.webp": [
 "#39A3ED",
 "#193245"
 ],
 "assets/items/px_su_kemerleri_own_kingdom.webp": [
-"#1C1B25",
-"#8D95A9"
+"#1B1A28",
+"#8991A5"
 ],
 "assets/items/px_super_guc_ama_10_saniye_flawed_powers.webp": [
 "#F2D6A7",
 "#181525"
 ],
 "assets/items/px_super_guc_superpowers.webp": [
-"#F2D6A7",
-"#6F5F58"
+"#F1D5A6",
+"#B45B58"
 ],
 "assets/items/px_super_hafiza_ama_unutmak_imkansiz_flawed_powers.webp": [
 "#A56AFD",
 "#222033"
 ],
 "assets/items/px_super_hiz_superpowers.webp": [
-"#F8CF41",
-"#17172B"
+"#FDD440",
+"#1C1B42"
 ],
 "assets/items/px_super_zeka_superpowers.webp": [
-"#FDCF41",
-"#9197A6"
+"#FED341",
+"#B3B9C2"
 ],
 "assets/items/px_tadim_menusu_restaurant.webp": [
 "#201820",
@@ -5768,96 +5800,96 @@
 "#182331"
 ],
 "assets/items/px_tas_deri_spells.webp": [
-"#A36A3E",
-"#3C2356"
+"#A66C40",
+"#331F4A"
 ],
 "assets/items/px_tasinabilir_sarj_cihazi_tech_basket.webp": [
-"#599C70",
-"#DADFE8"
+"#DADFE8",
+"#617672"
 ],
 "assets/items/px_tekne_dream_five.webp": [
 "#23202B",
 "#A66B3E"
 ],
 "assets/items/px_telekinezi_ama_sadece_1_kg_flawed_powers.webp": [
-"#F2D6A7",
-"#1D1625"
+"#F2D6A6",
+"#191525"
 ],
 "assets/items/px_telekinezi_superpowers.webp": [
-"#F0D4A5",
-"#1B1A35"
+"#F2D6A7",
+"#161628"
 ],
 "assets/items/px_ticaret_limani_own_kingdom.webp": [
-"#1D1B24",
-"#848A9D"
+"#1C1C2C",
+"#838A9D"
 ],
 "assets/items/px_toprak_element_powers.webp": [
-"#A3693E",
-"#2E2528"
+"#A76C3F",
+"#183646"
 ],
 "assets/items/px_ucma_ama_1_metre_yukseklik_flawed_powers.webp": [
-"#EDF0F7",
-"#291526"
+"#E6EAF2",
+"#F4F5FB"
 ],
 "assets/items/px_ucma_buyusu_spells.webp": [
-"#995BF7",
-"#CCACFE"
+"#B587FD",
+"#191427"
 ],
 "assets/items/px_ucma_superpowers.webp": [
 "#EDF0F7",
-"#1A1A3E"
+"#141428"
 ],
 "assets/items/px_unutmamak_daily_powers.webp": [
-"#F991C4",
-"#151B26"
+"#FC92C6",
+"#1E262E"
 ],
 "assets/items/px_urun_yoneticisi_profession_team.webp": [
 "#3FA3C7",
 "#191927"
 ],
 "assets/items/px_ustalar_loncasi_own_kingdom.webp": [
-"#1F1C26",
-"#8D858A"
+"#201E28",
+"#4A3A1C"
 ],
 "assets/items/px_uyku_buyusu_spells.webp": [
-"#FED340",
-"#301F42"
+"#FCD342",
+"#191529"
 ],
 "assets/items/px_uzay_yolculugu_bileti_dream_five.webp": [
 "#1A1B29",
 "#BDCEDF"
 ],
 "assets/items/px_veraset_duzeni_own_kingdom.webp": [
-"#FCD241",
-"#E79134"
+"#F6BF3F",
+"#191824"
 ],
 "assets/items/px_verimli_tarim_arazisi_own_kingdom.webp": [
-"#1C1B21",
-"#ECC741"
+"#1D1B21",
+"#493F20"
 ],
 "assets/items/px_x_isini_gorusu_superpowers.webp": [
-"#70DEF2",
-"#181629"
+"#6CD8EC",
+"#181627"
 ],
 "assets/items/px_yaslanmama_superpowers.webp": [
-"#D69B3A",
-"#FEFDFC"
+"#D49D42",
+"#F8F4EA"
 ],
 "assets/items/px_yeni_bir_yetenek_dream_five.webp": [
-"#FED446",
-"#17212E"
+"#F8CA43",
+"#16202E"
 ],
 "assets/items/px_yercekimi_element_powers.webp": [
-"#E7444C",
-"#162938"
+"#DE4F67",
+"#171B29"
 ],
 "assets/items/px_yerel_ciftlik_tedarikcisi_restaurant.webp": [
-"#1C1821",
-"#EBC640"
+"#1D1821",
+"#ECC740"
 ],
 "assets/items/px_yildizli_sef_restaurant.webp": [
-"#FDFEFE",
-"#342324"
+"#FAFAFB",
+"#181623"
 ],
 "assets/items/px_yol_agi_own_kingdom.webp": [
 "#4A5064",
@@ -5880,168 +5912,172 @@
 "#171C2B"
 ],
 "assets/items/px_zihin_okuma_ama_hep_acik_flawed_powers.webp": [
-"#F991C4",
-"#191624"
+"#FC92C6",
+"#281A2B"
 ],
 "assets/items/px_zihin_okuma_superpowers.webp": [
-"#FC92C6",
-"#6F4664"
+"#F991C4",
+"#151628"
 ],
 "assets/items/quokka.webp": [
-"#2E2118",
-"#544337"
+"#302218",
+"#58473A"
 ],
 "assets/items/radyo_amatoru.webp": [
-"#1D1C1A",
-"#8F8A7D"
+"#1B1A18",
+"#534C47"
 ],
 "assets/items/rafa_silva.webp": [
-"#896658",
-"#AB8778"
+"#A78374",
+"#805F51"
 ],
 "assets/items/rafael_leao.webp": [
-"#4D403F",
-"#D8E5EF"
+"#C3D9E4",
+"#62524F"
 ],
 "assets/items/rafael_nadal.webp": [
-"#8A4736",
-"#BD8573"
+"#9A5644",
+"#1F1D1E"
 ],
 "assets/items/rafaela_silva.webp": [
-"#A7774E",
-"#231C17"
+"#281F1A",
+"#986340"
 ],
 "assets/items/rafting.webp": [
-"#58494A",
-"#BC9D1A"
+"#57494A",
+"#BD9E1A"
 ],
 "assets/items/ramazan_sahin.webp": [
-"#A82652",
-"#C79DA7"
+"#AD134A",
+"#A06E80"
 ],
 "assets/items/ramen.webp": [
-"#713E19",
-"#936B39"
+"#955920",
+"#755A35"
 ],
 "assets/items/rammstein.webp": [
-"#9A9C9B",
-"#726B64"
+"#9A9D9C",
+"#736C65"
 ],
 "assets/items/ramon_fonst.webp": [
-"#1E221C",
-"#D9D4C8"
+"#242822",
+"#DDD8CC"
 ],
 "assets/items/randy_couture.webp": [
-"#CE6E57",
-"#EDA48F"
+"#D07059",
+"#EDA590"
 ],
 "assets/items/range_rover.webp": [
 "#2A2722",
-"#554D45"
+"#554E45"
 ],
 "assets/items/ratko_rudic.webp": [
-"#564239",
-"#B59589"
+"#56423A",
+"#B6968A"
 ],
 "assets/items/rayan_cherki.webp": [
-"#C0B5C2",
-"#1F64C7"
+"#C0B4BF",
+"#1F64C8"
 ],
 "assets/items/rebeca_andrade.webp": [
-"#E2C337",
-"#472925"
+"#E2C437",
+"#502E26"
 ],
 "assets/items/recel_cesitleri.webp": [
-"#A75423",
-"#822A1B"
+"#A75727",
+"#832B1B"
 ],
 "assets/items/recep_kara.webp": [
-"#A17D70",
-"#442D25"
+"#A38075",
+"#452F25"
 ],
 "assets/items/regla_torres.webp": [
 "#B24C4B",
 "#38282B"
 ],
 "assets/items/remco_evenepoel.webp": [
-"#1E293B",
-"#7DDAEB"
+"#73D4EA",
+"#1C2739"
 ],
 "assets/items/revani.webp": [
-"#B78B2B",
-"#AA7419"
+"#B78A2A",
+"#A97319"
 ],
 "assets/items/rick_grimes_the_walking_dead.webp": [
-"#E3B28C",
-"#7B5440"
+"#95664E",
+"#CC9B77"
 ],
 "assets/items/ricky_hatton.webp": [
-"#352626",
-"#62403C"
+"#392928",
+"#6B453F"
 ],
 "assets/items/ridvan_dilmen.webp": [
 "#3C291F",
 "#F7AA80"
 ],
 "assets/items/rinus_michels.webp": [
-"#76564C",
-"#AA9386"
+"#75554C",
+"#AA9286"
 ],
 "assets/items/rio_de_janeiro.webp": [
-"#6487AF",
-"#5D6752"
+"#6488AF",
+"#5E6853"
 ],
 "assets/items/riza_kayaalp.webp": [
-"#BC8767",
-"#682C12"
+"#AF7759",
+"#D39C70"
 ],
 "assets/items/robert_lewandowski.webp": [
-"#A06A4D",
-"#CC916B"
+"#AA7252",
+"#79523B"
 ],
 "assets/items/robert_van_de_walle.webp": [
-"#6B6B6B",
-"#A6A6A6"
+"#9E9E9E",
+"#606060"
 ],
 "assets/items/roberto_carlos.webp": [
 "#9D6B52",
-"#13120F"
+"#12120E"
 ],
 "assets/items/roberto_duran.webp": [
-"#F2F0F2",
-"#A4746C"
+"#F1EFF1",
+"#9B6B64"
 ],
 "assets/items/robin_hood.webp": [
-"#6F7B84",
+"#6E7A82",
 "#323A3D"
 ],
 "assets/items/robot_supurge.webp": [
-"#B2AFA8",
-"#D3D1CD"
+"#B6B3AD",
+"#D4D2CE"
 ],
 "assets/items/robotik_uzmani.webp": [
-"#66675B",
-"#333735"
+"#555950",
+"#2A2E2E"
 ],
 "assets/items/rocky_balboa.webp": [
-"#DADADA",
-"#474747"
+"#D8D8D8",
+"#9D9D9D"
 ],
 "assets/items/rocky_marciano.webp": [
-"#D7DCC9",
-"#B4AA9A"
+"#D6DBC8",
+"#B1A698"
 ],
 "assets/items/rod_laver.webp": [
 "#E6E6E6",
-"#BCBCBC"
+"#BBBBBB"
 ],
 "assets/items/rodri.webp": [
-"#E0DFD7",
-"#BDB1A4"
+"#E4E3DB",
+"#76533F"
+],
+"assets/items/roger_federer.webp": [
+"#A7AF8B",
+"#F4F4F7"
 ],
 "assets/items/rohullah_nikpai.webp": [
-"#896754",
-"#CBD3C8"
+"#C4CFBF",
+"#7C533C"
 ],
 "assets/items/roland_sallai.webp": [
 "#D4DEE0",
@@ -6049,191 +6085,191 @@
 ],
 "assets/items/rolls_royce_phantom.webp": [
 "#BC9D0B",
-"#5B5647"
+"#585446"
 ],
 "assets/items/roma.webp": [
-"#8F867A",
-"#CFCBC5"
+"#91887C",
+"#625647"
 ],
 "assets/items/romain_cannone.webp": [
-"#C59C8B",
-"#2C1F21"
+"#2D2021",
+"#AF7F6A"
 ],
 "assets/items/romario.webp": [
-"#76513C",
-"#CFC9C5"
+"#76523D",
+"#D1CBC6"
 ],
 "assets/items/romelu_lukaku.webp": [
-"#23272C",
-"#504845"
+"#26292D",
+"#574E4B"
 ],
 "assets/items/ronaldinho.webp": [
-"#B4B424",
-"#42311B"
+"#3C4532",
+"#C1BF2A"
 ],
 "assets/items/ronaldo_nazario.webp": [
-"#59443D",
-"#9B5C4A"
+"#814A3C",
+"#C88774"
 ],
 "assets/items/ronda_rousey.webp": [
-"#CB8D5F",
-"#E9C195"
+"#CA8B5F",
+"#E8C093"
 ],
 "assets/items/rose_namajunas.webp": [
 "#2349A0",
-"#D09D80"
+"#D19D80"
 ],
 "assets/items/rotaci.webp": [
 "#D1CCBF",
 "#BFBAAD"
 ],
 "assets/items/roy_jones_jr.webp": [
-"#322925",
-"#D0CDCA"
+"#2F2521",
+"#CECBC8"
 ],
 "assets/items/royce_gracie.webp": [
 "#775542",
 "#443127"
 ],
 "assets/items/ruben_dias.webp": [
-"#AA8C83",
-"#654E48"
+"#AB8D83",
+"#664F48"
 ],
 "assets/items/ruben_limardo.webp": [
-"#915148",
-"#AC989F"
+"#C3B6B9",
+"#A36458"
 ],
 "assets/items/rudolf_karpati.webp": [
-"#CFC9C7",
-"#464044"
+"#CAC4C2",
+"#6F686C"
 ],
 "assets/items/rum_atesi_ekibi.webp": [
-"#B99587",
-"#7B716D"
+"#A6887D",
+"#726E6B"
 ],
 "assets/items/rustu_recber.webp": [
-"#222227",
-"#D8D7DC"
+"#28282D",
+"#7A875E"
 ],
 "assets/items/ryan_lochte.webp": [
-"#887570",
-"#A3A09F"
+"#897874",
+"#635452"
 ],
 "assets/items/ryoko_tani.webp": [
-"#D49D76",
-"#F3D6B6"
+"#D59E77",
+"#D8833C"
 ],
 "assets/items/saban_ve_tarim_aletleri.webp": [
-"#646960",
-"#8A8D61"
+"#7D8060",
+"#4F534D"
 ],
 "assets/items/sac_kurutma_makinesi.webp": [
-"#E2A55B",
-"#BC753A"
+"#E2A155",
+"#E0B073"
 ],
 "assets/items/safari_turu.webp": [
-"#131916",
-"#545E53"
+"#141916",
+"#555F54"
 ],
 "assets/items/safkan_yaris_ati.webp": [
-"#C0AFA0",
+"#BFAF9F",
 "#E1D1C0"
 ],
 "assets/items/safranbolu.webp": [
 "#8AB5DA",
-"#715B48"
+"#6E5947"
 ],
 "assets/items/sagrada_familia.webp": [
-"#957C5F",
-"#D4D5EA"
+"#D4D4E5",
+"#8C7458"
 ],
 "assets/items/sahmeran.webp": [
-"#D7CECB",
-"#30221C"
+"#D6CDC9",
+"#2A201A"
 ],
 "assets/items/sakalli_akbaba.webp": [
-"#704325",
-"#976846"
+"#6F4325",
+"#966846"
 ],
 "assets/items/sakalli_ejder.webp": [
-"#DFDDE4",
-"#5A524F"
+"#E0DEE6",
+"#655B56"
 ],
 "assets/items/salep.webp": [
-"#8C724A",
-"#CDBB9D"
+"#8C7149",
+"#F0D8AA"
 ],
 "assets/items/samuray.webp": [
 "#909090",
 "#B9B9B9"
 ],
 "assets/items/sanayi_bolgesi.webp": [
-"#A48161",
-"#CE8020"
+"#9D7C61",
+"#8F5B1F"
 ],
 "assets/items/sander_sagosen.webp": [
 "#212E57",
 "#101635"
 ],
 "assets/items/sandro_sukno.webp": [
-"#505146",
-"#333328"
+"#4E4E43",
+"#2D312E"
 ],
 "assets/items/sanliurfa.webp": [
 "#756A51",
 "#39362C"
 ],
 "assets/items/saori_yoshida.webp": [
-"#CEA489",
-"#46241C"
+"#9E6A44",
+"#47251D"
 ],
 "assets/items/sarah_sjostrom.webp": [
-"#CE9B84",
-"#B67E5E"
+"#CD9A82",
+"#B57C5D"
 ],
 "assets/items/satis_uzmani.webp": [
-"#E8E1D8",
-"#C6BDB3"
+"#E4DDD4",
+"#B9B0A5"
 ],
 "assets/items/satoshi_ishii.webp": [
-"#D7C9BA",
-"#A7957E"
+"#DBCEBF",
+"#9C8065"
 ],
 "assets/items/satranc_takimi.webp": [
-"#492D22",
+"#492E22",
 "#A79690"
 ],
 "assets/items/satsuki_fujisawa.webp": [
-"#BAB8B9",
-"#8D5F5E"
+"#B9B7B9",
+"#8D5E5D"
 ],
 "assets/items/saturn.webp": [
-"#C2A988",
-"#D3BC9E"
+"#CEB087",
+"#8D8981"
 ],
 "assets/items/saul_goodman_better_call_saul.webp": [
-"#A78A8A",
-"#AFA9AD"
+"#AB9192",
+"#AEACB0"
 ],
 "assets/items/sauna_ve_hamam.webp": [
-"#DCAD6E",
-"#C49459"
+"#DDAD6F",
+"#C4945A"
 ],
 "assets/items/savas_fili.webp": [
-"#594C37",
-"#6F6656"
+"#62543E",
+"#403A2F"
 ],
 "assets/items/sawao_kato.webp": [
 "#9B4D40",
-"#B4CDCA"
+"#B2CCC9"
 ],
 "assets/items/scott_hamilton.webp": [
-"#0A0716",
-"#C3709A"
+"#C26F99",
+"#090615"
 ],
 "assets/items/sean_o_malley.webp": [
-"#1D1714",
-"#7F5D4E"
+"#181412",
+"#3F2D25"
 ],
 "assets/items/sebastian_crismanich.webp": [
 "#2D1F1D",
@@ -6244,36 +6280,36 @@
 "#8A8983"
 ],
 "assets/items/sebastian_vettel.webp": [
-"#B07C4D",
+"#B07B4D",
 "#E1A582"
 ],
 "assets/items/sebastien_loeb.webp": [
-"#DCAC94",
-"#C28B75"
+"#C8917A",
+"#DEAF97"
 ],
 "assets/items/sebze_bahcesi.webp": [
-"#6F6F48",
-"#524C35"
+"#686645",
+"#858958"
 ],
 "assets/items/seftali.webp": [
-"#8C6D47",
-"#505223"
+"#856843",
+"#4C4E21"
 ],
 "assets/items/sehrazat.webp": [
-"#858F6D",
-"#707155"
+"#848D6C",
+"#6D6F54"
 ],
 "assets/items/seker_planor.webp": [
-"#FDFDFD",
-"#6F6D52"
+"#FDFDFC",
+"#89886B"
 ],
 "assets/items/semih_kilicsoy_future_stars.webp": [
-"#E6E9E4",
-"#73645B"
+"#E5E7E3",
+"#72645B"
 ],
 "assets/items/semih_kilicsoy_superlig_best.webp": [
-"#342A25",
-"#81685C"
+"#BE9A8A",
+"#715C52"
 ],
 "assets/items/senegal.webp": [
 "#FCEF41",
@@ -6284,36 +6320,36 @@
 "#121C3E"
 ],
 "assets/items/serena_williams.webp": [
-"#805132",
-"#422717"
+"#73492D",
+"#3A271C"
 ],
 "assets/items/serengeti.webp": [
 "#E2692A",
-"#985440"
+"#995440"
 ],
 "assets/items/sergei_fedorov.webp": [
 "#05060A",
-"#C5D0D8"
+"#C6D1D8"
 ],
 "assets/items/sergen_yalcin.webp": [
 "#644942",
 "#151116"
 ],
 "assets/items/sergey_bubka.webp": [
-"#6F758A",
-"#C5C4BD"
+"#C6C5BD",
+"#101011"
 ],
 "assets/items/sergio_santos.webp": [
-"#2F6133",
-"#9E854D"
+"#336E3A",
+"#BF9A2E"
 ],
 "assets/items/servet_tazegul.webp": [
-"#8E6341",
-"#18100E"
+"#A47856",
+"#7F5639"
 ],
 "assets/items/ses_sistemi.webp": [
 "#16160F",
-"#4A3522"
+"#4A3523"
 ],
 "assets/items/sezen_aksu.webp": [
 "#E69C89",
@@ -6324,112 +6360,116 @@
 "#383531"
 ],
 "assets/items/shannon_miller.webp": [
-"#C5AB9B",
-"#140F16"
+"#CCB4A3",
+"#1C1418"
 ],
 "assets/items/shaquille_o_neal.webp": [
-"#2A222A",
-"#5D4F53"
+"#4A3F45",
+"#241C24"
 ],
 "assets/items/shelby_cobra.webp": [
-"#2A2525",
+"#2A2524",
 "#B9B6B4"
 ],
 "assets/items/sheldon_cooper_the_big_bang_theory.webp": [
-"#B09F92",
-"#D3C7BA"
+"#AB978A",
+"#C7BAAE"
+],
+"assets/items/shelly_ann_fraser_pryce.webp": [
+"#372F31",
+"#694F48"
 ],
 "assets/items/shohei_ono.webp": [
-"#905D3B",
-"#CED0CF"
+"#905D3C",
+"#CED1D0"
 ],
 "assets/items/shoma_uno.webp": [
-"#B59790",
-"#8C7166"
+"#B6987F",
+"#7A625B"
 ],
 "assets/items/siber_guvenlik_uzmani.webp": [
-"#131313",
-"#9CA1A6"
+"#0E0D0D",
+"#91989E"
 ],
 "assets/items/sicak_hava_balonu_all_terrain.webp": [
 "#C4060E",
 "#D8101A"
 ],
 "assets/items/sicak_hava_balonu_holiday_plan.webp": [
-"#B1DBFC",
-"#BEE0FB"
+"#B8DFFD",
+"#7F612F"
 ],
 "assets/items/sidney.webp": [
-"#9D9AAE",
-"#6A4F43"
+"#768BC5",
+"#D5C6CB"
 ],
 "assets/items/sidney_crosby.webp": [
-"#0F0D12",
-"#AE8663"
+"#151215",
+"#EBE7E1"
 ],
 "assets/items/sidney_opera_binasi.webp": [
-"#A7AFB9",
-"#584B45"
+"#99A3B0",
+"#696361"
 ],
 "assets/items/sihirli_asa.webp": [
-"#8887A9",
-"#45404D"
+"#8182A5",
+"#433E4A"
 ],
 "assets/items/sihirli_ayna.webp": [
-"#312117",
-"#99897A"
+"#312217",
+"#9A8A7B"
 ],
 "assets/items/sihirli_lamba.webp": [
-"#3F2915",
-"#CCC7B9"
+"#C2BDAE",
+"#392411"
 ],
 "assets/items/silvana_tirinzoni.webp": [
 "#EFEFEA",
 "#09080B"
 ],
 "assets/items/simit.webp": [
-"#C3804E",
-"#4F2A18"
+"#B27243",
+"#DDA268"
 ],
 "assets/items/simon_fairweather.webp": [
 "#354145",
-"#9C806F"
+"#9C806E"
 ],
 "assets/items/simone_biles.webp": [
-"#985A41",
-"#66352C"
+"#904E3A",
+"#B5805D"
 ],
 "assets/items/simone_giannelli.webp": [
-"#824143",
-"#D6B69D"
+"#7E4043",
+"#DBBBA0"
 ],
 "assets/items/sinek_kusu.webp": [
-"#645E30",
+"#635E30",
 "#C2C468"
 ],
 "assets/items/sinema_odasi.webp": [
-"#242822",
-"#4F4942"
+"#2A2B24",
+"#097BB8"
 ],
 "assets/items/sinyal_aynasi.webp": [
-"#342C29",
-"#733B1F"
+"#362E2B",
+"#723D21"
 ],
 "assets/items/sipahi.webp": [
-"#A8A8A3",
-"#CB2C0E"
+"#A8A9A4",
+"#CC2C0E"
 ],
 "assets/items/sivrisinek.webp": [
-"#96744F",
-"#3B312D"
+"#655B54",
+"#372D2A"
 ],
 "assets/items/sjef_van_den_berg.webp": [
-"#607D3E",
-"#115FB3"
+"#68813F",
+"#373839"
 ],
 "assets/items/sofia_goggia.webp": [
-"#AD765C",
-"#774B2A"
+"#AC755B",
+"#764A29"
 ],
 "assets/items/sofya_velikaya.webp": [
 "#C5957E",
@@ -6440,32 +6480,32 @@
 "#A29686"
 ],
 "assets/items/solar_system__ceres.webp": [
-"#6C6461",
-"#8D8580"
+"#6B635F",
+"#89817C"
 ],
 "assets/items/solar_system__io.webp": [
-"#DACF6E",
-"#F1E78D"
+"#CCC05D",
+"#E1D675"
 ],
 "assets/items/solar_system__pluton.webp": [
-"#C2B8A8",
-"#DDD2C2"
+"#C6BCAB",
+"#E0D5C4"
 ],
 "assets/items/solar_system__venus.webp": [
-"#E5E0DA",
-"#EFECE9"
+"#EDE8E4",
+"#D9D5D2"
 ],
 "assets/items/somine.webp": [
-"#2B201D",
-"#6D422B"
+"#251A18",
+"#4E362C"
 ],
 "assets/items/soner_demirtas.webp": [
-"#B8191C",
-"#8A604A"
+"#B01316",
+"#9C8261"
 ],
 "assets/items/sonja_henie.webp": [
-"#1C191B",
-"#959594"
+"#191618",
+"#8B8B8B"
 ],
 "assets/items/sonsuz_kese.webp": [
 "#2D140F",
@@ -6473,527 +6513,527 @@
 ],
 "assets/items/sosyal_konut_projesi.webp": [
 "#3255A0",
-"#3E3C38"
+"#3D3B37"
 ],
 "assets/items/sosyal_medya_yoneticisi.webp": [
 "#906FA3",
 "#BDECF5"
 ],
 "assets/items/spa_ve_masaj.webp": [
-"#F8FAF8",
-"#D1CFC9"
+"#F8F9F7",
+"#D0CEC8"
 ],
 "assets/items/space_mission__belgesel_yonetmeni.webp": [
-"#AFB3AE",
-"#4D4D48"
+"#A7ABA6",
+"#2C2C29"
 ],
 "assets/items/space_mission__biyolog.webp": [
-"#ACB3B3",
-"#D3D6D7"
+"#CDCFCF",
+"#837967"
 ],
 "assets/items/space_mission__jeolog.webp": [
-"#1B1711",
-"#554C3B"
+"#15140F",
+"#B29E82"
 ],
 "assets/items/space_mission__komutan_pilot.webp": [
-"#CACEDA",
-"#879092"
+"#D2D6E3",
+"#B7BAC6"
 ],
 "assets/items/space_mission__malzeme_bilimci.webp": [
 "#A3A3A3",
 "#8F8F8F"
 ],
 "assets/items/space_mission__psikolog.webp": [
-"#4B5553",
-"#73898D"
+"#525E5D",
+"#88A3AA"
 ],
 "assets/items/space_mission__uzay_hekimi.webp": [
-"#CAC8C6",
-"#2F2F3A"
+"#C7C5C4",
+"#2D2D38"
 ],
 "assets/items/space_mission__yazilim_muhendisi.webp": [
-"#151D22",
-"#77796C"
+"#131A20",
+"#6D6E63"
 ],
 "assets/items/spinosaurus.webp": [
-"#614E46",
+"#614D45",
 "#9B8D86"
 ],
 "assets/items/spor_salonu.webp": [
-"#292524",
-"#977650"
+"#282423",
+"#937451"
 ],
 "assets/items/springbok.webp": [
-"#B39C7D",
-"#DDCEB2"
+"#A89985",
+"#B38A57"
 ],
 "assets/items/stadyum.webp": [
-"#7A8F3C",
-"#5E3B42"
+"#778C36",
+"#4C343C"
 ],
 "assets/items/stanislav_pozdnyakov.webp": [
 "#A3726E",
 "#684241"
 ],
 "assets/items/stefan_lovgren.webp": [
-"#1C1B19",
-"#584E45"
+"#1B1B19",
+"#584D44"
 ],
 "assets/items/stefania_constantini.webp": [
 "#17100A",
 "#B19C82"
 ],
 "assets/items/stefano_tempesti.webp": [
-"#92805A",
-"#8EC7BD"
+"#97855F",
+"#7A5D44"
 ],
 "assets/items/steffi_graf.webp": [
-"#A77561",
-"#78543F"
+"#A4735F",
+"#74513B"
 ],
 "assets/items/stegosaurus.webp": [
-"#8A8775",
-"#6C604C"
+"#8B8877",
+"#6D614D"
 ],
 "assets/items/steve_redgrave.webp": [
-"#35383B",
-"#CCBEA9"
+"#36393D",
+"#CCC3AF"
 ],
 "assets/items/steve_wijler.webp": [
 "#FA823D",
-"#493437"
+"#4A3437"
 ],
 "assets/items/steve_yzerman.webp": [
-"#B27256",
-"#81503A"
+"#B07155",
+"#100D0D"
 ],
 "assets/items/steven_lopez.webp": [
-"#986750",
-"#B2846F"
+"#97664F",
+"#B2836E"
 ],
 "assets/items/stine_oftedal.webp": [
 "#0B0C0C",
-"#2D3033"
+"#2E3133"
 ],
 "assets/items/stipe_miocic.webp": [
-"#221613",
-"#8C573F"
+"#1F1412",
+"#85533D"
 ],
 "assets/items/stonehenge.webp": [
-"#9CB7E5",
-"#3B3F2F"
+"#9CB6E4",
+"#686C50"
 ],
 "assets/items/styracosaurus.webp": [
-"#8D8987",
-"#635E5B"
+"#66615E",
+"#8F8B89"
 ],
 "assets/items/su_aritma_tableti_100_adet.webp": [
-"#5F413F",
-"#E7EBEA"
+"#5F423F",
+"#E7EBEB"
 ],
 "assets/items/su_aritma_tesisi.webp": [
 "#3E4638",
-"#7A7F62"
+"#797F62"
 ],
 "assets/items/su_aygiri.webp": [
-"#6F625F",
-"#92888B"
+"#6C5F5C",
+"#918789"
 ],
 "assets/items/su_filtresi.webp": [
-"#6A7A43",
-"#505D39"
+"#727D4E",
+"#54633A"
 ],
 "assets/items/su_isitici.webp": [
 "#060604",
-"#131311"
+"#151412"
 ],
 "assets/items/su_kanallari_ve_kanalizasyon.webp": [
-"#D8D3C4",
-"#C4BFAD"
+"#D7D2C2",
+"#C0BBAA"
 ],
 "assets/items/su_topu.webp": [
-"#6AA0A5",
-"#E5E8D7"
+"#6EB1BC",
+"#D2EEEA"
 ],
 "assets/items/sucuklu_yumurta.webp": [
-"#73372B",
+"#71362A",
 "#C07E3A"
 ],
 "assets/items/sugar_ray_leonard.webp": [
-"#A0584E",
-"#C2766B"
+"#C2776C",
+"#A1584E"
 ],
 "assets/items/sugar_ray_robinson.webp": [
 "#BCBCBC",
-"#6C6C6C"
+"#6D6D6D"
 ],
 "assets/items/sultan_papagani.webp": [
-"#53554D",
+"#52544C",
 "#818D5A"
 ],
 "assets/items/sumela_manastiri.webp": [
-"#2E4120",
-"#676153"
+"#263A19",
+"#4D543A"
 ],
 "assets/items/sunisa_lee.webp": [
-"#170917",
-"#8F5540"
+"#180A17",
+"#9A5B45"
 ],
 "assets/items/surat_teknesi.webp": [
 "#131C1C",
 "#CDCFCE"
 ],
 "assets/items/sushi.webp": [
-"#AE3A05",
-"#201109"
+"#BE4D07",
+"#150B09"
 ],
 "assets/items/sutlac.webp": [
-"#9C7E4A",
-"#856530"
+"#967843",
+"#B39C6C"
 ],
 "assets/items/sven_kramer.webp": [
-"#1A1625",
-"#CED0B9"
+"#161424",
+"#CED0B8"
 ],
 "assets/items/svetlana_khorkina.webp": [
-"#F29598",
-"#CB7D6F"
+"#F29699",
+"#CE7F72"
 ],
 "assets/items/tablet.webp": [
-"#3D4549",
+"#3C4449",
 "#6D6A67"
 ],
 "assets/items/tacos.webp": [
-"#4A3812",
-"#836C2F"
+"#B69955",
+"#7F692D"
 ],
 "assets/items/tadahiro_nomura.webp": [
-"#746B71",
-"#323E51"
+"#253244",
+"#99868C"
 ],
 "assets/items/tadej_pogacar.webp": [
-"#9F7C53",
-"#D2AB86"
+"#CDA284",
+"#1C221D"
 ],
 "assets/items/taekwondo.webp": [
 "#040B09",
-"#9AA6AF"
+"#99A5AE"
 ],
 "assets/items/taha_akgul.webp": [
-"#D20706",
-"#825032"
+"#D00A08",
+"#B87B57"
 ],
 "assets/items/tahin_pekmez.webp": [
-"#966434",
-"#B89268"
+"#B07C45",
+"#674123"
 ],
 "assets/items/taj_mahal.webp": [
-"#84A4C4",
-"#797667"
+"#7F7C6D",
+"#85A4C4"
 ],
 "assets/items/takanori_nagase.webp": [
-"#D0C8BA",
-"#C0B39D"
+"#CEC5B6",
+"#BAAB93"
 ],
 "assets/items/tale_heroes__alaaddin.webp": [
-"#7C766F",
-"#E1DECC"
+"#8B857D",
+"#58534F"
 ],
 "assets/items/tale_heroes__alpamis.webp": [
-"#4E3531",
-"#A77B68"
+"#4F3631",
+"#AA7E6B"
 ],
 "assets/items/tale_heroes__battal_gazi.webp": [
-"#3D533D",
-"#74888A"
+"#629D80",
+"#39503A"
 ],
 "assets/items/tale_heroes__cizmeli_kedi.webp": [
-"#3D3934",
-"#75726C"
+"#38342E",
+"#E5E4DE"
 ],
 "assets/items/tale_heroes__dede_korkut.webp": [
-"#F7F1D6",
-"#E4DDBF"
+"#F9F2D8",
+"#EDE6C8"
 ],
 "assets/items/tale_heroes__herkul.webp": [
-"#B1AEA5",
-"#918A7A"
+"#A49F93",
+"#847B69"
 ],
 "assets/items/tale_heroes__keloglan.webp": [
-"#413D40",
-"#1B1D1A"
+"#453E41",
+"#1B1E1C"
 ],
 "assets/items/tale_heroes__koroglu.webp": [
-"#373234",
-"#615C5F"
+"#383334",
+"#656063"
 ],
 "assets/items/tale_heroes__kral_arthur.webp": [
 "#B09A6C",
 "#2D4E5F"
 ],
 "assets/items/tale_heroes__sinbad.webp": [
-"#A67453",
-"#663424"
+"#926046",
+"#BB9778"
 ],
 "assets/items/tantuni.webp": [
-"#AD6725",
+"#AE6724",
 "#603818"
 ],
 "assets/items/tara_lipinski.webp": [
-"#BA9D94",
-"#CEAEA6"
+"#CDADA6",
+"#B99C93"
 ],
 "assets/items/tarhana_corbasi.webp": [
-"#865C2C",
-"#835626"
+"#875D2E",
+"#845726"
 ],
 "assets/items/tarkan.webp": [
-"#110C0A",
-"#231915"
+"#130D0C",
+"#35261E"
 ],
 "assets/items/tas_baligi.webp": [
 "#50321A",
-"#684429"
+"#694429"
 ],
 "assets/items/tasarimci.webp": [
 "#688CA6",
 "#A1B9C5"
 ],
 "assets/items/tavsan.webp": [
-"#909397",
-"#BBB9B2"
+"#8F9397",
+"#BAB8B2"
 ],
 "assets/items/tavuk_gogsu.webp": [
-"#D8BC94",
-"#C7A879"
+"#DBC09A",
+"#C0A272"
 ],
 "assets/items/taylor_swift.webp": [
-"#271919",
-"#CE9D89"
+"#281919",
+"#D1A08C"
 ],
 "assets/items/taze_sikilmis_portakal_suyu.webp": [
-"#AE9826",
-"#A1A0A9"
+"#99969C",
+"#B2A530"
 ],
 "assets/items/tazi_greyhound.webp": [
 "#575832",
-"#223310"
+"#233410"
 ],
 "assets/items/teddy_riner.webp": [
-"#5D392D",
-"#8A5849"
+"#5A372C",
+"#885647"
 ],
 "assets/items/teemu_selanne.webp": [
-"#D1CBD3",
-"#B8ADAC"
+"#BFB5B8",
+"#D4CFD8"
 ],
 "assets/items/tek_boynuzlu_at.webp": [
-"#BCB4A9",
-"#918980"
+"#BDB5AA",
+"#928A81"
 ],
 "assets/items/tekerlek.webp": [
-"#767172",
-"#9D9695"
+"#767173",
+"#9E9796"
 ],
 "assets/items/tekir_kedi.webp": [
-"#5C574E",
-"#373530"
+"#5D584F",
+"#383630"
 ],
 "assets/items/tekne_turu.webp": [
-"#1C202D",
-"#DACFC7"
+"#151B29",
+"#D7CBC3"
 ],
 "assets/items/teknoloji_parki.webp": [
 "#342F28",
 "#A6CAED"
 ],
 "assets/items/telefon.webp": [
-"#292B2B",
-"#111314"
+"#272929",
+"#3E4346"
 ],
 "assets/items/teleskop.webp": [
-"#67412A",
-"#CECBBC"
+"#CAA965",
+"#D4CFBA"
 ],
 "assets/items/tembel_hayvan.webp": [
-"#6C6655",
-"#554C31"
+"#6A6352",
+"#544A2F"
 ],
 "assets/items/tencere.webp": [
-"#8A9BCA",
-"#3A1913"
+"#8A9CCB",
+"#3C1A14"
 ],
 "assets/items/tenis.webp": [
-"#B78D76",
-"#293221"
+"#B78F78",
+"#293222"
 ],
 "assets/items/tepegoz.webp": [
 "#AB9773",
 "#D0BA8F"
 ],
 "assets/items/terence_crawford.webp": [
-"#473B37",
-"#776058"
+"#6A554E",
+"#413734"
 ],
 "assets/items/termal_kaplica.webp": [
-"#7D8596",
-"#8BAAB8"
+"#7B8495",
+"#8BA8B7"
 ],
 "assets/items/tesla_model_s_plaid.webp": [
-"#1B2023",
-"#0D4E85"
+"#095B9A",
+"#13191D"
 ],
 "assets/items/tessa_virtue.webp": [
-"#D3A99A",
-"#EAC8B9"
+"#D3AA9B",
+"#EAC9B9"
 ],
 "assets/items/the_beatles.webp": [
-"#2C2C2C",
-"#585858"
+"#2D2D2D",
+"#5D5D5D"
 ],
 "assets/items/therese_johaug.webp": [
-"#5B7AE3",
-"#D4B2AE"
+"#C19C93",
+"#658AEF"
 ],
 "assets/items/therizinosaurus.webp": [
-"#4F3B31",
-"#2E201B"
+"#4E3B30",
+"#2D201B"
 ],
 "assets/items/thibaut_courtois.webp": [
-"#55BEA8",
-"#B18575"
+"#62C1AE",
+"#A47B6D"
 ],
 "assets/items/thierry_henry.webp": [
-"#B46948",
-"#6A3F31"
+"#754634",
+"#BE704E"
 ],
 "assets/items/thierry_omeyer.webp": [
-"#68544B",
-"#CAB3A6"
+"#AB9084",
+"#614D44"
 ],
 "assets/items/thomas_hearns.webp": [
-"#2B140C",
-"#653A2C"
+"#2F160E",
+"#724A3B"
 ],
 "assets/items/thomas_lange.webp": [
-"#5C5C5C",
-"#DCDCDC"
+"#7F7F7F",
+"#585858"
 ],
 "assets/items/thomas_shelby_peaky_blinders.webp": [
 "#282422",
-"#7B5B48"
+"#7B5B49"
 ],
 "assets/items/thomas_ulsrud.webp": [
-"#694424",
-"#7D7876"
+"#8B8787",
+"#644021"
 ],
 "assets/items/thor_un_cekici_mjolnir.webp": [
-"#6F6C65",
-"#8C8A85"
+"#706C66",
+"#8D8B87"
 ],
 "assets/items/tijana_boskovic.webp": [
 "#80655F",
-"#C0988F"
+"#C0978F"
 ],
 "assets/items/tina_maze.webp": [
-"#A25C3E",
-"#331C1A"
+"#975339",
+"#49251F"
 ],
 "assets/items/tiramisu.webp": [
-"#8B593B",
-"#B59064"
+"#8E5C3D",
+"#B89367"
 ],
 "assets/items/titan.webp": [
-"#B8AF93",
-"#886D46"
+"#B8AD91",
+"#846A44"
 ],
 "assets/items/tofas_murat_131_sahin.webp": [
-"#98A2AA",
-"#2B3034"
+"#959EA6",
+"#444B51"
 ],
 "assets/items/togg_t10x.webp": [
-"#383B3A",
-"#171918"
+"#404342",
+"#1A1C1B"
 ],
 "assets/items/tokyo.webp": [
-"#A0BACB",
-"#364654"
+"#A0B9C9",
+"#344453"
 ],
 "assets/items/tokyo_la_casa_de_papel.webp": [
-"#CCB2A3",
-"#A3755A"
+"#CDA182",
+"#C9B4A9"
 ],
 "assets/items/tom_boonen.webp": [
 "#D08058",
-"#121112"
+"#121113"
 ],
 "assets/items/tom_brady.webp": [
-"#A26656",
-"#D7CEC2"
+"#C1A385",
+"#A86B59"
 ],
 "assets/items/toni_sailer.webp": [
-"#AAAAAA",
-"#D3D3D3"
+"#A2A2A2",
+"#D0D0D0"
 ],
 "assets/items/tony_ferguson.webp": [
 "#2F302D",
-"#BC8F70"
+"#C99B78"
 ],
 "assets/items/topcu.webp": [
-"#79A4C1",
-"#C7E4F2"
+"#7AA5C1",
+"#CBE7F3"
 ],
 "assets/items/toplanma_alanlari_ve_siginak.webp": [
-"#FDFDFC",
-"#605C2E"
+"#FCFCFB",
+"#6A6322"
 ],
 "assets/items/toprak_razgatlioglu.webp": [
-"#8F675A",
-"#C59D87"
+"#423333",
+"#C68C6C"
 ],
 "assets/items/torger_nergard.webp": [
 "#AE9B7F",
 "#846843"
 ],
 "assets/items/tost_makinesi.webp": [
-"#D37A3F",
-"#EDB88B"
+"#E08E52",
+"#AA5426"
 ],
 "assets/items/toyota_2000gt.webp": [
-"#191714",
-"#D4CAB7"
+"#0D0D0C",
+"#38312A"
 ],
 "assets/items/toyota_gr_supra.webp": [
-"#21221C",
-"#726F48"
+"#151818",
+"#514E2F"
 ],
 "assets/items/toyota_land_cruiser.webp": [
-"#2C4430",
-"#51614C"
+"#2B422F",
+"#495C46"
 ],
 "assets/items/triceratops.webp": [
-"#A7703D",
-"#643A23"
+"#935E35",
+"#B4824D"
 ],
 "assets/items/trilece.webp": [
-"#8F6012",
-"#AF823B"
+"#A17122",
+"#DAB988"
 ],
 "assets/items/triton.webp": [
-"#0A0A09",
-"#46444D"
+"#201C24",
+"#0A0A0A"
 ],
 "assets/items/tugay_kerimoglu.webp": [
-"#F7A924",
-"#DF8A21"
+"#F6A924",
+"#DE8921"
 ],
 "assets/items/tulpar.webp": [
 "#5D492B",
 "#98865F"
 ],
 "assets/items/tulumba.webp": [
-"#C76C23",
-"#792920"
+"#CA6F24",
+"#842F20"
 ],
 "assets/items/turk_kahvesi.webp": [
 "#76736E",
@@ -7004,68 +7044,68 @@
 "#B7C2C9"
 ],
 "assets/items/turkish_cuisine__baklava.webp": [
-"#8F704D",
-"#978874"
+"#8D6C47",
+"#92806A"
 ],
 "assets/items/turkish_cuisine__menemen.webp": [
-"#62561D",
-"#B7A867"
+"#635117",
+"#8C8650"
 ],
 "assets/items/turkiye.webp": [
 "#E10A18",
 "#FAF3F3"
 ],
 "assets/items/tuzlu_su_timsahi.webp": [
-"#BFB6B4",
-"#9F9185"
+"#BFB6B3",
+"#9D8F81"
 ],
 "assets/items/tyrannosaurus_rex.webp": [
-"#766F80",
-"#4C3F4F"
+"#261C2C",
+"#7D7788"
 ],
 "assets/items/tyrion_lannister_game_of_thrones.webp": [
-"#3D2328",
-"#82595C"
+"#3F252A",
+"#875D60"
 ],
 "assets/items/tyson_fury.webp": [
-"#2C2A2A",
-"#CEA98B"
+"#C8A385",
+"#292829"
 ],
 "assets/items/ucak.webp": [
-"#959289",
-"#757269"
+"#98958C",
+"#7D7970"
 ],
 "assets/items/ucan_hali.webp": [
-"#271F17",
-"#736558"
+"#241C14",
+"#938374"
 ],
 "assets/items/ucus_muhendisi.webp": [
-"#7A776E",
-"#403C35"
+"#747168",
+"#A09C90"
 ],
 "assets/items/ugurcan_cakir_goalkeepers.webp": [
-"#C3F8C9",
-"#A0DCA2"
+"#C5F8CB",
+"#9DEAA6"
 ],
 "assets/items/ugurcan_cakir_superlig_best.webp": [
 "#0E0D0F",
-"#B56667"
+"#B56768"
 ],
 "assets/items/ulugbek_rashitov.webp": [
-"#251B17",
-"#AF9A8C"
+"#251A15",
+"#AB9586"
 ],
 "assets/items/unimog.webp": [
-"#473425",
-"#0E0E0F"
+"#151415",
+"#5E4228"
 ],
 "assets/items/universite.webp": [
-"#2D2E1C",
-"#6E5B4D"
+"#2C2E1B",
+"#6B584A"
 ],
 "assets/items/uranus.webp": [
-"#58ACEC",
-"#4484B6"
+"#54A4E2",
+"#3E7099"
 ],
 "assets/items/uruguay.webp": [
 "#FEFEFE",
@@ -7076,40 +7116,40 @@
 "#FFFFFF"
 ],
 "assets/items/usain_bolt.webp": [
-"#18211C",
-"#DCDE6A"
+"#21261E",
+"#6E6A3E"
 ],
 "assets/items/uta_abe.webp": [
-"#8F6C58",
+"#916E5A",
 "#E9DDC7"
 ],
 "assets/items/utahraptor.webp": [
-"#232B1F",
-"#74776F"
+"#242C20",
+"#7C7D77"
 ],
 "assets/items/utu.webp": [
-"#513F2E",
-"#B99F8B"
+"#4F3E2D",
+"#B59B86"
 ],
 "assets/items/uwe_gensheimer.webp": [
-"#997765",
-"#DBAB93"
+"#7F6356",
+"#DFAF97"
 ],
 "assets/items/uyku_tulumu.webp": [
-"#7374EF",
-"#70655D"
+"#8082F1",
+"#6564EA"
 ],
 "assets/items/uzum.webp": [
-"#715127",
-"#2E1F17"
+"#322118",
+"#ECD540"
 ],
 "assets/items/uzun_yayci.webp": [
 "#68758A",
 "#2A3640"
 ],
 "assets/items/uzungol.webp": [
-"#41504B",
-"#8A9295"
+"#40504B",
+"#8A9194"
 ],
 "assets/items/valentina_shevchenko.webp": [
 "#332E2C",
@@ -7119,257 +7159,261 @@
 "#0D0709",
 "#C9BDB1"
 ],
+"assets/items/valentino_rossi.webp": [
+"#3A404B",
+"#A9AEA0"
+],
 "assets/items/van_golu_ve_akdamar.webp": [
-"#8C8A8C",
-"#0C0712"
+"#100A17",
+"#9C919E"
 ],
 "assets/items/van_kedisi.webp": [
-"#D2D8E0",
-"#DEE4EA"
+"#D3D8E0",
+"#DEE5EB"
 ],
 "assets/items/vanja_udovicic.webp": [
-"#DCBAAD",
-"#B79280"
+"#DDBAAD",
+"#B89281"
 ],
 "assets/items/vasyl_lomachenko.webp": [
-"#734634",
-"#CC8950"
+"#AE6548",
+"#DCBE85"
 ],
 "assets/items/vatoz_manta.webp": [
-"#02CAF5",
-"#02C1EE"
+"#02CBF5",
+"#01C4F0"
 ],
 "assets/items/velociraptor.webp": [
-"#BFA285",
-"#FDFDFC"
+"#C4A98D",
+"#94735B"
 ],
 "assets/items/venedik.webp": [
 "#B19D8E",
 "#4E736F"
 ],
 "assets/items/venus.webp": [
-"#969D9F",
-"#797F85"
+"#81888E",
+"#9DA4A3"
 ],
 "assets/items/venus_williams.webp": [
-"#302522",
-"#888076"
+"#342B29",
+"#978F86"
 ],
 "assets/items/vera_caslavska.webp": [
-"#AEAEAE",
-"#8B8B8B"
+"#ADADAD",
+"#868686"
 ],
 "assets/items/veri_bilimci.webp": [
-"#EBE0C3",
-"#F8F8F6"
+"#F3D297",
+"#F9F9F8"
 ],
 "assets/items/veri_merkezi_ve_fiber_altyapi.webp": [
-"#070D0B",
-"#252B24"
+"#070E0B",
+"#262E27"
 ],
 "assets/items/vicente_del_bosque.webp": [
-"#BCA08D",
-"#917C6E"
+"#BFA796",
+"#9C8575"
 ],
 "assets/items/victor_osimhen.webp": [
-"#3B3229",
-"#825C37"
+"#3C322A",
+"#845D38"
 ],
 "assets/items/victor_wembanyama.webp": [
-"#363633",
-"#D1A375"
+"#BE8860",
+"#D7C4A9"
 ],
 "assets/items/video_produktoru.webp": [
-"#575757",
-"#2C2C2C"
+"#585858",
+"#2D2D2D"
 ],
 "assets/items/viking_savascisi.webp": [
-"#3E3331",
-"#B09F90"
+"#3B302F",
+"#AC998B"
 ],
 "assets/items/viktor_ahn.webp": [
-"#7C2F34",
-"#9C6C71"
+"#90615F",
+"#7B1A29"
 ],
 "assets/items/viktor_nagy.webp": [
-"#AF101F",
-"#5B4D47"
+"#AE101F",
+"#5D4F48"
 ],
 "assets/items/viktor_ruban.webp": [
-"#EAE082",
-"#D0BA57"
+"#E6DA78",
+"#BA9159"
 ],
 "assets/items/vincenzo_nibali.webp": [
-"#765F57",
-"#EBDFDB"
+"#725E56",
+"#E9DDD9"
 ],
 "assets/items/vinicius_junior.webp": [
-"#5D463B",
-"#E4D7B4"
+"#63686A",
+"#E7DAB5"
 ],
 "assets/items/virgil_van_dijk.webp": [
-"#D9AB84",
-"#8B5B39"
+"#D9AB86",
+"#8E5E39"
 ],
 "assets/items/vitali_klitschko.webp": [
-"#101219",
-"#E1DAD4"
+"#11131A",
+"#C29480"
 ],
 "assets/items/vito_corleone_baba.webp": [
-"#251E17",
-"#E7E3DD"
+"#241D16",
+"#E6E1DC"
 ],
 "assets/items/vito_dell_aquila.webp": [
-"#455055",
-"#1D232B"
+"#4D5658",
+"#1F2630"
 ],
 "assets/items/vivian_kong.webp": [
-"#221A19",
-"#9E735B"
+"#211918",
+"#966B52"
 ],
 "assets/items/vladislav_larin.webp": [
 "#201F21",
-"#C18F7D"
+"#C08E7C"
 ],
 "assets/items/vladislav_tretiak.webp": [
-"#A76E55",
-"#734E3C"
+"#AF735A",
+"#7D5440"
 ],
 "assets/items/voleybol.webp": [
-"#E4D7CB",
-"#A99A8A"
+"#E1D5C8",
+"#A49484"
 ],
 "assets/items/volkan_demirel.webp": [
-"#7CC8E1",
-"#54ABC7"
+"#7BC7E1",
+"#52A8C5"
 ],
 "assets/items/volkswagen_beetle.webp": [
-"#887F70",
-"#B9AF9A"
+"#948B7A",
+"#D7CFC1"
 ],
 "assets/items/volkswagen_golf_gti.webp": [
-"#344F78",
-"#5279A1"
+"#3F628C",
+"#323F5C"
 ],
 "assets/items/vr_gozlugu.webp": [
-"#AF8971",
-"#6E503E"
+"#B28D76",
+"#715240"
 ],
 "assets/items/vreni_schneider.webp": [
-"#2A1E2A",
-"#905853"
+"#AE7162",
+"#553A4F"
 ],
 "assets/items/vyacheslav_ivanov.webp": [
-"#CFCFCF",
+"#CECECE",
 "#4D4D4D"
 ],
 "assets/items/waffle.webp": [
-"#6D2109",
-"#A66A15"
+"#6C2108",
+"#A56814"
 ],
 "assets/items/walter_white_breaking_bad.webp": [
 "#483628",
 "#1A0D08"
 ],
 "assets/items/warren_zaire_emery.webp": [
-"#143E8E",
-"#694A34"
+"#113A87",
+"#6E4E37"
 ],
 "assets/items/wayne_gretzky.webp": [
-"#67352D",
-"#151628"
+"#7C4137",
+"#19131D"
 ],
 "assets/items/wiener_schnitzel.webp": [
-"#A5602D",
-"#BA7E45"
+"#B6783F",
+"#9B5626"
 ],
 "assets/items/wilfred_ndidi.webp": [
-"#0F6341",
-"#665C54"
+"#0F6744",
+"#62574F"
 ],
 "assets/items/wilfredo_leon.webp": [
-"#341D08",
-"#C6813A"
+"#602F0E",
+"#1D201B"
 ],
 "assets/items/william_saliba.webp": [
-"#1B3B68",
-"#6F4F3D"
+"#1B3D6C",
+"#4F372B"
 ],
 "assets/items/willie_pep.webp": [
-"#D6D6D6",
-"#404040"
+"#434343",
+"#AEAEAE"
 ],
 "assets/items/wilma_rudolph.webp": [
 "#929292",
 "#242424"
 ],
 "assets/items/wilt_chamberlain.webp": [
-"#110B0A",
-"#9C664C"
+"#0D0909",
+"#AA8984"
 ],
 "assets/items/wladimir_klitschko.webp": [
-"#A58879",
-"#D3B3A0"
+"#A48878",
+"#D2B2A0"
 ],
 "assets/items/wout_van_aert.webp": [
-"#563528",
-"#9E6C4F"
+"#513226",
+"#C9997A"
 ],
 "assets/items/wu_jingyu.webp": [
-"#E7D9AF",
-"#C28F60"
+"#A9664D",
+"#E8DFB9"
 ],
 "assets/items/xabi_alonso.webp": [
-"#813B12",
-"#B05D2A"
+"#8D4417",
+"#592208"
 ],
 "assets/items/xavi_hernandez.webp": [
-"#CC9D6B",
-"#A2784D"
+"#CD9D6B",
+"#A47A4E"
 ],
 "assets/items/xavi_simons.webp": [
-"#B3B7B9",
-"#8E8F8F"
+"#B1B6B8",
+"#928787"
 ],
 "assets/items/xbox_series_x.webp": [
-"#37414E",
-"#313234"
+"#363D47",
+"#424D5B"
 ],
 "assets/items/xeno_muller.webp": [
-"#443D3D",
-"#1D1A1F"
+"#393233",
+"#A3A17C"
 ],
 "assets/items/yaban_domuzu.webp": [
-"#2D2922",
-"#7E7366"
+"#2C2922",
+"#7E7265"
 ],
 "assets/items/yaban_okuzu_gaur.webp": [
-"#C5C6C2",
-"#3E3C37"
+"#C1C2BE",
+"#62635F"
 ],
 "assets/items/yagmurluk.webp": [
-"#434343",
-"#999999"
+"#545454",
+"#C0C0C0"
 ],
 "assets/items/yamac_parasutu.webp": [
-"#C2CCD6",
-"#A2B8CF"
+"#C1CBD6",
+"#A2B9CF"
 ],
 "assets/items/yannick_schwaller.webp": [
 "#0A0909",
 "#746B63"
 ],
 "assets/items/yapay_zeka_muhendisi.webp": [
-"#575757",
-"#272727"
+"#585858",
+"#282828"
 ],
 "assets/items/yarasa.webp": [
-"#050606",
-"#6A6452"
+"#050605",
+"#A0A78E"
 ],
 "assets/items/yasar_erkan.webp": [
-"#848D92",
-"#333A41"
+"#80898E",
+"#32383F"
 ],
 "assets/items/yasemin_adar_yigit.webp": [
 "#B18B84",
@@ -7380,104 +7424,104 @@
 "#D0D4DE"
 ],
 "assets/items/yasemin_can.webp": [
-"#4B1F29",
-"#A4829D"
+"#331D23",
+"#8B8AB0"
 ],
 "assets/items/yassine_bounou.webp": [
-"#B9DEF1",
-"#8B7264"
+"#BBDEF1",
+"#887164"
 ],
 "assets/items/yasuhiro_yamashita.webp": [
-"#685D51",
-"#2B3632"
+"#3B4240",
+"#9A816E"
 ],
 "assets/items/yatirim_uzmani.webp": [
-"#242116",
-"#8C8A76"
+"#1E1C14",
+"#847E61"
 ],
 "assets/items/yazi.webp": [
-"#C7A67A",
-"#AB8D66"
+"#C7A679",
+"#A98B65"
 ],
 "assets/items/yazilim_muhendisi.webp": [
-"#E0C2B2",
-"#513E38"
+"#D8C4B6",
+"#B10E2F"
 ],
 "assets/items/yedi_fersah_cizmeleri.webp": [
 "#1C1C1C",
 "#0D0D0D"
 ],
 "assets/items/yelena_isinbayeva.webp": [
-"#0C0909",
-"#CC927B"
+"#110D0D",
+"#D09780"
 ],
 "assets/items/yelken_baligi.webp": [
-"#3D5A81",
-"#374353"
+"#445F82",
+"#374456"
 ],
 "assets/items/yelkenci.webp": [
-"#DED5CF",
-"#594333"
+"#C9C9CE",
+"#563C28"
 ],
 "assets/items/yelkenli.webp": [
-"#395775",
-"#7794AC"
+"#3B5A77",
+"#7995AD"
 ],
 "assets/items/yeni_zelanda.webp": [
 "#BCDCFA",
 "#65706C"
 ],
 "assets/items/yeniceri.webp": [
-"#D8D2C9",
-"#996A67"
+"#D9D2CA",
+"#9B6F6A"
 ],
 "assets/items/yerel_yemek_turu.webp": [
-"#7E693B",
-"#A58F5D"
+"#826C3C",
+"#A69060"
 ],
 "assets/items/youssef_en_nesyri.webp": [
-"#40B48B",
-"#359C78"
+"#3CAC85",
+"#A67662"
 ],
 "assets/items/yuji_nishida.webp": [
-"#AA876B",
-"#CBA589"
+"#AF8B70",
+"#CDA78B"
 ],
 "assets/items/yunus.webp": [
-"#909496",
-"#364145"
+"#374245",
+"#909596"
 ],
 "assets/items/yunus_akgun.webp": [
-"#F8C8B5",
-"#E7A994"
+"#F8CCBA",
+"#EEB29D"
 ],
 "assets/items/yusufcuk.webp": [
-"#3D473A",
-"#0A1D14"
+"#091B13",
+"#564D3A"
 ],
 "assets/items/yuzme.webp": [
-"#419376",
-"#99AB9E"
+"#379473",
+"#B1AA99"
 ],
 "assets/items/yuzuru_hanyu.webp": [
-"#947356",
-"#B6967A"
+"#9A795B",
+"#B29583"
 ],
 "assets/items/zehra_gunes.webp": [
-"#19191B",
-"#B18E80"
+"#C6AA9D",
+"#17171A"
 ],
 "assets/items/zeytin_siyah_ve_yesil.webp": [
 "#17210B",
-"#4D4B2E"
+"#4D4C2F"
 ],
 "assets/items/zeytinyagli_yaprak_sarma.webp": [
-"#2C2813",
-"#635C36"
+"#292512",
+"#59532F"
 ],
 "assets/items/zhang_juanjuan.webp": [
-"#1E1B18",
-"#C59D8A"
+"#1B1916",
+"#B6866F"
 ],
 "assets/items/zhang_weili.webp": [
 "#A76F59",
@@ -7485,50 +7529,50 @@
 ],
 "assets/items/zhao_shuai.webp": [
 "#DADBD9",
-"#7A5B45"
+"#7A5C46"
 ],
 "assets/items/zhu_ting.webp": [
 "#B29B39",
 "#824E35"
 ],
 "assets/items/zinedine_zidane.webp": [
-"#906B58",
-"#B08B76"
+"#936E5A",
+"#6D5140"
 ],
 "assets/items/ziraat_muhendisi.webp": [
-"#E4BF37",
-"#C2A53C"
+"#E5BF36",
+"#C5A73B"
 ],
 "assets/items/zlatan_ibrahimovic.webp": [
-"#E1B095",
-"#C28E75"
+"#E1B196",
+"#C59178"
 ],
 "assets/items/zombie_team__asci.webp": [
 "#EEEEEE",
-"#555555"
+"#565656"
 ],
 "assets/items/zombie_team__ciftci.webp": [
-"#211814",
-"#554B41"
+"#251C18",
+"#5E554A"
 ],
 "assets/items/zombie_team__dagci.webp": [
-"#7FA6C4",
-"#C8CDCE"
+"#C7CDCE",
+"#7FA6C4"
 ],
 "assets/items/zombie_team__eczaci.webp": [
 "#1D1D1D",
-"#7F7F7F"
+"#7D7D7D"
 ],
 "assets/items/zombie_team__makine_muhendisi.webp": [
-"#484848",
-"#2B2B2B"
+"#444444",
+"#282828"
 ],
 "assets/items/zombie_team__psikolog.webp": [
-"#100F0D",
-"#3C3224"
+"#1A1712",
+"#BAA17C"
 ],
 "assets/items/zumruduanka.webp": [
-"#BDB391",
-"#A89E7B"
+"#A99F7D",
+"#BEB492"
 ]
 }

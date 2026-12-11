@@ -13599,5 +13599,82 @@
   "author": "EMU",
   "license": "EMU özgün çizim",
   "attribution": "Buharlı temizleyici — EMU özgün piksel çizimi."
+ },
+ "dream_garage.jeep_wrangler_rubicon": {
+  "asset": "assets/items/jeep_wrangler_rubicon.jpg",
+  "source": "https://www.flickr.com/photos/59398780@N00/2224609345",
+  "author": "Corvair Owner",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Jeep Wrangler Rubicon North American International Auto Show Detroit 2008 137 N — Corvair Owner, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars.mini_cooper_klasik": {
+  "asset": "assets/items/mini_cooper_klasik.jpg",
+  "source": "https://www.flickr.com/photos/30082031@N04/3850891551",
+  "author": "OMFGmatt",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Classic Mini Cooper — OMFGmatt, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "basketball_stars.larry_bird": {
+  "asset": "assets/items/larry_bird.jpg",
+  "source": "https://www.flickr.com/photos/87966281@N05/8406752121",
+  "author": "Kip-koech",
+  "license": "CC BY 2.0",
+  "attribution": "Larry Bird — Kip-koech, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "basketball_stars.kobe_bryant": {
+  "asset": "assets/items/kobe_bryant.jpg",
+  "source": "https://www.flickr.com/photos/134693505@N04/19075936023",
+  "author": "alexwaltasss",
+  "license": "CC0",
+  "attribution": "Kobe_Bryant_8 — alexwaltasss, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "basketball_stars.kevin_durant": {
+  "asset": "assets/items/kevin_durant.jpg",
+  "source": "https://www.flickr.com/photos/46705519@N07/6300980069",
+  "author": "ShuttrKing|KT",
+  "license": "CC BY 2.0",
+  "attribution": "Kevin Durant flag football at Oklahoma State — ShuttrKing|KT, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tennis_stars.roger_federer": {
+  "asset": "assets/items/roger_federer.jpg",
+  "source": "https://www.flickr.com/photos/14622025@N00/511921542",
+  "author": "toga",
+  "license": "CC BY 2.0",
+  "attribution": "Amazing Roger Federer — toga, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "motorsport_stars.max_verstappen": {
+  "asset": "assets/items/max_verstappen.jpg",
+  "source": "https://www.flickr.com/photos/66926737@N08/35800940571",
+  "author": "Falling Outside The Normal Moral Constraints",
+  "license": "CC BY 2.0",
+  "attribution": "Max Verstappen racing the Red Bull RB8 — Falling Outside The Normal Moral Constraints, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "motorsport_stars.valentino_rossi": {
+  "asset": "assets/items/valentino_rossi.jpg",
+  "source": "https://www.flickr.com/photos/7599112@N08/9678855611",
+  "author": "Smudge 9000",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Valentino Rossi #46 with sparks from his elbow protector - Pity about the poor photo! — Smudge 9000, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "motorsport_stars.charles_leclerc": {
+  "asset": "assets/items/charles_leclerc.jpg",
+  "source": "https://www.flickr.com/photos/105731165@N07/46259315605",
+  "author": "Renzopaso",
+  "license": "CC BY-SA 2.0",
+  "attribution": "FERRARI SF90 / Charles Leclerc / MCO / Scuderia Ferrari — Renzopaso, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "athletics_stars.haile_gebrselassie": {
+  "asset": "assets/items/haile_gebrselassie.jpg",
+  "source": "https://www.flickr.com/photos/62301961@N00/3969134871",
+  "author": "maartmeester",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Haile Gebrselassie — maartmeester, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "athletics_stars.shelly_ann_fraser_pryce": {
+  "asset": "assets/items/shelly_ann_fraser_pryce.jpg",
+  "source": "https://www.flickr.com/photos/67769030@N07/14514025337",
+  "author": "Arian Zwegers",
+  "license": "CC BY 2.0",
+  "attribution": "Brussels, Memorial Van Damme, Shelly-Ann Fraser-Pryce — Arian Zwegers, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
