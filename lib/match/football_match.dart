@@ -149,6 +149,7 @@ class _P {
   double stun = 0; // top kaptırınca kısa sersemleme
   double run = 0; // koşu animasyonu fazı
   double moved = 0; // bu karede ne kadar koştu
+  double dive = 0; // kaleci atlayışı: -1 sola, 1 sağa (0: ayakta)
   Offset? tpos; // çevrimiçi misafir: hosttan gelen hedef konum
 
   int _s(String k) => (item?.scores[k] ?? 5).clamp(1, 10);
@@ -316,21 +317,38 @@ class _Sim {
   /// ŞUT/PAS'a basar; kaleci taraf joystick'le atlayacağı yönü seçer. Süre
   /// dolarsa o anki seçim geçerli olur. Botlar rastgele seçer.
   bool penAiming = false;
+  /// Penaltı kamerası (0 = tüm saha, 1 = kaleye yakın plan); ressam yumuşatır.
+  double penCam = 0;
   double penAimT = 0;
   int penTeam = 0;
   int penShot = 0; // -1 sol, 0 orta, 1 sağ (saha yönü)
   int penDive = 0;
   double _penBotAt = 0;
   _P? _penKicker;
+
+  /// Nişan ve kalecinin atlayacağı yer: -1 sol direk, 1 sağ direk (kale genişliği birimi).
+  double penAimX = 0, penDiveX = 0;
+  bool _penTouched = false;
+
+  /// Atış uçuşu: top kaleye gider, kaleci atlar; ardından sonuç gösterilir.
+  bool penFlying = false;
+  double _penFlyT = 0;
+  Offset _penFrom = Offset.zero, _penTo = Offset.zero, _penEnd = Offset.zero;
+  double _penKeeperFrom = 0, _penKeeperTo = 0;
+  bool _penScored = false, _penSaved = false;
+  static const _penFly = 0.6, _penAfter = 0.45;
   static const penAimSeconds = 3.5;
 
   /// Bu takımı şu an bir insan mı oynuyor?
   bool penHuman(int team) => team == 0 || human1;
 
   static int _dir(double x) => x < -0.35 ? -1 : (x > 0.35 ? 1 : 0);
-  static String dirName(int d) => d < 0 ? 'SOL' : (d > 0 ? 'SAĞ' : 'ORTA');
 
   void _penaltyStep(double dt, Offset joy0, bool commit0, FootballInput? remote) {
+    if (penFlying) {
+      _penFlightStep(dt);
+      return;
+    }
     if (!penAiming) {
       penT -= dt;
       if (penT > 0) return;
@@ -351,8 +369,13 @@ class _Sim {
       k.pos = spot + Offset(0, towards * 1.6);
       keeper.pos = Offset(kW / 2, g.dy + towards * 0.6);
       ball = spot;
+      ballZ = 0;
+      keeper.dive = 0;
       penShot = 0;
       penDive = 0;
+      penAimX = 0;
+      penDiveX = 0;
+      _penTouched = false;
       penAimT = penAimSeconds;
       _penBotAt = 0.9 + rng.nextDouble() * 1.4;
       penAiming = true;
@@ -362,7 +385,7 @@ class _Sim {
           ? 'PENALTI SENDE'
           : (keeperHuman && penTeam == 1 ? 'KALECİ SENSİN' : 'PENALTI');
       bannerSub = shooterHuman && penTeam == 0
-          ? 'Joystick ile köşe seç, ŞUT\'a bas'
+          ? 'Joystick ile nişanı kaydır, ŞUT\'a bas'
           : (keeperHuman && penTeam == 1 ? 'Joystick ile atlayacağın yönü seç' : k.label);
       bannerT = bannerMax = penAimSeconds;
       bigBanner = false;
@@ -371,21 +394,30 @@ class _Sim {
 
     penAimT -= dt;
     // İnsan seçimleri: takım 0 bu cihazın oyuncusu, takım 1 ikinci oyuncu/misafir.
-    int? read(int team) {
-      if (team == 0) return _dir(joy0.dx);
-      if (human1 && remote != null) return _dir(remote.joy.dx);
-      return null;
-    }
-
     bool fired(int team) {
       if (team == 0) return commit0;
       return human1 && remote != null && (remote.pass || remote.shot != null);
     }
 
     final st = penTeam, kt = 1 - penTeam;
-    final sDir = read(st), kDir = read(kt);
-    if (sDir != null && (sDir != 0 || (st == 0 ? joy0 : remote!.joy).distance < 0.2)) penShot = sDir;
-    if (kDir != null && kDir != 0) penDive = kDir;
+    Offset? joyOf(int team) => team == 0 ? joy0 : (human1 && remote != null ? remote.joy : null);
+    // Nişangâh joystick'le kale ağzında gezer; bırakınca yerinde kalır.
+    final sj = joyOf(st);
+    if (sj != null && sj.distance > 0.15) {
+      _penTouched = true;
+      penAimX += ((sj.dx * 1.1).clamp(-1.15, 1.15) - penAimX) * min(1.0, dt * 10);
+    }
+    final kj = joyOf(kt);
+    if (kj != null && kj.distance > 0.15) {
+      penDiveX += ((kj.dx * 1.0).clamp(-1.0, 1.0) - penDiveX) * min(1.0, dt * 10);
+    }
+    penShot = _dir(penAimX);
+    penDive = _dir(penDiveX);
+    // Kaleci çizgide hafifçe tartılır (seçtiği tarafa kayar).
+    final keeper0 = players.firstWhere((p) => p.team == kt && p.gk);
+    final g0 = attackGoal(st);
+    keeper0.pos = Offset(kW / 2 + penDiveX * kGoal * 0.08, keeper0.pos.dy);
+    keeper0.face = Offset(0, g0.dy < kH / 2 ? 1 : -1);
     final elapsed = penAimSeconds - penAimT;
     var shoot = penAimT <= 0;
     if (penHuman(st)) {
@@ -394,38 +426,81 @@ class _Sim {
       shoot = true;
     }
     if (penHuman(st)) {
-      bannerSub = st == 0 ? 'Nişan: ${dirName(penShot)}  •  ŞUT\'a bas' : 'Rakip nişan alıyor…';
+      bannerSub = st == 0 ? 'Nişanı kaydır  •  ŞUT\'a bas' : 'Rakip nişan alıyor…';
     } else if (penHuman(kt) && kt == 0) {
-      bannerSub = 'Atlayacağın yön: ${dirName(penDive)}';
+      bannerSub = 'Atlayacağın tarafı seç';
     }
     if (!shoot) return;
 
-    // Atış: bot taraflar rastgele seçer.
+    // Atış: bot nişan alır / bot kaleci tahmin eder.
     final k = _penKicker!;
-    final keeper = players.firstWhere((p) => p.team == kt && p.gk);
-    if (!penHuman(st)) penShot = rng.nextInt(3) - 1;
-    if (!penHuman(kt)) penDive = rng.nextInt(3) - 1;
-    final bool scored;
-    if (penShot == penDive) {
-      // Kaleci doğru tarafa attı: çoğunlukla kurtarır.
-      final save = (penShot == 0 ? 0.85 : 0.7) + 0.02 * (keeper.keeper - 5) - 0.02 * (k.shot - 5);
-      scored = rng.nextDouble() > save.clamp(0.45, 0.92);
-    } else {
-      // Yanlış taraf: köşeler bazen auta gider.
-      final miss = (penShot == 0 ? 0.02 : 0.08) - 0.01 * (k.shot - 5);
-      scored = rng.nextDouble() > miss.clamp(0.0, 0.15);
-    }
+    final keeper = keeper0;
+    // Bot ya da süresi dolup hiç nişan almamış oyuncu: rastgele bir yere vurur.
+    if (!penHuman(st) || (!_penTouched && penAimT <= 0)) penAimX = (rng.nextDouble() * 2 - 1) * 0.92;
+    if (!penHuman(kt)) penDiveX = (rng.nextInt(3) - 1) * 0.7;
+    // Şutun isabeti: zayıf şutçu nişandan biraz sapar.
+    final aim = penAimX + (rng.nextDouble() * 2 - 1) * (0.16 - 0.012 * k.shot).clamp(0.02, 0.14);
+    final dive = penDiveX.abs() < 0.3 ? 0.0 : penDiveX.sign * 0.7;
+    penShot = _dir(aim);
+    penDive = _dir(dive);
+    final wide = aim.abs() > 1.0;
+    final reach = (0.36 + 0.03 * (keeper.keeper - 5)).clamp(0.24, 0.5);
+    _penSaved = !wide && (aim - dive).abs() < reach;
+    _penScored = !wide && !_penSaved;
+    final g = attackGoal(st);
+    final towards = g.dy < kH / 2 ? 1.0 : -1.0; // kaleden sahaya doğru
+    _penFrom = ball;
+    _penTo = Offset(kW / 2 + aim * kGoal * 0.5, g.dy + towards * 0.5);
+    _penEnd = _penScored
+        ? Offset(_penTo.dx, g.dy - towards * 1.6) // ağlara
+        : _penSaved
+        ? Offset(_penTo.dx + (aim >= dive ? 1 : -1) * 4.5, g.dy + towards * 5) // kaleciden seker
+        : Offset(_penTo.dx + aim.sign * 2.5, g.dy - towards * 2.5); // direğin dışından aut
+    _penKeeperFrom = keeper.pos.dx;
+    _penKeeperTo = kW / 2 + dive * kGoal * 0.5;
+    _penFlyT = 0;
     penAiming = false;
+    penFlying = true;
+    k.pos = _penFrom + Offset(0, towards * 0.7);
+    events.add('kick');
+    banner = null;
+  }
+
+  /// Uçuş: top kaleye gider, kaleci atlar; sonra top ağlara/dışarı/kaleciden seker.
+  void _penFlightStep(double dt) {
+    _penFlyT += dt;
+    final st = penTeam, kt = 1 - penTeam;
+    final keeper = players.firstWhere((p) => p.team == kt && p.gk);
+    final t = (_penFlyT / _penFly).clamp(0.0, 1.0);
+    // Kaleci top ayaktan çıkınca kısa bir gecikmeyle atlar.
+    final kd = Curves.easeOut.transform(((_penFlyT - 0.08) / (_penFly * 0.8)).clamp(0.0, 1.0));
+    keeper.pos = Offset(_penKeeperFrom + (_penKeeperTo - _penKeeperFrom) * kd, keeper.pos.dy);
+    keeper.dive = (_penKeeperTo - kW / 2).abs() < 0.2 ? 0 : (_penKeeperTo - kW / 2).sign * kd;
+    trail.add(ball);
+    if (trail.length > 8) trail.removeAt(0);
+    if (_penFlyT <= _penFly) {
+      ball = Offset.lerp(_penFrom, _penTo, Curves.easeIn.transform(t * 0.35 + t * 0.65))!;
+      ballZ = sin(t * pi) * 0.9 + t * 0.6;
+      ballSpin += dt * 20;
+      return;
+    }
+    final t2 = ((_penFlyT - _penFly) / _penAfter).clamp(0.0, 1.0);
+    ball = Offset.lerp(_penTo, _penEnd, Curves.easeOut.transform(t2))!;
+    ballZ = _penSaved ? (1 - t2) * 0.8 : (_penScored ? 1.5 * (1 - t2 * 0.6) : 1.0 * (1 - t2));
+    ballSpin += dt * 12;
+    if (t2 < 1) return;
+    _penFinish(st);
+  }
+
+  void _penFinish(int st) {
+    penFlying = false;
+    trail.clear();
+    ballZ = 0;
+    final k = _penKicker!;
+    final scored = _penScored;
     penKicks[st].add(scored);
     if (scored) penGoals[st]++;
     events.add(scored ? (st == 0 ? 'goal' : 'conceded') : 'save');
-    final g = attackGoal(st);
-    final towards = g.dy < kH / 2 ? 1.0 : -1.0;
-    keeper.pos = Offset(kW / 2 + penDive * kGoal * 0.32, g.dy + towards * 0.6);
-    ball = Offset(
-      kW / 2 + penShot * kGoal * (scored ? 0.36 : (penShot == penDive ? 0.3 : 0.62)),
-      g.dy + (scored ? -towards * 0.4 : towards * 0.9),
-    );
     final a0 = penKicks[0].length, a1 = penKicks[1].length;
     var done = false;
     if (a0 <= 5 && a1 <= 5) {
@@ -435,7 +510,7 @@ class _Sim {
     } else if (a0 == a1 && penGoals[0] != penGoals[1]) {
       done = true;
     }
-    banner = scored ? 'PENALTI GOL!' : (penShot == penDive ? 'KURTARDI!' : 'KAÇTI!');
+    banner = scored ? 'PENALTI GOL!' : (_penSaved ? 'KURTARDI!' : 'KAÇTI!');
     bannerSub = '${k.label}  •  ${penGoals[0]} - ${penGoals[1]}';
     bannerT = bannerMax = 1.6;
     bigBanner = true;
@@ -1163,6 +1238,8 @@ class _Sim {
     'k1': _ix(picked1),
     'bn': banner,
     'bs': bannerSub,
+    // Penaltı: nişan alınıyor mu, atan takım, nişan, kaleci tarafı, kaleci atlayışları.
+    'pn': [penAiming ? 1 : 0, penTeam, penAimX, penDiveX, for (final p in players) if (p.gk) p.dive].map((v) => _r3(v.toDouble())).toList(),
     'S': [...poss.map(_r3), ...shots, ...onTarget, ...saves],
     'G': [
       for (final g in goals) [g.team, g.minute, g.name],
@@ -1227,9 +1304,29 @@ class _Sim {
       'Kaleci çıkardı' => 'KURTARIŞ!',
       'TOPU KAPTIN!' => 'TOP KAPILDI',
       'TOP KAPILDI' => 'TOPU KAPTIN!',
+      'PENALTI SENDE' => 'KALECİ SENSİN',
+      'KALECİ SENSİN' => 'PENALTI SENDE',
       final x => x,
     };
-    bannerSub = m['bs'] as String?;
+    bannerSub = switch (m['bs'] as String?) {
+      'Rakip nişan alıyor…' => 'Nişanı kaydır  •  ŞUT\'a bas',
+      'Nişanı kaydır  •  ŞUT\'a bas' => 'Rakip nişan alıyor…',
+      'Joystick ile nişanı kaydır, ŞUT\'a bas' => 'Joystick ile atlayacağın yönü seç',
+      'Joystick ile atlayacağın yönü seç' => 'Joystick ile nişanı kaydır, ŞUT\'a bas',
+      final x => x,
+    };
+    final pn = [for (final v in (m['pn'] as List? ?? const [])) (v as num).toDouble()];
+    if (pn.length >= 4) {
+      penAiming = pn[0] > 0;
+      penTeam = 1 - pn[1].toInt();
+      penAimX = -pn[2];
+      penDiveX = -pn[3];
+      final gks = [for (final p in players) if (p.gk) p];
+      // Host'un sırası: 0. takımın kalecisi, sonra 1. takımınki; misafirde takımlar yer değiştirir.
+      for (var i = 0; i < gks.length && 4 + i < pn.length; i++) {
+        gks[gks.length - 1 - i].dive = -pn[4 + i];
+      }
+    }
     final st = [for (final v in m['S'] as List) (v as num).toDouble()];
     if (st.length >= 8) {
       poss[0] = st[1];
@@ -1307,6 +1404,10 @@ class FootballMatchScreen extends StatefulWidget {
   /// Turnuva turu adı ("Yarı final" gibi); varsa maç sonunda Devam çıkar.
   final String? tournament;
 
+  /// Testler/ekran görüntüsü için: maç doğrudan penaltı atışlarıyla başlar.
+  @visibleForTesting
+  static bool debugStartPenalties = false;
+
   @override
   State<FootballMatchScreen> createState() => _FootballMatchScreenState();
 }
@@ -1355,6 +1456,14 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   @override
   void initState() {
     super.initState();
+    if (FootballMatchScreen.debugStartPenalties) {
+      sim
+        ..intro = 0
+        ..extra = true
+        ..pens = true
+        ..penT = 0.3;
+      sim.time = sim.endTime;
+    }
     activeBallSkin = BallSkinStore.selected;
     activePitch = widget.pitch;
     if (widget.twoPlayer) sim.human1 = true;
@@ -2992,6 +3101,23 @@ class _PitchPainter extends CustomPainter {
     final (scale, o) = frame.geom(size);
     Offset at(Offset p) => frame.at(o, scale, p);
 
+    // Penaltıda kamera kaleye yaklaşır: top uçuşu ve kaleci atlayışı görünsün.
+    final camT = sim.pens && !sim.pensDone ? 1.0 : 0.0;
+    sim.penCam += (camT - sim.penCam) * 0.08;
+    if ((sim.penCam - camT).abs() < 0.002) sim.penCam = camT;
+    final zoomed = sim.penCam > 0.001;
+    if (zoomed) {
+      final goal = Offset(kW / 2, sim.ball.dy < kH / 2 ? 0 : kH);
+      final focus = at(Offset.lerp(sim.ball, goal, 0.62)!);
+      final e = Curves.easeInOut.transform(sim.penCam);
+      final z = 1 + 1.6 * e;
+      final c = size.center(Offset.zero) + const Offset(0, -10);
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.scale(z);
+      canvas.translate(-(c.dx + (focus.dx - c.dx) * e), -(c.dy + (focus.dy - c.dy) * e));
+    }
+
     // Sabit katman (tribün, panolar, çim, çizgiler, kaleler) bir kez çizilip saklanır.
     paintOutside(canvas, size, sim.time);
     paintStadiumShell(canvas, Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(kW + 13, kH + 13))), scale);
@@ -3051,7 +3177,9 @@ class _PitchPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
+    _penaltyAim(canvas, at, scale);
     _ball(canvas, at, scale);
+    if (zoomed) canvas.restore();
 
     // Vinyet
     canvas.drawRect(
@@ -3245,7 +3373,76 @@ class _PitchPainter extends CustomPainter {
     }
   }
 
+  /// Penaltıda nişangâh: kale ağzında gezen hedef ve toptan ona uzanan kesik çizgi.
+  /// Kaleci insansa atlayacağı taraf okla gösterilir.
+  void _penaltyAim(Canvas canvas, Offset Function(Offset) at, double scale) {
+    if (!sim.penAiming) return;
+    final st = sim.penTeam;
+    final g = sim.attackGoal(st);
+    final towards = g.dy < kH / 2 ? 1.0 : -1.0;
+    final pulse = 0.5 + 0.5 * sin(sim.penAimT * 9);
+    if (sim.penHuman(st)) {
+      final x = (kW / 2 + sim.penAimX * kGoal * 0.5).clamp(kW / 2 - kGoal * 0.62, kW / 2 + kGoal * 0.62);
+      final target = Offset(x, g.dy + towards * 0.5);
+      final wide = sim.penAimX.abs() > 1.0;
+      final col = wide ? const Color(0xFFFF6B6B) : _goldLight;
+      // Kesik çizgi: toptan hedefe.
+      final a = at(sim.ball), b = at(target);
+      const n = 12;
+      final dash = Paint()
+        ..color = col.withValues(alpha: 0.85)
+        ..strokeWidth = scale * 0.22
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < n; i += 2) {
+        canvas.drawLine(Offset.lerp(a, b, i / n)!, Offset.lerp(a, b, (i + 1) / n)!, dash);
+      }
+      // Hedef: nabız gibi atan halka ve artı.
+      final c = at(target);
+      final rad = scale * (0.9 + 0.25 * pulse);
+      final ring = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = scale * 0.28
+        ..color = col;
+      canvas.drawCircle(c, rad, ring);
+      canvas.drawLine(c + Offset(-rad * 1.5, 0), c + Offset(-rad * 0.5, 0), ring);
+      canvas.drawLine(c + Offset(rad * 0.5, 0), c + Offset(rad * 1.5, 0), ring);
+      canvas.drawLine(c + Offset(0, -rad * 1.5), c + Offset(0, -rad * 0.5), ring);
+      canvas.drawLine(c + Offset(0, rad * 0.5), c + Offset(0, rad * 1.5), ring);
+    }
+    final kt = 1 - st;
+    if (sim.penHuman(kt) && sim.penDiveX.abs() >= 0.3) {
+      // Kaleci tarafı: kalecinin yanında ok.
+      final dir = sim.penDiveX.sign;
+      final k = at(Offset(kW / 2 + dir * kGoal * 0.22, g.dy + towards * 1.4));
+      final arrow = Paint()..color = _goldLight.withValues(alpha: 0.6 + 0.4 * pulse);
+      final w = scale * 1.1;
+      canvas.drawPath(
+        Path()
+          ..moveTo(k.dx + dir * w, k.dy)
+          ..lineTo(k.dx - dir * w * 0.4, k.dy - w * 0.7)
+          ..lineTo(k.dx - dir * w * 0.4, k.dy + w * 0.7)
+          ..close(),
+        arrow,
+      );
+    }
+  }
+
   void _player(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
+    // Kaleci atlayışı: ayakların etrafında yana yatarak uzanır.
+    if (p.gk && p.dive != 0) {
+      final f = at(p.pos);
+      canvas.save();
+      canvas.translate(f.dx, f.dy - scale * 1.2 * p.dive.abs());
+      canvas.rotate(p.dive * 1.25);
+      canvas.translate(-f.dx, -f.dy);
+      _playerBody(canvas, at, scale, p, ctrl);
+      canvas.restore();
+      return;
+    }
+    _playerBody(canvas, at, scale, p, ctrl);
+  }
+
+  void _playerBody(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
     final g = at(p.pos); // ayak hizası
     final base = p.team == 0 ? c0 : c1;
     final gkColor = Color.lerp(base, p.team == 0 ? const Color(0xFF1B5E20) : const Color(0xFF4A148C), 0.65)!;

@@ -91,7 +91,7 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
     }
   }
   Wallet.instance.spendToken();
-  final s = LocalSession.start(catalog: catalog, category: category, players: players, mystery: setup.mystery);
+  final s = LocalSession.start(catalog: catalog, category: category, players: players, mystery: setup.mystery, list: setup.listStyle);
   await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: s, isLocal: true)));
 }
 

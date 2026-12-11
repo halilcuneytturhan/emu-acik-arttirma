@@ -58,11 +58,12 @@ class Backend {
     List<List<String>> teams, {
     List<List<int>>? lineups,
     List<String>? formations,
+    String? mode,
   }) async {
     await ensureSession();
     final res = await client.functions.invoke(
       'judge',
-      body: {'categoryId': categoryId, 'teams': teams, 'lineups': ?lineups, 'formations': ?formations},
+      body: {'categoryId': categoryId, 'teams': teams, 'lineups': ?lineups, 'formations': ?formations, 'mode': ?mode},
     );
     return _verdict(res);
   }

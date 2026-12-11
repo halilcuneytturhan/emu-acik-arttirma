@@ -173,7 +173,7 @@ void main() {
     }
     // Berabere biterse uzatma ve penaltılar (oyuncular atış yapmazsa
     // her atış süre dolunca yapılır) eklenir.
-    for (var i = 0; i < 7000 && find.text('MAÇ SONU').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 9000 && find.text('MAÇ SONU').evaluate().isEmpty; i++) {
       link.lastPeer = DateTime.now();
       await t.pump(const Duration(milliseconds: 33));
     }

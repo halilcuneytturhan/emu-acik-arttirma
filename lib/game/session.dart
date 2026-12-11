@@ -72,6 +72,9 @@ abstract class AuctionSession extends ChangeNotifier {
 
   SoldEvent? get lastSold;
 
+  /// Liste modu: kadro dizilişi ve maç yok; sonuç doğrudan yapay zekâdan.
+  bool get listMode => false;
+
   /// Ekran animasyonu (ürün tanıtımı, kazanma) bitene kadar botları bekletir.
   void holdFor(Duration d) {}
 

@@ -237,7 +237,7 @@ class _ResultScreenState extends State<ResultScreen> {
               if (v == null) _pending() else _winner(v),
               const SizedBox(height: 16),
               // Maçı oyna en üstte: kazanan belli olunca hemen sahaya çıkılsın.
-              if (seats.length > 1 && s.picks(_view).isNotEmpty) ...[
+              if (!s.listMode && seats.length > 1 && s.picks(_view).isNotEmpty) ...[
                 FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   onPressed: _playMatch,
@@ -272,6 +272,20 @@ class _ResultScreenState extends State<ResultScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
+              // Liste modu: kadro ve maç yok; her oyuncunun listesi ve yapay zekânın
+              // ayrıntılı yorumu alt alta.
+              if (s.listMode) ...[
+                if (v != null)
+                  for (final t in [...v.teams]..sort((a, b) => b.total.compareTo(a.total))) ...[
+                    _teamNotes(t, header: true),
+                    const SizedBox(height: 10),
+                  ]
+                else
+                  for (var i = 0; i < seats.length; i++) ...[
+                    _listCard(i),
+                    const SizedBox(height: 10),
+                  ],
+              ] else ...[
               SegmentedButton<int>(
                 segments: [
                   for (var i = 0; i < seats.length; i++)
@@ -298,6 +312,7 @@ class _ResultScreenState extends State<ResultScreen> {
               if (v != null) ...[
                 const SizedBox(height: 10),
                 _teamNotes(v.teams.firstWhere((t) => t.team == _view, orElse: () => v.teams.first)),
+              ],
               ],
               const SizedBox(height: 22),
               _playAgainButton(),
@@ -666,7 +681,10 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
           if (v.summary.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            _ShortSummary(v.summary),
+            if (s.listMode)
+              Text(v.summary, style: const TextStyle(height: 1.45, fontSize: 14.5, color: Color(0xF2F2F0F7)))
+            else
+              _ShortSummary(v.summary),
           ],
           if (!ai && AppConfig.aiJudge && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
             Align(
@@ -725,7 +743,38 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 
   /// Seçili oyuncunun performans kartı: her ölçüt bir satır (ad, çubuk, puan).
-  Widget _teamNotes(TeamScore t) {
+  /// Liste modunda bir oyuncunun aldıkları (sonuç gelmeden önce).
+  Widget _listCard(int seat) => Container(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
+    child: _listHeader(seat),
+  );
+
+  Widget _listHeader(int seat) {
+    final st = s.seats[seat];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            PlayerBadge(seat: st, size: 22),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(st.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: seatColor(st))),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        for (final (k, it) in s.picks(seat).indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Text('${k + 1}. ${it.name}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          ),
+      ],
+    );
+  }
+
+  Widget _teamNotes(TeamScore t, {bool header = false}) {
     final color = seatColor(s.seats[t.team]);
     final fit = lineupFit(s.category, s.picks(t.team), s.lineup(t.team), s.formation(t.team));
     final positional = isPositional(s.category);
@@ -735,6 +784,7 @@ class _ResultScreenState extends State<ResultScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (header) ...[_listHeader(t.team), Divider(height: 22, color: EmuColors.line)],
           Row(
             children: [
               Text(
@@ -751,8 +801,8 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           const SizedBox(height: 12),
           for (final cr in s.category.criteria) _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
-          _criterionRow(positional ? 'Mevki uyumu' : 'Yuva uyumu', fit * 10, color),
-          if (!positional)
+          if (!s.listMode) _criterionRow(positional ? 'Mevki uyumu' : 'Yuva uyumu', fit * 10, color),
+          if (!positional && !s.listMode)
             _criterionRow(
               isPack(s.category) ? 'Ekosistem' : 'Uyum',
               ecosystem(s.category, s.picks(t.team), s.lineup(t.team)),

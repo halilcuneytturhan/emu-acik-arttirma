@@ -41,6 +41,7 @@ class LocalSession extends AuctionSession {
     required bool mystery,
     required GameState state,
     required this.seed,
+    this.listMode = false,
   }) : _category = category,
        _mystery = mystery,
        _state = state {
@@ -58,6 +59,10 @@ class LocalSession extends AuctionSession {
   final List<LocalPlayer> players;
   final bool _mystery;
   final int seed;
+
+  /// Liste modu: kadro dizilişi ve maç yok; sonuç doğrudan yapay zekâdan.
+  @override
+  final bool listMode;
   GameState _state;
   late final List<BotBrain?> _bots;
   Timer? _botTimer;
@@ -83,6 +88,7 @@ class LocalSession extends AuctionSession {
     required Category category,
     required List<LocalPlayer> players,
     required bool mystery,
+    bool list = false,
   }) {
     final seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
     final rng = Random(seed);
@@ -104,6 +110,7 @@ class LocalSession extends AuctionSession {
       mystery: mystery,
       state: state,
       seed: seed,
+      listMode: list,
     );
     s._save();
     s._scheduleBot();
@@ -215,6 +222,7 @@ class LocalSession extends AuctionSession {
         mystery: j['mystery'] as bool,
         state: GameState.fromJson(j['state'] as Map<String, dynamic>),
         seed: j['seed'] as int,
+        listMode: j['list'] == true,
       );
       final lu = j['lineups'] as Map<String, dynamic>?;
       lu?.forEach((k, v) => s._lineups[int.parse(k)] = (v as List).cast<int>());
@@ -241,6 +249,7 @@ class LocalSession extends AuctionSession {
         'category': _category.id,
         'players': players.map((p) => p.toJson()).toList(),
         'mystery': _mystery,
+        'list': listMode,
         'state': _state.toJson(),
         'seed': seed,
         'verdict': _verdict?.toJson(),
@@ -452,7 +461,7 @@ class LocalSession extends AuctionSession {
   bool canArrange(int seat) => _isHuman(seat) && (!finished || awaitingLineup);
 
   @override
-  bool get awaitingLineup => finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
+  bool get awaitingLineup => !listMode && finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
 
   @override
   Future<void> confirmLineup() async {
@@ -492,12 +501,14 @@ class LocalSession extends AuctionSession {
     _judgeMessage = null;
     notifyListeners();
     try {
-      final v = await Backend.instance.judgeTeams(
-        _category.id,
-        [for (final p in _state.players) p.picks],
-        lineups: allLineups,
-        formations: [for (final f in allFormations) f.id],
-      );
+      final v = listMode
+          ? await Backend.instance.judgeTeams(_category.id, [for (final p in _state.players) p.picks], mode: 'list')
+          : await Backend.instance.judgeTeams(
+              _category.id,
+              [for (final p in _state.players) p.picks],
+              lineups: allLineups,
+              formations: [for (final f in allFormations) f.id],
+            );
       _verdict = v;
       _judgeState = JudgeState.done;
       _save();
@@ -523,12 +534,14 @@ class LocalSession extends AuctionSession {
 
   @override
   void useLocalEvaluation() {
-    _verdict = const LocalEvaluator().evaluate(
-      _category,
-      [for (var i = 0; i < players.length; i++) picks(i)],
-      lineups: allLineups,
-      formations: allFormations,
-    );
+    _verdict = listMode
+        ? const LocalEvaluator().evaluate(_category, [for (var i = 0; i < players.length; i++) picks(i)])
+        : const LocalEvaluator().evaluate(
+            _category,
+            [for (var i = 0; i < players.length; i++) picks(i)],
+            lineups: allLineups,
+            formations: allFormations,
+          );
     _judgeState = JudgeState.done;
     _save();
     notifyListeners();
