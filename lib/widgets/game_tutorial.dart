@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -10,69 +11,69 @@ class GameHelp {
   final List<String> lines;
 }
 
-const gameHelps = <String, GameHelp>{
-  'football': GameHelp('Futbol', 'ball', [
-    'Sol alttaki joystick ile oyuncunu yönet.',
-    'ŞUT: kaleye vur. PAS: arkadaşına ver. KOŞ: basılı tutunca hızlanırsın.',
-    'KAP: rakipten topu al. İki kez hızlı basarsan topa en yakın oyuncuna geçersin.',
-    'Berabere biterse uzatma, o da biterse penaltılar.',
+final gameHelps = <String, GameHelp>{
+  'football': GameHelp(L('Futbol'), 'ball', [
+    L('Sol alttaki joystick ile oyuncunu yönet.'),
+    L('ŞUT: kaleye vur. PAS: arkadaşına ver. KOŞ: basılı tutunca hızlanırsın.'),
+    L('KAP: rakipten topu al. İki kez hızlı basarsan topa en yakın oyuncuna geçersin.'),
+    L('Berabere biterse uzatma, o da biterse penaltılar.'),
   ]),
-  'basket': GameHelp('Basketbol', 'basket', [
-    'Joystick ile oyuncunu yönet.',
-    'ŞUT: potaya at; çizginin dışından 3 sayı.',
-    'PAS ile oyunu kur; savunmada ÇAL ile topu al, BLOK ile şutu kes.',
+  'basket': GameHelp(L('Basketbol'), 'basket', [
+    L('Joystick ile oyuncunu yönet.'),
+    L('ŞUT: potaya at; çizginin dışından 3 sayı.'),
+    L('PAS ile oyunu kur; savunmada ÇAL ile topu al, BLOK ile şutu kes.'),
   ]),
-  'tennis': GameHelp('Tenis', 'tennis', [
-    'Joystick ile topa doğru koş.',
-    'Top yanına gelince VUR; LOB ile topu rakibin üstünden aşırırsın.',
-    'Rakibin karşılayamayacağı köşelere oyna.',
+  'tennis': GameHelp(L('Tenis'), 'tennis', [
+    L('Joystick ile topa doğru koş.'),
+    L('Top yanına gelince VUR; LOB ile topu rakibin üstünden aşırırsın.'),
+    L('Rakibin karşılayamayacağı köşelere oyna.'),
   ]),
-  'volley': GameHelp('Voleybol', 'ball', [
-    'Joystick ile topun altına gir.',
-    'SMAÇ: sert vuruş. MANŞET: güvenli karşılama.',
-    'Topu yere düşürmeden karşıya geçir.',
+  'volley': GameHelp(L('Voleybol'), 'ball', [
+    L('Joystick ile topun altına gir.'),
+    L('SMAÇ: sert vuruş. MANŞET: güvenli karşılama.'),
+    L('Topu yere düşürmeden karşıya geçir.'),
   ]),
-  'motor': GameHelp('Yarış', 'car', [
-    'Joystick ile direksiyonu çevir.',
-    'Araç kendiliğinden hızlanır; virajda FREN, düzlükte NİTRO kullan.',
-    'Pist dışına çıkarsan yavaşlarsın.',
+  'motor': GameHelp(L('Yarış'), 'car', [
+    L('Joystick ile direksiyonu çevir.'),
+    L('Araç kendiliğinden hızlanır; virajda FREN, düzlükte NİTRO kullan.'),
+    L('Pist dışına çıkarsan yavaşlarsın.'),
   ]),
-  'combat': GameHelp('Dövüş', 'glove', [
-    'Joystick ile hareket et, rakibe yaklaş.',
-    'İki vuruş tuşu var (branşa göre YUMRUK/KROŞE, TEKME/DÖNER, KAVRA/FIRLAT, HAMLE/ATAK): ilki hızlı, ikincisi daha sert ama gücünü tüketir.',
-    'MMA ve güreşte YERE AL ile rakibin bacaklarına dal: yere düşen rakip birkaç saniye savunmasız kalır, üstten vurursun.',
-    'BLOK\'u basılı tut: gelen darbe azalır, yere alma denemesini de savuşturabilirsin.',
-    'Nakavt olmazsa isabet puanı çok olan kazanır.',
+  'combat': GameHelp(L('Dövüş'), 'glove', [
+    L('Joystick ile hareket et, rakibe yaklaş.'),
+    L('İki vuruş tuşu var (branşa göre YUMRUK/KROŞE, TEKME/DÖNER, KAVRA/FIRLAT, HAMLE/ATAK): ilki hızlı, ikincisi daha sert ama gücünü tüketir.'),
+    L('MMA ve güreşte YERE AL ile rakibin bacaklarına dal: yere düşen rakip birkaç saniye savunmasız kalır, üstten vurursun.'),
+    L('BLOK\'u basılı tut: gelen darbe azalır, yere alma denemesini de savuşturabilirsin.'),
+    L('Nakavt olmazsa isabet puanı çok olan kazanır.'),
   ]),
-  'athletics': GameHelp('Yarış', 'flame', [
-    'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın.',
-    'Aynı tuşa iki kez basarsan ritim bozulur.',
-    'ATAK tuşu kısa süre hız verir; dikkat, güç biter.',
+  'athletics': GameHelp(L('Yarış'), 'flame', [
+    L('SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın.'),
+    L('Aynı tuşa iki kez basarsan ritim bozulur.'),
+    L('ATAK tuşu kısa süre hız verir; dikkat, güç biter.'),
   ]),
-  'swimming': GameHelp('Yüzme', 'fish', [
-    'SOL ve SAĞ tuşlarına sırayla basarak kulaç at.',
-    'Oksijen biterse yavaşlarsın: NEFES ile doldur.',
-    'Duvara gelince DÖNÜŞ\'e zamanında bas.',
+  'swimming': GameHelp(L('Yüzme'), 'fish', [
+    L('SOL ve SAĞ tuşlarına sırayla basarak kulaç at.'),
+    L('Oksijen biterse yavaşlarsın: NEFES ile doldur.'),
+    L('Duvara gelince DÖNÜŞ\'e zamanında bas.'),
   ]),
-  'archery': GameHelp('Nişan', 'star', [
-    'Joystick ile nişan al.',
-    'Tuşu basılı tut, çubuk yeşildeyken bırak.',
-    'Rüzgâra dikkat: hedefi biraz kaydırarak dengele.',
+  'archery': GameHelp(L('Nişan'), 'star', [
+    L('Joystick ile nişan al.'),
+    L('Tuşu basılı tut, çubuk yeşildeyken bırak.'),
+    L('Rüzgâra dikkat: hedefi biraz kaydırarak dengele.'),
   ]),
-  'arena': GameHelp('Arena Düellosu', 'sword', [
-    'Her raundda bir kartını seç.',
-    'SALDIR, SAVUN ya da karakterine özel hamle: zamanlama barında ibre yeşildeyken bas.',
-    'Uçabilenler joystick ile yükselip alçalabilir.',
+  'arena': GameHelp(L('Arena Düellosu'), 'sword', [
+    L('Her raundda bir kartını seç.'),
+    L('SALDIR, SAVUN ya da karakterine özel hamle: zamanlama barında ibre yeşildeyken bas.'),
+    L('Uçabilenler joystick ile yükselip alçalabilir.'),
   ]),
-  'quiz': GameHelp('Bil Bakalım', 'mystery', [
-    'Fotoğrafa (ya da ipucuna) bak, dört seçenekten doğrusuna dokun.',
-    'Ne kadar hızlı bilirsen o kadar çok puan: 10 saniyen var.',
-    '8 soru sonunda en çok doğru bilen kazanır.',
+  'quiz': GameHelp(L('Bil Bakalım'), 'mystery', [
+    L('Fotoğrafa (ya da ipucuna) bak, dört seçenekten doğrusuna dokun.'),
+    L('Ne kadar hızlı bilirsen o kadar çok puan: 10 saniyen var.'),
+    L('8 soru sonunda en çok doğru bilen kazanır.'),
   ]),
-  'millionaire': GameHelp('Bilgi Merdiveni', 'trophy', [
-    'Sorular masaya seçtiğiniz kartlardan gelir: dört şıktan doğrusuna dokun, rakibin de ayrı cevaplıyor.',
-    '10 soru, her soru merdivende bir basamak: sorular zorlaştıkça puan 100\'den 32.000\'e çıkar.',
-    'Jokerler maçta birer kez: 50:50 iki yanlışı siler, SEYİRCİ yüzdeleri gösterir.',
+  'millionaire': GameHelp(L('Bilgi Merdiveni'), 'trophy', [
+    L('Sorular masaya seçtiğiniz kartlardan gelir: dört şıktan doğrusuna dokun, rakibin de ayrı cevaplıyor.'),
+    L('10 soru, her soru merdivende bir basamak: sorular zorlaştıkça puan 100\'den 32.000\'e çıkar.'),
+    L('Jokerler maçta birer kez: 50:50 iki yanlışı siler, SEYİRCİ yüzdeleri gösterir.'),
   ]),
 };
 
@@ -125,12 +126,12 @@ class _PixelTutorial extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('NASIL OYNANIR',
-                      style: TextStyle(fontFamily: 'PixelifySans', fontSize: 13, letterSpacing: 2, color: rampGold[3])),
+                  Text(L('NASIL OYNANIR'),
+                      style: TextStyle(fontFamily: L('PixelifySans'), fontSize: 13, letterSpacing: 2, color: rampGold[3])),
                   const SizedBox(height: 2),
                   Text(help.title.toUpperCase(),
                       style: TextStyle(
-                        fontFamily: 'PixelifySans',
+                        fontFamily: L('PixelifySans'),
                         fontSize: 24,
                         height: 1.05,
                         color: Colors.white,
@@ -154,7 +155,7 @@ class _PixelTutorial extends StatelessWidget {
                       painter: PixelPanelPainter(2, rampGold[2], [Colors.black, ...rampGold.skip(1)], thin: true),
                       child: Center(
                         child: Text('${i + 1}',
-                            style: TextStyle(fontFamily: 'PixelifySans', fontSize: 14, color: rampGold[0])),
+                            style: TextStyle(fontFamily: L('PixelifySans'), fontSize: 14, color: rampGold[0])),
                       ),
                     ),
                   ),
@@ -169,7 +170,7 @@ class _PixelTutorial extends StatelessWidget {
                 ]),
               ),
             const SizedBox(height: 16),
-            PixelButton(label: 'ANLADIM, BAŞLA', onTap: onDone),
+            PixelButton(label: L('ANLADIM, BAŞLA'), onTap: onDone),
           ],
         ),
       ),
@@ -246,7 +247,7 @@ class _PixelButtonState extends State<PixelButton> {
               child: Center(
                 child: Text(widget.label,
                     style: TextStyle(
-                      fontFamily: 'PixelifySans',
+                      fontFamily: L('PixelifySans'),
                       fontSize: widget.fontSize,
                       letterSpacing: 2,
                       color: widget.ramp[0],

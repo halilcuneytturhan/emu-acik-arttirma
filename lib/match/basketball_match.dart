@@ -937,7 +937,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, )),
+        if (!left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 26, )),
         if (!left) const SizedBox(width: 10),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -951,7 +951,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           ),
         ),
         if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, )),
+        if (left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 26, )),
       ],
     );
     return Container(
@@ -970,7 +970,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$t', style: const TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFFFB13A))),
+                Text('$t', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFFFB13A))),
                 const Text('SN', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
@@ -987,7 +987,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('BASKETBOL', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text('BASKETBOL', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
         Text('${widget.me.name}  vs  ${widget.rival.name}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 18),
@@ -1018,7 +1018,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
             ),
           ),
           const SizedBox(height: 10),
-          Text('$a - $b', style: const TextStyle(fontFamily: pixelFont, fontSize: 37, )),
+          Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           const SizedBox(height: 24),
           PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],

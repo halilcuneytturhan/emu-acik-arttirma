@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -42,9 +43,9 @@ class Friends extends ChangeNotifier {
   String? add(String name, String phone) {
     final n = name.trim();
     final p = normalizePhone(phone);
-    if (n.isEmpty) return 'Arkadaşının adını yaz.';
-    if (phone.trim().isNotEmpty && p == null) return 'Telefon numarası geçerli değil.';
-    if (all.any((f) => f.name.toLowerCase() == n.toLowerCase())) return 'Bu adla bir arkadaşın zaten var.';
+    if (n.isEmpty) return L('Arkadaşının adını yaz.');
+    if (phone.trim().isNotEmpty && p == null) return L('Telefon numarası geçerli değil.');
+    if (all.any((f) => f.name.toLowerCase() == n.toLowerCase())) return L('Bu adla bir arkadaşın zaten var.');
     _write([...all, Friend(n, p ?? '')]);
     return null;
   }
@@ -70,8 +71,8 @@ class Friends extends ChangeNotifier {
   /// Davet metni: oda kodu varsa odaya, yoksa uygulamaya çağırır.
   static String inviteText({String? roomCode}) => roomCode != null
       ? InviteLinks.shareText(roomCode)
-      : 'Emu Açık Artırma\'da benimle oyna! Kategoriyi seç, açık artırmada en iyi kadroyu kur.\n$kAppSiteUrl';
+      : Lf('Emu Açık Artırma\'da benimle oyna! Kategoriyi seç, açık artırmada en iyi kadroyu kur.\n{0}', {'0': kAppSiteUrl});
 
   static Future<void> shareOther(String text) =>
-      SharePlus.instance.share(ShareParams(text: text, subject: 'Emu Açık Artırma daveti'));
+      SharePlus.instance.share(ShareParams(text: text, subject: L('Emu Açık Artırma daveti')));
 }

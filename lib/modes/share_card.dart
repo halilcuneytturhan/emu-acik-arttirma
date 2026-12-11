@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -45,7 +46,7 @@ class _ShareDialogState extends State<_ShareDialog> {
       final boundary = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 4);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) throw StateError('görsel üretilemedi');
+      if (data == null) throw StateError(L('görsel üretilemedi'));
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile.fromData(data.buffer.asUint8List(), mimeType: 'image/png', name: 'emu-acik-artirma.png')],
@@ -57,7 +58,7 @@ class _ShareDialogState extends State<_ShareDialog> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)
-            ?.showSnackBar(emuSnack('Görsel paylaşılamadı. Tekrar dene.'));
+            ?.showSnackBar(emuSnack(L('Görsel paylaşılamadı. Tekrar dene.')));
         setState(() => _busy = false);
       }
     }
@@ -105,9 +106,9 @@ class _ShareDialogState extends State<_ShareDialog> {
                           children: [
                             const EmuLogo(size: 30),
                             const SizedBox(width: 8),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Emu Açık Artırma',
+                                L('Emu Açık Artırma'),
                                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white),
                               ),
                             ),
@@ -126,27 +127,27 @@ class _ShareDialogState extends State<_ShareDialog> {
         Row(
           children: [
             Expanded(
-              child: ModeButton(label: 'KAPAT', onTap: _busy ? null : () => Navigator.of(context).pop()),
+              child: ModeButton(label: L('KAPAT'), onTap: _busy ? null : () => Navigator.of(context).pop()),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: ModeButton(
                 primary: true,
                 icon: Icons.ios_share_rounded,
-                label: 'PAYLAŞ',
+                label: L('PAYLAŞ'),
                 onTap: _busy ? null : _share,
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             PixelIcon(Icons.info_outline_rounded, size: 13, color: Color(0xB3FFFFFF)),
             SizedBox(width: 6),
             Text(
-              'Telefonunun paylaş listesinden istediğin yere gönder',
+              L('Telefonunun paylaş listesinden istediğin yere gönder'),
               style: TextStyle(fontSize: 11.5, color: Color(0xB3FFFFFF), fontWeight: FontWeight.w600),
             ),
           ],

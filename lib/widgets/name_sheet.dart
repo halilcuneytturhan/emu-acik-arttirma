@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -83,14 +84,14 @@ class _NameSheetState extends State<_NameSheet> {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'Oyuncu adın',
+            Text(
+              L('Oyuncu adın'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 6),
             Text(
-              'Maçlarda, sonuç ekranında ve online odalarda bu ad görünür.',
+              L('Maçlarda, sonuç ekranında ve online odalarda bu ad görünür.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: EmuColors.grey, fontSize: 13.5),
             ),
@@ -105,7 +106,7 @@ class _NameSheetState extends State<_NameSheet> {
               onSubmitted: (_) => _save(),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               decoration: InputDecoration(
-                hintText: 'Örn. Kaptan',
+                hintText: L('Örn. Kaptan'),
                 counterText: '',
                 errorText: _error,
                 filled: true,
@@ -140,7 +141,7 @@ class _NameSheetState extends State<_NameSheet> {
                   foregroundColor: Colors.black,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                child: const Text('Kaydet', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                child: Text(L('Kaydet'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
               ),
             ),
           ],

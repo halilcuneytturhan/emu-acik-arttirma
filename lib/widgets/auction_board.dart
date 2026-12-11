@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -137,7 +138,7 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
     }
     final pulse = warn ? 1 + 0.06 * sin(DateTime.now().millisecondsSinceEpoch / 60) : 1.0;
     return InfoBox(
-      label: 'KALAN SÜRE',
+      label: L('KALAN SÜRE'),
       border: warn ? const Color(0xFFE5484D) : null,
       child: secs == null
           ? const SizedBox(
@@ -197,7 +198,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = mystery ? 'GİZEMLİ ÜRÜN' : (item?.name ?? '').toUpperCase();
+    final name = mystery ? L('GİZEMLİ ÜRÜN') : (item?.name ?? '').toUpperCase();
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
       decoration: BoxDecoration(
@@ -467,7 +468,7 @@ class PlayerRegion extends StatelessWidget {
                       ),
                     ),
                     if (left)
-                      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: _tag('AYRILDI', const Color(0xFFFF8A8A))))
+                      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: _tag(L('AYRILDI'), const Color(0xFFFF8A8A))))
                     else if (passed)
                       Flexible(
                         child: FittedBox(
@@ -845,7 +846,7 @@ class AuctionPool extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          celebrate > 0 ? 'SATILDI' : 'EN YÜKSEK TEKLİF',
+                          celebrate > 0 ? L('SATILDI') : L('EN YÜKSEK TEKLİF'),
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -876,7 +877,7 @@ class AuctionPool extends StatelessWidget {
                               const SizedBox(width: 5),
                             ],
                             Text(
-                              leader?.toUpperCase() ?? 'TEKLİF BEKLENİYOR',
+                              leader?.toUpperCase() ?? L('TEKLİF BEKLENİYOR'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
@@ -969,7 +970,7 @@ class TreasuryBox extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          'HARCANAN',
+          L('HARCANAN'),
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w800,
@@ -1050,7 +1051,7 @@ class StartCountdown extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                value > 0 ? 'MAÇ BAŞLIYOR' : 'HAZIR OL',
+                value > 0 ? L('MAÇ BAŞLIYOR') : L('HAZIR OL'),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -1069,9 +1070,9 @@ class StartCountdown extends StatelessWidget {
                     Center(
                       child: value > 0
                           ? PixelText('$value', height: 80, ramp: rampCream)
-                          : const SizedBox(
+                          : SizedBox(
                               width: 112,
-                              child: FittedBox(child: PixelText('BAŞLA!', height: 40, ramp: rampCream)),
+                              child: FittedBox(child: PixelText(L('BAŞLA!'), height: 40, ramp: rampCream)),
                             ),
                     ),
                   ],
@@ -1276,7 +1277,7 @@ class ProductStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = mystery ? 'GİZEMLİ ÜRÜN' : (item?.name ?? '');
+    final name = mystery ? L('GİZEMLİ ÜRÜN') : (item?.name ?? '');
     final role = item?.role;
     final pos = !mystery && role != null && _boardRoles.contains(role) ? roleLabel(role) : null;
     return Container(
@@ -1314,7 +1315,7 @@ class ProductStage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ÜRÜN $lot / $total',
+                  Lf('ÜRÜN {0} / {1}', {'0': lot, '1': total}),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -1375,7 +1376,7 @@ class ProductStage extends StatelessWidget {
                   ],
                 ] else
                   Text(
-                    mystery ? (hint == null ? 'İpucu için dokun' : 'İpucunu görmek için dokun') : category.title,
+                    mystery ? (hint == null ? L('İpucu için dokun') : L('İpucunu görmek için dokun')) : category.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute),
@@ -1417,7 +1418,7 @@ class SoldStamp extends StatelessWidget {
               color: const Color(0xCC120E0E),
             ),
             child: Text(
-              'SATILDI',
+              L('SATILDI'),
               style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 4, color: color, height: 1.1),
             ),
           ),
@@ -1839,9 +1840,9 @@ class _PitchStats extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          chip('GÜÇ', '${info.power}', Colors.white),
+          chip(L('GÜÇ'), '${info.power}', Colors.white),
           const SizedBox(width: 6),
-          chip('KİMYA', info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
+          chip(L('KİMYA'), info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
         ],
       ),
     );

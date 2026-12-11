@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -34,7 +35,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       if (Season.lastBox != null) {
         _boxOpened(r.box!, Season.lastBox!);
       } else {
-        _snack('${r.label} kazandın!');
+        _snack(Lf('{0} kazandın!', {'0': r.label}));
       }
       setState(() {});
     }
@@ -70,10 +71,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Center(child: Text('KUTU OLASILIKLARI', style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: _gold))),
+                  Center(child: Text(L('KUTU OLASILIKLARI'), style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: _gold))),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Ürün çıkarsa sahip olmadığın, değeri kutuya uyan karakter, forma, top ve gol efektleri arasından eşit şansla seçilir (karakterler 2 kat şanslı). Hepsine sahipsen kutunun değeri kadar elmas verilir.',
+                  Text(
+                    L('Ürün çıkarsa sahip olmadığın, değeri kutuya uyan karakter, forma, top ve gol efektleri arasından eşit şansla seçilir (karakterler 2 kat şanslı). Hepsine sahipsen kutunun değeri kadar elmas verilir.'),
                     style: TextStyle(fontSize: 12.5, height: 1.35, color: Color(0xCCFFFFFF)),
                   ),
                   const SizedBox(height: 12),
@@ -88,8 +89,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             children: [
                               Text(b.name.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: boxRamp(b.id)[4])),
                               Text(
-                                'Ürün ${pc(1 - b.currency.$1)} (${b.valueLabel})\n'
-                                'Elmas ${pc(b.currency.$1 / 2)} (${b.currency.$2}–${b.currency.$3}) · Jeton ${pc(b.currency.$1 / 2)} (${b.currency.$4})',
+                                Lf('Ürün {0} ({1})\n', {'0': pc(1 - b.currency.$1), '1': b.valueLabel}) +
+                                Lf('Elmas {0} ({1}–{2}) · Jeton {3} ({4})', {'0': pc(b.currency.$1 / 2), '1': b.currency.$2, '2': b.currency.$3, '3': pc(b.currency.$1 / 2), '4': b.currency.$4}),
                                 style: const TextStyle(fontSize: 12, height: 1.35, color: Colors.white),
                               ),
                             ],
@@ -99,7 +100,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  PixelButton(label: 'TAMAM', height: 44, fontSize: 16, onTap: () => Navigator.pop(c)),
+                  PixelButton(label: L('TAMAM'), height: 44, fontSize: 16, onTap: () => Navigator.pop(c)),
                 ],
               ),
             ),
@@ -110,13 +111,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
   }
 
   Future<void> _watchAd() async {
-    if (Season.level() >= Season.levels) return _snack('Sezonu zaten tamamladın!');
-    if (Season.adsLeftToday <= 0) return _snack('Bugünlük reklam hakkın bitti, yarın yine gel.');
+    if (Season.level() >= Season.levels) return _snack(L('Sezonu zaten tamamladın!'));
+    if (Season.adsLeftToday <= 0) return _snack(L('Bugünlük reklam hakkın bitti, yarın yine gel.'));
     final ok = await Ads.instance.watchForSeason();
     if (!mounted) return;
-    if (!ok) return _snack('Reklam şu an hazır değil. Biraz sonra tekrar dene.');
+    if (!ok) return _snack(L('Reklam şu an hazır değil. Biraz sonra tekrar dene.'));
     setState(() {});
-    _snack(Season.adProgress == 0 ? '1 kademe açıldı!' : 'Reklam ${Season.adProgress}/${Season.adsPerLevel} · 5 reklamda 1 kademe');
+    _snack(Season.adProgress == 0 ? L('1 kademe açıldı!') : 'Reklam ${Season.adProgress}/${Season.adsPerLevel} · 5 reklamda 1 kademe');
   }
 
   void _buyPass() {
@@ -129,10 +130,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('SEZON KARTI', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, color: _gold, fontSize: 16)),
+            Text(L('SEZON KARTI'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, color: _gold, fontSize: 16)),
             const SizedBox(height: 8),
-            const Text(
-              '5 sürpriz kutu (karakter, forma, top, gol efekti), her seviyede ekstra elmas ve jeton. Ulaştığın seviyelerin ödülleri hemen açılır.',
+            Text(
+              L('5 sürpriz kutu (karakter, forma, top, gol efekti), her seviyede ekstra elmas ve jeton. Ulaştığın seviyelerin ödülleri hemen açılır.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
             ),
@@ -146,12 +147,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     : () {
                         Navigator.pop(c);
                         if (_store.price(Store.seasonPassId) == null) {
-                          _snack('Mağazaya şu an bağlanılamadı. Biraz sonra tekrar dene.');
+                          _snack(L('Mağazaya şu an bağlanılamadı. Biraz sonra tekrar dene.'));
                         } else {
                           _store.buy(Store.seasonPassId);
                         }
                       },
-                child: Text('${_store.displayPrice(Store.seasonPassId)} ile al', style: const TextStyle(fontWeight: FontWeight.w900)),
+                child: Text(Lf('{0} ile al', {'0': _store.displayPrice(Store.seasonPassId)}), style: const TextStyle(fontWeight: FontWeight.w900)),
               ),
             ),
             const SizedBox(height: 10),
@@ -162,10 +163,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 onPressed: () {
                   Navigator.pop(c);
                   if (Season.buyWithGems()) {
-                    _snack('Sezon Kartı açıldı!');
+                    _snack(L('Sezon Kartı açıldı!'));
                     setState(() {});
                   } else {
-                    _snack('Yeterli elmasın yok (${Wallet.instance.gems}/${Season.gemPrice}).');
+                    _snack(Lf('Yeterli elmasın yok ({0}/{1}).', {'0': Wallet.instance.gems, '1': Season.gemPrice}));
                   }
                 },
                 child: Row(
@@ -208,7 +209,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (!Season.hasPass && lv <= Season.level() && !Season.claimed(lv, true)) {
       _buyPass();
     } else if (lv > Season.level()) {
-      _snack('Seviye $lv için ${(lv * Season.xpPerLevel) - Season.xp() - Season.adLevels * Season.xpPerLevel} XP daha gerekiyor.');
+      _snack(Lf('Seviye {0} için {1} XP daha gerekiyor.', {'0': lv, '1': (lv * Season.xpPerLevel) - Season.xp() - Season.adLevels * Season.xpPerLevel}));
     }
   }
 
@@ -321,15 +322,15 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        _pill('SEVİYE $lv', rampGold, const Color(0xFF2A1A04)),
+                        _pill(Lf('SEVİYE {0}', {'0': lv}), rampGold, const Color(0xFF2A1A04)),
                         const SizedBox(width: 8),
-                        _pill('${Season.timeLeft().inDays} GÜN', rampViolet, Colors.white),
+                        _pill(Lf('{0} GÜN', {'0': Season.timeLeft().inDays}), rampViolet, Colors.white),
                         const SizedBox(width: 8),
                         GestureDetector(onTap: _odds, child: _pill('%', rampBlue, Colors.white, icon: 'info')),
                         const Spacer(),
                         GestureDetector(
                           onTap: pass ? null : _buyPass,
-                          child: _pill(pass ? 'KART AÇIK' : 'SEZON KARTI', pass ? rampGreen : rampDark, pass ? const Color(0xFF0E2A12) : _gold, icon: 'crown'),
+                          child: _pill(pass ? L('KART AÇIK') : L('SEZON KARTI'), pass ? rampGreen : rampDark, pass ? const Color(0xFF0E2A12) : _gold, icon: 'crown'),
                         ),
                       ],
                     ),
@@ -346,7 +347,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             children: [
                               const Sprite('play', size: 20, cells: 16, shadow: false),
                               const SizedBox(width: 8),
-                              const Text('REKLAM İZLE', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white)),
+                              Text(L('REKLAM İZLE'), style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white)),
                               const SizedBox(width: 10),
                               for (var k = 0; k < Season.adsPerLevel; k++)
                                 Container(
@@ -356,7 +357,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                   decoration: BoxDecoration(color: k < ads ? _gold : const Color(0x33FFFFFF), border: Border.all(color: const Color(0xFF0B0A0E), width: 2)),
                                 ),
                               const SizedBox(width: 6),
-                              const Text('= 1 KADEME', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Color(0xCCFFFFFF))),
+                              Text(L('= 1 KADEME'), style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Color(0xCCFFFFFF))),
                             ],
                           ),
                         ),
@@ -377,7 +378,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       TextSpan(text: a, style: const TextStyle(color: Colors.white)),
       TextSpan(text: b, style: const TextStyle(color: Color(0x88FFFFFF))),
     ]),
-    style: const TextStyle(fontFamily: pixelFont, fontSize: 15),
+    style: TextStyle(fontFamily: pixelFont, fontSize: 15),
   );
 
   Widget _pill(String t, List<Color> ramp, Color fg, {String? icon}) => CustomPaint(
@@ -447,7 +448,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             if (claimable && !big)
               Positioned(top: -24, child: const _Bounce(child: Sprite('chest', size: 22, cells: 16, shadow: false))),
             if (bubble)
-              Positioned(top: 12 + size / 2 - size * 0.8 - 50, child: const _Bubble(text: 'Sezon Kartı ile aç!')),
+              Positioned(top: 12 + size / 2 - size * 0.8 - 50, child: _Bubble(text: L('Sezon Kartı ile aç!'))),
           ],
         ),
       ),
@@ -487,7 +488,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               children: [
                 const Sprite('gem', size: 13, cells: 16, shadow: false),
                 const SizedBox(width: 3),
-                Text(b.max >= 9999 ? '${b.min}+' : '${b.min}–${b.max}', softWrap: false, style: const TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white)),
+                Text(b.max >= 9999 ? '${b.min}+' : '${b.min}–${b.max}', softWrap: false, style: TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white)),
               ],
             ),
           ],
@@ -587,7 +588,7 @@ class _IsoLabel extends StatelessWidget {
           const SizedBox(width: 2),
           Text(
             '${reward.gems > 0 ? reward.gems : reward.tokens}',
-            style: const TextStyle(fontFamily: pixelFont, fontSize: 26, color: Colors.white, shadows: [Shadow(color: Color(0xAA000000), offset: Offset(1, 1))]),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 26, color: Colors.white, shadows: [Shadow(color: Color(0xAA000000), offset: Offset(1, 1))]),
           ),
         ],
       ),
@@ -605,7 +606,7 @@ class _Bubble extends StatelessWidget {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(color: const Color(0xFF0E0B16), borderRadius: BorderRadius.circular(4), border: Border.all(color: const Color(0xFFE6B53A), width: 2)),
-        child: Text(text, softWrap: false, style: const TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white)),
+        child: Text(text, softWrap: false, style: TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white)),
       ),
       CustomPaint(size: const Size(14, 7), painter: _Tail()),
     ],
@@ -697,7 +698,7 @@ class _BoxPainter extends CustomPainter {
     c.drawPath(poly([mix(b, r, .42), mix(b, r, .58), mix(bb, rb, .58), mix(bb, rb, .42)]), ribD);
     // "?" sağ yüzde.
     final tp = TextPainter(
-      text: TextSpan(text: '?', style: TextStyle(fontFamily: 'PixelifySans', fontSize: body * 0.62, color: Colors.white, shadows: const [Shadow(color: Color(0xAA000000), offset: Offset(1, 1))])),
+      text: TextSpan(text: '?', style: TextStyle(fontFamily: L('PixelifySans'), fontSize: body * 0.62, color: Colors.white, shadows: const [Shadow(color: Color(0xAA000000), offset: Offset(1, 1))])),
       textDirection: TextDirection.ltr,
     )..layout();
     final fc = mix(mix(l, b, .2), mix(lb, bb, .2), .5);
@@ -818,11 +819,11 @@ class _BoxOpeningState extends State<BoxOpening> with SingleTickerProviderStateM
                 opacity: reveal,
                 child: Column(
                   children: [
-                    const Text('İçinden çıktı:', style: TextStyle(color: Color(0xAAFFFFFF), fontSize: 14)),
+                    Text(L('İçinden çıktı:'), style: TextStyle(color: Color(0xAAFFFFFF), fontSize: 14)),
                     const SizedBox(height: 6),
-                    Text(widget.got, textAlign: TextAlign.center, style: const TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white)),
+                    Text(widget.got, textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white)),
                     const SizedBox(height: 22),
-                    PixelButton(label: 'SÜPER!', width: 220, onTap: () { if (reveal >= 1) Navigator.pop(context); }),
+                    PixelButton(label: L('SÜPER!'), width: 220, onTap: () { if (reveal >= 1) Navigator.pop(context); }),
                   ],
                 ),
               ),

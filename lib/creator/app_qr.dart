@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// Uygulamanın tanıtım/indirme sayfası (QR bu adrese gider).
-const kAppSiteUrl = 'https://halilcuneytturhan.github.io/emuacikartirma/';
+final kAppSiteUrl = 'https://halilcuneytturhan.github.io/emuacikartirma/';
 
 /// Küçük, beyaz zeminli uygulama karekodu ve altında kısa yazı.
 class AppQr extends StatelessWidget {

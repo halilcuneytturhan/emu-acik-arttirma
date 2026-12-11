@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -21,10 +22,10 @@ class SeasonReward {
   String get label => box != null
       ? box!.name
       : character != null
-      ? (characterById(character!)?.name ?? 'Karakter')
+      ? (characterById(character!)?.name ?? L('Karakter'))
       : gems > 0
-      ? '$gems elmas'
-      : '$tokens jeton';
+      ? Lf('{0} elmas', {'0': gems})
+      : Lf('{0} jeton', {'0': tokens});
 }
 
 /// Sürpriz kutu kademesi: değeri (elmas karşılığı) kutuya göre belli.
@@ -35,10 +36,10 @@ class SeasonBox {
   /// İçinden çıkacak ürünün elmas değeri aralığı.
   final int min, max;
 
-  static const bronze = SeasonBox('bronze', 'Bronz kutu', 0, 70);
-  static const silver = SeasonBox('silver', 'Gümüş kutu', 50, 100);
-  static const gold = SeasonBox('gold', 'Altın kutu', 80, 150);
-  static const legend = SeasonBox('legend', 'Efsane kutu', 120, 9999);
+  static final bronze = SeasonBox('bronze', L('Bronz kutu'), 0, 70);
+  static final silver = SeasonBox('silver', L('Gümüş kutu'), 50, 100);
+  static final gold = SeasonBox('gold', L('Altın kutu'), 80, 150);
+  static final legend = SeasonBox('legend', L('Efsane kutu'), 120, 9999);
 
   /// Elmas/jeton çıkma olasılığı ve miktarları (kutu açılışıyla aynı).
   (double, int, int, int) get currency => switch (id) {
@@ -48,9 +49,9 @@ class SeasonBox {
     _ => (0.25, 150, 250, 12),
   };
 
-  static const all = [bronze, silver, gold, legend];
+  static final all = [bronze, silver, gold, legend];
 
-  String get valueLabel => max >= 9999 ? '$min+ elmas değerinde' : '$min–$max elmas değerinde';
+  String get valueLabel => max >= 9999 ? Lf('{0}+ elmas değerinde', {'0': min}) : Lf('{0}–{1} elmas değerinde', {'0': min, '1': max});
 }
 
 /// Aylık sezon kartı: oynadıkça XP, her 100 XP bir seviye.
@@ -69,7 +70,7 @@ abstract final class Season {
   }
 
   static String name([DateTime? now]) {
-    const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    final months = ['Ocak', L('Şubat'), L('Mart'), L('Nisan'), L('Mayıs'), L('Haziran'), L('Temmuz'), L('Ağustos'), L('Eylül'), L('Ekim'), L('Kasım'), L('Aralık')];
     return '${months[(now ?? DateTime.now()).month - 1]} Sezonu';
   }
 
@@ -93,18 +94,18 @@ abstract final class Season {
   static int level([List<MatchRecord>? list]) => ((xp(list) + adLevels * xpPerLevel) ~/ xpPerLevel).clamp(0, levels);
 
   static SeasonReward free(int lv) => switch (lv) {
-    10 || 20 => const SeasonReward(box: SeasonBox.bronze),
+    10 || 20 => SeasonReward(box: SeasonBox.bronze),
     _ when lv % 5 == 0 => const SeasonReward(gems: 15),
     _ => const SeasonReward(tokens: 1),
   };
 
   /// Kart yolu: 4 seviyede bir sürpriz kutu (gittikçe değerli).
   static SeasonReward premium(int lv) => switch (lv) {
-    4 => const SeasonReward(box: SeasonBox.bronze),
-    8 => const SeasonReward(box: SeasonBox.silver),
-    12 => const SeasonReward(box: SeasonBox.silver),
-    16 => const SeasonReward(box: SeasonBox.gold),
-    20 => const SeasonReward(box: SeasonBox.legend),
+    4 => SeasonReward(box: SeasonBox.bronze),
+    8 => SeasonReward(box: SeasonBox.silver),
+    12 => SeasonReward(box: SeasonBox.silver),
+    16 => SeasonReward(box: SeasonBox.gold),
+    20 => SeasonReward(box: SeasonBox.legend),
     _ => lv.isEven ? const SeasonReward(gems: 40) : const SeasonReward(tokens: 3),
   };
 
@@ -127,7 +128,7 @@ abstract final class Season {
       for (final x in ballSkins)
         if (!BallSkinStore.owns(x.id) && fits(x.price)) ('Top: ${x.name}', x.price, () { w.addGems(x.price); BallSkinStore.buy(x); }),
       for (final x in goalEffects)
-        if (!GoalFxStore.owns(x.id) && fits(x.price)) ('Gol efekti: ${x.name}', x.price, () { w.addGems(x.price); GoalFxStore.buy(x); }),
+        if (!GoalFxStore.owns(x.id) && fits(x.price)) (Lf('Gol efekti: {0}', {'0': x.name}), x.price, () { w.addGems(x.price); GoalFxStore.buy(x); }),
     ];
     // Bazen ürün yerine elmas/jeton çıkar: miktar kutunun kademesine göre
     // (küçük kutularda az, Efsane kutuda bol).
@@ -136,16 +137,16 @@ abstract final class Season {
       if (r.nextBool()) {
         final g = gemLo + r.nextInt(gemHi - gemLo + 1);
         w.addGems(g);
-        return '$g elmas';
+        return Lf('{0} elmas', {'0': g});
       }
       w.addTokens(tok);
-      return '$tok jeton';
+      return Lf('{0} jeton', {'0': tok});
     }
     if (pool.isEmpty) {
       // Hepsi sende: kutunun değeri kadar elmas.
       final g = b.max >= 9999 ? b.min * 2 : (b.min + b.max) ~/ 2;
       w.addGems(max(g, 20));
-      return '${max(g, 20)} elmas';
+      return Lf('{0} elmas', {'0': max(g, 20)});
     }
     // Karakterler biraz daha sık çıkar.
     final weighted = [for (final e in pool) ...List.filled(e.$1.startsWith('Karakter') ? 2 : 1, e)];
@@ -188,7 +189,7 @@ abstract final class Season {
   }
 
   static String get _passKey => 'season_pass_${key()}';
-  static String get _claimKey => 'season_claim_${key()}';
+  static String get _claimKey => Lf('season_claim_{0}', {'0': key()});
 
   static bool get hasPass => AppSettings.instance.prefs.getBool(_passKey) ?? false;
   static void grantPass() => AppSettings.instance.prefs.setBool(_passKey, true);

@@ -125,7 +125,7 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
-        const Text(
+        Text(
           'Bu maça hangi takımınla çıkıyorsun?',
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: pixelFont, fontSize: 20, ),
@@ -350,7 +350,7 @@ class _Mystery extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            const Text('?', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
+            Text('?', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           ],
         ),
       ),

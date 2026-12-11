@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../core/models.dart';
@@ -122,14 +123,14 @@ class DraftColumn extends StatelessWidget {
               ),
             ),
             SizedBox(height: 6 * s),
-            fit(OutlinedText('Bütçe: ${coins(budget)}', size: 21 * s, color: const Color(0xFF3CFF3C))),
+            fit(OutlinedText(Lf('Bütçe: {0}', {'0': coins(budget)}), size: 21 * s, color: const Color(0xFF3CFF3C))),
             SizedBox(
               height: 22 * s,
               child: fit(
                 passed
                     ? OutlinedText('PAS', size: 15 * s, color: const Color(0xFFFF8A8A), stroke: 3)
                     : offer > 0
-                        ? OutlinedText('Teklif: ${coins(offer)}', size: 15 * s, color: const Color(0xFFFFE066), stroke: 3)
+                        ? OutlinedText(Lf('Teklif: {0}', {'0': coins(offer)}), size: 15 * s, color: const Color(0xFFFFE066), stroke: 3)
                         : const SizedBox.shrink(),
               ),
             ),
@@ -194,7 +195,7 @@ class DraftLot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = mystery ? 'Gizemli ürün' : (item?.name ?? '');
+    final name = mystery ? L('Gizemli ürün') : (item?.name ?? '');
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import 'game_tutorial.dart' show PixelPanelPainter;
@@ -40,7 +41,7 @@ SnackBar emuSnack(String text, {bool? error}) {
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: pixelFont,
                   fontSize: 15,
                   height: 1.25,
@@ -59,10 +60,10 @@ SnackBar emuSnack(String text, {bool? error}) {
 /// Hata / uyarı mesajı mı: renk ve rozet buna göre seçilir.
 bool _looksBad(String t) {
   final s = t.toLowerCase();
-  const words = [
-    'olmadı', 'olmuyor', 'silinemedi', 'gerekli', 'yetersiz', 'yetmiyor', 'tekrar dene', 'bulunamadı',
-    'dolu', 'hata', 'başarısız', 'değil', 'kullanılmış', 'geçersiz', 'yapılamadı', 'alınamadı',
-    'paylaşılamadı', 'çıkardı', 'en fazla', 'en az', 'bağlantını kontrol',
+  final words = [
+    L('olmadı'), 'olmuyor', 'silinemedi', 'gerekli', 'yetersiz', 'yetmiyor', L('tekrar dene'), L('bulunamadı'),
+    'dolu', 'hata', L('başarısız'), L('değil'), L('kullanılmış'), L('geçersiz'), L('yapılamadı'), L('alınamadı'),
+    L('paylaşılamadı'), L('çıkardı'), L('en fazla'), L('en az'), L('bağlantını kontrol'),
   ];
   return words.any(s.contains);
 }

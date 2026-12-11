@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/game_setup.dart';
@@ -98,7 +99,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 opacity: _showTop ? 1 : 0,
                 child: _FloatButton(
                   sprite: 'up',
-                  label: 'Başa dön',
+                  label: L('Başa dön'),
                   onTap: () =>
                       _scroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
                 ),
@@ -114,7 +115,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           Positioned(
             left: 16,
             bottom: 16 + pad.bottom,
-            child: _FloatButton(sprite: 'search', label: 'Ara', big: true, onTap: () => setState(() => _searching = true)),
+            child: _FloatButton(sprite: 'search', label: L('Ara'), big: true, onTap: () => setState(() => _searching = true)),
           ),
           if (_searching)
             Positioned.fill(
@@ -156,7 +157,7 @@ class _Header extends StatelessWidget {
                     color: const Color(0x33000000),
                     shape: const CircleBorder(),
                     child: IconButton(
-                      tooltip: 'Geri',
+                      tooltip: L('Geri'),
                       onPressed: () => Navigator.of(context).maybePop(),
                       icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                     ),
@@ -166,7 +167,7 @@ class _Header extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      title ?? 'Kategoriler',
+                      title ?? L('Kategoriler'),
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
                     ),
                   ),
@@ -181,7 +182,7 @@ class _Header extends StatelessWidget {
               else
                 Semantics(
                   button: true,
-                  label: 'Kurulumu düzenle: ${g.summary}',
+                  label: Lf('Kurulumu düzenle: {0}', {'0': g.summary}),
                   child: Material(
                     color: const Color(0x2E000000),
                     borderRadius: BorderRadius.circular(12),
@@ -204,7 +205,7 @@ class _Header extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Düzenle',
+                              L('Düzenle'),
                               style: TextStyle(
                                 color: EmuColors.bordoSheen,
                                 fontSize: 12.5,
@@ -258,14 +259,14 @@ class _GroupSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        group.name.toUpperCase(),
+                        L(group.name).toUpperCase(),
                         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.6),
                       ),
                       if (group.desc.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 3),
                           child: Text(
-                            group.desc,
+                            L(group.desc),
                             style: TextStyle(color: theme.accent.withValues(alpha: 0.85), fontSize: 13),
                           ),
                         ),
@@ -282,7 +283,7 @@ class _GroupSection extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Tümünü gör ($total)', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        Text(Lf('Tümünü gör ({0})', {'0': total}), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                         const Icon(Icons.chevron_right_rounded, size: 18),
                       ],
                     ),
@@ -348,7 +349,7 @@ class GroupScreen extends StatelessWidget {
       backgroundColor: theme.bottom,
       appBar: AppBar(
         backgroundColor: theme.top,
-        title: Text(group.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+        title: Text(L(group.name), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
       ),
       body: TexturedSurface(
         theme: theme,
@@ -358,7 +359,7 @@ class GroupScreen extends StatelessWidget {
             if (group.desc.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: Text(group.desc, style: TextStyle(color: theme.accent)),
+                child: Text(L(group.desc), style: TextStyle(color: theme.accent)),
               ),
             CoverGrid(categories: catalog.inGroup(group.name), theme: theme, onOpen: onOpen),
           ],
@@ -447,25 +448,25 @@ class _SearchOverlayState extends State<_SearchOverlay> {
                         autofocus: true,
                         onChanged: (v) => setState(() => _q = v),
                         textInputAction: TextInputAction.search,
-                        decoration: const InputDecoration(
-                          hintText: 'Kategori ara',
+                        decoration: InputDecoration(
+                          hintText: L('Kategori ara'),
                           prefixIcon: PixelIcon(Icons.search_rounded, color: EmuColors.gold),
                           isDense: true,
                         ),
                       ),
                     ),
-                    TextButton(onPressed: widget.onClose, child: const Text('Kapat')),
+                    TextButton(onPressed: widget.onClose, child: Text(L('Kapat'))),
                   ],
                 ),
               ),
               Expanded(
                 child: q.isEmpty
                     ? Center(
-                        child: Text('Kategori ya da konu adı yaz.', style: TextStyle(color: EmuColors.grey)),
+                        child: Text(L('Kategori ya da konu adı yaz.'), style: TextStyle(color: EmuColors.grey)),
                       )
                     : res.isEmpty
                     ? Center(
-                        child: Text('Bu aramayla eşleşen kategori yok.', style: TextStyle(color: EmuColors.grey)),
+                        child: Text(L('Bu aramayla eşleşen kategori yok.'), style: TextStyle(color: EmuColors.grey)),
                       )
                     : ListView(
                         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -473,7 +474,7 @@ class _SearchOverlayState extends State<_SearchOverlay> {
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: Text('${res.length} sonuç', style: TextStyle(color: EmuColors.grey)),
+                            child: Text(Lf('{0} sonuç', {'0': res.length}), style: TextStyle(color: EmuColors.grey)),
                           ),
                           CoverGrid(categories: res, catalog: widget.catalog, onOpen: widget.onOpen),
                         ],

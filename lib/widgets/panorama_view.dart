@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -150,7 +151,7 @@ class _PanoramaScreenState extends State<PanoramaScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Telefonu çevirerek bak',
+                      tooltip: L('Telefonu çevirerek bak'),
                       onPressed: () => setState(() => _gyro = !_gyro),
                       icon: Icon(_gyro ? Icons.screen_rotation_rounded : Icons.pan_tool_rounded, color: Colors.white),
                     ),
@@ -169,13 +170,13 @@ class _PanoramaScreenState extends State<PanoramaScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(20)),
                   child: Text(
-                    _gyro ? '360° · Telefonu çevir ya da sürükle' : '360° · Sürükleyerek etrafa bak',
+                    _gyro ? L('360° · Telefonu çevir ya da sürükle') : L('360° · Sürükleyerek etrafa bak'),
                     style: TextStyle(fontFamily: AppFonts.family, fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Fotoğraf: ${p.author} · ${p.license} · Wikimedia Commons',
+                  Lf('Fotoğraf: {0} · {1} · Wikimedia Commons', {'0': p.author, '1': p.license}),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -154,7 +155,7 @@ class CreatorHud extends StatelessWidget {
         const SizedBox(height: 5),
         ConstrainedBox(
           constraints: BoxConstraints(maxWidth: w * 0.7),
-          child: OutlinedLabel(s.mystery ? 'GİZEMLİ ÜRÜN' : (item?.name ?? ''), size: 14, align: TextAlign.center),
+          child: OutlinedLabel(s.mystery ? L('GİZEMLİ ÜRÜN') : (item?.name ?? ''), size: 14, align: TextAlign.center),
         ),
       ],
     );

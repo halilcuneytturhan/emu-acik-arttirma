@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -20,10 +21,10 @@ class _Plan {
 
 // Fiyat, indirim ve notlar yalnızca mağazadan gelen fiyatlarla gösterilir
 // (mağaza yüklenemezse fiyat yerine "—").
-const _plans = [
-  _Plan(Store.proWeekly, 'Haftalık', '/ hafta'),
-  _Plan(Store.proMonthly, 'Aylık', '/ ay'),
-  _Plan(Store.proYearly, 'Yıllık', '/ yıl'),
+final _plans = [
+  _Plan(Store.proWeekly, L('Haftalık'), L('/ hafta')),
+  _Plan(Store.proMonthly, L('Aylık'), L('/ ay')),
+  _Plan(Store.proYearly, L('Yıllık'), L('/ yıl')),
 ];
 
 class ProScreen extends StatefulWidget {
@@ -33,10 +34,10 @@ class ProScreen extends StatefulWidget {
   State<ProScreen> createState() => _ProScreenState();
 }
 
-const _renew = {
-  Store.proWeekly: 'Her hafta yenilenir',
-  Store.proMonthly: 'Her ay yenilenir',
-  Store.proYearly: 'Her yıl yenilenir',
+final _renew = {
+  Store.proWeekly: L('Her hafta yenilenir'),
+  Store.proMonthly: L('Her ay yenilenir'),
+  Store.proYearly: L('Her yıl yenilenir'),
 };
 
 class _ProScreenState extends State<ProScreen> {
@@ -116,12 +117,12 @@ class _ProScreenState extends State<ProScreen> {
                               child: CharacterAvatar(c, size: 56),
                             ),
                           const SizedBox(width: 10),
-                          const PixelText('EMU PRO', height: 34),
+                          PixelText(L('EMU PRO'), height: 34),
                         ],
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        pro ? 'Pro üyeliğin aktif' : 'Planını seç',
+                        pro ? L('Pro üyeliğin aktif') : L('Planını seç'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                       ),
@@ -138,8 +139,8 @@ class _ProScreenState extends State<ProScreen> {
                         for (final p in _plans)
                           _PlanTile(plan: p, selected: _sel == p.id, onTap: () => setState(() => _sel = p.id)),
                       const SizedBox(height: 14),
-                      const Text(
-                        'Tüm planlarda',
+                      Text(
+                        L('Tüm planlarda'),
                         style: TextStyle(
                           color: Color(0xB3FFFFFF),
                           fontSize: 13,
@@ -148,12 +149,12 @@ class _ProScreenState extends State<ProScreen> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const _Perk('bolt', 'Sınırsız jeton', 'Jeton beklemeden istediğin kadar maç'),
-                      const _Perk('bolt', 'Reklamsız', 'Maç sonlarında reklam yok'),
-                      const _Perk('wheel', 'Günde 2 çark', 'Her gün iki kez ücretsiz çevir'),
-                      const _Perk('crown', 'Efsane karakter seti', 'Kral Emu ve Gece, altın parıltılarla'),
-                      const _Perk('coin', 'Kendi paranı yarat', 'EMU yerine kendi para adın: "Kemal Lirası" gibi'),
-                      const _Perk('shield', 'Kendi formanı tasarla', 'Renk, desen ve numarayla sana özel forma'),
+                      _Perk('bolt', L('Sınırsız jeton'), L('Jeton beklemeden istediğin kadar maç')),
+                      _Perk('bolt', L('Reklamsız'), L('Maç sonlarında reklam yok')),
+                      _Perk('wheel', L('Günde 2 çark'), L('Her gün iki kez ücretsiz çevir')),
+                      _Perk('crown', L('Efsane karakter seti'), L('Kral Emu ve Gece, altın parıltılarla')),
+                      _Perk('coin', L('Kendi paranı yarat'), L('EMU yerine kendi para adın: "Kemal Lirası" gibi')),
+                      _Perk('shield', L('Kendi formanı tasarla'), L('Renk, desen ve numarayla sana özel forma')),
                     ],
                   ),
                 ),
@@ -176,18 +177,18 @@ class _ProScreenState extends State<ProScreen> {
                                 height: 24,
                                 child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.bordoDark),
                               )
-                            : const Text(
-                                'ABONE OL',
+                            : Text(
+                                L('ABONE OL'),
                                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                               ),
                       ),
                     ),
                   ),
                 if (!pro)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 30),
                     child: Text(
-                      'Ödeme, satın alma onaylandığında Apple Kimliğinden / Google hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik yenilenir. Aboneliğini mağaza hesabının Abonelikler bölümünden yönetebilir ve iptal edebilirsin.',
+                      L('Ödeme, satın alma onaylandığında Apple Kimliğinden / Google hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik yenilenir. Aboneliğini mağaza hesabının Abonelikler bölümünden yönetebilir ve iptal edebilirsin.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Color(0x80FFFFFF), fontSize: 11.5),
                     ),
@@ -195,11 +196,11 @@ class _ProScreenState extends State<ProScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _Link('Geri yükle', _store.restore),
+                    _Link(L('Geri yükle'), _store.restore),
                     const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
-                    _Link('Koşullar', () => LegalDocumentScreen.open(context, termsOfUse)),
+                    _Link(L('Koşullar'), () => LegalDocumentScreen.open(context, termsOfUse)),
                     const Text('·', style: TextStyle(color: Color(0x66FFFFFF))),
-                    _Link('Gizlilik', () => LegalDocumentScreen.open(context, privacyPolicy)),
+                    _Link(L('Gizlilik'), () => LegalDocumentScreen.open(context, privacyPolicy)),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -251,9 +252,9 @@ String _headline() {
   final y = st.rawPrice(Store.proYearly), m = st.rawPrice(Store.proMonthly);
   if (y != null && m != null && y < m * 12) {
     final pct = (100 * (1 - y / (m * 12))).round();
-    return 'En avantajlısı Yıllık: ayda ${_fmt(y / 12, st.currency(Store.proYearly))}, aylığa göre %$pct tasarruf';
+    return Lf('En avantajlısı Yıllık: ayda {0}, aylığa göre %{1} tasarruf', {'0': _fmt(y / 12, st.currency(Store.proYearly)), '1': pct});
   }
-  return 'İstediğin zaman iptal edebilirsin';
+  return L('İstediğin zaman iptal edebilirsin');
 }
 
 String _fmt(double v, String cur) => '$cur${v.toStringAsFixed(2).replaceAll('.', ',')}';
@@ -265,9 +266,9 @@ String? _note(_Plan p) {
   if (w == null || m == null || y == null) return null;
   if (p.id == Store.proMonthly) {
     final pct = (100 * (1 - m / (w * 52 / 12))).round();
-    return pct > 0 ? 'Haftalığa göre %$pct ucuz' : null;
+    return pct > 0 ? Lf('Haftalığa göre %{0} ucuz', {'0': pct}) : null;
   }
-  if (p.id == Store.proYearly) return 'Ayda yalnızca ${_fmt(y / 12, st.currency(p.id))}';
+  if (p.id == Store.proYearly) return Lf('Ayda yalnızca {0}', {'0': _fmt(y / 12, st.currency(p.id))});
   return null;
 }
 
@@ -277,7 +278,7 @@ String? _badge(_Plan p) {
   if (p.id != Store.proYearly) return null;
   if (m == null || y == null) return null;
   final pct = (100 * (1 - y / (m * 12))).round();
-  return pct > 0 ? '%$pct İNDİRİM' : 'EN AVANTAJLI';
+  return pct > 0 ? Lf('%{0} İNDİRİM', {'0': pct}) : L('EN AVANTAJLI');
 }
 
 class _PlanTile extends StatelessWidget {
@@ -376,13 +377,13 @@ class _ActiveBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(color: const Color(0x33E6B53A), borderRadius: BorderRadius.circular(16)),
-    child: const Row(
+    child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Sprite('crown', size: 28, cells: 16, shadow: false),
         SizedBox(width: 10),
         Text(
-          'Pro üyeliğin aktif',
+          L('Pro üyeliğin aktif'),
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: EmuColors.gold),
         ),
       ],

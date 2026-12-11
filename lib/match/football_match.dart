@@ -1719,7 +1719,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontFamily: pixelFont, color: _goldLight, fontSize: 22, ),
+                style: TextStyle(fontFamily: pixelFont, color: _goldLight, fontSize: 22, ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -2305,7 +2305,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       ),
       child: Text(
         '$v',
-        style: const TextStyle(fontFamily: pixelFont, fontSize: 21, color: Colors.white),
+        style: TextStyle(fontFamily: pixelFont, fontSize: 21, color: Colors.white),
       ),
     );
 
@@ -2540,7 +2540,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Transform.scale(
                           scale: 1 + 0.15 * sin(t * 6).abs(),
-                          child: const Text(
+                          child: Text(
                             'VS',
                             style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: _goldLight),
                           ),
@@ -2552,7 +2552,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   const SizedBox(height: 36),
                   Text(
                     '$count',
-                    style: const TextStyle(fontFamily: pixelFont, fontSize: 50, color: Colors.white, height: 1),
+                    style: TextStyle(fontFamily: pixelFont, fontSize: 50, color: Colors.white, height: 1),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -2651,7 +2651,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Text(
                       '${sim.score0} - ${sim.score1}',
-                      style: const TextStyle(fontFamily: pixelFont, fontSize: 36, color: Colors.white),
+                      style: TextStyle(fontFamily: pixelFont, fontSize: 36, color: Colors.white),
                     ),
                   ),
                   Expanded(

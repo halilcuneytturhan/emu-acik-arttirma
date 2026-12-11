@@ -752,7 +752,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P$pos', style: const TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFFFFB13A))),
+              Text('P$pos', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFFFFB13A))),
               Text(sim.kind.title, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
@@ -809,7 +809,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET', RaceTheme.ski => 'KAYAK', RaceTheme.skating => 'SÜRAT PATENİ' }, style: const TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET', RaceTheme.ski => 'KAYAK', RaceTheme.skating => 'SÜRAT PATENİ' }, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -857,7 +857,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
             win ? 'KAZANDIN!' : 'KAYBETTİN',
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, )),
+          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(

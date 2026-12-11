@@ -5,6 +5,7 @@
 /// oyuncu adı, sıra veya bot/insan olmak puanı etkilemez.
 library;
 
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import '../core/models.dart';
@@ -166,18 +167,18 @@ class LocalEvaluator {
           team: t,
           criteria: m,
           total: weightedTotal(c, m),
-          strength: form?.strength ?? '${sorted.first.label} öne çıkıyor.',
+          strength: form?.strength ?? Lf('{0} öne çıkıyor.', {'0': sorted.first.label}),
           weakness: form?.weakness != null
               ? form!.weakness!
               : fit < 0.8
-              ? (isPositional(c) ? 'Bazı oyuncular mevkisi dışında oynuyor.' : 'Bazı seçimler kendi yuvasında değil.')
+              ? (isPositional(c) ? L('Bazı oyuncular mevkisi dışında oynuyor.') : L('Bazı seçimler kendi yuvasında değil.'))
               : chem < 7
               ? (isPositional(c)
-                    ? 'Takım kimyası zayıf: yan yana oynayanlar uyumsuz.'
+                    ? L('Takım kimyası zayıf: yan yana oynayanlar uyumsuz.')
                     : isPack(c)
-                    ? 'Ekosistem dengesiz: yan yana aynı türden ya da aynı güçte hayvanlar var.'
-                    : 'Uyum zayıf: yan yana duranlar birbirini tamamlamıyor.')
-              : '${sorted.last.label} görece zayıf.',
+                    ? L('Ekosistem dengesiz: yan yana aynı türden ya da aynı güçte hayvanlar var.')
+                    : L('Uyum zayıf: yan yana duranlar birbirini tamamlamıyor.'))
+              : Lf('{0} görece zayıf.', {'0': sorted.last.label}),
         ),
       );
     }
@@ -197,15 +198,15 @@ class LocalEvaluator {
       winners: w.winners,
       tieBrokenBy: w.tieBrokenBy,
       summary: c.criteria.any((cr) => cr.key == 'form')
-          ? 'Puanlar oyuncuların seviyesi ve güncel formuyla cihazda hesaplandı.'
-          : 'Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.',
+          ? L('Puanlar oyuncuların seviyesi ve güncel formuyla cihazda hesaplandı.')
+          : L('Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.'),
     );
   }
 }
 
 /// Liste modu özeti: kazanan, farkı yaratan ölçüt, her takımın yıldızı.
 String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores, List<int> winners) {
-  if (scores.isEmpty) return 'Değerlendirilecek seçim yok.';
+  if (scores.isEmpty) return L('Değerlendirilecek seçim yok.');
   final order = [...scores]..sort((a, b) => b.total.compareTo(a.total));
   final best = order.first;
   final out = <String>[];
@@ -221,12 +222,12 @@ String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores,
   }
 
   if (winners.length > 1) {
-    out.add('Liste puanları başa baş: ${winners.length} oyuncu ${best.total.toStringAsFixed(1)} puanla eşit.');
+    out.add(Lf('Liste puanları başa baş: {0} oyuncu {1} puanla eşit.', {'0': winners.length, '1': best.total.toStringAsFixed(1)}));
   } else {
     final second = order.length > 1 ? order[1] : null;
     final gap = second == null ? 0.0 : best.total - second.total;
     out.add(gap < 2
-        ? 'Kıl payı bir zafer: ${best.total.toStringAsFixed(1)} puanlık liste rakibini yalnızca ${gap.toStringAsFixed(1)} puanla geçti.'
+        ? Lf('Kıl payı bir zafer: {0} puanlık liste rakibini yalnızca {1} puanla geçti.', {'0': best.total.toStringAsFixed(1), '1': gap.toStringAsFixed(1)})
         : 'Kazanan liste ${best.total.toStringAsFixed(1)} puanla ${second == null ? 'öne çıktı' : 'rakibini ${gap.toStringAsFixed(1)} puan geride bıraktı'}.');
     if (second != null) {
       String? key;
@@ -238,14 +239,14 @@ String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores,
           key = cr.label;
         }
       }
-      if (key != null) out.add('Farkı en çok $key yarattı.');
+      if (key != null) out.add(Lf('Farkı en çok {0} yarattı.', {'0': key}));
     }
   }
   for (final sc in order) {
     final s = star(sc.team);
-    if (s.isNotEmpty) out.add('${sc.team + 1}. oyuncunun listesinde en parlak seçim $s.');
+    if (s.isNotEmpty) out.add(Lf('{0}. oyuncunun listesinde en parlak seçim {1}.', {'0': sc.team + 1, '1': s}));
   }
-  out.add('Liste modunda sıralama ve uyum yoktur; yalnız seçeneklerin kendi puanları sayıldı (cihazda hesaplandı).');
+  out.add(L('Liste modunda sıralama ve uyum yoktur; yalnız seçeneklerin kendi puanları sayıldı (cihazda hesaplandı).'));
   return out.join(' ');
 }
 
@@ -257,20 +258,20 @@ String _short(String name) {
 /// Güncel forma göre yorum: en formdaki oyuncu övülür, formu düşük (≤5)
 /// oyuncu varsa zayıf yön olarak söylenir.
 ({String strength, String? weakness}) formNotes(List<Item> team) {
-  if (team.isEmpty) return (strength: 'Kadro boş.', weakness: null);
+  if (team.isEmpty) return (strength: L('Kadro boş.'), weakness: null);
   int f(Item i) => i.scores['form'] ?? 5;
   final byForm = [...team]..sort((a, b) => f(b).compareTo(f(a)));
   final top = byForm.first, low = byForm.last;
   final avg = team.map(f).reduce((a, b) => a + b) / team.length;
   final strength = f(top) >= 9
-      ? '${_short(top.name)} formunun zirvesinde; kadroyu sırtlıyor.'
+      ? Lf('{0} formunun zirvesinde; kadroyu sırtlıyor.', {'0': _short(top.name)})
       : avg >= 7.5
-      ? 'Kadronun genel formu yüksek; ${_short(top.name)} önde.'
-      : '${_short(top.name)} kadronun en formdaki ismi.';
+      ? Lf('Kadronun genel formu yüksek; {0} önde.', {'0': _short(top.name)})
+      : Lf('{0} kadronun en formdaki ismi.', {'0': _short(top.name)});
   final weakness = f(low) <= 5
-      ? '${_short(low.name)} formsuz; son dönemde beklentinin altında.'
+      ? Lf('{0} formsuz; son dönemde beklentinin altında.', {'0': _short(low.name)})
       : avg < 6.5
-      ? 'Kadronun genel formu düşük.'
+      ? L('Kadronun genel formu düşük.')
       : null;
   return (strength: strength, weakness: weakness);
 }

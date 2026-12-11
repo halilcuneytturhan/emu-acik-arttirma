@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -17,15 +18,15 @@ class ClanRank {
   final String title, sprite;
   final int xp;
 
-  static const all = [
-    ClanRank('Çaylak', 0, 'person'),
-    ClanRank('Er', 40, 'shield'),
-    ClanRank('Onbaşı', 120, 'shield'),
-    ClanRank('Çavuş', 250, 'sword'),
-    ClanRank('Teğmen', 450, 'sword'),
-    ClanRank('Yüzbaşı', 700, 'medal'),
-    ClanRank('Binbaşı', 1000, 'medal'),
-    ClanRank('Komutan', 1500, 'crown'),
+  static final all = [
+    ClanRank(L('Çaylak'), 0, 'person'),
+    ClanRank(L('Er'), 40, 'shield'),
+    ClanRank(L('Onbaşı'), 120, 'shield'),
+    ClanRank(L('Çavuş'), 250, 'sword'),
+    ClanRank(L('Teğmen'), 450, 'sword'),
+    ClanRank(L('Yüzbaşı'), 700, 'medal'),
+    ClanRank(L('Binbaşı'), 1000, 'medal'),
+    ClanRank(L('Komutan'), 1500, 'crown'),
   ];
 }
 
@@ -36,15 +37,15 @@ class ClanEmote {
   final int price;
   final Color color;
 
-  static const all = [
-    ClanEmote('roar', 'Kükreme', 'flame', 15, Color(0xFFFF7A2A)),
-    ClanEmote('shield', 'Kalkan Duvarı', 'shield', 15, Color(0xFF4F8DF0)),
-    ClanEmote('sword', 'Hücum!', 'sword', 18, Color(0xFFD7262E)),
-    ClanEmote('crown', 'Klan Tacı', 'crown', 20, Color(0xFFFFC83A)),
-    ClanEmote('skull', 'Korkusuz', 'skull', 18, Color(0xFFB8B8C8)),
-    ClanEmote('trophy', 'Şampiyonluk', 'trophy', 20, Color(0xFFE6B53A)),
-    ClanEmote('bolt', 'Yıldırım', 'bolt', 16, Color(0xFFFFE15A)),
-    ClanEmote('heart', 'Kardeşlik', 'heart', 15, Color(0xFFFF5A8A)),
+  static final all = [
+    ClanEmote('roar', L('Kükreme'), 'flame', 15, Color(0xFFFF7A2A)),
+    ClanEmote('shield', L('Kalkan Duvarı'), 'shield', 15, Color(0xFF4F8DF0)),
+    ClanEmote('sword', L('Hücum!'), 'sword', 18, Color(0xFFD7262E)),
+    ClanEmote('crown', L('Klan Tacı'), 'crown', 20, Color(0xFFFFC83A)),
+    ClanEmote('skull', L('Korkusuz'), 'skull', 18, Color(0xFFB8B8C8)),
+    ClanEmote('trophy', L('Şampiyonluk'), 'trophy', 20, Color(0xFFE6B53A)),
+    ClanEmote('bolt', L('Yıldırım'), 'bolt', 16, Color(0xFFFFE15A)),
+    ClanEmote('heart', L('Kardeşlik'), 'heart', 15, Color(0xFFFF5A8A)),
   ];
 }
 
@@ -157,17 +158,17 @@ class Clan extends ChangeNotifier {
 
   String get _nick {
     final n = AppSettings.instance.nickname.trim();
-    return n.isEmpty ? 'Oyuncu' : n;
+    return n.isEmpty ? L('Oyuncu') : n;
   }
 
   static String _err(Object e) {
     final m = '$e';
-    if (e is BackendUnavailable) return 'Klan için çevrimiçi bağlantı gerekli.';
-    if (m.contains('clan_not_found')) return 'Bu kodla bir klan bulunamadı.';
-    if (m.contains('clan_full')) return 'Bu klan dolu (en çok 30 kişi).';
-    if (m.contains('already_in_clan')) return 'Zaten bir klandasın.';
-    if (m.contains('not_owner')) return 'Bunu yalnız klan kurucusu yapabilir.';
-    return 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+    if (e is BackendUnavailable) return L('Klan için çevrimiçi bağlantı gerekli.');
+    if (m.contains('clan_not_found')) return L('Bu kodla bir klan bulunamadı.');
+    if (m.contains('clan_full')) return L('Bu klan dolu (en çok 30 kişi).');
+    if (m.contains('already_in_clan')) return L('Zaten bir klandasın.');
+    if (m.contains('not_owner')) return L('Bunu yalnız klan kurucusu yapabilir.');
+    return L('Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.');
   }
 
   Future<String?> _call(String fn, Map<String, dynamic> params) async {
@@ -221,12 +222,12 @@ class Clan extends ChangeNotifier {
   /// klan sunucuda kurulduktan sonra düşülür.
   Future<String?> create(String name, String tag, int color, String badge) async {
     final n = name.trim(), t = tag.trim().toUpperCase();
-    if (!unlocked) return 'Klan için önce $unlockGames maç oyna.';
-    if (n.length < 3 || n.length > 18) return 'Klan adı 3-18 harf olmalı.';
-    if (!RegExp(r'^[A-Z0-9ÇĞİÖŞÜ]{2,4}$').hasMatch(t)) return 'Kısaltma 2-4 harf/rakam olmalı.';
+    if (!unlocked) return Lf('Klan için önce {0} maç oyna.', {'0': unlockGames});
+    if (n.length < 3 || n.length > 18) return L('Klan adı 3-18 harf olmalı.');
+    if (!RegExp(r'^[A-Z0-9ÇĞİÖŞÜ]{2,4}$').hasMatch(t)) return L('Kısaltma 2-4 harf/rakam olmalı.');
     final bad = nicknameProblem(n) ?? nicknameProblem(t);
-    if (bad != null) return 'Bu klan adı uygun değil, başka bir ad seç.';
-    if (Wallet.instance.gems < createPrice) return 'Klan kurmak için $createPrice elmas gerekir.';
+    if (bad != null) return L('Bu klan adı uygun değil, başka bir ad seç.');
+    if (Wallet.instance.gems < createPrice) return Lf('Klan kurmak için {0} elmas gerekir.', {'0': createPrice});
     final err = await _call('clan_create', {'p_name': n, 'p_tag': t, 'p_color': color, 'p_badge': badge, 'p_nickname': _nick});
     if (err != null) return err;
     Wallet.instance.addGems(-createPrice);
@@ -238,8 +239,8 @@ class Clan extends ChangeNotifier {
   /// Arkadaşının paylaştığı klan koduyla katılır.
   Future<String?> join(String code) async {
     final c = code.trim().toUpperCase();
-    if (!unlocked) return 'Klan için önce $unlockGames maç oyna.';
-    if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(c)) return 'Klan kodu 6 karakter olmalı.';
+    if (!unlocked) return Lf('Klan için önce {0} maç oyna.', {'0': unlockGames});
+    if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(c)) return L('Klan kodu 6 karakter olmalı.');
     final err = await _call('clan_join', {'p_code': c, 'p_nickname': _nick});
     if (err != null) return err;
     AppSettings.instance.prefs.setInt(_sinceKey, gamesPlayed);
@@ -259,7 +260,7 @@ class Clan extends ChangeNotifier {
 
   Future<String?> buyEmote(ClanEmote e) async {
     if (owns(e)) return null;
-    if (Wallet.instance.gems < e.price) return '${e.price} elmas gerekir.';
+    if (Wallet.instance.gems < e.price) return Lf('{0} elmas gerekir.', {'0': e.price});
     final before = _data;
     // Önce sunucuya yazılır; olmazsa elmas düşülmez.
     final mine = [...emotes, e.id];
@@ -275,9 +276,9 @@ class Clan extends ChangeNotifier {
   }
 
   Future<String?> setBadge(String sprite) async {
-    if (!founder) return 'Klan rozetini yalnız kurucu değiştirebilir.';
+    if (!founder) return L('Klan rozetini yalnız kurucu değiştirebilir.');
     return _sync(badgeChange: sprite);
   }
 
-  String get inviteText => '$name [$tag] klanıma katıl! Emu Açık Artırma\'da Arkadaşlar > Klan > "Koda katıl" ile bu kodu yaz: $code\n$kAppSiteUrl';
+  String get inviteText => Lf('{0} [{1}] klanıma katıl! Emu Açık Artırma\'da Arkadaşlar > Klan > "Koda katıl" ile bu kodu yaz: {2}\n{3}', {'0': name, '1': tag, '2': code, '3': kAppSiteUrl});
 }

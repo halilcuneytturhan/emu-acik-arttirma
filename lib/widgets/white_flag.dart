@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -62,14 +63,14 @@ class _WhiteFlagScreenState extends State<_WhiteFlagScreen> with TickerProviderS
                 const SizedBox(height: 18),
                 Opacity(
                   opacity: _raise.value,
-                  child: const Column(
+                  child: Column(
                     children: [
                       Text(
-                        'Beyaz bayrak çekildi',
+                        L('Beyaz bayrak çekildi'),
                         style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       SizedBox(height: 6),
-                      Text('Yarım kalan maçtan ayrıldın.', style: TextStyle(fontSize: 15, color: Color(0xB3FFFFFF))),
+                      Text(L('Yarım kalan maçtan ayrıldın.'), style: TextStyle(fontSize: 15, color: Color(0xB3FFFFFF))),
                     ],
                   ),
                 ),

@@ -559,7 +559,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_name(t).toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: sim.turn == t ? const Color(0xFFFFE15A) : Colors.white70)),
-            Text('$pts', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
+            Text('$pts', style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
           ],
         ),
       ],
@@ -577,7 +577,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('OK', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white38)),
-                Text('$n/$arrowsEach', style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFB13A))),
+                Text('$n/$arrowsEach', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFB13A))),
               ],
             ),
           ),
@@ -595,7 +595,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       children: [
         const Sprite('bolt', size: 54, cells: 12),
         const SizedBox(height: 8),
-        Text(widget.sport.title, style: const TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(widget.sport.title, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text('${_name(0)}  vs  ${_name(1)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
@@ -613,7 +613,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white)),
-          Text('$a - $b puan', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, )),
+          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 18),
           PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],

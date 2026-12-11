@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -86,9 +87,9 @@ class _RankScreenState extends State<RankScreen> {
 
   void _share() => showShareCard(
     context,
-    title: '1\'den 10\'a',
+    title: L('1\'den 10\'a'),
     subtitle: widget.category.title,
-    caption: '${widget.category.title}: benim 1\'den 10\'a sıralamam. Sen olsan nasıl sıralardın? #EmuAcikArtirma',
+    caption: Lf('{0}: benim 1\'den 10\'a sıralamam. Sen olsan nasıl sıralardın? #EmuAcikArtirma', {'0': widget.category.title}),
     body: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -130,18 +131,18 @@ class _RankScreenState extends State<RankScreen> {
     final art = (w * 0.26).clamp(84.0, 120.0);
     final bottom = MediaQuery.paddingOf(context).bottom;
     if (CreatorMode.instance.on) {
-      return ModeScaffold(title: '1\'den 10\'a', subtitle: widget.category.title, child: _camLayout(bottom));
+      return ModeScaffold(title: L('1\'den 10\'a'), subtitle: widget.category.title, child: _camLayout(bottom));
     }
     return ModeScaffold(
-      title: '1\'den 10\'a',
+      title: L('1\'den 10\'a'),
       subtitle: widget.category.title,
       tour: CoachTour(
         id: 'rank',
-        title: '1\'DEN 10\'A',
+        title: L('1\'DEN 10\'A'),
         steps: [
-          CoachStep(_stageKey, 'Seçenekler sırayla tek tek gelir. Sıradakini burada görürsün; sonrakileri bilemezsin.'),
-          CoachStep(_listKey, 'Gelen seçeneği 1\'den 10\'a kadar bir sıraya dokunup yerleştir. Bir kez koydun mu yeri değişmez!'),
-          const CoachStep(null, '10 seçeneğin hepsi yerleşince sıralaman hazır. Paylaşıp arkadaşlarınla karşılaştırabilirsin.'),
+          CoachStep(_stageKey, L('Seçenekler sırayla tek tek gelir. Sıradakini burada görürsün; sonrakileri bilemezsin.')),
+          CoachStep(_listKey, L('Gelen seçeneği 1\'den 10\'a kadar bir sıraya dokunup yerleştir. Bir kez koydun mu yeri değişmez!')),
+          CoachStep(null, L('10 seçeneğin hepsi yerleşince sıralaman hazır. Paylaşıp arkadaşlarınla karşılaştırabilirsin.')),
         ],
       ),
       child: Padding(
@@ -172,10 +173,10 @@ class _RankScreenState extends State<RankScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                modeText('Sıralama tamam', 20, weight: FontWeight.w900),
+                                modeText(L('Sıralama tamam'), 20, weight: FontWeight.w900),
                                 const SizedBox(height: 4),
                                 modeText(
-                                  'Paylaş ya da yeniden dene',
+                                  L('Paylaş ya da yeniden dene'),
                                   13,
                                   color: EmuColors.gold,
                                   weight: FontWeight.w700,
@@ -183,7 +184,7 @@ class _RankScreenState extends State<RankScreen> {
                               ],
                             ),
                           ),
-                          ModeButton(label: 'TEKRAR', onTap: () => setState(_deal)),
+                          ModeButton(label: L('TEKRAR'), onTap: () => setState(_deal)),
                         ],
                       )
                     : Row(
@@ -209,7 +210,7 @@ class _RankScreenState extends State<RankScreen> {
                                 const SizedBox(height: 4),
                                 modeText(cur.name, 19, weight: FontWeight.w900),
                                 const SizedBox(height: 6),
-                                modeText('Bir sıraya yerleştir', 12.5, color: const Color(0xB3FFFFFF)),
+                                modeText(L('Bir sıraya yerleştir'), 12.5, color: const Color(0xB3FFFFFF)),
                               ],
                             ),
                           ),
@@ -250,7 +251,7 @@ class _RankScreenState extends State<RankScreen> {
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                child: ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+                child: ModeButton(primary: true, icon: Icons.ios_share_rounded, label: L('PAYLAŞ'), onTap: _share),
               ),
             ],
           ],
@@ -267,7 +268,7 @@ class _RankScreenState extends State<RankScreen> {
     final top = cur == null
         ? Column(
             mainAxisSize: MainAxisSize.min,
-            children: [modeText('Sıralama tamam', 18, weight: FontWeight.w900)],
+            children: [modeText(L('Sıralama tamam'), 18, weight: FontWeight.w900)],
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
@@ -325,9 +326,9 @@ class _RankScreenState extends State<RankScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ModeButton(label: 'TEKRAR', onTap: () => setState(_deal)),
+                ModeButton(label: L('TEKRAR'), onTap: () => setState(_deal)),
                 const SizedBox(width: 10),
-                ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+                ModeButton(primary: true, icon: Icons.ios_share_rounded, label: L('PAYLAŞ'), onTap: _share),
               ],
             ),
           ],

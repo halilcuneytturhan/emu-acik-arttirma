@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -66,12 +67,12 @@ class _ClanScreenState extends State<ClanScreen> {
           backgroundColor: const Color(0xFF0B0A0F),
           surfaceTintColor: Colors.transparent,
           centerTitle: true,
-          title: const Text('KLAN', style: TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 3)),
+          title: Text(L('KLAN'), style: TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 3)),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 14),
               child: Center(
-                child: Text('${Wallet.instance.gems} ◆', style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFF7FD3FF))),
+                child: Text('${Wallet.instance.gems} ◆', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFF7FD3FF))),
               ),
             ),
           ],
@@ -96,17 +97,17 @@ class _ClanScreenState extends State<ClanScreen> {
         children: [
           const ClanBadge(color: Color(0xFFE6B53A), sprite: 'crown', size: 72),
           const SizedBox(height: 12),
-          const Text('KENDİ KLANINI KUR', style: TextStyle(fontFamily: pixelFont, fontSize: 20, color: Colors.white)),
+          Text(L('KENDİ KLANINI KUR'), style: TextStyle(fontFamily: pixelFont, fontSize: 20, color: Colors.white)),
           const SizedBox(height: 6),
-          const Text(
-            'Ad, kısaltma, renk ve rozet seç. Kodunu arkadaşlarına gönder: katılan herkes klan listesinde görünür. Maç oynadıkça rütben yükselir.',
+          Text(
+            L('Ad, kısaltma, renk ve rozet seç. Kodunu arkadaşlarına gönder: katılan herkes klan listesinde görünür. Maç oynadıkça rütben yükselir.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: Color(0xAAFFFFFF), height: 1.35),
           ),
           const SizedBox(height: 14),
           PixelButton(label: 'KLAN KUR · ${Clan.createPrice} ◆', onTap: () => _create(context)),
           const SizedBox(height: 10),
-          PixelButton(label: 'KODA KATIL', onTap: () => _join(context), ramp: rampViolet, height: 46, fontSize: 15),
+          PixelButton(label: L('KODA KATIL'), onTap: () => _join(context), ramp: rampViolet, height: 46, fontSize: 15),
         ],
       ),
     ),
@@ -130,7 +131,7 @@ class _ClanScreenState extends State<ClanScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('[${c.tag}]', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: c.color)),
-                      Text(c.name.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
+                      Text(c.name.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
                       const SizedBox(height: 4),
                       Text('Klan kodu: ${c.code}', style: const TextStyle(fontSize: 12.5, color: Color(0xAAFFFFFF), fontWeight: FontWeight.w700)),
                     ],
@@ -143,9 +144,9 @@ class _ClanScreenState extends State<ClanScreen> {
               children: [
                 Sprite(c.rank.sprite, size: 26, shadow: false),
                 const SizedBox(width: 8),
-                Text(c.rank.title.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFE15A))),
+                Text(c.rank.title.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFE15A))),
                 const Spacer(),
-                Text(next == null ? 'EN YÜKSEK RÜTBE' : '${c.xp}/${next.xp} XP', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white70)),
+                Text(next == null ? L('EN YÜKSEK RÜTBE') : '${c.xp}/${next.xp} XP', style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white70)),
               ],
             ),
             const SizedBox(height: 6),
@@ -164,13 +165,13 @@ class _ClanScreenState extends State<ClanScreen> {
             if (next != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('Sonraki rütbe: ${next.title}. Her maç 10, her galibiyet +15 XP.',
+                child: Text(Lf('Sonraki rütbe: {0}. Her maç 10, her galibiyet +15 XP.', {'0': next.title}),
                     style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
               ),
             const SizedBox(height: 14),
             PixelButton(
-              label: 'ARKADAŞINI KLANA ÇAĞIR',
-              onTap: () => SharePlus.instance.share(ShareParams(text: c.inviteText, subject: 'Klan daveti')),
+              label: L('ARKADAŞINI KLANA ÇAĞIR'),
+              onTap: () => SharePlus.instance.share(ShareParams(text: c.inviteText, subject: L('Klan daveti'))),
             ),
           ],
         ),
@@ -178,9 +179,9 @@ class _ClanScreenState extends State<ClanScreen> {
       const SizedBox(height: 18),
       _membersPanel(context, c),
       const SizedBox(height: 18),
-      const Text('KLAN EMOTLARI', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFE6B53A), letterSpacing: 2)),
+      Text(L('KLAN EMOTLARI'), style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFE6B53A), letterSpacing: 2)),
       const SizedBox(height: 4),
-      Text(c.founder ? 'Açtığın emota dokun: klan rozeti olur.' : 'Emotlar senin; klan rozetini kurucu seçer.', style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+      Text(c.founder ? L('Açtığın emota dokun: klan rozeti olur.') : L('Emotlar senin; klan rozetini kurucu seçer.'), style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
       const SizedBox(height: 10),
       GridView.count(
         crossAxisCount: 4,
@@ -199,11 +200,11 @@ class _ClanScreenState extends State<ClanScreen> {
           final ok = await showDialog<bool>(
             context: context,
             builder: (d) => AlertDialog(
-              title: const Text('Klandan ayrıl?'),
-              content: Text(c.founder ? 'Kurucusu olduğun klandan ayrılırsın; kurucu en yüksek rütbeli üye olur. Ödediğin elmas geri gelmez.' : 'Klandan ayrılırsın, klan rütben sıfırlanır. Emotların sende kalır.'),
+              title: Text(L('Klandan ayrıl?')),
+              content: Text(c.founder ? L('Kurucusu olduğun klandan ayrılırsın; kurucu en yüksek rütbeli üye olur. Ödediğin elmas geri gelmez.') : L('Klandan ayrılırsın, klan rütben sıfırlanır. Emotların sende kalır.')),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-                TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Ayrıl')),
+                TextButton(onPressed: () => Navigator.pop(d, false), child: Text(L('Vazgeç'))),
+                TextButton(onPressed: () => Navigator.pop(d, true), child: Text(L('Ayrıl'))),
               ],
             ),
           );
@@ -212,7 +213,7 @@ class _ClanScreenState extends State<ClanScreen> {
             if (e != null && context.mounted) _snack(context, e);
           }
         },
-        child: const Text('Klandan ayrıl', style: TextStyle(color: Color(0x88FFFFFF))),
+        child: Text(L('Klandan ayrıl'), style: TextStyle(color: Color(0x88FFFFFF))),
       ),
     ];
   }
@@ -226,14 +227,14 @@ class _ClanScreenState extends State<ClanScreen> {
         children: [
           Row(
             children: [
-              const Text('ÜYELER', style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Color(0xFFE6B53A), letterSpacing: 2)),
+              Text(L('ÜYELER'), style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Color(0xFFE6B53A), letterSpacing: 2)),
               const Spacer(),
-              Text('${ms.length}/30', style: const TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white70)),
+              Text('${ms.length}/30', style: TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white70)),
             ],
           ),
           const SizedBox(height: 8),
           if (ms.isEmpty)
-            const Text('Üye listesi yükleniyor…', style: TextStyle(fontSize: 12.5, color: Color(0x99FFFFFF))),
+            Text(L('Üye listesi yükleniyor…'), style: TextStyle(fontSize: 12.5, color: Color(0x99FFFFFF))),
           for (var i = 0; i < ms.length; i++)
             Container(
               margin: const EdgeInsets.only(top: 6),
@@ -244,7 +245,7 @@ class _ClanScreenState extends State<ClanScreen> {
               ),
               child: Row(
                 children: [
-                  SizedBox(width: 22, child: Text('${i + 1}', style: const TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white54))),
+                  SizedBox(width: 22, child: Text('${i + 1}', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white54))),
                   Sprite(ms[i].rank.sprite, size: 20, shadow: false),
                   const SizedBox(width: 8),
                   Expanded(
@@ -255,7 +256,7 @@ class _ClanScreenState extends State<ClanScreen> {
                           '${Blocklist.display(ms[i].user, ms[i].nickname)}${ms[i].me ? ' (sen)' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white),
+                          style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white),
                         ),
                         Text('${ms[i].rank.title} · ${ms[i].xp} XP', style: const TextStyle(fontSize: 11, color: Color(0x99FFFFFF))),
                       ],
@@ -272,7 +273,7 @@ class _ClanScreenState extends State<ClanScreen> {
                         onChanged: () => setState(() {}),
                         onKick: () async {
                           final e = await c.kick(ms[i]);
-                          if (context.mounted) _snack(context, e ?? '${ms[i].nickname} klandan çıkarıldı.');
+                          if (context.mounted) _snack(context, e ?? Lf('{0} klandan çıkarıldı.', {'0': ms[i].nickname}));
                         },
                       ),
                       child: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.more_vert, size: 20, color: Colors.white70)),
@@ -289,7 +290,7 @@ class _ClanScreenState extends State<ClanScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('RÜTBELER', style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Color(0xFFE6B53A), letterSpacing: 2)),
+        Text(L('RÜTBELER'), style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Color(0xFFE6B53A), letterSpacing: 2)),
         const SizedBox(height: 8),
         for (final r in ClanRank.all)
           Padding(
@@ -300,7 +301,7 @@ class _ClanScreenState extends State<ClanScreen> {
                 const SizedBox(width: 10),
                 Text(r.title, style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: r == cur ? const Color(0xFFFFE15A) : Colors.white)),
                 const Spacer(),
-                Text('${r.xp} XP', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white54)),
+                Text('${r.xp} XP', style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white54)),
               ],
             ),
           ),
@@ -327,13 +328,13 @@ class _ClanScreenState extends State<ClanScreen> {
             children: [
               Center(child: ClanBadge(color: Clan.colors[color], sprite: badge, size: 70)),
               const SizedBox(height: 12),
-              TextField(controller: name, maxLength: 18, decoration: const InputDecoration(hintText: 'Klan adı', counterText: '')),
+              TextField(controller: name, maxLength: 18, decoration: InputDecoration(hintText: L('Klan adı'), counterText: '')),
               const SizedBox(height: 8),
               TextField(
                 controller: tag,
                 maxLength: 4,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(hintText: 'Kısaltma (2-4 harf, ör. EMU)', counterText: ''),
+                decoration: InputDecoration(hintText: L('Kısaltma (2-4 harf, ör. EMU)'), counterText: ''),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -373,7 +374,7 @@ class _ClanScreenState extends State<ClanScreen> {
                 label: 'KUR · ${Clan.createPrice} ◆',
                 onTap: () async {
                   if (Clan.instance.busy) return;
-                  set(() => err = 'Kuruluyor…');
+                  set(() => err = L('Kuruluyor…'));
                   final e = await Clan.instance.create(name.text, tag.text, color, badge);
                   if (e != null) return set(() => err = e);
                   if (ctx.mounted) Navigator.pop(ctx);
@@ -401,16 +402,16 @@ class _ClanScreenState extends State<ClanScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('KODA KATIL', textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 20)),
+              Text(L('KODA KATIL'), textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 20)),
               const SizedBox(height: 12),
-              TextField(controller: code, maxLength: 6, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(hintText: 'Klan kodu (6 karakter)', counterText: '')),
+              TextField(controller: code, maxLength: 6, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(hintText: L('Klan kodu (6 karakter)'), counterText: '')),
               if (err != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700))),
               const SizedBox(height: 16),
               PixelButton(
-                label: 'KATIL',
+                label: L('KATIL'),
                 onTap: () async {
                   if (Clan.instance.busy) return;
-                  set(() => err = 'Aranıyor…');
+                  set(() => err = L('Aranıyor…'));
                   final e = await Clan.instance.join(code.text);
                   if (e != null) return set(() => err = e);
                   if (ctx.mounted) Navigator.pop(ctx);
@@ -434,9 +435,9 @@ class _Locked extends StatelessWidget {
       children: [
         const Sprite('lock', size: 54, shadow: false),
         const SizedBox(height: 10),
-        const Text('KLAN KİLİTLİ', style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white)),
+        Text(L('KLAN KİLİTLİ'), style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white)),
         const SizedBox(height: 6),
-        Text('Klan özelliği ${Clan.unlockGames} maç oynadıktan sonra açılır.', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xAAFFFFFF))),
+        Text(Lf('Klan özelliği {0} maç oynadıktan sonra açılır.', {'0': Clan.unlockGames}), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xAAFFFFFF))),
         const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -446,7 +447,7 @@ class _Locked extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        Text('$played/${Clan.unlockGames} maç', style: const TextStyle(fontFamily: pixelFont, fontSize: 14, color: Color(0xFFE6B53A))),
+        Text(Lf('{0}/{1} maç', {'0': played, '1': Clan.unlockGames}), style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Color(0xFFE6B53A))),
       ],
     ),
   );
@@ -465,18 +466,18 @@ class _EmoteTile extends StatelessWidget {
         if (c.busy) return;
         if (owned) {
           final err = await c.setBadge(e.sprite);
-          if (context.mounted) _snack(context, err ?? '${e.name} klan rozetin oldu.');
+          if (context.mounted) _snack(context, err ?? Lf('{0} klan rozetin oldu.', {'0': e.name}));
           return;
         }
         final err = await c.buyEmote(e);
-        if (context.mounted) _snack(context, err ?? '${e.name} açıldı!');
+        if (context.mounted) _snack(context, err ?? Lf('{0} açıldı!', {'0': e.name}));
       },
       child: Column(
         children: [
           Opacity(opacity: owned ? 1 : 0.55, child: ClanBadge(color: e.color, sprite: e.sprite, size: 58)),
           const SizedBox(height: 4),
           Text(e.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-          Text(owned ? (c.badge == e.sprite ? 'ROZET' : 'AÇIK') : '${e.price} ◆',
+          Text(owned ? (c.badge == e.sprite ? L('ROZET') : L('AÇIK')) : '${e.price} ◆',
               style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: owned ? const Color(0xFF7FE08A) : const Color(0xFF7FD3FF))),
         ],
       ),

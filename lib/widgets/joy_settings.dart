@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -143,10 +144,10 @@ class _JoySheetState extends State<_JoySheet> {
         children: [
           Row(
             children: [
-              Text(title.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
+              Text(title.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
               const Spacer(),
               Text(
-                (sel - r).abs() <= 1 ? 'ÖNERİLEN' : ((sel > r) ? (sel - r <= 3 ? 'YÜKSEK' : 'ÇOK YÜKSEK') : 'DÜŞÜK'),
+                (sel - r).abs() <= 1 ? L('ÖNERİLEN') : ((sel > r) ? (sel - r <= 3 ? L('YÜKSEK') : L('ÇOK YÜKSEK')) : L('DÜŞÜK')),
                 style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: c),
               ),
             ],
@@ -181,8 +182,8 @@ class _JoySheetState extends State<_JoySheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(left, style: const TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0x99FFFFFF))),
-              Text(right, style: const TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0x99FFFFFF))),
+              Text(left, style: TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0x99FFFFFF))),
+              Text(right, style: TextStyle(fontFamily: pixelFont, fontSize: 11, color: Color(0x99FFFFFF))),
             ],
           ),
         ],
@@ -202,7 +203,7 @@ class _JoySheetState extends State<_JoySheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title.toUpperCase(), style: const TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
+                Text(title.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
                 const SizedBox(height: 2),
                 Text(sub, style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
               ],
@@ -238,22 +239,22 @@ class _JoySheetState extends State<_JoySheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('KONTROL AYARLARI', textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 20, color: EmuColors.gold, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
+              Text(L('KONTROL AYARLARI'), textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 20, color: EmuColors.gold, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
               const SizedBox(height: 4),
-              const Text('Yeşil kare önerilen ayar', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
+              Text(L('Yeşil kare önerilen ayar'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
               const SizedBox(height: 10),
               const _TryPad(),
-              _blocks('Hassasiyet', 'Yavaş', 'Çok hızlı', JoySettings.sensitivity, 0.6, 2.6, 1.7, (x) => JoySettings.sensitivity = x),
-              _blocks('Tepki', 'Anında tam hız', 'İnce ayar', JoySettings.curve, 0.4, 1.2, 0.7, (x) => JoySettings.curve = x),
-              _blocks('Ölü bölge', 'Yok', 'Geniş', JoySettings.deadZone, 0, 0.3, 0.04, (x) => JoySettings.deadZone = x),
-              _blocks('Joystick boyutu', 'Küçük', 'Büyük', JoySettings.scale, 0.8, 1.3, 1.0, (x) => JoySettings.scale = x),
-              _blocks('Tuş boyutu', 'Küçük', 'Büyük', JoySettings.buttons, 0.75, 1.4, 1.15, (x) => JoySettings.buttons = x),
-              _toggle('Hareketli joystick', 'Dokunduğun yer merkez sayılır; joystick yerinde kalır', JoySettings.floating, (v) => JoySettings.floating = v),
-              _toggle('Akıcı oynanış (60 FPS)', 'Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar', JoySettings.smooth, (v) => JoySettings.smooth = v),
+              _blocks(L('Hassasiyet'), L('Yavaş'), L('Çok hızlı'), JoySettings.sensitivity, 0.6, 2.6, 1.7, (x) => JoySettings.sensitivity = x),
+              _blocks(L('Tepki'), L('Anında tam hız'), L('İnce ayar'), JoySettings.curve, 0.4, 1.2, 0.7, (x) => JoySettings.curve = x),
+              _blocks(L('Ölü bölge'), L('Yok'), L('Geniş'), JoySettings.deadZone, 0, 0.3, 0.04, (x) => JoySettings.deadZone = x),
+              _blocks(L('Joystick boyutu'), L('Küçük'), L('Büyük'), JoySettings.scale, 0.8, 1.3, 1.0, (x) => JoySettings.scale = x),
+              _blocks(L('Tuş boyutu'), L('Küçük'), L('Büyük'), JoySettings.buttons, 0.75, 1.4, 1.15, (x) => JoySettings.buttons = x),
+              _toggle(L('Hareketli joystick'), L('Dokunduğun yer merkez sayılır; joystick yerinde kalır'), JoySettings.floating, (v) => JoySettings.floating = v),
+              _toggle(L('Akıcı oynanış (60 FPS)'), L('Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar'), JoySettings.smooth, (v) => JoySettings.smooth = v),
               const SizedBox(height: 18),
-              PixelButton(label: 'TAMAM', onTap: () => Navigator.pop(context), height: 48, fontSize: 17),
+              PixelButton(label: L('TAMAM'), onTap: () => Navigator.pop(context), height: 48, fontSize: 17),
               const SizedBox(height: 8),
-              PixelButton(label: 'VARSAYILANA DÖN', onTap: () => setState(JoySettings.reset), height: 42, fontSize: 14, ramp: rampViolet),
+              PixelButton(label: L('VARSAYILANA DÖN'), onTap: () => setState(JoySettings.reset), height: 42, fontSize: 14, ramp: rampViolet),
             ],
           ),
         ),
@@ -283,14 +284,14 @@ class _TryPadState extends State<_TryPad> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('BURADA DENE', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white)),
+              Text(L('BURADA DENE'), style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white)),
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(value: _v.distance.clamp(0.0, 1.0), minHeight: 10, color: EmuColors.gold, backgroundColor: const Color(0x22FFFFFF)),
               ),
               const SizedBox(height: 6),
-              Text('Hız %${(_v.distance.clamp(0.0, 1.0) * 100).round()}', style: const TextStyle(fontSize: 12, color: Color(0xAAFFFFFF))),
+              Text(Lf('Hız %{0}', {'0': (_v.distance.clamp(0.0, 1.0) * 100).round()}), style: const TextStyle(fontSize: 12, color: Color(0xAAFFFFFF))),
             ],
           ),
         ),

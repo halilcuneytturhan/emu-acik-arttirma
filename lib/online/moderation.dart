@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/sprites.dart';
@@ -10,7 +11,7 @@ import '../widgets/toast.dart';
 /// Engellenen oyuncular yalnızca bu cihazda tutulur (anonim kullanıcı kimliği).
 abstract final class Blocklist {
   static const _key = 'blocked.users';
-  static const hiddenName = 'Engellenen oyuncu';
+  static final hiddenName = L('Engellenen oyuncu');
 
   static Set<String> get _ids => (AppSettings.instance.prefs.getStringList(_key) ?? const []).toSet();
 
@@ -25,7 +26,7 @@ abstract final class Blocklist {
   static String display(String? user, String nickname) => isBlocked(user) ? hiddenName : nickname;
 }
 
-const _reasons = {'nickname': 'Uygunsuz takma ad', 'cheating': 'Hile veya oyunu bozma', 'other': 'Başka bir sebep'};
+final _reasons = {'nickname': L('Uygunsuz takma ad'), 'cheating': L('Hile veya oyunu bozma'), 'other': L('Başka bir sebep')};
 
 /// Bir oyuncu için şikâyet / engelle / (oda sahibine) odadan çıkar menüsü.
 /// [onChanged] engelleme ya da çıkarma sonrası ekranı yenilemek içindir.
@@ -55,16 +56,16 @@ Future<void> showPlayerActions(
           ),
           ListTile(
             leading: const PixelIcon(Icons.flag_outlined, color: Color(0xFFFF8A8A)),
-            title: const Text('Şikâyet et'),
-            subtitle: const Text('Uygunsuz takma ad veya davranışı bildir'),
+            title: Text(L('Şikâyet et')),
+            subtitle: Text(L('Uygunsuz takma ad veya davranışı bildir')),
             onTap: () => Navigator.pop(ctx, 'report'),
           ),
           ListTile(
             leading: PixelIcon(blocked ? Icons.lock_open_rounded : Icons.block_rounded, color: EmuColors.gold),
-            title: Text(blocked ? 'Engeli kaldır' : 'Engelle'),
+            title: Text(blocked ? L('Engeli kaldır') : L('Engelle')),
             subtitle: Text(
               blocked
-                  ? 'Takma adı yeniden görünür'
+                  ? L('Takma adı yeniden görünür')
                   : 'Takma adı bu telefonda "${Blocklist.hiddenName}" olarak gizlenir',
             ),
             onTap: () => Navigator.pop(ctx, blocked ? 'unblock' : 'block'),
@@ -72,8 +73,8 @@ Future<void> showPlayerActions(
           if (canKick)
             ListTile(
               leading: const PixelIcon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
-              title: Text(roomId == null ? 'Klandan çıkar' : 'Odadan çıkar'),
-              subtitle: Text(roomId == null ? 'Klan üyeliği silinir' : 'Bu odaya tekrar katılamaz'),
+              title: Text(roomId == null ? L('Klandan çıkar') : L('Odadan çıkar')),
+              subtitle: Text(roomId == null ? L('Klan üyeliği silinir') : L('Bu odaya tekrar katılamaz')),
               onTap: () => Navigator.pop(ctx, 'kick'),
             ),
           const SizedBox(height: 8),
@@ -89,7 +90,7 @@ Future<void> showPlayerActions(
       final reason = await showDialog<String>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title: const Text('Şikâyet sebebi'),
+          title: Text(L('Şikâyet sebebi')),
           children: [
             for (final e in _reasons.entries)
               SimpleDialogOption(onPressed: () => Navigator.pop(ctx, e.key), child: Text(e.value)),
@@ -103,7 +104,7 @@ Future<void> showPlayerActions(
         } else {
           await Backend.instance.rpc('report_player', {'p_room': roomId, 'p_user': user, 'p_reason': reason});
         }
-        say('Şikâyetin alındı. 24 saat içinde incelenecek.');
+        say(L('Şikâyetin alındı. 24 saat içinde incelenecek.'));
       } catch (e) {
         say(friendlyError(e));
       }
@@ -111,23 +112,23 @@ Future<void> showPlayerActions(
       final alsoBlock = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          content: const Text('Bu oyuncuyu engellemek ister misin? Takma adı bu telefonda gizlenir.'),
+          content: Text(L('Bu oyuncuyu engellemek ister misin? Takma adı bu telefonda gizlenir.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Hayır')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Engelle')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Hayır'))),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Engelle'))),
           ],
         ),
       );
       if (alsoBlock == true) {
         await Blocklist.block(user);
-        say('Oyuncu engellendi.');
+        say(L('Oyuncu engellendi.'));
       }
     case 'block':
       await Blocklist.block(user);
-      say('Oyuncu engellendi.');
+      say(L('Oyuncu engellendi.'));
     case 'unblock':
       await Blocklist.unblock(user);
-      say('Engel kaldırıldı.');
+      say(L('Engel kaldırıldı.'));
     case 'kick':
       if (roomId == null) {
         onKick?.call();
@@ -135,7 +136,7 @@ Future<void> showPlayerActions(
       }
       try {
         await Backend.instance.rpc('kick_player', {'p_room': roomId, 'p_user': user});
-        say('Oyuncu odadan çıkarıldı.');
+        say(L('Oyuncu odadan çıkarıldı.'));
       } catch (e) {
         say(friendlyError(e));
       }

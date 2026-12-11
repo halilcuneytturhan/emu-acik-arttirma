@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -52,13 +53,13 @@ Future<void> showPaletteSheet(BuildContext context) => showModalBottomSheet<void
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'RENK PALETİ',
+              L('RENK PALETİ'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
             ),
             const SizedBox(height: 4),
             Text(
-              'Yalnızca renkler değişir; her şey yerinde kalır.',
+              L('Yalnızca renkler değişir; her şey yerinde kalır.'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: EmuColors.grey),
             ),

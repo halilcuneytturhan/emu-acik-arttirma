@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -53,7 +54,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
   void _showOdds() => showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Ödül olasılıkları'),
+      title: Text(L('Ödül olasılıkları')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -69,7 +70,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
             ),
         ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Tamam'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L('Tamam')))],
     ),
   );
 
@@ -109,8 +110,8 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'GÜNLÜK ÇARK',
+                  Text(
+                    L('GÜNLÜK ÇARK'),
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
@@ -120,13 +121,13 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    w.pro ? 'Pro: günde 2 ücretsiz çevirme' : 'Günde 1 ücretsiz çevirme',
+                    w.pro ? L('Pro: günde 2 ücretsiz çevirme') : L('Günde 1 ücretsiz çevirme'),
                     style: const TextStyle(color: Color(0xB3FFFFFF)),
                   ),
                   TextButton(
                     onPressed: _showOdds,
-                    child: const Text(
-                      'Olasılıklar',
+                    child: Text(
+                      L('Olasılıklar'),
                       style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800, decoration: TextDecoration.underline, decorationColor: EmuColors.gold),
                     ),
                   ),
@@ -184,8 +185,8 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                               const SizedBox(height: 6),
                               Text(
                                 prize.character != null
-                                    ? 'Yeni karakter: ${characterById(prize.character!)!.name}!'
-                                    : 'Kazandın: ${prize.label}',
+                                    ? Lf('Yeni karakter: {0}!', {'0': characterById(prize.character!)!.name})
+                                    : Lf('Kazandın: {0}', {'0': prize.label}),
                                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                               ),
                             ],
@@ -201,7 +202,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            w.canSpin ? 'ÇEVİR' : 'Yarın tekrar gel',
+                            w.canSpin ? L('ÇEVİR') : L('Yarın tekrar gel'),
                             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                           ),
                         ),
@@ -223,7 +224,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                                   backgroundColor: EmuColors.gold,
                                   foregroundColor: Colors.black,
                                 ),
-                                child: const Text('Tamam', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                                child: Text(L('Tamam'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                               ),
                             ),
                           ],

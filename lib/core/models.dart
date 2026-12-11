@@ -2,18 +2,24 @@
 /// (`assets/data/catalog.json`) okunur; yeni kategori için ekran kodu gerekmez.
 library;
 
+import '../l10n/catalog_en.dart';
+import '../l10n/lang.dart';
+
 class Criterion {
   const Criterion({
     required this.key,
-    required this.label,
+    required String label,
     required this.weight,
     required this.description,
     this.computed = false,
-  });
+  }) : _label = label;
 
   /// Ölçüt anahtarı (ör. `attack`).
   final String key;
-  final String label;
+  final String _label;
+
+  /// Seçili dildeki ölçüt adı.
+  String get label => L(_label);
 
   /// Ağırlık (kategori içi toplamı 1.0).
   final double weight;
@@ -120,10 +126,10 @@ class CategoryGroup {
 class Category {
   const Category({
     required this.id,
-    required this.title,
+    required String title,
     required this.group,
     required this.arena,
-    required this.goal,
+    required String goal,
     required this.criteria,
     required this.primary,
     required this.assumptions,
@@ -133,14 +139,20 @@ class Category {
     this.season,
     this.dataUpdated,
     this.cover,
-    this.short,
-  });
+    String? short,
+  }) : _title = title,
+       _goal = goal,
+       _short = short;
 
   final String id;
-  final String title;
+  final String _title, _goal;
+  final String? _short;
+
+  /// Seçili dildeki başlık.
+  String get title => isEnglish ? (catalogEn[id]?.$1 ?? _title) : _title;
 
   /// Kapakta gösterilen kısa başlık (yoksa [title]).
-  final String? short;
+  String? get short => isEnglish ? (catalogEn[id] != null ? null : _short) : _short;
   String get coverTitle => short ?? title;
   final String group;
 
@@ -148,7 +160,7 @@ class Category {
   final String arena;
 
   /// Kısa amaç: "Rakiplerini yenecek beş kişilik kadroyu kur."
-  final String goal;
+  String get goal => isEnglish ? (catalogEn[id]?.$2 ?? _goal) : _goal;
   final List<Criterion> criteria;
 
   /// Eşitlik bozmada kullanılan, önceden ilan edilmiş ana ölçüt.

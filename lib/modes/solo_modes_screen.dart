@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -15,8 +16,8 @@ void openRankMode(BuildContext context, Catalog catalog) => Navigator.of(context
   MaterialPageRoute<void>(
     builder: (ctx) => CategoriesScreen(
       catalog: catalog,
-      title: '1\'den 10\'a',
-      subtitle: 'Bir kategori seç: 10 seçenek tek tek gelecek, her birini sıralamaya yerleştir.',
+      title: L('1\'den 10\'a'),
+      subtitle: L('Bir kategori seç: 10 seçenek tek tek gelecek, her birini sıralamaya yerleştir.'),
       onPick: (c) => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => RankScreen(category: c))),
     ),
   ),
@@ -43,7 +44,7 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
 
   Catalog get c => widget.catalog;
 
-  static String _short(String n) => switch (n) {
+  static String _short(String n) => isEnglish ? groupShortEn(n) : switch (n) {
     'Hayvanlar ve Yaratıklar' => 'HAYVANLAR',
     'Kahramanlar ve Güçler' => 'KAHRAMANLAR',
     'Dizi, Film ve Oyun Karakterleri' => 'DİZİ & FİLM',
@@ -77,15 +78,15 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
         child: Column(
           children: [
             SizedBox(height: pad.top + 4),
-            const ModeHeader(title: 'O mu bu mu', subtitle: 'Bir kategori seç, kartlar kendi aralarında yarışsın'),
+            ModeHeader(title: L('O mu bu mu'), subtitle: L('Bir kategori seç, kartlar kendi aralarında yarışsın')),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
                   _card(
                     icon: Icons.emoji_events_rounded,
-                    title: 'TURNUVA',
-                    trailing: '${_size - 1} eşleşme',
+                    title: L('TURNUVA'),
+                    trailing: Lf('{0} eşleşme', {'0': _size - 1}),
                     child: Row(
                       children: [
                         for (final s in kVersusSizes) ...[
@@ -98,8 +99,8 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
                   const SizedBox(height: 14),
                   _card(
                     icon: Icons.grid_view_rounded,
-                    title: 'KATEGORİ',
-                    trailing: '${pool.length} seçenek',
+                    title: L('KATEGORİ'),
+                    trailing: Lf('{0} seçenek', {'0': pool.length}),
                     child: Column(
                       children: [
                         for (var row = 0; row < (c.groupInfo.length / 4).ceil(); row++) ...[
@@ -142,7 +143,7 @@ class _VersusSetupScreenState extends State<VersusSetupScreen> {
                 child: ModeButton(
                   primary: true,
                   icon: Icons.play_arrow_rounded,
-                  label: 'BAŞLAT · $_size',
+                  label: Lf('BAŞLAT · {0}', {'0': _size}),
                   onTap: pool.length >= _size
                       ? () => Navigator.of(context).push(
                           MaterialPageRoute<void>(

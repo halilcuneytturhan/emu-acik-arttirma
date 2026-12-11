@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -41,9 +42,9 @@ List<Item> versusCategoryPool(Category c) {
 const kVersusSizes = [8, 16, 32, 64];
 
 String roundName(int n) => switch (n) {
-  2 => 'FİNAL',
-  4 => 'YARI FİNAL',
-  8 => 'ÇEYREK FİNAL',
+  2 => L('FİNAL'),
+  4 => L('YARI FİNAL'),
+  8 => L('ÇEYREK FİNAL'),
   _ => 'SON $n',
 };
 
@@ -123,17 +124,17 @@ class _VersusScreenState extends State<VersusScreen> {
       context,
       title: 'O mu bu mu · ${widget.size}',
       subtitle: widget.title,
-      caption: '${widget.size}\'lik O mu bu mu turnuvamın şampiyonu: ${c.name} 🏆 Seninki kim? #EmuAcikArtirma',
+      caption: Lf('{0}\'lik O mu bu mu turnuvamın şampiyonu: {1} 🏆 Seninki kim? #EmuAcikArtirma', {'0': widget.size, '1': c.name}),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 18),
               SizedBox(width: 6),
               Text(
-                'ŞAMPİYON',
+                L('ŞAMPİYON'),
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: EmuColors.gold),
               ),
             ],
@@ -143,7 +144,7 @@ class _VersusScreenState extends State<VersusScreen> {
           if (runnerUp != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Finalde ${runnerUp.name} elendi',
+              Lf('Finalde {0} elendi', {'0': runnerUp.name}),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF)),
             ),
@@ -159,23 +160,23 @@ class _VersusScreenState extends State<VersusScreen> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     if (CreatorMode.instance.on) {
       return ModeScaffold(
-        title: 'O mu bu mu',
+        title: L('O mu bu mu'),
         subtitle: champ != null ? widget.title : '${roundName(_round.length)} · ${widget.title}',
         child: _camLayout(champ, bottom),
       );
     }
     return ModeScaffold(
-      title: 'O mu bu mu',
+      title: L('O mu bu mu'),
       subtitle: champ != null ? widget.title : '${roundName(_round.length)} · ${widget.title}',
       tour: champ != null
           ? null
           : CoachTour(
               id: 'versus',
-              title: 'O MU BU MU',
+              title: L('O MU BU MU'),
               steps: [
-                CoachStep(_aKey, 'İki seçenek karşı karşıya. Hangisini daha çok seviyorsan ona dokun.'),
-                CoachStep(_bKey, 'Seçtiğin bir sonraki tura geçer, diğeri elenir. Doğru ya da yanlış yok, tamamen senin zevkin.'),
-                CoachStep(_progressKey, 'Burada kaçıncı eşleşmede olduğun ve kaç seçenek kaldığı yazar. Tur tur ilerleyip şampiyonu bulursun.'),
+                CoachStep(_aKey, L('İki seçenek karşı karşıya. Hangisini daha çok seviyorsan ona dokun.')),
+                CoachStep(_bKey, L('Seçtiğin bir sonraki tura geçer, diğeri elenir. Doğru ya da yanlış yok, tamamen senin zevkin.')),
+                CoachStep(_progressKey, L('Burada kaçıncı eşleşmede olduğun ve kaç seçenek kaldığı yazar. Tur tur ilerleyip şampiyonu bulursun.')),
               ],
             ),
       child: Padding(
@@ -198,7 +199,7 @@ class _VersusScreenState extends State<VersusScreen> {
         children: [
           const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 20),
           const SizedBox(width: 6),
-          modeText('ŞAMPİYON', 18, color: EmuColors.gold, weight: FontWeight.w900),
+          modeText(L('ŞAMPİYON'), 18, color: EmuColors.gold, weight: FontWeight.w900),
         ],
       );
       low = Column(
@@ -212,9 +213,9 @@ class _VersusScreenState extends State<VersusScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ModeButton(label: 'TEKRAR', onTap: () => setState(_start)),
+              ModeButton(label: L('TEKRAR'), onTap: () => setState(_start)),
               const SizedBox(width: 10),
-              ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+              ModeButton(primary: true, icon: Icons.ios_share_rounded, label: L('PAYLAŞ'), onTap: _share),
             ],
           ),
         ],
@@ -225,7 +226,7 @@ class _VersusScreenState extends State<VersusScreen> {
       top = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          modeText('Eşleşme ${_pair + 1} / $total · ${_round.length} kaldı', 13, weight: FontWeight.w800),
+          modeText(Lf('Eşleşme {0} / {1} · {2} kaldı', {'0': _pair + 1, '1': total, '2': _round.length}), 13, weight: FontWeight.w800),
           const SizedBox(height: 6),
           SizedBox(
             width: w * 0.6,
@@ -288,9 +289,9 @@ class _VersusScreenState extends State<VersusScreen> {
         Row(
           key: _progressKey,
           children: [
-            modeText('Eşleşme ${_pair + 1} / $total', 13, color: const Color(0xCCFFFFFF), weight: FontWeight.w700),
+            modeText(Lf('Eşleşme {0} / {1}', {'0': _pair + 1, '1': total}), 13, color: const Color(0xCCFFFFFF), weight: FontWeight.w700),
             const Spacer(),
-            modeText('${_round.length} kaldı', 13, color: EmuColors.gold, weight: FontWeight.w800),
+            modeText(Lf('{0} kaldı', {'0': _round.length}), 13, color: EmuColors.gold, weight: FontWeight.w800),
           ],
         ),
         const SizedBox(height: 8),
@@ -337,7 +338,7 @@ class _VersusScreenState extends State<VersusScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        modeText('Birini seç', 13, color: const Color(0xB3FFFFFF), align: TextAlign.center),
+        modeText(L('Birini seç'), 13, color: const Color(0xB3FFFFFF), align: TextAlign.center),
       ],
     );
   }
@@ -469,7 +470,7 @@ class _VersusScreenState extends State<VersusScreen> {
                 children: [
                   const PixelIcon(Icons.emoji_events_rounded, color: EmuColors.gold, size: 22),
                   const SizedBox(width: 8),
-                  modeText('ŞAMPİYON', 18, color: EmuColors.gold, weight: FontWeight.w900),
+                  modeText(L('ŞAMPİYON'), 18, color: EmuColors.gold, weight: FontWeight.w900),
                 ],
               ),
               const SizedBox(height: 14),
@@ -480,7 +481,7 @@ class _VersusScreenState extends State<VersusScreen> {
               if (runnerUp != null) ...[
                 const SizedBox(height: 14),
                 modeText(
-                  'Finalde ${runnerUp.name} elendi',
+                  Lf('Finalde {0} elendi', {'0': runnerUp.name}),
                   13,
                   color: const Color(0xB3FFFFFF),
                   align: TextAlign.center,
@@ -492,11 +493,11 @@ class _VersusScreenState extends State<VersusScreen> {
         Row(
           children: [
             Expanded(
-              child: ModeButton(label: 'TEKRAR', onTap: () => setState(_start)),
+              child: ModeButton(label: L('TEKRAR'), onTap: () => setState(_start)),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+              child: ModeButton(primary: true, icon: Icons.ios_share_rounded, label: L('PAYLAŞ'), onTap: _share),
             ),
           ],
         ),

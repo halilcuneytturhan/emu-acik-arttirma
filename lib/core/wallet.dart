@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -306,11 +307,17 @@ class CharacterPack {
     this.tl,
     this.pro = false,
     required this.color,
-    required this.tagline,
-    this.perks = const [],
+    required String tagline,
+    List<String> perks = const [],
     this.special = false,
-  });
+  }) : _tagline = tagline,
+       _perks = perks;
+
+  /// Setin kimliği (mağaza ürünleriyle eşleşir; çevrilmez).
   final String name;
+
+  /// Ekranda görünen ad (seçili dilde).
+  String get title => L(name);
 
   /// Özel (sınırlı süreli ya da teklif) karakterler: mağaza ızgarasında ve
   /// rastgele rakiplerde görünmez, yalnızca kendi vitrininden alınır.
@@ -327,10 +334,12 @@ class CharacterPack {
 
   /// Setin rengi: parıltı, iris ve vitrin kartı.
   final int color;
-  final String tagline;
+  final String _tagline;
+  String get tagline => L(_tagline);
 
   /// Setle gelen ekstralar (karakterlerin yanında).
-  final List<String> perks;
+  final List<String> _perks;
+  List<String> get perks => [for (final p in _perks) L(p)];
 }
 
 const packStarter = CharacterPack('Başlangıç', color: 0xFF9D9AA8, tagline: 'Herkesin ilk dostları.');
@@ -364,7 +373,14 @@ const packTreats = CharacterPack(
   tagline: 'Tatlıcı dükkânından altı tatlı dost.',
   perks: ['Pastel set parıltısı', 'Şeker renkli gövdeler'],
 );
-const packs = [packStarter, packForest, packSpace, packTreats, packLegend];
+const packOcean = CharacterPack(
+  'Okyanus',
+  price: 100,
+  color: 0xFF2BB3D9,
+  tagline: 'Dalgaların arasından altı deniz dostu.',
+  perks: ['Turkuaz set parıltısı', 'Deniz renkli gövdeler'],
+);
+const packs = [packStarter, packForest, packSpace, packTreats, packOcean, packLegend];
 
 /// Haftalık sınırlı karakterler (her hafta biri vitrinde).
 const packLimited = CharacterPack(
@@ -413,6 +429,12 @@ const characters = <EmuCharacter>[
   EmuCharacter('kiraz', 'Kiraz', packTreats, 0xFFE8434F, 0xFFFFD2D6, 'chick'),
   EmuCharacter('bulut', 'Bulut', packTreats, 0xFF8EC5FF, 0xFFE6F3FF, 'frog'),
   EmuCharacter('piril', 'Pırıl', packTreats, 0xFFF4F0FF, 0xFFFFFFFF, 'alien'),
+  EmuCharacter('mercan', 'Mercan', packOcean, 0xFFFF7F6B, 0xFFFFE1DA, 'cat'),
+  EmuCharacter('dalga', 'Dalga', packOcean, 0xFF2BB3D9, 0xFFD3F3FB, 'frog'),
+  EmuCharacter('inci', 'İnci', packOcean, 0xFFEDE7F6, 0xFFFFFFFF, 'bunny'),
+  EmuCharacter('yosun', 'Yosun', packOcean, 0xFF3E9C6E, 0xFFC7EBD6, 'bear'),
+  EmuCharacter('lacivert', 'Lacivert', packOcean, 0xFF27407A, 0xFF8FA6DA, 'robot'),
+  EmuCharacter('kopuk', 'Köpük', packOcean, 0xFFBDEBFF, 0xFFFFFFFF, 'chick'),
   // Sınırlı süreli (haftalık dönen) karakterler
   EmuCharacter('kor', 'Kor', packLimited, 0xFFFF5A36, 0xFFFFD08A, 'cat'),
   EmuCharacter('buzul', 'Buzul', packLimited, 0xFF9FE6FF, 0xFFF2FCFF, 'bear'),

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -52,25 +53,25 @@ class _Step {
   final List<Color> ramp;
 }
 
-const _steps = [
-  _Step('trophy', 'HOŞ GELDİN!', [
-    ('Emu Açık Artırma nedir?', 'Bir kategori seçersin, içindeki seçenekleri açık artırmayla toplarsın ve en iyi kadroyu kurmaya çalışırsın.'),
-    ('Kısa sürer', 'Bir maç birkaç dakika. Botlara, arkadaşlarına ya da çevrimiçi rakiplere karşı oynayabilirsin.'),
+final _steps = [
+  _Step('trophy', L('HOŞ GELDİN!'), [
+    (L('Emu Açık Artırma nedir?'), L('Bir kategori seçersin, içindeki seçenekleri açık artırmayla toplarsın ve en iyi kadroyu kurmaya çalışırsın.')),
+    (L('Kısa sürer'), L('Bir maç birkaç dakika. Botlara, arkadaşlarına ya da çevrimiçi rakiplere karşı oynayabilirsin.')),
   ], rampGold),
-  _Step('coin', 'AÇIK ARTIRMA', [
-    ('20 EMU ile başlarsın', 'Herkesin bütçesi aynı. Her oyuncu 5 seçenek toplar.'),
-    ('Artıya dokun', 'Her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.'),
-    ('Yalnızca kazanan öder', 'Kaybedenlerin parası geri döner. Her boş yerin için en az 1 EMU sakla.'),
+  _Step('coin', L('AÇIK ARTIRMA'), [
+    (L('20 EMU ile başlarsın'), L('Herkesin bütçesi aynı. Her oyuncu 5 seçenek toplar.')),
+    (L('Artıya dokun'), L('Her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.')),
+    (L('Yalnızca kazanan öder'), L('Kaybedenlerin parası geri döner. Her boş yerin için en az 1 EMU sakla.')),
   ], rampOrange),
-  _Step('star', 'KADRONU KUR', [
-    ('Seçenekler yerine oturur', 'Aldıkların kadronda yerine yerleşir. Maç sonunda kadroyu düzenleyebilirsin.'),
-    ('Kazanan belli olur', 'Kadrolar puanlanır; birçok kategoride kadronla bir maç da oynarsın: futbol, basketbol, dövüş, yarış…'),
+  _Step('star', L('KADRONU KUR'), [
+    (L('Seçenekler yerine oturur'), L('Aldıkların kadronda yerine yerleşir. Maç sonunda kadroyu düzenleyebilirsin.')),
+    (L('Kazanan belli olur'), L('Kadrolar puanlanır; birçok kategoride kadronla bir maç da oynarsın: futbol, basketbol, dövüş, yarış…')),
   ], rampBlue),
-  _Step('dice', 'OYUN MODLARI', [
-    ('Normal', 'Seçeneği görürsün, ona göre teklif verirsin.'),
-    ('Gizemli', 'Yalnızca ipucu görünür. Ne aldığını satıştan sonra öğrenirsin.'),
-    ('Liste', 'Açık artırmayı liste görünümünde oynarsın.'),
-    ('Rakipler', 'Botlara karşı, aynı telefonda ya da çevrimiçi. Hepsini ana ekrandan değiştirebilirsin.'),
+  _Step('dice', L('OYUN MODLARI'), [
+    (L('Normal'), L('Seçeneği görürsün, ona göre teklif verirsin.')),
+    (L('Gizemli'), L('Yalnızca ipucu görünür. Ne aldığını satıştan sonra öğrenirsin.')),
+    (L('Liste'), L('Açık artırmayı liste görünümünde oynarsın.')),
+    (L('Rakipler'), L('Botlara karşı, aynı telefonda ya da çevrimiçi. Hepsini ana ekrandan değiştirebilirsin.')),
   ], rampViolet),
 ];
 
@@ -141,7 +142,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const Spacer(),
                   TextButton(
                     onPressed: widget.onSkip,
-                    child: const Text('Atla', style: TextStyle(color: _mute, fontWeight: FontWeight.w800)),
+                    child: Text(L('Atla'), style: TextStyle(color: _mute, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ),
@@ -159,7 +160,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             if (_i < _count - 1)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
-                child: PixelButton(label: _i == 0 ? 'HADİ BAŞLAYALIM' : 'DEVAM', onTap: _next),
+                child: PixelButton(label: _i == 0 ? L('HADİ BAŞLAYALIM') : L('DEVAM'), onTap: _next),
               ),
           ],
         ),
@@ -253,10 +254,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           const _Hero(accent: Color(0xFF9B7BFF), child: Sprite('gamepad', size: 76)),
           const SizedBox(height: 12),
-          Text('İLK MAÇINI SEÇ', textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFFE9C46A))),
+          Text(L('İLK MAÇINI SEÇ'), textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFFE9C46A))),
           const SizedBox(height: 8),
-          const Text(
-            'Bir kategori seç; kolay bir bota karşı oynayacaksın.\nMaç sırasında ne yapacağını adım adım göstereceğim.',
+          Text(
+            L('Bir kategori seç; kolay bir bota karşı oynayacaksın.\nMaç sırasında ne yapacağını adım adım göstereceğim.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: _mute, fontSize: 14, height: 1.45),
           ),

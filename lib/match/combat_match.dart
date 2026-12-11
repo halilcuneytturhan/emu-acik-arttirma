@@ -962,7 +962,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: const TextStyle(fontFamily: pixelFont, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
+                Text('${sim.clock.ceil()}', style: TextStyle(fontFamily: pixelFont, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
                 Text('RAUNT ${sim.round}/$_rounds', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
               ],
             ),
@@ -980,7 +980,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(sim.disc.title, style: const TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(sim.disc.title, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
         Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -1014,7 +1014,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
           ),
           const SizedBox(height: 8),
-          Text('$a - $b', style: const TextStyle(fontFamily: pixelFont, fontSize: 37, )),
+          Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           Text(
             'İsabet: ${sim.me.landed} - ${sim.foe.landed}',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),

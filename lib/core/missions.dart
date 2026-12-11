@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -20,16 +21,16 @@ class Mission {
   final String event;
 }
 
-const _pool = [
-  Mission('m3', '3 maç oyna', 3, 20, 'match'),
-  Mission('m5', '5 maç oyna', 5, 35, 'match'),
-  Mission('w1', '1 maç kazan', 1, 15, 'win'),
-  Mission('w2', '2 maç kazan', 2, 30, 'win'),
-  Mission('w3', '3 maç kazan', 3, 45, 'win'),
-  Mission('s1', 'Bir spor maçı oyna', 1, 15, 'sport'),
-  Mission('s3', '3 spor maçı oyna', 3, 30, 'sport'),
-  Mission('o1', 'Arkadaşlarınla 1 maç oyna', 1, 25, 'online'),
-  Mission('b2', 'Botlara karşı 2 maç oyna', 2, 20, 'bots'),
+final _pool = [
+  Mission('m3', L('3 maç oyna'), 3, 20, 'match'),
+  Mission('m5', L('5 maç oyna'), 5, 35, 'match'),
+  Mission('w1', L('1 maç kazan'), 1, 15, 'win'),
+  Mission('w2', L('2 maç kazan'), 2, 30, 'win'),
+  Mission('w3', L('3 maç kazan'), 3, 45, 'win'),
+  Mission('s1', L('Bir spor maçı oyna'), 1, 15, 'sport'),
+  Mission('s3', L('3 spor maçı oyna'), 3, 30, 'sport'),
+  Mission('o1', L('Arkadaşlarınla 1 maç oyna'), 1, 25, 'online'),
+  Mission('b2', L('Botlara karşı 2 maç oyna'), 2, 20, 'bots'),
 ];
 
 /// Başarım: bir kez alınan kalıcı ödül.
@@ -127,9 +128,9 @@ class Missions extends ChangeNotifier {
       for (final m in (res['missions'] as List).cast<Map<String, dynamic>>()) {
         final id = m['id'] as String;
         final srv = (m['progress'] as num).toInt();
-        final local = p.getInt('mis_p_$id') ?? 0;
-        p.setInt('mis_p_$id', fresh ? srv : (srv > local ? srv : local));
-        if (m['claimed'] == true) p.setBool('mis_c_$id', true);
+        final local = p.getInt(Lf('mis_p_{0}', {'0': id})) ?? 0;
+        p.setInt(Lf('mis_p_{0}', {'0': id}), fresh ? srv : (srv > local ? srv : local));
+        if (m['claimed'] == true) p.setBool(Lf('mis_c_{0}', {'0': id}), true);
       }
       notifyListeners();
     } catch (_) {
@@ -145,8 +146,8 @@ class Missions extends ChangeNotifier {
     if (p.getString('mis_day') == d) return;
     p.setString('mis_day', d);
     for (final m in _pool) {
-      p.remove('mis_p_${m.id}');
-      p.remove('mis_c_${m.id}');
+      p.remove(Lf('mis_p_{0}', {'0': m.id}));
+      p.remove(Lf('mis_c_{0}', {'0': m.id}));
     }
     // Yeni gün: kişisel görevler sunucudan.
     unawaited(sync());
@@ -154,12 +155,12 @@ class Missions extends ChangeNotifier {
 
   int progress(Mission m) {
     _rollDay();
-    return (AppSettings.instance.prefs.getInt('mis_p_${m.id}') ?? 0).clamp(0, m.goal);
+    return (AppSettings.instance.prefs.getInt(Lf('mis_p_{0}', {'0': m.id})) ?? 0).clamp(0, m.goal);
   }
 
   bool claimed(Mission m) {
     _rollDay();
-    return AppSettings.instance.prefs.getBool('mis_c_${m.id}') ?? false;
+    return AppSettings.instance.prefs.getBool(Lf('mis_c_{0}', {'0': m.id})) ?? false;
   }
 
   bool canClaim(Mission m) => !claimed(m) && progress(m) >= m.goal;
@@ -169,7 +170,7 @@ class Missions extends ChangeNotifier {
 
   void claim(Mission m) {
     if (!canClaim(m)) return;
-    AppSettings.instance.prefs.setBool('mis_c_${m.id}', true);
+    AppSettings.instance.prefs.setBool(Lf('mis_c_{0}', {'0': m.id}), true);
     Wallet.instance.addGems(m.gems);
     notifyListeners();
     // Sunucuda da alındı olarak işaretlenir; başka cihazda ikinci kez alınamaz.
@@ -188,7 +189,7 @@ class Missions extends ChangeNotifier {
     final p = AppSettings.instance.prefs;
     final events = {'match', if (won) 'win', if (sport) 'sport', if (kind == 'online') 'online', if (kind == 'bots') 'bots'};
     for (final m in today()) {
-      if (events.contains(m.event)) p.setInt('mis_p_${m.id}', (p.getInt('mis_p_${m.id}') ?? 0) + 1);
+      if (events.contains(m.event)) p.setInt(Lf('mis_p_{0}', {'0': m.id}), (p.getInt(Lf('mis_p_{0}', {'0': m.id})) ?? 0) + 1);
     }
     p.setInt('stat_matches', _stat('matches') + 1);
     if (won) p.setInt('stat_wins', _stat('wins') + 1);
@@ -201,17 +202,17 @@ class Missions extends ChangeNotifier {
   // ------------------------------------------------------------- başarımlar
 
   static final achievements = <Achievement>[
-    Achievement('a_w1', 'İlk Zafer', 'İlk maçını kazan', 20, 'trophy', () => _stat('wins'), 1),
-    Achievement('a_w10', 'Seri Galip', '10 maç kazan', 50, 'medal', () => _stat('wins'), 10),
-    Achievement('a_w50', 'Usta', '50 maç kazan', 120, 'crown', () => _stat('wins'), 50),
-    Achievement('a_w100', 'Efsane', '100 maç kazan', 250, 'star', () => _stat('wins'), 100),
-    Achievement('a_m25', 'Müdavim', '25 maç oyna', 40, 'clock', () => _stat('matches'), 25),
-    Achievement('a_s10', 'Çok Yönlü', '10 spor maçı oyna', 40, 'ball', () => _stat('sport'), 10),
-    Achievement('a_o5', 'Sosyal', 'Arkadaşlarınla 5 maç oyna', 50, 'people', () => _stat('online'), 5),
-    Achievement('a_c10', 'Koleksiyoncu', '10 karakterin olsun', 60, 'gallery',
+    Achievement('a_w1', L('İlk Zafer'), L('İlk maçını kazan'), 20, 'trophy', () => _stat('wins'), 1),
+    Achievement('a_w10', L('Seri Galip'), L('10 maç kazan'), 50, 'medal', () => _stat('wins'), 10),
+    Achievement('a_w50', L('Usta'), L('50 maç kazan'), 120, 'crown', () => _stat('wins'), 50),
+    Achievement('a_w100', L('Efsane'), L('100 maç kazan'), 250, 'star', () => _stat('wins'), 100),
+    Achievement('a_m25', L('Müdavim'), L('25 maç oyna'), 40, 'clock', () => _stat('matches'), 25),
+    Achievement('a_s10', L('Çok Yönlü'), L('10 spor maçı oyna'), 40, 'ball', () => _stat('sport'), 10),
+    Achievement('a_o5', L('Sosyal'), L('Arkadaşlarınla 5 maç oyna'), 50, 'people', () => _stat('online'), 5),
+    Achievement('a_c10', L('Koleksiyoncu'), L('10 karakterin olsun'), 60, 'gallery',
         () => characters.where((c) => Wallet.instance.owns(c.id)).length, 10),
-    Achievement('a_cup', 'Kupa Avcısı', 'Haftalık kupayı kazan', 80, 'trophy', () => WeeklyCup.wins, 1),
-    Achievement('a_sea', 'Sezon Yıldızı', 'Sezonda 10. seviyeye ulaş', 80, 'flame', () => Season.level(), 10),
+    Achievement('a_cup', L('Kupa Avcısı'), L('Haftalık kupayı kazan'), 80, 'trophy', () => WeeklyCup.wins, 1),
+    Achievement('a_sea', L('Sezon Yıldızı'), L('Sezonda 10. seviyeye ulaş'), 80, 'flame', () => Season.level(), 10),
   ];
 
   static bool achClaimed(Achievement a) => AppSettings.instance.prefs.getBool('ach_${a.id}') ?? false;

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -148,24 +149,24 @@ class FriendNet extends ChangeNotifier with WidgetsBindingObserver {
   /// hata ise `(false, mesaj)` döner.
   Future<(bool, String)> request(String name) async {
     final n = name.trim();
-    if (n.isEmpty) return (false, 'Arkadaşının oyundaki adını yaz.');
-    if (n.toLowerCase() == myName.trim().toLowerCase()) return (false, 'Bu senin adın.');
+    if (n.isEmpty) return (false, L('Arkadaşının oyundaki adını yaz.'));
+    if (n.toLowerCase() == myName.trim().toLowerCase()) return (false, L('Bu senin adın.'));
     try {
       await ping();
       final r = await Backend.instance.rpc('friend_request', {'p_name': n});
       await refresh();
       return switch (r['status']) {
-        'accepted' => (true, '$n ile artık arkadaşsınız!'),
-        'already' => (true, '$n zaten listende ya da isteğin bekliyor.'),
-        _ => (true, '$n adlı oyuncuya istek gönderildi. Onaylayınca listende görünecek.'),
+        'accepted' => (true, Lf('{0} ile artık arkadaşsınız!', {'0': n})),
+        'already' => (true, Lf('{0} zaten listende ya da isteğin bekliyor.', {'0': n})),
+        _ => (true, Lf('{0} adlı oyuncuya istek gönderildi. Onaylayınca listende görünecek.', {'0': n})),
       };
     } catch (e) {
       final m = friendlyError(e);
       return (false, switch (m) {
-        final s when s.contains('not_found') => 'Bu adla bir oyuncu bulunamadı. Adı oyunda göründüğü gibi yaz.',
-        final s when s.contains('no_profile') => 'Önce adını kaydetmen gerekiyor.',
-        final s when s.contains('self') => 'Bu senin adın.',
-        final s when s.contains('too_many') => 'Çok fazla bekleyen isteğin var. Biraz sonra tekrar dene.',
+        final s when s.contains('not_found') => L('Bu adla bir oyuncu bulunamadı. Adı oyunda göründüğü gibi yaz.'),
+        final s when s.contains('no_profile') => L('Önce adını kaydetmen gerekiyor.'),
+        final s when s.contains('self') => L('Bu senin adın.'),
+        final s when s.contains('too_many') => L('Çok fazla bekleyen isteğin var. Biraz sonra tekrar dene.'),
         _ => m,
       });
     }
@@ -182,9 +183,9 @@ class FriendNet extends ChangeNotifier with WidgetsBindingObserver {
       return null;
     } catch (e) {
       final m = friendlyError(e);
-      if (m.contains('room_not_found')) return 'Oda artık açık değil.';
-      if (m.contains('not_friends')) return 'Bu oyuncu artık arkadaş listende değil.';
-      if (m.contains('too_many')) return 'Çok hızlı davet gönderiyorsun, biraz bekle.';
+      if (m.contains('room_not_found')) return L('Oda artık açık değil.');
+      if (m.contains('not_friends')) return L('Bu oyuncu artık arkadaş listende değil.');
+      if (m.contains('too_many')) return L('Çok hızlı davet gönderiyorsun, biraz bekle.');
       return m;
     }
   }

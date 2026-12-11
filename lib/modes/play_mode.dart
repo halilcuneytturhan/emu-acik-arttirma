@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -12,8 +13,10 @@ enum PlayMode {
   rank('1\'DEN 10\'A', 'Tek kişilik · 10 seçeneği sırala', Icons.format_list_numbered_rounded),
   versus('O MU BU MU', 'Tek kişilik · eleme turnuvası', Icons.compare_arrows_rounded);
 
-  const PlayMode(this.label, this.desc, this.icon);
-  final String label, desc;
+  const PlayMode(this._label, this._desc, this.icon);
+  final String _label, _desc;
+  String get label => L(_label);
+  String get desc => L(_desc);
   final IconData icon;
 
   bool get solo => this == rank || this == versus;

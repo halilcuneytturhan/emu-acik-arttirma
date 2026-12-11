@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:ui' show ImageFilter;
 import 'dart:math';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -102,7 +103,7 @@ class _ShopScreenState extends State<ShopScreen> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF15131C),
-        title: const Text('HAFTALIK KUPA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold)),
+        title: Text(L('HAFTALIK KUPA'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold)),
         content: Text(
           '4 takımlı eleme. Efsane futbolculardan kurulan takımınla yarı final ve final oyna.\n\n'
           'Şampiyon: ${WeeklyCup.championGems} elmas\nFinalist: ${WeeklyCup.finalistGems} elmas\n\n'
@@ -110,22 +111,22 @@ class _ShopScreenState extends State<ShopScreen> {
           style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, height: 1.4),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(L('Vazgeç'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: EmuColors.gold, foregroundColor: Colors.black),
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Katıl', style: TextStyle(fontWeight: FontWeight.w900)),
+            child: Text(L('Katıl'), style: TextStyle(fontWeight: FontWeight.w900)),
           ),
         ],
       ),
     );
     if (ok != true || !mounted) return;
     if (!WeeklyCup.enter()) {
-      _snack(context, 'Yeterli elmasın yok (${w.gems}/${WeeklyCup.entryGems}).');
+      _snack(context, Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': WeeklyCup.entryGems}));
       return;
     }
     final name = playerDisplayName();
-    final teams = await WeeklyCup.teams(name.isEmpty ? 'Takımın' : name);
+    final teams = await WeeklyCup.teams(name.isEmpty ? L('Takımın') : name);
     if (!mounted) return;
     await showTournament(
       context,
@@ -133,14 +134,14 @@ class _ShopScreenState extends State<ShopScreen> {
       human: 0,
       onFinished: (place) {
         final g = WeeklyCup.reward(place);
-        if (g > 0 && mounted) _snack(context, place == 0 ? 'Şampiyonsun! +$g elmas' : 'Finalist! +$g elmas');
+        if (g > 0 && mounted) _snack(context, place == 0 ? Lf('Şampiyonsun! +{0} elmas', {'0': g}) : Lf('Finalist! +{0} elmas', {'0': g}));
       },
     );
   }
 
   void _buy(String id) {
     if (_store.price(id) == null) {
-      _snack(context, 'Mağazaya şu an bağlanılamadı. Biraz sonra tekrar dene.');
+      _snack(context, L('Mağazaya şu an bağlanılamadı. Biraz sonra tekrar dene.'));
       return;
     }
     _store.buy(id);
@@ -157,82 +158,82 @@ class _ShopScreenState extends State<ShopScreen> {
   static const _gold = [Color(0xFFB5781A), Color(0xFFFFD86A)];
   static const _cyan = [Color(0xFF0B7FA6), Color(0xFF7EEBFF)];
 
-  String _gemErr(Wallet w, int need) => 'Yeterli elmasın yok (${w.gems}/$need).';
+  String _gemErr(Wallet w, int need) => Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': need});
 
   List<_ShopCard> _cards(BuildContext context, Wallet w) {
     final sellable = characters.where((c) => c.pack != packStarter).toList();
     final bundles = Store.gemBundles.entries.toList();
     final lim = limitedThisWeek();
     final left = limitedTimeLeft();
-    String gem(int n) => '$n elmas';
+    String gem(int n) => Lf('{0} elmas', {'0': n});
     return [
       _ShopCard(
         icon: 'crown',
-        label: 'EMU Pro',
-        big: w.pro ? 'Aktif' : 'Pro',
+        label: L('EMU Pro'),
+        big: w.pro ? L('Aktif') : L('Pro'),
         unit: '',
-        sub: w.pro ? 'Üyeliğin açık' : 'Haftalık · aylık · yıllık',
+        sub: w.pro ? L('Üyeliğin açık') : L('Haftalık · aylık · yıllık'),
         glow: _gold,
         rows: [
-          const _ShopRow('Sınırsız jeton', right: 'Her maç'),
-          const _ShopRow('Günde 2 çark', right: '2×'),
-          const _ShopRow('Efsane seti', right: 'Dahil'),
-          const _ShopRow('Özel forma', right: 'Dahil'),
-          const _ShopRow('Reklamsız', right: 'Dahil'),
+          _ShopRow(L('Sınırsız jeton'), right: L('Her maç')),
+          _ShopRow(L('Günde 2 çark'), right: '2×'),
+          _ShopRow(L('Efsane seti'), right: L('Dahil')),
+          _ShopRow(L('Özel forma'), right: L('Dahil')),
+          _ShopRow(L('Reklamsız'), right: L('Dahil')),
         ],
-        action: w.pro ? null : 'İncele',
+        action: w.pro ? null : L('İncele'),
         onAction: () => showPro(context),
       ),
       for (var i = 0; i < bundles.length; i++)
         _ShopCard(
           icon: 'gem',
-          label: i == 1 ? 'En popüler' : (i == 2 ? 'En avantajlı' : 'Elmas'),
+          label: i == 1 ? L('En popüler') : (i == 2 ? L('En avantajlı') : L('Elmas')),
           big: '${bundles[i].value}',
           unit: '◆',
           sub: _store.displayPrice(bundles[i].key),
           glow: [_blue, _violet, _magenta][i],
           rows: [
-            _ShopRow('${bundles[i].value} elmas', right: _store.displayPrice(bundles[i].key)),
-            if (i > 0 && _bonus(bundles, i) != null) _ShopRow('Bonus', right: _bonus(bundles, i)!, rightSub: 'küçük pakete göre'),
-            _ShopRow('Karakter', right: '${(bundles[i].value / 30).floor()} adet', rightSub: '30 elmastan başlar'),
-            _ShopRow('Jeton', right: '${bundles[i].value ~/ Wallet.gemsPerToken} maç', rightSub: '${Wallet.gemsPerToken} elmas = 1 jeton'),
+            _ShopRow(Lf('{0} elmas', {'0': bundles[i].value}), right: _store.displayPrice(bundles[i].key)),
+            if (i > 0 && _bonus(bundles, i) != null) _ShopRow(L('Bonus'), right: _bonus(bundles, i)!, rightSub: L('küçük pakete göre')),
+            _ShopRow(L('Karakter'), right: '${(bundles[i].value / 30).floor()} adet', rightSub: L('30 elmastan başlar')),
+            _ShopRow(L('Jeton'), right: Lf('{0} maç', {'0': bundles[i].value ~/ Wallet.gemsPerToken}), rightSub: Lf('{0} elmas = 1 jeton', {'0': Wallet.gemsPerToken})),
           ],
-          action: 'Satın al · ${_store.displayPrice(bundles[i].key)}',
+          action: Lf('Satın al · {0}', {'0': _store.displayPrice(bundles[i].key)}),
           onAction: _store.busy ? null : () => _buy(bundles[i].key),
         ),
       if (w.offerVisible)
         _ShopCard(
           icon: 'chest',
-          label: 'Başlangıç paketi',
+          label: L('Başlangıç paketi'),
           big: '200',
           unit: '◆',
           sub: _store.displayPrice(Store.starterOfferId),
           glow: _orange,
           rows: [
-            const _ShopRow('200 elmas', right: 'Dahil'),
-            const _ShopRow('10 jeton', right: 'Dahil'),
-            const _ShopRow('Şimşek karakteri', right: 'Dahil'),
-            _ShopRow('Kalan süre', right: _fmtLeft(w.offerLeft), rightSub: 'tek seferlik'),
+            _ShopRow(L('200 elmas'), right: L('Dahil')),
+            _ShopRow(L('10 jeton'), right: L('Dahil')),
+            _ShopRow(L('Şimşek karakteri'), right: L('Dahil')),
+            _ShopRow(L('Kalan süre'), right: _fmtLeft(w.offerLeft), rightSub: L('tek seferlik')),
           ],
-          action: 'Satın al · ${_store.displayPrice(Store.starterOfferId)}',
+          action: Lf('Satın al · {0}', {'0': _store.displayPrice(Store.starterOfferId)}),
           onAction: _store.busy ? null : () => _buy(Store.starterOfferId),
         ),
       _ShopCard(
         icon: 'star',
-        label: 'Haftanın karakteri',
+        label: L('Haftanın karakteri'),
         big: lim.name,
         unit: '',
         sub: 'Son ${_fmtLeft(left)}',
         glow: _red,
         rows: [
-          _ShopRow(lim.name, leading: CharacterAvatar(lim, size: 34, animate: false, aura: false), right: w.owns(lim.id) ? 'Senin' : gem(limitedGemPrice), done: w.owns(lim.id)),
-          _ShopRow('Kalan süre', right: _fmtLeft(left)),
+          _ShopRow(lim.name, leading: CharacterAvatar(lim, size: 34, animate: false, aura: false), right: w.owns(lim.id) ? L('Senin') : gem(limitedGemPrice), done: w.owns(lim.id)),
+          _ShopRow(L('Kalan süre'), right: _fmtLeft(left)),
         ],
-        action: w.owns(lim.id) ? null : 'Al · $limitedGemPrice elmas',
+        action: w.owns(lim.id) ? null : Lf('Al · {0} elmas', {'0': limitedGemPrice}),
         onAction: () {
           if (w.buyLimited()) {
             w.selected = lim.id;
-            _snack(context, '${lim.name} artık senin!');
+            _snack(context, Lf('{0} artık senin!', {'0': lim.name}));
           } else {
             _snack(context, _gemErr(w, limitedGemPrice));
           }
@@ -240,63 +241,63 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       _ShopCard(
         icon: 'smile',
-        label: 'Karakterler',
+        label: L('Karakterler'),
         big: '${sellable.where((c) => w.owns(c.id)).length}',
         unit: '/${sellable.length}',
-        sub: 'karakter senin',
+        sub: L('karakter senin'),
         glow: _violet,
         rows: [
           for (final c in sellable)
             _ShopRow(
               c.name,
               subtitle: c.pack == packLimited
-                  ? (c.id == lim.id ? 'Sınırlı · bu hafta indirimde' : 'Sınırlı · nadir')
+                  ? (c.id == lim.id ? L('Sınırlı · bu hafta indirimde') : L('Sınırlı · nadir'))
                   : c.pack == packOffer
-                      ? 'Başlangıç paketi · nadir'
-                      : '${c.pack.name} seti',
+                      ? L('Başlangıç paketi · nadir')
+                      : Lf('{p} seti', {'p': c.pack.title}),
               leading: CharacterAvatar(c, size: 34, animate: false, aura: false),
               right: w.selected == c.id
-                  ? 'Seçili'
+                  ? L('Seçili')
                   : w.owns(c.id)
-                      ? 'Senin'
-                      : (c.pack.pro ? 'Pro' : gem(Wallet.shopGemPrice(c))),
+                      ? L('Senin')
+                      : (c.pack.pro ? L('Pro') : gem(Wallet.shopGemPrice(c))),
               done: w.owns(c.id),
               onTap: () {
                 if (w.owns(c.id)) {
                   w.selected = c.id;
-                  _openProfile(context, '${c.name} seçildi.');
+                  _openProfile(context, Lf('{0} seçildi.', {'0': c.name}));
                 } else if (c.pack.pro) {
                   showPackSheet(context, c.pack);
                 } else if (w.buyWithGems(c)) {
                   w.selected = c.id;
-                  _openProfile(context, '${c.name} artık senin! Maçta onunla çıkacaksın.');
+                  _openProfile(context, Lf('{0} artık senin! Maçta onunla çıkacaksın.', {'0': c.name}));
                 } else {
                   _snack(context, _gemErr(w, Wallet.shopGemPrice(c)));
                 }
               },
             ),
           for (final p in packs.where((p) => p.price > 0 || p.pro))
-            _ShopRow('${p.name} seti', subtitle: p.tagline, right: w.ownsPack(p) ? 'Senin' : (p.pro ? 'Pro' : gem(p.price)), done: w.ownsPack(p), onTap: () => showPackSheet(context, p)),
+            _ShopRow(Lf('{p} seti', {'p': p.title}), subtitle: p.tagline, right: w.ownsPack(p) ? L('Senin') : (p.pro ? L('Pro') : gem(p.price)), done: w.ownsPack(p), onTap: () => showPackSheet(context, p)),
         ],
       ),
       _ShopCard(
         icon: 'bolt',
-        label: 'Gol efektleri',
+        label: L('Gol efektleri'),
         big: '${goalEffects.where((f) => GoalFxStore.owns(f.id)).length}',
         unit: '/${goalEffects.length}',
-        sub: 'efekt senin',
+        sub: L('efekt senin'),
         glow: _magenta,
         rows: [
           for (final fx in goalEffects)
             _ShopRow(
               fx.name,
-              right: GoalFxStore.selected.id == fx.id ? 'Seçili' : (GoalFxStore.owns(fx.id) ? 'Senin' : gem(fx.price)),
+              right: GoalFxStore.selected.id == fx.id ? L('Seçili') : (GoalFxStore.owns(fx.id) ? L('Senin') : gem(fx.price)),
               done: GoalFxStore.owns(fx.id),
               onTap: () {
                 if (GoalFxStore.owns(fx.id)) {
                   GoalFxStore.select(fx.id);
                 } else if (GoalFxStore.buy(fx)) {
-                  _snack(context, '${fx.name} efekti artık senin!');
+                  _snack(context, Lf('{0} efekti artık senin!', {'0': fx.name}));
                 } else {
                   _snack(context, _gemErr(w, fx.price));
                 }
@@ -307,23 +308,23 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       _ShopCard(
         icon: 'ball',
-        label: 'Toplar',
+        label: L('Toplar'),
         big: '${ballSkins.where((b) => BallSkinStore.owns(b.id)).length}',
         unit: '/${ballSkins.length}',
-        sub: 'top senin',
+        sub: L('top senin'),
         glow: _green,
         rows: [
           for (final b in ballSkins)
             _ShopRow(
               b.name,
               leading: SizedBox.square(dimension: 34, child: CustomPaint(painter: _BallPreview(b, 0.6))),
-              right: BallSkinStore.selected.id == b.id ? 'Seçili' : (BallSkinStore.owns(b.id) ? 'Senin' : gem(b.price)),
+              right: BallSkinStore.selected.id == b.id ? L('Seçili') : (BallSkinStore.owns(b.id) ? L('Senin') : gem(b.price)),
               done: BallSkinStore.owns(b.id),
               onTap: () {
                 if (BallSkinStore.owns(b.id)) {
                   BallSkinStore.select(b.id);
                 } else if (BallSkinStore.buy(b)) {
-                  _snack(context, '${b.name} topu artık senin!');
+                  _snack(context, Lf('{0} topu artık senin!', {'0': b.name}));
                 } else {
                   _snack(context, _gemErr(w, b.price));
                 }
@@ -334,23 +335,23 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       _ShopCard(
         icon: 'person',
-        label: 'Formalar',
+        label: L('Formalar'),
         big: '${KitSetStore.owned.length}',
         unit: '/${kitSets.length}',
-        sub: 'forma senin',
+        sub: L('forma senin'),
         glow: _red,
         rows: [
           for (final k in kitSets)
             _ShopRow(
               k.name,
               leading: SizedBox.square(dimension: 34, child: CustomPaint(painter: _ShirtPreview(k.kit))),
-              right: KitSetStore.selected?.id == k.id ? 'Seçili' : (KitSetStore.owned.contains(k.id) ? 'Senin' : gem(k.price)),
+              right: KitSetStore.selected?.id == k.id ? L('Seçili') : (KitSetStore.owned.contains(k.id) ? L('Senin') : gem(k.price)),
               done: KitSetStore.owned.contains(k.id),
               onTap: () {
                 if (KitSetStore.owned.contains(k.id)) {
                   KitSetStore.select(KitSetStore.selected?.id == k.id ? null : k.id);
                 } else if (KitSetStore.buy(k)) {
-                  _snack(context, '${k.name} forması artık senin! Maçta bununla çıkacaksın.');
+                  _snack(context, Lf('{0} forması artık senin! Maçta bununla çıkacaksın.', {'0': k.name}));
                 } else {
                   _snack(context, _gemErr(w, k.price));
                 }
@@ -361,22 +362,22 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       _ShopCard(
         icon: 'medal',
-        label: 'Profil',
+        label: L('Profil'),
         big: '${ProfileStyle.ownedFrames.length + ProfileStyle.ownedTitles.length}',
         unit: '',
-        sub: 'çerçeve ve unvan',
+        sub: L('çerçeve ve unvan'),
         glow: _cyan,
         rows: [
           for (final f in profileFrames)
             _ShopRow(
-              '${f.name} çerçeve',
-              right: ProfileStyle.frame.id == f.id ? 'Seçili' : (ProfileStyle.ownedFrames.contains(f.id) ? 'Senin' : gem(f.price)),
+              Lf('{0} çerçeve', {'0': f.name}),
+              right: ProfileStyle.frame.id == f.id ? L('Seçili') : (ProfileStyle.ownedFrames.contains(f.id) ? L('Senin') : gem(f.price)),
               done: ProfileStyle.ownedFrames.contains(f.id),
               onTap: () {
                 if (ProfileStyle.ownedFrames.contains(f.id)) {
                   ProfileStyle.selectFrame(f.id);
                 } else if (ProfileStyle.buyFrame(f)) {
-                  _snack(context, '${f.name} çerçevesi artık senin!');
+                  _snack(context, Lf('{0} çerçevesi artık senin!', {'0': f.name}));
                 } else {
                   _snack(context, _gemErr(w, f.price));
                 }
@@ -385,14 +386,14 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
           for (final t in profileTitles.where((t) => t.id != 'none'))
             _ShopRow(
-              '"${t.name}" unvanı',
-              right: ProfileStyle.title.id == t.id ? 'Seçili' : (ProfileStyle.ownedTitles.contains(t.id) ? 'Senin' : gem(t.price)),
+              Lf('"{0}" unvanı', {'0': t.name}),
+              right: ProfileStyle.title.id == t.id ? L('Seçili') : (ProfileStyle.ownedTitles.contains(t.id) ? L('Senin') : gem(t.price)),
               done: ProfileStyle.ownedTitles.contains(t.id),
               onTap: () {
                 if (ProfileStyle.ownedTitles.contains(t.id)) {
                   ProfileStyle.selectTitle(t.id);
                 } else if (ProfileStyle.buyTitle(t)) {
-                  _snack(context, '"${t.name}" unvanı artık senin!');
+                  _snack(context, Lf('"{0}" unvanı artık senin!', {'0': t.name}));
                 } else {
                   _snack(context, _gemErr(w, t.price));
                 }
@@ -403,44 +404,44 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       _ShopCard(
         icon: 'trophy',
-        label: 'Etkinlikler',
+        label: L('Etkinlikler'),
         big: '2',
         unit: '',
-        sub: 'sezon ve kupa',
+        sub: L('sezon ve kupa'),
         glow: _orange,
         rows: [
-          _ShopRow('Sezon kartı', subtitle: 'Oyna, ilerle, ödül kazan', right: 'Aç', onTap: () async {
+          _ShopRow(L('Sezon kartı'), subtitle: L('Oyna, ilerle, ödül kazan'), right: L('Aç'), onTap: () async {
             await showSeason(context);
             if (mounted) setState(() {});
           }),
-          _ShopRow('Haftalık kupa', subtitle: '4 takımlı eleme', right: WeeklyCup.proFreeAvailable ? 'Ücretsiz' : gem(WeeklyCup.entryGems), rightSub: 'Şampiyon ${WeeklyCup.championGems} elmas', onTap: () => _startCup(w)),
+          _ShopRow(L('Haftalık kupa'), subtitle: L('4 takımlı eleme'), right: WeeklyCup.proFreeAvailable ? L('Ücretsiz') : gem(WeeklyCup.entryGems), rightSub: Lf('Şampiyon {0} elmas', {'0': WeeklyCup.championGems}), onTap: () => _startCup(w)),
         ],
       ),
       _ShopCard(
         icon: 'coin',
-        label: 'Jeton',
+        label: L('Jeton'),
         big: w.pro ? '∞' : '${w.tokens}',
         unit: '',
-        sub: 'her maç 1 jeton',
+        sub: L('her maç 1 jeton'),
         glow: _blue,
         rows: [
-          _ShopRow('1 jeton', right: gem(Wallet.gemsPerToken), onTap: () {
+          _ShopRow(L('1 jeton'), right: gem(Wallet.gemsPerToken), onTap: () {
             if (!w.buyTokenWithGems()) _snack(context, _gemErr(w, Wallet.gemsPerToken));
           }),
           if (!w.pro && Ads.instance.rewardedLeft > 0)
-            _ShopRow('Reklam izle → 1 jeton', right: 'İzle', rightSub: 'bugün ${Ads.instance.rewardedLeft} hak', onTap: () async {
+            _ShopRow(L('Reklam izle → 1 jeton'), right: L('İzle'), rightSub: Lf('bugün {0} hak', {'0': Ads.instance.rewardedLeft}), onTap: () async {
               final ok = await Ads.instance.watchForToken();
               if (!context.mounted) return;
-              _snack(context, ok ? '+1 jeton!' : 'Şu an reklam yok, biraz sonra tekrar dene.');
+              _snack(context, ok ? L('+1 jeton!') : L('Şu an reklam yok, biraz sonra tekrar dene.'));
             }),
         ],
       ),
       _ShopCard(
         icon: 'mail',
-        label: 'Hediye et',
+        label: L('Hediye et'),
         big: '◆',
         unit: '',
-        sub: 'arkadaşına elmas kodu',
+        sub: L('arkadaşına elmas kodu'),
         glow: _magenta,
         rows: const [],
         extra: _GiftPanel(store: _store, onBuy: _buy),
@@ -480,12 +481,12 @@ class _ShopScreenState extends State<ShopScreen> {
           leading: TextButton.icon(
             onPressed: () => Navigator.maybePop(context),
             icon: const Icon(Icons.chevron_left_rounded, color: Color(0xCCFFFFFF), size: 26),
-            label: const Text('Geri', style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 17, fontWeight: FontWeight.w500)),
+            label: Text(L('Geri'), style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 17, fontWeight: FontWeight.w500)),
           ),
           actions: [
             TextButton(
               onPressed: _store.busy ? null : _store.restore,
-              child: const Text('Geri yükle', style: TextStyle(color: Color(0x88FFFFFF), fontSize: 13)),
+              child: Text(L('Geri yükle'), style: TextStyle(color: Color(0x88FFFFFF), fontSize: 13)),
             ),
           ],
         ),
@@ -544,7 +545,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 key: ValueKey(tab),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: card.rows.isEmpty
-                    ? _RowTile(row: _ShopRow(card.label, right: 'Aç'), onTap: () => _open(context, card, tab))
+                    ? _RowTile(row: _ShopRow(card.label, right: L('Aç')), onTap: () => _open(context, card, tab))
                     : Column(
                         children: [
                           for (var k = 0; k < min(3, card.rows.length); k++)
@@ -564,12 +565,12 @@ class _ShopScreenState extends State<ShopScreen> {
             Positioned.fill(
               child: CoachTour(
                 id: 'shop',
-                title: 'MAĞAZA',
+                title: L('MAĞAZA'),
                 steps: [
-                  CoachStep(_ringKey, 'Ortadaki sayı elmas bakiyen. Elmasla karakter, forma, top ve gol efekti alırsın.'),
-                  CoachStep(_carouselKey, 'Kartları sağa sola kaydır: Pro, elmas paketleri, karakterler, formalar… Bir karta dokununca detayı açılır.'),
-                  CoachStep(_rowsKey, 'Seçili kartın içindekiler burada listelenir. Satıra dokunarak doğrudan alabilirsin.'),
-                  const CoachStep(null, 'Aşağı kaydırınca Pro paketi, başlangıç paketi ve elmas paketleri var. Satın aldıklarını sağ üstteki “Geri yükle” ile geri alabilirsin.'),
+                  CoachStep(_ringKey, L('Ortadaki sayı elmas bakiyen. Elmasla karakter, forma, top ve gol efekti alırsın.')),
+                  CoachStep(_carouselKey, L('Kartları sağa sola kaydır: Pro, elmas paketleri, karakterler, formalar… Bir karta dokununca detayı açılır.')),
+                  CoachStep(_rowsKey, L('Seçili kartın içindekiler burada listelenir. Satıra dokunarak doğrudan alabilirsin.')),
+                  CoachStep(null, L('Aşağı kaydırınca Pro paketi, başlangıç paketi ve elmas paketleri var. Satın aldıklarını sağ üstteki “Geri yükle” ile geri alabilirsin.')),
                 ],
               ),
             ),
@@ -583,7 +584,7 @@ class _ShopScreenState extends State<ShopScreen> {
   // Karuselin altında: Pro paketi, başlangıç paketi ve ürün ızgarası
   // (emote paketinin piksel tarzında).
   /// Mağaza fiyatı henüz yüklenmediyse "—" yerine "Paket" yazar.
-  String _price(String id) => _store.price(id) ?? 'Paket';
+  String _price(String id) => _store.price(id) ?? L('Paket');
 
   Widget _offers(BuildContext context, Wallet w) {
     final bundles = Store.gemBundles.entries.toList();
@@ -598,7 +599,7 @@ class _ShopScreenState extends State<ShopScreen> {
             children: [
               Sprite(icon, size: 24, cells: 16, shadow: false),
               const SizedBox(width: 6),
-              Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white))),
+              Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white))),
             ],
           ),
         ),
@@ -636,13 +637,19 @@ class _ShopScreenState extends State<ShopScreen> {
                               ],
                             ),
                           ),
-                          Text(amount, style: const TextStyle(fontFamily: pixelFont, fontSize: 19, color: Color(0xFF1E2A5A))),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(amount, maxLines: 1, style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: Color(0xFF1E2A5A))),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  FittedBox(child: Text(sub, style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white, shadows: [Shadow(color: Color(0xFF0E1E4A), offset: Offset(2, 2))]))),
+                  FittedBox(child: Text(sub, style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white, shadows: [Shadow(color: Color(0xFF0E1E4A), offset: Offset(2, 2))]))),
                 ],
               ),
             ),
@@ -656,7 +663,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   alignment: Alignment.center,
-                  child: FittedBox(child: Text(tag, style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white))),
+                  child: FittedBox(child: Text(tag, style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: Colors.white))),
                 ),
               ),
             ),
@@ -670,7 +677,7 @@ class _ShopScreenState extends State<ShopScreen> {
           const Expanded(child: Divider(color: Color(0x44FFFFFF), thickness: 2)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(t, style: const TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
+            child: Text(t, style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
           ),
           const Expanded(child: Divider(color: Color(0x44FFFFFF), thickness: 2)),
         ],
@@ -700,16 +707,16 @@ class _ShopScreenState extends State<ShopScreen> {
                                 children: [
                                   const Sprite('crown', size: 64, cells: 16),
                                   const SizedBox(height: 4),
-                                  Text('Reklamsız\nsınırsız oyna', textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                                  Text(L('Reklamsız\nsınırsız oyna'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
                                 ],
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   children: [
-                                    Row(children: [perk('bolt', 'Sınırsız'), const SizedBox(width: 6), perk('star', '2× çark')]),
+                                    Row(children: [perk('bolt', L('Sınırsız')), const SizedBox(width: 6), perk('star', L('2× çark'))]),
                                     const SizedBox(height: 6),
-                                    Row(children: [perk('trophy', 'Efsane'), const SizedBox(width: 6), perk('medal', 'Forma')]),
+                                    Row(children: [perk('trophy', L('Efsane')), const SizedBox(width: 6), perk('medal', L('Forma'))]),
                                   ],
                                 ),
                               ),
@@ -721,8 +728,8 @@ class _ShopScreenState extends State<ShopScreen> {
                       Row(
                         children: [
                           const SizedBox(width: 4),
-                          const Expanded(child: Text('PRO PAKETİ', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A0E44), offset: Offset(3, 3))]))),
-                          price('İNCELE', () => showPro(context), w: 120),
+                          Expanded(child: Text(L('PRO PAKETİ'), style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A0E44), offset: Offset(3, 3))]))),
+                          price(L('İNCELE'), () => showPro(context), w: 120),
                         ],
                       ),
                     ],
@@ -745,9 +752,9 @@ class _ShopScreenState extends State<ShopScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('BAŞLANGIÇ', style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: Colors.white)),
-                          Text('Son ${_fmtLeft(w.offerLeft)}', style: const TextStyle(fontFamily: pixelFont, fontSize: 12, color: Color(0xFFFFD86A))),
-                          const Text('200 elmas · 10 jeton · Şimşek', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                          Text(L('BAŞLANGIÇ'), style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: Colors.white)),
+                          Text('Son ${_fmtLeft(w.offerLeft)}', style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: Color(0xFFFFD86A))),
+                          Text(L('200 elmas · 10 jeton · Şimşek'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
                         ],
                       ),
                     ),
@@ -757,7 +764,7 @@ class _ShopScreenState extends State<ShopScreen> {
               ),
             ),
           ],
-          header('ELMAS'),
+          header(L('ELMAS')),
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
@@ -769,11 +776,11 @@ class _ShopScreenState extends State<ShopScreen> {
               for (var i = 0; i < bundles.length; i++)
                 tile('gem', i + 1, '${bundles[i].value}', _store.displayPrice(bundles[i].key),
                     _store.busy ? () {} : () => _buy(bundles[i].key),
-                    tag: i == 1 ? 'POPÜLER' : (i == 2 ? 'EN AVANTAJLI' : null),
+                    tag: i == 1 ? L('POPÜLER') : (i == 2 ? L('EN AVANTAJLI') : null),
                     tagRamp: i == 1 ? rampOrange : rampPink),
-              tile('crown', 1, 'Sezon', _store.displayPrice(Store.seasonPassId), () => showSeason(context)),
-              tile('palm', 2, 'Orman', _price(Store.packForestId), _store.busy ? () {} : () => _buy(Store.packForestId)),
-              tile('rocket', 2, 'Uzay', _price(Store.packSpaceId), _store.busy ? () {} : () => _buy(Store.packSpaceId)),
+              tile('crown', 1, L('Sezon'), _store.displayPrice(Store.seasonPassId), () => showSeason(context)),
+              tile('palm', 2, L('Orman'), _price(Store.packForestId), _store.busy ? () {} : () => _buy(Store.packForestId)),
+              tile('rocket', 2, L('Uzay'), _price(Store.packSpaceId), _store.busy ? () {} : () => _buy(Store.packSpaceId)),
             ],
           ),
         ],
@@ -973,7 +980,7 @@ class _StoreRingState extends State<_StoreRing> with SingleTickerProviderStateMi
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text('Elmas bakiyen', style: TextStyle(fontSize: 14, color: Color(0xCCFFFFFF), fontWeight: FontWeight.w400)),
+                Text(L('Elmas bakiyen'), style: TextStyle(fontSize: 14, color: Color(0xCCFFFFFF), fontWeight: FontWeight.w400)),
               ],
             ),
           ],
@@ -1284,9 +1291,9 @@ class _DotRingPainter extends CustomPainter {
 }
 
 String _fmtLeft(Duration d) {
-  if (d.isNegative) return '0 sa';
+  if (d.isNegative) return L('0 sa');
   final days = d.inDays, h = d.inHours % 24, m = d.inMinutes % 60;
-  if (days > 0) return '$days gün $h sa';
+  if (days > 0) return Lf('{0} gün {1} sa', {'0': days, '1': h});
   return '$h sa $m dk';
 }
 
@@ -1367,7 +1374,7 @@ class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
                               children: [
                                 Text(fx.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white)),
                                 Text(
-                                  widget.selected ? 'Kullanılıyor' : (widget.owned ? 'Senin' : 'Gol efekti'),
+                                  widget.selected ? L('Kullanılıyor') : (widget.owned ? L('Senin') : L('Gol efekti')),
                                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: widget.selected ? accent : Colors.white60),
                                 ),
                               ],
@@ -1379,7 +1386,7 @@ class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(20)),
-                              child: const Text('Seç', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
+                              child: Text(L('Seç'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
                             )
                           else
                             Container(
@@ -1471,7 +1478,7 @@ class _BallCardState extends State<_BallCard> with SingleTickerProviderStateMixi
             if (widget.selected)
               Sprite('check', size: 20, cells: 16, shadow: false)
             else if (widget.owned)
-              const Text('Seç', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70))
+              Text(L('Seç'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70))
             else
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1524,7 +1531,7 @@ class _PriceTag extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(20)),
-        child: const Text('Seç', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
+        child: Text(L('Seç'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white)),
       );
     }
     return Container(
@@ -1647,28 +1654,28 @@ class _GiftPanel extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF15141A),
-        title: const Row(children: [
+        title: Row(children: [
           Sprite('chest', size: 26, cells: 16, shadow: false),
           SizedBox(width: 10),
-          Text('Hediye kodu', style: TextStyle(fontWeight: FontWeight.w900)),
+          Text(L('Hediye kodu'), style: TextStyle(fontWeight: FontWeight.w900)),
         ]),
         content: TextField(
           controller: ctl,
           autofocus: true,
           textCapitalization: TextCapitalization.characters,
           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 20),
-          decoration: const InputDecoration(hintText: 'ABCD-2345'),
+          decoration: InputDecoration(hintText: L('ABCD-2345')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(c, ctl.text), child: const Text('Kullan')),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L('Vazgeç'))),
+          FilledButton(onPressed: () => Navigator.pop(c, ctl.text), child: Text(L('Kullan'))),
         ],
       ),
     );
     if (code == null || code.trim().isEmpty || !context.mounted) return;
     final err = await Gifts.instance.redeem(code);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(emuSnack(err ?? 'Hediye elmasların hesabına eklendi!'));
+    ScaffoldMessenger.of(context).showSnackBar(emuSnack(err ?? L('Hediye elmasların hesabına eklendi!')));
   }
 
   @override
@@ -1687,14 +1694,14 @@ class _GiftPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(children: [
+            Row(children: [
               Sprite('chest', size: 34, cells: 16, shadow: false),
               SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('HEDİYE ET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFF8BF0))),
+                  Text(L('HEDİYE ET'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFF8BF0))),
                   SizedBox(height: 2),
-                  Text('Arkadaşına elmas kodu al, kodu ona gönder.',
+                  Text(L('Arkadaşına elmas kodu al, kodu ona gönder.'),
                       style: TextStyle(fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w600)),
                 ]),
               ),
@@ -1742,12 +1749,12 @@ class _GiftPanel extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: () => _redeem(context),
-                child: const Text('Hediye kodu kullan', style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+                child: Text(L('Hediye kodu kullan'), style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
               ),
             ),
             if (codes.isNotEmpty) ...[
               const SizedBox(height: 14),
-              const Text('ALDIĞIN KODLAR', style: TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900, color: Colors.white54)),
+              Text(L('ALDIĞIN KODLAR'), style: TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900, color: Colors.white54)),
               for (final c in codes)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -1762,7 +1769,7 @@ class _GiftPanel extends StatelessWidget {
                     IconButton(
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: Gifts.pretty(c.$1)));
-                        ScaffoldMessenger.of(context).showSnackBar(emuSnack('Kod kopyalandı, arkadaşına gönder.'));
+                        ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Kod kopyalandı, arkadaşına gönder.')));
                       },
                       icon: const Sprite('gallery', size: 20, cells: 16, shadow: false),
                     ),

@@ -1,3 +1,5 @@
+import '../l10n/lang.dart';
+import '../app/config.dart';
 import '../onboarding/onboarding.dart';
 import 'dart:async';
 import '../social/friend_net.dart';
@@ -127,7 +129,7 @@ class _SetupScreenState extends State<SetupScreen> {
     if (nicknameProblem(_nick.text.trim()) == null && !_busy) {
       await _continue();
     } else {
-      _snack('Davet: oda $code. Takma adını yazıp "Odaya katıl"a bas.');
+      _snack(Lf('Davet: oda {0}. Takma adını yazıp "Odaya katıl"a bas.', {'0': code}));
     }
   }
 
@@ -142,7 +144,7 @@ class _SetupScreenState extends State<SetupScreen> {
     FriendNet.instance.newInvite.value = null;
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) {
-      _snack('${inv.nickname} seni odasına çağırıyor. Arkadaşlar ekranından katılabilirsin.');
+      _snack(Lf('{0} seni odasına çağırıyor. Arkadaşlar ekranından katılabilirsin.', {'0': inv.nickname}));
       return;
     }
     final join = await showFriendInviteDialog(context, inv);
@@ -202,7 +204,7 @@ class _SetupScreenState extends State<SetupScreen> {
       if (_joining) {
         final code = _code.text.trim().toUpperCase();
         if (code.length != 5) {
-          _snack('Oda kodu 5 karakter olmalı.');
+          _snack(L('Oda kodu 5 karakter olmalı.'));
           return;
         }
         setState(() => _busy = true);
@@ -242,10 +244,10 @@ class _SetupScreenState extends State<SetupScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: Text(
-                'OYUN MODU',
+                L('OYUN MODU'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3),
               ),
@@ -346,8 +348,8 @@ class _SetupScreenState extends State<SetupScreen> {
         builder: (_) => _mode == PlayMode.rank
             ? CategoriesScreen(
                 catalog: widget.catalog,
-                title: '1\'den 10\'a',
-                subtitle: 'Bir kategori seç: 10 seçenek tek tek gelecek.',
+                title: L('1\'den 10\'a'),
+                subtitle: L('Bir kategori seç: 10 seçenek tek tek gelecek.'),
                 onPick: _pick,
               )
             : CategoriesScreen(catalog: widget.catalog),
@@ -375,11 +377,11 @@ class _SetupScreenState extends State<SetupScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Hemen oyna', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                Text(L('Hemen oyna'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 14),
                 PillChoice<PlayType>(
                   values: const [PlayType.bots, PlayType.sameDevice],
-                  labelOf: (v) => v == PlayType.bots ? 'Botlara karşı' : 'Aynı telefon',
+                  labelOf: (v) => v == PlayType.bots ? L('Botlara karşı') : L('Aynı telefon'),
                   selected: g.type,
                   onChanged: (v) => g.type = v,
                 ),
@@ -389,13 +391,13 @@ class _SetupScreenState extends State<SetupScreen> {
                 FilledButton.icon(
                   onPressed: () => Navigator.pop(ctx, 'pick'),
                   icon: const Icon(Icons.grid_view_rounded),
-                  label: const Text('Kategori seç'),
+                  label: Text(L('Kategori seç')),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => Navigator.pop(ctx, 'random'),
                   icon: const Icon(Icons.shuffle_rounded),
-                  label: const Text('Rastgele kategoriyle başla'),
+                  label: Text(L('Rastgele kategoriyle başla')),
                 ),
               ],
             ),
@@ -470,59 +472,68 @@ class _SetupScreenState extends State<SetupScreen> {
   void _createRoom() {
     g.type = PlayType.online;
     g.onlineAction = OnlineAction.create;
-    _sheet(title: 'Oda kur', body: _players, action: 'Kategori seç', onAction: _continue);
+    _sheet(title: L('Oda kur'), body: _players, action: L('Kategori seç'), onAction: _continue);
   }
 
   void _joinWithCode() {
     g.type = PlayType.online;
     g.onlineAction = OnlineAction.join;
-    _sheet(title: 'Kodla katıl', body: _players, action: 'Odaya katıl', onAction: _continue);
+    _sheet(title: L('Kodla katıl'), body: _players, action: L('Odaya katıl'), onAction: _continue);
   }
 
   void _opponents() {
     if (g.type == PlayType.online) g.type = PlayType.bots;
     _sheet(
-      title: 'Ayarlar',
+      title: L('Ayarlar'),
       body: () => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ChoiceTile(
             icon: 'robot',
-            title: 'Botlara karşı',
-            subtitle: 'Tek başına, bilgisayar rakiplerle.',
+            title: L('Botlara karşı'),
+            subtitle: L('Tek başına, bilgisayar rakiplerle.'),
             selected: g.type == PlayType.bots,
             onTap: () => g.type = PlayType.bots,
           ),
           const SizedBox(height: 8),
           ChoiceTile(
             icon: 'people',
-            title: 'Aynı telefonda',
-            subtitle: 'Telefonu sırayla elden ele verin.',
+            title: L('Aynı telefonda'),
+            subtitle: L('Telefonu sırayla elden ele verin.'),
             selected: g.type == PlayType.sameDevice,
             onTap: () => g.type = PlayType.sameDevice,
           ),
           const SizedBox(height: 18),
           _players(),
           const SizedBox(height: 18),
-          const SectionLabel('Ayarlar'),
+          SectionLabel(L('Ayarlar')),
           ChoiceTile(
             icon: 'gamepad',
-            title: 'Kontrol ayarları',
-            subtitle: 'Joystick hassasiyeti, tepki, ölü bölge ve tuş boyutu.',
+            title: L('Kontrol ayarları'),
+            subtitle: L('Joystick hassasiyeti, tepki, ölü bölge ve tuş boyutu.'),
             selected: false,
             onTap: () => showJoySettings(context),
           ),
           const SizedBox(height: 8),
+          // Dil seçimi: iki dilde de okunabilsin diye başlık iki dilli.
+          ChoiceTile(
+            icon: 'globe',
+            title: 'Dil / Language',
+            subtitle: isEnglish ? 'English · Türkçe\'ye geçmek için dokun' : 'Türkçe · Tap to switch to English',
+            selected: false,
+            onTap: () => AppSettings.instance.setLang(isEnglish ? 'tr' : 'en'),
+          ),
+          const SizedBox(height: 8),
           ChoiceTile(
             icon: 'book',
-            title: 'Öğreticiyi izle',
-            subtitle: 'Oyunu adım adım anlatır, bir kategori seçtirip botla oynatır.',
+            title: L('Öğreticiyi izle'),
+            subtitle: L('Oyunu adım adım anlatır, bir kategori seçtirip botla oynatır.'),
             selected: false,
             onTap: _replayTutorial,
           ),
         ],
       ),
-      action: 'Tamam',
+      action: L('Tamam'),
     );
   }
 
@@ -532,7 +543,7 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   String get _opponentLabel =>
-      g.type == PlayType.sameDevice ? '${g.humans} kişi · aynı telefon' : '${g.bots} bot · ${g.level.label}';
+      g.type == PlayType.sameDevice ? Lf('{0} kişi · aynı telefon', {'0': g.humans}) : Lf('{0} bot · {1}', {'0': g.bots, '1': g.level.label});
 
   @override
   Widget build(BuildContext context) {
@@ -596,8 +607,8 @@ class _SetupScreenState extends State<SetupScreen> {
                               Expanded(
                                 child: _BigTile(
                                   icon: Icons.add_rounded,
-                                  title: 'ODA KUR',
-                                  subtitle: 'Arkadaşlarını davet et',
+                                  title: L('ODA KUR'),
+                                  subtitle: L('Arkadaşlarını davet et'),
                                   top: appPalette.value.tileA[0],
                                   bottom: appPalette.value.tileA[1],
                                   edge: appPalette.value.tileA[2],
@@ -608,8 +619,8 @@ class _SetupScreenState extends State<SetupScreen> {
                               Expanded(
                                 child: _BigTile(
                                   icon: Icons.tag_rounded,
-                                  title: 'KODLA KATIL',
-                                  subtitle: 'Arkadaşının odasına gir',
+                                  title: L('KODLA KATIL'),
+                                  subtitle: L('Arkadaşının odasına gir'),
                                   top: appPalette.value.tileB[0],
                                   bottom: appPalette.value.tileB[1],
                                   edge: appPalette.value.tileB[2],
@@ -638,7 +649,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           const SizedBox(height: 14),
                           _PlayButton(
                             busy: _busy,
-                            subtitle: _mode.solo ? 'Tek kişilik · ${_mode.label}' : 'Rakipler: $_opponentLabel',
+                            subtitle: _mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel}),
                             onTap: _quickPlay,
                           ),
                           const SizedBox(height: 10),
@@ -650,7 +661,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                   radius: 22,
                                   depth: 3,
                                   onTap: _strangers,
-                                  child: _PillBox(icon: Icons.public_rounded, text: 'Rakip bul'),
+                                  child: _PillBox(icon: Icons.public_rounded, text: L('Rakip bul')),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -662,7 +673,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                   onTap: _editName,
                                   child: _PillBox(
                                     icon: Icons.person_rounded,
-                                    text: _myName.isEmpty ? 'Adını yaz' : _myName,
+                                    text: _myName.isEmpty ? L('Adını yaz') : _myName,
                                     highlight: _myName.isEmpty,
                                     trailing: Icons.edit_rounded,
                                   ),
@@ -673,15 +684,15 @@ class _SetupScreenState extends State<SetupScreen> {
                           const SizedBox(height: 14),
                           Row(
                             children: [
-                              _LinkText(icon: Icons.grid_view_rounded, text: 'Kategori seç', onTap: _openCategories),
+                              _LinkText(icon: Icons.grid_view_rounded, text: L('Kategori seç'), onTap: _openCategories),
                               const SizedBox(width: 10),
-                              _LinkText(icon: Icons.storefront_rounded, text: 'Mağaza', onTap: () => showShop(context)),
+                              _LinkText(icon: Icons.storefront_rounded, text: L('Mağaza'), onTap: () => showShop(context)),
                               const SizedBox(width: 10),
                               _LinkText(
                                 icon: Icons.group_add_rounded,
                                 text: FriendNet.instance.incomingCount + FriendNet.instance.invites.length > 0
-                                    ? 'Arkadaşlar (${FriendNet.instance.incomingCount + FriendNet.instance.invites.length})'
-                                    : 'Arkadaşlar',
+                                    ? Lf('Arkadaşlar ({0})', {'0': FriendNet.instance.incomingCount + FriendNet.instance.invites.length})
+                                    : L('Arkadaşlar'),
                                 onTap: () => showFriends(context),
                               ),
                             ],
@@ -705,15 +716,15 @@ class _SetupScreenState extends State<SetupScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SectionLabel('Kaç bot olsun? · toplam ${g.playerCount} kişi'),
+            SectionLabel(Lf('Kaç bot olsun? · toplam {0} kişi', {'0': g.playerCount})),
             PillChoice<int>(
               values: const [1, 2, 3],
-              labelOf: (v) => '$v bot',
+              labelOf: (v) => Lf('{0} bot', {'0': v}),
               selected: g.bots,
               onChanged: (v) => g.bots = v,
             ),
             const SizedBox(height: 14),
-            const SectionLabel('Zorluk'),
+            SectionLabel(L('Zorluk')),
             PillChoice<BotLevel>(
               values: BotLevel.values,
               labelOf: (v) => v.label,
@@ -726,14 +737,14 @@ class _SetupScreenState extends State<SetupScreen> {
               maxLength: 16,
               onChanged: (v) => g.myName = v,
               textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                hintText: 'Adın (isteğe bağlı)',
+              decoration: InputDecoration(
+                hintText: L('Adın (isteğe bağlı)'),
                 counterText: '',
                 prefixIcon: PixelIcon(Icons.person_outline_rounded),
               ),
             ),
             const SizedBox(height: 10),
-            SectionLabel('Rengin · ${EmuColors.playerColorNames[g.colorOf(0)]}'),
+            SectionLabel(Lf('Rengin · {0}', {'0': EmuColors.playerColorNames[g.colorOf(0)]})),
             _ColorPicker(seat: 0, seats: g.playerCount),
           ],
         );
@@ -741,10 +752,10 @@ class _SetupScreenState extends State<SetupScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel('Kaç kişisiniz?'),
+            SectionLabel(L('Kaç kişisiniz?')),
             PillChoice<int>(
               values: const [2, 3, 4],
-              labelOf: (v) => '$v kişi',
+              labelOf: (v) => Lf('{0} kişi', {'0': v}),
               selected: g.humans,
               onChanged: (v) => g.humans = v,
             ),
@@ -761,7 +772,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   onChanged: (v) => g.setHumanName(i, v),
                   textInputAction: i == g.humans - 1 ? TextInputAction.done : TextInputAction.next,
                   decoration: InputDecoration(
-                    hintText: '${i + 1}. Oyuncu',
+                    hintText: Lf('{0}. Oyuncu', {'0': i + 1}),
                     counterText: '',
                     prefixIcon: Padding(
                       padding: const EdgeInsets.all(12),
@@ -792,10 +803,10 @@ class _SetupScreenState extends State<SetupScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel('Online'),
+            SectionLabel(L('Online')),
             PillChoice<OnlineAction>(
               values: OnlineAction.values,
-              labelOf: (v) => v == OnlineAction.create ? 'Oda oluştur' : 'Odaya katıl',
+              labelOf: (v) => v == OnlineAction.create ? L('Oda oluştur') : L('Odaya katıl'),
               selected: g.onlineAction,
               onChanged: (v) => g.onlineAction = v,
             ),
@@ -810,13 +821,13 @@ class _SetupScreenState extends State<SetupScreen> {
                 inputFormatters: [_UpperCase()],
                 textAlign: TextAlign.center,
                 style: const TextStyle(letterSpacing: 8, fontWeight: FontWeight.w900, fontSize: 22),
-                decoration: const InputDecoration(hintText: 'ODA KODU', counterText: ''),
+                decoration: InputDecoration(hintText: L('ODA KODU'), counterText: ''),
               )
             else ...[
-              const SectionLabel('Toplam oyuncu'),
+              SectionLabel(L('Toplam oyuncu')),
               PillChoice<int>(
                 values: const [2, 3, 4],
-                labelOf: (v) => '$v kişi',
+                labelOf: (v) => Lf('{0} kişi', {'0': v}),
                 selected: g.onlinePlayers,
                 onChanged: (v) => g.onlinePlayers = v,
               ),
@@ -826,8 +837,8 @@ class _SetupScreenState extends State<SetupScreen> {
               controller: _nick,
               maxLength: 16,
               onChanged: (v) => g.nickname = v.trim(),
-              decoration: const InputDecoration(
-                hintText: 'Takma adın',
+              decoration: InputDecoration(
+                hintText: L('Takma adın'),
                 counterText: '',
                 prefixIcon: PixelIcon(Icons.alternate_email_rounded),
               ),
@@ -869,7 +880,7 @@ class _ResumeCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Yarım kalan maç', style: TextStyle(fontWeight: FontWeight.w800)),
+                  Text(L('Yarım kalan maç'), style: TextStyle(fontWeight: FontWeight.w800)),
                   Text(
                     title,
                     maxLines: 1,
@@ -879,13 +890,13 @@ class _ResumeCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Text(
-              'Devam et',
+            Text(
+              L('Devam et'),
               style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800),
             ),
             const SizedBox(width: 4),
             IconButton(
-              tooltip: 'Tamamen ayrıl',
+              tooltip: L('Tamamen ayrıl'),
               onPressed: onSurrender,
               icon: const PixelIcon(Icons.flag_rounded, color: Colors.white, size: 24),
             ),
@@ -923,7 +934,7 @@ class _CategoriesCard extends StatelessWidget {
     final lead = catalog.featured(g).isNotEmpty ? catalog.featured(g).first : (cats.isNotEmpty ? cats.first : null);
     return Semantics(
       button: true,
-      label: '${g.name}, ${cats.length} kategori',
+      label: '${L(g.name)}, ${cats.length} ${L('kategori')}',
       child: Material(
         color: theme.surface,
         borderRadius: BorderRadius.circular(14),
@@ -993,7 +1004,7 @@ class _CategoriesCard extends StatelessWidget {
                             ),
                           const SizedBox(height: 2),
                           Text(
-                            '${cats.length} kategori',
+                            Lf('{0} kategori', {'0': cats.length}),
                             style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: theme.accent),
                           ),
                           ],
@@ -1012,7 +1023,7 @@ class _CategoriesCard extends StatelessWidget {
   }
 
   /// Grup adının kısa, kutuya sığan hâli: "Futbol ve Spor" -> "FUTBOL VE SPOR".
-  static String _short(String n) => switch (n) {
+  static String _short(String n) => isEnglish ? groupShortEn(n) : switch (n) {
     'Hayvanlar ve Yaratıklar' => 'HAYVANLAR',
     'Kahramanlar ve Güçler' => 'KAHRAMANLAR',
     'Dizi, Film ve Oyun Karakterleri' => 'DİZİ & FİLM',
@@ -1037,7 +1048,7 @@ class _CategoriesCard extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: 'Tüm kategoriler',
+            label: L('Tüm kategoriler'),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onOpenAll,
@@ -1052,7 +1063,7 @@ class _CategoriesCard extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'KATEGORİLER · ${catalog.categories.length}',
+                          Lf('KATEGORİLER · {0}', {'0': catalog.categories.length}),
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.2),
                         ),
                       ),
@@ -1227,7 +1238,7 @@ class _CreatorPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Çekim modu',
+    label: L('Çekim modu'),
     child: GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1237,12 +1248,12 @@ class _CreatorPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.videocam_rounded, size: 18),
             SizedBox(width: 6),
-            Text('Çekim', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+            Text(L('Çekim'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
           ],
         ),
       ),
@@ -1260,7 +1271,7 @@ class _PalettePill extends StatelessWidget {
     final p = appPalette.value;
     return Semantics(
       button: true,
-      label: 'Renk paleti',
+      label: L('Renk paleti'),
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -1275,7 +1286,7 @@ class _PalettePill extends StatelessWidget {
             children: [
               PaletteDots(p, size: 30),
               const SizedBox(width: 8),
-              const Text('Renk', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+              Text(L('Renk'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
             ],
           ),
         ),
@@ -1292,7 +1303,7 @@ class _ModePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Modu değiştir',
+    label: L('Modu değiştir'),
     child: GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1316,8 +1327,8 @@ class _ModePill extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const Text(
-              'Mod: ',
+            Text(
+              L('Mod: '),
               style: TextStyle(fontSize: 14, color: Color(0xCCF2F0F7), fontWeight: FontWeight.w600),
             ),
             Text(mode.label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
@@ -1376,7 +1387,7 @@ class _PlayButton extends StatelessWidget {
               children: [
                 FittedBox(
                   child: Text(
-                    'HEMEN OYNA',
+                    L('HEMEN OYNA'),
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.w900,
@@ -1517,14 +1528,14 @@ class _BottomBar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                _item('chart', 'İstatistik', onStats),
-                _item('book', 'Kurallar', onRules),
+                _item('chart', L('İstatistik'), onStats),
+                _item('book', L('Kurallar'), onRules),
                 // Etkin sekme (bu ekran): EmuFit'teki gibi açık renkli yuvarlak hap.
                 Expanded(
                   flex: 2,
                   child: Semantics(
                     selected: true,
-                    label: 'Ana sayfa',
+                    label: L('Ana sayfa'),
                     child: Container(
                       height: 64,
                       margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -1537,8 +1548,8 @@ class _BottomBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                _item('chest', 'Mağaza', onShop),
-                _item('person', 'Profil', onProfile),
+                _item('chest', L('Mağaza'), onShop),
+                _item('person', L('Profil'), onProfile),
               ],
             ),
           ),
@@ -1631,7 +1642,7 @@ class _TopBar extends StatelessWidget {
         _counter('gem', '${w.gems}', onGems),
         const SizedBox(width: 8),
         Tooltip(
-          message: 'Günlük çark',
+          message: L('Günlük çark'),
           child: GestureDetector(
             onTap: onWheel,
             child: Stack(
@@ -1666,7 +1677,7 @@ class _TopBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        _RoundIcon(sprite: 'gear', tooltip: 'Ayarlar', onTap: onSettings),
+        _RoundIcon(sprite: 'gear', tooltip: L('Ayarlar'), onTap: onSettings),
       ],
     );
   }

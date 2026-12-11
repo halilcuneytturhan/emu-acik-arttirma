@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -19,12 +20,12 @@ Future<bool?> showFriendInviteDialog(BuildContext context, RoomInvite inv) => sh
   context: context,
   builder: (ctx) => AlertDialog(
     backgroundColor: EmuColors.panel,
-    title: Text('${inv.nickname} seni çağırıyor', style: const TextStyle(fontWeight: FontWeight.w900)),
-    content: Text('Oda ${inv.room} için davet aldın. Katılmak ister misin?'),
+    title: Text(Lf('{0} seni çağırıyor', {'0': inv.nickname}), style: const TextStyle(fontWeight: FontWeight.w900)),
+    content: Text(Lf('Oda {0} için davet aldın. Katılmak ister misin?', {'0': inv.room})),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Reddet')),
-      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Sonra')),
-      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Katıl')),
+      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Reddet'))),
+      TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L('Sonra'))),
+      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Katıl'))),
     ],
   ),
 );
@@ -69,12 +70,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Arkadaş ekle', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              Text(L('Arkadaş ekle'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               Text(
                 net.available
-                    ? 'Arkadaşının oyundaki adını yaz. İsteği onaylayınca listende görünür.'
-                    : 'Çevrimiçi bağlantı yok; ad yalnız bu telefona kaydedilir.',
+                    ? L('Arkadaşının oyundaki adını yaz. İsteği onaylayınca listende görünür.')
+                    : L('Çevrimiçi bağlantı yok; ad yalnız bu telefona kaydedilir.'),
                 style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13, height: 1.4),
               ),
               const SizedBox(height: 14),
@@ -83,8 +84,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 autofocus: true,
                 maxLength: 18,
                 textInputAction: TextInputAction.send,
-                decoration: const InputDecoration(
-                  hintText: 'Oyundaki adı',
+                decoration: InputDecoration(
+                  hintText: L('Oyundaki adı'),
                   counterText: '',
                   prefixIcon: Icon(Icons.person_search_rounded),
                 ),
@@ -112,7 +113,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                         Navigator.pop(ctx);
                         if (mounted) showEmuSnack(context, msg);
                       },
-                child: Text(busy ? 'Gönderiliyor…' : (net.available ? 'İstek gönder' : 'Ekle')),
+                child: Text(busy ? L('Gönderiliyor…') : (net.available ? L('İstek gönder') : L('Ekle'))),
               ),
             ],
           ),
@@ -135,10 +136,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('${f.nickname} ile oyna', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                Text(Lf('{0} ile oyna', {'0': f.nickname}), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                const Text(
-                  'Önce "Online" ile bir oda kur. Odada "Davet et"e basınca çevrimiçi arkadaşlarını tek dokunuşla çağırabilirsin.',
+                Text(
+                  L('Önce "Online" ile bir oda kur. Odada "Davet et"e basınca çevrimiçi arkadaşlarını tek dokunuşla çağırabilirsin.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Color(0xB3FFFFFF), height: 1.45),
                 ),
@@ -146,7 +147,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 _InviteButton(
                   icon: Icons.ios_share_rounded,
                   color: const Color(0xFF6E6B78),
-                  label: 'Davet bağlantısını paylaş',
+                  label: L('Davet bağlantısını paylaş'),
                   onTap: () {
                     Navigator.pop(ctx);
                     Friends.shareOther(_text);
@@ -161,7 +162,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     }
     final err = await net.invite(f, room);
     if (!mounted) return;
-    showEmuSnack(context, err ?? '${f.nickname} odana çağrıldı.', error: err != null);
+    showEmuSnack(context, err ?? Lf('{0} odana çağrıldı.', {'0': f.nickname}), error: err != null);
   }
 
   Future<void> _confirmRemove(NetFriend f) async {
@@ -169,10 +170,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: EmuColors.panel,
-        title: Text('${f.nickname} silinsin mi?'),
+        title: Text(Lf('{0} silinsin mi?', {'0': f.nickname})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sil')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Vazgeç'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Sil'))),
         ],
       ),
     );
@@ -240,7 +241,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 if (sub != null || online != null)
                   Text(
-                    sub ?? (online! ? 'Çevrimiçi' : 'Çevrimdışı'),
+                    sub ?? (online! ? L('Çevrimiçi') : L('Çevrimdışı')),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
@@ -263,14 +264,14 @@ class _FriendsScreenState extends State<FriendsScreen> {
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: const Color(0x1FFFFFFF)),
     ),
-    child: const Column(
+    child: Column(
       children: [
         Icon(Icons.group_rounded, size: 34, color: EmuColors.gold),
         SizedBox(height: 10),
-        Text('Listen henüz boş', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+        Text(L('Listen henüz boş'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
         SizedBox(height: 6),
         Text(
-          'Arkadaşının oyundaki adıyla istek gönder.\nOnaylayınca çevrimiçi olup olmadığını görürsün.',
+          L('Arkadaşının oyundaki adıyla istek gönder.\nOnaylayınca çevrimiçi olup olmadığını görürsün.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: Color(0x8CFFFFFF), height: 1.45, fontSize: 13, fontWeight: FontWeight.w600),
         ),
@@ -296,10 +297,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
             Expanded(
               child: Text(
                 me.length < 2
-                    ? 'Arkadaşların seni bulsun diye adını yaz.'
+                    ? L('Arkadaşların seni bulsun diye adını yaz.')
                     : net.nameTaken
-                    ? '"$me" adını başka bir oyuncu kullanıyor. Arkadaşların seni bulsun diye başka bir ad seç.'
-                    : 'Arkadaşların seni "$me" adıyla bulur.',
+                    ? Lf('"{0}" adını başka bir oyuncu kullanıyor. Arkadaşların seni bulsun diye başka bir ad seç.', {'0': me})
+                    : Lf('Arkadaşların seni "{0}" adıyla bulur.', {'0': me}),
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.35),
               ),
             ),
@@ -308,27 +309,27 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 await showNameSheet(context);
                 await net.refresh();
               },
-              child: Text(me.length < 2 ? 'Yaz' : 'Değiştir'),
+              child: Text(me.length < 2 ? L('Yaz') : L('Değiştir')),
             ),
           ],
         ),
       ),
       if (net.invites.isNotEmpty) ...[
-        _label('ODA DAVETLERİ'),
+        _label(L('ODA DAVETLERİ')),
         for (final i in net.invites)
           _row(
             name: i.nickname,
-            sub: 'Seni ${i.room} odasına çağırıyor',
+            sub: Lf('Seni {0} odasına çağırıyor', {'0': i.room}),
             actions: [
               _SmallGold(
-                label: 'Katıl',
+                label: L('Katıl'),
                 onTap: () {
                   net.dismiss(i);
                   InviteLinks.pendingCode.value = i.room;
                 },
               ),
               IconButton(
-                tooltip: 'Reddet',
+                tooltip: L('Reddet'),
                 onPressed: () => net.dismiss(i),
                 icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
               ),
@@ -336,15 +337,15 @@ class _FriendsScreenState extends State<FriendsScreen> {
           ),
       ],
       if (net.incoming.isNotEmpty) ...[
-        _label('GELEN İSTEKLER · ${net.incoming.length}'),
+        _label(Lf('GELEN İSTEKLER · {0}', {'0': net.incoming.length})),
         for (final f in net.incoming)
           _row(
             name: f.nickname,
-            sub: 'Arkadaşın olmak istiyor',
+            sub: L('Arkadaşın olmak istiyor'),
             actions: [
-              _SmallGold(label: 'Onayla', onTap: () => net.respond(f, true)),
+              _SmallGold(label: L('Onayla'), onTap: () => net.respond(f, true)),
               IconButton(
-                tooltip: 'Reddet',
+                tooltip: L('Reddet'),
                 onPressed: () => net.respond(f, false),
                 icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
               ),
@@ -352,8 +353,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
           ),
       ],
       _label(net.friends.isEmpty
-          ? 'ARKADAŞ LİSTEN'
-          : 'ARKADAŞ LİSTEN · ${net.friends.where((f) => f.online).length}/${net.friends.length} ÇEVRİMİÇİ'),
+          ? L('ARKADAŞ LİSTEN')
+          : Lf('ARKADAŞ LİSTEN · {0}/{1} ÇEVRİMİÇİ', {'0': net.friends.where((f) => f.online).length, '1': net.friends.length})),
       if (net.friends.isEmpty && !net.loading) _empty(),
       for (final f in net.friends)
         _row(
@@ -363,27 +364,27 @@ class _FriendsScreenState extends State<FriendsScreen> {
             Opacity(
               opacity: f.online ? 1 : 0.35,
               child: _SmallGold(
-                label: 'Davet et',
+                label: L('Davet et'),
                 onTap: () => f.online
                     ? _invite(f)
-                    : showEmuSnack(context, '${f.nickname} şu an çevrimdışı. Çevrimiçi olunca davet edebilirsin.'),
+                    : showEmuSnack(context, Lf('{0} şu an çevrimdışı. Çevrimiçi olunca davet edebilirsin.', {'0': f.nickname})),
               ),
             ),
             IconButton(
-              tooltip: 'Sil',
+              tooltip: L('Sil'),
               onPressed: () => _confirmRemove(f),
               icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
             ),
           ],
         ),
       if (net.outgoing.isNotEmpty) ...[
-        _label('BEKLEYEN İSTEKLERİN'),
+        _label(L('BEKLEYEN İSTEKLERİN')),
         for (final f in net.outgoing)
           _row(
             name: f.nickname,
-            sub: 'Onay bekleniyor',
+            sub: L('Onay bekleniyor'),
             actions: [
-              TextButton(onPressed: () => net.remove(f), child: const Text('İptal')),
+              TextButton(onPressed: () => net.remove(f), child: Text(L('İptal'))),
             ],
           ),
       ],
@@ -398,15 +399,15 @@ class _FriendsScreenState extends State<FriendsScreen> {
   List<Widget> _localList() {
     final list = Friends.instance.all;
     return [
-      _label(list.isEmpty ? 'ARKADAŞ LİSTEN' : 'ARKADAŞ LİSTEN · ${list.length}'),
+      _label(list.isEmpty ? L('ARKADAŞ LİSTEN') : Lf('ARKADAŞ LİSTEN · {0}', {'0': list.length})),
       if (list.isEmpty) _empty(),
       for (final f in list)
         _row(
           name: f.name,
           actions: [
-            _SmallGold(label: 'Davet et', onTap: () => Friends.shareOther(_text)),
+            _SmallGold(label: L('Davet et'), onTap: () => Friends.shareOther(_text)),
             IconButton(
-              tooltip: 'Sil',
+              tooltip: L('Sil'),
               onPressed: () => Friends.instance.remove(f),
               icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
             ),
@@ -426,18 +427,18 @@ class _FriendsScreenState extends State<FriendsScreen> {
           backgroundColor: const Color(0xFF0B0A0F),
           surfaceTintColor: Colors.transparent,
           title: Text(
-            roomCode == null ? 'ARKADAŞLAR' : 'ODAYA DAVET ET',
+            roomCode == null ? L('ARKADAŞLAR') : L('ODAYA DAVET ET'),
             style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 18),
           ),
           centerTitle: true,
           actions: [
             if (net.available)
-              IconButton(tooltip: 'Yenile', onPressed: net.refresh, icon: const Icon(Icons.refresh_rounded)),
+              IconButton(tooltip: L('Yenile'), onPressed: net.refresh, icon: const Icon(Icons.refresh_rounded)),
           ],
         ),
         bottomNavigationBar: Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + bottom),
-          child: _GoldButton(icon: Icons.person_add_alt_1_rounded, label: 'Arkadaş ekle', onTap: _add),
+          child: _GoldButton(icon: Icons.person_add_alt_1_rounded, label: L('Arkadaş ekle'), onTap: _add),
         ),
         body: RefreshIndicator(
           onRefresh: net.refresh,
@@ -491,12 +492,12 @@ class _InviteHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    roomCode == null ? 'Arkadaşlarını oyuna çağır' : 'Odana arkadaş çağır',
+                    roomCode == null ? L('Arkadaşlarını oyuna çağır') : L('Odana arkadaş çağır'),
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    roomCode == null ? 'Davet linki tek dokunuşla gider' : 'Oda kodu: $roomCode',
+                    roomCode == null ? L('Davet linki tek dokunuşla gider') : 'Oda kodu: $roomCode',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -512,7 +513,7 @@ class _InviteHero extends StatelessWidget {
         _InviteButton(
           icon: Icons.ios_share_rounded,
           color: const Color(0x26FFFFFF),
-          label: 'Davet bağlantısını paylaş',
+          label: L('Davet bağlantısını paylaş'),
           onTap: onShare,
         ),
       ],
@@ -618,10 +619,10 @@ class _ClanCard extends StatelessWidget {
     builder: (context, _) {
       final c = Clan.instance;
       final sub = !c.unlocked
-          ? '${Clan.unlockGames - c.gamesPlayed} maç sonra açılır'
+          ? Lf('{0} maç sonra açılır', {'0': Clan.unlockGames - c.gamesPlayed})
           : c.inClan
           ? '[${c.tag}] ${c.name} · ${c.rank.title}'
-          : 'Klan kur (${Clan.createPrice} ◆) ya da koda katıl';
+          : Lf('Klan kur ({0} ◆) ya da koda katıl', {'0': Clan.createPrice});
       return GestureDetector(
         onTap: () => showClan(context),
         child: Container(
@@ -639,7 +640,7 @@ class _ClanCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('KLAN', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: EmuColors.gold, letterSpacing: 2)),
+                    Text(L('KLAN'), style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: EmuColors.gold, letterSpacing: 2)),
                     Text(sub, style: const TextStyle(fontSize: 12.5, color: Color(0xAAFFFFFF), fontWeight: FontWeight.w700)),
                   ],
                 ),

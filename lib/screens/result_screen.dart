@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -88,16 +89,16 @@ class _ResultScreenState extends State<ResultScreen> {
         context: context,
         barrierDismissible: false,
         builder: (c) => AlertDialog(
-          title: const Text('Yapay zekâ hakemi', style: TextStyle(fontWeight: FontWeight.w900)),
-          content: const Text(
+          title: Text(L('Yapay zekâ hakemi'), style: TextStyle(fontWeight: FontWeight.w900)),
+          content: Text(
             'Kazananı belirlemek için kategori ve seçtiğiniz kadrolar (isimler, dizilişler) '
             'Google Gemini ve Groq yapay zekâ hizmetlerine gönderilir. Ad, e-posta veya '
             'başka kişisel bilgi gönderilmez.\n\nİzin vermezsen sonuç, ilan edilen ölçütlerle '
             'cihazında hesaplanır. Bu tercihi Hakkında bölümünden değiştirebilirsin.',
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cihazda hesapla')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('İzin ver')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(L('Cihazda hesapla'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(L('İzin ver'))),
           ],
         ),
       );
@@ -248,7 +249,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                 if (s.picks(i).isNotEmpty) i,
                             ].length >=
                             3
-                        ? 'Turnuvayı oyna'
+                        ? L('Turnuvayı oyna')
                         : _playLook().$2,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                   ),
@@ -258,7 +259,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   OutlinedButton.icon(
                     onPressed: () => showKitDesigner(context),
                     icon: const KitBadge(size: 22),
-                    label: const Text('Formanı tasarla · Pro'),
+                    label: Text(L('Formanı tasarla · Pro')),
                   ),
                 const SizedBox(height: 16),
               ],
@@ -268,7 +269,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 OutlinedButton.icon(
                   onPressed: () => showResultCard(context, s, v),
                   icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
-                  label: const Text('Sonucu paylaş'),
+                  label: Text(L('Sonucu paylaş')),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -322,13 +323,13 @@ class _ResultScreenState extends State<ResultScreen> {
                   s.leave();
                   popToCategories(Navigator.of(context));
                 },
-                child: const Text('Kategori değiştir'),
+                child: Text(L('Kategori değiştir')),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: _home,
                 icon: const PixelIcon(Icons.home_rounded, size: 20),
-                label: const Text('Anasayfa'),
+                label: Text(L('Anasayfa')),
               ),
             ],
           ),
@@ -340,25 +341,25 @@ class _ResultScreenState extends State<ResultScreen> {
   /// "Sahaya çık" düğmesinin simgesi ve yazısı: açılacak oyuna göre.
   (String, String) _playLook() {
     final c = s.category;
-    if (isPositional(c) || isClubCategory(c)) return ('ball', 'Maça çık');
+    if (isPositional(c) || isClubCategory(c)) return ('ball', L('Maça çık'));
     final o = sportCategoryGame[c.id] ??
         (c.id == 'olympic_sports' ? olympicGame([for (var i = 0; i < s.seats.length; i++) ...s.picks(i)]) : null);
-    if (isBasketballCategory(c) || o == 'basket') return ('basket', 'Parkeye çık');
-    if (o == 'volley') return ('volley', 'Fileye geç');
-    if (isTennisCategory(c) || o == 'tennis') return ('tennis', 'Korta çık');
-    if (isMotorCategory(c)) return ('car', 'Piste çık');
-    if (c.id == 'fencing_stars') return ('sword', 'Piste çık');
-    if (c.id == 'wrestling_stars') return ('glove', 'Mindere çık');
-    if (c.id == 'judo_stars' || c.id == 'taekwondo_stars') return ('glove', 'Tatamiye çık');
-    if (c.id == 'combat_stars' || o == 'combat') return ('glove', 'Dövüşe çık');
-    if (isCombatCategory(c)) return ('glove', 'Ringe çık');
-    if (o == 'football' || o == 'hockey' || o == 'handball' || o == 'waterpolo') return ('ball', 'Maça çık');
-    if (o == 'archery' || o == 'curling' || o == 'weights' || o == 'gym') return ('medal', 'Sahneye çık');
-    if (isAthleticsCategory(c) || o == 'athletics' || o == 'cycling' || o == 'ski' || o == 'skating') return ('flag', 'Yarışa başla');
-    if (isSwimmingCategory(c) || o == 'swimming' || o == 'rowing') return ('fish', 'Suya gir');
-    if (isMillionaireCategory(c)) return ('trophy', 'Yarışmaya başla');
-    if (isQuizCategory(c)) return ('mystery', 'Yarışmaya başla');
-    return ('sword', 'Arenaya çık');
+    if (isBasketballCategory(c) || o == 'basket') return ('basket', L('Parkeye çık'));
+    if (o == 'volley') return ('volley', L('Fileye geç'));
+    if (isTennisCategory(c) || o == 'tennis') return ('tennis', L('Korta çık'));
+    if (isMotorCategory(c)) return ('car', L('Piste çık'));
+    if (c.id == 'fencing_stars') return ('sword', L('Piste çık'));
+    if (c.id == 'wrestling_stars') return ('glove', L('Mindere çık'));
+    if (c.id == 'judo_stars' || c.id == 'taekwondo_stars') return ('glove', L('Tatamiye çık'));
+    if (c.id == 'combat_stars' || o == 'combat') return ('glove', L('Dövüşe çık'));
+    if (isCombatCategory(c)) return ('glove', L('Ringe çık'));
+    if (o == 'football' || o == 'hockey' || o == 'handball' || o == 'waterpolo') return ('ball', L('Maça çık'));
+    if (o == 'archery' || o == 'curling' || o == 'weights' || o == 'gym') return ('medal', L('Sahneye çık'));
+    if (isAthleticsCategory(c) || o == 'athletics' || o == 'cycling' || o == 'ski' || o == 'skating') return ('flag', L('Yarışa başla'));
+    if (isSwimmingCategory(c) || o == 'swimming' || o == 'rowing') return ('fish', L('Suya gir'));
+    if (isMillionaireCategory(c)) return ('trophy', L('Yarışmaya başla'));
+    if (isQuizCategory(c)) return ('mystery', L('Yarışmaya başla'));
+    return ('sword', L('Arenaya çık'));
   }
 
   Future<void> _playMatch() async {
@@ -474,7 +475,7 @@ class _ResultScreenState extends State<ResultScreen> {
         teams: [for (final i in list) team(i)],
         human: list.indexOf(_view),
         play: arena ? duel : null,
-        tiebreak: arena && !clubs ? 'Uzatma' : 'Penaltılar',
+        tiebreak: arena && !clubs ? L('Uzatma') : L('Penaltılar'),
       );
       return;
     }
@@ -548,10 +549,10 @@ class _ResultScreenState extends State<ResultScreen> {
               ),
             ),
             const SizedBox(width: 14),
-            const Expanded(
-              child: Text('Yeni maç başlıyor…', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            Expanded(
+              child: Text(L('Yeni maç başlıyor…'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             ),
-            if (s is! OnlineSession) TextButton(onPressed: _cancelCountdown, child: const Text('Vazgeç')),
+            if (s is! OnlineSession) TextButton(onPressed: _cancelCountdown, child: Text(L('Vazgeç'))),
           ],
         ),
       );
@@ -560,7 +561,7 @@ class _ResultScreenState extends State<ResultScreen> {
       return FilledButton.icon(
         onPressed: _playAgain,
         icon: const PixelIcon(Icons.replay_rounded, size: 20),
-        label: const Text('Tekrar oyna'),
+        label: Text(L('Tekrar oyna')),
       );
     }
     if ((s as OnlineSession).isPublic) {
@@ -573,19 +574,19 @@ class _ResultScreenState extends State<ResultScreen> {
           quickMatch(nav.context, catalog);
         },
         icon: const PixelIcon(Icons.public_rounded, size: 20),
-        label: const Text('Yeni rakip bul'),
+        label: Text(L('Yeni rakip bul')),
       );
     }
     final present = s.seats.length - s.leftSeats.length;
     final votes = s.rematchSeats.length;
     final alone = present < 2;
     final label = alone
-        ? 'Rakiplerin ayrıldı'
+        ? L('Rakiplerin ayrıldı')
         : _voted
-        ? 'Diğerleri bekleniyor ($votes/$present)'
+        ? Lf('Diğerleri bekleniyor ({0}/{1})', {'0': votes, '1': present})
         : votes > 0
         ? 'Tekrar oyna ($votes)'
-        : 'Tekrar oyna';
+        : L('Tekrar oyna');
     return FilledButton.icon(
       onPressed: alone || _voted || _voteBusy ? null : _playAgain,
       icon: PixelIcon(_voted ? Icons.hourglass_top_rounded : Icons.replay_rounded, size: 20),
@@ -604,25 +605,25 @@ class _ResultScreenState extends State<ResultScreen> {
             const CircularProgressIndicator(color: EmuColors.gold),
             const SizedBox(height: 14),
             Text(
-              AppConfig.aiJudge ? 'Yapay zekâ hakemi kadroları değerlendiriyor…' : 'Puanlar hesaplanıyor…',
+              AppConfig.aiJudge ? L('Yapay zekâ hakemi kadroları değerlendiriyor…') : L('Puanlar hesaplanıyor…'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ] else ...[
             const Sprite('cloud', size: 44, cells: 20),
             const SizedBox(height: 10),
-            Text(s.judgeMessage ?? 'AI değerlendirmesi alınamadı.', textAlign: TextAlign.center),
+            Text(s.judgeMessage ?? L('AI değerlendirmesi alınamadı.'), textAlign: TextAlign.center),
             const SizedBox(height: 14),
-            FilledButton(onPressed: s.requestJudge, child: const Text('Tekrar dene')),
+            FilledButton(onPressed: s.requestJudge, child: Text(L('Tekrar dene'))),
             if (s.canUseLocalEvaluation) ...[
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: s.useLocalEvaluation,
-                child: const Text('Yerel kural değerlendirmesini göster'),
+                child: Text(L('Yerel kural değerlendirmesini göster')),
               ),
               const SizedBox(height: 6),
               Text(
-                'Yerel değerlendirme yapay zekâ değildir; ilan edilen ölçütlerle cihazda hesaplanır.',
+                L('Yerel değerlendirme yapay zekâ değildir; ilan edilen ölçütlerle cihazda hesaplanır.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12),
               ),
@@ -643,7 +644,7 @@ class _ResultScreenState extends State<ResultScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(emuSnack('Herkese açık maçı kazandın: +5 elmas 💎'));
+              .showSnackBar(emuSnack(L('Herkese açık maçı kazandın: +5 elmas 💎')));
         }
       });
     }
@@ -652,7 +653,7 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget _winner(Verdict v) {
     _reward(v);
     final seats = s.seats;
-    final names = v.winners.map((i) => seats[i].name).join(' ve ');
+    final names = v.winners.map((i) => seats[i].name).join(L(' ve '));
     final ai = v.source == JudgeSource.ai;
     return Container(
       padding: const EdgeInsets.all(18),
@@ -661,7 +662,7 @@ class _ResultScreenState extends State<ResultScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            ai ? 'YAPAY ZEKÂ HAKEMİ' : 'HAKEMİN KARARI',
+            ai ? L('YAPAY ZEKÂ HAKEMİ') : L('HAKEMİN KARARI'),
             style: TextStyle(
               color: EmuColors.bordoSheen,
               fontSize: 12,
@@ -676,7 +677,7 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           if (v.tieBrokenBy != null)
             Text(
-              v.isDraw ? '"${v.tieBrokenBy}" ölçütünde de eşit.' : 'Eşitliği "${v.tieBrokenBy}" bozdu.',
+              v.isDraw ? Lf('"{0}" ölçütünde de eşit.', {'0': v.tieBrokenBy}) : Lf('Eşitliği "{0}" bozdu.', {'0': v.tieBrokenBy}),
               style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13),
             ),
           if (v.summary.trim().isNotEmpty) ...[
@@ -689,7 +690,7 @@ class _ResultScreenState extends State<ResultScreen> {
           if (!ai && AppConfig.aiJudge && s.canUseLocalEvaluation == false && s.judgeState != JudgeState.loading)
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton(onPressed: s.requestJudge, child: const Text('AI değerlendirmesini dene')),
+              child: TextButton(onPressed: s.requestJudge, child: Text(L('AI değerlendirmesini dene'))),
             ),
         ],
       ),
@@ -788,7 +789,7 @@ class _ResultScreenState extends State<ResultScreen> {
           Row(
             children: [
               Text(
-                'PERFORMANS',
+                L('PERFORMANS'),
                 style: TextStyle(color: EmuColors.grey, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w800),
               ),
               const Spacer(),
@@ -801,10 +802,10 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           const SizedBox(height: 12),
           for (final cr in s.category.criteria) _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
-          if (!s.listMode) _criterionRow(positional ? 'Mevki uyumu' : 'Yuva uyumu', fit * 10, color),
+          if (!s.listMode) _criterionRow(positional ? L('Mevki uyumu') : L('Yuva uyumu'), fit * 10, color),
           if (!positional && !s.listMode)
             _criterionRow(
-              isPack(s.category) ? 'Ekosistem' : 'Uyum',
+              isPack(s.category) ? L('Ekosistem') : L('Uyum'),
               ecosystem(s.category, s.picks(t.team), s.lineup(t.team)),
               color,
             ),
@@ -946,7 +947,7 @@ class _ShortSummaryState extends State<_ShortSummary> {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              _open ? 'Daha az' : 'Devamını oku',
+              _open ? L('Daha az') : L('Devamını oku'),
               style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12.5, fontWeight: FontWeight.w800),
             ),
           ),

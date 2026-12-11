@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -12,7 +13,7 @@ abstract final class ModeTour {
 }
 
 class CoachStep {
-  const CoachStep(this.target, this.text);
+  CoachStep(this.target, this.text);
   final GlobalKey? target;
   final String text;
 }
@@ -21,7 +22,7 @@ class CoachStep {
 /// Bir kez bitince ya da geçilince o mod için bir daha çıkmaz.
 /// [ready] false iken (örneğin giriş animasyonu sürerken) bekler.
 class CoachTour extends StatefulWidget {
-  const CoachTour({super.key, required this.id, required this.title, required this.steps, this.ready = true, this.onVisible});
+  CoachTour({super.key, required this.id, required this.title, required this.steps, this.ready = true, this.onVisible});
   final String id;
   final String title;
   final List<CoachStep> steps;
@@ -63,7 +64,7 @@ class _CoachTourState extends State<CoachTour> {
   Widget build(BuildContext context) {
     final visible = !_done && widget.ready && widget.steps.isNotEmpty;
     _report(visible);
-    if (!visible) return const SizedBox.shrink();
+    if (!visible) return SizedBox.shrink();
     final last = _i >= widget.steps.length - 1;
     final st = widget.steps[_i.clamp(0, widget.steps.length - 1)];
     return CoachOverlay(
@@ -73,7 +74,7 @@ class _CoachTourState extends State<CoachTour> {
       step: _i,
       total: widget.steps.length,
       title: widget.title,
-      okLabel: last ? 'BAŞLA' : 'ANLADIM',
+      okLabel: last ? L('BAŞLA') : L('ANLADIM'),
       onOk: last ? _finish : () => setState(() => _i++),
       onSkip: last ? null : _finish,
     );
@@ -200,10 +201,10 @@ class _CoachState extends State<CoachOverlay> with SingleTickerProviderStateMixi
                           alignment: Alignment.centerLeft,
                           child: GestureDetector(
                             onTap: widget.onSkip,
-                            child: const Padding(
+                            child: Padding(
                               padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                               child: Text(
-                                'Tanıtımı geç',
+                                L('Tanıtımı geç'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0x99FFFFFF)),

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -133,7 +134,7 @@ class _PausableMatchState extends State<PausableMatch> {
   );
 }
 
-const _px = 'PixelifySans';
+final _px = L('PixelifySans');
 
 /// Emote paketi tarzında duraklatma paneli: büyük piksel sayaç geriye sayar,
 /// altında boşalan piksel bloklar.
@@ -157,7 +158,7 @@ class _PixelPause extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              byMe ? 'DURAKLATILDI' : 'RAKİP DURAKLATTI',
+              byMe ? L('DURAKLATILDI') : L('RAKİP DURAKLATTI'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: _px,
@@ -215,16 +216,16 @@ class _PixelPause extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              byMe ? 'Süre bitince maç kendiliğinden devam eder' : 'En geç $left saniye sonra maç devam eder',
+              byMe ? L('Süre bitince maç kendiliğinden devam eder') : 'En geç $left saniye sonra maç devam eder',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xBBFFFFFF), decoration: TextDecoration.none),
             ),
             const SizedBox(height: 16),
             if (byMe) ...[
-              PixelButton(label: 'DEVAM ET', onTap: onResume),
+              PixelButton(label: L('DEVAM ET'), onTap: onResume),
               const SizedBox(height: 10),
             ],
-            PixelButton(label: 'KONTROL AYARLARI', onTap: onSettings, ramp: rampViolet, height: 46, fontSize: 15),
+            PixelButton(label: L('KONTROL AYARLARI'), onTap: onSettings, ramp: rampViolet, height: 46, fontSize: 15),
           ],
         ),
       ),

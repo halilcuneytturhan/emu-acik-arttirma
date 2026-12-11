@@ -678,7 +678,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P${sim.position(m)}', style: const TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFF5FC8F0))),
+              Text('P${sim.position(m)}', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFF5FC8F0))),
               Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
@@ -734,7 +734,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('YÜZME', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFF5FC8F0))),
+        Text('YÜZME', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFF5FC8F0))),
         const SizedBox(height: 6),
         Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -782,7 +782,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
             win ? 'KAZANDIN!' : 'KAYBETTİN',
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: const TextStyle(fontFamily: pixelFont, fontSize: 22, )),
+          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(

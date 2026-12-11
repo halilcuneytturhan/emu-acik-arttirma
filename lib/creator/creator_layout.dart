@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -95,17 +96,17 @@ class CreatorMode extends ChangeNotifier {
       try {
         final ok = await FlutterScreenRecording.startRecordScreenAndAudio(
           'emu_${DateTime.now().millisecondsSinceEpoch}',
-          titleNotification: 'EMU Açık Artırma',
-          messageNotification: 'Ekran kaydı sürüyor',
+          titleNotification: L('EMU Açık Artırma'),
+          messageNotification: L('Ekran kaydı sürüyor'),
         );
         if (!ok) {
-          recordError = 'Kayıt başlatılamadı. İzinleri kontrol et.';
+          recordError = L('Kayıt başlatılamadı. İzinleri kontrol et.');
         } else {
           _recStart = DateTime.now();
           _tick = Timer.periodic(const Duration(seconds: 1), (_) => notifyListeners());
         }
       } catch (_) {
-        recordError = 'Bu cihazda ekran kaydı desteklenmiyor.';
+        recordError = L('Bu cihazda ekran kaydı desteklenmiyor.');
       }
       notifyListeners();
       return;
@@ -121,7 +122,7 @@ class CreatorMode extends ChangeNotifier {
     if (path.isNotEmpty && File(path).existsSync()) {
       lastVideo = path;
     } else {
-      recordError = 'Kayıt kaydedilemedi.';
+      recordError = L('Kayıt kaydedilemedi.');
     }
     notifyListeners();
   }
@@ -129,7 +130,7 @@ class CreatorMode extends ChangeNotifier {
   void shareLast() {
     final p = lastVideo;
     if (p == null) return;
-    SharePlus.instance.share(ShareParams(files: [XFile(p)], text: 'EMU Açık Artırma oynadık! #EmuAcikArtirma'));
+    SharePlus.instance.share(ShareParams(files: [XFile(p)], text: L('EMU Açık Artırma oynadık! #EmuAcikArtirma')));
   }
 
   void dismissRecordResult() {
@@ -271,7 +272,7 @@ class _Controls extends StatelessWidget {
         // Üst sıra: çık · (boşluk) · kamera çevir + kayıt. Hiçbir düğme üst üste binmez.
         Row(
           children: [
-            if (!rec) btn('ÇIK', () => m.on = false, icon: Icons.close_rounded),
+            if (!rec) btn(L('ÇIK'), () => m.on = false, icon: Icons.close_rounded),
             const Spacer(),
             if (!rec) ...[btn('', m.flipCamera, icon: Icons.cameraswitch_rounded), const SizedBox(width: 8)],
             GestureDetector(
@@ -297,7 +298,7 @@ class _Controls extends StatelessWidget {
                     ),
                     const SizedBox(width: 7),
                     Text(
-                      rec ? time : 'KAYDET',
+                      rec ? time : L('KAYDET'),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
@@ -320,7 +321,7 @@ class _Controls extends StatelessWidget {
             children: [
               btn('YER', () => m.side = nextSide, icon: Icons.swap_horiz_rounded),
               const SizedBox(width: 8),
-              btn('BOYUT', m.nextSize, icon: Icons.photo_size_select_large_rounded),
+              btn(L('BOYUT'), m.nextSize, icon: Icons.photo_size_select_large_rounded),
             ],
           ),
         ],
@@ -338,12 +339,12 @@ class _Controls extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    m.recordError ?? 'Kayıt galeriye hazır',
+                    m.recordError ?? L('Kayıt galeriye hazır'),
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                   if (m.lastVideo != null) ...[
                     const SizedBox(width: 10),
-                    btn('PAYLAŞ', m.shareLast, icon: Icons.ios_share_rounded),
+                    btn(L('PAYLAŞ'), m.shareLast, icon: Icons.ios_share_rounded),
                   ],
                   IconButton(
                     onPressed: m.dismissRecordResult,
@@ -419,7 +420,7 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
   Future<void> _open() async {
     try {
       final cams = await availableCameras();
-      if (cams.isEmpty) throw 'Kamera bulunamadı';
+      if (cams.isEmpty) throw L('Kamera bulunamadı');
       final front = cams.firstWhere(
         (c) => c.lensDirection == (CreatorMode.instance.front ? CameraLensDirection.front : CameraLensDirection.back),
         orElse: () => cams.first,
@@ -438,7 +439,7 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
       }
       setState(() => _cam = c);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Kamera açılamadı. İzin verdiğinden emin ol.');
+      if (mounted) setState(() => _error = L('Kamera açılamadı. İzin verdiğinden emin ol.'));
     }
   }
 
@@ -488,7 +489,7 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
             const Icon(Icons.person_rounded, size: 120, color: Color(0x33FFFFFF)),
             const SizedBox(height: 8),
             Text(
-              _error ?? 'KAMERA',
+              _error ?? L('KAMERA'),
               style: const TextStyle(color: Color(0x88FFFFFF), fontWeight: FontWeight.w800, letterSpacing: 1),
             ),
           ],

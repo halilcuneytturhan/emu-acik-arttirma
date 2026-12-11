@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,6 +29,13 @@ class AppSettings {
   static Future<void> init() async {
     instance = AppSettings._(await SharedPreferences.getInstance());
     appPalette.value = AppPalette.byId(instance._prefs.getString('palette'));
+    appLang.value = initialLang(instance._prefs.getString('lang'));
+  }
+
+  /// Uygulama dili ('tr' / 'en').
+  void setLang(String code) {
+    _prefs.setString('lang', code);
+    appLang.value = code;
   }
 
   /// Uygulama renk paleti (yalnızca renkler; yerleşim aynı kalır).

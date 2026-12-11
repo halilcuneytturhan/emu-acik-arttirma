@@ -1025,7 +1025,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: pixelFont, fontSize: 12, letterSpacing: 1, color: Colors.white, height: 1),
+                  style: TextStyle(fontFamily: pixelFont, fontSize: 12, letterSpacing: 1, color: Colors.white, height: 1),
                 ),
               ),
               if (s == 0) const SizedBox(width: 4),
@@ -1077,7 +1077,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                               const SizedBox(height: 2),
                               Text(
                                 sim.fighting ? 'R${sim.round + 1}/${sim.rounds} · ${t}s' : 'R${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
-                                style: const TextStyle(fontFamily: pixelFont, fontSize: 9, color: Colors.white60, height: 1),
+                                style: TextStyle(fontFamily: pixelFont, fontSize: 9, color: Colors.white60, height: 1),
                               ),
                             ],
                           ),
@@ -1222,7 +1222,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Positioned(
               left: sim.foeX * w - 12,
               top: groundY - fh - 30 + zY(sim.foeZ),
-              child: const Text(
+              child: Text(
                 '!',
                 style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: Color(0xFFFF4A4A)),
               ),
@@ -1242,7 +1242,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                     ),
                     Text(
                       '${sim.phaseT.ceil().clamp(1, 3)}',
-                      style: const TextStyle(fontFamily: pixelFont, 
+                      style: TextStyle(fontFamily: pixelFont, 
                         fontSize: 37,
                         color: Color(0xFFFFE9A8),
                         shadows: [Shadow(color: Colors.black87, offset: Offset(2, 2))],
@@ -1303,7 +1303,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Center(
               child: Text(
                 sim.roundWinner == 0 ? 'ROUND SENİN!' : 'ROUND RAKİBİN',
-                style: const TextStyle(fontFamily: pixelFont, 
+                style: TextStyle(fontFamily: pixelFont, 
                   fontSize: 34,
                   color: Color(0xFFFFE15A),
                   shadows: [Shadow(color: Colors.black, offset: Offset(3, 3))],
@@ -1344,7 +1344,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Bu round kimi gönderiyorsun?',
           style: TextStyle(fontFamily: pixelFont, 
             fontSize: 22,
@@ -1583,13 +1583,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             Text(
               trUpper(theme.title),
-              style: const TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 2),
+              style: TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 2),
             ),
             const SizedBox(height: 10),
             const PixelVs(size: 70),
             Text(
               '$n',
-              style: const TextStyle(fontFamily: pixelFont, fontSize: 50, color: Color(0xFFFFE9A8)),
+              style: TextStyle(fontFamily: pixelFont, fontSize: 50, color: Color(0xFFFFE9A8)),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -1636,7 +1636,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                 ),
               ),
               const SizedBox(height: 6),
-              Text('$a - $b ROUND', style: const TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white70)),
+              Text('$a - $b ROUND', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white70)),
               const SizedBox(height: 18),
               if (widget.tournament != null)
                 _endButton('Devam', () => Navigator.pop(context, (a, b)))

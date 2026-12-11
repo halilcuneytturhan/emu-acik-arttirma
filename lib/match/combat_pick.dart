@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -13,7 +14,7 @@ import 'match_pause.dart';
 /// Bireysel sporlarda maç öncesi seçim: maça hangi sporcunla çıkacağını sen
 /// seçersin, rakip de gizlice seçer; seçimler aynı anda açılır.
 class AthletePickScreen extends StatefulWidget {
-  const AthletePickScreen({
+  AthletePickScreen({
     super.key,
     required this.me,
     required this.rival,
@@ -73,9 +74,9 @@ class CombatPickScreen extends StatelessWidget {
     me: me,
     rival: rival,
     tournament: tournament,
-    title: 'DÖVÜŞÇÜNÜ SEÇ',
-    question: 'Bu maça hangi dövüşçünle çıkıyorsun?',
-    hint: '${rival.name} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.',
+    title: L('DÖVÜŞÇÜNÜ SEÇ'),
+    question: L('Bu maça hangi dövüşçünle çıkıyorsun?'),
+    hint: Lf('{0} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.', {'0': rival.name}),
     info: (f) {
       final d = Discipline.of(f);
       return '${d.title} • ${_arenaName(d)}   GÜÇ ${fighterPower(f).toStringAsFixed(1)}\nTuşlar: ${d.light} / ${d.heavy}${d.takedown ? ' / YERE AL' : ''}';
@@ -146,7 +147,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
   );
 
   Widget _pickView() {
-    if (_mine.isEmpty || _theirs.isEmpty) return const Center(child: Text('Sporcu yok.'));
+    if (_mine.isEmpty || _theirs.isEmpty) return Center(child: Text(L('Sporcu yok.')));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
@@ -157,7 +158,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
         ),
         const SizedBox(height: 4),
         Text(
-          widget.hint ?? '${widget.rival.name} de gizlice seçiyor.',
+          widget.hint ?? Lf('{0} de gizlice seçiyor.', {'0': widget.rival.name}),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
         ),
@@ -166,7 +167,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
           _FighterCard(
             fighter: f,
             color: widget.me.color,
-            info: widget.info?.call(f) ?? 'GÜÇ ${fighterPower(f).toStringAsFixed(1)}',
+            info: widget.info?.call(f) ?? Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)}),
             onTap: () => _choose(f),
           ),
       ],
@@ -227,7 +228,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: _reveal.isCompleted ? _play : null,
-                child: const Text('Maça çık', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                child: Text(L('Maça çık'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ),
@@ -238,15 +239,15 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
 }
 
 extension on _CombatPickScreenState {
-  String _sub(Item f) => widget.footer?.call(f).split(' • ').first ?? 'GÜÇ ${fighterPower(f).toStringAsFixed(1)}';
+  String _sub(Item f) => widget.footer?.call(f).split(' • ').first ?? Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)});
 }
 
 String _arenaName(Discipline d) => switch (d) {
-  Discipline.boxing => 'RİNG',
-  Discipline.mma => 'KAFES',
-  Discipline.wrestling => 'MİNDER',
-  Discipline.fencing => 'PİST',
-  _ => 'TATAMİ',
+  Discipline.boxing => L('RİNG'),
+  Discipline.mma => L('KAFES'),
+  Discipline.wrestling => L('MİNDER'),
+  Discipline.fencing => L('PİST'),
+  _ => L('TATAMİ'),
 };
 
 class _FighterCard extends StatelessWidget {

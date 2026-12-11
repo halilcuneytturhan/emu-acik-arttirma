@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -40,18 +41,18 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
       final boundary = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 3);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) throw StateError('görsel üretilemedi');
+      if (data == null) throw StateError(L('görsel üretilemedi'));
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile.fromData(data.buffer.asUint8List(), mimeType: 'image/png', name: 'emu-acik-artirma-sonuc.png')],
-          text: '${widget.session.category.title} maçının sonucu — Emu Açık Artırma',
+          text: Lf('{0} maçının sonucu — Emu Açık Artırma', {'0': widget.session.category.title}),
           sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
         ),
       );
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(emuSnack('Görsel paylaşılamadı. Tekrar dene.'));
+        ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Görsel paylaşılamadı. Tekrar dene.')));
         setState(() => _busy = false);
       }
     }
@@ -78,7 +79,7 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
             Expanded(
               child: OutlinedButton(
                 onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                child: const Text('Kapat'),
+                child: Text(L('Kapat')),
               ),
             ),
             const SizedBox(width: 10),
@@ -86,7 +87,7 @@ class _ResultCardDialogState extends State<_ResultCardDialog> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : _share,
                 icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
-                label: const Text('Paylaş'),
+                label: Text(L('Paylaş')),
               ),
             ),
           ],
@@ -106,13 +107,13 @@ class ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final seats = session.seats;
     final teams = [...verdict.teams]..sort((a, b) => b.total.compareTo(a.total));
-    final names = verdict.winners.map((i) => seats[i].name).join(' ve ');
+    final names = verdict.winners.map((i) => seats[i].name).join(L(' ve '));
     return Container(
       width: 360,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(26)),
       child: DefaultTextStyle(
-        style: const TextStyle(color: EmuColors.ink, fontFamily: 'Inter'),
+        style: TextStyle(color: EmuColors.ink, fontFamily: L('Inter')),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -129,7 +130,7 @@ class ResultCard extends StatelessWidget {
                         'assets/branding/logo_word.png',
                         height: 15,
                         filterQuality: FilterQuality.none,
-                        semanticLabel: 'Açık Artırma',
+                        semanticLabel: L('Açık Artırma'),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -197,7 +198,7 @@ class ResultCard extends StatelessWidget {
             const SizedBox(height: 4),
             Center(
               child: Text(
-                'Sen de kadronu kur: Emu Açık Artırma',
+                L('Sen de kadronu kur: Emu Açık Artırma'),
                 style: TextStyle(color: EmuColors.bordoSheen, fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
             ),

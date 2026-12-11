@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -196,7 +197,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
       final rest = all.where((x) => x.id != a.id && !same.contains(x)).toList()..shuffle(_rng);
       final wrong = [...(hard ? same : <Item>[]), ...rest, ...same, ...extra].take(3).toList();
       if (wrong.length < 3) continue;
-      out.add(_Q(a, [a, ...wrong]..shuffle(_rng), '"$text" — Bu hangisi?'));
+      out.add(_Q(a, [a, ...wrong]..shuffle(_rng), Lf('"{0}" — Bu hangisi?', {'0': text})));
     }
     return out;
   }
@@ -480,7 +481,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
         const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.gold)),
         const SizedBox(height: 16),
         Text(
-          _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+          _link?.connected == false ? 'Bağlanılıyor…' : Lf('Rakip bekleniyor… {0} sn', {'0': _link?.waitLeft ?? 0}),
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
         ),
         const SizedBox(height: 6),
@@ -566,7 +567,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(_mil ? '${_fmt(pts)} · $ok doğru' : '$pts puan · $ok doğru', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12)),
+            child: Text(_mil ? Lf('{0} · {1} doğru', {'0': _fmt(pts), '1': ok}) : Lf('{0} puan · {1} doğru', {'0': pts, '1': ok}), style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12)),
           ),
         ],
       ),
@@ -605,7 +606,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
       children: [
         Text(
           _question(widget.category, asset != null),
-          style: const TextStyle(fontFamily: pixelFont, fontSize: 20, ),
+          style: TextStyle(fontFamily: pixelFont, fontSize: 20, ),
         ),
         const SizedBox(height: 6),
         ClipRRect(
@@ -668,9 +669,9 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
         // Merdivenin şu anki basamağı.
         Row(
           children: [
-            Text('SORU ${_i + 1}', style: const TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
+            Text(Lf('SORU {0}', {'0': _i + 1}), style: TextStyle(fontFamily: pixelFont, fontSize: 15, color: Colors.white)),
             const Spacer(),
-            Text('${_fmt(_ladder[_i])} PUAN', style: TextStyle(fontFamily: pixelFont, fontSize: 17, color: EmuColors.gold)),
+            Text(Lf('{0} PUAN', {'0': _fmt(_ladder[_i])}), style: TextStyle(fontFamily: pixelFont, fontSize: 17, color: EmuColors.gold)),
           ],
         ),
         const SizedBox(height: 6),
@@ -788,7 +789,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
             style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: win ? EmuColors.gold : Colors.white),
           ),
           const SizedBox(height: 6),
-          Text('$_myOk – $_rivalOk doğru  ·  $_myPts – $_rivalPts puan', style: const TextStyle(fontSize: 15)),
+          Text(Lf('{0} – {1} doğru  ·  {2} – {3} puan', {'0': _myOk, '1': _rivalOk, '2': _myPts, '3': _rivalPts}), style: const TextStyle(fontSize: 15)),
           const SizedBox(height: 20),
           PixelButton(width: 240, label: trUpper('DEVAM'), onTap: () => Navigator.of(context).pop(_result)),
         ],

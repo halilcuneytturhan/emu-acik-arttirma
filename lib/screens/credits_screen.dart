@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -19,13 +20,13 @@ class CreditsScreen extends StatelessWidget {
           if (it.image != null && it.image!.source.isNotEmpty) ('${it.name} · ${c.coverTitle}', it.image!),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Görsel kaynakları')),
+      appBar: AppBar(title: Text(L('Görsel kaynakları'))),
       body: rows.isEmpty
           ? Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Bu sürümde lisanslı fotoğraf bulunmuyor; kapaklar metin tabanlıdır.',
+                  L('Bu sürümde lisanslı fotoğraf bulunmuyor; kapaklar metin tabanlıdır.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: EmuColors.grey),
                 ),
