@@ -54,8 +54,8 @@ class JoySettings {
   static double get curve => _d('joy_curve', 0.7);
   static set curve(double v) => _set('joy_curve', v);
 
-  /// Tuş boyutu 0.75..1.25 (ŞUT, PAS, vuruş tuşları…).
-  static double get buttons => _d('btn_scale', 1.0);
+  /// Tuş boyutu 0.75..1.4 (varsayılan 1.15) (ŞUT, PAS, vuruş tuşları…).
+  static double get buttons => _d('btn_scale', 1.15);
   static set buttons(double v) => _set('btn_scale', v);
 
   /// Boyut 0.8..1.3.
@@ -247,7 +247,7 @@ class _JoySheetState extends State<_JoySheet> {
               _blocks('Tepki', 'Anında tam hız', 'İnce ayar', JoySettings.curve, 0.4, 1.2, 0.7, (x) => JoySettings.curve = x),
               _blocks('Ölü bölge', 'Yok', 'Geniş', JoySettings.deadZone, 0, 0.3, 0.04, (x) => JoySettings.deadZone = x),
               _blocks('Joystick boyutu', 'Küçük', 'Büyük', JoySettings.scale, 0.8, 1.3, 1.0, (x) => JoySettings.scale = x),
-              _blocks('Tuş boyutu', 'Küçük', 'Büyük', JoySettings.buttons, 0.75, 1.25, 1.0, (x) => JoySettings.buttons = x),
+              _blocks('Tuş boyutu', 'Küçük', 'Büyük', JoySettings.buttons, 0.75, 1.4, 1.15, (x) => JoySettings.buttons = x),
               _toggle('Hareketli joystick', 'Dokunduğun yer merkez sayılır; joystick yerinde kalır', JoySettings.floating, (v) => JoySettings.floating = v),
               _toggle('Akıcı oynanış (60 FPS)', 'Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar', JoySettings.smooth, (v) => JoySettings.smooth = v),
               const SizedBox(height: 18),

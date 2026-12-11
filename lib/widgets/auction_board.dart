@@ -1361,7 +1361,8 @@ class ProductStage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (item!.description.isNotEmpty) ...[
+                  // Küçük ekranda tanıtım satırı gösterilmez (kart taşmasın).
+                  if (item!.description.isNotEmpty && MediaQuery.sizeOf(context).height >= 700) ...[
                     const SizedBox(height: 3),
                     Flexible(
                       child: Text(

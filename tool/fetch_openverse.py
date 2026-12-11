@@ -58,7 +58,8 @@ def main():
     replace = set(json.loads(rp.read_text(encoding="utf-8"))) if rp.exists() else set()
     for iid, q in queries.items():
         cr = credits.get(iid)
-        if cr and (ROOT / cr["asset"]).exists() and (iid not in replace or "Openverse" in cr.get("attribution", "")):
+        have = cr and ((ROOT / cr["asset"]).exists() or (ROOT / cr["asset"]).with_suffix(".webp").exists())
+        if have and (iid not in replace or "Openverse" in cr.get("attribution", "")):
             continue
         if iid not in alts:
             res = get(API + "?" + urllib.parse.urlencode(dict(q=q, license_type="commercial", page_size=12, mature="false")))

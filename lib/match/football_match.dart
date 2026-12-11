@@ -346,7 +346,10 @@ class _Sim {
 
   static int _dir(double x) => x < -0.35 ? -1 : (x > 0.35 ? 1 : 0);
 
-  void _penaltyStep(double dt, Offset joy0, bool commit0, FootballInput? remote) {
+  /// İnsan kaleci atladı mı (KAP/ATLA tuşu). Atlamazsa ortada kalır.
+  bool penJumped = false;
+
+  void _penaltyStep(double dt, Offset joy0, bool commit0, FootballInput? remote, {bool dive0 = false}) {
     if (penFlying) {
       _penFlightStep(dt);
       return;
@@ -378,6 +381,7 @@ class _Sim {
       penAimX = 0;
       penDiveX = 0;
       _penTouched = false;
+      penJumped = false;
       penAimT = penAimSeconds;
       _penBotAt = 0.9 + rng.nextDouble() * 1.4;
       penAiming = true;
@@ -388,7 +392,7 @@ class _Sim {
           : (keeperHuman && penTeam == 1 ? 'KALECİ SENSİN' : 'PENALTI');
       bannerSub = shooterHuman && penTeam == 0
           ? 'Joystick ile nişanı kaydır, ŞUT\'a bas'
-          : (keeperHuman && penTeam == 1 ? 'Joystick ile atlayacağın yönü seç' : k.label);
+          : (keeperHuman && penTeam == 1 ? 'Joystick ile yön seç, ATLA ile sıçra' : k.label);
       bannerT = bannerMax = penAimSeconds;
       bigBanner = false;
       return;
@@ -409,8 +413,16 @@ class _Sim {
       _penTouched = true;
       penAimX += ((sj.dx * 1.1).clamp(-1.15, 1.15) - penAimX) * min(1.0, dt * 10);
     }
+    // İnsan kaleci: joystick yönü seçer, ATLA (KAP) basınca o yöne sıçrar.
+    // Atladıktan sonra yön kilitlenir; hiç atlamazsa ortada kalır.
+    final kJump = kt == 0 ? dive0 : (human1 && remote != null && remote.tackle);
     final kj = joyOf(kt);
-    if (kj != null && kj.distance > 0.15) {
+    if (penHuman(kt) && kJump && !penJumped) {
+      penJumped = true;
+      // Sıçrarken o anki joystick yönü kesinleşir.
+      if (kj != null && kj.distance > 0.15) penDiveX = kj.dx.clamp(-1.0, 1.0);
+    }
+    if (kj != null && kj.distance > 0.15 && !penJumped) {
       penDiveX += ((kj.dx * 1.0).clamp(-1.0, 1.0) - penDiveX) * min(1.0, dt * 10);
     }
     penShot = _dir(penAimX);
@@ -430,7 +442,7 @@ class _Sim {
     if (penHuman(st)) {
       bannerSub = st == 0 ? 'Nişanı kaydır  •  ŞUT\'a bas' : 'Rakip nişan alıyor…';
     } else if (penHuman(kt) && kt == 0) {
-      bannerSub = 'Atlayacağın tarafı seç';
+      bannerSub = penJumped ? 'Atladın!' : 'Yön seç  •  ATLA ile sıçra';
     }
     if (!shoot) return;
 
@@ -439,7 +451,11 @@ class _Sim {
     final keeper = keeper0;
     // Bot ya da süresi dolup hiç nişan almamış oyuncu: rastgele bir yere vurur.
     if (!penHuman(st) || (!_penTouched && penAimT <= 0)) penAimX = (rng.nextDouble() * 2 - 1) * 0.92;
-    if (!penHuman(kt)) penDiveX = (rng.nextInt(3) - 1) * 0.7;
+    if (!penHuman(kt)) {
+      penDiveX = (rng.nextInt(3) - 1) * 0.7;
+    } else if (!penJumped) {
+      penDiveX = 0; // atlamayan kaleci ortada kalır
+    }
     // Şutun isabeti: zayıf şutçu nişandan biraz sapar.
     final aim = penAimX + (rng.nextDouble() * 2 - 1) * (0.16 - 0.012 * k.shot).clamp(0.02, 0.14);
     final dive = penDiveX.abs() < 0.3 ? 0.0 : penDiveX.sign * 0.7;
@@ -771,7 +787,7 @@ class _Sim {
     }
     if (over) return;
     if (pens) {
-      _penaltyStep(dt, joy, passTap || shotPower != null, human1 ? (remote ?? const FootballInput()) : null);
+      _penaltyStep(dt, joy, passTap || shotPower != null, human1 ? (remote ?? const FootballInput()) : null, dive0: tackleTap);
       return;
     }
     if (pause > 0) {
@@ -2023,7 +2039,10 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   }
 
   Widget _controls(_Pad pad, int team, {required double height, required double inset}) {
-    final mine = sim.owner?.team == team;
+    // Penaltıda: atan ŞUT'u, kaleci ATLA'yı (KAP) kullanır.
+    final penOn = sim.pens && sim.penAiming;
+    final keeperPen = penOn && sim.penTeam != team;
+    final mine = penOn ? sim.penTeam == team : sim.owner?.team == team;
     final land = _land;
     return Container(
       height: height + inset,
@@ -2109,11 +2128,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: 108,
                   bottom: 0,
                   child: _HoldBtn(
-                    label: 'KAP',
+                    label: keeperPen ? 'ATLA' : 'KAP',
                     sprite: 'shield',
                     size: 88,
                     ramp: rampRed,
-                    dim: mine || sim.owner == null,
+                    dim: keeperPen ? false : (penOn || mine || sim.owner == null),
                     onDown: () {
                       // İki kez hızlı basış: topa en yakın oyuncuya geç.
                       final now = DateTime.now();
@@ -3748,7 +3767,7 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
   final mine = <int>[], dives = <int>[];
   for (var i = 0; i < 4000 && !s.over; i++) {
     final before = [s.penKicks[0].length, s.penKicks[1].length];
-    s.step(0.05, const Offset(-1, 0), passTap: s.penAiming && s.penTeam == 0, shotPower: null, sprint: false);
+    s.step(0.05, const Offset(-1, 0), passTap: s.penAiming && s.penTeam == 0, tackleTap: s.penAiming && s.penTeam == 1, shotPower: null, sprint: false);
     if (s.penKicks[0].length > before[0]) mine.add(s.penShot);
     if (s.penKicks[1].length > before[1]) dives.add(s.penDive);
   }

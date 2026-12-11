@@ -83,7 +83,8 @@ Widget nameStripAt(BuildContext context, Widget strip) {
 Widget scoreboardAt(BuildContext context, Widget board) {
   final pad = MediaQuery.paddingOf(context);
   if (!isLand(context)) {
-    return Positioned(top: pad.top + 8, left: 52, right: 8, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: board)));
+    // Simetrik boşluk: bar ekranın tam ortasında (kapat ve duraklat düğmeleri arasında).
+    return Positioned(top: pad.top + 8, left: 56, right: 56, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: board)));
   }
   final s = MediaQuery.sizeOf(context);
   return Positioned(
