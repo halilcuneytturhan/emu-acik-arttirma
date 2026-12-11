@@ -284,6 +284,8 @@ class _Sim {
   /// Uzatma (15+15, toplam 30 saniye) ve penaltı atışları.
   static const extraSeconds = 30.0 * _pace;
   bool extra = false, pens = false, pensDone = false, extraHalf = false;
+  /// Normal sürenin ikinci yarısı başladı mı (başlama vuruşu diğer takıma geçer).
+  bool secondHalf = false;
   final penGoals = [0, 0];
   final penKicks = <List<bool>>[[], []];
   double penT = 0;
@@ -798,6 +800,12 @@ class _Sim {
         return;
       }
       events.add('whistle_end');
+    } else if (!extra && !secondHalf && time >= _matchSeconds / 2) {
+      // Devre arası: ikinci yarıda başlama vuruşunu diğer takım yapar.
+      secondHalf = true;
+      events.add('whistle');
+      _bigBanner('2. YARI', null, 1.5);
+      kickoff(0);
     } else if (extra && !extraHalf && time >= _matchSeconds + extraSeconds / 2) {
       extraHalf = true;
       events.add('whistle');
