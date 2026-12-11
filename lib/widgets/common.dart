@@ -29,7 +29,8 @@ class EmuLogo extends StatelessWidget {
   );
 }
 
-/// Yatay logo: rozet + piksel "EMU AÇIK ARTIRMA" yazısı (başlıklar için).
+/// Yatay logo: rozet + logodaki birleşik "Açık Artırma" yazısı (başlıklar için).
+/// Yazı, logonun kendi yazı katmanından kesilmiştir: harfler logodaki gibi bitişik.
 class EmuWordmark extends StatelessWidget {
   const EmuWordmark({super.key, this.height = 22});
   final double height;
@@ -40,7 +41,13 @@ class EmuWordmark extends StatelessWidget {
     children: [
       EmuLogo(size: height * 1.35),
       SizedBox(width: height * 0.35),
-      PixelText('EMU AÇIK ARTIRMA', height: height * 0.8),
+      Image.asset(
+        'assets/branding/logo_word.png',
+        height: height * 0.95,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.none,
+        semanticLabel: 'Açık Artırma',
+      ),
     ],
   );
 }

@@ -125,15 +125,13 @@ class ResultCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'EMU AÇIK ARTIRMA',
-                        style: TextStyle(
-                          color: EmuColors.bordoSheen,
-                          fontSize: 11,
-                          letterSpacing: 1.4,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Image.asset(
+                        'assets/branding/logo_word.png',
+                        height: 15,
+                        filterQuality: FilterQuality.none,
+                        semanticLabel: 'Açık Artırma',
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         session.category.title,
                         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
