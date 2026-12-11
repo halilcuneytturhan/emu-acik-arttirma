@@ -737,7 +737,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (_toast != null) _toastView(),
                   if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
-                  if (_guideTip() case final tip?)
+                  if (_guideTipVisible(_guideTip()) case final tip?)
                     Positioned.fill(
                       child: CoachOverlay(
                         key: ValueKey(tip.$1),
@@ -1467,9 +1467,30 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     return null;
   }
 
+  /// Tanıtım ya da ipucu açıkken oyun durur: süre işlemez, botlar beklemez.
+  bool _coaching = false;
+
+  void _setCoaching(bool v) {
+    if (!mounted || _coaching == v) return;
+    _coaching = v;
+    if (v) {
+      table.paused = true;
+      s.holdFor(const Duration(hours: 1));
+    } else {
+      if (!_busyAnim) table.paused = false;
+      s.holdFor(const Duration(milliseconds: 400));
+    }
+  }
+
+  (int, String, GlobalKey?)? _guideTipVisible((int, String, GlobalKey?)? tip) {
+    final v = tip != null;
+    if (Onboarding.guiding && v != _coaching) WidgetsBinding.instance.addPostFrameCallback((_) => _setCoaching(v));
+    return tip;
+  }
+
   /// Bir moda ilk girişte o modun tanıtımı (bir kez gösterilir).
   Widget _modeTour() {
-    if (CreatorMode.instance.on) return const SizedBox.shrink();
+    if (CreatorMode.instance.on || !widget.isLocal) return const SizedBox.shrink();
     final ready = !_introActive && _countdown == null && !_busyAnim && !s.finished && !s.needsHandoff;
     final me = s.seats.indexWhere((x) => x.isMe);
     final mine = me >= 0 ? _regionKey(me) : null;
@@ -1477,6 +1498,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (_list) {
       return CoachTour(
         id: myst ? 'listMystery' : 'list',
+        onVisible: _setCoaching,
         title: myst ? 'GİZEMLİ LİSTE' : 'LİSTE MODU',
         ready: ready,
         steps: [
@@ -1495,6 +1517,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (myst) {
       return CoachTour(
         id: 'mystery',
+        onVisible: _setCoaching,
         title: 'GİZEMLİ MOD',
         ready: ready,
         steps: [
@@ -1507,6 +1530,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     }
     return CoachTour(
       id: 'normal',
+      onVisible: _setCoaching,
       title: 'NORMAL MOD',
       ready: ready,
       steps: [

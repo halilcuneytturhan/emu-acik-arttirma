@@ -21,11 +21,15 @@ class CoachStep {
 /// Bir kez bitince ya da geçilince o mod için bir daha çıkmaz.
 /// [ready] false iken (örneğin giriş animasyonu sürerken) bekler.
 class CoachTour extends StatefulWidget {
-  const CoachTour({super.key, required this.id, required this.title, required this.steps, this.ready = true});
+  const CoachTour({super.key, required this.id, required this.title, required this.steps, this.ready = true, this.onVisible});
   final String id;
   final String title;
   final List<CoachStep> steps;
   final bool ready;
+
+  /// Tanıtım görünür hâle gelince true, kapanınca false ile çağrılır
+  /// (oyunu tanıtım sırasında durdurmak için).
+  final ValueChanged<bool>? onVisible;
 
   @override
   State<CoachTour> createState() => _CoachTourState();
@@ -34,6 +38,21 @@ class CoachTour extends StatefulWidget {
 class _CoachTourState extends State<CoachTour> {
   int _i = 0;
   late bool _done = ModeTour.seen(widget.id);
+  bool? _shown;
+
+  void _report(bool v) {
+    if (_shown == v) return;
+    _shown = v;
+    final cb = widget.onVisible;
+    if (cb != null) WidgetsBinding.instance.addPostFrameCallback((_) => cb(v));
+  }
+
+  @override
+  void dispose() {
+    final cb = widget.onVisible;
+    if (_shown == true && cb != null) WidgetsBinding.instance.addPostFrameCallback((_) => cb(false));
+    super.dispose();
+  }
 
   void _finish() {
     ModeTour.done(widget.id);
@@ -42,7 +61,9 @@ class _CoachTourState extends State<CoachTour> {
 
   @override
   Widget build(BuildContext context) {
-    if (_done || !widget.ready || widget.steps.isEmpty) return const SizedBox.shrink();
+    final visible = !_done && widget.ready && widget.steps.isNotEmpty;
+    _report(visible);
+    if (!visible) return const SizedBox.shrink();
     final last = _i >= widget.steps.length - 1;
     final st = widget.steps[_i.clamp(0, widget.steps.length - 1)];
     return CoachOverlay(
@@ -116,7 +137,10 @@ class _CoachState extends State<CoachOverlay> with SingleTickerProviderStateMixi
         final bubble = _bubble();
         return Stack(
           children: [
-            IgnorePointer(
+            // Tanıtım sırasında oyun durur; alttaki ekrana dokunulmaz.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {},
               child: AnimatedBuilder(
                 animation: _pulse,
                 builder: (_, _) => CustomPaint(size: box.biggest, painter: _CoachPainter(hole, _pulse.value)),

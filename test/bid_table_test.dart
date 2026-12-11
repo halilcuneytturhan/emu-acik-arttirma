@@ -17,7 +17,7 @@ void main() {
   final catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'tour_normal': true, 'tour_mystery': true, 'tour_list': true, 'tour_listMystery': true});
     await AppSettings.init();
     Sfx.disabled = true;
   });

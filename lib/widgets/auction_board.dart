@@ -467,9 +467,12 @@ class PlayerRegion extends StatelessWidget {
                       ),
                     ),
                     if (left)
-                      _tag('AYRILDI', const Color(0xFFFF8A8A))
+                      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: _tag('AYRILDI', const Color(0xFFFF8A8A))))
                     else if (passed)
-                      Container(
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Container(
                         margin: const EdgeInsets.only(right: 6),
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
@@ -484,6 +487,8 @@ class PlayerRegion extends StatelessWidget {
                             letterSpacing: 0.8,
                             color: Board.mute,
                           ),
+                        ),
+                      ),
                         ),
                       ),
                     const SizedBox(width: 8),
@@ -1339,12 +1344,19 @@ class ProductStage extends StatelessWidget {
                   // Futbolcunun mevkisi ve kısa tanıtımı: oyuncuları tanımayan da kadrosunu kurabilsin.
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(color: _posColor(item!.role!), borderRadius: BorderRadius.circular(6)),
-                        child: Text(
-                          pos.toUpperCase(),
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(color: _posColor(item!.role!), borderRadius: BorderRadius.circular(6)),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              pos.toUpperCase(),
+                              maxLines: 1,
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white),
+                            ),
+                          ),
                         ),
                       ),
                     ],
