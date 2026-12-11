@@ -327,18 +327,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _SectionTitle(L('PARA BİRİMİN'), L('Maçta paranın nasıl görüneceğini seç.')),
                     const SizedBox(height: 10),
                     const _CurrencyPicker(),
-                    const SizedBox(height: 24),
-                    _SectionTitle(L('KARAKTER MAĞAZASI'), L('Setler tek seferlik alınır, sonsuza kadar senin.')),
-                    const SizedBox(height: 12),
-                    GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 0.86,
-                      children: [for (final p in packs) _PackTile(pack: p)],
-                    ),
                   ],
                 ),
               ),
@@ -929,8 +917,9 @@ class _MyCharacters extends StatelessWidget {
 }
 
 /// Mağazadaki set kutucuğu: hepsi aynı boyda; dokununca ayrıntı açılır.
-class _PackTile extends StatelessWidget {
-  const _PackTile({required this.pack});
+/// Karakter seti kartı (mağazadaki setler ızgarası).
+class PackTile extends StatelessWidget {
+  const PackTile({super.key, required this.pack});
   final CharacterPack pack;
 
   @override
@@ -1071,7 +1060,13 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                 style: const TextStyle(color: Color(0xB3FFFFFF)),
               ),
               const SizedBox(height: 14),
-              Row(
+              // Altı karakterli setler ekrana sığmaz: yana kaydırılır.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 40),
+                  child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   for (final c in chars)
@@ -1079,7 +1074,9 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                       onTap: () {
                         if (w.owns(c.id)) w.selected = c.id;
                       },
-                      child: Column(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Column(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(3),
@@ -1098,8 +1095,11 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                           ),
                         ],
                       ),
+                      ),
                     ),
                 ],
+              ),
+                ),
               ),
               if (pack.perks.isNotEmpty) ...[
                 const SizedBox(height: 14),

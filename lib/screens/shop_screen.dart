@@ -675,9 +675,15 @@ class _ShopScreenState extends State<ShopScreen> {
       child: Row(
         children: [
           const Expanded(child: Divider(color: Color(0x44FFFFFF), thickness: 2)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(t, style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
+          Flexible(
+            flex: 4,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(t, maxLines: 1, style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))])),
+              ),
+            ),
           ),
           const Expanded(child: Divider(color: Color(0x44FFFFFF), thickness: 2)),
         ],
@@ -782,6 +788,17 @@ class _ShopScreenState extends State<ShopScreen> {
               tile('palm', 2, L('Orman'), _price(Store.packForestId), _store.busy ? () {} : () => _buy(Store.packForestId)),
               tile('rocket', 2, L('Uzay'), _price(Store.packSpaceId), _store.busy ? () {} : () => _buy(Store.packSpaceId)),
             ],
+          ),
+          // Karakter setleri: dokununca set penceresi açılır (karakterler yana kaydırılır).
+          header(L('KARAKTER SETLERİ')),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 0.86,
+            children: [for (final p in packs) PackTile(pack: p)],
           ),
         ],
       ),

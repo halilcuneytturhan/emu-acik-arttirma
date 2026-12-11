@@ -1343,4 +1343,5 @@ const Map<String, String> enStrings = {
   'Ürün {0} ({1})\n': 'Item {0} ({1})\n',
   'Şampiyon {0} elmas': 'Champion {0} gems',
   'Şampiyonsun! +{0} elmas': 'You\'re the champion! +{0} gems',
+  'KARAKTER SETLERİ': 'CHARACTER SETS',
 };
