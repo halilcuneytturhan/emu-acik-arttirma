@@ -2408,8 +2408,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final big = sim.bigBanner;
     final tint = sim.goals.isNotEmpty && sim.goals.last.team == 1 ? widget.rival.color : _gold;
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
+    // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
     return Align(
-      alignment: const Alignment(0, -0.15),
+      alignment: Alignment(0, sim.pens && !sim.pensDone ? -0.62 : -0.15),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,

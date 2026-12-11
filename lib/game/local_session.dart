@@ -535,7 +535,7 @@ class LocalSession extends AuctionSession {
   @override
   void useLocalEvaluation() {
     _verdict = listMode
-        ? const LocalEvaluator().evaluate(_category, [for (var i = 0; i < players.length; i++) picks(i)])
+        ? const LocalEvaluator().evaluate(_category, [for (var i = 0; i < players.length; i++) picks(i)], plain: true)
         : const LocalEvaluator().evaluate(
             _category,
             [for (var i = 0; i < players.length; i++) picks(i)],

@@ -126,14 +126,17 @@ class LocalEvaluator {
 
   /// [lineups]: oyuncuların kadro dizilişi ([resolveLineup]). Futbol
   /// kadrolarında mevkisi dışında oynayan oyuncu puanı düşürür.
-  Verdict evaluate(Category c, List<List<Item>> teams, {List<List<int>>? lineups, List<Formation>? formations}) {
+  ///
+  /// [plain]: liste modu. Diziliş ve uyum hesaba katılmaz; yalnız seçeneklerin
+  /// kendi puanlarına bakılır ve takımları karşılaştıran uzun bir özet yazılır.
+  Verdict evaluate(Category c, List<List<Item>> teams, {List<List<int>>? lineups, List<Formation>? formations, bool plain = false}) {
     final scores = <TeamScore>[];
     for (var t = 0; t < teams.length; t++) {
       final team = teams[t];
       final f = formations != null && t < formations.length ? formations[t] : Formation.diamond;
       final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team, null, f);
-      final fit = lineupFit(c, team, lineup, f);
-      final chem = teamSynergy(c, team, lineup, f);
+      final fit = plain ? 1.0 : lineupFit(c, team, lineup, f);
+      final chem = plain ? 10.0 : teamSynergy(c, team, lineup, f);
       final m = <String, double>{};
       for (final cr in c.criteria) {
         if (cr.computed) {
@@ -179,6 +182,15 @@ class LocalEvaluator {
       );
     }
     final w = pickWinners(c, scores);
+    if (plain) {
+      return Verdict(
+        source: JudgeSource.local,
+        teams: scores,
+        winners: w.winners,
+        tieBrokenBy: w.tieBrokenBy,
+        summary: _plainSummary(c, teams, scores, w.winners),
+      );
+    }
     return Verdict(
       source: JudgeSource.local,
       teams: scores,
@@ -189,6 +201,52 @@ class LocalEvaluator {
           : 'Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.',
     );
   }
+}
+
+/// Liste modu özeti: kazanan, farkı yaratan ölçüt, her takımın yıldızı.
+String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores, List<int> winners) {
+  if (scores.isEmpty) return 'Değerlendirilecek seçim yok.';
+  final order = [...scores]..sort((a, b) => b.total.compareTo(a.total));
+  final best = order.first;
+  final out = <String>[];
+  String star(int t) {
+    final team = teams[t];
+    if (team.isEmpty) return '';
+    Item top = team.first;
+    double val(Item i) => c.criteria.where((cr) => !cr.computed).fold(0.0, (s, cr) => s + (i.scores[cr.key] ?? 5));
+    for (final i in team) {
+      if (val(i) > val(top)) top = i;
+    }
+    return top.name;
+  }
+
+  if (winners.length > 1) {
+    out.add('Liste puanları başa baş: ${winners.length} oyuncu ${best.total.toStringAsFixed(1)} puanla eşit.');
+  } else {
+    final second = order.length > 1 ? order[1] : null;
+    final gap = second == null ? 0.0 : best.total - second.total;
+    out.add(gap < 2
+        ? 'Kıl payı bir zafer: ${best.total.toStringAsFixed(1)} puanlık liste rakibini yalnızca ${gap.toStringAsFixed(1)} puanla geçti.'
+        : 'Kazanan liste ${best.total.toStringAsFixed(1)} puanla ${second == null ? 'öne çıktı' : 'rakibini ${gap.toStringAsFixed(1)} puan geride bıraktı'}.');
+    if (second != null) {
+      String? key;
+      var diff = 0.0;
+      for (final cr in c.criteria) {
+        final d = (best.criteria[cr.key] ?? 0) - (second.criteria[cr.key] ?? 0);
+        if (d > diff) {
+          diff = d;
+          key = cr.label;
+        }
+      }
+      if (key != null) out.add('Farkı en çok $key yarattı.');
+    }
+  }
+  for (final sc in order) {
+    final s = star(sc.team);
+    if (s.isNotEmpty) out.add('${sc.team + 1}. oyuncunun listesinde en parlak seçim $s.');
+  }
+  out.add('Liste modunda sıralama ve uyum yoktur; yalnız seçeneklerin kendi puanları sayıldı (cihazda hesaplandı).');
+  return out.join(' ');
 }
 
 String _short(String name) {
