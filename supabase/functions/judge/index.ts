@@ -182,7 +182,7 @@ Deno.serve(async (req) => {
     let matchId: string | null = null;
     let arrangement: { lineup?: number[] | null; formation?: string | null }[] = [];
     // Liste modu: diziliş/uyum yok, yalnızca seçenekler; daha ayrıntılı yorum.
-    const plain = body?.mode === "list";
+    let plain = body?.mode === "list";
 
     if (body.matchId) {
       matchId = String(body.matchId);
@@ -213,6 +213,8 @@ Deno.serve(async (req) => {
 
     const { data: cat } = await admin.from("catalog_categories").select("*").eq("id", categoryId).maybeSingle();
     if (!cat) return json({ error: "Kategori bulunamadı" }, 404);
+    // Tarif kategorilerinde maç yok: şef jürisi her zaman ayrıntılı yorum yazar.
+    if (String(categoryId).startsWith("recipe_")) plain = true;
     const allIds = [...new Set(teamIds.flat().map(String))];
     const { data: items } = await admin.from("catalog_items").select("id,name,description,role,scores,category_id,nation").in("id", allIds);
     const byId = new Map((items ?? []).map((i: any) => [i.id, i]));

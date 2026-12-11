@@ -1,3 +1,4 @@
+import 'recipes.dart';
 import 'package:flutter/foundation.dart' hide Category;
 
 import '../core/models.dart';
@@ -74,6 +75,10 @@ abstract class AuctionSession extends ChangeNotifier {
 
   /// Liste modu: kadro dizilişi ve maç yok; sonuç doğrudan yapay zekâdan.
   bool get listMode => false;
+
+  /// Maç ve kadro dizilişi olmadan doğrudan sonuç: liste modu ve tarif
+  /// kategorileri (Burger Ustası…).
+  bool get directResult => listMode || isRecipe(category);
 
   /// Ekran animasyonu (ürün tanıtımı, kazanma) bitene kadar botları bekletir.
   void holdFor(Duration d) {}

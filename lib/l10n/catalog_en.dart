@@ -90,4 +90,10 @@ const Map<String, (String, String)> catalogEn = {
   'cycling_stars': ('Cycling Stars', 'Collect the five fastest cyclists on the road.'),
   'rowing_stars': ('Rowing and Canoe Stars', 'Collect the five strongest rowers on the water.'),
   'curling_stars': ('Curling Stars', 'Collect the five most accurate curlers on the ice.'),
+  'recipe_burger': ('Burger Master', 'Collect one ingredient from every slot and build the tastiest burger.'),
+  'recipe_pizza': ('Pizza Master', 'Fill every slot from base to toppings and make the best pizza.'),
+  'recipe_durum': ('Wrap Master', 'Pick your bread, meat and sauce, and roll the best wrap.'),
+  'recipe_pasta': ('Pasta Master', 'Pick your pasta, sauce and cheese, and plate the best dish.'),
+  'recipe_toast': ('Toastie Master', 'Pick bread, cheese and filling, and make the tastiest toastie.'),
+  'recipe_waffle': ('Waffle Master', 'Pick your batter, sauce and fruit, and build the best waffle plate.'),
 };

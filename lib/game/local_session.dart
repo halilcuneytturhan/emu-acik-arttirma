@@ -1,3 +1,4 @@
+import 'recipes.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -94,7 +95,7 @@ class LocalSession extends AuctionSession {
     final rng = Random(seed);
     final need = lotsFor(players.length);
     final order = preferredOrder(category, rng);
-    final football = footballLots(category, order, players.length, rng);
+    final football = recipeLots(category, order, players.length, rng) ?? footballLots(category, order, players.length, rng);
     final state = _engine.start(
       playerCount: players.length,
       pool: order,
@@ -461,7 +462,7 @@ class LocalSession extends AuctionSession {
   bool canArrange(int seat) => _isHuman(seat) && (!finished || awaitingLineup);
 
   @override
-  bool get awaitingLineup => !listMode && finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
+  bool get awaitingLineup => !directResult && finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
 
   @override
   Future<void> confirmLineup() async {
@@ -501,7 +502,7 @@ class LocalSession extends AuctionSession {
     _judgeMessage = null;
     notifyListeners();
     try {
-      final v = listMode
+      final v = directResult
           ? await Backend.instance.judgeTeams(_category.id, [for (final p in _state.players) p.picks], mode: 'list')
           : await Backend.instance.judgeTeams(
               _category.id,
@@ -534,7 +535,7 @@ class LocalSession extends AuctionSession {
 
   @override
   void useLocalEvaluation() {
-    _verdict = listMode
+    _verdict = directResult
         ? const LocalEvaluator().evaluate(_category, [for (var i = 0; i < players.length; i++) picks(i)], plain: true)
         : const LocalEvaluator().evaluate(
             _category,

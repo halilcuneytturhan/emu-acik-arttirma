@@ -1,3 +1,5 @@
+import '../game/recipes.dart';
+import 'recipe_view.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -178,6 +180,10 @@ class LotArt extends StatelessWidget {
                       ),
                     ),
                   );
+                }
+                final spec = item == null ? null : recipeOf(category);
+                if (spec != null) {
+                  return Center(child: IngredientIcon(item: item!, spec: spec, size: side * (compact ? 0.9 : 0.7)));
                 }
                 if (compact) {
                   return Center(

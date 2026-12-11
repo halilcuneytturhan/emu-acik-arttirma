@@ -5,6 +5,7 @@
 /// oyuncu adı, sıra veya bot/insan olmak puanı etkilemez.
 library;
 
+import 'recipes.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
 
@@ -112,6 +113,7 @@ double weightedTotal(Category c, Map<String, double> scores) {
 /// cezası. 0..10.
 double computedScore(Category c, List<Item> team) {
   if (team.isEmpty) return 0;
+  if (isRecipe(c)) return recipeHarmony(c, team);
   final roles = team.map((i) => i.role ?? i.tags.firstOrNull ?? i.id).toSet();
   final diversity = roles.length / team.length; // 0.2..1
   final base = c.criteria.where((cr) => !cr.computed).toList();
@@ -136,8 +138,10 @@ class LocalEvaluator {
       final team = teams[t];
       final f = formations != null && t < formations.length ? formations[t] : Formation.diamond;
       final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team, null, f);
-      final fit = plain ? 1.0 : lineupFit(c, team, lineup, f);
-      final chem = plain ? 10.0 : teamSynergy(c, team, lineup, f);
+      final recipe = isRecipe(c);
+      final fit = plain || recipe ? 1.0 : lineupFit(c, team, lineup, f);
+      final chem = plain || recipe ? 10.0 : teamSynergy(c, team, lineup, f);
+      final notes = recipe ? recipeNotes(c, team) : null;
       final m = <String, double>{};
       for (final cr in c.criteria) {
         if (cr.computed) {
@@ -167,8 +171,10 @@ class LocalEvaluator {
           team: t,
           criteria: m,
           total: weightedTotal(c, m),
-          strength: form?.strength ?? Lf('{0} öne çıkıyor.', {'0': sorted.first.label}),
-          weakness: form?.weakness != null
+          strength: notes?.strength ?? form?.strength ?? Lf('{0} öne çıkıyor.', {'0': sorted.first.label}),
+          weakness: notes != null
+              ? (notes.weakness ?? Lf('{0} görece zayıf.', {'0': sorted.last.label}))
+              : form?.weakness != null
               ? form!.weakness!
               : fit < 0.8
               ? (isPositional(c) ? L('Bazı oyuncular mevkisi dışında oynuyor.') : L('Bazı seçimler kendi yuvasında değil.'))
@@ -183,6 +189,15 @@ class LocalEvaluator {
       );
     }
     final w = pickWinners(c, scores);
+    if (isRecipe(c)) {
+      return Verdict(
+        source: JudgeSource.local,
+        teams: scores,
+        winners: w.winners,
+        tieBrokenBy: w.tieBrokenBy,
+        summary: recipeSummary(c, teams, [for (final t in scores) t.total], w.winners),
+      );
+    }
     if (plain) {
       return Verdict(
         source: JudgeSource.local,

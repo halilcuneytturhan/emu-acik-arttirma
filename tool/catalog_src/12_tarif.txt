@@ -1,0 +1,187 @@
+# Tarif kategorileri: her oyuncu her yuvadan bir malzeme toplar (python3 tool/build_recipes.py).
+
+@recipe_burger|Burger Ustası|Yemekler|table|Her yuvadan bir malzeme topla, en lezzetli burgeri yap.|harmony|Değerlendirme: Şef jürisi tadımı. Her oyuncu her yuvadan (ekmek, köfte, peynir, sos, ekstra) bir malzeme toplar; malzemelerin birbirine uyumu puanı belirler.
+!taste|Lezzet|0.35|Malzemelerin tadı.
+!fill|Doyuruculuk|0.15|Ne kadar doyurduğu.
+!value|Fiyat/performans|0.15|Maliyetine göre değeri.
+!*harmony|Tarif uyumu|0.35|Her yuva dolu mu, malzemeler birbirine yakışıyor mu.
+Brioche ekmeği|Tereyağlı, yumuşak, hafif tatlı ekmek.|Yumurta ve tereyağıyla zenginleşen parlak Fransız çöreği.|Ekmek|8,6,6
+Susamlı ekmek|Klasik burger ekmeği.|Üstü küçük beyaz tanelerle kaplı klasik çörek.|Ekmek|7,6,9
+Patates ekmeği|Nemli, yumuşacık ekmek.|Hamuruna yumru sebze püresi katılan pofuduk çörek.|Ekmek|8,7,7
+Tam buğday ekmeği|Lifli, daha hafif seçim.|Kepekli unla yapılan esmer çörek.|Ekmek|6,7,7
+Pretzel ekmeği|Tuzlu, koyu kabuklu ekmek.|Kostik banyosuyla koyulaşan, iri tuzlu Alman usulü çörek.|Ekmek|8,6,5
+Dana köfte|Izgara, sulu dana köfte.|Izgarada pişen klasik kıyma diski.|Köfte|9,9,6
+Çıtır tavuk|Kızarmış tavuk göğsü.|Galeta ununa bulanıp yağda kızaran beyaz et.|Köfte|8,8,7
+Tenders|Çıtır tavuk şeritleri.|Uzun şeritler halinde kesilip kızartılan tavuk parçaları.|Köfte|8,7,7
+Falafel köftesi|Nohuttan bitkisel köfte.|Baklagil ve baharatla yapılan Orta Doğu usulü vejetaryen disk.|Köfte|7,7,8
+Smash köfte|İnce ezilmiş, kenarları çıtır köfte.|Sıcak sacda bastırılarak dantel kenarlı pişen ince kıyma.|Köfte|9,8,6
+Cheddar|Eriyen turuncu peynir.|İngiltere’den gelen, burgerlerin klasik turuncu dilimi.|Peynir|9,6,7
+Gouda|Kremamsı Hollanda peyniri.|Hollanda’dan, yumuşak ve hafif tatlı sarı dilim.|Peynir|8,6,6
+Mozzarella|Uzayan beyaz peynir.|İtalya’dan, eridiğinde iplik iplik uzayan beyaz dilim.|Peynir|7,6,6
+Mavi peynir|Keskin, küflü peynir.|İçinde yeşilimsi damarlar olan sert aromalı dilim.|Peynir|7,5,4
+Füme peynir|İsli aromalı peynir.|Dumanla tütsülenmiş koyu sarı dilim.|Peynir|8,6,6
+Barbekü sos|Tatlı ve isli sos.|Amerikan mangal kültürünün koyu kırmızı, tatlı-isli tamamlayıcısı.|Sos|9,4,8
+Ranch sos|Otlu, kremalı sos.|Ayranımsı tabanla yapılan Amerikan otlu beyaz karışım.|Sos|8,4,8
+Acı sos|Yakıcı kırmızı biber sosu.|Ağzı yakan, kırmızı biberden yapılan karışım.|Sos|7,3,8
+Burger sos|Ketçap ve mayonezli özel sos.|Turşu parçalı, pembemsi gizli tarif.|Sos|8,4,8
+Ballı hardal|Tatlı-ekşi sarı sos.|Arı ürünüyle tatlandırılmış sarı tohum karışımı.|Sos|8,3,7
+Karamelize soğan|Tatlanana kadar pişmiş soğan.|Kısık ateşte kahverengileşip şekerlenen halkalar.|Ekstra|9,4,6
+Dana füme|Çıtır füme et dilimleri.|İnce dilim, kızartılmış tütsülü et şeridi.|Ekstra|9,6,4
+Jalapeño|Acı Meksika biberi.|Meksika’dan gelen, halka halka kesilmiş acı yeşil biber.|Ekstra|7,3,7
+Turşu|Ekşi salatalık dilimleri.|Sirkede bekletilmiş çıtır yeşil dilimler.|Ekstra|7,2,9
+Marul ve domates|Taze yeşillik.|Bahçe tazeliği katan yaprak ve kırmızı dilim.|Ekstra|7,3,8
+
+@recipe_pizza|Pizza Ustası|Yemekler|table|Hamurdan malzemeye her yuvayı doldur, en iyi pizzayı yap.|harmony|Değerlendirme: Şef jürisi tadımı. Her oyuncu her yuvadan (hamur, sos, peynir, et, sebze) bir malzeme toplar; malzemelerin birbirine uyumu puanı belirler.
+!taste|Lezzet|0.35|Malzemelerin tadı.
+!fill|Doyuruculuk|0.15|Ne kadar doyurduğu.
+!value|Fiyat/performans|0.15|Maliyetine göre değeri.
+!*harmony|Tarif uyumu|0.35|Her yuva dolu mu, malzemeler birbirine yakışıyor mu.
+İnce hamur|Çıtır, ince taban.|Taş fırında çıtırlaşan yassı taban.|Hamur|8,5,8
+Napoli hamuru|Kabarık kenarlı, yumuşak taban.|Odun fırınında leopar desenli kenar alan İtalyan tabanı.|Hamur|9,6,6
+Kalın hamur|Doyurucu, kabarık taban.|Tavada pişen, pofuduk kalın taban.|Hamur|7,8,7
+Tam buğday hamur|Kepekli taban.|Esmer unla yoğrulan lifli taban.|Hamur|6,6,7
+Peynirli kenar|Kenarına peynir doldurulmuş taban.|Kıvrılan kenarının içi eriyen sürprizle dolu taban.|Hamur|8,8,5
+Domates sos|Fesleğenli klasik sos.|Olgun kırmızı sebzeden yapılan klasik İtalyan tabanı.|Sos|8,3,9
+Pesto|Fesleğenli yeşil sos.|Cenova’dan, çam fıstığı ve yeşil yapraklı karışım.|Sos|8,3,5
+Beyaz sos|Kremalı sos.|Krema ve sarımsakla yapılan açık renkli taban.|Sos|7,4,7
+Acılı domates sos|Pul biberli kırmızı sos.|Yakıcı biberle güçlendirilmiş kırmızı taban.|Sos|7,3,8
+Barbekü pizza sosu|Tatlı-isli sos.|Mangal tadı veren koyu, tatlı taban.|Sos|7,3,7
+Mozzarella|Uzayan klasik pizza peyniri.|Eridiğinde iplik iplik uzayan İtalyan klasiği.|Peynir|9,6,7
+Kaşar|Türk usulü sarı peynir.|Türkiye’nin tost ve pide klasiği, eriyen sarı dilim.|Peynir|8,6,8
+Parmesan|Sert, tuzlu İtalyan peyniri.|Uzun süre olgunlaşan, rendelenen sert İtalyan klasiği.|Peynir|8,4,5
+Gorgonzola|Mavi damarlı peynir.|Kuzey İtalya’dan, keskin aromalı küflü çeşit.|Peynir|7,5,4
+Burrata|İçi kremalı taze peynir.|Dışı yumuşak, içinden krema akan taze İtalyan çeşidi.|Peynir|9,5,4
+Pepperoni|Acılı kurutulmuş et dilimleri.|Kenarları fincan gibi kıvrılan Amerikan usulü acılı dilimler.|Et|9,6,6
+Sucuk|Baharatlı Türk sucuğu.|Kayseri ile anılan, sarımsaklı kurutulmuş et.|Et|9,6,7
+Tavuk|Izgara tavuk parçaları.|Küp küp doğranmış ızgara beyaz et.|Et|7,7,7
+Ton balığı|Konserve balık.|Konserveden çıkan, pul pul ayrılan deniz ürünü.|Et|6,6,7
+Kıyma|Baharatlı kavrulmuş kıyma.|Tavada kavrulan baharatlı çekilmiş et.|Et|8,7,7
+Mantar|Dilim mantar.|Fırında suyunu salan dilimlenmiş şapkalı sebze.|Sebze|7,3,8
+Mısır|Tatlı mısır taneleri.|Sarı, tatlı küçük taneler.|Sebze|6,3,9
+Zeytin|Siyah zeytin halkaları.|Akdeniz’in siyah halkaları.|Sebze|7,2,7
+Fesleğen|Taze yeşil yapraklar.|Fırından sonra konan kokulu yeşil yaprak.|Sebze|8,1,7
+Ananas|Tatlı tropik meyve.|Üstüne konunca tartışma çıkaran tropik meyve.|Sebze|6,3,6
+
+@recipe_durum|Dürüm Ustası|Yemekler|table|Ekmeğini, etini ve sosunu seç; en iyi dürümü sar.|harmony|Değerlendirme: Şef jürisi tadımı. Her oyuncu her yuvadan (ekmek, ana, sos, sebze, ekstra) bir malzeme toplar; malzemelerin birbirine uyumu puanı belirler.
+!taste|Lezzet|0.35|Malzemelerin tadı.
+!fill|Doyuruculuk|0.15|Ne kadar doyurduğu.
+!value|Fiyat/performans|0.15|Maliyetine göre değeri.
+!*harmony|Tarif uyumu|0.35|Her yuva dolu mu, malzemeler birbirine yakışıyor mu.
+Lavaş|İnce, yumuşak yufka ekmek.|Tandırda pişen, sarmaya uygun ince yassı ekmek.|Ekmek|8,6,9
+Tortilla|Meksika usulü yassı ekmek.|Mısır ya da buğday unuyla yapılan Meksika yassı ekmeği.|Ekmek|7,6,7
+Bazlama|Kabarık köy ekmeği.|Sacda pişen, kalın ve yumuşak Anadolu ekmeği.|Ekmek|8,7,8
+Pita|Cepli yassı ekmek.|İçi açılıp doldurulan Akdeniz usulü yassı ekmek.|Ekmek|7,6,8
+Tırnaklı pide|Fırından sıcak pide.|Üstüne parmak izleri basılan susamlı fırın ekmeği.|Ekmek|8,7,8
+Et döner|Yaprak yaprak dana döner.|Dikey şişte dönerek kızaran yaprak et.|Ana|10,9,6
+Tavuk döner|Marine tavuk döner.|Dikey şişte pişen yoğurtlu beyaz et.|Ana|8,8,8
+Adana köfte|Acılı zırh kıyması.|Geniş şişe sarılıp közde pişen acılı kıyma.|Ana|9,8,6
+Falafel|Nohut köftesi.|Nohut ve baharatla yapılan kızarmış toplar.|Ana|7,7,8
+Izgara hellim|Izgara Kıbrıs peyniri.|Izgarada gıcırdayan, Kıbrıs’tan gelen dayanıklı peynir.|Ana|7,6,6
+Yoğurtlu sos|Sarımsaklı yoğurt.|Sarımsakla çırpılan beyaz, serinletici karışım.|Sos|8,3,8
+Acı ezme|Domatesli acı ezme.|İnce kıyılmış domates, biber ve nar ekşili acılı karışım.|Sos|8,2,8
+Tahin sos|Susam ezmeli sos.|Susam ezmesi ve limonla açılan bej karışım.|Sos|7,3,7
+Mayonez|Klasik beyaz sos.|Yumurta sarısı ve yağdan çırpılan beyaz karışım.|Sos|7,3,9
+Nar ekşisi|Ekşi-tatlı koyu sos.|Kırmızı meyvenin suyu kaynatılarak yapılan koyu ekşi.|Sos|8,1,7
+Soğan salatası|Sumaklı soğan.|Mor baharatla ovulmuş ince halkalar.|Sebze|8,2,9
+Domates|Taze domates dilimleri.|Kırmızı, sulu bahçe sebzesi dilimleri.|Sebze|7,2,9
+Karışık turşu|Ekşi turşular.|Sirkede bekletilmiş çeşitli sebzeler.|Sebze|7,2,8
+Marul|Çıtır yeşil yaprak.|Çıtır yeşil yapraklı salata sebzesi.|Sebze|6,2,9
+Közlenmiş biber|Köz kokulu biber.|Ateşte kabuğu kararan, tatlanan kırmızı sebze.|Sebze|8,2,7
+Patates kızartması|Dürümün içine çıtır patates.|İnce çubuklar halinde kızartılan yumru.|Ekstra|8,6,9
+Erimiş kaşar|Eriyen sarı peynir.|Isıyla akan sarı Türk peyniri.|Ekstra|8,5,7
+Maydanoz|Taze yeşillik.|Kıyılıp serpilen kokulu yeşil ot.|Ekstra|7,1,9
+Közlenmiş patlıcan|Dumanlı patlıcan.|Ateşte kabuğu kömürleşip içi yumuşayan mor sebze.|Ekstra|8,3,7
+Acı biber|Yeşil acı biber.|Ağzı yakan ince uzun yeşil sebze.|Ekstra|7,1,8
+
+@recipe_pasta|Makarna Ustası|Yemekler|table|Makarnanı, sosunu ve peynirini seç; en iyi tabağı hazırla.|harmony|Değerlendirme: Şef jürisi tadımı. Her oyuncu her yuvadan (makarna, sos, protein, sebze, peynir) bir malzeme toplar; malzemelerin birbirine uyumu puanı belirler.
+!taste|Lezzet|0.35|Malzemelerin tadı.
+!fill|Doyuruculuk|0.15|Ne kadar doyurduğu.
+!value|Fiyat/performans|0.15|Maliyetine göre değeri.
+!*harmony|Tarif uyumu|0.35|Her yuva dolu mu, malzemeler birbirine yakışıyor mu.
+Spagetti|Uzun ince makarna.|Uzun, ince, yuvarlak kesitli İtalyan klasiği.|Makarna|8,7,9
+Penne|Kalem makarna.|Uçları çapraz kesilmiş boru biçimli hamur.|Makarna|8,7,9
+Fettuccine|Yassı şerit makarna.|Roma’dan, kremalı soslara uygun geniş şerit.|Makarna|8,7,7
+Fusilli|Burgu makarna.|Sosu kıvrımlarında tutan spiral hamur.|Makarna|7,7,9
+Taze erişte|El yapımı Türk eriştesi.|Anadolu’da evde kesilip kurutulan yumurtalı şerit.|Makarna|8,8,8
+Napoliten sos|Domates ve fesleğen.|Napoli usulü domates ve fesleğenli kırmızı karışım.|Sos|8,3,9
+Alfredo sos|Tereyağlı kremalı sos.|Roma’dan, tereyağı ve peynirle kremamsı beyaz karışım.|Sos|9,5,6
+Bolonez sos|Kıymalı domates sos.|Bologna’dan, uzun kaynayan kıymalı ragù.|Sos|9,8,6
+Pesto sos|Fesleğenli yeşil sos.|Cenova usulü, çam fıstığı ve zeytinyağlı yeşil karışım.|Sos|8,3,5
+Arrabbiata|Acılı domates sos.|Adı “öfkeli” anlamına gelen acılı kırmızı karışım.|Sos|8,3,8
+Izgara tavuk|Dilim ızgara tavuk.|Izgarada pişen dilimlenmiş beyaz et.|Protein|7,8,7
+Karides|Sotelenmiş karides.|Sarımsakla sotelenen pembe kabuklu deniz ürünü.|Protein|9,6,4
+Köfte|Minik dana köfteler.|İtalyan-Amerikan usulü yuvarlak et topları.|Protein|8,8,6
+Somon|Fırın somon parçaları.|Pembe etli, yağlı soğuk deniz balığı.|Protein|8,7,4
+Nohut|Haşlanmış nohut.|Yuvarlak bej baklagil.|Protein|6,7,9
+Mantar|Sotelenmiş mantar.|Tereyağında kızaran şapkalı sebze.|Sebze|7,3,8
+Kiraz domates|Minik domatesler.|İkiye kesilmiş küçük, tatlı kırmızı sebzeler.|Sebze|8,2,8
+Ispanak|Taze ıspanak.|Sote edildiğinde sönen koyu yeşil yapraklar.|Sebze|6,3,8
+Brokoli|Haşlanmış brokoli.|Ağaç biçimli koyu yeşil lahana akrabası.|Sebze|6,3,8
+Kuru domates|Güneşte kurutulmuş domates.|Güneşte kuruyup tadı yoğunlaşan kırmızı sebze.|Sebze|8,2,6
+Parmesan|Rendelenmiş sert peynir.|Uzun olgunlaşan sert İtalyan klasiği.|Peynir|9,3,5
+Pecorino|Tuzlu koyun peyniri.|Roma’dan, koyun sütüyle yapılan tuzlu sert çeşit.|Peynir|8,3,5
+Mozzarella|Eriyen taze peynir.|İplik iplik uzayan taze İtalyan çeşidi.|Peynir|7,4,7
+Tulum peyniri|Keskin Türk peyniri.|Deri torbada olgunlaşan ufalanan beyaz çeşit.|Peynir|7,3,7
+Ricotta|Hafif lor peyniri.|Peynir altı suyundan yapılan yumuşak İtalyan loru.|Peynir|7,3,6
+
+@recipe_toast|Tost Ustası|Yemekler|table|Ekmek, peynir ve iç malzemeyi seç; en lezzetli tostu yap.|harmony|Değerlendirme: Şef jürisi tadımı. Her oyuncu her yuvadan (ekmek, peynir, et, sos, ekstra) bir malzeme toplar; malzemelerin birbirine uyumu puanı belirler.
+!taste|Lezzet|0.35|Malzemelerin tadı.
+!fill|Doyuruculuk|0.15|Ne kadar doyurduğu.
+!value|Fiyat/performans|0.15|Maliyetine göre değeri.
+!*harmony|Tarif uyumu|0.35|Her yuva dolu mu, malzemeler birbirine yakışıyor mu.
+Tost ekmeği|Klasik dilimli ekmek.|Kare dilimli, yumuşak beyaz ekmek.|Ekmek|7,6,9
+Ekşi maya ekmek|Ekşi mayalı ekmek.|Doğal maya ile uzun süre bekleyen çıtır kabuklu somun.|Ekmek|9,6,5
+Somun ekmek|Fırın somunu.|Mahalle fırınından çıkan klasik Türk ekmeği.|Ekmek|7,7,9
+Çavdar ekmeği|Koyu renkli ekmek.|Kuzey Avrupa’dan, esmer tahıl unlu ekmek.|Ekmek|7,6,6
+Ayvalık tost ekmeği|Kocaman sandviç ekmeği.|Ege’nin ünlü tostu için yapılan uzun, yumuşak ekmek.|Ekmek|8,8,7
+Kaşar|Eriyen sarı peynir.|Türkiye’nin en sevilen eriyen sarı dilimi.|Peynir|9,6,8
+Beyaz peynir|Tuzlu beyaz peynir.|Salamurada bekleyen ufalanan Türk klasiği.|Peynir|7,5,8
+Cheddar|Keskin turuncu peynir.|İngiltere’den gelen turuncu dilim.|Peynir|8,5,6
+Hellim|Kıbrıs peyniri.|Isıda erimeyen, gıcırdayan Akdeniz klasiği.|Peynir|7,5,5
+Çeçil|Tel tel peynir.|Örgü gibi sarılan, lif lif ayrılan Doğu Anadolu klasiği.|Peynir|7,5,7
+Sucuk|Baharatlı dilimler.|Sarımsaklı kurutulmuş Türk eti.|Et|9,6,7
+Hindi füme|İnce dilim hindi.|Tütsülenmiş ince dilim kümes eti.|Et|7,5,6
+Pastırma|Çemenli kurutulmuş et.|Kayseri’nin çemenle kaplanmış kurutulmuş eti.|Et|9,6,4
+Kavurma|Kendi yağında et.|Kendi yağında kavrulup saklanan geleneksel et.|Et|9,7,5
+Salam|Dana salam dilimleri.|Yuvarlak dilimlenen işlenmiş et.|Et|6,5,8
+Tereyağı|Ekmeğe sürülen tereyağı.|Kızartmada altın rengi veren sarı süt ürünü.|Sos|8,3,8
+Ketçap|Domates sos.|Patates kızartmasının kırmızı ortağı.|Sos|6,2,9
+Hardal|Sarı hardal.|Tohumdan yapılan keskin sarı karışım.|Sos|6,2,8
+Biber salçası|Acılı biber ezmesi.|Güneşte koyulaştırılan kırmızı ezme.|Sos|7,2,8
+Pesto|Fesleğen sos.|Cenova’dan, yeşil yapraklı fıstıklı karışım.|Sos|8,2,5
+Domates|Taze domates dilimi.|Sulu kırmızı bahçe sebzesi dilimi.|Ekstra|7,2,9
+Turşu|Salatalık turşusu.|Sirkede bekletilmiş çıtır yeşil dilimler.|Ekstra|7,1,9
+Yumurta|Sahanda yumurta.|Tavada pişen, sarısı akan kahvaltı klasiği.|Ekstra|8,6,8
+Kekik|Kuru kekik.|Dağlardan toplanan kokulu kuru ot.|Ekstra|7,1,9
+Mantar sote|Sote mantar.|Tereyağında kızaran şapkalı sebze.|Ekstra|7,3,7
+
+@recipe_waffle|Waffle Ustası|Yemekler|table|Hamurunu, sosunu ve meyveni seç; en güzel waffle tabağını yap.|harmony|Değerlendirme: Şef jürisi tadımı. Her oyuncu her yuvadan (hamur, sos, meyve, süsleme, dondurma) bir malzeme toplar; malzemelerin birbirine uyumu puanı belirler.
+!taste|Lezzet|0.35|Malzemelerin tadı.
+!fill|Doyuruculuk|0.15|Ne kadar doyurduğu.
+!value|Fiyat/performans|0.15|Maliyetine göre değeri.
+!*harmony|Tarif uyumu|0.35|Her yuva dolu mu, malzemeler birbirine yakışıyor mu.
+Belçika waffle|Kalın, gözenekli waffle.|Brüksel usulü, derin cepli kabarık hamur.|Hamur|8,7,7
+Liège waffle|Şeker kristalli waffle.|İçindeki şeker inci taneleri karamelleşen tatlı hamur.|Hamur|9,7,5
+Kakaolu waffle|Çikolatalı hamur.|Hamuruna kahverengi toz katılan koyu tatlı.|Hamur|8,7,6
+Pankek|Yumuşak yuvarlak pankek.|Tavada pişen, üst üste dizilen kabarık Amerikan kahvaltılığı.|Hamur|8,7,8
+Krep|İnce Fransız krepi.|Çok ince dökülen, katlanarak servis edilen Fransız hamuru.|Hamur|7,5,8
+Sütlü çikolata|Akışkan sütlü çikolata.|Eritilip gezdirilen tatlı kahverengi akışkan.|Sos|9,4,7
+Bitter çikolata|Yoğun kakaolu sos.|Yüksek kakaolu, hafif acımsı koyu akışkan.|Sos|8,4,6
+Beyaz çikolata|Kremamsı beyaz sos.|Kakao yağından yapılan fildişi renkli tatlı akışkan.|Sos|8,4,6
+Karamel|Tuzlu karamel sos.|Şekerin yakılıp krema ile açıldığı altın akışkan.|Sos|9,3,7
+Akçaağaç şurubu|Kanada şurubu.|Kanada ormanlarındaki ağaç özsuyundan kaynatılan tatlandırıcı.|Sos|8,2,5
+Çilek|Taze çilek.|Kırmızı, kalp biçimli bahar meyvesi.|Meyve|9,2,7
+Muz|Dilim muz.|Sarı kabuklu tropik meyve dilimleri.|Meyve|8,3,9
+Böğürtlen|Mürdüm böğürtlen.|Çalılarda yetişen koyu mor taneli meyve.|Meyve|8,2,5
+Kivi|Yeşil kivi dilimleri.|İçi yeşil, siyah çekirdekli tüylü meyve.|Meyve|7,2,7
+Vişne|Ekşi vişne.|Ekşimsi koyu kırmızı küçük meyve.|Meyve|8,2,7
+Fındık|Kavrulmuş fındık.|Karadeniz’in kavrulmuş kabuklu yemişi.|Süsleme|8,3,7
+Antep fıstığı|Yeşil fıstık.|Gaziantep’le ünlü yeşil kabuklu yemiş.|Süsleme|9,3,3
+Bisküvi kırığı|Ezilmiş bisküvi.|Ufalanmış kakaolu kurabiye parçaları.|Süsleme|8,3,8
+Renkli şekerleme|Rengârenk şeker taneleri.|Pastaların üstüne serpilen minik renkli taneler.|Süsleme|6,1,9
+Hindistan cevizi|Rende hindistan cevizi.|Tropik iri meyvenin beyaz rendesi.|Süsleme|7,2,7
+Vanilyalı dondurma|Klasik vanilya.|Orkide tohumuyla tatlandırılan klasik top.|Dondurma|8,4,8
+Çikolatalı dondurma|Kakaolu top.|Kahverengi klasik top.|Dondurma|8,4,8
+Maraş dondurması|Salepli, uzayan dondurma.|Keçi sütü ve salep ile yapılan, bıçakla kesilen top.|Dondurma|9,5,6
+Çilekli dondurma|Pembe top.|Pembe meyveli top.|Dondurma|8,4,8
+Fıstıklı dondurma|Yeşil fıstıklı top.|Yeşil kabuklu yemişle yapılan top.|Dondurma|9,4,5

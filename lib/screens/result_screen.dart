@@ -1,3 +1,5 @@
+import '../game/recipes.dart';
+import '../widgets/recipe_view.dart';
 import '../l10n/lang.dart';
 import 'dart:async';
 
@@ -238,7 +240,7 @@ class _ResultScreenState extends State<ResultScreen> {
               if (v == null) _pending() else _winner(v),
               const SizedBox(height: 16),
               // Maçı oyna en üstte: kazanan belli olunca hemen sahaya çıkılsın.
-              if (!s.listMode && seats.length > 1 && s.picks(_view).isNotEmpty) ...[
+              if (!s.directResult && seats.length > 1 && s.picks(_view).isNotEmpty) ...[
                 FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   onPressed: _playMatch,
@@ -275,7 +277,7 @@ class _ResultScreenState extends State<ResultScreen> {
               ],
               // Liste modu: kadro ve maç yok; her oyuncunun listesi ve yapay zekânın
               // ayrıntılı yorumu alt alta.
-              if (s.listMode) ...[
+              if (s.directResult) ...[
                 if (v != null)
                   for (final t in [...v.teams]..sort((a, b) => b.total.compareTo(a.total))) ...[
                     _teamNotes(t, header: true),
@@ -682,7 +684,7 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
           if (v.summary.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            if (s.listMode)
+            if (s.directResult)
               Text(v.summary, style: const TextStyle(height: 1.45, fontSize: 14.5, color: Color(0xF2F2F0F7)))
             else
               _ShortSummary(v.summary),
@@ -765,14 +767,27 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
           ],
         ),
+        if (recipeOf(s.category) case final spec?) ...[
+          const SizedBox(height: 6),
+          RecipeView(items: s.picks(seat), spec: spec),
+        ],
         const SizedBox(height: 8),
-        for (final (k, it) in s.picks(seat).indexed)
+        for (final (k, it) in _ordered(seat).indexed)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Text('${k + 1}. ${it.name}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            child: Text(isRecipe(s.category) ? '${L(it.role ?? '')}: ${it.name}' : '${k + 1}. ${it.name}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
           ),
       ],
     );
+  }
+
+  /// Tarifte malzemeler yuva sırasıyla (ekmek, köfte, peynir…) listelenir.
+  List<Item> _ordered(int seat) {
+    final spec = recipeOf(s.category);
+    final picks = s.picks(seat);
+    if (spec == null) return picks;
+    int rank(Item i) => spec.slots.indexWhere((x) => x.role == i.role);
+    return [...picks]..sort((a, b) => rank(a).compareTo(rank(b)));
   }
 
   Widget _teamNotes(TeamScore t, {bool header = false}) {
@@ -802,8 +817,8 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           const SizedBox(height: 12),
           for (final cr in s.category.criteria) _criterionRow(cr.label, t.criteria[cr.key] ?? 0, color),
-          if (!s.listMode) _criterionRow(positional ? L('Mevki uyumu') : L('Yuva uyumu'), fit * 10, color),
-          if (!positional && !s.listMode)
+          if (!s.directResult) _criterionRow(positional ? L('Mevki uyumu') : L('Yuva uyumu'), fit * 10, color),
+          if (!positional && !s.directResult)
             _criterionRow(
               isPack(s.category) ? L('Ekosistem') : L('Uyum'),
               ecosystem(s.category, s.picks(t.team), s.lineup(t.team)),
