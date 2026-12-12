@@ -25,7 +25,7 @@ import '../widgets/sprites.dart';
 import 'pro_screen.dart';
 import 'profile_screen.dart';
 import 'season_screen.dart';
-import '../widgets/game_tutorial.dart' show PixelButton, PixelPanelPainter;
+import '../widgets/game_tutorial.dart' show PixelPanelPainter;
 import '../widgets/pixel_text.dart';
 import '../widgets/toast.dart';
 
@@ -469,7 +469,10 @@ class _ShopScreenState extends State<ShopScreen> {
     listenable: Wallet.instance,
     builder: (context, _) {
       final w = Wallet.instance;
-      final cards = _cards(context, w);
+      final all = _cards(context, w);
+      // Üstte yalnız en avantajlı 3 kart; kalanlar aşağıda kategorilere göre.
+      final top = _topIndexes(all);
+      final cards = [for (final i in top) all[i]];
       final tab = _tab.clamp(0, cards.length - 1);
       final card = cards[tab];
       return Scaffold(
@@ -517,7 +520,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     final page = _pages.hasClients && _pages.position.haveDimensions ? (_pages.page ?? 0) : tab.toDouble();
                     final d = (page - i).abs().clamp(0.0, 1.0);
                     // Yandaki kartlar küçük, sönük ve yalnız çerçevesi görünür (videodaki gibi).
-                    return Transform.scale(scale: 1 - d * 0.12, child: _GlowCard(card: cards[i], dim: d, tag: 'shop$i', onTap: () => _open(context, cards[i], i)));
+                    return Transform.scale(scale: 1 - d * 0.12, child: _GlowCard(card: cards[i], dim: d, tag: 'shop${top[i]}', onTap: () => _open(context, cards[i], top[i])));
                   },
                 ),
               ),
@@ -545,20 +548,20 @@ class _ShopScreenState extends State<ShopScreen> {
                 key: ValueKey(tab),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: card.rows.isEmpty
-                    ? _RowTile(row: _ShopRow(card.label, right: L('Aç')), onTap: () => _open(context, card, tab))
+                    ? _RowTile(row: _ShopRow(card.label, right: L('Aç')), onTap: () => _open(context, card, top[tab]))
                     : Column(
                         children: [
                           for (var k = 0; k < min(3, card.rows.length); k++)
                             Opacity(
                               opacity: k == 0 ? 1 : (k == 1 ? 0.45 : 0.18),
-                              child: _RowTile(row: card.rows[k], boxed: k == 0, onTap: card.rows[k].onTap ?? () => _open(context, card, tab)),
+                              child: _RowTile(row: card.rows[k], boxed: k == 0, onTap: card.rows[k].onTap ?? () => _open(context, card, top[tab])),
                             ),
                         ],
                       ),
               ),
             ),
             const SizedBox(height: 26),
-            _offers(context, w),
+            _offers(context, w, all, top),
           ],
               ),
             ),
@@ -568,9 +571,9 @@ class _ShopScreenState extends State<ShopScreen> {
                 title: L('MAĞAZA'),
                 steps: [
                   CoachStep(_ringKey, L('Ortadaki sayı elmas bakiyen. Elmasla karakter, forma, top ve gol efekti alırsın.')),
-                  CoachStep(_carouselKey, L('Kartları sağa sola kaydır: Pro, elmas paketleri, karakterler, formalar… Bir karta dokununca detayı açılır.')),
+                  CoachStep(_carouselKey, L('Üstte en avantajlı 3 paket var: sağa sola kaydır, dokununca detayı açılır.')),
                   CoachStep(_rowsKey, L('Seçili kartın içindekiler burada listelenir. Satıra dokunarak doğrudan alabilirsin.')),
-                  CoachStep(null, L('Aşağı kaydırınca Pro paketi, başlangıç paketi ve elmas paketleri var. Satın aldıklarını sağ üstteki “Geri yükle” ile geri alabilirsin.')),
+                  CoachStep(null, L('Aşağıda her şey kategorilere ayrılmış: elmas paketleri, karakterler, görünüm, jeton ve hediye. Satın aldıklarını sağ üstteki “Geri yükle” ile geri alabilirsin.')),
                 ],
               ),
             ),
@@ -586,25 +589,26 @@ class _ShopScreenState extends State<ShopScreen> {
   /// Mağaza fiyatı henüz yüklenmediyse "—" yerine "Paket" yazar.
   String _price(String id) => _store.price(id) ?? L('Paket');
 
-  Widget _offers(BuildContext context, Wallet w) {
+  /// Üstte gösterilmeyen kartın sırası (yoksa -1).
+  int _indexOf(List<_ShopCard> all, String label, List<int> top) {
+    final i = all.indexWhere((c) => c.label == label);
+    return top.contains(i) ? -1 : i;
+  }
+
+  /// En avantajlı 3 kart: Pro, en büyük elmas paketi, başlangıç paketi
+  /// (yoksa haftanın karakteri).
+  List<int> _topIndexes(List<_ShopCard> all) {
+    int find(String label) => all.indexWhere((c) => c.label == label);
+    final out = <int>[
+      find(L('EMU Pro')),
+      find(L('En avantajlı')),
+      if (find(L('Başlangıç paketi')) >= 0) find(L('Başlangıç paketi')) else find(L('Haftanın karakteri')),
+    ].where((i) => i >= 0).toList();
+    return out.isEmpty ? [0] : out;
+  }
+
+  Widget _offers(BuildContext context, Wallet w, List<_ShopCard> all, List<int> top) {
     final bundles = Store.gemBundles.entries.toList();
-    Widget price(String t, VoidCallback? onTap, {double w = 132}) =>
-        PixelButton(label: t, width: w, height: 46, fontSize: 16, ramp: rampGreen, onTap: onTap ?? () {});
-    Widget perk(String icon, String t) => Expanded(
-      child: CustomPaint(
-        painter: PixelPanelPainter(2.5, const Color(0xFF2B2346), rampIndigo, thin: true),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(
-            children: [
-              Sprite(icon, size: 24, cells: 16, shadow: false),
-              const SizedBox(width: 6),
-              Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: pixelFont, fontSize: 13, color: Colors.white))),
-            ],
-          ),
-        ),
-      ),
-    );
     Widget tile(String icon, int stack, String amount, String sub, VoidCallback onTap, {String? tag, List<Color>? tagRamp}) => GestureDetector(
       onTap: onTap,
       child: Column(
@@ -693,84 +697,7 @@ class _ShopScreenState extends State<ShopScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Column(
         children: [
-          // Pro paketi: büyük kart (açık iç panel + mor alt şerit).
-          if (!w.pro)
-            GestureDetector(
-              onTap: () => showPro(context),
-              child: CustomPaint(
-                painter: PixelPanelPainter(4, const Color(0xFF7A2FB0), rampViolet),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-                  child: Column(
-                    children: [
-                      CustomPaint(
-                        painter: PixelPanelPainter(3, const Color(0xFF1C1630), rampIndigo, thin: true),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            children: [
-                              Column(
-                                children: [
-                                  const Sprite('crown', size: 64, cells: 16),
-                                  const SizedBox(height: 4),
-                                  Text(L('Reklamsız\nsınırsız oyna'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
-                                ],
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  children: [
-                                    Row(children: [perk('bolt', L('Sınırsız')), const SizedBox(width: 6), perk('star', L('2× çark'))]),
-                                    const SizedBox(height: 6),
-                                    Row(children: [perk('trophy', L('Efsane')), const SizedBox(width: 6), perk('medal', L('Forma'))]),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const SizedBox(width: 4),
-                          Expanded(child: Text(L('PRO PAKETİ'), style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Colors.white, shadows: [Shadow(color: Color(0xFF2A0E44), offset: Offset(3, 3))]))),
-                          price(L('İNCELE'), () => showPro(context), w: 120),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          if (w.offerVisible) ...[
-            const SizedBox(height: 14),
-            // Başlangıç paketi: tek satırlık kart.
-            CustomPaint(
-              painter: PixelPanelPainter(4, const Color(0xFF7A2FB0), rampViolet),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                child: Row(
-                  children: [
-                    const Sprite('chest', size: 54, cells: 16),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(L('BAŞLANGIÇ'), style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: Colors.white)),
-                          Text('Son ${_fmtLeft(w.offerLeft)}', style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: Color(0xFFFFD86A))),
-                          Text(L('200 elmas · 10 jeton · Şimşek'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
-                        ],
-                      ),
-                    ),
-                    price(_store.displayPrice(Store.starterOfferId), _store.busy ? null : () => _buy(Store.starterOfferId), w: 118),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          header(L('ELMAS')),
+          header(L('ELMAS PAKETLERİ')),
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
@@ -800,6 +727,24 @@ class _ShopScreenState extends State<ShopScreen> {
             childAspectRatio: 0.86,
             children: [for (final p in packs) PackTile(pack: p)],
           ),
+          for (final (title, labels) in [
+            (L('KARAKTERLER'), [L('Haftanın karakteri'), L('Karakterler')]),
+            (L('GÖRÜNÜM'), [L('Gol efektleri'), L('Toplar'), L('Formalar'), L('Profil')]),
+            (L('JETON VE ETKİNLİKLER'), [L('Jeton'), L('Etkinlikler')]),
+            (L('HEDİYE'), [L('Hediye et')]),
+          ]) ...[
+            if (labels.any((l) => _indexOf(all, l, top) >= 0)) header(title),
+            for (final l in labels)
+              if (_indexOf(all, l, top) >= 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _RowTile(
+                    row: _ShopRow(all[_indexOf(all, l, top)].label, subtitle: '${all[_indexOf(all, l, top)].big}${all[_indexOf(all, l, top)].unit == '◆' ? '' : all[_indexOf(all, l, top)].unit} · ${all[_indexOf(all, l, top)].sub}', right: L('Aç')),
+                    boxed: true,
+                    onTap: () => _open(context, all[_indexOf(all, l, top)], _indexOf(all, l, top)),
+                  ),
+                ),
+          ],
         ],
       ),
     );
@@ -900,7 +845,8 @@ class _ShopDetail extends StatelessWidget {
       ),
       title: Text.rich(
         TextSpan(children: [
-          TextSpan(text: '${card.big}${card.unit} ', style: const TextStyle(fontWeight: FontWeight.w800)),
+          TextSpan(text: '${card.big}${card.unit == '◆' ? '' : card.unit} ', style: const TextStyle(fontWeight: FontWeight.w800)),
+          if (card.unit == '◆') const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(right: 4), child: Sprite('gem', size: 16, cells: 16, shadow: false))),
           TextSpan(text: card.label.toLowerCase(), style: const TextStyle(fontWeight: FontWeight.w400, color: Color(0xAAFFFFFF))),
         ]),
         style: const TextStyle(fontSize: 15, color: Colors.white),
@@ -991,7 +937,7 @@ class _StoreRingState extends State<_StoreRing> with SingleTickerProviderStateMi
                   builder: (_, v, _) => Text.rich(
                     TextSpan(children: [
                       TextSpan(text: '${v.round()}'),
-                      const TextSpan(text: '◆', style: TextStyle(fontSize: 20)),
+                      const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(left: 6), child: Sprite('gem', size: 38, cells: 16, shadow: false))),
                     ]),
                     style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w800, color: Colors.white, height: 1, letterSpacing: -1),
                   ),
@@ -1123,7 +1069,10 @@ class _GlowCard extends StatelessWidget {
                           child: Text.rich(
                             TextSpan(children: [
                               TextSpan(text: card.big),
-                              if (card.unit.isNotEmpty) TextSpan(text: ' ${card.unit}', style: const TextStyle(fontSize: 34)),
+                              if (card.unit == '◆')
+                                const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(left: 6), child: Sprite('gem', size: 32, cells: 16, shadow: false)))
+                              else if (card.unit.isNotEmpty)
+                                TextSpan(text: ' ${card.unit}', style: const TextStyle(fontSize: 34)),
                             ]),
                             style: const TextStyle(fontSize: 58, fontWeight: FontWeight.w800, color: Colors.white, height: 1, letterSpacing: -1),
                           ),
