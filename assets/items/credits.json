@@ -1276,10 +1276,10 @@
  },
  "world_cuisine.paella": {
   "asset": "assets/items/paella.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:01_Paella_Valenciana_original.jpg",
-  "author": "Jan Harenburg",
-  "license": "CC BY-SA 4.0",
-  "attribution": "01_Paella_Valenciana_original.jpg — Jan Harenburg, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/10559879@N00/1158217645",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Seafood Paella — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "world_cuisine.kimchi": {
   "asset": "assets/items/kimchi.jpg",
@@ -1437,10 +1437,10 @@
  },
  "desserts.asure": {
   "asset": "assets/items/asure.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:A%C5%9Fure.jpg",
-  "author": "E4024",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Aşure.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/74852128@N00/3189589872",
+  "author": "erin & camera",
+  "license": "CC BY 2.0",
+  "attribution": "Asure at Moda Restaurant — erin & camera, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.gullac": {
   "asset": "assets/items/gullac.jpg",
@@ -2433,10 +2433,10 @@
  },
  "world_cuisine.falafel": {
   "asset": "assets/items/falafel.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Falafels_2.jpg",
-  "author": "Popo le Chien",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Falafels_2.jpg — Popo le Chien, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/25658898@N00/98705399",
+  "author": "BocaDorada",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Falafel y hummus — BocaDorada, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "desserts.tulumba": {
   "asset": "assets/items/tulumba.jpg",
@@ -2552,10 +2552,10 @@
  },
  "breakfast.cay": {
   "asset": "assets/items/cay.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Turkish_tea2.jpg",
-  "author": "henribergius",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Turkish_tea2.jpg — henribergius, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "source": "https://www.flickr.com/photos/147592390@N06/46763466925",
+  "author": "John Beans",
+  "license": "CC BY 2.0",
+  "attribution": "turkish tea glass on person palm - Credit to https://myfriendscoffee.com/ — John Beans, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "breakfast.menemen": {
   "asset": "assets/items/menemen.jpg",
@@ -5711,11 +5711,11 @@
   "attribution": "Lehorgailua-115.jpg — Luistxo, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "fruits.incir": {
-  "asset": "assets/items/fruits__incir.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Smokve_na_grani.jpg",
-  "author": "Silverije",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Smokve na grani.jpg — Silverije, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/incir.jpg",
+  "source": "https://www.flickr.com/photos/75921150@N00/3842166721",
+  "author": "AVID Vines",
+  "license": "CC BY 2.0",
+  "attribution": "Fresh Fig & Melon Salad — AVID Vines, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "mythic_creatures.anka_kusu": {
   "asset": "assets/items/mythic_creatures__anka_kusu.jpg",
@@ -13867,5 +13867,817 @@
   "author": "Sven Drese",
   "license": "CC BY-SA 3.0",
   "attribution": "Bundespolizei-Leistungssportler Max Rendschmidt.jpg — Sven Drese, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.zeytin": {
+  "asset": "assets/items/zeytin_siyah_ve_yesil.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Olivesfromjordan.jpg",
+  "author": "en:User:Nickfraser",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Olivesfromjordan.jpg — en:User:Nickfraser, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.ananas": {
+  "asset": "assets/items/ananas.jpg",
+  "source": "https://www.flickr.com/photos/18909356@N00/1420343003",
+  "author": "derek7272",
+  "license": "CC BY 2.0",
+  "attribution": "pineapple — derek7272, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.falafel": {
+  "asset": "assets/items/falafel.jpg",
+  "source": "https://www.flickr.com/photos/25658898@N00/98705399",
+  "author": "BocaDorada",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Falafel y hummus — BocaDorada, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.pankek": {
+  "asset": "assets/items/pankek.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg",
+  "author": "Mae Mu",
+  "license": "CC0",
+  "attribution": "Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg — Mae Mu, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.krep": {
+  "asset": "assets/items/krep.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/3097935110",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "On the grill - Banana, Ricotta, Almond, Maple Syrup Crepe - Concorde Creperie — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.cilek": {
+  "asset": "assets/items/cilek.jpg",
+  "source": "https://www.flickr.com/photos/7163248@N04/2842525085",
+  "author": "sanchom",
+  "license": "CC BY 2.0",
+  "attribution": "Strawberries — sanchom, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.muz": {
+  "asset": "assets/items/muz.jpg",
+  "source": "https://www.flickr.com/photos/30091649@N06/6612824761",
+  "author": "24oranges.nl",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Bananas (edited) — 24oranges.nl, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.bogurtlen": {
+  "asset": "assets/items/bogurtlen.jpg",
+  "source": "https://www.flickr.com/photos/64401168@N00/3604928038",
+  "author": "Average Jane",
+  "license": "CC BY 2.0",
+  "attribution": "Fruit, yogurt and honey — Average Jane, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.kivi": {
+  "asset": "assets/items/kivi.jpg",
+  "source": "https://www.flickr.com/photos/60417477@N00/5941766050",
+  "author": "whologwhy",
+  "license": "CC BY 2.0",
+  "attribution": "KIWI FRUIT — whologwhy, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.hindistan_cevizi": {
+  "asset": "assets/items/hindistan_cevizi.jpg",
+  "source": "https://www.flickr.com/photos/35832540@N03/3330701660",
+  "author": "SingChan",
+  "license": "CC BY 2.0",
+  "attribution": "Coconut (halved) — SingChan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.brioche_ekmegi": {
+  "asset": "assets/items/brioche_ekmegi.jpg",
+  "source": "https://www.flickr.com/photos/34948727@N00/8561500518",
+  "author": "ultrakml",
+  "license": "CC BY 2.0",
+  "attribution": "Burger and hand cut chips at Speakeasy Kitchen in South Yarra — ultrakml, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.susamli_ekmek": {
+  "asset": "assets/items/susamli_ekmek.jpg",
+  "source": "https://www.flickr.com/photos/18244673@N00/416698521",
+  "author": "pointnshoot",
+  "license": "CC BY 2.0",
+  "attribution": "Best Burger Hamburger — pointnshoot, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.pretzel_ekmegi": {
+  "asset": "assets/items/pretzel_ekmegi.jpg",
+  "source": "https://www.flickr.com/photos/42528087@N00/9423901245",
+  "author": "oddharmonic",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Roast beef sliders on pretzel buns — oddharmonic, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.tenders": {
+  "asset": "assets/items/tenders.jpg",
+  "source": "https://www.flickr.com/photos/27410581@N07/5180124071",
+  "author": "theimpulsivebuy",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Carl's Jr. Hand-Breaded Chicken Tenders Inside — theimpulsivebuy, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.smash_kofte": {
+  "asset": "assets/items/smash_kofte.jpg",
+  "source": "https://www.flickr.com/photos/47993825@N05/5315307282",
+  "author": "laurenbosak",
+  "license": "CC BY-SA 2.0",
+  "attribution": "In-side-Out Burger — laurenbosak, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.mavi_peynir": {
+  "asset": "assets/items/mavi_peynir.jpg",
+  "source": "https://www.flickr.com/photos/58545726@N02/6175752147",
+  "author": "cookbookman17",
+  "license": "CC BY 2.0",
+  "attribution": "Blue Cheese — cookbookman17, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.fume_peynir": {
+  "asset": "assets/items/fume_peynir.jpg",
+  "source": "https://www.flickr.com/photos/8383084@N06/4168036752",
+  "author": "Klearchos Kapoutsis",
+  "license": "CC BY 2.0",
+  "attribution": "Braided Smoked cheese — Klearchos Kapoutsis, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.aci_sos": {
+  "asset": "assets/items/aci_sos.jpg",
+  "source": "https://www.flickr.com/photos/32426344@N00/4477068335",
+  "author": "_gee_",
+  "license": "CC BY 2.0",
+  "attribution": "hot sauce — _gee_, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.jalapeno": {
+  "asset": "assets/items/jalapeno.jpg",
+  "source": "https://www.flickr.com/photos/60578133@N08/5542349697",
+  "author": "qnsagetyrtle",
+  "license": "CC BY-SA 2.0",
+  "attribution": "chopped jalapeno peppers — qnsagetyrtle, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.patates_ekmegi": {
+  "asset": "assets/items/patates_ekmegi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Homemade_potato_bread,_half.jpg",
+  "author": "Daniel J. Layton",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Homemade potato bread, half.jpg — Daniel J. Layton, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.tam_bugday_ekmegi": {
+  "asset": "assets/items/tam_bugday_ekmegi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Vegan_no-knead_whole_wheat_bread_loaf,_September_2010.jpg",
+  "author": "Veganbaking.net",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Vegan no-knead whole wheat bread loaf, September 2010.jpg — Veganbaking.net, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.dana_kofte": {
+  "asset": "assets/items/dana_kofte.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Meatballs-3154_640.jpg",
+  "author": "PDImage",
+  "license": "CC0",
+  "attribution": "Meatballs-3154 640.jpg — PDImage, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.citir_tavuk": {
+  "asset": "assets/items/citir_tavuk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fried_Chicken_(53556741388).jpg",
+  "author": "Choo Yut Shing from Singapore, Singapore",
+  "license": "CC BY 2.0",
+  "attribution": "Fried Chicken (53556741388).jpg — Choo Yut Shing from Singapore, Singapore, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.falafel_koftesi": {
+  "asset": "assets/items/falafel_koftesi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Falafel.JPG",
+  "author": "The original uploader was Jerem at French Wikipedia.",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Falafel.JPG — The original uploader was Jerem at French Wikipedia., CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.cheddar": {
+  "asset": "assets/items/cheddar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Somerset-Cheddar.jpg",
+  "author": "J.P.Lon",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Somerset-Cheddar.jpg — J.P.Lon, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.mozzarella": {
+  "asset": "assets/items/mozzarella.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mozzarella_di_bufala3.jpg",
+  "author": "Popo le Chien",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Mozzarella di bufala3.jpg — Popo le Chien, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.barbeku_sos": {
+  "asset": "assets/items/barbeku_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Barbecuesauces.jpg",
+  "author": "Thogru",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Barbecuesauces.jpg — Thogru, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.burger_sos": {
+  "asset": "assets/items/burger_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Thousand_Island.jpg",
+  "author": "Hennem08",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Thousand Island.jpg — Hennem08, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.dana_fume": {
+  "asset": "assets/items/dana_fume.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pastrami.jpg",
+  "author": "Stilfehler",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Pastrami.jpg — Stilfehler, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger.marul_ve_domates": {
+  "asset": "assets/items/marul_ve_domates.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lactuca_sativa_%27Ashbrook%27.jpg",
+  "author": "DeFacto",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Lactuca sativa 'Ashbrook'.jpg — DeFacto, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.ince_hamur": {
+  "asset": "assets/items/ince_hamur.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg",
+  "author": "Valerio Capello at English Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Eq it-na pizza-margherita sep2005 sml.jpg — Valerio Capello at English Wikipedia, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.napoli_hamuru": {
+  "asset": "assets/items/napoli_hamuru.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg",
+  "author": "Valerio Capello at English Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Eq it-na pizza-margherita sep2005 sml.jpg — Valerio Capello at English Wikipedia, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.kalin_hamur": {
+  "asset": "assets/items/kalin_hamur.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Giordano%27s_Deep_Dish_Pizza.jpg",
+  "author": "Belinda Hankins Miller",
+  "license": "CC BY 2.0",
+  "attribution": "Giordano's Deep Dish Pizza.jpg — Belinda Hankins Miller, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.tam_bugday_hamur": {
+  "asset": "assets/items/tam_bugday_hamur.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pizza_1_bg.jpg",
+  "author": "Bilinmiyor",
+  "license": "Public domain",
+  "attribution": "Pizza 1 bg.jpg — Bilinmiyor, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.peynirli_kenar": {
+  "asset": "assets/items/peynirli_kenar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cheese_stuffed_crust.jpg",
+  "author": "jeffreyw",
+  "license": "CC BY 2.0",
+  "attribution": "Cheese stuffed crust.jpg — jeffreyw, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.domates_sos": {
+  "asset": "assets/items/domates_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fresh_Tomato_Sauce_(Unsplash).jpg",
+  "author": "Dennis Klein klein2",
+  "license": "CC0",
+  "attribution": "Fresh Tomato Sauce (Unsplash).jpg — Dennis Klein klein2, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.pesto": {
+  "asset": "assets/items/pesto.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:BasilPesto.JPG",
+  "author": "Ɱ",
+  "license": "CC BY-SA 3.0",
+  "attribution": "BasilPesto.JPG — Ɱ, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.acili_domates_sos": {
+  "asset": "assets/items/acili_domates_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Penne_Arrabbiata.jpg",
+  "author": "Petar Milošević",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Penne Arrabbiata.jpg — Petar Milošević, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.barbeku_pizza_sosu": {
+  "asset": "assets/items/barbeku_pizza_sosu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Barbecuesauces.jpg",
+  "author": "Thogru",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Barbecuesauces.jpg — Thogru, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.mozzarella": {
+  "asset": "assets/items/mozzarella.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mozzarella_di_bufala3.jpg",
+  "author": "Popo le Chien",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Mozzarella di bufala3.jpg — Popo le Chien, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.kasar": {
+  "asset": "assets/items/kasar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kashkaval-Galichki-Republik_of_Macedonia.jpg",
+  "author": "Nnikolce",
+  "license": "Public domain",
+  "attribution": "Kashkaval-Galichki-Republik of Macedonia.jpg — Nnikolce, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.gorgonzola": {
+  "asset": "assets/items/gorgonzola.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gorgonzola_1.jpg",
+  "author": "Bilinmiyor",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Gorgonzola 1.jpg — Bilinmiyor, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.burrata": {
+  "asset": "assets/items/burrata.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Burrata2.jpg",
+  "author": "Popo le Chien",
+  "license": "CC0",
+  "attribution": "Burrata2.jpg — Popo le Chien, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.pepperoni": {
+  "asset": "assets/items/pepperoni.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lamb_pepperoni_cropped.jpg",
+  "author": "Chiring chandan",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Lamb pepperoni cropped.jpg — Chiring chandan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.sucuk": {
+  "asset": "assets/items/sucuk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sucuk-1.jpg",
+  "author": "Rainer Zenz",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Sucuk-1.jpg — Rainer Zenz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.tavuk": {
+  "asset": "assets/items/tavuk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ayam_kampung_free_range_chicken_meat_Indonesia.JPG",
+  "author": "Sakurai Midori",
+  "license": "CC BY 3.0",
+  "attribution": "Ayam kampung free range chicken meat Indonesia.JPG — Sakurai Midori, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.ton_baligi": {
+  "asset": "assets/items/ton_baligi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lata_de_at%C3%BAn-Albo.jpg",
+  "author": "Tamorlan",
+  "license": "CC BY 3.0",
+  "attribution": "Lata de atún-Albo.jpg — Tamorlan, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.kiyma": {
+  "asset": "assets/items/kiyma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ground_beef_USDA.jpg",
+  "author": "Bilinmiyor",
+  "license": "Public domain",
+  "attribution": "Ground beef USDA.jpg — Bilinmiyor, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.mantar": {
+  "asset": "assets/items/mantar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:ChampignonMushroom.jpg",
+  "author": "chris_73",
+  "license": "CC BY-SA 3.0",
+  "attribution": "ChampignonMushroom.jpg — chris_73, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza.feslegen": {
+  "asset": "assets/items/feslegen.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Basil-Basilico-Ocimum_basilicum-albahaca.jpg",
+  "author": "Castielli",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Basil-Basilico-Ocimum basilicum-albahaca.jpg — Castielli, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.lavas": {
+  "asset": "assets/items/lavas.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pan_armenio_en_el_mercado_de_Yerevan.JPG",
+  "author": "Wiquijote",
+  "license": "Public domain",
+  "attribution": "Pan armenio en el mercado de Yerevan.JPG — Wiquijote, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.bazlama": {
+  "asset": "assets/items/bazlama.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bazlama.jpg",
+  "author": "Noumenon",
+  "license": "Public domain",
+  "attribution": "Bazlama.jpg — Noumenon, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.pita": {
+  "asset": "assets/items/pita.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pita_Flatbread.jpg",
+  "author": "fugzu",
+  "license": "CC BY 2.0",
+  "attribution": "Pita Flatbread.jpg — fugzu, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.tirnakli_pide": {
+  "asset": "assets/items/tirnakli_pide.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:T%C3%BCrk_pidesi.jpg",
+  "author": "E4024",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Türk pidesi.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.et_doner": {
+  "asset": "assets/items/et_doner.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:D%C3%B6ner_Kebab,_Berlin,_2010_(01).jpg",
+  "author": "AleGranholm",
+  "license": "CC BY 2.0",
+  "attribution": "Döner Kebab, Berlin, 2010 (01).jpg — AleGranholm, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.tavuk_doner": {
+  "asset": "assets/items/tavuk_doner.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Al-Naser_Restaurant.jpg",
+  "author": "جنان مريش",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Al-Naser Restaurant.jpg — جنان مريش, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.adana_kofte": {
+  "asset": "assets/items/adana_kofte.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Adana_Kebap.jpg",
+  "author": "Garrett Ziegler",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Adana Kebap.jpg — Garrett Ziegler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.izgara_hellim": {
+  "asset": "assets/items/izgara_hellim.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Grilled_Halloumi.jpg",
+  "author": "Hmioannou",
+  "license": "CC BY 3.0",
+  "attribution": "Grilled Halloumi.jpg — Hmioannou, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.yogurtlu_sos": {
+  "asset": "assets/items/yogurtlu_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Joghurt.jpg",
+  "author": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Joghurt.jpg — No machine-readable author provided. Rainer Zenz assumed (based on copyright claims)., CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.aci_ezme": {
+  "asset": "assets/items/aci_ezme.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ezme_Lido_Restaurant_Adalar.JPG",
+  "author": "Benreis",
+  "license": "CC BY 3.0",
+  "attribution": "Ezme Lido Restaurant Adalar.JPG — Benreis, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.mayonez": {
+  "asset": "assets/items/mayonez.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mayonnaise_(1).jpg",
+  "author": "jules",
+  "license": "CC BY 2.0",
+  "attribution": "Mayonnaise (1).jpg — jules, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.marul": {
+  "asset": "assets/items/marul.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lactuca_sativa_%27Ashbrook%27.jpg",
+  "author": "DeFacto",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Lactuca sativa 'Ashbrook'.jpg — DeFacto, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.maydanoz": {
+  "asset": "assets/items/maydanoz.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Petroselinum_crispum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-103.jpg",
+  "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "license": "Public domain",
+  "attribution": "Petroselinum crispum - Köhler–s Medizinal-Pflanzen-103.jpg — Franz Eugen Köhler, Köhler's Medizinal-Pflanzen, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.kozlenmis_patlican": {
+  "asset": "assets/items/kozlenmis_patlican.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Aubergine.jpg",
+  "author": "Horst Frank",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Aubergine.jpg — Horst Frank, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum.aci_biber": {
+  "asset": "assets/items/aci_biber.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Madame_Jeanette_and_other_chillies.jpg",
+  "author": "Takeaway",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Madame Jeanette and other chillies.jpg — Takeaway, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.spagetti": {
+  "asset": "assets/items/spagetti.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pasta_(23727887804).jpg",
+  "author": "Tim Reckmann from Hamm, Deutschland",
+  "license": "CC BY 2.0",
+  "attribution": "Pasta (23727887804).jpg — Tim Reckmann from Hamm, Deutschland, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.fettuccine": {
+  "asset": "assets/items/fettuccine.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fettucine1.JPG",
+  "author": "LPLT",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Fettucine1.JPG — LPLT, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.fusilli": {
+  "asset": "assets/items/fusilli.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fusilli_lunghi_bucati.jpg",
+  "author": "Nnaluci",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Fusilli lunghi bucati.jpg — Nnaluci, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.napoliten_sos": {
+  "asset": "assets/items/napoliten_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ravioli_Marinara.jpg",
+  "author": "Kim Scarborough",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Ravioli Marinara.jpg — Kim Scarborough, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.alfredo_sos": {
+  "asset": "assets/items/alfredo_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:2020-02-17_20_26_35_A_serving_of_Stouffer%27s_Fettuccini_Alfredo_before_heating_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg",
+  "author": "Famartin",
+  "license": "CC BY-SA 4.0",
+  "attribution": "2020-02-17 20 26 35 A serving of Stouffer's Fettuccini Alfredo before heating in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg — Famartin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.bolonez_sos": {
+  "asset": "assets/items/bolonez_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ragu.jpg",
+  "author": "Erikatrioschi",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ragu.jpg — Erikatrioschi, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.pesto_sos": {
+  "asset": "assets/items/pesto_sos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:BasilPesto.JPG",
+  "author": "Ɱ",
+  "license": "CC BY-SA 3.0",
+  "attribution": "BasilPesto.JPG — Ɱ, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.arrabbiata": {
+  "asset": "assets/items/arrabbiata.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Penne_Arrabbiata.jpg",
+  "author": "Petar Milošević",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Penne Arrabbiata.jpg — Petar Milošević, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.izgara_tavuk": {
+  "asset": "assets/items/izgara_tavuk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ayam_bakar.jpg",
+  "author": "Nisa usrifatul",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ayam bakar.jpg — Nisa usrifatul, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.kofte": {
+  "asset": "assets/items/kofte.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Polpette_in_umido_con_piselli.JPG",
+  "author": "Myself",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Polpette in umido con piselli.JPG — Myself, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.somon": {
+  "asset": "assets/items/somon.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Baked_salmon_2.jpg",
+  "author": "Tiia Monto",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Baked salmon 2.jpg — Tiia Monto, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.nohut": {
+  "asset": "assets/items/nohut.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Chickpea.jpg",
+  "author": "Bilinmiyor",
+  "license": "Public domain",
+  "attribution": "Chickpea.jpg — Bilinmiyor, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.mantar": {
+  "asset": "assets/items/mantar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:ChampignonMushroom.jpg",
+  "author": "chris_73",
+  "license": "CC BY-SA 3.0",
+  "attribution": "ChampignonMushroom.jpg — chris_73, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.kiraz_domates": {
+  "asset": "assets/items/kiraz_domates.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tomates_cerises_Luc_Viatour.jpg",
+  "author": "Luc Viatour",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Tomates cerises Luc Viatour.jpg — Luc Viatour, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.brokoli": {
+  "asset": "assets/items/brokoli.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Broccoli_plant.jpg",
+  "author": "Rasbak",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Broccoli plant.jpg — Rasbak, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.kuru_domates": {
+  "asset": "assets/items/kuru_domates.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sun-dried_tomatoes.jpg",
+  "author": "Andrew Deacon",
+  "license": "CC BY 2.0",
+  "attribution": "Sun-dried tomatoes.jpg — Andrew Deacon, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.mozzarella": {
+  "asset": "assets/items/mozzarella.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mozzarella_di_bufala3.jpg",
+  "author": "Popo le Chien",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Mozzarella di bufala3.jpg — Popo le Chien, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.tulum_peyniri": {
+  "asset": "assets/items/tulum_peyniri.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Otlu_tulum_peyniri.jpg",
+  "author": "E4024",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Otlu tulum peyniri.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta.ricotta": {
+  "asset": "assets/items/ricotta.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ricotta.jpeg",
+  "author": "Paoletta S.",
+  "license": "CC BY 2.0",
+  "attribution": "Ricotta.jpeg — Paoletta S., CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.tost_ekmegi": {
+  "asset": "assets/items/tost_ekmegi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fresh_made_bread_05.jpg",
+  "author": "FranHogan",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Fresh made bread 05.jpg — FranHogan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.eksi_maya_ekmek": {
+  "asset": "assets/items/eksi_maya_ekmek.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Masa_madre.jpg",
+  "author": "No machine-readable author provided. Ibancito~commonswiki assumed (based on copyright claims).",
+  "license": "Public domain",
+  "attribution": "Masa madre.jpg — No machine-readable author provided. Ibancito~commonswiki assumed (based on copyright claims)., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.somun_ekmek": {
+  "asset": "assets/items/somun_ekmek.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Assorted_bread.jpg",
+  "author": "The original uploader was Klaus Höpfner at German Wikipedia.\n\n(Original text: Helge Höpfner)",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Assorted bread.jpg — The original uploader was Klaus Höpfner at German Wikipedia.\n\n(Original text: Helge Höpfner), CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.cavdar_ekmegi": {
+  "asset": "assets/items/cavdar_ekmegi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ruisleip%C3%A4-limppu_reik%C3%A4leip%C3%A4_reissumies_hapankorppu-1.JPG",
+  "author": "Hellahulla (Hellahulla)",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Ruisleipä-limppu reikäleipä reissumies hapankorppu-1.JPG — Hellahulla (Hellahulla), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.kasar": {
+  "asset": "assets/items/kasar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kashkaval-Galichki-Republik_of_Macedonia.jpg",
+  "author": "Nnikolce",
+  "license": "Public domain",
+  "attribution": "Kashkaval-Galichki-Republik of Macedonia.jpg — Nnikolce, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.beyaz_peynir": {
+  "asset": "assets/items/beyaz_peynir_recipe_toast.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Feta_Greece_2.jpg",
+  "author": "Dominik Hundhammer",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Feta Greece 2.jpg — Dominik Hundhammer, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.cheddar": {
+  "asset": "assets/items/cheddar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Somerset-Cheddar.jpg",
+  "author": "J.P.Lon",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Somerset-Cheddar.jpg — J.P.Lon, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.hellim": {
+  "asset": "assets/items/hellim.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Grilled_Halloumi.jpg",
+  "author": "Hmioannou",
+  "license": "CC BY 3.0",
+  "attribution": "Grilled Halloumi.jpg — Hmioannou, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.sucuk": {
+  "asset": "assets/items/sucuk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sucuk-1.jpg",
+  "author": "Rainer Zenz",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Sucuk-1.jpg — Rainer Zenz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.hindi_fume": {
+  "asset": "assets/items/hindi_fume.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ham_from_turkey,_tomatoes_and_cucumber.JPG",
+  "author": "Biso",
+  "license": "CC BY 3.0",
+  "attribution": "Ham from turkey, tomatoes and cucumber.JPG — Biso, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.kavurma": {
+  "asset": "assets/items/kavurma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kavurma_closeup.jpg",
+  "author": "Noumenon",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Kavurma closeup.jpg — Noumenon, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.salam": {
+  "asset": "assets/items/salam.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Salami_aka.jpg",
+  "author": "André Karwath aka Aka",
+  "license": "CC BY-SA 2.5",
+  "attribution": "Salami aka.jpg — André Karwath aka Aka, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.tereyagi": {
+  "asset": "assets/items/tereyagi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:2023_Mas%C5%82o_w_maselniczce.jpg",
+  "author": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "attribution": "2023 Masło w maselniczce.jpg — Jacek Halicki, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.ketcap": {
+  "asset": "assets/items/ketcap.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ketchup-01.jpg",
+  "author": "idealisms",
+  "license": "CC BY 2.0",
+  "attribution": "Ketchup-01.jpg — idealisms, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.hardal": {
+  "asset": "assets/items/hardal.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Senf-Variationen.jpg",
+  "author": "Rainer Zenz",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Senf-Variationen.jpg — Rainer Zenz, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.pesto": {
+  "asset": "assets/items/pesto.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:BasilPesto.JPG",
+  "author": "Ɱ",
+  "license": "CC BY-SA 3.0",
+  "attribution": "BasilPesto.JPG — Ɱ, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.yumurta": {
+  "asset": "assets/items/yumurta.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eierdoos.jpg",
+  "author": "Silver Spoon",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Eierdoos.jpg — Silver Spoon, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast.kekik": {
+  "asset": "assets/items/kekik.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Thymian_(Thymus_vulgaris),_Nationalpark_Hohe_Tauern.jpg",
+  "author": "Naturpuur",
+  "license": "CC BY 4.0",
+  "attribution": "Thymian (Thymus vulgaris), Nationalpark Hohe Tauern.jpg — Naturpuur, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.belcika_waffle": {
+  "asset": "assets/items/belcika_waffle.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Waffle_with_strawberries_and_confectioner%27s_sugar.jpg",
+  "author": "Ralph Daily",
+  "license": "CC BY 2.0",
+  "attribution": "Waffle with strawberries and confectioner's sugar.jpg — Ralph Daily, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.kakaolu_waffle": {
+  "asset": "assets/items/kakaolu_waffle.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gaufre_molle.jpg",
+  "author": "No machine-readable author provided. Jrenier assumed (based on copyright claims).",
+  "license": "Public domain",
+  "attribution": "Gaufre molle.jpg — No machine-readable author provided. Jrenier assumed (based on copyright claims)., Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.sutlu_cikolata": {
+  "asset": "assets/items/sutlu_cikolata.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Milk_chocolate.jpg",
+  "author": "Siona Watson",
+  "license": "CC BY 2.0",
+  "attribution": "Milk chocolate.jpg — Siona Watson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.bitter_cikolata": {
+  "asset": "assets/items/bitter_cikolata.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:2023_Gorzka_czekolada.jpg",
+  "author": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "attribution": "2023 Gorzka czekolada.jpg — Jacek Halicki, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.beyaz_cikolata": {
+  "asset": "assets/items/beyaz_cikolata.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:WeisseLuftschokolade.jpg",
+  "author": "Gohnarch",
+  "license": "CC BY-SA 3.0",
+  "attribution": "WeisseLuftschokolade.jpg — Gohnarch, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.karamel": {
+  "asset": "assets/items/karamel.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Caramel-2.jpg",
+  "author": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Caramel-2.jpg — No machine-readable author provided. Rainer Zenz assumed (based on copyright claims)., CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.akcaagac_surubu": {
+  "asset": "assets/items/akcaagac_surubu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Maple_syrup.jpg",
+  "author": "User:Miguel Andrade",
+  "license": "Public domain",
+  "attribution": "Maple syrup.jpg — User:Miguel Andrade, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.findik": {
+  "asset": "assets/items/findik.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hazelnuts_(Corylus_avellana)_-_whole_with_kernels.jpg",
+  "author": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Hazelnuts (Corylus avellana) - whole with kernels.jpg — Ivar Leidus, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.renkli_sekerleme": {
+  "asset": "assets/items/renkli_sekerleme.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sprinkles2.jpg",
+  "author": "Tiia Monto",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Sprinkles2.jpg — Tiia Monto, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.vanilyali_dondurma": {
+  "asset": "assets/items/vanilyali_dondurma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Day_354_-_Photo365_-_White_(23766206842).jpg",
+  "author": "UnknownNet Photography",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Day 354 - Photo365 - White (23766206842).jpg — UnknownNet Photography, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.cikolatali_dondurma": {
+  "asset": "assets/items/cikolatali_dondurma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ice_cream_cone_(cropped).jpg",
+  "author": "User:Managementboy",
+  "license": "CC BY 1.0",
+  "attribution": "Ice cream cone (cropped).jpg — User:Managementboy, CC BY 1.0 (https://creativecommons.org/licenses/by/1.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.maras_dondurmasi": {
+  "asset": "assets/items/maras_dondurmasi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dondurma_with_kabak.jpg",
+  "author": "E4024",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Dondurma with kabak.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.cilekli_dondurma": {
+  "asset": "assets/items/cilekli_dondurma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Strawberry_ice_cream_cone_(5076899310).jpg",
+  "author": "TheCulinaryGeek from Chicago, USA",
+  "license": "CC BY 2.0",
+  "attribution": "Strawberry ice cream cone (5076899310).jpg — TheCulinaryGeek from Chicago, USA, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle.fistikli_dondurma": {
+  "asset": "assets/items/fistikli_dondurma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Glace_%C3%A0_la_pistache-Lipari.jpg",
+  "author": "Ji-Elle",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Glace à la pistache-Lipari.jpg — Ji-Elle, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }
