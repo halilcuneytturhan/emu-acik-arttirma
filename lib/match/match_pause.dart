@@ -123,6 +123,11 @@ class _PausableMatchState extends State<PausableMatch> {
                       byMe: _byMe,
                       onResume: () => _stop(send: true),
                       onSettings: () => showJoySettings(context),
+                      onExit: () {
+                        // Rakip ayrıldıysa ya da gelmiyorsa beklemeden maçtan çık.
+                        _stop(send: true);
+                        Navigator.of(context).maybePop();
+                      },
                     ),
                   ),
                 ),
@@ -139,10 +144,10 @@ final _px = L('PixelifySans');
 /// Emote paketi tarzında duraklatma paneli: büyük piksel sayaç geriye sayar,
 /// altında boşalan piksel bloklar.
 class _PixelPause extends StatelessWidget {
-  const _PixelPause({required this.left, required this.byMe, required this.onResume, required this.onSettings});
+  const _PixelPause({required this.left, required this.byMe, required this.onResume, required this.onSettings, required this.onExit});
   final int left;
   final bool byMe;
-  final VoidCallback onResume, onSettings;
+  final VoidCallback onResume, onSettings, onExit;
 
   @override
   Widget build(BuildContext context) {
@@ -226,6 +231,8 @@ class _PixelPause extends StatelessWidget {
               const SizedBox(height: 10),
             ],
             PixelButton(label: L('KONTROL AYARLARI'), onTap: onSettings, ramp: rampViolet, height: 46, fontSize: 15),
+            const SizedBox(height: 10),
+            PixelButton(label: L('MAÇTAN ÇIK'), onTap: onExit, ramp: rampRed, height: 46, fontSize: 15),
           ],
         ),
       ),

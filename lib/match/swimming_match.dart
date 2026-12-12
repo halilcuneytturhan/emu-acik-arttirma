@@ -678,7 +678,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P${sim.position(m)}', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFF5FC8F0))),
+              Text('P${sim.position(m)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFF5FC8F0))),
               Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),

@@ -1000,8 +1000,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       children: [
         for (var r = 0; r < sim.rounds; r++)
           Container(
-            width: 7,
-            height: 7,
+            width: 9,
+            height: 9,
             margin: const EdgeInsets.symmetric(horizontal: 1),
             color: r < sim.history.length ? (sim.history[r] == s ? c : const Color(0xFF3A3944)) : const Color(0xFF241F2C),
           ),
@@ -1018,26 +1018,26 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (s == 1) Container(width: 4, height: 11, color: team.color),
+              if (s == 1) Container(width: 5, height: 14, color: team.color),
               if (s == 1) const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: pixelFont, fontSize: 12, letterSpacing: 1, color: Colors.white, height: 1),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Colors.white, height: 1.1),
                 ),
               ),
               if (s == 0) const SizedBox(width: 4),
-              if (s == 0) Container(width: 4, height: 11, color: team.color),
+              if (s == 0) Container(width: 5, height: 14, color: team.color),
             ],
           ),
           const SizedBox(height: 3),
-          pips(s, team.color),
+          FittedBox(fit: BoxFit.scaleDown, child: pips(s, team.color)),
           const SizedBox(height: 2),
           Text(
             '${synergyName(widget.category)} ${chem.toStringAsFixed(1)}',
-            style: TextStyle(fontFamily: pixelFont, fontSize: 9, color: _bondColor(chem / 10), height: 1),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _bondColor(chem / 10), height: 1.1),
           ),
         ],
       );
@@ -1056,14 +1056,14 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           Expanded(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 330),
+                constraints: const BoxConstraints(maxWidth: 400),
                 child: CustomPaint(
                   painter: PixelPanelPainter(2.5, const Color(0xF0141019), rampGold, thin: true),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
                     child: Row(
                       children: [
-                        if (_myChar != null) ...[CharacterAvatar(_myChar, size: 20, aura: false), const SizedBox(width: 5)],
+                        if (_myChar != null) ...[CharacterAvatar(_myChar, size: 26, aura: false), const SizedBox(width: 5)],
                         side(0),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -1072,12 +1072,12 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                             children: [
                               Text(
                                 '${sim.wins[0]}-${sim.wins[1]}',
-                                style: TextStyle(fontFamily: pixelFont, fontSize: 20, height: 1, color: rampGold[4], shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))]),
+                                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, height: 1, color: rampGold[4], shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))]),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 sim.fighting ? 'R${sim.round + 1}/${sim.rounds} · ${t}s' : 'R${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
-                                style: TextStyle(fontFamily: pixelFont, fontSize: 9, color: Colors.white60, height: 1),
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white70, height: 1.1),
                               ),
                             ],
                           ),
@@ -1090,7 +1090,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             ),
           ),
-          const SizedBox(width: 44), // sağdaki duraklatma tuşuna yer
+          const SizedBox(width: 48), // sağdaki duraklatma tuşuna yer: tabela tam ortada
         ],
       ),
     );

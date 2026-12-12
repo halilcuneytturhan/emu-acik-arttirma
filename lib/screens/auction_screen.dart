@@ -713,7 +713,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 key: _layerKey,
                 children: [
                   Positioned.fill(
-                    child: ThemedBackdrop(arena: s.category.arena, focus: _poolFocus),
+                    // Liste modunda maç yok: arka planda saha/oyun sahnesi değil, sade zemin.
+                    child: _list
+                        ? const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B1238), Color(0xFF241A4A), Color(0xFF14304F)]),
+                            ),
+                          )
+                        : ThemedBackdrop(arena: s.category.arena, focus: _poolFocus),
                   ),
                   SafeArea(
                     bottom: false,

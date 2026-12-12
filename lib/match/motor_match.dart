@@ -850,7 +850,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 24, )),
+        if (!left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
         if (!left) const SizedBox(width: 8),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -864,7 +864,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
           ),
         ),
         if (left) const SizedBox(width: 8),
-        if (left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 24, )),
+        if (left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
       ],
     );
     return Container(
@@ -883,7 +883,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('P${sim.position(sim.me)}', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFFFB13A))),
+                Text('P${sim.position(sim.me)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFFFB13A))),
                 Text('TUR $lap/$_laps', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),

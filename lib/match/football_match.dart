@@ -2305,7 +2305,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       ),
       child: Text(
         '$v',
-        style: TextStyle(fontFamily: pixelFont, fontSize: 21, color: Colors.white),
+        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 21, color: Colors.white),
       ),
     );
 

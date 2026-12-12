@@ -752,7 +752,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P$pos', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFFFFB13A))),
+              Text('P$pos', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFFFFB13A))),
               Text(sim.kind.title, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),

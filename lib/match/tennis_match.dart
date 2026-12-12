@@ -897,7 +897,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     Widget side(MatchTeam team, _TP pl, int s, bool left, bool serve) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 26, )),
+        if (!left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, )),
         if (!left) const SizedBox(width: 10),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -923,7 +923,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
           ),
         ),
         if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 26, )),
+        if (left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, )),
       ],
     );
     return Container(
@@ -944,7 +944,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
               children: [
                 Text(
                   sim.golden ? 'ALTIN' : '$t',
-                  style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFD7F03A)),
+                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFD7F03A)),
                 ),
                 const Text('TIE-BREAK', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],

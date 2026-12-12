@@ -962,7 +962,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: TextStyle(fontFamily: pixelFont, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
+                Text('${sim.clock.ceil()}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
                 Text('RAUNT ${sim.round}/$_rounds', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
               ],
             ),
