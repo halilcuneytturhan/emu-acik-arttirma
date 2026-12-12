@@ -58,8 +58,9 @@ class _ShopScreenState extends State<ShopScreen> {
   final _carouselKey = GlobalKey();
   final _rowsKey = GlobalKey();
   final _store = Store.instance;
-  int _tab = 0;
-  final _pages = PageController(viewportFraction: 0.72);
+  // Pro üç kartın ortasında açılır.
+  int _tab = 1;
+  final _pages = PageController(viewportFraction: 0.72, initialPage: 1);
 
 
   /// Kartlar: ad, simge, içerdiği bölümler (aşağıdaki part() numaraları), iki renk.
@@ -481,9 +482,10 @@ class _ShopScreenState extends State<ShopScreen> {
       final tab = _tab.clamp(0, cards.length - 1);
       final card = cards[tab];
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: const Color(0xFF1B1238),
+        extendBodyBehindAppBar: false,
         appBar: AppBar(
-          backgroundColor: Colors.black,
+          backgroundColor: const Color(0xFF1B1238),
           surfaceTintColor: Colors.transparent,
           leadingWidth: 120,
           leading: TextButton.icon(
@@ -500,6 +502,18 @@ class _ShopScreenState extends State<ShopScreen> {
         ),
         body: Stack(
           children: [
+            // Aşağı indikçe kararan siyah yerine mor-lacivert, ferah bir zemin.
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1B1238), Color(0xFF2A1B5C), Color(0xFF173A6B), Color(0xFF145C6E)],
+                  ),
+                ),
+              ),
+            ),
             Positioned.fill(
               child: ListView(
           padding: const EdgeInsets.only(bottom: 30),
@@ -508,7 +522,7 @@ class _ShopScreenState extends State<ShopScreen> {
             const SizedBox(height: 26),
             SizedBox(
               key: _carouselKey,
-              height: 270,
+              height: 290,
               child: PageView.builder(
                 controller: _pages,
                 scrollBehavior: ScrollConfiguration.of(context).copyWith(
@@ -525,7 +539,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     final page = _pages.hasClients && _pages.position.haveDimensions ? (_pages.page ?? 0) : tab.toDouble();
                     final d = (page - i).abs().clamp(0.0, 1.0);
                     // Yandaki kartlar küçük, sönük ve yalnız çerçevesi görünür (videodaki gibi).
-                    return Transform.scale(scale: 1 - d * 0.12, child: _GlowCard(card: cards[i], dim: d, tag: 'shop${top[i]}', onTap: () => _open(context, cards[i], top[i])));
+                    return Transform.scale(scale: 1 - d * 0.12, child: _GlowCard(card: cards[i], dim: d, tag: 'shop${top[i]}', hint: _hint(cards[i]), onTap: () => cards[i].label == L('EMU Pro') ? showPro(context) : _open(context, cards[i], top[i])));
                   },
                 ),
               ),
@@ -565,7 +579,9 @@ class _ShopScreenState extends State<ShopScreen> {
                       ),
               ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 18),
+            // Sayfanın devamı olduğunu belli eden ok.
+            const _MoreHint(),
             _offers(context, w, all, top),
           ],
               ),
@@ -591,6 +607,13 @@ class _ShopScreenState extends State<ShopScreen> {
   // ------------------------------------------------------------ alt vitrin
   // Karuselin altında: Pro paketi, başlangıç paketi ve ürün ızgarası
   // (emote paketinin piksel tarzında).
+  /// Üst kartların içindeki yönlendirme yazısı.
+  String _hint(_ShopCard c) {
+    if (c.label == L('EMU Pro')) return Wallet.instance.pro ? L('Pro sayfasına git ›') : L('Pro sayfasına git ›');
+    if (c.icon == 'gem') return L('Elmas almak için dokun ›');
+    return L('Paketi incele ›');
+  }
+
   /// Mağaza fiyatı henüz yüklenmediyse "—" yerine "Paket" yazar.
   String _price(String id) => _store.price(id) ?? L('Paket');
 
@@ -605,8 +628,8 @@ class _ShopScreenState extends State<ShopScreen> {
   List<int> _topIndexes(List<_ShopCard> all) {
     int find(String label) => all.indexWhere((c) => c.label == label);
     final out = <int>[
-      find(L('EMU Pro')),
       find(L('En avantajlı')),
+      find(L('EMU Pro')),
       if (find(L('Başlangıç paketi')) >= 0) find(L('Başlangıç paketi')) else find(L('Haftanın karakteri')),
     ].where((i) => i >= 0).toList();
     return out.isEmpty ? [0] : out;
@@ -650,7 +673,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(amount, maxLines: 1, style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: Color(0xFF1E2A5A))),
+                              child: Text(amount, maxLines: 1, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF1E2A5A), height: 1)),
                             ),
                           ),
                         ],
@@ -658,7 +681,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  FittedBox(child: Text(sub, style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white, shadows: [Shadow(color: Color(0xFF0E1E4A), offset: Offset(2, 2))]))),
+                  FittedBox(child: Text(sub, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Color(0xFF0E1E4A), offset: Offset(1.5, 1.5))]))),
                 ],
               ),
             ),
@@ -712,7 +735,7 @@ class _ShopScreenState extends State<ShopScreen> {
             childAspectRatio: 0.66,
             children: [
               for (var i = 0; i < bundles.length; i++)
-                tile('gem', i + 1, '${bundles[i].value}', _store.displayPrice(bundles[i].key),
+                tile('gem', i + 1, Lf('{0} elmas', {'0': bundles[i].value}), _store.displayPrice(bundles[i].key),
                     _store.busy ? () {} : () => _buy(bundles[i].key),
                     tag: i == 1 ? L('POPÜLER') : (i == 2 ? L('EN AVANTAJLI') : null),
                     tagRamp: i == 1 ? rampOrange : rampPink),
@@ -739,16 +762,19 @@ class _ShopScreenState extends State<ShopScreen> {
             (L('HEDİYE'), [L('Hediye et')]),
           ]) ...[
             if (labels.any((l) => _indexOf(all, l, top) >= 0)) header(title),
-            for (final l in labels)
-              if (_indexOf(all, l, top) >= 0)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: _RowTile(
-                    row: _ShopRow(all[_indexOf(all, l, top)].label, subtitle: '${all[_indexOf(all, l, top)].big}${all[_indexOf(all, l, top)].unit == '◆' ? '' : all[_indexOf(all, l, top)].unit} · ${all[_indexOf(all, l, top)].sub}', right: L('Aç')),
-                    boxed: true,
-                    onTap: () => _open(context, all[_indexOf(all, l, top)], _indexOf(all, l, top)),
-                  ),
-                ),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.05,
+              children: [
+                for (final l in labels)
+                  if (_indexOf(all, l, top) >= 0)
+                    _CategoryBox(card: all[_indexOf(all, l, top)], onTap: () => _open(context, all[_indexOf(all, l, top)], _indexOf(all, l, top))),
+              ],
+            ),
           ],
         ],
       ),
@@ -1006,7 +1032,8 @@ class _StoreRingPainter extends CustomPainter {
 /// Videodaki kart: koyu üst, altta kartın renginde parlayan ışık; sol üstte
 /// simge ve ad, altta büyük sayı ve altında fiyat.
 class _GlowCard extends StatelessWidget {
-  const _GlowCard({required this.card, required this.dim, required this.tag, this.onTap, this.wide = false});
+  const _GlowCard({required this.card, required this.dim, required this.tag, this.onTap, this.wide = false, this.hint});
+  final String? hint;
   final _ShopCard card;
   final double dim;
   final String tag;
@@ -1084,6 +1111,14 @@ class _GlowCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(card.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xEEFFFFFF))),
+                        if (hint != null) ...[
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x66FFFFFF))),
+                            child: Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1756,3 +1791,74 @@ class _GiftPanel extends StatelessWidget {
 
 
 
+
+
+/// Sayfanın devamı olduğunu gösteren, hafifçe zıplayan ok.
+class _MoreHint extends StatefulWidget {
+  const _MoreHint();
+  @override
+  State<_MoreHint> createState() => _MoreHintState();
+}
+
+class _MoreHintState extends State<_MoreHint> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (context, _) => Transform.translate(
+      offset: Offset(0, 5 * Curves.easeInOut.transform(_c.value)),
+      child: Column(
+        children: [
+          Text(L('Aşağıda daha fazlası'), style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13, fontWeight: FontWeight.w800)),
+          const Icon(Icons.keyboard_double_arrow_down_rounded, color: Colors.white, size: 26),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Alt bölümlerdeki renkli kutu: büyük görsel, ad, kısa açıklama; hepsi bir bakışta.
+class _CategoryBox extends StatelessWidget {
+  const _CategoryBox({required this.card, required this.onTap});
+  final _ShopCard card;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = card.glow[0], b = card.glow[1];
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a, Color.lerp(a, b, 0.6)!]),
+          border: Border.all(color: b, width: 1.6),
+          boxShadow: [BoxShadow(color: a.withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 6))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Sprite(card.icon, size: 40, cells: 16),
+                const Spacer(),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 26),
+              ],
+            ),
+            const Spacer(),
+            Text(card.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Color(0x66000000), offset: Offset(1, 1))])),
+            const SizedBox(height: 2),
+            Text('${card.big}${card.unit == '◆' || card.unit.isEmpty ? '' : ' ${card.unit}'} · ${card.sub}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xEEFFFFFF))),
+          ],
+        ),
+      ),
+    );
+  }
+}

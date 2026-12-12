@@ -1766,6 +1766,14 @@ List<_Layer> _layers(String kind) {
         _Layer((x, y) => _box(x, y, 0, .02, .6, .08, .06), rampRed, pillow: .1),
         _Layer((x, y) => _uni(_box(x, y, 0, -.28, .08, .25, .04), _box(x, y, .25, -.48, .3, .07, .04)), rampRed, pillow: .15),
       ];
+    case 'c_legend':
+      // Efsane kartı: altın çerçeveli, ortasında yıldız olan oyuncu kartı.
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .62, .86, .12), rampGold, pillow: .3),
+        _Layer((x, y) => _box(x, y, 0, -.05, .46, .66, .08), rampViolet, pillow: .2),
+        _Layer((x, y) => _poly(x, y, [for (var i = 0; i < 10; i++) Offset((i.isEven ? .36 : .15) * math.sin(i * math.pi / 5), -.12 - (i.isEven ? .36 : .15) * math.cos(i * math.pi / 5))]), rampGold, pillow: .25),
+        _Layer((x, y) => _box(x, y, 0, .6, .4, .07, .03), rampWhite, pillow: .05),
+      ];
     case 'pizza':
       return [
         _Layer(

@@ -932,8 +932,8 @@ class PackTile extends StatelessWidget {
     final Widget price = owned
         ? _Pill(text: L('Senin'), icon: 'ok')
         : pack.pro
-        ? _Pill(text: L('Pro'), icon: 'crown', gold: true)
-        : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? Lf('{0} elmas', {'0': pack.price}), gold: true);
+        ? _Pill(text: L('Pro ile aç'), icon: 'c_legend', gold: true, button: true)
+        : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? '${pack.price}', icon: Store.instance.price(Store.idForPack(pack) ?? '') == null ? 'gem' : null, gold: true, button: true);
     return GestureDetector(
       onTap: () => showPackSheet(context, pack),
       child: Container(
@@ -945,19 +945,29 @@ class PackTile extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [Color.lerp(col, Colors.black, free ? 0.68 : 0.42)!, Color.lerp(col, Colors.black, 0.86)!],
           ),
-          border: Border.all(color: col.withValues(alpha: free ? 0.3 : 0.7), width: 1.4),
+          border: Border.all(color: pack.pro ? const Color(0xFFFFD86A) : col.withValues(alpha: free ? 0.3 : 0.7), width: pack.pro ? 2.4 : 1.4),
+          boxShadow: pack.pro ? const [BoxShadow(color: Color(0x99FFC83D), blurRadius: 18)] : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            Row(
+              children: [
+                if (pack.pro) ...[const Sprite('c_legend', size: 22, cells: 16, shadow: false), const SizedBox(width: 6)],
+                Expanded(
+                  child: Text(
               pack.title.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.5,
                 color: Colors.white,
               ),
+                  ),
+                ),
+              ],
             ),
             Text(
               '${chars.length} karakter',
@@ -993,19 +1003,23 @@ class PackTile extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, this.icon, this.gold = false});
+  const _Pill({required this.text, this.icon, this.gold = false, this.button = false});
+  /// Basılabilir görünüm: gölge, çerçeve ve ok.
+  final bool button;
   final String text;
   final String? icon;
   final bool gold;
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 32,
+    height: button ? 38 : 32,
     padding: const EdgeInsets.symmetric(horizontal: 14),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(11),
-      gradient: gold ? const LinearGradient(colors: [Color(0xFFF3CF5E), Color(0xFFD9A12A)]) : null,
+      gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE38A), Color(0xFFD9A12A)]) : null,
       color: gold ? null : const Color(0x332FBF86),
+      border: button ? Border.all(color: const Color(0xFFFFF4C8), width: 1.5) : null,
+      boxShadow: button ? const [BoxShadow(color: Color(0xFF7A4E08), offset: Offset(0, 4))] : null,
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -1014,22 +1028,45 @@ class _Pill extends StatelessWidget {
         Text(
           text,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: button ? 16 : 14,
             fontWeight: FontWeight.w900,
             color: gold ? EmuColors.bordoDark : const Color(0xFF5FE0A6),
           ),
         ),
+        if (button) ...[const SizedBox(width: 4), Icon(Icons.chevron_right_rounded, size: 20, color: EmuColors.bordoDark)],
       ],
     ),
   );
 }
 
 /// Set ayrıntısı: karakterler, özellikler ve satın alma seçenekleri.
-Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModalBottomSheet<void>(
+Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showGeneralDialog<void>(
   context: context,
-  backgroundColor: const Color(0xFF1A1216),
-  showDragHandle: true,
-  isScrollControlled: true,
+  barrierDismissible: true,
+  barrierLabel: 'set',
+  barrierColor: const Color(0xCC000000),
+  transitionDuration: const Duration(milliseconds: 380),
+  transitionBuilder: (_, a, _, child) => FadeTransition(
+    opacity: a,
+    child: ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: child),
+  ),
+  pageBuilder: (ctx, _, _) => Center(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: const Color(0xFF221A3A),
+        borderRadius: BorderRadius.circular(26),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 18),
+          child: _packSheetBody(ctx, pack),
+        ),
+      ),
+    ),
+  ),
+);
+
+Widget _packSheetBody(BuildContext context, CharacterPack pack) => Builder(
   builder: (ctx) => ListenableBuilder(
     listenable: Wallet.instance,
     builder: (ctx, _) {
@@ -1069,8 +1106,16 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                   child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  for (final c in chars)
-                    GestureDetector(
+                  for (final (k, c) in chars.indexed)
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: Duration(milliseconds: 520 + 140 * k),
+                      curve: Curves.elasticOut,
+                      builder: (_, v, child) => Transform.translate(
+                        offset: Offset(0, 60 * (1 - v.clamp(0, 1))),
+                        child: Transform.scale(scale: v.clamp(0, 1.2), child: child),
+                      ),
+                      child: GestureDetector(
                       onTap: () {
                         if (w.owns(c.id)) w.selected = c.id;
                       },
@@ -1096,6 +1141,7 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                         ],
                       ),
                       ),
+                    ),
                     ),
                 ],
               ),
