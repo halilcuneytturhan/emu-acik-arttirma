@@ -455,7 +455,15 @@ class _ShopScreenState extends State<ShopScreen> {
     ];
   }
 
-  void _open(BuildContext context, _ShopCard card, int i) => Navigator.of(context).push(
+  void _open(BuildContext context, _ShopCard card, int i) {
+    if (card.label == L('Karakterler')) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _CharacterShop()));
+      return;
+    }
+    _openDetail(context, card, i);
+  }
+
+  void _openDetail(BuildContext context, _ShopCard card, int i) => Navigator.of(context).push(
     PageRouteBuilder<void>(
       transitionDuration: const Duration(milliseconds: 420),
       reverseTransitionDuration: const Duration(milliseconds: 320),
@@ -1855,10 +1863,285 @@ class _CategoryBox extends StatelessWidget {
             const Spacer(),
             Text(card.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Color(0x66000000), offset: Offset(1, 1))])),
             const SizedBox(height: 2),
-            Text('${card.big}${card.unit == '◆' || card.unit.isEmpty ? '' : ' ${card.unit}'} · ${card.sub}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xEEFFFFFF))),
+            Text('${card.big}${card.unit == '◆' ? '' : card.unit.startsWith('/') ? card.unit : card.unit.isEmpty ? '' : ' ${card.unit}'} ${card.sub}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xEEFFFFFF))),
           ],
         ),
       ),
     );
   }
+}
+
+
+/// Karakter vitrini: her karakter büyük, kendi renginde bir kart; fiyat düğmesi
+/// altta. Dokununca karakter ortada büyür, satın alınca kutlama gösterilir.
+class _CharacterShop extends StatelessWidget {
+  const _CharacterShop();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Wallet.instance,
+    builder: (context, _) {
+      final w = Wallet.instance;
+      final list = characters.where((c) => c.pack != packStarter).toList()
+        ..sort((a, b) => (w.owns(a.id) ? 1 : 0).compareTo(w.owns(b.id) ? 1 : 0));
+      final mine = list.where((c) => w.owns(c.id)).length;
+      return Scaffold(
+        backgroundColor: const Color(0xFF1B1238),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF1B1238),
+          surfaceTintColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          title: Text(L('KARAKTERLER'), style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+          centerTitle: true,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 14),
+              child: Row(children: [const Sprite('gem', size: 20, cells: 16, shadow: false), const SizedBox(width: 4), Text('${w.gems}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white))]),
+            ),
+          ],
+        ),
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B1238), Color(0xFF2A1B5C), Color(0xFF173A6B)]),
+          ),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                  child: Column(
+                    children: [
+                      Text(Lf('Koleksiyonun: {0}/{1}', {'0': mine, '1': list.length}), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(value: list.isEmpty ? 0 : mine / list.length, minHeight: 10, backgroundColor: const Color(0x33FFFFFF), color: EmuColors.gold),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 30),
+                sliver: SliverGrid.count(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
+                  childAspectRatio: 0.7,
+                  children: [for (final (k, c) in list.indexed) _CharCard(c, delay: k)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _CharCard extends StatelessWidget {
+  const _CharCard(this.c, {this.delay = 0});
+  final EmuCharacter c;
+  final int delay;
+
+  String _rarity(EmuCharacter c) => c.pack == packLimited
+      ? (c.id == limitedThisWeek().id ? L('BU HAFTA') : L('NADİR'))
+      : c.pack == packOffer
+          ? L('NADİR')
+          : c.pack.pro
+              ? L('EFSANE')
+              : c.pack.title.toUpperCase();
+
+  @override
+  Widget build(BuildContext context) {
+    final w = Wallet.instance;
+    final col = Color(c.pack.color);
+    final owned = w.owns(c.id), sel = w.selected == c.id;
+    final price = Wallet.shopGemPrice(c);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 380 + 60 * delay.clamp(0, 10)),
+      curve: Curves.easeOutBack,
+      builder: (_, v, child) => Transform.scale(scale: .6 + .4 * v, child: Opacity(opacity: v.clamp(0, 1), child: child)),
+      child: GestureDetector(
+        onTap: () => _showChar(context, c),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(col, Colors.white, .15)!, Color.lerp(col, Colors.black, .55)!]),
+            border: Border.all(color: sel ? EmuColors.gold : Color.lerp(col, Colors.white, .5)!, width: sel ? 3 : 1.6),
+            boxShadow: [BoxShadow(color: col.withValues(alpha: .45), blurRadius: 16, offset: const Offset(0, 6))],
+          ),
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(8)),
+                  child: Text(_rarity(c), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white)),
+                ),
+              ),
+              Expanded(child: Center(child: Hero(tag: 'char_${c.id}', child: CharacterAvatar(c, size: 96)))),
+              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Color(0x88000000), offset: Offset(1, 1))])),
+              const SizedBox(height: 8),
+              _BuyChip(owned: owned, selected: sel, pro: c.pack.pro, price: price),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BuyChip extends StatelessWidget {
+  const _BuyChip({required this.owned, required this.selected, required this.pro, required this.price, this.big = false});
+  final bool owned, selected, pro, big;
+  final int price;
+
+  @override
+  Widget build(BuildContext context) {
+    final gold = !owned;
+    return Container(
+      height: big ? 58 : 38,
+      width: double.infinity,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(big ? 18 : 12),
+        gradient: gold
+            ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE38A), Color(0xFFD9A12A)])
+            : const LinearGradient(colors: [Color(0xFF2FBF86), Color(0xFF1C8A60)]),
+        border: Border.all(color: gold ? const Color(0xFFFFF4C8) : const Color(0xFF9CF5CF), width: 1.5),
+        boxShadow: [BoxShadow(color: gold ? const Color(0xFF7A4E08) : const Color(0xFF0C4A33), offset: const Offset(0, 4))],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (owned)
+            Text(selected ? L('SEÇİLİ ✓') : L('SEÇ'), style: TextStyle(fontSize: big ? 20 : 15, fontWeight: FontWeight.w900, color: Colors.white))
+          else if (pro) ...[
+            Sprite('c_legend', size: big ? 26 : 18, cells: 16, shadow: false),
+            const SizedBox(width: 6),
+            Text(L('Pro ile aç'), style: TextStyle(fontSize: big ? 20 : 15, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+          ] else ...[
+            if (big) Text(L('SATIN AL  '), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+            Sprite('gem', size: big ? 26 : 18, cells: 16, shadow: false),
+            const SizedBox(width: 5),
+            Text('$price', style: TextStyle(fontSize: big ? 22 : 16, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Karakter ortada büyür, parlar; altta büyük satın al düğmesi.
+Future<void> _showChar(BuildContext context, EmuCharacter c) => showGeneralDialog<void>(
+  context: context,
+  barrierDismissible: true,
+  barrierLabel: 'char',
+  barrierColor: const Color(0xD9000000),
+  transitionDuration: const Duration(milliseconds: 420),
+  transitionBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: child)),
+  pageBuilder: (ctx, _, _) => ListenableBuilder(
+    listenable: Wallet.instance,
+    builder: (ctx, _) {
+      final w = Wallet.instance;
+      final col = Color(c.pack.color);
+      final owned = w.owns(c.id);
+      final price = Wallet.shopGemPrice(c);
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: RadialGradient(center: const Alignment(0, -.4), radius: 1.1, colors: [Color.lerp(col, Colors.white, .25)!, Color.lerp(col, Colors.black, .7)!]),
+                border: Border.all(color: EmuColors.gold, width: 2),
+                boxShadow: [BoxShadow(color: col.withValues(alpha: .6), blurRadius: 40)],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(c.pack.pro ? L('EFSANE KARAKTER') : Lf('{p} seti', {'p': c.pack.title}).toUpperCase(), style: const TextStyle(color: Color(0xDDFFFFFF), fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                  const SizedBox(height: 10),
+                  Hero(tag: 'char_${c.id}', child: CharacterAvatar(c, size: 170)),
+                  const SizedBox(height: 10),
+                  Text(c.name, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, shadows: [Shadow(color: Color(0x88000000), offset: Offset(2, 2))])),
+                  const SizedBox(height: 4),
+                  Text(owned ? L('Bu karakter senin. Seç, maçta onunla çık.') : L('Al, maçlarda bu karakterle çık ve rakiplerine göster.'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xEEFFFFFF), fontSize: 14, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 18),
+                  GestureDetector(
+                    onTap: () {
+                      if (owned) {
+                        w.selected = c.id;
+                        Navigator.pop(ctx);
+                        _snack(context, Lf('{0} seçildi.', {'0': c.name}));
+                      } else if (c.pack.pro) {
+                        Navigator.pop(ctx);
+                        showPro(context);
+                      } else if (w.buyWithGems(c)) {
+                        w.selected = c.id;
+                        Navigator.pop(ctx);
+                        _celebrate(context, c);
+                      } else {
+                        _snack(ctx, Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': price}));
+                      }
+                    },
+                    child: _BuyChip(owned: owned, selected: w.selected == c.id, pro: c.pack.pro, price: price, big: true),
+                  ),
+                  if (!owned && !c.pack.pro) ...[
+                    const SizedBox(height: 8),
+                    Text(Lf('Elmasın: {0}', {'0': w.gems}), style: const TextStyle(color: Color(0xCCFFFFFF), fontWeight: FontWeight.w700)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  ),
+);
+
+/// Satın alma kutlaması: karakter döne döne büyür, "ARTIK SENİN!" yazısı.
+Future<void> _celebrate(BuildContext context, EmuCharacter c) {
+  AppSettings.instance.tap();
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'yay',
+    barrierColor: const Color(0xE6000000),
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (ctx, _, _) => GestureDetector(
+      onTap: () => Navigator.pop(ctx),
+      child: Material(
+        color: Colors.transparent,
+        child: Center(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 1100),
+            curve: Curves.elasticOut,
+            builder: (_, v, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Transform.rotate(angle: (1 - v.clamp(0, 1)) * 6.28, child: Transform.scale(scale: v.clamp(0, 1.3), child: CharacterAvatar(c, size: 200))),
+                const SizedBox(height: 16),
+                Opacity(
+                  opacity: v.clamp(0, 1),
+                  child: Text(L('ARTIK SENİN!'), style: const TextStyle(color: EmuColors.gold, fontSize: 36, fontWeight: FontWeight.w900, letterSpacing: 2, shadows: [Shadow(color: Color(0xFF7A4E08), offset: Offset(3, 3))])),
+                ),
+                const SizedBox(height: 6),
+                Opacity(opacity: v.clamp(0, 1), child: Text(Lf('{0} seçildi, maçta onunla çıkacaksın.', {'0': c.name}), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700))),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
