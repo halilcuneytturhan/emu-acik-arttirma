@@ -237,71 +237,61 @@ class _SetupScreenState extends State<SetupScreen> {
 
   Future<void> _chooseMode() => showModalBottomSheet<void>(
     context: context,
-    backgroundColor: EmuColors.panel,
+    backgroundColor: const Color(0xFF14111C),
     showDragHandle: true,
     isScrollControlled: true,
-    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-    builder: (ctx) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.only(bottom: 12),
-              child: Text(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
+    builder: (ctx) {
+      void pick(PlayMode m) {
+        _setMode(m);
+        Navigator.of(ctx).pop();
+      }
+
+      Widget grid(List<PlayMode> modes) => LayoutBuilder(
+        builder: (context, box) {
+          final w = (box.maxWidth - 10) / 2;
+          return Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final m in modes)
+                SizedBox(width: w, child: _ModeTile(mode: m, selected: m == _mode, onTap: () => pick(m))),
+            ],
+          );
+        },
+      );
+
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
                 L('OYUN MODU'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
               ),
-            ),
-            for (final m in PlayMode.values)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Material(
-                  color: m == _mode ? EmuColors.gold.withValues(alpha: 0.16) : const Color(0x14FFFFFF),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: m == _mode ? EmuColors.gold : const Color(0x1FFFFFFF), width: 1.4),
-                  ),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () {
-                      _setMode(m);
-                      Navigator.of(ctx).pop();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x26FFFFFF)),
-                            child: PixelIcon(m.icon, color: EmuColors.gold, size: 20),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(m.label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-                                Text(m.desc, style: const TextStyle(fontSize: 12.5, color: Color(0xB3FFFFFF))),
-                              ],
-                            ),
-                          ),
-                          if (m == _mode) const PixelIcon(Icons.check_rounded, color: EmuColors.gold, size: 20),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+              const SizedBox(height: 4),
+              Text(
+                L('Nasıl oynamak istersin?'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF)),
               ),
-          ],
+              const SizedBox(height: 16),
+              _ModeSection(icon: Icons.gavel_rounded, title: L('AÇIK ARTIRMA'), note: L('Arkadaşlarınla ya da botlarla')),
+              const SizedBox(height: 10),
+              grid([PlayMode.normal, PlayMode.mystery, PlayMode.list, PlayMode.listMystery, PlayMode.table, PlayMode.tableMystery]),
+              const SizedBox(height: 20),
+              _ModeSection(icon: Icons.person_outline_rounded, title: L('TEK KİŞİLİK'), note: L('Tek başına, kendi sıralaman')),
+              const SizedBox(height: 10),
+              grid([PlayMode.rank, PlayMode.versus]),
+            ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 
   /// Tek kişilik mod seçiliyse kategori o modla açılır.
@@ -1306,6 +1296,125 @@ class _PalettePill extends StatelessWidget {
   }
 }
 
+/// Mod simgesi: açık artırma modları piksel çizim, tek kişilikler ikon.
+Widget modeSprite(PlayMode m, double size) => Sprite(
+  switch (m) {
+    PlayMode.rank => 'chart',
+    PlayMode.versus => 'trophy',
+    _ => m.isMystery ? 'mystery' : (m.isTable ? 'grid' : (m.isList ? 'pencil' : 'eye')),
+  },
+  size: size,
+  cells: 16,
+  shadow: false,
+);
+
+/// Mod seçim ekranında bölüm başlığı.
+class _ModeSection extends StatelessWidget {
+  const _ModeSection({required this.icon, required this.title, required this.note});
+  final IconData icon;
+  final String title, note;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      PixelIcon(icon, size: 18, color: EmuColors.gold),
+      const SizedBox(width: 8),
+      Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2)),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          note,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0x80FFFFFF)),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Mod seçim ekranındaki renkli mod kartı.
+class _ModeTile extends StatelessWidget {
+  const _ModeTile({required this.mode, required this.selected, required this.onTap});
+  final PlayMode mode;
+  final bool selected;
+  final VoidCallback onTap;
+
+  /// Her mod ailesinin kendi rengi (üst, alt).
+  (Color, Color) get _colors => mode.solo
+      ? (const Color(0xFF1F6B63), const Color(0xFF0E2F2C))
+      : mode.isTable
+      ? (const Color(0xFF26338A), const Color(0xFF0B1040))
+      : mode.isList
+      ? (const Color(0xFF8A5A1C), const Color(0xFF3A250B))
+      : (const Color(0xFF2E6B3A), const Color(0xFF12301A));
+
+  @override
+  Widget build(BuildContext context) {
+    final (top, bottom) = _colors;
+    final myst = mode.isMystery;
+    return _Pressable(
+      edge: Color.lerp(bottom, Colors.black, 0.4)!,
+      radius: 18,
+      depth: 4,
+      onTap: onTap,
+      child: Container(
+        height: 132,
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            // Gizemli modlar daha koyu ve morumsu.
+            colors: myst ? [Color.lerp(top, const Color(0xFF5B2A86), 0.55)!, Color.lerp(bottom, const Color(0xFF1E0B33), 0.6)!] : [top, bottom],
+          ),
+          border: Border.all(color: selected ? EmuColors.gold : const Color(0x26FFFFFF), width: selected ? 2.4 : 1),
+          boxShadow: selected ? [BoxShadow(color: EmuColors.gold.withValues(alpha: 0.35), blurRadius: 16)] : null,
+        ),
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x33FFFFFF))),
+                  child: Center(child: modeSprite(mode, 32)),
+                ),
+                const Spacer(),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(mode.label, maxLines: 1, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.4, height: 1.1)),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  mode.desc,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11.5, height: 1.25, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF)),
+                ),
+              ],
+            ),
+            if (selected)
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(color: EmuColors.gold, borderRadius: BorderRadius.circular(10)),
+                  child: Text(L('SEÇİLİ'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFF2A1E08))),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Ana sayfadaki oyun modu kartı: simge, mod adı, kısa açıklama ve
 /// DEĞİŞTİR düğmesi. Dokununca mod listesi açılır.
 class _ModeCard extends StatelessWidget {
@@ -1348,9 +1457,7 @@ class _ModeCard extends StatelessWidget {
                     border: Border.all(color: EmuColors.gold.withValues(alpha: 0.7), width: 1.4),
                   ),
                   child: Center(
-                    child: mode.solo
-                        ? PixelIcon(mode.icon, size: 28, color: EmuColors.gold)
-                        : Sprite(mode.isMystery ? 'mystery' : (mode == PlayMode.table ? 'grid' : (mode == PlayMode.list ? 'pencil' : 'eye')), size: 34, cells: 16, shadow: false),
+                    child: modeSprite(mode, 34),
                   ),
                 ),
                 const SizedBox(width: 10),
