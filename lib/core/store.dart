@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -30,7 +31,7 @@ class Store extends ChangeNotifier {
 
   /// Aylık Sezon Kartı (her ay yeniden alınır: tüketilir).
   static const seasonPassId = 'emu_season_pass';
-  static String limitedId(EmuCharacter c) => 'emu_limited_${c.id}';
+  static String limitedId(EmuCharacter c) => Lf('emu_limited_{0}', {'0': c.id});
 
   /// Elmas paketleri (tüketilebilir): ürün kimliği → elmas.
   static const gemBundles = {'emu_gems_50': 50, 'emu_gems_150': 150, 'emu_gems_400': 400};
@@ -38,7 +39,7 @@ class Store extends ChangeNotifier {
   /// Elmas paketlerinin liste fiyatı (App Store / Play Console'da bu
   /// kademelere ayarlanır). Mağaza fiyatı yüklenince onun yerine yerel fiyat
   /// gösterilir. 1 maç (1 jeton) = 10 elmas ≈ ₺4–6; büyük paket daha avantajlı.
-  static const listPrices = {'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99', starterOfferId: '₺39,99', seasonPassId: '₺99,99', 'emu_gift_150': '₺79,99', 'emu_gift_400': '₺149,99'};
+  static const listPrices = {proWeekly: '₺29,99', proMonthly: '₺79,99', proYearly: '₺399,99', 'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99', starterOfferId: '₺39,99', seasonPassId: '₺99,99', 'emu_gift_150': '₺79,99', 'emu_gift_400': '₺149,99'};
 
   /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
   static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
@@ -48,7 +49,7 @@ class Store extends ChangeNotifier {
   };
 
   static const proIds = {proWeekly, proMonthly, proYearly};
-  static const _packIds = {packForestId: 'Orman', packSpaceId: 'Uzay'};
+  static final _packIds = {packForestId: L('Orman'), packSpaceId: L('Uzay')};
   static Set<String> get allIds => {
     ...proIds,
     packForestId,
@@ -88,7 +89,7 @@ class Store extends ChangeNotifier {
   String displayPrice(String id) => price(id) ?? listPrices[id] ?? '—';
 
   /// Sayısal fiyat ve para birimi simgesi (indirim hesapları için).
-  double? rawPrice(String id) => _products[id]?.rawPrice ?? _debugPrices[id]?.$2;
+  double? rawPrice(String id) => _products[id]?.rawPrice ?? _debugPrices[id]?.$2 ?? double.tryParse((listPrices[id] ?? '').replaceAll('₺', '').replaceAll('.', '').replaceAll(',', '.'));
   String currency(String id) => _products[id]?.currencySymbol ?? '₺';
 
   /// Yalnız testler / mağaza ekran görüntüleri için örnek fiyat.
@@ -125,7 +126,7 @@ class Store extends ChangeNotifier {
     final iap = _iap;
     final p = _products[id];
     if (iap == null || p == null) {
-      message = 'Mağaza şu an kullanılamıyor. İnternet bağlantını kontrol edip tekrar dene.';
+      message = L('Mağaza şu an kullanılamıyor. İnternet bağlantını kontrol edip tekrar dene.');
       notifyListeners();
       return false;
     }
@@ -139,7 +140,7 @@ class Store extends ChangeNotifier {
       return await iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
     } catch (_) {
       busy = false;
-      message = 'Satın alma başlatılamadı.';
+      message = L('Satın alma başlatılamadı.');
       notifyListeners();
       return false;
     }
@@ -149,13 +150,14 @@ class Store extends ChangeNotifier {
   Future<void> restore() async {
     final iap = _iap;
     if (iap == null) {
-      message = 'Mağaza şu an kullanılamıyor.';
+      message = L('Mağaza şu an kullanılamıyor.');
       notifyListeners();
       return;
     }
     busy = true;
     message = null;
     _restoredAny = false;
+    _restoredPro = false;
     notifyListeners();
     try {
       await iap.restorePurchases();
@@ -164,19 +166,20 @@ class Store extends ChangeNotifier {
       // (Ekranlar mesajı gösterip sıfırladığı için message'a değil bayrağa bakılır.)
       if (!_restoredAny) {
         message = Wallet.instance.pro
-            ? 'Pro üyeliğin zaten aktif.'
-            : 'Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.';
-      } else if (!Wallet.instance.pro) {
-        message = 'Etkin bir abonelik bulunamadı; süresi dolmuş olabilir.';
+            ? L('Pro üyeliğin zaten aktif.')
+            : L('Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.');
+      } else if (_restoredPro && !Wallet.instance.pro) {
+        message = L('Etkin bir abonelik bulunamadı; süresi dolmuş olabilir.');
       }
     } catch (_) {
-      message = 'Geri yükleme başarısız oldu.';
+      message = L('Geri yükleme başarısız oldu.');
     }
     busy = false;
     notifyListeners();
   }
 
   bool _restoredAny = false;
+  bool _restoredPro = false;
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
@@ -185,19 +188,22 @@ class Store extends ChangeNotifier {
           busy = true;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          if (p.status == PurchaseStatus.restored) _restoredAny = true;
+          if (p.status == PurchaseStatus.restored) {
+            _restoredAny = true;
+            if (proIds.contains(p.productID)) _restoredPro = true;
+          }
           final ok = await _deliver(p);
           busy = false;
           message = !ok
               ? (p.status == PurchaseStatus.restored
                     ? null
-                    : 'Aboneliğin doğrulanamadı. Biraz sonra "Geri yükle"yi dene.')
+                    : L('Aboneliğin doğrulanamadı. Biraz sonra "Geri yükle"yi dene.'))
               : p.status == PurchaseStatus.restored
-              ? 'Satın alımların geri yüklendi.'
-              : 'Satın alma tamamlandı. Teşekkürler!';
+              ? L('Satın alımların geri yüklendi.')
+              : L('Satın alma tamamlandı. Teşekkürler!');
         case PurchaseStatus.error:
           busy = false;
-          message = 'Satın alma tamamlanamadı.';
+          message = L('Satın alma tamamlanamadı.');
         case PurchaseStatus.canceled:
           busy = false;
       }
@@ -247,7 +253,12 @@ class Store extends ChangeNotifier {
       return true;
     }
     if (id == starterOfferId) {
-      w.grantStarterOffer();
+      // Geri yüklemede elmas/jeton yeniden verilmez; yalnız karakter geri gelir.
+      if (p.status == PurchaseStatus.purchased) {
+        w.grantStarterOffer();
+      } else {
+        w.restoreStarterOffer();
+      }
       return true;
     }
     if (id.startsWith('emu_limited_')) {
@@ -323,7 +334,7 @@ class Store extends ChangeNotifier {
       await b.ensureSession();
       final res = await b.client.functions.invoke('verify-purchase', body: receipt);
       final data = res.data;
-      if (res.status != 200 || data is! Map) throw Exception('verify ${res.status}');
+      if (res.status != 200 || data is! Map) throw Exception(Lf('verify {0}', {'0': res.status}));
       prefs.setInt(_checkedKey, DateTime.now().millisecondsSinceEpoch);
       final exp = data['expiresAt'] == null ? null : DateTime.tryParse('${data['expiresAt']}');
       if (data['pro'] == true && exp != null) {

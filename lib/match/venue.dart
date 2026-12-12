@@ -16,6 +16,9 @@ import 'football_match.dart' show MatchAd, matchAds;
 /// Tribün: futboldaki gibi [field] (panoların dış kenarı) dışındaki her yer
 /// yoğun, takım renklerinde seyirci noktalarıyla dolu. [excite] (0..1)
 /// arttıkça kalabalık dalgalanır (zıplar).
+String? _standsKey;
+List<List<Offset>> _standsGroups = const [];
+
 void paintStands(
   Canvas canvas,
   Size size,
@@ -28,18 +31,25 @@ void paintStands(
   Color floor = const Color(0xFF15181E),
 }) {
   canvas.drawRect(Offset.zero & size, Paint()..color = floor);
-  final r = Random(7);
   final step = max(3.0, unit * 0.24);
   final cols = [c0, c1, const Color(0xFFDADDE3), const Color(0xFF4A505C)];
-  final groups = List.generate(8, (_) => <Offset>[]);
-  final count = (size.width * size.height / (step * step) * 0.32).round();
-  for (var i = 0; i < count; i++) {
-    final p = Offset(r.nextDouble() * size.width, r.nextDouble() * size.height);
-    final k = r.nextInt(10);
-    final phase = r.nextBool() ? 1 : 0;
-    if (field.inflate(step * 0.4).contains(p)) continue;
-    groups[(k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))) * 2 + phase].add(p);
+  // Seyirci noktaları her karede yeniden üretilmez (ısınma): boyut değişince bir kez.
+  final key = '$size|$field|$step';
+  if (_standsKey != key) {
+    final r = Random(7);
+    final groups = List.generate(8, (_) => <Offset>[]);
+    final count = (size.width * size.height / (step * step) * 0.32).round();
+    for (var i = 0; i < count; i++) {
+      final p = Offset(r.nextDouble() * size.width, r.nextDouble() * size.height);
+      final k = r.nextInt(10);
+      final phase = r.nextBool() ? 1 : 0;
+      if (field.inflate(step * 0.4).contains(p)) continue;
+      groups[(k < 3 ? 0 : (k < 6 ? 1 : (k < 8 ? 2 : 3))) * 2 + phase].add(p);
+    }
+    _standsGroups = groups;
+    _standsKey = key;
   }
+  final groups = _standsGroups;
   for (var g = 0; g < 8; g++) {
     final jump = excite > 0.05 ? max(0.0, sin(time * 9 + (g.isOdd ? pi : 0))) * excite * step * 0.8 : 0.0;
     canvas.drawPoints(
@@ -56,6 +66,31 @@ void paintStands(
 /// Salon/kort tribünü: basamaklı sıralar, koltuklar ve oturan seyirciler.
 /// Sıralar sahaya paralel uzanır; alt ve üst kısımlar tam genişlikte dolar.
 void paintSeatedStands(
+  Canvas canvas,
+  Size size,
+  Rect field,
+  double unit, {
+  required Color c0,
+  required Color c1,
+  required double time,
+  double excite = 0,
+  Color floor = const Color(0xFF17141E),
+  Color seat = const Color(0xFF7A1F2B),
+  Color stepNear = const Color(0xFF2A2633),
+  Color stepFar = const Color(0xFF15121B),
+  int maxRows = 4,
+}) {
+  void draw(Canvas c, double t, double e) => _paintSeatedStandsRaw(c, size, field, unit,
+      c0: c0, c1: c1, time: t, excite: e, floor: floor, seat: seat, stepNear: stepNear, stepFar: stepFar, maxRows: maxRows);
+  if (excite <= 0.05) {
+    final key = 'seat|$size|$field|$unit|${c0.toARGB32()}|${c1.toARGB32()}|${floor.toARGB32()}|${seat.toARGB32()}|$maxRows';
+    canvas.drawPicture(_cachedStill(key, (c) => draw(c, 0, 0))!);
+    return;
+  }
+  draw(canvas, time, excite);
+}
+
+void _paintSeatedStandsRaw(
   Canvas canvas,
   Size size,
   Rect field,
@@ -270,7 +305,30 @@ enum CrowdStyle { dots, arena, tennis, motor, fight, track, pool }
 
 /// Futbol kalabalığının kapladığı bantta (sahadan 3.4–12.4 m dışarıda)
 /// sıra sıra seyirci figürleri.
+final _crowdPics = <String, ui.Picture>{};
+
+/// Coşku yokken seyirci hareketsizdir: bir kez kaydedilip yeniden kullanılır.
+ui.Picture? _cachedStill(String key, void Function(Canvas c) draw) {
+  var pic = _crowdPics[key];
+  if (pic == null) {
+    if (_crowdPics.length > 8) _crowdPics.clear();
+    final rec = ui.PictureRecorder();
+    draw(Canvas(rec));
+    pic = _crowdPics[key] = rec.endRecording();
+  }
+  return pic;
+}
+
 void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Color c0, Color c1, double time, double excite) {
+  if (excite <= 0.05 && style != CrowdStyle.track && style != CrowdStyle.motor) {
+    canvas.drawPicture(_cachedStill('fig|$field|$scale|$style|${c0.toARGB32()}|${c1.toARGB32()}',
+        (c) => _figureCrowdRaw(c, field, scale, style, c0, c1, 0, 0))!);
+    return;
+  }
+  _figureCrowdRaw(canvas, field, scale, style, c0, c1, time, excite);
+}
+
+void _figureCrowdRaw(Canvas canvas, Rect field, double scale, CrowdStyle style, Color c0, Color c1, double time, double excite) {
   final r = Random(11);
   final step = scale * 1.05; // koltuk aralığı
   final skins = [const Color(0xFFE8C39E), const Color(0xFFC68E5E), const Color(0xFF8D5A3B), const Color(0xFFF1D2B6)];
@@ -415,6 +473,7 @@ void _figureCrowd(Canvas canvas, Rect field, double scale, CrowdStyle style, Col
   final (field, scale) = footballFrame(size);
   Offset at(Offset p) => field.topLeft + p * scale;
   paintOutside(canvas, size, time);
+  paintStadiumShell(canvas, Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(_fbW + 13, _fbH + 13))), scale, turned: sportLand);
   canvas.drawRect(
     Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(_fbW + 13, _fbH + 13))),
     Paint()..color = stand,
@@ -585,4 +644,126 @@ void paintOutside(Canvas canvas, Size size, double time) {
   }
   // Göz almasın: şehir loş kalır, saha öne çıkar.
   canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x8C07080B));
+}
+
+/// Stadyum yapısı: tribünleri ([stands]) şehirden ayıran dış cephe halkası,
+/// çatı kirişleri, köşelerde ışık kuleleri ve çevresinde ağaçlı, otoparklı
+/// beton meydan. Şehir artık tribünün dibine kadar gelmez.
+///
+/// [turned]: tuval yatay ekran için 90° dönükse (diğer sporlar) yapı da
+/// döndürülür; böylece otopark/ağaçlar ekranda futboldakiyle aynı yerde durur.
+final _shellPics = <String, ui.Picture>{};
+
+void paintStadiumShell(Canvas canvas, Rect stands, double scale, {bool turned = false}) {
+  // Sabit yapı bir kez kaydedilir, her karede yeniden hesaplanmaz (ısınma).
+  final key = '$stands|$scale|$turned';
+  var pic = _shellPics[key];
+  if (pic == null) {
+    if (_shellPics.length > 6) _shellPics.clear();
+    final rec = ui.PictureRecorder();
+    _paintShell(Canvas(rec), stands, scale, turned: turned);
+    pic = _shellPics[key] = rec.endRecording();
+  }
+  canvas.drawPicture(pic);
+}
+
+void _paintShell(Canvas canvas, Rect stands, double scale, {bool turned = false}) {
+  if (turned) {
+    final o = stands.center;
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(-pi / 2);
+    canvas.translate(-o.dx, -o.dy);
+    paintStadiumShell(canvas, Rect.fromCenter(center: o, width: stands.height, height: stands.width), scale);
+    canvas.restore();
+    return;
+  }
+  final m = scale; // metre başına piksel
+  // Meydan (beton) + kenarında yeşil şerit
+  final plaza = RRect.fromRectAndRadius(stands.inflate(m * 9), Radius.circular(m * 7));
+  canvas.drawRRect(plaza.inflate(m * 1.2), Paint()..color = const Color(0xFF1E3524));
+  canvas.drawRRect(plaza, Paint()..color = const Color(0xFF26292D));
+  // Meydan döşemesi: ince karolar
+  final tile = Paint()
+    ..color = const Color(0x22FFFFFF)
+    ..strokeWidth = max(0.5, m * 0.06);
+  canvas.save();
+  canvas.clipRRect(plaza);
+  for (var x = plaza.left; x < plaza.right; x += m * 1.6) {
+    canvas.drawLine(Offset(x, plaza.top), Offset(x, plaza.bottom), tile);
+  }
+  for (var y = plaza.top; y < plaza.bottom; y += m * 1.6) {
+    canvas.drawLine(Offset(plaza.left, y), Offset(plaza.right, y), tile);
+  }
+  // Üst ve altta otopark şeritleri (park etmiş arabalar)
+  final r = Random(21);
+  const carCols = [Color(0xFFB8402E), Color(0xFF3A6FB8), Color(0xFFD9D9D9), Color(0xFFE0B23A), Color(0xFF2A2D33)];
+  final lot = Paint()..color = const Color(0xFF26292E);
+  final stripe = Paint()
+    ..color = const Color(0x66FFFFFF)
+    ..strokeWidth = max(0.6, m * 0.08);
+  for (final top in [true, false]) {
+    final y0 = top ? plaza.top + m * 1.2 : stands.bottom + m * 3.6;
+    final area = Rect.fromLTRB(stands.left + m * 4, y0, stands.right - m * 4, y0 + m * 4.2);
+    canvas.drawRect(area, lot);
+    for (var x = area.left; x <= area.right; x += m * 1.3) {
+      canvas.drawLine(Offset(x, area.top), Offset(x, area.top + m * 1.8), stripe);
+      canvas.drawLine(Offset(x, area.bottom - m * 1.8), Offset(x, area.bottom), stripe);
+      for (final yy in [area.top + m * 0.2, area.bottom - m * 1.6]) {
+        if (x + m * 1.3 <= area.right && r.nextDouble() < 0.7) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(Rect.fromLTWH(x + m * 0.25, yy, m * 0.8, m * 1.4), Radius.circular(m * 0.2)),
+            Paint()..color = carCols[r.nextInt(carCols.length)],
+          );
+        }
+      }
+    }
+  }
+  // Yanlarda ağaç sıraları
+  for (final left in [true, false]) {
+    final x = left ? plaza.left + m * 2.6 : plaza.right - m * 2.6;
+    for (var y = stands.top + m * 2; y < stands.bottom - m; y += m * 3.2) {
+      final p = Offset(x, y);
+      canvas.drawCircle(p + Offset(m * 0.3, m * 0.3), m * 1.1, Paint()..color = const Color(0x66000000));
+      canvas.drawCircle(p, m * 1.1, Paint()..color = const Color(0xFF2F5A34));
+      canvas.drawCircle(p - Offset(m * 0.35, m * 0.35), m * 0.5, Paint()..color = const Color(0xFF4A7D45));
+    }
+  }
+  canvas.restore();
+  // Dış cephe: gölge + açık renk halka + çatı kirişleri
+  final shell = RRect.fromRectAndRadius(stands.inflate(m * 3), Radius.circular(m * 4));
+  canvas.drawRRect(shell.shift(Offset(m * 0.8, m * 0.8)), Paint()..color = const Color(0x99000000));
+  canvas.drawRRect(shell, Paint()..color = const Color(0xFF7E838C));
+  canvas.drawRRect(shell.deflate(m * 1.3), Paint()..color = const Color(0xFF555A63));
+  final rib = Paint()
+    ..color = const Color(0xFF41454D)
+    ..strokeWidth = max(1.0, m * 0.22);
+  final c = stands.center;
+  final outer = shell.outerRect, inner = stands;
+  for (var a = 0.0; a < 2 * pi; a += pi / 28) {
+    final d = Offset(cos(a), sin(a));
+    Offset hit(Rect rc) {
+      final tx = d.dx.abs() < 1e-6 ? double.infinity : (rc.width / 2) / d.dx.abs();
+      final ty = d.dy.abs() < 1e-6 ? double.infinity : (rc.height / 2) / d.dy.abs();
+      return c + d * min(tx, ty);
+    }
+    canvas.drawLine(hit(inner), hit(outer.deflate(m * 0.4)), rib);
+  }
+  // Giriş kapıları: dört yüzün ortasında koyu açıklıklar
+  final gate = Paint()..color = const Color(0xFF2A2D33);
+  for (final g in [
+    Rect.fromCenter(center: Offset(c.dx, outer.top + m * 0.65), width: m * 5, height: m * 1.3),
+    Rect.fromCenter(center: Offset(c.dx, outer.bottom - m * 0.65), width: m * 5, height: m * 1.3),
+    Rect.fromCenter(center: Offset(outer.left + m * 0.65, c.dy), width: m * 1.3, height: m * 5),
+    Rect.fromCenter(center: Offset(outer.right - m * 0.65, c.dy), width: m * 1.3, height: m * 5),
+  ]) {
+    canvas.drawRect(g, gate);
+  }
+  // Köşelerde ışık kuleleri
+  for (final p in [outer.topLeft, outer.topRight, outer.bottomLeft, outer.bottomRight]) {
+    final q = p + Offset(p.dx < c.dx ? m * 2.2 : -m * 2.2, p.dy < c.dy ? m * 2.2 : -m * 2.2);
+    canvas.drawCircle(q, m * 1.6, Paint()..color = const Color(0x33FFF3C4));
+    canvas.drawRect(Rect.fromCenter(center: q, width: m * 1.4, height: m * 1.0), Paint()..color = const Color(0xFF3A3F48));
+    canvas.drawRect(Rect.fromCenter(center: q, width: m * 1.1, height: m * 0.6), Paint()..color = const Color(0xFFFFF1C2));
+  }
 }

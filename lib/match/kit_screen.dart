@@ -1,9 +1,11 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../core/wallet.dart';
 import '../screens/pro_screen.dart';
 import '../widgets/sprites.dart';
 import 'kit.dart';
+import '../widgets/toast.dart';
 
 Future<void> showKitDesigner(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KitScreen()));
@@ -14,9 +16,9 @@ const _line = Color(0x1FFFFFFF);
 const _gold = Color(0xFFE6B53A);
 
 /// Hazır kombinasyonlar: tek dokunuşla başlangıç noktası.
-const _presets = <(String, Kit)>[
+final _presets = <(String, Kit)>[
   (
-    'Altın Gece',
+    L('Altın Gece'),
     Kit(
       primary: Color(0xFF0C0C0F),
       secondary: Color(0xFFE6B53A),
@@ -25,23 +27,23 @@ const _presets = <(String, Kit)>[
     ),
   ),
   (
-    'Ateş',
+    L('Ateş'),
     Kit(primary: Color(0xFFD7262E), secondary: Color(0xFFFFE15A), pattern: KitPattern.halves, number: Colors.white),
   ),
   (
-    'Okyanus',
+    L('Okyanus'),
     Kit(primary: Color(0xFF1F4FD1), secondary: Color(0xFFF4F4F6), pattern: KitPattern.stripes, number: Colors.white),
   ),
   (
-    'Orman',
+    L('Orman'),
     Kit(primary: Color(0xFF0B5E36), secondary: Color(0xFFF4F4F6), pattern: KitPattern.hoops, number: Colors.white),
   ),
   (
-    'Şimşek',
+    L('Şimşek'),
     Kit(primary: Color(0xFFF4F4F6), secondary: Color(0xFF7B3FD0), pattern: KitPattern.sash, number: Color(0xFF7B3FD0)),
   ),
   (
-    'Gün Batımı',
+    L('Gün Batımı'),
     Kit(primary: Color(0xFFF08A24), secondary: Color(0xFF8E1B2B), pattern: KitPattern.checker, number: Colors.white),
   ),
 ];
@@ -65,7 +67,7 @@ class _KitScreenState extends State<KitScreen> {
     }
     KitStore.instance.saved = _kit;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Forman kaydedildi. Maçta bununla çıkacaksın!')));
+        .showSnackBar(emuSnack(L('Forman kaydedildi. Maçta bununla çıkacaksın!')));
     Navigator.pop(context);
   }
 
@@ -76,7 +78,7 @@ class _KitScreenState extends State<KitScreen> {
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
-        title: const Text('FORMANI TASARLA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
+        title: Text(L('FORMANI TASARLA'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -173,7 +175,7 @@ class _KitScreenState extends State<KitScreen> {
                 ),
                 child: Row(
                   children: [
-                    for (final (i, label) in const [(0, 'Renkler'), (1, 'Desen'), (2, 'Numara')])
+                    for (final (i, label) in [(0, L('Renkler')), (1, L('Desen')), (2, L('Numara'))])
                       Expanded(
                         child: GestureDetector(
                           onTap: () => setState(() => _tab = i),
@@ -209,7 +211,7 @@ class _KitScreenState extends State<KitScreen> {
                       padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
                       children: [
                         _ColorRow(
-                          label: 'Ana renk',
+                          label: L('Ana renk'),
                           value: _kit.primary,
                           onPick: (c) => setState(() {
                             // Ana renk ikinci renge/numaraya benzerse onları otomatik ayır.
@@ -222,7 +224,7 @@ class _KitScreenState extends State<KitScreen> {
                         ),
                         const SizedBox(height: 14),
                         _ColorRow(
-                          label: 'İkinci renk',
+                          label: L('İkinci renk'),
                           value: _kit.secondary,
                           blocked: (c) => kitColorsClash(c, _kit.primary),
                           onPick: (c) => setState(() => _kit = _kit.copyWith(secondary: c)),
@@ -249,7 +251,7 @@ class _KitScreenState extends State<KitScreen> {
                       padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
                       children: [
                         _ColorRow(
-                          label: 'Numara rengi',
+                          label: L('Numara rengi'),
                           value: _kit.number,
                           blocked: (c) => kitColorsClash(c, _kit.primary),
                           onPick: (c) => setState(() => _kit = _kit.copyWith(number: c)),
@@ -297,7 +299,7 @@ class _KitScreenState extends State<KitScreen> {
                     ),
                     onPressed: _save,
                     child: Text(
-                      pro ? 'Formayı kaydet' : 'Pro ile aç',
+                      pro ? L('Formayı kaydet') : L('Pro ile aç'),
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                     ),
                   ),
@@ -307,7 +309,7 @@ class _KitScreenState extends State<KitScreen> {
                         KitStore.instance.saved = null;
                         Navigator.pop(context);
                       },
-                      child: const Text('Varsayılan formaya dön'),
+                      child: Text(L('Varsayılan formaya dön')),
                     ),
                 ],
               ),

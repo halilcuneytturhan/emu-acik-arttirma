@@ -1,3 +1,6 @@
+import '../l10n/lang.dart';
+import '../onboarding/onboarding.dart';
+import '../onboarding/coach.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -17,6 +20,8 @@ import '../online/moderation.dart';
 import '../online/online_session.dart';
 import '../widgets/arena.dart';
 import '../widgets/auction_board.dart';
+import '../app/game_setup.dart';
+import '../widgets/draft_board.dart';
 import '../widgets/auction_widgets.dart';
 import '../widgets/coin_layer.dart';
 import '../widgets/common.dart';
@@ -32,7 +37,7 @@ import '../creator/creator_layout.dart';
 /// Yukarıdan aşağıya: EMU AÇIK ARTIRMA başlığı ve tur; solda geri sayım ve kum
 /// saati, ortada ürün fotoğrafı ve adı, sağda aktif oyuncunun kalan parası;
 /// oyuncuların renkli bölgeleri ve birleşim noktasında ortak açık artırma
-/// havuzu; en altta PAS GEÇ, büyük artı butonu ve +1 EMU.
+/// havuzu; en altta büyük artı butonu ve +1 EMU.
 ///
 /// Akış: ürün tanıtımı (büyük → üstteki yerine küçülür) → teklifler (her
 /// dokunuş +1 EMU, 3 sn) → kazanma (tokmak, ürün kazananın yuvasına uçar) →
@@ -88,6 +93,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
   int? _countdown;
 
+  /// Maç başında, ürünler gelmeden önce mod tanıtımı gösteriliyor.
+  bool _preTour = false;
+
+  bool get _wantsPreTour => widget.isLocal && !CreatorMode.instance.on && !Onboarding.guiding && !ModeTour.seen(_tourId);
+
+  String get _tourId => _list ? (s.mystery ? 'listMystery' : 'list') : (s.mystery ? 'mystery' : 'normal');
+
   /// Koltuk karakterleri: maç boyunca sabit.
   late final List<EmuCharacter> _chars = seatCharacters([for (final st in s.seats) (name: st.name, me: st.isMe)]);
   Timer? _countTimer;
@@ -142,13 +154,25 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _reconcile();
-      if (!s.finished) fresh ? _startCountdown() : _startIntro();
+      if (!s.finished) {
+        if (fresh && _wantsPreTour) {
+          // Önce modun tanıtımı (oyun beklemede), bitince 3-2-1 ve ilk ürün.
+          setState(() => _preTour = true);
+        } else {
+          fresh ? _startCountdown() : _startIntro();
+        }
+      }
       _onSession();
     });
   }
 
   @override
   void dispose() {
+    // İlk maç yarıda bırakılsa da ipuçları sonraki maçlara taşınmasın.
+    if (widget.isLocal && Onboarding.guiding) {
+      Onboarding.guiding = false;
+      ModeTour.done('normal');
+    }
     table.removeListener(_onTable);
     s.removeListener(_onSession);
     CreatorMode.instance.leaveHud();
@@ -250,7 +274,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (sold != null) {
       final pick = s.picks(sold.winner).length - 1;
       // Kadronun mini alanında yerleştiği yuvaya iner.
-      final slot = max(0, s.lineup(sold.winner).indexOf(pick));
+      final slot = _list ? pick : max(0, s.lineup(sold.winner).indexOf(pick));
       final from = _rect(_artKey);
       setState(() {
         _winSeat = sold.winner;
@@ -270,7 +294,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         _nextAfterClose();
       });
     } else {
-      _showToast('SATILMADI');
+      _showToast(L('SATILMADI'));
       _seqTimer?.cancel();
       _seqTimer = Timer(const Duration(milliseconds: 900), _nextAfterClose);
     }
@@ -338,7 +362,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     if (!mounted) return;
     final left = s.leftSeats;
     for (final i in left.difference(_knownLeft)) {
-      if (i < s.seats.length) _showToast('${s.seats[i].name.toUpperCase()} AYRILDI');
+      if (i < s.seats.length) _showToast(Lf('{0} AYRILDI', {'0': s.seats[i].name.toUpperCase()}));
     }
     _knownLeft = left;
     if (s.turn != _lastTurn) {
@@ -405,7 +429,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final home = _center(_regionKey(seat)) ?? r.center.translate(0, 1);
     final v = home - r.center;
     final dir = v.distance == 0 ? const Offset(0, 1) : v / v.distance;
-    final base = r.center + dir * (r.width / 2 * 0.74);
+    // Yandan gelen yığınlar rakamın yanına değil, biraz altına ve kenara iner:
+    // yoksa "6 MDH" gibi rakamın üstüne biner.
+    final base = r.center + dir * (r.width / 2 * 0.8) + Offset(0, r.width * 0.17 * dir.dx.abs());
     final col = k ~/ 7, row = k % 7;
     final side = dir.dx >= 0 ? 1.0 : -1.0;
     return base + Offset(col * 7.0 * side, 8 - row * 3.4);
@@ -436,7 +462,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final r = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Kapat',
+      barrierLabel: L('Kapat'),
       barrierColor: const Color(0xCC000000),
       transitionDuration: const Duration(milliseconds: 220),
       transitionBuilder: (_, a, _, child) => FadeTransition(
@@ -470,7 +496,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Kapat',
+      barrierLabel: L('Kapat'),
       barrierColor: const Color(0xC0000000),
       transitionDuration: const Duration(milliseconds: 280),
       pageBuilder: (ctx, _, _) => const SizedBox.shrink(),
@@ -519,8 +545,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'İki parmakla yakınlaştır · kapatmak için dokun',
+                        Text(
+                          L('İki parmakla yakınlaştır · kapatmak için dokun'),
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF)),
                         ),
@@ -545,7 +571,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Kapat',
+      barrierLabel: L('Kapat'),
       barrierColor: const Color(0xB3000000),
       transitionDuration: const Duration(milliseconds: 200),
       transitionBuilder: (_, a, _, child) => FadeTransition(
@@ -577,8 +603,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     style: TextStyle(fontSize: 44, fontWeight: FontWeight.w900, height: 1, color: Board.gold),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'İPUCU',
+                  Text(
+                    L('İPUCU'),
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.mute),
                   ),
                   const SizedBox(height: 10),
@@ -633,8 +659,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   ),
                   if (can) ...[
                     const SizedBox(height: 4),
-                    const Text(
-                      'Bir seçimi basılı tut, başka yere sürükle: yerleri değişir.',
+                    Text(
+                      L('Bir seçimi basılı tut, başka yere sürükle: yerleri değişir.'),
                       style: TextStyle(color: Board.mute, fontSize: 12.5),
                     ),
                   ],
@@ -699,12 +725,17 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                         return Column(
                           children: [
                             _header(),
-                            if (!s.connected) _notice(Icons.wifi_off_rounded, 'Bağlantı koptu, yeniden bağlanılıyor…'),
+                            if (!s.connected) _notice(Icons.wifi_off_rounded, L('Bağlantı koptu, yeniden bağlanılıyor…')),
                             if (s.lastError != null) _notice(Icons.info_outline_rounded, s.lastError!),
-                            SizedBox(height: topH, child: _topRow(activeAccent)),
-                            const SizedBox(height: 12),
+                            if (!_list) ...[
+                              SizedBox(height: topH, child: _topRow(activeAccent)),
+                              const SizedBox(height: 12),
+                            ],
                             Expanded(
-                              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: _board()),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 14),
+                                child: _list ? _listBoard() : _board(),
+                              ),
                             ),
                             const SizedBox(height: 8),
                             _status(acting),
@@ -721,6 +752,18 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (_toast != null) _toastView(),
                   if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
+                  if (_guideTipVisible(_guideTip()) case final tip?)
+                    Positioned.fill(
+                      child: CoachOverlay(
+                        key: ValueKey(tip.$1),
+                        target: tip.$3,
+                        text: tip.$2,
+                        step: tip.$1,
+                        onOk: () => setState(() => _guideSeen.add(tip.$1)),
+                      ),
+                    )
+                  else if (!Onboarding.guiding)
+                    Positioned.fill(child: _modeTour()),
                 ],
               ),
             ),
@@ -834,9 +877,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
-              child: Text('Hangi oyuncu?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              child: Text(L('Hangi oyuncu?'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             ),
             for (final p in others)
               ListTile(
@@ -869,7 +912,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           Positioned(
             right: 48,
             child: IconButton(
-              tooltip: 'Tepki gönder',
+              tooltip: L('Tepki gönder'),
               onPressed: _reactionPicker,
               icon: const PixelIcon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
             ),
@@ -877,7 +920,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         Positioned(
           left: 4,
           child: IconButton(
-            tooltip: 'Çık',
+            tooltip: L('Çık'),
             onPressed: _tryExit,
             icon: const Icon(Icons.close_rounded, color: Board.mute, size: 22),
           ),
@@ -886,7 +929,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           Positioned(
             right: 4,
             child: IconButton(
-              tooltip: 'Şikâyet et / engelle',
+              tooltip: L('Şikâyet et / engelle'),
               onPressed: _playerSafety,
               icon: const PixelIcon(Icons.flag_outlined, color: Board.mute, size: 22),
             ),
@@ -897,8 +940,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             const EmuWordmark(height: 20),
             const SizedBox(height: 3),
             if (s.mystery)
-              const Text(
-                'GİZEMLİ MOD',
+              Text(
+                L('GİZEMLİ MOD'),
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: Board.mute),
               ),
             if (Currency.instance.matchOwner case final o?)
@@ -936,6 +979,164 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         ),
       ),
     ),
+  );
+
+  /// Liste modu (kurulumdaki "LİSTE"): yalnızca görünüm değişir, kurallar aynı.
+  bool get _list => GameSetup.instance.listStyle;
+
+  Widget _listBoard() => LayoutBuilder(
+    builder: (context, c) {
+      final n = s.seats.length;
+      final w = c.maxWidth, h = c.maxHeight;
+      final two = n == 2;
+      // İki kişide ürün en üstte tam genişlikte büyük; altında iki sütun
+      // ve aralarında teklif çemberi.
+      final lotW = two ? w : (w * 0.56).clamp(150.0, 240.0);
+      final artH = two ? min(w * 0.66, h * 0.52) : null;
+      final lotH = two ? artH! : lotW * 0.62 + 40;
+      final pool = two ? (w * 0.26).clamp(88.0, 118.0) : (min(w, h) * 0.26).clamp(96.0, 128.0);
+      // İki kişide ürün tam ortada, teklif çemberi boş kalan sol alt köşede;
+      // kalabalıkta ürün ve çember ortada üst üste.
+      // Kalabalıkta ürün ve çember ortadaki bantta yan yana: ürün solda büyük,
+      // çember sağda.
+      final top = two ? 0.0 : (h - lotH) / 2;
+      final lotLeft = two ? 0.0 : 6.0;
+      final below = lotH + 14;
+      final center = two ? Offset(w / 2, below + pool / 2 + 40) : Offset(lotLeft + lotW + (w - lotLeft - lotW) / 2, h / 2 - 12);
+      // Oyuncu sütunları: iki kişide sol üst ve sağ alt (videodaki gibi çapraz);
+      // daha kalabalıkta dört köşe.
+      final colW = two ? (w - pool) / 2 - 8 : w * 0.31;
+      final scale = two ? 0.74 : 0.78;
+      final corners = two
+          ? [Rect.fromLTWH(0, below, colW, h - below), Rect.fromLTWH(w - colW, below, colW, h - below)]
+          : [
+        Rect.fromLTWH(0, 0, colW, h * 0.5),
+        Rect.fromLTWH(w - colW, h * 0.5, colW, h * 0.5),
+        Rect.fromLTWH(w - colW, 0, colW, h * 0.5),
+        Rect.fromLTWH(0, h * 0.5, colW, h * 0.5),
+      ];
+      final order = two ? [0, 1] : [0, 2, 1, 3];
+      final rects = [for (var i = 0; i < n; i++) corners[order[i]]];
+      if (n == 3) rects[2] = Rect.fromLTWH((w - colW) / 2, h * 0.5, colW, h * 0.5);
+      final sectors = [
+        for (var i = 0; i < n; i++)
+          (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
+      ];
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (var i = 0; i < n; i++)
+            Positioned.fromRect(
+              rect: rects[i],
+              child: KeyedSubtree(
+                key: _regionKey(i),
+                child: Align(
+                  alignment: two
+                      ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
+                      : n == 3 && i == 2
+                      ? Alignment.bottomCenter
+                      : rects[i].top == 0
+                      ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
+                      : (rects[i].left == 0 ? Alignment.bottomLeft : Alignment.bottomRight),
+                  child: AnimatedBuilder(
+                    animation: _winC,
+                    builder: (_, _) {
+                      final picks = s.picks(i);
+                      final prices = s.pickPrices(i);
+                      // Listede satırlar alış sırasıyla yukarıdan aşağı dolar.
+                      bool hidden(int k) => k >= picks.length || (_hiddenSeat == i && _hiddenIndex == k);
+                      String? nameAt(int k) => hidden(k) ? null : picks[k].name;
+                      int? priceAt(int k) => hidden(k) || k >= prices.length ? null : prices[k];
+                      return DraftColumn(
+                        name: s.seats[i].name,
+                        color: _color(i),
+                        budget: s.budget(i),
+                        offer: table.offer(i),
+                        slots: [for (var k = 0; k < 5; k++) nameAt(k)],
+                        prices: [for (var k = 0; k < 5; k++) priceAt(k)],
+                        active: s.turn == i && !_busyAnim,
+                        passed: s.passedSeats.contains(i) && !_busyAnim,
+                        slotKey: (k) => _slotKey(i, k),
+                        alignRight: rects[i].left > w / 2,
+                        scale: scale,
+                        onTap: () => _showCollection(i),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            left: two ? 0 : lotLeft,
+            top: top,
+            child: Opacity(
+              opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,
+              child: DraftLot(
+                key: _cardKey,
+                item: _shownItem,
+                category: s.category,
+                mystery: s.mystery,
+                hint: _shownHint,
+                width: lotW,
+                artHeight: artH,
+                showName: !two,
+                framed: two,
+                artKey: _artKey,
+                onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
+              ),
+            ),
+          ),
+          Positioned(
+            left: center.dx - pool / 2 - 8,
+            top: center.dy - pool / 2 - 8,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_winC, _shakeC]),
+              builder: (_, _) {
+                final hb = _winSeat ?? (!_introActive && table.poolLeader >= 0 ? table.poolLeader : null);
+                final amount = _winSeat != null ? (s.lastSold?.price ?? 0) : (_introActive ? 0 : table.poolHigh);
+                final sh = _shakeC.isAnimating ? sin(_shakeC.value * pi * 6) * 7 * (1 - _shakeC.value) : 0.0;
+                return Transform.translate(
+                  offset: Offset(sh, 0),
+                  child: PoolTimer(
+                    table: table,
+                    size: pool,
+                    color: _winSeat == null && s.turn != null && !_introActive
+                        ? _accent(s.turn!)
+                        : (hb == null ? Board.gold : _accent(hb)),
+                    onTick: (urgent) => Sfx.instance.tick(urgent: urgent),
+                    child: AuctionPool(
+                      size: pool,
+                      amount: amount,
+                      leader: hb == null || amount == 0 ? null : s.seats[hb].name,
+                      leaderColor: hb == null || amount == 0 ? null : _color(hb),
+                      turnColor: _winSeat == null && s.turn != null && !_introActive ? _color(s.turn!) : null,
+                      celebrate: _winSeat != null ? sin(_winC.value * pi) : 0,
+                      coinKey: _poolCoinKey,
+                      sectors: sectors,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          if (two)
+            Positioned(
+              left: center.dx - pool,
+              width: pool * 2,
+              top: center.dy + pool / 2 + 14,
+              child: AnimatedBuilder(
+                animation: _winC,
+                builder: (_, _) {
+                  final amount = _winSeat != null ? (s.lastSold?.price ?? 0) : (_introActive ? 0 : table.poolHigh);
+                  return Center(
+                    child: OutlinedText(coins(amount), size: 26, color: const Color(0xFFF4D35E)),
+                  );
+                },
+              ),
+            ),
+        ],
+      );
+    },
   );
 
   Widget _board() => LayoutBuilder(
@@ -1110,14 +1311,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'DİZİLİŞ',
+                Text(
+                  L('DİZİLİŞ'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: Board.gold),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Oyuncular yeni mevkilere en uygun şekilde yerleşir.',
+                Text(
+                  L('Oyuncular yeni mevkilere en uygun şekilde yerleşir.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12.5, color: Board.mute),
                 ),
@@ -1156,7 +1357,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                               ),
                               if (picks.isNotEmpty)
                                 Text(
-                                  'Kimya ${chemistry(s.category, picks, resolveLineup(s.category, picks, null, f), f).toStringAsFixed(1)}',
+                                  Lf('Kimya {0}', {'0': chemistry(s.category, picks, resolveLineup(s.category, picks, null, f), f).toStringAsFixed(1)}),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
@@ -1192,24 +1393,24 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     String text = '';
     Color color = Board.mute;
     if (_introActive) {
-      text = 'SIRADAKİ ÜRÜN';
+      text = L('SIRADAKİ ÜRÜN');
       color = Board.goldLight;
     } else if (_winSeat != null) {
-      text = '${s.seats[_winSeat!].name.toUpperCase()} KAZANDI';
+      text = Lf('{0} KAZANDI', {'0': s.seats[_winSeat!].name.toUpperCase()});
       color = _accent(_winSeat!);
     } else if (t != null) {
       final cname = EmuColors.playerColorNames[s.seats[t].color % EmuColors.playerColorNames.length];
       color = _accent(t);
       if (table.notice == BidNotice.budgetCap && acting != null) {
-        text = 'BÜTÇE SINIRI · EN FAZLA ${coins(s.maxBid(acting))}';
+        text = Lf('BÜTÇE SINIRI · EN FAZLA {0}', {'0': coins(s.maxBid(acting))});
         color = const Color(0xFFFF8A8A);
       } else if (s.seats[t].isBot) {
-        text = 'SIRA $cname OYUNCUDA · DÜŞÜNÜYOR';
+        text = Lf('SIRA {0} OYUNCUDA · DÜŞÜNÜYOR', {'0': cname});
       } else if (s.seats[t].isMe) {
         // Botlara karşı ya da online oynarken sıra bu cihazdaki oyuncudaysa doğrudan seslen.
-        text = 'SIRA SENDE';
+        text = L('SIRA SENDE');
       } else {
-        text = 'SIRA $cname OYUNCUDA';
+        text = Lf('SIRA {0} OYUNCUDA', {'0': cname});
       }
     }
     var kasa = 0;
@@ -1249,6 +1450,122 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     );
   }
 
+  /// İlk maç öğreticisi: hangi aşamadaysa o ipucu (bir kez kapatılınca gizlenir).
+  final Set<int> _guideSeen = {};
+
+  (int, String, GlobalKey?)? _guideTip() {
+    if (!widget.isLocal || !Onboarding.guiding || _introActive || _countdown != null || _busyAnim) return null;
+    if (s.finished) {
+      Onboarding.guiding = false;
+      ModeTour.done('normal');
+      return null;
+    }
+    final me = s.seats.indexWhere((x) => x.isMe);
+    if (me < 0) return null;
+    final sold = [for (var i = 0; i < s.seats.length; i++) s.picks(i).length].fold(0, (a, b) => a + b);
+    final mine = s.picks(me).length;
+    final tips = <(int, String, GlobalKey?)>[];
+    if (sold == 0) {
+      tips.add((0, L('Açık artırmadaki seçenek bu. Herkes onu almak için teklif verir.'), _artKey));
+      tips.add((1, L('Ortadaki çember en yüksek teklifi gösterir. Teklif verildikçe para buraya yığılır.'), _poolCoinKey));
+      if (s.turn == me) {
+        tips.add((2, L('Sıra sende! Artıya dokun: her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.'), _plusKey));
+      }
+    } else if (sold < 4) {
+      tips.add((3, L('Kazandığın seçenekler buraya, senin alanına düşer. Yalnızca kazanan öder; kaybedenin parası geri döner.'), _regionKey(me)));
+    } else if (mine < 5) {
+      tips.add((4, L('Kasa: ödenen paralar burada birikir. Her oyuncu 5 seçenek toplar; boş kalan her yerin için en az 1 EMU sakla.'), _kasaKey));
+    }
+    for (final t in tips) {
+      if (!_guideSeen.contains(t.$1)) return t;
+    }
+    return null;
+  }
+
+  /// Tanıtım ya da ipucu açıkken oyun durur: süre işlemez, botlar beklemez.
+  bool _coaching = false;
+
+  void _setCoaching(bool v) {
+    if (!mounted || _coaching == v) return;
+    _coaching = v;
+    if (v) {
+      table.paused = true;
+      s.holdFor(const Duration(hours: 1));
+    } else {
+      if (!_busyAnim && _countdown == null) table.paused = false;
+      // Tanıtım bitince geri sayım başladıysa onun beklemesi geçerli kalsın.
+      if (_countdown == null) s.holdFor(const Duration(milliseconds: 400));
+    }
+  }
+
+  (int, String, GlobalKey?)? _guideTipVisible((int, String, GlobalKey?)? tip) {
+    final v = tip != null;
+    if (Onboarding.guiding && v != _coaching) WidgetsBinding.instance.addPostFrameCallback((_) => _setCoaching(v));
+    return tip;
+  }
+
+  /// Bir moda ilk girişte o modun tanıtımı (bir kez gösterilir).
+  Widget _modeTour() {
+    if (CreatorMode.instance.on || !widget.isLocal) return const SizedBox.shrink();
+    final ready = _preTour || (!_introActive && _countdown == null && !_busyAnim && !s.finished && !s.needsHandoff);
+    void done() {
+      if (!_preTour) return;
+      setState(() => _preTour = false);
+      _startCountdown();
+    }
+    final me = s.seats.indexWhere((x) => x.isMe);
+    final mine = me >= 0 ? _regionKey(me) : null;
+    final myst = s.mystery;
+    if (_list) {
+      return CoachTour(
+        id: myst ? 'listMystery' : 'list',
+        onVisible: _setCoaching,
+        onDone: done,
+        title: myst ? L('GİZEMLİ LİSTE') : L('LİSTE MODU'),
+        ready: ready,
+        steps: [
+          CoachStep(mine, L('Liste modunda her oyuncunun bir listesi var. Adının altında bütçen ve verdiğin teklif yazar; aldıkların çizgilere tek tek yazılır.')),
+          CoachStep(
+            _artKey,
+            myst
+                ? L('Satılık seçenek ortada, ama gizli: yalnızca ipucu görünür. Ne olduğu satıştan sonra listeye yazılınca ortaya çıkar.')
+                : L('Satılık seçenek ortada. Dokunursan büyütüp yakından bakabilirsin.'),
+          ),
+          CoachStep(_poolCoinKey, L('Çember en yüksek teklifi gösterir. Süre dolunca en yüksek teklifi veren seçeneği alır.')),
+          CoachStep(_plusKey, L('Sıra sendeyken artıya dokun: her dokunuş 1 EMU. Listen dolmadan paranı bitirme!')),
+        ],
+      );
+    }
+    if (myst) {
+      return CoachTour(
+        id: 'mystery',
+        onVisible: _setCoaching,
+        onDone: done,
+        title: L('GİZEMLİ MOD'),
+        ready: ready,
+        steps: [
+          CoachStep(_artKey, L('Gizemli modda seçenek gizli: yalnızca bir ipucu görürsün. İpucunu okuyup ne olabileceğini tahmin et.')),
+          CoachStep(_poolCoinKey, L('Teklifler yine burada toplanır. Herkes aynı ipucunu görüyor; kim daha iyi tahmin ederse o kazanır.')),
+          CoachStep(_plusKey, L('İpucu hoşuna gittiyse artıya dokun. Ama dikkat: ucuz sandığın şey bomba da çıkabilir, iyi bir şey de!')),
+          if (mine != null) CoachStep(mine, L('Satış bitince seçeneğin ne olduğu açılır ve kazananın alanına düşer.')),
+        ],
+      );
+    }
+    return CoachTour(
+      id: 'normal',
+      onVisible: _setCoaching,
+      onDone: done,
+      title: L('NORMAL MOD'),
+      ready: ready,
+      steps: [
+        CoachStep(_artKey, L('Açık artırmadaki seçenek bu. Herkes onu almak için teklif verir.')),
+        CoachStep(_poolCoinKey, L('Ortadaki çember en yüksek teklifi gösterir. Teklif verildikçe para buraya yığılır.')),
+        CoachStep(_plusKey, L('Sıra sendeyken artıya dokun: her dokunuş teklifini 1 EMU artırır. Kimse artırmazsa seçenek senin olur.')),
+        if (mine != null) CoachStep(mine, L('Kazandığın seçenekler buraya düşer. Yalnızca kazanan öder; kaybedenin parası geri döner.')),
+      ],
+    );
+  }
+
   Widget _controls(int? acting, Color accent, double plus) {
     final turn = s.turn;
     final money = turn == null ? null : table.available(turn);
@@ -1258,32 +1575,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                height: 50,
-                child: OutlinedButton(
-                  onPressed: on ? _onPass : null,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: on ? const Color(0x1AFFFFFF) : Board.panel,
-                    disabledForegroundColor: const Color(0x55FFFFFF),
-                    side: BorderSide(color: on ? const Color(0xB3FFFFFF) : Board.line, width: 1.6),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    textStyle: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2,
-                      fontSize: 14.5,
-                    ),
-                  ),
-                  child: const FittedBox(child: Text('PAS GEÇ')),
-                ),
-              ),
-            ),
-          ),
+          // PAS GEÇ düğmesi yok: süre teklifsiz dolunca oyuncu o seçenekten çekilir.
+          const Expanded(child: SizedBox()),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1314,7 +1607,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 children: [
                   FittedBox(
                     child: Text(
-                      turn == null ? 'KALAN PARA' : (mine ? 'KALAN PARAN' : 'KALAN PARASI'),
+                      turn == null ? L('KALAN PARA') : (mine ? L('KALAN PARAN') : L('KALAN PARASI')),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -1357,7 +1650,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           final bigRect = Rect.fromCenter(center: Offset(c.maxWidth / 2, c.maxHeight * 0.44), width: big, height: big);
           final target = _rect(_artKey) ?? Rect.fromCenter(center: Offset(c.maxWidth / 2, 140), width: 90, height: 90);
           final r = Rect.lerp(bigRect, target, move)!;
-          final name = s.mystery ? 'GİZEMLİ ÜRÜN' : (_introItem?.name ?? '');
+          final name = s.mystery ? L('GİZEMLİ ÜRÜN') : (_introItem?.name ?? '');
           return Stack(
             children: [
               // Arka plan kararması: tanıtım boyunca odak üründe.
@@ -1534,8 +1827,8 @@ class _Handoff extends StatelessWidget {
                     children: [
                       CharacterBadge(seat: seat, size: 64),
                       const SizedBox(height: 12),
-                      const Text(
-                        'SIRA',
+                      Text(
+                        L('SIRA'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -1551,7 +1844,7 @@ class _Handoff extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const _BlinkText('Oynamak için ekrana dokun'),
+                      _BlinkText(L('Oynamak için ekrana dokun')),
                     ],
                   ),
                 ),
@@ -1651,15 +1944,15 @@ class _ExitSheet extends StatelessWidget {
               child: const Center(child: Sprite('flag', size: 34, cells: 20, shadow: false)),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'ÇIKIYOR MUSUN?',
+            Text(
+              L('ÇIKIYOR MUSUN?'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: Board.goldLight),
             ),
             const SizedBox(height: 8),
             Text(
               local
-                  ? 'Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.'
-                  : 'Maç sen yokken sürer. Oda koduyla geri dönebilirsin.',
+                  ? L('Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.')
+                  : L('Maç sen yokken sürer. Oda koduyla geri dönebilirsin.'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.35, color: Board.mute),
             ),
@@ -1668,7 +1961,7 @@ class _ExitSheet extends StatelessWidget {
               children: [
                 _btn(context, 'KAL', false, false),
                 const SizedBox(width: 10),
-                _btn(context, 'ÇIK', true, true),
+                _btn(context, L('ÇIK'), true, true),
               ],
             ),
           ],
@@ -1743,3 +2036,6 @@ class _FormationPreview extends CustomPainter {
   @override
   bool shouldRepaint(_FormationPreview o) => o.f.id != f.id;
 }
+
+
+/// İlk maç öğreticisinin ipucu balonu.

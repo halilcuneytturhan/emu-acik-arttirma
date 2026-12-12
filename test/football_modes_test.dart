@@ -99,6 +99,11 @@ Future<void> _run(WidgetTester t, Size size, Widget screen, String name) async {
 }
 
 void main() {
+  test('uzaktan şut çoğunlukla kurtarılır, yakından gol olur', () {
+    expect(debugShotGoalRate(_me, _rival, 26), lessThan(0.25));
+    expect(debugShotGoalRate(_me, _rival, 8), greaterThan(0.6));
+  });
+
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await AppSettings.init();
@@ -166,7 +171,9 @@ void main() {
         File('$dir/online.png').writeAsBytesSync(bytes!.buffer.asUint8List());
       });
     }
-    for (var i = 0; i < 4400; i++) {
+    // Berabere biterse uzatma ve penaltılar (oyuncular atış yapmazsa
+    // her atış süre dolunca yapılır) eklenir.
+    for (var i = 0; i < 9000 && find.text('MAÇ SONU').evaluate().isEmpty; i++) {
       link.lastPeer = DateTime.now();
       await t.pump(const Duration(milliseconds: 33));
     }

@@ -1,25 +1,63 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import '../core/wallet.dart';
+import '../online/invite_links.dart';
+import '../social/clan.dart';
+import '../social/friend_net.dart';
 import '../social/friends.dart';
-
-void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+import '../widgets/name_sheet.dart';
+import '../widgets/pixel_text.dart';
+import '../widgets/toast.dart';
+import 'clan_screen.dart';
 
 Future<void> showFriends(BuildContext context, {String? roomCode}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FriendsScreen(roomCode: roomCode)));
 
-/// Arkadaşlar: ekle, WhatsApp'tan ya da numaradan (SMS) davet et.
-/// [roomCode] verilirse davet o odaya çağırır.
-class FriendsScreen extends StatelessWidget {
+/// Arkadaştan gelen oda daveti: Katıl (true), Reddet (false), Sonra (null).
+Future<bool?> showFriendInviteDialog(BuildContext context, RoomInvite inv) => showDialog<bool>(
+  context: context,
+  builder: (ctx) => AlertDialog(
+    backgroundColor: EmuColors.panel,
+    title: Text(Lf('{0} seni çağırıyor', {'0': inv.nickname}), style: const TextStyle(fontWeight: FontWeight.w900)),
+    content: Text(Lf('Oda {0} için davet aldın. Katılmak ister misin?', {'0': inv.room})),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Reddet'))),
+      TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L('Sonra'))),
+      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Katıl'))),
+    ],
+  ),
+);
+
+const _card = Color(0xFF16151C);
+const _online = Color(0xFF3DDC84);
+
+/// Arkadaşlar: adla istek gönder, gelen istekleri onayla, çevrimiçi
+/// arkadaşları odaya çağır, klan kur. [roomCode] verilirse davetler o odaya.
+class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key, this.roomCode});
   final String? roomCode;
 
+  @override
+  State<FriendsScreen> createState() => _FriendsScreenState();
+}
+
+class _FriendsScreenState extends State<FriendsScreen> {
+  final net = FriendNet.instance;
+  String? get roomCode => widget.roomCode;
   String get _text => Friends.inviteText(roomCode: roomCode);
 
-  Future<void> _add(BuildContext context) async {
+  @override
+  void initState() {
+    super.initState();
+    net.activate();
+  }
+
+  Future<void> _add() async {
     final name = TextEditingController();
-    final phone = TextEditingController();
     String? err;
+    var busy = false;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -32,43 +70,50 @@ class FriendsScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Arkadaş ekle', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              Text(L('Arkadaş ekle'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
+              Text(
+                net.available
+                    ? L('Arkadaşının oyundaki adını yaz. İsteği onaylayınca listende görünür.')
+                    : L('Çevrimiçi bağlantı yok; ad yalnız bu telefona kaydedilir.'),
+                style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13, height: 1.4),
+              ),
               const SizedBox(height: 14),
               TextField(
                 controller: name,
                 autofocus: true,
-                maxLength: 24,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  hintText: 'Adı',
+                maxLength: 18,
+                textInputAction: TextInputAction.send,
+                decoration: InputDecoration(
+                  hintText: L('Oyundaki adı'),
                   counterText: '',
-                  prefixIcon: Icon(Icons.person_rounded),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  hintText: 'Telefon (ör. 0532 123 45 67)',
-                  prefixIcon: Icon(Icons.phone_rounded),
+                  prefixIcon: Icon(Icons.person_search_rounded),
                 ),
               ),
               if (err != null) ...[
                 const SizedBox(height: 8),
-                Text(
-                  err!,
-                  style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700),
-                ),
+                Text(err!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
               ],
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () {
-                  final e = Friends.instance.add(name.text, phone.text);
-                  if (e != null) return set(() => err = e);
-                  Navigator.pop(ctx);
-                },
-                child: const Text('Ekle'),
+                onPressed: busy
+                    ? null
+                    : () async {
+                        if (!net.available) {
+                          final e = Friends.instance.add(name.text, '');
+                          if (e != null) return set(() => err = e);
+                          Navigator.pop(ctx);
+                          return;
+                        }
+                        set(() => busy = true);
+                        final (ok, msg) = await net.request(name.text);
+                        if (!ctx.mounted) return;
+                        set(() => busy = false);
+                        if (!ok) return set(() => err = msg);
+                        Navigator.pop(ctx);
+                        if (mounted) showEmuSnack(context, msg);
+                      },
+                child: Text(busy ? L('Gönderiliyor…') : (net.available ? L('İstek gönder') : L('Ekle'))),
               ),
             ],
           ),
@@ -77,75 +122,304 @@ class FriendsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _invite(BuildContext context, Friend f) => showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: EmuColors.panel,
-    showDragHandle: true,
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '${f.name} adlı arkadaşını davet et',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-            ),
-            if (roomCode != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Oda kodu: $roomCode',
+  Future<void> _invite(NetFriend f) async {
+    final room = roomCode;
+    if (room == null) {
+      await showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: EmuColors.panel,
+        showDragHandle: true,
+        builder: (ctx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(Lf('{0} ile oyna', {'0': f.nickname}), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                Text(
+                  L('Önce "Online" ile bir oda kur. Odada "Davet et"e basınca çevrimiçi arkadaşlarını tek dokunuşla çağırabilirsin.'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: Color(0xB3FFFFFF), height: 1.45),
+                ),
+                const SizedBox(height: 14),
+                _InviteButton(
+                  icon: Icons.ios_share_rounded,
+                  color: const Color(0xFF6E6B78),
+                  label: L('Davet bağlantısını paylaş'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Friends.shareOther(_text);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    final err = await net.invite(f, room);
+    if (!mounted) return;
+    showEmuSnack(context, err ?? Lf('{0} odana çağrıldı.', {'0': f.nickname}), error: err != null);
+  }
+
+  Future<void> _confirmRemove(NetFriend f) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: EmuColors.panel,
+        title: Text(Lf('{0} silinsin mi?', {'0': f.nickname})),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Vazgeç'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Sil'))),
+        ],
+      ),
+    );
+    if (ok == true) await net.remove(f);
+  }
+
+  Widget _label(String t) => Padding(
+    padding: const EdgeInsets.only(left: 2, bottom: 10, top: 18),
+    child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold)),
+  );
+
+  Widget _row({
+    required String name,
+    String? sub,
+    bool? online,
+    required List<Widget> actions,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: _card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: online == true ? _online.withValues(alpha: 0.35) : const Color(0x1FFFFFFF)),
+      ),
+      child: Row(
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFC98E1F)]),
+                ),
+                child: Text(
+                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                  style: const TextStyle(color: Color(0xFF1A1206), fontWeight: FontWeight.w900, fontSize: 18),
                 ),
               ),
-            const SizedBox(height: 14),
-            _InviteButton(
-              icon: Icons.chat_rounded,
-              color: const Color(0xFF25D366),
-              label: 'WhatsApp\'tan davet et',
-              onTap: () async {
-                Navigator.pop(ctx);
-                if (!await Friends.inviteWhatsApp(_text, phone: f.phone) && context.mounted) {
-                  _snack(context, 'WhatsApp açılamadı.');
-                }
-              },
+              if (online != null)
+                Positioned(
+                  right: -1,
+                  bottom: -1,
+                  child: Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: online ? _online : const Color(0xFF6E6B78),
+                      border: Border.all(color: _card, width: 2.5),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                if (sub != null || online != null)
+                  Text(
+                    sub ?? (online! ? L('Çevrimiçi') : L('Çevrimdışı')),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: online == true ? _online : const Color(0x80FFFFFF),
+                    ),
+                  ),
+              ],
             ),
-            if (f.phone.isNotEmpty)
-              _InviteButton(
-                icon: Icons.sms_rounded,
-                color: const Color(0xFF4F8DF0),
-                label: 'Numarasına SMS gönder',
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  if (!await Friends.inviteSms(_text, f.phone) && context.mounted) {
-                    _snack(context, 'Mesajlar uygulaması açılamadı.');
-                  }
-                },
-              ),
-            _InviteButton(
-              icon: Icons.ios_share_rounded,
-              color: const Color(0xFF6E6B78),
-              label: 'Başka uygulamayla paylaş',
-              onTap: () {
-                Navigator.pop(ctx);
-                Friends.shareOther(_text);
-              },
-            ),
-          ],
-        ),
+          ),
+          ...actions,
+        ],
       ),
     ),
   );
 
+  Widget _empty() => Container(
+    padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 24),
+    decoration: BoxDecoration(
+      color: _card,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: const Color(0x1FFFFFFF)),
+    ),
+    child: Column(
+      children: [
+        Icon(Icons.group_rounded, size: 34, color: EmuColors.gold),
+        SizedBox(height: 10),
+        Text(L('Listen henüz boş'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+        SizedBox(height: 6),
+        Text(
+          L('Arkadaşının oyundaki adıyla istek gönder.\nOnaylayınca çevrimiçi olup olmadığını görürsün.'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0x8CFFFFFF), height: 1.45, fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
+
+  List<Widget> _netList() {
+    final me = net.myName;
+    return [
+      Container(
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        decoration: BoxDecoration(
+          color: _card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: net.nameTaken ? const Color(0xFFFF6B6B) : const Color(0x1FFFFFFF)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.badge_rounded, color: EmuColors.gold, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                me.length < 2
+                    ? L('Arkadaşların seni bulsun diye adını yaz.')
+                    : net.nameTaken
+                    ? Lf('"{0}" adını başka bir oyuncu kullanıyor. Arkadaşların seni bulsun diye başka bir ad seç.', {'0': me})
+                    : Lf('Arkadaşların seni "{0}" adıyla bulur.', {'0': me}),
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.35),
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                await showNameSheet(context);
+                await net.refresh();
+              },
+              child: Text(me.length < 2 ? L('Yaz') : L('Değiştir')),
+            ),
+          ],
+        ),
+      ),
+      if (net.invites.isNotEmpty) ...[
+        _label(L('ODA DAVETLERİ')),
+        for (final i in net.invites)
+          _row(
+            name: i.nickname,
+            sub: Lf('Seni {0} odasına çağırıyor', {'0': i.room}),
+            actions: [
+              _SmallGold(
+                label: L('Katıl'),
+                onTap: () {
+                  net.dismiss(i);
+                  InviteLinks.pendingCode.value = i.room;
+                },
+              ),
+              IconButton(
+                tooltip: L('Reddet'),
+                onPressed: () => net.dismiss(i),
+                icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
+              ),
+            ],
+          ),
+      ],
+      if (net.incoming.isNotEmpty) ...[
+        _label(Lf('GELEN İSTEKLER · {0}', {'0': net.incoming.length})),
+        for (final f in net.incoming)
+          _row(
+            name: f.nickname,
+            sub: L('Arkadaşın olmak istiyor'),
+            actions: [
+              _SmallGold(label: L('Onayla'), onTap: () => net.respond(f, true)),
+              IconButton(
+                tooltip: L('Reddet'),
+                onPressed: () => net.respond(f, false),
+                icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
+              ),
+            ],
+          ),
+      ],
+      _label(net.friends.isEmpty
+          ? L('ARKADAŞ LİSTEN')
+          : Lf('ARKADAŞ LİSTEN · {0}/{1} ÇEVRİMİÇİ', {'0': net.friends.where((f) => f.online).length, '1': net.friends.length})),
+      if (net.friends.isEmpty && !net.loading) _empty(),
+      for (final f in net.friends)
+        _row(
+          name: f.nickname,
+          online: f.online,
+          actions: [
+            Opacity(
+              opacity: f.online ? 1 : 0.35,
+              child: _SmallGold(
+                label: L('Davet et'),
+                onTap: () => f.online
+                    ? _invite(f)
+                    : showEmuSnack(context, Lf('{0} şu an çevrimdışı. Çevrimiçi olunca davet edebilirsin.', {'0': f.nickname})),
+              ),
+            ),
+            IconButton(
+              tooltip: L('Sil'),
+              onPressed: () => _confirmRemove(f),
+              icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
+            ),
+          ],
+        ),
+      if (net.outgoing.isNotEmpty) ...[
+        _label(L('BEKLEYEN İSTEKLERİN')),
+        for (final f in net.outgoing)
+          _row(
+            name: f.nickname,
+            sub: L('Onay bekleniyor'),
+            actions: [
+              TextButton(onPressed: () => net.remove(f), child: Text(L('İptal'))),
+            ],
+          ),
+      ],
+      if (net.error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(net.error!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF8A8A))),
+        ),
+    ];
+  }
+
+  List<Widget> _localList() {
+    final list = Friends.instance.all;
+    return [
+      _label(list.isEmpty ? L('ARKADAŞ LİSTEN') : Lf('ARKADAŞ LİSTEN · {0}', {'0': list.length})),
+      if (list.isEmpty) _empty(),
+      for (final f in list)
+        _row(
+          name: f.name,
+          actions: [
+            _SmallGold(label: L('Davet et'), onTap: () => Friends.shareOther(_text)),
+            IconButton(
+              tooltip: L('Sil'),
+              onPressed: () => Friends.instance.remove(f),
+              icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
+            ),
+          ],
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Friends.instance,
+    listenable: Listenable.merge([Friends.instance, net]),
     builder: (context, _) {
-      final list = Friends.instance.all;
       final bottom = MediaQuery.paddingOf(context).bottom;
       return Scaffold(
         backgroundColor: const Color(0xFF0B0A0F),
@@ -153,130 +427,41 @@ class FriendsScreen extends StatelessWidget {
           backgroundColor: const Color(0xFF0B0A0F),
           surfaceTintColor: Colors.transparent,
           title: Text(
-            roomCode == null ? 'ARKADAŞLAR' : 'ODAYA DAVET ET',
+            roomCode == null ? L('ARKADAŞLAR') : L('ODAYA DAVET ET'),
             style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 18),
           ),
           centerTitle: true,
+          actions: [
+            if (net.available)
+              IconButton(tooltip: L('Yenile'), onPressed: net.refresh, icon: const Icon(Icons.refresh_rounded)),
+          ],
         ),
         bottomNavigationBar: Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + bottom),
-          child: _GoldButton(
-            icon: Icons.person_add_alt_1_rounded,
-            label: 'Arkadaş ekle',
-            onTap: () => _add(context),
-          ),
+          child: _GoldButton(icon: Icons.person_add_alt_1_rounded, label: L('Arkadaş ekle'), onTap: _add),
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-          children: [
-            _InviteHero(
-              roomCode: roomCode,
-              onWhatsApp: () async {
-                if (!await Friends.inviteWhatsApp(_text) && context.mounted) _snack(context, 'WhatsApp açılamadı.');
-              },
-              onShare: () => Friends.shareOther(_text),
-            ),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.only(left: 2, bottom: 12),
-              child: Text(
-                list.isEmpty ? 'ARKADAŞ LİSTEN' : 'ARKADAŞ LİSTEN · ${list.length}',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
-              ),
-            ),
-            if (list.isEmpty)
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 24),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF16151C),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0x1FFFFFFF)),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [EmuColors.gold.withValues(alpha: 0.3), EmuColors.gold.withValues(alpha: 0.06)],
-                        ),
-                      ),
-                      child: const Icon(Icons.group_rounded, size: 32, color: EmuColors.gold),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text('Listen henüz boş', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Arkadaşının adını ve numarasını bir kez kaydet,\nsonra tek dokunuşla maça çağır.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0x8CFFFFFF), height: 1.45, fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-            for (final f in list)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF16151C),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0x1FFFFFFF)),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFC98E1F)]),
-                        ),
-                        child: Text(
-                          f.name.characters.first.toUpperCase(),
-                          style: const TextStyle(color: Color(0xFF1A1206), fontWeight: FontWeight.w900, fontSize: 18),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(f.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                            if (f.phone.isNotEmpty)
-                              Text(
-                                '+${f.phone}',
-                                style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
-                              ),
-                          ],
-                        ),
-                      ),
-                      _SmallGold(label: 'Davet et', onTap: () => _invite(context, f)),
-                      IconButton(
-                        tooltip: 'Sil',
-                        onPressed: () => Friends.instance.remove(f),
-                        icon: const Icon(Icons.close_rounded, size: 20, color: Color(0x66FFFFFF)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+        body: RefreshIndicator(
+          onRefresh: net.refresh,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+            children: [
+              _InviteHero(roomCode: roomCode, onShare: () => Friends.shareOther(_text)),
+              const SizedBox(height: 14),
+              const _ClanCard(),
+              ...(net.available ? _netList() : _localList()),
+            ],
+          ),
         ),
       );
     },
   );
 }
 
-/// Üstteki davet kartı: kısa başlık, WhatsApp ve paylaş düğmeleri yan yana.
+/// Üstteki davet kartı: kısa başlık ve paylaş düğmesi.
 class _InviteHero extends StatelessWidget {
-  const _InviteHero({required this.roomCode, required this.onWhatsApp, required this.onShare});
+  const _InviteHero({required this.roomCode, required this.onShare});
   final String? roomCode;
-  final VoidCallback onWhatsApp, onShare;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -307,12 +492,12 @@ class _InviteHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    roomCode == null ? 'Arkadaşlarını oyuna çağır' : 'Odana arkadaş çağır',
+                    roomCode == null ? L('Arkadaşlarını oyuna çağır') : L('Odana arkadaş çağır'),
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    roomCode == null ? 'Davet linki tek dokunuşla gider' : 'Oda kodu: $roomCode',
+                    roomCode == null ? L('Davet linki tek dokunuşla gider') : 'Oda kodu: $roomCode',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -325,28 +510,11 @@ class _InviteHero extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: _InviteButton(
-                icon: Icons.chat_rounded,
-                color: const Color(0xFF25D366),
-                label: 'WhatsApp',
-                onTap: onWhatsApp,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: _InviteButton(
-                icon: Icons.ios_share_rounded,
-                color: const Color(0x26FFFFFF),
-                label: 'Paylaş',
-                onTap: onShare,
-              ),
-            ),
-          ],
+        _InviteButton(
+          icon: Icons.ios_share_rounded,
+          color: const Color(0x26FFFFFF),
+          label: L('Davet bağlantısını paylaş'),
+          onTap: onShare,
         ),
       ],
     ),
@@ -438,5 +606,50 @@ class _InviteButton extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Klan girişi: kilitliyse kaç maç kaldığını, klandaysa rütbeyi gösterir.
+class _ClanCard extends StatelessWidget {
+  const _ClanCard();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([Clan.instance, Wallet.instance]),
+    builder: (context, _) {
+      final c = Clan.instance;
+      final sub = !c.unlocked
+          ? Lf('{0} maç sonra açılır', {'0': Clan.unlockGames - c.gamesPlayed})
+          : c.inClan
+          ? '[${c.tag}] ${c.name} · ${c.rank.title}'
+          : Lf('Klan kur ({0} ◆) ya da koda katıl', {'0': Clan.createPrice});
+      return GestureDetector(
+        onTap: () => showClan(context),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF16151C),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0x55E6B53A)),
+          ),
+          child: Row(
+            children: [
+              ClanBadge(color: c.inClan ? c.color : const Color(0xFFE6B53A), sprite: c.unlocked ? (c.inClan ? c.badge : 'crown') : 'lock', size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(L('KLAN'), style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: EmuColors.gold, letterSpacing: 2)),
+                    Text(sub, style: const TextStyle(fontSize: 12.5, color: Color(0xAAFFFFFF), fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white54),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }

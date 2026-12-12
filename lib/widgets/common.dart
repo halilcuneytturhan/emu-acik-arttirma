@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../core/currency.dart';
@@ -24,12 +25,13 @@ class EmuLogo extends StatelessWidget {
       height: size,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
-      semanticLabel: 'Emu Açık Artırma',
+      semanticLabel: L('Emu Açık Artırma'),
     ),
   );
 }
 
-/// Yatay logo: rozet + piksel "EMU AÇIK ARTIRMA" yazısı (başlıklar için).
+/// Yatay logo: rozet + logodaki birleşik "Açık Artırma" yazısı (başlıklar için).
+/// Yazı, logonun kendi yazı katmanından kesilmiştir: harfler logodaki gibi bitişik.
 class EmuWordmark extends StatelessWidget {
   const EmuWordmark({super.key, this.height = 22});
   final double height;
@@ -40,7 +42,13 @@ class EmuWordmark extends StatelessWidget {
     children: [
       EmuLogo(size: height * 1.35),
       SizedBox(width: height * 0.35),
-      PixelText('EMU AÇIK ARTIRMA', height: height * 0.8),
+      Image.asset(
+        'assets/branding/logo_word.png',
+        height: height * 0.95,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.none,
+        semanticLabel: L('Açık Artırma'),
+      ),
     ],
   );
 }
@@ -439,58 +447,58 @@ class RulesSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _RulesHeading('Başlangıç'),
+        _RulesHeading(L('Başlangıç')),
         _RuleStep(
           1,
           Icons.account_balance_wallet_rounded,
-          'Herkes ${c(20)} ile başlar',
-          'Her oyuncu 5 seçim yapar; toplam $n seçenek sırayla satışa çıkar.',
+          Lf('Herkes {0} ile başlar', {'0': c(20)}),
+          Lf('Her oyuncu 5 seçim yapar; toplam {0} seçenek sırayla satışa çıkar.', {'0': n}),
         ),
         _RuleStep(
           2,
           Icons.casino_rounded,
-          'İlk açan rastgele seçilir',
-          'Sonra sıra döner. Açan oyuncu ${c(1)} ile açar ya da pas geçer.',
+          L('İlk açan rastgele seçilir'),
+          Lf('Sonra sıra döner. Açan oyuncu {0} ile açar ya da pas geçer.', {'0': c(1)}),
         ),
         SizedBox(height: 10),
-        _RulesHeading('Teklif verme'),
+        _RulesHeading(L('Teklif verme')),
         _RuleStep(
           3,
           Icons.add_circle_rounded,
-          'Sıran gelince artıya dokun',
-          'Her dokunuş en yüksek teklifi +${c(1)} artırır. 3 saniye dokunmazsan teklifin kesinleşir.',
+          L('Sıran gelince artıya dokun'),
+          Lf('Her dokunuş en yüksek teklifi +{0} artırır. 3 saniye dokunmazsan teklifin kesinleşir.', {'0': c(1)}),
         ),
         _RuleStep(
           4,
           Icons.timer_rounded,
-          'Süre dolarsa pas sayılırsın',
-          'Pas yalnızca o seçenek için geçerlidir; sonraki seçenekte yine teklif verebilirsin.',
+          L('Süre dolarsa pas sayılırsın'),
+          L('Pas yalnızca o seçenek için geçerlidir; sonraki seçenekte yine teklif verebilirsin.'),
         ),
         _RuleStep(
           5,
           Icons.payments_rounded,
-          'Yalnızca kazanan öder',
-          'Diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.',
+          L('Yalnızca kazanan öder'),
+          L('Diğerlerinin parası geri döner. Kimse teklif vermezse seçenek satılmaz.'),
         ),
         _RuleStep(
           6,
           Icons.savings_rounded,
-          'Boş yerlerin için para ayır',
-          'Her boş yer için en az ${c(1)} kalmalı. Örnek: ${c(20)} ve 5 boş yerin varsa en fazla 16 verebilirsin.',
+          L('Boş yerlerin için para ayır'),
+          Lf('Her boş yer için en az {0} kalmalı. Örnek: {1} ve 5 boş yerin varsa en fazla 16 verebilirsin.', {'0': c(1), '1': c(20)}),
         ),
         const SizedBox(height: 10),
-        const _RulesHeading('Sonuç'),
-        const _RuleStep(
+        _RulesHeading(L('Sonuç')),
+        _RuleStep(
           7,
           Icons.swap_horiz_rounded,
-          'Kadronu diz',
-          'Kendi bölgene dokun, seçimi basılı tutup sürükle. Futbolda oyuncuyu kendi mevkisine koymak puan kazandırır.',
+          L('Kadronu diz'),
+          L('Kendi bölgene dokun, seçimi basılı tutup sürükle. Futbolda oyuncuyu kendi mevkisine koymak puan kazandırır.'),
         ),
-        const _RuleStep(
+        _RuleStep(
           8,
           Icons.emoji_events_rounded,
-          'En güçlü kadro kazanır',
-          'Herkes 5 seçimini tamamlayınca kadrolar kategorinin ölçütlerine göre puanlanır.',
+          L('En güçlü kadro kazanır'),
+          L('Herkes 5 seçimini tamamlayınca kadrolar kategorinin ölçütlerine göre puanlanır.'),
         ),
       ],
     );

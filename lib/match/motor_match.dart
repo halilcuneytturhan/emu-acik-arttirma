@@ -1,11 +1,20 @@
+import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
-import '../app/fonts.dart';
 import '../core/models.dart';
+import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import '../sports/motor_game.dart' show VehicleKind, VehicleLook, paintTopVehicle;
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
@@ -14,6 +23,7 @@ import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Motor sporları: futbol gibi tam ekran pist. İki takımın beşer pilotu
 /// (10 araç) 3 tur yarışır; sen takımının en güçlü pilotunu joystick ile
@@ -25,8 +35,9 @@ Future<(int, int)?> showMotorMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain')),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: 'PİLOTUNU SEÇ', question: 'Bu yarışta hangi pilotu sen süreceksin?', play: (a, b) => PausableMatch(child: MotorMatchScreen(me: a, rival: b, tournament: tournament, dirt: category.id == 'all_terrain')))),
 );
 
 /// Arazi parkuru (toprak pist); her yola uygun araçlar kategorisi.
@@ -157,6 +168,9 @@ class _Car {
   double h = -pi / 2, v = 0, lane = 0, laneT = 0;
   int idx = 0, lap = -1;
   bool human = false, off = false;
+
+  /// Çevrimiçi host: bu aracı misafir sürer (bot değil).
+  bool remote = false;
   double? finishTime;
   double wobble = 0;
 
@@ -173,10 +187,13 @@ class _Car {
 
 class _MSim {
   _MSim(MatchTeam a, MatchTeam b, {int seed = 7, int? layout}) : rng = Random(seed) {
-    _track = _tracks[(layout ?? seed) % _tracks.length];
+    layoutIndex = (layout ?? seed) % _tracks.length;
+    _track = _tracks[layoutIndex];
     List<Item?> five(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      // Seçilen sporcu öne: oyuncunun kendisi o olur.
+      if (t.lead != null && list.remove(t.lead)) list.insert(0, t.lead!);
       return [for (var i = 0; i < 5; i++) i < list.length ? list[i] : null];
     }
 
@@ -202,10 +219,27 @@ class _MSim {
     me = cars.firstWhere((c) => c.human);
   }
 
+  late final int layoutIndex;
+
   final Random rng;
   late final List<_Car> cars;
-  late final _Car me;
+  late _Car me;
   double time = 0, countdown = 4.2, banner = 0, nitro = 1, boost = 0;
+
+  /// Çevrimiçi host: misafirin aracı için girdiler ve nitrosu.
+  Offset rJoy = Offset.zero;
+  bool rBrake = false;
+  double nitro2 = 1, boost2 = 0;
+
+  double _boostOf(_Car c) => c.remote ? boost2 : (c.human ? boost : 0);
+
+  /// Çevrimiçi host: misafir NİTRO'ya bastı.
+  void remoteNitro() {
+    if (racing && nitro2 >= 1) {
+      nitro2 = 0;
+      boost2 = 1.6;
+    }
+  }
   String? bannerText;
   final events = <String>[];
   bool _done = false;
@@ -265,6 +299,8 @@ class _MSim {
     }
     nitro = min(1, nitro + dt / 9);
     boost = max(0, boost - dt);
+    nitro2 = min(1, nitro2 + dt / 9);
+    boost2 = max(0, boost2 - dt);
     if (useNitro && nitro >= 1) {
       nitro = 0;
       boost = 1.6;
@@ -273,6 +309,8 @@ class _MSim {
     for (final c in cars) {
       if (c.human) {
         _drive(c, dt, joy, brake);
+      } else if (c.remote) {
+        _drive(c, dt, rJoy, rBrake);
       } else {
         _ai(c, dt);
       }
@@ -306,12 +344,72 @@ class _MSim {
       if (c.human && c.off && !wasOff) events.add('skid');
     }
     // Sen bitirince diğerleri 4 sn daha sürer, sonra sıra kesinleşir.
-    if (me.finishTime != null && time - me.finishTime! > 4) _done = true;
+    // Çevrimiçide iki gerçek pilotun da bitirmesi beklenir.
+    final pilots = cars.where((c) => c.human || c.remote);
+    if (pilots.every((c) => c.finishTime != null && time - c.finishTime! > 4)) _done = true;
     if (finishedCount == cars.length || time >= _matchSeconds) _done = true;
   }
 
+  /// Host → misafir: yarışın tüm durumu.
+  Map<String, dynamic> snapshot() => {
+    'ly': layoutIndex,
+    't': time,
+    'cd': countdown,
+    'bn': banner,
+    'bt': bannerText,
+    'n2': nitro2,
+    'b2': boost2,
+    'dn': _done,
+    'fc': finishedCount,
+    'cs': [
+      for (final c in cars)
+        [c.pos.dx, c.pos.dy, c.h, c.v, c.idx, c.lap, c.off ? 1 : 0, c.finishTime ?? -1, c.wobble],
+    ],
+  };
+
+  /// Misafir: hostun durumunu uygular. Kendi aracının nitrosu benim göstergemdir.
+  void apply(Map<String, dynamic> m) {
+    _track = _tracks[(m['ly'] as num).toInt() % _tracks.length];
+    final before = countdown;
+    final myFinish = me.finishTime, myLap = me.lap;
+    final wasOff = me.off;
+    time = (m['t'] as num).toDouble();
+    countdown = (m['cd'] as num).toDouble();
+    banner = (m['bn'] as num).toDouble();
+    bannerText = m['bt'] as String?;
+    nitro = (m['n2'] as num).toDouble();
+    boost = (m['b2'] as num).toDouble();
+    _done = m['dn'] == true;
+    finishedCount = (m['fc'] as num).toInt();
+    final cs = m['cs'] as List;
+    for (var i = 0; i < cars.length && i < cs.length; i++) {
+      final c = cars[i], x = (cs[i] as List).cast<num>();
+      c.pos = Offset(x[0].toDouble(), x[1].toDouble());
+      c.h = x[2].toDouble();
+      c.v = x[3].toDouble();
+      c.idx = x[4].toInt();
+      c.lap = x[5].toInt();
+      c.off = x[6] == 1;
+      c.finishTime = x[7] < 0 ? null : x[7].toDouble();
+      c.wobble = x[8].toDouble();
+    }
+    for (final k in [3.2, 2.4, 1.6, 0.8]) {
+      if (before > k && countdown <= k) events.add('beep');
+    }
+    if (before > 0 && countdown <= 0) events.add('go');
+    if (me.off && !wasOff) events.add('skid');
+    if (myFinish == null && me.finishTime != null) {
+      final p = position(me);
+      _say(p == 1 ? 'KAZANDIN! P1' : 'BİTİŞ: P$p');
+      events.add(p <= 3 ? 'score' : 'finish');
+    } else if (me.lap > myLap && me.lap > 0 && me.lap < _laps) {
+      _say(me.lap == _laps - 1 ? 'SON TUR!' : 'TUR ${me.lap + 1}/$_laps');
+      events.add('lap');
+    }
+  }
+
   void _move(_Car c, double dt) {
-    var cap = c.vmax * (c.human && boost > 0 ? 1.3 : 1);
+    var cap = c.vmax * (_boostOf(c) > 0 ? 1.3 : 1);
     if (c.off) cap *= 0.45;
     if (c.v > cap) c.v = max(cap, c.v - 40 * dt);
     c.pos += Offset(cos(c.h), sin(c.h)) * c.v * dt;
@@ -337,7 +435,7 @@ class _MSim {
     }
     if (m > 0.2) {
       _turn(c, atan2(joy.dy, joy.dx), dt, 3.6);
-      final target = c.vmax * (0.35 + 0.65 * m) * (boost > 0 ? 1.3 : 1);
+      final target = c.vmax * (0.35 + 0.65 * m) * (_boostOf(c) > 0 ? 1.3 : 1);
       c.v += (target - c.v).clamp(-20 * dt, 16 * dt);
     } else {
       c.v = max(0, c.v - 7 * dt);
@@ -415,13 +513,17 @@ class _MSim {
 // ======================================================================= ekran
 
 class MotorMatchScreen extends StatefulWidget {
-  const MotorMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.layout, this.dirt = false});
+  const MotorMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.layout, this.dirt = false, this.link});
   final MatchTeam me, rival;
   final bool dirt;
 
   /// Parkur (boşsa rastgele).
   final int? layout;
   final String? tournament;
+
+  /// Çevrimiçi: iki telefon aynı yarışı görür. Yarışı host (küçük koltuk)
+  /// yönetir; misafir yalnız joystick, fren ve nitro basışını yollar.
+  final MatchLink? link;
 
   @override
   State<MotorMatchScreen> createState() => _MotorMatchScreenState();
@@ -430,9 +532,73 @@ class MotorMatchScreen extends StatefulWidget {
 class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerProviderStateMixin {
   late final _MSim sim = (() {
     _dirt = widget.dirt;
-    return _MSim(widget.me, widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout);
+    // Misafir: yarış hostun sırasıyla kurulur (0 = host); parkur hosttan gelir.
+    return _MSim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout);
   })();
-  late final Ticker _ticker = createTicker(_tick);
+
+  bool get _guestView => widget.link != null && !widget.link!.host;
+
+  // ------------------------------------------------------------ çevrimiçi
+  bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _guest => _link != null && !_link!.host;
+  int _nitros = 0, _seenNitros = 0;
+  Timer? _net;
+
+  Color _col(int team) => (team == 0) != _guestView ? widget.me.color : widget.rival.color;
+
+  /// Benim puanım önce.
+  (int, int) _myPoints() {
+    final (a, b) = sim.teamPoints();
+    return _guestView ? (b, a) : (a, b);
+  }
+
+  void _openLink() {
+    final l = widget.link!;
+    // Izgarada ilk araç ikinci takımın (misafirin) en iyi pilotu.
+    final guestCar = sim.cars.firstWhere((c) => c.team == 1);
+    if (l.host) {
+      guestCar.remote = true;
+    } else {
+      sim.me.human = false;
+      guestCar.human = true;
+      sim.me = guestCar;
+    }
+    l.onChange = () {
+      if (mounted) setState(() {});
+    };
+    l.onState = l.host
+        ? null
+        : (st) {
+            if (!_offline && mounted) sim.apply(st);
+          };
+    unawaited(l.open());
+    _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
+      if (l == null || !l.started) return;
+      if (l.peerGone && !sim.over) {
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        setState(() => _cut = 'disconnect');
+        return;
+      }
+      if (l.host) {
+        l.sendState(sim.snapshot());
+      } else {
+        l.sendInput({'j': [_joy.dx, _joy.dy], 'b': _brake, 'n': _nitros});
+      }
+    });
+  }
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
@@ -442,6 +608,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   void initState() {
     super.initState();
     allowLandscape();
+    if (widget.link != null) _openLink();
     _ticker.start();
     _audio.start();
     _audio.startEngine();
@@ -450,21 +617,46 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    widget.link?.close();
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
   }
 
   void _tick(Duration t) {
+    if (_cut != null) return;
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    var left = dt;
-    while (left > 0) {
-      final s = min(1 / 120, left);
-      sim.step(s, _joy, brake: _brake, useNitro: _nitro);
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return; // rakip bekleniyor
+    }
+    if (l != null && l.host) {
+      final inp = l.input;
+      final j = inp['j'] as List?;
+      sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
+      sim.rBrake = inp['b'] == true;
+      final n = (inp['n'] as num?)?.toInt() ?? 0;
+      while (_seenNitros < n) {
+        _seenNitros++;
+        sim.remoteNitro();
+      }
+    }
+    if (_guest) {
+      // Misafir hesaplamaz: yarışı hosttan alır.
+      if (_nitro) _nitros++;
       _nitro = false;
-      left -= s;
+    } else {
+      var left = dt;
+      while (left > 0) {
+        final s = min(1 / 120, left);
+        sim.step(s, _joy, brake: _brake, useNitro: _nitro);
+        _nitro = false;
+        left -= s;
+      }
     }
     for (final e in sim.events) {
       switch (e) {
@@ -507,7 +699,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       backgroundColor: const Color(0xFF101418),
       body: Stack(
         children: [
-          Positioned.fill(child: sportCanvas(context, (t) => _CircuitPainter(sim, widget.me.color, widget.rival.color, t), pad.top + 84)),
+          Positioned.fill(child: sportCanvas(context, (t) => _CircuitPainter(sim, _col(0), _col(1), t), pad.top + 84)),
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
           Positioned(
@@ -530,12 +722,10 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 23,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -588,7 +778,35 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
               ),
             ),
           ),
+          if (_link != null && !_link!.started)
+            Positioned.fill(
+              child: ColoredBox(
+                color: const Color(0xDD101418),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFB13A))),
+                      const SizedBox(height: 16),
+                      Text(
+                        _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text('Aynı pistte yarışacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           if (sim.over) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || sim.over))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = _myPoints();
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
         ],
       ),
     );
@@ -603,7 +821,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(_track.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFFB13A))),
+          Text(_track.name, style: TextStyle(fontFamily: pixelFont, fontSize: 13, letterSpacing: 2, color: Color(0xFFFFB13A))),
           const SizedBox(height: 8),
           Row(
         mainAxisSize: MainAxisSize.min,
@@ -627,12 +845,12 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   }
 
   Widget _scoreboard() {
-    final (a, b) = sim.teamPoints();
+    final (a, b) = _myPoints();
     final lap = (sim.me.lap + 1).clamp(1, _laps);
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+        if (!left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 24, )),
         if (!left) const SizedBox(width: 8),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -646,7 +864,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
           ),
         ),
         if (left) const SizedBox(width: 8),
-        if (left) Text('$s', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+        if (left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 24, )),
       ],
     );
     return Container(
@@ -665,7 +883,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('P${sim.position(sim.me)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('P${sim.position(sim.me)}', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFFFB13A))),
                 Text('TUR $lap/$_laps', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
@@ -709,20 +927,20 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   }
 
   Widget _endView() {
-    final (a, b) = sim.teamPoints();
+    final (a, b) = _myPoints();
     final win = a > b;
     final st = sim.standings();
     return Container(
       color: const Color(0xDD000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'),
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(
@@ -746,12 +964,9 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
               ),
             ),
           const SizedBox(height: 18),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (a, b)),
-            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
-          ),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }
@@ -970,4 +1185,37 @@ class _CircuitPainter extends CustomPainter {
     sim.step(dt, joy, useNitro: play && rng.nextDouble() < 0.01);
   }
   return sim.teamPoints();
+}
+
+/// Test: çevrimiçi yarış. Misafir aracını hostun simülasyonunda sürer; misafir
+/// hostun durumunu uygular. (hostun puanları, misafirin gördüğü puanlar, misafir aracının bitiş süresi)
+@visibleForTesting
+((int, int), (int, int), double?) debugMotorOnline(MatchTeam a, MatchTeam b, {bool drive = true, int seed = 1}) {
+  Offset follow(_Car c) {
+    final ti = _track.ahead(c.idx, 8 + c.v * 0.3);
+    final d = _track.pts[ti] - c.pos;
+    var curve = 0.0;
+    for (var k = 1; k <= 5; k++) {
+      curve = max(curve, _track.curve[_track.ahead(c.idx, k * 5.0)]);
+    }
+    return d / d.distance * (1 - curve * 0.9).clamp(0.45, 1.0);
+  }
+
+  final host = _MSim(a, b, seed: seed);
+  final guest = _MSim(a, b, seed: seed + 5);
+  final hostGuestCar = host.cars.firstWhere((c) => c.team == 1)..remote = true;
+  final gCar = guest.cars.firstWhere((c) => c.team == 1);
+  guest.me.human = false;
+  gCar.human = true;
+  guest.me = gCar;
+  const dt = 1 / 120;
+  for (var i = 0; i < 120 * 200 && !host.over; i++) {
+    // Misafir kendi ekranındaki aracını izler (gecikmesiz varsayım).
+    host.rJoy = drive && guest.racing ? follow(guest.me) : Offset.zero;
+    host.step(dt, host.racing ? follow(host.me) : Offset.zero);
+    host.events.clear();
+    guest.apply(host.snapshot());
+    guest.events.clear();
+  }
+  return (host.teamPoints(), guest.teamPoints(), hostGuestCar.finishTime);
 }

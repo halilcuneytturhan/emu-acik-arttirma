@@ -1,11 +1,20 @@
+import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
+import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
@@ -16,6 +25,7 @@ import 'landscape.dart';
 import 'match_audio.dart';
 import '../sports/sport_core.dart' show athleteNumber;
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Basketbol maçı: futboldaki gibi joystick'le kendi oyuncunu yönetirsin.
 /// Yukarıdan görünen tam saha, 5'e 5. Sen yukarıdaki potaya hücum edersin.
@@ -28,8 +38,9 @@ Future<(int, int)?> showBasketballMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => BasketballMatchScreen(me: me, rival: rival, tournament: tournament)),
+  MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: BasketballMatchScreen(me: me, rival: rival, tournament: tournament, link: link))),
 );
 
 bool isBasketballCategory(Category c) => c.id == 'basketball_stars';
@@ -111,6 +122,47 @@ class _BSim {
   Iterable<_P> team(int t) => players.where((p) => p.team == t);
   _P get me => players[controlled];
 
+  /// Çevrimiçi host: ikinci takımı (üstte) misafir yönetir.
+  bool remote = false;
+  int controlled2 = 5;
+  _P get me2 => players[controlled2];
+  Offset rJoy = Offset.zero;
+  bool rPass = false, rDown = false, rUp = false, rSteal = false, rBlock = false, rSprint = false;
+  double stamina2 = 1, meter2 = -1;
+
+  /// Topu alan oyuncu, takımının kontrol ettiği oyuncu olur.
+  void _take(_P p) {
+    if (p.team == 0) {
+      controlled = players.indexOf(p);
+    } else if (remote) {
+      controlled2 = players.indexOf(p);
+    }
+  }
+
+  /// Takımın topu tutan/çalan/atan oyuncusu girdisiyle oynar.
+  void _humanInput(_P m, double dt, Offset joy, {required bool pass, required bool down, required bool up, required bool steal, required bool block, required bool second}) {
+    var mt = second ? meter2 : meter;
+    if (owner == m) {
+      if (down && mt < 0) mt = 0;
+      if (mt >= 0) mt = min(1.0, mt + dt * 1.15);
+      if (up && mt >= 0) {
+        _shoot(m, timing: mt);
+        mt = -1;
+      } else if (pass) {
+        _passFrom(m, joy);
+      }
+    } else {
+      mt = -1;
+      if (steal) _trySteal(m, human: true);
+      if (block) m.jump = 0.45;
+    }
+    if (second) {
+      meter2 = mt;
+    } else {
+      meter = mt;
+    }
+  }
+
   /// Takımın hücum ettiği pota.
   static Offset hoop(int t) => Offset(_w / 2, t == 0 ? _hoopY : _l - _hoopY);
 
@@ -143,7 +195,7 @@ class _BSim {
     }
     pg.pos = Offset(_w / 2, own.dy + dir * 11.5); // orta sahanın hemen gerisinden
     owner = pg;
-    if (t == 0) controlled = players.indexOf(pg);
+    _take(pg);
   }
 
   // ---------------------------------------------------------------- adım
@@ -172,6 +224,14 @@ class _BSim {
       }
       controlled = players.indexOf(best);
     }
+    if (remote && attack == 0 && !isLoose && flight == null) {
+      final ball = ballPos;
+      var best = me2;
+      for (final p in team(1)) {
+        if ((p.pos - ball).distance < (best.pos - ball).distance - 1.2) best = p;
+      }
+      controlled2 = players.indexOf(best);
+    }
 
     // Kendi oyuncum
     final m = me;
@@ -179,30 +239,100 @@ class _BSim {
     m.vel = v * m.speed * (running ? 1.35 : 1);
     _move(m, dt);
 
+    _P? m2;
+    if (remote) {
+      m2 = me2;
+      final run2 = rSprint && stamina2 > 0.05 && rJoy.distance > 0.2;
+      stamina2 = (stamina2 + (run2 ? -dt * 0.35 : dt * 0.18)).clamp(0.0, 1.0);
+      final v2 = rJoy.distance > 1 ? rJoy / rJoy.distance : rJoy;
+      m2.vel = v2 * m2.speed * (run2 ? 1.35 : 1);
+      _move(m2, dt);
+    }
+
     // Diğerleri
     for (final p in players) {
-      if (p == m) continue;
+      if (p == m || p == m2) continue;
       _ai(p, dt);
       _move(p, dt);
     }
 
     // Girdiler
-    if (owner == m) {
-      if (shootDown && meter < 0) meter = 0;
-      if (meter >= 0) meter = min(1.0, meter + dt * 1.15);
-      if (shootUp && meter >= 0) {
-        _shoot(m, timing: meter);
-        meter = -1;
-      } else if (pass) {
-        _passFrom(m, joy);
-      }
-    } else {
-      meter = -1;
-      if (steal) _trySteal(m, human: true);
-      if (block) m.jump = 0.45;
+    _humanInput(m, dt, joy, pass: pass, down: shootDown, up: shootUp, steal: steal, block: block, second: false);
+    if (m2 != null && flight == null) {
+      _humanInput(m2, dt, rJoy, pass: rPass, down: rDown, up: rUp, steal: rSteal, block: rBlock, second: true);
     }
+    rPass = rDown = rUp = rSteal = rBlock = false;
 
     _ballStep(dt);
+  }
+
+  /// Host → misafir: maçın durumu (hostun bakışıyla).
+  Map<String, dynamic> snapshot() {
+    final f = flight;
+    return {
+      'pl': [for (final p in players) [p.pos.dx, p.pos.dy, p.vel.dx, p.vel.dy, p.jump]],
+      'sc': score,
+      't': time,
+      'in': intro,
+      'at': attack,
+      'ow': owner == null ? -1 : players.indexOf(owner!),
+      'lo': isLoose ? [loose.dx, loose.dy] : null,
+      'fl': f == null ? null : [f.from.dx, f.from.dy, f.to.dx, f.to.dy, f.dur, f.t, f.shot ? 1 : 0, f.made ? 1 : 0, f.pts, f.target == null ? -1 : players.indexOf(f.target!)],
+      'c2': controlled2,
+      'm2': meter2,
+      's2': stamina2,
+      'bn': banner,
+      'bt': bannerText,
+    };
+  }
+
+  /// Misafir: hostun durumunu sahayı 180° çevirerek uygular. Misafirin
+  /// simülasyonu kendi bakışıyla kurulur (0 = misafir), host oyuncuları 5..9'dur.
+  void apply(Map<String, dynamic> m) {
+    Offset flip(num x, num y) => Offset(_w - x.toDouble(), _l - y.toDouble());
+    int map(int i) => i < 0 ? -1 : (i + 5) % 10;
+    final pl = m['pl'] as List;
+    for (var i = 0; i < players.length && i < pl.length; i++) {
+      final x = (pl[i] as List).cast<num>();
+      final p = players[map(i)];
+      p.pos = flip(x[0], x[1]);
+      p.vel = Offset(-x[2].toDouble(), -x[3].toDouble());
+      p.jump = x[4].toDouble();
+    }
+    final sc = (m['sc'] as List).cast<num>();
+    final before = (score[0], score[1], flight?.shot ?? false);
+    score[0] = sc[1].toInt();
+    score[1] = sc[0].toInt();
+    time = (m['t'] as num).toDouble();
+    intro = (m['in'] as num).toDouble();
+    attack = 1 - (m['at'] as num).toInt();
+    final ow = map((m['ow'] as num).toInt());
+    owner = ow < 0 ? null : players[ow];
+    final lo = m['lo'] as List?;
+    isLoose = lo != null;
+    if (lo != null) loose = flip(lo[0] as num, lo[1] as num);
+    final fl = (m['fl'] as List?)?.cast<num>();
+    if (fl == null) {
+      flight = null;
+    } else {
+      final tg = map(fl[9].toInt());
+      flight = _Flight(flip(fl[0], fl[1]), flip(fl[2], fl[3]), fl[4].toDouble(), shot: fl[6] == 1, made: fl[7] == 1, pts: fl[8].toInt(), target: tg < 0 ? null : players[tg])
+        ..t = fl[5].toDouble();
+    }
+    controlled = map((m['c2'] as num).toInt());
+    meter = (m['m2'] as num).toDouble();
+    stamina = (m['s2'] as num).toDouble();
+    banner = (m['bn'] as num).toDouble();
+    bannerText = switch (m['bt'] as String?) {
+      'TOP ÇALINDI!' => 'TOPU KAPTIRDIN',
+      'TOPU KAPTIRDIN' => 'TOP ÇALINDI!',
+      'PAS ARASI!' => 'PAS KESİLDİ',
+      'PAS KESİLDİ' => 'PAS ARASI!',
+      final t => t,
+    };
+    if (score[0] > before.$1) events.add('score');
+    if (score[1] > before.$2) events.add('concede');
+    if (!before.$3 && (flight?.shot ?? false)) events.add('shot');
   }
 
   void _move(_P p, double dt) {
@@ -259,7 +389,7 @@ class _BSim {
       final gap = owner == man ? 1.0 : 1.6;
       target = man.pos + (toward.distance > 0 ? toward / toward.distance * gap : Offset.zero);
       // Bot savunmacı: top sürene yakınsa çalmayı dener, şutta blok
-      if (p.team == 1 && owner == man) {
+      if (p.team == 1 && !remote && owner == man) {
         if ((p.pos - man.pos).distance < 1.2 && rng.nextDouble() < dt * (0.25 + p.def * 0.05)) _trySteal(p);
       }
     }
@@ -327,15 +457,15 @@ class _BSim {
     final base = dunk ? 0.8 : (dist < 4 ? 0.66 : (dist < _three ? 0.5 : 0.38));
     final defs = team(1 - p.team).toList();
     final press = defs.map((o) => (o.pos - p.pos).distance).reduce(min);
-    final pressK = (press / 2.2).clamp(p.team == 1 ? 0.6 : 0.42, 1.0);
+    final pressK = (press / 2.2).clamp(p.team == 1 && !remote ? 0.6 : 0.42, 1.0);
     var prob = base * (0.7 + p.atk * 0.045) * timingK * pressK;
     // Geride kalan bot biraz toparlanır (maç kopmasın).
-    if (p.team == 1 && score[0] - score[1] >= 8) prob = min(0.9, prob + 0.2);
+    if (p.team == 1 && !remote && score[0] - score[1] >= 8) prob = min(0.9, prob + 0.2);
     // Blok: yakındaki savunmacı zıplıyorsa (insan) ya da bot karar verirse
     for (final o in defs) {
       final close = (o.pos - p.pos).distance < 1.3;
       if (!close) continue;
-      final jumping = o.jump > 0 || (o.team == 1 && rng.nextDouble() < 0.18 + o.def * 0.03);
+      final jumping = o.jump > 0 || (o.team == 1 && !remote && rng.nextDouble() < 0.18 + o.def * 0.03);
       if (jumping && rng.nextDouble() < 0.25 + o.def * 0.04 - p.atk * 0.015) {
         _say('BLOK!');
         events.add('block');
@@ -369,7 +499,7 @@ class _BSim {
       possClock = 0;
       _say(p.team == 0 ? 'TOP ÇALINDI!' : 'TOPU KAPTIRDIN');
       events.add('steal');
-      if (p.team == 0) controlled = players.indexOf(p);
+      _take(p);
     }
   }
 
@@ -388,7 +518,7 @@ class _BSim {
             attack = o.team;
             possClock = 0;
             _say(o.team == 0 ? 'PAS ARASI!' : 'PAS KESİLDİ');
-            if (o.team == 0) controlled = players.indexOf(o);
+            _take(o);
             return;
           }
         }
@@ -413,7 +543,7 @@ class _BSim {
         } else {
           owner = f.target;
           attack = f.target!.team;
-          if (attack == 0) controlled = players.indexOf(f.target!);
+          _take(f.target!);
         }
       }
       return;
@@ -437,7 +567,7 @@ class _BSim {
         owner = got;
         if (got.team != attack) possClock = 0;
         attack = got.team;
-        if (got.team == 0) controlled = players.indexOf(got);
+        _take(got);
         events.add('rebound');
       }
     }
@@ -447,9 +577,13 @@ class _BSim {
 // ======================================================================= ekran
 
 class BasketballMatchScreen extends StatefulWidget {
-  const BasketballMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  const BasketballMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.link});
   final MatchTeam me, rival;
   final String? tournament;
+
+  /// Çevrimiçi: iki telefon aynı maçı görür. Maçı host (küçük koltuk)
+  /// yönetir; misafir yalnız joystick ve tuş basışlarını yollar.
+  final MatchLink? link;
 
   @override
   State<BasketballMatchScreen> createState() => _BasketballMatchScreenState();
@@ -457,17 +591,66 @@ class BasketballMatchScreen extends StatefulWidget {
 
 class _BasketballMatchScreenState extends State<BasketballMatchScreen> with SingleTickerProviderStateMixin {
   late final _BSim sim = _BSim(widget.me, widget.rival);
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
   bool _pass = false, _shootDown = false, _shootUp = false, _steal = false, _block = false, _sprint = false;
   bool _ended = false, _floorHit = false;
 
+  // ------------------------------------------------------------ çevrimiçi
+  bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _guest => _link != null && !_link!.host;
+  final _sent = <String, int>{'p': 0, 'd': 0, 'u': 0, 's': 0, 'b': 0};
+  final _seen = <String, int>{'p': 0, 'd': 0, 'u': 0, 's': 0, 'b': 0};
+  Timer? _net;
+
+  void _openLink() {
+    final l = widget.link!;
+    sim.remote = l.host;
+    if (l.host) sim.controlled2 = sim.players.indexOf(sim.team(1).first);
+    l.onChange = () {
+      if (mounted) setState(() {});
+    };
+    l.onState = l.host
+        ? null
+        : (st) {
+            if (!_offline && mounted) sim.apply(st);
+          };
+    unawaited(l.open());
+    _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
+      if (l == null || !l.started) return;
+      if (l.peerGone && !sim.over) {
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        setState(() => _cut = 'disconnect');
+        return;
+      }
+      if (l.host) {
+        l.sendState(sim.snapshot());
+      } else {
+        // Misafirin yönü hostun sahasında terstir.
+        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'r': _sprint, ..._sent});
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     allowLandscape();
+    if (widget.link != null) _openLink();
     _ticker.start();
     _audio.start();
   }
@@ -475,22 +658,55 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    widget.link?.close();
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
   }
 
   void _tick(Duration t) {
+    if (_cut != null) return;
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    // Sabit adım
-    var left = dt * _pace;
-    while (left > 0) {
-      final s = min(1 / 120, left);
-      sim.step(s, _joy, pass: _pass, shootDown: _shootDown, shootUp: _shootUp, steal: _steal, block: _block, sprint: _sprint);
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return; // rakip bekleniyor
+    }
+    if (l != null && l.host) {
+      final inp = l.input;
+      final j = inp['j'] as List?;
+      sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
+      sim.rSprint = inp['r'] == true;
+      bool fresh(String k) {
+        final n = (inp[k] as num?)?.toInt() ?? 0;
+        if (n <= _seen[k]!) return false;
+        _seen[k] = n;
+        return true;
+      }
+      if (fresh('p')) sim.rPass = true;
+      if (fresh('d')) sim.rDown = true;
+      if (fresh('u')) sim.rUp = true;
+      if (fresh('s')) sim.rSteal = true;
+      if (fresh('b')) sim.rBlock = true;
+    }
+    if (_guest) {
+      // Misafir hesaplamaz: maçı hosttan alır, basışlarını sayar.
+      for (final (k, on) in [('p', _pass), ('d', _shootDown), ('u', _shootUp), ('s', _steal), ('b', _block)]) {
+        if (on) _sent[k] = _sent[k]! + 1;
+      }
       _pass = _shootDown = _shootUp = _steal = _block = false;
-      left -= s;
+    } else {
+      // Sabit adım
+      var left = dt * _pace;
+      while (left > 0) {
+        final s = min(1 / 120, left);
+        sim.step(s, _joy, pass: _pass, shootDown: _shootDown, shootUp: _shootUp, steal: _steal, block: _block, sprint: _sprint);
+        _pass = _shootDown = _shootUp = _steal = _block = false;
+        left -= s;
+      }
     }
     for (final e in sim.events) {
       switch (e) {
@@ -558,12 +774,10 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 27,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -634,8 +848,36 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
               ),
             ),
           ),
-          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (_link != null && !_link!.started)
+            Positioned.fill(
+              child: ColoredBox(
+                color: const Color(0xDD0E0C12),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFB13A))),
+                      const SizedBox(height: 16),
+                      Text(
+                        _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text('Aynı sahada karşılaşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || sim.over))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = (sim.score[0], sim.score[1]);
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
         ],
       ),
     );
@@ -695,7 +937,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+        if (!left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 26, )),
         if (!left) const SizedBox(width: 10),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -709,7 +951,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           ),
         ),
         if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+        if (left) Text('$s', style: TextStyle(fontFamily: pixelFont, fontSize: 26, )),
       ],
     );
     return Container(
@@ -728,7 +970,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$t', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('$t', style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: Color(0xFFFFB13A))),
                 const Text('SN', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
@@ -745,7 +987,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('BASKETBOL', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text('BASKETBOL', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
         Text('${widget.me.name}  vs  ${widget.rival.name}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 18),
@@ -764,27 +1006,23 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     return Container(
       color: const Color(0xCC000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
-            style: TextStyle(
-              fontSize: 36,
-              fontWeight: FontWeight.w900,
+            style: TextStyle(fontFamily: pixelFont, 
+              fontSize: 28,
               letterSpacing: 2,
               color: win ? const Color(0xFFFFE15A) : Colors.white,
             ),
           ),
           const SizedBox(height: 10),
-          Text('$a - $b', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
+          Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (a, b)),
-            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
-          ),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }
@@ -854,19 +1092,47 @@ class _CourtPainter extends CustomPainter {
         false,
         line,
       );
-      // Pota: panya + çember
+      // Pota: dikme + koruma pedi, cam panya (beyaz çerçeve, kırmızı kare),
+      // turuncu çember ve file.
+      final px = s;
+      final pole = w2s(Offset(_w / 2, top ? -0.9 : _l + 0.9));
+      final boardC = w2s(Offset(_w / 2, hy - dir * 0.45));
+      canvas.drawRect(Rect.fromPoints(pole - Offset(px * 0.16, 0), boardC + Offset(px * 0.16, 0)), Paint()..color = const Color(0xFF2B2F38));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: pole, width: px * 0.9, height: px * 0.6), Radius.circular(px * 0.12)),
+        Paint()..color = const Color(0xFF1F4FD1),
+      );
+      // Panya: gölge, cam, çerçeve, hedef kare
+      final board = Rect.fromCenter(center: boardC, width: 2.2 * px, height: px * 0.42);
+      canvas.drawRect(board.shift(Offset(px * 0.08, px * 0.1)), Paint()..color = const Color(0x55000000));
+      canvas.drawRect(board, Paint()..color = const Color(0xCCDDEFFF));
+      canvas.drawRect(Rect.fromLTWH(board.left, board.top, board.width * 0.45, board.height * 0.35), Paint()..color = const Color(0x88FFFFFF));
+      canvas.drawRect(board, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = max(1.5, px * 0.07));
       canvas.drawRect(
-        Rect.fromCenter(center: w2s(Offset(_w / 2, hy - dir * 0.45)), width: 1.8 * s, height: s * 0.18),
-        Paint()..color = Colors.white,
+        Rect.fromCenter(center: boardC, width: px * 0.75, height: px * 0.26),
+        Paint()..color = const Color(0xFFD7262E)..style = PaintingStyle.stroke..strokeWidth = max(1.2, px * 0.05),
       );
-      canvas.drawCircle(
-        hc,
-        0.32 * s,
-        Paint()
-          ..color = const Color(0xFFFF6A1A)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = max(2, s * 0.1),
-      );
+      // Çemberi panyaya bağlayan demir
+      canvas.drawLine(boardC, hc, Paint()..color = const Color(0xFFE0571A)..strokeWidth = max(1.5, px * 0.08));
+      // File: çemberden aşağı daralan ağ
+      final net = Paint()
+        ..color = const Color(0xDDFFFFFF)
+        ..strokeWidth = max(0.8, px * 0.035);
+      final rimR = 0.42 * px, low = hc + Offset(0, rimR * 0.9), lowR = rimR * 0.55;
+      for (var k = 0; k < 8; k++) {
+        final a = pi * k / 7;
+        final up = hc + Offset(cos(a) * rimR, sin(a) * rimR * 0.85);
+        final dn = low + Offset(cos(a + 0.35) * lowR, sin(a + 0.35) * lowR * 0.6);
+        canvas.drawLine(up, dn, net);
+        final dn2 = low + Offset(cos(a - 0.35) * lowR, sin(a - 0.35) * lowR * 0.6);
+        canvas.drawLine(up, dn2, net);
+      }
+      canvas.drawOval(Rect.fromCenter(center: low, width: lowR * 2, height: lowR * 1.2), net..style = PaintingStyle.stroke);
+      // Çember: koyu kontur, turuncu, parlak üst
+      canvas.drawCircle(hc, rimR, Paint()..color = const Color(0xFF7A2A06)..style = PaintingStyle.stroke..strokeWidth = max(3, px * 0.15));
+      canvas.drawCircle(hc, rimR, Paint()..color = const Color(0xFFFF6A1A)..style = PaintingStyle.stroke..strokeWidth = max(2, px * 0.09));
+      canvas.drawArc(Rect.fromCircle(center: hc, radius: rimR), pi * 1.1, pi * 0.6, false,
+          Paint()..color = const Color(0xFFFFB98A)..style = PaintingStyle.stroke..strokeWidth = max(1, px * 0.04));
     }
 
     // Oyuncular (yukarıdakiler önce)
@@ -1013,4 +1279,46 @@ final debugTally = <String, int>{};
     s.events.clear();
   }
   return (s.score[0], s.score[1]);
+}
+
+/// Test: çevrimiçi basket. İki taraf da potaya koşup şut atar; misafirin
+/// girdisi çevrilerek hosta gider. (hostun skoru, misafirin gördüğü skor)
+@visibleForTesting
+((int, int), (int, int)) debugBasketballOnline(MatchTeam a, MatchTeam b, {bool play = true, int seed = 7}) {
+  final host = _BSim(a, b, seed: seed)..remote = true;
+  host.controlled2 = host.players.indexOf(host.team(1).first);
+  final guest = _BSim(b, a, seed: seed + 3);
+  guest.apply(host.snapshot());
+  // Basit pilot: top bendeyse potaya koş, yakınsa şut; değilse topa koş, çal.
+  (Offset, bool, bool, bool) pilot(_BSim s, _P m, double charge) {
+    if (s.owner == m) {
+      final d = _BSim.hoop(0) - m.pos;
+      final near = d.distance < 2.5;
+      return (d / max(0.01, d.distance), near && charge == 0, near && charge > 0.65, false);
+    }
+    // Top ile kendi potası arasında, 1.6 m mesafede durur.
+    final b = s.ballPos, toward = _BSim.hoop(1) - b;
+    final spot = b + (toward.distance > 0 ? toward / toward.distance * 1.6 : Offset.zero);
+    final d = (s.isLoose && (b - m.pos).distance < 4 ? b : spot) - m.pos;
+    return (d.distance > 0.3 ? d / d.distance : Offset.zero, false, false, d.distance < 1.2);
+  }
+  var hc = 0.0, gc = 0.0;
+  var guard = 0;
+  while (!host.over && guard++ < 200000) {
+    final (hj, hd, hu, hs) = pilot(host, host.me, hc);
+    hc = hu ? 0 : (hd || hc > 0 ? hc + 1 / 120 : 0);
+    if (play) {
+      final (gj, gd, gu, gs) = pilot(guest, guest.me, gc);
+      gc = gu ? 0 : (gd || gc > 0 ? gc + 1 / 120 : 0);
+      host.rJoy = Offset(-gj.dx, -gj.dy);
+      host.rDown = gd;
+      host.rUp = gu;
+      host.rSteal = gs && host.rng.nextDouble() < 0.02;
+    }
+    host.step(1 / 120, hj, shootDown: hd, shootUp: hu, steal: hs && host.rng.nextDouble() < 0.02);
+    host.events.clear();
+    guest.apply(host.snapshot());
+    guest.events.clear();
+  }
+  return ((host.score[0], host.score[1]), (guest.score[0], guest.score[1]));
 }

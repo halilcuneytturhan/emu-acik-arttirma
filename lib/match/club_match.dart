@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
 import '../core/models.dart';
@@ -123,10 +125,10 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
-        const Text(
+        Text(
           'Bu maça hangi takımınla çıkıyorsun?',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: TextStyle(fontFamily: pixelFont, fontSize: 20, ),
         ),
         const SizedBox(height: 4),
         Text(
@@ -348,7 +350,7 @@ class _Mystery extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            const Text('?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            Text('?', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -8,23 +9,88 @@ import 'combat_match.dart';
 import 'football_match.dart';
 import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
+import 'match_pause.dart';
 
-/// Karışık "Dövüş Sporları" kategorisi: futbol takımlarındaki gibi maça
-/// hangi dövüşçünle çıkacağını sen seçersin, rakip de gizlice seçer; seçimler
-/// aynı anda açılır ve maç seçtiğin dövüşçünün branşında (ring, kafes,
-/// minder, tatami) oynanır.
-class CombatPickScreen extends StatefulWidget {
+/// Bireysel sporlarda maç öncesi seçim: maça hangi sporcunla çıkacağını sen
+/// seçersin, rakip de gizlice seçer; seçimler aynı anda açılır.
+class AthletePickScreen extends StatefulWidget {
+  AthletePickScreen({
+    super.key,
+    required this.me,
+    required this.rival,
+    required this.play,
+    this.tournament,
+    this.title = 'SPORCUNU SEÇ',
+    this.question = 'Bu maça hangi sporcunla çıkıyorsun?',
+    this.hint,
+    this.info,
+    this.footer,
+  });
+  final MatchTeam me, rival;
+  final String? tournament;
+  final String title, question;
+  final String? hint;
+
+  /// Kartta adın altındaki satır (branş, güç…).
+  final String Function(Item it)? info;
+
+  /// Seçimler açılınca altta görünen satır.
+  final String Function(Item mine)? footer;
+
+  /// Seçilen sporcularla maçı kurar.
+  final Widget Function(MatchTeam me, MatchTeam rival) play;
+
+  @override
+  State<AthletePickScreen> createState() => _CombatPickScreenState();
+}
+
+/// Bireysel sporda takımında birden çok sporcu varsa seçim ekranı, yoksa maç.
+Widget pickOrPlay({
+  required MatchTeam me,
+  required MatchTeam rival,
+  required Widget Function(MatchTeam me, MatchTeam rival) play,
+  String? tournament,
+  String title = 'SPORCUNU SEÇ',
+  String question = 'Bu maça hangi sporcunla çıkıyorsun?',
+  String Function(Item it)? info,
+}) {
+  final mine = me.items.whereType<Item>().toList(), theirs = rival.items.whereType<Item>().toList();
+  if (mine.length < 2 || theirs.isEmpty) return play(me, rival);
+  return AthletePickScreen(me: me, rival: rival, play: play, tournament: tournament, title: title, question: question, info: info);
+}
+
+/// Karışık "Dövüş Sporları" ve branş kategorileri: dövüşçünü seçersin; karışık
+/// kategoride maç seçtiğin dövüşçünün branşında (ring, kafes, minder, tatami) oynanır.
+class CombatPickScreen extends StatelessWidget {
   const CombatPickScreen({super.key, required this.me, required this.rival, this.tournament});
   final MatchTeam me, rival;
   final String? tournament;
 
+  MatchTeam _solo(MatchTeam t, Item f) =>
+      MatchTeam(name: t.name, color: t.color, items: [f], formation: t.formation, kit: t.kit, arena: true);
+
   @override
-  State<CombatPickScreen> createState() => _CombatPickScreenState();
+  Widget build(BuildContext context) => AthletePickScreen(
+    me: me,
+    rival: rival,
+    tournament: tournament,
+    title: L('DÖVÜŞÇÜNÜ SEÇ'),
+    question: L('Bu maça hangi dövüşçünle çıkıyorsun?'),
+    hint: Lf('{0} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.', {'0': rival.name}),
+    info: (f) {
+      final d = Discipline.of(f);
+      return '${d.title} • ${_arenaName(d)}   GÜÇ ${fighterPower(f).toStringAsFixed(1)}\nTuşlar: ${d.light} / ${d.heavy}${d.takedown ? ' / YERE AL' : ''}';
+    },
+    footer: (f) => '${Discipline.of(f).title} • ${_arenaName(Discipline.of(f))}',
+    play: (a, b) => PausableMatch(
+      child: CombatMatchScreen(me: _solo(a, a.lead!), rival: _solo(b, b.lead!), tournament: tournament),
+    ),
+  );
 }
 
 double fighterPower(Item it) => it.scores.isEmpty ? 0 : it.scores.values.fold<double>(0, (a, b) => a + b) / it.scores.length;
 
-class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerProviderStateMixin {
+class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerProviderStateMixin {
   late final List<Item> _mine = [for (final i in widget.me.items) ?i];
   late final List<Item> _theirs = [for (final i in widget.rival.items) ?i];
   Item? _myPick, _theirPick;
@@ -58,18 +124,9 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
     _reveal.forward();
   }
 
-  MatchTeam _solo(MatchTeam t, Item f) =>
-      MatchTeam(name: t.name, color: t.color, items: [f], formation: t.formation, kit: t.kit, arena: true);
-
   Future<void> _play() async {
     final res = await Navigator.of(context).push<(int, int)?>(
-      MaterialPageRoute(
-        builder: (_) => CombatMatchScreen(
-          me: _solo(widget.me, _myPick!),
-          rival: _solo(widget.rival, _theirPick!),
-          tournament: widget.tournament,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => widget.play(widget.me.withLead(_myPick!), widget.rival.withLead(_theirPick!))),
     );
     if (!mounted) return;
     Navigator.pop(context, res);
@@ -82,7 +139,7 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
       backgroundColor: const Color(0xFF0B0A0E),
       centerTitle: true,
       title: Text(
-        widget.tournament == null ? 'DÖVÜŞÇÜNÜ SEÇ' : trUpper(widget.tournament!),
+        widget.tournament == null ? widget.title : trUpper(widget.tournament!),
         style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3),
       ),
     ),
@@ -90,23 +147,29 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
   );
 
   Widget _pickView() {
-    if (_mine.isEmpty || _theirs.isEmpty) return const Center(child: Text('Dövüşçü yok.'));
+    if (_mine.isEmpty || _theirs.isEmpty) return Center(child: Text(L('Sporcu yok.')));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
-        const Text(
-          'Bu maça hangi dövüşçünle çıkıyorsun?',
+        Text(
+          widget.question,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 4),
         Text(
-          '${widget.rival.name} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.',
+          widget.hint ?? Lf('{0} de gizlice seçiyor.', {'0': widget.rival.name}),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
         ),
         const SizedBox(height: 16),
-        for (final f in _mine) _FighterCard(fighter: f, color: widget.me.color, onTap: () => _choose(f)),
+        for (final f in _mine)
+          _FighterCard(
+            fighter: f,
+            color: widget.me.color,
+            info: widget.info?.call(f) ?? Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)}),
+            onTap: () => _choose(f),
+          ),
       ],
     );
   }
@@ -126,7 +189,7 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(child: _Big(fighter: _myPick!, color: widget.me.color, team: widget.me.name, you: true)),
+                  Expanded(child: _Big(fighter: _myPick!, color: widget.me.color, team: widget.me.name, you: true, sub: _sub(_myPick!))),
                   SizedBox(
                     width: 70,
                     child: Transform.scale(
@@ -137,18 +200,18 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
                   Expanded(
                     child: Opacity(
                       opacity: shown ? 1 : 0.45,
-                      child: _Big(fighter: shown ? _theirPick! : spin, color: widget.rival.color, team: widget.rival.name, you: false),
+                      child: _Big(fighter: shown ? _theirPick! : spin, color: widget.rival.color, team: widget.rival.name, you: false, sub: _sub(shown ? _theirPick! : spin)),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          if (_reveal.isCompleted)
+          if (_reveal.isCompleted && widget.footer != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                '${Discipline.of(_myPick).title} • ${_arenaName(Discipline.of(_myPick))}',
+                widget.footer!(_myPick!),
                 style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFE6B53A), letterSpacing: 1.5),
               ),
             ),
@@ -165,7 +228,7 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: _reveal.isCompleted ? _play : null,
-                child: const Text('Maça çık', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                child: Text(L('Maça çık'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ),
@@ -175,23 +238,28 @@ class _CombatPickScreenState extends State<CombatPickScreen> with SingleTickerPr
   );
 }
 
+extension on _CombatPickScreenState {
+  String _sub(Item f) => widget.footer?.call(f).split(' • ').first ?? Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)});
+}
+
 String _arenaName(Discipline d) => switch (d) {
-  Discipline.boxing => 'RİNG',
-  Discipline.mma => 'KAFES',
-  Discipline.wrestling => 'MİNDER',
-  Discipline.fencing => 'PİST',
-  _ => 'TATAMİ',
+  Discipline.boxing => L('RİNG'),
+  Discipline.mma => L('KAFES'),
+  Discipline.wrestling => L('MİNDER'),
+  Discipline.fencing => L('PİST'),
+  _ => L('TATAMİ'),
 };
 
 class _FighterCard extends StatelessWidget {
-  const _FighterCard({required this.fighter, required this.color, required this.onTap});
+  const _FighterCard({required this.fighter, required this.color, required this.onTap, required this.info});
   final Item fighter;
+  final String info;
   final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final d = Discipline.of(fighter);
+    final lines = info.split('\n');
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GestureDetector(
@@ -211,14 +279,16 @@ class _FighterCard extends StatelessWidget {
                       Text(fighter.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 2),
                       Text(
-                        '${d.title} • ${_arenaName(d)}   GÜÇ ${fighterPower(fighter).toStringAsFixed(1)}',
+                        lines.first,
                         style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFFE6B53A)),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Tuşlar: ${d.light} / ${d.heavy}',
-                        style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.6)),
-                      ),
+                      if (lines.length > 1) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          lines[1],
+                          style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.6)),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -233,8 +303,9 @@ class _FighterCard extends StatelessWidget {
 }
 
 class _Big extends StatelessWidget {
-  const _Big({required this.fighter, required this.color, required this.team, required this.you});
+  const _Big({required this.fighter, required this.color, required this.team, required this.you, required this.sub});
   final Item fighter;
+  final String sub;
   final Color color;
   final String team;
   final bool you;
@@ -260,7 +331,7 @@ class _Big extends StatelessWidget {
       ),
       const SizedBox(height: 4),
       Text(
-        Discipline.of(fighter).title,
+        sub,
         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white.withValues(alpha: 0.7)),
       ),
     ],

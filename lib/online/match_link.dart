@@ -54,6 +54,9 @@ class MatchLink {
   /// Rakip emoji gönderdi.
   void Function(String emoji)? onEmoji;
 
+  /// Rakip maçı duraklattı (true) ya da devam ettirdi (false).
+  void Function(bool paused)? onPause;
+
   /// Durum değişti (başladı / koptu / rövanş isteği): ekran yeniden çizilsin.
   void Function()? onChange;
 
@@ -68,7 +71,41 @@ class MatchLink {
   /// Uzun kopukluk: maç bu telefonda bırakılır.
   bool get peerGone => started && silence > const Duration(seconds: 30);
 
+  /// Bağlantının açıldığı an (rakip beklemesinin süresi için).
+  DateTime _openedAt = DateTime.now();
+
+  /// Rakip bu kadar sürede gelmezse maç hükmen biter.
+  static const waitLimit = Duration(seconds: 30);
+
+  /// Rakip hâlâ gelmedi ve bekleme süresi doldu.
+  bool get waitedTooLong => !started && DateTime.now().difference(_openedAt) > waitLimit;
+
+  /// Beklemenin kalan saniyesi (ekranda göstermek için).
+  int get waitLeft => max(0, waitLimit.inSeconds - DateTime.now().difference(_openedAt).inSeconds);
+
+  /// Maçın kesin sonucunu sunucuya bildirir ve sunucudakini döndürür (benim
+  /// puanım önce). İlk bildirilen kalıcıdır; iki telefon da aynısını görür.
+  /// İnternet yoksa null.
+  Future<(int, int, String)?> settle(int mine, int theirs, String reason) async {
+    try {
+      final r = await Backend.instance.rpc('settle_game', {
+        'p_match': matchId,
+        'p_round': round,
+        'p_host': host ? mine : theirs,
+        'p_guest': host ? theirs : mine,
+        'p_reason': reason,
+      });
+      final h = (r['host'] as num?)?.toInt(), g = (r['guest'] as num?)?.toInt();
+      if (h == null || g == null) return null;
+      return (host ? h : g, host ? g : h, r['reason'] as String? ?? reason);
+    } catch (e) {
+      debugPrint('match_link settle: $e');
+      return null;
+    }
+  }
+
   Future<void> open() async {
+    _openedAt = DateTime.now();
     await Backend.instance.ensureSession();
     _subscribe();
     // Karşı taraf sonradan girerse de görsün diye "buradayım" tekrarlanır.
@@ -126,6 +163,12 @@ class MatchLink {
           event: 'emoji',
           callback: (p) {
             if (mine(p) && p['e'] is String) onEmoji?.call(p['e'] as String);
+          },
+        )
+        .onBroadcast(
+          event: 'pause',
+          callback: (p) {
+            if (mine(p) && (p['r'] as num?)?.toInt() == round) onPause?.call(p['p'] == true);
           },
         )
         .onBroadcast(event: 'rematch', callback: _onRematch)
@@ -231,6 +274,7 @@ class MatchLink {
   }
 
   void sendEmoji(String e) => _send('emoji', {'e': e});
+  void sendPause(bool paused) => _send('pause', {'p': paused, 'r': round});
   void sendState(Map<String, dynamic> s) => _send('state', {...s, 'r': round});
   void sendInput(Map<String, dynamic> i) => _send('input', {...i, 'r': round});
 

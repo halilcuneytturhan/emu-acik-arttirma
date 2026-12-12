@@ -6,6 +6,7 @@
 /// aşamaz.
 library;
 
+import 'recipes.dart';
 import 'dart:math';
 
 import '../core/models.dart';
@@ -95,6 +96,12 @@ class BotBrain {
           return avg(a) <= avg(b) ? a : b;
         });
         if ((item.scores[weakest.key] ?? 5) >= 7) q += 0.08;
+        // Tarif: eksik yuvayı dolduran malzeme değerli, aynı yuvadan ikincisi değersiz.
+        if (isRecipe(c) && item.role != null) {
+          q += mine.any((i) => i.role == item.role) ? -0.3 : 0.1;
+          final pairs = recipePairs(c, [...mine, item]).where((p) => p.$1 == item || p.$2 == item);
+          q += pairs.fold(0, (s, p) => s + p.$3) * 0.06;
+        }
         // Aynı rol tekrarı (kombinasyon planlaması)
         if (level == BotLevel.hard && item.role != null && mine.where((i) => i.role == item.role).length >= 2) {
           q -= 0.12;

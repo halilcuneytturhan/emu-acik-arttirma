@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -161,12 +162,12 @@ class Currency extends ChangeNotifier {
   String? setCustom(String name, String symbol, {int? color, bool? note}) {
     final n = name.trim();
     final s = shortFrom(symbol.trim().isEmpty ? n : symbol);
-    if (n.isEmpty) return 'Paranın adını yaz.';
-    if (n.length > maxName) return 'Ad en fazla $maxName karakter olabilir.';
-    if (s.isEmpty) return 'Kısa simgeyi yaz (1-$maxSymbol harf).';
-    if (s.length > maxSymbol) return 'Simge en fazla $maxSymbol karakter olabilir.';
-    if (!RegExp(r'^[A-Za-zÇĞİÖŞÜçğıöşü0-9]+$').hasMatch(s)) return 'Simgede yalnızca harf ve rakam olabilir.';
-    if (nicknameProblem(n) != null || nicknameProblem(s) != null) return 'Bu ad uygun değil, başka bir ad seç.';
+    if (n.isEmpty) return L('Paranın adını yaz.');
+    if (n.length > maxName) return Lf('Ad en fazla {0} karakter olabilir.', {'0': maxName});
+    if (s.isEmpty) return Lf('Kısa simgeyi yaz (1-{0} harf).', {'0': maxSymbol});
+    if (s.length > maxSymbol) return Lf('Simge en fazla {0} karakter olabilir.', {'0': maxSymbol});
+    if (!RegExp(r'^[A-Za-zÇĞİÖŞÜçğıöşü0-9]+$').hasMatch(s)) return L('Simgede yalnızca harf ve rakam olabilir.');
+    if (nicknameProblem(n) != null || nicknameProblem(s) != null) return L('Bu ad uygun değil, başka bir ad seç.');
     _p.setString('cur_name', n);
     _p.setString('cur_symbol', s);
     if (color != null) _p.setInt('cur_color', color);
@@ -201,8 +202,8 @@ class Currency extends ChangeNotifier {
   static String label(CurrencyKind k) => switch (k) {
     CurrencyKind.emu => 'EMU',
     CurrencyKind.tl => 'TL',
-    CurrencyKind.usd => 'Dolar',
-    CurrencyKind.eur => 'Euro',
-    CurrencyKind.custom => 'Özel',
+    CurrencyKind.usd => L('Dolar'),
+    CurrencyKind.eur => L('Euro'),
+    CurrencyKind.custom => L('Özel'),
   };
 }

@@ -1,3 +1,5 @@
+import '../l10n/lang.dart';
+import '../social/friend_net.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/sprites.dart';
@@ -8,11 +10,14 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../online/backend.dart';
+import '../social/clan.dart';
 import '../screens/credits_screen.dart';
+import '../screens/result_screen.dart' show aiJudgeConsentKey;
 import '../widgets/common.dart';
 import 'legal_config.dart';
 import 'legal_document.dart';
 import 'legal_texts.dart';
+import '../widgets/toast.dart';
 
 /// Yasal onayın cihazda saklandığı anahtar: "sürüm|UTC zamanı".
 const _acceptedKey = 'legal.accepted';
@@ -45,8 +50,8 @@ class _LegalConsentScreenState extends State<LegalConsentScreen> {
         children: [
           const Center(child: EmuLogo(size: 88)),
           const SizedBox(height: 22),
-          const Text(
-            'Hoş geldin!',
+          Text(
+            L('Hoş geldin!'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
           ),
@@ -58,9 +63,9 @@ class _LegalConsentScreenState extends State<LegalConsentScreen> {
             style: TextStyle(color: EmuColors.grey, height: 1.4),
           ),
           const SizedBox(height: 22),
-          _DocTile(doc: termsOfUse, label: 'Kullanım Koşulları'),
+          _DocTile(doc: termsOfUse, label: L('Kullanım Koşulları')),
           const SizedBox(height: 10),
-          _DocTile(doc: privacyPolicy, label: 'Gizlilik Politikası ve KVKK Aydınlatma Metni'),
+          _DocTile(doc: privacyPolicy, label: L('Gizlilik Politikası ve KVKK Aydınlatma Metni')),
           const SizedBox(height: 18),
           CheckboxListTile(
             value: _checked,
@@ -69,8 +74,8 @@ class _LegalConsentScreenState extends State<LegalConsentScreen> {
             contentPadding: EdgeInsets.zero,
             activeColor: EmuColors.gold,
             checkColor: EmuColors.page,
-            title: const Text(
-              'Kullanım Koşulları\'nı kabul ediyorum; Gizlilik Politikası ve KVKK Aydınlatma Metni\'ni okudum.',
+            title: Text(
+              L('Kullanım Koşulları\'nı kabul ediyorum; Gizlilik Politikası ve KVKK Aydınlatma Metni\'ni okudum.'),
               style: TextStyle(fontSize: 14, height: 1.35),
             ),
           ),
@@ -82,7 +87,7 @@ class _LegalConsentScreenState extends State<LegalConsentScreen> {
                     widget.onAccepted();
                   }
                 : null,
-            child: const Text('Devam et'),
+            child: Text(L('Devam et')),
           ),
         ],
       ),
@@ -119,7 +124,7 @@ class LegalDocumentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(identical(document, privacyPolicy) ? 'Gizlilik' : 'Kullanım Koşulları')),
+    appBar: AppBar(title: Text(identical(document, privacyPolicy) ? L('Gizlilik') : L('Kullanım Koşulları'))),
     body: ListView(
       padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.paddingOf(context).bottom + 24),
       children: [
@@ -181,11 +186,11 @@ class AboutScreen extends StatelessWidget {
       onTap: onTap,
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Hakkında')),
+      appBar: AppBar(title: Text(L('Hakkında'))),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Row(
               children: [
@@ -193,41 +198,52 @@ class AboutScreen extends StatelessWidget {
                 SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    'Emu Açık Artırma\nSürüm 1.0',
+                    L('Emu Açık Artırma\nSürüm 1.0'),
                     style: TextStyle(fontWeight: FontWeight.w800, height: 1.35),
                   ),
                 ),
               ],
             ),
           ),
-          tile(Icons.gavel_rounded, 'Kullanım Koşulları', () => LegalDocumentScreen.open(context, termsOfUse)),
+          tile(Icons.gavel_rounded, L('Kullanım Koşulları'), () => LegalDocumentScreen.open(context, termsOfUse)),
           tile(
             Icons.privacy_tip_outlined,
-            'Gizlilik Politikası ve KVKK',
+            L('Gizlilik Politikası ve KVKK'),
             () => LegalDocumentScreen.open(context, privacyPolicy),
           ),
           tile(
             Icons.photo_library_outlined,
-            'Görsel kaynakları',
+            L('Görsel kaynakları'),
             () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreditsScreen(catalog: catalog))),
           ),
           tile(
             Icons.article_outlined,
-            'Lisanslar',
-            () => showLicensePage(context: context, applicationName: 'Emu Açık Artırma', applicationVersion: '1.0'),
+            L('Lisanslar'),
+            () => showLicensePage(context: context, applicationName: L('Emu Açık Artırma'), applicationVersion: '1.0'),
           ),
           tile(
             Icons.mail_outline_rounded,
-            'İletişim ve bildirim',
+            L('İletişim ve bildirim'),
             () => _contact(context),
             subtitle: LegalConfig.contactEmail,
           ),
+          if (AppConfig.aiJudge)
+            tile(
+              Icons.smart_toy_outlined,
+              L('Yapay zekâ hakemi'),
+              () => _aiConsent(context),
+              subtitle: switch (AppSettings.instance.prefs.getBool(aiJudgeConsentKey)) {
+                true => L('İzin verildi: kadrolar Gemini/Groq ile değerlendirilir'),
+                false => L('Kapalı: sonuç cihazda hesaplanır'),
+                null => L('İlk maç sonunda sorulur'),
+              },
+            ),
           if (AppConfig.onlineConfigured)
             tile(
               Icons.delete_forever_outlined,
-              'Online verilerimi sil',
+              L('Online verilerimi sil'),
               () => _deleteOnline(context),
-              subtitle: 'Odalarını, maç kayıtlarını ve anonim kimliğini siler',
+              subtitle: L('Odalarını, maç kayıtlarını ve anonim kimliğini siler'),
               color: const Color(0xFFFF8A8A),
             ),
         ],
@@ -235,11 +251,32 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _aiConsent(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(L('Yapay zekâ hakemi'), style: TextStyle(fontWeight: FontWeight.w900)),
+        content: Text(
+          'İzin verirsen maç sonunda kategori ve kadrolar (isimler, dizilişler) Google Gemini ve '
+          'Groq yapay zekâ hizmetlerine gönderilir. Kişisel bilgi gönderilmez. İzin vermezsen '
+          'sonuç cihazında hesaplanır.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(L('Kapat'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(L('İzin ver'))),
+        ],
+      ),
+    );
+    if (ok == null) return;
+    await AppSettings.instance.prefs.setBool(aiJudgeConsentKey, ok);
+    if (context.mounted) (context as Element).markNeedsBuild();
+  }
+
   void _contact(BuildContext context) => showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('İletişim ve bildirim'),
-      content: const Text(
+      title: Text(L('İletişim ve bildirim')),
+      content: Text(
         'Soru, öneri, KVKK başvurusu veya uygunsuz bir takma adı bildirmek için e-posta gönderebilirsin:\n\n'
         '${LegalConfig.contactEmail}\n\n'
         'Bildirimde oda kodunu ve takma adı yazman yeterli; en kısa sürede inceleriz. '
@@ -250,11 +287,11 @@ class AboutScreen extends StatelessWidget {
           onPressed: () {
             Clipboard.setData(const ClipboardData(text: LegalConfig.contactEmail));
             Navigator.pop(ctx);
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('E-posta adresi kopyalandı.')));
+            ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('E-posta adresi kopyalandı.')));
           },
-          child: const Text('Adresi kopyala'),
+          child: Text(L('Adresi kopyala')),
         ),
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Kapat')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L('Kapat'))),
       ],
     ),
   );
@@ -263,16 +300,16 @@ class AboutScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Online verilerini sil'),
-        content: const Text(
+        title: Text(L('Online verilerini sil')),
+        content: Text(
           'Bulunduğun online odalar, bu odalardaki maç kayıtları ve anonim kimliğin sunucudan kalıcı olarak silinir. '
           'Bu işlem geri alınamaz. Çevrimdışı modlar etkilenmez.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Vazgeç'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sil', style: TextStyle(color: Color(0xFFFF8A8A))),
+            child: Text(L('Sil'), style: TextStyle(color: Color(0xFFFF8A8A))),
           ),
         ],
       ),
@@ -281,12 +318,12 @@ class AboutScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await Backend.instance.deleteMyData();
-      messenger.showSnackBar(const SnackBar(content: Text('Online verilerin silindi.')));
+      Clan.instance.forgetLocal();
+      FriendNet.instance.forgetLocal();
+      messenger.showSnackBar(emuSnack(L('Online verilerin silindi.')));
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Silinemedi. İnternet bağlantını kontrol edip tekrar dene ya da bize e-posta gönder.'),
-        ),
+        emuSnack(L('Silinemedi. İnternet bağlantını kontrol edip tekrar dene ya da bize e-posta gönder.'), error: true),
       );
     }
   }

@@ -1,11 +1,22 @@
+import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
+import '../dev/dev_shortcuts.dart' show devTools;
+import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
@@ -15,6 +26,7 @@ import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Okçuluk: iki takımın en iyi okçusu sırayla 6 ok atar.
 /// Nişangâh elde titrer (iyi okçuda az), rüzgâr oku kaydırır. ÇEK'e basılı
@@ -26,8 +38,9 @@ Future<(int, int)?> showArcheryMatch(
   required MatchTeam rival,
   String? tournament,
   AimSport sport = AimSport.archery,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport)),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, play: (a, b) => PausableMatch(child: ArcheryMatchScreen(me: a, rival: b, tournament: tournament, sport: sport)))),
 );
 
 /// Aynı nişan + güç zamanlaması oyunu, farklı dallar:
@@ -58,6 +71,7 @@ class _Arrow {
 class _ArcSim {
   _ArcSim(MatchTeam a, MatchTeam b, {int seed = 3}) : rng = Random(seed) {
     Item? best(MatchTeam t) {
+      if (t.lead != null) return t.lead;
       final l = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
       return l.isEmpty ? null : l.first;
@@ -75,8 +89,16 @@ class _ArcSim {
   final events = <String>[];
 
   double time = 0, intro = 2.4;
-  int shot = 0; // atılan ok sayısı (sırayla: çift = sen, tek = rakip)
-  int get turn => shot.isEven ? 0 : 1;
+  int shot = 0; // atılan ok sayısı (sırayla: çift = ilk okçu, tek = ikinci)
+
+  /// Çevrimiçi misafir: hostun maçını kendi bakışından görür (ilk okçu rakiptir).
+  int flip = 0;
+  int get turn => (shot.isEven ? 0 : 1) ^ flip;
+
+  /// Çevrimiçi host: rakibin okçusunu bot değil, misafirin girdisi yönetir.
+  bool remote = false;
+  Offset rJoy = Offset.zero;
+  bool rDrawing = false;
   bool get over => shot >= arrowsEach * 2 && flight == null && wait <= 0;
 
   Offset aim = Offset.zero; // nişan (hedef merkezine göre, m)
@@ -144,20 +166,95 @@ class _ArcSim {
       if (drawing) draw = min(1.0, draw + dt * 0.8);
       aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
       _live = aim + sway;
+    } else if (remote) {
+      // Rakip gerçek oyuncu: misafirin joystick'i ve yayı.
+      aim += rJoy * dt * 1.6;
+      aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
+      _live = aim + sway;
+      if (rDrawing) {
+        if (!drawing) events.add('draw');
+        drawing = true;
+        draw = min(1.0, draw + dt * 0.8);
+      } else if (drawing) {
+        drawing = false;
+        if (draw < 0.25) {
+          draw = 0;
+        } else {
+          _release(_live);
+        }
+      }
     } else {
-      // Rakip: rüzgâra göre nişan alır, çeker ve bırakır.
+      // Rakip: rüzgâra göre nişan alır, çeker ve bırakır. Her ok farklı:
+      // iyi okçu çoğunlukla 9-10 vurur ama her seferinde 12'den değil; ara
+      // sıra kötü bir ok da çıkar. Maç başına "form" da değişir.
       botT += dt;
-      final err = (0.9 - sk * 0.07).clamp(0.15, 0.9);
-      aim = Offset(-wind * 0.45, 0) + Offset(sin(botT * 2) * 0.2, cos(botT * 1.6) * 0.2);
-      draw = min(1.0, botT / 1.6);
+      aim = Offset(sin(botT * 2) * 0.2, cos(botT * 1.6) * 0.2);
+      draw = min(0.88, botT / 1.6 * 0.88);
       _live = aim + sway * 0.6;
       if (botT >= 1.7) {
-        _release(_live + Offset((rng.nextDouble() * 2 - 1) * err, (rng.nextDouble() * 2 - 1) * err));
+        var sigma = (0.3 + (10 - sk) * 0.09) * botForm;
+        if (rng.nextDouble() < 0.12) sigma *= 2.6; // kaçan ok
+        final ang = rng.nextDouble() * pi * 2;
+        final rad = (sqrt(-2 * log(max(1e-9, rng.nextDouble())))) * sigma; // Rayleigh dağılımı
+        // Rüzgâr düzeltmesi de kusursuz değil
+        final windErr = wind * 0.45 * (rng.nextDouble() * 0.5 - 0.25);
+        _release(Offset(-wind * 0.45 + cos(ang) * rad + windErr, sin(ang) * rad), bot: true);
       }
     }
   }
 
+  /// Botun bu maçtaki formu: düşükse daha isabetli.
+  late final double botForm = 0.85 + rng.nextDouble() * 0.45;
+
   Offset _live = Offset.zero;
+
+  /// Host → misafir: çizim için gereken her şey.
+  Map<String, dynamic> snapshot() => {
+    'sh': shot,
+    'w': wind,
+    'dr': draw,
+    'dg': drawing,
+    'fl': flight,
+    'fh': [flightHit.dx, flightHit.dy],
+    'wt': wait,
+    'in': intro,
+    'lv': [_live.dx, _live.dy],
+    'bn': banner,
+    'bt': bannerT,
+    't': time,
+    'ar': [for (final x in arrows) [x.team, x.hit.dx, x.hit.dy, x.score]],
+  };
+
+  /// Misafir: hostun durumunu uygular; takımlar ters çevrilir (host = rakip).
+  void apply(Map<String, dynamic> m) {
+    List<double> v(String k) => [for (final x in (m[k] as List)) (x as num).toDouble()];
+    final before = arrows.length;
+    final wasFlying = flight != null;
+    shot = (m['sh'] as num).toInt();
+    wind = (m['w'] as num).toDouble();
+    draw = (m['dr'] as num).toDouble();
+    drawing = m['dg'] == true;
+    flight = (m['fl'] as num?)?.toDouble();
+    final fh = v('fh'), lv = v('lv');
+    flightHit = Offset(fh[0], fh[1]);
+    _live = Offset(lv[0], lv[1]);
+    wait = (m['wt'] as num).toDouble();
+    intro = (m['in'] as num).toDouble();
+    banner = m['bn'] as String?;
+    bannerT = (m['bt'] as num).toDouble();
+    time = (m['t'] as num).toDouble();
+    arrows
+      ..clear()
+      ..addAll([
+        for (final r in (m['ar'] as List))
+          _Arrow(1 - ((r as List)[0] as num).toInt(), Offset((r[1] as num).toDouble(), (r[2] as num).toDouble()), (r[3] as num).toInt()),
+      ]);
+    if (flight != null && !wasFlying) events.add('shoot');
+    if (arrows.length > before) {
+      final sc = arrows.last.score;
+      events.add(sc >= 9 ? 'great' : (sc > 0 ? 'hit' : 'miss'));
+    }
+  }
 
   /// Ekranda görünen nişangâh (titreme dahil).
   Offset get live => _live;
@@ -179,9 +276,9 @@ class _ArcSim {
     _release(_live);
   }
 
-  void _release(Offset at) {
+  void _release(Offset at, {bool bot = false}) {
     // Güç: 0.75-0.95 ideal; zayıf ok düşer (aşağı), rüzgâr kaydırır.
-    final drop = draw < 0.75 ? (0.75 - draw) * 6 : (draw > 0.97 ? 0.4 : 0.0);
+    final drop = bot ? 0.0 : (draw < 0.75 ? (0.75 - draw) * 6 : (draw > 0.97 ? 0.4 : 0.0));
     flightHit = at + Offset(wind * 0.45, drop);
     flight = 0;
     events.add('shoot');
@@ -189,10 +286,14 @@ class _ArcSim {
 }
 
 class ArcheryMatchScreen extends StatefulWidget {
-  const ArcheryMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.sport = AimSport.archery});
+  const ArcheryMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.sport = AimSport.archery, this.link});
   final MatchTeam me, rival;
   final String? tournament;
   final AimSport sport;
+
+  /// Çevrimiçi: iki telefon aynı atışları görür. Maçı host (küçük koltuk)
+  /// yönetir; misafir yalnız kendi nişanını ve yayını yollar.
+  final MatchLink? link;
 
   @override
   State<ArcheryMatchScreen> createState() => _ArcheryMatchScreenState();
@@ -200,15 +301,87 @@ class ArcheryMatchScreen extends StatefulWidget {
 
 class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTickerProviderStateMixin {
   late final _ArcSim sim = _ArcSim(widget.me, widget.rival, seed: Random().nextInt(1 << 20));
-  late final Ticker _loop = createTicker(_tick);
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
+
+  // ------------------------------------------------------------ çevrimiçi
+  bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _guest => _link != null && !_link!.host;
+  bool _guestDrawing = false;
+  Timer? _net, _net2;
+
+  void _openLink() {
+    final l = widget.link!;
+    if (!l.host) sim.flip = 1;
+    sim.remote = l.host;
+    l.onChange = () {
+      if (mounted) setState(() {});
+    };
+    l.onState = l.host
+        ? null
+        : (st) {
+            if (_offline || !mounted) return;
+            sim.apply(st);
+          };
+    unawaited(l.open());
+    _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
+      if (l == null || !l.started) return;
+      if (l.peerGone && !sim.over) {
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        setState(() => _cut = 'disconnect');
+        return;
+      }
+      if (l.host) {
+        l.sendState(sim.snapshot());
+      } else {
+        l.sendInput({'j': [_joy.dx, _joy.dy], 'd': _guestDrawing});
+      }
+    });
+  }
+
+  void _press() {
+    if (_guest) {
+      if (sim.turn == 0 && sim.flight == null && sim.wait <= 0) _guestDrawing = true;
+      return;
+    }
+    sim.press();
+  }
+
+  void _release() {
+    if (_guest) {
+      _guestDrawing = false;
+      return;
+    }
+    sim.release();
+  }
 
   @override
   void initState() {
     super.initState();
     allowLandscape();
+    if (widget.link != null) _openLink();
+    // Yalnız deneme derlemesi: `&auto=1` ile sıra gelince kendiliğinden atar.
+    if (devTools && Uri.base.queryParameters['auto'] == '1') {
+      _net2 = Timer.periodic(const Duration(milliseconds: 2400), (_) {
+        if (sim.turn != 0 || sim.flight != null || sim.wait > 0 || sim.intro > 0 || sim.over) return;
+        _press();
+        Future.delayed(const Duration(milliseconds: 1100), _release);
+      });
+    }
     _loop.start();
     _audio.start();
   }
@@ -216,16 +389,31 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    _net2?.cancel();
+    widget.link?.close();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
   }
 
   void _tick(Duration t) {
+    if (_cut != null) return;
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    sim.step(dt, _joy);
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return; // rakip bekleniyor
+    }
+    if (l != null && l.host) {
+      final j = l.input['j'] as List?;
+      sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
+      sim.rDrawing = l.input['d'] == true;
+    }
+    // Misafir çizmez, hesaplamaz: durumu hosttan alır.
+    if (!_guest) sim.step(dt, _joy);
     for (final e in sim.events) {
       switch (e) {
         case 'shoot':
@@ -279,7 +467,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
               child: Center(
                 child: Text(
                   sim.banner!,
-                  style: TextStyle(fontFamily: AppFonts.family, fontSize: 40, fontWeight: FontWeight.w900, color: const Color(0xFFFFE15A), shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)]),
+                  style: TextStyle(fontFamily: pixelFont, fontSize: 31, color: const Color(0xFFFFE15A), shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))]),
                 ),
               ),
             ),
@@ -301,20 +489,47 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
                       ramp: rampRed,
                       charge: sim.turn == 0 ? sim.draw : null,
                       sweet: sim.draw >= 0.75 && sim.draw <= 0.97,
-                      onDown: sim.press,
-                      onUp: sim.release,
+                      onDown: _press,
+                      onUp: _release,
                     ),
                   ),
                 inset: 18,
               ),
             ),
           ),
-          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
+          if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView(a, b)),
+          if (widget.link != null && (_cut != null || sim.over))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = sim.totals;
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
         ],
       ),
     );
   }
+
+  Widget _waitView() => ColoredBox(
+    color: const Color(0xDD0E1014),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFE15A))),
+          const SizedBox(height: 16),
+          Text(
+            _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+          ),
+          const SizedBox(height: 6),
+          const Text('Sırayla atış yapacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+        ],
+      ),
+    ),
+  );
 
   Widget _windChip() {
     final w = sim.wind;
@@ -344,7 +559,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_name(t).toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: sim.turn == t ? const Color(0xFFFFE15A) : Colors.white70)),
-            Text('$pts', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1)),
+            Text('$pts', style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
           ],
         ),
       ],
@@ -362,7 +577,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('OK', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white38)),
-                Text('$n/$arrowsEach', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+                Text('$n/$arrowsEach', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFB13A))),
               ],
             ),
           ),
@@ -380,7 +595,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       children: [
         const Sprite('bolt', size: 54, cells: 12),
         const SizedBox(height: 8),
-        Text(widget.sport.title, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(widget.sport.title, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text('${_name(0)}  vs  ${_name(1)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
@@ -394,15 +609,15 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
     return Container(
       color: const Color(0xDD000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'), style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white)),
-          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white)),
+          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 18),
-          FilledButton(onPressed: () => Navigator.pop(context, (a, b)), child: Text(widget.tournament != null ? 'Devam' : 'Bitir')),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }
@@ -732,4 +947,28 @@ class _ScopePainter extends CustomPainter {
     sim.step(1 / 120, Offset.zero);
   }
   return sim.totals;
+}
+
+/// Test: çevrimiçi maç. Host maçı yönetir, misafir girdisini yollar ve
+/// hostun durumunu ters bakışla uygular. (hostun skoru, misafirin skoru, ok sayısı)
+@visibleForTesting
+((int, int), (int, int), int) debugArcheryOnline(MatchTeam hostTeam, MatchTeam guestTeam, {int seed = 1}) {
+  final host = _ArcSim(hostTeam, guestTeam, seed: seed)..remote = true;
+  final guest = _ArcSim(guestTeam, hostTeam, seed: seed + 99)..flip = 1;
+  var guard = 0;
+  while (!host.over && guard++ < 200000) {
+    final ready = host.flight == null && host.wait <= 0 && host.intro <= 0;
+    // Host kendi sırasında çeker ve bırakır.
+    if (ready && host.turn == 0) {
+      if (!host.drawing) host.press();
+      if (host.draw >= 0.85) host.release();
+    }
+    // Misafir kendi sırasında (kendi ekranında turn == 0) yayı basılı tutar.
+    guest.apply(host.snapshot());
+    final guestTurn = guest.turn == 0 && guest.flight == null && guest.wait <= 0;
+    host.rDrawing = guestTurn && !(host.drawing && host.draw >= 0.85);
+    host.step(1 / 120, Offset.zero);
+  }
+  guest.apply(host.snapshot());
+  return (host.totals, guest.totals, host.arrows.length);
 }

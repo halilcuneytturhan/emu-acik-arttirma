@@ -1,6 +1,9 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 
 import '../widgets/sprites.dart';
 import '../arena/arena_duel.dart' show PixelPortrait;
@@ -49,12 +52,12 @@ class Fixture {
 ///  - 4 takım: (1-2) ve (3-4) yarı finaller, kazananlar finalde.
 List<Fixture> buildBracket(List<int> order) {
   if (order.length == 3) {
-    return [Fixture('Yarı final', order[0], order[1]), Fixture('Final', null, order[2])];
+    return [Fixture(L('Yarı final'), order[0], order[1]), Fixture(L('Final'), null, order[2])];
   }
   return [
-    Fixture('Yarı final 1', order[0], order[1]),
-    Fixture('Yarı final 2', order[2], order[3]),
-    Fixture('Final', null, null),
+    Fixture(L('Yarı final 1'), order[0], order[1]),
+    Fixture(L('Yarı final 2'), order[2], order[3]),
+    Fixture(L('Final'), null, null),
   ];
 }
 
@@ -114,7 +117,7 @@ int _poisson(Random r, double lambda) {
 }
 
 class TournamentScreen extends StatefulWidget {
-  const TournamentScreen({
+  TournamentScreen({
     super.key,
     required this.teams,
     required this.human,
@@ -233,7 +236,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
       backgroundColor: const Color(0xFF0B0A0E),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0B0A0E),
-        title: const Text('TURNUVA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3)),
+        title: Text(L('TURNUVA'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3)),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -267,12 +270,12 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 onPressed: _busy ? null : (next == null ? () => Navigator.pop(context) : _playNext),
                 child: Text(
                   next == null
-                      ? 'Kapat'
+                      ? L('Kapat')
                       : _busy
-                      ? 'Maç oynanıyor…'
+                      ? L('Maç oynanıyor…')
                       : humanIn
-                      ? '${next.title} · Maçı oyna'
-                      : '${next.title} · Sonucu gör',
+                      ? Lf('{0} · Maçı oyna', {'0': next.title})
+                      : Lf('{0} · Sonucu gör', {'0': next.title}),
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                 ),
               ),
@@ -312,7 +315,7 @@ class _FixtureCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              t == null ? 'Kazanan belli olacak' : '${t.name}${i == human ? '  (sen)' : ''}',
+              t == null ? L('Kazanan belli olacak') : '${t.name}${i == human ? '  (sen)' : ''}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -384,8 +387,8 @@ class _FixtureCard extends StatelessWidget {
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF)),
                 ),
               if (current && !f.played)
-                const Text(
-                  'SIRADAKİ',
+                Text(
+                  L('SIRADAKİ'),
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white),
                 ),
             ],
@@ -417,8 +420,8 @@ class _ChampionCard extends StatelessWidget {
         const Sprite('trophy', size: 64, cells: 20),
         const SizedBox(height: 8),
         Text(
-          you ? 'ŞAMPİYONSUN!' : 'ŞAMPİYON',
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFFFE9A8)),
+          you ? L('ŞAMPİYONSUN!') : L('ŞAMPİYON'),
+          style: TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 2, color: Color(0xFFFFE9A8)),
         ),
         const SizedBox(height: 4),
         Text(
@@ -503,8 +506,8 @@ class _TournamentDrawState extends State<TournamentDraw> with SingleTickerProvid
                     ? Center(
                         child: Opacity(
                           opacity: lastStopped ? 1 : 0.25,
-                          child: const Text(
-                            'FİNALDE\nBEKLİYOR',
+                          child: Text(
+                            L('FİNALDE\nBEKLİYOR'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 11,
@@ -545,7 +548,7 @@ class _TournamentDrawState extends State<TournamentDraw> with SingleTickerProvid
     backgroundColor: const Color(0xFF0B0A0E),
     appBar: AppBar(
       backgroundColor: const Color(0xFF0B0A0E),
-      title: const Text('KURA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3)),
+      title: Text(L('KURA'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3)),
       centerTitle: true,
     ),
     body: SafeArea(
@@ -562,8 +565,8 @@ class _TournamentDrawState extends State<TournamentDraw> with SingleTickerProvid
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Column(
                       children: n == 3
-                          ? [_pair('Yarı final', 0, 1, t), _pair('Final', 2, null, t)]
-                          : [_pair('Yarı final 1', 0, 1, t), _pair('Yarı final 2', 2, 3, t)],
+                          ? [_pair(L('Yarı final'), 0, 1, t), _pair(L('Final'), 2, null, t)]
+                          : [_pair(L('Yarı final 1'), 0, 1, t), _pair(L('Yarı final 2'), 2, 3, t)],
                     ),
                   ),
                 ),
@@ -581,7 +584,7 @@ class _TournamentDrawState extends State<TournamentDraw> with SingleTickerProvid
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: done ? widget.onDone : null,
-                    child: const Text('Turnuvaya başla', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                    child: Text(L('Turnuvaya başla'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                   ),
                 ),
               ),

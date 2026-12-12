@@ -1,0 +1,234 @@
+import '../l10n/lang.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
+import '../widgets/sprites.dart';
+import '../online/match_link.dart';
+import '../widgets/game_joystick.dart';
+import '../widgets/joy_settings.dart';
+
+/// Maç ekranlarını saran duraklatma katmanı.
+///
+/// Sağ üstteki düğmeyle maç durur: oyun döngüleri (Ticker) TickerMode ile
+/// susturulur, duraklatan kişiye 60 saniye verilir; süre bitince maç kendiliğinden
+/// devam eder. Çevrimiçi maçta duraklatma iki telefonu birlikte durdurur ve
+/// yalnız duraklatan taraf erken devam ettirebilir.
+class PausableMatch extends StatefulWidget {
+  const PausableMatch({super.key, required this.child, this.link});
+  final Widget child;
+  final MatchLink? link;
+
+  static const limit = 60;
+
+  /// Ticker dışı zamanlayıcıyla akan oyunlar (Bil Bakalım) için: maç duraklı mı.
+  static final paused = ValueNotifier<bool>(false);
+
+  @override
+  State<PausableMatch> createState() => _PausableMatchState();
+}
+
+class _PausableMatchState extends State<PausableMatch> {
+  bool _paused = false, _byMe = false;
+  int _left = PausableMatch.limit;
+  Timer? _timer;
+  void Function(bool)? _prevOnPause;
+
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.link;
+    if (l != null) {
+      _prevOnPause = l.onPause;
+      l.onPause = (p) {
+        if (!mounted) return;
+        p ? _start(byMe: false) : _stop(send: false);
+      };
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    PausableMatch.paused.value = false;
+    if (widget.link != null) widget.link!.onPause = _prevOnPause;
+    super.dispose();
+  }
+
+  void _start({required bool byMe}) {
+    if (_paused) return;
+    setState(() {
+      _paused = true;
+      _byMe = byMe;
+      _left = PausableMatch.limit;
+    });
+    PausableMatch.paused.value = true;
+    if (byMe) widget.link?.sendPause(true);
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _left--);
+      // Süre doldu: duraklatan taraf iki telefonu birden devam ettirir;
+      // karşı taraf mesaj gelmezse de kendi süresi bitince devam eder.
+      if (_left <= 0) _stop(send: _byMe);
+    });
+  }
+
+  void _stop({required bool send}) {
+    if (!_paused) return;
+    _timer?.cancel();
+    setState(() => _paused = false);
+    PausableMatch.paused.value = false;
+    if (send) widget.link?.sendPause(false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      TickerMode(enabled: !_paused, child: JoyZone(child: widget.child)),
+      if (!_paused)
+        Positioned(
+          // Yatayda ekranın yuvarlak köşesi ve çentik payı: tuş kesilmesin.
+          top: MediaQuery.paddingOf(context).top + 10,
+          right: MediaQuery.paddingOf(context).right + 12,
+          child: GestureDetector(
+            onTap: () => _start(byMe: true),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: CustomPaint(
+                painter: PixelPanelPainter(2.5, const Color(0xCC1A1522), rampGold, thin: true),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Container(width: 5, height: 15, color: Colors.white),
+                  const SizedBox(width: 5),
+                  Container(width: 5, height: 15, color: Colors.white),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      if (_paused)
+        Positioned.fill(
+          child: Material(
+            color: const Color(0xCC000000),
+            child: Center(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 360),
+                    child: _PixelPause(
+                      left: _left,
+                      byMe: _byMe,
+                      onResume: () => _stop(send: true),
+                      onSettings: () => showJoySettings(context),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+final _px = L('PixelifySans');
+
+/// Emote paketi tarzında duraklatma paneli: büyük piksel sayaç geriye sayar,
+/// altında boşalan piksel bloklar.
+class _PixelPause extends StatelessWidget {
+  const _PixelPause({required this.left, required this.byMe, required this.onResume, required this.onSettings});
+  final int left;
+  final bool byMe;
+  final VoidCallback onResume, onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    const u = 3.0;
+    final urgent = left <= 10;
+    final ramp = urgent ? rampRed : rampGold;
+    return CustomPaint(
+      painter: PixelPanelPainter(u, const Color(0xFF1A1522), rampGold),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              byMe ? L('DURAKLATILDI') : L('RAKİP DURAKLATTI'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: _px,
+                fontSize: 26,
+                letterSpacing: 2,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))],
+              ),
+            ),
+            const SizedBox(height: 14),
+            // Sayaç: her saniye hafifçe zıplar, son 10 saniye kırmızı
+            Center(
+              child: SizedBox(
+                width: 130,
+                height: 110,
+                child: CustomPaint(
+                  painter: PixelPanelPainter(u, const Color(0xFF0F0C14), ramp, thin: true),
+                  child: Center(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(left),
+                      tween: Tween(begin: 1.35, end: 1),
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutBack,
+                      builder: (_, k, child) => Transform.scale(scale: k, child: child),
+                      child: Text(
+                        '$left',
+                        style: TextStyle(
+                          fontFamily: _px,
+                          fontSize: 58,
+                          height: 1,
+                          color: ramp[4],
+                          decoration: TextDecoration.none,
+                          shadows: [Shadow(color: ramp[0], offset: const Offset(3, 3))],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Boşalan piksel bloklar (her blok 3 saniye)
+            Row(
+              children: [
+                for (var i = 0; i < 20; i++)
+                  Expanded(
+                    child: Container(
+                      height: 10,
+                      margin: const EdgeInsets.symmetric(horizontal: 1),
+                      color: i < (left / PausableMatch.limit * 20).ceil() ? ramp[3] : const Color(0x22FFFFFF),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              byMe ? L('Süre bitince maç kendiliğinden devam eder') : 'En geç $left saniye sonra maç devam eder',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xBBFFFFFF), decoration: TextDecoration.none),
+            ),
+            const SizedBox(height: 16),
+            if (byMe) ...[
+              PixelButton(label: L('DEVAM ET'), onTap: onResume),
+              const SizedBox(height: 10),
+            ],
+            PixelButton(label: L('KONTROL AYARLARI'), onTap: onSettings, ramp: rampViolet, height: 46, fontSize: 15),
+          ],
+        ),
+      ),
+    );
+  }
+}

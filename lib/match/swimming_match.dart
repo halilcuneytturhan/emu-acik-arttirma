@@ -1,11 +1,21 @@
+import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
+import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
@@ -14,6 +24,7 @@ import 'match_audio.dart';
 import 'player_look.dart';
 import 'creatures.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Yüzme yarışı: futbol stadının içinde 8 kulvarlı olimpik havuz (50 m).
 /// Her takımın en güçlü 4 yüzücüsü 100 metre (gidiş-dönüş) yüzer. SOL / SAĞ
@@ -26,8 +37,9 @@ Future<(int, int)?> showSwimmingMatch(
   required MatchTeam rival,
   String? tournament,
   bool rowing = false,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: category.id == 'sea_rulers' ? 'YÜZÜCÜNÜ SEÇ' : 'SPORCUNU SEÇ', question: 'Bu yarışta hangisini sen yöneteceksin?', play: (a, b) => PausableMatch(child: SwimmingMatchScreen(me: a, rival: b, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)))),
 );
 
 bool isSwimmingCategory(Category c) => c.id == 'swimming_stars' || c.id == 'sea_rulers';
@@ -74,6 +86,9 @@ class _S {
   final Item? item;
   final double hiz, day, tek;
   bool human = false;
+
+  /// Çevrimiçi host: bu yüzücüyü misafir yönetir (bot değil).
+  bool remote = false;
   double d = 0, v = 0, oxygen = 1, factor = 0, breathe = 0, stroke = 0, push = 0, turnSlow = 0;
   bool turned = false;
   double? finish;
@@ -98,6 +113,8 @@ class _WSim {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      // Seçilen sporcu öne: oyuncunun kendisi o olur.
+      if (t.lead != null && list.remove(t.lead)) list.insert(0, t.lead!);
       return [for (var i = 0; i < 4; i++) i < list.length ? list[i] : null];
     }
 
@@ -171,10 +188,29 @@ class _WSim {
   }
 
   /// Orta tuş: duvarda DÖNÜŞ, yoksa NEFES.
-  void action() {
-    if (!started || me.finish != null) return;
-    final m = me;
-    if (nearWall) {
+  void action() => _actionFor(me);
+
+  /// Çevrimiçi host: misafirin yüzücüsü (dönüş / nefes).
+  void remoteAction() {
+    for (final s in swimmers.where((s) => s.remote)) {
+      _actionFor(s);
+    }
+  }
+
+  /// Çevrimiçi host: misafirin ritmi.
+  double rFactor = 0;
+
+  /// Çevrimiçi misafir: hesaplama yok, yalnız ritim sayacı akar.
+  void guestTick(double dt) {
+    _sinceTap += dt;
+    if (_sinceTap > 0.35) me.factor = max(0, me.factor - dt * 2.0);
+  }
+
+  bool _nearWall(_S m) => !m.turned && m.d > _poolL - 3.2 && m.d < _poolL;
+
+  void _actionFor(_S m) {
+    if (!started || m.finish != null) return;
+    if (_nearWall(m)) {
       _turn(m, quality: 1 - ((_poolL - m.d) - 0.8).abs() / 2.4);
     } else if (m.breathe <= 0) {
       m.breathe = 0.45;
@@ -228,14 +264,17 @@ class _WSim {
       }
       s.breathe = max(0, s.breathe - dt);
       s.push = max(0, s.push - dt);
-      if (s.human) {
-        if (_sinceTap > 0.35) s.factor = max(0, s.factor - dt * 2.0);
+      if (s.human || s.remote) {
+        if (s.human && _sinceTap > 0.35) s.factor = max(0, s.factor - dt * 2.0);
+        if (s.remote) s.factor = rFactor;
         if (!s.turned && s.d >= _poolL) {
           // dönüşü kaçırdı: duvarda yavaş dönüş
           _turn(s, quality: 0);
           s.turnSlow = 0.5;
-          events.add('turn_bad');
-          _say('GEÇ DÖNDÜN', 0.7);
+          if (s.human) {
+            events.add('turn_bad');
+            _say('GEÇ DÖNDÜN', 0.7);
+          }
         }
       } else {
         _ai(s, dt);
@@ -279,6 +318,58 @@ class _WSim {
     }
   }
 
+  /// Host → misafir: yarışın tüm durumu.
+  Map<String, dynamic> snapshot() => {
+    't': time,
+    'in': intro,
+    'cd': countdown,
+    'bn': banner,
+    'bt': bannerText,
+    'st': started,
+    'dn': _done,
+    'rt': raceTime,
+    'sw': [
+      for (final x in swimmers)
+        [x.d, x.v, x.oxygen, x.factor, x.breathe, x.stroke, x.push, x.turnSlow, x.turned ? 1 : 0, x.finish ?? -1],
+    ],
+  };
+
+  /// Misafir: hostun durumunu uygular (kendi ritmi yerelde kalır).
+  void apply(Map<String, dynamic> m) {
+    final wasStarted = started, wasDone = _done, wasTurned = me.turned;
+    final myFinish = me.finish;
+    time = (m['t'] as num).toDouble();
+    intro = (m['in'] as num).toDouble();
+    countdown = (m['cd'] as num).toDouble();
+    banner = (m['bn'] as num).toDouble();
+    bannerText = m['bt'] as String?;
+    started = m['st'] == true;
+    _done = m['dn'] == true;
+    raceTime = (m['rt'] as num).toDouble();
+    final sw = m['sw'] as List;
+    for (var i = 0; i < swimmers.length && i < sw.length; i++) {
+      final s = swimmers[i], x = (sw[i] as List).cast<num>();
+      s.d = x[0].toDouble();
+      s.v = x[1].toDouble();
+      s.oxygen = x[2].toDouble();
+      if (!s.human) s.factor = x[3].toDouble();
+      s.breathe = x[4].toDouble();
+      s.stroke = x[5].toDouble();
+      s.push = x[6].toDouble();
+      s.turnSlow = x[7].toDouble();
+      s.turned = x[8] == 1;
+      s.finish = x[9] < 0 ? null : x[9].toDouble();
+    }
+    if (started && !wasStarted) events.add('start');
+    if (_done && !wasDone) events.add('end');
+    if (me.turned && !wasTurned) events.add('turn');
+    if (myFinish == null && me.finish != null) {
+      final pos = swimmers.where((x) => x.finish != null && x.finish! <= me.finish!).length;
+      events.add(pos <= 3 ? 'podium' : 'finish');
+      _say(pos == 1 ? 'BİRİNCİ!' : '$pos. SIRADA BİTİRDİN', 1.8);
+    }
+  }
+
   void _ai(_S s, double dt) {
     final gap = me.d - s.d;
     final rubber = gap > 5 ? 0.05 : (gap < -6 ? -0.04 : 0.0);
@@ -296,10 +387,14 @@ class _WSim {
 // ======================================================================= ekran
 
 class SwimmingMatchScreen extends StatefulWidget {
-  const SwimmingMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.sea = false, this.rowing = false});
+  const SwimmingMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.sea = false, this.rowing = false, this.link});
   final MatchTeam me, rival;
   final bool sea, rowing;
   final String? tournament;
+
+  /// Çevrimiçi: iki telefon aynı yarışı görür. Yarışı host (küçük koltuk)
+  /// yönetir; misafir yalnız ritmini ve dönüş/nefes basışlarını yollar.
+  final MatchLink? link;
 
   @override
   State<SwimmingMatchScreen> createState() => _SwimmingMatchScreenState();
@@ -309,16 +404,86 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
   late final _WSim sim = (() {
     _sea = widget.sea;
     _row = widget.rowing;
-    return _WSim(widget.me, widget.rival);
+    return _WSim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival);
   })();
-  late final Ticker _loop = createTicker(_tick);
+
+  /// Misafir: yarış hostun sırasıyla kurulur (0 = host), görünüm buna göre çevrilir.
+  bool get _guestView => widget.link != null && !widget.link!.host;
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
+
+  // ------------------------------------------------------------ çevrimiçi
+  bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _guest => _link != null && !_link!.host;
+  int _acts = 0, _seenActs = 0;
+  Timer? _net;
+
+  Color _col(int team) => (team == 0) != _guestView ? widget.me.color : widget.rival.color;
+
+  /// Benim puanım önce.
+  (int, int) _myPoints() {
+    final (a, b) = sim.teamPoints();
+    return _guestView ? (b, a) : (a, b);
+  }
+
+  void _openLink() {
+    final l = widget.link!;
+    if (l.host) {
+      sim.swimmers[1].remote = true;
+    } else {
+      sim.swimmers[0].human = false;
+      sim.swimmers[1].human = true;
+    }
+    l.onChange = () {
+      if (mounted) setState(() {});
+    };
+    l.onState = l.host
+        ? null
+        : (st) {
+            if (!_offline && mounted) sim.apply(st);
+          };
+    unawaited(l.open());
+    _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
+      if (l == null || !l.started) return;
+      if (l.peerGone && !sim.over) {
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        setState(() => _cut = 'disconnect');
+        return;
+      }
+      if (l.host) {
+        l.sendState(sim.snapshot());
+      } else {
+        l.sendInput({'f': sim.me.factor, 'a': _acts});
+      }
+    });
+  }
+
+  void _act() {
+    if (_guest) {
+      if (sim.started) _acts++;
+      return;
+    }
+    sim.action();
+  }
 
   @override
   void initState() {
     super.initState();
     allowLandscape();
+    if (widget.link != null) _openLink();
     _loop.start();
     _audio.start();
   }
@@ -326,20 +491,42 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    widget.link?.close();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
   }
 
   void _tick(Duration t) {
+    if (_cut != null) return;
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    var left = dt;
-    while (left > 0) {
-      final s = min(1 / 120, left);
-      sim.step(s);
-      left -= s;
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return; // rakip bekleniyor
+    }
+    if (l != null && l.host) {
+      final inp = l.input;
+      sim.rFactor = ((inp['f'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.08);
+      final a = (inp['a'] as num?)?.toInt() ?? 0;
+      while (_seenActs < a) {
+        _seenActs++;
+        sim.remoteAction();
+      }
+    }
+    if (_guest) {
+      // Misafir hesaplamaz: yarışı hosttan alır, yalnız ritmi yerelde akar.
+      sim.guestTick(dt);
+    } else {
+      var left = dt;
+      while (left > 0) {
+        final s = min(1 / 120, left);
+        sim.step(s);
+        left -= s;
+      }
     }
     for (final e in sim.events) {
       switch (e) {
@@ -382,7 +569,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
       backgroundColor: const Color(0xFF0E1620),
       body: Stack(
         children: [
-          Positioned.fill(child: sportCanvas(context, (_) => _PoolPainter(sim, widget.me.color, widget.rival.color), 0)),
+          Positioned.fill(child: sportCanvas(context, (_) => _PoolPainter(sim, _col(0), _col(1)), 0)),
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
           Positioned(
@@ -404,12 +591,10 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 25,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -434,15 +619,23 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                       ramp: wall ? rampOrange : rampGreen,
                       charge: wall ? null : sim.me.oxygen,
                       sweet: wall,
-                      onDown: sim.action,
+                      onDown: _act,
                     ),
                   GameOrb(label: 'SAĞ', sprite: 'fish', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
                 ),
               ),
             ),
           ),
-          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
+          if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || sim.over))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = _myPoints();
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
         ],
       ),
     );
@@ -485,7 +678,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P${sim.position(m)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF5FC8F0))),
+              Text('P${sim.position(m)}', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFF5FC8F0))),
               Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
@@ -521,7 +714,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           children: [
             Text('${i + 1}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
             const SizedBox(width: 3),
-            Container(width: 3, height: 9, color: r.team == 0 ? widget.me.color : widget.rival.color),
+            Container(width: 3, height: 9, color: _col(r.team)),
             const SizedBox(width: 3),
             Text(
               _snm(r.name),
@@ -541,7 +734,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('YÜZME', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFF5FC8F0))),
+        Text('YÜZME', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFF5FC8F0))),
         const SizedBox(height: 6),
         Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -556,21 +749,40 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
     ),
   );
 
+  Widget _waitView() => ColoredBox(
+    color: const Color(0xDD0E1620),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFF7FD3FF))),
+          const SizedBox(height: 16),
+          Text(
+            _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+          ),
+          const SizedBox(height: 6),
+          const Text('Aynı yarışta yüzeceksiniz', style: TextStyle(fontSize: 13, color: Colors.white70)),
+        ],
+      ),
+    ),
+  );
+
   Widget _endView() {
-    final (a, b) = sim.teamPoints();
+    final (a, b) = _myPoints();
     final win = a > b;
     final st = sim.standings();
     return Container(
       color: const Color(0xDD000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             win ? 'KAZANDIN!' : 'KAYBETTİN',
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(
@@ -580,7 +792,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                 child: Row(
                   children: [
                     SizedBox(width: 26, child: Text('${i + 1}.', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
-                    Container(width: 8, height: 16, color: st[i].team == 0 ? widget.me.color : widget.rival.color),
+                    Container(width: 8, height: 16, color: _col(st[i].team)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -595,12 +807,9 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
               ),
             ),
           const SizedBox(height: 18),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (a, b)),
-            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
-          ),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }
@@ -895,4 +1104,43 @@ class _PoolPainter extends CustomPainter {
   }
   final (x, y) = sim.teamPoints();
   return (x, y, sim.position(sim.me));
+}
+
+/// Test: çevrimiçi yüzme. (hostun puanları, misafirin gördüğü puanlar, misafir yüzücüsünün bitiş süresi)
+@visibleForTesting
+((int, int), (int, int), double?) debugSwimmingOnline(MatchTeam a, MatchTeam b, {double cadence = 4.5}) {
+  final host = _WSim(a, b)..swimmers[1].remote = true;
+  final guest = _WSim(a, b);
+  guest.swimmers[0].human = false;
+  guest.swimmers[1].human = true;
+  const dt = 1 / 120;
+  var arm = 0;
+  var next = 0.0;
+  var acts = 0;
+  for (var i = 0; i < 120 * 200 && !host.over; i++) {
+    if (guest.started) {
+      next -= dt;
+      if (next <= 0) {
+        guest.tap(arm);
+        host.tap(arm); // host da yüzer
+        arm = 1 - arm;
+        next = 1 / cadence;
+      }
+      // Misafir duvarda zamanında döner, oksijen azalınca nefes alır.
+      final m = guest.me;
+      if ((guest.nearWall && 50 - m.d < 1.2) || (!guest.nearWall && m.oxygen < 0.25 && m.breathe <= 0)) acts++;
+      final hm = host.me;
+      if ((host.nearWall && 50 - hm.d < 1.2) || (!host.nearWall && hm.oxygen < 0.25 && hm.breathe <= 0)) host.action();
+    }
+    guest.guestTick(dt);
+    host.rFactor = guest.me.factor.clamp(0.0, 1.08);
+    for (; acts > 0; acts--) {
+      host.remoteAction();
+    }
+    host.step(dt);
+    host.events.clear();
+    guest.apply(host.snapshot());
+    guest.events.clear();
+  }
+  return (host.teamPoints(), guest.teamPoints(), host.swimmers[1].finish);
 }

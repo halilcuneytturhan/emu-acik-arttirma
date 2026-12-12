@@ -34,4 +34,15 @@ void main() {
       expect(slowWins, lessThan(wins), reason: desc);
     }
   });
+
+  test('Çevrimiçi atletizm: misafirin ritmi hostta koşar, iki telefon aynı puanı görür', () {
+    final a = _team('H', 7, Colors.red, '100 metre'), b = _team('G', 7, Colors.blue, '100 metre');
+    final (fast, fastSeen, fastTime) = debugAthleticsOnline(a, b, cadence: 7.5);
+    expect(fastSeen, fast);
+    expect(fastTime, isNotNull);
+    final (slow, slowSeen, slowTime) = debugAthleticsOnline(a, b, cadence: 2);
+    expect(slowSeen, slow);
+    // Hızlı basan misafir yavaş basandan önce bitirir: ritim gerçekten hosta gidiyor.
+    expect(fastTime!, lessThan(slowTime ?? double.infinity));
+  });
 }

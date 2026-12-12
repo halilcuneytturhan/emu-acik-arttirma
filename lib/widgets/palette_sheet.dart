@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -39,23 +40,26 @@ Future<void> showPaletteSheet(BuildContext context) => showModalBottomSheet<void
   context: context,
   backgroundColor: EmuColors.panel,
   showDragHandle: true,
+  // Palet çok: pencere ekranın büyük kısmına açılır ve aşağı kaydırılır.
+  isScrollControlled: true,
+  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
   builder: (ctx) => ValueListenableBuilder<AppPalette>(
     valueListenable: appPalette,
     builder: (ctx, cur, _) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'RENK PALETİ',
+              L('RENK PALETİ'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
             ),
             const SizedBox(height: 4),
             Text(
-              'Yalnızca renkler değişir; her şey yerinde kalır.',
+              L('Yalnızca renkler değişir; her şey yerinde kalır.'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: EmuColors.grey),
             ),

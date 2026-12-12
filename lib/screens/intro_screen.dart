@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -117,7 +118,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Semantics(
-                    label: 'Emu Açık Artırma',
+                    label: L('Emu Açık Artırma'),
                     image: true,
                     child: SizedBox(
                       width: w,
@@ -178,7 +179,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     const height = 3.0;
     return Semantics(
-      label: 'Yükleniyor',
+      label: L('Yükleniyor'),
       value: '${(value * 100).round()}%',
       child: SizedBox(
         width: width,

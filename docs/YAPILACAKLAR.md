@@ -7,9 +7,9 @@ Eklenmesi düşünülen özellikler. Sıra öneridir; yapılan madde işaretleni
 - [ ] **İlk maç rehberi:** ilk maçta 3 adımlık ipucu ("teklif vermek için buraya dokun" gibi).
 
 ## Ücretsiz / Premium (abonelik)
-- [ ] **Ücretsiz:** günde 3 maç. Hak yalnızca kendi açtığın ve bitirdiğin maçta düşer; arkadaşın odasına katılmak ve yarıda kalan maç saymaz. Gece yarısı yenilenir.
+- [x] **Ücretsiz:** jeton sistemi (karar 2026-12-09). Her maç 1 jeton; her gün jeton 3'e tamamlanır. Fazlası çark, reklam, elmas (10 elmas = 1 jeton) ya da Pro ile gelir.
 - [ ] **Limit dolunca:** kibar ekran ("Bugünkü maçların bitti, yarın yenilenir") + premium seçeneği.
-- [ ] **Reklam (ücretsiz):** yalnızca maç sonunda, sonuç ekranından önce, 2 maçta bir. Maç içinde reklam yok.
+- [x] **Reklam (ücretsiz):** yalnızca maç sonunda, sonuç ekranından önce, 2 maçta bir. Maç içinde reklam yok.
 - [ ] **Premium:** sınırsız maç, reklamsız; ek olarak turnuva modu, kendi kategorini yaz, online oda ayarları, para/masa temaları (karar verilecek).
 - [ ] **Mağaza kuralları:** satın alma ekranında "Satın alımları geri yükle", abonelik koşulları ve gizlilik bağlantısı; reklam eklenince gizlilik metni ve App Privacy / Veri güvenliği formları güncellenir; abonelik mağazada canlı olana kadar uygulamada "premium" yazısı görünmez.
 

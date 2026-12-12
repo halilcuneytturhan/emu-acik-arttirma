@@ -395,7 +395,7 @@ abstract final class EmuColors {
     stops: [0, 0.55],
   );
 
-  /// Oyuncu renkleri (1 kırmızı, 2 sarı, 3 mavi, 4 yeşil). Bölgeler, para
+  /// Oyuncu renkleri (varsayılan sıra: kırmızı, sarı, mavi, yeşil; oyuncu kurulumda başka boş renk seçebilir). Bölgeler, para
   /// halkaları, sıra göstergesi ve animasyonlar bu renkleri kullanır. Renk tek
   /// başına kimlik değildir; her yerde isimle birlikte gösterilir.
   static const players = [
@@ -403,10 +403,14 @@ abstract final class EmuColors {
     Color(0xFFE5C345), // sarı
     Color(0xFF2F72D6), // mavi (siyah koyu zeminde kayboluyordu)
     Color(0xFF28764A), // yeşil
+    Color(0xFF7C4DDB), // mor
+    Color(0xFFE07A2E), // turuncu
+    Color(0xFFD9569A), // pembe
+    Color(0xFF1FA3A3), // turkuaz
   ];
 
   /// Oyuncu rengi adları (ör. "SIRA SARI OYUNCUDA").
-  static const playerColorNames = ['KIRMIZI', 'SARI', 'MAVİ', 'YEŞİL'];
+  static const playerColorNames = ['KIRMIZI', 'SARI', 'MAVİ', 'YEŞİL', 'MOR', 'TURUNCU', 'PEMBE', 'TURKUAZ'];
 
   /// Renk üzerinde okunaklı metin rengi.
   static Color onColor(Color c) => c.computeLuminance() > 0.42 ? const Color(0xFF1A1405) : Colors.white;
@@ -637,9 +641,14 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: EmuColors.panel,
-      contentTextStyle: TextStyle(color: EmuColors.ink),
+      backgroundColor: const Color(0xF2191422),
+      contentTextStyle: const TextStyle(fontFamily: 'PixelifySans', fontSize: 15, height: 1.25, color: Color(0xFFF4F0E6)),
       behavior: SnackBarBehavior.floating,
+      elevation: 0,
+      shape: BeveledRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: const BorderSide(color: Color(0xFFD8B65C), width: 2),
+      ),
     ),
   );
 }

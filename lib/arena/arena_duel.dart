@@ -1,6 +1,9 @@
 import 'dart:math';
+import '../match/game_ticker.dart';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -15,9 +18,11 @@ import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelV
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 import '../widgets/game_joystick.dart';
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter;
 import 'pixel_fighter.dart';
 import '../sports/sport_core.dart';
 import '../sports/sport_view.dart';
+import '../match/match_pause.dart';
 
 /// Futbol dışı kategoriler için ortak, elle oynanan arena düellosu.
 ///
@@ -37,7 +42,7 @@ Future<(int, int)?> showArenaDuel(
   String? tournament,
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
-    builder: (_) => ArenaDuelScreen(category: category, me: me, rival: rival, tournament: tournament),
+    builder: (_) => PausableMatch(child: ArenaDuelScreen(category: category, me: me, rival: rival, tournament: tournament)),
   ),
 );
 
@@ -57,7 +62,6 @@ enum ArenaDeco {
   kingdom,
   garage,
   room,
-  kitchen,
   map,
   stadium,
   generic,
@@ -235,17 +239,6 @@ ArenaTheme arenaThemeFor(Category c) => switch (c.arena) {
     deco: ArenaDeco.room,
     attack: 'BİP',
     special: 'TURBO',
-  ),
-  'table' || 'dessert' => const ArenaTheme(
-    title: 'Mutfak Kapışması',
-    top: Color(0xFFF4E6C8),
-    bottom: Color(0xFFE8D2A8),
-    ground: Color(0xFFF4F4F6),
-    groundDark: Color(0xFFD7262E),
-    accent: Color(0xFFD7262E),
-    deco: ArenaDeco.kitchen,
-    attack: 'LEZZET',
-    special: 'ŞEF',
   ),
   'map' => const ArenaTheme(
     title: 'Dünya Haritası',
@@ -821,7 +814,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
 
   late ArenaSim sim = ArenaSim(widget.category, widget.me, widget.rival)..canFly = _flies;
   late final ArenaTheme theme = arenaThemeFor(widget.category);
-  late final Ticker _ticker = createTicker(_tick);
+  late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   bool _attack = false, _special = false, _block = false;
@@ -1000,57 +993,60 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     );
   }
 
-  // -------- skorbord
+  // -------- skorbord: emote tarzı küçük piksel panel, ortada
   Widget _scoreboard() {
-    Widget side(int s) {
-      final team = s == 0 ? widget.me : widget.rival;
-      final pips = [
+    Widget pips(int s, Color c) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         for (var r = 0; r < sim.rounds; r++)
           Container(
-            width: 10,
-            height: 10,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            color: r < sim.history.length
-                ? (sim.history[r] == s ? team.color : const Color(0xFF2A2C33))
-                : const Color(0xFF15141A),
+            width: 7,
+            height: 7,
+            margin: const EdgeInsets.symmetric(horizontal: 1),
+            color: r < sim.history.length ? (sim.history[r] == s ? c : const Color(0xFF3A3944)) : const Color(0xFF241F2C),
           ),
-      ];
-      return Expanded(
-        child: Column(
-          crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (s == 0 && _myChar != null) ...[
-                  CharacterAvatar(_myChar, size: 26, aura: false),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    s == 0 ? 'SEN' : trUpper(team.name),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.4),
-                  ),
+      ],
+    );
+    Widget side(int s) {
+      final team = s == 0 ? widget.me : widget.rival;
+      final name = s == 0 ? 'SEN' : trUpper(team.name).replaceFirst('BOT ', '');
+      final chem = sim.chem(s);
+      final col = Column(
+        crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (s == 1) Container(width: 4, height: 11, color: team.color),
+              if (s == 1) const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: pixelFont, fontSize: 12, letterSpacing: 1, color: Colors.white, height: 1),
                 ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(mainAxisSize: MainAxisSize.min, children: pips),
-            const SizedBox(height: 3),
-            Text(
-              '${synergyName(widget.category)} ${sim.chem(s).toStringAsFixed(1)}',
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: _bondColor(sim.chem(s) / 10)),
-            ),
-          ],
-        ),
+              ),
+              if (s == 0) const SizedBox(width: 4),
+              if (s == 0) Container(width: 4, height: 11, color: team.color),
+            ],
+          ),
+          const SizedBox(height: 3),
+          pips(s, team.color),
+          const SizedBox(height: 2),
+          Text(
+            '${synergyName(widget.category)} ${chem.toStringAsFixed(1)}',
+            style: TextStyle(fontFamily: pixelFont, fontSize: 9, color: _bondColor(chem / 10), height: 1),
+          ),
+        ],
       );
+      return Expanded(child: col);
     }
 
     final t = sim.timeLeft.ceil();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 12, 0),
+      padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
       child: Row(
         children: [
           IconButton(
@@ -1058,36 +1054,43 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             icon: const Icon(Icons.close_rounded, color: Colors.white),
           ),
           Expanded(
-            child: CustomPaint(
-              painter: PixelFramePainter(edge: const Color(0xFF3A3944), fill: const Color(0xEE0B0A0E), u: 3),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: Row(
-                  children: [
-                    side(0),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Column(
-                        children: [
-                          Text(
-                            '${sim.wins[0]} - ${sim.wins[1]}',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8)),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 330),
+                child: CustomPaint(
+                  painter: PixelPanelPainter(2.5, const Color(0xF0141019), rampGold, thin: true),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                    child: Row(
+                      children: [
+                        if (_myChar != null) ...[CharacterAvatar(_myChar, size: 20, aura: false), const SizedBox(width: 5)],
+                        side(0),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${sim.wins[0]}-${sim.wins[1]}',
+                                style: TextStyle(fontFamily: pixelFont, fontSize: 20, height: 1, color: rampGold[4], shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))]),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                sim.fighting ? 'R${sim.round + 1}/${sim.rounds} · ${t}s' : 'R${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
+                                style: TextStyle(fontFamily: pixelFont, fontSize: 9, color: Colors.white60, height: 1),
+                              ),
+                            ],
                           ),
-                          Text(
-                            sim.fighting
-                                ? 'R${sim.round + 1}/${sim.rounds} · ${t}s'
-                                : 'ROUND ${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white70),
-                          ),
-                        ],
-                      ),
+                        ),
+                        side(1),
+                      ],
                     ),
-                    side(1),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
+          const SizedBox(width: 44), // sağdaki duraklatma tuşuna yer
         ],
       ),
     );
@@ -1219,9 +1222,9 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Positioned(
               left: sim.foeX * w - 12,
               top: groundY - fh - 30 + zY(sim.foeZ),
-              child: const Text(
+              child: Text(
                 '!',
-                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFFFF4A4A)),
+                style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: Color(0xFFFF4A4A)),
               ),
             ),
           if (sim.phase == ArenaPhase.reveal)
@@ -1239,9 +1242,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                     ),
                     Text(
                       '${sim.phaseT.ceil().clamp(1, 3)}',
-                      style: const TextStyle(
-                        fontSize: 48,
-                        fontWeight: FontWeight.w900,
+                      style: TextStyle(fontFamily: pixelFont, 
+                        fontSize: 37,
                         color: Color(0xFFFFE9A8),
                         shadows: [Shadow(color: Colors.black87, offset: Offset(2, 2))],
                       ),
@@ -1290,9 +1292,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Center(
               child: Text(
                 sim.banner ?? '',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w900,
+                style: TextStyle(fontFamily: pixelFont, 
+                  fontSize: 31,
                   color: theme.accent,
                   shadows: const [Shadow(color: Colors.black, offset: Offset(3, 3))],
                 ),
@@ -1302,9 +1303,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             Center(
               child: Text(
                 sim.roundWinner == 0 ? 'ROUND SENİN!' : 'ROUND RAKİBİN',
-                style: const TextStyle(
-                  fontSize: 44,
-                  fontWeight: FontWeight.w900,
+                style: TextStyle(fontFamily: pixelFont, 
+                  fontSize: 34,
                   color: Color(0xFFFFE15A),
                   shadows: [Shadow(color: Colors.black, offset: Offset(3, 3))],
                 ),
@@ -1344,11 +1344,10 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Bu round kimi gönderiyorsun?',
-          style: TextStyle(
+          style: TextStyle(fontFamily: pixelFont, 
             fontSize: 22,
-            fontWeight: FontWeight.w900,
             shadows: [Shadow(color: Colors.black, offset: Offset(2, 2))],
           ),
         ),
@@ -1584,13 +1583,13 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             Text(
               trUpper(theme.title),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2),
+              style: TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 2),
             ),
             const SizedBox(height: 10),
             const PixelVs(size: 70),
             Text(
               '$n',
-              style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8)),
+              style: TextStyle(fontFamily: pixelFont, fontSize: 50, color: Color(0xFFFFE9A8)),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -1622,47 +1621,39 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       child: Container(
         color: Colors.black.withValues(alpha: 0.72),
         alignment: Alignment.center,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
-              style: TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2,
-                color: win ? const Color(0xFFFFE15A) : Colors.white,
+        child: PixelCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
+                style: TextStyle(
+                  fontFamily: pixelFont,
+                  fontSize: 27,
+                  letterSpacing: 2,
+                  color: win ? rampGold[4] : Colors.white,
+                  shadows: [Shadow(color: win ? rampGold[0] : const Color(0xFF2A1A04), offset: const Offset(3, 3))],
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text('$a - $b round', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 22),
-            if (widget.tournament != null)
-              _endButton('Devam', () => Navigator.pop(context, (a, b)))
-            else ...[
-              _endButton('Rövanş', _restart),
-              const SizedBox(height: 10),
-              _endButton('Kapat', () => Navigator.pop(context, (a, b)), primary: false),
+              const SizedBox(height: 6),
+              Text('$a - $b ROUND', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white70)),
+              const SizedBox(height: 18),
+              if (widget.tournament != null)
+                _endButton('Devam', () => Navigator.pop(context, (a, b)))
+              else ...[
+                _endButton('Rövanş', _restart),
+                const SizedBox(height: 10),
+                _endButton('Kapat', () => Navigator.pop(context, (a, b)), primary: false),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _endButton(String text, VoidCallback onTap, {bool primary = true}) => SizedBox(
-    width: 220,
-    child: FilledButton(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(50),
-        backgroundColor: primary ? const Color(0xFFE6B53A) : const Color(0xFF2A2C33),
-        foregroundColor: primary ? const Color(0xFF15110A) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      onPressed: onTap,
-      child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-    ),
-  );
+  Widget _endButton(String text, VoidCallback onTap, {bool primary = true}) =>
+      PixelButton(width: 240, label: trUpper(text), onTap: onTap, ramp: primary ? rampGold : rampViolet, height: primary ? 54 : 46, fontSize: primary ? 18 : 15);
 }
 
 // ---------------------------------------------------------------- parçalar
@@ -2278,18 +2269,6 @@ class _ArenaPainter extends CustomPainter {
             Rect.fromLTWH(w * 0.1 + i * u * 4, horizon * 0.45 - u * (4 + i % 3), u * 3, u * (4 + i % 3)),
             Paint()..color = [const Color(0xFFD7262E), const Color(0xFF1F4FD1), const Color(0xFFE6B53A)][i % 3],
           );
-        }
-      case ArenaDeco.kitchen:
-        // Fayans duvar
-        for (var y = 0.0; y < horizon; y += u * 6) {
-          for (var x = 0.0; x < w; x += u * 6) {
-            canvas.drawRect(Rect.fromLTWH(x, y, u * 6 - 1, u * 6 - 1), Paint()..color = const Color(0x22000000));
-          }
-        }
-        // Buhar
-        for (var i = 0; i < 8; i++) {
-          final y = horizon - ((time * 30 + i * 40) % (horizon * 0.6));
-          px(w * 0.5 + sin(time * 2 + i) * 20, y, Colors.white.withValues(alpha: 0.6));
         }
       case ArenaDeco.map:
         // Kıta lekeleri ve uçak

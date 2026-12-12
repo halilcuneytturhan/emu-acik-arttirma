@@ -1,3 +1,4 @@
+import 'recipes.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -13,15 +14,22 @@ import 'lineup.dart';
 import 'session.dart';
 
 class LocalPlayer {
-  const LocalPlayer({required this.name, this.bot});
+  const LocalPlayer({required this.name, this.bot, this.color});
   final String name;
+
+  /// Kurulumda seçilen renk (EmuColors.players indeksi); null ise koltuk sırası.
+  final int? color;
 
   /// null ise insan oyuncu.
   final BotLevel? bot;
 
-  Map<String, dynamic> toJson() => {'name': name, 'bot': bot?.name};
+  Map<String, dynamic> toJson() => {'name': name, 'bot': bot?.name, if (color != null) 'color': color};
   factory LocalPlayer.fromJson(Map<String, dynamic> j) =>
-      LocalPlayer(name: j['name'] as String, bot: j['bot'] == null ? null : BotLevel.values.byName(j['bot'] as String));
+      LocalPlayer(
+        name: j['name'] as String,
+        bot: j['bot'] == null ? null : BotLevel.values.byName(j['bot'] as String),
+        color: (j['color'] as num?)?.toInt(),
+      );
 }
 
 /// Cihazda oynanan maç (botlara karşı veya aynı telefonda). İnternet
@@ -34,6 +42,7 @@ class LocalSession extends AuctionSession {
     required bool mystery,
     required GameState state,
     required this.seed,
+    this.listMode = false,
   }) : _category = category,
        _mystery = mystery,
        _state = state {
@@ -51,6 +60,10 @@ class LocalSession extends AuctionSession {
   final List<LocalPlayer> players;
   final bool _mystery;
   final int seed;
+
+  /// Liste modu: kadro dizilişi ve maç yok; sonuç doğrudan yapay zekâdan.
+  @override
+  final bool listMode;
   GameState _state;
   late final List<BotBrain?> _bots;
   Timer? _botTimer;
@@ -76,13 +89,19 @@ class LocalSession extends AuctionSession {
     required Category category,
     required List<LocalPlayer> players,
     required bool mystery,
+    bool list = false,
   }) {
     final seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
+    final rng = Random(seed);
+    final need = lotsFor(players.length);
+    final order = preferredOrder(category, rng);
+    final football = recipeLots(category, order, players.length, rng) ?? footballLots(category, order, players.length, rng);
     final state = _engine.start(
       playerCount: players.length,
-      pool: freshPool(category, lotsFor(players.length)),
+      pool: order,
       seed: seed,
-      extra: category.items.map((i) => i.id).toList(),
+      lots: football ?? order.take(need).toList(),
+      reserveOrder: order,
     );
     markSeen(category.id, state.lots);
     final s = LocalSession._(
@@ -92,32 +111,87 @@ class LocalSession extends AuctionSession {
       mystery: mystery,
       state: state,
       seed: seed,
+      listMode: list,
     );
     s._save();
     s._scheduleBot();
     return s;
   }
 
+  // ---- futbol: mevkiye göre seçim ----
+
+  /// Futbol kategorilerinde açık artırmaya çıkacak oyuncular: her oyuncu başına
+  /// 1 kaleci, 1 defans, 2 orta saha/kanat, 1 forvet (1-2-1 elmas dizilişi).
+  /// Önce [pool]dan (daha önce çıkmamışlar), yetmezse tüm kategoriden seçilir;
+  /// bir mevkide hiç kalmazsa yer rastgele dolar. Futbol değilse null.
+  /// Sunucudaki emu_aa._pick_lots ile aynı kural.
+  static List<String>? footballLots(Category category, List<String> pool, int players, Random rng) {
+    const groups = [
+      ({'GK'}, 1),
+      ({'CB', 'FB'}, 1),
+      ({'DM', 'CM', 'AM', 'W'}, 2),
+      ({'FW'}, 1),
+    ];
+    final need = lotsFor(players);
+    final roles = {for (final it in category.items) it.id: it.role};
+    final football = roles.values.where((r) => r != null && groups.any((g) => g.$1.contains(r))).length;
+    if (football < need) return null;
+    final rank = {for (var i = 0; i < pool.length; i++) pool[i]: i};
+    int r(String id) => rank[id] ?? pool.length;
+    final out = <String>[];
+    for (final (set, per) in groups) {
+      final cands = category.items.where((it) => set.contains(it.role) && !out.contains(it.id)).map((it) => it.id).toList()..shuffle(rng);
+      // Hiç çıkmamışlar öne, pas geçilenler en sona.
+      cands.sort((a, b) => r(a).compareTo(r(b)));
+      out.addAll(cands.take(per * players));
+    }
+    final rest = category.items.map((it) => it.id).where((id) => !out.contains(id)).toList()..shuffle(rng);
+    rest.sort((a, b) => r(a).compareTo(r(b)));
+    out.addAll(rest.take(need - out.length));
+    return out..shuffle(rng);
+  }
+
   // ---- çeşitlilik: çıkan seçenekler havuz bitene kadar tekrar gelmez ----
 
   static String _seenKey(String categoryId) => 'seen_$categoryId';
 
-  /// Kategoride daha önce çıkmamış seçenekler; yetmiyorsa liste sıfırlanır
-  /// ve tüm kategori yeniden havuza girer.
-  static List<String> freshPool(Category category, int need) {
+  static String _passedKey(String categoryId) => 'passed_$categoryId';
+
+  /// Açık artırmaya çıkma sırası: önce bu kategoride hiç görülmemişler
+  /// (karışık), sonra en uzun süredir görülmeyenler, en sonda kimsenin
+  /// almadığı (pas geçilen) seçenekler. Böylece aynı seçenekler art arda
+  /// gelmez ve pas geçilen bir seçenek, başka seçenek kaldıkça bir daha çıkmaz.
+  static List<String> preferredOrder(Category category, Random rng) {
     final prefs = AppSettings.instance.prefs;
-    final seen = (prefs.getStringList(_seenKey(category.id)) ?? const <String>[]).toSet();
     final all = category.items.map((i) => i.id).toList();
-    final fresh = all.where((id) => !seen.contains(id)).toList();
-    if (fresh.length >= need) return fresh;
-    prefs.remove(_seenKey(category.id));
-    return all;
+    final known = all.toSet();
+    final seen = [for (final id in prefs.getStringList(_seenKey(category.id)) ?? const <String>[]) if (known.contains(id)) id];
+    final passed = {for (final id in prefs.getStringList(_passedKey(category.id)) ?? const <String>[]) if (known.contains(id)) id};
+    final seenSet = seen.toSet();
+    final unseen = all.where((id) => !seenSet.contains(id) && !passed.contains(id)).toList()..shuffle(rng);
+    final old = seen.where((id) => !passed.contains(id)).toList();
+    // Aynı "yaştaki" seçenekler hep aynı sırada gelmesin: küçük gruplar halinde karıştır.
+    final oldMixed = <String>[];
+    for (var i = 0; i < old.length; i += 4) {
+      oldMixed.addAll(old.sublist(i, min(i + 4, old.length))..shuffle(rng));
+    }
+    final passedL = [...seen.where(passed.contains), ...passed.where((id) => !seenSet.contains(id))];
+    return [...unseen, ...oldMixed, ...passedL];
   }
 
+  /// Görülen seçenekleri en yeni sona gelecek şekilde kaydeder.
   static void markSeen(String categoryId, List<String> ids) {
     final prefs = AppSettings.instance.prefs;
-    final seen = {...?prefs.getStringList(_seenKey(categoryId)), ...ids};
-    prefs.setStringList(_seenKey(categoryId), seen.toList());
+    final fresh = ids.toSet();
+    final seen = [...?prefs.getStringList(_seenKey(categoryId))]..removeWhere(fresh.contains);
+    prefs.setStringList(_seenKey(categoryId), [...seen, ...ids]);
+  }
+
+  /// Kimsenin almadığı seçenekleri kaydeder; satılan bir seçenek listeden çıkar.
+  static void markPassed(String categoryId, Iterable<String> passed, Iterable<String> sold) {
+    final prefs = AppSettings.instance.prefs;
+    final set = {...?prefs.getStringList(_passedKey(categoryId)), ...passed}..removeAll(sold);
+    prefs.setStringList(_passedKey(categoryId), set.toList());
   }
 
   // ---- kayıt / devam ----
@@ -149,6 +223,7 @@ class LocalSession extends AuctionSession {
         mystery: j['mystery'] as bool,
         state: GameState.fromJson(j['state'] as Map<String, dynamic>),
         seed: j['seed'] as int,
+        listMode: j['list'] == true,
       );
       final lu = j['lineups'] as Map<String, dynamic>?;
       lu?.forEach((k, v) => s._lineups[int.parse(k)] = (v as List).cast<int>());
@@ -175,6 +250,7 @@ class LocalSession extends AuctionSession {
         'category': _category.id,
         'players': players.map((p) => p.toJson()).toList(),
         'mystery': _mystery,
+        'list': listMode,
         'state': _state.toJson(),
         'seed': seed,
         'verdict': _verdict?.toJson(),
@@ -196,7 +272,7 @@ class LocalSession extends AuctionSession {
     for (var i = 0; i < players.length; i++)
       Seat(
         name: players[i].name,
-        color: i,
+        color: players[i].color ?? i,
         isBot: players[i].bot != null,
         isMe: players[i].bot == null && _humanCount == 1,
       ),
@@ -287,6 +363,14 @@ class LocalSession extends AuctionSession {
     _scheduleBot();
   }
 
+  /// Açılmış seçenekleri görüldü, kimsenin almadıklarını pas geçildi say.
+  void _markShown() {
+    final st = _state;
+    final shown = st.lots.take(min(st.lotIndex + 1, st.lots.length)).toList();
+    markSeen(_category.id, shown);
+    markPassed(_category.id, [for (final i in st.unsold) if (i < st.lots.length) st.lots[i]], [for (final s in st.sales) s.itemId]);
+  }
+
   void _apply(StepResult r) {
     final before = _state.sales.length;
     _state = r.state;
@@ -302,7 +386,7 @@ class LocalSession extends AuctionSession {
       );
       if (_humanCount > 1) _confirmedSeat = null;
     }
-    if (_state.finished) markSeen(_category.id, _state.lots);
+    _markShown();
     if (_state.finished && !awaitingLineup) unawaited(requestJudge());
   }
 
@@ -378,7 +462,7 @@ class LocalSession extends AuctionSession {
   bool canArrange(int seat) => _isHuman(seat) && (!finished || awaitingLineup);
 
   @override
-  bool get awaitingLineup => finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
+  bool get awaitingLineup => !directResult && finished && !_lineupLocked && _verdict == null && players.any((p) => p.bot == null);
 
   @override
   Future<void> confirmLineup() async {
@@ -418,12 +502,14 @@ class LocalSession extends AuctionSession {
     _judgeMessage = null;
     notifyListeners();
     try {
-      final v = await Backend.instance.judgeTeams(
-        _category.id,
-        [for (final p in _state.players) p.picks],
-        lineups: allLineups,
-        formations: [for (final f in allFormations) f.id],
-      );
+      final v = directResult
+          ? await Backend.instance.judgeTeams(_category.id, [for (final p in _state.players) p.picks], mode: 'list')
+          : await Backend.instance.judgeTeams(
+              _category.id,
+              [for (final p in _state.players) p.picks],
+              lineups: allLineups,
+              formations: [for (final f in allFormations) f.id],
+            );
       _verdict = v;
       _judgeState = JudgeState.done;
       _save();
@@ -449,12 +535,14 @@ class LocalSession extends AuctionSession {
 
   @override
   void useLocalEvaluation() {
-    _verdict = const LocalEvaluator().evaluate(
-      _category,
-      [for (var i = 0; i < players.length; i++) picks(i)],
-      lineups: allLineups,
-      formations: allFormations,
-    );
+    _verdict = directResult
+        ? const LocalEvaluator().evaluate(_category, [for (var i = 0; i < players.length; i++) picks(i)], plain: true)
+        : const LocalEvaluator().evaluate(
+            _category,
+            [for (var i = 0; i < players.length; i++) picks(i)],
+            lineups: allLineups,
+            formations: allFormations,
+          );
     _judgeState = JudgeState.done;
     _save();
     notifyListeners();

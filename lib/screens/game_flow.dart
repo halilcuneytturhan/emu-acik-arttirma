@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/game_setup.dart';
@@ -10,6 +11,7 @@ import '../online/online_session.dart';
 import 'auction_screen.dart';
 import 'online_screens.dart';
 import 'profile_screen.dart';
+import '../widgets/toast.dart';
 
 /// Kategori ekranının rota adı: "Kategori değiştir" ve "Tekrar oyna" buraya döner.
 const categoriesRoute = '/categories';
@@ -23,7 +25,7 @@ void popToCategories(NavigatorState nav) {
 }
 
 void _snack(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(emuSnack(text));
 
 /// Kurulumdaki tercihlerle seçilen kategoride oyunu başlatır. Kurulum bir
 /// kez yapılır; burada yeniden sorulmaz.
@@ -42,7 +44,7 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
   if (!context.mounted) return;
   if (setup.type == PlayType.online) {
     if (!Backend.instance.available) {
-      _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
+      _snack(context, L('Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).'));
       return;
     }
     try {
@@ -67,11 +69,11 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Yarım kalan maç var'),
-        content: const Text('Yeni maç başlatırsan yarım kalan maç silinir.'),
+        title: Text(L('Yarım kalan maç var')),
+        content: Text(L('Yeni maç başlatırsan yarım kalan maç silinir.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yeni maç')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Vazgeç'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Yeni maç'))),
         ],
       ),
     );
@@ -80,17 +82,17 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
   final players = <LocalPlayer>[];
   if (setup.type == PlayType.bots) {
     final me = setup.myName.trim();
-    players.add(LocalPlayer(name: me.isEmpty ? 'Sen' : me));
+    players.add(LocalPlayer(name: me.isEmpty ? L('Sen') : me, color: setup.colorOf(0)));
     for (final n in LocalSession.botNames(setup.bots, DateTime.now().millisecond)) {
-      players.add(LocalPlayer(name: n, bot: setup.level));
+      players.add(LocalPlayer(name: n, bot: setup.level, color: setup.colorOf(players.length)));
     }
   } else {
     for (final n in setup.resolvedHumanNames()) {
-      players.add(LocalPlayer(name: n));
+      players.add(LocalPlayer(name: n, color: setup.colorOf(players.length)));
     }
   }
   Wallet.instance.spendToken();
-  final s = LocalSession.start(catalog: catalog, category: category, players: players, mystery: setup.mystery);
+  final s = LocalSession.start(catalog: catalog, category: category, players: players, mystery: setup.mystery, list: setup.listStyle);
   await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: s, isLocal: true)));
 }
 
@@ -101,7 +103,7 @@ Future<void> joinRoom(BuildContext context, Catalog catalog, String code, String
   if (!await _needToken(context)) return;
   if (!context.mounted) return;
   if (!Backend.instance.available) {
-    _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
+    _snack(context, L('Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).'));
     return;
   }
   try {
@@ -134,7 +136,7 @@ Future<void> resumeSaved(BuildContext context, Catalog catalog) async {
 Future<void> quickMatch(BuildContext context, Catalog catalog) async {
   final setup = GameSetup.instance;
   if (!Backend.instance.available) {
-    _snack(context, 'Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).');
+    _snack(context, L('Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).'));
     return;
   }
   if (!await _needToken(context)) return;

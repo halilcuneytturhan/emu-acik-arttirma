@@ -1,3 +1,5 @@
+import '../l10n/lang.dart';
+import '../onboarding/coach.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -20,6 +22,7 @@ import '../online/moderation.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
 import 'friends_screen.dart';
+import '../widgets/toast.dart';
 
 /// Kısa oda koduyla katılma.
 /// Oda: kod, oyuncular, hazır durumu, kategori ve mod.
@@ -40,6 +43,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   bool _busy = false;
   bool _entered = false;
   String? _error;
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -70,10 +74,26 @@ class _LobbyScreenState extends State<LobbyScreen> {
       final r = await _b.rpc('get_room', {'p_room': widget.roomId});
       if (!mounted) return;
       if (_wasKicked(r)) return;
+      final before = (_room?['players'] as List?)?.length;
+      final now = (r['players'] as List?)?.length ?? 0;
       setState(() {
         _room = r;
         _error = null;
       });
+      // Odaya biri girince oda sahibi fark etsin: ekran aşağı (oyuncular ve
+      // başlat düğmesine) kayar ve kısa bir bildirim çıkar.
+      if (before != null && now > before) {
+        final players = (r['players'] as List).cast<Map>();
+        final name = players.last['nickname']?.toString() ?? L('Bir oyuncu');
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(Lf('{0} odaya katıldı!', {'0': name})), duration: const Duration(seconds: 3)));
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scroll.hasClients) {
+            _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 600), curve: Curves.easeOutCubic);
+          }
+        });
+      }
       if (r['status'] == 'playing' && r['matchId'] != null) _enterMatch(r['matchId'] as String);
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
@@ -87,7 +107,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     if (inRoom) _seenSelf = true;
     if (!_seenSelf || inRoom || r['status'] != 'lobby' || _entered) return false;
     _entered = true; // ayrılma çağrısı yapılmasın
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Oda sahibi seni odadan çıkardı.')));
+    ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Oda sahibi seni odadan çıkardı.')));
     Navigator.of(context).pop();
     return true;
   }
@@ -112,7 +132,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         if (r.isNotEmpty) setState(() => _room = r);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(friendlyError(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -122,6 +142,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void dispose() {
     _poll?.cancel();
     _ch?.unsubscribe();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -130,7 +151,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final r = _room;
     if (r == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Oda')),
+        appBar: AppBar(title: Text(L('Oda'))),
         body: Center(child: _error == null ? const CircularProgressIndicator() : Text(_error!)),
       );
     }
@@ -146,12 +167,29 @@ class _LobbyScreenState extends State<LobbyScreen> {
         if (didPop && !_entered) _b.rpc('leave_room', {'p_room': widget.roomId}).catchError((_) => <String, dynamic>{});
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Oda')),
-        body: TexturedSurface(
+        appBar: AppBar(title: Text(L('Oda'))),
+        // Hazır ol / Başlat her zaman ekranın altında, büyük ve görünür.
+        bottomNavigationBar: _ReadyBar(
+          isHost: isHost,
+          ready: mine['ready'] == true,
+          busy: _busy,
+          label: isHost
+              ? (players.length < 2
+                    ? L('En az 2 oyuncu gerekli')
+                    : (allReady ? L('MAÇI BAŞLAT') : L('Herkesin hazır olması bekleniyor')))
+              : (mine['ready'] == true ? L('HAZIRSIN ✓  (geri al)') : L('HAZIR OL')),
+          onTap: isHost
+              ? (canStart ? () => _call('start_match', {'p_room': widget.roomId}) : null)
+              : () => _call('set_ready', {'p_room': widget.roomId, 'p_ready': mine['ready'] != true}),
+        ),
+        body: Stack(
+          children: [
+            Positioned.fill(child: TexturedSurface(
           theme: GroupTheme.forGroup(cat?.group ?? ''),
           child: SafeArea(
             top: false,
             child: ListView(
+              controller: _scroll,
               padding: const EdgeInsets.all(16),
               children: [
                 Container(
@@ -160,7 +198,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   child: Column(
                     children: [
                       Text(
-                        'ODA KODU',
+                        L('ODA KODU'),
                         style: TextStyle(
                           color: EmuColors.bordoSheen,
                           letterSpacing: 1.2,
@@ -188,25 +226,25 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             onPressed: () => SharePlus.instance.share(
                               ShareParams(
                                 text: InviteLinks.shareText(r['code'] as String),
-                                subject: 'Emu Açık Artırma daveti',
+                                subject: L('Emu Açık Artırma daveti'),
                               ),
                             ),
                             icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
-                            label: const Text('Arkadaşını davet et'),
+                            label: Text(L('Arkadaşını davet et')),
                           ),
                           FilledButton.icon(
                             onPressed: () => showFriends(context, roomCode: r['code'] as String),
                             icon: const PixelIcon(Icons.group_add_rounded, size: 18),
-                            label: const Text('Arkadaşlarım'),
+                            label: Text(L('Arkadaşlarım')),
                           ),
                           OutlinedButton.icon(
                             onPressed: () {
                               Clipboard.setData(ClipboardData(text: r['code'] as String));
                               ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(content: Text('Oda kodu kopyalandı')));
+                                  .showSnackBar(emuSnack(L('Oda kodu kopyalandı')));
                             },
                             icon: const PixelIcon(Icons.copy_rounded, size: 18),
-                            label: const Text('Kodu kopyala'),
+                            label: Text(L('Kodu kopyala')),
                           ),
                         ],
                       ),
@@ -253,8 +291,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ),
                         subtitle: Text(
                           players[i]['user'] == r['host']
-                              ? 'Oda sahibi'
-                              : (players[i]['ready'] == true ? 'Hazır' : 'Bekliyor'),
+                              ? L('Oda sahibi')
+                              : (players[i]['ready'] == true ? L('Hazır') : L('Bekliyor')),
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -269,7 +307,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             ),
                             if (players[i]['user'] != me)
                               IconButton(
-                                tooltip: 'Şikâyet et / engelle',
+                                tooltip: L('Şikâyet et / engelle'),
                                 icon: PixelIcon(Icons.flag_outlined, color: EmuColors.grey),
                                 onPressed: () => showPlayerActions(
                                   context,
@@ -294,31 +332,30 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       onChanged: _busy
                           ? null
                           : (v) => _call('set_room_public', {'p_room': widget.roomId, 'p_public': v}),
-                      title: const Text('Herkese açık oda'),
-                      subtitle: const Text('Açıksa "Rastgele rakip bul" diyenler de bu odaya katılabilir.'),
+                      title: Text(L('Herkese açık oda')),
+                      subtitle: Text(L('Açıksa "Rastgele rakip bul" diyenler de bu odaya katılabilir.')),
                     ),
                   ),
                 ],
-                const SizedBox(height: 18),
-                if (isHost)
-                  FilledButton(
-                    onPressed: canStart && !_busy ? () => _call('start_match', {'p_room': widget.roomId}) : null,
-                    child: Text(
-                      players.length < 2
-                          ? 'En az 2 oyuncu gerekli'
-                          : (allReady ? 'Başlat' : 'Herkesin hazır olması bekleniyor'),
-                    ),
-                  )
-                else
-                  FilledButton(
-                    onPressed: _busy
-                        ? null
-                        : () => _call('set_ready', {'p_room': widget.roomId, 'p_ready': mine['ready'] != true}),
-                    child: Text(mine['ready'] == true ? 'Hazır değilim' : 'Hazırım'),
-                  ),
+                const SizedBox(height: 90),
               ],
             ),
           ),
+        )),
+            // Online maçta oyun beklemez: kurallar oda ekranında, maçtan önce anlatılır.
+            Positioned.fill(
+              child: CoachTour(
+                id: 'online_rules',
+                title: L('NASIL OYNANIR?'),
+                steps: [
+                  CoachStep(null, L('Maç başlayınca ürünler sırayla açık artırmaya çıkar. Herkes 20 EMU ile başlar ve 5 ürün toplar.')),
+                  CoachStep(null, L('Sıra sendeyken artıya dokun: her dokunuş teklifini 1 EMU artırır. Süre dolunca en yüksek teklif kazanır.')),
+                  CoachStep(null, L('Yalnızca kazanan öder; kaybedenin parası geri döner. Her boş yerin için en az 1 EMU sakla.')),
+                  CoachStep(null, L('Kadrolar dolunca yapay zekâ hakem puanlar, sonra kadronla maça çıkarsın. Hazır olunca HAZIR OL düğmesine bas.')),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -340,9 +377,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('Normal')),
-                      ButtonSegment(value: true, label: Text('Gizemli')),
+                    segments: [
+                      ButtonSegment(value: false, label: Text(L('Normal'))),
+                      ButtonSegment(value: true, label: Text(L('Gizemli'))),
                     ],
                     selected: {mystery},
                     onSelectionChanged: (v) => set(() => mystery = v.first),
@@ -356,7 +393,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           value: c.id,
                           groupValue: cat,
                           title: Text(c.title),
-                          subtitle: Text(c.group, style: TextStyle(color: EmuColors.grey, fontSize: 12)),
+                          subtitle: Text(L(c.group), style: TextStyle(color: EmuColors.grey, fontSize: 12)),
                           onChanged: (v) => set(() => cat = v!),
                         ),
                     ],
@@ -364,7 +401,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Kaydet')),
+                  child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Kaydet'))),
                 ),
               ],
             ),
@@ -447,11 +484,11 @@ class _RoomHeader extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          mystery ? 'Gizemli mod' : 'Normal mod',
+                          mystery ? L('Gizemli mod') : L('Normal mod'),
                           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                         ),
                         Text(
-                          mystery ? 'İpucunu gör, sürprize teklif ver.' : 'Seçeneği gör, teklif ver.',
+                          mystery ? L('İpucunu gör, sürprize teklif ver.') : L('Seçeneği gör, teklif ver.'),
                           style: const TextStyle(color: Color(0xB8F2F0F7), fontSize: 12),
                         ),
                       ],
@@ -591,8 +628,8 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                   Text('$name${me ? ' (sen)' : ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                   if (pro) ...[
                     const SizedBox(height: 4),
-                    const Text(
-                      'EMU PRO',
+                    Text(
+                      L('EMU PRO'),
                       style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900, letterSpacing: 2),
                     ),
                   ],
@@ -608,13 +645,13 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                       children: [
                         Expanded(
                           child: _CardStat(
-                            label: 'Rütbe',
+                            label: L('Rütbe'),
                             value: PlayerRank.titles[PlayerRank.tierOfLevel(level ?? 0)],
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _CardStat(label: 'Seviye', value: '${level ?? 0}'),
+                          child: _CardStat(label: L('Seviye'), value: '${level ?? 0}'),
                         ),
                       ],
                     ),
@@ -674,7 +711,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                     ),
                     const SizedBox(height: 22),
                     Text(
-                      r == null ? 'Rakip aranıyor…' : 'Rakip aranıyor… ${players.length}/$max',
+                      r == null ? L('Rakip aranıyor…') : Lf('Rakip aranıyor… {0}/{1}', {'0': players.length, '1': max}),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900),
                     ),
@@ -721,12 +758,12 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                     const SizedBox(height: 18),
                     if (left != null)
                       Text(
-                        left > 0 ? 'Boş koltuklar $left sn sonra botlarla dolacak' : 'Maç başlıyor…',
+                        left > 0 ? Lf('Boş koltuklar {0} sn sonra botlarla dolacak', {'0': left}) : L('Maç başlıyor…'),
                         style: const TextStyle(color: Color(0xB3FFFFFF)),
                       ),
                     if (DateTime.now().difference(_since).inSeconds >= 15 && left == null) ...[
                       const SizedBox(height: 14),
-                      const Text.rich(
+                      Text.rich(
                         TextSpan(
                           children: [
                             WidgetSpan(
@@ -736,7 +773,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                                 child: PixelIcon(Icons.search_rounded, color: EmuColors.gold, size: 20),
                               ),
                             ),
-                            TextSpan(text: 'Daha geniş kapsamlı rakipler aranıyor'),
+                            TextSpan(text: L('Daha geniş kapsamlı rakipler aranıyor')),
                           ],
                         ),
                         textAlign: TextAlign.center,
@@ -744,7 +781,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                       ),
                     ],
                     const SizedBox(height: 26),
-                    OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+                    OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(L('Vazgeç'))),
                   ],
                 ),
               ),
@@ -778,4 +815,65 @@ class _CardStat extends StatelessWidget {
       ],
     ),
   );
+}
+
+
+/// Odanın altındaki büyük düğme: misafirde HAZIR OL, oda sahibinde MAÇI BAŞLAT.
+class _ReadyBar extends StatelessWidget {
+  const _ReadyBar({
+    required this.isHost,
+    required this.ready,
+    required this.busy,
+    required this.label,
+    required this.onTap,
+  });
+  final bool isHost, ready, busy;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null && !busy;
+    // Hazır olmayan misafir: parlak yeşil, dikkat çeker. Hazırsa sakin koyu yeşil.
+    final colors = !enabled
+        ? const [Color(0xFF3A3842), Color(0xFF2A2830)]
+        : isHost
+        ? const [Color(0xFFFFE08A), Color(0xFFD9A21F)]
+        : ready
+        ? const [Color(0xFF1F6B43), Color(0xFF15502F)]
+        : const [Color(0xFF4BEA8F), Color(0xFF1FA85A)];
+    final fg = !enabled ? const Color(0x99FFFFFF) : (isHost ? const Color(0xFF241703) : Colors.white);
+    return Container(
+      color: const Color(0xE60B0A0F),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 12 + MediaQuery.paddingOf(context).bottom),
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 64,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+            border: Border(bottom: BorderSide(color: Colors.black.withValues(alpha: 0.35), width: 5)),
+            boxShadow: enabled && !ready
+                ? [BoxShadow(color: colors.first.withValues(alpha: 0.45), blurRadius: 22, spreadRadius: 1)]
+                : null,
+          ),
+          child: busy
+              ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3))
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      label,
+                      style: TextStyle(color: fg, fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
 }

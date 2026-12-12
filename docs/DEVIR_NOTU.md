@@ -65,7 +65,7 @@ Yeni bir hesapta/oturumda buradan devam et. Kurulumun ayrıntısı: `docs/ABONEL
 ## Bekleyenler
 - Davet kodu özelliği: kullanıcı ayrıntılı tarifini yazacak.
 - Google Play: hesap açılınca abonelik ürünleri ve GOOGLE_SERVICE_ACCOUNT_JSON.
-- Ücretsiz katman tutarsızlığı: notlarda "günde 3 maç + reklam" yazıyor, kodda günde 5 jeton var ve reklam yok. Hangisi doğru, karar verilmeli.
+- **Ücretsiz katman (karar verildi, 2026-12-09):** jeton sistemi kalır, günlük ücretsiz jeton 3 (`Wallet.dailyTokens`). Reklam 2 maçta bir, ödüllü reklam 1 jeton.
 
 ## Yerel çalışma notları
 - Yerel Flutter eski. Analiz veya test için `pubspec.yaml` içindeki `sdk:` satırını geçici olarak `^3.13.0` yap; sonra geri al ve `git checkout pubspec.lock` çalıştır. Bu değişikliği asla commit etme.

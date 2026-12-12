@@ -1,3 +1,6 @@
+import '../l10n/lang.dart';
+import '../onboarding/onboarding.dart';
+import '../core/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -16,16 +19,18 @@ class EmuApp extends StatelessWidget {
   final Catalog? catalog;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<AppPalette>(
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+    valueListenable: appLang,
+    builder: (context, lang, _) => ValueListenableBuilder<AppPalette>(
     valueListenable: appPalette,
     builder: (context, _, _) => _PaletteRefresh(
       child: MaterialApp(
-        title: 'Emu Açık Artırma',
+        title: lang == 'en' ? 'EMU Auction' : 'Emu Açık Artırma',
         debugShowCheckedModeBanner: false,
         builder: (context, child) => CreatorLayout(child: child ?? const SizedBox()),
         theme: buildTheme(),
-        locale: const Locale('tr', 'TR'),
-        supportedLocales: const [Locale('tr', 'TR')],
+        locale: lang == 'en' ? const Locale('en', 'US') : const Locale('tr', 'TR'),
+        supportedLocales: const [Locale('tr', 'TR'), Locale('en', 'US')],
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
@@ -33,6 +38,7 @@ class EmuApp extends StatelessWidget {
         ],
         home: AppGate(skipIntro: skipIntro, catalog: catalog),
       ),
+    ),
     ),
   );
 }
@@ -47,12 +53,13 @@ class _PaletteRefresh extends StatefulWidget {
 }
 
 class _PaletteRefreshState extends State<_PaletteRefresh> {
-  String _id = appPalette.value.id;
+  String _id = '${appPalette.value.id}|${appLang.value}';
 
   @override
   Widget build(BuildContext context) {
-    if (_id != appPalette.value.id) {
-      _id = appPalette.value.id;
+    final id = '${appPalette.value.id}|${appLang.value}';
+    if (_id != id) {
+      _id = id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         void rebuild(Element e) {
@@ -83,6 +90,8 @@ class AppGate extends StatefulWidget {
 class _AppGateState extends State<AppGate> {
   late bool _introDone = widget.skipIntro;
   late bool _legalOk = widget.skipLegal || widget.skipIntro || legalAccepted();
+  late bool _onboarded = widget.skipIntro || !Onboarding.needed;
+  Category? _firstCategory;
   Catalog? _catalog;
 
   @override
@@ -112,8 +121,22 @@ class _AppGateState extends State<AppGate> {
       child = LegalConsentScreen(key: const ValueKey('legal'), onAccepted: () => setState(() => _legalOk = true));
     } else if (_catalog == null) {
       child = ColoredBox(key: const ValueKey('wait'), color: IntroScreen.background);
+    } else if (!_onboarded) {
+      child = OnboardingScreen(
+        key: const ValueKey('onboarding'),
+        catalog: _catalog!,
+        onPick: (c) => setState(() {
+          Onboarding.finish();
+          _firstCategory = c;
+          _onboarded = true;
+        }),
+        onSkip: () => setState(() {
+          Onboarding.finish();
+          _onboarded = true;
+        }),
+      );
     } else {
-      child = SetupScreen(key: const ValueKey('setup'), catalog: _catalog!);
+      child = SetupScreen(key: const ValueKey('setup'), catalog: _catalog!, firstCategory: _firstCategory);
     }
     return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: child);
   }

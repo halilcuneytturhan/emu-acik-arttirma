@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -27,7 +28,7 @@ class Wallet extends ChangeNotifier {
   Wallet._();
   static final Wallet instance = Wallet._();
 
-  static const dailyTokens = 5;
+  static const dailyTokens = 3;
   static const maxTokens = 99;
   static const startGems = 20;
 
@@ -44,6 +45,17 @@ class Wallet extends ChangeNotifier {
 
   /// Dilim olasılık ağırlıkları (büyük ödüller daha nadir).
   static const _weights = [22, 20, 14, 12, 18, 4, 7, 3];
+
+  /// Ödül olasılıkları (yüzde), aynı ödülün dilimleri toplanır. App Store
+  /// kuralı (3.1.1): rastgele ödül veren mekanizmalarda oranlar gösterilir.
+  static Map<String, double> get odds {
+    final total = _weights.reduce((a, b) => a + b);
+    final out = <String, double>{};
+    for (var i = 0; i < prizes.length; i++) {
+      out[prizes[i].label] = (out[prizes[i].label] ?? 0) + _weights[i] * 100 / total;
+    }
+    return out;
+  }
 
   SharedPreferences get _p => AppSettings.instance.prefs;
 
@@ -193,6 +205,28 @@ class Wallet extends ChangeNotifier {
   /// Tek karakterin elmas fiyatı: setin yarısı (set almak daha kârlı).
   static int characterPrice(EmuCharacter c) => c.pack.pro || c.pack.special || c.pack.price == 0 ? 0 : (c.pack.price / 2).round();
 
+  /// Mağazadaki elmas fiyatı: set karakterleri yarım set fiyatı; bu haftanın
+  /// sınırlı karakteri [limitedGemPrice]; vitrinde olmayan sınırlı ve teklif
+  /// karakterleri [rareGemPrice]. Başlangıç (ücretsiz) ve Pro karakterleri 0.
+  static int shopGemPrice(EmuCharacter c) {
+    if (c.pack.pro || c.pack.price == 0 && !c.pack.special) return 0;
+    if (c.pack == packLimited) return c.id == limitedThisWeek().id ? limitedGemPrice : rareGemPrice;
+    if (c.pack.special) return rareGemPrice;
+    return characterPrice(c);
+  }
+
+  static const rareGemPrice = 150;
+
+  /// Mağazadan herhangi bir karakteri elmasla alır.
+  bool buyWithGems(EmuCharacter c) {
+    final price = shopGemPrice(c);
+    if (price == 0 || owns(c.id) || gems < price) return false;
+    _setGems(gems - price);
+    _own(c.id);
+    notifyListeners();
+    return true;
+  }
+
   /// Tek karakteri elmasla açar. Pro ve ücretsiz karakterler satılmaz.
   /// Bu haftanın sınırlı karakterini elmasla alır.
   bool buyLimited() {
@@ -226,6 +260,14 @@ class Wallet extends ChangeNotifier {
     _p.setBool('w_offer_bought', true);
     _setGems(gems + offerGems);
     addTokens(offerTokens);
+    if (!owns('simsek')) _own('simsek');
+    notifyListeners();
+  }
+
+  /// Geri yüklenen başlangıç paketi: teklif kapanır, Şimşek açılır; elmas ve
+  /// jeton ilk satın almada verildiği için yeniden verilmez.
+  void restoreStarterOffer() {
+    _p.setBool('w_offer_bought', true);
     if (!owns('simsek')) _own('simsek');
     notifyListeners();
   }
@@ -265,11 +307,17 @@ class CharacterPack {
     this.tl,
     this.pro = false,
     required this.color,
-    required this.tagline,
-    this.perks = const [],
+    required String tagline,
+    List<String> perks = const [],
     this.special = false,
-  });
+  }) : _tagline = tagline,
+       _perks = perks;
+
+  /// Setin kimliği (mağaza ürünleriyle eşleşir; çevrilmez).
   final String name;
+
+  /// Ekranda görünen ad (seçili dilde).
+  String get title => L(name);
 
   /// Özel (sınırlı süreli ya da teklif) karakterler: mağaza ızgarasında ve
   /// rastgele rakiplerde görünmez, yalnızca kendi vitrininden alınır.
@@ -286,10 +334,12 @@ class CharacterPack {
 
   /// Setin rengi: parıltı, iris ve vitrin kartı.
   final int color;
-  final String tagline;
+  final String _tagline;
+  String get tagline => L(_tagline);
 
   /// Setle gelen ekstralar (karakterlerin yanında).
-  final List<String> perks;
+  final List<String> _perks;
+  List<String> get perks => [for (final p in _perks) L(p)];
 }
 
 const packStarter = CharacterPack('Başlangıç', color: 0xFF9D9AA8, tagline: 'Herkesin ilk dostları.');
@@ -316,7 +366,21 @@ const packLegend = CharacterPack(
   tagline: 'Sadece Pro üyelere özel.',
   perks: ['Etrafında dönen altın parıltılar', 'Taç ve pelerin', 'Gece gibi parlayan gözler'],
 );
-const packs = [packStarter, packForest, packSpace, packLegend];
+const packTreats = CharacterPack(
+  'Şekerleme',
+  price: 100,
+  color: 0xFFFF8FB8,
+  tagline: 'Tatlıcı dükkânından altı tatlı dost.',
+  perks: ['Pastel set parıltısı', 'Şeker renkli gövdeler'],
+);
+const packOcean = CharacterPack(
+  'Okyanus',
+  price: 100,
+  color: 0xFF2BB3D9,
+  tagline: 'Dalgaların arasından altı deniz dostu.',
+  perks: ['Turkuaz set parıltısı', 'Deniz renkli gövdeler'],
+);
+const packs = [packStarter, packForest, packSpace, packTreats, packOcean, packLegend];
 
 /// Haftalık sınırlı karakterler (her hafta biri vitrinde).
 const packLimited = CharacterPack(
@@ -359,6 +423,18 @@ const characters = <EmuCharacter>[
   EmuCharacter('roket', 'Roket', packSpace, 0xFF7C6CF0, 0xFFD9D3FF, 'roket'),
   EmuCharacter('kral', 'Kral Emu', packLegend, 0xFFE6B53A, 0xFFFFF0C2, 'crown'),
   EmuCharacter('gece', 'Gece', packLegend, 0xFF2E2A4F, 0xFF6C66A8, 'cat'),
+  EmuCharacter('lokum', 'Lokum', packTreats, 0xFFFFB3CF, 0xFFFFEAF2, 'bunny'),
+  EmuCharacter('fistik', 'Fıstık', packTreats, 0xFFA8C97A, 0xFFEAF5D6, 'bear'),
+  EmuCharacter('duman', 'Duman', packTreats, 0xFF5E6472, 0xFFB9BECB, 'cat'),
+  EmuCharacter('kiraz', 'Kiraz', packTreats, 0xFFE8434F, 0xFFFFD2D6, 'chick'),
+  EmuCharacter('bulut', 'Bulut', packTreats, 0xFF8EC5FF, 0xFFE6F3FF, 'frog'),
+  EmuCharacter('piril', 'Pırıl', packTreats, 0xFFF4F0FF, 0xFFFFFFFF, 'alien'),
+  EmuCharacter('mercan', 'Mercan', packOcean, 0xFFFF7F6B, 0xFFFFE1DA, 'cat'),
+  EmuCharacter('dalga', 'Dalga', packOcean, 0xFF2BB3D9, 0xFFD3F3FB, 'frog'),
+  EmuCharacter('inci', 'İnci', packOcean, 0xFFEDE7F6, 0xFFFFFFFF, 'bunny'),
+  EmuCharacter('yosun', 'Yosun', packOcean, 0xFF3E9C6E, 0xFFC7EBD6, 'bear'),
+  EmuCharacter('lacivert', 'Lacivert', packOcean, 0xFF27407A, 0xFF8FA6DA, 'robot'),
+  EmuCharacter('kopuk', 'Köpük', packOcean, 0xFFBDEBFF, 0xFFFFFFFF, 'chick'),
   // Sınırlı süreli (haftalık dönen) karakterler
   EmuCharacter('kor', 'Kor', packLimited, 0xFFFF5A36, 0xFFFFD08A, 'cat'),
   EmuCharacter('buzul', 'Buzul', packLimited, 0xFF9FE6FF, 0xFFF2FCFF, 'bear'),

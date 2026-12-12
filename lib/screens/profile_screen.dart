@@ -1,7 +1,9 @@
+import '../l10n/lang.dart';
 import '../core/char_level.dart';
 import 'package:flutter/material.dart';
 
 import '../core/profile_style.dart';
+import '../widgets/joy_settings.dart' show showJoySettings;
 import '../widgets/progress_cards.dart';
 import '../widgets/sprites.dart';
 
@@ -18,8 +20,9 @@ import '../core/history.dart';
 import '../core/store.dart';
 import 'pro_screen.dart';
 import 'stats_screen.dart';
+import '../widgets/toast.dart';
 
-void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
 /// Jeton bittiğinde ya da üstteki jetona basınca açılan pencere.
 Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -42,14 +45,14 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                   const Sprite('bolt', size: 30, cells: 16),
                   const SizedBox(width: 6),
                   Text(
-                    w.pro ? 'Sınırsız jeton' : '${w.tokens} jeton',
+                    w.pro ? L('Sınırsız jeton') : Lf('{0} jeton', {'0': w.tokens}),
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
-                'Her maç 1 jeton. Her gün ${Wallet.dailyTokens} jetona kadar ücretsiz dolar.',
+                Lf('Her maç 1 jeton. Her gün {0} jetona kadar ücretsiz dolar.', {'0': Wallet.dailyTokens}),
                 style: TextStyle(color: EmuColors.grey),
               ),
               const SizedBox(height: 16),
@@ -57,30 +60,30 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                 icon: Icons.diamond_rounded,
                 iconColor: const Color(0xFF7FD8FF),
                 sprite: 'gem',
-                title: '${Wallet.gemsPerToken} elmas → 1 jeton',
-                subtitle: 'Elmasın: ${w.gems}',
-                action: 'Al',
+                title: Lf('{0} elmas → 1 jeton', {'0': Wallet.gemsPerToken}),
+                subtitle: Lf('Elmasın: {0}', {'0': w.gems}),
+                action: L('Al'),
                 onTap: w.gems >= Wallet.gemsPerToken ? () => w.buyTokenWithGems() : null,
               ),
               if (!w.pro && Ads.instance.rewardedLeft > 0)
                 _SheetRow(
                   icon: Icons.ondemand_video_rounded,
                   iconColor: Colors.white,
-                  title: 'Reklam izle → 1 jeton',
-                  subtitle: 'Kısa bir reklam · bugün ${Ads.instance.rewardedLeft} hak',
-                  action: 'İzle',
+                  title: L('Reklam izle → 1 jeton'),
+                  subtitle: Lf('Kısa bir reklam · bugün {0} hak', {'0': Ads.instance.rewardedLeft}),
+                  action: L('İzle'),
                   onTap: () async {
                     final ok = await Ads.instance.watchForToken();
                     if (!ctx.mounted) return;
-                    _snack(ctx, ok ? '+1 jeton!' : 'Şu an reklam yok, biraz sonra tekrar dene.');
+                    _snack(ctx, ok ? L('+1 jeton!') : L('Şu an reklam yok, biraz sonra tekrar dene.'));
                   },
                 ),
               _SheetRow(
                 icon: Icons.workspace_premium_rounded,
                 iconColor: EmuColors.gold,
-                title: 'EMU Pro',
-                subtitle: 'Sınırsız jeton, reklamsız, günde 2 çark, Efsane paketi',
-                action: 'Pro ol',
+                title: L('EMU Pro'),
+                subtitle: L('Sınırsız jeton, reklamsız, günde 2 çark, Efsane paketi'),
+                action: L('Pro ol'),
                 onTap: () => showPro(ctx),
               ),
             ],
@@ -191,13 +194,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             const Spacer(),
                             IconButton(
-                              tooltip: 'İstatistikler',
+                              tooltip: L('İstatistikler'),
                               onPressed: () =>
                                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
                               icon: const PixelIcon(Icons.bar_chart_rounded, size: 26),
                             ),
                             IconButton(
-                              tooltip: 'Hakkında',
+                              tooltip: L('Kontrol ayarları'),
+                              onPressed: () => showJoySettings(context),
+                              icon: const PixelIcon(Icons.sports_esports_rounded, size: 26),
+                            ),
+                            IconButton(
+                              tooltip: L('Hakkında'),
                               onPressed: () =>
                                   Navigator.of(context)
                                       .push(MaterialPageRoute(builder: (_) => AboutScreen(catalog: catalog))),
@@ -209,7 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 8),
                         Semantics(
                           button: true,
-                          label: nick.isEmpty ? 'Adını yaz' : 'Adın: $nick, değiştir',
+                          label: nick.isEmpty ? L('Adını yaz') : Lf('Adın: {0}, değiştir', {'0': nick}),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(14),
                             onTap: _editName,
@@ -220,7 +228,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      nick.isEmpty ? 'Adını yaz' : nick,
+                                      nick.isEmpty ? L('Adını yaz') : nick,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 26,
@@ -255,7 +263,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ),
                         Text(
-                          '${me.name} · ${me.pack.name} seti',
+                          '${me.name} · ${Lf('{p} seti', {'p': me.pack.title})}',
                           style: TextStyle(color: Color.lerp(col, Colors.white, 0.55), fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 10),
@@ -268,18 +276,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               _Stat(
                                 sprite: 'bolt',
                                 value: w.pro ? '∞' : '${w.tokens}',
-                                label: 'Jeton',
+                                label: L('Jeton'),
                                 onTap: () => showTokenSheet(context),
                               ),
                               const SizedBox(width: 10),
                               _Stat(
                                 sprite: 'gem',
                                 value: '${w.gems}',
-                                label: 'Elmas',
+                                label: L('Elmas'),
                                 onTap: () => showTokenSheet(context),
                               ),
                               const SizedBox(width: 10),
-                              _Stat(sprite: 'person', value: '$ownedCount/${characters.length}', label: 'Karakter'),
+                              _Stat(sprite: 'person', value: '$ownedCount/${characters.length}', label: L('Karakter')),
                             ],
                           ),
                         ),
@@ -294,43 +302,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 sliver: SliverList.list(
                   children: [
                     if (!w.pro) ...[_ProBanner(onTap: () => showPro(context)), const SizedBox(height: 24)],
-                    const _SectionTitle('KARAKTERLERİM', 'Dokunarak maçta görüneceğin karakteri seç.'),
+                    _SectionTitle(L('KARAKTERLERİM'), L('Dokunarak maçta görüneceğin karakteri seç.')),
                     const SizedBox(height: 10),
                     const _MyCharacters(),
                     const SizedBox(height: 24),
-                    const _SectionTitle('RÜTBEN', 'Kazandıkça yüksel; maçta en yüksek rütbelinin parası kullanılır.'),
+                    _SectionTitle(L('RÜTBEN'), L('Kazandıkça yüksel; maçta en yüksek rütbelinin parası kullanılır.')),
                     const SizedBox(height: 10),
                     const _RankCard(),
                     const SizedBox(height: 24),
                     const LeaderboardCard(),
                     const SizedBox(height: 24),
-                    const _SectionTitle('GÜNLÜK GÖREVLER', 'Her gün yenilenir; tamamla, elmasını al.'),
+                    _SectionTitle(L('GÜNLÜK GÖREVLER'), L('Her gün yenilenir; tamamla, elmasını al.')),
                     const SizedBox(height: 10),
                     const MissionsCard(),
                     const SizedBox(height: 24),
-                    const _SectionTitle('BAŞARIMLAR', 'Bir kez kazanılan kalıcı ödüller.'),
+                    _SectionTitle(L('BAŞARIMLAR'), L('Bir kez kazanılan kalıcı ödüller.')),
                     const SizedBox(height: 10),
                     const AchievementsCard(),
                     const SizedBox(height: 24),
-                    const _SectionTitle('HESABIM', 'İlerlemeni yedekle, yeni telefona taşı.'),
+                    _SectionTitle(L('HESABIM'), L('İlerlemeni yedekle, yeni telefona taşı.')),
                     const SizedBox(height: 10),
                     const CloudCard(),
                     const SizedBox(height: 24),
-                    const _SectionTitle('PARA BİRİMİN', 'Maçta paranın nasıl görüneceğini seç.'),
+                    _SectionTitle(L('PARA BİRİMİN'), L('Maçta paranın nasıl görüneceğini seç.')),
                     const SizedBox(height: 10),
                     const _CurrencyPicker(),
-                    const SizedBox(height: 24),
-                    const _SectionTitle('KARAKTER MAĞAZASI', 'Setler tek seferlik alınır, sonsuza kadar senin.'),
-                    const SizedBox(height: 12),
-                    GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 0.86,
-                      children: [for (final p in packs) _PackTile(pack: p)],
-                    ),
                   ],
                 ),
               ),
@@ -418,7 +414,7 @@ class _ProBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'EMU PRO',
+                  L('EMU PRO'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
@@ -427,7 +423,7 @@ class _ProBanner extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Sınırsız jeton ve efsane karakterler',
+                  L('Sınırsız jeton ve efsane karakterler'),
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xB3420A16)),
                 ),
               ],
@@ -436,8 +432,8 @@ class _ProBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(color: EmuColors.bordoDark, borderRadius: BorderRadius.circular(12)),
-            child: const Text(
-              'İncele',
+            child: Text(
+              L('İncele'),
               style: TextStyle(fontWeight: FontWeight.w900, color: EmuColors.gold),
             ),
           ),
@@ -458,7 +454,7 @@ class _CurrencyPicker extends StatelessWidget {
     return switch (k) {
       CurrencyKind.custom => CurrencyStyle(
         k,
-        name: cur.customName.isEmpty ? 'Senin' : cur.customName,
+        name: cur.customName.isEmpty ? L('Senin') : cur.customName,
         symbol: cur.customSymbol.isEmpty ? '?' : cur.customSymbol,
         color: cur.customColor,
         note: cur.customNote,
@@ -498,8 +494,8 @@ class _CurrencyPicker extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'KENDİ PARAN',
+                Text(
+                  L('KENDİ PARAN'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
                 ),
@@ -519,7 +515,7 @@ class _CurrencyPicker extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _Segment(
-                  labels: const ['Madeni', 'Kağıt'],
+                  labels: ['Madeni', L('Kağıt')],
                   index: note ? 1 : 0,
                   onChanged: (i) => set(() => note = i == 1),
                 ),
@@ -554,9 +550,9 @@ class _CurrencyPicker extends StatelessWidget {
                   onChanged: (v) => set(() {
                     if (!symTouched) sym.text = Currency.shortFrom(v);
                   }),
-                  decoration: const InputDecoration(
-                    labelText: 'Paranın tam adı',
-                    hintText: 'Kemal Lirası',
+                  decoration: InputDecoration(
+                    labelText: L('Paranın tam adı'),
+                    hintText: L('Kemal Lirası'),
                     counterText: '',
                   ),
                 ),
@@ -566,10 +562,10 @@ class _CurrencyPicker extends StatelessWidget {
                   maxLength: Currency.maxSymbol,
                   textCapitalization: TextCapitalization.characters,
                   onChanged: (_) => set(() => symTouched = true),
-                  decoration: const InputDecoration(
-                    labelText: 'Görünen kısa ad (3 harf)',
+                  decoration: InputDecoration(
+                    labelText: L('Görünen kısa ad (3 harf)'),
                     hintText: 'KEM',
-                    helperText: 'Maçta EMU gibi bu görünür.',
+                    helperText: L('Maçta EMU gibi bu görünür.'),
                     counterText: '',
                   ),
                 ),
@@ -596,7 +592,7 @@ class _CurrencyPicker extends StatelessWidget {
                       Navigator.pop(ctx);
                     }
                   },
-                  child: const Text('KAYDET', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
+                  child: Text(L('KAYDET'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
                 ),
               ],
             ),
@@ -696,7 +692,7 @@ class _CurrencyPicker extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Segment(
-                        labels: const ['Madeni', 'Kağıt'],
+                        labels: ['Madeni', L('Kağıt')],
                         index:
                             switch (k) {
                               CurrencyKind.emu => cur.emuNote,
@@ -716,7 +712,7 @@ class _CurrencyPicker extends StatelessWidget {
                       const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () => _editCustom(context),
-                        child: const _Pill(text: 'Düzenle', icon: 'gear'),
+                        child: _Pill(text: L('Düzenle'), icon: 'gear'),
                       ),
                     ],
                   ],
@@ -724,7 +720,7 @@ class _CurrencyPicker extends StatelessWidget {
               ],
               const SizedBox(height: 12),
               Text(
-                'Örnek: ${cur.amount(20)} bütçe · Maçta en yüksek rütbelinin parası herkese görünür.',
+                Lf('Örnek: {0} bütçe · Maçta en yüksek rütbelinin parası herkese görünür.', {'0': cur.amount(20)}),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF), fontWeight: FontWeight.w600),
               ),
@@ -813,7 +809,7 @@ class _RankCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      left == 0 ? 'En yüksek rütbe' : '$left puan kaldı',
+                      left == 0 ? L('En yüksek rütbe') : Lf('{0} puan kaldı', {'0': left}),
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF)),
                     ),
                   ],
@@ -921,8 +917,9 @@ class _MyCharacters extends StatelessWidget {
 }
 
 /// Mağazadaki set kutucuğu: hepsi aynı boyda; dokununca ayrıntı açılır.
-class _PackTile extends StatelessWidget {
-  const _PackTile({required this.pack});
+/// Karakter seti kartı (mağazadaki setler ızgarası).
+class PackTile extends StatelessWidget {
+  const PackTile({super.key, required this.pack});
   final CharacterPack pack;
 
   @override
@@ -933,10 +930,10 @@ class _PackTile extends StatelessWidget {
     final col = Color(pack.color);
     final free = pack.price == 0 && !pack.pro;
     final Widget price = owned
-        ? const _Pill(text: 'Senin', icon: 'ok')
+        ? _Pill(text: L('Senin'), icon: 'ok')
         : pack.pro
-        ? const _Pill(text: 'Pro', icon: 'crown', gold: true)
-        : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? '${pack.price} elmas', gold: true);
+        ? _Pill(text: L('Pro ile aç'), icon: 'c_legend', gold: true, button: true)
+        : _Pill(text: Store.instance.price(Store.idForPack(pack) ?? '') ?? '${pack.price}', icon: Store.instance.price(Store.idForPack(pack) ?? '') == null ? 'gem' : null, gold: true, button: true);
     return GestureDetector(
       onTap: () => showPackSheet(context, pack),
       child: Container(
@@ -948,19 +945,29 @@ class _PackTile extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [Color.lerp(col, Colors.black, free ? 0.68 : 0.42)!, Color.lerp(col, Colors.black, 0.86)!],
           ),
-          border: Border.all(color: col.withValues(alpha: free ? 0.3 : 0.7), width: 1.4),
+          border: Border.all(color: pack.pro ? const Color(0xFFFFD86A) : col.withValues(alpha: free ? 0.3 : 0.7), width: pack.pro ? 2.4 : 1.4),
+          boxShadow: pack.pro ? const [BoxShadow(color: Color(0x99FFC83D), blurRadius: 18)] : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              pack.name.toUpperCase(),
+            Row(
+              children: [
+                if (pack.pro) ...[const Sprite('c_legend', size: 22, cells: 16, shadow: false), const SizedBox(width: 6)],
+                Expanded(
+                  child: Text(
+              pack.title.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.5,
                 color: Colors.white,
               ),
+                  ),
+                ),
+              ],
             ),
             Text(
               '${chars.length} karakter',
@@ -996,19 +1003,23 @@ class _PackTile extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, this.icon, this.gold = false});
+  const _Pill({required this.text, this.icon, this.gold = false, this.button = false});
+  /// Basılabilir görünüm: gölge, çerçeve ve ok.
+  final bool button;
   final String text;
   final String? icon;
   final bool gold;
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 32,
+    height: button ? 38 : 32,
     padding: const EdgeInsets.symmetric(horizontal: 14),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(11),
-      gradient: gold ? const LinearGradient(colors: [Color(0xFFF3CF5E), Color(0xFFD9A12A)]) : null,
+      gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE38A), Color(0xFFD9A12A)]) : null,
       color: gold ? null : const Color(0x332FBF86),
+      border: button ? Border.all(color: const Color(0xFFFFF4C8), width: 1.5) : null,
+      boxShadow: button ? const [BoxShadow(color: Color(0xFF7A4E08), offset: Offset(0, 4))] : null,
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -1017,22 +1028,45 @@ class _Pill extends StatelessWidget {
         Text(
           text,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: button ? 16 : 14,
             fontWeight: FontWeight.w900,
             color: gold ? EmuColors.bordoDark : const Color(0xFF5FE0A6),
           ),
         ),
+        if (button) ...[const SizedBox(width: 4), Icon(Icons.chevron_right_rounded, size: 20, color: EmuColors.bordoDark)],
       ],
     ),
   );
 }
 
 /// Set ayrıntısı: karakterler, özellikler ve satın alma seçenekleri.
-Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModalBottomSheet<void>(
+Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showGeneralDialog<void>(
   context: context,
-  backgroundColor: const Color(0xFF1A1216),
-  showDragHandle: true,
-  isScrollControlled: true,
+  barrierDismissible: true,
+  barrierLabel: 'set',
+  barrierColor: const Color(0xCC000000),
+  transitionDuration: const Duration(milliseconds: 380),
+  transitionBuilder: (_, a, _, child) => FadeTransition(
+    opacity: a,
+    child: ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: child),
+  ),
+  pageBuilder: (ctx, _, _) => Center(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: const Color(0xFF221A3A),
+        borderRadius: BorderRadius.circular(26),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 18),
+          child: _packSheetBody(ctx, pack),
+        ),
+      ),
+    ),
+  ),
+);
+
+Widget _packSheetBody(BuildContext context, CharacterPack pack) => Builder(
   builder: (ctx) => ListenableBuilder(
     listenable: Wallet.instance,
     builder: (ctx, _) {
@@ -1048,7 +1082,7 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                pack.name.toUpperCase(),
+                pack.title.toUpperCase(),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
@@ -1063,15 +1097,31 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                 style: const TextStyle(color: Color(0xB3FFFFFF)),
               ),
               const SizedBox(height: 14),
-              Row(
+              // Altı karakterli setler ekrana sığmaz: yana kaydırılır.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 40),
+                  child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  for (final c in chars)
-                    GestureDetector(
+                  for (final (k, c) in chars.indexed)
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: Duration(milliseconds: 520 + 140 * k),
+                      curve: Curves.elasticOut,
+                      builder: (_, v, child) => Transform.translate(
+                        offset: Offset(0, 60 * (1 - v.clamp(0, 1))),
+                        child: Transform.scale(scale: v.clamp(0, 1.2), child: child),
+                      ),
+                      child: GestureDetector(
                       onTap: () {
                         if (w.owns(c.id)) w.selected = c.id;
                       },
-                      child: Column(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Column(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(3),
@@ -1090,8 +1140,12 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                           ),
                         ],
                       ),
+                      ),
+                    ),
                     ),
                 ],
+              ),
+                ),
               ),
               if (pack.perks.isNotEmpty) ...[
                 const SizedBox(height: 14),
@@ -1114,11 +1168,11 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
               ],
               const SizedBox(height: 14),
               if (owned)
-                const Center(
-                  child: _Pill(text: 'Bu set senin', icon: 'ok'),
+                Center(
+                  child: _Pill(text: L('Bu set senin'), icon: 'ok'),
                 )
               else if (pack.pro)
-                _BigBuy(label: 'Pro ile aç', gold: true, onTap: () => showPro(ctx))
+                _BigBuy(label: L('Pro ile aç'), gold: true, onTap: () => showPro(ctx))
               else ...[
                 // Para ile satış yalnızca ürün mağazada tanımlı ve yüklendiyse görünür.
                 if (Store.instance.price(Store.idForPack(pack) ?? '') != null)
@@ -1145,13 +1199,13 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showModa
                   ),
                 const SizedBox(height: 8),
                 _BigBuy(
-                  label: '${pack.price} elmas ile al  (elmasın: ${w.gems})',
+                  label: Lf('{0} elmas ile al  (elmasın: {1})', {'0': pack.price, '1': w.gems}),
                   sprite: 'gem',
                   onTap: () {
                     if (w.buyPack(pack)) {
-                      _snack(ctx, '${pack.name} seti senin!');
+                      _snack(ctx, Lf('{p} seti senin!', {'p': pack.title}));
                     } else {
-                      _snack(ctx, 'Yeterli elmasın yok (${w.gems}/${pack.price}).');
+                      _snack(ctx, Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': pack.price}));
                     }
                   },
                 ),
@@ -1233,7 +1287,7 @@ class _TierCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      n == null ? 'En üst kademe!' : '${n.name} için ${n.xp - CharLevel.xp(id)} XP',
+                      n == null ? L('En üst kademe!') : Lf('{0} için {1} XP', {'0': n.name, '1': n.xp - CharLevel.xp(id)}),
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white70),
                     ),
@@ -1250,7 +1304,7 @@ class _TierCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                const Text('Galibiyet +50 XP · her maç +20 XP',
+                Text(L('Galibiyet +50 XP · her maç +20 XP'),
                     style: TextStyle(fontSize: 10.5, color: Colors.white38, fontWeight: FontWeight.w700)),
               ],
             ),
@@ -1260,9 +1314,9 @@ class _TierCard extends StatelessWidget {
             GestureDetector(
               onTap: () {
                 final ok = CharLevel.upgrade(id);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(ok ? 'Karakterin ${n.name} oldu!' : 'Yeterli elmasın yok (${n.upgradePrice} gerekli).'),
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  emuSnack(ok ? Lf('Karakterin {0} oldu!', {'0': n.name}) : Lf('Yeterli elmasın yok ({0} gerekli).', {'0': n.upgradePrice}), error: !ok),
+                );
                 onChanged();
               },
               child: Container(
@@ -1274,7 +1328,7 @@ class _TierCard extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('YÜKSELT', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Color(0xFF15110A))),
+                    Text(L('YÜKSELT'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Color(0xFF15110A))),
                     Row(mainAxisSize: MainAxisSize.min, children: [
                       const Sprite('gem', size: 14, cells: 16, shadow: false),
                       const SizedBox(width: 3),

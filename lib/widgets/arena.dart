@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -46,154 +47,154 @@ const _grid = [Offset(.22, .3), Offset(.5, .3), Offset(.78, .3), Offset(.35, .72
 const _route = [Offset(.12, .7), Offset(.32, .35), Offset(.52, .65), Offset(.72, .3), Offset(.88, .62)];
 
 ArenaSpec arenaFor(String type) => switch (type) {
-  'pitch' => const ArenaSpec(
-    'Futbol sahası',
+  'pitch' => ArenaSpec(
+    L('Futbol sahası'),
     [Color(0xFF2E8B4E), Color(0xFF17592F)],
     _cross,
-    ['Yıldız', 'Sol kanat', 'Sağ kanat', 'Merkez', 'Arka hat'],
+    ['Yıldız', L('Sol kanat'), L('Sağ kanat'), L('Merkez'), L('Arka hat')],
     ArenaMotif.pitch,
   ),
-  'tournament' => const ArenaSpec(
-    'Turnuva panosu',
+  'tournament' => ArenaSpec(
+    L('Turnuva panosu'),
     [Color(0xFF34497A), Color(0xFF151F38)],
     _grid,
-    ['1. torba', '2. torba', '3. torba', '4. torba', '5. torba'],
+    ['1. torba', L('2. torba'), L('3. torba'), L('4. torba'), L('5. torba')],
     ArenaMotif.board,
   ),
-  'board' => const ArenaSpec(
-    'Kurul panosu',
+  'board' => ArenaSpec(
+    L('Kurul panosu'),
     [Color(0xFF3A3640), Color(0xFF141318)],
     _grid,
-    ['Koltuk 1', 'Koltuk 2', 'Koltuk 3', 'Koltuk 4', 'Koltuk 5'],
+    ['Koltuk 1', L('Koltuk 2'), L('Koltuk 3'), L('Koltuk 4'), L('Koltuk 5')],
     ArenaMotif.board,
   ),
-  'team' => const ArenaSpec(
-    'Ekip alanı',
+  'team' => ArenaSpec(
+    L('Ekip alanı'),
     [Color(0xFF6C51A8), Color(0xFF34245E)],
     _row,
     ['1', '2', '3', '4', '5'],
     ArenaMotif.stage,
   ),
-  'wild' => const ArenaSpec(
-    'Doğal yaşam',
+  'wild' => ArenaSpec(
+    L('Doğal yaşam'),
     [Color(0xFF7A8B3A), Color(0xFF3F4A1C)],
     _ring,
-    ['Tepe', 'Göl kıyısı', 'Orman', 'Ova', 'Kayalık'],
+    ['Tepe', L('Göl kıyısı'), L('Orman'), L('Ova'), L('Kayalık')],
     ArenaMotif.wild,
   ),
-  'ocean' => const ArenaSpec(
-    'Okyanus',
+  'ocean' => ArenaSpec(
+    L('Okyanus'),
     [Color(0xFF1E6FA0), Color(0xFF0B2E4A)],
     _ring,
-    ['Yüzey', 'Resif', 'Derinlik', 'Açık deniz', 'Kıyı'],
+    ['Yüzey', L('Resif'), L('Derinlik'), L('Açık deniz'), L('Kıyı')],
     ArenaMotif.ocean,
   ),
-  'sky' => const ArenaSpec(
-    'Gökyüzü',
+  'sky' => ArenaSpec(
+    L('Gökyüzü'),
     [Color(0xFF5C8FC4), Color(0xFF233E66)],
     _ring,
-    ['Zirve', 'Bulutlar', 'Rüzgâr', 'Vadi', 'Uçurum'],
+    ['Zirve', L('Bulutlar'), L('Rüzgâr'), L('Vadi'), L('Uçurum')],
     ArenaMotif.sky,
   ),
-  'realm' => const ArenaSpec(
-    'Efsane diyarı',
+  'realm' => ArenaSpec(
+    L('Efsane diyarı'),
     [Color(0xFF4A378A), Color(0xFF1C1238)],
     _ring,
-    ['Kule', 'Mağara', 'Orman', 'Göl', 'Dağ'],
+    ['Kule', L('Mağara'), L('Orman'), L('Göl'), L('Dağ')],
     ArenaMotif.kingdom,
   ),
-  'city' => const ArenaSpec(
-    'Şehir',
+  'city' => ArenaSpec(
+    L('Şehir'),
     [Color(0xFF34497A), Color(0xFF0E1428)],
     _row,
-    ['Çatı', 'Kule', 'Meydan', 'Köprü', 'Liman'],
+    ['Çatı', L('Kule'), L('Meydan'), L('Köprü'), L('Liman')],
     ArenaMotif.city,
   ),
-  'power' => const ArenaSpec(
-    'Güç yuvaları',
+  'power' => ArenaSpec(
+    L('Güç yuvaları'),
     [Color(0xFF861C31), Color(0xFF3A0710)],
     _ring,
-    ['Ana güç', 'Destek', 'Koruma', 'Hareket', 'Gizli'],
+    ['Ana güç', L('Destek'), L('Koruma'), L('Hareket'), L('Gizli')],
     ArenaMotif.power,
   ),
-  'haunted' => const ArenaSpec(
-    'Korku evi',
+  'haunted' => ArenaSpec(
+    L('Korku evi'),
     [Color(0xFF26252B), Color(0xFF0E0C10)],
     _grid,
-    ['Çatı katı', 'Koridor', 'Bodrum', 'Bahçe', 'Ayna'],
+    ['Çatı katı', L('Koridor'), L('Bodrum'), L('Bahçe'), L('Ayna')],
     ArenaMotif.haunted,
   ),
-  'camp' => const ArenaSpec(
-    'Kamp alanı',
+  'camp' => ArenaSpec(
+    L('Kamp alanı'),
     [Color(0xFFC79A4E), Color(0xFF805C26)],
     _ring,
-    ['Çadır', 'Ateş', 'Su', 'Erzak', 'Gözcü'],
+    ['Çadır', L('Ateş'), L('Su'), L('Erzak'), L('Gözcü')],
     ArenaMotif.camp,
   ),
-  'space' => const ArenaSpec(
-    'Uzay üssü',
+  'space' => ArenaSpec(
+    L('Uzay üssü'),
     [Color(0xFF1B1F3B), Color(0xFF05060F)],
     _ring,
-    ['Komuta', 'Laboratuvar', 'Sera', 'Hangar', 'Anten'],
+    ['Komuta', L('Laboratuvar'), L('Sera'), L('Hangar'), L('Anten')],
     ArenaMotif.space,
   ),
-  'kingdom' => const ArenaSpec(
-    'Krallık',
+  'kingdom' => ArenaSpec(
+    L('Krallık'),
     [Color(0xFF8A2234), Color(0xFF3A0710)],
     _grid,
-    ['Taht', 'Sur', 'Hazine', 'Meydan', 'Kule'],
+    ['Taht', L('Sur'), L('Hazine'), L('Meydan'), L('Kule')],
     ArenaMotif.kingdom,
   ),
-  'garage' => const ArenaSpec(
-    'Garaj',
+  'garage' => ArenaSpec(
+    L('Garaj'),
     [Color(0xFF3A3940), Color(0xFF141318)],
     _row,
-    ['Bölme 1', 'Bölme 2', 'Bölme 3', 'Bölme 4', 'Bölme 5'],
+    ['Bölme 1', L('Bölme 2'), L('Bölme 3'), L('Bölme 4'), L('Bölme 5')],
     ArenaMotif.garage,
   ),
-  'house' => const ArenaSpec(
-    'Ev',
+  'house' => ArenaSpec(
+    L('Ev'),
     [Color(0xFFB0832A), Color(0xFF5E3F12)],
     _grid,
-    ['Salon', 'Mutfak', 'Bahçe', 'Çatı', 'Oda'],
+    ['Salon', L('Mutfak'), L('Bahçe'), L('Çatı'), L('Oda')],
     ArenaMotif.house,
   ),
-  'gameroom' => const ArenaSpec(
-    'Oyun odası',
+  'gameroom' => ArenaSpec(
+    L('Oyun odası'),
     [Color(0xFF4C3585), Color(0xFF1C1238)],
     _grid,
-    ['Duvar', 'Köşe', 'Orta', 'Masa', 'Koltuk'],
+    ['Duvar', L('Köşe'), L('Orta'), L('Masa'), L('Koltuk')],
     ArenaMotif.house,
   ),
-  'table' => const ArenaSpec(
-    'Sofra',
+  'table' => ArenaSpec(
+    L('Sofra'),
     [Color(0xFF8E3561), Color(0xFF3A0710)],
     _ring,
-    ['Baş köşe', 'Sağ', 'Ön sağ', 'Ön sol', 'Sol'],
+    ['Baş köşe', L('Sağ'), L('Ön sağ'), L('Ön sol'), L('Sol')],
     ArenaMotif.table,
   ),
-  'dessert' => const ArenaSpec(
-    'Servis tepsisi',
+  'dessert' => ArenaSpec(
+    L('Servis tepsisi'),
     [Color(0xFFCB76A0), Color(0xFF6E2347)],
     _ring,
-    ['Orta', 'Sağ', 'Ön sağ', 'Ön sol', 'Sol'],
+    ['Orta', L('Sağ'), L('Ön sağ'), L('Ön sol'), L('Sol')],
     ArenaMotif.table,
   ),
-  'map' => const ArenaSpec(
-    'Rota',
+  'map' => ArenaSpec(
+    L('Rota'),
     [Color(0xFF2E6E8E), Color(0xFF123247)],
     _route,
-    ['1. durak', '2. durak', '3. durak', '4. durak', '5. durak'],
+    ['1. durak', L('2. durak'), L('3. durak'), L('4. durak'), L('5. durak')],
     ArenaMotif.map,
   ),
-  'stage' => const ArenaSpec(
-    'Sahne',
+  'stage' => ArenaSpec(
+    L('Sahne'),
     [Color(0xFF5E1022), Color(0xFF0E0D12)],
     _row,
-    ['Açılış', 'İkinci', 'Ana sahne', 'Dördüncü', 'Kapanış'],
+    ['Açılış', L('İkinci'), L('Ana sahne'), L('Dördüncü'), L('Kapanış')],
     ArenaMotif.stage,
   ),
-  _ => ArenaSpec('Alan', [EmuColors.band, EmuColors.bordoDark], _ring, ['1', '2', '3', '4', '5'], ArenaMotif.board),
+  _ => ArenaSpec(L('Alan'), [EmuColors.band, EmuColors.bordoDark], _ring, ['1', '2', '3', '4', '5'], ArenaMotif.board),
 };
 
 class ArenaView extends StatelessWidget {
@@ -452,7 +453,7 @@ class _Slot extends StatelessWidget {
             ],
           );
     return Semantics(
-      label: filled ? '$label: ${item!.name}' : '$label: boş',
+      label: filled ? '$label: ${item!.name}' : Lf('{0}: boş', {'0': label}),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 450),
         transitionBuilder: (w, a) => ScaleTransition(

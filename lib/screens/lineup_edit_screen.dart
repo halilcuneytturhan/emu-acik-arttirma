@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -72,8 +73,8 @@ class _LineupEditScreenState extends State<LineupEditScreen> {
       appBar: AppBar(
         backgroundColor: Board.background,
         automaticallyImplyLeading: false,
-        title: const Text(
-          'KADRONU DÜZENLE',
+        title: Text(
+          L('KADRONU DÜZENLE'),
           style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 17),
         ),
         centerTitle: true,
@@ -86,8 +87,8 @@ class _LineupEditScreenState extends State<LineupEditScreen> {
             children: [
               Text(
                 football
-                    ? 'Hakem puanlamadan önce dizilişi seç; oyuncuyu basılı tutup başka mevkiye sürükle.'
-                    : 'Hakem puanlamadan önce seçimini basılı tutup başka yuvaya sürükleyerek yerleştir.',
+                    ? L('Hakem puanlamadan önce dizilişi seç; oyuncuyu basılı tutup başka mevkiye sürükle.')
+                    : L('Hakem puanlamadan önce seçimini basılı tutup başka yuvaya sürükleyerek yerleştir.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: Board.mute, fontWeight: FontWeight.w600),
               ),
@@ -144,8 +145,8 @@ class _LineupEditScreenState extends State<LineupEditScreen> {
               ],
               const SizedBox(height: 10),
               Text(
-                '${synergyName(c)} ${chemistry(c, picks, lineup, f).toStringAsFixed(1)}  ·  '
-                'Mevki uyumu %${(lineupFit(c, picks, lineup, f) * 100).round()}',
+                '${synergyName(c)} ${chemistry(c, picks, lineup, f).toStringAsFixed(1)}  ·  ' +
+                Lf('Mevki uyumu %{0}', {'0': (lineupFit(c, picks, lineup, f) * 100).round()}),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Board.goldLight),
               ),
@@ -164,8 +165,8 @@ class _LineupEditScreenState extends State<LineupEditScreen> {
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                 onPressed: _done,
-                child: const Text(
-                  'Kadro hazır · Sonucu gör',
+                child: Text(
+                  L('Kadro hazır · Sonucu gör'),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                 ),
               ),

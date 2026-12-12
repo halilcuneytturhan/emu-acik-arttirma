@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -17,19 +18,19 @@ class StatsScreen extends StatefulWidget {
 class _StatsScreenState extends State<StatsScreen> {
   late List<MatchRecord> _list = MatchHistory.all();
 
-  static const _kinds = {'bots': 'Botlara karşı', 'local': 'Aynı telefonda', 'online': 'Online'};
+  static final _kinds = {'bots': L('Botlara karşı'), 'local': L('Aynı telefonda'), 'online': L('Online')};
 
   Future<void> _clear() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Geçmişi sil'),
-        content: const Text('Bu telefondaki tüm maç geçmişi ve istatistikler silinir. Geri alınamaz.'),
+        title: Text(L('Geçmişi sil')),
+        content: Text(L('Bu telefondaki tüm maç geçmişi ve istatistikler silinir. Geri alınamaz.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Vazgeç'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sil', style: TextStyle(color: Color(0xFFFF8A8A))),
+            child: Text(L('Sil'), style: TextStyle(color: Color(0xFFFF8A8A))),
           ),
         ],
       ),
@@ -51,14 +52,14 @@ class _StatsScreenState extends State<StatsScreen> {
             SizedBox(height: pad.top + 4),
             Row(
               children: [
-                const Expanded(
-                  child: ModeHeader(title: 'İstatistikler', subtitle: 'Bu telefondaki maçlar'),
+                Expanded(
+                  child: ModeHeader(title: L('İstatistikler'), subtitle: L('Bu telefondaki maçlar')),
                 ),
                 if (_list.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(right: 12),
                     child: IconButton(
-                      tooltip: 'Geçmişi sil',
+                      tooltip: L('Geçmişi sil'),
                       onPressed: _clear,
                       icon: const PixelIcon(Icons.delete_outline_rounded, color: Color(0xCCFFFFFF), size: 22),
                     ),
@@ -77,15 +78,15 @@ class _StatsScreenState extends State<StatsScreen> {
       margin: const EdgeInsets.all(24),
       padding: const EdgeInsets.all(24),
       decoration: cardDecoration(),
-      child: const Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           PixelIcon(Icons.bar_chart_rounded, color: EmuColors.gold, size: 40),
           SizedBox(height: 12),
-          Text('Henüz biten maç yok', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          Text(L('Henüz biten maç yok'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
           SizedBox(height: 4),
           Text(
-            'İlk maçını oyna, istatistiklerin burada görünsün.',
+            L('İlk maçını oyna, istatistiklerin burada görünsün.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xCCFFFFFF), height: 1.35),
           ),
@@ -110,17 +111,17 @@ class _StatsScreenState extends State<StatsScreen> {
             children: [
               Row(
                 children: [
-                  _metric('${_list.length}', 'Maç'),
+                  _metric('${_list.length}', L('Maç')),
                   _divider(),
-                  _metric('$wins', 'Galibiyet'),
+                  _metric('$wins', L('Galibiyet')),
                   _divider(),
-                  _metric('${MatchHistory.currentStreak(_list)}', 'Seri'),
+                  _metric('${MatchHistory.currentStreak(_list)}', L('Seri')),
                 ],
               ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Text('Kazanma oranı', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text(L('Kazanma oranı'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
                   const Spacer(),
                   Text(
                     '%${(rate * 100).round()}',
@@ -131,10 +132,10 @@ class _StatsScreenState extends State<StatsScreen> {
               const SizedBox(height: 6),
               _bar(rate, 8),
               if (counted.length < _list.length)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
-                    'Aynı telefonda oynanan maçlar orana katılmaz.',
+                    L('Aynı telefonda oynanan maçlar orana katılmaz.'),
                     style: TextStyle(color: Color(0x99FFFFFF), fontSize: 11.5),
                   ),
                 ),
@@ -142,7 +143,7 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        _card(Icons.grid_view_rounded, 'KATEGORİLER', [
+        _card(Icons.grid_view_rounded, L('KATEGORİLER'), [
           for (final c in cats.take(8))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 7),
@@ -172,7 +173,7 @@ class _StatsScreenState extends State<StatsScreen> {
             ),
         ]),
         const SizedBox(height: 12),
-        _card(Icons.history_rounded, 'SON MAÇLAR', [
+        _card(Icons.history_rounded, L('SON MAÇLAR'), [
           for (final (i, r) in _list.take(30).indexed)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -211,7 +212,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
                         ),
                         Text(
-                          '${_kinds[r.kind] ?? r.kind} · ${r.players} oyuncu',
+                          Lf('{0} · {1} oyuncu', {'0': _kinds[r.kind] ?? r.kind, '1': r.players}),
                           style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 12),
                         ),
                       ],

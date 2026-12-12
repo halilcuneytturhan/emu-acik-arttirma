@@ -1,11 +1,21 @@
+import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
+import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
+import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
@@ -15,6 +25,7 @@ import 'landscape.dart';
 import 'match_audio.dart';
 import 'creatures.dart';
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Atletizm yarışı: futbol stadının içinde 8 kulvarlı pist. Her takımın en
 /// güçlü 4 atleti koşar; sen en güçlünü SOL / SAĞ tuşlarına sırayla basarak
@@ -26,9 +37,10 @@ Future<(int, int)?> showAthleticsMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
   RaceTheme? theme,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, question: 'Bu yarışta hangi sporcuyu sen yöneteceksin?', play: (a, b) => PausableMatch(child: AthleticsMatchScreen(me: a, rival: b, tournament: tournament, theme: theme ?? RaceTheme.of(category))))),
 );
 
 bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_animals', 'sky_rulers'}.contains(c.id);
@@ -121,6 +133,9 @@ class _R {
   final Item? item;
   final double hiz, day, tek;
   bool human = false;
+
+  /// Çevrimiçi host: bu koşucuyu misafir yönetir (bot değil).
+  bool remote = false;
   double d = 0, v = 0, stamina = 1, factor = 0, jump = 0, trip = 0, boost = 0, stride = 0;
   double? finish;
   int nextHurdle = 0;
@@ -141,6 +156,8 @@ class _ASim {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
         ..sort((x, y) => y.scores.values.fold<int>(0, (p, q) => p + q).compareTo(x.scores.values.fold<int>(0, (p, q) => p + q)));
+      // Seçilen sporcu öne: oyuncunun kendisi o olur.
+      if (t.lead != null && list.remove(t.lead)) list.insert(0, t.lead!);
       return [for (var i = 0; i < 4; i++) i < list.length ? list[i] : null];
     }
 
@@ -224,9 +241,33 @@ class _ASim {
     _sinceTap = 0;
   }
 
-  void action() {
-    if (!started) return;
-    final m = me;
+  void action() => _actionFor(me);
+
+  /// Çevrimiçi host: misafirin koşucusu (atak / zıplama).
+  void remoteAction() {
+    for (final r in runners.where((r) => r.remote)) {
+      _actionFor(r);
+    }
+  }
+
+  /// Çevrimiçi host: misafir aynı ayağa iki kez bastı.
+  void remoteStumble() {
+    for (final r in runners.where((r) => r.remote)) {
+      if (started && r.finish == null) r.trip = max(r.trip, 0.25);
+    }
+  }
+
+  /// Çevrimiçi host: misafirin ritmi (0..1.08).
+  double rFactor = 0;
+
+  /// Çevrimiçi misafir: hesaplama yok, yalnız ritim sayacı akar.
+  void guestTick(double dt) {
+    _sinceTap += dt;
+    if (_sinceTap > 0.28) me.factor = max(0, me.factor - dt * 2.2);
+  }
+
+  void _actionFor(_R m) {
+    if (!started || m.finish != null) return;
     if (kind == RaceKind.hurdles) {
       if (m.jump <= 0) {
         m.jump = 0.5;
@@ -273,6 +314,8 @@ class _ASim {
       r.boost = max(0, r.boost - dt);
       if (r.human) {
         if (_sinceTap > 0.28) r.factor = max(0, r.factor - dt * 2.2);
+      } else if (r.remote) {
+        r.factor = rFactor;
       } else {
         _ai(r, dt, leader);
       }
@@ -322,6 +365,63 @@ class _ASim {
     }
   }
 
+  /// Host → misafir: yarışın tüm durumu.
+  Map<String, dynamic> snapshot() => {
+    't': time,
+    'in': intro,
+    'cd': countdown,
+    'bn': banner,
+    'bt': bannerText,
+    'st': started,
+    'dn': _done,
+    'rt': raceTime,
+    'kn': [for (final (l, h) in knocked) [l, h]],
+    'rs': [
+      for (final r in runners)
+        [r.d, r.v, r.stamina, r.factor, r.jump, r.trip, r.boost, r.stride, r.finish ?? -1, r.nextHurdle],
+    ],
+  };
+
+  /// Misafir: hostun durumunu uygular (kendi ritmi yerelde kalır).
+  void apply(Map<String, dynamic> m) {
+    final wasStarted = started, wasDone = _done;
+    final myFinish = me.finish;
+    final myKnocks = knocked.where((k) => k.$1 == me.lane).length;
+    time = (m['t'] as num).toDouble();
+    intro = (m['in'] as num).toDouble();
+    countdown = (m['cd'] as num).toDouble();
+    banner = (m['bn'] as num).toDouble();
+    bannerText = m['bt'] as String?;
+    started = m['st'] == true;
+    _done = m['dn'] == true;
+    raceTime = (m['rt'] as num).toDouble();
+    knocked
+      ..clear()
+      ..addAll([for (final k in (m['kn'] as List)) (((k as List)[0] as num).toInt(), (k[1] as num).toInt())]);
+    final rs = m['rs'] as List;
+    for (var i = 0; i < runners.length && i < rs.length; i++) {
+      final r = runners[i], x = (rs[i] as List).cast<num>();
+      r.d = x[0].toDouble();
+      r.v = x[1].toDouble();
+      r.stamina = x[2].toDouble();
+      if (!r.human) r.factor = x[3].toDouble();
+      r.jump = x[4].toDouble();
+      r.trip = x[5].toDouble();
+      r.boost = x[6].toDouble();
+      r.stride = x[7].toDouble();
+      r.finish = x[8] < 0 ? null : x[8].toDouble();
+      r.nextHurdle = x[9].toInt();
+    }
+    if (started && !wasStarted) events.add('gun');
+    if (_done && !wasDone) events.add('end');
+    if (knocked.where((k) => k.$1 == me.lane).length > myKnocks) events.add('hurdle');
+    if (myFinish == null && me.finish != null) {
+      final pos = runners.where((x) => x.finish != null && x.finish! <= me.finish!).length;
+      events.add(pos <= 3 ? 'podium' : 'finish');
+      _say(pos == 1 ? 'BİRİNCİ!' : '$pos. SIRADA BİTİRDİN', 1.8);
+    }
+  }
+
   void _ai(_R r, double dt, double leader) {
     final frac = r.d / race;
     final m = me;
@@ -350,26 +450,105 @@ class _ASim {
 // ======================================================================= ekran
 
 class AthleticsMatchScreen extends StatefulWidget {
-  const AthleticsMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.theme = RaceTheme.humans});
+  const AthleticsMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.theme = RaceTheme.humans, this.link});
   final RaceTheme theme;
   final MatchTeam me, rival;
   final String? tournament;
+
+  /// Çevrimiçi: iki telefon aynı yarışı görür. Yarışı host (küçük koltuk)
+  /// yönetir; misafir yalnız ritmini, atak/zıplama ve tökezlemelerini yollar.
+  final MatchLink? link;
 
   @override
   State<AthleticsMatchScreen> createState() => _AthleticsMatchScreenState();
 }
 
 class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with SingleTickerProviderStateMixin {
-  late final _ASim sim = _ASim(widget.me, widget.rival, sprintOnly: widget.theme.creatures, force: widget.theme == RaceTheme.cycling || widget.theme.winter ? RaceKind.distance : null);
-  late final Ticker _loop = createTicker(_tick);
+  /// Misafir: yarış hostun sırasıyla kurulur (0 = host), görünüm buna göre çevrilir.
+  bool get _guestView => widget.link != null && !widget.link!.host;
+  late final _ASim sim = _ASim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival, sprintOnly: widget.theme.creatures, force: widget.theme == RaceTheme.cycling || widget.theme.winter ? RaceKind.distance : null);
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   double _stepT = 0;
+
+  // ------------------------------------------------------------ çevrimiçi
+  bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _guest => _link != null && !_link!.host;
+  int _acts = 0, _stumbles = 0, _seenActs = 0, _seenStumbles = 0;
+  Timer? _net;
+
+  Color _col(int team) => (team == 0) != _guestView ? widget.me.color : widget.rival.color;
+
+  /// Benim puanım önce.
+  (int, int) _myPoints() {
+    final (a, b) = sim.teamPoints();
+    return _guestView ? (b, a) : (a, b);
+  }
+
+  void _openLink() {
+    final l = widget.link!;
+    if (l.host) {
+      sim.runners[1].remote = true;
+    } else {
+      sim.runners[0].human = false;
+      sim.runners[1].human = true;
+    }
+    l.onChange = () {
+      if (mounted) setState(() {});
+    };
+    l.onState = l.host
+        ? null
+        : (st) {
+            if (!_offline && mounted) sim.apply(st);
+          };
+    unawaited(l.open());
+    _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
+      if (l == null || !l.started) return;
+      if (l.peerGone && !sim.over) {
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        setState(() => _cut = 'disconnect');
+        return;
+      }
+      if (l.host) {
+        l.sendState(sim.snapshot());
+      } else {
+        l.sendInput({'f': sim.me.factor, 'a': _acts, 's': _stumbles});
+      }
+    });
+  }
+
+  void _tap(int foot) {
+    final before = sim.me.trip;
+    sim.tap(foot);
+    if (_guest && sim.me.trip > before) _stumbles++;
+  }
+
+  void _act() {
+    if (_guest) {
+      if (sim.started) _acts++;
+      return;
+    }
+    sim.action();
+  }
 
   @override
   void initState() {
     super.initState();
     allowLandscape();
+    if (widget.link != null) _openLink();
     _loop.start();
     _audio.start();
   }
@@ -377,20 +556,46 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    widget.link?.close();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
   }
 
   void _tick(Duration t) {
+    if (_cut != null) return;
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    var left = dt;
-    while (left > 0) {
-      final s = min(1 / 120, left);
-      sim.step(s);
-      left -= s;
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return; // rakip bekleniyor
+    }
+    if (l != null && l.host) {
+      final inp = l.input;
+      sim.rFactor = ((inp['f'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.08);
+      final a = (inp['a'] as num?)?.toInt() ?? 0, st = (inp['s'] as num?)?.toInt() ?? 0;
+      while (_seenActs < a) {
+        _seenActs++;
+        sim.remoteAction();
+      }
+      while (_seenStumbles < st) {
+        _seenStumbles++;
+        sim.remoteStumble();
+      }
+    }
+    if (_guest) {
+      // Misafir hesaplamaz: yarışı hosttan alır, yalnız ritmi yerelde akar.
+      sim.guestTick(dt);
+    } else {
+      var left = dt;
+      while (left > 0) {
+        final s = min(1 / 120, left);
+        sim.step(s);
+        left -= s;
+      }
     }
     for (final e in sim.events) {
       switch (e) {
@@ -438,7 +643,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
       backgroundColor: const Color(0xFF101418),
       body: Stack(
         children: [
-          Positioned.fill(child: sportCanvas(context, (_) => _TrackPainter(sim, widget.me.color, widget.rival.color, widget.theme), 0)),
+          Positioned.fill(child: sportCanvas(context, (_) => _TrackPainter(sim, _col(0), _col(1), widget.theme), 0)),
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
           Positioned(
@@ -460,12 +665,10 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 25,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -482,22 +685,30 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: orbRow(
                   context,
-                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? 'İT' : widget.theme == RaceTheme.skating ? 'KAY' : 'SOL'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? 'İT' : widget.theme == RaceTheme.skating ? 'KAY' : 'SOL'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => _tap(0)),
                   GameOrb(
                       label: hurdles ? 'ZIPLA' : 'ATAK',
                       sprite: hurdles ? 'flag' : 'flame',
                       size: 74,
                       ramp: hurdles ? rampGreen : rampOrange,
                       charge: hurdles ? null : sim.me.stamina,
-                      onDown: sim.action,
+                      onDown: _act,
                     ),
-                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? 'İT' : widget.theme == RaceTheme.skating ? 'KAY' : 'SAĞ'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? 'İT' : widget.theme == RaceTheme.skating ? 'KAY' : 'SAĞ'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => _tap(1)),
                 ),
               ),
             ),
           ),
-          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
+          if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || sim.over))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = _myPoints();
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
         ],
       ),
     );
@@ -541,7 +752,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P$pos', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
+              Text('P$pos', style: TextStyle(fontFamily: pixelFont, fontSize: 24, color: Color(0xFFFFB13A))),
               Text(sim.kind.title, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
@@ -564,7 +775,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     final st = sim.standings();
     Widget chip(int i) {
       final r = st[i];
-      final col = r.team == 0 ? widget.me.color : widget.rival.color;
+      final col = _col(r.team);
       return Container(
         margin: const EdgeInsets.all(1.5),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -598,7 +809,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET', RaceTheme.ski => 'KAYAK', RaceTheme.skating => 'SÜRAT PATENİ' }, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET', RaceTheme.ski => 'KAYAK', RaceTheme.skating => 'SÜRAT PATENİ' }, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
@@ -613,21 +824,40 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     ),
   );
 
+  Widget _waitView() => ColoredBox(
+    color: const Color(0xDD101418),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFB13A))),
+          const SizedBox(height: 16),
+          Text(
+            _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+          ),
+          const SizedBox(height: 6),
+          const Text('Aynı yarışta koşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+        ],
+      ),
+    ),
+  );
+
   Widget _endView() {
-    final (a, b) = sim.teamPoints();
+    final (a, b) = _myPoints();
     final win = a > b;
     final st = sim.standings();
     return Container(
       color: const Color(0xDD000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             win ? 'KAZANDIN!' : 'KAYBETTİN',
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(
@@ -637,7 +867,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                 child: Row(
                   children: [
                     SizedBox(width: 26, child: Text('${i + 1}.', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
-                    Container(width: 8, height: 16, color: st[i].team == 0 ? widget.me.color : widget.rival.color),
+                    Container(width: 8, height: 16, color: _col(st[i].team)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -652,12 +882,9 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
               ),
             ),
           const SizedBox(height: 18),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (a, b)),
-            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
-          ),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }
@@ -1003,4 +1230,35 @@ class _TrackPainter extends CustomPainter {
   }
   final (x, y) = sim.teamPoints();
   return (x, y, sim.position(sim.me));
+}
+
+/// Test: çevrimiçi yarış. Misafir ritmini yollar, host yarışı yönetir, misafir
+/// hostun durumunu uygular. (hostun puanları, misafirin gördüğü puanlar, misafir koşucusunun bitiş süresi)
+@visibleForTesting
+((int, int), (int, int), double?) debugAthleticsOnline(MatchTeam a, MatchTeam b, {double cadence = 7}) {
+  final host = _ASim(a, b)..runners[1].remote = true;
+  final guest = _ASim(a, b);
+  guest.runners[0].human = false;
+  guest.runners[1].human = true;
+  const dt = 1 / 120;
+  var foot = 0;
+  var next = 0.0;
+  for (var i = 0; i < 120 * 200 && !host.over; i++) {
+    if (guest.started) {
+      next -= dt;
+      if (next <= 0) {
+        guest.tap(foot);
+        host.tap(foot); // host da koşar (6-7 vuruş/sn)
+        foot = 1 - foot;
+        next = 1 / cadence;
+      }
+    }
+    guest.guestTick(dt);
+    host.rFactor = guest.me.factor.clamp(0.0, 1.08);
+    host.step(dt);
+    host.events.clear();
+    guest.apply(host.snapshot());
+    guest.events.clear();
+  }
+  return (host.teamPoints(), guest.teamPoints(), host.runners[1].finish);
 }

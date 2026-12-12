@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../creator/creator_hud.dart';
 import '../creator/creator_layout.dart';
 import '../creator/draggable_blocks.dart';
 import '../widgets/auction_widgets.dart';
+import '../onboarding/coach.dart';
 import 'mode_scaffold.dart';
 import 'share_card.dart';
 
@@ -48,6 +50,8 @@ class RankScreen extends StatefulWidget {
 }
 
 class _RankScreenState extends State<RankScreen> {
+  final _stageKey = GlobalKey();
+  final _listKey = GlobalKey();
   late List<Item> _queue;
   final _placed = List<Item?>.filled(RankScreen.slots, null);
   int _index = 0;
@@ -83,9 +87,9 @@ class _RankScreenState extends State<RankScreen> {
 
   void _share() => showShareCard(
     context,
-    title: '1\'den 10\'a',
+    title: L('1\'den 10\'a'),
     subtitle: widget.category.title,
-    caption: '${widget.category.title}: benim 1\'den 10\'a sıralamam. Sen olsan nasıl sıralardın? #EmuAcikArtirma',
+    caption: Lf('{0}: benim 1\'den 10\'a sıralamam. Sen olsan nasıl sıralardın? #EmuAcikArtirma', {'0': widget.category.title}),
     body: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -127,17 +131,27 @@ class _RankScreenState extends State<RankScreen> {
     final art = (w * 0.26).clamp(84.0, 120.0);
     final bottom = MediaQuery.paddingOf(context).bottom;
     if (CreatorMode.instance.on) {
-      return ModeScaffold(title: '1\'den 10\'a', subtitle: widget.category.title, child: _camLayout(bottom));
+      return ModeScaffold(title: L('1\'den 10\'a'), subtitle: widget.category.title, child: _camLayout(bottom));
     }
     return ModeScaffold(
-      title: '1\'den 10\'a',
+      title: L('1\'den 10\'a'),
       subtitle: widget.category.title,
+      tour: CoachTour(
+        id: 'rank',
+        title: L('1\'DEN 10\'A'),
+        steps: [
+          CoachStep(_stageKey, L('Seçenekler sırayla tek tek gelir. Sıradakini burada görürsün; sonrakileri bilemezsin.')),
+          CoachStep(_listKey, L('Gelen seçeneği 1\'den 10\'a kadar bir sıraya dokunup yerleştir. Bir kez koydun mu yeri değişmez!')),
+          CoachStep(null, L('10 seçeneğin hepsi yerleşince sıralaman hazır. Paylaşıp arkadaşlarınla karşılaştırabilirsin.')),
+        ],
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 4, 16, 12 + bottom),
         child: Column(
           children: [
             // Sıradaki seçenek
             Container(
+              key: _stageKey,
               height: art + 24,
               padding: const EdgeInsets.all(12),
               decoration: stageDecoration(),
@@ -159,10 +173,10 @@ class _RankScreenState extends State<RankScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                modeText('Sıralama tamam', 20, weight: FontWeight.w900),
+                                modeText(L('Sıralama tamam'), 20, weight: FontWeight.w900),
                                 const SizedBox(height: 4),
                                 modeText(
-                                  'Paylaş ya da yeniden dene',
+                                  L('Paylaş ya da yeniden dene'),
                                   13,
                                   color: EmuColors.gold,
                                   weight: FontWeight.w700,
@@ -170,7 +184,7 @@ class _RankScreenState extends State<RankScreen> {
                               ],
                             ),
                           ),
-                          ModeButton(label: 'TEKRAR', onTap: () => setState(_deal)),
+                          ModeButton(label: L('TEKRAR'), onTap: () => setState(_deal)),
                         ],
                       )
                     : Row(
@@ -196,7 +210,7 @@ class _RankScreenState extends State<RankScreen> {
                                 const SizedBox(height: 4),
                                 modeText(cur.name, 19, weight: FontWeight.w900),
                                 const SizedBox(height: 6),
-                                modeText('Bir sıraya yerleştir', 12.5, color: const Color(0xB3FFFFFF)),
+                                modeText(L('Bir sıraya yerleştir'), 12.5, color: const Color(0xB3FFFFFF)),
                               ],
                             ),
                           ),
@@ -208,6 +222,7 @@ class _RankScreenState extends State<RankScreen> {
             // 1..10
             Expanded(
               child: Container(
+                key: _listKey,
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: stageDecoration(),
                 child: LayoutBuilder(
@@ -236,7 +251,7 @@ class _RankScreenState extends State<RankScreen> {
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                child: ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+                child: ModeButton(primary: true, icon: Icons.ios_share_rounded, label: L('PAYLAŞ'), onTap: _share),
               ),
             ],
           ],
@@ -253,7 +268,7 @@ class _RankScreenState extends State<RankScreen> {
     final top = cur == null
         ? Column(
             mainAxisSize: MainAxisSize.min,
-            children: [modeText('Sıralama tamam', 18, weight: FontWeight.w900)],
+            children: [modeText(L('Sıralama tamam'), 18, weight: FontWeight.w900)],
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
@@ -311,9 +326,9 @@ class _RankScreenState extends State<RankScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ModeButton(label: 'TEKRAR', onTap: () => setState(_deal)),
+                ModeButton(label: L('TEKRAR'), onTap: () => setState(_deal)),
                 const SizedBox(width: 10),
-                ModeButton(primary: true, icon: Icons.ios_share_rounded, label: 'PAYLAŞ', onTap: _share),
+                ModeButton(primary: true, icon: Icons.ios_share_rounded, label: L('PAYLAŞ'), onTap: _share),
               ],
             ),
           ],

@@ -1,14 +1,14 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../app/config.dart';
 import '../creator/app_qr.dart';
 import '../online/invite_links.dart';
 
-/// Arkadaş: ad ve (isteğe bağlı) telefon numarası. Yalnızca bu telefonda saklanır.
+/// Arkadaş: ad (eski kayıtlarda telefon alanı boş kalır). Yalnızca bu telefonda saklanır.
 class Friend {
   const Friend(this.name, this.phone);
   final String name;
@@ -43,9 +43,9 @@ class Friends extends ChangeNotifier {
   String? add(String name, String phone) {
     final n = name.trim();
     final p = normalizePhone(phone);
-    if (n.isEmpty) return 'Arkadaşının adını yaz.';
-    if (phone.trim().isNotEmpty && p == null) return 'Telefon numarası geçerli değil.';
-    if (all.any((f) => f.name.toLowerCase() == n.toLowerCase())) return 'Bu adla bir arkadaşın zaten var.';
+    if (n.isEmpty) return L('Arkadaşının adını yaz.');
+    if (phone.trim().isNotEmpty && p == null) return L('Telefon numarası geçerli değil.');
+    if (all.any((f) => f.name.toLowerCase() == n.toLowerCase())) return L('Bu adla bir arkadaşın zaten var.');
     _write([...all, Friend(n, p ?? '')]);
     return null;
   }
@@ -71,20 +71,8 @@ class Friends extends ChangeNotifier {
   /// Davet metni: oda kodu varsa odaya, yoksa uygulamaya çağırır.
   static String inviteText({String? roomCode}) => roomCode != null
       ? InviteLinks.shareText(roomCode)
-      : 'Emu Açık Artırma\'da benimle oyna! Kategoriyi seç, açık artırmada en iyi kadroyu kur.\n$kAppSiteUrl';
-
-  /// WhatsApp ile davet (numara varsa doğrudan o kişiye).
-  static Future<bool> inviteWhatsApp(String text, {String phone = ''}) {
-    final uri = Uri.parse('https://wa.me/${phone.isEmpty ? '' : phone}?text=${Uri.encodeComponent(text)}');
-    return launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
-  }
-
-  /// SMS ile davet (numaraya).
-  static Future<bool> inviteSms(String text, String phone) {
-    final uri = Uri(scheme: 'sms', path: '+$phone', queryParameters: {'body': text});
-    return launchUrl(uri).catchError((_) => false);
-  }
+      : Lf('Emu Açık Artırma\'da benimle oyna! Kategoriyi seç, açık artırmada en iyi kadroyu kur.\n{0}', {'0': kAppSiteUrl});
 
   static Future<void> shareOther(String text) =>
-      SharePlus.instance.share(ShareParams(text: text, subject: 'Emu Açık Artırma daveti'));
+      SharePlus.instance.share(ShareParams(text: text, subject: L('Emu Açık Artırma daveti')));
 }

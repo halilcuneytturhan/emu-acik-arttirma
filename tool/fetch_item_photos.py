@@ -42,6 +42,10 @@ def download(url, tries=8):
             if e.code != 429 or i == tries - 1:
                 raise
             time.sleep(int(e.headers.get("Retry-After") or 0) or 10 * (i + 1))
+        except urllib.error.URLError:  # bağlantı kopması: bekleyip yeniden dene
+            if i == tries - 1:
+                raise
+            time.sleep(30)
 
 
 def strip_html(s):
@@ -50,7 +54,7 @@ def strip_html(s):
 
 def info(title):
     q = urllib.parse.urlencode(dict(action="query", titles=title, prop="imageinfo", format="json",
-                                    formatversion="2", iiprop="url|extmetadata|size", iiurlwidth=str(SIZE * 2)))
+                                    formatversion="2", iiprop="url|extmetadata|size", iiurlwidth="500"))
     page = json.loads(download(API + "?" + q))["query"]["pages"][0]
     ii = page["imageinfo"][0]
     meta = ii.get("extmetadata", {})
@@ -65,7 +69,9 @@ def info(title):
 
 
 def square(raw):
-    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    im = Image.open(io.BytesIO(raw)).convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))  # saydam PNG/SVG beyaz zemine
+    im = Image.alpha_composite(bg, im).convert("RGB")
     w, h = im.size
     s = min(w, h)
     # Portrelerde yüz genelde üst kısımdadır: dikeyde üstten %12 kayık kırp.
@@ -82,7 +88,8 @@ def main():
     for w in wanted:
         iid, title = w["item"], w["file"]
         asset = f"assets/items/{iid.split('.', 1)[1]}.jpg" if "." in iid else f"assets/items/{iid}.jpg"
-        if iid in credits and (ROOT / credits[iid]["asset"]).exists():
+        if iid in credits and ((ROOT / credits[iid]["asset"]).exists()
+                               or (ROOT / credits[iid]["asset"]).with_suffix(".webp").exists()):
             continue
         try:
             m = info(title)
@@ -107,7 +114,7 @@ def main():
         )
         credits_path.write_text(json.dumps(credits, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{iid}] {m['license']}" + (f" · uyarı: {m['restrictions'][:60]}" if m["restrictions"] else ""))
-        time.sleep(2)
+        time.sleep(6)
     missing = [w["item"] for w in wanted if w["item"] not in credits]
     print(f"Tamamlanan: {len(wanted) - len(missing)}/{len(wanted)}; eksik: {missing}")
     return 0 if not missing else 2

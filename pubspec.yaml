@@ -82,6 +82,7 @@ flutter:
     - assets/items/
     - assets/sfx/
     - assets/fonts/OFL-Inter.txt
+    - assets/fonts/OFL-PixelifySans.txt
   fonts:
     # Inter: SF Pro görünümüne en yakın açık lisanslı font (OFL 1.1).
     # iOS'ta sistemin kendi SF fontu kullanılır (bkz. lib/app/fonts.dart).
@@ -98,6 +99,10 @@ flutter:
           weight: 800
         - asset: assets/fonts/Inter-900.ttf
           weight: 900
+    # Pixelify Sans: oyun içi piksel yazı (OFL 1.1, assets/fonts/OFL-PixelifySans.txt).
+    - family: PixelifySans
+      fonts:
+        - asset: assets/fonts/PixelifySans-600.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

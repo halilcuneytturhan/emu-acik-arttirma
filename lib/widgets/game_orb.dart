@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'joy_settings.dart';
+
 import 'sprites.dart';
 
 /// Konsol tarzı yuvarlak oyun tuşu (basılı tutma, şarj halkası, tam bölge).
@@ -39,7 +41,8 @@ class GameOrbState extends State<GameOrb> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.size;
+    // Oyuncunun tuş boyutu ayarı.
+    final s = widget.size * JoySettings.buttons;
     return Listener(
       onPointerDown: (_) => _set(true),
       onPointerUp: (_) => _set(false),
@@ -58,14 +61,22 @@ class GameOrbState extends State<GameOrb> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Sprite(widget.sprite, size: s * 0.34, cells: 16),
-                  Text(
+                  // Yazı tuşun dışına taşmasın: sığmazsa küçülür.
+                  SizedBox(
+                    width: s * 0.82,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
                     widget.label,
+                    maxLines: 1,
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: max(11.0, s * 0.14),
                       letterSpacing: 1.4,
                       color: widget.ramp[5],
                       shadows: [Shadow(color: widget.ramp[0], offset: const Offset(1.5, 1.5))],
+                    ),
+                  ),
                     ),
                   ),
                 ],

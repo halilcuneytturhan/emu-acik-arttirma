@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'dart:async';
 import 'dart:math';
@@ -422,7 +423,7 @@ class OnlineSession extends AuctionSession {
       _judgeState = JudgeState.done;
     } catch (e) {
       // Yerel değerlendirme deterministiktir: herkes aynı kadrolarla aynı sonucu görür.
-      _judgeMessage = 'Yapay zekâ hakemine ulaşılamadı; sonuç cihazda hesaplandı.';
+      _judgeMessage = L('Yapay zekâ hakemine ulaşılamadı; sonuç cihazda hesaplandı.');
       if (_verdict == null) {
         useLocalEvaluation();
         return;

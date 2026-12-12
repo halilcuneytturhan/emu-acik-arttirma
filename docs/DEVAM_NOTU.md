@@ -83,7 +83,7 @@ Yeni hesapta/oturumda buradan devam et. Bu not oyun ve sunucu tarafını anlatı
 2. **Görseli olmayan seçenekler:**
    - Soyut konular (süper güçler, büyüler, meslekler, krallık, hayalindeki ev vb.) için kendi çizimlerimiz. Nim görsel aracı bağlı ama `/mcp` ile yetkilendirilmesi gerekiyor.
    - Kişi, marka ve karakterler için şık yedek kart: baş harfler ve kategori rengi.
-3. **Ücretsiz katman kararı:** Notlarda "günde 3 maç + 2 maçta bir reklam" yazıyor, kodda günde 5 jeton var ve reklam yok. Karar verilip uygulanacak. Ayrıntı `docs/YAPILACAKLAR.md` "Ücretsiz / Premium" bölümünde.
+3. **Ücretsiz katman (karar verildi, 2026-12-09):** jeton sistemi kalır, günlük ücretsiz jeton 3 (`Wallet.dailyTokens`). Reklam 2 maçta bir, ödüllü reklam 1 jeton.
 4. **Abonelik sandbox testi ve App Store gönderimi:** `docs/DEVIR_NOTU.md`.
 5. **Yayın öncesi:**
    - Ekran görüntüleri ve inceleme notu.

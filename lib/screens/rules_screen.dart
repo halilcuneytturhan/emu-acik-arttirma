@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
@@ -22,51 +23,51 @@ class RulesScreen extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(height: pad.top + 4),
-            const ModeHeader(title: 'Nasıl oynanır?', subtitle: 'Açık artırmayla en güçlü 5\'liyi kur'),
+            ModeHeader(title: L('Nasıl oynanır?'), subtitle: L('Açık artırmayla en güçlü 5\'liyi kur')),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 20 + pad.bottom),
                 children: [
                   _Section(
                     icon: Icons.flag_rounded,
-                    title: 'BAŞLANGIÇ',
+                    title: L('BAŞLANGIÇ'),
                     steps: [
                       (
-                        'Herkes ${c(20)} ile başlar',
-                        'Her oyuncu 5 seçim yapar; ${playerCount * 5} seçenek sırayla satışa çıkar.',
+                        Lf('Herkes {0} ile başlar', {'0': c(20)}),
+                        Lf('Her oyuncu 5 seçim yapar; {0} seçenek sırayla satışa çıkar.', {'0': playerCount * 5}),
                       ),
-                      ('İlk açan rastgele', 'Sıra döner. Açan oyuncu ${c(1)} ile açar ya da pas geçer.'),
+                      (L('İlk açan rastgele'), Lf('Sıra döner. Açan oyuncu {0} ile açar; süresinde teklif vermezse sıra geçer.', {'0': c(1)})),
                     ],
                   ),
                   const SizedBox(height: 12),
                   _Section(
                     icon: Icons.gavel_rounded,
-                    title: 'TEKLİF',
+                    title: L('TEKLİF'),
                     steps: [
-                      ('Artıya dokun', 'Her dokunuş teklifi +${c(1)} artırır; 3 saniye sonra kesinleşir.'),
-                      ('Süre dolarsa pas', 'Pas yalnızca o seçenek içindir.'),
-                      ('Yalnızca kazanan öder', 'Diğerlerinin parası geri döner.'),
-                      ('Boş yerlere para ayır', 'Her boş yer için en az ${c(1)} kalmalı.'),
+                      (L('Artıya dokun'), Lf('Her dokunuş teklifi +{0} artırır; 3 saniye sonra kesinleşir.', {'0': c(1)})),
+                      (L('Süre dolarsa çekilirsin'), L('Teklif vermeyen oyuncu yalnızca o seçenekten çekilir.')),
+                      (L('Yalnızca kazanan öder'), L('Diğerlerinin parası geri döner.')),
+                      (L('Boş yerlere para ayır'), Lf('Her boş yer için en az {0} kalmalı.', {'0': c(1)})),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const _Section(
+                  _Section(
                     icon: Icons.emoji_events_rounded,
-                    title: 'SONUÇ',
+                    title: L('SONUÇ'),
                     steps: [
-                      ('Kadronu diz', 'Seçimleri sürükleyip mevkilerine koy; doğru yer puan kazandırır.'),
-                      ('En güçlü kadro kazanır', 'Kadrolar kategorinin ölçütlerine göre puanlanır.'),
+                      (L('Kadronu diz'), L('Seçimleri sürükleyip mevkilerine koy; doğru yer puan kazandırır.')),
+                      (L('En güçlü kadro kazanır'), L('Kadrolar kategorinin ölçütlerine göre puanlanır.')),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const _Section(
+                  _Section(
                     icon: Icons.person_rounded,
-                    title: 'TEK KİŞİLİK MODLAR',
+                    title: L('TEK KİŞİLİK MODLAR'),
                     steps: [
-                      ('1\'den 10\'a', '10 seçenek tek tek gelir; sıradakileri bilmeden her birini bir sıraya koy.'),
-                      ('O mu bu mu', 'İkisinden birini seç; şampiyon kalana kadar devam et.'),
+                      (L('1\'den 10\'a'), L('10 seçenek tek tek gelir; sıradakileri bilmeden her birini bir sıraya koy.')),
+                      (L('O mu bu mu'), L('İkisinden birini seç; şampiyon kalana kadar devam et.')),
                     ],
-                    hint: 'Ana ekranda "Mod" düğmesinden seçilir.',
+                    hint: L('Ana ekranda "Mod" düğmesinden seçilir.'),
                   ),
                 ],
               ),

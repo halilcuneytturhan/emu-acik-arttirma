@@ -82,13 +82,13 @@ async function pickModels(p: Provider): Promise<string[]> {
 }
 
 // Gemini ve Groq ikisi de OpenAI uyumlu uç nokta sunar; aynı istek biçimi.
-async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][]) {
-  const { system, user } = buildPrompt(cat, teams);
+async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][], detailed: boolean) {
+  const { system, user } = buildPrompt(cat, teams, detailed);
   const tool = verdictTool(cat, teams.length);
   let last: unknown;
   for (const model of await pickModels(p)) {
     try {
-      return await callModel(p, model, system, user, tool, cat, teams.length);
+      return await callModel(p, model, system, user, tool, cat, teams.length, detailed);
     } catch (e) {
       last = e;
     }
@@ -98,7 +98,7 @@ async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][]) {
 
 async function callModel(
   p: Provider, model: string, system: string, user: string,
-  tool: ReturnType<typeof verdictTool>, cat: CategoryRow, teamCount: number,
+  tool: ReturnType<typeof verdictTool>, cat: CategoryRow, teamCount: number, detailed = false,
 ) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(p.url, {
@@ -129,7 +129,7 @@ async function callModel(
     const call = body.choices?.[0]?.message?.tool_calls?.[0];
     try {
       const input = typeof call?.function?.arguments === "string" ? JSON.parse(call.function.arguments) : call?.function?.arguments;
-      return validateVerdict(cat, teamCount, input, `${p.name}:${model}`);
+      return validateVerdict(cat, teamCount, input, `${p.name}:${model}`, detailed);
     } catch (e) {
       if (attempt === 1) throw e; // toplam/ölçüt çelişkisi: bir kez yeniden değerlendirme
     }
@@ -149,11 +149,11 @@ function tidy<V extends { summary?: string; teams?: { strength?: string; weaknes
 }
 
 /** Sırayla dener: Gemini, olmazsa Groq. */
-async function judge(cat: CategoryRow, teams: ItemRow[][], list: Provider[]) {
+async function judge(cat: CategoryRow, teams: ItemRow[][], list: Provider[], detailed = false) {
   let last: unknown;
   for (const p of list) {
     try {
-      return tidy(await callProvider(p, cat, teams));
+      return tidy(await callProvider(p, cat, teams, detailed));
     } catch (e) {
       console.error(e);
       last = last ? new Error(`${last} || ${e}`) : e;
@@ -181,6 +181,8 @@ Deno.serve(async (req) => {
     let teamIds: string[][];
     let matchId: string | null = null;
     let arrangement: { lineup?: number[] | null; formation?: string | null }[] = [];
+    // Liste modu: diziliş/uyum yok, yalnızca seçenekler; daha ayrıntılı yorum.
+    let plain = body?.mode === "list";
 
     if (body.matchId) {
       matchId = String(body.matchId);
@@ -211,6 +213,8 @@ Deno.serve(async (req) => {
 
     const { data: cat } = await admin.from("catalog_categories").select("*").eq("id", categoryId).maybeSingle();
     if (!cat) return json({ error: "Kategori bulunamadı" }, 404);
+    // Tarif kategorilerinde maç yok: şef jürisi her zaman ayrıntılı yorum yazar.
+    if (String(categoryId).startsWith("recipe_")) plain = true;
     const allIds = [...new Set(teamIds.flat().map(String))];
     const { data: items } = await admin.from("catalog_items").select("id,name,description,role,scores,category_id,nation").in("id", allIds);
     const byId = new Map((items ?? []).map((i: any) => [i.id, i]));
@@ -219,7 +223,7 @@ Deno.serve(async (req) => {
     }
     const teams: ItemRow[][] = teamIds.map((t) => t.map((id) => byId.get(id) as ItemRow));
 
-    const key = await cacheKey(cat as CategoryRow, CACHE_MODEL, teamIds);
+    const key = await cacheKey(cat as CategoryRow, plain ? `${CACHE_MODEL}:list` : CACHE_MODEL, teamIds);
     const { data: cached } = await admin.from("judge_cache").select("verdict").eq("key", key).maybeSingle();
     let canonical = cached?.verdict;
     if (!canonical) {
@@ -227,14 +231,14 @@ Deno.serve(async (req) => {
       if (!list.length) return json({ error: "AI hakemi yapılandırılmamış" }, 503);
       // Model yanıtı kanonik (T1..Tn) sırada saklanır; isim/sıra değişse de aynı sonuç.
       // buildPrompt takımları kanonik sıraya kendisi dizer.
-      const v = await judge(cat as CategoryRow, teams, list);
+      const v = await judge(cat as CategoryRow, teams, list, plain);
       canonical = v;
       await admin.from("judge_cache").upsert({ key, verdict: v, model: v.model });
     }
     // Diziliş, mevki uyumu ve kimya/ekosistem cihazdaki hakemle aynı çarpanlarla uygulanır.
     const { data: roleRows } = await admin.from("catalog_items").select("role").eq("category_id", categoryId);
     const catRoles = (roleRows ?? []).map((r: any) => (r.role ?? null) as string | null);
-    const verdict = applyLineup(cat as CategoryRow, remap(canonical, teamIds), teams, arrangement, catRoles);
+    const verdict = plain ? remap(canonical, teamIds) : applyLineup(cat as CategoryRow, remap(canonical, teamIds), teams, arrangement, catRoles);
     if (matchId) {
       // İlk yazan kazanır; eşzamanlı isteklerde de tek kesin sonuç.
       await admin.from("match_results").upsert({ match_id: matchId, verdict }, { onConflict: "match_id", ignoreDuplicates: true });

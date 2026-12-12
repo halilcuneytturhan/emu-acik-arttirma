@@ -2548,18 +2548,6 @@
   "file": "File:Watervapor cup.jpg"
  },
  {
-  "item": "legendary_items.excalibur",
-  "file": "File:Griflet throwing Excalibur into the lake.png"
- },
- {
-  "item": "legendary_items.ucan_hali",
-  "file": "File:Vasnetsov samolet.jpg"
- },
- {
-  "item": "legendary_items.kutsal_kase",
-  "file": "File:Nanteos Cup 2.jpg"
- },
- {
   "item": "tr_series.hurrem_sultan_muhtesem_yuzyil",
   "file": "File:Portrait of Roxelana (aka Hurrem Sultan).jpg"
  },
@@ -2586,10 +2574,6 @@
  {
   "item": "zombie_team.kamyon_soforu",
   "file": "File:Truckdriver.jpg"
- },
- {
-  "item": "island_bag.su_filtresi",
-  "file": "File:WATER PURIFIER.jpg"
  },
  {
   "item": "other_sports.lewis_hamilton",
@@ -2880,14 +2864,6 @@
   "file": "File:Dedicated home theater.jpg"
  },
  {
-  "item": "olympic_sports.buz_pateni",
-  "file": "File:Figure-skates-1.jpg"
- },
- {
-  "item": "olympic_sports.eskrim",
-  "file": "File:Final Trophee Monal 2012 n08.jpg"
- },
- {
   "item": "pets.van_kedisi",
   "file": "File:TUV Cesmes Altinay Aramis Heikki Siltala 3.jpg"
  },
@@ -2900,16 +2876,8 @@
   "file": "File:A pet hamster named Peach.jpg"
  },
  {
-  "item": "pets.japon_baligi",
-  "file": "File:Goudvis.png"
- },
- {
   "item": "pets.kaplumbaga",
   "file": "File:Hawaii turtle 2.JPG"
- },
- {
-  "item": "pets.kanarya",
-  "file": "File:Serinus canaria MHNT 223 Tenerife 2000m pin RdN.jpg"
  },
  {
   "item": "pets.chinchilla",
@@ -2918,10 +2886,6 @@
  {
   "item": "tale_heroes.nasreddin_hoca",
   "file": "File:Nasreddin Hoca.jpg"
- },
- {
-  "item": "tale_heroes.keloglan",
-  "file": "File:20250306 Kartal Masal Müzesi 06 Keloğlan.jpg"
  },
  {
   "item": "tale_heroes.ali_baba",
@@ -2936,28 +2900,8 @@
   "file": "File:Robin shoots with sir Guy by Louis Rhead 1912.png"
  },
  {
-  "item": "tale_heroes.kral_arthur",
-  "file": "File:William Morris King Arthur and Sir Lancelot.png"
- },
- {
-  "item": "tale_heroes.herkul",
-  "file": "File:Herakles Farnese MAN Napoli Inv6001 n01.jpg"
- },
- {
   "item": "tale_heroes.odysseus",
   "file": "File:(Venice) Ancient Roman statues in the Museo archeologico nazionale - Ulysses.jpg"
- },
- {
-  "item": "tale_heroes.cizmeli_kedi",
-  "file": "File:Gustave Dore le chat botte.png"
- },
- {
-  "item": "pirate_crew.asci",
-  "file": "File:Cooks 050918 154402.jpg"
- },
- {
-  "item": "pirate_crew.marangoz",
-  "file": "File:Schreiner-1.jpg"
  },
  {
   "item": "pirate_crew.dalgic",
@@ -2968,16 +2912,8 @@
   "file": "File:Amazona oratrix -Vancouver Aquarium-3.jpg"
  },
  {
-  "item": "home_appliances.mikrodalga_firin",
-  "file": "File:Panasonic NN-SD69LS 20220410.jpg"
- },
- {
   "item": "home_appliances.utu",
   "file": "File:Charcoal iron open.jpg"
- },
- {
-  "item": "home_appliances.sac_kurutma_makinesi",
-  "file": "File:Hairdryer 20101109.jpg"
  },
  {
   "item": "home_appliances.klima",
@@ -2986,14 +2922,6 @@
  {
   "item": "home_appliances.tost_makinesi",
   "file": "File:Tosti-ijzer.jpg"
- },
- {
-  "item": "home_appliances.akilli_hoparlor",
-  "file": "File:Sonos PLAY 1 wireless speaker.jpg"
- },
- {
-  "item": "home_appliances.buharli_temizleyici",
-  "file": "File:Polti steam mop or portable.jpg"
  },
  {
   "item": "fruits.kiraz",
@@ -3060,10 +2988,6 @@
   "file": "File:Neptune Voyager2 color calibrated.png"
  },
  {
-  "item": "solar_system.pluton",
-  "file": "File:Pluto in True Color - High-Res.jpg"
- },
- {
   "item": "solar_system.europa",
   "file": "File:Europa-moon.jpg"
  },
@@ -3076,20 +3000,12 @@
   "file": "File:PIA17202 - Approaching Enceladus.jpg"
  },
  {
-  "item": "solar_system.io",
-  "file": "File:Image of Io from Juno JunoCam from December 2023.png"
- },
- {
   "item": "solar_system.ganymede",
   "file": "File:Ganymede - Perijove 34 Composite.jpg"
  },
  {
   "item": "solar_system.triton",
   "file": "File:Neptune’s Moon Triton Fosters Rare Icy Union (gemini1903a) square.jpg"
- },
- {
-  "item": "solar_system.ceres",
-  "file": "File:Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg"
  },
  {
   "item": "solar_system.halley_kuyruklu_yildizi",
@@ -3276,10 +3192,6 @@
   "file": "File:Bosun2.jpg"
  },
  {
-  "item": "pirate_crew.muzisyen",
-  "file": "File:A sailor and his accordion onboard the Parma.jpg"
- },
- {
   "item": "pirate_crew.kaptan_yardimcisi",
   "file": "File:23a.Trinovid-MONocular.jpg"
  },
@@ -3302,5 +3214,3353 @@
  {
   "item": "fruits.incir",
   "file": "File:Smokve na grani.jpg"
+ },
+ {
+  "item": "mythic_creatures.anka_kusu",
+  "file": "File:Phoenix-Fabelwesen.jpg"
+ },
+ {
+  "item": "legendary_items.excalibur",
+  "file": "File:Arthur-Pyle Excalibur the Sword.JPG"
+ },
+ {
+  "item": "legendary_items.ucan_hali",
+  "file": "File:Vasnetsov samolet.jpg"
+ },
+ {
+  "item": "legendary_items.kutsal_kase",
+  "file": "File:Arthur Hughes - Sir Galahad - The Quest for the Holy Grail (Study).jpg"
+ },
+ {
+  "item": "legendary_items.kral_suleyman_in_muhru",
+  "file": "File:Solomon Ring Lapislazuli.jpg"
+ },
+ {
+  "item": "legendary_items.ariadne_nin_ip_yumagi",
+  "file": "File:Theseus and Ariande.jpg"
+ },
+ {
+  "item": "zombie_team.makine_muhendisi",
+  "file": "File:Mechanic Kauko Mustakallio manufacturing a frequence modulated 1kW transmitter, its electronic power converter and output stage in Yleisradio's workshop, 1946. (15464822116).jpg"
+ },
+ {
+  "item": "zombie_team.psikolog",
+  "file": "File:A session with a psychotherapist (751707089).jpg"
+ },
+ {
+  "item": "island_bag.su_filtresi",
+  "file": "File:PAUL - Portable Aqua Unit for Lifesaving.jpg"
+ },
+ {
+  "item": "island_bag.ilk_yardim_cantasi",
+  "file": "File:A first aid box.jpg"
+ },
+ {
+  "item": "island_bag.su_aritma_tableti_100_adet",
+  "file": "File:Water purification tablets, military, 1940s.JPG"
+ },
+ {
+  "item": "space_mission.komutan_pilot",
+  "file": "File:Space Shuttle Simulator cockpit (ECN-13409).jpg"
+ },
+ {
+  "item": "space_mission.uzay_hekimi",
+  "file": "File:S134E007259 - STS-134 - View of the VIABLE ISS Experiment in the US Lab - DPLA - 8b4c5b199ba8e5fdb241298344b205a8.jpg"
+ },
+ {
+  "item": "space_mission.yazilim_muhendisi",
+  "file": "File:Programming code.jpg"
+ },
+ {
+  "item": "space_mission.belgesel_yonetmeni",
+  "file": "File:Debbie Reynolds Auction - Worrall gear head and \"Sputnik\" camera dolly-tripod with Mitchell BNCR 35mm motion picture camera circa 1960.jpg"
+ },
+ {
+  "item": "profession_team.tasarimci",
+  "file": "File:Graphic design studio Mountain Top University Nigeria.jpg"
+ },
+ {
+  "item": "profession_team.veri_bilimci",
+  "file": "File:Grafana dashboard for MusicBrainz Hetzner Yamaoka server screenshot.webp"
+ },
+ {
+  "item": "olympic_sports.hentbol",
+  "file": "File:VB-VIF Faroese Handball Match November 2011.JPG"
+ },
+ {
+  "item": "olympic_sports.kurek",
+  "file": "File:2010 Rowing Competition on Jóansøka in Vágur Faroe Islands.JPG"
+ },
+ {
+  "item": "olympic_sports.buz_pateni",
+  "file": "File:Figure skating - national competition.jpg"
+ },
+ {
+  "item": "olympic_sports.eskrim",
+  "file": "File:Romania v France EFS 2013 Fencing WCH t165941.jpg"
+ },
+ {
+  "item": "pets.japon_baligi",
+  "file": "File:Carassius auratus auratus (goldfish) 2.jpg"
+ },
+ {
+  "item": "pets.kanarya",
+  "file": "File:Domestic canary from Morocco.jpg"
+ },
+ {
+  "item": "tale_heroes.keloglan",
+  "file": "File:20250306 Kartal Masal Müzesi - Keloğlan.jpg"
+ },
+ {
+  "item": "tale_heroes.alaaddin",
+  "file": "File:FOCDarley-Aladdin-and-the-genie.JPG"
+ },
+ {
+  "item": "tale_heroes.kral_arthur",
+  "file": "File:Arth tapestry2.jpg"
+ },
+ {
+  "item": "tale_heroes.herkul",
+  "file": "File:Herakles Farnese MAN Napoli Inv6001 n01.jpg"
+ },
+ {
+  "item": "tale_heroes.cizmeli_kedi",
+  "file": "File:Gustave Doré Puss in Boots.jpg"
+ },
+ {
+  "item": "tale_heroes.battal_gazi",
+  "file": "File:Seyit Battal Gazi Külliyesi Battal Gazi Tomb in 2012 1499.jpg"
+ },
+ {
+  "item": "pirate_crew.gemi_doktoru",
+  "file": "File:AquitaniaChest1914RWLipack-Owner12.jpg"
+ },
+ {
+  "item": "pirate_crew.asci",
+  "file": "File:Lrf23shreset-220.jpg"
+ },
+ {
+  "item": "pirate_crew.marangoz",
+  "file": "File:Shipwright's Tools, Mary Rose.jpg"
+ },
+ {
+  "item": "pirate_crew.muzisyen",
+  "file": "File:Sailor with squeezebox, Baltic Fleet sailors on leave.jpg"
+ },
+ {
+  "item": "pirate_crew.yelkenci",
+  "file": "File:Sewing palm (AM 1969.12-3).jpg"
+ },
+ {
+  "item": "pirate_crew.murettebat_tercumani",
+  "file": "File:Old dictionary in French, Adligat.jpg"
+ },
+ {
+  "item": "home_appliances.camasir_makinesi",
+  "file": "File:Fagor washing machine front FF6314.jpg"
+ },
+ {
+  "item": "home_appliances.mikrodalga_firin",
+  "file": "File:California Kitchen Microwave Oven.jpg"
+ },
+ {
+  "item": "home_appliances.sac_kurutma_makinesi",
+  "file": "File:HITACHI HAIR DRYER HD-1650.jpg"
+ },
+ {
+  "item": "home_appliances.akilli_hoparlor",
+  "file": "File:Hama, IFA 2018, Berlin (P1070210).jpg"
+ },
+ {
+  "item": "solar_system.venus",
+  "file": "File:PIA23791-Venus-RealAndEnhancedContrastViews-20200608 (cropped).jpg"
+ },
+ {
+  "item": "solar_system.pluton",
+  "file": "File:Pluto in True Color - High-Res.jpg"
+ },
+ {
+  "item": "solar_system.io",
+  "file": "File:Io highest resolution true color.jpg"
+ },
+ {
+  "item": "solar_system.ceres",
+  "file": "File:Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg"
+ },
+ {
+  "item": "solar_system.asteroit_kusagi",
+  "file": "File:Eros - PIA02923 (color).jpg"
+ },
+ {
+  "item": "archery_stars.mete_gazoz",
+  "file": "File:Mete Gazoz (51830013773).jpg"
+ },
+ {
+  "item": "archery_stars.yasemin_anagoz",
+  "file": "File:Yasemin Ecem Anagöz (2).jpg"
+ },
+ {
+  "item": "archery_stars.natalia_avdeeva",
+  "file": "File:2019-09-06 - Archery World Cup Final - Women's Compound - Photo 65.jpg"
+ },
+ {
+  "item": "archery_stars.kim_woo_jin",
+  "file": "File:Archery Kim Woo-jin.jpg"
+ },
+ {
+  "item": "archery_stars.an_san",
+  "file": "File:Archery An San.jpg"
+ },
+ {
+  "item": "archery_stars.lim_si_hyeon",
+  "file": "File:Lim Si-hyeon, 2025.jpg"
+ },
+ {
+  "item": "archery_stars.mauro_nespoli",
+  "file": "File:2019-09-07 - Archery World Cup Final - Men's Recurve - Photo 132.jpg"
+ },
+ {
+  "item": "archery_stars.marco_galiazzo",
+  "file": "File:Marco Galiazzo 2012.jpg"
+ },
+ {
+  "item": "archery_stars.ku_bon_chan",
+  "file": "File:Ku Bon-chan Rio2016.jpg"
+ },
+ {
+  "item": "archery_stars.deepika_kumari",
+  "file": "File:Women Archery team (cropped Deepika Kumari).jpg"
+ },
+ {
+  "item": "archery_stars.ki_bo_bae",
+  "file": "File:Korea Olympic KiBobae 01 (7730588128).jpg"
+ },
+ {
+  "item": "archery_stars.florian_unruh",
+  "file": "File:2025-08-03 Die Finals 2025 in Dresden – Bogensport, Recurve, Mixed Team by Sandro Halank–009.jpg"
+ },
+ {
+  "item": "archery_stars.sjef_van_den_berg",
+  "file": "File:Rio 2016 - Men's archery finals (29049913380).jpg"
+ },
+ {
+  "item": "archery_stars.steve_wijler",
+  "file": "File:2019-09-07 - Archery World Cup Final - Men's Recurve - Wijler.jpg"
+ },
+ {
+  "item": "archery_stars.mackenzie_brown",
+  "file": "File:Mackenzie Brown 2015.jpg"
+ },
+ {
+  "item": "archery_stars.hubert_van_innis",
+  "file": "File:Hubert Van Innis.JPG"
+ },
+ {
+  "item": "archery_stars.simon_fairweather",
+  "file": "File:Simon fairweather.JPG"
+ },
+ {
+  "item": "archery_stars.viktor_ruban",
+  "file": "File:Viktor Ruban cropped.jpg"
+ },
+ {
+  "item": "archery_stars.oh_jin_hyek",
+  "file": "File:KOCIS Korea London OhJinhyek 01 (7730608452).jpg"
+ },
+ {
+  "item": "archery_stars.kang_chae_young",
+  "file": "File:2019-09-07 - Archery World Cup Final - Women's Recurve - Kang Chae-young.jpg"
+ },
+ {
+  "item": "archery_stars.zhang_juanjuan",
+  "file": "File:Archer - Zhang Juanjuan.jpg"
+ },
+ {
+  "item": "curling_stars.kevin_martin",
+  "file": "File:Kevin Martin (curler).JPG"
+ },
+ {
+  "item": "curling_stars.brad_gushue",
+  "file": "File:Brad Gushue 2018 Elite 10-002.jpg"
+ },
+ {
+  "item": "curling_stars.niklas_edin",
+  "file": "File:Niklas Edin (SWE) 2018.jpg"
+ },
+ {
+  "item": "curling_stars.anna_hasselborg",
+  "file": "File:Anna Hasselborg.jpg"
+ },
+ {
+  "item": "curling_stars.jennifer_jones",
+  "file": "File:Jennifer Jones 2019.jpg"
+ },
+ {
+  "item": "curling_stars.eve_muirhead",
+  "file": "File:Eve Muirhead - cropped from Flickr image 4375889785.jpg"
+ },
+ {
+  "item": "curling_stars.thomas_ulsrud",
+  "file": "File:Ulsrud (cropped).jpg"
+ },
+ {
+  "item": "curling_stars.john_shuster",
+  "file": "File:John Shuster.jpg"
+ },
+ {
+  "item": "curling_stars.bruce_mouat",
+  "file": "File:Bruce Mouat.jpg"
+ },
+ {
+  "item": "curling_stars.silvana_tirinzoni",
+  "file": "File:Silvana Tirinzoni 2026 Players Championship 2.jpg"
+ },
+ {
+  "item": "curling_stars.pal_trulsen",
+  "file": "File:Paal Trulsen.jpg"
+ },
+ {
+  "item": "curling_stars.mirjam_ott",
+  "file": "File:Mirjam Ott.jpg"
+ },
+ {
+  "item": "curling_stars.satsuki_fujisawa",
+  "file": "File:Satsuki Fujisawa of Japan Ladies Curling Team at PyeongChang 2018 Winter Olympic Games (cropped).jpg"
+ },
+ {
+  "item": "curling_stars.kim_eun_jung",
+  "file": "File:Kim Eun-jung 2022.jpg"
+ },
+ {
+  "item": "curling_stars.stefania_constantini",
+  "file": "File:Stefania Constantini (ITA) 2026.JPG"
+ },
+ {
+  "item": "curling_stars.amos_mosaner",
+  "file": "File:Amos Mosaner (ITA) 2026.JPG"
+ },
+ {
+  "item": "curling_stars.glenn_howard",
+  "file": "File:Glenn Howard.JPG"
+ },
+ {
+  "item": "curling_stars.brad_jacobs",
+  "file": "File:Brad Jacobs Elite 10.jpg"
+ },
+ {
+  "item": "curling_stars.kaitlyn_lawes",
+  "file": "File:Kaitlyn Lawes 2019.jpg"
+ },
+ {
+  "item": "curling_stars.john_morris",
+  "file": "File:John Morris in Vancouver 2010.jpg"
+ },
+ {
+  "item": "curling_stars.david_murdoch",
+  "file": "File:Murdoch gold.jpg"
+ },
+ {
+  "item": "curling_stars.torger_nergard",
+  "file": "File:Torger Nergård 2010.jpg"
+ },
+ {
+  "item": "curling_stars.yannick_schwaller",
+  "file": "File:Yannick Schwaller.jpg"
+ },
+ {
+  "item": "superlig_best.rafael_leao",
+  "file": "File:Rafael Leao Croatia v Portugal 2 July 2026-187 (cropped).jpg"
+ },
+ {
+  "item": "superlig_best.leroy_sane",
+  "file": "File:Leroy Sané Galatasaray 20261123 (3) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.ilkay_gundogan",
+  "file": "File:İlkay Gündoğan Galatasaray 20261123 (2) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.mario_lemina",
+  "file": "File:Mario Lemina Galatasaray 20261123 (4) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.romelu_lukaku",
+  "file": "File:Romelu Lukaku Belgium v USA 6 July 2026-038.jpg"
+ },
+ {
+  "item": "superlig_best.n_golo_kante",
+  "file": "File:N'Golo Kante France v Senegal 16 June 2026-397.jpg"
+ },
+ {
+  "item": "superlig_best.marco_asensio",
+  "file": "File:Marco Asensio 10 Fenerbahçe 20260805 (4) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.ederson",
+  "file": "File:Ederson Moraes 31 Fenerbahçe 20260805 (7) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.nathan_ake",
+  "file": "File:Nathan Aké 15 Fenerbahçe 20260805 (8) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.mason_greenwood",
+  "file": "File:Mason Greenwood 11 Fenerbahçe 20260805 (4) (cropped) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.matteo_guendouzi",
+  "file": "File:Mattéo Guendouzi 6 Fenerbahçe 20260805 (8) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.kerem_akturkoglu",
+  "file": "File:Kerem Aktürkoğlu 9 Fenerbahçe 20260805 (11).JPG"
+ },
+ {
+  "item": "superlig_best.nelson_semedo",
+  "file": "File:Nelson Semedo Croatia v Portugal 2 July 2026-227.jpg"
+ },
+ {
+  "item": "superlig_best.dusan_vlahovic",
+  "file": "File:Dušan Vlahović 20261002 (1) (cropped).JPG"
+ },
+ {
+  "item": "superlig_best.leandro_trossard",
+  "file": "File:Leandro Trossard 2022.jpg"
+ },
+ {
+  "item": "superlig_best.orkun_kokcu",
+  "file": "File:Orkun Kökçü 20260121 (2) - cropped version.jpg"
+ },
+ {
+  "item": "superlig_best.wilfred_ndidi",
+  "file": "File:Wilfred Ndidi-Nigeria.jpg"
+ },
+ {
+  "item": "superlig_best.alexander_nubel",
+  "file": "File:Alexander Nubel Ecuador v Germany 25 June 2026-154.jpg"
+ },
+ {
+  "item": "superlig_best.abbosbek_fayzullaev",
+  "file": "File:Abbosbek Fayzullaev at Press conference of the national football teams of Iran and Uzbekistan (Mehr, 23 March 2025) (cropped).jpg"
+ },
+ {
+  "item": "future_stars.estevao",
+  "file": "File:Estevao-Palmeiras-Liverpool-abr24 (cropped).jpg"
+ },
+ {
+  "item": "top_scorers.ronaldo_nazario",
+  "file": "File:051119SMcC0014.jpg"
+ },
+ {
+  "item": "basketball_stars.michael_jordan",
+  "file": "File:Michael Jordan in 2014.jpg"
+ },
+ {
+  "item": "basketball_stars.lebron_james",
+  "file": "File:LeBron James (51959977144) (cropped2).jpg"
+ },
+ {
+  "item": "basketball_stars.magic_johnson",
+  "file": "File:Magic Johnson at SXSW 2022 (51958828669) (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.shaquille_o_neal",
+  "file": "File:Shaquille O'Neal October 2017 (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.nikola_jokic",
+  "file": "File:Nikola Jokic free throw (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.wilt_chamberlain",
+  "file": "File:Wilt Chamberlain3.jpg"
+ },
+ {
+  "item": "basketball_stars.bill_russell",
+  "file": "File:Bill russell dribbling (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.luka_doncic",
+  "file": "File:Luka Doncic (51914951721) (cropped1).jpg"
+ },
+ {
+  "item": "basketball_stars.victor_wembanyama",
+  "file": "File:Victor Wembanyama San Antonio Spurs 2024.jpg"
+ },
+ {
+  "item": "basketball_stars.hidayet_turkoglu",
+  "file": "File:Hidayet Türkoğlu 20261109 (2) (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.alperen_sengun",
+  "file": "File:Alperen Şengün 23 Türkiye 20250823 (2) (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.mehmet_okur",
+  "file": "File:Mehmet Okur (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.serena_williams",
+  "file": "File:Serena Williams at 2013 US Open.jpg"
+ },
+ {
+  "item": "tennis_stars.novak_okovic",
+  "file": "File:Novak Djokovic Paris 2024 Olympic Games (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.rafael_nadal",
+  "file": "File:Rafael Nadal en 2024 (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.carlos_alcaraz",
+  "file": "File:Carlos Alcaraz Roland Garros 2025 (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.jannik_sinner",
+  "file": "File:Jannik Sinner US Open 2025 (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.pete_sampras",
+  "file": "File:Pete Sampras (2008) 1, cropped.jpg"
+ },
+ {
+  "item": "tennis_stars.andre_agassi",
+  "file": "File:Andre Agassi (2011).jpg"
+ },
+ {
+  "item": "tennis_stars.steffi_graf",
+  "file": "File:Steffi Graf in Hamburg 2010 (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.martina_navratilova",
+  "file": "File:Tennis Nederland tegen Verenigde Staten in Den Haag Navratilova in aktie, Bestanddeelnr 930-9118 (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.bjorn_borg",
+  "file": "File:Bjorn Borg en 2014.jpg"
+ },
+ {
+  "item": "tennis_stars.john_mcenroe",
+  "file": "File:John McEnroe at the 2009 US Open 01a (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.venus_williams",
+  "file": "File:Venus Williams (14948553428).jpg"
+ },
+ {
+  "item": "tennis_stars.maria_sharapova",
+  "file": "File:Sharapova2016.jpg"
+ },
+ {
+  "item": "tennis_stars.iga_swiatek",
+  "file": "File:Iga Swiatek 2023 Cropped + Retouched.jpg"
+ },
+ {
+  "item": "tennis_stars.aryna_sabalenka",
+  "file": "File:Aryna Sabalenka Trophy US Open 2024 (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.andy_murray",
+  "file": "File:2015 Australian Open - Andy Murray 12 (cropped).jpg"
+ },
+ {
+  "item": "tennis_stars.rod_laver",
+  "file": "File:Rodney George Laver.jpg"
+ },
+ {
+  "item": "tennis_stars.naomi_osaka",
+  "file": "File:Naomi Osaka 2017 Wimbledon.jpg"
+ },
+ {
+  "item": "tennis_stars.monica_seles",
+  "file": "File:Monica Seles 1999.jpg"
+ },
+ {
+  "item": "tennis_stars.cagla_buyukakcay",
+  "file": "File:Fed Cup Group I 2013 Europe Africa day 2 Çağla Büyükakçay 003.JPG"
+ },
+ {
+  "item": "motorsport_stars.ayrton_senna",
+  "file": "File:Ayrton Senna Pesawat RC Cropped.jpg"
+ },
+ {
+  "item": "motorsport_stars.michael_schumacher",
+  "file": "File:Michael Schumacher, September 2005.jpg"
+ },
+ {
+  "item": "motorsport_stars.alain_prost",
+  "file": "File:Festival automobile international 2015 - Photocall - 065 (cropped).jpg"
+ },
+ {
+  "item": "motorsport_stars.juan_manuel_fangio",
+  "file": "File:Juan Manuel Fangio (circa 1952).jpg"
+ },
+ {
+  "item": "motorsport_stars.niki_lauda",
+  "file": "File:Lauda at 1982 Dutch Grand Prix.jpg"
+ },
+ {
+  "item": "motorsport_stars.sebastian_vettel",
+  "file": "File:Sebastian Vettel 2011 Sebastian Vettel in Yokohama.jpg"
+ },
+ {
+  "item": "motorsport_stars.fernando_alonso",
+  "file": "File:Fernando Alonso racing at the 2024 F1 in Schools World Finals (cropped).jpg"
+ },
+ {
+  "item": "motorsport_stars.kimi_raikkonen",
+  "file": "File:Kimi raikkonen (52780844274) (cropped).jpg"
+ },
+ {
+  "item": "motorsport_stars.jim_clark",
+  "file": "File:Jim Clark 1965.jpg"
+ },
+ {
+  "item": "motorsport_stars.jackie_stewart",
+  "file": "File:Jackie Stewart speaking.jpg"
+ },
+ {
+  "item": "motorsport_stars.nigel_mansell",
+  "file": "File:NigelMansell.jpg"
+ },
+ {
+  "item": "motorsport_stars.mika_hakkinen",
+  "file": "File:Mika Häkkinen Champions for Charity 2016-07-27.jpg"
+ },
+ {
+  "item": "motorsport_stars.lando_norris",
+  "file": "File:2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 4016 by Stepro (cropped).jpg"
+ },
+ {
+  "item": "motorsport_stars.sebastien_loeb",
+  "file": "File:Dakar 2016 - Conférence de presse - 20151118 - 079.jpg"
+ },
+ {
+  "item": "motorsport_stars.marc_marquez",
+  "file": "File:Marc Marquez at the 2026 Spanish Grand Prix (cropped).jpg"
+ },
+ {
+  "item": "motorsport_stars.kenan_sofuoglu",
+  "file": "File:Kenan.jpg"
+ },
+ {
+  "item": "motorsport_stars.toprak_razgatlioglu",
+  "file": "File:Toprak Razgatlioglu (Cropped).jpg"
+ },
+ {
+  "item": "combat_stars.muhammad_ali",
+  "file": "File:Muhammad Ali, gtfy.00140.jpg"
+ },
+ {
+  "item": "combat_stars.mike_tyson",
+  "file": "File:Mike Tyson Photo Op GalaxyCon Austin 2023.jpg"
+ },
+ {
+  "item": "combat_stars.floyd_mayweather_jr",
+  "file": "File:Floyd Mayweather, Jr. at DeWalt event (5888721735) (rotated 4).jpg"
+ },
+ {
+  "item": "combat_stars.manny_pacquiao",
+  "file": "File:Pacquiao and Didal (cropped).jpg"
+ },
+ {
+  "item": "combat_stars.sugar_ray_robinson",
+  "file": "File:Sugar Ray Robinson 1947.jpg"
+ },
+ {
+  "item": "combat_stars.joe_louis",
+  "file": "File:Joe Louis 1937 headshot by the Associated Press.jpg"
+ },
+ {
+  "item": "combat_stars.rocky_marciano",
+  "file": "File:Rocky Marciano by Stanley Weston.png"
+ },
+ {
+  "item": "combat_stars.canelo_alvarez",
+  "file": "File:Saúl Álvarez.png"
+ },
+ {
+  "item": "combat_stars.oleksandr_usyk",
+  "file": "File:Oleksandr Usyk at TIFF 2025.jpg"
+ },
+ {
+  "item": "combat_stars.vasyl_lomachenko",
+  "file": "File:Vasyl Lomachenko portrait 3×4.jpg"
+ },
+ {
+  "item": "combat_stars.busenaz_surmeneli",
+  "file": "File:Busenaz Sürmeneli (51828949512) (cropped).jpg"
+ },
+ {
+  "item": "combat_stars.khabib_nurmagomedov",
+  "file": "File:Khabib nurmagomedov.jpg"
+ },
+ {
+  "item": "combat_stars.conor_mcgregor",
+  "file": "File:Conor McGregor, UFC 189 World Tour London (2).jpg"
+ },
+ {
+  "item": "combat_stars.jon_jones",
+  "file": "File:Jon Jones being interviewed.png"
+ },
+ {
+  "item": "combat_stars.aleksandr_karelin",
+  "file": "File:Сенатор Карелин.jpg"
+ },
+ {
+  "item": "combat_stars.hamza_yerlikaya",
+  "file": "File:Hamza Yerlikaya.jpg"
+ },
+ {
+  "item": "combat_stars.taha_akgul",
+  "file": "File:2016 Summer Olympics, Men's Freestyle Wrestling 125 kg final 15.jpg"
+ },
+ {
+  "item": "combat_stars.riza_kayaalp",
+  "file": "File:Rıza Kayaalp (51828940242).jpg"
+ },
+ {
+  "item": "combat_stars.yasemin_adar_yigit",
+  "file": "File:Yasemin Adar.jpg"
+ },
+ {
+  "item": "combat_stars.servet_tazegul",
+  "file": "File:Servet Tazegül at the Duch Taekwondo Open (NL) 15.03.2014.jpg"
+ },
+ {
+  "item": "combat_stars.teddy_riner",
+  "file": "File:Teddy Riner Cannes 2016.jpg"
+ },
+ {
+  "item": "combat_stars.joe_frazier",
+  "file": "File:Joe Frazier color portrait.png"
+ },
+ {
+  "item": "combat_stars.george_foreman",
+  "file": "File:George Foreman (1973).jpg"
+ },
+ {
+  "item": "combat_stars.evander_holyfield",
+  "file": "File:Evander Holyfield LA 2011.jpg"
+ },
+ {
+  "item": "combat_stars.tyson_fury",
+  "file": "File:Tyson Fury at Place Bell, Laval Quebec, Canada - Dec 16 2017 (cropped).jpg"
+ },
+ {
+  "item": "combat_stars.lennox_lewis",
+  "file": "File:Lenox Lewis 2010 cropped.jpg"
+ },
+ {
+  "item": "combat_stars.georges_st_pierre",
+  "file": "File:Georges St-Pierre crop.jpg"
+ },
+ {
+  "item": "combat_stars.anderson_silva",
+  "file": "File:Anderson Silva.jpg"
+ },
+ {
+  "item": "combat_stars.israel_adesanya",
+  "file": "File:Israel Adesanya 2014.jpg"
+ },
+ {
+  "item": "combat_stars.francis_ngannou",
+  "file": "File:Francis Ngannou 2023 (cropped).png"
+ },
+ {
+  "item": "combat_stars.amanda_nunes",
+  "file": "File:Ceremonial weigh ins - Amanda Nunes vs Julianna Peña UFC 269 (cropped).jpg"
+ },
+ {
+  "item": "combat_stars.ronda_rousey",
+  "file": "File:Rousey HOF 2018 (cropped).jpg"
+ },
+ {
+  "item": "combat_stars.fedor_emelianenko",
+  "file": "File:Fedor Emelianenko 2006.jpg"
+ },
+ {
+  "item": "combat_stars.mijain_lopez",
+  "file": "File:Mijaín López at the 2024 Summer Olympics (cropped).jpg"
+ },
+ {
+  "item": "combat_stars.kaori_icho",
+  "file": "File:Kaori Icho 20161020.jpg"
+ },
+ {
+  "item": "combat_stars.yasuhiro_yamashita",
+  "file": "File:Yasuhiro Yamashita 2.jpg"
+ },
+ {
+  "item": "combat_stars.ryoko_tani",
+  "file": "File:Ryoko Tani.jpg"
+ },
+ {
+  "item": "combat_stars.tadahiro_nomura",
+  "file": "File:Tadahiro Nomura IMG 2218r 20151220.JPG"
+ },
+ {
+  "item": "combat_stars.steven_lopez",
+  "file": "File:Steven López (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.muhammad_ali",
+  "file": "File:Muhammad Ali, gtfy.00140.jpg"
+ },
+ {
+  "item": "boxing_stars.mike_tyson",
+  "file": "File:Mike Tyson Photo Op GalaxyCon Austin 2023.jpg"
+ },
+ {
+  "item": "boxing_stars.floyd_mayweather_jr",
+  "file": "File:Floyd Mayweather, Jr. at DeWalt event (5888721735) (rotated 4).jpg"
+ },
+ {
+  "item": "boxing_stars.manny_pacquiao",
+  "file": "File:Pacquiao and Didal (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.sugar_ray_robinson",
+  "file": "File:Sugar Ray Robinson 1947.jpg"
+ },
+ {
+  "item": "boxing_stars.joe_louis",
+  "file": "File:Joe Louis 1937 headshot by the Associated Press.jpg"
+ },
+ {
+  "item": "boxing_stars.rocky_marciano",
+  "file": "File:Rocky Marciano by Stanley Weston.png"
+ },
+ {
+  "item": "boxing_stars.canelo_alvarez",
+  "file": "File:Saúl Álvarez.png"
+ },
+ {
+  "item": "boxing_stars.oleksandr_usyk",
+  "file": "File:Oleksandr Usyk at TIFF 2025.jpg"
+ },
+ {
+  "item": "boxing_stars.vasyl_lomachenko",
+  "file": "File:Vasyl Lomachenko portrait 3×4.jpg"
+ },
+ {
+  "item": "boxing_stars.busenaz_surmeneli",
+  "file": "File:Busenaz Sürmeneli (51828949512) (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.buse_naz_cakiroglu",
+  "file": "File:Buse Naz Çakıroğlu (51828948142) (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.joe_frazier",
+  "file": "File:Joe Frazier color portrait.png"
+ },
+ {
+  "item": "boxing_stars.george_foreman",
+  "file": "File:George Foreman (1973).jpg"
+ },
+ {
+  "item": "boxing_stars.lennox_lewis",
+  "file": "File:Lenox Lewis 2010 cropped.jpg"
+ },
+ {
+  "item": "boxing_stars.wladimir_klitschko",
+  "file": "File:Volodymyr Klychko (Vladimir Klitschko) of Ukraine at the 59th Munich Security Conference in Munich on 17 February 2023 - (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.evander_holyfield",
+  "file": "File:Evander Holyfield LA 2011.jpg"
+ },
+ {
+  "item": "boxing_stars.tyson_fury",
+  "file": "File:Tyson Fury at Place Bell, Laval Quebec, Canada - Dec 16 2017 (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.naoya_inoue",
+  "file": "File:Naoya Inoue 20230302suports 03.jpg"
+ },
+ {
+  "item": "boxing_stars.terence_crawford",
+  "file": "File:Terence Crawford during a podcast in 2023.png"
+ },
+ {
+  "item": "boxing_stars.sugar_ray_leonard",
+  "file": "File:Sugar Ray Leonard.jpg"
+ },
+ {
+  "item": "boxing_stars.marvin_hagler",
+  "file": "File:Marvelous Marvin Hagler on KO Magazine March 1985 cover.jpg"
+ },
+ {
+  "item": "boxing_stars.jack_dempsey",
+  "file": "File:Jack Dempsey 3.jpg"
+ },
+ {
+  "item": "boxing_stars.jack_johnson",
+  "file": "File:Jack Johnson boxer.jpg"
+ },
+ {
+  "item": "boxing_stars.larry_holmes",
+  "file": "File:Larry Holmes 1979.jpg"
+ },
+ {
+  "item": "boxing_stars.julio_cesar_chavez",
+  "file": "File:Julio César Chávez 2017.png"
+ },
+ {
+  "item": "boxing_stars.roberto_duran",
+  "file": "File:Roberto-Duran-1994 (cropped).png"
+ },
+ {
+  "item": "boxing_stars.thomas_hearns",
+  "file": "File:Thomas Hearns by Bill Apter 1981.jpg"
+ },
+ {
+  "item": "boxing_stars.oscar_de_la_hoya",
+  "file": "File:Oscar De La Hoya at Morongo Casino (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.bernard_hopkins",
+  "file": "File:Bernard Hopkins 2010.jpg"
+ },
+ {
+  "item": "boxing_stars.roy_jones_jr",
+  "file": "File:Rou Jones Jr. (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.gennady_golovkin",
+  "file": "File:Gennady Golovkin (KAZ) 2017.png"
+ },
+ {
+  "item": "boxing_stars.anthony_joshua",
+  "file": "File:Anthony Joshua 2017.png"
+ },
+ {
+  "item": "boxing_stars.deontay_wilder",
+  "file": "File:Deontay Wilder 2018 (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.vitali_klitschko",
+  "file": "File:2014-09-12 - Vitali Klitschko - 9019 (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.archie_moore",
+  "file": "File:Archie Moore 1955.jpg"
+ },
+ {
+  "item": "boxing_stars.henry_armstrong",
+  "file": "File:Henry Armstrong 1937.jpg"
+ },
+ {
+  "item": "boxing_stars.willie_pep",
+  "file": "File:Willie Pep 1950.jpg"
+ },
+ {
+  "item": "boxing_stars.claressa_shields",
+  "file": "File:Claressa GWOAT Shields.jpg"
+ },
+ {
+  "item": "boxing_stars.katie_taylor",
+  "file": "File:Katie Taylor 2012 (cropped).jpg"
+ },
+ {
+  "item": "boxing_stars.ricky_hatton",
+  "file": "File:Ricky Hatton 2009.jpg"
+ },
+ {
+  "item": "boxing_stars.naseem_hamed",
+  "file": "File:WWE - Sheffield 020499 (17).jpg"
+ },
+ {
+  "item": "mma_stars.khabib_nurmagomedov",
+  "file": "File:Khabib nurmagomedov.jpg"
+ },
+ {
+  "item": "mma_stars.conor_mcgregor",
+  "file": "File:Conor McGregor, UFC 189 World Tour London (2).jpg"
+ },
+ {
+  "item": "mma_stars.jon_jones",
+  "file": "File:Jon Jones being interviewed.png"
+ },
+ {
+  "item": "mma_stars.georges_st_pierre",
+  "file": "File:Georges St-Pierre crop.jpg"
+ },
+ {
+  "item": "mma_stars.anderson_silva",
+  "file": "File:Anderson Silva.jpg"
+ },
+ {
+  "item": "mma_stars.israel_adesanya",
+  "file": "File:Israel Adesanya 2014.jpg"
+ },
+ {
+  "item": "mma_stars.alex_pereira",
+  "file": "File:Alex Pereira in the Oval Office (while President Donald J. Trump is holding a meeting with UFC fighters).jpg"
+ },
+ {
+  "item": "mma_stars.islam_makhachev",
+  "file": "File:Islam Makhachev 2022 UFC belt.png"
+ },
+ {
+  "item": "mma_stars.kamaru_usman",
+  "file": "File:KamaruUsmanPress2018.png"
+ },
+ {
+  "item": "mma_stars.amanda_nunes",
+  "file": "File:Ceremonial weigh ins - Amanda Nunes vs Julianna Peña UFC 269 (cropped).jpg"
+ },
+ {
+  "item": "mma_stars.ronda_rousey",
+  "file": "File:Rousey HOF 2018 (cropped).jpg"
+ },
+ {
+  "item": "mma_stars.fedor_emelianenko",
+  "file": "File:Fedor Emelianenko 2006.jpg"
+ },
+ {
+  "item": "mma_stars.daniel_cormier",
+  "file": "File:Daniel Cormier taking a picture with a fan..jpg"
+ },
+ {
+  "item": "mma_stars.stipe_miocic",
+  "file": "File:Stipebrowns4.jpg"
+ },
+ {
+  "item": "mma_stars.francis_ngannou",
+  "file": "File:Francis Ngannou 2023 (cropped).png"
+ },
+ {
+  "item": "mma_stars.max_holloway",
+  "file": "File:Blue Angels' VIP Rider Max Holloway (1) (cropped).jpg"
+ },
+ {
+  "item": "mma_stars.dustin_poirier",
+  "file": "File:DustinPoirier.png"
+ },
+ {
+  "item": "mma_stars.alexander_volkanovski",
+  "file": "File:Alexander Volkanovski at UFC 232.jpg"
+ },
+ {
+  "item": "mma_stars.demetrious_johnson",
+  "file": "File:Demetrious Johnson 2024.png"
+ },
+ {
+  "item": "mma_stars.valentina_shevchenko",
+  "file": "File:Valentina Shevchenko 2020.jpg"
+ },
+ {
+  "item": "mma_stars.charles_oliveira",
+  "file": "File:Charles Oliveira do Bronxs.jpg"
+ },
+ {
+  "item": "mma_stars.henry_cejudo",
+  "file": "File:Henry Cejudo (54235464255) (cropped).jpg"
+ },
+ {
+  "item": "mma_stars.cain_velasquez",
+  "file": "File:Cain Velasquez.jpg"
+ },
+ {
+  "item": "mma_stars.brock_lesnar",
+  "file": "File:Brock Lesnar At SummerSlam 2023 (cropped).jpg"
+ },
+ {
+  "item": "mma_stars.chuck_liddell",
+  "file": "File:Chuck Liddell in Santa Monica-California 2005 photo by Ithaka Darin Pappas.jpg"
+ },
+ {
+  "item": "mma_stars.randy_couture",
+  "file": "File:Randy Couture by Gage Skidmore.jpg"
+ },
+ {
+  "item": "mma_stars.b_j_penn",
+  "file": "File:US Army 51883 Ultimate Fighting Champion motivates wounded warriors cropped.jpg"
+ },
+ {
+  "item": "mma_stars.jose_aldo",
+  "file": "File:José Aldo, UFC 189 World Tour London (2) (cropped).jpg"
+ },
+ {
+  "item": "mma_stars.khamzat_chimaev",
+  "file": "File:Khamzat Chimaev 2022.png"
+ },
+ {
+  "item": "mma_stars.ilia_topuria",
+  "file": "File:Ilia Topuria in the Oval Office (while President Donald J. Trump is holding a meeting with UFC fighters).jpg"
+ },
+ {
+  "item": "mma_stars.leon_edwards",
+  "file": "File:Leon Edwards 2021.png"
+ },
+ {
+  "item": "mma_stars.jiri_prochazka",
+  "file": "File:JiriProchazka2022.png"
+ },
+ {
+  "item": "mma_stars.zhang_weili",
+  "file": "File:张伟丽.png"
+ },
+ {
+  "item": "mma_stars.rose_namajunas",
+  "file": "File:Rose Namajunas.jpg"
+ },
+ {
+  "item": "mma_stars.joanna_jedrzejczyk",
+  "file": "File:Joanna Jędrzejczyk.png"
+ },
+ {
+  "item": "mma_stars.holly_holm",
+  "file": "File:Holly Holm at UFC 246.jpg"
+ },
+ {
+  "item": "mma_stars.nate_diaz",
+  "file": "File:Nate Diaz 2009.jpg"
+ },
+ {
+  "item": "mma_stars.tony_ferguson",
+  "file": "File:Tony Ferguson 2025.jpg"
+ },
+ {
+  "item": "mma_stars.justin_gaethje",
+  "file": "File:Justin Gaethje in the Oval Office (while President Donald J. Trump is holding a meeting with UFC fighters).jpg"
+ },
+ {
+  "item": "mma_stars.sean_o_malley",
+  "file": "File:Sean O'Malley in 2024.jpg"
+ },
+ {
+  "item": "mma_stars.mirko_cro_cop",
+  "file": "File:Mirko Cro Cop.png"
+ },
+ {
+  "item": "mma_stars.royce_gracie",
+  "file": "File:With Royce Gracie (cropped).jpg"
+ },
+ {
+  "item": "mma_stars.merab_dvalishvili",
+  "file": "File:Merab Dvalishvili at UFC 316 (cropped).jpg"
+ },
+ {
+  "item": "wrestling_stars.aleksandr_karelin",
+  "file": "File:Сенатор Карелин.jpg"
+ },
+ {
+  "item": "wrestling_stars.hamza_yerlikaya",
+  "file": "File:Hamza Yerlikaya.jpg"
+ },
+ {
+  "item": "wrestling_stars.taha_akgul",
+  "file": "File:2016 Summer Olympics, Men's Freestyle Wrestling 125 kg final 15.jpg"
+ },
+ {
+  "item": "wrestling_stars.riza_kayaalp",
+  "file": "File:Rıza Kayaalp (51828940242).jpg"
+ },
+ {
+  "item": "wrestling_stars.yasemin_adar_yigit",
+  "file": "File:Yasemin Adar.jpg"
+ },
+ {
+  "item": "wrestling_stars.celal_atik",
+  "file": "File:Celal Atik and Hermann Baumann, London 1948.jpg"
+ },
+ {
+  "item": "wrestling_stars.mahmut_atalay",
+  "file": "File:Guram Sagaradze, Mahmut Atalay, Hossein Tahami 1966.jpg"
+ },
+ {
+  "item": "wrestling_stars.ramazan_sahin",
+  "file": "File:Ramazan Şahin 2012 Olympics.jpg"
+ },
+ {
+  "item": "wrestling_stars.recep_kara",
+  "file": "File:Kırkpınar 2008 .jpg"
+ },
+ {
+  "item": "wrestling_stars.mijain_lopez",
+  "file": "File:Mijaín López at the 2024 Summer Olympics (cropped).jpg"
+ },
+ {
+  "item": "wrestling_stars.buvaisar_saitiev",
+  "file": "File:Buwaisar Saytiev.jpg"
+ },
+ {
+  "item": "wrestling_stars.jordan_burroughs",
+  "file": "File:Jordan Burroughs at 2017 Men's freestyle Wrestling World Cup, Kermanshah.jpg"
+ },
+ {
+  "item": "wrestling_stars.kaori_icho",
+  "file": "File:Kaori Icho 20161020.jpg"
+ },
+ {
+  "item": "wrestling_stars.saori_yoshida",
+  "file": "File:Saori Yoshida (cropped).jpg"
+ },
+ {
+  "item": "wrestling_stars.abdulrashid_sadulaev",
+  "file": "File:Abdulrashid Sadulaev 2021.jpg"
+ },
+ {
+  "item": "wrestling_stars.dan_gable",
+  "file": "File:Dan Gable.jpg"
+ },
+ {
+  "item": "wrestling_stars.yasar_erkan",
+  "file": "File:Yaşar Erkan.jpg"
+ },
+ {
+  "item": "wrestling_stars.mustafa_dagistanli",
+  "file": "File:Mehdi Yaghoubi, Mustafa Dağıstanlı, Mikhail Shakhov 1956 (Dağıstanlı).jpg"
+ },
+ {
+  "item": "wrestling_stars.bayram_sit",
+  "file": "File:Nasser Givehchi, Bayram Şit, Josiah Henson 1952.jpg"
+ },
+ {
+  "item": "wrestling_stars.ahmet_bilek",
+  "file": "File:Ahmet BİLEK.jpg"
+ },
+ {
+  "item": "wrestling_stars.metehan_basar",
+  "file": "File:Metehan Başar 2.JPG"
+ },
+ {
+  "item": "wrestling_stars.soner_demirtas",
+  "file": "File:Soner Demirtaş (cropped).jpg"
+ },
+ {
+  "item": "wrestling_stars.kurtdereli_mehmet_pehlivan",
+  "file": "File:Mehmed Kurtdereli Halil Adali.jpg"
+ },
+ {
+  "item": "wrestling_stars.bruce_baumgartner",
+  "file": "File:Bruce Baumgartner 2022 (cropped).jpg"
+ },
+ {
+  "item": "wrestling_stars.john_smith",
+  "file": "File:Simon Gotch NXT.jpg"
+ },
+ {
+  "item": "wrestling_stars.kyle_snyder",
+  "file": "File:Kyle Snyder official photo.jpg"
+ },
+ {
+  "item": "wrestling_stars.helen_maroulis",
+  "file": "File:Helen Maroulis (29278073625) (cropped).jpg"
+ },
+ {
+  "item": "wrestling_stars.gable_steveson",
+  "file": "File:GableSteveson.jpg"
+ },
+ {
+  "item": "wrestling_stars.ivar_johansson",
+  "file": "File:Ivar Johansson (wrestler).jpg"
+ },
+ {
+  "item": "judo_stars.teddy_riner",
+  "file": "File:Teddy Riner Cannes 2016.jpg"
+ },
+ {
+  "item": "judo_stars.yasuhiro_yamashita",
+  "file": "File:Yasuhiro Yamashita 2.jpg"
+ },
+ {
+  "item": "judo_stars.tadahiro_nomura",
+  "file": "File:Tadahiro Nomura IMG 2218r 20151220.JPG"
+ },
+ {
+  "item": "judo_stars.ryoko_tani",
+  "file": "File:Ryoko Tani.jpg"
+ },
+ {
+  "item": "judo_stars.kayla_harrison",
+  "file": "File:President Donald Trump congratulates Kayla Harrison after her victory during UFC 316 (54577590491) (cropped).jpg"
+ },
+ {
+  "item": "judo_stars.shohei_ono",
+  "file": "File:Shohei Ono.jpg"
+ },
+ {
+  "item": "judo_stars.hitoshi_saito",
+  "file": "File:Hitoshi Saito en los Juegos Olímpicos de Seúl (1988).jpg"
+ },
+ {
+  "item": "judo_stars.david_douillet",
+  "file": "File:UMP meeting Paris regional elections 2010-03-17 n04.jpg"
+ },
+ {
+  "item": "judo_stars.ilias_iliadis",
+  "file": "File:2008 Summer Olympics - Opening Ceremony - Ilias Iliadis (cropped).jpg"
+ },
+ {
+  "item": "judo_stars.hifumi_abe",
+  "file": "File:Hifumi Abe 2024.jpg"
+ },
+ {
+  "item": "judo_stars.uta_abe",
+  "file": "File:Uta Abe (JAP) 2024.jpg"
+ },
+ {
+  "item": "judo_stars.clarisse_agbegnenou",
+  "file": "File:Clarisse Agbegnenou (cropped).jpeg"
+ },
+ {
+  "item": "judo_stars.majlinda_kelmendi",
+  "file": "File:Memli Krasniqi meeting Majlinda Kelmendi (cropped).JPG"
+ },
+ {
+  "item": "judo_stars.peter_seisenbacher",
+  "file": "File:Peter Seisenbacher (Gala-Nacht des Sports 2009).jpg"
+ },
+ {
+  "item": "judo_stars.anton_geesink",
+  "file": "File:Judoka Anton Geesink als Mo in een rol op de televisie portret, Bestanddeelnr 918-5288 (cropped).jpg"
+ },
+ {
+  "item": "judo_stars.kosei_inoue",
+  "file": "File:Inoue Kosei 2008.jpg"
+ },
+ {
+  "item": "judo_stars.lukas_krpalek",
+  "file": "File:Lukáš Krpálek (2020) IV.jpg"
+ },
+ {
+  "item": "judo_stars.jigoro_kano",
+  "file": "File:Portrait of late Mr. Kano.jpg"
+ },
+ {
+  "item": "judo_stars.daria_bilodid",
+  "file": "File:Daria Bilodid (UKR) Tokyo2020.jpg"
+ },
+ {
+  "item": "judo_stars.aaron_wolf",
+  "file": "File:ウルフアロン (cropped).jpg"
+ },
+ {
+  "item": "judo_stars.masato_uchishiba",
+  "file": "File:Masahito Uchishiba1395.jpg"
+ },
+ {
+  "item": "judo_stars.keiji_suzuki",
+  "file": "File:石井と鈴木.jpg"
+ },
+ {
+  "item": "judo_stars.satoshi_ishii",
+  "file": "File:Ishii Satoshi 2008.jpg"
+ },
+ {
+  "item": "judo_stars.takanori_nagase",
+  "file": "File:Takanori Nagase 2024.jpg"
+ },
+ {
+  "item": "judo_stars.rafaela_silva",
+  "file": "File:Rafaela Silva.jpg"
+ },
+ {
+  "item": "judo_stars.mayra_aguiar",
+  "file": "File:2010 World Judo Championships - Mayra Aguiar (cropped).JPG"
+ },
+ {
+  "item": "judo_stars.distria_krasniqi",
+  "file": "File:Judo at the 2024 Summer Olympics - Women's 52 kg awarding ceremony 02 (Distria Krasniqi).jpg"
+ },
+ {
+  "item": "judo_stars.lasha_bekauri",
+  "file": "File:Lasha Bekauri 2023.png"
+ },
+ {
+  "item": "judo_stars.beslan_mudranov",
+  "file": "File:Beslan Mudranov 02.jpg"
+ },
+ {
+  "item": "judo_stars.khasan_khalmurzaev",
+  "file": "File:Khasan Khalmurzaev04.jpg"
+ },
+ {
+  "item": "judo_stars.fabio_basile",
+  "file": "File:Fabio Basile (cropped).jpg"
+ },
+ {
+  "item": "judo_stars.mashu_baker",
+  "file": "File:Mashu Baker.jpg"
+ },
+ {
+  "item": "judo_stars.idalys_ortiz",
+  "file": "File:Idalys Ortiz Rio2016.jpg"
+ },
+ {
+  "item": "judo_stars.robert_van_de_walle",
+  "file": "File:RIAN archive 563360 Award ceremony for judo at 1980 Olympics.jpg"
+ },
+ {
+  "item": "judo_stars.hidehiko_yoshida",
+  "file": "File:Hidehiko Yoshida IMG 7738 20130908.JPG"
+ },
+ {
+  "item": "taekwondo_stars.servet_tazegul",
+  "file": "File:Servet Tazegül at the Duch Taekwondo Open (NL) 15.03.2014.jpg"
+ },
+ {
+  "item": "taekwondo_stars.steven_lopez",
+  "file": "File:Steven López (cropped).jpg"
+ },
+ {
+  "item": "taekwondo_stars.hadi_saei",
+  "file": "File:Hadi Saei (cropped).jpg"
+ },
+ {
+  "item": "taekwondo_stars.jade_jones",
+  "file": "File:Jade Jones.jpg"
+ },
+ {
+  "item": "taekwondo_stars.wu_jingyu",
+  "file": "File:Wu Jingyu 2008 Somalia stamp.jpg"
+ },
+ {
+  "item": "taekwondo_stars.hatice_kubra_ilgun",
+  "file": "File:Hatice Kübra İlgün (51830030058) (cropped).jpg"
+ },
+ {
+  "item": "taekwondo_stars.ahmad_abughaush",
+  "file": "File:Ahmad Abughaush, 2016 Summer Olympics in Rio de Janeiro, men's 72 kg.jpg"
+ },
+ {
+  "item": "taekwondo_stars.vito_dell_aquila",
+  "file": "File:Vito Dell'Aquila.JPG"
+ },
+ {
+  "item": "taekwondo_stars.ulugbek_rashitov",
+  "file": "File:Ulugbek Rashitov at the 2024 Summer Olympics 01.jpg"
+ },
+ {
+  "item": "taekwondo_stars.lee_dae_hoon",
+  "file": "File:Lee Dae-Hoon London2012.jpg"
+ },
+ {
+  "item": "taekwondo_stars.chen_shih_hsin",
+  "file": "File:2006TaiwanSportEliteAwards SSChen.jpg"
+ },
+ {
+  "item": "taekwondo_stars.joel_gonzalez",
+  "file": "File:Joel González Rio2016.jpg"
+ },
+ {
+  "item": "taekwondo_stars.anastasija_zolotic",
+  "file": "File:Anastasija Zolotic (USA) Tokyo2020.jpg"
+ },
+ {
+  "item": "taekwondo_stars.milica_mandic",
+  "file": "File:Milica Mandić (cropped).jpg"
+ },
+ {
+  "item": "taekwondo_stars.kim_so_hui",
+  "file": "File:Kim So-hui.jpg"
+ },
+ {
+  "item": "taekwondo_stars.oh_hye_ri",
+  "file": "File:(TV10) 리우올림픽 태권도 금메달리스트 오혜리 화보촬영현장 1m22s.jpg"
+ },
+ {
+  "item": "taekwondo_stars.panipak_wongpattanakit",
+  "file": "File:Panipak Wongpattanakit 2018b.jpg"
+ },
+ {
+  "item": "taekwondo_stars.maksim_khramtsov",
+  "file": "File:Maksim Khramtsov 2021.jpg"
+ },
+ {
+  "item": "taekwondo_stars.vladislav_larin",
+  "file": "File:Vladislav Larin 2021.jpg"
+ },
+ {
+  "item": "taekwondo_stars.sebastian_crismanich",
+  "file": "File:Sebastián Crismanich 2.jpg"
+ },
+ {
+  "item": "taekwondo_stars.carlo_molfetta",
+  "file": "File:Molfetta1.jpg"
+ },
+ {
+  "item": "taekwondo_stars.pascal_gentil",
+  "file": "File:PascalGentil.jpg"
+ },
+ {
+  "item": "taekwondo_stars.zhao_shuai",
+  "file": "File:Zhao Shuai 2018b.jpg"
+ },
+ {
+  "item": "taekwondo_stars.diana_lopez",
+  "file": "File:DianaLopez.jpg"
+ },
+ {
+  "item": "taekwondo_stars.rohullah_nikpai",
+  "file": "File:Rohullah Nikpai speaking in 2012-cropped.jpg"
+ },
+ {
+  "item": "taekwondo_stars.aaron_cook",
+  "file": "File:Taekwondo competition in Baku.jpg"
+ },
+ {
+  "item": "taekwondo_stars.lutalo_muhammad",
+  "file": "File:Lutalo Muhammad.jpg"
+ },
+ {
+  "item": "athletics_stars.usain_bolt",
+  "file": "File:Usain Bolt Rio 100m final 2016k.jpg"
+ },
+ {
+  "item": "athletics_stars.jesse_owens",
+  "file": "File:Jesse Owens 1936.jpg"
+ },
+ {
+  "item": "athletics_stars.florence_griffith_joyner",
+  "file": "File:Florence Griffith Joyner2.jpg"
+ },
+ {
+  "item": "athletics_stars.eliud_kipchoge",
+  "file": "File:Berlin-Marathon 2015 Runners 1.jpg"
+ },
+ {
+  "item": "athletics_stars.haile_gebrselassie",
+  "file": "File:Olympic great Haile Gebrselassie speaking at the Olympic hunger summit in Downing Street, 12 August 2012 (cropped).jpg"
+ },
+ {
+  "item": "athletics_stars.kenenisa_bekele",
+  "file": "File:Kenenisabekele1.jpg"
+ },
+ {
+  "item": "athletics_stars.sergey_bubka",
+  "file": "File:Sergej Bubka 2009.jpg"
+ },
+ {
+  "item": "athletics_stars.armand_duplantis",
+  "file": "File:Armand Duplantis DSC02363.jpg"
+ },
+ {
+  "item": "athletics_stars.yelena_isinbayeva",
+  "file": "File:Елена Исинбаев в Кремле.jpg"
+ },
+ {
+  "item": "athletics_stars.michael_johnson",
+  "file": "File:Johnson, Michael D.jpg"
+ },
+ {
+  "item": "athletics_stars.allyson_felix",
+  "file": "File:Allyson Felix Doha 2015.jpg"
+ },
+ {
+  "item": "athletics_stars.shelly_ann_fraser_pryce",
+  "file": "File:Shelly Fraser Oregon 22.jpg"
+ },
+ {
+  "item": "athletics_stars.jackie_joyner_kersee",
+  "file": "File:Jackie Joyner-Kersee (2) (cropped).jpg"
+ },
+ {
+  "item": "athletics_stars.paavo_nurmi",
+  "file": "File:Paavo Nurmi (Antwerp 1920).jpg"
+ },
+ {
+  "item": "athletics_stars.wilma_rudolph",
+  "file": "File:Wilma Rudolph (1960).jpg"
+ },
+ {
+  "item": "athletics_stars.yasemin_can",
+  "file": "File:2017 European Athletics U23 Championships, 10000m women final12 14-07-2017.jpg"
+ },
+ {
+  "item": "swimming_stars.michael_phelps",
+  "file": "File:Michael Phelps August 2016.jpg"
+ },
+ {
+  "item": "swimming_stars.mark_spitz",
+  "file": "File:Mark Spitz.jpg"
+ },
+ {
+  "item": "swimming_stars.katie_ledecky",
+  "file": "File:Katie Ledecky at the 2023 Golden Goggle Awards (cropped).jpg"
+ },
+ {
+  "item": "swimming_stars.ian_thorpe",
+  "file": "File:Ian Thorpe 2012.jpg"
+ },
+ {
+  "item": "swimming_stars.caeleb_dressel",
+  "file": "File:Caeleb Dressel before winning 100 fly (42769914221) (cropped).jpg"
+ },
+ {
+  "item": "swimming_stars.leon_marchand",
+  "file": "File:Léon Marchand, 2023 Pac-12 Championships, 400 yard individual medley preliminaries - 3 March 2023.jpg"
+ },
+ {
+  "item": "swimming_stars.ryan_lochte",
+  "file": "File:London 2012 200m backstroke IMG 5105 (7737962738) (Lochte).jpg"
+ },
+ {
+  "item": "swimming_stars.missy_franklin",
+  "file": "File:Missy Franklin National Character and Leadership Symposium 2024 (cropped).jpg"
+ },
+ {
+  "item": "swimming_stars.sarah_sjostrom",
+  "file": "File:Sarah Sjöström 2013 (cropped).jpg"
+ },
+ {
+  "item": "swimming_stars.adam_peaty",
+  "file": "File:Adam Peaty Olympics 2016 (cropped).jpg"
+ },
+ {
+  "item": "swimming_stars.federica_pellegrini",
+  "file": "File:Federica Pellegrini e Luca Marin (cropped).jpg"
+ },
+ {
+  "item": "swimming_stars.dara_torres",
+  "file": "File:Dara Torres 2crop.jpg"
+ },
+ {
+  "item": "swimming_stars.katinka_hosszu",
+  "file": "File:Kazan 2015 - Hosszú Katinka 200m backstroke.JPG"
+ },
+ {
+  "item": "swimming_stars.alexander_popov",
+  "file": "File:Alexander Popov 2008.jpg"
+ },
+ {
+  "item": "swimming_stars.krisztina_egerszegi",
+  "file": "File:Egerszegi Krisztina fortepan 40687.jpg"
+ },
+ {
+  "item": "volleyball_stars.karch_kiraly",
+  "file": "File:Karch Kiraly 2014.jpg"
+ },
+ {
+  "item": "volleyball_stars.giba",
+  "file": "File:2012-08-29 Sessão Solene - Agosto Azul 05 (cropped).jpg"
+ },
+ {
+  "item": "volleyball_stars.zhu_ting",
+  "file": "File:Zhu Ting 5 Vakıfbank SK TWVL 20180426 (1).jpg"
+ },
+ {
+  "item": "volleyball_stars.eda_erdem_dundar",
+  "file": "File:Eda Erdem 14 Fenerbahçe WV TWVL 20260416 (6).jpg"
+ },
+ {
+  "item": "volleyball_stars.melissa_vargas",
+  "file": "File:Melissa Vargas 44 Fenerbahçe WV TWVL 20260416 (3) (cropped).jpg"
+ },
+ {
+  "item": "volleyball_stars.ebrar_karakurt",
+  "file": "File:Ebrar Karakurt 99 Eczacıbaşı SK CEV WCL 20260107 (7).jpg"
+ },
+ {
+  "item": "volleyball_stars.zehra_gunes",
+  "file": "File:Zehra Güneş 18 VakıfBank SK 20250409 (4).jpg"
+ },
+ {
+  "item": "volleyball_stars.naz_aydemir_akyol",
+  "file": "File:Naz Aydemir Akyol 2018 01.jpg"
+ },
+ {
+  "item": "volleyball_stars.paola_egonu",
+  "file": "File:Paola Egonu 18 U.S. ProVictoria Pallavolo Monza WV CEV WCL 20260107 (25).jpg"
+ },
+ {
+  "item": "volleyball_stars.wilfredo_leon",
+  "file": "File:20240701 Wilfredo Leon.jpg"
+ },
+ {
+  "item": "volleyball_stars.earvin_n_gapeth",
+  "file": "File:Earvin Ngapeth (Legavolley 2018).jpg"
+ },
+ {
+  "item": "volleyball_stars.ivan_zaytsev",
+  "file": "File:Ivan Zaytsev (Legavolley 2019) (cropped).jpg"
+ },
+ {
+  "item": "volleyball_stars.sergio_santos",
+  "file": "File:Sérgio Dutra Santos 2.jpg"
+ },
+ {
+  "item": "volleyball_stars.kim_yeon_koung",
+  "file": "File:월드그랑프리2 (8) (cropped).jpg"
+ },
+ {
+  "item": "volleyball_stars.tijana_boskovic",
+  "file": "File:Tijana Bošković (2026).jpg"
+ },
+ {
+  "item": "volleyball_stars.misty_may_treanor",
+  "file": "File:Misty May-Treanor.jpg"
+ },
+ {
+  "item": "volleyball_stars.kerri_walsh_jennings",
+  "file": "File:Kerri Walsh 2007.jpg"
+ },
+ {
+  "item": "volleyball_stars.yuji_nishida",
+  "file": "File:Yūji Nishida (Legavolley 2021).png"
+ },
+ {
+  "item": "volleyball_stars.matt_anderson",
+  "file": "File:Matthew Anderson (Legavolley 2021).png"
+ },
+ {
+  "item": "volleyball_stars.hande_baladin",
+  "file": "File:Hande Baladın 7 Fenerbahçe WV TWVL 20261025 (1) (cropped).JPG"
+ },
+ {
+  "item": "volleyball_stars.meliha_ismailoglu",
+  "file": "File:Meliha İsmailoğlu 9 Eczacıbaşı SK WV TWVL 20251217 (3) (cropped).jpg"
+ },
+ {
+  "item": "volleyball_stars.cansu_ozbay",
+  "file": "File:Cansu Özbay 3 VakıfBank SK 20250409 (4) (cropped).jpg"
+ },
+ {
+  "item": "volleyball_stars.gizem_orge",
+  "file": "File:Gizem Örge 1 Fenerbahçe WV TWVL 20260416 (7).jpg"
+ },
+ {
+  "item": "volleyball_stars.neriman_ozsoy",
+  "file": "File:Neriman Ozsoy 2011.jpg"
+ },
+ {
+  "item": "volleyball_stars.bartosz_kurek",
+  "file": "File:Bartosz Kurek (2018).JPG"
+ },
+ {
+  "item": "volleyball_stars.simone_giannelli",
+  "file": "File:Simone Giannelli (Legavolley 2022).png"
+ },
+ {
+  "item": "volleyball_stars.lorenzo_bernardi",
+  "file": "File:Lorenzo Bernardi.jpg"
+ },
+ {
+  "item": "volleyball_stars.regla_torres",
+  "file": "File:Regla torres.JPG"
+ },
+ {
+  "item": "volleyball_stars.logan_tom",
+  "file": "File:Logan Tom WGP Aug 2011 cropped 2.jpg"
+ },
+ {
+  "item": "fencing_stars.aladar_gerevich",
+  "file": "File:Aladár Gerevich (1960).jpg"
+ },
+ {
+  "item": "fencing_stars.edoardo_mangiarotti",
+  "file": "File:Edoardo Mangiarotti.jpg"
+ },
+ {
+  "item": "fencing_stars.valentina_vezzali",
+  "file": "File:Valentina Vezzali 2014 European Championships FFS-EQ t115726.jpg"
+ },
+ {
+  "item": "fencing_stars.aron_szilagyi",
+  "file": "File:Szilágyi Áron.jpg"
+ },
+ {
+  "item": "fencing_stars.ramon_fonst",
+  "file": "File:Ramon Fonst, champion olympique à l'épée aux JO de Paris 1900.jpg"
+ },
+ {
+  "item": "fencing_stars.christian_d_oriola",
+  "file": "File:Christian d'Oriola 1968 Sharjah stamp.jpg"
+ },
+ {
+  "item": "fencing_stars.stanislav_pozdnyakov",
+  "file": "File:2021 Stanislav Pozdnyakov.png"
+ },
+ {
+  "item": "fencing_stars.mariel_zagunis",
+  "file": "File:Mariel Zagunis 2014-15 Orleans WC teams t130249.jpg"
+ },
+ {
+  "item": "fencing_stars.inna_deriglazova",
+  "file": "File:Inna Deriglazova podium 2013 Fencing WCH FFS-IN t204356.jpg"
+ },
+ {
+  "item": "fencing_stars.lee_kiefer",
+  "file": "File:Lee Kiefer 2014 Saint-Maur WC teams t104554.jpg"
+ },
+ {
+  "item": "fencing_stars.romain_cannone",
+  "file": "File:Romain Cannone (cropped).jpg"
+ },
+ {
+  "item": "fencing_stars.daniele_garozzo",
+  "file": "File:Daniele Garozzo CIP 2017 IND t142855.jpg"
+ },
+ {
+  "item": "fencing_stars.ruben_limardo",
+  "file": "File:Ruben Limardo Masters epee 2012 n01.jpg"
+ },
+ {
+  "item": "fencing_stars.sofya_velikaya",
+  "file": "File:Sofia Velikaya 2015 WCh.jpg"
+ },
+ {
+  "item": "fencing_stars.oh_sang_uk",
+  "file": "File:오상욱 펜싱 선수.jpg"
+ },
+ {
+  "item": "fencing_stars.gu_bon_gil",
+  "file": "File:Gu Bon-Gil.jpg"
+ },
+ {
+  "item": "fencing_stars.cheung_ka_long",
+  "file": "File:Cheung Ka Long CIP 2017 IND t104315.jpg"
+ },
+ {
+  "item": "fencing_stars.nathalie_moellhausen",
+  "file": "File:Nathalie Moellhausen fencingmob 2014-09-07 n01.jpg"
+ },
+ {
+  "item": "fencing_stars.elisa_di_francisca",
+  "file": "File:Elisa Di Francisca 2014 Saint-Maur WC quals t112439.jpg"
+ },
+ {
+  "item": "fencing_stars.paolo_pizzo",
+  "file": "File:Paolo Pizzo Trophee Monal 2012 n01.jpg"
+ },
+ {
+  "item": "fencing_stars.rudolf_karpati",
+  "file": "File:Rudolf Kárpáti 1960.jpg"
+ },
+ {
+  "item": "fencing_stars.ilona_elek",
+  "file": "File:Elek Ilona portré.JPG"
+ },
+ {
+  "item": "fencing_stars.nedo_nadi",
+  "file": "File:Nedo Nadi 1912.jpg"
+ },
+ {
+  "item": "fencing_stars.philippe_riboud",
+  "file": "File:Photo Philippe Riboud.jpg"
+ },
+ {
+  "item": "fencing_stars.laura_flessel",
+  "file": "File:Laura Flessel-Colovic, Team trophy presentation Challenge international de Saint-Maur 2013 t161426.jpg"
+ },
+ {
+  "item": "fencing_stars.enzo_lefort",
+  "file": "File:Enzo Lefort CIP 2015 IND t130430.jpg"
+ },
+ {
+  "item": "fencing_stars.alexander_massialas",
+  "file": "File:Alexander Massialas 2015 WCh FMS-IN t204433.jpg"
+ },
+ {
+  "item": "fencing_stars.vivian_kong",
+  "file": "File:Vivian Kong Man-wai 20240801.jpg"
+ },
+ {
+  "item": "gymnastics_stars.simone_biles",
+  "file": "File:Simone Biles National Team 2024.jpg"
+ },
+ {
+  "item": "gymnastics_stars.nadia_comaneci",
+  "file": "File:Nadia Comăneci Moscow1980.jpeg"
+ },
+ {
+  "item": "gymnastics_stars.larisa_latynina",
+  "file": "File:Larisa Latynina, 2010.jpg"
+ },
+ {
+  "item": "gymnastics_stars.kohei_uchimura",
+  "file": "File:Kohei Uchimura (2011).jpg"
+ },
+ {
+  "item": "gymnastics_stars.ferhat_arican",
+  "file": "File:Ferhat Arıcan.jpg"
+ },
+ {
+  "item": "gymnastics_stars.adem_asil",
+  "file": "File:5. Islamic Solidarity Games 2021 Konya Men Gymnastics Individual all-around Medal Ceremony Adem Asil 20220810 (cropped).jpg"
+ },
+ {
+  "item": "gymnastics_stars.ibrahim_colak",
+  "file": "File:İbrahim Çolak at 2019 Summer Universiade (cropped).jpg"
+ },
+ {
+  "item": "gymnastics_stars.olga_korbut",
+  "file": "File:Olga Korbut c1972.jpg"
+ },
+ {
+  "item": "gymnastics_stars.nikolai_andrianov",
+  "file": "File:Nikolai Andrianov c1974.jpg"
+ },
+ {
+  "item": "gymnastics_stars.sawao_kato",
+  "file": "File:Sawao Kato 1970.jpg"
+ },
+ {
+  "item": "gymnastics_stars.vera_caslavska",
+  "file": "File:Vera Caslavska.JPG"
+ },
+ {
+  "item": "gymnastics_stars.svetlana_khorkina",
+  "file": "File:Svetlana Khorkina 2017.jpg"
+ },
+ {
+  "item": "gymnastics_stars.daiki_hashimoto",
+  "file": "File:하시모토 다이키 선수.jpg"
+ },
+ {
+  "item": "gymnastics_stars.rebeca_andrade",
+  "file": "File:Rebeca Andrade in 2023.jpg"
+ },
+ {
+  "item": "gymnastics_stars.aliya_mustafina",
+  "file": "File:Aliya Mustafina 2016.jpg"
+ },
+ {
+  "item": "gymnastics_stars.max_whitlock",
+  "file": "File:Max Whitlock.jpg"
+ },
+ {
+  "item": "gymnastics_stars.kim_zmeskal",
+  "file": "File:Kim Zmeskal Burdette 2014.jpg"
+ },
+ {
+  "item": "gymnastics_stars.sunisa_lee",
+  "file": "File:Sunisa Lee (2022) 01.png"
+ },
+ {
+  "item": "gymnastics_stars.oksana_chusovitina",
+  "file": "File:Oksana Chusovitina (vault) 04-2011.JPG"
+ },
+ {
+  "item": "gymnastics_stars.mary_lou_retton",
+  "file": "File:Retton-m.jpg"
+ },
+ {
+  "item": "gymnastics_stars.shannon_miller",
+  "file": "File:7-time Olympic medalist Shannon Miller.jpg"
+ },
+ {
+  "item": "gymnastics_stars.gabby_douglas",
+  "file": "File:Gabby Douglas 2016 Olympics Rio.jpg"
+ },
+ {
+  "item": "gymnastics_stars.aly_raisman",
+  "file": "File:Aly Raisman in Rio 2016 (2).jpg"
+ },
+ {
+  "item": "gymnastics_stars.li_ning",
+  "file": "File:Li Ling during 2008 Summer Olympics opening ceremony.jpg"
+ },
+ {
+  "item": "gymnastics_stars.alexei_nemov",
+  "file": "File:Немов, Алексей.jpg"
+ },
+ {
+  "item": "gymnastics_stars.epke_zonderland",
+  "file": "File:Epke Zonderland met Olympisch goud.jpg"
+ },
+ {
+  "item": "gymnastics_stars.oleg_verniaiev",
+  "file": "File:2015 European Artistic Gymnastics Championships - Parallel Bars - Medalists 08.jpg"
+ },
+ {
+  "item": "gymnastics_stars.goksu_uctas_sanli",
+  "file": "File:2022-08-11 European Championships 2022 – Gymnastics Women's All-Around by Sandro Halank–191.jpg"
+ },
+ {
+  "item": "gymnastics_stars.ahmet_onder",
+  "file": "File:Islamic Solidarity Games 2021 (Ahmet Onder).jpg"
+ },
+ {
+  "item": "hockey_stars.wayne_gretzky",
+  "file": "File:Wgretz (cropped3).jpg"
+ },
+ {
+  "item": "hockey_stars.mario_lemieux",
+  "file": "File:Mario Lemieux 2001.jpg"
+ },
+ {
+  "item": "hockey_stars.gordie_howe",
+  "file": "File:Gordie Howe (cropped).jpg"
+ },
+ {
+  "item": "hockey_stars.bobby_orr",
+  "file": "File:Bobby Orr 2010 WinterCl (3x4a).jpg"
+ },
+ {
+  "item": "hockey_stars.sidney_crosby",
+  "file": "File:Sidney Crosby 2019-01-06 1.jpg"
+ },
+ {
+  "item": "hockey_stars.alexander_ovechkin",
+  "file": "File:Alex Ovechkin 2017-05-06.jpg"
+ },
+ {
+  "item": "hockey_stars.connor_mcdavid",
+  "file": "File:Connor McDavid 2-FEB-2022 (cropped).jpg"
+ },
+ {
+  "item": "hockey_stars.jaromir_jagr",
+  "file": "File:Jagr Panthers.jpg"
+ },
+ {
+  "item": "hockey_stars.maurice_richard",
+  "file": "File:Maurice richard profile.jpg"
+ },
+ {
+  "item": "hockey_stars.patrick_roy",
+  "file": "File:PatrickRoy2010.jpg"
+ },
+ {
+  "item": "hockey_stars.dominik_hasek",
+  "file": "File:Dominik Hašek (2026).jpg"
+ },
+ {
+  "item": "hockey_stars.vladislav_tretiak",
+  "file": "File:Vladislav Tretiak.JPG"
+ },
+ {
+  "item": "hockey_stars.nicklas_lidstrom",
+  "file": "File:Nicklas Lidström in 2022.jpg"
+ },
+ {
+  "item": "hockey_stars.teemu_selanne",
+  "file": "File:Teemu Selanne on the ice November 2010.jpg"
+ },
+ {
+  "item": "hockey_stars.pavel_datsyuk",
+  "file": "File:Pavel Datsyuk 2012.jpg"
+ },
+ {
+  "item": "hockey_stars.auston_matthews",
+  "file": "File:Auston Matthews 9.jpg"
+ },
+ {
+  "item": "hockey_stars.nathan_mackinnon",
+  "file": "File:Nathan MacKinnon Avalanche-2.jpg"
+ },
+ {
+  "item": "hockey_stars.hayley_wickenheiser",
+  "file": "File:Hayley Wickenheiser (17378332249).jpg"
+ },
+ {
+  "item": "hockey_stars.marie_philip_poulin",
+  "file": "File:Marie-Philip Poulin Montreal Victoire 2026 Takeover Tour (cropped).jpg"
+ },
+ {
+  "item": "hockey_stars.mark_messier",
+  "file": "File:Mark Messier - 2009.jpg"
+ },
+ {
+  "item": "hockey_stars.jean_beliveau",
+  "file": "File:Jean Béliveau 2009.jpg"
+ },
+ {
+  "item": "hockey_stars.bobby_hull",
+  "file": "File:Bobby Hull.jpg"
+ },
+ {
+  "item": "hockey_stars.guy_lafleur",
+  "file": "File:Guy Lafleur 2013.jpg"
+ },
+ {
+  "item": "hockey_stars.steve_yzerman",
+  "file": "File:Steve Yzerman (29187951445).jpg"
+ },
+ {
+  "item": "hockey_stars.joe_sakic",
+  "file": "File:Joe sakic.jpg"
+ },
+ {
+  "item": "hockey_stars.martin_brodeur",
+  "file": "File:Brodeur30.jpg"
+ },
+ {
+  "item": "hockey_stars.peter_forsberg",
+  "file": "File:Peter Forsberg in January 2014.jpg"
+ },
+ {
+  "item": "hockey_stars.sergei_fedorov",
+  "file": "File:Sergey Fyodorov for Prosport.jpg"
+ },
+ {
+  "item": "hockey_stars.henrik_lundqvist",
+  "file": "File:Henrik Lundqvist nov 2009.jpg"
+ },
+ {
+  "item": "hockey_stars.leon_draisaitl",
+  "file": "File:Leon Draisaitl - 2019202170353 2019-07-21 Champions for Charity - 0622 - AK8I4403.jpg"
+ },
+ {
+  "item": "handball_stars.nikola_karabatic",
+  "file": "File:NikolaKarabatic.jpg"
+ },
+ {
+  "item": "handball_stars.mikkel_hansen",
+  "file": "File:Mikkel Hansen-20160416-PSG-TOULOUSE.JPG"
+ },
+ {
+  "item": "handball_stars.ivano_balic",
+  "file": "File:Ivano Balic.jpg"
+ },
+ {
+  "item": "handball_stars.thierry_omeyer",
+  "file": "File:Thierry Omeyer.jpg"
+ },
+ {
+  "item": "handball_stars.niklas_landin",
+  "file": "File:Niklas Landin 20170114.jpg"
+ },
+ {
+  "item": "handball_stars.domagoj_duvnjak",
+  "file": "File:2026-03-05 Domagoj Duvnjak by mroptimax.jpg"
+ },
+ {
+  "item": "handball_stars.mathias_gidsel",
+  "file": "File:2025-06-01 Mathias Gidsel by mroptimax.jpg"
+ },
+ {
+  "item": "handball_stars.sander_sagosen",
+  "file": "File:Sander Sagosen 20171202.jpg"
+ },
+ {
+  "item": "handball_stars.aron_palmarsson",
+  "file": "File:Aron Palmarsson 01.jpg"
+ },
+ {
+  "item": "handball_stars.daniel_narcisse",
+  "file": "File:Daniel Narcisse (THW Kiel) - Handball player of France (2).jpg"
+ },
+ {
+  "item": "handball_stars.uwe_gensheimer",
+  "file": "File:Handball Germany Nationalteam 2018 18161.jpg"
+ },
+ {
+  "item": "handball_stars.kiril_lazarov",
+  "file": "File:Kiril Lazarov 05.jpg"
+ },
+ {
+  "item": "handball_stars.anja_andersen",
+  "file": "File:Anja Andersen 20110907.jpg"
+ },
+ {
+  "item": "handball_stars.cristina_neagu",
+  "file": "File:20170613 Handball AUT-ROU Cristina Neagu 8446 .jpg"
+ },
+ {
+  "item": "handball_stars.stine_oftedal",
+  "file": "File:Stine Oftedal 3 20170519.jpg"
+ },
+ {
+  "item": "handball_stars.nora_m_rk",
+  "file": "File:Nora Mork 20150319.jpg"
+ },
+ {
+  "item": "handball_stars.dika_mem",
+  "file": "File:Dika Mem World Championship 2019.jpg"
+ },
+ {
+  "item": "handball_stars.jackson_richardson",
+  "file": "File:Jackson Richardson 01.jpg"
+ },
+ {
+  "item": "handball_stars.magnus_wislander",
+  "file": "File:Magnus Wislander.jpg"
+ },
+ {
+  "item": "handball_stars.stefan_lovgren",
+  "file": "File:Stefan Loevgren.jpg"
+ },
+ {
+  "item": "handball_stars.iker_romero",
+  "file": "File:Iker Romero20130817.png"
+ },
+ {
+  "item": "handball_stars.luc_abalo",
+  "file": "File:Luc Abalo PSG Handball.jpg"
+ },
+ {
+  "item": "handball_stars.andreas_wolff",
+  "file": "File:2024-07-20 Handball, Teamfotos Nationalmannschaften für die Olympischen Spiele STP 1192 by Stepro-2.jpg"
+ },
+ {
+  "item": "handball_stars.alex_dujshebaev",
+  "file": "File:Alex Dujshebaev 01.jpg"
+ },
+ {
+  "item": "handball_stars.heidi_l_ke",
+  "file": "File:Heidi Løke 20110914.jpg"
+ },
+ {
+  "item": "waterpolo_stars.dezso_gyarmati",
+  "file": "File:Gyarmati Dezső.jpg"
+ },
+ {
+  "item": "waterpolo_stars.manuel_estiarte",
+  "file": "File:Manel Estiarte (Diada de Sant Jordi 2009).jpg"
+ },
+ {
+  "item": "waterpolo_stars.filip_filipovic",
+  "file": "File:Filip Filipović Rio 2016.jpg"
+ },
+ {
+  "item": "waterpolo_stars.dusan_mandic",
+  "file": "File:Kazan 2015 - Water polo - Men - Gold medal match - 146.JPG"
+ },
+ {
+  "item": "waterpolo_stars.felipe_perrone",
+  "file": "File:SELEÇÃO MASCULINA DE POLO AQUÁTICO DO BRASIL VENCE A SÉRVIA (28901619435) (cropped).jpg"
+ },
+ {
+  "item": "waterpolo_stars.aleksandar_sapic",
+  "file": "File:Aleksandar Šapić 2024.jpg"
+ },
+ {
+  "item": "waterpolo_stars.ratko_rudic",
+  "file": "File:Ratko Rudić kolovoz 2012 (cropped).jpg"
+ },
+ {
+  "item": "waterpolo_stars.brenda_villa",
+  "file": "File:Brenda Villa - Olympic Medal winner at ALMA Awards (cropped).jpg"
+ },
+ {
+  "item": "waterpolo_stars.pietro_figlioli",
+  "file": "File:Pietro Figlioli 2015.jpg"
+ },
+ {
+  "item": "waterpolo_stars.denes_varga",
+  "file": "File:Dénes Varga Rio2016.jpg"
+ },
+ {
+  "item": "waterpolo_stars.francesco_di_fulvio",
+  "file": "File:Kazan 2015 - Water polo - Men - Bronze medal match - 148.JPG"
+ },
+ {
+  "item": "waterpolo_stars.gergely_kiss",
+  "file": "File:KissGergelyFotoThalerTamas.jpg"
+ },
+ {
+  "item": "waterpolo_stars.stefano_tempesti",
+  "file": "File:Stefano Tempesti 2015.jpg"
+ },
+ {
+  "item": "waterpolo_stars.viktor_nagy",
+  "file": "File:Viktor Nagy Rio2016.jpg"
+ },
+ {
+  "item": "waterpolo_stars.igor_milanovic",
+  "file": "File:VK Partizan - Eurolegue Final Four Rome 2011.jpg"
+ },
+ {
+  "item": "waterpolo_stars.alessandro_campagna",
+  "file": "File:Alessandro Campagna.JPG"
+ },
+ {
+  "item": "waterpolo_stars.vanja_udovicic",
+  "file": "File:Vanja Udovičić Crop.jpg"
+ },
+ {
+  "item": "waterpolo_stars.nikola_jaksic",
+  "file": "File:Campeões!.jpg"
+ },
+ {
+  "item": "waterpolo_stars.sandro_sukno",
+  "file": "File:Sandro Sukno 2 2010.jpg"
+ },
+ {
+  "item": "waterpolo_stars.josip_pavic",
+  "file": "File:Josip Pavić 2010.jpg"
+ },
+ {
+  "item": "waterpolo_stars.laura_ester",
+  "file": "File:LauraEsterRamos.jpg"
+ },
+ {
+  "item": "ski_stars.ingemar_stenmark",
+  "file": "File:Ingemar Stenmark, June 2014-P6170012-1.jpg"
+ },
+ {
+  "item": "ski_stars.mikaela_shiffrin",
+  "file": "File:Mikaela Shiffrin (Portrait).jpg"
+ },
+ {
+  "item": "ski_stars.lindsey_vonn",
+  "file": "File:2017 Audi FIS Ski Weltcup Garmisch-Partenkirchen Damen - Lindsey Vonn - by 2eight - 8SC8048.jpg"
+ },
+ {
+  "item": "ski_stars.marcel_hirscher",
+  "file": "File:Hirscher-001.jpg"
+ },
+ {
+  "item": "ski_stars.hermann_maier",
+  "file": "File:Hermann Maier 2.jpg"
+ },
+ {
+  "item": "ski_stars.alberto_tomba",
+  "file": "File:Alberto Tomba.jpg"
+ },
+ {
+  "item": "ski_stars.jean_claude_killy",
+  "file": "File:Jean-Claude Killy.jpg"
+ },
+ {
+  "item": "ski_stars.marit_bj_rgen",
+  "file": "File:Marit Bjørgen.jpg"
+ },
+ {
+  "item": "ski_stars.bj_rn_d_hlie",
+  "file": "File:Bjørn Dæhlie (NOR) 2011.jpg"
+ },
+ {
+  "item": "ski_stars.ole_einar_bj_rndalen",
+  "file": "File:Bjoerndalen cutout.JPG"
+ },
+ {
+  "item": "ski_stars.johannes_h_sflot_kl_bo",
+  "file": "File:Johannes Høsflot Klæbo 0736.jpg"
+ },
+ {
+  "item": "ski_stars.aksel_lund_svindal",
+  "file": "File:Aksel Lund Svindal Hinterstoder 2011.jpg"
+ },
+ {
+  "item": "ski_stars.lasse_kjus",
+  "file": "File:Lasse Kjus.jpg"
+ },
+ {
+  "item": "ski_stars.janica_kostelic",
+  "file": "File:JanicaKostelic.jpg"
+ },
+ {
+  "item": "ski_stars.annemarie_moser_proll",
+  "file": "File:Annemarie Moser-Pröll 2011.jpg"
+ },
+ {
+  "item": "ski_stars.bode_miller",
+  "file": "File:Bode Miller Hinterstoder 2011.jpg"
+ },
+ {
+  "item": "ski_stars.marco_odermatt",
+  "file": "File:Marco Odermatt on the Green Carpet at the 2025 Zurich Film Festival 04.jpg"
+ },
+ {
+  "item": "ski_stars.tina_maze",
+  "file": "File:Internationale Sportnacht Davos 2014.jpg"
+ },
+ {
+  "item": "ski_stars.kjetil_andre_aamodt",
+  "file": "File:Kjetil André Aamodt (bilde 01).JPG"
+ },
+ {
+  "item": "ski_stars.petra_vlhova",
+  "file": "File:Petra Vlhová 2018.jpg"
+ },
+ {
+  "item": "ski_stars.toni_sailer",
+  "file": "File:Stig Sollander, Tony Sailer and Chiharu Chick Igaya 1956 - Sailer cropped.jpg"
+ },
+ {
+  "item": "ski_stars.franz_klammer",
+  "file": "File:Franz Klammer (Gala-Nacht des Sports 2009).jpg"
+ },
+ {
+  "item": "ski_stars.pirmin_zurbriggen",
+  "file": "File:Pirmin Zurbriggen (SUI) 2014.JPG"
+ },
+ {
+  "item": "ski_stars.vreni_schneider",
+  "file": "File:11. Internationale Sportnacht Davos 2013 (10876291465) (cropped).jpg"
+ },
+ {
+  "item": "ski_stars.katja_seizinger",
+  "file": "File:Katja Seizinger.jpg"
+ },
+ {
+  "item": "ski_stars.anja_parson",
+  "file": "File:Anja Pärson på Idrottsgalan 2013.jpg"
+ },
+ {
+  "item": "ski_stars.didier_cuche",
+  "file": "File:Didier Cuche Hinterstoder 2011.jpg"
+ },
+ {
+  "item": "ski_stars.sofia_goggia",
+  "file": "File:Sofia Goggia.jpg"
+ },
+ {
+  "item": "ski_stars.henrik_kristoffersen",
+  "file": "File:Kristoffersen Henrik 2017.jpg"
+ },
+ {
+  "item": "ski_stars.therese_johaug",
+  "file": "File:Therese Johaug 2465.jpg"
+ },
+ {
+  "item": "skating_stars.eric_heiden",
+  "file": "File:Eric Heiden2.jpg"
+ },
+ {
+  "item": "skating_stars.sven_kramer",
+  "file": "File:Sven Kramer 2007.jpg"
+ },
+ {
+  "item": "skating_stars.ireen_wust",
+  "file": "File:Ireen Wüst.jpg"
+ },
+ {
+  "item": "skating_stars.bonnie_blair",
+  "file": "File:Bonnie Blair (cropped).jpg"
+ },
+ {
+  "item": "skating_stars.claudia_pechstein",
+  "file": "File:2022-02-23 Empfang der Berliner Teilnehmenden der Olympischen Winterspiele 2022 by Sandro Halank–039.jpg"
+ },
+ {
+  "item": "skating_stars.apolo_ohno",
+  "file": "File:Apolo Anton Ohno headshot.jpg"
+ },
+ {
+  "item": "skating_stars.viktor_ahn",
+  "file": "File:Viktor Ahn Sochi 2014.jpg"
+ },
+ {
+  "item": "skating_stars.arianna_fontana",
+  "file": "File:Arianna Fontana Sochi ST1500m 09 (cropped).jpg"
+ },
+ {
+  "item": "skating_stars.yuzuru_hanyu",
+  "file": "File:Hanyu - 2018 Olympics (cropped).jpg"
+ },
+ {
+  "item": "skating_stars.kim_yuna",
+  "file": "File:YuNaKimInVancouver.jpg"
+ },
+ {
+  "item": "skating_stars.katarina_witt",
+  "file": "File:14-01-10-tbh-260-katarina-witt.jpg"
+ },
+ {
+  "item": "skating_stars.evgeni_plushenko",
+  "file": "File:Yevgeny Plushenko at the Champions Union show.png"
+ },
+ {
+  "item": "skating_stars.nathan_chen",
+  "file": "File:Nathan Chen at the 2018 Internationaux de France - Awarding ceremony.jpg"
+ },
+ {
+  "item": "skating_stars.scott_hamilton",
+  "file": "File:Scott Hamilton at Cleveland Public Square 02.jpg"
+ },
+ {
+  "item": "skating_stars.sonja_henie",
+  "file": "File:Sonja Henie 1942.jpg"
+ },
+ {
+  "item": "skating_stars.irina_rodnina",
+  "file": "File:Irina Rodnina 2018.jpg"
+ },
+ {
+  "item": "skating_stars.tessa_virtue",
+  "file": "File:2018 Olympics - Tessa Virtue - PC - 2.jpg"
+ },
+ {
+  "item": "skating_stars.kjeld_nuis",
+  "file": "File:Kjeld Nuis (2018).jpg"
+ },
+ {
+  "item": "skating_stars.nao_kodaira",
+  "file": "File:Nao Kodaira PyeongChang 2018.jpg"
+ },
+ {
+  "item": "skating_stars.jordan_stolz",
+  "file": "File:Jordan Stolz 2024.jpg"
+ },
+ {
+  "item": "skating_stars.gunda_niemann_stirnemann",
+  "file": "File:Bundesarchiv Bild 183-1988-1211-006, Gunda Kleemann.jpg"
+ },
+ {
+  "item": "skating_stars.johann_olav_koss",
+  "file": "File:Johann Olav Koss 1.jpg"
+ },
+ {
+  "item": "skating_stars.lidia_skoblikova",
+  "file": "File:Lidiya Skoblikova 1967.jpg"
+ },
+ {
+  "item": "skating_stars.marc_gagnon",
+  "file": "File:2026-02-12 Short-track at the Olympics 20.jpg"
+ },
+ {
+  "item": "skating_stars.choi_min_jeong",
+  "file": "File:최민정 선수.jpg"
+ },
+ {
+  "item": "skating_stars.alina_zagitova",
+  "file": "File:Alina Zagitova, Team Tutberidze Show.png"
+ },
+ {
+  "item": "skating_stars.tara_lipinski",
+  "file": "File:Tara lipinski.jpg"
+ },
+ {
+  "item": "skating_stars.brian_boitano",
+  "file": "File:Brian Boitano 2003.jpg"
+ },
+ {
+  "item": "skating_stars.patrick_chan",
+  "file": "File:Patrick Chan - 2016 Four Continent Championships - 02.jpg"
+ },
+ {
+  "item": "skating_stars.shoma_uno",
+  "file": "File:Uno - 2018 Olympics.jpg"
+ },
+ {
+  "item": "cycling_stars.bernard_hinault",
+  "file": "File:Bernard Hinault - Critérium du Dauphiné 2012 - Prologue (2).jpg"
+ },
+ {
+  "item": "cycling_stars.miguel_indurain",
+  "file": "File:Miguel Indurain en la Vuelta a Castilla y León 2009 (cropped).jpg"
+ },
+ {
+  "item": "cycling_stars.fausto_coppi",
+  "file": "File:Fausto Coppi, Tour de France 1952 01 (cropped).jpg"
+ },
+ {
+  "item": "cycling_stars.tadej_pogacar",
+  "file": "File:Tadej Pogačar, 2025 Tour de France 54683927314.jpg"
+ },
+ {
+  "item": "cycling_stars.jonas_vingegaard",
+  "file": "File:Jonas Vingegaard - Vainqueur du Tour de France 2023.jpg"
+ },
+ {
+  "item": "cycling_stars.chris_froome",
+  "file": "File:Chris Froome Tour de Romandie 2013 (cropped).JPG"
+ },
+ {
+  "item": "cycling_stars.mark_cavendish",
+  "file": "File:Mark Cavendish TDF2012 (cropped).jpg"
+ },
+ {
+  "item": "cycling_stars.peter_sagan",
+  "file": "File:Peter Sagan TDF2022.jpg"
+ },
+ {
+  "item": "cycling_stars.wout_van_aert",
+  "file": "File:WVA Paris-Roubaix 2022.jpg"
+ },
+ {
+  "item": "cycling_stars.mathieu_van_der_poel",
+  "file": "File:Mathieu van der Poel Paris-Roubaix 2022.jpg"
+ },
+ {
+  "item": "cycling_stars.remco_evenepoel",
+  "file": "File:Remco Evenepoel - podium medaille argent - 2025 European road championship.jpg"
+ },
+ {
+  "item": "cycling_stars.marianne_vos",
+  "file": "File:Jumbo tour de france reims 1408748.jpg"
+ },
+ {
+  "item": "cycling_stars.chris_hoy",
+  "file": "File:UCI Track World Championships 2020 110.jpg"
+ },
+ {
+  "item": "cycling_stars.jason_kenny",
+  "file": "File:2024 UEC Track Elite European Championships 069.jpg"
+ },
+ {
+  "item": "cycling_stars.laura_kenny",
+  "file": "File:2015 UEC Track Elite European Championships 118.JPG"
+ },
+ {
+  "item": "cycling_stars.greg_lemond",
+  "file": "File:Greg-LeMond-2010.jpg"
+ },
+ {
+  "item": "cycling_stars.primoz_roglic",
+  "file": "File:Sprejem v čast slovenskim in francoskim kolesarjem ob zaključku Dirke po Franciji - 54683392137 (cropped).jpg"
+ },
+ {
+  "item": "cycling_stars.lance_armstrong",
+  "file": "File:Lance Armstrong (Tour Down Under 2009).jpg"
+ },
+ {
+  "item": "cycling_stars.alberto_contador",
+  "file": "File:2015 Tour de France team presentation, Alberto Contador (cropped).jpg"
+ },
+ {
+  "item": "cycling_stars.vincenzo_nibali",
+  "file": "File:Vincenzo Nibali (cropped).jpg"
+ },
+ {
+  "item": "cycling_stars.marco_pantani",
+  "file": "File:Marco Pantani.jpg"
+ },
+ {
+  "item": "cycling_stars.fabian_cancellara",
+  "file": "File:Cancellara Fabian 2007.JPG"
+ },
+ {
+  "item": "cycling_stars.bradley_wiggins",
+  "file": "File:2015 UEC Track Elite European Championships 158 (cropped).JPG"
+ },
+ {
+  "item": "cycling_stars.geraint_thomas",
+  "file": "File:Geraint Thomas 2019.jpg"
+ },
+ {
+  "item": "cycling_stars.tom_boonen",
+  "file": "File:Tom Boonen MS 2012 (cropped).jpg"
+ },
+ {
+  "item": "cycling_stars.annemiek_van_vleuten",
+  "file": "File:Annemiek van Vleuten (2023).jpg"
+ },
+ {
+  "item": "cycling_stars.elia_viviani",
+  "file": "File:Kuurne - Kuurne-Brussel-Kuurne, 1 maart 2015 (I02).JPG"
+ },
+ {
+  "item": "rowing_stars.steve_redgrave",
+  "file": "File:Steve Redgrave 20110525 cropped.jpg"
+ },
+ {
+  "item": "rowing_stars.matthew_pinsent",
+  "file": "File:Matthewpinsent.jpg"
+ },
+ {
+  "item": "rowing_stars.elisabeta_lipa",
+  "file": "File:Elisabeta Lipă 1992cr.jpg"
+ },
+ {
+  "item": "rowing_stars.pertti_karppinen",
+  "file": "File:Pertti Karppinen 1980b.jpg"
+ },
+ {
+  "item": "rowing_stars.mahe_drysdale",
+  "file": "File:Mahé Drysdale 2025 (cropped).jpg"
+ },
+ {
+  "item": "rowing_stars.hamish_bond",
+  "file": "File:Hamish Bond.jpg"
+ },
+ {
+  "item": "rowing_stars.eric_murray",
+  "file": "File:Eric Murray (5178201871).jpg"
+ },
+ {
+  "item": "rowing_stars.kim_brennan",
+  "file": "File:Aviron 2015 - World Championships - 34 (cropped).JPG"
+ },
+ {
+  "item": "rowing_stars.ekaterina_karsten",
+  "file": "File:W1x final (5177766737).jpg"
+ },
+ {
+  "item": "rowing_stars.oliver_zeidler",
+  "file": "File:Oliver Zeidler 2022.jpg"
+ },
+ {
+  "item": "rowing_stars.helen_glover",
+  "file": "File:Helen Glover at BAFTAs 2026 02.jpg"
+ },
+ {
+  "item": "rowing_stars.jack_beresford",
+  "file": "File:Jack Beresford 1920.jpg"
+ },
+ {
+  "item": "rowing_stars.vyacheslav_ivanov",
+  "file": "File:Vyacheslav N Ivanov 1964b.jpg"
+ },
+ {
+  "item": "rowing_stars.thomas_lange",
+  "file": "File:Thomas Lange (GDR) 1987.jpg"
+ },
+ {
+  "item": "rowing_stars.xeno_muller",
+  "file": "File:Xeno Muller.jpg"
+ },
+ {
+  "item": "rowing_stars.paul_o_donovan",
+  "file": "File:Paul O'Donovan 2016.jpg"
+ },
+ {
+  "item": "rowing_stars.martin_sinkovic",
+  "file": "File:Martin-Sinkovic-Olimpijska-medalja-Zagreb-13082012-3-roberta-f.jpg"
+ },
+ {
+  "item": "rowing_stars.emma_twigg",
+  "file": "File:Emma Twigg MNZM (cropped).jpg"
+ },
+ {
+  "item": "tr_series.ezel_bayraktar_ezel",
+  "file": "File:Kenan İmirzalıoğlu.jpg"
+ },
+ {
+  "item": "tr_series.erdal_bakkal_leyla_ile_mecnun",
+  "file": "File:Cengiz Bozkurt ODTÜ'de.jpg"
+ },
+ {
+  "item": "tr_series.burhan_altintop_avrupa_yakasi",
+  "file": "File:Engin Günaydın.png"
+ },
+ {
+  "item": "foreign_series.walter_white_breaking_bad",
+  "file": "File:Bryan Cranston (9362418167).jpg"
+ },
+ {
+  "item": "foreign_series.tyrion_lannister_game_of_thrones",
+  "file": "File:Peter Dinklage by Gage Skidmore 2.jpg"
+ },
+ {
+  "item": "foreign_series.jon_snow_game_of_thrones",
+  "file": "File:Kit harrington by sachyn mital (cropped 2).jpg"
+ },
+ {
+  "item": "foreign_series.eleven_stranger_things",
+  "file": "File:Millie Bobby Brown by Gage Skidmore 3.jpg"
+ },
+ {
+  "item": "foreign_series.jim_hopper_stranger_things",
+  "file": "File:David Harbour by Gage Skidmore.jpg"
+ },
+ {
+  "item": "foreign_series.professor_la_casa_de_papel",
+  "file": "File:Premios Goya 2020 - Álvaro Morte (Cropped).jpg"
+ },
+ {
+  "item": "foreign_series.tokyo_la_casa_de_papel",
+  "file": "File:Úrsula Corberó-65339.jpg"
+ },
+ {
+  "item": "foreign_series.rick_grimes_the_walking_dead",
+  "file": "File:Andrew Lincoln (42749683025) (cropped).jpg"
+ },
+ {
+  "item": "foreign_series.daryl_dixon_the_walking_dead",
+  "file": "File:Norman Reedus by Gage Skidmore 3.jpg"
+ },
+ {
+  "item": "foreign_series.thomas_shelby_peaky_blinders",
+  "file": "File:CillianMurphy-TIFF2025-01-Cropped (cropped).png"
+ },
+ {
+  "item": "foreign_series.mike_ehrmantraut_breaking_bad",
+  "file": "File:Jonathan Banks 2012 2.jpg"
+ },
+ {
+  "item": "foreign_series.saul_goodman_better_call_saul",
+  "file": "File:Bob Odenkirk at 53rd Saturn Awards 2026-02.jpg"
+ },
+ {
+  "item": "foreign_series.sheldon_cooper_the_big_bang_theory",
+  "file": "File:Jim Parsons.png"
+ },
+ {
+  "item": "foreign_series.joey_tribbiani_friends",
+  "file": "File:Matt Le Blanc.jpg"
+ },
+ {
+  "item": "movie_characters.john_wick",
+  "file": "File:Keanu Reeves – Dogstar – Tons of Rock 2026-3.jpg"
+ },
+ {
+  "item": "movie_characters.harry_potter",
+  "file": "File:Daniel Radcliffe as Harry Potter.jpg"
+ },
+ {
+  "item": "movie_characters.marty_mcfly_gelecege_donus",
+  "file": "File:Michael j fox 1988 emmy.jpg"
+ },
+ {
+  "item": "movie_characters.rocky_balboa",
+  "file": "File:Rocky vs. Thunderlips (cropped to Rocky).jpg"
+ },
+ {
+  "item": "movie_characters.forrest_gump",
+  "file": "File:TomHanksForrestGump94.jpg"
+ },
+ {
+  "item": "movie_characters.vito_corleone_baba",
+  "file": "File:Marlon Brando as Vito Corleone.png"
+ },
+ {
+  "item": "horror_characters.drakula",
+  "file": "File:Bela Lugosi as Dracula.jpg"
+ },
+ {
+  "item": "horror_characters.freddy_krueger",
+  "file": "File:Jackie Earle Haley at WonderCon 2010 4.JPG"
+ },
+ {
+  "item": "horror_characters.michael_myers",
+  "file": "File:Nick Castle Photo Op GalaxyCon Raleigh 2024.jpg"
+ },
+ {
+  "item": "horror_characters.pennywise",
+  "file": "File:Bill Skarsgård (42716999885) (cropped).jpg"
+ },
+ {
+  "item": "horror_characters.annabelle",
+  "file": "File:Muñeca Annabelle Download.jpg"
+ },
+ {
+  "item": "horror_characters.leatherface",
+  "file": "File:The Texas Chain Saw Massacre, 1973 publicity still (cropped).jpg"
+ },
+ {
+  "item": "horror_characters.pinhead_hellraiser",
+  "file": "File:Paris Manga 13 - Doug Bradley - 001.jpg"
+ },
+ {
+  "item": "horror_characters.jigsaw_testere",
+  "file": "File:Tobin Bell At For The Love Of Horror 2019 (cropped 3).jpg"
+ },
+ {
+  "item": "motorsport_stars.lewis_hamilton",
+  "file": "File:Prime Minister Keir Starmer meets Sir Lewis Hamilton (54566928382) (cropped).jpg"
+ },
+ {
+  "item": "athletics_stars.mo_farah",
+  "file": "File:Mo Farah (cropped).jpg"
+ },
+ {
+  "item": "athletics_stars.faith_kipyegon",
+  "file": "File:Faith Kipyegon London 2017 (cropped2).jpg"
+ },
+ {
+  "item": "athletics_stars.noah_lyles",
+  "file": "File:Noah Lyles Oregon 2022.jpg"
+ },
+ {
+  "item": "athletics_stars.sydney_mclaughlin_levrone",
+  "file": "File:Sydney McLaughlin-Levrone Oregon 2022 4x400m final.jpg"
+ },
+ {
+  "item": "athletics_stars.ramil_guliyev",
+  "file": "File:Ramil Guliyev London 2017.jpg"
+ },
+ {
+  "item": "weightlifting_stars.halil_mutlu",
+  "file": "File:Presidents of Azerbaijan and Turkiye attended opening of first stage of Dost Agropark smart agricultural complex in Zangilan 07 (crop).jpg"
+ },
+ {
+  "item": "weightlifting_stars.lasha_talakhadze",
+  "file": "File:Lasha Talakhadze Rio 2016c.jpg"
+ },
+ {
+  "item": "weightlifting_stars.pyrros_dimas",
+  "file": "File:Piros dimas in dion.jpg"
+ },
+ {
+  "item": "weightlifting_stars.lu_xiaojun",
+  "file": "File:Lyu Xiaojun (CHN).png"
+ },
+ {
+  "item": "weightlifting_stars.hossein_rezazadeh",
+  "file": "File:Hossein Rezazadeh by Mardetanha 4014.JPG"
+ },
+ {
+  "item": "weightlifting_stars.vasily_alekseyev",
+  "file": "File:Vasily Alekseyev 1970.jpg"
+ },
+ {
+  "item": "weightlifting_stars.tommy_kono",
+  "file": "File:Tommy Kono.jpg"
+ },
+ {
+  "item": "weightlifting_stars.leonid_taranenko",
+  "file": "File:Leonid Taranenko (URS) Moscow 1980.jpg"
+ },
+ {
+  "item": "weightlifting_stars.hidilyn_diaz",
+  "file": "File:Hidilyn Diaz with her gold medal 2021 (1-44 screenshot).jpg"
+ },
+ {
+  "item": "weightlifting_stars.tatiana_kashirina",
+  "file": "File:Tatiana Kashirina, August 2017.jpg"
+ },
+ {
+  "item": "weightlifting_stars.li_wenwen",
+  "file": "File:Li Wenwen (CHN) 2024.png"
+ },
+ {
+  "item": "weightlifting_stars.hou_zhihui",
+  "file": "File:Hou Zhihui (2024).png"
+ },
+ {
+  "item": "weightlifting_stars.karlos_nasar",
+  "file": "File:Karlos Nasar (BUL) 2024.jpg"
+ },
+ {
+  "item": "weightlifting_stars.yurik_vardanyan",
+  "file": "File:Yurik Vardanian.jpg"
+ },
+ {
+  "item": "weightlifting_stars.rim_jong_sim",
+  "file": "File:Rim jong sim.png"
+ },
+ {
+  "item": "weightlifting_stars.muhammed_furkan_ozbek",
+  "file": "File:Victory Ceremony Boys 69 kg Weightlifting 2018 YOG 33.jpg"
+ },
+ {
+  "item": "weightlifting_stars.behdad_salimi",
+  "file": "File:Behdad Salimi Rio16.jpg"
+ },
+ {
+  "item": "archery_stars.brady_ellison",
+  "file": "File:Ellison2010.jpg"
+ },
+ {
+  "item": "cycling_stars.eddy_merckx",
+  "file": "File:Eddy Merckx Molteni 1973.jpg"
+ },
+ {
+  "item": "cycling_stars.jacques_anquetil",
+  "file": "File:Jacques Anquetil 1963.jpg"
+ },
+ {
+  "item": "rowing_stars.birgit_fischer",
+  "file": "File:Birgit Fischer.jpg"
+ },
+ {
+  "item": "rowing_stars.gert_fredriksson",
+  "file": "File:Gert Fredriksson 1960.jpg"
+ },
+ {
+  "item": "rowing_stars.isaquias_queiroz",
+  "file": "File:Isaquias Queiroz 2016.jpg"
+ },
+ {
+  "item": "rowing_stars.lisa_carrington",
+  "file": "File:Lisa Carrington 2013-09-01 Kanu Renn WM 2013 by Olaf Kosinsky-134 (cropped).jpg"
+ },
+ {
+  "item": "rowing_stars.sebastian_brendel",
+  "file": "File:Sebastian Brendel.jpg"
+ },
+ {
+  "item": "rowing_stars.adam_van_koeverden",
+  "file": "File:Adam van Koeverden.jpg"
+ },
+ {
+  "item": "rowing_stars.tony_estanguet",
+  "file": "File:Tony Estanguet.jpg"
+ },
+ {
+  "item": "rowing_stars.danuta_kozak",
+  "file": "File:Kozák Danuta.jpg"
+ },
+ {
+  "item": "rowing_stars.jessica_fox",
+  "file": "File:Jessica Fox (AUS) 2022.jpg"
+ },
+ {
+  "item": "rowing_stars.max_rendschmidt",
+  "file": "File:Bundespolizei-Leistungssportler Max Rendschmidt.jpg"
+ },
+ {
+  "item": "recipe_burger.patates_ekmegi",
+  "file": "File:Homemade potato bread, half.jpg"
+ },
+ {
+  "item": "recipe_burger.tam_bugday_ekmegi",
+  "file": "File:Vegan no-knead whole wheat bread loaf, September 2010.jpg"
+ },
+ {
+  "item": "recipe_burger.dana_kofte",
+  "file": "File:Meatballs-3154 640.jpg"
+ },
+ {
+  "item": "recipe_burger.citir_tavuk",
+  "file": "File:Fried Chicken (53556741388).jpg"
+ },
+ {
+  "item": "recipe_burger.falafel_koftesi",
+  "file": "File:Falafel.JPG"
+ },
+ {
+  "item": "recipe_burger.cheddar",
+  "file": "File:Somerset-Cheddar.jpg"
+ },
+ {
+  "item": "recipe_burger.mozzarella",
+  "file": "File:Mozzarella di bufala3.jpg"
+ },
+ {
+  "item": "recipe_burger.barbeku_sos",
+  "file": "File:Barbecuesauces.jpg"
+ },
+ {
+  "item": "recipe_burger.burger_sos",
+  "file": "File:Thousand Island.jpg"
+ },
+ {
+  "item": "recipe_burger.dana_fume",
+  "file": "File:Pastrami.jpg"
+ },
+ {
+  "item": "recipe_burger.marul_ve_domates",
+  "file": "File:Lactuca sativa 'Ashbrook'.jpg"
+ },
+ {
+  "item": "recipe_pizza.ince_hamur",
+  "file": "File:Eq it-na pizza-margherita sep2005 sml.jpg"
+ },
+ {
+  "item": "recipe_pizza.napoli_hamuru",
+  "file": "File:Eq it-na pizza-margherita sep2005 sml.jpg"
+ },
+ {
+  "item": "recipe_pizza.kalin_hamur",
+  "file": "File:Giordano's Deep Dish Pizza.jpg"
+ },
+ {
+  "item": "recipe_pizza.tam_bugday_hamur",
+  "file": "File:Pizza 1 bg.jpg"
+ },
+ {
+  "item": "recipe_pizza.peynirli_kenar",
+  "file": "File:Cheese stuffed crust.jpg"
+ },
+ {
+  "item": "recipe_pizza.domates_sos",
+  "file": "File:Fresh Tomato Sauce (Unsplash).jpg"
+ },
+ {
+  "item": "recipe_pizza.pesto",
+  "file": "File:BasilPesto.JPG"
+ },
+ {
+  "item": "recipe_pizza.acili_domates_sos",
+  "file": "File:Penne Arrabbiata.jpg"
+ },
+ {
+  "item": "recipe_pizza.barbeku_pizza_sosu",
+  "file": "File:Barbecuesauces.jpg"
+ },
+ {
+  "item": "recipe_pizza.mozzarella",
+  "file": "File:Mozzarella di bufala3.jpg"
+ },
+ {
+  "item": "recipe_pizza.kasar",
+  "file": "File:Kashkaval-Galichki-Republik of Macedonia.jpg"
+ },
+ {
+  "item": "recipe_pizza.gorgonzola",
+  "file": "File:Gorgonzola 1.jpg"
+ },
+ {
+  "item": "recipe_pizza.burrata",
+  "file": "File:Burrata2.jpg"
+ },
+ {
+  "item": "recipe_pizza.pepperoni",
+  "file": "File:Lamb pepperoni cropped.jpg"
+ },
+ {
+  "item": "recipe_pizza.sucuk",
+  "file": "File:Sucuk-1.jpg"
+ },
+ {
+  "item": "recipe_pizza.tavuk",
+  "file": "File:Ayam kampung free range chicken meat Indonesia.JPG"
+ },
+ {
+  "item": "recipe_pizza.ton_baligi",
+  "file": "File:Lata de atún-Albo.jpg"
+ },
+ {
+  "item": "recipe_pizza.kiyma",
+  "file": "File:Ground beef USDA.jpg"
+ },
+ {
+  "item": "recipe_pizza.mantar",
+  "file": "File:ChampignonMushroom.jpg"
+ },
+ {
+  "item": "recipe_pizza.feslegen",
+  "file": "File:Basil-Basilico-Ocimum basilicum-albahaca.jpg"
+ },
+ {
+  "item": "recipe_durum.lavas",
+  "file": "File:Pan armenio en el mercado de Yerevan.JPG"
+ },
+ {
+  "item": "recipe_durum.bazlama",
+  "file": "File:Bazlama.jpg"
+ },
+ {
+  "item": "recipe_durum.pita",
+  "file": "File:Pita Flatbread.jpg"
+ },
+ {
+  "item": "recipe_durum.tirnakli_pide",
+  "file": "File:Türk pidesi.jpg"
+ },
+ {
+  "item": "recipe_durum.et_doner",
+  "file": "File:Döner Kebab, Berlin, 2010 (01).jpg"
+ },
+ {
+  "item": "recipe_durum.tavuk_doner",
+  "file": "File:Al-Naser Restaurant.jpg"
+ },
+ {
+  "item": "recipe_durum.adana_kofte",
+  "file": "File:Adana Kebap.jpg"
+ },
+ {
+  "item": "recipe_durum.izgara_hellim",
+  "file": "File:Grilled Halloumi.jpg"
+ },
+ {
+  "item": "recipe_durum.yogurtlu_sos",
+  "file": "File:Joghurt.jpg"
+ },
+ {
+  "item": "recipe_durum.aci_ezme",
+  "file": "File:Ezme Lido Restaurant Adalar.JPG"
+ },
+ {
+  "item": "recipe_durum.mayonez",
+  "file": "File:Mayonnaise (1).jpg"
+ },
+ {
+  "item": "recipe_durum.domates",
+  "file": "File:Bright red tomato and cross section02.jpg"
+ },
+ {
+  "item": "recipe_durum.marul",
+  "file": "File:Lactuca sativa 'Ashbrook'.jpg"
+ },
+ {
+  "item": "recipe_durum.maydanoz",
+  "file": "File:Petroselinum crispum - Köhler–s Medizinal-Pflanzen-103.jpg"
+ },
+ {
+  "item": "recipe_durum.kozlenmis_patlican",
+  "file": "File:Aubergine.jpg"
+ },
+ {
+  "item": "recipe_durum.aci_biber",
+  "file": "File:Madame Jeanette and other chillies.jpg"
+ },
+ {
+  "item": "recipe_pasta.spagetti",
+  "file": "File:Pasta (23727887804).jpg"
+ },
+ {
+  "item": "recipe_pasta.fettuccine",
+  "file": "File:Fettucine1.JPG"
+ },
+ {
+  "item": "recipe_pasta.fusilli",
+  "file": "File:Fusilli lunghi bucati.jpg"
+ },
+ {
+  "item": "recipe_pasta.napoliten_sos",
+  "file": "File:Ravioli Marinara.jpg"
+ },
+ {
+  "item": "recipe_pasta.alfredo_sos",
+  "file": "File:2020-02-17 20 26 35 A serving of Stouffer's Fettuccini Alfredo before heating in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg"
+ },
+ {
+  "item": "recipe_pasta.bolonez_sos",
+  "file": "File:Ragu.jpg"
+ },
+ {
+  "item": "recipe_pasta.pesto_sos",
+  "file": "File:BasilPesto.JPG"
+ },
+ {
+  "item": "recipe_pasta.arrabbiata",
+  "file": "File:Penne Arrabbiata.jpg"
+ },
+ {
+  "item": "recipe_pasta.izgara_tavuk",
+  "file": "File:Ayam bakar.jpg"
+ },
+ {
+  "item": "recipe_pasta.kofte",
+  "file": "File:Polpette in umido con piselli.JPG"
+ },
+ {
+  "item": "recipe_pasta.somon",
+  "file": "File:Baked salmon 2.jpg"
+ },
+ {
+  "item": "recipe_pasta.nohut",
+  "file": "File:Chickpea.jpg"
+ },
+ {
+  "item": "recipe_pasta.mantar",
+  "file": "File:ChampignonMushroom.jpg"
+ },
+ {
+  "item": "recipe_pasta.kiraz_domates",
+  "file": "File:Tomates cerises Luc Viatour.jpg"
+ },
+ {
+  "item": "recipe_pasta.brokoli",
+  "file": "File:Broccoli plant.jpg"
+ },
+ {
+  "item": "recipe_pasta.kuru_domates",
+  "file": "File:Sun-dried tomatoes.jpg"
+ },
+ {
+  "item": "recipe_pasta.mozzarella",
+  "file": "File:Mozzarella di bufala3.jpg"
+ },
+ {
+  "item": "recipe_pasta.tulum_peyniri",
+  "file": "File:Otlu tulum peyniri.jpg"
+ },
+ {
+  "item": "recipe_pasta.ricotta",
+  "file": "File:Ricotta.jpeg"
+ },
+ {
+  "item": "recipe_toast.tost_ekmegi",
+  "file": "File:Fresh made bread 05.jpg"
+ },
+ {
+  "item": "recipe_toast.eksi_maya_ekmek",
+  "file": "File:Masa madre.jpg"
+ },
+ {
+  "item": "recipe_toast.somun_ekmek",
+  "file": "File:Assorted bread.jpg"
+ },
+ {
+  "item": "recipe_toast.cavdar_ekmegi",
+  "file": "File:Ruisleipä-limppu reikäleipä reissumies hapankorppu-1.JPG"
+ },
+ {
+  "item": "recipe_toast.kasar",
+  "file": "File:Kashkaval-Galichki-Republik of Macedonia.jpg"
+ },
+ {
+  "item": "recipe_toast.beyaz_peynir",
+  "file": "File:Feta Greece 2.jpg"
+ },
+ {
+  "item": "recipe_toast.cheddar",
+  "file": "File:Somerset-Cheddar.jpg"
+ },
+ {
+  "item": "recipe_toast.hellim",
+  "file": "File:Grilled Halloumi.jpg"
+ },
+ {
+  "item": "recipe_toast.sucuk",
+  "file": "File:Sucuk-1.jpg"
+ },
+ {
+  "item": "recipe_toast.hindi_fume",
+  "file": "File:Ham from turkey, tomatoes and cucumber.JPG"
+ },
+ {
+  "item": "recipe_toast.kavurma",
+  "file": "File:Kavurma closeup.jpg"
+ },
+ {
+  "item": "recipe_toast.salam",
+  "file": "File:Salami aka.jpg"
+ },
+ {
+  "item": "recipe_toast.tereyagi",
+  "file": "File:2023 Masło w maselniczce.jpg"
+ },
+ {
+  "item": "recipe_toast.ketcap",
+  "file": "File:Ketchup-01.jpg"
+ },
+ {
+  "item": "recipe_toast.hardal",
+  "file": "File:Senf-Variationen.jpg"
+ },
+ {
+  "item": "recipe_toast.pesto",
+  "file": "File:BasilPesto.JPG"
+ },
+ {
+  "item": "recipe_toast.domates",
+  "file": "File:Bright red tomato and cross section02.jpg"
+ },
+ {
+  "item": "recipe_toast.yumurta",
+  "file": "File:Eierdoos.jpg"
+ },
+ {
+  "item": "recipe_toast.kekik",
+  "file": "File:Thymian (Thymus vulgaris), Nationalpark Hohe Tauern.jpg"
+ },
+ {
+  "item": "recipe_waffle.belcika_waffle",
+  "file": "File:Waffle with strawberries and confectioner's sugar.jpg"
+ },
+ {
+  "item": "recipe_waffle.kakaolu_waffle",
+  "file": "File:Gaufre molle.jpg"
+ },
+ {
+  "item": "recipe_waffle.sutlu_cikolata",
+  "file": "File:Milk chocolate.jpg"
+ },
+ {
+  "item": "recipe_waffle.bitter_cikolata",
+  "file": "File:2023 Gorzka czekolada.jpg"
+ },
+ {
+  "item": "recipe_waffle.beyaz_cikolata",
+  "file": "File:WeisseLuftschokolade.jpg"
+ },
+ {
+  "item": "recipe_waffle.karamel",
+  "file": "File:Caramel-2.jpg"
+ },
+ {
+  "item": "recipe_waffle.akcaagac_surubu",
+  "file": "File:Maple syrup.jpg"
+ },
+ {
+  "item": "recipe_waffle.findik",
+  "file": "File:Hazelnuts (Corylus avellana) - whole with kernels.jpg"
+ },
+ {
+  "item": "recipe_waffle.renkli_sekerleme",
+  "file": "File:Sprinkles2.jpg"
+ },
+ {
+  "item": "recipe_waffle.vanilyali_dondurma",
+  "file": "File:Day 354 - Photo365 - White (23766206842).jpg"
+ },
+ {
+  "item": "recipe_waffle.cikolatali_dondurma",
+  "file": "File:Ice cream cone (cropped).jpg"
+ },
+ {
+  "item": "recipe_waffle.maras_dondurmasi",
+  "file": "File:Dondurma with kabak.jpg"
+ },
+ {
+  "item": "recipe_waffle.cilekli_dondurma",
+  "file": "File:Strawberry ice cream cone (5076899310).jpg"
+ },
+ {
+  "item": "recipe_waffle.fistikli_dondurma",
+  "file": "File:Glace à la pistache-Lipari.jpg"
  }
 ]

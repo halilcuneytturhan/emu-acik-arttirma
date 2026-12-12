@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,6 +9,7 @@ import '../core/notifs.dart';
 import '../online/backend.dart';
 import '../screens/shop_screen.dart' show SpinningGem;
 import 'sprites.dart';
+import 'toast.dart';
 
 const _panel = Color(0xFF1C1418);
 const _gold = Color(0xFFE6B53A);
@@ -36,7 +38,7 @@ class MissionsCard extends StatelessWidget {
               children: [
                 Sprite('hourglass', size: 14, shadow: false),
                 const SizedBox(width: 5),
-                Text('Yenilenmesine ${left.inHours} sa ${left.inMinutes % 60} dk',
+                Text(Lf('Yenilenmesine {0} sa {1} dk', {'0': left.inHours, '1': left.inMinutes % 60}),
                     style: const TextStyle(fontSize: 11.5, color: Colors.white60, fontWeight: FontWeight.w700)),
               ],
             ),
@@ -108,7 +110,7 @@ class AchievementsCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Tümünü gör (${list.where(Missions.achClaimed).length}/${list.length})',
+                  Lf('Tümünü gör ({0}/{1})', {'0': list.where(Missions.achClaimed).length, '1': list.length}),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -169,7 +171,7 @@ class _Row extends StatelessWidget {
           SizedBox(
             width: 84,
             child: done
-                ? const Center(child: Text('Alındı', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white60)))
+                ? Center(child: Text(L('Alındı'), style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white60)))
                 : FilledButton(
                     onPressed: onClaim,
                     style: FilledButton.styleFrom(
@@ -212,7 +214,7 @@ class CloudCard extends StatefulWidget {
 class _CloudCardState extends State<CloudCard> {
   bool _busy = false;
 
-  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  void _snack(String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
   Future<void> _run(Future<void> Function() f) async {
     if (_busy) return;
@@ -220,7 +222,7 @@ class _CloudCardState extends State<CloudCard> {
     try {
       await f();
     } on BackendUnavailable {
-      _snack('Sunucuya bağlanılamadı. İnternetini kontrol et.');
+      _snack(L('Sunucuya bağlanılamadı. İnternetini kontrol et.'));
     } catch (e) {
       _snack('İşlem yapılamadı: ${e.toString().split('\n').first}');
     } finally {
@@ -234,13 +236,13 @@ class _CloudCardState extends State<CloudCard> {
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Taşıma kodun'),
+        title: Text(L('Taşıma kodun')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SelectableText(code, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3, color: _gold)),
             const SizedBox(height: 10),
-            const Text('Yeni telefonda Profil > Hesabım > "Kodla geri yükle"ye bu kodu yaz. Kodu kimseyle paylaşma.'),
+            Text(L('Yeni telefonda Profil > Hesabım > "Kodla geri yükle"ye bu kodu yaz. Kodu kimseyle paylaşma.')),
           ],
         ),
         actions: [
@@ -248,9 +250,9 @@ class _CloudCardState extends State<CloudCard> {
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code));
               Navigator.pop(c);
-              _snack('Kod kopyalandı');
+              _snack(L('Kod kopyalandı'));
             },
-            child: const Text('Kopyala'),
+            child: Text(L('Kopyala')),
           ),
         ],
       ),
@@ -262,22 +264,22 @@ class _CloudCardState extends State<CloudCard> {
     final code = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Kodla geri yükle'),
+        title: Text(L('Kodla geri yükle')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Bu telefondaki ilerleme, koddaki ilerlemeyle değiştirilir.'),
+            Text(L('Bu telefondaki ilerleme, koddaki ilerlemeyle değiştirilir.')),
             const SizedBox(height: 10),
             TextField(
               controller: ctl,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(hintText: 'ABCDE-12345'),
+              decoration: InputDecoration(hintText: L('ABCDE-12345')),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: const Text('Geri yükle')),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L('Vazgeç'))),
+          FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: Text(L('Geri yükle'))),
         ],
       ),
     );
@@ -288,9 +290,9 @@ class _CloudCardState extends State<CloudCard> {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (c) => const AlertDialog(
-          title: Text('Geri yüklendi'),
-          content: Text('İlerlemen bu telefona alındı. Görmek için uygulamayı kapatıp yeniden aç.'),
+        builder: (c) => AlertDialog(
+          title: Text(L('Geri yüklendi')),
+          content: Text(L('İlerlemen bu telefona alındı. Görmek için uygulamayı kapatıp yeniden aç.')),
         ),
       );
     });
@@ -317,9 +319,9 @@ class _CloudCardState extends State<CloudCard> {
               Expanded(
                 child: Text(
                   !on
-                      ? 'Bulut yedeği bu sürümde kapalı.'
+                      ? L('Bulut yedeği bu sürümde kapalı.')
                       : last == null
-                          ? 'Henüz yedek alınmadı. Maç bitince otomatik yedeklenir.'
+                          ? L('Henüz yedek alınmadı. Maç bitince otomatik yedeklenir.')
                           : 'Son yedek: ${last.day}.${last.month}.${last.year} ${last.hour.toString().padLeft(2, '0')}:${last.minute.toString().padLeft(2, '0')}',
                   style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white70),
                 ),
@@ -332,14 +334,14 @@ class _CloudCardState extends State<CloudCard> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: on && !_busy ? _showCode : null,
-                  child: const Text('Taşıma kodu al'),
+                  child: Text(L('Taşıma kodu al')),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton(
                   onPressed: on && !_busy ? _restore : null,
-                  child: const Text('Kodla geri yükle'),
+                  child: Text(L('Kodla geri yükle')),
                 ),
               ),
             ],
@@ -347,12 +349,12 @@ class _CloudCardState extends State<CloudCard> {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Hatırlatma bildirimleri', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
-                    Text('Görevler, sezon sonu ve haftanın karakteri',
+                    Text(L('Hatırlatma bildirimleri'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                    Text(L('Görevler, sezon sonu ve haftanın karakteri'),
                         style: TextStyle(fontSize: 11.5, color: Colors.white60)),
                   ],
                 ),
@@ -397,13 +399,13 @@ class LeaderboardCard extends StatelessWidget {
         children: [
           Sprite('trophy', size: 34, shadow: false),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('HAFTALIK SIRALAMA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.4, color: _gold)),
+                Text(L('HAFTALIK SIRALAMA'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.4, color: _gold)),
                 SizedBox(height: 2),
-                Text('Çevrimiçi maçlar sayılır: galibiyet +3, maç +1. Pazartesi sıfırlanır.',
+                Text(L('Çevrimiçi maçlar sayılır: galibiyet +3, maç +1. Pazartesi sıfırlanır.'),
                     style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w600)),
               ],
             ),
@@ -430,16 +432,16 @@ class _LeaderSheetState extends State<_LeaderSheet> {
     builder: (context, snap) {
       if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
       if (snap.hasError) {
-        return const Center(
+        return Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text('Sıralama yüklenemedi. İnternetini kontrol edip tekrar dene.', textAlign: TextAlign.center),
+            child: Text(L('Sıralama yüklenemedi. İnternetini kontrol edip tekrar dene.'), textAlign: TextAlign.center),
           ),
         );
       }
       final (rows, me) = snap.data!;
       if (rows.isEmpty) {
-        return const Center(child: Text('Bu hafta henüz kimse oynamadı. İlk sen ol!'));
+        return Center(child: Text(L('Bu hafta henüz kimse oynamadı. İlk sen ol!')));
       }
       final meInList = rows.any((r) => r.me);
       return Column(

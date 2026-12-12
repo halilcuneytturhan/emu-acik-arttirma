@@ -1,11 +1,21 @@
+import 'dart:async';
 import 'dart:math';
+import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+
+import 'tournament_screen.dart' show trUpper;
+
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter;
+
+import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
 import '../core/models.dart';
+import '../online/match_link.dart';
+import '../online/online_verdict.dart';
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
@@ -16,6 +26,7 @@ import 'match_audio.dart';
 import 'player_look.dart';
 import 'tennis_match.dart' show bestOf;
 import 'venue.dart';
+import 'match_pause.dart';
 
 /// Dövüş maçı: futbol gibi tam stat, ortada ring (boks), kafes (MMA), minder
 /// (güreş) ya da tatami (judo, taekwondo). Takımların en güçlü dövüşçüleri
@@ -26,11 +37,13 @@ Future<(int, int)?> showCombatMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
-    builder: (_) => combatNeedsPick(category)
+    // Çevrimiçide seçim ekranı atlanır: iki taraf en güçlü dövüşçüsüyle çıkar.
+    builder: (_) => link == null && me.items.whereType<Item>().length > 1 && rival.items.any((i) => i != null)
         ? CombatPickScreen(me: me, rival: rival, tournament: tournament)
-        : CombatMatchScreen(me: me, rival: rival, tournament: tournament),
+        : PausableMatch(link: link, child: CombatMatchScreen(me: me, rival: rival, tournament: tournament, link: link)),
   ),
 );
 
@@ -57,7 +70,8 @@ enum Discipline {
 
   static Discipline of(Item? it) {
     final r = '${it?.role ?? ''} ${it?.name ?? ''}'.toLowerCase();
-    if (r.contains('mma')) return mma;
+    // Tam kelime: "Muhammad" gibi adlardaki "mma" MMA sayılmasın.
+    if (RegExp(r'(^|[^a-zçğıöşü])mma([^a-zçğıöşü]|$)').hasMatch(r)) return mma;
     if (r.contains('güreş') || r.contains('gures')) return wrestling;
     if (r.contains('judo')) return judo;
     if (r.contains('taekwondo')) return taekwondo;
@@ -66,6 +80,9 @@ enum Discipline {
   }
 
   bool get grapple => this == wrestling || this == judo;
+
+  /// Yere alma (bacaklara dalış): MMA ve güreşte üçüncü hamle.
+  bool get takedown => this == mma || this == wrestling;
   bool get kicksHeavy => this == mma || this == taekwondo;
   bool get kicksLight => this == taekwondo;
   bool get gloves => this == boxing || this == mma;
@@ -97,7 +114,8 @@ class _F {
   Offset pos = Offset.zero, vel = Offset.zero;
   double hp = 100, stamina = 1;
   double atk = 0; // saldırı animasyonu kalan süre
-  int atkKind = 0; // 0 hafif, 1 ağır
+  int atkKind = 0; // 0 hafif, 1 ağır, 2 yere alma
+  double ground = 0; // yere alındı: yerde kalan süre (üstteki rakip serbest vurur)
   bool atkHit = false; // bu saldırı darbe anını geçti mi
   double cd = 0, stun = 0, flash = 0;
   bool block = false;
@@ -113,16 +131,16 @@ class _F {
 
   double get maxHp => 160 + day * 8;
   double get speed => 2.0 + cev * 0.12;
-  double get reach => disc.sword ? 1.9 : (atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2);
-  double windup(int k) => (k == 0 ? 0.16 : 0.34) - cev * 0.006;
-  double total(int k) => windup(k) + (k == 0 ? 0.14 : 0.22);
+  double get reach => disc.sword ? 1.9 : (atkKind == 2 ? 1.55 : (atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2));
+  double windup(int k) => (k == 0 ? 0.16 : (k == 1 ? 0.34 : 0.3)) - cev * 0.006;
+  double total(int k) => windup(k) + (k == 0 ? 0.14 : (k == 1 ? 0.22 : 0.32));
   String get name => item?.name ?? '';
 }
 
 class _CSim {
-  _CSim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
+  _CSim(MatchTeam a, MatchTeam b, {int seed = 7, Discipline? discipline}) : rng = Random(seed) {
     f = [_F(0, bestOf(a)), _F(1, bestOf(b))];
-    disc = f[0].disc;
+    disc = discipline ?? f[0].disc;
     _reset();
   }
 
@@ -142,8 +160,17 @@ class _CSim {
   _F get me => f[0];
   _F get foe => f[1];
 
+  /// Botun bu maçtaki tarzı: her maçta farklı (hep aynı dövüşmesin).
+  late final _BotPlan plan = _BotPlan.all[rng.nextInt(_BotPlan.all.length)];
+
+  /// Çevrimiçi host: rakip dövüşçüyü misafir yönetir (bot değil).
+  bool remote = false;
+  Offset rJoy = Offset.zero;
+  bool rLight = false, rHeavy = false, rBlock = false, rTake = false;
+
   /// Rakip çok gerideyse toparlanır, çok öndeyse biraz geri çekilir (maç kopmasın).
   double get botEdge {
+    if (remote) return 1;
     final d = me.points - foe.points;
     return d >= 8 ? 1.35 : (d <= -10 ? 0.8 : 1.0);
   }
@@ -170,7 +197,7 @@ class _CSim {
     }
   }
 
-  void step(double dt, Offset joy, {bool light = false, bool heavy = false, bool block = false}) {
+  void step(double dt, Offset joy, {bool light = false, bool heavy = false, bool block = false, bool take = false}) {
     time += dt;
     for (final x in f) {
       x.flash = max(0, x.flash - dt);
@@ -252,14 +279,31 @@ class _CSim {
     _move(me, joy, dt);
     if (light) _attack(me, 0);
     if (heavy) _attack(me, 1);
-    _bot(dt);
+    if (take && disc.takedown) _attack(me, 2);
+    if (remote) {
+      foe.block = rBlock && foe.stun <= 0 && foe.atk <= 0;
+      _move(foe, rJoy, dt);
+      if (rLight) _attack(foe, 0);
+      if (rHeavy) _attack(foe, 1);
+      if (rTake && disc.takedown) _attack(foe, 2);
+      rLight = rHeavy = rTake = false;
+    } else {
+      _bot(dt);
+    }
     for (final x in f) {
       _update(x, dt);
+    }
+    // Yere alınan rakibin üstünde kal (yerde vuruş / tuş denemesi)
+    for (final x in f) {
+      if (x.ground <= 0) continue;
+      final top = f[1 - x.side];
+      final want = x.pos + Offset(0, x.side == 0 ? -0.55 : 0.55);
+      top.pos = Offset.lerp(top.pos, want, min(1, dt * 8))!;
     }
     // Ayrılma
     final d = foe.pos - me.pos;
     final dist = d.distance;
-    if (dist < 0.75 && dist > 0) {
+    if (dist < 0.75 && dist > 0 && me.ground <= 0 && foe.ground <= 0) {
       final push = d / dist * (0.75 - dist) / 2;
       me.pos -= push;
       foe.pos += push;
@@ -274,6 +318,74 @@ class _CSim {
 
   int _lastCount = 0;
 
+  /// Host → misafir: maçın durumu (hostun bakışıyla).
+  Map<String, dynamic> snapshot() => {
+    'f': [
+      for (final x in f)
+        [x.pos.dx, x.pos.dy, x.vel.dx, x.vel.dy, x.hp, x.stamina, x.atk, x.atkKind, x.atkHit ? 1 : 0, x.cd, x.stun, x.flash, x.block ? 1 : 0, x.down ? 1 : 0, x.knockdowns, x.points, x.landed, x.downT, x.ground],
+    ],
+    'g': [round, time, clock, pause, intro, banner, shake, _done ? 1 : 0, ko ? 1 : 0, koWinner ?? -1],
+    'bt': bannerText,
+    'sp': [for (final (o, t, h) in sparks) [o.dx, o.dy, t, h ? 1 : 0]],
+  };
+
+  /// Misafir: hostun durumunu ringi 180° çevirerek uygular (misafir hep altta).
+  void apply(Map<String, dynamic> m) {
+    Offset flip(num x, num y) => Offset(_ring - x.toDouble(), _ring - y.toDouble());
+    final fs = m['f'] as List;
+    final landed = [f[0].landed, f[1].landed];
+    final g = (m['g'] as List).cast<num>();
+    final wasRound = round, wasIntro = intro, wasDone = _done;
+    for (var i = 0; i < 2; i++) {
+      final x = f[i], v = (fs[1 - i] as List).cast<num>();
+      x.pos = flip(v[0], v[1]);
+      x.vel = Offset(-v[2].toDouble(), -v[3].toDouble());
+      x.hp = v[4].toDouble();
+      x.stamina = v[5].toDouble();
+      x.atk = v[6].toDouble();
+      x.atkKind = v[7].toInt();
+      x.atkHit = v[8] == 1;
+      x.cd = v[9].toDouble();
+      x.stun = v[10].toDouble();
+      x.flash = v[11].toDouble();
+      x.block = v[12] == 1;
+      x.down = v[13] == 1;
+      x.knockdowns = v[14].toInt();
+      x.points = v[15].toInt();
+      x.landed = v[16].toInt();
+      x.downT = v[17].toDouble();
+      x.ground = v.length > 18 ? v[18].toDouble() : 0;
+    }
+    round = g[0].toInt();
+    time = g[1].toDouble();
+    clock = g[2].toDouble();
+    pause = g[3].toDouble();
+    intro = g[4].toDouble();
+    banner = g[5].toDouble();
+    shake = g[6].toDouble();
+    _done = g[7] == 1;
+    ko = g[8] == 1;
+    koWinner = g[9] < 0 ? null : 1 - g[9].toInt();
+    bannerText = switch (m['bt'] as String?) {
+      'NAKAVT OLDUN' => 'NAKAVT!',
+      'NAKAVT!' => 'NAKAVT OLDUN',
+      'TUŞ! KAZANDIN' => 'TUŞ OLDUN',
+      'TUŞ OLDUN' => 'TUŞ! KAZANDIN',
+      final t => t,
+    };
+    sparks
+      ..clear()
+      ..addAll([
+        for (final s in (m['sp'] as List))
+          (flip((s as List)[0] as num, s[1] as num), (s[2] as num).toDouble(), s[3] == 1),
+      ]);
+    for (var i = 0; i < 2; i++) {
+      if (f[i].landed > landed[i]) events.add(f[i].atkKind == 1 ? 'hit_heavy' : 'hit');
+    }
+    if (round != wasRound || (wasIntro > 0 && intro <= 0)) events.add('bell');
+    if (_done && !wasDone) events.add('end');
+  }
+
   void _move(_F x, Offset joy, double dt) {
     if (x.stun > 0 || x.down) {
       x.vel *= 0.85;
@@ -286,25 +398,32 @@ class _CSim {
   }
 
   void _attack(_F x, int k) {
-    if (x.cd > 0 || x.stun > 0 || x.down || x.atk > 0) return;
-    final cost = k == 0 ? 0.07 : 0.22;
+    if (x.cd > 0 || x.stun > 0 || x.down || x.atk > 0 || x.ground > 0) return;
+    final cost = k == 0 ? 0.07 : (k == 1 ? 0.22 : 0.2);
     if (x.stamina < cost * 0.6) return;
     x.stamina = max(0, x.stamina - cost);
     x.atk = x.total(k);
     x.atkKind = k;
     x.atkHit = false;
     x.block = false;
-    x.cd = x.total(k) + (k == 0 ? 0.12 : 0.35);
+    x.cd = x.total(k) + (k == 0 ? 0.12 : (k == 1 ? 0.35 : 1.1));
     events.add('swing');
   }
 
   void _update(_F x, double dt) {
     x.cd = max(0, x.cd - dt);
     x.stun = max(0, x.stun - dt);
+    x.ground = max(0, x.ground - dt);
     x.stamina = min(1, x.stamina + dt * (0.1 + x.day * 0.012) * (x.block ? 0.5 : 1));
     if (x.atk > 0) {
       x.atk -= dt;
       final elapsed = x.total(x.atkKind) - x.atk;
+      // Yere almada bacaklara dalış: rakibe doğru hızla atılır.
+      if (x.atkKind == 2 && !x.atkHit) {
+        final o = f[1 - x.side];
+        final to = o.pos - x.pos;
+        if (to.distance > 0.6) x.vel = to / to.distance * (4.2 + x.cev * 0.15);
+      }
       if (!x.atkHit && elapsed >= x.windup(x.atkKind)) {
         x.atkHit = true;
         _resolve(x, f[1 - x.side]);
@@ -319,7 +438,14 @@ class _CSim {
     if (d > a.reach + 0.15 || b.down) return; // boşa
     final at = Offset.lerp(a.pos, b.pos, 0.7)!;
     final edge = a.side == 1 ? botEdge : 1.0;
+    if (a.atkKind == 2) {
+      _takedown(a, b, at, edge);
+      return;
+    }
     var dmg = (heavy ? 8 + a.guc * 1.1 : 3.5 + a.guc * 0.45) * edge;
+    // Yerdeki rakibe vuruş: MMA'da yerde yumruk daha sert iner.
+    final onGround = b.ground > 0;
+    if (onGround) dmg *= disc == Discipline.mma ? 1.3 : 1.1;
     dmg *= 1.15 - b.day * 0.025;
     if (b.block) {
       dmg *= heavy ? 0.3 : 0.12;
@@ -335,7 +461,7 @@ class _CSim {
     b.stun = heavy ? 0.45 : 0.18;
     final dir = (b.pos - a.pos) / max(0.01, d);
     b.vel = dir * (heavy ? 3.2 : 1.4);
-    a.points += heavy ? 2 : 1;
+    a.points += (heavy ? 2 : 1) + (onGround && disc == Discipline.wrestling && heavy ? 2 : 0);
     a.landed++;
     sparks.add((at, heavy ? 0.35 : 0.22, heavy));
     events.add(heavy ? 'hit_heavy' : 'hit');
@@ -360,6 +486,36 @@ class _CSim {
     }
   }
 
+  /// Yere alma: rakip BLOK'taysa sprawl ile savunabilir (dalan yorulur).
+  void _takedown(_F a, _F b, Offset at, double edge) {
+    if (b.block && rng.nextDouble() < 0.45 + b.cev * 0.03) {
+      a.stun = 0.7;
+      a.vel = Offset.zero;
+      events.add('block');
+      sparks.add((at, 0.2, false));
+      if (a.side == 0 || b.side == 0) _say(b.side == 0 ? 'SAVUNDUN!' : 'SAVUNDU', 0.8);
+      return;
+    }
+    b.ground = 1.6 + a.guc * 0.05;
+    b.stun = b.ground;
+    b.block = false;
+    b.atk = 0;
+    b.vel = Offset.zero;
+    a.vel = Offset.zero;
+    b.hp -= (6 + a.guc * 0.6) * edge;
+    b.stamina = max(0, b.stamina - 0.15);
+    b.flash = 0.2;
+    a.points += disc == Discipline.wrestling ? 3 : 2;
+    a.landed++;
+    shake = 0.22;
+    sparks.add((at, 0.35, true));
+    events.add('hit_heavy');
+    _say(a.side == 0 ? 'YERE ALDIN!' : 'YERE ALINDIN', 0.9);
+    if (b.hp <= 0) {
+      b.hp = 1; // yere alma tek başına nakavt etmez
+    }
+  }
+
   // ------------------------------------------------------------- bot
   double _think = 0, _strafe = 1;
   bool _sawThreat = false;
@@ -379,7 +535,7 @@ class _CSim {
     // Her saldırıya bir kez karar verir (refleks: çeviklik)
     if (threat && !_sawThreat) {
       _sawThreat = true;
-      final p = (0.12 + b.cev * 0.025) * (botEdge > 1 ? 1.25 : (botEdge < 1 ? 0.7 : 1));
+      final p = (0.12 + b.cev * 0.025) * plan.guard * (botEdge > 1 ? 1.25 : (botEdge < 1 ? 0.7 : 1));
       if (b.atk <= 0 && rng.nextDouble() < p) b.block = true;
     } else if (!threat) {
       _sawThreat = false;
@@ -391,21 +547,27 @@ class _CSim {
       return;
     }
     final tired = b.stamina < 0.25;
-    final ideal = tired ? 2.4 : 1.05;
+    final ideal = tired ? 2.4 : plan.range;
     var joy = Offset.zero;
     if (dist > ideal + 0.25) {
       joy = dir;
     } else if (dist < ideal - 0.3) {
       joy = -dir;
     }
-    joy += Offset(-dir.dy, dir.dx) * _strafe * 0.55;
+    joy += Offset(-dir.dy, dir.dx) * _strafe * 0.55 * plan.circle;
     // Köşeye sıkışmasın: merkeze çekil
     const c = Offset(_ring / 2, _ring / 2);
     if ((b.pos - c).distance > _ring * 0.36) joy += (c - b.pos) / _ring;
     _move(b, joy, dt);
+    // Yerdeki oyuncuya üstten vur
+    if (m.ground > 0 && b.cd <= 0 && rng.nextDouble() < dt * 4) _attack(b, rng.nextDouble() < 0.4 ? 1 : 0);
+    // Yere alma denemesi (MMA/güreş): orta mesafeden dalar
+    if (disc.takedown && !b.block && b.cd <= 0 && m.ground <= 0 && dist > 0.9 && dist < 1.7 && b.stamina > 0.3) {
+      if (rng.nextDouble() < plan.shoot * botEdge * dt * 0.9) _attack(b, 2);
+    }
     if (!b.block && dist < b.reach + 0.05 && b.cd <= 0) {
-      final aggro = (0.9 + b.guc * 0.06) * botEdge * (tired ? 0.4 : 1);
-      if (rng.nextDouble() < aggro * dt * 2.2) _attack(b, rng.nextDouble() < 0.28 ? 1 : 0);
+      final aggro = (0.9 + b.guc * 0.06) * botEdge * plan.aggro * (tired ? 0.4 : 1);
+      if (rng.nextDouble() < aggro * dt * 2.2) _attack(b, rng.nextDouble() < plan.heavy ? 1 : 0);
     }
   }
 
@@ -430,29 +592,97 @@ class _CSim {
   }
 }
 
+/// Dövüş botunun maçlık tarzı.
+class _BotPlan {
+  const _BotPlan({this.aggro = 1, this.guard = 1, this.range = 1.05, this.circle = 1, this.heavy = 0.28, this.shoot = 1});
+  final double aggro, guard, range, circle, heavy, shoot;
+  static const all = [
+    _BotPlan(), // dengeli
+    _BotPlan(aggro: 1.35, guard: 0.7, range: 0.95, circle: 0.6, heavy: 0.22), // saldırgan
+    _BotPlan(aggro: 0.8, guard: 1.5, range: 1.35, circle: 1.3, heavy: 0.4), // kontracı
+    _BotPlan(aggro: 0.9, guard: 1.1, range: 1.15, circle: 1.6, heavy: 0.3, shoot: 0.6), // hareketli
+    _BotPlan(aggro: 1.05, guard: 0.9, range: 1.2, circle: 0.8, heavy: 0.35, shoot: 2.2), // güreşçi
+    _BotPlan(aggro: 1.15, guard: 1.0, range: 1.0, circle: 0.9, heavy: 0.5), // sert vurucu
+  ];
+}
+
 // ======================================================================= ekran
 
 class CombatMatchScreen extends StatefulWidget {
-  const CombatMatchScreen({super.key, required this.me, required this.rival, this.tournament});
+  const CombatMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.link});
   final MatchTeam me, rival;
   final String? tournament;
+
+  /// Çevrimiçi: iki telefon aynı maçı görür. Maçı host (küçük koltuk)
+  /// yönetir; misafir yalnız hareketini ve tuşlarını yollar.
+  final MatchLink? link;
 
   @override
   State<CombatMatchScreen> createState() => _CombatMatchScreenState();
 }
 
 class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTickerProviderStateMixin {
-  late final _CSim sim = _CSim(widget.me, widget.rival);
-  late final Ticker _loop = createTicker(_tick);
+  // Misafir: kendi bakışıyla kurulur ama ring/branş hostun dövüşçüsünden gelir.
+  late final _CSim sim = widget.link != null && !widget.link!.host
+      ? _CSim(widget.me, widget.rival, discipline: Discipline.of(bestOf(widget.rival)))
+      : _CSim(widget.me, widget.rival);
+  late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   Offset _joy = Offset.zero;
-  bool _light = false, _heavy = false, _block = false;
+  bool _light = false, _heavy = false, _block = false, _take = false;
+
+  // ------------------------------------------------------------ çevrimiçi
+  bool _offline = false;
+
+  /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
+  String? _cut;
+  MatchLink? get _link => _offline ? null : widget.link;
+  bool get _guest => _link != null && !_link!.host;
+  int _lights = 0, _heavies = 0, _seenL = 0, _seenH = 0, _takes = 0, _seenT = 0;
+  Timer? _net;
+
+  void _openLink() {
+    final l = widget.link!;
+    sim.remote = l.host;
+    l.onChange = () {
+      if (mounted) setState(() {});
+    };
+    l.onState = l.host
+        ? null
+        : (st) {
+            if (!_offline && mounted) sim.apply(st);
+          };
+    unawaited(l.open());
+    _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final l = _link;
+      if (l != null && l.waitedTooLong) {
+        // Rakip maça gelmedi: hükmen biter.
+        _net?.cancel();
+        setState(() => _cut = 'noshow');
+        return;
+      }
+      if (l == null || !l.started) return;
+      if (l.peerGone && !sim.over) {
+        // Rakip koptu: maç o anki skorla biter, sonuç sunucuda tek olur.
+        _net?.cancel();
+        setState(() => _cut = 'disconnect');
+        return;
+      }
+      if (l.host) {
+        l.sendState(sim.snapshot());
+      } else {
+        // Misafirin yönü hostun ringinde terstir.
+        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'l': _lights, 'h': _heavies, 't': _takes, 'b': _block});
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     allowLandscape();
+    if (widget.link != null) _openLink();
     _loop.start();
     _audio.start();
   }
@@ -460,21 +690,57 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   @override
   void dispose() {
     portraitOnly();
+    _net?.cancel();
+    widget.link?.close();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
   }
 
   void _tick(Duration t) {
+    if (_cut != null) return;
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    var left = dt;
-    while (left > 0) {
-      final s = min(1 / 120, left);
-      sim.step(s, _joy, light: _light, heavy: _heavy, block: _block);
-      _light = _heavy = false;
-      left -= s;
+    final l = _link;
+    if (l != null && !l.started) {
+      setState(() {});
+      return; // rakip bekleniyor
+    }
+    if (l != null && l.host) {
+      final inp = l.input;
+      final j = inp['j'] as List?;
+      sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
+      sim.rBlock = inp['b'] == true;
+      final nl = (inp['l'] as num?)?.toInt() ?? 0, nh = (inp['h'] as num?)?.toInt() ?? 0;
+      if (nl > _seenL) {
+        _seenL = nl;
+        sim.rLight = true;
+      }
+      if (nh > _seenH) {
+        _seenH = nh;
+        sim.rHeavy = true;
+      }
+      final nt = (inp['t'] as num?)?.toInt() ?? 0;
+      if (nt > _seenT) {
+        _seenT = nt;
+        sim.rTake = true;
+      }
+    }
+    if (_guest) {
+      // Misafir hesaplamaz: maçı hosttan alır, basışlarını sayar.
+      if (_light) _lights++;
+      if (_heavy) _heavies++;
+      if (_take) _takes++;
+      _light = _heavy = _take = false;
+    } else {
+      var left = dt;
+      while (left > 0) {
+        final s = min(1 / 120, left);
+        sim.step(s, _joy, light: _light, heavy: _heavy, block: _block, take: _take);
+        _light = _heavy = _take = false;
+        left -= s;
+      }
     }
     for (final e in sim.events) {
       switch (e) {
@@ -535,12 +801,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
                     sim.bannerText!,
-                    style: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
+                    style: TextStyle(fontFamily: pixelFont, 
+                      fontSize: 27,
                       color: const Color(0xFFFFE15A),
-                      shadows: const [Shadow(color: Colors.black, offset: Offset(2, 3), blurRadius: 4)],
+                      shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))],
                     ),
                   ),
                 ),
@@ -551,41 +815,47 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             right: 0,
             bottom: 0,
             child: Container(
-              height: 212 + pad.bottom,
+              height: 180 + pad.bottom,
               padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
               child: sideRow(
                 context,
-                GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
+                GameJoystick(size: 128, onChanged: (v) => _joy = landJoy(context, v)),
                 SizedBox(
-                    width: 206,
-                    height: 186,
+                    width: 176,
+                    height: 158,
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Positioned(
                           right: 0,
                           bottom: 0,
-                          child: GameOrb(label: d.light, sprite: 'glove', size: 100, ramp: rampRed, onDown: () => _light = true),
+                          child: GameOrb(label: d.light, sprite: 'glove', size: 82, ramp: rampRed, onDown: () => _light = true),
                         ),
                         Positioned(
-                          right: 106,
+                          right: 88,
                           bottom: 0,
                           child: GameOrb(
                             label: d.heavy,
                             sprite: 'flame',
-                            size: 84,
+                            size: 70,
                             ramp: rampOrange,
                             charge: sim.me.stamina,
                             onDown: () => _heavy = true,
                           ),
                         ),
+                        if (d.takedown)
+                          Positioned(
+                            right: 96,
+                            bottom: 80,
+                            child: GameOrb(label: 'YERE AL', sprite: 'up', size: 54, ramp: rampGold, onDown: () => _take = true),
+                          ),
                         Positioned(
-                          right: 30,
-                          bottom: 108,
+                          right: 24,
+                          bottom: 90,
                           child: GameOrb(
                             label: 'BLOK',
                             sprite: 'shield',
-                            size: 64,
+                            size: 54,
                             ramp: rampBlue,
                             onDown: () => _block = true,
                             onUp: () => _block = false,
@@ -598,8 +868,36 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
               ),
             ),
           ),
-          if (sim.intro > 0) Positioned.fill(child: _introView()),
+          if (_link != null && !_link!.started)
+            Positioned.fill(
+              child: ColoredBox(
+                color: const Color(0xDD101014),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFF5A5A))),
+                      const SizedBox(height: 16),
+                      Text(
+                        _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text('Aynı ringde karşılaşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || sim.over))
+            Positioned.fill(
+              child: Builder(builder: (_) {
+                final (a, b) = sim.result();
+                return OnlineVerdict(link: widget.link!, mine: _cut == 'noshow' ? 1 : a, theirs: _cut == 'noshow' ? 0 : b, reason: _cut ?? 'final');
+              }),
+            ),
         ],
       ),
     );
@@ -609,15 +907,14 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   Widget _scoreboard() {
     Widget side(MatchTeam team, _F x, bool left) {
       final hp = (x.hp / x.maxHp).clamp(0.0, 1.0);
-      Widget bar(double v, Color c, double h) => Container(
-        width: 112,
-        height: h,
-        decoration: BoxDecoration(color: const Color(0xFF2A2A30), borderRadius: BorderRadius.circular(2)),
-        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-        child: FractionallySizedBox(
-          widthFactor: v,
-          child: Container(decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2))),
-        ),
+      // Piksel can çubuğu: 12 blok, emote tarzı
+      Widget bar(double v, Color c, double h) => Row(
+        mainAxisSize: MainAxisSize.min,
+        textDirection: left ? TextDirection.ltr : TextDirection.rtl,
+        children: [
+          for (var i = 0; i < 12; i++)
+            Container(width: 8, height: h, margin: const EdgeInsets.only(right: 1.5), color: i < (v * 12).ceil() ? c : const Color(0xFF2A2A30)),
+        ],
       );
       return Column(
         crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
@@ -626,38 +923,36 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!left) Text('${x.points}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white70)),
+              if (!left) Text('${x.points}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
               if (!left) const SizedBox(width: 6),
-              Container(width: 4, height: 13, color: team.color),
+              Container(width: 4, height: 15, color: team.color),
               const SizedBox(width: 4),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 82),
+                constraints: const BoxConstraints(maxWidth: 96),
                 child: Text(
                   shortName(x.name).toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
+                  // Düz yazı tipi: piksel yazıda S ve Z ters gibi görünüyordu.
+                  style: TextStyle(fontSize: 15, height: 1, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
                 ),
               ),
               if (left) const SizedBox(width: 6),
-              if (left) Text('${x.points}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white70)),
+              if (left) Text('${x.points}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           bar(hp, Color.lerp(const Color(0xFFE53935), const Color(0xFF5FD35F), hp)!, 8),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1.5),
           bar(x.stamina, const Color(0xFFFFB13A), 3),
         ],
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xE60D0D11),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
+    return CustomPaint(
+      painter: PixelPanelPainter(2.5, const Color(0xF0141019), rampGold, thin: true),
+      child: Padding(
+      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -667,13 +962,14 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFFFFB13A))),
-                Text('R${sim.round}/$_rounds', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
+                Text('${sim.clock.ceil()}', style: TextStyle(fontFamily: pixelFont, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
+                Text('RAUNT ${sim.round}/$_rounds', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
               ],
             ),
           ),
           side(widget.rival, sim.foe, false),
         ],
+      ),
       ),
     );
   }
@@ -684,14 +980,14 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(sim.disc.title, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(sim.disc.title, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
         Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
         const Text('Takımların en güçlü dövüşçüleri karşı karşıya', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
-          'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\nBLOK basılı tut, darbeyi azalt\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
+          'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\n${sim.disc.takedown ? 'YERE AL: bacaklara dal, yerdeki rakibe serbest vur\n' : ''}BLOK basılı tut, darbeyi azalt (yere almayı da savuşturur)\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
@@ -705,12 +1001,12 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     return Container(
       color: const Color(0xCC000000),
       alignment: Alignment.center,
-      child: Column(
+      child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             win ? 'KAZANDIN!' : 'KAYBETTİN',
-            style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
+            style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           const SizedBox(height: 6),
           Text(
@@ -718,18 +1014,15 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
           ),
           const SizedBox(height: 8),
-          Text('$a - $b', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
+          Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           Text(
             'İsabet: ${sim.me.landed} - ${sim.foe.landed}',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),
           ),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (a, b)),
-            child: Text(widget.tournament != null ? 'Devam' : 'Bitir'),
-          ),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      ),
+      )),
     );
   }
 }
@@ -1018,8 +1311,8 @@ class _RingPainter extends CustomPainter {
           ..strokeWidth = 2,
       );
     }
-    if (x.down) {
-      // Yerde yatıyor
+    if (x.down || x.ground > 0) {
+      // Yerde yatıyor (nakavt ya da yere alındı)
       final body = RRect.fromRectAndRadius(Rect.fromCenter(center: at + Offset(0, r * 0.4), width: r * 3.2, height: r * 1.1), Radius.circular(r * 0.4));
       canvas.drawRRect(body.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
       canvas.drawRRect(body, Paint()..color = d.whiteSuit ? Colors.white : skin);
@@ -1029,8 +1322,8 @@ class _RingPainter extends CustomPainter {
       canvas.scale(r * 1.4 / 13);
       canvas.drawPicture(face.picture);
       canvas.restore();
-      // dönen yıldızlar
-      for (var i = 0; i < 3; i++) {
+      // dönen yıldızlar (yalnız nakavtta)
+      for (var i = 0; i < (x.down ? 3 : 0); i++) {
         final a = sim.time * 5 + i * 2.1;
         canvas.drawCircle(at + Offset(-r * 1.8 + cos(a) * r * 0.7, -r * 0.6 + sin(a) * r * 0.3), r * 0.14, Paint()..color = const Color(0xFFFFE15A));
       }
@@ -1114,7 +1407,8 @@ class _RingPainter extends CustomPainter {
       if (x.block) {
         hand = body + Offset(k * r * 0.3, -r * 1.25);
       } else {
-        final lead = front ? (x.atkKind == 0 ? 1.0 : 0.0) : (x.atkKind == 1 ? 1.0 : 0.0);
+        // Güreş/judoda yumruk yok: iki el birden rakibi kavramaya uzanır.
+        final lead = d.grapple || x.atkKind == 2 ? 1.0 : (front ? (x.atkKind == 0 ? 1.0 : 0.0) : (x.atkKind == 1 ? 1.0 : 0.0));
         final e = kick ? 0.0 : ext * lead;
         final guard = sh + Offset(dir.dx * r * 0.55 - k * r * 0.25, -r * 0.35 + dir.dy * r * 0.3);
         final grab = d.grapple ? r * 0.3 : 0.0;
@@ -1204,4 +1498,34 @@ class _RingPainter extends CustomPainter {
   }
   final (x, y) = sim.result();
   return (x, y, sim.koWinner != null);
+}
+
+/// Test: çevrimiçi dövüş. İki taraf da rakibine yürüyüp vurur; misafirin
+/// girdisi çevrilerek hosta gider. (hostun sonucu, misafirin gördüğü sonuç, misafirin isabeti)
+@visibleForTesting
+((int, int), (int, int), int) debugCombatOnline(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
+  final host = _CSim(a, b, seed: seed)..remote = true;
+  final guest = _CSim(b, a, seed: seed + 3, discipline: host.disc);
+  final rng = Random(seed * 5 + 1);
+  (Offset, bool, bool) pilot(_CSim s) {
+    final d = s.foe.pos - s.me.pos;
+    final dist = d.distance;
+    final hit = dist < 1.15 && rng.nextDouble() < 0.06;
+    return (dist > 1.0 ? d / dist : Offset.zero, hit && rng.nextDouble() < 0.8, hit && rng.nextDouble() < 0.15);
+  }
+  const dt = 1 / 120;
+  for (var i = 0; i < 120 * 200 && !host.over; i++) {
+    final (hj, hl, hh) = pilot(host);
+    if (play) {
+      final (gj, gl, gh) = pilot(guest);
+      host.rJoy = Offset(-gj.dx, -gj.dy);
+      host.rLight = gl;
+      host.rHeavy = gh;
+    }
+    host.step(dt, hj, light: hl, heavy: hh);
+    host.events.clear();
+    guest.apply(host.snapshot());
+    guest.events.clear();
+  }
+  return (host.result(), guest.result(), host.foe.landed);
 }

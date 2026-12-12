@@ -37,4 +37,17 @@ void main() {
     }
     expect(strong, greaterThanOrEqualTo(7));
   });
+
+  test('Çevrimiçi basket: misafir çevrilmiş sahada oynar, iki telefon aynı skoru ters görür', () {
+    var guestPts = 0;
+    for (var seed = 1; seed <= 4; seed++) {
+      final (h, g) = debugBasketballOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), seed: seed);
+      expect(g, (h.$2, h.$1));
+      guestPts += h.$2;
+    }
+    expect(guestPts, greaterThan(0)); // misafir gerçekten sayı atıyor
+    // Misafir oynamazsa host açık ara kazanır: girdi gerçekten hosta gidiyor.
+    final (h, _) = debugBasketballOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), play: false);
+    expect(h.$1, greaterThan(h.$2));
+  });
 }
