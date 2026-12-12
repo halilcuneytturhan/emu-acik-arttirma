@@ -36,7 +36,7 @@ class RulesScreen extends StatelessWidget {
                         Lf('Herkes {0} ile başlar', {'0': c(20)}),
                         Lf('Her oyuncu 5 seçim yapar; {0} seçenek sırayla satışa çıkar.', {'0': playerCount * 5}),
                       ),
-                      (L('İlk açan rastgele'), Lf('Sıra döner. Açan oyuncu {0} ile açar; süresinde teklif vermezse sıra geçer.', {'0': c(1)})),
+                      (L('İlk açan rastgele'), Lf('Sıra döner. Açan oyuncu pas geçemez: en az {0} vermek zorundadır, kötü bir seçenek gelse bile.', {'0': c(1)})),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -45,7 +45,7 @@ class RulesScreen extends StatelessWidget {
                     title: L('TEKLİF'),
                     steps: [
                       (L('Artıya dokun'), Lf('Her dokunuş teklifi +{0} artırır; 3 saniye sonra kesinleşir.', {'0': c(1)})),
-                      (L('Süre dolarsa çekilirsin'), L('Teklif vermeyen oyuncu yalnızca o seçenekten çekilir.')),
+                      (L('Süre dolarsa çekilirsin'), Lf('Teklif vermeyen oyuncu yalnızca o seçenekten çekilir. Açan oyuncunun süresi dolarsa {0} ile açmış sayılır.', {'0': c(1)})),
                       (L('Yalnızca kazanan öder'), L('Diğerlerinin parası geri döner.')),
                       (L('Boş yerlere para ayır'), Lf('Her boş yer için en az {0} kalmalı.', {'0': c(1)})),
                     ],

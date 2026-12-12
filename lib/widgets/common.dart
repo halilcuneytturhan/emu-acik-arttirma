@@ -458,7 +458,7 @@ class RulesSummary extends StatelessWidget {
           2,
           Icons.casino_rounded,
           L('İlk açan rastgele seçilir'),
-          Lf('Sonra sıra döner. Açan oyuncu {0} ile açar ya da pas geçer.', {'0': c(1)}),
+          Lf('Sonra sıra döner. Açan oyuncu pas geçemez, en az {0} vermek zorundadır.', {'0': c(1)}),
         ),
         SizedBox(height: 10),
         _RulesHeading(L('Teklif verme')),

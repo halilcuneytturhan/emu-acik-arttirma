@@ -161,30 +161,30 @@ void main() {
     expect(engine.bidRange(s, s.opener).min, 1);
   });
 
-  test('Satılmayan seçenek tekrar gelmez; yerine yedekten yenisi gelir', () {
-    var s = engine.start(playerCount: 3, pool: pool(15), seed: 9, extra: pool(20));
-    final item = s.currentItemId!;
-    final before = s.lots.length;
-    for (var k = 0; k < 3; k++) {
+  test('Açan oyuncu pas geçemez: teklif yokken pas 1 ile almak sayılır', () {
+    var s = engine.start(playerCount: 3, pool: pool(15), seed: 9);
+    final o = s.turn!;
+    s = engine.pass(s, o).state;
+    expect(s.passed.contains(o), isFalse);
+    expect(s.highBidder, o);
+    expect(s.price, 1);
+    // Diğerleri pas geçerse seçenek 1'e açana kalır; satılmadan geçmez.
+    while (s.lotIndex == 0) {
       s = engine.pass(s, s.turn!).state;
     }
-    expect(s.lotIndex, 1);
-    expect(s.sales, isEmpty);
-    expect(s.unsold, [0]);
-    expect(s.lots.length, before + 1);
-    expect(s.lots.last, isNot(item));
-    expect(s.lots.toSet().length, s.lots.length, reason: 'Aynı seçenek iki kez çıkmaz');
-    for (final p in s.players) {
-      expect(p.budget, kStartBudget, reason: 'Satılmayan seçenekte kimse ödemez');
-    }
-    // Herkes hep pas geçse de maç biter (yedek bitince kuyruk kısalır).
+    expect(s.unsold, isEmpty);
+    expect(s.sales.single.winner, o);
+    expect(s.sales.single.price, 1);
+    // Herkes hep pas geçse de maç biter ve herkes 5 seçimi tamamlar.
     var guard = 0;
     while (!s.finished) {
       expect(++guard, lessThan(1000));
       s = engine.pass(s, s.turn!).state;
     }
-    expect(s.lotIndex, 20, reason: '20 farklı seçeneğin hepsi bir kez çıkar');
-    expect(s.sales, isEmpty);
+    expect(s.unsold, isEmpty);
+    for (final p in s.players) {
+      expect(p.picks.length, kSlots);
+    }
   });
 
   test('Yalnızca kazanan öder; pas geçenin teklifi geri döner', () {
@@ -211,6 +211,7 @@ void main() {
 
   test('Pas yalnızca mevcut açık artırmayı etkiler', () {
     var s = engine.start(playerCount: 3, pool: pool(30), seed: 8);
+    s = engine.bid(s, s.turn!, 1).state;
     final first = s.turn!;
     s = engine.pass(s, first).state;
     expect(s.passed.contains(first), isTrue);

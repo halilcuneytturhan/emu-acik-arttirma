@@ -124,6 +124,11 @@ def play_match(n, mode, seed):
             new = rpc(u, "place_bid", mid, action, st["lotId"], st["version"], amount)
         else:
             new = rpc(u, "pass_bid", mid, action, st["lotId"], st["version"])
+            if st["highBidder"] < 0 and mx >= 1:
+                opened = (new["lotIndex"] == st["lotIndex"] and new["highBidder"] == turn and new["price"] == 1) or \
+                         (len(new["sales"]) > len(st["sales"]) and new["sales"][len(st["sales"])]["winner"] == turn
+                          and new["sales"][len(st["sales"])]["price"] == 1)
+                check(opened, "açan oyuncu pas geçemez: pası 1 ile açmak sayılır")
         if not tested_dupe:
             again = rpc(u, "pass_bid", mid, action, st["lotId"], st["version"])
             check(again["version"] == new["version"], "aynı işlem kimliği iki kez uygulanmaz")

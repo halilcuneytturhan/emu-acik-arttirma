@@ -286,13 +286,21 @@ class AuctionEngine {
     s.opener = o;
     s.nextOpener = (o + 1) % s.playerCount;
     s.passed.clear();
-    // Otomatik başlangıç teklifi yok: açan oyuncu 1 ile açar ya da pas geçer.
+    // Otomatik başlangıç teklifi yok: açan oyuncu teklif verir; pas geçerse
+    // (ya da süresi dolarsa) 1 ile açmış sayılır.
     s.price = 0;
     s.highBidder = -1;
     s.turn = _eligible(s, o) ? o : _nextTurn(s, o);
   }
 
   StepResult _advance(GameState n, {required int from}) {
+    // Pas yok sayılır: seçeneği ilk açan (henüz kimse teklif vermemişken)
+    // çekilemez, en az 1 vermek zorundadır. Kötü bir seçenek gelse bile.
+    if (n.highBidder < 0 && n.passed.contains(from) && n.players[from].maxBid >= 1) {
+      n.passed.remove(from);
+      n.price = 1;
+      n.highBidder = from;
+    }
     n.turn = _nextTurn(n, from);
     if (n.turn != null) return StepResult(n);
     return _settle(n);

@@ -26,7 +26,8 @@ class LotClosed {
 ///   (açılışta 1 EMU); sonraki her dokunuş +1 EMU.
 /// * Her dokunuş [window] (3 sn) sayacını yeniden başlatır. Yeni dokunuş
 ///   gelmezse teklif [AuctionSession.bid] ile TEK SEFER gönderilir.
-/// * Sıra gelince hiç dokunulmazsa [decisionWindow] sonunda pas sayılır.
+/// * Sıra gelince hiç dokunulmazsa [decisionWindow] sonunda pas sayılır;
+///   seçeneği açan oyuncu ise (henüz teklif yokken) zorunlu 1 ile açar.
 /// * [paused] iken (ürün tanıtımı, kazanma animasyonu, el değiştirme) hiçbir
 ///   sayaç işlemez ve dokunuş kabul edilmez.
 ///
@@ -55,6 +56,9 @@ class BidTable extends ChangeNotifier {
 
   /// Süre teklifsiz dolup otomatik pas geçildiğinde.
   VoidCallback? onTimeoutPass;
+
+  /// Açan oyuncu teklif vermeden süre doldu: zorunlu 1 ile açıldı.
+  void Function(int seat)? onForcedOpen;
 
   final Map<int, int> _offers = {};
   int _lot = 0;
@@ -158,16 +162,30 @@ class BidTable extends ChangeNotifier {
     return true;
   }
 
-  /// Pas: yalnızca bu açık artırmadan çekilir.
+  /// Sırası gelen oyuncu seçeneği açıyor (henüz kimse teklif vermedi):
+  /// pas geçemez, en az 1 vermek zorundadır.
+  bool get mustOpen {
+    final t = actingSeat;
+    return t != null && session.highBidder < 0 && session.maxBid(t) >= 1;
+  }
+
+  /// Pas: yalnızca bu açık artırmadan çekilir. Açan oyuncu pas geçemez;
+  /// onun pası (ya da süresinin dolması) 1 ile açmak sayılır.
   Future<void> pass() async {
     final seat = actingSeat;
     if (seat == null) return;
+    final forced = mustOpen;
     _stopTimer();
     _clearDraft();
     _sending = true;
+    if (forced) onForcedOpen?.call(seat);
     _notify();
     try {
-      await session.pass();
+      if (forced) {
+        await session.bid(1);
+      } else {
+        await session.pass();
+      }
     } finally {
       _sending = false;
       _notify();
@@ -211,7 +229,7 @@ class BidTable extends ChangeNotifier {
       _notify();
       return;
     }
-    onTimeoutPass?.call();
+    if (!mustOpen) onTimeoutPass?.call();
     await pass();
   }
 

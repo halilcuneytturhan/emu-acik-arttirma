@@ -83,12 +83,20 @@ void main() {
     s.dispose();
   });
 
-  testWidgets('Teklif vermeden süre dolarsa pas sayılır', (t) async {
+  testWidgets('Açan oyuncu teklif vermezse zorunlu 1 verir; sonraki pas sayılır', (t) async {
     final s = humans(3);
     final table = BidTable(s);
     handoff(s);
-    final me = s.turn!;
+    final opener = s.turn!;
+    expect(table.mustOpen, isTrue);
     expect(table.timing, isTrue, reason: 'Karar süresi başladı');
+    await t.pump(table.decisionWindow + const Duration(milliseconds: 100));
+    expect(s.passedSeats.contains(opener), isFalse, reason: 'Açan pas geçemez');
+    expect(s.highBidder, opener);
+    expect(s.price, 1);
+    handoff(s);
+    final me = s.turn!;
+    expect(table.mustOpen, isFalse);
     await t.pump(table.decisionWindow + const Duration(milliseconds: 100));
     expect(s.passedSeats.contains(me), isTrue);
     expect(s.turn, isNot(me));

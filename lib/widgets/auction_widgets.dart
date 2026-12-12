@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import '../game/recipes.dart';
 import 'recipe_view.dart';
 import 'package:flutter/material.dart';
@@ -168,6 +169,41 @@ class LotArt extends StatelessWidget {
             LayoutBuilder(
               builder: (context, c) {
                 final side = c.biggest.shortestSide;
+                if (mystery && hint != null && !compact) {
+                  // Gizemli modda ipucu kartın üstünde yazılı durur (dokunmaya gerek yok).
+                  final fs = (side * 0.085).clamp(13.0, 24.0);
+                  return Padding(
+                    padding: EdgeInsets.symmetric(horizontal: side * 0.08, vertical: side * 0.05),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '?',
+                          style: TextStyle(fontWeight: FontWeight.w900, fontSize: side * 0.3, height: 1, color: Board.gold),
+                        ),
+                        SizedBox(height: side * 0.03),
+                        Text(
+                          L('İPUCU'),
+                          style: TextStyle(fontSize: fs * 0.62, fontWeight: FontWeight.w900, letterSpacing: 2.5, color: Board.mute),
+                        ),
+                        SizedBox(height: side * 0.02),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: c.maxWidth - side * 0.16),
+                              child: Text(
+                                hint!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: fs, height: 1.3, fontWeight: FontWeight.w800, color: Board.goldLight),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
                 if (mystery) {
                   return Center(
                     child: Text(

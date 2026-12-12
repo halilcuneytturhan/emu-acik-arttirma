@@ -134,6 +134,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     table.onLotClosed = _onLotClosed;
     table.onTimerDone = Sfx.instance.timerDone;
     table.onTimeoutPass = Sfx.instance.warn;
+    table.onForcedOpen = _onForcedOpen;
     table.addListener(_onTable);
     s.addListener(_onSession);
     CreatorMode.instance.enterHud();
@@ -373,6 +374,16 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       _goResult();
     }
     setState(() {});
+  }
+
+  /// Açan oyuncu süresinde teklif vermedi: zorunlu 1 paralık açılış uçar.
+  void _onForcedOpen(int seat) {
+    if (!mounted) return;
+    final from = _center(_plusKey);
+    if (from != null) {
+      fx.launch(seat: seat, color: _color(seat), from: from, to: _poolSlot(seat, fx.pileCount(seat)), duration: 0.55);
+    }
+    Sfx.instance.toss();
   }
 
   void _onPlus() {
@@ -1013,7 +1024,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       // Oyuncu sütunları: iki kişide sol üst ve sağ alt (videodaki gibi çapraz);
       // daha kalabalıkta dört köşe.
       final colW = two ? (w - pool) / 2 - 8 : w * 0.31;
-      final scale = two ? 0.74 : 0.78;
+      // İki kişide sütunlar ürünün altındaki boşluğu doldurur: yazılar
+      // kalan yüksekliğe göre büyür (sütunun 1 ölçekli yüksekliği ~240).
+      final scale = two ? ((h - below - 12) / 240).clamp(0.74, 1.45) : 0.78;
       final corners = two
           ? [Rect.fromLTWH(0, below, colW, h - below), Rect.fromLTWH(w - colW, below, colW, h - below)]
           : [
@@ -1415,7 +1428,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         text = Lf('SIRA {0} OYUNCUDA · DÜŞÜNÜYOR', {'0': cname});
       } else if (s.seats[t].isMe) {
         // Botlara karşı ya da online oynarken sıra bu cihazdaki oyuncudaysa doğrudan seslen.
-        text = L('SIRA SENDE');
+        text = table.mustOpen ? Lf('SIRA SENDE · AÇAN EN AZ {0} VERİR', {'0': coins(1)}) : L('SIRA SENDE');
       } else {
         text = Lf('SIRA {0} OYUNCUDA', {'0': cname});
       }

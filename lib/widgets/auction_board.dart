@@ -1374,7 +1374,17 @@ class ProductStage extends StatelessWidget {
                       ),
                     ),
                   ],
-                ] else
+                ] else if (mystery && hint != null)
+                  // Gizemli modda ipucu doğrudan kartta yazar.
+                  Flexible(
+                    child: Text(
+                      hint!,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: Board.goldLight),
+                    ),
+                  )
+                else
                   Text(
                     mystery ? (hint == null ? L('İpucu için dokun') : L('İpucunu görmek için dokun')) : category.title,
                     maxLines: 1,
