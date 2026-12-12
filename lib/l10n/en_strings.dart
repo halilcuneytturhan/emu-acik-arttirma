@@ -603,6 +603,7 @@ const Map<String, String> enStrings = {
   'ODAYA DAVET ET': 'INVITE TO ROOM',
   'OYUN MODLARI': 'GAME MODES',
   'OYUN MODU': 'GAME MODE',
+  'DEĞİŞTİR': 'CHANGE',
   'Oda': 'Room',
   'Oda artık açık değil.': 'The room is no longer open.',
   'Oda kodu 5 karakter olmalı.': 'Room code must be 5 characters.',

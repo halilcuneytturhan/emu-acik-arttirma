@@ -635,19 +635,26 @@ class _SetupScreenState extends State<SetupScreen> {
                           ),
 
                           const SizedBox(height: 14),
-                          Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _ModePill(mode: _mode, onTap: _chooseMode),
-                                  const SizedBox(width: 8),
-                                  _PalettePill(onTap: () => showPaletteSheet(context)),
-                                  const SizedBox(width: 8),
-                                  _CreatorPill(onTap: () => CreatorMode.instance.on = true),
-                                ],
-                              ),
+                          // Oyun modu büyük kartta: kullanıcı modları görsün ve değiştirsin.
+                          SizedBox(
+                            height: 88,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: _ModeCard(mode: _mode, onTap: _chooseMode)),
+                                const SizedBox(width: 8),
+                                SizedBox(
+                                  width: 98,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      FittedBox(fit: BoxFit.scaleDown, child: _PalettePill(onTap: () => showPaletteSheet(context))),
+                                      FittedBox(fit: BoxFit.scaleDown, child: _CreatorPill(onTap: () => CreatorMode.instance.on = true)),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -1246,7 +1253,7 @@ class _CreatorPill extends StatelessWidget {
     child: GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: const Color(0x55000000),
           borderRadius: BorderRadius.circular(30),
@@ -1288,7 +1295,7 @@ class _PalettePill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PaletteDots(p, size: 30),
+              PaletteDots(p, size: 24),
               const SizedBox(width: 8),
               Text(L('Renk'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
             ],
@@ -1299,8 +1306,10 @@ class _PalettePill extends StatelessWidget {
   }
 }
 
-class _ModePill extends StatelessWidget {
-  const _ModePill({required this.mode, required this.onTap});
+/// Ana sayfadaki oyun modu kartı: simge, mod adı, kısa açıklama ve
+/// DEĞİŞTİR düğmesi. Dokununca mod listesi açılır.
+class _ModeCard extends StatelessWidget {
+  const _ModeCard({required this.mode, required this.onTap});
   final PlayMode mode;
   final VoidCallback onTap;
 
@@ -1308,37 +1317,91 @@ class _ModePill extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: L('Modu değiştir'),
-    child: GestureDetector(
+    child: _Pressable(
+      edge: const Color(0xFF6B5220),
+      radius: 20,
+      depth: 4,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0x55000000),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
+          borderRadius: BorderRadius.circular(20),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF3A2E14), Color(0xFF1A140A)],
+          ),
+          border: Border.all(color: EmuColors.gold, width: 1.8),
+          boxShadow: [BoxShadow(color: EmuColors.gold.withValues(alpha: 0.25), blurRadius: 14)],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
-              child: Center(
-                child: mode.solo
-                    ? PixelIcon(mode.icon, size: 18, color: EmuColors.gold)
-                    : Sprite(mode.isMystery ? 'mystery' : (mode == PlayMode.table ? 'grid' : (mode == PlayMode.list ? 'pencil' : 'eye')), size: 22, cells: 16, shadow: false),
+        child: LayoutBuilder(
+          builder: (context, box) => Row(
+            children: [
+              // Dar ekranda simge gizlenir; yazılar sığsın.
+              if (box.maxWidth >= 200) ...[
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0x33FFFFFF),
+                    border: Border.all(color: EmuColors.gold.withValues(alpha: 0.7), width: 1.4),
+                  ),
+                  child: Center(
+                    child: mode.solo
+                        ? PixelIcon(mode.icon, size: 28, color: EmuColors.gold)
+                        : Sprite(mode.isMystery ? 'mystery' : (mode == PlayMode.table ? 'grid' : (mode == PlayMode.list ? 'pencil' : 'eye')), size: 34, cells: 16, shadow: false),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        L('OYUN MODU'),
+                        maxLines: 1,
+                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold),
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(mode.label, maxLines: 1, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 0.5, height: 1.1)),
+                    ),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        mode.desc,
+                        maxLines: 1,
+                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              L('Mod: '),
-              style: TextStyle(fontSize: 14, color: Color(0xCCF2F0F7), fontWeight: FontWeight.w600),
-            ),
-            Text(mode.label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
-            const SizedBox(width: 10),
-            const PixelIcon(Icons.swap_horiz_rounded, color: EmuColors.gold, size: 22),
-          ],
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(color: EmuColors.gold, borderRadius: BorderRadius.circular(12)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const PixelIcon(Icons.swap_horiz_rounded, color: Color(0xFF2A1E08), size: 20),
+                    Text(L('DEĞİŞTİR'), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.6, color: Color(0xFF2A1E08))),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),
