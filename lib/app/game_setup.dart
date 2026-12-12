@@ -86,6 +86,13 @@ class GameSetup extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Tablo modu: liste modunun yayın tabelası görünümü (lacivert kutular).
+  bool get tableStyle => AppSettings.instance.prefs.getBool('table_style') ?? false;
+  set tableStyle(bool v) {
+    AppSettings.instance.prefs.setBool('table_style', v);
+    notifyListeners();
+  }
+
   String get nickname => AppSettings.instance.nickname;
   set nickname(String v) => AppSettings.instance.nickname = v;
 

@@ -1002,6 +1002,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   /// Liste modu (kurulumdaki "LİSTE"): yalnızca görünüm değişir, kurallar aynı.
   bool get _list => GameSetup.instance.listStyle;
 
+  /// Tablo modu: liste modunun lacivert kutulu tabela görünümü.
+  bool get _table => _list && GameSetup.instance.tableStyle;
+
   Widget _listBoard() => LayoutBuilder(
     builder: (context, c) {
       final n = s.seats.length;
@@ -1067,6 +1070,24 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                       bool hidden(int k) => k >= picks.length || (_hiddenSeat == i && _hiddenIndex == k);
                       String? nameAt(int k) => hidden(k) ? null : picks[k].name;
                       int? priceAt(int k) => hidden(k) || k >= prices.length ? null : prices[k];
+                      if (_table) {
+                        return TableColumn(
+                          name: s.seats[i].name,
+                          color: _color(i),
+                          budget: s.budget(i),
+                          offer: table.offer(i),
+                          slots: [for (var k = 0; k < 5; k++) nameAt(k)],
+                          prices: [for (var k = 0; k < 5; k++) priceAt(k)],
+                          active: s.turn == i && !_busyAnim,
+                          passed: s.passedSeats.contains(i) && !_busyAnim,
+                          slotKey: (k) => _slotKey(i, k),
+                          width: rects[i].width,
+                          // Kalabalıkta ortadaki ürün/çember bandına taşmasın.
+                          height: two ? rects[i].height - 16 : min(rects[i].height, (h - lotH) / 2) - 8,
+                          alignRight: rects[i].left > w / 2,
+                          onTap: () => _showCollection(i),
+                        );
+                      }
                       return DraftColumn(
                         name: s.seats[i].name,
                         color: _color(i),
@@ -1141,15 +1162,21 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           ),
           if (two)
             Positioned(
-              left: center.dx - pool,
-              width: pool * 2,
+              left: center.dx - pool / 2 - 4,
+              width: pool + 8,
               top: center.dy + pool / 2 + 14,
               child: AnimatedBuilder(
                 animation: _winC,
                 builder: (_, _) {
                   final amount = _winSeat != null ? (s.lastSold?.price ?? 0) : (_introActive ? 0 : table.poolHigh);
+                  // Sıfır teklif yoktur: henüz teklif yokken en düşük açılış yazar.
                   return Center(
-                    child: OutlinedText(coins(amount), size: 26, color: const Color(0xFFF4D35E)),
+                    child: amount > 0
+                        ? OutlinedText(coins(amount), size: 26, color: const Color(0xFFF4D35E))
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: OutlinedText(Lf('EN AZ {0}', {'0': coins(1)}), size: 18, color: const Color(0xFFF4D35E), stroke: 3),
+                          ),
                   );
                 },
               ),

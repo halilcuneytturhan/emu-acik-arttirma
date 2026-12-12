@@ -229,3 +229,157 @@ class DraftLot extends StatelessWidget {
     );
   }
 }
+
+/// Tablo modu: yayın tabelası gibi lacivert kutular. Üstte oyuncu adı ve
+/// büyük bütçe kutusu, altında beş satır kutusu; alınan seçenek kutuya yazılır.
+class TableColumn extends StatelessWidget {
+  const TableColumn({
+    super.key,
+    required this.name,
+    required this.color,
+    required this.budget,
+    required this.offer,
+    required this.slots,
+    required this.prices,
+    required this.active,
+    required this.passed,
+    required this.slotKey,
+    required this.width,
+    required this.height,
+    this.alignRight = false,
+    this.onTap,
+  });
+
+  final String name;
+  final Color color;
+  final int budget;
+  final int offer;
+  final List<String?> slots;
+  final List<int?> prices;
+  final bool active, passed;
+  final Key Function(int) slotKey;
+  final double width, height;
+  final bool alignRight;
+  final VoidCallback? onTap;
+
+  static const _box = Color(0xFF070B33);
+  static const _line = Color(0xFF8FA3D9);
+
+  @override
+  Widget build(BuildContext context) {
+    final headH = (height * 0.15).clamp(34.0, 56.0);
+    final infoH = (height * 0.075).clamp(18.0, 26.0);
+    final gap = (height * 0.022).clamp(4.0, 9.0);
+    final rowH = ((height - headH - infoH - gap * 6) / 5).clamp(26.0, 62.0);
+    final fs = (rowH * 0.42).clamp(12.0, 24.0);
+    BoxDecoration deco({Color? edge, double w = 1}) => BoxDecoration(
+      color: _box,
+      borderRadius: BorderRadius.circular(3),
+      border: Border.all(color: edge ?? _line.withValues(alpha: 0.55), width: w),
+      boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
+    );
+    Widget txt(String s, double size, {Color c = Colors.white}) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        s,
+        maxLines: 1,
+        style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, color: c, height: 1.1, letterSpacing: 0.2),
+      ),
+    );
+    final nameBox = Expanded(
+      child: Container(
+        height: headH,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: deco(edge: active ? color : null, w: active ? 2.4 : 1),
+        alignment: Alignment.center,
+        child: txt(name, headH * 0.5),
+      ),
+    );
+    final budgetBox = Container(
+      width: headH * 0.95,
+      height: headH,
+      decoration: deco(),
+      alignment: Alignment.center,
+      child: txt('$budget', headH * 0.58),
+    );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 220),
+        opacity: passed ? 0.55 : 1,
+        child: SizedBox(
+          width: width,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: alignRight
+                    ? [budgetBox, SizedBox(width: gap), nameBox]
+                    : [nameBox, SizedBox(width: gap), budgetBox],
+              ),
+              // Oyuncu rengi şeridi: kimin sütunu olduğu tek bakışta belli.
+              Container(height: 3, margin: const EdgeInsets.only(top: 2), color: color.withValues(alpha: active ? 1 : 0.6)),
+              SizedBox(
+                height: infoH,
+                child: Align(
+                  alignment: alignRight ? Alignment.centerRight : Alignment.centerLeft,
+                  child: passed
+                      ? txt('PAS', infoH * 0.62, c: const Color(0xFFFF8A8A))
+                      : offer > 0
+                          ? txt(Lf('Teklif: {0}', {'0': coins(offer)}), infoH * 0.62, c: const Color(0xFFFFE066))
+                          : const SizedBox.shrink(),
+                ),
+              ),
+              for (var k = 0; k < slots.length; k++)
+                Padding(
+                  padding: EdgeInsets.only(top: k == 0 ? 0 : gap),
+                  child: KeyedSubtree(
+                    key: slotKey(k),
+                    child: Container(
+                      height: rowH,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: deco(),
+                      alignment: Alignment.center,
+                      child: slots[k] == null
+                          ? const SizedBox.shrink()
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Uzun adlar iki satıra iner (tek satırda ezilmesin).
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: ConstrainedBox(
+                                      // Tek kelimelik ad bölünmez; yalnızca küçülür.
+                                      constraints: BoxConstraints(maxWidth: slots[k]!.contains(' ') ? width - 40 : double.infinity),
+                                      child: Text(
+                                        slots[k]!,
+                                        maxLines: 3,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: slots[k]!.length > 14 ? fs * 0.8 : fs,
+                                          fontWeight: FontWeight.w900,
+                                          color: Colors.white,
+                                          height: 1.05,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (prices[k] != null) ...[
+                                  const SizedBox(width: 5),
+                                  Text('${prices[k]}', style: TextStyle(fontSize: fs * 0.62, fontWeight: FontWeight.w900, color: const Color(0xFF3CFF3C))),
+                                ],
+                              ],
+                            ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
