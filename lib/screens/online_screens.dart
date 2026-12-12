@@ -1,4 +1,5 @@
 import '../l10n/lang.dart';
+import '../onboarding/coach.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -181,7 +182,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ? (canStart ? () => _call('start_match', {'p_room': widget.roomId}) : null)
               : () => _call('set_ready', {'p_room': widget.roomId, 'p_ready': mine['ready'] != true}),
         ),
-        body: TexturedSurface(
+        body: Stack(
+          children: [
+            Positioned.fill(child: TexturedSurface(
           theme: GroupTheme.forGroup(cat?.group ?? ''),
           child: SafeArea(
             top: false,
@@ -338,6 +341,21 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ],
             ),
           ),
+        )),
+            // Online maçta oyun beklemez: kurallar oda ekranında, maçtan önce anlatılır.
+            Positioned.fill(
+              child: CoachTour(
+                id: 'online_rules',
+                title: L('NASIL OYNANIR?'),
+                steps: [
+                  CoachStep(null, L('Maç başlayınca ürünler sırayla açık artırmaya çıkar. Herkes 20 EMU ile başlar ve 5 ürün toplar.')),
+                  CoachStep(null, L('Sıra sendeyken artıya dokun: her dokunuş teklifini 1 EMU artırır. Süre dolunca en yüksek teklif kazanır.')),
+                  CoachStep(null, L('Yalnızca kazanan öder; kaybedenin parası geri döner. Her boş yerin için en az 1 EMU sakla.')),
+                  CoachStep(null, L('Kadrolar dolunca yapay zekâ hakem puanlar, sonra kadronla maça çıkarsın. Hazır olunca HAZIR OL düğmesine bas.')),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

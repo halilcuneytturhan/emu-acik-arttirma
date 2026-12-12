@@ -172,9 +172,14 @@ class _ShopScreenState extends State<ShopScreen> {
         label: L('EMU Pro'),
         big: w.pro ? L('Aktif') : L('Pro'),
         unit: '',
-        sub: w.pro ? L('Üyeliğin açık') : L('Haftalık · aylık · yıllık'),
+        sub: w.pro ? L('Üyeliğin açık') : Lf('Yıllık {0} · en avantajlı', {'0': _store.displayPrice(Store.proYearly)}),
         glow: _gold,
         rows: [
+          if (!w.pro) ...[
+            _ShopRow(L('Yıllık'), right: _store.displayPrice(Store.proYearly), rightSub: L('En avantajlı'), onTap: () => showPro(context)),
+            _ShopRow(L('Aylık'), right: _store.displayPrice(Store.proMonthly), rightSub: L('her ay'), onTap: () => showPro(context)),
+            _ShopRow(L('Haftalık'), right: _store.displayPrice(Store.proWeekly), rightSub: L('her hafta'), onTap: () => showPro(context)),
+          ],
           _ShopRow(L('Sınırsız jeton'), right: L('Her maç')),
           _ShopRow(L('Günde 2 çark'), right: '2×'),
           _ShopRow(L('Efsane seti'), right: L('Dahil')),

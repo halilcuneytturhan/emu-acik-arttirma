@@ -93,6 +93,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
   int? _countdown;
 
+  /// Maç başında, ürünler gelmeden önce mod tanıtımı gösteriliyor.
+  bool _preTour = false;
+
+  bool get _wantsPreTour => widget.isLocal && !CreatorMode.instance.on && !Onboarding.guiding && !ModeTour.seen(_tourId);
+
+  String get _tourId => _list ? (s.mystery ? 'listMystery' : 'list') : (s.mystery ? 'mystery' : 'normal');
+
   /// Koltuk karakterleri: maç boyunca sabit.
   late final List<EmuCharacter> _chars = seatCharacters([for (final st in s.seats) (name: st.name, me: st.isMe)]);
   Timer? _countTimer;
@@ -147,7 +154,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _reconcile();
-      if (!s.finished) fresh ? _startCountdown() : _startIntro();
+      if (!s.finished) {
+        if (fresh && _wantsPreTour) {
+          // Önce modun tanıtımı (oyun beklemede), bitince 3-2-1 ve ilk ürün.
+          setState(() => _preTour = true);
+        } else {
+          fresh ? _startCountdown() : _startIntro();
+        }
+      }
       _onSession();
     });
   }
@@ -1478,8 +1492,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       table.paused = true;
       s.holdFor(const Duration(hours: 1));
     } else {
-      if (!_busyAnim) table.paused = false;
-      s.holdFor(const Duration(milliseconds: 400));
+      if (!_busyAnim && _countdown == null) table.paused = false;
+      // Tanıtım bitince geri sayım başladıysa onun beklemesi geçerli kalsın.
+      if (_countdown == null) s.holdFor(const Duration(milliseconds: 400));
     }
   }
 
@@ -1492,7 +1507,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   /// Bir moda ilk girişte o modun tanıtımı (bir kez gösterilir).
   Widget _modeTour() {
     if (CreatorMode.instance.on || !widget.isLocal) return const SizedBox.shrink();
-    final ready = !_introActive && _countdown == null && !_busyAnim && !s.finished && !s.needsHandoff;
+    final ready = _preTour || (!_introActive && _countdown == null && !_busyAnim && !s.finished && !s.needsHandoff);
+    void done() {
+      if (!_preTour) return;
+      setState(() => _preTour = false);
+      _startCountdown();
+    }
     final me = s.seats.indexWhere((x) => x.isMe);
     final mine = me >= 0 ? _regionKey(me) : null;
     final myst = s.mystery;
@@ -1500,6 +1520,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       return CoachTour(
         id: myst ? 'listMystery' : 'list',
         onVisible: _setCoaching,
+        onDone: done,
         title: myst ? L('GİZEMLİ LİSTE') : L('LİSTE MODU'),
         ready: ready,
         steps: [
@@ -1519,6 +1540,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       return CoachTour(
         id: 'mystery',
         onVisible: _setCoaching,
+        onDone: done,
         title: L('GİZEMLİ MOD'),
         ready: ready,
         steps: [
@@ -1532,6 +1554,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     return CoachTour(
       id: 'normal',
       onVisible: _setCoaching,
+      onDone: done,
       title: L('NORMAL MOD'),
       ready: ready,
       steps: [

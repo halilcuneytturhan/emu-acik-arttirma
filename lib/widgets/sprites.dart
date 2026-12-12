@@ -195,79 +195,79 @@ String spriteForCategory(String id, String arena) => _byCategory[id] ?? spriteFo
 const _byCategory = {
   'superlig_best': 'ball',
   'superlig_legends': 'medal',
-  'world_best': 'globe',
+  'world_best': 'c_worldball',
   'football_legends': 'trophy',
-  'future_stars': 'star',
+  'future_stars': 'c_boot',
   'top_scorers': 'goal',
   'goalkeepers': 'glove',
   'football_clubs': 'shield',
   'national_teams': 'flag',
   'coaches': 'clipboard',
   'basketball_stars': 'basket',
-  'tennis_stars': 'ball',
-  'motorsport_stars': 'bolt',
-  'combat_stars': 'shield',
-  'boxing_stars': 'shield',
-  'mma_stars': 'shield',
-  'wrestling_stars': 'shield',
-  'judo_stars': 'shield',
-  'volleyball_stars': 'ball',
-  'fencing_stars': 'shield',
-  'weightlifting_stars': 'shield',
-  'gymnastics_stars': 'star',
-  'hockey_stars': 'ball',
-  'handball_stars': 'ball',
-  'waterpolo_stars': 'ball',
-  'ski_stars': 'star',
-  'skating_stars': 'star',
-  'archery_stars': 'star',
-  'cycling_stars': 'bolt',
-  'rowing_stars': 'star',
-  'curling_stars': 'star',
-  'taekwondo_stars': 'shield',
-  'athletics_stars': 'bolt',
-  'swimming_stars': 'fish',
+  'tennis_stars': 'tennis',
+  'motorsport_stars': 'c_helmet',
+  'combat_stars': 'c_belt',
+  'boxing_stars': 'c_bglove',
+  'mma_stars': 'c_cage',
+  'wrestling_stars': 'c_laurel',
+  'judo_stars': 'c_judobelt',
+  'volleyball_stars': 'volley',
+  'fencing_stars': 'c_foil',
+  'weightlifting_stars': 'c_barbell',
+  'gymnastics_stars': 'c_ribbon',
+  'hockey_stars': 'c_puck',
+  'handball_stars': 'c_hand',
+  'waterpolo_stars': 'c_wave',
+  'ski_stars': 'c_skis',
+  'skating_stars': 'c_skate',
+  'archery_stars': 'c_target',
+  'cycling_stars': 'c_bike',
+  'rowing_stars': 'c_oar',
+  'curling_stars': 'c_stone',
+  'taekwondo_stars': 'c_paddle',
+  'athletics_stars': 'c_shoe',
+  'swimming_stars': 'c_goggles',
   'strongest_animals': 'paw',
   'dangerous_animals': 'tooth',
-  'fastest_animals': 'bolt',
-  'sea_rulers': 'fish',
-  'sky_rulers': 'cloud',
+  'fastest_animals': 'c_speed',
+  'sea_rulers': 'c_fin',
+  'sky_rulers': 'c_bird',
   'cute_animals': 'heart',
   'dinosaurs': 'bone',
-  'mythic_creatures': 'castle',
+  'mythic_creatures': 'c_horn',
   'superheroes': 'mask',
   'supervillains': 'skull',
   'superpowers': 'bolt',
   'element_powers': 'flame',
   'daily_powers': 'clock',
-  'flawed_powers': 'cloud',
+  'flawed_powers': 'c_crack',
   'spells': 'potion',
   'legendary_items': 'sword',
   'tr_series': 'tv',
-  'foreign_series': 'tv',
+  'foreign_series': 'c_remote',
   'movie_characters': 'film',
-  'anime_characters': 'star',
+  'anime_characters': 'c_onigiri',
   'cartoon_characters': 'pencil',
   'game_characters': 'gamepad',
   'horror_characters': 'ghost',
-  'zombie_team': 'skull',
+  'zombie_team': 'c_brain',
   'island_bag': 'palm',
   'space_mission': 'rocket',
-  'medieval_army': 'sword',
+  'medieval_army': 'castle',
   'own_kingdom': 'crown',
   'city_building': 'city',
   'dream_garage': 'car',
-  'classic_cars': 'car',
-  'all_terrain': 'car',
+  'classic_cars': 'c_steering',
+  'all_terrain': 'c_tire',
   'dream_house': 'house',
-  'game_room': 'gamepad',
+  'game_room': 'dice',
   'tech_basket': 'phone',
   'turkish_cuisine': 'bowl',
-  'world_cuisine': 'globe',
+  'world_cuisine': 'c_sushi',
   'desserts': 'cupcake',
-  'street_food': 'pizza',
+  'street_food': 'c_simit',
   'breakfast': 'egg',
-  'restaurant': 'bowl',
+  'restaurant': 'c_chef',
   'world_tour': 'globe',
   'turkey_tour': 'balloon',
   'holiday_plan': 'sun',
@@ -275,7 +275,20 @@ const _byCategory = {
   'concert_lineup': 'mic',
   'profession_team': 'briefcase',
   'inventions': 'bulb',
-  'dream_five': 'star',
+  'dream_five': 'gem',
+  'tale_heroes': 'book',
+  'pirate_crew': 'c_anchor',
+  'home_appliances': 'c_fridge',
+  'fruits': 'c_apple',
+  'recipe_burger': 'c_burger',
+  'recipe_pizza': 'pizza',
+  'recipe_durum': 'c_wrap',
+  'recipe_pasta': 'c_pasta',
+  'recipe_toast': 'c_toast',
+  'recipe_waffle': 'c_waffle',
+  'olympic_sports': 'c_rings',
+  'solar_system': 'c_planet',
+  'pets': 'c_kennel',
 };
 
 /// Arena türü → kategori ikonu.
@@ -1476,6 +1489,282 @@ List<_Layer> _layers(String kind) {
       return [
         _Layer((x, y) => _box(x, y, 0, 0, .42, .85, .2), rampBlue, pillow: .3),
         _Layer((x, y) => _box(x, y, 0, -.02, .3, .68, .08), rampIndigo, pillow: .1, bias: .15),
+      ];
+    // ---- kategori simgeleri (her kategoriye özgün) ----
+    case 'c_worldball':
+      return [
+        _sph(rampBlue, .78),
+        _Layer((x, y) => _uni(_ellipse(x, y, -.25, -.2, .3, .22), _ellipse(x, y, .3, .3, .28, .2)), rampGreen, pillow: .1),
+        _Layer((x, y) => _sub(_circle(x, y, 0, 0, .8), _circle(x, y, 0, 0, .72)), rampWhite, pillow: .05),
+      ];
+    case 'c_boot':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, -.25, -.2, .28, .45, .1), _box(x, y, .15, .22, .62, .22, .14)), rampRed, pillow: .25),
+        _Layer((x, y) => _box(x, y, .15, .5, .62, .06, .03), rampDark, pillow: .05),
+        for (final cx in [-.25, .05, .35, .65]) _Layer((x, y) => _box(x, y, cx, .62, .05, .07, .02), rampWhite, pillow: .05),
+      ];
+    case 'c_speed':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(-.2, -.7), Offset(.5, -.1), Offset(.1, -.05), Offset(.35, .7), Offset(-.4, .05), Offset(0, 0)]), rampGold, pillow: .2),
+        for (final cy in [-.35, 0.0, .35]) _Layer((x, y) => _box(x, y, -.72, cy, .16, .04, .02), rampWhite, pillow: .05),
+      ];
+    case 'c_fin':
+      return [
+        _Layer((x, y) => _box(x, y, 0, .55, .85, .18, .1), rampBlue, pillow: .2),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.45, .4), Offset(.15, -.75), Offset(.45, .4)]), rampSteel, pillow: .3),
+      ];
+    case 'c_bird':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(-.9, -.3), Offset(0, .1), Offset(.9, -.3), Offset(.3, .2), Offset(0, .5), Offset(-.3, .2)]), rampBrown, pillow: .25),
+        _sph(rampWhite, .16, cx: 0, cy: -.05),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.06, .02), Offset(.06, .02), Offset(0, .18)]), rampGold, pillow: .1),
+      ];
+    case 'c_kennel':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, 0, .3, .62, .45, .04), _poly(x, y, const [Offset(-.8, -.1), Offset(0, -.78), Offset(.8, -.1)])), rampRed, pillow: .2),
+        _Layer((x, y) => _uni(_box(x, y, 0, .5, .25, .25, .02), _circle(x, y, 0, .25, .25)), rampDark, pillow: .05),
+      ];
+    case 'c_crack':
+      return [
+        _Layer((x, y) => _sub(_poly(x, y, const [Offset(.15, -.85), Offset(-.5, .1), Offset(-.05, .1), Offset(-.2, .85), Offset(.5, -.1), Offset(.05, -.1)]), _box(x, y, 0, 0, .9, .05, 0)), rampLilac, pillow: .2),
+      ];
+    case 'c_onigiri':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(0, -.75), Offset(.78, .6), Offset(-.78, .6)]), rampWhite, pillow: .35),
+        _Layer((x, y) => _box(x, y, 0, .4, .3, .22, .04), rampDark, pillow: .1),
+      ];
+    case 'c_remote':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .3, .82, .12), rampDark, pillow: .25),
+        _sph(rampRed, .1, cx: 0, cy: -.55),
+        for (final cy in [-.2, .1, .4]) ...[_sph(rampWhite, .07, cx: -.12, cy: cy), _sph(rampWhite, .07, cx: .12, cy: cy)],
+      ];
+    case 'c_brain':
+      return [
+        _Layer((x, y) => _uni(_ellipse(x, y, -.25, 0, .5, .58), _ellipse(x, y, .25, 0, .5, .58)), rampPink, pillow: .35),
+        _Layer((x, y) => _box(x, y, 0, 0, .025, .5, 0), rampRed, pillow: .02),
+        _Layer((x, y) => _uni(_box(x, y, -.3, -.2, .15, .02, 0), _box(x, y, .3, .2, .15, .02, 0)), rampRed, pillow: .02),
+      ];
+    case 'c_horn':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(-.35, .8), Offset(.35, .8), Offset(.05, -.85)]), rampLilac, pillow: .3),
+        for (final cy in [.45, .1, -.25]) _Layer((x, y) => _box(x, y, 0, cy, .4, .025, 0), rampWhite, pillow: .02),
+      ];
+    case 'c_anchor':
+      return [
+        _Layer((x, y) => _uni(_uni(_box(x, y, 0, .05, .08, .7, .03), _box(x, y, 0, -.45, .35, .07, .03)), _sub(_circle(x, y, 0, .25, .6), _uni(_circle(x, y, 0, .25, .48), _box(x, y, 0, -.2, .8, .45, 0)))), rampSteel, pillow: .2),
+        _Layer((x, y) => _sub(_circle(x, y, 0, -.72, .15), _circle(x, y, 0, -.72, .07)), rampSteel, pillow: .1),
+      ];
+    case 'c_steering':
+      return [
+        _Layer((x, y) => _uni(_sub(_circle(x, y, 0, 0, .8), _circle(x, y, 0, 0, .62)), _uni(_box(x, y, 0, .1, .7, .08, .02), _box(x, y, 0, .4, .08, .35, .02))), rampDark, pillow: .2),
+        _sph(rampSteel, .2),
+      ];
+    case 'c_tire':
+      return [
+        _Layer((x, y) => _sub(_circle(x, y, 0, 0, .85), _circle(x, y, 0, 0, .4)), rampDark, pillow: .3),
+        _Layer((x, y) => _sub(_circle(x, y, 0, 0, .4), _circle(x, y, 0, 0, .15)), rampSteel, pillow: .2),
+      ];
+    case 'c_fridge':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .5, .85, .1), rampWhite, pillow: .25),
+        _Layer((x, y) => _box(x, y, 0, -.25, .5, .02, 0), rampSteel, pillow: .02),
+        _Layer((x, y) => _uni(_box(x, y, .35, -.52, .04, .14, .02), _box(x, y, .35, .15, .04, .2, .02)), rampSteel, pillow: .05),
+      ];
+    case 'c_sushi':
+      return [
+        _Layer((x, y) => _ellipse(x, y, 0, .15, .75, .5), rampDark, pillow: .3),
+        _Layer((x, y) => _ellipse(x, y, 0, .05, .55, .32), rampWhite, pillow: .2),
+        _Layer((x, y) => _ellipse(x, y, 0, -.05, .45, .2), rampOrange, pillow: .2),
+      ];
+    case 'c_simit':
+      return [
+        _Layer((x, y) => _sub(_circle(x, y, 0, 0, .82), _circle(x, y, 0, 0, .34)), rampBrown, pillow: .35),
+        for (var i = 0; i < 8; i++) _sph(rampCream, .06, cx: .58 * math.cos(i * math.pi / 4), cy: .58 * math.sin(i * math.pi / 4)),
+      ];
+    case 'c_chef':
+      return [
+        _Layer((x, y) => _uni(_uni(_circle(x, y, -.35, -.2, .38), _circle(x, y, .35, -.2, .38)), _uni(_circle(x, y, 0, -.42, .42), _box(x, y, 0, .25, .5, .4, .06))), rampWhite, pillow: .3),
+        _Layer((x, y) => _box(x, y, 0, .5, .5, .04, 0), rampSteel, pillow: .02),
+      ];
+    case 'c_apple':
+      return [
+        _Layer((x, y) => _uni(_circle(x, y, -.28, .15, .55), _circle(x, y, .28, .15, .55)), rampRed, pillow: .35),
+        _Layer((x, y) => _box(x, y, 0, -.48, .05, .2, .02), rampBrown, pillow: .05),
+        _Layer((x, y) => _ellipse(x, y, .25, -.55, .22, .1), rampGreen, pillow: .1),
+      ];
+    case 'c_burger':
+      return [
+        _Layer((x, y) => _uni(_ellipse(x, y, 0, -.25, .82, .45), _box(x, y, 0, -.05, .82, .1, 0)), rampGold, pillow: .3),
+        _Layer((x, y) => _box(x, y, 0, .12, .88, .08, .06), rampGreen, pillow: .1),
+        _Layer((x, y) => _box(x, y, 0, .3, .8, .12, .08), rampBrown, pillow: .15),
+        _Layer((x, y) => _box(x, y, 0, .55, .8, .14, .1), rampGold, pillow: .2),
+      ];
+    case 'c_wrap':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(-.35, -.8), Offset(.55, -.45), Offset(.2, .85), Offset(-.6, .5)]), rampCream, pillow: .3),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.35, -.8), Offset(.55, -.45), Offset(.4, -.2), Offset(-.45, -.5)]), rampRed, pillow: .15),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.45, -.5), Offset(.4, -.2), Offset(.32, 0), Offset(-.52, -.25)]), rampGreen, pillow: .1),
+      ];
+    case 'c_pasta':
+      return [
+        _Layer((x, y) => _int(_ellipse(x, y, 0, .1, .85, .65), _box(x, y, 0, .4, 1, .4, 0)), rampWhite, pillow: .3),
+        _Layer((x, y) => _ellipse(x, y, 0, .05, .6, .35), rampGold, pillow: .25),
+        _sph(rampRed, .14, cx: -.2, cy: -.05),
+        _sph(rampRed, .12, cx: .22, cy: .05),
+      ];
+    case 'c_toast':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, 0, .2, .65, .6, .08), _uni(_circle(x, y, -.35, -.38, .32), _circle(x, y, .35, -.38, .32))), rampBrown, pillow: .25),
+        _Layer((x, y) => _uni(_box(x, y, 0, .22, .5, .48, .05), _uni(_circle(x, y, -.32, -.34, .2), _circle(x, y, .32, -.34, .2))), rampCream, pillow: .2),
+        _Layer((x, y) => _box(x, y, 0, .25, .5, .06, 0), rampGold, pillow: .05),
+      ];
+    case 'c_waffle':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .78, .78, .14), rampGold, pillow: .3),
+        _Layer((x, y) {
+          final gx = ((x + 1) * 2.6) % 1, gy = ((y + 1) * 2.6) % 1;
+          return (gx < .25 || gy < .25) && x.abs() < .7 && y.abs() < .7 ? -1 : 1;
+        }, rampBrown, pillow: .02),
+      ];
+    case 'c_rings':
+      return [
+        for (final (cx, cy, r) in [(-.55, -.15, rampBlue), (0.0, -.15, rampDark), (.55, -.15, rampRed), (-.28, .2, rampGold), (.28, .2, rampGreen)])
+          _Layer((x, y) => _sub(_circle(x, y, cx, cy, .3), _circle(x, y, cx, cy, .22)), r, pillow: .05),
+      ];
+    case 'c_planet':
+      return [
+        _sph(rampOrange, .5),
+        _Layer((x, y) => _sub(_sub(_ellipse(x, y, 0, 0, .92, .28), _ellipse(x, y, 0, 0, .72, .16)), _int(_circle(x, y, 0, 0, .5), _box(x, y, 0, -.5, 1, .5, 0))), rampCream, pillow: .05),
+      ];
+    case 'c_helmet':
+      return [
+        _Layer((x, y) => _int(_circle(x, y, 0, .1, .8), _box(x, y, 0, 0, 1, .7, 0)), rampRed, pillow: .35),
+        _Layer((x, y) => _box(x, y, .25, .05, .5, .18, .08), rampDark, pillow: .1),
+      ];
+    case 'c_belt':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .92, .22, .06), rampDark, pillow: .15),
+        _Layer((x, y) => _ellipse(x, y, 0, 0, .42, .48), rampGold, pillow: .35),
+        _sph(rampRed, .15),
+      ];
+    case 'c_bglove':
+      return [
+        _Layer((x, y) => _uni(_ellipse(x, y, .05, -.15, .62, .6), _circle(x, y, -.5, .05, .25)), rampRed, pillow: .35),
+        _Layer((x, y) => _box(x, y, .05, .6, .42, .22, .06), rampWhite, pillow: .15),
+      ];
+    case 'c_cage':
+      return [
+        _Layer((x, y) {
+          final o = _poly(x, y, [for (var i = 0; i < 8; i++) Offset(.85 * math.cos(i * math.pi / 4 + math.pi / 8), .85 * math.sin(i * math.pi / 4 + math.pi / 8))]);
+          return _sub(o, o + .14);
+        }, rampDark, pillow: .1),
+        _Layer((x, y) => _poly(x, y, [for (var i = 0; i < 8; i++) Offset(.7 * math.cos(i * math.pi / 4 + math.pi / 8), .7 * math.sin(i * math.pi / 4 + math.pi / 8))]), rampWhite, pillow: .1),
+        _Layer((x, y) => _box(x, y, 0, 0, .3, .12, .04), rampRed, pillow: .05),
+      ];
+    case 'c_laurel':
+      return [
+        for (var i = 0; i < 7; i++) ...[
+          _Layer((x, y) => _ellipse(x, y, -.62 * math.cos(i * .38 - .3), .62 * math.sin(i * .38 - .3), .14, .09), rampGreen, pillow: .15),
+          _Layer((x, y) => _ellipse(x, y, .62 * math.cos(i * .38 - .3), .62 * math.sin(i * .38 - .3), .14, .09), rampGreen, pillow: .15),
+        ],
+        _sph(rampGold, .22, cy: .62),
+      ];
+    case 'c_judobelt':
+      return [
+        _Layer((x, y) => _box(x, y, 0, -.2, .9, .14, .04), rampDark, pillow: .15),
+        _Layer((x, y) => _uni(_poly(x, y, const [Offset(-.1, -.2), Offset(-.5, .8), Offset(-.25, .85), Offset(.05, -.1)]), _poly(x, y, const [Offset(.1, -.2), Offset(.5, .8), Offset(.25, .85), Offset(-.05, -.1)])), rampDark, pillow: .15),
+        _Layer((x, y) => _box(x, y, 0, -.2, .18, .2, .05), rampDark, pillow: .35),
+      ];
+    case 'c_paddle':
+      return [
+        _Layer((x, y) => _ellipse(x, y, 0, -.2, .55, .6), rampRed, pillow: .3),
+        _Layer((x, y) => _int(_ellipse(x, y, 0, -.2, .55, .6), _box(x, y, .5, -.2, .5, 1, 0)), rampBlue, pillow: .3),
+        _Layer((x, y) => _box(x, y, 0, .65, .12, .28, .04), rampDark, pillow: .1),
+      ];
+    case 'c_shoe':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, -.35, -.05, .32, .35, .15), _box(x, y, .1, .2, .75, .2, .16)), rampBlue, pillow: .3),
+        _Layer((x, y) => _box(x, y, .1, .45, .78, .07, .04), rampWhite, pillow: .05),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.5, 0), Offset(.1, .1), Offset(-.5, .2)]), rampWhite, pillow: .05),
+      ];
+    case 'c_goggles':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .95, .06, 0), rampDark, pillow: .05),
+        _Layer((x, y) => _uni(_ellipse(x, y, -.38, 0, .32, .26), _ellipse(x, y, .38, 0, .32, .26)), rampBlue, pillow: .35),
+        _Layer((x, y) => _uni(_ellipse(x, y, -.45, -.08, .1, .07), _ellipse(x, y, .31, -.08, .1, .07)), rampWhite, pillow: .05),
+      ];
+    case 'c_foil':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(.72, -.82), Offset(.82, -.72), Offset(-.25, .32), Offset(-.32, .25)]), rampSteel, pillow: .1),
+        _Layer((x, y) => _ellipse(x, y, -.32, .32, .28, .1), rampGold, pillow: .2),
+        _Layer((x, y) => _poly(x, y, const [Offset(-.38, .38), Offset(-.3, .46), Offset(-.72, .88), Offset(-.8, .8)]), rampBrown, pillow: .1),
+      ];
+    case 'c_barbell':
+      return [
+        _Layer((x, y) => _box(x, y, 0, 0, .95, .05, .02), rampSteel, pillow: .05),
+        for (final cx in [-.62, .62]) _Layer((x, y) => _box(x, y, cx, 0, .12, .5, .04), rampRed, pillow: .25),
+        for (final cx in [-.82, .82]) _Layer((x, y) => _box(x, y, cx, 0, .08, .35, .03), rampDark, pillow: .2),
+      ];
+    case 'c_ribbon':
+      return [
+        _Layer((x, y) {
+          final c = math.sin(x * 4) * .35;
+          return (y - c).abs() - .12 + (x.abs() > .85 ? 9 : 0);
+        }, rampPink, pillow: .2),
+        _Layer((x, y) => _box(x, y, -.82, .25, .05, .35, .02), rampBrown, pillow: .05),
+      ];
+    case 'c_puck':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(.55, -.85), Offset(.7, -.78), Offset(-.1, .4), Offset(-.25, .35)]), rampBrown, pillow: .1),
+        _Layer((x, y) => _box(x, y, -.35, .45, .4, .1, .05), rampBrown, pillow: .15),
+        _Layer((x, y) => _ellipse(x, y, .4, .55, .3, .14), rampDark, pillow: .25),
+      ];
+    case 'c_hand':
+      return [
+        _sph(rampOrange, .38, cx: .3, cy: -.4),
+        _Layer((x, y) => _uni(_box(x, y, -.15, .3, .38, .4, .12), _uni(_uni(_box(x, y, -.42, -.12, .08, .28, .06), _box(x, y, -.22, -.2, .08, .32, .06)), _uni(_box(x, y, -.02, -.16, .08, .3, .06), _box(x, y, .2, .05, .08, .22, .06)))), rampCream, pillow: .25),
+      ];
+    case 'c_wave':
+      return [
+        _Layer((x, y) => y > .2 + math.sin(x * 5) * .12 && y < .85 && x.abs() < .9 ? -1 : 1, rampBlue, pillow: .1),
+        _sph(rampGold, .32, cx: .1, cy: -.25),
+        _Layer((x, y) => _uni(_box(x, y, .1, -.25, .32, .03, 0), _box(x, y, .1, -.25, .03, .32, 0)), rampDark, pillow: .02),
+      ];
+    case 'c_skis':
+      return [
+        for (final dx in [-.18, .18]) _Layer((x, y) => _poly(x, y, [Offset(dx - .12, .85), Offset(dx + .12, .85), Offset(dx + .1, -.6), Offset(dx, -.85), Offset(dx - .1, -.6)]), rampRed, pillow: .2),
+        _Layer((x, y) => _uni(_box(x, y, -.6, 0, .04, .75, 0), _box(x, y, .6, 0, .04, .75, 0)), rampSteel, pillow: .05),
+      ];
+    case 'c_skate':
+      return [
+        _Layer((x, y) => _uni(_box(x, y, -.2, -.25, .35, .45, .12), _box(x, y, .15, .15, .6, .18, .12)), rampWhite, pillow: .3),
+        _Layer((x, y) => _box(x, y, .05, .55, .75, .05, .03), rampSteel, pillow: .05),
+        _Layer((x, y) => _uni(_box(x, y, -.35, .42, .04, .1, 0), _box(x, y, .45, .42, .04, .1, 0)), rampSteel, pillow: .02),
+      ];
+    case 'c_target':
+      return [
+        _sph(rampWhite, .85),
+        _sph(rampRed, .65),
+        _sph(rampWhite, .45),
+        _sph(rampRed, .25),
+        _Layer((x, y) => _poly(x, y, const [Offset(.05, -.05), Offset(.9, -.75), Offset(.95, -.7), Offset(.1, 0)]), rampBrown, pillow: .05),
+      ];
+    case 'c_bike':
+      return [
+        for (final cx in [-.5, .5]) _Layer((x, y) => _sub(_circle(x, y, cx, .3, .38), _circle(x, y, cx, .3, .3)), rampDark, pillow: .1),
+        _Layer((x, y) => _uni(_uni(_poly(x, y, const [Offset(-.5, .3), Offset(-.08, .32), Offset(.12, -.2), Offset(-.2, -.2)]).abs() - .05, _poly(x, y, const [Offset(.12, -.2), Offset(.5, .3), Offset(.44, .32), Offset(.08, -.16)])), _box(x, y, .25, -.38, .15, .04, .02)), rampRed, pillow: .1),
+      ];
+    case 'c_oar':
+      return [
+        _Layer((x, y) => _poly(x, y, const [Offset(-.8, .75), Offset(-.72, .82), Offset(.45, -.35), Offset(.37, -.42)]), rampBrown, pillow: .1),
+        _Layer((x, y) => _ellipse(x, y, .55, -.55, .3, .18) + (0), rampGold, pillow: .3),
+      ];
+    case 'c_stone':
+      return [
+        _Layer((x, y) => _ellipse(x, y, 0, .3, .78, .42), rampSteel, pillow: .3),
+        _Layer((x, y) => _box(x, y, 0, .02, .6, .08, .06), rampRed, pillow: .1),
+        _Layer((x, y) => _uni(_box(x, y, 0, -.28, .08, .25, .04), _box(x, y, .25, -.48, .3, .07, .04)), rampRed, pillow: .15),
       ];
     case 'pizza':
       return [

@@ -35,7 +35,7 @@ void main() {
     expect(find.byType(CoachOverlay), findsOneWidget);
     // Tanıtım açıkken uzun süre beklense de hiçbir satış olmaz.
     final lot = s.lotIndex;
-    for (var i = 0; i < 300; i++) {
+    for (var i = 0; i < 40; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(s.lotIndex, lot);

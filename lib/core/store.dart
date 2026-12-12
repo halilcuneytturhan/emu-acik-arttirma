@@ -39,7 +39,7 @@ class Store extends ChangeNotifier {
   /// Elmas paketlerinin liste fiyatı (App Store / Play Console'da bu
   /// kademelere ayarlanır). Mağaza fiyatı yüklenince onun yerine yerel fiyat
   /// gösterilir. 1 maç (1 jeton) = 10 elmas ≈ ₺4–6; büyük paket daha avantajlı.
-  static const listPrices = {'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99', starterOfferId: '₺39,99', seasonPassId: '₺99,99', 'emu_gift_150': '₺79,99', 'emu_gift_400': '₺149,99'};
+  static const listPrices = {proWeekly: '₺29,99', proMonthly: '₺79,99', proYearly: '₺399,99', 'emu_gems_50': '₺29,99', 'emu_gems_150': '₺79,99', 'emu_gems_400': '₺149,99', starterOfferId: '₺39,99', seasonPassId: '₺99,99', 'emu_gift_150': '₺79,99', 'emu_gift_400': '₺149,99'};
 
   /// Tek karakter (tüketilmeyen, düşük fiyatlı): emu_char_<id>.
   static String characterId(EmuCharacter c) => 'emu_char_${c.id}';
@@ -89,7 +89,7 @@ class Store extends ChangeNotifier {
   String displayPrice(String id) => price(id) ?? listPrices[id] ?? '—';
 
   /// Sayısal fiyat ve para birimi simgesi (indirim hesapları için).
-  double? rawPrice(String id) => _products[id]?.rawPrice ?? _debugPrices[id]?.$2;
+  double? rawPrice(String id) => _products[id]?.rawPrice ?? _debugPrices[id]?.$2 ?? double.tryParse((listPrices[id] ?? '').replaceAll('₺', '').replaceAll('.', '').replaceAll(',', '.'));
   String currency(String id) => _products[id]?.currencySymbol ?? '₺';
 
   /// Yalnız testler / mağaza ekran görüntüleri için örnek fiyat.

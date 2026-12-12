@@ -111,13 +111,12 @@ class _ProScreenState extends State<ProScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          for (final c in legend)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              child: CharacterAvatar(c, size: 56),
-                            ),
-                          const SizedBox(width: 10),
+                          // EMU PRO yazısı iki efsane karakterin ortasında.
+                          if (legend.isNotEmpty) CharacterAvatar(legend.first, size: 56),
+                          const SizedBox(width: 12),
                           PixelText(L('EMU PRO'), height: 34),
+                          const SizedBox(width: 12),
+                          if (legend.length > 1) CharacterAvatar(legend[1], size: 56),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -150,7 +149,7 @@ class _ProScreenState extends State<ProScreen> {
                       ),
                       const SizedBox(height: 10),
                       _Perk('bolt', L('Sınırsız jeton'), L('Jeton beklemeden istediğin kadar maç')),
-                      _Perk('bolt', L('Reklamsız'), L('Maç sonlarında reklam yok')),
+                      _Perk('block', L('Reklamsız'), L('Maç sonlarında reklam yok')),
                       _Perk('wheel', L('Günde 2 çark'), L('Her gün iki kez ücretsiz çevir')),
                       _Perk('crown', L('Efsane karakter seti'), L('Kral Emu ve Gece, altın parıltılarla')),
                       _Perk('coin', L('Kendi paranı yarat'), L('EMU yerine kendi para adın: "Kemal Lirası" gibi')),
@@ -338,7 +337,7 @@ class _PlanTile extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  Store.instance.price(plan.id) ?? '—',
+                  Store.instance.displayPrice(plan.id),
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
                 ),
                 const SizedBox(width: 4),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -22,7 +23,10 @@ class CoachStep {
 /// Bir kez bitince ya da geçilince o mod için bir daha çıkmaz.
 /// [ready] false iken (örneğin giriş animasyonu sürerken) bekler.
 class CoachTour extends StatefulWidget {
-  CoachTour({super.key, required this.id, required this.title, required this.steps, this.ready = true, this.onVisible});
+  CoachTour({super.key, required this.id, required this.title, required this.steps, this.ready = true, this.onVisible, this.onDone});
+
+  /// Tanıtım bitince ya da geçilince (bir kez) çağrılır.
+  final VoidCallback? onDone;
   final String id;
   final String title;
   final List<CoachStep> steps;
@@ -58,6 +62,7 @@ class _CoachTourState extends State<CoachTour> {
   void _finish() {
     ModeTour.done(widget.id);
     setState(() => _done = true);
+    widget.onDone?.call();
   }
 
   @override
@@ -102,10 +107,17 @@ class _CoachState extends State<CoachOverlay> with SingleTickerProviderStateMixi
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
   Rect? _hole;
 
+  /// Bilgi kutusu kendiliğinden geçme süresi (oyuncu basmazsa).
+  static const autoNext = Duration(seconds: 6);
+  Timer? _auto;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    _auto = Timer(autoNext, () {
+      if (mounted) widget.onOk();
+    });
   }
 
   void _measure() {
@@ -122,6 +134,7 @@ class _CoachState extends State<CoachOverlay> with SingleTickerProviderStateMixi
 
   @override
   void dispose() {
+    _auto?.cancel();
     _pulse.dispose();
     super.dispose();
   }
