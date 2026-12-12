@@ -3416,10 +3416,6 @@
   "file": "File:Lim Si-hyeon, 2025.jpg"
  },
  {
-  "item": "archery_stars.brady_ellison",
-  "file": "File:Ellison2010.jpg"
- },
- {
   "item": "archery_stars.mauro_nespoli",
   "file": "File:2019-09-07 - Archery World Cup Final - Men's Recurve - Photo 132.jpg"
  },
@@ -3782,10 +3778,6 @@
  {
   "item": "tennis_stars.cagla_buyukakcay",
   "file": "File:Fed Cup Group I 2013 Europe Africa day 2 Çağla Büyükakçay 003.JPG"
- },
- {
-  "item": "motorsport_stars.lewis_hamilton",
-  "file": "File:Prime Minister Keir Starmer meets Sir Lewis Hamilton (54566928382) (cropped).jpg"
  },
  {
   "item": "motorsport_stars.ayrton_senna",
@@ -4732,10 +4724,6 @@
   "file": "File:Berlin-Marathon 2015 Runners 1.jpg"
  },
  {
-  "item": "athletics_stars.mo_farah",
-  "file": "File:Mo Farah (cropped).jpg"
- },
- {
   "item": "athletics_stars.haile_gebrselassie",
   "file": "File:Olympic great Haile Gebrselassie speaking at the Olympic hunger summit in Downing Street, 12 August 2012 (cropped).jpg"
  },
@@ -4772,28 +4760,12 @@
   "file": "File:Jackie Joyner-Kersee (2) (cropped).jpg"
  },
  {
-  "item": "athletics_stars.faith_kipyegon",
-  "file": "File:Faith Kipyegon London 2017 (cropped2).jpg"
- },
- {
-  "item": "athletics_stars.noah_lyles",
-  "file": "File:Noah Lyles Oregon 2022.jpg"
- },
- {
-  "item": "athletics_stars.sydney_mclaughlin_levrone",
-  "file": "File:Sydney McLaughlin-Levrone Oregon 2022 4x400m final.jpg"
- },
- {
   "item": "athletics_stars.paavo_nurmi",
   "file": "File:Paavo Nurmi (Antwerp 1920).jpg"
  },
  {
   "item": "athletics_stars.wilma_rudolph",
   "file": "File:Wilma Rudolph (1960).jpg"
- },
- {
-  "item": "athletics_stars.ramil_guliyev",
-  "file": "File:Ramil Guliyev London 2017.jpg"
  },
  {
   "item": "athletics_stars.yasemin_can",
@@ -5748,20 +5720,12 @@
   "file": "File:Uno - 2018 Olympics.jpg"
  },
  {
-  "item": "cycling_stars.eddy_merckx",
-  "file": "File:Eddy Merckx Molteni 1973.jpg"
- },
- {
   "item": "cycling_stars.bernard_hinault",
   "file": "File:Bernard Hinault - Critérium du Dauphiné 2012 - Prologue (2).jpg"
  },
  {
   "item": "cycling_stars.miguel_indurain",
   "file": "File:Miguel Indurain en la Vuelta a Castilla y León 2009 (cropped).jpg"
- },
- {
-  "item": "cycling_stars.jacques_anquetil",
-  "file": "File:Jacques Anquetil 1963.jpg"
  },
  {
   "item": "cycling_stars.fausto_coppi",
@@ -6058,5 +6022,149 @@
  {
   "item": "horror_characters.jigsaw_testere",
   "file": "File:Tobin Bell At For The Love Of Horror 2019 (cropped 3).jpg"
+ },
+ {
+  "item": "motorsport_stars.lewis_hamilton",
+  "file": "File:Prime Minister Keir Starmer meets Sir Lewis Hamilton (54566928382) (cropped).jpg"
+ },
+ {
+  "item": "athletics_stars.mo_farah",
+  "file": "File:Mo Farah (cropped).jpg"
+ },
+ {
+  "item": "athletics_stars.faith_kipyegon",
+  "file": "File:Faith Kipyegon London 2017 (cropped2).jpg"
+ },
+ {
+  "item": "athletics_stars.noah_lyles",
+  "file": "File:Noah Lyles Oregon 2022.jpg"
+ },
+ {
+  "item": "athletics_stars.sydney_mclaughlin_levrone",
+  "file": "File:Sydney McLaughlin-Levrone Oregon 2022 4x400m final.jpg"
+ },
+ {
+  "item": "athletics_stars.ramil_guliyev",
+  "file": "File:Ramil Guliyev London 2017.jpg"
+ },
+ {
+  "item": "weightlifting_stars.halil_mutlu",
+  "file": "File:Presidents of Azerbaijan and Turkiye attended opening of first stage of Dost Agropark smart agricultural complex in Zangilan 07 (crop).jpg"
+ },
+ {
+  "item": "weightlifting_stars.lasha_talakhadze",
+  "file": "File:Lasha Talakhadze Rio 2016c.jpg"
+ },
+ {
+  "item": "weightlifting_stars.pyrros_dimas",
+  "file": "File:Piros dimas in dion.jpg"
+ },
+ {
+  "item": "weightlifting_stars.lu_xiaojun",
+  "file": "File:Lyu Xiaojun (CHN).png"
+ },
+ {
+  "item": "weightlifting_stars.hossein_rezazadeh",
+  "file": "File:Hossein Rezazadeh by Mardetanha 4014.JPG"
+ },
+ {
+  "item": "weightlifting_stars.vasily_alekseyev",
+  "file": "File:Vasily Alekseyev 1970.jpg"
+ },
+ {
+  "item": "weightlifting_stars.tommy_kono",
+  "file": "File:Tommy Kono.jpg"
+ },
+ {
+  "item": "weightlifting_stars.leonid_taranenko",
+  "file": "File:Leonid Taranenko (URS) Moscow 1980.jpg"
+ },
+ {
+  "item": "weightlifting_stars.hidilyn_diaz",
+  "file": "File:Hidilyn Diaz with her gold medal 2021 (1-44 screenshot).jpg"
+ },
+ {
+  "item": "weightlifting_stars.tatiana_kashirina",
+  "file": "File:Tatiana Kashirina, August 2017.jpg"
+ },
+ {
+  "item": "weightlifting_stars.li_wenwen",
+  "file": "File:Li Wenwen (CHN) 2024.png"
+ },
+ {
+  "item": "weightlifting_stars.hou_zhihui",
+  "file": "File:Hou Zhihui (2024).png"
+ },
+ {
+  "item": "weightlifting_stars.karlos_nasar",
+  "file": "File:Karlos Nasar (BUL) 2024.jpg"
+ },
+ {
+  "item": "weightlifting_stars.yurik_vardanyan",
+  "file": "File:Yurik Vardanian.jpg"
+ },
+ {
+  "item": "weightlifting_stars.rim_jong_sim",
+  "file": "File:Rim jong sim.png"
+ },
+ {
+  "item": "weightlifting_stars.muhammed_furkan_ozbek",
+  "file": "File:Victory Ceremony Boys 69 kg Weightlifting 2018 YOG 33.jpg"
+ },
+ {
+  "item": "weightlifting_stars.behdad_salimi",
+  "file": "File:Behdad Salimi Rio16.jpg"
+ },
+ {
+  "item": "archery_stars.brady_ellison",
+  "file": "File:Ellison2010.jpg"
+ },
+ {
+  "item": "cycling_stars.eddy_merckx",
+  "file": "File:Eddy Merckx Molteni 1973.jpg"
+ },
+ {
+  "item": "cycling_stars.jacques_anquetil",
+  "file": "File:Jacques Anquetil 1963.jpg"
+ },
+ {
+  "item": "rowing_stars.birgit_fischer",
+  "file": "File:Birgit Fischer.jpg"
+ },
+ {
+  "item": "rowing_stars.gert_fredriksson",
+  "file": "File:Gert Fredriksson 1960.jpg"
+ },
+ {
+  "item": "rowing_stars.isaquias_queiroz",
+  "file": "File:Isaquias Queiroz 2016.jpg"
+ },
+ {
+  "item": "rowing_stars.lisa_carrington",
+  "file": "File:Lisa Carrington 2013-09-01 Kanu Renn WM 2013 by Olaf Kosinsky-134 (cropped).jpg"
+ },
+ {
+  "item": "rowing_stars.sebastian_brendel",
+  "file": "File:Sebastian Brendel.jpg"
+ },
+ {
+  "item": "rowing_stars.adam_van_koeverden",
+  "file": "File:Adam van Koeverden.jpg"
+ },
+ {
+  "item": "rowing_stars.tony_estanguet",
+  "file": "File:Tony Estanguet.jpg"
+ },
+ {
+  "item": "rowing_stars.danuta_kozak",
+  "file": "File:Kozák Danuta.jpg"
+ },
+ {
+  "item": "rowing_stars.jessica_fox",
+  "file": "File:Jessica Fox (AUS) 2022.jpg"
+ },
+ {
+  "item": "rowing_stars.max_rendschmidt",
+  "file": "File:Bundespolizei-Leistungssportler Max Rendschmidt.jpg"
  }
 ]

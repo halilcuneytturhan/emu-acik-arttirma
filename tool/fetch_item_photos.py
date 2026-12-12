@@ -88,7 +88,8 @@ def main():
     for w in wanted:
         iid, title = w["item"], w["file"]
         asset = f"assets/items/{iid.split('.', 1)[1]}.jpg" if "." in iid else f"assets/items/{iid}.jpg"
-        if iid in credits and (ROOT / credits[iid]["asset"]).exists():
+        if iid in credits and ((ROOT / credits[iid]["asset"]).exists()
+                               or (ROOT / credits[iid]["asset"]).with_suffix(".webp").exists()):
             continue
         try:
             m = info(title)
