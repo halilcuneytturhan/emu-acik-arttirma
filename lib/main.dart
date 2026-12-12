@@ -15,6 +15,7 @@ import 'core/store.dart';
 import 'online/backend.dart';
 import 'online/invite_links.dart';
 import 'widgets/pearl.dart';
+import 'widgets/panorama_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,7 @@ Future<void> main() async {
   await AppSettings.init();
   await Grain.init();
   await Backend.init();
+  await Pano.load();
   runApp(const EmuApp());
   // Elmas, karakter ya da alım değişince bulut yedeği (birleştirilerek).
   Wallet.instance.addListener(CloudSave.instance.scheduleBackup);
