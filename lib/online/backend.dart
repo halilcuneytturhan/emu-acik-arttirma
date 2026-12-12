@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/config.dart';
@@ -100,7 +101,15 @@ class BackendError implements Exception {
 
 /// Sunucu hata mesajını kullanıcıya kısa ve Türkçe gösterir.
 String friendlyError(Object e) {
-  if (e is PostgrestException) return e.message;
+  if (e is PostgrestException) {
+    // Kendi fonksiyonlarımızın Türkçe mesajları (raise exception → P0001)
+    // olduğu gibi gösterilir; veritabanının teknik İngilizce hataları asla.
+    final m = e.message;
+    final ours = e.code == 'P0001' && !m.contains('_') && RegExp(r'[çğıöşüÇĞİÖŞÜ ]').hasMatch(m);
+    if (ours) return m;
+    debugPrint('Sunucu hatası ${e.code}: $m');
+    return 'Sunucuda bir sorun oluştu. Biraz sonra tekrar dene.';
+  }
   if (e is BackendError) return e.message;
   if (e is BackendUnavailable) return e.toString();
   if (e is AuthException) return 'Oturum açılamadı. Bağlantını kontrol et.';

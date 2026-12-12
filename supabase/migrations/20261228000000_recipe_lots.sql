@@ -12,7 +12,7 @@ declare
   uid uuid := auth.uid();
 begin
   create temp table if not exists _lot_rank (item text primary key, r int, t timestamptz, k double precision) on commit drop;
-  delete from _lot_rank;
+  delete from _lot_rank where true;  -- Supabase pg_safeupdate WHERE ister
   insert into _lot_rank (item, r, t, k)
     select i.id,
            case when h.item is null then 0 when h.passed then 2 else 1 end,

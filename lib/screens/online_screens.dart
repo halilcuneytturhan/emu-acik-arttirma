@@ -132,7 +132,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         if (r.isNotEmpty) setState(() => _room = r);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(friendlyError(e)));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(friendlyError(e), error: true));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
