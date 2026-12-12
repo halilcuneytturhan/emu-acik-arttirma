@@ -19,6 +19,7 @@ import '../core/catalog.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
 import '../online/moderation.dart';
+import '../social/friend_net.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
 import 'friends_screen.dart';
@@ -44,6 +45,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
   bool _entered = false;
   String? _error;
   final _scroll = ScrollController();
+  final _codeKey = GlobalKey();
+  final _catKey = GlobalKey();
+  final _playersKey = GlobalKey();
+  final _readyKey = GlobalKey();
 
   @override
   void initState() {
@@ -166,10 +171,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && !_entered) _b.rpc('leave_room', {'p_room': widget.roomId}).catchError((_) => <String, dynamic>{});
       },
-      child: Scaffold(
+      child: Stack(
+        children: [
+          Positioned.fill(child: Scaffold(
         appBar: AppBar(title: Text(L('Oda'))),
         // Hazır ol / Başlat her zaman ekranın altında, büyük ve görünür.
         bottomNavigationBar: _ReadyBar(
+          key: _readyKey,
           isHost: isHost,
           ready: mine['ready'] == true,
           busy: _busy,
@@ -193,6 +201,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Container(
+                  key: _codeKey,
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(22)),
                   child: Column(
@@ -253,6 +262,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 ),
                 const SizedBox(height: 18),
                 _RoomHeader(
+                  key: _catKey,
                   title: cat?.title ?? '—',
                   sprite: cat == null ? 'star' : spriteForCategory(cat.id, cat.arena),
                   mystery: r['mode'] == 'mystery',
@@ -264,6 +274,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
+                Column(
+                  key: _playersKey,
+                  children: [
                 for (var i = 0; i < players.length; i++)
                   // Hazır olan oyuncu hafif soluk: "ben tamamım" hissi.
                   AnimatedOpacity(
@@ -272,6 +285,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     child: Card(
                       color: EmuColors.panel,
                       child: ListTile(
+                        onTap: () => showLobbyPlayer(
+                          context,
+                          roomId: widget.roomId,
+                          user: players[i]['user'] as String?,
+                          nickname: players[i]['nickname'] as String,
+                          color: EmuColors.players[i],
+                          me: players[i]['user'] == me,
+                          canKick: isHost,
+                          onChanged: _refresh,
+                        ),
                         leading: CircleAvatar(
                           backgroundColor: EmuColors.players[i],
                           child: Text(
@@ -323,6 +346,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ),
                     ),
                   ),
+                  ],
+                ),
                 if (isHost && r['fillAt'] == null) ...[
                   const SizedBox(height: 8),
                   Card(
@@ -342,21 +367,22 @@ class _LobbyScreenState extends State<LobbyScreen> {
             ),
           ),
         )),
-            // Online maçta oyun beklemez: kurallar oda ekranında, maçtan önce anlatılır.
-            Positioned.fill(
-              child: CoachTour(
-                id: 'online_rules',
-                title: L('NASIL OYNANIR?'),
-                steps: [
-                  CoachStep(null, L('Maç başlayınca ürünler sırayla açık artırmaya çıkar. Herkes 20 EMU ile başlar ve 5 ürün toplar.')),
-                  CoachStep(null, L('Sıra sendeyken artıya dokun: her dokunuş teklifini 1 EMU artırır. Süre dolunca en yüksek teklif kazanır.')),
-                  CoachStep(null, L('Yalnızca kazanan öder; kaybedenin parası geri döner. Her boş yerin için en az 1 EMU sakla.')),
-                  CoachStep(null, L('Kadrolar dolunca yapay zekâ hakem puanlar, sonra kadronla maça çıkarsın. Hazır olunca HAZIR OL düğmesine bas.')),
-                ],
-              ),
-            ),
           ],
-        ),
+        ))),
+          // Oda tanıtımı: her kutu ilgili bölgeyi gösterir (kod, kategori, oyuncular, hazır düğmesi).
+          Positioned.fill(
+            child: CoachTour(
+              id: 'lobby_tour',
+              title: L('NASIL OYNANIR?'),
+              steps: [
+                CoachStep(_codeKey, L('Arkadaşlarını bu kodla odaya çağır ya da davet et. En az 2 kişi olunca maç başlayabilir.')),
+                CoachStep(_catKey, L('Maçta bu kategoriden ürünler sırayla açık artırmaya çıkar. Herkes 20 EMU ile başlar ve 5 ürün toplar; yalnız kazanan öder.')),
+                CoachStep(_playersKey, L('Odadakiler burada. Birine dokun: profilini gör ya da arkadaş olarak ekle.')),
+                CoachStep(_readyKey, L('Hazır olunca buna bas. Kadrolar dolunca yapay zekâ hakem puanlar, sonra kadronla maça çıkarsın.')),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -422,7 +448,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 /// Odanın kategorisi ve modu: büyük, ortalı, görselli. Mod rozeti kurulumdaki
 /// Normal/Gizemli kartlarıyla aynı görünümdedir.
 class _RoomHeader extends StatelessWidget {
-  const _RoomHeader({required this.title, required this.sprite, required this.mystery, this.onEdit});
+  const _RoomHeader({super.key, required this.title, required this.sprite, required this.mystery, this.onEdit});
   final String title;
   final String sprite;
   final bool mystery;
@@ -821,6 +847,7 @@ class _CardStat extends StatelessWidget {
 /// Odanın altındaki büyük düğme: misafirde HAZIR OL, oda sahibinde MAÇI BAŞLAT.
 class _ReadyBar extends StatelessWidget {
   const _ReadyBar({
+    super.key,
     required this.isHost,
     required this.ready,
     required this.busy,
@@ -876,4 +903,109 @@ class _ReadyBar extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Lobide oyuncuya dokununca: profil kartı (rütbe, seviye, Pro), arkadaş ekle,
+/// şikâyet / engelle.
+Future<void> showLobbyPlayer(
+  BuildContext context, {
+  required String roomId,
+  required String? user,
+  required String nickname,
+  required Color color,
+  required bool me,
+  bool canKick = false,
+  VoidCallback? onChanged,
+}) {
+  final b = Backend.instance;
+  final name = Blocklist.display(user, nickname);
+  final card = b.rpc('room_cards', {'p_room': roomId}).then((r) {
+    for (final c in (r['cards'] as List? ?? const [])) {
+      if ((c as Map)['user'] == user) return Map<String, dynamic>.from(c);
+    }
+    return <String, dynamic>{};
+  }).catchError((_) => <String, dynamic>{});
+  final net = FriendNet.instance;
+  bool friend() => net.friends.any((f) => f.user == user) || net.outgoing.any((f) => f.user == user);
+  String? note;
+  var busy = false;
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: EmuColors.panel,
+    showDragHandle: true,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+          child: FutureBuilder<Map<String, dynamic>>(
+            future: card,
+            builder: (ctx, snap) {
+              final c = snap.data;
+              final level = me ? PlayerRank.level() : (c?['rank'] as num?)?.toInt();
+              final pro = me ? Wallet.instance.pro : c?['pro'] == true;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: CircleAvatar(
+                      radius: 36,
+                      backgroundColor: color,
+                      child: Text(name.characters.first.toUpperCase(), style: TextStyle(fontSize: 30, color: EmuColors.onColor(color), fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('$name${me ? L(' (sen)') : ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  if (pro) Text(L('EMU PRO'), textAlign: TextAlign.center, style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                  const SizedBox(height: 14),
+                  if (level == null && snap.connectionState != ConnectionState.done)
+                    const Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(color: EmuColors.gold, strokeWidth: 3)))
+                  else
+                    Row(
+                      children: [
+                        Expanded(child: _CardStat(label: L('Rütbe'), value: PlayerRank.titles[PlayerRank.tierOfLevel(level ?? 0)])),
+                        const SizedBox(width: 10),
+                        Expanded(child: _CardStat(label: L('Seviye'), value: '${level ?? 0}')),
+                      ],
+                    ),
+                  if (!me && user != null) ...[
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: EmuColors.gold, foregroundColor: EmuColors.bordoDark, minimumSize: const Size.fromHeight(50)),
+                      onPressed: busy || friend()
+                          ? null
+                          : () async {
+                              set(() => busy = true);
+                              final (_, msg) = await net.requestUser(user, roomId, nickname);
+                              set(() {
+                                busy = false;
+                                note = msg;
+                              });
+                            },
+                      icon: Icon(friend() ? Icons.check_rounded : Icons.person_add_alt_1_rounded),
+                      label: Text(
+                        friend() ? L('Arkadaş listende') : (busy ? L('Gönderiliyor…') : L('Arkadaş ekle')),
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                      ),
+                    ),
+                    if (note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note!, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700))),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        showPlayerActions(context, roomId: roomId, user: user, nickname: nickname, canKick: canKick, onChanged: onChanged);
+                      },
+                      icon: PixelIcon(Icons.flag_outlined, color: EmuColors.grey),
+                      label: Text(canKick ? L('Şikâyet et / engelle / odadan çıkar') : L('Şikâyet et / engelle'), style: TextStyle(color: EmuColors.grey)),
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
 }

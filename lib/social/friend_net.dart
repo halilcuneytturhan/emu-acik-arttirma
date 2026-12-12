@@ -172,6 +172,30 @@ class FriendNet extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Lobideki oyuncuya kimliğiyle istek gönderir (aynı adlı başkası eklenmez).
+  /// Sunucuda fonksiyon yoksa adla gönderir.
+  Future<(bool, String)> requestUser(String user, String roomId, String nickname) async {
+    try {
+      await ping();
+      final r = await Backend.instance.rpc('friend_request_user', {'p_user': user, 'p_room': roomId});
+      await refresh();
+      return switch (r['status']) {
+        'accepted' => (true, Lf('{0} ile artık arkadaşsınız!', {'0': nickname})),
+        'already' => (true, Lf('{0} zaten listende ya da isteğin bekliyor.', {'0': nickname})),
+        _ => (true, Lf('{0} adlı oyuncuya istek gönderildi. Onaylayınca listende görünecek.', {'0': nickname})),
+      };
+    } catch (e) {
+      final m = '$e';
+      if (m.contains('PGRST202')) return request(nickname);
+      final f = friendlyError(e);
+      return (false, switch (f) {
+        final s when s.contains('too_many') => L('Çok fazla bekleyen isteğin var. Biraz sonra tekrar dene.'),
+        final s when s.contains('not_in_room') => L('Bu oyuncu artık odada değil.'),
+        _ => f,
+      });
+    }
+  }
+
   Future<String?> respond(NetFriend f, bool accept) => _call('friend_respond', {'p_user': f.user, 'p_accept': accept});
 
   Future<String?> remove(NetFriend f) => _call('friend_remove', {'p_user': f.user});
