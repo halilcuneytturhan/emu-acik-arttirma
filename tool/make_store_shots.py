@@ -19,6 +19,8 @@ SHOTS = [
     ('4_table', 'Yayınlardaki gibi\nTablo modu', 'İsim, bütçe ve beş kutu', ((28, 40, 120), (6, 10, 40))),
     ('5_categories', 'Futboldan dinozorlara\n96 kategori', 'Ara, seç, hemen oyna', ((20, 90, 70), (6, 30, 22))),
     ('6_modes', '8 farklı\noyun modu', 'Normal, Gizemli, Liste, Tablo ve tek kişilik', ((110, 80, 20), (34, 22, 4))),
+    ('7_football', 'Kadronla\nsahaya çık!', 'Açık artırma bitince maç başlar', ((24, 100, 40), (6, 32, 12))),
+    ('8_combat', 'Düelloda güçlü\nolan kazansın', 'Hayvanlar, dinozorlar, savaşçılar', ((130, 40, 20), (40, 10, 6))),
 ]
 
 

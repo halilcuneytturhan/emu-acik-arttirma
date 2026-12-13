@@ -9,8 +9,12 @@ import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/app/theme.dart';
 import 'package:emu_acik_artirma/core/catalog.dart';
+import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/bot.dart';
 import 'package:emu_acik_artirma/game/local_session.dart';
+import 'package:emu_acik_artirma/match/combat_match.dart';
+import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/screens/auction_screen.dart';
 import 'package:emu_acik_artirma/screens/categories_screen.dart';
 import 'package:flutter/material.dart';
@@ -129,4 +133,40 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_6_modes.png'));
   });
+  // Açık artırmadan sonra kurulan kadroların maçı.
+  Future<void> play(WidgetTester t, String name, Widget Function(Catalog) screen, int frames) async {
+    final catalog = await _setup(t, {});
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: screen(catalog)));
+    await _images(t);
+    for (var i = 0; i < frames; i++) {
+      await t.pump(const Duration(milliseconds: 33));
+    }
+    await _images(t);
+    await t.pump(const Duration(milliseconds: 33));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_$name.png'));
+    // Maç bitsin (zamanlayıcı kalmasın).
+    for (var i = 0; i < 3000; i++) {
+      await t.pump(const Duration(milliseconds: 33));
+    }
+  }
+
+  MatchTeam team(Catalog c, String cat, String name, Color color, int from) {
+    final items = c.category(cat)!.items;
+    return MatchTeam(name: name, color: color, formation: Formation.all.first, items: [for (var i = 0; i < 5; i++) items[from + i]], arena: cat != 'superlig_best');
+  }
+
+  // Gerçek futbolcu yerine hayali isimler (mağaza görselinde gerçek kişi olmasın).
+  MatchTeam fake(String name, Color color, List<(String, String, int, int)> ps) => MatchTeam(
+    name: name, color: color, formation: Formation.all.first, arena: false,
+    items: [for (final (n, r, a, d) in ps) Item(id: 'x.$n', categoryId: 'x', name: n, description: '', hint: '', role: r, tags: [r], scores: {'quality': 8, 'attack': a, 'defense': d, 'form': 8})],
+  );
+
+  testWidgets('football', (t) => play(t, '7_football', (c) => FootballMatchScreen(
+    me: fake('Sen', const Color(0xFFE6B53A), [('Kaan Demir', 'GK', 2, 9), ('Emre Aksoy', 'CB', 4, 9), ('Burak Tunç', 'CM', 8, 6), ('Mert Yalın', 'FW', 9, 3), ('Arda Kılıç', 'FW', 10, 3)]),
+    rival: fake('Ayşe', const Color(0xFFD8434F), [('Deniz Ak', 'GK', 2, 9), ('Can Erol', 'CB', 4, 9), ('Ozan Sarı', 'CM', 8, 6), ('Efe Duman', 'FW', 9, 4), ('Umut Kaya', 'FW', 9, 3)]),
+  ), const int.fromEnvironment('FR', defaultValue: 240)));
+  testWidgets('combat', (t) => play(t, '8_combat', (c) => CombatMatchScreen(
+    me: team(c, 'strongest_animals', 'Sen', const Color(0xFFE6B53A), 0),
+    rival: team(c, 'strongest_animals', 'Ayşe', const Color(0xFFD8434F), 5),
+  ), const int.fromEnvironment('FR', defaultValue: 240)));
 }

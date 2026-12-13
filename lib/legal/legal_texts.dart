@@ -4,7 +4,7 @@
 import 'legal_document.dart';
 
 /// Metin sürümü. Metin değişince artar; kullanıcıdan yeniden onay istenir.
-const legalTextsVersion = '1.4';
+const legalTextsVersion = '1.5';
 
 const LegalDocument privacyPolicy = LegalDocument(
   title: 'Emu Açık Artırma Gizlilik Politikası ve KVKK Aydınlatma Metni',
@@ -72,7 +72,7 @@ const LegalDocument privacyPolicy = LegalDocument(
 
 const LegalDocument termsOfUse = LegalDocument(
   title: 'Emu Açık Artırma Kullanım Koşulları',
-  version: 'Sürüm 1.4 · Yürürlük tarihi: 10 Aralık 2026',
+  version: 'Sürüm 1.5 · Yürürlük tarihi: 13 Aralık 2026',
   sections: [
     (
       'Giriş',
@@ -80,7 +80,7 @@ const LegalDocument termsOfUse = LegalDocument(
     ),
     (
       'Hizmetin kapsamı',
-      'Emu Açık Artırma; oyuncuların sanal "EMU" jetonlarıyla bir kategorinin öğeleri için açık artırmaya girdiği ve kadro kurduğu bir eğlence oyunudur. Botlara karşı, aynı telefonda veya oda koduyla online oynanabilir.\n\n• EMU jetonlarının gerçek para karşılığı yoktur; satın alınamaz, satılamaz, çekilemez ve hiçbir ödüle dönüştürülemez. Uygulama kumar veya bahis içermez.\n\n• Maç sonundaki puanlar, her kategori için önceden ilan edilen ölçütlere göre eğlence amacıyla hesaplanır; herhangi bir kişi, takım, ürün veya marka hakkında gerçek bir değerlendirme veya tavsiye değildir.',
+      'Emu Açık Artırma; oyuncuların sanal "EMU" jetonlarıyla bir kategorinin öğeleri için açık artırmaya girdiği ve kadro kurduğu bir eğlence oyunudur. Botlara karşı, aynı telefonda veya oda koduyla online oynanabilir.\n\n• Maçta teklif verilen EMU\'ların gerçek para karşılığı yoktur; satın alınamaz, satılamaz, çekilemez ve hiçbir ödüle dönüştürülemez. Uygulama kumar veya bahis içermez.\n\n• Maç sonundaki puanlar, her kategori için önceden ilan edilen ölçütlere göre eğlence amacıyla hesaplanır; herhangi bir kişi, takım, ürün veya marka hakkında gerçek bir değerlendirme veya tavsiye değildir.',
     ),
     (
       'Kategoriler, isimler ve görseller',
@@ -92,7 +92,7 @@ const LegalDocument termsOfUse = LegalDocument(
     ),
     (
       'Ücretler ve EMU Pro aboneliği',
-      'Uygulamayı indirmek ve oynamak ücretsizdir. İsteğe bağlı olarak EMU Pro aboneliği satın alınabilir.\n\n• EMU Pro; haftalık, aylık ve yıllık seçenekleri olan, otomatik yenilenen bir aboneliktir. Fiyatlar satın alma ekranında, ülkendeki para birimiyle ve vergiler dahil gösterilir.\n\n• Ödeme, satın almayı onayladığında Apple Kimliğinden (App Store) veya Google hesabından (Google Play) alınır.\n\n• Abonelik, dönem bitiminden en az 24 saat önce iptal edilmediği sürece aynı süre ve fiyatla otomatik olarak yenilenir; yenileme ücreti dönem bitiminden önceki 24 saat içinde alınır.\n\n• Aboneliğini cihazının mağaza ayarlarından (iOS: Ayarlar > [adın] > Abonelikler; Android: Google Play > Ödemeler ve abonelikler) dilediğin zaman yönetebilir ve iptal edebilirsin. İptal, içinde bulunulan dönemin sonunda geçerli olur.\n\n• İade talepleri mağazanın kurallarına göre Apple veya Google tarafından değerlendirilir.\n\n• Uygulamayı silmek aboneliği iptal etmez. Yeni bir cihazda veya yeniden kurulumda "Geri yükle" ile aboneliğini geri getirebilirsin.\n\n• Pro avantajları (sınırsız maç hakkı, günde iki çark, efsane karakter seti, kendi para adını belirleme) abonelik süresince geçerlidir ve abonelik bitince sona erer.\n\nEMU jetonları, elmaslar ve çark ödülleri oyun içi sanal öğelerdir; gerçek para ile satın alınamaz, paraya veya ödüle dönüştürülemez.',
+      'Uygulamayı indirmek ve oynamak ücretsizdir. İsteğe bağlı olarak EMU Pro aboneliği satın alınabilir.\n\n• EMU Pro; haftalık, aylık ve yıllık seçenekleri olan, otomatik yenilenen bir aboneliktir. Fiyatlar satın alma ekranında, ülkendeki para birimiyle ve vergiler dahil gösterilir.\n\n• Ödeme, satın almayı onayladığında Apple Kimliğinden (App Store) veya Google hesabından (Google Play) alınır.\n\n• Abonelik, dönem bitiminden en az 24 saat önce iptal edilmediği sürece aynı süre ve fiyatla otomatik olarak yenilenir; yenileme ücreti dönem bitiminden önceki 24 saat içinde alınır.\n\n• Aboneliğini cihazının mağaza ayarlarından (iOS: Ayarlar > [adın] > Abonelikler; Android: Google Play > Ödemeler ve abonelikler) dilediğin zaman yönetebilir ve iptal edebilirsin. İptal, içinde bulunulan dönemin sonunda geçerli olur.\n\n• İade talepleri mağazanın kurallarına göre Apple veya Google tarafından değerlendirilir.\n\n• Uygulamayı silmek aboneliği iptal etmez. Yeni bir cihazda veya yeniden kurulumda "Geri yükle" ile aboneliğini geri getirebilirsin.\n\n• Pro avantajları (sınırsız maç hakkı, günde iki çark, efsane karakter seti, kendi para adını belirleme) abonelik süresince geçerlidir ve abonelik bitince sona erer.\n\nUygulamada isteğe bağlı tek seferlik satın almalar da vardır: elmas paketleri, arkadaşa hediye elmas, karakterler, setler, sezon kartı ve süreli teklifler. Fiyatları satın alma ekranında gösterilir; ödeme, satın almayı onayladığında Apple Kimliğinden veya Google hesabından alınır.\n\n• Elmaslar, karakterler, setler, maç jetonları ve çark ödülleri yalnızca bu Uygulamada kullanılabilen sanal öğelerdir. Gerçek para karşılığı yoktur; paraya, ödüle veya başka bir değere dönüştürülemez, satılamaz ve başka bir hesaba devredilemez.\n\n• Harcanan elmaslar geri alınamaz. Satın almalarla ilgili iade talepleri mağazanın kurallarına göre Apple veya Google tarafından değerlendirilir.\n\n• Karakterler ve setler gibi kalıcı satın almalar "Geri yükle" ile yeni cihaza taşınabilir; elmaslar tüketilebilir olduğundan geri yüklenmez.',
     ),
     (
       'Fikri mülkiyet',
