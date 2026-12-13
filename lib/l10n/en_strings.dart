@@ -121,6 +121,8 @@ const Map<String, String> enStrings = {
   'Ayrıl': 'Leave',
   'AÇIK': 'OPEN',
   'AÇIK ARTIRMA': 'AUCTION',
+  'Kategori ara…': 'Search categories…',
+  'Tümünü gör · {0} kategori': 'See all · {0} categories',
   'SEÇİLİ': 'SELECTED',
   'TEK KİŞİLİK': 'SOLO',
   'Nasıl oynamak istersin?': 'How do you want to play?',

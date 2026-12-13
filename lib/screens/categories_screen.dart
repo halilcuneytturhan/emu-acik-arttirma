@@ -28,6 +28,31 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   final _scroll = ScrollController();
   bool _showTop = false;
   bool _searching = false;
+  final Map<String, GlobalKey> _groupKeys = {};
+
+  GlobalKey _keyOf(CategoryGroup g) => _groupKeys.putIfAbsent(g.name, GlobalKey.new);
+
+  /// Üstteki grup çipine dokununca o bölüme kayar.
+  /// Bölüm henüz kurulmadıysa (liste tembel kurulur) o yöne adım adım
+  /// atlanır, bölüm kurulunca yumuşakça başa getirilir.
+  Future<void> _jumpTo(CategoryGroup g) async {
+    final order = widget.catalog.groupInfo;
+    final target = order.indexOf(g);
+    for (var i = 0; i < 40 && _keyOf(g).currentContext == null && _scroll.hasClients; i++) {
+      final built = [for (var k = 0; k < order.length; k++) if (_keyOf(order[k]).currentContext != null) k];
+      final up = built.isNotEmpty && target < built.first;
+      final p = _scroll.position;
+      final next = (p.pixels + (up ? -1 : 1) * p.viewportDimension).clamp(p.minScrollExtent, p.maxScrollExtent);
+      if (next == p.pixels) break;
+      _scroll.jumpTo(next);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+    }
+    final ctx = _keyOf(g).currentContext;
+    if (ctx != null && ctx.mounted) {
+      await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
+    }
+  }
 
   @override
   void initState() {
@@ -57,7 +82,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           // Üstteki kırmızı başlık sabit; yalnızca altındaki liste kayar.
           Column(
             children: [
-              _Header(onEdit: () => Navigator.of(context).pop(), title: widget.title, subtitle: widget.subtitle),
+              _Header(
+                onEdit: () => Navigator.of(context).pop(),
+                title: widget.title,
+                subtitle: widget.subtitle,
+                onSearch: () => setState(() => _searching = true),
+                groups: [
+                  for (final g in cat.groupInfo)
+                    (group: g, sprite: groupSprite(cat, g), onTap: () => _jumpTo(g)),
+                ],
+              ),
               Expanded(
                 child: Stack(
                   children: [
@@ -71,6 +105,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       for (final g in cat.groupInfo)
                         SliverToBoxAdapter(
                           child: _GroupSection(
+                            key: _keyOf(g),
+                            sprite: groupSprite(cat, g),
                             group: g,
                             categories: cat.featured(g),
                             total: cat.inGroup(g.name).length,
@@ -82,7 +118,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             ),
                           ),
                         ),
-                      SliverToBoxAdapter(child: SizedBox(height: 90 + pad.bottom)),
+                      SliverToBoxAdapter(child: SizedBox(height: 24 + pad.bottom)),
                     ],
                   ),
                 ),
@@ -111,12 +147,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               ),
             ],
           ),
-          // Ara (sol alt)
-          Positioned(
-            left: 16,
-            bottom: 16 + pad.bottom,
-            child: _FloatButton(sprite: 'search', label: L('Ara'), big: true, onTap: () => setState(() => _searching = true)),
-          ),
           if (_searching)
             Positioned.fill(
               child: _SearchOverlay(
@@ -134,9 +164,29 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 }
 
+typedef _GroupChip = ({CategoryGroup group, String sprite, VoidCallback onTap});
+
+/// Grubun simgesi (ana sayfadaki grup kutularıyla aynı).
+String groupSprite(Catalog catalog, CategoryGroup g) {
+  final n = g.name.toLowerCase();
+  if (n.contains('hayvan')) return 'paw';
+  if (n.contains('dizi') || n.contains('film')) return 'film';
+  final f = catalog.featured(g);
+  final cats = catalog.inGroup(g.name);
+  final lead = f.isNotEmpty ? f.first : (cats.isNotEmpty ? cats.first : null);
+  return lead == null ? 'grid' : spriteForCategory(lead.id, lead.arena);
+}
+
 class _Header extends StatelessWidget {
-  const _Header({required this.onEdit, this.title, this.subtitle});
-  final VoidCallback onEdit;
+  const _Header({
+    required this.onEdit,
+    required this.onSearch,
+    required this.groups,
+    this.title,
+    this.subtitle,
+  });
+  final VoidCallback onEdit, onSearch;
+  final List<_GroupChip> groups;
   final String? title, subtitle;
 
   @override
@@ -147,69 +197,96 @@ class _Header extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Material(
-                    color: const Color(0x33000000),
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      tooltip: L('Geri'),
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Material(
+                      color: const Color(0x33000000),
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        tooltip: L('Geri'),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  const EmuLogo(size: 34),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      title ?? L('Kategoriler'),
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                    const SizedBox(width: 10),
+                    const EmuLogo(size: 34),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(title ?? L('Kategoriler'), maxLines: 1, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.1)),
+                          ),
+                          Text(
+                            subtitle ?? g.summary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12.5, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (subtitle != null)
-                Text(
-                  subtitle!,
-                  style: TextStyle(color: EmuColors.bordoSheen, fontSize: 13.5, fontWeight: FontWeight.w600),
-                )
-              else
-                Semantics(
-                  button: true,
-                  label: Lf('Kurulumu düzenle: {0}', {'0': g.summary}),
-                  child: Material(
-                    color: const Color(0x2E000000),
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: onEdit,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            PixelIcon(Icons.tune_rounded, size: 17, color: EmuColors.bordoSheen),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                g.summary,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                    if (subtitle == null) ...[
+                      const SizedBox(width: 8),
+                      Semantics(
+                        button: true,
+                        label: Lf('Kurulumu düzenle: {0}', {'0': g.summary}),
+                        child: Material(
+                          color: const Color(0x2E000000),
+                          shape: StadiumBorder(side: BorderSide(color: EmuColors.bordoSheen.withValues(alpha: 0.5))),
+                          child: InkWell(
+                            customBorder: const StadiumBorder(),
+                            onTap: onEdit,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  PixelIcon(Icons.tune_rounded, size: 16, color: EmuColors.bordoSheen),
+                                  const SizedBox(width: 6),
+                                  Text(L('Düzenle'), style: TextStyle(color: EmuColors.bordoSheen, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              L('Düzenle'),
-                              style: TextStyle(
-                                color: EmuColors.bordoSheen,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Arama çubuğu: dokununca arama katmanı açılır.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Semantics(
+                  button: true,
+                  label: L('Kategori ara'),
+                  child: Material(
+                    color: const Color(0x40000000),
+                    shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.16))),
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: onSearch,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
+                        child: Row(
+                          children: [
+                            const Sprite('search', size: 24, cells: 16, shadow: false),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                L('Kategori ara…'),
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0x99FFFFFF)),
                               ),
                             ),
                           ],
@@ -218,6 +295,41 @@ class _Header extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 10),
+              // Gruplar arası hızlı geçiş.
+              SizedBox(
+                height: 38,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: groups.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) {
+                    final c = groups[i];
+                    final th = GroupTheme.of(c.group.palette);
+                    return Material(
+                      color: th.surface,
+                      shape: StadiumBorder(side: BorderSide(color: th.accent.withValues(alpha: 0.5))),
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: c.onTap,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Sprite(c.sprite, size: 24, cells: 16, shadow: false),
+                              const SizedBox(width: 6),
+                              Text(L(c.group.name), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ],
           ),
         ),
@@ -226,16 +338,19 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Bir konu grubunun bölümü: kendi yüzeyi, başlık, kısa açıklama, 2×2 kapak.
+/// Bir konu grubunun bölümü: kendi yüzeyi, simgeli başlık, kısa açıklama, kapaklar.
 class _GroupSection extends StatelessWidget {
   const _GroupSection({
+    super.key,
     required this.group,
+    required this.sprite,
     required this.categories,
     required this.total,
     required this.onOpen,
     required this.onAll,
   });
   final CategoryGroup group;
+  final String sprite;
   final List<Category> categories;
   final int total;
   final ValueChanged<Category> onOpen;
@@ -247,51 +362,85 @@ class _GroupSection extends StatelessWidget {
     return TexturedSurface(
       theme: theme,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0x33000000),
+                    border: Border.all(color: theme.accent.withValues(alpha: 0.55), width: 1.5),
+                  ),
+                  child: Center(child: Sprite(sprite, size: 34, cells: 16, shadow: false)),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        L(group.name).toUpperCase(),
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          L(group.name).toUpperCase(),
+                          maxLines: 1,
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+                        ),
                       ),
                       if (group.desc.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 3),
+                          padding: const EdgeInsets.only(top: 2),
                           child: Text(
                             L(group.desc),
-                            style: TextStyle(color: theme.accent.withValues(alpha: 0.85), fontSize: 13),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: theme.accent.withValues(alpha: 0.9), fontSize: 12.5, fontWeight: FontWeight.w600),
                           ),
                         ),
                     ],
                   ),
                 ),
-                if (total > categories.length)
-                  TextButton(
-                    onPressed: onAll,
-                    style: TextButton.styleFrom(
-                      foregroundColor: theme.accent,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(Lf('Tümünü gör ({0})', {'0': total}), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                        const Icon(Icons.chevron_right_rounded, size: 18),
-                      ],
-                    ),
-                  ),
               ],
             ),
             const SizedBox(height: 14),
             CoverGrid(categories: categories, theme: theme, onOpen: onOpen),
+            if (total > categories.length) ...[
+              const SizedBox(height: 10),
+              // Grubun bütün kategorileri: tam genişlikte belirgin düğme.
+              Material(
+                color: const Color(0x33000000),
+                shape: StadiumBorder(side: BorderSide(color: theme.accent.withValues(alpha: 0.6), width: 1.4)),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: onAll,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              Lf('Tümünü gör · {0} kategori', {'0': total}),
+                              maxLines: 1,
+                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: theme.accent, letterSpacing: 0.3),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.chevron_right_rounded, size: 20, color: theme.accent),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -321,9 +470,9 @@ class CoverGrid extends StatelessWidget {
       padding: EdgeInsets.zero,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: cols,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
-        childAspectRatio: 0.8,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.95,
       ),
       itemCount: categories.length,
       itemBuilder: (_, i) {

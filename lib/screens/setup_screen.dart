@@ -922,13 +922,6 @@ class _CategoriesCard extends StatelessWidget {
     ),
   );
 
-  static String _groupSprite(String group, Category lead) {
-    final n = group.toLowerCase();
-    if (n.contains('hayvan')) return 'paw';
-    if (n.contains('dizi') || n.contains('film')) return 'film';
-    return spriteForCategory(lead.id, lead.arena);
-  }
-
   Widget _groupTile(BuildContext context, CategoryGroup g) {
     final theme = GroupTheme.of(g.palette);
     final cats = catalog.inGroup(g.name);
@@ -970,7 +963,7 @@ class _CategoriesCard extends StatelessWidget {
                           : LayoutBuilder(
                               builder: (_, c) => Center(
                                 child: Sprite(
-                                  _groupSprite(g.name, lead),
+                                  groupSprite(catalog, g),
                                   size: (c.maxWidth * 0.55).clamp(0.0, c.maxHeight * 0.95),
                                   cells: 24,
                                 ),

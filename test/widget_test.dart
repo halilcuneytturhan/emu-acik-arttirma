@@ -47,7 +47,17 @@ void main() {
       expect(t.takeException(), isNull);
       expect(find.text('KATEGORILER'), findsNothing);
       expect(find.text('FUTBOL VE SPOR'), findsOneWidget);
-      expect(find.text('Ara'), findsOneWidget);
+      expect(find.text('Kategori ara…'), findsOneWidget);
+      // Grup çipine dokununca o bölüme kayar.
+      final last = catalog.groupInfo[1];
+      await t.ensureVisible(find.text(last.name).first);
+      await t.pump();
+      await t.tap(find.text(last.name).first);
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(t.takeException(), isNull);
+      expect(find.text(last.name.toUpperCase()), findsOneWidget);
     });
   }
 
