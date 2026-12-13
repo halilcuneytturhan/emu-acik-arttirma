@@ -74,7 +74,7 @@ Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
 
 ## Sonra yapılacaklar
 1. Görseli olmayan seçenekler: soyut konulara kendi çizimlerimiz; kişi ve markalar için baş harfli yedek kart.
-2. Ücretsiz katman (karar verildi): günlük 3 jeton, reklam 2 maçta bir, ödüllü reklam 1 jeton.
+2. Ücretsiz katman (karar verildi): günlük 10 jeton, reklam 2 maçta bir, ödüllü reklam 1 jeton.
 3. Oynanış fikirleri (`docs/YAPILACAKLAR.md`): turnuva, kendi kategorini yaz, bot kişilikleri, günün kategorisi, rozetler.
 
 ## Kurallar (kullanıcının istekleri)

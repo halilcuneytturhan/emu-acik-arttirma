@@ -28,7 +28,7 @@ class Wallet extends ChangeNotifier {
   Wallet._();
   static final Wallet instance = Wallet._();
 
-  static const dailyTokens = 3;
+  static const dailyTokens = 10;
   static const maxTokens = 99;
   static const startGems = 20;
 
