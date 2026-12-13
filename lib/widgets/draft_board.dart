@@ -1,3 +1,4 @@
+import 'dart:math';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -36,20 +37,33 @@ class OutlinedText extends StatelessWidget {
       letterSpacing: 0.2,
       foreground: fg,
       color: c,
-      decoration: underline ? TextDecoration.underline : null,
-      decorationThickness: underline ? 2.6 : null,
-      decorationColor: underline ? (fg == null ? color : Colors.black) : null,
     );
     final strokePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeJoin = StrokeJoin.round
       ..color = Colors.black;
-    return Stack(
+    final label = Stack(
       children: [
         Text(text, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, textAlign: align, style: base(strokePaint, null)),
         Text(text, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, textAlign: align, style: base(null, color)),
       ],
+    );
+    if (!underline) return label;
+    // Altı çizgi yazıdan ayrı, ince ve araya boşluk bırakarak çizilir.
+    return IntrinsicWidth(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          label,
+          SizedBox(height: size * 0.14),
+          Container(
+            height: max(1.5, size * 0.07),
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+          ),
+        ],
+      ),
     );
   }
 }
