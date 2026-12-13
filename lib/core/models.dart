@@ -56,9 +56,10 @@ class ImageCredit {
   factory ImageCredit.fromJson(Map<String, dynamic> j) => ImageCredit(
     asset: j['asset'] as String,
     source: j['source'] as String,
-    author: j['author'] as String,
-    license: j['license'] as String,
-    attribution: j['attribution'] as String,
+    // Eksik alan kataloğun tamamını düşürmesin (açılışta çökme olur).
+    author: j['author'] as String? ?? '',
+    license: j['license'] as String? ?? '',
+    attribution: j['attribution'] as String? ?? '',
   );
 }
 
