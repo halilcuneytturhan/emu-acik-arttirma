@@ -1,6 +1,6 @@
-# Devam notu: oyun, AI hakem, görseller (2026-12-08)
+# Devam notu: oyun, AI hakem, App Store başvurusu (2026-12-13)
 
-Yeni hesapta/oturumda buradan devam et. Bu not oyun ve sunucu tarafını anlatır. Abonelik (EMU Pro, App Store) için: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
+Yeni hesapta/oturumda buradan devam et. **Şu an App Store başvurusu yapılıyor** (aşağıda "App Store başvurusu"). Bu not oyun ve sunucu tarafını anlatır. Abonelik (EMU Pro, App Store) için: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
 
 ## Proje bilgileri
 - Depo: `halilcuneytturhan/emu-acik-arttirma`, dal `main`. Her değişiklikten sonra push edilir.
@@ -18,10 +18,12 @@ Yeni hesapta/oturumda buradan devam et. Bu not oyun ve sunucu tarafını anlatı
   - `pubspec.yaml` içindeki `sdk: ^3.14.2` satırını geçici olarak `^3.13.0` yap; `flutter test`, `flutter analyze` ve `flutter build web` bununla çalışır.
   - Sonra `git checkout pubspec.yaml pubspec.lock`. Bu değişiklik asla commit edilmez.
   - Web önizleme: `build/web`, `.claude/launch.json` içinde "web" adıyla 8765 portunda.
+- Bulut oturumunda: Flutter SDK'yı indirip `flutter test` çalıştır (151 test geçiyor). `dart format`'ı tüm dosyaya çalıştırma, her şeyi yeniden biçimlendiriyor.
 - Aynı klasörde birden çok oturum çalışabiliyor. Yerel `main` ile `origin/main` ayrışırsa başka oturumun commit'lerine dokunma: geçici bir worktree'de `origin/main` üstünde çalışıp push et.
 
 ## Sunucu durumu (hepsi çalıştırıldı)
-- Migration'lar: `20261208` (varlık/rövanş/diziliş), `20261209` (hızlı eşleşme), `20261210` (görünümler), `20261211` (online diziliş), `20261212` (milliyet), `20261213-14` (abonelik).
+- Migration'lar: `20261208` (varlık/rövanş/diziliş), `20261209` (hızlı eşleşme), `20261210` (görünümler), `20261211` (online diziliş), `20261212` (milliyet), `20261213-14` (abonelik), `20261231000000_opener_must_bid` (açan oyuncu pas geçemez; kullanıcı çalıştırdı). Doğrulama:
+  `select prosrc like '%Açan oyuncu pas geçemez%' from pg_proc where proname = '_advance';`
 - Katalog: `supabase/seed/catalog.sql`. 67 kategori, 1486 seçenek.
   - Katalog değişirse `python tool/build_catalog.py` ile yeniden üretilir, sonra SQL Editor'de çalıştırılır.
   - Kategorileri silmez, günceller, çünkü odalar kategoriye bağlı.
@@ -38,57 +40,42 @@ Yeni hesapta/oturumda buradan devam et. Bu not oyun ve sunucu tarafını anlatı
 - Uygulamada açık: `codemagic.yaml` ve `android-apk.yml` içinde `--dart-define=AI_JUDGE=true`.
 - Hata ayıklama: geçici olarak 502 yanıtına `debug: String(e)` ekleyip gerçek sağlayıcı hatasına bak, sonra kaldır.
 
-## Bu oturumda yapılanlar
-- **Oyun içi:**
-  - Sıradaki oyuncuda fosfor vurgu.
-  - Ayrılanlara "AYRILDI" etiketi.
-  - Rövanş: 5 sn geri sayım, online'da oy sayısı.
-  - 3-2-1 başlangıç sayacı.
-  - Altın paralar, havuzda oyuncu dilimleri, "HARCANAN" kutusu.
-  - Sahada sürükle-bırak diziliş. Mevki uyumu puanı etkiler.
-  - Gizemli ürün yazısı artık 5,2 sn.
-- **Sonuç ekranı:**
-  - "Hakeme sorduk…" metni.
-  - Düzenli performans kartı.
-  - Anasayfa düğmesi.
-- **Ana ekran:**
-  - Hemen Oyna'nın altında yan yana **Rakip bul** ve **Adını yaz**.
-  - Ad yoksa avatarda altın nokta.
-  - Altta **Kategori seç** ve **Nasıl oynanır?** düğmeleri.
-- **Ad:**
-  - Tek ad, `lib/widgets/name_sheet.dart`. Botlarda, aynı telefonda ve online'da kullanılır.
-  - Profilde kalemle de değiştirilir.
-- **Rakip bul:**
-  - Hata göstermez, eşleşene kadar arar ve yeniden dener.
-  - 15 sn sonra "Daha geniş kapsamlı rakipler aranıyor" notu çıkar.
-  - Jeton yalnızca eşleşince harcanır. Ad yoksa önce ad penceresi açılır.
-- **Kategoriler sayfası:** Geri butonu var, üstteki kırmızı başlık sabit.
-- **Diğer:**
-  - 3. oyuncu rengi siyah yerine mavi (`0xFF2F72D6`).
-  - Oda kodu hep büyük harf.
-  - Devam kartında beyaz bayrakla "Tamamen ayrıl".
-  - "Nasıl oynanır" bölümlü kartlarla yenilendi.
-- **Görseller (Wikimedia Commons, lisans doğrulamalı):**
-  - Hayvan, yemek, yer, icat, bayrak, mitolojik yaratık, araç, eşya, ev ve tatil kategorileri.
-  - Başka bir oturum Openverse ve Wikidata ile sporcu ve diğer fotoğrafları ekledi.
-  - Kaynaklar uygulamadaki Hakkında ekranında listelenir.
-  - Araçlar: `tool/find_item_photos.py` → `tool/fetch_item_photos.py` → `tool/build_catalog.py`.
-  - Marka logosu ve kulüp arması kullanılmaz. Kulüpler için özgün piksel armalar var.
-  - Mackolik gibi sitelerden fotoğraf alınmaz: telif ajansa ait.
+## Son oturumda yapılanlar (2026-12-13, hepsi main'de)
+- **Kural:** Pas geçme serbest ama ürünü açan oyuncu pas geçemez, en az 1 EMU verir (kötü ürün de olsa). Süre biterse de 1 ile açılır.
+  - Yerel: `lib/game/engine.dart` `_advance`. Online: migration `20261231000000_opener_must_bid.sql`. `BidTable.mustOpen`.
+  - Teklif yokken ortada "EN AZ 1" yazar. Kurallar ekranı güncellendi.
+- **Gizemli mod:** İpucu artık kartta yazılı (`LotArt`, `ProductStage`).
+- **Liste modu:** Sütunlar büyüdü, boşluğu dolduruyor.
+- **Yeni TABLO ve GİZEMLİ TABLO modu:** Yayın tabelası görünümü: üstte isim + bütçe kutusu, altta lacivert 5 kutu (`TableColumn` in `lib/widgets/draft_board.dart`). İsimler kelime ortasından bölünmez (`_SlotName`).
+- **Ana sayfa:** Oyun modu büyük kartta (`_ModeCard`, DEĞİŞTİR).
+- **Mod seçim ekranı:** Bölümlü renkli kartlar (AÇIK ARTIRMA / TEK KİŞİLİK).
+- **Kategori ekranı:** Arama çubuğu, grup çipleri (dokununca o bölüme kayar), simgeli bölüm başlıkları, "Tümünü gör".
+- **Koşullar 1.5:** EMU'nun parası yok; elmas/karakter/set/sezon kartı tek seferlik satın alım maddesi. `lib/legal/legal_texts.dart` → `python3 tool/build_legal_html.py` → `docs/terms.html`. Sürüm arttığı için kullanıcılar yeniden onay verir.
+- **Mağaza malzemeleri (`docs/magaza/`):**
+  - `appstore_1..8.png` (1290x2796): ana sayfa, açık artırma, gizemli, tablo, kategoriler, modlar, futbol maçı (hayali oyuncu adları), düello (Kaplan–Gergedan).
+  - Üretim: `flutter test tool/shots/store_test.dart --update-goldens` → `python3 tool/make_store_shots.py`.
+  - `APPSTORE_METIN.md`: ad, alt başlık, tanıtım, anahtar kelimeler, açıklama, yaş anketi, App Privacy, İngilizce inceleme notu, **13 satın alma ürününün kimlik/tür/fiyat tablosu**.
+  - `docs/support.html`: destek sayfası.
 
-## Yapılacaklar (sıradaki)
-1. **Yeni build al ve telefonda dene:**
-   - AI hakem sonuçları ve sonuç ekranında süre: 2-7 sn bekleme göze batıyor mu?
-   - Rakip bul (iki cihazla), ad düğmesi, kategoriler başlığı.
-2. **Görseli olmayan seçenekler:**
-   - Soyut konular (süper güçler, büyüler, meslekler, krallık, hayalindeki ev vb.) için kendi çizimlerimiz. Nim görsel aracı bağlı ama `/mcp` ile yetkilendirilmesi gerekiyor.
-   - Kişi, marka ve karakterler için şık yedek kart: baş harfler ve kategori rengi.
-3. **Ücretsiz katman (karar verildi, 2026-12-09):** jeton sistemi kalır, günlük ücretsiz jeton 3 (`Wallet.dailyTokens`). Reklam 2 maçta bir, ödüllü reklam 1 jeton.
-4. **Abonelik sandbox testi ve App Store gönderimi:** `docs/DEVIR_NOTU.md`.
-5. **Yayın öncesi:**
-   - Ekran görüntüleri ve inceleme notu.
-   - 5.2.2 riski: futbolcu fotoğrafları. Kullanıcı ilgililerle konuştuğunu söyledi; yalnız lisanslı Commons/Openverse fotoğrafları kullanılıyor.
-6. **Oynanış fikirleri** (`docs/YAPILACAKLAR.md`): turnuva modu, kendi kategorini yaz, bot kişilikleri, günün kategorisi, rozetler.
+## App Store başvurusu (sıradaki adımlar)
+Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
+1. Codemagic build'i TestFlight'a düşsün, telefonda dene (açan pas geçemez, Tablo modu, maç).
+2. Business: Paid Apps Agreement, banka ve vergi bilgileri.
+3. Satın alma ürünleri: "Emu Pro" abonelik grubu (haftalık/aylık/yıllık), tüketilebilir (3 elmas, 2 hediye, sezon kartı), tüketilmeyen (başlangıç, orman, uzay). Tablo `APPSTORE_METIN.md`'de. `emu_char_*` / `emu_limited_*` gerekmez (yalnız elmasla alınıyor).
+4. App Information: alt başlık, kategori, gizlilik URL'si, yaş anketi.
+5. App Privacy tablosu.
+6. 1.0 sürüm sayfası: 8 görsel, metinler, destek URL'si, build seçimi, satın alma ürünlerini sürüme bağlama.
+7. İnceleme notu (İngilizce, dosyada).
+8. Add for Review → Submit.
+- **Dikkat:**
+  - `terms.html`, `privacy.html` ve `support.html` GitHub Pages sitesinde (halilcuneytturhan.github.io/emuacikartirma/) güncel ve açık olmalı. Ayrı depodan yayınlanıyorsa oraya da kopyalanmalı.
+  - Red riskleri: 4.3 (benzer uygulama) ve 5.2.2 (gerçek kişi/marka). Mağaza görsellerinde gerçek kişi ve marka yok.
+- Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`, `docs/ABONELIK_KURULUM.md`.
+
+## Sonra yapılacaklar
+1. Görseli olmayan seçenekler: soyut konulara kendi çizimlerimiz; kişi ve markalar için baş harfli yedek kart.
+2. Ücretsiz katman (karar verildi): günlük 3 jeton, reklam 2 maçta bir, ödüllü reklam 1 jeton.
+3. Oynanış fikirleri (`docs/YAPILACAKLAR.md`): turnuva, kendi kategorini yaz, bot kişilikleri, günün kategorisi, rozetler.
 
 ## Kurallar (kullanıcının istekleri)
 - Gizli anahtarlar (service_role, sb_secret, API anahtarları) sohbete yazılmaz ve koda girmez. Sırları kullanıcı kendisi ekler.
