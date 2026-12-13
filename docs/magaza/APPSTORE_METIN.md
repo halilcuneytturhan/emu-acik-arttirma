@@ -99,7 +99,7 @@ HOW TO TEST QUICKLY
 1. Tap the big yellow "HEMEN OYNA" (Play now) button on the home screen. A match against 2 bots starts.
 2. When it is your turn, tap the "+" button to raise the bid by 1 EMU. Each player has 20 EMU and 5 slots.
 3. The opener of each item must bid at least 1 EMU; others may raise or drop out. After all slots are filled the squads are scored and the result screen appears.
-4. Game modes can be changed with "DEĞİŞTİR" (Change) on the home screen: Normal, Mystery (only a hint is shown), List, Table, and two solo modes.
+4. Game modes can be changed with "DEĞİŞTİR" (Change) on the home screen: Normal (default), Mystery (only a hint is shown), List, Squad ("Kadro": lineup and a short match), and two solo modes.
 
 ONLINE
 Online rooms ("ODA KUR" / "KODLA KATIL") need a second device. "Rakip bul" (Find opponent) searches for a random player; if no one is online it keeps searching. The full game is playable offline against bots.
@@ -114,7 +114,7 @@ PERMISSIONS
 Camera and microphone are used only in the optional "Çekim" (recording) mode, which shows the player in the background of the game for screen recordings. They are never used otherwise.
 
 CONTENT
-All photos are from openly licensed sources (Wikimedia Commons / Openverse, Creative Commons or public domain). Photographer, source and licence of each image are listed in About (Hakkında) > Image credits (Görsel kaynakları). Real names (players, brands, characters) are used only as descriptive labels; no club logos or trademarks are used.
+All photos are from openly licensed sources (Wikimedia Commons / Openverse, Creative Commons or public domain). Photographer, source and licence of each image are listed in About (Hakkında) > Image credits (Görsel kaynakları). Real names (players, brands, characters) are used only as descriptive labels; no club logos or trademarks are used. The app is not affiliated with, endorsed or sponsored by any athlete, club, league, brand or rights holder named in it; this is stated in the Terms of Use ("Kategoriler, isimler ve görseller"). Any rights holder can ask for removal via the contact address below.
 
 AI SCORING
 At the end of a match, only the category and item names are sent to an AI service to write a short fun commentary. No personal data is sent. If the service is unavailable, scores are computed with fixed published rules.
