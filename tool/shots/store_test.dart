@@ -1,0 +1,132 @@
+// App Store ekran görüntüleri (ham ekranlar, 1290x2796):
+//   flutter test tool/shots/store_test.dart --update-goldens
+// Sonra: python3 tool/make_store_shots.py  → docs/magaza/appstore_*.png
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:emu_acik_artirma/app/app.dart';
+import 'package:emu_acik_artirma/app/config.dart';
+import 'package:emu_acik_artirma/app/sfx.dart';
+import 'package:emu_acik_artirma/app/theme.dart';
+import 'package:emu_acik_artirma/core/catalog.dart';
+import 'package:emu_acik_artirma/game/bot.dart';
+import 'package:emu_acik_artirma/game/local_session.dart';
+import 'package:emu_acik_artirma/screens/auction_screen.dart';
+import 'package:emu_acik_artirma/screens/categories_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _fonts() async {
+  final l = FontLoader('Inter');
+  for (final w in [400, 500, 600, 700, 800, 900]) {
+    final f = File('assets/fonts/Inter-$w.ttf');
+    if (f.existsSync()) l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+  }
+  await l.load();
+  // Material simgeleri (testte varsayılan olarak yüklenmez).
+  final root = Platform.environment['FLUTTER_ROOT'] ?? '';
+  final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (icons.existsSync()) {
+    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())))).load();
+  }
+}
+
+const _tours = {'tour_listMystery': true, 'tour_list': true, 'tour_mystery': true, 'tour_normal': true};
+
+Future<Catalog> _setup(WidgetTester t, Map<String, Object> prefs) async {
+  await t.runAsync(_fonts);
+  SharedPreferences.setMockInitialValues({..._tours, ...prefs});
+  await AppSettings.init();
+  Sfx.disabled = true;
+  t.view.physicalSize = const Size(430 * 3, 932 * 3);
+  t.view.devicePixelRatio = 3;
+  addTearDown(t.view.reset);
+  return Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
+}
+
+Future<void> _images(WidgetTester t) => t.runAsync(() async {
+  for (final e in find.byType(Image).evaluate()) {
+    await precacheImage((e.widget as Image).image, e);
+  }
+});
+
+ThemeData get _theme => buildTheme().copyWith(textTheme: buildTheme().textTheme.apply(fontFamily: 'Inter'));
+
+/// Botlara karşı maç; oyunculara hazır seçimler verilir.
+Future<void> _match(WidgetTester t, String name, {required String cat, required bool mystery, required Map<String, Object> prefs, int picks = 2}) async {
+  final catalog = await _setup(t, prefs);
+  final s0 = LocalSession.start(
+    catalog: catalog,
+    category: catalog.category(cat)!,
+    players: const [
+      LocalPlayer(name: 'Sen'),
+      LocalPlayer(name: 'Ayşe', bot: BotLevel.normal),
+      LocalPlayer(name: 'Mert', bot: BotLevel.normal),
+    ].sublist(0, prefs['two'] == true ? 2 : 3),
+    mystery: mystery,
+    list: prefs['list_style'] == true,
+  );
+  final p = AppSettings.instance.prefs;
+  final key = p.getKeys().firstWhere((k) => k.startsWith('local_match'));
+  final j = jsonDecode(p.getString(key)!) as Map<String, dynamic>;
+  final st = j['state'] as Map<String, dynamic>;
+  final lots = (st['lots'] as List).cast<String>();
+  final reserve = (st['reserve'] as List).cast<String>();
+  var k = 0;
+  final prices = [5, 3, 4, 2, 6, 3];
+  for (final pl in st['players'] as List) {
+    final ids = [for (var n = 0; n < picks; n++) reserve[k++]];
+    pl['picks'] = ids;
+    pl['prices'] = [for (var n = 0; n < picks; n++) prices[(k + n) % prices.length]];
+    pl['budget'] = 20 - (pl['prices'] as List).cast<int>().fold(0, (a, b) => a + b);
+  }
+  st['reserve'] = reserve.sublist(k);
+  st['lots'] = lots;
+  await p.setString(key, jsonEncode(j));
+  final s = LocalSession.restore(catalog)!;
+  await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: AuctionScreen(session: s, isLocal: true)));
+  await _images(t);
+  for (var i = 0; i < 25; i++) {
+    await t.pump(const Duration(milliseconds: 300));
+    if (s.needsHandoff) s.confirmHandoff();
+  }
+  await _images(t);
+  await t.pump(const Duration(milliseconds: 100));
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_$name.png'));
+  await t.pumpWidget(const SizedBox());
+  await t.pump(const Duration(seconds: 10));
+  s0.dispose();
+}
+
+void main() {
+  testWidgets('home', (t) async {
+    final catalog = await _setup(t, {});
+    await t.pumpWidget(EmuApp(skipIntro: true, catalog: catalog));
+    await t.pump(const Duration(seconds: 1));
+    await _images(t);
+    await t.pump(const Duration(seconds: 1));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_1_home.png'));
+  });
+  testWidgets('auction', (t) => _match(t, '2_auction', cat: 'fastest_animals', mystery: false, prefs: {}));
+  testWidgets('mystery', (t) => _match(t, '3_mystery', cat: 'fastest_animals', mystery: true, prefs: {'list_style': true, 'two': true}));
+  testWidgets('table', (t) => _match(t, '4_table', cat: 'fastest_animals', mystery: false, prefs: {'list_style': true, 'table_style': true, 'two': true}, picks: 3));
+  testWidgets('categories', (t) async {
+    final catalog = await _setup(t, {});
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: CategoriesScreen(catalog: catalog)));
+    await t.pump(const Duration(milliseconds: 300));
+    await _images(t);
+    await t.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_5_categories.png'));
+  });
+  testWidgets('modes', (t) async {
+    final catalog = await _setup(t, {});
+    await t.pumpWidget(EmuApp(skipIntro: true, catalog: catalog));
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('DEĞİŞTİR').first);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_6_modes.png'));
+  });
+}

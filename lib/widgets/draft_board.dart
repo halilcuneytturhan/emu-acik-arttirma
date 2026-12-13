@@ -346,27 +346,8 @@ class TableColumn extends StatelessWidget {
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                // Uzun adlar iki satıra iner (tek satırda ezilmesin).
-                                Flexible(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: ConstrainedBox(
-                                      // Tek kelimelik ad bölünmez; yalnızca küçülür.
-                                      constraints: BoxConstraints(maxWidth: slots[k]!.contains(' ') ? width - 40 : double.infinity),
-                                      child: Text(
-                                        slots[k]!,
-                                        maxLines: 3,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: slots[k]!.length > 14 ? fs * 0.8 : fs,
-                                          fontWeight: FontWeight.w900,
-                                          color: Colors.white,
-                                          height: 1.05,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                // Uzun adlar satırlara iner ama kelime ortasından bölünmez.
+                                Flexible(child: _SlotName(slots[k]!, fs: slots[k]!.length > 14 ? fs * 0.8 : fs, maxWidth: width - 40)),
                                 if (prices[k] != null) ...[
                                   const SizedBox(width: 5),
                                   Text('${prices[k]}', style: TextStyle(fontSize: fs * 0.62, fontWeight: FontWeight.w900, color: const Color(0xFF3CFF3C))),
@@ -379,6 +360,32 @@ class TableColumn extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Tablo satırındaki ad: kelimeler bölünmeden en fazla üç satıra iner; en uzun
+/// kelime sığmıyorsa yazı bütün olarak küçülür.
+class _SlotName extends StatelessWidget {
+  const _SlotName(this.text, {required this.fs, required this.maxWidth});
+  final String text;
+  final double fs, maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: fs, fontWeight: FontWeight.w900, color: Colors.white, height: 1.05);
+    var longest = 0.0;
+    for (final w in text.split(' ')) {
+      final tp = TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout();
+      if (tp.width > longest) longest = tp.width;
+      tp.dispose();
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: (maxWidth > longest ? maxWidth : longest) + 1),
+        child: Text(text, maxLines: 3, textAlign: TextAlign.center, style: style),
       ),
     );
   }
