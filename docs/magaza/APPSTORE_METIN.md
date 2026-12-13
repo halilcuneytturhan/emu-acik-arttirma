@@ -123,3 +123,38 @@ User-generated content: nicknames in online mode. Players can report and block o
 
 Contact: m.oglu34@icloud.com
 ```
+
+## Uygulama içi satın alımlar (ürün kimlikleri koddakiyle birebir aynı olmalı)
+
+**Abonelik grubu: "Emu Pro"** (Auto-Renewable Subscriptions; deneme süresi yok)
+
+| Ürün kimliği | Ad | Süre | Fiyat |
+|---|---|---|---|
+| emu_pro_weekly | Emu Pro Haftalık | 1 hafta | ₺29,99 |
+| emu_pro_monthly | Emu Pro Aylık | 1 ay | ₺79,99 |
+| emu_pro_yearly | Emu Pro Yıllık | 1 yıl | ₺399,99 |
+
+**Tüketilebilir (Consumable)**
+
+| Ürün kimliği | Ad | Fiyat |
+|---|---|---|
+| emu_gems_50 | 50 Elmas | ₺29,99 |
+| emu_gems_150 | 150 Elmas | ₺79,99 |
+| emu_gems_400 | 400 Elmas | ₺149,99 |
+| emu_gift_150 | Hediye: 150 Elmas | ₺79,99 |
+| emu_gift_400 | Hediye: 400 Elmas | ₺149,99 |
+| emu_season_pass | Sezon Kartı (1 ay) | ₺99,99 |
+
+**Tüketilmeyen (Non-Consumable)**
+
+| Ürün kimliği | Ad | Fiyat |
+|---|---|---|
+| emu_starter_offer | Başlangıç Paketi | ₺39,99 |
+| emu_pack_forest | Orman Seti | ₺24,99 |
+| emu_pack_space | Uzay Seti | ₺39,99 |
+
+`emu_char_*` ve `emu_limited_*` kimlikleri kodda sorgulanıyor ama arayüzde
+yalnızca elmasla alınıyor; ilk sürümde oluşturmaya gerek yok.
+
+Her ürüne: Türkçe (ve İngilizce) görünen ad + kısa açıklama, inceleme için
+bir ekran görüntüsü (mağaza ekranı: `tool/shots/out/` veya telefondan) ekle.
