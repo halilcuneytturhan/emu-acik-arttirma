@@ -93,8 +93,8 @@ class _SetupScreenState extends State<SetupScreen> {
           ..bots = 1
           ..level = BotLevel.easy
           ..mystery = false
-          ..listStyle = false
-          ..tableStyle = false;
+          ..listStyle = true
+          ..tableStyle = true;
         SoloModeSetting.value = null;
         Onboarding.guiding = true;
         unawaited(startWithCategory(context, widget.catalog, first));
@@ -282,7 +282,7 @@ class _SetupScreenState extends State<SetupScreen> {
               const SizedBox(height: 16),
               _ModeSection(icon: Icons.gavel_rounded, title: L('AÇIK ARTIRMA'), note: L('Arkadaşlarınla ya da botlarla')),
               const SizedBox(height: 10),
-              grid([PlayMode.normal, PlayMode.mystery, PlayMode.list, PlayMode.listMystery, PlayMode.table, PlayMode.tableMystery]),
+              grid([PlayMode.table, PlayMode.tableMystery, PlayMode.list, PlayMode.listMystery, PlayMode.normal, PlayMode.mystery]),
               const SizedBox(height: 20),
               _ModeSection(icon: Icons.person_outline_rounded, title: L('TEK KİŞİLİK'), note: L('Tek başına, kendi sıralaman')),
               const SizedBox(height: 10),
@@ -1294,7 +1294,7 @@ Widget modeSprite(PlayMode m, double size) => Sprite(
   switch (m) {
     PlayMode.rank => 'chart',
     PlayMode.versus => 'trophy',
-    _ => m.isMystery ? 'mystery' : (m.isTable ? 'grid' : (m.isList ? 'pencil' : 'eye')),
+    _ => m.isMystery ? 'mystery' : (m.isTable ? 'eye' : (m.isList ? 'pencil' : 'grid')),
   },
   size: size,
   cells: 16,
@@ -1337,10 +1337,10 @@ class _ModeTile extends StatelessWidget {
   (Color, Color) get _colors => mode.solo
       ? (const Color(0xFF1F6B63), const Color(0xFF0E2F2C))
       : mode.isTable
-      ? (const Color(0xFF26338A), const Color(0xFF0B1040))
+      ? (const Color(0xFF2E6B3A), const Color(0xFF12301A)) // yeni NORMAL: yeşil, en üstte
       : mode.isList
       ? (const Color(0xFF8A5A1C), const Color(0xFF3A250B))
-      : (const Color(0xFF2E6B3A), const Color(0xFF12301A));
+      : (const Color(0xFF26338A), const Color(0xFF0B1040)); // KADRO (uyumlu): lacivert
 
   @override
   Widget build(BuildContext context) {

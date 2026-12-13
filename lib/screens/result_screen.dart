@@ -12,7 +12,7 @@ import '../widgets/game_tutorial.dart';
 import '../widgets/name_sheet.dart' show playerDisplayName;
 import '../core/missions.dart';
 import '../core/notifs.dart';
-import '../core/models.dart' show Item;
+import '../core/models.dart' show Item, Category;
 import '../core/char_level.dart';
 import '../core/wallet.dart';
 
@@ -117,6 +117,11 @@ class _ResultScreenState extends State<ResultScreen> {
 
   void _on() {
     _record();
+    // Oda sahibi kategoriyi değiştirince sunucu oyları sıfırlar: yeniden onay.
+    final s0 = s;
+    if (_voted && s0 is OnlineSession && s0.nextMatchId == null && s0.mySeat != null && !s0.rematchSeats.contains(s0.mySeat)) {
+      _voted = false;
+    }
     _maybeCountdown();
     if (mounted) setState(() {});
   }
@@ -214,6 +219,44 @@ class _ResultScreenState extends State<ResultScreen> {
     final category = s.category;
     popToCategories(nav);
     startWithCategory(nav.context, catalog, category);
+  }
+
+  /// Arkadaş odası (herkese açık eşleşme değil): odadan çıkmadan kategori değişir.
+  bool get _inRoom => s is OnlineSession && !(s as OnlineSession).isPublic;
+
+  Widget _roomCategoryInfo() {
+    final o = s as OnlineSession;
+    final next = o.roomCategory;
+    if (next == null) return const SizedBox.shrink();
+    final changed = next.id != s.category.id || o.roomMystery != s.mystery;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: const Color(0x22FFFFFF), borderRadius: BorderRadius.circular(14)),
+      child: Row(
+        children: [
+          const PixelIcon(Icons.category_rounded, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              Lf('Sıradaki maç: {0}{1}', {'0': next.title, '1': o.roomMystery ? ' · ${L('Gizemli')}' : ''}),
+              style: TextStyle(fontWeight: changed ? FontWeight.w900 : FontWeight.w600, color: changed ? EmuColors.gold : null),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _changeRoomCategory() async {
+    final o = s as OnlineSession;
+    final picked = await pickRoomCategory(context, o.catalog.categories, o.roomCategory?.id ?? s.category.id, o.roomMystery);
+    if (picked == null || !mounted) return;
+    try {
+      await o.changeRoomCategory(picked.id, mystery: picked.mystery);
+      if (mounted) setState(() => _voted = false);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(friendlyError(e)));
+    }
   }
 
   void _home() {
@@ -320,12 +363,18 @@ class _ResultScreenState extends State<ResultScreen> {
               const SizedBox(height: 22),
               _playAgainButton(),
               const SizedBox(height: 10),
+              if (_inRoom) ...[
+                _roomCategoryInfo(),
+                const SizedBox(height: 10),
+              ],
               OutlinedButton(
-                onPressed: () {
-                  s.leave();
-                  popToCategories(Navigator.of(context));
-                },
-                child: Text(L('Kategori değiştir')),
+                onPressed: _inRoom
+                    ? ((s as OnlineSession).amRoomHost && _count == null ? _changeRoomCategory : null)
+                    : () {
+                        s.leave();
+                        popToCategories(Navigator.of(context));
+                      },
+                child: Text(_inRoom && !(s as OnlineSession).amRoomHost ? L('Kategoriyi oda sahibi seçer') : L('Kategori değiştir')),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
@@ -967,6 +1016,57 @@ class _ShortSummaryState extends State<_ShortSummary> {
             ),
           ),
       ],
+    ),
+  );
+}
+
+/// Oda kategorisi ve modu seçimi (lobide ve maç sonunda aynı pencere).
+Future<({String id, bool mystery})?> pickRoomCategory(BuildContext context, List<Category> categories, String current, bool mystery) {
+  var cat = current;
+  var mys = mystery;
+  return showModalBottomSheet<({String id, bool mystery})>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: EmuColors.page,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(ctx).height * 0.75,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(value: false, label: Text(L('Normal'))),
+                    ButtonSegment(value: true, label: Text(L('Gizemli'))),
+                  ],
+                  selected: {mys},
+                  onSelectionChanged: (v) => set(() => mys = v.first),
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  children: [
+                    for (final c in categories)
+                      RadioListTile<String>(
+                        value: c.id,
+                        groupValue: cat,
+                        title: Text(c.title),
+                        subtitle: Text(L(c.group), style: TextStyle(color: EmuColors.grey, fontSize: 12)),
+                        onChanged: (v) => set(() => cat = v!),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: FilledButton(onPressed: () => Navigator.pop(ctx, (id: cat, mystery: mys)), child: Text(L('Kaydet'))),
+              ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

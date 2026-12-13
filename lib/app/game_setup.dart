@@ -80,14 +80,14 @@ class GameSetup extends ChangeNotifier {
   }
 
   /// Liste modu: açık artırma masası yerine isim/bütçe/çizgili satır görünümü.
-  bool get listStyle => AppSettings.instance.prefs.getBool('list_style') ?? false;
+  bool get listStyle => AppSettings.instance.prefs.getBool('list_style') ?? true;
   set listStyle(bool v) {
     AppSettings.instance.prefs.setBool('list_style', v);
     notifyListeners();
   }
 
   /// Tablo modu: liste modunun yayın tabelası görünümü (lacivert kutular).
-  bool get tableStyle => AppSettings.instance.prefs.getBool('table_style') ?? false;
+  bool get tableStyle => AppSettings.instance.prefs.getBool('table_style') ?? true;
   set tableStyle(bool v) {
     AppSettings.instance.prefs.setBool('table_style', v);
     notifyListeners();

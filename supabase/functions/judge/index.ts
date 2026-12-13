@@ -106,7 +106,7 @@ async function callModel(
       headers: { Authorization: `Bearer ${p.key}`, "content-type": "application/json" },
       body: JSON.stringify({
         model,
-        max_tokens: 1500,
+        max_tokens: 2000,
         temperature: 0.2,
         reasoning_effort: "low", // hakem kararı uzun düşünme istemez; yanıt hızlı gelsin
         messages: [
@@ -223,7 +223,7 @@ Deno.serve(async (req) => {
     }
     const teams: ItemRow[][] = teamIds.map((t) => t.map((id) => byId.get(id) as ItemRow));
 
-    const key = await cacheKey(cat as CategoryRow, plain ? `${CACHE_MODEL}:list` : CACHE_MODEL, teamIds);
+    const key = await cacheKey(cat as CategoryRow, plain ? `${CACHE_MODEL}:list2` : CACHE_MODEL, teamIds);
     const { data: cached } = await admin.from("judge_cache").select("verdict").eq("key", key).maybeSingle();
     let canonical = cached?.verdict;
     if (!canonical) {

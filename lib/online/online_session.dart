@@ -258,6 +258,22 @@ class OnlineSession extends AuctionSession {
     _b.rpc('leave_match', {'p_room': r}).catchError((_) => <String, dynamic>{});
   }
 
+  /// Odanın sahibi bu cihaz mı (arkadaş odasında kategori değiştirebilir).
+  bool get amRoomHost => _s?['roomHost'] != null && _s?['roomHost'] == _b.userId;
+
+  /// Sıradaki maçın kategorisi: oda sahibi sonuç ekranında değiştirdiyse yenisi.
+  Category? get roomCategory => catalog.category((_s?['roomCategory'] as String?) ?? (_s?['categoryId'] as String? ?? ''));
+  bool get roomMystery => ((_s?['roomMode'] as String?) ?? _s?['mode']) == 'mystery';
+
+  /// Maç bitince odadan çıkmadan kategori/mod değiştirme (yalnız oda sahibi).
+  /// Tekrar oyna oyları sıfırlanır; herkes yeniden onaylayınca yeni maç açılır.
+  Future<void> changeRoomCategory(String categoryId, {required bool mystery}) async {
+    final r = roomId;
+    if (r == null) return;
+    await _b.rpc('update_room', {'p_room': r, 'p_category': categoryId, 'p_mode': mystery ? 'mystery' : 'normal'});
+    await _refresh();
+  }
+
   /// Maç sonu "Tekrar oyna" oyu; herkes basınca sunucu yeni maçı açar.
   Future<void> voteRematch() async {
     final r = roomId;

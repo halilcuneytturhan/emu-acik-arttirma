@@ -103,6 +103,17 @@ class CoinFx extends ChangeNotifier {
     if (mine.isNotEmpty) notifyListeners();
   }
 
+  /// Görünüm değişince masadaki paraları yeni yerlerine kaydırır (masada kalırlar).
+  void movePile(Offset Function(int seat, int k) slot) {
+    final count = <int, int>{};
+    for (final c in coins.where((c) => c.toPile).toList()) {
+      final k = count[c.seat] = (count[c.seat] ?? -1) + 1;
+      _retarget(c, slot(c.seat, k), duration: 0.35);
+      c.toPile = true;
+    }
+    notifyListeners();
+  }
+
   /// Masadaki tüm paraları dağıtır (kazanan → kasa, diğerleri → sahipleri).
   void sweep(Offset Function(FxCoin c) target, {double delay = 0}) {
     final pile = coins.where((c) => c.toPile).toList();

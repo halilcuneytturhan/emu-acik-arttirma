@@ -91,7 +91,7 @@ export function buildPrompt(cat: CategoryRow, teams: ItemRow[][], detailed = fal
     detailed && cat.id.startsWith("recipe_")
       ? "strength ve weakness en fazla 220 karakter, somut ve malzeme adlarıyla olsun. summary 3-5 cümle olsun (en fazla 700 karakter): her tarifi öne çıkan malzemeleriyle anarak karşılaştır, kazanan tarifin neden daha lezzetli ve uyumlu olduğunu, diğerlerinin neyi eksik bıraktığını açıkla."
       : detailed
-      ? "Bu bir LİSTE modu değerlendirmesi: kadro dizilişi ve uyum yoktur, yalnızca seçilen seçeneklerin kendisi değerlendirilir. strength ve weakness en fazla 220 karakter, somut ve seçenek adlarıyla olsun. summary 3-5 cümle olsun (en fazla 700 karakter): her kadroyu öne çıkan seçenekleriyle anarak karşılaştır, kazananın neden kazandığını ve diğerlerinin neyi eksik bıraktığını açıkla."
+      ? "Bu bir LİSTE modu değerlendirmesi: kadro dizilişi, mevki ve uyum YOKTUR, oyun da oynanmaz; yalnızca seçilen seçeneklerin kendi gücü değerlendirilir. strength ve weakness en fazla 220 karakter, somut ve seçenek adlarıyla olsun. summary 3-5 cümle olsun (en fazla 700 karakter): her kadroyu öne çıkan seçenekleriyle anarak karşılaştır, kazananın neden kazandığını ve diğerlerinin neyi eksik bıraktığını açıkla. Seçenekler canlıysa (insan, sporcu, hayvan, kahraman, karakter) summary'nin sonuna iki ayrı cümle ekle ve bunları uyuma değil yalnızca güce, fiziğe ve yeteneğe dayandır: 'Dövüşseler: …' (iki liste birbiriyle dövüşse hangisi kazanır ve neden, en güçlü isimleriyle) ve 'Futbol oynasalar: …' (iki liste birbiriyle futbol maçı yapsa hangisi kazanır ve neden). Bu iki cümle 700 karakterin dışındadır (toplam en fazla 1000 karakter). Seçenekler canlı değilse (yemek, araba, yer, eşya) bu iki cümleyi yazma."
       : "Gerekçeler Türkçe, kısa ve somut olsun (her alan en fazla 140 karakter).",
     "Tüm metinler (strength, weakness, summary) yalnızca Türkçe olsun; İngilizce kelime kullanma.",
     "Metinlerde T1, T2 gibi takım kodları ve quality, power gibi ölçüt anahtarları geçmesin; ölçütlerden Türkçe adlarıyla söz et.",
@@ -198,7 +198,7 @@ export function validateVerdict(
     source: "ai",
     teams: scored.map((s, k) => ({ team: k, criteria: s.criteria, total: s.total, strength: s.strength, weakness: s.weakness })),
     winners: winnersLabels.map((l) => Number(l.slice(1)) - 1),
-    summary: clean(String(input.summary ?? ""), detailed ? 800 : 400),
+    summary: clean(String(input.summary ?? ""), detailed ? 1100 : 400),
     model,
     tieBrokenBy,
     corrected,

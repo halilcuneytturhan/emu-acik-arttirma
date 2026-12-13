@@ -232,7 +232,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         _shownLot = _introLot;
         _shownHint = _introHint;
       });
-      table.paused = false;
+      if (!_userPaused) table.paused = false;
     });
   }
 
@@ -770,6 +770,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (_toast != null) _toastView(),
                   if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
+                  if (_userPaused) Positioned.fill(child: _pauseOverlay()),
                   if (_guideTipVisible(_guideTip()) case final tip?)
                     Positioned.fill(
                       child: CoachOverlay(
@@ -936,6 +937,23 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
             ),
           ),
         Positioned(
+          right: s is OnlineSession ? 92 : 4,
+          child: IconButton(
+            tooltip: _list ? L('Masa görünümü') : L('Liste görünümü'),
+            onPressed: _busyAnim || _countdown != null ? null : _toggleView,
+            icon: PixelIcon(_list ? Icons.table_restaurant_rounded : Icons.view_list_rounded, color: Board.goldLight, size: 24),
+          ),
+        ),
+        if (s is! OnlineSession)
+          Positioned(
+            right: 48,
+            child: IconButton(
+              tooltip: L('Duraklat'),
+              onPressed: _busyAnim || _countdown != null || s.finished ? null : () => _setUserPaused(true),
+              icon: const PixelIcon(Icons.pause_rounded, color: Board.goldLight, size: 24),
+            ),
+          ),
+        Positioned(
           left: 4,
           child: IconButton(
             tooltip: L('Çık'),
@@ -1000,10 +1018,56 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   );
 
   /// Liste modu (kurulumdaki "LİSTE"): yalnızca görünüm değişir, kurallar aynı.
+  /// Sağ üstteki düğmeyle maç sırasında da masa ↔ liste arasında geçilir.
   bool get _list => GameSetup.instance.listStyle;
 
   /// Tablo modu: liste modunun lacivert kutulu tabela görünümü.
   bool get _table => _list && GameSetup.instance.tableStyle;
+  void _toggleView() {
+    setState(() => GameSetup.instance.listStyle = !_list);
+    Sfx.instance.turn();
+    // Masadaki paralar yeni teklif çemberine kaysın.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) fx.movePile(_poolSlot);
+    });
+  }
+
+  /// Kullanıcının duraklatması (yalnız yerel maç): süre işlemez, botlar bekler.
+  bool _userPaused = false;
+
+  void _setUserPaused(bool v) {
+    if (_userPaused == v) return;
+    setState(() => _userPaused = v);
+    if (v) {
+      table.paused = true;
+      s.holdFor(const Duration(hours: 1));
+    } else {
+      if (!_busyAnim && _countdown == null && !_coaching) table.paused = false;
+      s.holdFor(const Duration(milliseconds: 400));
+    }
+  }
+
+  Widget _pauseOverlay() => Material(
+    color: const Color(0xD9000000),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PixelIcon(Icons.pause_circle_filled_rounded, color: Board.goldLight, size: 64),
+          const SizedBox(height: 14),
+          Text(L('DURAKLATILDI'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 2, color: Board.goldLight)),
+          const SizedBox(height: 22),
+          FilledButton.icon(
+            onPressed: () => _setUserPaused(false),
+            icon: const PixelIcon(Icons.play_arrow_rounded, size: 22),
+            label: Text(L('Devam et')),
+          ),
+          const SizedBox(height: 10),
+          TextButton(onPressed: _tryExit, child: Text(L('Maçtan çık'), style: const TextStyle(color: Board.mute))),
+        ],
+      ),
+    ),
+  );
 
   Widget _listBoard() => LayoutBuilder(
     builder: (context, c) {
@@ -1013,8 +1077,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       // İki kişide ürün en üstte tam genişlikte büyük; altında iki sütun
       // ve aralarında teklif çemberi.
       final lotW = two ? w : (w * 0.56).clamp(150.0, 240.0);
-      final artH = two ? min(w * 0.66, h * 0.52) : null;
-      final lotH = two ? artH! : lotW * 0.62 + 40;
+      // İki kişide resmin altında ad ve kim olduğu yazar (≈54 px).
+      final artH = two ? min(w * 0.6, h * 0.44) : null;
+      final lotH = two ? artH! + 54 : lotW * 0.62 + 40;
       final pool = two ? (w * 0.26).clamp(88.0, 118.0) : (min(w, h) * 0.26).clamp(96.0, 128.0);
       // İki kişide ürün tam ortada, teklif çemberi boş kalan sol alt köşede;
       // kalabalıkta ürün ve çember ortada üst üste.
@@ -1120,7 +1185,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 hint: _shownHint,
                 width: lotW,
                 artHeight: artH,
-                showName: !two,
+                showName: true,
+                showWho: two,
                 framed: two,
                 artKey: _artKey,
                 onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
@@ -1539,9 +1605,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       table.paused = true;
       s.holdFor(const Duration(hours: 1));
     } else {
-      if (!_busyAnim && _countdown == null) table.paused = false;
+      if (!_busyAnim && _countdown == null && !_userPaused) table.paused = false;
       // Tanıtım bitince geri sayım başladıysa onun beklemesi geçerli kalsın.
-      if (_countdown == null) s.holdFor(const Duration(milliseconds: 400));
+      if (_countdown == null && !_userPaused) s.holdFor(const Duration(milliseconds: 400));
     }
   }
 

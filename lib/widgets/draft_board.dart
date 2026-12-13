@@ -180,8 +180,12 @@ class DraftLot extends StatelessWidget {
     this.onTap,
     this.artHeight,
     this.showName = true,
+    this.showWho = false,
     this.framed = false,
   });
+
+  /// Adın altında kim/ne olduğu (kısa açıklama; gizemli modda ipucu).
+  final bool showWho;
   final double? artHeight;
   final bool showName;
   final bool framed;
@@ -217,12 +221,20 @@ class DraftLot extends StatelessWidget {
               child: LotArt(item: item, category: category, mystery: mystery, hint: hint, radius: framed ? 14 : 10),
             ),
             if (showName) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: showWho ? 4 : 6),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: OutlinedText(name, size: 26, align: TextAlign.center),
+                child: OutlinedText(name, size: showWho ? 22 : 26, align: TextAlign.center),
               ),
             ],
+            if (showWho)
+              Text(
+                mystery ? (hint ?? '') : (item?.description ?? ''),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFE9C46A)),
+              ),
           ],
         ),
       ),

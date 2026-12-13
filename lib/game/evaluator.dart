@@ -261,8 +261,42 @@ String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores,
     final s = star(sc.team);
     if (s.isNotEmpty) out.add(Lf('{0}. oyuncunun listesinde en parlak seçim {1}.', {'0': sc.team + 1, '1': s}));
   }
+  out.addAll(_versusLines(c, teams, star));
   out.add(L('Liste modunda sıralama ve uyum yoktur; yalnız seçeneklerin kendi puanları sayıldı (cihazda hesaplandı).'));
   return out.join(' ');
+}
+
+/// Canlı seçenekli kategorilerde (sporcu, hayvan, kahraman, karakter) uyumdan
+/// bağımsız, yalnız güce bakan iki senaryo: dövüşseler ve futbol oynasalar.
+const _livingGroups = {'Futbol ve Spor', 'Hayvanlar ve Yaratıklar', 'Kahramanlar ve Güçler', 'Dizi, Film ve Oyun Karakterleri'};
+const _fightKeys = {'guc', 'power', 'strength', 'combat', 'danger', 'threat', 'attack', 'hucum', 'dayaniklilik', 'endurance', 'ceviklik', 'agility', 'courage', 'fear', 'defense', 'savunma'};
+const _footballKeys = {'hiz', 'speed', 'accel', 'teknik', 'technique', 'skill', 'quality', 'attack', 'hucum', 'ceviklik', 'agility', 'atletizm', 'stamina', 'dayaniklilik', 'endurance', 'form', 'goals', 'tactics', 'team', 'feet'};
+
+List<String> _versusLines(Category c, List<List<Item>> teams, String Function(int) star) {
+  if (!_livingGroups.contains(c.group)) return const [];
+  final filled = [for (var t = 0; t < teams.length; t++) if (teams[t].isNotEmpty) t];
+  if (filled.length < 2) return const [];
+  double power(int t, Set<String> keys) {
+    final team = teams[t];
+    var sum = 0.0;
+    for (final i in team) {
+      final ks = i.scores.keys.where(keys.contains).toList();
+      final pool = ks.isEmpty ? i.scores.keys.toList() : ks;
+      sum += pool.isEmpty ? 5 : pool.map((k) => i.scores[k]!).reduce((a, b) => a + b) / pool.length;
+    }
+    // Eksik liste güç kaybeder: beş kişiye göre toplam.
+    return sum;
+  }
+
+  String line(String label, Set<String> keys) {
+    final ranked = [...filled]..sort((a, b) => power(b, keys).compareTo(power(a, keys)));
+    final a = ranked[0], b = ranked[1];
+    final pa = power(a, keys), pb = power(b, keys);
+    if ((pa - pb).abs() < 0.5) return Lf('{0}: güçler denk, kazananı tek bir an belirler.', {'0': label});
+    return Lf('{0}: {1} ve ekibi kazanır ({2} - {3} güç).', {'0': label, '1': star(a), '2': pa.toStringAsFixed(0), '3': pb.toStringAsFixed(0)});
+  }
+
+  return [line(L('Dövüşseler'), _fightKeys), line(L('Futbol oynasalar'), _footballKeys)];
 }
 
 String _short(String name) {
