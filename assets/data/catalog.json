@@ -890,12 +890,7 @@
             "attack": 10,
             "defense": 1
           },
-          "nation": "Türkiye",
-          "image": {
-            "asset": "assets/items/tanju_colak.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
-          }
+          "nation": "Türkiye"
         },
         {
           "id": "superlig_legends.rustu_recber",
@@ -1813,9 +1808,12 @@
           },
           "nation": "Uruguay",
           "image": {
-            "asset": "assets/items/federico_valverde.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/federico_valverde.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Federico_Valverde_2021_(cropped).jpg",
+            "author": "Real Madrid",
+            "license": "CC BY 3.0",
+            "attribution": "Federico Valverde 2021 (cropped).jpg — Real Madrid, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden.",
+            "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
           }
         },
         {
@@ -2821,12 +2819,7 @@
             "attack": 8,
             "defense": 2
           },
-          "nation": "Türkiye",
-          "image": {
-            "asset": "assets/items/can_uzun.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
-          }
+          "nation": "Türkiye"
         },
         {
           "id": "future_stars.semih_kilicsoy",
@@ -2888,12 +2881,7 @@
             "attack": 8,
             "defense": 2
           },
-          "nation": "Almanya",
-          "image": {
-            "asset": "assets/items/lennart_karl.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
-          }
+          "nation": "Almanya"
         },
         {
           "id": "future_stars.jorrel_hato",
@@ -3208,12 +3196,7 @@
             "link": 4,
             "big": 7
           },
-          "nation": "Türkiye",
-          "image": {
-            "asset": "assets/items/tanju_colak.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
-          }
+          "nation": "Türkiye"
         },
         {
           "id": "top_scorers.metin_oktay",
@@ -5294,9 +5277,12 @@
             "man": 10
           },
           "image": {
-            "asset": "assets/items/sir_alex_ferguson.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/sir_alex_ferguson.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Alex_Ferguson.jpg",
+            "author": "Austin Osuide",
+            "license": "CC BY 2.0",
+            "attribution": "Alex Ferguson.jpg — Austin Osuide, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden.",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -20826,9 +20812,12 @@
             "drive": 8
           },
           "image": {
-            "asset": "assets/items/porsche_911_1964.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/porsche_911_1964.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:1965_Porsche_911_Rear_HCC22.jpg",
+            "author": "MrWalkr",
+            "license": "CC BY-SA 4.0",
+            "attribution": "1965 Porsche 911 Rear HCC22.jpg — MrWalkr, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden.",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -20868,9 +20857,12 @@
             "drive": 7
           },
           "image": {
-            "asset": "assets/items/ford_mustang_1965.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/ford_mustang_1965.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Ford_Mustang_Oldtimertreffen_Ebern_2019_6200572.jpg",
+            "author": "Ermell",
+            "license": "CC BY-SA 4.0",
+            "attribution": "Ford Mustang Oldtimertreffen Ebern 2019 6200572.jpg — Ermell, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden.",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -28698,7 +28690,9 @@
             "asset": "assets/items/queen_freddie_mercury.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Freddie_Mercury_performing_in_New_Haven,_CT,_November_1977.jpg",
             "license": "CC BY-SA 3.0",
-            "attribution": "CC BY-SA 3.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 3.0, Wikimedia Commons",
+            "author": "Carl Lender",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
           }
         },
         {
@@ -28741,7 +28735,9 @@
             "asset": "assets/items/beyonce.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Beyonc%C3%A9_at_The_Lion_King_European_Premiere_2019.png",
             "license": "CC BY 3.0",
-            "attribution": "CC BY 3.0, Wikimedia Commons"
+            "attribution": "CC BY 3.0, Wikimedia Commons",
+            "author": "Sassy",
+            "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
           }
         },
         {
@@ -29026,7 +29022,9 @@
             "asset": "assets/items/bruno_mars.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Bruno_Mars_b%26w_(cropped).jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "Brothers Le",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -29165,7 +29163,8 @@
             "asset": "assets/items/shakira.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Shakira_at_Obama_Inaugural_(cropped).jpg",
             "license": "Public domain",
-            "attribution": "Public domain, Wikimedia Commons"
+            "attribution": "Public domain, Wikimedia Commons",
+            "author": "Shakira_at_Obama_Inaugural.JPG: Yeoman 1st Class Donna Lou Morgan\nDerivative work: Tabercil (talk)"
           }
         }
       ],
@@ -34363,7 +34362,9 @@
             "asset": "assets/items/kareem_abdul_jabbar.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Kareem_Abdul-Jabbar_May_2014.jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "Yahoo from Sunnyvale, California, USA",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -34472,7 +34473,9 @@
             "asset": "assets/items/tim_duncan.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Tim_Duncan.jpg",
             "license": "CC BY-SA 2.0",
-            "attribution": "CC BY-SA 2.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 2.0, Wikimedia Commons",
+            "author": "Keith Allison from Owings Mills, USA",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
           }
         },
         {
@@ -34493,7 +34496,9 @@
             "asset": "assets/items/stephen_curry.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Stephen_Curry_close_up.jpg",
             "license": "CC BY-SA 3.0",
-            "attribution": "CC BY-SA 3.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 3.0, Wikimedia Commons",
+            "author": "Noah Salzman",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
           }
         },
         {
@@ -34536,7 +34541,9 @@
             "asset": "assets/items/giannis_antetokounmpo.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Giannis_Antetokounmpo_(24845003687)_(cropped).jpg",
             "license": "CC BY-SA 2.0",
-            "attribution": "CC BY-SA 2.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 2.0, Wikimedia Commons",
+            "author": "Keith Allison from Hanover, MD, USA",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
           }
         },
         {
@@ -34579,7 +34586,8 @@
             "asset": "assets/items/hakeem_olajuwon.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Nigerian_President_Buhari_Stands_With_Secretary_Kerry,_U.S._Delegation_After_They_Attended_His_Inauguration_Ceremony_(cropped).jpg",
             "license": "Public domain",
-            "attribution": "Public domain, Wikimedia Commons"
+            "attribution": "Public domain, Wikimedia Commons",
+            "author": "U.S. Department of State"
           }
         },
         {
@@ -34644,7 +34652,10 @@
             "asset": "assets/items/dirk_nowitzki.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Dirk_Nowitzki_-_2019202181209_2019-07-21_Champions_for_Charity_-_1829_-_B70I1864.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Sven Mandel",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "restrictions": "personality"
           }
         },
         {
@@ -34709,7 +34720,9 @@
             "asset": "assets/items/kevin_garnett.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg",
             "license": "CC BY-SA 2.0",
-            "attribution": "CC BY-SA 2.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 2.0, Wikimedia Commons",
+            "author": "Keith Allison from Baltimore, USA",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
           }
         },
         {
@@ -35333,9 +35346,12 @@
             "sampiyonluk": 10
           },
           "image": {
-            "asset": "assets/items/lewis_hamilton.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/lewis_hamilton.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_(54566928382)_(cropped).jpg",
+            "author": "Picture by Lauren Hurley / No 10 Downing Street",
+            "license": "OGL 3",
+            "attribution": "Prime Minister Keir Starmer meets Sir Lewis Hamilton (54566928382) (cropped).jpg — Picture by Lauren Hurley / No 10 Downing Street, OGL 3 (http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3), Wikimedia Commons üzerinden.",
+            "licenseUrl": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3"
           }
         },
         {
@@ -35749,9 +35765,12 @@
             "sampiyonluk": 10
           },
           "image": {
-            "asset": "assets/items/giacomo_agostini.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/giacomo_agostini.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Agostini,_Giacomo_1976-08-28.jpg",
+            "author": "Lothar Spurzem",
+            "license": "CC BY-SA 2.0 de",
+            "attribution": "Agostini, Giacomo 1976-08-28.jpg — Lothar Spurzem, CC BY-SA 2.0 de (https://creativecommons.org/licenses/by-sa/2.0/de/deed.en), Wikimedia Commons üzerinden.",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en"
           }
         },
         {
@@ -37476,9 +37495,11 @@
             "dayaniklilik": 9
           },
           "image": {
-            "asset": "assets/items/pernell_whitaker.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/pernell_whitaker.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Sweat_Pea_Drawing.jpg",
+            "author": "publisher image among works illustrated by John Gilbert (1817-1897)",
+            "license": "Public domain",
+            "attribution": "Sweat Pea Drawing.jpg — publisher image among works illustrated by John Gilbert (1817-1897), Public domain (), Wikimedia Commons üzerinden."
           }
         },
         {
@@ -37692,11 +37713,6 @@
             "guc": 9,
             "ceviklik": 7,
             "dayaniklilik": 9
-          },
-          "image": {
-            "asset": "assets/items/sinan_samil_sam.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
           }
         },
         {
@@ -38433,11 +38449,6 @@
             "guc": 9,
             "ceviklik": 9,
             "dayaniklilik": 8
-          },
-          "image": {
-            "asset": "assets/items/tom_aspinall.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
           }
         },
         {
@@ -41471,7 +41482,10 @@
             "asset": "assets/items/carl_lewis.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Save_The_World_Awards_2009_show06_-_Carl_Lewis.jpg",
             "license": "CC BY-SA 3.0",
-            "attribution": "CC BY-SA 3.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 3.0, Wikimedia Commons",
+            "author": "Manfred Werner - Tsui",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+            "restrictions": "personality"
           }
         },
         {
@@ -41558,7 +41572,9 @@
             "asset": "assets/items/mo_farah.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Mo_Farah_(cropped).jpg",
             "license": "OGL v1.0",
-            "attribution": "OGL v1.0, Wikimedia Commons"
+            "attribution": "OGL v1.0, Wikimedia Commons",
+            "author": "Foreign and Commonwealth Office",
+            "licenseUrl": "http://NationalArchives.gov.uk/doc/open-government-licence/version/1/"
           }
         },
         {
@@ -41777,7 +41793,9 @@
             "asset": "assets/items/faith_kipyegon.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Faith_Kipyegon_(cropped)_Budapest_2023.jpg",
             "license": "GFDL",
-            "attribution": "GFDL, Wikimedia Commons"
+            "attribution": "GFDL, Wikimedia Commons",
+            "author": "Erik van Leeuwen, attribution: Erik van Leeuwen (bron: Wikipedia).",
+            "licenseUrl": "http://www.gnu.org/copyleft/fdl.html"
           }
         },
         {
@@ -41798,7 +41816,9 @@
             "asset": "assets/items/noah_lyles.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Noah_Lyles_(cropped).jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "jenaragon94",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -41819,7 +41839,9 @@
             "asset": "assets/items/sydney_mclaughlin_levrone.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Sydney_McLaughlin_(33903844816)_(cropped).jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "Malcolm Slaney",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -41884,7 +41906,9 @@
             "asset": "assets/items/ramil_guliyev.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Ramil_Guliyev_London_2017.jpg",
             "license": "GFDL",
-            "attribution": "GFDL, Wikimedia Commons"
+            "attribution": "GFDL, Wikimedia Commons",
+            "author": "Erik van Leeuwen, attribution: Erik van Leeuwen (bron: Wikipedia).",
+            "licenseUrl": "http://www.gnu.org/copyleft/fdl.html"
           }
         },
         {
@@ -42208,7 +42232,9 @@
             "asset": "assets/items/summer_mcintosh.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Jennifer_McIntosh_before_Women%27s_3P_Rifle_event_at_London_2012_Summer_Olympic_Games.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Hemmers",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -42362,7 +42388,9 @@
             "asset": "assets/items/emre_sakci.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Emre_Sakc%C4%B1_(2015).jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Idobi",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -42742,9 +42770,12 @@
             "dayaniklilik": 9
           },
           "image": {
-            "asset": "assets/items/gabi_guimaraes.webp",
-            "source": "ai_generated",
-            "attribution": "AI-generated trading card portrait"
+            "asset": "assets/items/gabi_guimaraes.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Gabi,_Grand_Prix_%C5%81%C3%B3d%C5%BA,_Poland.jpg",
+            "author": "Zorro2212",
+            "license": "CC BY-SA 3.0",
+            "attribution": "Gabi, Grand Prix Łódź, Poland.jpg — Zorro2212, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden.",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
           }
         },
         {
@@ -43442,7 +43473,9 @@
             "asset": "assets/items/olga_kharlan.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Olha_Kharlan_2020.jpg",
             "license": "CC BY 4.0",
-            "attribution": "CC BY 4.0, Wikimedia Commons"
+            "attribution": "CC BY 4.0, Wikimedia Commons",
+            "author": "Міністерство молоді та спорту України",
+            "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
           }
         },
         {
@@ -50445,7 +50478,9 @@
             "asset": "assets/items/marcus_walz.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Marcus_Walz.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Marcus Walz",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -51426,7 +51461,9 @@
             "asset": "assets/items/gouda.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Winterswijk_(NL),_Wochenmarkt_--_2024_--_4337.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Dietmar Rabich",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -51535,7 +51572,9 @@
             "asset": "assets/items/ranch_sos.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Ranch_dressing.jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "Whitney from Chicago, IL",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -51674,7 +51713,9 @@
             "asset": "assets/items/tursu.webp",
             "source": "https://commons.wikimedia.org/wiki/File:CucumberDillPickles.jpg",
             "license": "GFDL 1.2",
-            "attribution": "GFDL 1.2, Wikimedia Commons"
+            "attribution": "GFDL 1.2, Wikimedia Commons",
+            "author": "Jonathunder",
+            "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
           }
         },
         {
@@ -51916,7 +51957,9 @@
             "asset": "assets/items/beyaz_sos.webp",
             "source": "https://commons.wikimedia.org/wiki/File:2021_Sos_beszamelowy.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Jacek Halicki",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52025,7 +52068,9 @@
             "asset": "assets/items/parmesan.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Parmigiano_Reggiano_meules_MIN_Rungis.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Myrabella",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52222,7 +52267,9 @@
             "asset": "assets/items/misir.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Pot_of_Steamed_Sweet_Corn_Kernels_at_Davao_City.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "PAULIX04",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52376,7 +52423,9 @@
             "asset": "assets/items/tortilla.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Corn_tortilla,_medium_flour_tortilla,_and_large_flour_tortilla,_stacked.jpg",
             "license": "CC BY 4.0",
-            "attribution": "CC BY 4.0, Wikimedia Commons"
+            "attribution": "CC BY 4.0, Wikimedia Commons",
+            "author": "Vigilantcosmicpenguin",
+            "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
           }
         },
         {
@@ -52617,7 +52666,9 @@
             "asset": "assets/items/tahin_sos.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Dill_tahini_sauce_(41368596530).jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "Joey Doll",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -52660,7 +52711,9 @@
             "asset": "assets/items/nar_eksisi.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Pomegranate_molasses_bottle.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "El Mono Español",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52681,7 +52734,9 @@
             "asset": "assets/items/sogan_salatasi.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Sliced_red_onion.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Krzysztof Golik",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52702,7 +52757,9 @@
             "asset": "assets/items/domates.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Fresh_red_tomatoes.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Selimee",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52723,7 +52780,9 @@
             "asset": "assets/items/karisik_tursu.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Mixed_Pickles_(9370-72).jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Raimond Spekking",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52781,7 +52840,9 @@
             "asset": "assets/items/patates_kizartmasi.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Cajun_fries_from_Popeyes_Louisiana_Kitchen,_Stratford,_Ontario,_2025-08-04.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Chris Woodrich",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -52950,7 +53011,9 @@
             "asset": "assets/items/penne.webp",
             "source": "https://commons.wikimedia.org/wiki/File:A_plate_of_red_sauce_pasta.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Rocky Masum \n\n\n\n\n\n\nThis work was made by Masum-al-Hasan Rocky and released under the license(s) stated below. Please fee",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -53015,7 +53078,9 @@
             "asset": "assets/items/taze_eriste.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Pasta_colorata_con_concentrato_di_zucca_(4325472078).jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "fugzu from Pistoia, Italia",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
@@ -53168,7 +53233,9 @@
             "asset": "assets/items/karides.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Frozen_cooked_shrimp_(20240124).jpg",
             "license": "CC0",
-            "attribution": "CC0, Wikimedia Commons"
+            "attribution": "CC0, Wikimedia Commons",
+            "author": "Fumikas Sagisavas",
+            "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
           }
         },
         {
@@ -53358,7 +53425,9 @@
             "asset": "assets/items/parmesan.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Parmigiano_Reggiano_meules_MIN_Rungis.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Myrabella",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -53379,7 +53448,8 @@
             "asset": "assets/items/pecorino.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Pecorino_romano_cheese.jpg",
             "license": "Public domain",
-            "attribution": "Public domain, Wikimedia Commons"
+            "attribution": "Public domain, Wikimedia Commons",
+            "author": "Jon Sullivan"
           }
         },
         {
@@ -53702,7 +53772,9 @@
             "asset": "assets/items/cecil.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Turkish_cheeses_Dil_and_Civil.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "E4024",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -53767,7 +53839,9 @@
             "asset": "assets/items/pastirma.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Turkish_pastirma_starter.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "E4024",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -53935,7 +54009,9 @@
             "asset": "assets/items/domates.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Fresh_red_tomatoes.jpg",
             "license": "CC BY-SA 4.0",
-            "attribution": "CC BY-SA 4.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 4.0, Wikimedia Commons",
+            "author": "Selimee",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         },
         {
@@ -53956,7 +54032,9 @@
             "asset": "assets/items/tursu.webp",
             "source": "https://commons.wikimedia.org/wiki/File:CucumberDillPickles.jpg",
             "license": "GFDL 1.2",
-            "attribution": "GFDL 1.2, Wikimedia Commons"
+            "attribution": "GFDL 1.2, Wikimedia Commons",
+            "author": "Jonathunder",
+            "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
           }
         },
         {
@@ -54021,7 +54099,9 @@
             "asset": "assets/items/mantar_sote.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Baby_bella_mushrooms_being_saut%C3%A9ed.jpg",
             "license": "CC BY-SA 2.0",
-            "attribution": "CC BY-SA 2.0, Wikimedia Commons"
+            "attribution": "CC BY-SA 2.0, Wikimedia Commons",
+            "author": "Cheryl from River City (Richmond), VA, USA",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
           }
         }
       ]
@@ -54109,7 +54189,8 @@
             "asset": "assets/items/liege_waffle.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Gaufre_liege.jpg",
             "license": "Public domain",
-            "attribution": "Public domain, Wikimedia Commons"
+            "attribution": "Public domain, Wikimedia Commons",
+            "author": "No machine-readable author provided. Jrenier assumed (based on copyright claims)."
           }
         },
         {
@@ -54431,7 +54512,9 @@
             "asset": "assets/items/antep_fistigi.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Pistachio_macro_whitebackground_NS.jpg",
             "license": "GFDL 1.2",
-            "attribution": "GFDL 1.2, Wikimedia Commons"
+            "attribution": "GFDL 1.2, Wikimedia Commons",
+            "author": "Muhammad Mahdi Karim edited by Noodle snacks",
+            "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
           }
         },
         {
@@ -54452,7 +54535,9 @@
             "asset": "assets/items/biskuvi_kirigi.webp",
             "source": "https://commons.wikimedia.org/wiki/File:Graham_cracker_crust.jpg",
             "license": "CC BY 2.0",
-            "attribution": "CC BY 2.0, Wikimedia Commons"
+            "attribution": "CC BY 2.0, Wikimedia Commons",
+            "author": "little blue hen",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         },
         {
