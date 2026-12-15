@@ -8,7 +8,9 @@
 #      com.emuacikartirma.app için App Store profilini getir (Fetch profiles).
 #   4. Workflow'u başlat: IPA TestFlight'a yüklenir.
 #
-# Build numarası Codemagic'in kendi sayacıdır ($BUILD_NUMBER).
+# Build numarası Codemagic sayacı + 100'dür ($BUILD_NUMBER + 100): Codemagic
+# uygulaması yeniden açıldığında sayaç 1'den başladı, TestFlight'ta ise 17
+# yüklenmişti; Apple numaranın her zaman büyümesini ister.
 #
 # Notlar:
 #   * Proje Dart ^3.14.2 istiyor; Flutter "stable" kullanılır
@@ -42,7 +44,7 @@ workflows:
       - name: IPA oluştur
         script: |
           flutter build ipa --release \
-            --build-number=$BUILD_NUMBER \
+            --build-number=$((BUILD_NUMBER + 100)) \
             --obfuscate \
             --split-debug-info=build/symbols \
             --dart-define-from-file=supabase_config.json \
