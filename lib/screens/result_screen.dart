@@ -274,6 +274,8 @@ class _ResultScreenState extends State<ResultScreen> {
         automaticallyImplyLeading: false,
         title: Text(s.category.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
+      // Tekrar oyna / kategori / anasayfa hep ekranın altında: kaydırınca da görünür.
+      bottomNavigationBar: _actionBar(),
       body: TexturedSurface(
         theme: GroupTheme.forGroup(s.category.group),
         child: SafeArea(
@@ -361,27 +363,72 @@ class _ResultScreenState extends State<ResultScreen> {
                 _teamNotes(v.teams.firstWhere((t) => t.team == _view, orElse: () => v.teams.first)),
               ],
               ],
-              const SizedBox(height: 22),
-              _playAgainButton(),
-              const SizedBox(height: 10),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _actionBar() {
+    final big = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(60),
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w900),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    );
+    final side = OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(52),
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
+      side: const BorderSide(color: Color(0x99FFFFFF), width: 1.4),
+      backgroundColor: const Color(0x33000000),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    );
+    final hostOnly = _inRoom && !(s as OnlineSession).amRoomHost;
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xF2102A1C),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        boxShadow: [BoxShadow(color: Color(0x88000000), blurRadius: 16, offset: Offset(0, -4))],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               if (_inRoom) ...[
                 _roomCategoryInfo(),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
               ],
-              OutlinedButton(
-                onPressed: _inRoom
-                    ? ((s as OnlineSession).amRoomHost && _count == null ? _changeRoomCategory : null)
-                    : () {
-                        s.leave();
-                        popToCategories(Navigator.of(context));
-                      },
-                child: Text(_inRoom && !(s as OnlineSession).amRoomHost ? L('Kategoriyi oda sahibi seçer') : L('Kategori değiştir')),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: _home,
-                icon: const PixelIcon(Icons.home_rounded, size: 20),
-                label: Text(L('Anasayfa')),
+              FilledButtonTheme(data: FilledButtonThemeData(style: big), child: _playAgainButton()),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: side,
+                      onPressed: _inRoom
+                          ? ((s as OnlineSession).amRoomHost && _count == null ? _changeRoomCategory : null)
+                          : () {
+                              s.leave();
+                              popToCategories(Navigator.of(context));
+                            },
+                      icon: const PixelIcon(Icons.category_rounded, size: 20),
+                      label: FittedBox(child: Text(hostOnly ? L('Oda sahibi seçer') : L('Kategori'))),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: side,
+                      onPressed: _home,
+                      icon: const PixelIcon(Icons.home_rounded, size: 20),
+                      label: FittedBox(child: Text(L('Anasayfa'))),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

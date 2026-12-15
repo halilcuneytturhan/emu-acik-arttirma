@@ -562,6 +562,8 @@ const Map<String, String> enStrings = {
   'Lisanslar': 'Licences',
   'Liste': 'List',
   'ONAYLA': 'CONFIRM',
+  'Oda sahibi seçer': 'Host picks',
+  'Kategori': 'Category',
   'LOBİ': 'LOBBY',
   'ODA AYARLARI': 'ROOM SETTINGS',
   'Yalnız ipucu görünür': 'Only a hint is shown',
