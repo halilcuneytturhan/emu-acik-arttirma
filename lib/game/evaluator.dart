@@ -324,3 +324,24 @@ String _short(String name) {
       : null;
   return (strength: strength, weakness: weakness);
 }
+
+/// NORMAL modda kazanma payı: yapay zekânın (ya da yerel hakemin) toplam
+/// puanlarından yüzde; toplamı her zaman tam 100. Puan farkı büyüdükçe pay
+/// açılır (2 puan fark ≈ %56-44, 10 puan ≈ %77-23).
+Map<int, int> winShares(List<TeamScore> teams) {
+  if (teams.isEmpty) return const {};
+  final top = teams.map((t) => t.total).reduce(max);
+  final w = {for (final t in teams) t.team: exp(0.12 * (t.total - top))};
+  final sum = w.values.reduce((a, b) => a + b);
+  final raw = {for (final e in w.entries) e.key: e.value / sum * 100};
+  final out = {for (final e in raw.entries) e.key: e.value.floor()};
+  // Yuvarlama artığı en büyük küsurlulara: toplam tam 100.
+  var left = 100 - out.values.reduce((a, b) => a + b);
+  final order = raw.keys.toList()..sort((a, b) => (raw[b]! - out[b]!).compareTo(raw[a]! - out[a]!));
+  for (final k in order) {
+    if (left <= 0) break;
+    out[k] = out[k]! + 1;
+    left--;
+  }
+  return out;
+}

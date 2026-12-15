@@ -70,7 +70,7 @@ class Backend {
 
   Future<Verdict> judgeMatch(String matchId) async {
     await ensureSession();
-    final res = await client.functions.invoke('judge', body: {'matchId': matchId});
+    final res = await client.functions.invoke('judge', body: {'matchId': matchId, 'mode': 'list'});
     return _verdict(res);
   }
 

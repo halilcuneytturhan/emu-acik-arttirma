@@ -15,6 +15,8 @@ import '../modes/play_mode.dart';
 import 'rules_screen.dart';
 import '../modes/rank_screen.dart';
 import '../modes/solo_modes_screen.dart';
+import '../core/season.dart';
+import '../screens/season_screen.dart' show showSeason;
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
@@ -219,18 +221,16 @@ class _SetupScreenState extends State<SetupScreen> {
 
   PlayMode get _mode =>
       SoloModeSetting.value ??
-      (g.listStyle && g.tableStyle
+      (g.listStyle
           ? (g.mystery ? PlayMode.tableMystery : PlayMode.table)
-          : g.listStyle
-          ? (g.mystery ? PlayMode.listMystery : PlayMode.list)
           : (g.mystery ? PlayMode.mystery : PlayMode.normal));
 
   void _setMode(PlayMode m) {
     SoloModeSetting.value = m;
     if (!m.solo) {
       g.mystery = m.isMystery;
+      // Tablo/liste görünüm tercihi (tableStyle) korunur; maç içinde değişir.
       g.listStyle = m.isList;
-      g.tableStyle = m.isTable;
     }
     setState(() {});
   }
@@ -282,7 +282,7 @@ class _SetupScreenState extends State<SetupScreen> {
               const SizedBox(height: 16),
               _ModeSection(icon: Icons.gavel_rounded, title: L('AÇIK ARTIRMA'), note: L('Arkadaşlarınla ya da botlarla')),
               const SizedBox(height: 10),
-              grid([PlayMode.table, PlayMode.tableMystery, PlayMode.list, PlayMode.listMystery, PlayMode.normal, PlayMode.mystery]),
+              grid([PlayMode.table, PlayMode.tableMystery, PlayMode.normal, PlayMode.mystery]),
               const SizedBox(height: 20),
               _ModeSection(icon: Icons.person_outline_rounded, title: L('TEK KİŞİLİK'), note: L('Tek başına, kendi sıralaman')),
               const SizedBox(height: 10),
@@ -357,49 +357,131 @@ class _SetupScreenState extends State<SetupScreen> {
   Future<void> _quickPlay() async {
     if (_openSolo(null)) return;
     if (g.type == PlayType.online) g.type = PlayType.bots;
+    // Sekme: botlar, aynı telefon ya da online (rakip bul / oda).
+    final online = ValueNotifier<bool>(false);
     final choice = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: EmuColors.panel,
+      backgroundColor: const Color(0xFF14111C),
       showDragHandle: true,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
         child: ListenableBuilder(
-          listenable: g,
+          listenable: Listenable.merge([g, online]),
           builder: (_, _) => SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(L('Hemen oyna'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 14),
-                PillChoice<PlayType>(
-                  values: const [PlayType.bots, PlayType.sameDevice],
-                  labelOf: (v) => v == PlayType.bots ? L('Botlara karşı') : L('Aynı telefon'),
-                  selected: g.type,
-                  onChanged: (v) => g.type = v,
+                Text(
+                  L('HEMEN OYNA'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 3, color: EmuColors.gold),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  L('Kiminle oynamak istersin?'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF)),
                 ),
                 const SizedBox(height: 14),
-                _players(),
-                const SizedBox(height: 18),
-                FilledButton.icon(
-                  onPressed: () => Navigator.pop(ctx, 'pick'),
-                  icon: const Icon(Icons.grid_view_rounded),
-                  label: Text(L('Kategori seç')),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _TypeTile(
+                        sprite: 'robot',
+                        title: L('BOTLAR'),
+                        subtitle: L('Botlara karşı'),
+                        colors: const (Color(0xFF2E6B3A), Color(0xFF12301A)),
+                        selected: !online.value && g.type == PlayType.bots,
+                        onTap: () {
+                          online.value = false;
+                          g.type = PlayType.bots;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _TypeTile(
+                        sprite: 'gamepad',
+                        title: L('AYNI TELEFON'),
+                        subtitle: L('Arkadaşınla sırayla'),
+                        colors: const (Color(0xFF8A5A1C), Color(0xFF3A250B)),
+                        selected: !online.value && g.type == PlayType.sameDevice,
+                        onTap: () {
+                          online.value = false;
+                          g.type = PlayType.sameDevice;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _TypeTile(
+                        sprite: 'world_tour',
+                        title: L('ONLINE'),
+                        subtitle: L('Gerçek rakipler'),
+                        colors: const (Color(0xFF26338A), Color(0xFF0B1040)),
+                        selected: online.value,
+                        onTap: () => online.value = true,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.pop(ctx, 'random'),
-                  icon: const Icon(Icons.shuffle_rounded),
-                  label: Text(L('Rastgele kategoriyle başla')),
-                ),
+                const SizedBox(height: 16),
+                if (online.value) ...[
+                  _SheetButton(
+                    sprite: 'world_tour',
+                    title: L('RAKİP BUL'),
+                    subtitle: L('Rastgele bir oyuncuyla hemen eşleş'),
+                    primary: true,
+                    onTap: () => Navigator.pop(ctx, 'strangers'),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SheetButton(sprite: 'house', title: L('ODA KUR'), subtitle: L('Arkadaşını davet et'), onTap: () => Navigator.pop(ctx, 'room')),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _SheetButton(sprite: 'search', title: L('KODLA KATIL'), subtitle: L('Odaya gir'), onTap: () => Navigator.pop(ctx, 'join')),
+                      ),
+                    ],
+                  ),
+                ] else ...[
+                  _players(),
+                  const SizedBox(height: 18),
+                  _SheetButton(
+                    sprite: 'board',
+                    title: L('KATEGORİ SEÇ'),
+                    subtitle: L('Oynayacağın konuyu seç'),
+                    primary: true,
+                    onTap: () => Navigator.pop(ctx, 'pick'),
+                  ),
+                  const SizedBox(height: 10),
+                  _SheetButton(
+                    sprite: 'wheel',
+                    title: L('RASTGELE BAŞLA'),
+                    subtitle: L('Kategoriyi şansa bırak'),
+                    onTap: () => Navigator.pop(ctx, 'random'),
+                  ),
+                ],
               ],
             ),
           ),
         ),
       ),
     );
+    online.dispose();
     if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'strangers':
+        return _strangers();
+      case 'room':
+        return _createRoom();
+      case 'join':
+        return _joinWithCode();
+    }
     if (choice == 'pick') {
       await _openCategories();
       return;
@@ -647,7 +729,13 @@ class _SetupScreenState extends State<SetupScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
+                          // Sezon kartı (battle pass) hep görünür: seviye, ilerleme, kalan gün.
+                          _SeasonBanner(onTap: () async {
+                            await showSeason(context);
+                            if (mounted) setState(() {});
+                          }),
+                          const SizedBox(height: 12),
                           _PlayButton(
                             busy: _busy,
                             subtitle: _mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel}),
@@ -718,7 +806,7 @@ class _SetupScreenState extends State<SetupScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionLabel(Lf('Kaç bot olsun? · toplam {0} kişi', {'0': g.playerCount})),
-            PillChoice<int>(
+            _TileChoice<int>(
               values: const [1, 2, 3],
               labelOf: (v) => Lf('{0} bot', {'0': v}),
               selected: g.bots,
@@ -726,7 +814,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
             const SizedBox(height: 14),
             SectionLabel(L('Zorluk')),
-            PillChoice<BotLevel>(
+            _TileChoice<BotLevel>(
               values: BotLevel.values,
               labelOf: (v) => v.label,
               selected: g.level,
@@ -754,7 +842,7 @@ class _SetupScreenState extends State<SetupScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionLabel(L('Kaç kişisiniz?')),
-            PillChoice<int>(
+            _TileChoice<int>(
               values: const [2, 3, 4],
               labelOf: (v) => Lf('{0} kişi', {'0': v}),
               selected: g.humans,
@@ -805,7 +893,7 @@ class _SetupScreenState extends State<SetupScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionLabel(L('Online')),
-            PillChoice<OnlineAction>(
+            _TileChoice<OnlineAction>(
               values: OnlineAction.values,
               labelOf: (v) => v == OnlineAction.create ? L('Oda oluştur') : L('Odaya katıl'),
               selected: g.onlineAction,
@@ -826,7 +914,7 @@ class _SetupScreenState extends State<SetupScreen> {
               )
             else ...[
               SectionLabel(L('Toplam oyuncu')),
-              PillChoice<int>(
+              _TileChoice<int>(
                 values: const [2, 3, 4],
                 labelOf: (v) => Lf('{0} kişi', {'0': v}),
                 selected: g.onlinePlayers,
@@ -1294,7 +1382,7 @@ Widget modeSprite(PlayMode m, double size) => Sprite(
   switch (m) {
     PlayMode.rank => 'chart',
     PlayMode.versus => 'trophy',
-    _ => m.isMystery ? 'mystery' : (m.isTable ? 'eye' : (m.isList ? 'pencil' : 'grid')),
+    _ => m.isMystery ? 'mystery' : (m.isTable ? 'eye' : 'grid'),
   },
   size: size,
   cells: 16,
@@ -1338,8 +1426,6 @@ class _ModeTile extends StatelessWidget {
       ? (const Color(0xFF1F6B63), const Color(0xFF0E2F2C))
       : mode.isTable
       ? (const Color(0xFF2E6B3A), const Color(0xFF12301A)) // yeni NORMAL: yeşil, en üstte
-      : mode.isList
-      ? (const Color(0xFF8A5A1C), const Color(0xFF3A250B))
       : (const Color(0xFF26338A), const Color(0xFF0B1040)); // KADRO (uyumlu): lacivert
 
   @override
@@ -1935,6 +2021,225 @@ class _ColorPicker extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// Hemen oyna penceresinde rakip türü kartı (mod kartlarıyla aynı tarz).
+class _TypeTile extends StatelessWidget {
+  const _TypeTile({required this.sprite, required this.title, required this.subtitle, required this.colors, required this.selected, required this.onTap});
+  final String sprite, title, subtitle;
+  final (Color, Color) colors;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (top, bottom) = colors;
+    return _Pressable(
+      edge: Color.lerp(bottom, Colors.black, 0.4)!,
+      radius: 16,
+      depth: 4,
+      onTap: onTap,
+      child: Container(
+        height: 112,
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [top, bottom]),
+          border: Border.all(color: selected ? EmuColors.gold : const Color(0x26FFFFFF), width: selected ? 2.4 : 1),
+          boxShadow: selected ? [BoxShadow(color: EmuColors.gold.withValues(alpha: 0.35), blurRadius: 14)] : null,
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x33FFFFFF))),
+              child: Center(child: Sprite(sprite, size: 30, cells: 16, shadow: false)),
+            ),
+            const Spacer(),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.4))),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(subtitle, maxLines: 1, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hemen oyna penceresindeki büyük basılabilir düğme (simge, başlık, açıklama).
+class _SheetButton extends StatelessWidget {
+  const _SheetButton({required this.sprite, required this.title, required this.subtitle, required this.onTap, this.primary = false});
+  final String sprite, title, subtitle;
+  final VoidCallback onTap;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = appPalette.value.play;
+    final top = primary ? p[0] : const Color(0xFF3A3150);
+    final bottom = primary ? p[1] : const Color(0xFF221C33);
+    final fg = primary ? p[4] : Colors.white;
+    return _Pressable(
+      edge: primary ? p[2] : const Color(0xFF120E1C),
+      radius: 18,
+      depth: 5,
+      onTap: onTap,
+      child: Container(
+        height: primary ? 74 : 64,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]),
+          border: Border.all(color: primary ? const Color(0x88FFF4C8) : const Color(0x33FFFFFF), width: 1.3),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: primary ? 48 : 40,
+              height: primary ? 48 : 40,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: primary ? p[3] : const Color(0x33000000), border: Border.all(color: Colors.white.withValues(alpha: primary ? 1 : 0.3), width: primary ? 3 : 1)),
+              child: Center(child: Sprite(sprite, size: primary ? 28 : 24, cells: 16, shadow: false)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(title, maxLines: 1, style: TextStyle(fontSize: primary ? 20 : 15, fontWeight: FontWeight.w900, letterSpacing: 0.4, color: fg, height: 1.05)),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: primary ? p[5] : const Color(0xB3FFFFFF))),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Seçenek kutuları (kaç bot, zorluk…): mod kartları tarzında basılabilir.
+class _TileChoice<T> extends StatelessWidget {
+  const _TileChoice({super.key, required this.values, required this.labelOf, required this.selected, required this.onChanged});
+  final List<T> values;
+  final String Function(T) labelOf;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var i = 0; i < values.length; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(
+          child: _Pressable(
+            edge: const Color(0xFF120E1C),
+            radius: 14,
+            depth: 3,
+            onTap: () => onChanged(values[i]),
+            child: Container(
+              height: 46,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: values[i] == selected ? const [Color(0xFF5A4A86), Color(0xFF3A2D62)] : const [Color(0xFF2C2540), Color(0xFF1E1930)],
+                ),
+                border: Border.all(color: values[i] == selected ? EmuColors.gold : const Color(0x22FFFFFF), width: values[i] == selected ? 2 : 1),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  labelOf(values[i]),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: values[i] == selected ? Colors.white : const Color(0xB3FFFFFF)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// Ana sayfadaki sezon kartı şeridi: seviye, sonraki seviyeye ilerleme, kalan gün.
+class _SeasonBanner extends StatelessWidget {
+  const _SeasonBanner({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final lv = Season.level();
+    final xp = Season.xp() + Season.adLevels * Season.xpPerLevel;
+    final maxed = lv >= Season.levels;
+    final frac = maxed ? 1.0 : (xp % Season.xpPerLevel) / Season.xpPerLevel;
+    final days = Season.timeLeft().inDays;
+    return _Pressable(
+      edge: const Color(0xFF3B2604),
+      radius: 18,
+      depth: 4,
+      onTap: onTap,
+      child: Container(
+        height: 62,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF6B3FA0), Color(0xFF2A1450)]),
+          border: Border.all(color: const Color(0xFFE6B53A), width: 1.6),
+        ),
+        child: Row(
+          children: [
+            const Sprite('chest', size: 38, cells: 16, shadow: false),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(L('SEZON KARTI'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFFFFD86B))),
+                        const SizedBox(width: 8),
+                        Text(Lf('Seviye {0}/{1}', {'0': lv, '1': Season.levels}), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: LinearProgressIndicator(value: frac, minHeight: 8, backgroundColor: const Color(0x55000000), color: const Color(0xFFFFC83D)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(Lf('{0} gün', {'0': days}), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xCCFFFFFF))),
+                const PixelIcon(Icons.chevron_right_rounded, size: 22),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

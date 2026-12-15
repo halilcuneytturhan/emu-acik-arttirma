@@ -189,6 +189,11 @@ class OnlineSession extends AuctionSession {
 
   bool get isPublic => _s?['isPublic'] == true;
 
+  /// Online maçlar NORMAL kuralıyla oynanır: uyum ve maç yok, sonuç doğrudan
+  /// yapay zekâdan (KADRO yalnız botlu ve aynı telefonda).
+  @override
+  bool get listMode => true;
+
   static const reactionEmojis = ['👏', '😂', '😱', '🔥', '😎', '🙈'];
 
   /// Son tepkiler: koltuk, emoji ve sunucu zamanı.

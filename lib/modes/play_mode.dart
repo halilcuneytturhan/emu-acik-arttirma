@@ -8,8 +8,6 @@ import '../app/config.dart';
 enum PlayMode {
   normal('KADRO', 'Kadro kur · uyum ve maç sayılır', Icons.groups_rounded),
   mystery('GİZEMLİ KADRO', 'Kadro kur · yalnızca ipucu görünür', Icons.help_outline_rounded),
-  list('LİSTE', 'Liste görünümü · seçenekler açık', Icons.edit_rounded),
-  listMystery('GİZEMLİ LİSTE', 'Liste görünümü · yalnızca ipucu görünür', Icons.help_outline_rounded),
   table('NORMAL', 'Açık artırma · uyum aranmaz, seçenekler açık', Icons.visibility_rounded),
   tableMystery('GİZEMLİ', 'Açık artırma · uyum aranmaz, yalnızca ipucu', Icons.help_outline_rounded),
   rank('1\'DEN 10\'A', 'Tek kişilik · 10 seçeneği sırala', Icons.format_list_numbered_rounded),
@@ -22,9 +20,11 @@ enum PlayMode {
   final IconData icon;
 
   bool get solo => this == rank || this == versus;
-  bool get isMystery => this == mystery || this == listMystery || this == tableMystery;
+  bool get isMystery => this == mystery || this == tableMystery;
   bool get isTable => this == table || this == tableMystery;
-  bool get isList => this == list || this == listMystery || isTable;
+  /// Uyum ve maç yok, sonuç doğrudan yapay zekâdan (NORMAL / GİZEMLİ).
+  /// Tablo ya da liste görünümü yalnız görünüştür, maç içinde değiştirilir.
+  bool get isList => isTable;
 }
 
 /// Seçili tek kişilik mod (null = açık artırma; normal/gizemli ayrımı

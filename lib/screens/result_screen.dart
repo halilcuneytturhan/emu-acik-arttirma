@@ -2,6 +2,7 @@ import '../game/recipes.dart';
 import '../widgets/recipe_view.dart';
 import '../l10n/lang.dart';
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 
@@ -726,6 +727,10 @@ class _ResultScreenState extends State<ResultScreen> {
             v.isDraw ? '$names berabere! 🤝' : 'Kazanan $names! 🏆',
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
           ),
+          if (s.directResult && v.teams.length > 1) ...[
+            const SizedBox(height: 12),
+            _shareBar(v),
+          ],
           if (v.tieBrokenBy != null)
             Text(
               v.isDraw ? Lf('"{0}" ölçütünde de eşit.', {'0': v.tieBrokenBy}) : Lf('Eşitliği "{0}" bozdu.', {'0': v.tieBrokenBy}),
@@ -745,6 +750,52 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  /// NORMAL modda kazanma payı: renkli tek çubuk, toplam %100.
+  Widget _shareBar(Verdict v) {
+    final seats = s.seats;
+    final shares = winShares(v.teams);
+    final order = [...v.teams]..sort((a, b) => b.total.compareTo(a.total));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: SizedBox(
+            height: 30,
+            child: Row(
+              children: [
+                for (final t in order)
+                  Expanded(
+                    flex: max(1, shares[t.team] ?? 0),
+                    child: Container(
+                      color: seatColor(seats[t.team]),
+                      alignment: Alignment.center,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('%${shares[t.team]}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white, shadows: [Shadow(blurRadius: 3)])),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            for (final t in order)
+              Text(
+                '${seats[t.team].name} %${shares[t.team]}',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color.lerp(seatColor(seats[t.team]), Colors.white, 0.35)),
+              ),
+          ],
+        ),
+      ],
     );
   }
 

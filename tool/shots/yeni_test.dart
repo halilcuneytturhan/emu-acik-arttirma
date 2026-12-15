@@ -113,14 +113,35 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/yeni_1_modlar.png'));
   });
+  testWidgets('ana sayfa', (t) async {
+    final catalog = await _setup(t, {});
+    await t.pumpWidget(EmuApp(skipIntro: true, catalog: catalog));
+    await t.pump(const Duration(seconds: 1));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/yeni_0_ana_sayfa.png'));
+  });
+  for (final online in [false, true]) {
+    testWidgets('hemen oyna $online', (t) async {
+      final catalog = await _setup(t, {});
+      await t.pumpWidget(EmuApp(skipIntro: true, catalog: catalog));
+      await t.pump(const Duration(seconds: 1));
+      await t.tap(find.text('HEMEN OYNA').first);
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      if (online) {
+        await t.tap(find.text('ONLINE'));
+        await t.pump(const Duration(milliseconds: 400));
+      }
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/yeni_6_hemen_oyna${online ? '_online' : ''}.png'));
+    });
+  }
   const listPrefs = <String, Object>{'list_style': true, 'table_style': false};
   testWidgets('liste', (t) => _auction(t, '2_liste_isim', listPrefs));
   testWidgets('duraklat', (t) => _auction(t, '3_duraklatildi', listPrefs, act: () async {
     await t.tap(find.byTooltip('Duraklat'));
     await t.pump(const Duration(milliseconds: 300));
   }));
-  testWidgets('masa', (t) => _auction(t, '4_masaya_gecis', listPrefs, act: () async {
-    await t.tap(find.byTooltip('Masa görünümü'));
+  testWidgets('tablo', (t) => _auction(t, '4_tabloya_gecis', listPrefs, act: () async {
+    await t.tap(find.byTooltip('Tablo görünümü'));
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }

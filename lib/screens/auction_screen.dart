@@ -936,14 +936,16 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               icon: const PixelIcon(Icons.emoji_emotions_outlined, color: Board.mute, size: 22),
             ),
           ),
-        Positioned(
-          right: s is OnlineSession ? 92 : 4,
-          child: IconButton(
-            tooltip: _list ? L('Masa görünümü') : L('Liste görünümü'),
-            onPressed: _busyAnim || _countdown != null ? null : _toggleView,
-            icon: PixelIcon(_list ? Icons.table_restaurant_rounded : Icons.view_list_rounded, color: Board.goldLight, size: 24),
+        // NORMAL'de tablo ↔ liste görünümü (yalnız görünüş; kurallar aynı).
+        if (_list)
+          Positioned(
+            right: s is OnlineSession ? 92 : 4,
+            child: IconButton(
+              tooltip: _table ? L('Liste görünümü') : L('Tablo görünümü'),
+              onPressed: _busyAnim || _countdown != null ? null : _toggleView,
+              icon: PixelIcon(_table ? Icons.view_list_rounded : Icons.grid_view_rounded, color: Board.goldLight, size: 24),
+            ),
           ),
-        ),
         if (s is! OnlineSession)
           Positioned(
             right: 48,
@@ -1017,14 +1019,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     ),
   );
 
-  /// Liste modu (kurulumdaki "LİSTE"): yalnızca görünüm değişir, kurallar aynı.
-  /// Sağ üstteki düğmeyle maç sırasında da masa ↔ liste arasında geçilir.
-  bool get _list => GameSetup.instance.listStyle;
+  /// NORMAL / GİZEMLİ (uyum yok): tablo ya da liste görünümü. KADRO'da masa.
+  /// Maçın kuralına bağlıdır; sağ üstteki düğme yalnız tablo ↔ liste değiştirir.
+  bool get _list => s.listMode;
 
   /// Tablo modu: liste modunun lacivert kutulu tabela görünümü.
   bool get _table => _list && GameSetup.instance.tableStyle;
   void _toggleView() {
-    setState(() => GameSetup.instance.listStyle = !_list);
+    setState(() => GameSetup.instance.tableStyle = !GameSetup.instance.tableStyle);
     Sfx.instance.turn();
     // Masadaki paralar yeni teklif çemberine kaysın.
     WidgetsBinding.instance.addPostFrameCallback((_) {
