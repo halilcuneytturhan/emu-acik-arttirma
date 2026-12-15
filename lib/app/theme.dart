@@ -363,6 +363,9 @@ abstract final class EmuColors {
   static Color get bordo => _p.bordo;
   static Color get bordoLight => _p.bordoLight;
   static Color get bordoDark => _p.bordoDark;
+
+  /// Altın/sarı zemin üstündeki yazı: her temada koyu, okunaklı.
+  static const onGold = Color(0xFF2A1E08);
   static Color get bordoSheen => _p.bordoSheen;
   static Color get bordoShadow => _p.bordoShadow;
   // Pal.redBand
@@ -610,7 +613,7 @@ ThemeData buildTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: EmuColors.gold,
-        foregroundColor: EmuColors.bordoDark,
+        foregroundColor: EmuColors.onGold,
         disabledBackgroundColor: EmuColors.button,
         disabledForegroundColor: EmuColors.greyLight,
         minimumSize: const Size(48, 52),

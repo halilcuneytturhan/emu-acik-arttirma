@@ -153,7 +153,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                           height: 64,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: EmuColors.bordoDark,
+                            color: EmuColors.onGold,
                             border: Border.all(color: EmuColors.gold, width: 4),
                           ),
                           child: const Center(

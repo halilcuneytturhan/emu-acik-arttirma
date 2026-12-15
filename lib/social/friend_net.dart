@@ -20,13 +20,23 @@ class NetFriend {
 
 /// Arkadaştan gelen oda daveti.
 class RoomInvite {
-  const RoomInvite(this.id, this.user, this.nickname, this.room);
+  const RoomInvite(this.id, this.user, this.nickname, this.room, {this.categoryId, this.mystery = false});
   final int id;
   final String user;
   final String nickname;
   final String room;
-  static RoomInvite fromJson(Map j) =>
-      RoomInvite((j['id'] as num).toInt(), '${j['user']}', '${j['nickname']}', '${j['room']}');
+
+  /// Odanın kategorisi ve modu (sunucu eskiyse boş).
+  final String? categoryId;
+  final bool mystery;
+  static RoomInvite fromJson(Map j) => RoomInvite(
+    (j['id'] as num).toInt(),
+    '${j['user']}',
+    '${j['nickname']}',
+    '${j['room']}',
+    categoryId: j['categoryId'] as String?,
+    mystery: j['mode'] == 'mystery',
+  );
 }
 
 /// Çevrimiçi arkadaşlar: adla istek, onay, çevrimiçi durumu ve oda davetleri.

@@ -643,7 +643,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 backgroundColor: EmuColors.gold,
                 child: Text(
                   '$_count',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.bordoDark),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: EmuColors.onGold),
                 ),
               ),
             ),

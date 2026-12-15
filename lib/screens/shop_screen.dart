@@ -2023,12 +2023,12 @@ class _BuyChip extends StatelessWidget {
           else if (pro) ...[
             Sprite('c_legend', size: big ? 26 : 18, cells: 16, shadow: false),
             const SizedBox(width: 6),
-            Text(L('Pro ile aç'), style: TextStyle(fontSize: big ? 20 : 15, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+            Text(L('Pro ile aç'), style: TextStyle(fontSize: big ? 20 : 15, fontWeight: FontWeight.w900, color: EmuColors.onGold)),
           ] else ...[
-            if (big) Text(L('SATIN AL  '), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+            if (big) Text(L('SATIN AL  '), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: EmuColors.onGold)),
             Sprite('gem', size: big ? 26 : 18, cells: 16, shadow: false),
             const SizedBox(width: 5),
-            Text('$price', style: TextStyle(fontSize: big ? 22 : 16, fontWeight: FontWeight.w900, color: EmuColors.bordoDark)),
+            Text('$price', style: TextStyle(fontSize: big ? 22 : 16, fontWeight: FontWeight.w900, color: EmuColors.onGold)),
           ],
         ],
       ),

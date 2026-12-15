@@ -429,7 +429,7 @@ class _ProBanner extends StatelessWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.5,
-                    color: EmuColors.bordoDark,
+                    color: EmuColors.onGold,
                   ),
                 ),
                 Text(
@@ -590,7 +590,7 @@ class _CurrencyPicker extends StatelessWidget {
                 FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: EmuColors.gold,
-                    foregroundColor: EmuColors.bordoDark,
+                    foregroundColor: EmuColors.onGold,
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
@@ -1040,10 +1040,10 @@ class _Pill extends StatelessWidget {
           style: TextStyle(
             fontSize: button ? 16 : 14,
             fontWeight: FontWeight.w900,
-            color: gold ? EmuColors.bordoDark : const Color(0xFF5FE0A6),
+            color: gold ? EmuColors.onGold : const Color(0xFF5FE0A6),
           ),
         ),
-        if (button) ...[const SizedBox(width: 4), Icon(Icons.chevron_right_rounded, size: 20, color: EmuColors.bordoDark)],
+        if (button) ...[const SizedBox(width: 4), Icon(Icons.chevron_right_rounded, size: 20, color: EmuColors.onGold)],
       ],
     ),
   );
@@ -1255,7 +1255,7 @@ class _BigBuy extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: gold ? EmuColors.bordoDark : Colors.white,
+              color: gold ? EmuColors.onGold : Colors.white,
             ),
           ),
         ],

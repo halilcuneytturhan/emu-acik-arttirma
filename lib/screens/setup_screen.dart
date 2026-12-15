@@ -145,12 +145,10 @@ class _SetupScreenState extends State<SetupScreen> {
     final inv = FriendNet.instance.newInvite.value;
     if (inv == null || !mounted) return;
     FriendNet.instance.newInvite.value = null;
-    final route = ModalRoute.of(context);
-    if (route != null && !route.isCurrent) {
-      _snack(Lf('{0} seni odasına çağırıyor. Arkadaşlar ekranından katılabilirsin.', {'0': inv.nickname}));
-      return;
-    }
-    final join = await showFriendInviteDialog(context, inv);
+    // Başka ekrandayken de (maç dışında) kart üstten iner.
+    final join = await showFriendInviteDialog(Navigator.of(context, rootNavigator: true).context, inv, catalog: widget.catalog);
+    if (!mounted) return;
+    if (join == true) Navigator.of(context).popUntil((r) => r.isFirst);
     if (join == true) {
       unawaited(FriendNet.instance.dismiss(inv));
       InviteLinks.pendingCode.value = inv.room;
@@ -912,6 +910,14 @@ class _SetupScreenState extends State<SetupScreen> {
                 decoration: InputDecoration(hintText: L('ODA KODU'), counterText: ''),
               )
             else ...[
+              SectionLabel(L('Oda modu')),
+              _TileChoice<bool>(
+                values: const [false, true],
+                labelOf: (v) => v ? L('GİZEMLİ') : L('NORMAL'),
+                selected: g.mystery,
+                onChanged: (v) => g.mystery = v,
+              ),
+              const SizedBox(height: 14),
               SectionLabel(L('Toplam oyuncu')),
               _TileChoice<int>(
                 values: const [2, 3, 4],

@@ -167,14 +167,14 @@ class _ProScreenState extends State<ProScreen> {
                         onPressed: _store.busy ? null : _subscribe,
                         style: FilledButton.styleFrom(
                           backgroundColor: EmuColors.gold,
-                          foregroundColor: EmuColors.bordoDark,
+                          foregroundColor: EmuColors.onGold,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                         ),
                         child: _store.busy
                             ? SizedBox(
                                 width: 24,
                                 height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.bordoDark),
+                                child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.onGold),
                               )
                             : Text(
                                 L('ABONE OL'),
@@ -316,7 +316,7 @@ class _PlanTile extends StatelessWidget {
                     color: selected ? EmuColors.gold : Colors.transparent,
                     border: Border.all(color: selected ? EmuColors.gold : const Color(0x66FFFFFF), width: 2),
                   ),
-                  child: selected ? Icon(Icons.check_rounded, size: 15, color: EmuColors.bordoDark) : null,
+                  child: selected ? Icon(Icons.check_rounded, size: 15, color: EmuColors.onGold) : null,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -358,7 +358,7 @@ class _PlanTile extends StatelessWidget {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.8,
-                    color: EmuColors.bordoDark,
+                    color: EmuColors.onGold,
                   ),
                 ),
               ),

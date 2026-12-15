@@ -49,3 +49,16 @@ revoke all on function emu_aa.clan_invite_dismiss(uuid) from public, anon;
 grant execute on function emu_aa.clan_invite(uuid) to authenticated;
 grant execute on function emu_aa.clan_invites_mine() to authenticated;
 grant execute on function emu_aa.clan_invite_dismiss(uuid) to authenticated;
+
+-- Oda davetinde kategori ve mod da gider: davet kartında "Süper Lig · NORMAL".
+create or replace function emu_aa._my_invites(p_uid uuid) returns jsonb
+language sql stable security definer set search_path = emu_aa, public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', i.id, 'user', i.from_user, 'nickname', coalesce(p.nickname, '?'), 'room', i.room_code,
+    'categoryId', r.category_id, 'mode', r.mode
+  ) order by i.created_at desc), '[]'::jsonb)
+  from emu_aa.room_invites i
+  left join emu_aa.player_profiles p on p.user_id = i.from_user
+  left join emu_aa.rooms r on r.code = i.room_code and r.status = 'lobby'
+  where i.to_user = p_uid and i.created_at > now() - interval '10 minutes';
+$$;

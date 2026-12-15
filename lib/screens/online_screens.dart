@@ -1150,7 +1150,7 @@ Future<void> showLobbyPlayer(
                   if (!me && user != null) ...[
                     const SizedBox(height: 16),
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: EmuColors.gold, foregroundColor: EmuColors.bordoDark, minimumSize: const Size.fromHeight(50)),
+                      style: FilledButton.styleFrom(backgroundColor: EmuColors.gold, foregroundColor: EmuColors.onGold, minimumSize: const Size.fromHeight(50)),
                       onPressed: busy || friend()
                           ? null
                           : () async {

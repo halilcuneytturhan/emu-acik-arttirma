@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../core/wallet.dart';
+import '../core/catalog.dart';
+import '../widgets/sprites.dart';
 import '../online/invite_links.dart';
 import '../social/clan.dart';
 import '../social/friend_net.dart';
@@ -16,19 +18,120 @@ Future<void> showFriends(BuildContext context, {String? roomCode}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FriendsScreen(roomCode: roomCode)));
 
 /// Arkadaştan gelen oda daveti: Katıl (true), Reddet (false), Sonra (null).
-Future<bool?> showFriendInviteDialog(BuildContext context, RoomInvite inv) => showDialog<bool>(
-  context: context,
-  builder: (ctx) => AlertDialog(
-    backgroundColor: EmuColors.panel,
-    title: Text(Lf('{0} seni çağırıyor', {'0': inv.nickname}), style: const TextStyle(fontWeight: FontWeight.w900)),
-    content: Text(Lf('Oda {0} için davet aldın. Katılmak ister misin?', {'0': inv.room})),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Reddet'))),
-      TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L('Sonra'))),
-      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L('Katıl'))),
-    ],
-  ),
-);
+/// Gelen oda daveti: ekranın üstünden kayan oyun tarzı kart. "Kabul et" true,
+/// "Reddet" false, dışarı dokunmak null (sonra) döner.
+Future<bool?> showFriendInviteDialog(BuildContext context, RoomInvite inv, {Catalog? catalog}) {
+  final cat = inv.categoryId == null ? null : catalog?.category(inv.categoryId!);
+  return showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'invite',
+    barrierColor: const Color(0x99000000),
+    transitionDuration: const Duration(milliseconds: 320),
+    transitionBuilder: (_, a, _, child) => SlideTransition(
+      position: Tween(begin: const Offset(0, -1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+      child: child,
+    ),
+    pageBuilder: (ctx, _, _) => SafeArea(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2D62), Color(0xFF16121F)]),
+                border: Border.all(color: const Color(0xFFE6B53A), width: 2),
+                boxShadow: const [BoxShadow(color: Color(0xAA000000), blurRadius: 20, offset: Offset(0, 8))],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x66FFFFFF))),
+                        child: Center(child: Sprite(cat == null ? 'gamepad' : spriteForCategory(cat.id, cat.arena), size: 34, cells: 20, shadow: false)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(L('ODA DAVETİ'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.6, color: Color(0xFFFFD86B))),
+                            const SizedBox(height: 2),
+                            Text(
+                              Lf('{0} seni odasına davet etti', {'0': inv.nickname}),
+                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, height: 1.15),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      if (cat != null) _InviteChip(cat.title),
+                      _InviteChip(inv.mystery ? L('GİZEMLİ') : L('NORMAL'), gold: true),
+                      _InviteChip(Lf('Oda {0}', {'0': inv.room})),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), side: const BorderSide(color: Color(0x88FFFFFF))),
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: Text(L('Reddet')),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                          onPressed: () => Navigator.pop(ctx, true),
+                          icon: const Sprite('play', size: 20, cells: 16, shadow: false),
+                          label: Text(L('Kabul et')),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _InviteChip extends StatelessWidget {
+  const _InviteChip(this.text, {this.gold = false});
+  final String text;
+  final bool gold;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: gold ? const Color(0xFFE6B53A) : const Color(0x26FFFFFF),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: gold ? EmuColors.onGold : Colors.white)),
+  );
+}
 
 const _card = Color(0xFF16151C);
 const _online = Color(0xFF3DDC84);
