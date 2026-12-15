@@ -167,4 +167,18 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 10));
   });
+  testWidgets('kadro sonuc', (t) async {
+    final catalog = await _setup(t, const {'list_style': false, 'table_style': false});
+    final s = await _session(t, catalog, 'superlig_best', list: false, picks: 5, finish: true);
+    s.useLocalEvaluation();
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: ResultScreen(session: s, isLocal: true)));
+    await _images(t);
+    await t.pump(const Duration(seconds: 2));
+    await _images(t);
+    await t.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/yeni_8_kadro_sonuc.png'));
+    debugPrint('ÖZET: ${s.verdict?.summary}');
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 10));
+  });
 }

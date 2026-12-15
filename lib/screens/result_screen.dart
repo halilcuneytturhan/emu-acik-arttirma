@@ -285,32 +285,6 @@ class _ResultScreenState extends State<ResultScreen> {
             children: [
               if (v == null) _pending() else _winner(v),
               const SizedBox(height: 16),
-              // Maçı oyna en üstte: kazanan belli olunca hemen sahaya çıkılsın.
-              if (!s.directResult && seats.length > 1 && s.picks(_view).isNotEmpty) ...[
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-                  onPressed: _playMatch,
-                  icon: Sprite(_playLook().$1, size: 24, shadow: false),
-                  label: Text(
-                    [
-                              for (var i = 0; i < seats.length; i++)
-                                if (s.picks(i).isNotEmpty) i,
-                            ].length >=
-                            3
-                        ? L('Turnuvayı oyna')
-                        : _playLook().$2,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-                  ),
-                ),
-                if (isPositional(s.category)) const SizedBox(height: 8),
-                if (isPositional(s.category))
-                  OutlinedButton.icon(
-                    onPressed: () => showKitDesigner(context),
-                    icon: const KitBadge(size: 22),
-                    label: Text(L('Formanı tasarla · Pro')),
-                  ),
-                const SizedBox(height: 16),
-              ],
               if (v != null) ...[
                 _scores(v),
                 const SizedBox(height: 10),
@@ -370,6 +344,16 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  bool get _canPlayMatch => !s.directResult && s.seats.length > 1 && s.picks(_view).isNotEmpty;
+
+  String get _matchLabel => [
+            for (var i = 0; i < s.seats.length; i++)
+              if (s.picks(i).isNotEmpty) i,
+          ].length >=
+          3
+      ? L('Turnuvayı oyna')
+      : _playLook().$2;
+
   Widget _actionBar() {
     final big = FilledButton.styleFrom(
       minimumSize: const Size.fromHeight(60),
@@ -402,7 +386,46 @@ class _ResultScreenState extends State<ResultScreen> {
                 _roomCategoryInfo(),
                 const SizedBox(height: 8),
               ],
-              FilledButtonTheme(data: FilledButtonThemeData(style: big), child: _playAgainButton()),
+              // KADRO: maça çık (ve forma) en üstte, büyük; tekrar oyna ikincil.
+              if (_canPlayMatch) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: big,
+                        onPressed: _playMatch,
+                        icon: Sprite(_playLook().$1, size: 26, shadow: false),
+                        label: FittedBox(child: Text(_matchLabel)),
+                      ),
+                    ),
+                    if (isPositional(s.category)) ...[
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 64,
+                        height: 60,
+                        child: OutlinedButton(
+                          style: side.copyWith(padding: const WidgetStatePropertyAll(EdgeInsets.zero), minimumSize: const WidgetStatePropertyAll(Size(64, 60))),
+                          onPressed: () => showKitDesigner(context),
+                          child: const KitBadge(size: 30),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
+              FilledButtonTheme(
+                data: FilledButtonThemeData(
+                  style: _canPlayMatch
+                      ? big.copyWith(
+                          minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
+                          backgroundColor: const WidgetStatePropertyAll(Color(0x33FFFFFF)),
+                          foregroundColor: const WidgetStatePropertyAll(Colors.white),
+                        )
+                      : big,
+                ),
+                child: _playAgainButton(),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
