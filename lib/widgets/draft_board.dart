@@ -162,7 +162,7 @@ class DraftColumn extends StatelessWidget {
                               OutlinedText(slots[k]!, size: 19 * s, stroke: 3.4),
                               if (prices[k] != null) ...[
                                 SizedBox(width: 5 * s),
-                                OutlinedText('${prices[k]}', size: 14 * s, color: const Color(0xFF3CFF3C), stroke: 3),
+                                PriceTag(prices[k]!, size: 12 * s),
                               ],
                             ],
                           ),
@@ -376,7 +376,7 @@ class TableColumn extends StatelessWidget {
                                 Flexible(child: _SlotName(slots[k]!, fs: slots[k]!.length > 14 ? fs * 0.8 : fs, maxWidth: width - 40)),
                                 if (prices[k] != null) ...[
                                   const SizedBox(width: 5),
-                                  Text('${prices[k]}', style: TextStyle(fontSize: fs * 0.62, fontWeight: FontWeight.w900, color: const Color(0xFF3CFF3C))),
+                                  PriceTag(prices[k]!, size: fs * 0.55),
                                 ],
                               ],
                             ),
@@ -415,4 +415,26 @@ class _SlotName extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Alınan seçeneğin ödenen fiyatı: küçük altın etiket (ör. "€3", "3 EMU").
+class PriceTag extends StatelessWidget {
+  const PriceTag(this.price, {super.key, this.size = 12});
+  final int price;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.symmetric(horizontal: size * 0.45, vertical: size * 0.12),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(size),
+      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFD86B), Color(0xFFD99A1E)]),
+      border: Border.all(color: const Color(0xFFFFF4C8), width: 0.8),
+    ),
+    child: Text(
+      coins(price),
+      maxLines: 1,
+      style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w900, color: const Color(0xFF2A1E08), fontFeatures: const [FontFeature.tabularFigures()]),
+    ),
+  );
 }

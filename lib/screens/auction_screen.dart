@@ -939,7 +939,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         // NORMAL'de tablo ↔ liste görünümü (yalnız görünüş; kurallar aynı).
         if (_list)
           Positioned(
-            right: s is OnlineSession ? 92 : 4,
+            left: 48,
             child: IconButton(
               tooltip: _table ? L('Liste görünümü') : L('Tablo görünümü'),
               onPressed: _busyAnim || _countdown != null ? null : _toggleView,
