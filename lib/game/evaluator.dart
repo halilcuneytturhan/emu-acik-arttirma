@@ -296,7 +296,13 @@ List<String> _versusLines(Category c, List<List<Item>> teams, String Function(in
     return Lf('{0}: {1} ve ekibi kazanır ({2} - {3} güç).', {'0': label, '1': star(a), '2': pa.toStringAsFixed(0), '3': pb.toStringAsFixed(0)});
   }
 
-  return [line(L('Dövüşseler'), _fightKeys), line(L('Futbol oynasalar'), _footballKeys)];
+  if (c.group == 'Futbol ve Spor') {
+    final fighters = RegExp(r'boks|dövüş|mma|ufc|güreş|kick|judo|tekvando|karate', caseSensitive: false).hasMatch('${c.id} ${c.title} ${c.arena}');
+    if (fighters) return [line(L('Ringde karşılaşsalar'), _fightKeys)];
+    final football = RegExp(r'futbol|lig|kaleci|forvet|stoper|orta saha|kanat|football|soccer', caseSensitive: false).hasMatch('${c.id} ${c.title} ${c.arena}');
+    return [line(football ? L('Maç yapsalar') : L('Aynı yarışmada'), _footballKeys)];
+  }
+  return [line(L('Karşı karşıya gelseler'), _fightKeys), line(L('Hayatta kalma mücadelesinde'), {..._fightKeys, ..._footballKeys})];
 }
 
 String _short(String name) {

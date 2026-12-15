@@ -385,6 +385,16 @@ class _SetupScreenState extends State<SetupScreen> {
                   style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF)),
                 ),
                 const SizedBox(height: 14),
+                _TypeTile(
+                  sprite: 'world_tour',
+                  title: L('ONLINE OYNA'),
+                  subtitle: L('Gerçek rakiplerle hemen eşleş ya da oda kur'),
+                  colors: const (Color(0xFF3442B8), Color(0xFF0B1040)),
+                  selected: online.value,
+                  big: true,
+                  onTap: () => online.value = true,
+                ),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -412,17 +422,6 @@ class _SetupScreenState extends State<SetupScreen> {
                           online.value = false;
                           g.type = PlayType.sameDevice;
                         },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _TypeTile(
-                        sprite: 'world_tour',
-                        title: L('ONLINE'),
-                        subtitle: L('Gerçek rakipler'),
-                        colors: const (Color(0xFF26338A), Color(0xFF0B1040)),
-                        selected: online.value,
-                        onTap: () => online.value = true,
                       ),
                     ),
                   ],
@@ -730,17 +729,17 @@ class _SetupScreenState extends State<SetupScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          // Sezon kartı (battle pass) hep görünür: seviye, ilerleme, kalan gün.
-                          _SeasonBanner(onTap: () async {
-                            await showSeason(context);
-                            if (mounted) setState(() {});
-                          }),
-                          const SizedBox(height: 12),
                           _PlayButton(
                             busy: _busy,
                             subtitle: _mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel}),
                             onTap: _quickPlay,
                           ),
+                          const SizedBox(height: 12),
+                          // Sezon kartı (battle pass) hep görünür: seviye, ilerleme, kalan gün.
+                          _SeasonBanner(onTap: () async {
+                            await showSeason(context);
+                            if (mounted) setState(() {});
+                          }),
                           const SizedBox(height: 10),
                           Row(
                             children: [
@@ -2027,10 +2026,10 @@ class _ColorPicker extends StatelessWidget {
 
 /// Hemen oyna penceresinde rakip türü kartı (mod kartlarıyla aynı tarz).
 class _TypeTile extends StatelessWidget {
-  const _TypeTile({required this.sprite, required this.title, required this.subtitle, required this.colors, required this.selected, required this.onTap});
+  const _TypeTile({required this.sprite, required this.title, required this.subtitle, required this.colors, required this.selected, required this.onTap, this.big = false});
   final String sprite, title, subtitle;
   final (Color, Color) colors;
-  final bool selected;
+  final bool selected, big;
   final VoidCallback onTap;
 
   @override
@@ -2041,7 +2040,7 @@ class _TypeTile extends StatelessWidget {
       radius: 16,
       depth: 4,
       onTap: onTap,
-      child: Container(
+      child: big ? _bigBody(top, bottom) : Container(
         height: 112,
         padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
         decoration: BoxDecoration(
@@ -2070,6 +2069,41 @@ class _TypeTile extends StatelessWidget {
       ),
     );
   }
+}
+
+extension on _TypeTile {
+  Widget _bigBody(Color top, Color bottom) => Container(
+    height: 96,
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [top, bottom]),
+      border: Border.all(color: selected ? EmuColors.gold : const Color(0x26FFFFFF), width: selected ? 2.4 : 1),
+      boxShadow: selected ? [BoxShadow(color: EmuColors.gold.withValues(alpha: 0.35), blurRadius: 14)] : null,
+    ),
+    child: Row(
+      children: [
+        Container(
+          width: 62,
+          height: 62,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x55FFFFFF), width: 1.5)),
+          child: Center(child: Sprite(sprite, size: 44, cells: 16, shadow: false)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1))),
+              const SizedBox(height: 3),
+              Text(subtitle, maxLines: 2, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Hemen oyna penceresindeki büyük basılabilir düğme (simge, başlık, açıklama).

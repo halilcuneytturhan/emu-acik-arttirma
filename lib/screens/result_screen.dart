@@ -790,7 +790,7 @@ class _ResultScreenState extends State<ResultScreen> {
           children: [
             for (final t in order)
               Text(
-                '${seats[t.team].name} %${shares[t.team]}',
+                '${seats[t.team].name}: %${shares[t.team]}',
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color.lerp(seatColor(seats[t.team]), Colors.white, 0.35)),
               ),
           ],
@@ -802,6 +802,8 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget _scores(Verdict v) {
     final seats = s.seats;
     final teams = [...v.teams]..sort((a, b) => b.total.compareTo(a.total));
+    // NORMAL'de tek ölçü kazanma payı: üstteki çubukla aynı yüzdeler.
+    final shares = s.directResult && teams.length > 1 ? winShares(v.teams) : null;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
@@ -826,7 +828,7 @@ class _ResultScreenState extends State<ResultScreen> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
-                            value: (t.total / 100).clamp(0, 1),
+                            value: shares != null ? (shares[t.team] ?? 0) / 100 : (t.total / 100).clamp(0, 1),
                             minHeight: 8,
                             backgroundColor: EmuColors.line,
                             color: seatColor(seats[t.team]),
@@ -836,7 +838,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(t.total.toStringAsFixed(1), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  Text(shares != null ? '%${shares[t.team]}' : t.total.toStringAsFixed(1), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                 ],
               ),
             ),
@@ -908,11 +910,18 @@ class _ResultScreenState extends State<ResultScreen> {
                 style: TextStyle(color: EmuColors.grey, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w800),
               ),
               const Spacer(),
-              Text(
-                t.total.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold),
-              ),
-              Text(' / 100', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+              if (s.directResult && (s.verdict?.teams.length ?? 0) > 1)
+                Text(
+                  Lf('Kazanma payı %{0}', {'0': winShares(s.verdict!.teams)[t.team] ?? 0}),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold),
+                )
+              else ...[
+                Text(
+                  t.total.toStringAsFixed(1),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold),
+                ),
+                Text(' / 100', style: TextStyle(color: EmuColors.grey, fontSize: 12.5)),
+              ],
             ],
           ),
           const SizedBox(height: 12),

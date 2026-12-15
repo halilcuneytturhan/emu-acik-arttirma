@@ -223,7 +223,7 @@ Deno.serve(async (req) => {
     }
     const teams: ItemRow[][] = teamIds.map((t) => t.map((id) => byId.get(id) as ItemRow));
 
-    const key = await cacheKey(cat as CategoryRow, plain ? `${CACHE_MODEL}:list2` : CACHE_MODEL, teamIds);
+    const key = await cacheKey(cat as CategoryRow, plain ? `${CACHE_MODEL}:list3` : CACHE_MODEL, teamIds);
     const { data: cached } = await admin.from("judge_cache").select("verdict").eq("key", key).maybeSingle();
     let canonical = cached?.verdict;
     if (!canonical) {

@@ -129,7 +129,7 @@ void main() {
       await t.pump();
       await t.pump(const Duration(seconds: 1));
       if (online) {
-        await t.tap(find.text('ONLINE'));
+        await t.tap(find.text('ONLINE OYNA'));
         await t.pump(const Duration(milliseconds: 400));
       }
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/yeni_6_hemen_oyna${online ? '_online' : ''}.png'));

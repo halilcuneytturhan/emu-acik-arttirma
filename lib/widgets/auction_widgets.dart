@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import '../l10n/lang.dart';
 import '../game/recipes.dart';
 import 'recipe_view.dart';
@@ -155,12 +156,20 @@ class LotArt extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (asset != null)
+          // Fotoğraf hiç kesilmez, ortada tam görünür; boş kalan kenarları
+          // aynı fotoğrafın bulanık, karartılmış hâli doldurur.
+          if (asset != null && !compact) ...[
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Image.asset(asset, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
+            ),
+            const ColoredBox(color: Color(0x66000000)),
+            Image.asset(asset, fit: BoxFit.contain, alignment: Alignment.center, errorBuilder: (_, _, _) => const SizedBox()),
+          ] else if (asset != null)
             Image.asset(
               asset,
               fit: BoxFit.cover,
-              // Öğe fotoğrafları kare portre: yatay alanda baş kesilmesin diye üst kısma hizala.
-              alignment: const Alignment(0, -0.75),
+              alignment: const Alignment(0, -0.6),
               errorBuilder: (_, _, _) => const SizedBox(),
             )
           else if (!compact)
