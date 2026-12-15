@@ -2,6 +2,7 @@ import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/reward_burst.dart';
 
 import '../core/season.dart';
 import '../core/store.dart';
@@ -35,7 +36,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       if (Season.lastBox != null) {
         _boxOpened(r.box!, Season.lastBox!);
       } else {
-        _snack(Lf('{0} kazandın!', {'0': r.label}));
+        showRewardBurst(context, sprite: r.character != null ? 'star' : (r.gems > 0 ? 'gem' : 'bolt'), text: '+${r.label}');
       }
       setState(() {});
     }

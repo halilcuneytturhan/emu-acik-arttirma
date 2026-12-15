@@ -6,6 +6,7 @@ import '../widgets/sprites.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import 'backend.dart';
+import '../social/friend_net.dart';
 import '../widgets/toast.dart';
 
 /// Engellenen oyuncular yalnızca bu cihazda tutulur (anonim kullanıcı kimliği).
@@ -54,6 +55,13 @@ Future<void> showPlayerActions(
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
             ),
           ),
+          if (roomId != null && !FriendNet.instance.friends.any((f) => f.user == user))
+            ListTile(
+              leading: const PixelIcon(Icons.person_add_alt_1_rounded, color: Color(0xFF6BE38C)),
+              title: Text(L('Arkadaş ekle')),
+              subtitle: Text(L('Arkadaşlık isteği gönder')),
+              onTap: () => Navigator.pop(ctx, 'friend'),
+            ),
           ListTile(
             leading: const PixelIcon(Icons.flag_outlined, color: Color(0xFFFF8A8A)),
             title: Text(L('Şikâyet et')),
@@ -86,6 +94,9 @@ Future<void> showPlayerActions(
   final messenger = ScaffoldMessenger.of(context);
   void say(String t) => messenger.showSnackBar(emuSnack(t));
   switch (action) {
+    case 'friend':
+      final (_, msg) = await FriendNet.instance.requestUser(user, roomId!, nickname);
+      say(msg);
     case 'report':
       final reason = await showDialog<String>(
         context: context,

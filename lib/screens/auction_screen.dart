@@ -18,6 +18,7 @@ import '../game/lineup.dart';
 import '../game/session.dart';
 import '../online/moderation.dart';
 import '../online/online_session.dart';
+import '../widgets/toast.dart' show emuSnack;
 import '../widgets/arena.dart';
 import '../widgets/auction_board.dart';
 import '../app/game_setup.dart';
@@ -771,6 +772,26 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
                   if (_userPaused) Positioned.fill(child: _pauseOverlay()),
+                  // Tablo/liste görünümünde emoji tepkileri: oyuncunun tarafında, fotoğrafın üstünde.
+                  if (_list && s is OnlineSession)
+                    for (final b in _bubbles())
+                      Positioned(
+                        top: mq.padding.top + 70,
+                        left: b.seat == 0 ? 24 : null,
+                        right: b.seat == 0 ? null : 24,
+                        child: IgnorePointer(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _ReactionBubble(key: ValueKey('t${b.id}'), emoji: b.emoji, size: 64),
+                              Text(
+                                b.seat < s.seats.length ? s.seats[b.seat].name : '',
+                                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, shadows: [Shadow(blurRadius: 4)]),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   if (_guideTipVisible(_guideTip()) case final tip?)
                     Positioned.fill(
                       child: CoachOverlay(
@@ -880,7 +901,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         ),
       ),
     );
-    if (e != null) await online.react(e);
+    if (e == null) return;
+    final err = await online.react(e);
+    if (err != null && mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(err));
   }
 
   /// Online maçta bir oyuncuyu şikâyet etme / engelleme.
@@ -967,9 +990,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           Positioned(
             right: 4,
             child: IconButton(
-              tooltip: L('Şikâyet et / engelle'),
+              tooltip: L('Oyuncular'),
               onPressed: _playerSafety,
-              icon: const PixelIcon(Icons.flag_outlined, color: Board.mute, size: 22),
+              icon: const PixelIcon(Icons.group_rounded, color: Board.goldLight, size: 22),
             ),
           ),
         Column(
@@ -2129,8 +2152,9 @@ class _ExitSheet extends StatelessWidget {
 
 /// Oyuncu panelinin üstünde yükselip kaybolan emoji tepkisi.
 class _ReactionBubble extends StatelessWidget {
-  const _ReactionBubble({super.key, required this.emoji});
+  const _ReactionBubble({super.key, required this.emoji, this.size = 44});
   final String emoji;
+  final double size;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -2144,15 +2168,15 @@ class _ReactionBubble extends StatelessWidget {
       ),
     ),
     child: Container(
-      width: 44,
-      height: 44,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
         boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
       ),
-      child: Text(emoji, style: const TextStyle(fontSize: 24)),
+      child: Text(emoji, style: TextStyle(fontSize: size * 0.55)),
     ),
   );
 }

@@ -202,13 +202,16 @@ class OnlineSession extends AuctionSession {
       (id: (r as Map)['id'] as int, seat: r['seat'] as int, emoji: r['emoji'] as String),
   ];
 
-  Future<void> react(String emoji) async {
+  /// Tepki gönderir; hata olursa kullanıcıya gösterilecek metni döner.
+  Future<String?> react(String emoji) async {
     try {
       final s = await _b.rpc('react', {'p_match': matchId, 'p_emoji': emoji});
       _s = {...?_s, 'reactions': s['reactions']};
       notifyListeners();
+      return null;
     } catch (e) {
       debugPrint('online_session: $e');
+      return friendlyError(e);
     }
   }
 

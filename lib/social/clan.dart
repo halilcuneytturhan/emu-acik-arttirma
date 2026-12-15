@@ -254,6 +254,42 @@ class Clan extends ChangeNotifier {
     return err;
   }
 
+  /// Bekleyen klan davetlerim (oyun içinden gelenler).
+  List<({String clan, String code, String name, String tag, String from})> invites = const [];
+
+  Future<void> loadInvites() async {
+    if (!Backend.instance.available) return;
+    try {
+      await Backend.instance.ensureSession();
+      final r = await Backend.instance.db.rpc('clan_invites_mine');
+      invites = [
+        for (final e in (r as List? ?? const []))
+          (clan: '${e['clan']}', code: '${e['code']}', name: '${e['name']}', tag: '${e['tag']}', from: '${e['from']}'),
+      ];
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// Arkadaşı klana davet eder. Hata yoksa null.
+  Future<String?> inviteFriend(String user) async {
+    try {
+      await Backend.instance.ensureSession();
+      await Backend.instance.db.rpc('clan_invite', params: {'p_user': user});
+      return null;
+    } catch (e) {
+      if ('$e'.contains('not_friend')) return L('Yalnız arkadaşlarını davet edebilirsin.');
+      return _err(e);
+    }
+  }
+
+  Future<void> dismissInvite(String clan) async {
+    invites = [for (final i in invites) if (i.clan != clan) i];
+    notifyListeners();
+    try {
+      await Backend.instance.db.rpc('clan_invite_dismiss', params: {'p_clan': clan});
+    } catch (_) {}
+  }
+
   Future<String?> kick(ClanMember m) => _call('clan_kick', {'p_user': m.user});
 
   bool owns(ClanEmote e) => emotes.contains(e.id);

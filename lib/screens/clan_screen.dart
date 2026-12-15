@@ -1,5 +1,7 @@
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
+
+import '../social/friend_net.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/wallet.dart';
@@ -54,6 +56,7 @@ class _ClanScreenState extends State<ClanScreen> {
     super.initState();
     // Üye listesi ve rütbeler sunucudan tazelenir.
     Clan.instance.refresh();
+    Clan.instance.loadInvites();
   }
 
   @override
@@ -83,6 +86,7 @@ class _ClanScreenState extends State<ClanScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
             children: [
               if (c.busy) const LinearProgressIndicator(minHeight: 3, color: Color(0xFFE6B53A), backgroundColor: Colors.transparent),
+              if (!c.inClan) ..._invitesPanel(context, c),
               ...(!c.unlocked ? [_Locked(played: c.gamesPlayed)] : (c.inClan ? _inClan(context, c) : _noClan(context))),
             ],
           ),
@@ -90,6 +94,111 @@ class _ClanScreenState extends State<ClanScreen> {
       );
     },
   );
+
+  /// Arkadaş listesinden oyun içi klan daveti; en altta bağlantı paylaşma.
+  Future<void> _inviteFriends(BuildContext context, Clan c) async {
+    final net = FriendNet.instance;
+    await net.refresh();
+    if (!context.mounted) return;
+    final sent = <String>{};
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF14111C),
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(L('KLANA DAVET ET'), textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 18, color: const Color(0xFFE6B53A), letterSpacing: 2)),
+                const SizedBox(height: 8),
+                if (net.friends.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(L('Henüz arkadaşın yok. Maçta oynadığın oyunculara arkadaşlık isteği gönderebilir ya da bağlantı paylaşabilirsin.'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xAAFFFFFF))),
+                  )
+                else
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final f in net.friends)
+                          ListTile(
+                            leading: PixelIcon(Icons.person_rounded, color: f.online ? const Color(0xFF6BE38C) : const Color(0x88FFFFFF)),
+                            title: Text(f.nickname, style: const TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: Text(f.online ? L('Çevrim içi') : L('Çevrim dışı'), style: const TextStyle(fontSize: 12)),
+                            trailing: sent.contains(f.user)
+                                ? Text(L('Gönderildi'), style: const TextStyle(color: Color(0xFF6BE38C), fontWeight: FontWeight.w800))
+                                : FilledButton(
+                                    onPressed: () async {
+                                      final err = await c.inviteFriend(f.user);
+                                      if (err == null) {
+                                        set(() => sent.add(f.user));
+                                      } else if (ctx.mounted) {
+                                        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(err)));
+                                      }
+                                    },
+                                    child: Text(L('Davet et')),
+                                  ),
+                          ),
+                      ],
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: OutlinedButton.icon(
+                    onPressed: () => SharePlus.instance.share(ShareParams(text: c.inviteText, subject: L('Klan daveti'))),
+                    icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
+                    label: Text(L('Bağlantı paylaş')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Gelen klan davetleri: tek dokunuşla katıl.
+  List<Widget> _invitesPanel(BuildContext context, Clan c) => [
+    for (final i in c.invites) ...[
+      _Panel(
+        child: Row(
+          children: [
+            const Sprite('chest', size: 34, shadow: false),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('[${i.tag}] ${i.name}', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Colors.white)),
+                  Text(i.from.isEmpty ? L('Klan daveti') : Lf('{0} seni klanına çağırıyor', {'0': i.from}), style: const TextStyle(fontSize: 12, color: Color(0xAAFFFFFF))),
+                ],
+              ),
+            ),
+            IconButton(onPressed: () => c.dismissInvite(i.clan), icon: const PixelIcon(Icons.close_rounded, color: Color(0x88FFFFFF))),
+            FilledButton(
+              onPressed: () async {
+                final err = await c.join(i.code);
+                if (err != null && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+                } else {
+                  c.dismissInvite(i.clan);
+                }
+              },
+              child: Text(L('Katıl')),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+    ],
+  ];
 
   List<Widget> _noClan(BuildContext context) => [
     _Panel(
@@ -171,7 +280,7 @@ class _ClanScreenState extends State<ClanScreen> {
             const SizedBox(height: 14),
             PixelButton(
               label: L('ARKADAŞINI KLANA ÇAĞIR'),
-              onTap: () => SharePlus.instance.share(ShareParams(text: c.inviteText, subject: L('Klan daveti'))),
+              onTap: () => _inviteFriends(context, c),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import '../l10n/lang.dart';
 import '../core/char_level.dart';
 import 'package:flutter/material.dart';
+import '../widgets/reward_burst.dart';
 
 import '../core/profile_style.dart';
 import '../widgets/joy_settings.dart' show showJoySettings;
@@ -63,7 +64,12 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                 title: Lf('{0} elmas → 1 jeton', {'0': Wallet.gemsPerToken}),
                 subtitle: Lf('Elmasın: {0}', {'0': w.gems}),
                 action: L('Al'),
-                onTap: w.gems >= Wallet.gemsPerToken ? () => w.buyTokenWithGems() : null,
+                onTap: w.gems >= Wallet.gemsPerToken
+                    ? () {
+                        w.buyTokenWithGems();
+                        showRewardBurst(ctx, sprite: 'bolt', text: L('+1 jeton'));
+                      }
+                    : null,
               ),
               if (!w.pro && Ads.instance.rewardedLeft > 0)
                 _SheetRow(
@@ -75,7 +81,11 @@ Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
                   onTap: () async {
                     final ok = await Ads.instance.watchForToken();
                     if (!ctx.mounted) return;
-                    _snack(ctx, ok ? L('+1 jeton!') : L('Şu an reklam yok, biraz sonra tekrar dene.'));
+                    if (ok) {
+                      showRewardBurst(ctx, sprite: 'bolt', text: L('+1 jeton'));
+                    } else {
+                      _snack(ctx, L('Şu an reklam yok, biraz sonra tekrar dene.'));
+                    }
                   },
                 ),
               _SheetRow(
