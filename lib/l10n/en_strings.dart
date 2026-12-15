@@ -561,6 +561,7 @@ const Map<String, String> enStrings = {
   'Liman': 'Harbour',
   'Lisanslar': 'Licences',
   'Liste': 'List',
+  'ONAYLA': 'CONFIRM',
   'Kiminle oynamak istersin?': 'Who do you want to play with?',
   'BOTLAR': 'BOTS',
   'AYNI TELEFON': 'SAME PHONE',

@@ -162,6 +162,15 @@ class BidTable extends ChangeNotifier {
     return true;
   }
 
+  /// ONAYLA düğmesi: teklif süresini beklemeden hemen gönderir; sıra rakibe geçer.
+  bool get canConfirm => _draft > 0 && _tapSeat != null && _tapSeat == actingSeat && _timer != null;
+
+  void confirm() {
+    if (!canConfirm) return;
+    _timer!.cancel();
+    _expire();
+  }
+
   /// Sırası gelen oyuncu seçeneği açıyor (henüz kimse teklif vermedi):
   /// pas geçemez, en az 1 vermek zorundadır.
   bool get mustOpen {

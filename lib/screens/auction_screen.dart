@@ -1681,6 +1681,41 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     );
   }
 
+  Widget _confirmButton(Color accent) {
+    final ready = table.canConfirm;
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 150),
+      opacity: ready ? 1 : 0.35,
+      child: GestureDetector(
+        onTap: ready
+            ? () {
+                table.confirm();
+                Sfx.instance.turn();
+              }
+            : null,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFD86B), Color(0xFFE0A020)]),
+            border: Border.all(color: const Color(0xFFFFF4C8), width: 1.4),
+            boxShadow: const [BoxShadow(color: Color(0x88000000), offset: Offset(0, 4), blurRadius: 6)],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Sprite('check', size: 22, cells: 16, shadow: false),
+              const SizedBox(width: 6),
+              FittedBox(
+                child: Text(L('ONAYLA'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFF2A1E08))),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _controls(int? acting, Color accent, double plus) {
     final turn = s.turn;
     final money = turn == null ? null : table.available(turn);
@@ -1691,7 +1726,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       child: Row(
         children: [
           // PAS GEÇ düğmesi yok: süre teklifsiz dolunca oyuncu o seçenekten çekilir.
-          const Expanded(child: SizedBox()),
+          // ONAYLA: para atıldıktan sonra süreyi beklemeden teklifi gönderir.
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: on ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _confirmButton(accent)) : const SizedBox(),
+            ),
+          ),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [

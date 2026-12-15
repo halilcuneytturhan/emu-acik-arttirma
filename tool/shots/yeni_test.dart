@@ -13,6 +13,7 @@ import 'package:emu_acik_artirma/game/bot.dart';
 import 'package:emu_acik_artirma/game/local_session.dart';
 import 'package:emu_acik_artirma/screens/result_screen.dart';
 import 'package:emu_acik_artirma/screens/auction_screen.dart';
+import 'package:emu_acik_artirma/widgets/auction_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,6 +146,12 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
+  }));
+  testWidgets('onayla', (t) => _auction(t, '7_onayla', const {'list_style': true, 'table_style': true}, act: () async {
+    await t.tap(find.byType(PlusButton));
+    await t.pump(const Duration(milliseconds: 200));
+    await t.tap(find.byType(PlusButton));
+    await t.pump(const Duration(milliseconds: 600));
   }));
   testWidgets('sonuc', (t) async {
     final catalog = await _setup(t, listPrefs);

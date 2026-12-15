@@ -61,6 +61,25 @@ void main() {
     s.dispose();
   });
 
+  testWidgets('ONAYLA: teklif süreyi beklemeden gider, sıra rakibe geçer', (t) async {
+    final s = humans(2);
+    final table = BidTable(s);
+    handoff(s);
+    final me = s.turn!;
+    expect(table.canConfirm, isFalse, reason: 'Para atılmadan onaylanamaz');
+    table.tap();
+    table.tap();
+    expect(table.canConfirm, isTrue);
+    table.confirm();
+    await t.pump(const Duration(milliseconds: 50));
+    expect(s.price, 2);
+    expect(s.highBidder, me);
+    expect(s.turn, isNot(me));
+    expect(table.canConfirm, isFalse);
+    table.dispose();
+    s.dispose();
+  });
+
   testWidgets('Sıradaki oyuncunun ilk dokunuşu en yüksek teklifi 1 Ǝ artırır', (t) async {
     final s = humans(3);
     final table = BidTable(s);
