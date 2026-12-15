@@ -1,6 +1,13 @@
-# Devam notu: oyun, AI hakem, App Store başvurusu (2026-12-13)
+# Devam notu: oyun, AI hakem, App Store başvurusu (2026-12-16)
 
-Yeni hesapta/oturumda buradan devam et. **Şu an App Store başvurusu yapılıyor** (aşağıda "App Store başvurusu"). Bu not oyun ve sunucu tarafını anlatır. Abonelik (EMU Pro, App Store) için: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
+Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra aşağıdaki "Kaldığımız yer" bölümünü oku. **Şu an App Store başvurusu yapılıyor** (aşağıda "App Store başvurusu"). Bu not oyun ve sunucu tarafını anlatır. Abonelik (EMU Pro, App Store) için: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
+
+## Kaldığımız yer (2026-12-16)
+- Her şey `main`'de ve push edildi (son kod commit'i `375cd7c`). Kullanıcı bu sürümle yeni Codemagic build'i alacak; TestFlight'ta deneyip geri bildirim verecek.
+- Bekleyen kararlar: "KADRO" mod adı (geçici), ödüllü reklam +1 mi +2 jeton mu, online'da KADRO da olsun mu (şu an yok).
+- Sıradaki büyük iş: fotoğraflar (aşağıda "Sonra yapılacaklar" 0. madde) ve App Store başvurusu.
+- **Push'tan önce mutlaka `flutter test` (tüm testler) çalıştır.** Codemagic build'i testlerde düşerse TestFlight'a hiçbir şey gitmez (bir kez oldu: varsayılan mod değişince 9 test düştü).
+- Aynı klasörde ikinci bir Claude oturumu çalışabiliyor; `git status`'ta senin yapmadığın değişiklik görürsen dokunma, kullanıcıya sor.
 
 ## Proje bilgileri
 - Depo: `halilcuneytturhan/emu-acik-arttirma`, dal `main`. Her değişiklikten sonra push edilir.
@@ -39,7 +46,18 @@ Yeni hesapta/oturumda buradan devam et. **Şu an App Store başvurusu yapılıyo
 - Uygulamada açık: `codemagic.yaml` ve `android-apk.yml` içinde `--dart-define=AI_JUDGE=true`.
 - Hata ayıklama: geçici olarak 502 yanıtına `debug: String(e)` ekleyip gerçek sağlayıcı hatasına bak, sonra kaldır.
 
-## Son oturumda yapılanlar (2026-12-13 akşam, hepsi main'de)
+## Son oturumda yapılanlar (2026-12-15/16, hepsi main'de)
+- **Modlar (güncel hâl):** Mod ekranında yalnız **NORMAL, GİZEMLİ** (uyum yok, sonuç doğrudan AI; varsayılan) ve **KADRO, GİZEMLİ KADRO** (uyum, diziliş, maç) + tek kişilik 1'DEN 10'A, O MU BU MU. **LİSTE modu kaldırıldı:** enum'dan `list`/`listMystery` silindi; `isList` = `isTable` (doğrudan sonuç). Ayar anahtarları: `list_style` = NORMAL mi (true) KADRO mu (false); `table_style` = NORMAL'in görünümü (true tablo, false liste).
+- **Oyun ekranı:** `_list` artık oturumdan gelir (`s.listMode`). NORMAL'de sağ üstteki düğme yalnız tablo ↔ liste görünümünü değiştirir (`table_style`); KADRO'da düğme yok.
+- **Online maçlar NORMAL kuralıyla:** `OnlineSession.listMode => true`, `Backend.judgeMatch` `mode: 'list'` gönderir (sunucu zaten destekliyordu, deploy gerekmedi). KADRO yalnız botlu / aynı telefonda.
+- **Yüzdeli sonuç:** NORMAL sonucunda renkli çubuk, toplam tam %100 (`winShares` in `evaluator.dart`, AI toplam puanlarından softmax, k=0.12; test `test/win_shares_test.dart`).
+- **Hemen oyna penceresi yenilendi** (`setup_screen.dart` `_quickPlay`): mod kartları tarzı `_TypeTile` (BOTLAR / AYNI TELEFON / ONLINE), `_TileChoice` seçenek kutuları, `_SheetButton` büyük düğmeler. ONLINE sekmesinde RAKİP BUL, ODA KUR, KODLA KATIL.
+- **Sezon kartı (battle pass) ana sayfada:** "Hemen oyna"nın üstünde `_SeasonBanner` (seviye, ilerleme, kalan gün; dokununca sezon ekranı).
+- **Fotoğraflar (başka oturum, `a244247`):** 14 yapay zekâ portresi kaldırıldı; Hamilton, Ferguson, Valverde, Agostini, Gabi, Mustang, Porsche Commons fotoğrafıyla; lisans/yazar kayıtları dolduruldu. Pernell Whitaker'a lakabı yüzünden çiçek çizimi bağlanmıştı, katalogdan çıkarıldı (dosya `assets/items/pernell_whitaker.jpg` duruyor, kullanılmıyor; `can_uzun.jpg`, `lennart_karl.jpg`, `tanju_colak.jpg` de yanlış ve kullanılmıyor, silinebilir).
+- **İnceleme notu** (`docs/magaza/APPSTORE_METIN.md`): kişi/kulüp/markalarla bağlantı olmadığı cümlesi ve güncel mod adları. Koşullar'da bu açıklama zaten vardı.
+- **Test:** `test/bid_table_test.dart` masa görünümünü açıkça seçer. Önizleme görüntüleri: `flutter test tool/shots/yeni_test.dart --update-goldens` → `tool/shots/out/yeni_*.png`.
+
+## Önceki oturumda yapılanlar (2026-12-13 akşam, hepsi main'de)
 - **Modlar yer değiştirdi** (`lib/modes/play_mode.dart`, `setup_screen.dart`): eski TABLO artık **NORMAL / GİZEMLİ** (uyum aranmaz, AI doğrudan sonuç, varsayılan, yeşil kart). Ortada LİSTE. Eski NORMAL artık **KADRO / GİZEMLİ KADRO** (uyum, diziliş, maç; lacivert kart). Enum adları (`table`, `normal`…) aynı kaldı, yalnız etiket/sıra/renk değişti. "KADRO" adı geçici, kullanıcı ve Emrullah başka ad seçebilir.
 - **Liste modu sonucu:** AI (ve yerel yedek, `evaluator.dart` `_versusLines`) canlı seçenekli kategorilerde sonun sonuna "Dövüşseler: …" ve "Futbol oynasalar: …" cümlelerini ekler; uyum değil yalnız güç. Edge Function deploy edildi.
 - **Oyun ekranı** (`auction_screen.dart`): iki kişilik listede resmin altında ad + kim olduğu (`DraftLot.showWho`); sağ üstte duraklat (yalnız yerel maç) ve masa ↔ liste görünüm düğmesi (maç ortasında da). Oyuncu adının altındaki çizgi incedi.
@@ -80,9 +98,9 @@ Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
 - Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`, `docs/ABONELIK_KURULUM.md`.
 
 ## Sonra yapılacaklar
-0. **Fotoğraflar (sıradaki iş, yarıda kaldı):**
-   - 47 Commons fotoğrafının kataloğunda yazar/lisans boş: Commons API'den (`tool/fetch_item_photos.py` `info()`) doldurulmalı, `assets/items/credits.json`'a da yazılmalı. App Store ve kaynaklar ekranı için gerekli.
-   - 14 yapay zekâ portresi (`source: ai_generated`) gerçek kişileri gösteriyor (Hamilton, Ferguson, Tanju Çolak, Valverde, Can Uzun, Sinan Şamil Sam, Agostini, Whitaker, Aspinall, Gabi, Lennart Karl, Mustang/Porsche…): 5.2.2 riski, Commons fotoğraflarıyla değiştirilmeli. Bazılarının `tool/item_photos.json`'da zaten Commons dosyası var (ör. Hamilton).
+0. **Fotoğraflar (sıradaki iş):**
+   - Yapay zekâ portreleri ve eksik lisanslar: BİTTİ (`a244247`, `375cd7c`). Katalogda `ai_generated` yok, lisanssız kayıt yok.
+   - Tanju Çolak, Can Uzun, Lennart Karl, Pernell Whitaker, Sinan Şamil Sam, Tom Aspinall: Wikidata'da da Commons'ta da uygun fotoğraf bulunamadı, fotoğrafsız (yedek kart).
    - Fotoğrafı olmayan 91 sporcu (güreş, halter, tekvando, sutopu, okçuluk…): `tool/find_athlete_photos.py`.
    - Kullanıcının isteği: fotoğraflar güncel ve düzgün seçilsin (eski kulüp forması, kötü kırpma). Her bulunanı gözle kontrol et.
    - Dizi/film/oyun karakterlerine fotoğraf konmaz (telif).
