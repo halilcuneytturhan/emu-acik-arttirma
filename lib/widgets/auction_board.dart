@@ -1932,39 +1932,63 @@ class _MiniPitch extends StatelessWidget {
     // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
     // zemin arkada görünür.
     final grid = !info.showChem;
-    final b = grid
+    var b = grid
         ? min(w * 0.6 / 2.35, (h * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
         : min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
+    final pc = poolCenter;
+    final half0 = grid ? 0.55 : 0.62; // kutu ya da ad, hangisi genişse
+    bool clear(List<Offset> ps) => pc == null || poolRadius <= 0 || ps.every((o) {
+          final half = b * half0;
+          final r = Rect.fromLTRB(o.dx - half, o.dy - b / 2, o.dx + half, o.dy + b / 2 + label);
+          final nx = pc.dx.clamp(r.left, r.right), ny = pc.dy.clamp(r.top, r.bottom);
+          return (Offset(nx, ny) - pc).distance >= poolRadius + 6;
+        });
     if (grid) {
       // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
-      // Eşit aralıklı, kartın ortasında toplanmış blok.
-      final g = b * 0.35;
-      final vg = ((h * 0.82 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
-      final top = (h - 3 * (b + label) - 2 * vg) / 2;
-      final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
-      for (var k = 0; k < 5; k++) {
-        final row = k ~/ 2;
-        final x = k == 4 ? w / 2 : xs[k % 2];
-        centers.add(Offset(x, top + row * (b + label + vg) + b / 2));
+      // Eşit aralıklı, kartın ortasında. Daireye değerse kutular küçülür.
+      var shift = 0.0;
+      List<Offset> layout() {
+        final g = b * 0.35;
+        final vg = ((h * 0.82 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
+        final top = (h - 3 * (b + label) - 2 * vg) / 2;
+        final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
+        return [
+          for (var k = 0; k < 5; k++)
+            Offset((k == 4 ? w / 2 : xs[k % 2]) + shift, top + (k ~/ 2) * (b + label + vg) + b / 2),
+        ];
       }
-    } else
-    {
-      // Diziliş bozulmaz ve ortalı kalır: daireye değerse tüm diziliş saha
-      // ortasına doğru aynı oranda daralır.
-      final pc = poolCenter;
-      final base = [for (final (px, py) in info.positions) Offset(b / 2 + (w - b) * px, b / 2 + (h - b - label) * py)];
-      final anchor = w / 2; // saha ortası: diziliş ortalı kalır
-      bool clear(List<Offset> ps) => pc == null ||
-          ps.every((o) => (Offset(o.dx, o.dy + label / 2) - pc).distance >= poolRadius + b * 0.15);
-      var pts = base;
-      for (var k = 0; k < 40 && !clear(pts); k++) {
-        final f = 1 - k * 0.012;
-        pts = [for (final o in base) Offset(anchor + (o.dx - anchor) * f, o.dy)];
+      var pts = layout();
+      // Önce blok dairenin karşı tarafına kayar (kenara kadar), yetmezse küçülür.
+      final away = pc == null ? 0.0 : (pc.dx > w / 2 ? -1.0 : 1.0);
+      final room = (w / 2 - (b + b * 0.35) / 2 - b / 2 * 1.1 - 6).clamp(0.0, w);
+      for (var k = 0; k < 30 && !clear(pts) && shift.abs() < room; k++) {
+        shift = (shift + away * 3).clamp(-room, room);
+        pts = layout();
+      }
+      for (var k = 0; k < 40 && b > 22 && !clear(pts); k++) {
+        b = max(16.0, b * 0.96);
+        pts = layout();
       }
       centers.addAll(pts);
+    } else
+    {
+      for (final (px, py) in info.positions) {
+        centers.add(Offset(b / 2 + (w - b) * px, b / 2 + (h - b - label) * py));
+      }
+    }
+    // Dizilişli sahalar: hiçbir kutu (ad dahil) dairenin içine girmez. Diziliş
+    // bozulmaz ve ortalı kalır; gerekirse tümü saha ortasına doğru daralır.
+    if (!grid && !clear(centers)) {
+      final base = List<Offset>.of(centers);
+      for (var k = 1; k < 60 && !clear(centers); k++) {
+        final f = 1 - k * 0.012;
+        for (var i = 0; i < base.length; i++) {
+          centers[i] = Offset(w / 2 + (base[i].dx - w / 2) * f, base[i].dy);
+        }
+      }
     }
     // Çakışma çözümü: her yuvanın kutu + ad alanı ayrı kalsın; önce dikey,
     // sığmazsa yatay itilir. Ad genişliği hedefi b * 1.9.
