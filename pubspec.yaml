@@ -138,7 +138,9 @@ flutter:
 # Telefonun kendi açılış ekranı (EmuEzan ile aynı düzen): uygulama zemini
 # rengi, logo yok (düz ekran). Değiştirince: dart run flutter_native_splash:create
 flutter_native_splash:
-  color: "#0B0A0D"
+  # Açılış animasyonunun ilk karesiyle aynı zemin (Siyah Altın paleti):
+  # telefonun ekranından animasyona geçiş fark edilmez.
+  background_image: assets/branding/splash_bg.png
   android_12:
     color: "#0B0A0D"
     # Boş (saydam) görsel: Android 12+ yoksa uygulama ikonunu gösterir.
