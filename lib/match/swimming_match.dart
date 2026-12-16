@@ -755,7 +755,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFF7FD3FF))),
           const SizedBox(height: 16),
           Text(
-            _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+            _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
@@ -776,7 +776,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : L('KAYBETTİN'),
+            win ? L('KAZANDIN!') : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
@@ -804,7 +804,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
               ),
             ),
           const SizedBox(height: 18),
-          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? L('Devam') : L('Bitir')), onTap: () => Navigator.pop(context, (a, b))),
         ],
       )),
     );

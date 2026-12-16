@@ -109,7 +109,7 @@ class _ShopScreenState extends State<ShopScreen> {
         content: Text(
           '4 takımlı eleme. Efsane futbolculardan kurulan takımınla yarı final ve final oyna.\n\n'
           'Şampiyon: ${WeeklyCup.championGems} elmas\nFinalist: ${WeeklyCup.finalistGems} elmas\n\n'
-          'Giriş: ${free ? 'Pro ile bu hafta ücretsiz' : '${WeeklyCup.entryGems} elmas'}',
+          'Giriş: ${free ? L('Pro ile bu hafta ücretsiz') : '${WeeklyCup.entryGems} elmas'}',
           style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, height: 1.4),
         ),
         actions: [

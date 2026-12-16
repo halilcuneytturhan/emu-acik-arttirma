@@ -1187,7 +1187,7 @@ Widget _packSheetBody(BuildContext context, CharacterPack pack) => Builder(
                 // Para ile satış yalnızca ürün mağazada tanımlı ve yüklendiyse görünür.
                 if (Store.instance.price(Store.idForPack(pack) ?? '') != null)
                   _BigBuy(
-                    label: '${Store.instance.price(Store.idForPack(pack) ?? '')} ile satın al',
+                    label: Lf('{0} ile satın al', {'0': Store.instance.price(Store.idForPack(pack) ?? '')}),
                     gold: true,
                     onTap: () async {
                       final id = Store.idForPack(pack);

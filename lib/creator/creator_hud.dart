@@ -98,7 +98,7 @@ class CreatorHud extends StatelessWidget {
           children: [
             line(s.seats[i].name.toUpperCase(), 11, color: active ? c : const Color(0xDDFFFFFF)),
             const SizedBox(height: 1),
-            line('Bütçe: ${coins(table.available(i))}', 16, color: active ? c : Colors.white),
+            line(Lf('Bütçe: {0}', {'0': coins(table.available(i))}), 16, color: active ? c : Colors.white),
             const SizedBox(height: 2),
             for (var k = 0; k < 5; k++)
               SizedBox(

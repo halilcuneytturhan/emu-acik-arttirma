@@ -798,7 +798,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
           ),
           const SizedBox(height: 6),
           Text(
-            v.isDraw ? '$names berabere! 🤝' : 'Kazanan $names! 🏆',
+            v.isDraw ? Lf('{0} berabere! 🤝', {'0': names}) : Lf('Kazanan {0}! 🏆', {'0': names}),
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
           ),
           if (s.directResult && v.teams.length > 1) ...[
@@ -895,7 +895,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${seats[t.team].name}${s.leftSeats.contains(t.team) ? '  · ayrıldı' : ''}',
+                          '${seats[t.team].name}${s.leftSeats.contains(t.team) ? L('  · ayrıldı') : ''}',
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 4),

@@ -855,7 +855,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                               Positioned(
                                 right: 106,
                                 bottom: 0,
-                                child: GameOrb(label: 'PAS', sprite: 'swap', size: 84, ramp: rampBlue, onDown: () => _pass = true),
+                                child: GameOrb(label: L('PAS'), sprite: 'swap', size: 84, ramp: rampBlue, onDown: () => _pass = true),
                               ),
                               Positioned(right: 30, bottom: 108, child: _sprintOrb()),
                             ]
@@ -889,7 +889,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                       const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFB13A))),
                       const SizedBox(height: 16),
                       Text(
-                        _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+                        _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
@@ -1040,7 +1040,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            draw ? 'BERABERE' : (win ? 'KAZANDIN!' : L('KAYBETTİN')),
+            draw ? L('BERABERE') : (win ? L('KAZANDIN!') : L('KAYBETTİN')),
             style: TextStyle(fontFamily: pixelFont, 
               fontSize: 28,
               letterSpacing: 2,
@@ -1050,7 +1050,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           const SizedBox(height: 10),
           Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           const SizedBox(height: 24),
-          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? L('Devam') : L('Bitir')), onTap: () => Navigator.pop(context, (a, b))),
         ],
       )),
     );

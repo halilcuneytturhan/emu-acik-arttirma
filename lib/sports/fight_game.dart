@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -21,7 +22,7 @@ class FightGame extends SportGame {
   @override
   SportKind get kind => SportKind.fight;
   @override
-  String get hint => 'Rakip kolunu çekince BLOK\'u basılı tut, bloktan sonra hemen VUR: KONTRA!';
+  String get hint => L('Rakip kolunu çekince BLOK\'u basılı tut, bloktan sonra hemen VUR: KONTRA!');
   @override
   double get duration => 25;
   @override

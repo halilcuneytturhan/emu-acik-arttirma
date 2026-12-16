@@ -286,7 +286,7 @@ class _SquadColumn extends StatelessWidget {
               style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900),
             ),
             Text(
-              you ? 'SEN' : 'RAKİP',
+              you ? L('SEN') : L('RAKİP'),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,

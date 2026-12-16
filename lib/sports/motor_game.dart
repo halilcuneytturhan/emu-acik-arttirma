@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ class MotorGame extends SportGame {
   @override
   SportKind get kind => SportKind.motor;
   @override
-  String get hint => 'SOL / SAĞ ile şerit değiştir, araçlara çarpma. NİTRO dolunca bas!';
+  String get hint => L('SOL / SAĞ ile şerit değiştir, araçlara çarpma. NİTRO dolunca bas!');
   @override
   double get duration => 30;
   @override

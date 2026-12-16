@@ -684,14 +684,14 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                   context,
                   GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? L('İT') : widget.theme == RaceTheme.skating ? 'KAY' : 'SOL'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => _tap(0)),
                   GameOrb(
-                      label: hurdles ? 'ZIPLA' : 'ATAK',
+                      label: hurdles ? L('ZIPLA') : 'ATAK',
                       sprite: hurdles ? 'flag' : 'flame',
                       size: 74,
                       ramp: hurdles ? rampGreen : rampOrange,
                       charge: hurdles ? null : sim.me.stamina,
                       onDown: _act,
                     ),
-                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? L('İT') : widget.theme == RaceTheme.skating ? 'KAY' : 'SAĞ'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => _tap(1)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? L('İT') : widget.theme == RaceTheme.skating ? 'KAY' : L('SAĞ')), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => _tap(1)),
                 ),
               ),
             ),
@@ -813,7 +813,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
         Text(widget.theme.creatures ? L('Takımların en hızlı 4 hayvanı yarışıyor') : (widget.theme == RaceTheme.cycling ? L('Velodromda 800 metre: sırayla bas, pedal çevir') : widget.theme == RaceTheme.ski ? L('Karlı parkurda: sırayla bas, batonlarla it') : widget.theme == RaceTheme.skating ? L('Buz pistinde: sırayla bas, kaymaya devam et') : L('Takımların en güçlü 4 atleti piste çıkıyor')), style: const TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
-          'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? 'Engele gelince ZIPLA' : L('Son düzlükte ATAK ile hızlan (güç harcar)')}',
+          'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? L('Engele gelince ZIPLA') : L('Son düzlükte ATAK ile hızlan (güç harcar)')}',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
@@ -830,7 +830,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFB13A))),
           const SizedBox(height: 16),
           Text(
-            _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+            _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
@@ -851,7 +851,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : L('KAYBETTİN'),
+            win ? L('KAZANDIN!') : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
@@ -879,7 +879,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
               ),
             ),
           const SizedBox(height: 18),
-          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? L('Devam') : L('Bitir')), onTap: () => Navigator.pop(context, (a, b))),
         ],
       )),
     );

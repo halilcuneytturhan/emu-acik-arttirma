@@ -74,10 +74,10 @@ Future<(int, int)?> showQuizMatch(
 );
 
 String _question(Category c, bool photo) => switch (c.group) {
-  'Gezi ve Diğer' when photo => 'Burası neresi?',
-  'Yemekler' => photo ? 'Bu lezzet ne?' : 'Hangi lezzet anlatılıyor?',
-  'Dizi, Film ve Oyun Karakterleri' => 'Bu karakter kim?',
-  _ => photo ? 'Bu hangisi?' : L('Hangisi anlatılıyor?'),
+  'Gezi ve Diğer' when photo => L('Burası neresi?'),
+  'Yemekler' => photo ? L('Bu lezzet ne?') : L('Hangi lezzet anlatılıyor?'),
+  'Dizi, Film ve Oyun Karakterleri' => L('Bu karakter kim?'),
+  _ => photo ? L('Bu hangisi?') : L('Hangisi anlatılıyor?'),
 };
 
 class _Q {
@@ -481,7 +481,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
         const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: EmuColors.gold)),
         const SizedBox(height: 16),
         Text(
-          _link?.connected == false ? 'Bağlanılıyor…' : Lf('Rakip bekleniyor… {0} sn', {'0': _link?.waitLeft ?? 0}),
+          _link?.connected == false ? L('Bağlanılıyor…') : Lf('Rakip bekleniyor… {0} sn', {'0': _link?.waitLeft ?? 0}),
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
         ),
         const SizedBox(height: 6),
@@ -785,7 +785,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           Sprite(win ? 'trophy' : 'medal', size: 72, shadow: false),
           const SizedBox(height: 12),
           Text(
-            win ? 'KAZANDIN!' : L('KAYBETTİN'),
+            win ? L('KAZANDIN!') : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: win ? EmuColors.gold : Colors.white),
           ),
           const SizedBox(height: 6),

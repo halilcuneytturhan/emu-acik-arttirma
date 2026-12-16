@@ -26,7 +26,7 @@ class RaceGame extends SportGame {
   @override
   SportKind get kind => SportKind.race;
   @override
-  String get hint => 'SOL ve SAĞ\'a sırayla bas. Ritim çubuğu yeşilken basmak en çok hızı verir.';
+  String get hint => L('SOL ve SAĞ\'a sırayla bas. Ritim çubuğu yeşilken basmak en çok hızı verir.');
   @override
   double get duration => 25;
   @override

@@ -400,9 +400,12 @@ const packOffer = CharacterPack(
 
 /// Tatlı, yuvarlak karakter: gövde rengi, kulak/aksesuar türü.
 class EmuCharacter {
-  const EmuCharacter(this.id, this.name, this.pack, this.body, this.belly, this.kind);
+  const EmuCharacter(this.id, this.trName, this.pack, this.body, this.belly, this.kind);
   final String id;
-  final String name;
+
+  /// Türkçe ad (kaynak); ekranda [name] seçili dilde görünür.
+  final String trName;
+  String get name => L(trName);
   final CharacterPack pack;
   final int body;
   final int belly;

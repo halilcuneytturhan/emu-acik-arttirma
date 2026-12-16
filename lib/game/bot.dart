@@ -6,6 +6,7 @@
 /// aşamaz.
 library;
 
+import '../l10n/lang.dart';
 import 'recipes.dart';
 import 'dart:math';
 
@@ -16,9 +17,9 @@ enum BotLevel { easy, normal, hard }
 
 extension BotLevelTr on BotLevel {
   String get label => switch (this) {
-    BotLevel.easy => 'Kolay',
-    BotLevel.normal => 'Normal',
-    BotLevel.hard => 'Zor',
+    BotLevel.easy => L('Kolay'),
+    BotLevel.normal => L('Normal'),
+    BotLevel.hard => L('Zor'),
   };
 }
 

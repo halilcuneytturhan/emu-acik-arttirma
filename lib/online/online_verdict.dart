@@ -42,7 +42,7 @@ class _OnlineVerdictState extends State<OnlineVerdict> {
   Widget build(BuildContext context) {
     final r = _res;
     final (a, b, why) = r ?? (widget.mine, widget.theirs, widget.reason);
-    final title = a > b ? 'KAZANDIN!' : (a < b ? L('KAYBETTİN') : 'BERABERE');
+    final title = a > b ? L('KAZANDIN!') : (a < b ? L('KAYBETTİN') : L('BERABERE'));
     final color = a > b ? const Color(0xFFFFE15A) : (a < b ? const Color(0xFFFF7A7A) : Colors.white);
     final note = switch (why) {
       'disconnect' => L('Bağlantı koptu; maç o anki skorla bitti.'),
@@ -79,7 +79,7 @@ class _OnlineVerdictState extends State<OnlineVerdict> {
                 FilledButton(
                   style: FilledButton.styleFrom(minimumSize: const Size(200, 52)),
                   onPressed: () => Navigator.of(context).pop((a, b)),
-                  child: const Text('Tamam', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: Text(L('Tamam'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 ),
               ],
             ],

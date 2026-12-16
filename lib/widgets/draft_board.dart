@@ -142,7 +142,7 @@ class DraftColumn extends StatelessWidget {
               height: 22 * s,
               child: fit(
                 passed
-                    ? OutlinedText('PAS', size: 15 * s, color: const Color(0xFFFF8A8A), stroke: 3)
+                    ? OutlinedText(L('PAS'), size: 15 * s, color: const Color(0xFFFF8A8A), stroke: 3)
                     : offer > 0
                         ? OutlinedText(Lf('Teklif: {0}', {'0': coins(offer)}), size: 15 * s, color: const Color(0xFFFFE066), stroke: 3)
                         : const SizedBox.shrink(),

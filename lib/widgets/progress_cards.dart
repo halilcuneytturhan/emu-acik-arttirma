@@ -224,7 +224,7 @@ class _CloudCardState extends State<CloudCard> {
     } on BackendUnavailable {
       _snack(L('Sunucuya bağlanılamadı. İnternetini kontrol et.'));
     } catch (e) {
-      _snack('İşlem yapılamadı: ${e.toString().split('\n').first}');
+      _snack(Lf('İşlem yapılamadı: {0}', {'0': e.toString().split('\n').first}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

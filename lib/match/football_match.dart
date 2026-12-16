@@ -406,10 +406,10 @@ class _Sim {
       final keeperHuman = penHuman(1 - penTeam);
       banner = shooterHuman && penTeam == 0
           ? 'PENALTI SENDE'
-          : (keeperHuman && penTeam == 1 ? L('KALECİ SENSİN') : 'PENALTI');
+          : (keeperHuman && penTeam == 1 ? 'KALECİ SENSİN' : 'PENALTI');
       bannerSub = shooterHuman && penTeam == 0
           ? 'Joystick ile nişanı kaydır, ŞUT\'a bas'
-          : (keeperHuman && penTeam == 1 ? L('Joystick ile yön seç, ATLA ile sıçra') : k.label);
+          : (keeperHuman && penTeam == 1 ? 'Joystick ile yön seç, ATLA ile sıçra' : k.label);
       bannerT = bannerMax = penAimSeconds;
       bigBanner = false;
       return;
@@ -1795,7 +1795,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 style: const TextStyle(color: Colors.white70, fontSize: 15),
               ),
               const SizedBox(height: 26),
-              OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(spinner ? 'Vazgeç' : 'Çık')),
+              OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(spinner ? L('Vazgeç') : L('Çık'))),
             ],
           ),
         ),
@@ -1803,11 +1803,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     ),
   );
 
-  Widget _waitView() => _overlay('Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn', '${widget.rival.name} da "Maçı oyna"ya bastığında maç başlar.', spinner: true);
+  Widget _waitView() => _overlay(Lf('Rakip bekleniyor… {0} sn', {'0': _link?.waitLeft ?? 0}), Lf('{0} da "Maçı oyna"ya bastığında maç başlar.', {'0': widget.rival.name}), spinner: true);
 
   Widget _rematchButton(MatchLink l) {
     final gone = l.peerGone;
-    final label = gone ? L('Rakip ayrıldı') : (l.myRematch ? 'Rakip bekleniyor…' : (l.peerRematch ? L('Rövanş! Rakip istiyor') : L('Rövanş')));
+    final label = gone ? L('Rakip ayrıldı') : (l.myRematch ? L('Rakip bekleniyor…') : (l.peerRematch ? L('Rövanş! Rakip istiyor') : L('Rövanş')));
     return FilledButton(
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
       onPressed: gone || l.myRematch ? null : l.requestRematch,
@@ -2199,7 +2199,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: 108,
                   bottom: 0,
                   child: _HoldBtn(
-                    label: keeperPen ? 'ATLA' : 'KAP',
+                    label: keeperPen ? 'ATLA' : L('KAP'),
                     sprite: 'shield',
                     size: 88,
                     ramp: rampRed,
@@ -2218,7 +2218,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: 4,
                   bottom: 100,
                   child: _HoldBtn(
-                    label: 'PAS',
+                    label: L('PAS'),
                     sprite: 'swap',
                     size: 66,
                     ramp: rampBlue,
@@ -2430,7 +2430,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                               ),
                               const SizedBox(width: 3),
                               Text(
-                                sim.over ? 'MS' : 'CANLI',
+                                sim.over ? 'MS' : L('CANLI'),
                                 style: const TextStyle(
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.w900,
@@ -2815,14 +2815,14 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               ),
               const SizedBox(height: 24),
               if (widget.tournament != null)
-                PixelButton(label: 'DEVAM', onTap: () => Navigator.pop(context, sim.result))
+                PixelButton(label: L('DEVAM'), onTap: () => Navigator.pop(context, sim.result))
               else ...[
                 if (widget.link == null)
                   PixelButton(label: L('RÖVANŞ'), onTap: _restart)
                 else
                   _rematchButton(widget.link!),
                 const SizedBox(height: 8),
-                PixelButton(label: 'KAPAT', onTap: () => Navigator.pop(context, sim.result), ramp: rampViolet, height: 46, fontSize: 15),
+                PixelButton(label: L('KAPAT'), onTap: () => Navigator.pop(context, sim.result), ramp: rampViolet, height: 46, fontSize: 15),
               ],
             ],
           ),

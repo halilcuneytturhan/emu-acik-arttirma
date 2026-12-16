@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import 'fonts.dart';
@@ -19,7 +20,7 @@ import 'fonts.dart';
 class AppPalette {
   const AppPalette({
     required this.id,
-    required this.name,
+    required String name,
     required this.bordo,
     required this.bordoLight,
     required this.bordoDark,
@@ -41,7 +42,7 @@ class AppPalette {
     required this.tileB,
     required this.play,
     this.bright = false,
-  });
+  }) : _name = name;
 
   /// Ana ekran zemini (üst → alt), kategori kartı ve iki büyük düğme
   /// (ODA KUR / KODLA KATIL: üst, alt, kenar).
@@ -50,7 +51,11 @@ class AppPalette {
 
   /// HEMEN OYNA düğmesi: üst, alt, kenar, oynat dairesi, başlık, alt yazı.
   final List<Color> play;
-  final String id, name;
+  final String id;
+  final String _name;
+
+  /// Seçili dilde görünen ad.
+  String get name => L(_name);
   final Color bordo, bordoLight, bordoDark, bordoSheen, bordoShadow;
   final Color bandLight, band, bandDark, bandSheen;
   final Color page, panel, line, button, grey;

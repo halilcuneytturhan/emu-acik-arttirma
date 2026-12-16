@@ -362,7 +362,7 @@ class _ClanScreenState extends State<ClanScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${Blocklist.display(ms[i].user, ms[i].nickname)}${ms[i].me ? ' (sen)' : ''}',
+                          '${Blocklist.display(ms[i].user, ms[i].nickname)}${ms[i].me ? L(' (sen)') : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white),

@@ -79,7 +79,7 @@ class CombatPickScreen extends StatelessWidget {
     hint: Lf('{0} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.', {'0': rival.name}),
     info: (f) {
       final d = Discipline.of(f);
-      return '${d.title} • ${_arenaName(d)}   GÜÇ ${fighterPower(f).toStringAsFixed(1)}\nTuşlar: ${d.light} / ${d.heavy}${d.takedown ? ' / YERE AL' : ''}';
+      return '${L(d.title)} • ${L(_arenaName(d))}   ${L('GÜÇ')} ${fighterPower(f).toStringAsFixed(1)}\n${L('Tuşlar')}: ${L(d.light)} / ${L(d.heavy)}${d.takedown ? ' / ${L('YERE AL')}' : ''}';
     },
     footer: (f) => '${Discipline.of(f).title} • ${_arenaName(Discipline.of(f))}',
     play: (a, b) => PausableMatch(
@@ -315,7 +315,7 @@ class _Big extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        you ? 'SEN' : trUpper(team),
+        you ? L('SEN') : trUpper(team),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: color, letterSpacing: 2),

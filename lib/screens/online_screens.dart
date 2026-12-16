@@ -891,7 +891,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text('$name${me ? ' (sen)' : ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  Text('$name${me ? L(' (sen)') : ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                   if (pro) ...[
                     const SizedBox(height: 4),
                     Text(
@@ -959,7 +959,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
               slots: max,
               onTapPlayer: (i) => _showCard(i, ps[i]),
               title: L('RAKİP ARANIYOR'),
-              subtitle: r == null ? L('Bağlanılıyor…') : '${players.length}/$max${cat == null ? '' : '  ·  ${cat.title}${widget.mystery ? ' · Gizemli' : ''}'}',
+              subtitle: r == null ? L('Bağlanılıyor…') : '${players.length}/$max${cat == null ? '' : '  ·  ${cat.title}${widget.mystery ? L(' · Gizemli') : ''}'}',
               players: [
                 for (var i = 0; i < ps.length; i++)
                   (

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/foundation.dart';
 
 import '../game/bot.dart';
@@ -103,13 +104,13 @@ class GameSetup extends ChangeNotifier {
   };
 
   String get typeLabel => switch (_type) {
-    PlayType.bots => 'Botlara karşı',
-    PlayType.sameDevice => 'Aynı telefon',
-    PlayType.online => 'Online oda',
+    PlayType.bots => L('Botlara karşı'),
+    PlayType.sameDevice => L('Aynı telefon'),
+    PlayType.online => L('Online oda'),
   };
 
   /// Kategori ekranındaki küçük özet: "3 kişi · Aynı telefon · Gizemli".
-  String get summary => '$playerCount kişi · $typeLabel · ${_mystery ? 'Gizemli' : 'Normal'}';
+  String get summary => '$playerCount kişi · $typeLabel · ${_mystery ? L('Gizemli') : 'Normal'}';
 
   /// Aynı telefonda boş isimlere verilen varsayılanlar.
   List<String> resolvedHumanNames() {
@@ -118,7 +119,7 @@ class GameSetup extends ChangeNotifier {
       for (var i = 0; i < _humans; i++)
         () {
           var n = humanName(i).trim();
-          if (n.isEmpty) n = '${i + 1}. Oyuncu';
+          if (n.isEmpty) n = Lf('{0}. Oyuncu', {'0': i + 1});
           if (used.contains(n)) n = '$n (${i + 1})';
           used.add(n);
           return n;

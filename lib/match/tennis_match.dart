@@ -865,7 +865,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                       const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFE15A))),
                       const SizedBox(height: 16),
                       Text(
-                        _link?.connected == false ? 'Bağlanılıyor…' : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
+                        _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
@@ -940,10 +940,10 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  sim.golden ? 'ALTIN' : '$t',
+                  sim.golden ? L('ALTIN') : '$t',
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFD7F03A)),
                 ),
-                const Text('TIE-BREAK', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
+                Text(L('TIE-BREAK'), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
           ),
@@ -987,13 +987,13 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : L('KAYBETTİN'),
+            win ? L('KAZANDIN!') : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           const SizedBox(height: 10),
           Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           const SizedBox(height: 24),
-          PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),
+          PixelButton(width: 240, label: trUpper(widget.tournament != null ? L('Devam') : L('Bitir')), onTap: () => Navigator.pop(context, (a, b))),
         ],
       )),
     );

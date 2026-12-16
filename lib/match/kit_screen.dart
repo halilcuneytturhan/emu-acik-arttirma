@@ -106,7 +106,7 @@ class _KitScreenState extends State<KitScreen> {
                       left: 14,
                       bottom: 12,
                       child: Text(
-                        kitPatternNames[_kit.pattern]!.toUpperCase(),
+                        L(kitPatternNames[_kit.pattern]!).toUpperCase(),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
@@ -241,7 +241,7 @@ class _KitScreenState extends State<KitScreen> {
                         for (final p in KitPattern.values)
                           _PatternTile(
                             kit: _kit.copyWith(pattern: p),
-                            label: kitPatternNames[p]!,
+                            label: L(kitPatternNames[p]!),
                             selected: _kit.pattern == p,
                             onTap: () => setState(() => _kit = _kit.copyWith(pattern: p)),
                           ),

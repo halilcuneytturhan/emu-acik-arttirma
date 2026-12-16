@@ -212,7 +212,7 @@ String normalizeTr(String s) {
 }
 
 /// Katalogdaki kısa rol kodlarının ekranda gösterilen Türkçe karşılığı.
-String roleLabel(String role) =>
+String roleLabel(String role) => L(
     const {
       'FW': 'Forvet',
       'AM': 'Ofansif orta saha',
@@ -236,4 +236,4 @@ String roleLabel(String role) =>
       'FRA': 'Fransa',
       'NED': 'Hollanda',
     }[role] ??
-    role;
+    role);

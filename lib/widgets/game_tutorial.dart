@@ -305,7 +305,7 @@ class _PixelCloseButtonState extends State<PixelCloseButton> {
     final s = widget.size;
     return Semantics(
       button: true,
-      label: 'Kapat',
+      label: L('Kapat'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => setState(() => _down = true),

@@ -315,7 +315,7 @@ class _FixtureCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              t == null ? L('Kazanan belli olacak') : '${t.name}${i == human ? '  (sen)' : ''}',
+              t == null ? L('Kazanan belli olacak') : '${t.name}${i == human ? L('  (sen)') : ''}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -706,7 +706,7 @@ class _TeamFace extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               child: Text(
-                you ? 'SEN' : trUpper(team.name),
+                you ? L('SEN') : trUpper(team.name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

@@ -4,6 +4,8 @@
 /// cinsel içerikli takma adlar kabul edilmez (App Store 1.2 / Google Play UGC).
 library;
 
+import '../l10n/lang.dart';
+
 const _blocked = <String>[
   // Türkçe
   'amk', 'aq', 'amina', 'aminak', 'amcik', 'orospu', 'orosbu', 'pic', 'pezevenk',
@@ -53,17 +55,17 @@ String _fold(String s) {
 /// Takma ad kabul edilemezse kullanıcıya gösterilecek mesajı, uygunsa null döner.
 String? nicknameProblem(String raw) {
   final nick = raw.trim();
-  if (nick.isEmpty) return 'Takma adını yaz.';
-  if (nick.characters.length > 16) return 'Takma ad en fazla 16 karakter olabilir.';
+  if (nick.isEmpty) return L('Takma adını yaz.');
+  if (nick.characters.length > 16) return L('Takma ad en fazla 16 karakter olabilir.');
   final folded = _fold(nick);
   // Kelimelere ayırıp tam eşleşme; kısa kökler (aq, mk, oc…) yalnız tek başına yakalanır.
   final words = folded.split(RegExp(r'[^a-z]+')).where((w) => w.isNotEmpty).toList();
   final joined = words.join();
   for (final bad in _blocked) {
     final b = _fold(bad);
-    if (words.contains(b)) return 'Bu takma ad uygun değil, başka bir ad seç.';
+    if (words.contains(b)) return L('Bu takma ad uygun değil, başka bir ad seç.');
     // Uzun köklerin bitişik yazımı da yakalanır (örn. "xfuckx").
-    if (b.length >= 4 && joined.contains(b)) return 'Bu takma ad uygun değil, başka bir ad seç.';
+    if (b.length >= 4 && joined.contains(b)) return L('Bu takma ad uygun değil, başka bir ad seç.');
   }
   return null;
 }

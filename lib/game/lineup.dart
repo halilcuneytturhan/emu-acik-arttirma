@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import '../core/models.dart';
@@ -333,7 +334,7 @@ double teamSynergy(Category c, List<Item> picks, List<int> lineup, [Formation f 
     chemistry(c, picks, lineup, f);
 
 /// Bağın adı: futbolda kimya, hayvanlarda ekosistem, diğerlerinde uyum.
-String synergyName(Category c) => isPositional(c) ? 'KİMYA' : (isPack(c) ? 'EKO' : 'UYUM');
+String synergyName(Category c) => isPositional(c) ? L('KİMYA') : (isPack(c) ? 'EKO' : 'UYUM');
 
 /// Kartın mini alanı: yuva yerleri (0..1), boş yuva kısaltmaları, bağlar.
 class FieldLayout {

@@ -74,7 +74,7 @@ Future<void> showPlayerActions(
             subtitle: Text(
               blocked
                   ? L('Takma adı yeniden görünür')
-                  : 'Takma adı bu telefonda "${Blocklist.hiddenName}" olarak gizlenir',
+                  : Lf('Takma adı bu telefonda "{0}" olarak gizlenir', {'0': Blocklist.hiddenName}),
             ),
             onTap: () => Navigator.pop(ctx, blocked ? 'unblock' : 'block'),
           ),

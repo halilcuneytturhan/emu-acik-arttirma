@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ class ArcheryGame extends SportGame {
   @override
   SportKind get kind => SportKind.archery;
   @override
-  String get hint => 'Rüzgâr oku yana iter: ◀ ▶ ile nişanı rüzgârın tersine kaydır, nişangâh ortadan geçerken AT.';
+  String get hint => L('Rüzgâr oku yana iter: ◀ ▶ ile nişanı rüzgârın tersine kaydır, nişangâh ortadan geçerken AT.');
   @override
   double get duration => 36;
   @override
@@ -163,7 +164,7 @@ class _RangePainter extends CustomPainter {
     final tip = wx + len;
     c.px(tip + (len >= 0 ? 0 : -u * 2), wy - u * 2, u * 2, u * 4, Colors.white);
     final tp = TextPainter(
-      text: TextSpan(text: 'RÜZGÂR ${(g.wind.abs() * 10).toStringAsFixed(1)} · OK ${min(g.mine.length + 1, ArcheryGame.arrows)}/${ArcheryGame.arrows}', style: TextStyle(fontFamily: AppFonts.family, fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))])),
+      text: TextSpan(text: '${L('RÜZGÂR')} ${(g.wind.abs() * 10).toStringAsFixed(1)} · ${L('OK')} ${min(g.mine.length + 1, ArcheryGame.arrows)}/${ArcheryGame.arrows}', style: TextStyle(fontFamily: AppFonts.family, fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))])),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(c, Offset(wx - tp.width / 2, wy - u * 3 - tp.height));

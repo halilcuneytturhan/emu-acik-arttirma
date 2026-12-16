@@ -368,7 +368,7 @@ String specialMoveFor(Item item, Category c) {
 }
 
 class _Fighter {
-  _Fighter(this.item, Category c, {this.bond = 0.6}) : move = specialMoveFor(item, c) {
+  _Fighter(this.item, Category c, {this.bond = 0.6}) : move = L(specialMoveFor(item, c)) {
     final keys = [
       for (final k in c.criteria)
         if (!k.computed) k.key,
@@ -916,7 +916,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     final home = sim.sportHome;
     final b = trUpper(sim.sportBranch);
     if (home == null) return b;
-    return home == 0 ? '$b · SENİN SAHAN' : '$b · RAKİBİN SAHASI';
+    return home == 0 ? Lf('{0} · SENİN SAHAN', {'0': b}) : Lf('{0} · RAKİBİN SAHASI', {'0': b});
   }
 
   void _restart() => setState(() {
@@ -1011,7 +1011,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     );
     Widget side(int s) {
       final team = s == 0 ? widget.me : widget.rival;
-      final name = s == 0 ? 'SEN' : trUpper(team.name).replaceFirst('BOT ', '');
+      final name = s == 0 ? L('SEN') : trUpper(team.name).replaceFirst('BOT ', '');
       final chem = sim.chem(s);
       final col = Column(
         crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
@@ -1379,7 +1379,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         ),
         const SizedBox(height: 8),
         Text(
-          '${widget.rival.name} · kalan ${sim.rounds - sim.used[1].length} kart',
+          Lf('{0} · kalan {1} kart', {'0': widget.rival.name, '1': sim.rounds - sim.used[1].length}),
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white70),
         ),
       ],
@@ -1397,7 +1397,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('SIRADA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white54)),
+          Text(L('SIRADA'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white54)),
           const SizedBox(width: 6),
           for (final f in left) Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: PixelPortrait(item: f.item, size: 26, edge: widget.me.color, u: 2)),
         ],
@@ -1526,7 +1526,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           if (joy) ...[GameJoystick(size: 112, onChanged: (v) => _joy = v), const SizedBox(width: 8)],
           Expanded(
             child: _PixelButton(
-              label: theme.block,
+              label: L(theme.block),
               color: const Color(0xFF1F4FD1),
               icon: 'shield',
               onDown: () => _block = true,
@@ -1538,7 +1538,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           Expanded(
             flex: 2,
             child: _PixelButton(
-              label: theme.attack,
+              label: L(theme.attack),
               color: const Color(0xFFD7262E),
               icon: 'sword',
               height: 84,
@@ -1549,7 +1549,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           const SizedBox(width: 10),
           Expanded(
             child: Tooltip(
-              message: '${me.move}: vurdukça dolar, dolunca 2 kat hasar',
+              message: Lf('{0}: vurdukça dolar, dolunca 2 kat hasar', {'0': me.move}),
               child: _PixelButton(
                 label: me.special >= 1 ? me.move : '${me.move} %${(me.special * 100).floor()}',
                 color: const Color(0xFFE6B53A),
@@ -1601,7 +1601,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               color: Colors.black54,
               child: Text(
-                'Altın düğme (${sim.cur(0).move}) vurdukça dolar; dolunca bas, 2 kat hasar!',
+                Lf('Altın düğme ({0}) vurdukça dolar; dolunca bas, 2 kat hasar!', {'0': sim.cur(0).move}),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: Color(0xFFFFD45A), fontWeight: FontWeight.w800),
               ),
@@ -1625,7 +1625,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                draw ? 'BERABERE' : (win ? 'KAZANDIN!' : L('KAYBETTİN')),
+                draw ? L('BERABERE') : (win ? L('KAZANDIN!') : L('KAYBETTİN')),
                 style: TextStyle(
                   fontFamily: pixelFont,
                   fontSize: 27,

@@ -118,7 +118,7 @@ class BasketballGame extends SportGame {
       if (shotT >= 1) {
         if (shotIn) {
           pts[attacking] += shotPts;
-          float(dunk ? 'SMAÇ! +$shotPts' : '+$shotPts', const Color(0xFFFFE15A), const Offset(0.86, 0.25), big: true);
+          float(dunk ? '${L('SMAÇ!')} +$shotPts' : '+$shotPts', const Color(0xFFFFE15A), const Offset(0.86, 0.25), big: true);
           events.add(attacking == 0 ? 'score' : 'concede');
         } else {
           float('KAÇTI', Colors.white70, const Offset(0.86, 0.3));

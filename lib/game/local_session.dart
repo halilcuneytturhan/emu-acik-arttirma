@@ -519,7 +519,7 @@ class LocalSession extends AuctionSession {
       // değerlendirmesi açıkça etiketlenerek gösterilir.
       _judgeMessage = e is BackendUnavailable
           ? L('Yapay zekâ hakemi bu sürümde etkin değil.')
-          : 'Yapay zekâ hakemine ulaşılamadı; sonuç cihazda hesaplandı.';
+          : L('Yapay zekâ hakemine ulaşılamadı; sonuç cihazda hesaplandı.');
       if (_verdict == null) {
         useLocalEvaluation();
         return;
