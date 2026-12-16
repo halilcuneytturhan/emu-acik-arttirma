@@ -16,6 +16,27 @@ class Sfx {
   /// Testlerde ses eklentisini hiç başlatmamak için.
   static bool disabled = false;
 
+  /// Ayarlardaki efekt sesi, 0..1 (0 = kapalı). Maç sesleri de buna uyar.
+  static final ValueNotifier<double> level = ValueNotifier<double>(_readLevel())..addListener(_saveLevel);
+
+  static double _readLevel() {
+    try {
+      return (AppSettings.instance.prefs.getDouble('sfx_volume') ?? 1.0).clamp(0.0, 1.0);
+    } catch (_) {
+      return 1.0;
+    }
+  }
+
+  static Timer? _saveTimer;
+  static void _saveLevel() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 300), () {
+      try {
+        AppSettings.instance.prefs.setDouble('sfx_volume', level.value);
+      } catch (_) {}
+    });
+  }
+
   final Map<String, AudioPool> _pools = {};
   bool _failed = false;
   Future<void>? _loading;
@@ -35,7 +56,7 @@ class Sfx {
 
   bool get _soundOn {
     try {
-      return AppSettings.instance.sound;
+      return AppSettings.instance.sound && level.value > 0;
     } catch (_) {
       return false;
     }
@@ -71,7 +92,7 @@ class Sfx {
       unawaited(warmUp());
       return;
     }
-    unawaited(p.start(volume: volume).then((_) {}, onError: (_) {}));
+    unawaited(p.start(volume: volume * level.value).then((_) {}, onError: (_) {}));
   }
 
   /// Artı butonu: para fırlatma.

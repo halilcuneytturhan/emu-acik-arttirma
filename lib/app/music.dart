@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:just_audio/just_audio.dart' as ja;
 
 import '../l10n/test_env_stub.dart' if (dart.library.io) '../l10n/test_env_io.dart';
 import 'config.dart';
@@ -10,6 +10,9 @@ import 'sfx.dart';
 
 /// Arka plan müzikleri. Her parça kısa, dikişsiz dönen bir loop'tur
 /// (`assets/music/`): ana menü, lobi ve açık artırma anı.
+///
+/// Müzik `just_audio` ile çalar: iOS'ta da Android'de de döngü başa dönerken
+/// boşluk olmaz (kısa efektler `audioplayers` ile kalır, bkz. `sfx.dart`).
 enum MusicTrack { none, menu, lobby, auction }
 
 /// Ekranların hangi müziği istediğini bilmesi için rota gözlemcisi;
@@ -27,7 +30,8 @@ class Music with WidgetsBindingObserver {
   /// Testlerde müzik eklentisini hiç başlatmamak için.
   static bool disabled = false;
 
-  static const _volume = {
+  /// Parçaların kendi aralarındaki denge (ayardaki seviye bunun üstüne çarpılır).
+  static const _base = {
     MusicTrack.menu: 0.45,
     MusicTrack.lobby: 0.40,
     MusicTrack.auction: 0.32, // teklif ve tokmak sesleri öne çıksın
@@ -39,10 +43,10 @@ class Music with WidgetsBindingObserver {
     MusicTrack.auction: 'acik_artirma_loop',
   };
 
-  /// Ayarlardaki "Müzik" anahtarı.
-  late final ValueNotifier<bool> enabled = ValueNotifier<bool>(_readPref())..addListener(_onToggle);
+  /// Ayarlardaki müzik sesi, 0..1 (0 = kapalı).
+  late final ValueNotifier<double> level = ValueNotifier<double>(_readPref())..addListener(_onLevel);
 
-  AudioPlayer? _player;
+  ja.AudioPlayer? _player;
   bool _dead = false;
   bool _observing = false;
   bool _appPaused = false;
@@ -51,28 +55,46 @@ class Music with WidgetsBindingObserver {
   bool _playing = false;
   Future<void> _queue = Future.value();
   Timer? _fade;
+  Completer<void>? _fadeDone;
 
-  bool _readPref() {
+  /// Geçiş zarfı 0..1; gerçek ses = zarf × parça dengesi × ayar seviyesi.
+  double _env = 0;
+
+  double _readPref() {
     try {
-      return AppSettings.instance.prefs.getBool('music') ?? true;
+      return (AppSettings.instance.prefs.getDouble('music_volume') ?? 0.8).clamp(0.0, 1.0);
     } catch (_) {
-      return true;
+      return 0.8;
     }
   }
 
-  void _onToggle() {
-    try {
-      AppSettings.instance.prefs.setBool('music', enabled.value);
-    } catch (_) {}
-    _schedule();
+  Timer? _save;
+  bool _wasAudible = true;
+
+  void _onLevel() {
+    _save?.cancel();
+    _save = Timer(const Duration(milliseconds: 300), () {
+      try {
+        AppSettings.instance.prefs.setDouble('music_volume', level.value);
+      } catch (_) {}
+    });
+    final audible = level.value > 0;
+    if (audible != _wasAudible) {
+      _wasAudible = audible;
+      _schedule(); // sıfıra inince durur, açılınca yeniden başlar
+      return;
+    }
+    // Kaydırıcı sürüklenirken anında uygula.
+    final p = _player;
+    if (p != null && _playing) _setVol(p);
   }
 
   bool get _off => disabled || Sfx.disabled || _dead || inFlutterTest;
 
-  /// iOS ve Android'de m4a/ogg; ogg Android'de daha temiz döner.
+  /// iOS'ta m4a, Android'de ogg.
   String _asset(MusicTrack t) {
     final ext = !kIsWeb && defaultTargetPlatform == TargetPlatform.android ? 'ogg' : 'm4a';
-    return 'music/${_file[t]}.$ext';
+    return 'assets/music/${_file[t]}.$ext';
   }
 
   /// [track] çalsın ([MusicTrack.none] müziği durdurur).
@@ -80,6 +102,7 @@ class Music with WidgetsBindingObserver {
     if (_off) return;
     if (!_observing) {
       _observing = true;
+      _wasAudible = level.value > 0;
       WidgetsBinding.instance.addObserver(this);
     }
     if (track == _wanted) return;
@@ -98,8 +121,16 @@ class Music with WidgetsBindingObserver {
     });
   }
 
+  void _setVol(ja.AudioPlayer p) {
+    final v = (_env * (_base[_loaded] ?? 0) * level.value).clamp(0.0, 1.0);
+    unawaited(p.setVolume(v).then((_) {}, onError: (_) {}));
+  }
+
+  /// just_audio'da `play()` çalma bitene kadar beklediği için beklenmez.
+  void _start(ja.AudioPlayer p) => unawaited(p.play().then((_) {}, onError: (_) {}));
+
   Future<void> _apply() async {
-    final target = (!enabled.value || _appPaused) ? MusicTrack.none : _wanted;
+    final target = (level.value <= 0 || _appPaused) ? MusicTrack.none : _wanted;
     final p = _player ??= await _create();
     if (target == MusicTrack.none) {
       if (_playing) {
@@ -111,49 +142,43 @@ class Music with WidgetsBindingObserver {
     }
     if (target == _loaded) {
       if (!_playing) {
-        await p.setVolume(0);
-        _current = 0;
-        await p.resume();
+        _env = 0;
+        _setVol(p);
+        _start(p);
         _playing = true;
       }
-      await _fadeTo(p, _volume[target]!, const Duration(milliseconds: 500));
+      await _fadeTo(p, 1, const Duration(milliseconds: 500));
       return;
     }
     if (_playing) {
       await _fadeTo(p, 0, const Duration(milliseconds: 300));
-      await p.stop();
+      await p.pause();
       _playing = false;
     }
-    await p.setVolume(0);
-    _current = 0;
-    await p.play(AssetSource(_asset(target)), volume: 0);
+    _env = 0;
     _loaded = target;
+    await p.setVolume(0);
+    await p.setAsset(_asset(target));
+    await p.setLoopMode(ja.LoopMode.one);
+    _start(p);
     _playing = true;
-    await _fadeTo(p, _volume[target]!, const Duration(milliseconds: 600));
+    await _fadeTo(p, 1, const Duration(milliseconds: 600));
   }
 
-  Future<AudioPlayer> _create() async {
-    final p = AudioPlayer(playerId: 'emu_music');
-    await p.setReleaseMode(ReleaseMode.loop);
-    return p;
-  }
+  Future<ja.AudioPlayer> _create() async => ja.AudioPlayer();
 
-  double _current = 0;
-  Completer<void>? _fadeDone;
-
-  Future<void> _fadeTo(AudioPlayer p, double to, Duration d) {
+  Future<void> _fadeTo(ja.AudioPlayer p, double to, Duration d) {
     _fade?.cancel();
     final prev = _fadeDone;
     if (prev != null && !prev.isCompleted) prev.complete();
-    final from = _current;
+    final from = _env;
     const steps = 10;
     final done = _fadeDone = Completer<void>();
     var i = 0;
     _fade = Timer.periodic(Duration(milliseconds: d.inMilliseconds ~/ steps), (t) {
       i++;
-      final v = from + (to - from) * (i / steps);
-      _current = v;
-      unawaited(p.setVolume(v.clamp(0.0, 1.0)).then((_) {}, onError: (_) {}));
+      _env = from + (to - from) * (i / steps);
+      _setVol(p);
       if (i >= steps) {
         t.cancel();
         if (!done.isCompleted) done.complete();

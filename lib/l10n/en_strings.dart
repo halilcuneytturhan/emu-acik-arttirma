@@ -1467,6 +1467,6 @@ const Map<String, String> enStrings = {
   '{0}. oyuncunun tarifinde {1} ve {2} uyumu öne çıktı.': 'In player {0}\'s recipe, {1} and {2} stood out together.',
   'Şef jürisi değerlendirmesi cihazda hesaplandı.': 'Chef jury evaluation was calculated on the device.',
   'Müzik': 'Music',
-  'Açık · kapatmak için dokun': 'On · tap to turn off',
-  'Kapalı · açmak için dokun': 'Off · tap to turn on',
+  'Efektler': 'Effects',
+  'Kapalı': 'Off',
 };

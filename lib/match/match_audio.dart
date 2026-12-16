@@ -50,7 +50,7 @@ class MatchAudio {
   bool get _on {
     if (Sfx.disabled || _dead) return false;
     try {
-      return AppSettings.instance.sound;
+      return AppSettings.instance.sound && Sfx.level.value > 0;
     } catch (_) {
       return false;
     }
@@ -82,7 +82,7 @@ class MatchAudio {
     final target = 0.10 + 0.20 * v.clamp(0.0, 1.0); // tribün arka planda kalsın
     if ((target - _bedVol).abs() < 0.03) return;
     _bedVol += (target - _bedVol) * 0.25;
-    unawaited(bed.setVolume(_bedVol).then((_) {}, onError: (_) {}));
+    unawaited(bed.setVolume(_bedVol * Sfx.level.value).then((_) {}, onError: (_) {}));
   }
 
   AudioPlayer? _engine;
@@ -109,7 +109,7 @@ class MatchAudio {
     final vol = 0.12 + 0.3 * v.clamp(0.0, 1.0);
     if ((vol - _engineVol).abs() < 0.03) return;
     _engineVol = vol;
-    unawaited(e.setVolume(vol).then((_) {}, onError: (_) {}));
+    unawaited(e.setVolume(vol * Sfx.level.value).then((_) {}, onError: (_) {}));
     unawaited(e.setPlaybackRate(0.8 + 0.5 * v.clamp(0.0, 1.0)).then((_) {}, onError: (_) {}));
   }
 
@@ -117,7 +117,7 @@ class MatchAudio {
     if (!_on) return;
     final p = _pools[key];
     if (p == null) return;
-    unawaited(p.start(volume: volume * 0.5).then((_) {}, onError: (_) {}));
+    unawaited(p.start(volume: volume * 0.5 * Sfx.level.value).then((_) {}, onError: (_) {}));
   }
 
   Future<void> dispose() async {
