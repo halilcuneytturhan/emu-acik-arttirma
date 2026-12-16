@@ -321,6 +321,9 @@ class _Sim {
   bool penAiming = false;
   /// Penaltı kamerası (0 = tüm saha, 1 = kaleye yakın plan); ressam yumuşatır.
   double penCam = 0;
+
+  /// Penaltı golünde ağın parlaması (1 → 0).
+  double penNet = 0;
   double penAimT = 0;
   int penTeam = 0;
   int penShot = 0; // -1 sol, 0 orta, 1 sağ (saha yönü)
@@ -372,8 +375,10 @@ class _Sim {
       final waiting = players.where((p) => p != k && p != keeper).toList()..sort((a, b) => a.team != b.team ? a.team - b.team : a.slot - b.slot);
       for (var i = 0; i < waiting.length; i++) {
         final p = waiting[i];
-        p.pos = Offset(kW / 2 + (i - (waiting.length - 1) / 2) * 2.4, g.dy + towards * 19);
+        // Yakın planda kontrollerin altında kalmasınlar diye kadraj dışında beklerler.
+        p.pos = Offset(kW / 2 + (i - (waiting.length - 1) / 2) * 2.4, g.dy + towards * 30);
         p.face = Offset(0, -towards);
+        p.dive = 0; // önceki atışta atlayan kaleci yerde yatık kalmasın
       }
       k.pos = spot + Offset(0, towards * 1.6);
       keeper.pos = Offset(kW / 2, g.dy + towards * 0.6);
@@ -472,9 +477,9 @@ class _Sim {
     final g = attackGoal(st);
     final towards = g.dy < kH / 2 ? 1.0 : -1.0; // kaleden sahaya doğru
     _penFrom = ball;
-    _penTo = Offset(kW / 2 + (_penScored ? aim.clamp(-0.84, 0.84) : aim) * kGoal * 0.5, g.dy + towards * 0.5);
+    _penTo = Offset(kW / 2 + (_penScored ? aim.clamp(-0.72, 0.72) : aim) * kGoal * 0.5, g.dy + towards * 0.2);
     _penEnd = _penScored
-        ? Offset(_penTo.dx.clamp(kW / 2 - kGoal * 0.42, kW / 2 + kGoal * 0.42), g.dy - towards * 1.1) // ağların içine
+        ? Offset(_penTo.dx.clamp(kW / 2 - kGoal * 0.3, kW / 2 + kGoal * 0.3), g.dy - towards * 1.6) // ağların derinine
         : _penSaved
         ? Offset(_penTo.dx + (aim >= dive ? 1 : -1) * 4.5, g.dy + towards * 5) // kaleciden seker
         : Offset(_penTo.dx + aim.sign * 2.5, g.dy - towards * 2.5); // direğin dışından aut
@@ -522,6 +527,7 @@ class _Sim {
     final scored = _penScored;
     penKicks[st].add(scored);
     if (scored) penGoals[st]++;
+    if (scored) penNet = 1;
     events.add(scored ? (st == 0 ? 'goal' : 'conceded') : 'save');
     final a0 = penKicks[0].length, a1 = penKicks[1].length;
     var done = false;
@@ -533,9 +539,9 @@ class _Sim {
       done = true;
     }
     banner = scored ? 'PENALTI GOL!' : (_penSaved ? 'KURTARDI!' : 'KAÇTI!');
-    bannerSub = '${k.label}  •  ${penGoals[0]} - ${penGoals[1]}';
+    bannerSub = '${k.label}  •  Penaltılar ${penGoals[0]} - ${penGoals[1]}';
     bannerT = bannerMax = 1.6;
-    bigBanner = true;
+    bigBanner = false;
     penT = 1.8;
     if (done) {
       pensDone = true;
@@ -2433,7 +2439,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
     // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
     return Align(
-      alignment: Alignment(0, sim.pens && !sim.pensDone ? 0.62 : -0.15),
+      alignment: Alignment(0, sim.pens && !sim.pensDone ? 0.9 : -0.15),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -3143,10 +3149,12 @@ class _PitchPainter extends CustomPainter {
     if ((sim.penCam - camT).abs() < 0.002) sim.penCam = camT;
     final zoomed = sim.penCam > 0.001;
     if (zoomed) {
-      final goal = Offset(kW / 2, sim.ball.dy < kH / 2 ? 0 : kH);
-      final focus = at(Offset.lerp(sim.ball, goal, 0.45)!);
+      // Kamera sabit: penaltı noktası ile kale arası ortada, kale tamamen görünür.
+      final gy = sim.attackGoal(sim.penTeam).dy;
+      final tw = gy < kH / 2 ? 1.0 : -1.0;
+      final focus = at(Offset(kW / 2, gy + tw * 4.6));
       final e = Curves.easeInOut.transform(sim.penCam);
-      final z = 1 + 0.75 * e;
+      final z = 1 + 1.7 * e;
       final c = size.center(Offset.zero) + const Offset(0, -10);
       canvas.save();
       canvas.translate(c.dx, c.dy);
@@ -3212,6 +3220,16 @@ class _PitchPainter extends CustomPainter {
           ..strokeWidth = scale * 0.6 * i / sim.trail.length
           ..strokeCap = StrokeCap.round,
       );
+    }
+    if (sim.penNet > 0) {
+      final gy = sim.attackGoal(sim.penTeam).dy;
+      final back = gy < kH / 2 ? -1.9 : kH + 1.9;
+      final shake = sin(sim.penNet * 30) * 0.25 * sim.penNet;
+      canvas.drawRect(
+        Rect.fromPoints(at(Offset(kW / 2 - kGoal / 2, gy)), at(Offset(kW / 2 + kGoal / 2, back + shake))),
+        Paint()..color = Colors.white.withValues(alpha: 0.45 * sim.penNet),
+      );
+      sim.penNet = max(0.0, sim.penNet - 0.02);
     }
     _penaltyAim(canvas, at, scale);
     _ball(canvas, at, scale);
