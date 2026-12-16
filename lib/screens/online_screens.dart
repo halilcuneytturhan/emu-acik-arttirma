@@ -816,7 +816,21 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
     _retry?.cancel();
     Wallet.instance.spendToken(); // jeton yalnızca eşleşince harcanır
     final session = OnlineSession(catalog: widget.catalog, matchId: id);
-    await session.connect();
+    final me = _b.userId;
+    final ps = [for (final p in (_room?['players'] as List? ?? const [])) (p as Map).cast<String, dynamic>()];
+    final chars = seatCharacters([for (final p in ps) (name: '${p['user'] ?? p['nickname']}', me: p['user'] == me)]);
+    await showMatchStart(
+      context,
+      [
+        for (var i = 0; i < ps.length; i++)
+          (
+            character: chars[i],
+            name: ps[i]['user'] == me ? L('Sen') : Blocklist.display(ps[i]['user'] as String?, ps[i]['nickname'] as String),
+            color: EmuColors.players[i % EmuColors.players.length],
+          ),
+      ],
+      wait: session.connect(),
+    );
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
   }
@@ -912,93 +926,56 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
       left = DateTime.parse(fill).difference(DateTime.now().add(_offset)).inSeconds.clamp(0, 99);
     }
     final cat = r == null ? null : widget.catalog.category(r['categoryId'] as String);
+    final me = _b.userId;
+    final ps = [for (final p in players) (p as Map).cast<String, dynamic>()];
+    final chars = seatCharacters([for (final p in ps) (name: '${p['user'] ?? p['nickname']}', me: p['user'] == me)]);
+    const sub = TextStyle(color: Colors.white, fontWeight: FontWeight.w800, shadows: [Shadow(color: Color(0x553A6AB0), offset: Offset(0, 2))]);
+    // Beklerken de herkes gökyüzünde süzülür; gelen oyuncu aşağıdan uçarak girer.
     return Scaffold(
-      backgroundColor: EmuColors.bordoDark,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned(
-              left: 8,
-              top: 8,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: MatchStartScene(
+              lockBack: false,
+              slots: max,
+              onTapPlayer: (i) => _showCard(i, ps[i]),
+              title: L('RAKİP ARANIYOR'),
+              subtitle: r == null ? L('Bağlanılıyor…') : '${players.length}/$max${cat == null ? '' : '  ·  ${cat.title}${widget.mystery ? ' · Gizemli' : ''}'}',
+              players: [
+                for (var i = 0; i < ps.length; i++)
+                  (
+                    character: chars[i],
+                    name: ps[i]['user'] == me ? L('Sen') : Blocklist.display(ps[i]['user'] as String?, ps[i]['nickname'] as String),
+                    color: EmuColors.players[i % EmuColors.players.length],
+                  ),
+              ],
+              footer: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (left != null)
+                    Text(left > 0 ? Lf('Boş koltuklar {0} sn sonra botlarla dolacak', {'0': left}) : L('Maç başlıyor…'), textAlign: TextAlign.center, style: sub),
+                  if (DateTime.now().difference(_since).inSeconds >= 15 && left == null)
+                    Text(L('Daha geniş kapsamlı rakipler aranıyor'), textAlign: TextAlign.center, style: sub),
+                  const SizedBox(height: 10),
+                  FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF2A6AB0)),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(L('Vazgeç'), style: const TextStyle(fontWeight: FontWeight.w900)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
               child: IconButton(
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
               ),
             ),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(width: 64, height: 64, child: CircularProgressIndicator(color: EmuColors.gold, strokeWidth: 5)),
-                    const SizedBox(height: 22),
-                    Text(
-                      r == null ? L('Rakip aranıyor…') : Lf('Rakip aranıyor… {0}/{1}', {'0': players.length, '1': max}),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900),
-                    ),
-                    const SizedBox(height: 8),
-                    if (cat != null)
-                      Text(
-                        '${cat.title}${widget.mystery ? ' · Gizemli' : ''}',
-                        style: const TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800),
-                      ),
-                    const SizedBox(height: 18),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var i = 0; i < max; i++)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6),
-                              child: GestureDetector(
-                                onTap: i < players.length ? () => _showCard(i, Map<String, dynamic>.from(players[i] as Map)) : null,
-                                child: CircleAvatar(
-                                  radius: 22,
-                                  backgroundColor: i < players.length ? EmuColors.players[i] : const Color(0x33FFFFFF),
-                                  child: i < players.length
-                                      ? Text(
-                                          Blocklist.display((players[i] as Map)['user'] as String?, players[i]['nickname'] as String).characters.first.toUpperCase(),
-                                          style: TextStyle(color: EmuColors.onColor(EmuColors.players[i]), fontWeight: FontWeight.w900),
-                                        )
-                                      : const PixelIcon(Icons.person_outline_rounded, color: Color(0x88FFFFFF)),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    if (left != null) Text(left > 0 ? Lf('Boş koltuklar {0} sn sonra botlarla dolacak', {'0': left}) : L('Maç başlıyor…'), style: const TextStyle(color: Color(0xB3FFFFFF))),
-                    if (DateTime.now().difference(_since).inSeconds >= 15 && left == null) ...[
-                      const SizedBox(height: 14),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: Padding(
-                                padding: EdgeInsets.only(right: 8),
-                                child: PixelIcon(Icons.search_rounded, color: EmuColors.gold, size: 20),
-                              ),
-                            ),
-                            TextSpan(text: L('Daha geniş kapsamlı rakipler aranıyor')),
-                          ],
-                        ),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xD9FFFFFF), fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                    const SizedBox(height: 26),
-                    OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(L('Vazgeç'))),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -348,6 +348,8 @@ const Map<String, String> enStrings = {
   'Günlük çark': 'Daily wheel',
   'Güç yuvaları': 'Power slots',
   'GİZEMLİ LİSTE': 'MYSTERY LIST',
+  'RAKİP ARANIYOR': 'FINDING OPPONENTS',
+  'Bağlanılıyor…': 'Connecting…',
   '{0} OYUNCU HAZIR': '{0} PLAYERS READY',
   'Dizilişi dilediğin gibi yap': 'Arrange them however you like',
   'KUR VE OYNA': 'BUILD & PLAY',

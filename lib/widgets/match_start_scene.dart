@@ -17,22 +17,48 @@ Future<void> showMatchStart(
 }) async {
   final nav = Navigator.of(context);
   var open = true;
-  nav.push(
-    PageRouteBuilder<void>(
-      opaque: true,
-      transitionDuration: const Duration(milliseconds: 350),
-      reverseTransitionDuration: const Duration(milliseconds: 250),
-      pageBuilder: (_, _, _) => MatchStartScene(players: players),
-      transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-    ),
-  ).then((_) => open = false);
+  nav
+      .push(
+        PageRouteBuilder<void>(
+          opaque: true,
+          transitionDuration: const Duration(milliseconds: 350),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          pageBuilder: (_, _, _) => MatchStartScene(players: players),
+          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+        ),
+      )
+      .then((_) => open = false);
   await Future.wait([Future<void>.delayed(minShow), if (wait != null) wait.catchError((_) {})]);
   if (open && nav.mounted) nav.pop();
 }
 
 class MatchStartScene extends StatefulWidget {
-  const MatchStartScene({super.key, required this.players});
+  const MatchStartScene({
+    super.key,
+    required this.players,
+    this.title,
+    this.subtitle,
+    this.footer,
+    this.slots = 0,
+    this.lockBack = true,
+    this.onTapPlayer,
+  });
+
+  /// Oyuncuya dokununca (ör. oyuncu kartı).
+  final void Function(int index)? onTapPlayer;
   final List<({EmuCharacter character, String name, Color color})> players;
+
+  /// Üst başlık (varsayılan "MAÇ BAŞLIYOR") ve alt yazı.
+  final String? title, subtitle;
+
+  /// En altta ek içerik (geri sayım, Vazgeç düğmesi...).
+  final Widget? footer;
+
+  /// Toplam koltuk: boş olanlar gökyüzünde silik bir yer tutucu olarak görünür.
+  final int slots;
+
+  /// Geri tuşu kapalı mı (maç başlarken evet; beklerken hayır).
+  final bool lockBack;
 
   @override
   State<MatchStartScene> createState() => _MatchStartSceneState();
@@ -40,7 +66,9 @@ class MatchStartScene extends StatefulWidget {
 
 class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
-  late final DateTime _start = DateTime.now();
+
+  /// Her oyuncunun sahneye girdiği an: sonradan gelenler de süzülerek girer.
+  final _joined = <String, DateTime>{};
 
   @override
   void dispose() {
@@ -51,13 +79,18 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     final ps = widget.players;
+    final now = DateTime.now();
+    for (final p in ps) {
+      _joined.putIfAbsent('${p.name}|${p.character.id}', () => now);
+    }
+    final total = max(widget.slots, ps.length);
     return PopScope(
-      canPop: false,
+      canPop: !widget.lockBack,
       child: Scaffold(
         body: LayoutBuilder(
           builder: (context, box) {
             final w = box.maxWidth, h = box.maxHeight;
-            final size = (w / (ps.length <= 2 ? 2.2 : 2.6)).clamp(110.0, 220.0);
+            final size = (w / (total <= 2 ? 2.2 : 2.6)).clamp(110.0, 220.0);
             // Yerleşim: zikzak, kimse üst üste binmez (örnekteki gibi dağınık).
             final spots = <Offset>[
               Offset(w * 0.3, h * 0.26),
@@ -72,46 +105,90 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
               builder: (_, _) {
                 final t = _c.value;
                 // Girişte karakterler aşağıdan yukarı süzülerek gelir.
-                final enter = Curves.easeOutBack.transform(
-                  (DateTime.now().difference(_start).inMilliseconds / 900).clamp(0.0, 1.0),
+                double enterOf(int i) => Curves.easeOutBack.transform(
+                  (DateTime.now().difference(_joined['${ps[i].name}|${ps[i].character.id}']!).inMilliseconds / 900)
+                      .clamp(0.0, 1.0),
                 );
                 return Stack(
                   children: [
                     Positioned.fill(child: CustomPaint(painter: _SkyPainter(t))),
+                    // Boş koltuklar: gelecek oyuncunun yeri, nabız atan silik daire.
+                    for (var i = ps.length; i < total && i < spots.length; i++)
+                      Positioned(
+                        left: spots[i].dx - size * 0.32,
+                        top: spots[i].dy - size * 0.32,
+                        child: Opacity(
+                          opacity: 0.35 + 0.25 * sin(t * 4 * pi + i),
+                          child: Container(
+                            width: size * 0.64,
+                            height: size * 0.64,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0x22FFFFFF),
+                              border: Border.all(color: Colors.white, width: 3),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '?',
+                                style: TextStyle(
+                                  fontSize: size * 0.3,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     for (var i = 0; i < ps.length && i < spots.length; i++)
                       Positioned(
                         left: spots[i].dx - size / 2 + sin(t * 2 * pi + i * 1.7) * 8,
-                        top: spots[i].dy - size / 2 + (1 - enter) * h * 0.6 + cos(t * 2 * pi + i) * 6,
-                        child: Column(
-                          children: [
-                            CharacterAvatar(ps[i].character, size: size, aura: false, fly: true),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: ps[i].color,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: Colors.white, width: 2),
-                                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3))],
+                        top: spots[i].dy - size / 2 + (1 - enterOf(i)) * h * 0.6 + cos(t * 2 * pi + i) * 6,
+                        child: GestureDetector(
+                          onTap: widget.onTapPlayer == null ? null : () => widget.onTapPlayer!(i),
+                          child: Column(
+                            children: [
+                              CharacterAvatar(ps[i].character, size: size, aura: false, fly: true),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: ps[i].color,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: Colors.white, width: 2),
+                                  boxShadow: const [
+                                    BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3)),
+                                  ],
+                                ),
+                                child: Text(
+                                  ps[i].name,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
-                              child: Text(
-                                ps[i].name,
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     Positioned(
                       left: 0,
                       right: 0,
                       top: MediaQuery.paddingOf(context).top + 18,
-                      child: _Title(L('MAÇ BAŞLIYOR'), size: 34),
+                      child: _Title(widget.title ?? L('MAÇ BAŞLIYOR'), size: 34),
                     ),
                     Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: MediaQuery.paddingOf(context).bottom + 28,
-                      child: _Title(Lf('{0} OYUNCU HAZIR', {'0': ps.length}), size: 18),
+                      left: 16,
+                      right: 16,
+                      bottom: MediaQuery.paddingOf(context).bottom + 20,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _Title(widget.subtitle ?? Lf('{0} OYUNCU HAZIR', {'0': ps.length}), size: 18),
+                          if (widget.footer != null) ...[const SizedBox(height: 12), widget.footer!],
+                        ],
+                      ),
                     ),
                   ],
                 );
@@ -197,4 +274,3 @@ class _SkyPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SkyPainter o) => true;
 }
-
