@@ -1,6 +1,7 @@
 import 'dart:async';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
+import '../widgets/slow_loop.dart';
 
 import '../app/config.dart';
 import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
@@ -104,7 +105,7 @@ class CoachOverlay extends StatefulWidget {
 }
 
 class _CoachState extends State<CoachOverlay> with SingleTickerProviderStateMixin {
-  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  late final _pulse = SlowLoop(vsync: this, duration: const Duration(milliseconds: 1100), reverse: true);
   Rect? _hole;
 
   /// Bilgi kutusu kendiliğinden geçme süresi (oyuncu basmazsa).

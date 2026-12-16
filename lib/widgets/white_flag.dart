@@ -2,6 +2,7 @@ import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'slow_loop.dart';
 
 /// Yarım kalan maçtan tamamen ayrılma: ekranda dalgalanan beyaz bayrak kalkar.
 Future<void> showWhiteFlag(BuildContext context) => Navigator.of(context).push(
@@ -23,7 +24,7 @@ class _WhiteFlagScreen extends StatefulWidget {
 
 class _WhiteFlagScreenState extends State<_WhiteFlagScreen> with TickerProviderStateMixin {
   late final _raise = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
-  late final _wave = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat();
+  late final _wave = SlowLoop(vsync: this, duration: const Duration(milliseconds: 1100));
 
   @override
   void initState() {

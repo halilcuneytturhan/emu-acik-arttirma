@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'slow_loop.dart';
 
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
@@ -65,7 +66,7 @@ class MatchStartScene extends StatefulWidget {
 }
 
 class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  late final _c = SlowLoop(vsync: this, duration: const Duration(seconds: 4));
 
   /// Her oyuncunun sahneye girdiği an: sonradan gelenler de süzülerek girer.
   final _joined = <String, DateTime>{};

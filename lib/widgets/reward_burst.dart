@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'slow_loop.dart';
 
 import '../l10n/lang.dart';
 import 'sprites.dart';
@@ -35,7 +36,7 @@ class _Burst extends StatefulWidget {
 }
 
 class _BurstState extends State<_Burst> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
+  late final _c = SlowLoop(vsync: this, duration: const Duration(seconds: 6));
 
   @override
   void dispose() {

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/slow_loop.dart';
 import '../widgets/game_tutorial.dart' show PixelCloseButton;
 import '../app/music.dart';
 
@@ -93,8 +94,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   int _lastLeader = -1;
   int _shownLot = 0, _introLot = 0;
   Offset? _poolFocus;
-  late final AnimationController _pulseC = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
-    ..repeat(reverse: true);
+  late final _pulseC = SlowLoop(vsync: this, duration: const Duration(milliseconds: 900), reverse: true);
 
   /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
   int? _countdown;
@@ -2073,8 +2073,7 @@ class _BlinkText extends StatefulWidget {
 }
 
 class _BlinkTextState extends State<_BlinkText> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
-    ..repeat(reverse: true);
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 900), reverse: true);
   @override
   void dispose() {
     _c.dispose();

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import '../l10n/lang.dart';
 
 import '../app/config.dart';
 import 'wallet.dart';

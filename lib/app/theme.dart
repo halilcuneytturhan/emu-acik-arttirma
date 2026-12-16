@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../l10n/lang.dart';
 
 import 'fonts.dart';
 

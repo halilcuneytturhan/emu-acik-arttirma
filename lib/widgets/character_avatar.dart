@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'slow_loop.dart';
 
 import '../core/wallet.dart';
 
@@ -26,20 +27,20 @@ class CharacterAvatar extends StatefulWidget {
 
 class _CharacterAvatarState extends State<CharacterAvatar> with SingleTickerProviderStateMixin {
   // Her karakter biraz farklı hızda nefes alsın: yan yana dururken senkron olmasın.
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: Duration(milliseconds: 2600 + widget.character.id.hashCode.abs() % 900),
-  );
+  // Nefes/kanat süsü saniyede 30 kare yeterli (ısınmayı azaltır).
+  late final Animation<double> _c = widget.animate
+      ? SlowLoop(vsync: this, duration: Duration(milliseconds: 2600 + widget.character.id.hashCode.abs() % 900))
+      : const AlwaysStoppedAnimation(0.0);
 
   @override
   void initState() {
     super.initState();
-    if (widget.animate) _c.repeat();
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    final c = _c;
+    if (c is SlowLoop) c.dispose();
     super.dispose();
   }
 

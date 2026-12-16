@@ -1,4 +1,3 @@
-import '../l10n/lang.dart';
 import 'dart:convert';
 
 import '../app/config.dart';

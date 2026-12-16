@@ -1,5 +1,6 @@
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
+import '../widgets/slow_loop.dart';
 
 import '../app/config.dart';
 import '../core/catalog.dart';
@@ -340,7 +341,7 @@ class _Hero extends StatefulWidget {
 }
 
 class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200))..repeat(reverse: true);
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 2200), reverse: true);
 
   @override
   void dispose() {

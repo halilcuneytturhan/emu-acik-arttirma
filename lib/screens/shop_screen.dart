@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'dart:math';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
+import '../widgets/slow_loop.dart';
 import 'package:flutter/services.dart';
 
 import '../app/config.dart';
@@ -946,7 +947,7 @@ class _StoreRing extends StatefulWidget {
 }
 
 class _StoreRingState extends State<_StoreRing> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  late final _c = SlowLoop(vsync: this, duration: const Duration(seconds: 4));
   @override
   void dispose() {
     _c.dispose();
@@ -1243,7 +1244,7 @@ class _DotRing extends StatefulWidget {
 }
 
 class _DotRingState extends State<_DotRing> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  late final _c = SlowLoop(vsync: this, duration: const Duration(seconds: 4));
   @override
   void dispose() {
     _c.dispose();
@@ -1330,7 +1331,7 @@ class _FxRow extends StatefulWidget {
 }
 
 class _FxRowState extends State<_FxRow> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat();
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 2400));
   @override
   void dispose() {
     _c.dispose();
@@ -1452,7 +1453,7 @@ class _BallCard extends StatefulWidget {
 }
 
 class _BallCardState extends State<_BallCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  late final _c = SlowLoop(vsync: this, duration: const Duration(seconds: 3));
   @override
   void dispose() {
     _c.dispose();
@@ -1577,7 +1578,7 @@ class _TitleChip extends StatefulWidget {
 }
 
 class _TitleChipState extends State<_TitleChip> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 2800));
   @override
   void dispose() {
     _c.dispose();
@@ -1812,7 +1813,7 @@ class _MoreHint extends StatefulWidget {
 }
 
 class _MoreHintState extends State<_MoreHint> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 900), reverse: true);
   @override
   void dispose() {
     _c.dispose();

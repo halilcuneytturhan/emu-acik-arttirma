@@ -2,6 +2,7 @@ import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/slow_loop.dart';
 import '../widgets/reward_burst.dart';
 
 import '../core/season.dart';
@@ -634,7 +635,7 @@ class _Bounce extends StatefulWidget {
 }
 
 class _BounceState extends State<_Bounce> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 700), reverse: true);
   @override
   void dispose() {
     _c.dispose();
