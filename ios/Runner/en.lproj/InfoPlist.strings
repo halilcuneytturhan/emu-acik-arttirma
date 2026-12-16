@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Emu Açık Artırma";
+"NSCameraUsageDescription" = "The front camera is used in creator mode to show you behind the game.";
+"NSMicrophoneUsageDescription" = "The microphone is used to add your voice to creator mode recordings.";
+"NSPhotoLibraryAddUsageDescription" = "To save creator mode recordings to your photo library.";
