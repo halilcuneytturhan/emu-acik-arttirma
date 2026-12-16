@@ -2053,7 +2053,7 @@ class _MiniPitch extends StatelessWidget {
         // kutuların en büyük kaldığı konum seçilir.
         final b0 = b;
         var bb1 = 0.0, bestV = 0.0;
-        for (var v = -h * 0.4; v <= h * 0.4; v += h * 0.02) {
+        for (var v = 0.0; v <= 0.0; v += 1) {
           vshift = v;
           var bb = b0;
           while (bb > 14 && !okAt(bb, block)) {
