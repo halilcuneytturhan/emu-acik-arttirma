@@ -562,6 +562,7 @@ const Map<String, String> enStrings = {
   'Lisanslar': 'Licences',
   'Liste': 'List',
   'ONAYLA': 'CONFIRM',
+  'PARA BİRİMİ': 'CURRENCY',
   'ODA DAVETİ': 'ROOM INVITE',
   '{0} seni odasına davet etti': '{0} invited you to their room',
   'Kabul et': 'Accept',

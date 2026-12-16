@@ -752,6 +752,9 @@ class _ShopScreenState extends State<ShopScreen> {
               tile('rocket', 2, L('Uzay'), _price(Store.packSpaceId), _store.busy ? () {} : () => _buy(Store.packSpaceId)),
             ],
           ),
+          // Para birimi: EMU, ₺, $, € ücretsiz; kendi paranı tasarlamak Pro ile.
+          header(L('PARA BİRİMİ')),
+          const CurrencyPicker(),
           // Karakter setleri: dokununca set penceresi açılır (karakterler yana kaydırılır).
           header(L('KARAKTER SETLERİ')),
           GridView.count(

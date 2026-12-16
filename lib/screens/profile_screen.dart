@@ -336,7 +336,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 24),
                     _SectionTitle(L('PARA BİRİMİN'), L('Maçta paranın nasıl görüneceğini seç.')),
                     const SizedBox(height: 10),
-                    const _CurrencyPicker(),
+                    const CurrencyPicker(),
                   ],
                 ),
               ),
@@ -454,8 +454,8 @@ class _ProBanner extends StatelessWidget {
 }
 
 /// Para birimi: EMU / ₺ / $ / € ücretsiz, kendi para adı Pro'ya özel.
-class _CurrencyPicker extends StatelessWidget {
-  const _CurrencyPicker();
+class CurrencyPicker extends StatelessWidget {
+  const CurrencyPicker();
 
   static const _kinds = [CurrencyKind.emu, CurrencyKind.tl, CurrencyKind.usd, CurrencyKind.eur, CurrencyKind.custom];
 
