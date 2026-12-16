@@ -12,7 +12,6 @@ import 'package:flutter/services.dart';
 
 import '../app/game_setup.dart';
 import '../app/theme.dart';
-import '../creator/creator_layout.dart';
 import '../modes/play_mode.dart';
 import 'rules_screen.dart';
 import '../modes/rank_screen.dart';
@@ -705,11 +704,11 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                                 SizedBox(
                                   width: 98,
                                   child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
+                                      // Yayın modu şimdilik kapalı; giriş düğmesi gizli.
                                       FittedBox(fit: BoxFit.scaleDown, child: _PalettePill(onTap: () => showPaletteSheet(context))),
-                                      FittedBox(fit: BoxFit.scaleDown, child: _CreatorPill(onTap: () => CreatorMode.instance.on = true)),
                                     ],
                                   ),
                                 ),
@@ -1307,38 +1306,6 @@ class _BigTile extends StatelessWidget {
   );
 }
 
-/// Çekim modu: arkada ön kamera, önde küçük oyun (TikTok videoları için).
-class _CreatorPill extends StatelessWidget {
-  const _CreatorPill({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: L('Çekim modu'),
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0x55000000),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.videocam_rounded, size: 18),
-            SizedBox(width: 6),
-            Text(L('Çekim'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// Renk paleti düğmesi: seçili paletin üç rengi ve "Renk" yazısı.
 class _PalettePill extends StatelessWidget {
   const _PalettePill({required this.onTap});
   final VoidCallback onTap;
