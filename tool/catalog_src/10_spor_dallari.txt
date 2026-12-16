@@ -27,6 +27,15 @@ Kevin Garnett|"The Big Ticket".|2004'te en değerli oyuncu seçilmiş, 2008'de B
 Hidayet Türkoğlu|Türk basketbolcu.|NBA'de en çok gelişme gösteren oyuncu ödülünü almış Türk forvet.|Basketbol|8,6,6
 Alperen Şengün|Türk pivot.|NBA All-Star seçilmiş genç Türk pivot.|Basketbol|8,6,7
 Mehmet Okur|Türk pivot.|2004'te Detroit ile NBA şampiyonu olan ilk Türk basketbolcu.|Basketbol|7,5,7
+Allen Iverson|Küçük boyuyla dev skorer.|Çapraz dripliyle ünlü, "The Answer" lakaplı oyun kurucu.|Basketbol|9,9,5
+Charles Barkley|Ribaundların "Sir"ü.|Kısa boyuna rağmen pota altını domine eden forvet.|Basketbol|8,8,6
+Scottie Pippen|Jordan'ın en büyük yardımcısı.|Bulls'un altı şampiyonluğundaki çok yönlü forvet.|Basketbol|7,9,10
+Dwyane Wade|Miami'nin "Flash"ı.|Hızlı penetrasyonlarıyla ünlü şutör guard.|Basketbol|8,9,7
+Kawhi Leonard|Sessiz ama ölümcül.|İki farklı takımla final MVP'si olan forvet.|Basketbol|8,8,10
+Jayson Tatum|Boston'ın yıldız forveti.|Celtics'i 2024'te şampiyon yapan skorer.|Basketbol|8,8,7
+Shai Gilgeous-Alexander|Oklahoma'nın soğukkanlı skoreri.|Kanadalı, 2025 NBA MVP'si ve şampiyon guard.|Basketbol|9,8,7
+Cedi Osman|Türk basketbolunun NBA temsilcisi.|Uzun yıllar Cleveland'da oynayan Türk kanat.|Basketbol|6,7,6
+İbrahim Kutluay|Türk basketbolunun keskin nişancısı.|Fenerbahçe ve Panathinaikos'ta oynayan şutör.|Basketbol|7,6,5
 
 @tennis_stars|Tenisin Yıldızları|Futbol ve Spor|team|Kortların efsanelerinden en güçlü beşini kur.|vurus|Tenisçiler kariyer zirvelerine göre değerlendirilir.
 !vurus|Vuruş gücü|0.35|Servis ve forehand.
@@ -53,6 +62,15 @@ Rod Laver|Avustralyalı efsane.|Dört Grand Slam'i aynı yıl içinde iki kez ka
 Naomi Osaka|Japon tenisçi.|Dört Grand Slam tekler şampiyonluğu kazanmış Japon tenisçi.|Tenis|9,7,7
 Monica Seles|Efsane tenisçi.|Roland Garros'u 16 yaşında kazanmış, iki elle vuruşlarıyla ünlü tenisçi.|Tenis|9,8,9
 Çağla Büyükakçay|Türk tenisçi.|WTA turnuvasında tekler şampiyonu olan ilk Türk kadın tenisçi.|Tenis|6,7,7
+Ivan Lendl|80'lerin disiplinli şampiyonu.|Sekiz Grand Slam kazanan Çek kökenli tenisçi.|Tenis|8,7,9
+Boris Becker|17 yaşında Wimbledon şampiyonu.|"Bum Bum" servisli Alman tenisçi.|Tenis|9,7,7
+Chris Evert|Toprak kortun kraliçesi.|Kariyer galibiyet oranı rekorlu Amerikalı.|Tenis|7,8,10
+Billie Jean King|Eşitlik mücadelesinin simgesi.|"Cinsiyetler Savaşı" maçını kazanan efsane.|Tenis|8,8,9
+Justine Henin|Tek elli backhand ustası.|Dört kez Roland Garros şampiyonu olan Belçikalı.|Tenis|8,8,8
+Stan Wawrinka|Büyük maç adamı.|Üç farklı Grand Slam kazanan İsviçreli.|Tenis|9,6,7
+Coco Gauff|Genç yaşta Grand Slam şampiyonu.|ABD Açık'ı 19 yaşında kazanan Amerikalı.|Tenis|8,9,7
+Marsel İlhan|Türk tenisinin öncü ismi.|ATP'de ilk 100'e giren ilk Türk erkek tenisçi.|Tenis|6,6,6
+Zeynep Sönmez|Türk tenisinin yükselen yıldızı.|WTA turnuvasında şampiyonluk yaşayan Türk tenisçi.|Tenis|6,7,6
 
 @motorsport_stars|Motor Sporlarının Yıldızları|Futbol ve Spor|team|Pistlerin en hızlı beş pilotunu topla.|hiz|Pilotlar kariyer zirvelerine göre değerlendirilir.
 !hiz|Hız|0.4|Tek tur hızı ve cesaret.
@@ -80,6 +98,15 @@ Marc Márquez|İspanyol motosikletçi.|Honda ile altı MotoGP şampiyonluğu kaz
 Giacomo Agostini|İtalyan efsane.|On beş motosiklet dünya şampiyonluğuyla rekor sahibi.|Motor|9,9,10
 Kenan Sofuoğlu|Türk motosikletçi.|Supersport'ta beş kez dünya şampiyonu olmuş Türk.|Motor|9,8,8
 Toprak Razgatlıoğlu|Türk motosikletçi.|2021'de Superbike dünya şampiyonu olan ilk Türk.|Motor|9,8,8
+Oscar Piastri|McLaren'ın soğukkanlı Avustralyalısı.|Formula 1'de çabuk yükselen genç pilot.|Motor|8,8,6
+Jenson Button|Akıcı sürüş tarzıyla şampiyon.|2009 Formula 1 dünya şampiyonu İngiliz pilot.|Motor|7,8,7
+Nico Rosberg|Hamilton'ı geçip şampiyon olan.|2016'da şampiyonluğu alıp emekli olan Alman.|Motor|7,8,7
+Damon Hill|Babası gibi şampiyon.|1996 Formula 1 dünya şampiyonu.|Motor|7,7,7
+Sébastien Ogier|Rallinin sekiz kez dünya şampiyonu.|Loeb'un izinden giden Fransız rallici.|Motor|9,9,9
+Colin McRae|Ralli efsanesi.|1995 dünya ralli şampiyonu İskoç pilot.|Motor|9,7,7
+Casey Stoner|MotoGP'nin cesur Avustralyalısı.|İki kez MotoGP şampiyonu.|Motor|9,8,7
+Francesco Bagnaia|Ducati'nin şampiyonu.|İki kez MotoGP dünya şampiyonu İtalyan.|Motor|9,8,8
+Cem Bölükbaşı|Formula 2'ye uzanan Türk pilot.|Sim yarışlarından gerçek pistlere geçen Türk pilot.|Motor|6,6,4
 
 @combat_stars|Dövüş Sporlarının Yıldızları|Futbol ve Spor|team|Ringin ve minderin en güçlü beşini kur.|guc|Sporcular kendi sporlarındaki zirvelerine göre değerlendirilir.
 !guc|Güç|0.35|Vuruş ve kaldırma gücü.
@@ -393,6 +420,14 @@ Paavo Nurmi|"Uçan Finli".|Dokuz olimpiyat altını kazanmış uzun mesafe efsan
 Wilma Rudolph|Amerikalı sprinter.|Çocuklukta çocuk felcini yenip 1960'ta üç olimpiyat altını kazanmış atlet.|Atletizm|9,7,8
 Ramil Guliyev|Türk sprinter.|2017'de 200 metrede dünya şampiyonu olmuş Türk atlet.|Atletizm|9,6,8
 Yasemin Can|Türk uzun mesafeci.|2016'da 5000 ve 10000 metrede Avrupa şampiyonu olmuş Türk atlet.|Atletizm|6,9,8
+Edwin Moses|400 m engelde yıllarca yenilmedi.|Arka arkaya 122 yarış kazanan Amerikalı.|Atletizm|8,8,10
+Bob Beamon|"Yüzyılın atlayışı".|1968'de uzun atlama rekorunu yarım metre geliştiren sporcu.|Atletizm|9,5,9
+Javier Sotomayor|Yüksek atlamanın rekortmeni.|2,45 metre dünya rekorlu Kübalı.|Atletizm|8,5,10
+Jan Železný|Ciritte rekorların sahibi.|Üç olimpiyat altını olan Çek ciritçi.|Atletizm|7,6,10
+Wayde van Niekerk|400 m dünya rekortmeni.|Sekizinci kulvardan rekor kıran Güney Afrikalı.|Atletizm|9,8,8
+Jakob Ingebrigtsen|Orta mesafenin Norveçli fenomeni.|1500 ve 5000 metrede olimpiyat şampiyonu.|Atletizm|8,9,8
+Süreyya Ayhan|Türk atletizminin 1500 m yıldızı.|Avrupa şampiyonu olan Türk orta mesafeci.|Atletizm|7,8,7
+Elvan Abeylegesse|Uzun mesafede Türk rekortmen.|Pek çok Türkiye rekoru kıran uzun mesafeci.|Atletizm|6,9,7
 
 @swimming_stars|Yüzmenin Yıldızları|Futbol ve Spor|team|Havuzun en hızlı beş yüzücüsünü topla.|hiz|Yüzücüler kariyer zirvelerine göre değerlendirilir.
 !hiz|Hız|0.4|Kısa mesafe sürati.
@@ -419,3 +454,11 @@ Alexander Popov|Rus sürat ustası.|1992 ve 1996'da hem 50 hem 100 metre serbest
 Krisztina Egerszegi|Macar yüzücü.|Beş olimpiyat altını kazanmış sırtüstü efsanesi.|Yüzme|8,9,10
 Emre Sakçı|Türk yüzücü.|Kurbağalama süratinde rekorlar kırmış Türk yüzücü.|Yüzme|9,6,8
 Derya Büyükuncu|Türk yüzücü.|Altı olimpiyata katılmış Türk sırtüstü yüzücüsü.|Yüzme|7,8,8
+Johnny Weissmuller|Olimpiyat şampiyonu, sonra Tarzan.|Beş altın kazanıp film yıldızı olan yüzücü.|Yüzme|8,7,7
+Grant Hackett|1500 m serbestin efsanesi.|Uzun mesafede yıllarca yenilmeyen Avustralyalı.|Yüzme|7,10,8
+Kosuke Kitajima|Kurbağalamanın Japon ustası.|Arka arkaya iki olimpiyatta çifte altın kazanan.|Yüzme|8,8,10
+Pan Zhanle|100 m serbestte dünya rekortmeni.|Paris 2024'te rekor kıran Çinli yüzücü.|Yüzme|10,7,8
+Kaylee McKeown|Sırtüstünün kraliçesi.|Olimpiyat şampiyonu Avustralyalı sırtüstücü.|Yüzme|8,8,9
+Ruta Meilutyte|15 yaşında olimpiyat şampiyonu.|Kurbağalama yüzen Litvanyalı.|Yüzme|8,7,8
+Merve Tuncel|Türk yüzmesinin genç yıldızı.|Avrupa şampiyonluğu olan uzun mesafe yüzücüsü.|Yüzme|7,9,7
+Kuzey Tunçelli|Uzun mesafede Türk umudu.|Gençlerde Avrupa şampiyonu olan serbestçi.|Yüzme|7,9,7

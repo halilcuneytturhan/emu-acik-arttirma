@@ -288,6 +288,10 @@ const _byCategory = {
   'recipe_waffle': 'c_waffle',
   'olympic_sports': 'c_rings',
   'solar_system': 'c_planet',
+  'insect_army': 'c_bird',
+  'drinks': 'c_chef',
+  'turkey_cities': 'pin',
+  'scientists': 'bulb',
   'pets': 'c_kennel',
 };
 

@@ -25,6 +25,14 @@ Porsche Taycan|Elektrikli spor sedan.|Bir Alman spor markasının ilk elektrikli
 Togg T10X|Türk elektrikli SUV.|Türkiye'de üretilen elektrikli bir SUV.|Elektrikli|6,8,7
 Aston Martin DB12|İngiliz grand tourer.|Bir gizli ajanın filmlerde kullandığı markanın modern GT'si.|GT|9,8,10
 Jeep Wrangler Rubicon|Arazi canavarı.|Kapıları sökülebilen, kayalıklarda tırmanan arazi aracı.|SUV|5,5,7
+Lamborghini Huracán|Keskin hatlı V10 süper otomobil.|İtalyan boğa logolu, kükreyen motorlu otomobil.|Süper|9,5,10
+Ferrari Roma|Zarif GT.|Şık tasarımlı, uzun yol için İtalyan GT.|GT|8,7,9
+Bentley Continental GT|Lüks ve güç bir arada.|El işçiliği iç mekânlı İngiliz GT.|Lüks|8,9,9
+Porsche Cayenne Turbo|Spor otomobil ruhlu SUV.|Ailelerin süratli Alman SUV'u.|SUV|8,8,7
+Rivian R1T|Elektrikli macera kamyoneti.|Tank gibi dönen elektrikli pikap.|Elektrikli|7,8,7
+Honda Civic Type R|Pistte hevesli hot hatch.|Kanatlı spoyleri olan Japon kompakt.|Kompakt|7,6,7
+Koenigsegg Jesko|Hız rekorları için doğmuş.|İsveçli küçük üreticinin hiper otomobili.|Hiper|10,4,10
+Dodge Challenger SRT Hellcat|Kükreyen Amerikan kası.|Süperşarjlı V8 Amerikan klasiği.|Kas|8,5,8
 
 @classic_cars|Klasik Otomobiller|Araçlar ve Yaşam|garage|Koleksiyonerleri kıskandıracak beş klasik otomobil topla.|icon|Otomobiller üretildikleri dönemin koşulları ve bugünkü koleksiyon değerine göre değerlendirilir.
 !icon|İkonik değer|0.35|Tarihteki yeri ve ünü.
@@ -53,6 +61,14 @@ Toyota 2000GT|Japonya'nın ilk süper otomobili.|1960'larda Japon otomobil sanay
 Lancia Stratos|Ralli efsanesi.|Kama biçimli tasarımıyla ralli şampiyonlukları kazanmış İtalyan.|İtalya|9,9,8
 DeLorean DMC-12|Paslanmaz çelik gövdeli.|Bir zaman yolculuğu filminde zaman makinesine dönüşen otomobil.|ABD|9,9,3
 Land Rover Series I|İlk arazi efsanelerinden.|Savaş sonrası çiftçiler için üretilen sade bir İngiliz arazi aracı.|İngiltere|8,6,4
+Volkswagen T1 (Bulli)|Hippilerin efsanevi minibüsü.|Önü V şeklinde iki renkli Alman minibüs.|Almanya|9,9,5
+Alfa Romeo Giulia (1962)|İtalyan sürüş keyfi.|Kutu hatlı, sporcu İtalyan sedan.|İtalya|7,7,8
+BMW 2002|Sportif sedanın atası.|1960'ların küçük ve çevik Alman sedanı.|Almanya|7,7,8
+Datsun 240Z|Japon spor otomobilinin çıkış noktası.|Uzun kaputlu, uygun fiyatlı Japon spor otomobil.|Japonya|7,8,8
+Renault 12 (Toros)|Türkiye yollarının emektarı.|Bursa'da üretilen dayanıklı aile otomobili.|Fransa|6,5,5
+Chevrolet Impala (1964)|Amerikan yolculuk kruvazörü.|Uzun gövdeli, krom detaylı Amerikan klasiği.|ABD|8,8,6
+Ferrari Testarossa|80'lerin poster otomobili.|Yan ızgaraları ünlü İtalyan süper otomobili.|İtalya|9,9,8
+Land Rover Defender (klasik)|Her yere giden kutu SUV.|Köşeli, sağlam İngiliz arazi aracı.|İngiltere|8,7,6
 
 @all_terrain|Her Yola Uygun Araçlar|Araçlar ve Yaşam|garage|Kara, deniz, hava ve zorlu arazide işini görecek beş araçlık filo kur.|versatility|Senaryo: Bir keşif ekibi; çöl, kar, deniz ve dağ içeren bir rotayı tamamlayacak.
 !versatility|Çok yönlülük|0.3|Farklı koşullarda kullanılabilme.
@@ -81,6 +97,14 @@ Deve kervanı|Çölün gemisi.|Çölde günlerce yol alabilen hayvanlar.|Kara|4,
 Kano|Nehirlerde hafif ulaşım.|Kürekle sürülen, nehirlerde hafif bir tekne.|Su|4,5,9
 Monster truck|Dev tekerlekli kamyonet.|Dev tekerlekleriyle arabaların üstünden geçebilen gösteri aracı.|Kara|5,7,3
 Pickup (çift kabin)|Yük ve yolcu bir arada.|Arkasında açık kasası olan, yük taşıyabilen bir araç.|Kara|7,7,8
+Su jeti (jet ski)|Denizde eğlenceli sürat.|Su üstünde motosiklet gibi giden araç.|Su|4,6,5
+Paramotor|Sırtta motorla uçuş.|Paraşüt ve pervaneyle süzülen kişisel uçuş aracı.|Hava|5,6,3
+Buzkıran gemi|Kutup buzlarını parçalar.|Kalın gövdesiyle buzu kıran güçlü gemi.|Su|6,10,4
+Fat bike|Kumda ve karda giden geniş tekerli bisiklet.|Kalın lastikli dağ bisikleti.|Kara|6,6,7
+Gyrocopter|Hafif ve basit uçan araç.|Üstünde serbest dönen rotoru olan küçük uçak.|Hava|5,6,4
+Paletli ATV|Bataklık ve karda ilerler.|Tekerlek yerine palet takılmış dört çeker.|Kar|7,8,5
+Katamaran|Geniş ve dengeli iki gövdeli tekne.|Okyanus geçişine uygun çift gövdeli yelkenli.|Su|6,6,7
+At|Her araziye uyum sağlayan canlı ulaşım.|Dağ ve ormanda yol açan dört bacaklı yol arkadaşı.|Kara|7,6,6
 
 @dream_house|Hayalindeki Ev|Araçlar ve Yaşam|house|Hayalindeki evin olmazsa olmaz beş özelliğini seç.|comfort|Değerlendirme: Bir ailenin her gün yaşayacağı ev. Bütçe sınırsız değil; beş özellik birbirini tamamlamalı.
 !comfort|Konfor|0.3|Günlük yaşam keyfi.
@@ -109,6 +133,14 @@ Sebze bahçesi|Kendi domatesin.|Taze sebze yetiştirilen küçük tarlalar.|Dı�
 Jakuzi|Köpüklü dinlenme.|Sıcak suyla masaj yapan küvet.|Sağlık|8,3,7
 Asansör|Katlar arası kolaylık.|Katlar arasında taşıyan küçük bir kabin.|Pratik|6,7,6
 Orman manzarası|Doğanın içinde.|Pencereden yeşil ağaçların görüldüğü bir konum.|Konum|8,4,8
+Bowling salonu|Evde kendi pistin.|Bodrum katta özel bowling pisti.|Eğlence|9,2,10
+Şarap mahzeni|Serin ve karanlık koleksiyon odası.|Sıcaklığı sabit tutulan mahzen.|İç|5,4,7
+Kapalı havuz|Dört mevsim yüzme.|Cam tavanlı, ısıtmalı iç mekân havuzu.|Sağlık|8,5,9
+Gözlemevi|Çatıda teleskoplu kubbe.|Yıldızları izlemek için dönen kubbe.|Eğlence|7,2,10
+Müzik stüdyosu|Ses yalıtımlı kayıt odası.|Enstrümanlar ve kayıt masası olan oda.|Eğlence|7,4,8
+Panik odası|Güvenli kaçış odası.|Kalın duvarlı, kendi havası olan güvenlik odası.|Teknoloji|5,7,7
+Ağaç ev|Bahçede çocukluk hayali.|Büyük bir ağacın dallarında kurulu oda.|Dış|7,3,9
+Kayak dolabı ve dağ manzarası|Kapıdan pistlere.|Kayak merkezine sıfır konum.|Konum|8,4,9
 
 @game_room|Oyun Odası Kur|Araçlar ve Yaşam|gameroom|Arkadaşlarınla en eğlenceli zamanı geçireceğin beş parçalık oyun odasını kur.|fun|Değerlendirme: 4-6 kişilik arkadaş grubuyla hafta sonu eğlencesi.
 !fun|Eğlence|0.35|Ne kadar eğlenceli.
@@ -137,6 +169,14 @@ Air hockey masası|Hava hokeyi.|Hava üfleyen masada diskle oynanan oyun.|Masa|8
 Dans platformu|Ritim oyunu.|Ayaklarla oyna, ritme uy.|Parti|7,7,3
 Neon ışıklandırma|Atmosfer.|Odayı renkli ışıklarla süsleyen şeritler.|Konfor|3,3,8
 Kart oyunları masası|Okey ve kart keyfi.|Yeşil örtülü, istaka ve kart oyunlarına uygun masa.|Masa|7,9,5
+Pinball makinesi|Klasik çelik bilye oyunu.|Işıklı ve sesli eğimli masa oyunu.|Masa|8,5,4
+Masa futbolu turnuva seti|Rekabet garantili.|Profesyonel çubuklu futbol masası.|Masa|8,9,3
+Bowling simülatörü|Sanal bowling.|Hareket algılayan bowling oyun sistemi.|Parti|7,8,3
+Retro konsol koleksiyonu|Nostalji köşesi.|Eski nesil konsollar ve kartuşlar.|Konsol|8,6,4
+Simülasyon kokpiti|Uçak ve yarış simülatörü.|Direksiyon, pedal ve çoklu ekranlı koltuk.|Konsol|9,3,8
+Akustik gitar ve amfi|Canlı müzik köşesi.|Jam yapmak için gitar ve hoparlör.|Parti|6,8,4
+Fasulye torbası (bean bag) koltuk|Yumuşacık oturma.|Vücuda göre şekil alan dev minder.|Konfor|4,6,10
+Uzaktan kumandalı yarış pisti|Masa üstünde araba yarışı.|Elektrikli küçük araçlarla oynanan pist.|Parti|7,7,3
 
 @tech_basket|Teknoloji Sepeti|Araçlar ve Yaşam|house|Hayatını en çok kolaylaştıracak beş teknolojik ürünü sepete ekle.|usefulness|Değerlendirme: Bir yıl boyunca günlük hayatta en çok fayda sağlayan sepet. Ürün kategorileri genel sınıflar olarak değerlendirilir.
 !usefulness|Kullanışlılık|0.35|Günlük fayda.
@@ -165,3 +205,11 @@ Bulaşık makinesi|Zaman kazandırır.|Bulaşıkları yıkayan mutfak cihazı.|E
 3D yazıcı|Kendi parçanı üret.|Plastikten nesne basan cihaz.|Hobi|5,8,5
 Mekanik klavye|Keyifli yazım.|Tuş sesleriyle yazmayı keyifli hâle getiren klavye.|Bilgisayar|6,7,6
 Akıllı tartı|Vücut ölçümü.|Kilo ve vücut oranlarını telefona aktaran tartı.|Giyilebilir|5,4,6
+Akıllı yüzük|Uykuyu ve sağlığı ölçer.|Parmağa takılan sağlık takip cihazı.|Giyilebilir|6,5,5
+Katlanabilir telefon|Cebe sığan tablet.|Ortadan katlanan esnek ekranlı telefon.|Mobil|8,8,5
+Taşınabilir projektör|Her duvarı sinemaya çevirir.|Avuç içi büyüklüğünde projeksiyon cihazı.|Eğlence|6,9,6
+Elektrikli bisiklet|Yokuşlara pedal desteği.|Bataryalı, pedal destekli bisiklet.|Ulaşım|9,8,6
+Kablosuz kulak içi kulaklık|Kablosuz müzik.|Cepte şarj kutusuyla taşınan küçük kulaklık.|Ses|9,7,7
+Akıllı kapı kilidi|Anahtarsız giriş.|Telefonla ya da parmak iziyle açılan kilit.|Ev|7,4,6
+Taşınabilir güç istasyonu|Kampta elektrik.|Büyük bataryalı, prizli taşınabilir enerji kutusu.|Hobi|7,5,6
+Monitör (4K, 27 inç)|Keskin ve büyük çalışma ekranı.|Masaüstü için yüksek çözünürlüklü ekran.|Bilgisayar|8,7,7

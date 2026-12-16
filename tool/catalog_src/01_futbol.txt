@@ -257,6 +257,16 @@ Karim Benzema|Fransız santrfor.|Ballon d'Or kazanmış, oyuna katkısı yüksek
 Alan Shearer|Premier Lig'in rekortmen golcüsü.|İngiltere liginin tüm zamanların en golcüsü.|Box|9,6,7
 Kylian Mbappé|Fransız hızlı golcü.|Bir Dünya Kupası finalinde üç gol atmış genç bir forvet.|Pace|10,7,10
 Mauro Icardi|Arjantinli bitirici santrfor.|İtalya'da ve Türkiye'de gol krallığı yarışında öne çıkmış bir golcü.|Box|8,4,7
+Gabriel Batistuta|Fırtına gibi şut atan golcü.|"Batigol" lakaplı Arjantinli santrfor.|Box|9,6,8
+Raúl González|Real Madrid'in sessiz golcüsü.|Yüzüğü öperek gol sevinci yapan İspanyol.|Complete|8,8,9
+Andriy Shevchenko|Ukrayna'nın Altın Top'lu golcüsü.|Milan'da gol kralı olan Ukraynalı forvet.|Complete|9,7,9
+Ruud van Nistelrooy|Ceza sahası tilkisi.|Kısa mesafeden gol kaçırmayan Hollandalı.|Box|9,5,8
+Samuel Eto'o|Hızlı ve çok kupalı Kamerunlu forvet.|Üst üste iki "üçleme" kazanan Afrikalı golcü.|Pace|9,7,9
+Didier Drogba|Büyük maçların adamı.|Final golleriyle ünlü Fildişili santrfor.|Box|8,7,10
+Edin Džeko|Uzun boylu, tekniği iyi golcü.|Bosna-Hersek'in tüm zamanların golcüsü.|Complete|8,8,7
+Hakan Şükür|Türkiye'nin gol kralı.|"Boğaların Boğası" lakaplı efsane santrfor.|Box|9,7,8
+Burak Yılmaz|Gol yollarında yaşlanmayan lider.|Dört farklı kulüpte gol kralı olan Türk forvet.|Box|8,7,8
+Alessandro Del Piero|Kendi adını taşıyan gol bölgesi.|Ceza sahası köşesinden plase gollerin ustası.|Complete|8,9,9
 
 @goalkeepers|Kaleciler|Futbol ve Spor|pitch|En güvenilir beş kaleciyi topla; ilk on bir rotasyonunu kur.|saves|Kaleciler kariyer zirvelerine göre değerlendirilir. Beş kalecilik bir kadro: rotasyon ve çok yönlülük önemlidir.
 !saves|Kurtarış|0.35|Refleks ve kurtarış yüzdesi.
@@ -285,6 +295,15 @@ Marc-André ter Stegen|Alman kaleci.|Barselona'da uzun yıllar oynamış, ayağ�
 Gianluigi Donnarumma|İtalyan kaleci.|Bir Avrupa Şampiyonası'nda turnuvanın oyuncusu seçilen kaleci.|Classic|9,8,6
 Yassine Bounou|Faslı kaleci.|2022 Dünya Kupası'nda penaltılarda kahraman olan Kuzey Afrikalı.|Reflex|9,7,7
 Petr Čech|Çek kaleci.|Kaskıyla tanınan uzun boylu kaleci.|Classic|9,9,5
+Sepp Maier|Bayern'in "Kedi"si.|Almanya'nın 1974 Dünya Kupası kalecisi.|Reflex|8,7,4
+Edwin van der Sar|Ayakları iyi Hollandalı kaleci.|Uzun boylu, sakin, kariyer rekorlu kaleci.|Sweeper|8,9,9
+David de Gea|Ayak refleksleriyle kurtarışlar.|Manchester United'ın uzun yıllar İspanyol kalecisi.|Reflex|9,6,6
+Keylor Navas|Kosta Rika'nın üç Şampiyonlar Ligi'li kalecisi.|Real Madrid'de üç kez Avrupa şampiyonu olan kaleci.|Reflex|9,7,6
+Mike Maignan|Uzun pasları ve refleksiyle öne çıkan Fransız kaleci.|Milan ve Fransa milli takımının kalecisi.|Sweeper|9,8,9
+Hugo Lloris|Dünya şampiyonu kaptan kaleci.|Fransa'yı 2018'de kupaya taşıyan kaleci.|Sweeper|8,8,7
+José Luis Chilavert|Gol atan kaleci.|Frikik ve penaltı golleri atan Paraguaylı.|Classic|8,8,9
+Engin İpekoğlu|Fenerbahçe'nin unutulmaz kalecisi.|1980'lerde ve 90'larda milli takımı da koruyan kaleci.|Classic|7,7,5
+Ömer Çatkıç|Gençlerbirliği'nin efsane kalecisi.|Uzun yıllar Ankara ekibinin kalesini koruyan kaleci.|Classic|7,7,6
 
 @football_clubs|Futbol Takımları|Futbol ve Spor|tournament|Beş kulüplük turnuva grubunu kur; en güçlü grup kazanır.|strength|Kulüpler 2024-25 sezonu güçlerine ve tarihî başarılarına göre değerlendirilir.|2024-25|2025-06
 !strength|Güncel güç|0.35|Sezon kadrosu ve sonuçları.
@@ -370,3 +389,12 @@ Vicente del Bosque|İspanyol teknik direktör.|Hem dünya hem Avrupa şampiyonlu
 Xabi Alonso|İspanyol genç teknik direktör.|Leverkusen'i yenilgisiz şampiyonluğa taşımış teknik direktör.|Possession|9,6,8
 Ernst Happel|Avusturyalı efsane hoca.|İki farklı kulüple Avrupa Kupası kazanmış Avusturyalı.|Pressing|9,9,7
 Mustafa Denizli|Türk teknik direktör.|Türkiye'nin üç büyük kulübünü de şampiyon yapmış teknik direktör.|Manager|7,7,8
+Luiz Felipe Scolari|Brezilya'ya beşinci yıldızı taktıran.|"Felipão" lakaplı 2002 dünya şampiyonu teknik direktör.|Manager|6,9,9
+Unai Emery|Avrupa Ligi uzmanı.|Dört kez UEFA Avrupa Ligi kazanan İspanyol.|Defensive|8,7,7
+Didier Deschamps|Hem oyuncu hem hoca olarak dünya şampiyonu.|Fransa'yı 2018'de zirveye taşıyan teknik adam.|Defensive|7,9,9
+Helmut Schön|Batı Almanya'nın efsane hocası.|1972 Avrupa ve 1974 dünya şampiyonu teknik direktör.|Manager|7,9,8
+Valeriy Lobanovskyi|Bilimsel futbolun öncüsü.|Dinamo Kiev'i veriyle yöneten Sovyet hoca.|Pressing|10,8,7
+Ange Postecoglou|Hücum futbolunun savunucusu.|Avustralyalı, Celtic ve Tottenham'da kupa kazanan hoca.|Pressing|7,6,8
+Thomas Tuchel|Taktik detayların ustası.|Chelsea ile Şampiyonlar Ligi kazanan Alman hoca.|Possession|9,7,6
+Okan Buruk|Galatasaray'ı arka arkaya şampiyon yapan.|Oyunculukta da Galatasaray efsanesi olan hoca.|Manager|7,7,8
+Ottmar Hitzfeld|İki kulüple Şampiyonlar Ligi kazanan hoca.|Dortmund ve Bayern'le Avrupa şampiyonu olan "General".|Manager|8,9,9

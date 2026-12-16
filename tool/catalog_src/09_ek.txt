@@ -27,6 +27,16 @@ Curling|Buzda taş kaydırma.|Taşın önü süpürülerek hedef halkalara kayd�
 Eskrim|Kılıçlı düello sporu.|Flöre, epe ve kılıç silahlarıyla yapılan düello branşı.|Bireysel|8,9,5
 Bisiklet (yol)|Uzun mesafe pedal yarışı.|Kilometrelerce yolda pedal çevrilerek yapılan dayanıklılık yarışı.|Bireysel|7,8,7
 Taekwondo|Tekmeli dövüş sanatı.|Kore kökenli, yüksek tekmeleriyle bilinen dövüş sporu.|Bireysel|8,8,6
+Triatlon|Yüzme, bisiklet ve koşu bir arada.|Üç dalı art arda yapan dayanıklılık yarışı.|Bireysel|8,8,6
+Modern pentatlon|Beş dal tek yarışta.|Eskrim, yüzme, binicilik, atış ve koşunun birleşimi.|Bireysel|7,9,4
+Sörf|Dalgaların üstünde dans.|Tahtayla dalga sürme sporu.|Su|9,8,7
+Kaykay|Sokak kültüründen olimpiyata.|Rampa ve korkulukta figür yapma sporu.|Bireysel|9,8,7
+Spor tırmanış|Duvarda hız ve güç.|Tutamaklı duvarlara tırmanma yarışı.|Bireysel|8,8,6
+Binicilik|At ve sporcunun uyumu.|Engel atlama ve dresaj gibi atlı yarışmalar.|Bireysel|7,8,6
+Kano ve kayak|Suda kürek yarışı.|Akarsu ve durgun suda tekne yarışları.|Su|7,7,5
+Yelken|Rüzgârla yarış.|Teknelerle parkur yarışı.|Su|6,8,5
+Kayak atlama|Rampadan uçuş.|Kayaklarla rampadan uzun uçuş yarışı.|Kış|9,8,6
+Snowboard|Karda tek tahta.|Halfpipe ve slopestyle figürleri.|Kış|9,8,7
 
 @pets|Evcil Hayvanlar|Hayvanlar ve Yaratıklar|wild|Evde birlikte yaşayacağın beş evcil hayvanlık aileyi kur.|harmony|Değerlendirme: Ev ortamında bakılan hayvanlar. Puanlar genel deneyime dair tahmindir; her hayvan bireyseldir.
 !love|Sevgi|0.3|Sahibine bağlılık ve sevimlilik.
@@ -54,6 +64,15 @@ Gelincik|Meraklı ve oyuncu.|Uzun ince gövdeli, oyuncu ve meraklı küçük mem
 Chinchilla|Yumuşak tüylü kemirgen.|Çok yoğun ve yumuşak tüyleriyle bilinen, kum banyosu yapan kemirgen.|Memeli|8,7,6
 Sakallı ejder|Sakin kertenkele.|Avustralya kökenli, çenesinin altı dikenli sakin kertenkele.|Sürüngen|7,7,6
 Ördek|Bahçe kuşu.|Bahçede beslenebilen, suyu seven, vaklayan kuş.|Kuş|7,7,6
+Beagle|Burnu çok güçlü neşeli köpek.|Uzun kulaklı, iz sürmeyi seven av köpeği.|Memeli|9,8,6
+Ankara kedisi|Beyaz tüylü, zeki Türk kedisi.|Uzun beyaz tüylü, Anadolu kökenli kedi ırkı.|Memeli|9,7,6
+British Shorthair|Sakin ve tombul kedi.|Gri tüylü, yuvarlak yüzlü sakin kedi.|Memeli|8,9,8
+Jako papağanı|Kelimeleri taklit eden zeki kuş.|Gri tüylü, konuşmasıyla ünlü Afrika papağanı.|Kuş|8,7,4
+Mısır yılanı|Uysal ve bakımı kolay yılan.|Turuncu desenli, sakin bir sürüngen.|Sürüngen|5,7,7
+Lepistes|Rengârenk küçük akvaryum balığı.|Kolay bakılan, hızlı çoğalan tatlı su balığı.|Su|6,8,9
+Border collie|En zeki köpek ırkı.|Koyun güden, çok enerjik çoban köpeği.|Memeli|9,7,4
+Hollanda lop tavşanı|Sarkık kulaklı tavşan.|Kulakları aşağı sarkan sevimli kemirgen dostu.|Memeli|8,7,6
+Kirpi (Afrika cüce)|Dikenli ama uysal ev dostu.|Gece aktif, küçük dikenli memeli.|Memeli|7,6,6
 
 @tale_heroes|Masal ve Destan Kahramanları|Kahramanlar ve Güçler|realm|Masallardan ve destanlardan beş kahramanlık efsane ekibi kur.|wit|Değerlendirme: Halk masalları, destanlar ve klasik hikâyeler. Puanlar hikâyelerdeki rollerine dair yorumdur.
 !wit|Akıl|0.3|Zekâ ve hazırcevaplık.
@@ -81,6 +100,15 @@ Hansel ile Gretel|Şekerden evi bulan kardeşler.|Ormanda kaybolup cadının şe
 Pamuk Prenses|Yedi cücelerle yaşayan prenses.|Zehirli elmayla uykuya dalan, cücelerin evinde saklanan prenses.|Gezgin|5,6,10
 Çizmeli Kedi|Kurnaz konuşan kedi.|Sahibine şan ve servet kazandırmak için hile kuran, ayağında uzun botlar olan hayvan.|Kurnaz|10,8,8
 Battal Gazi|Anadolu'nun destan kahramanı.|Malatya'yla anılan, menkıbelere konu olmuş akıncı yiğit.|Savaşçı|7,10,6
+Hacivat|Kitabi konuşan bilmiş.|Gölge oyununun ağdalı konuşan kahramanı.|Kurnaz|4,4,8
+Karagöz|Halk ağzıyla konuşan neşeli kahraman.|Hacivat'ın can yoldaşı, gölge oyunu kahramanı.|Kurnaz|6,7,9
+Bamsı Beyrek (Dede Korkut)|Sözüne sadık yiğit.|Dede Korkut hikâyelerinde esir düşüp dönen bey.|Savaşçı|5,9,7
+Gılgamış|Ölümsüzlüğü arayan kral.|Uruk'un efsanevi, yarı tanrı kralı.|Savaşçı|6,9,8
+Siegfried|Ejderha avcısı kahraman.|Ejderha kanında yıkanıp yenilmez olan Germen kahramanı.|Savaşçı|5,10,7
+Peter Pan|Hiç büyümeyen çocuk.|Var Olmayan Ülke'de uçan, yeşil giysili çocuk.|Gezgin|6,8,9
+Alice (Harikalar Diyarı)|Tavşan deliğinden düşen meraklı kız.|Garip bir dünyaya düşüp keşfe çıkan kız.|Gezgin|6,7,9
+Külkedisi|Cam ayakkabılı sabırlı kız.|Gece yarısı balodan kaçan genç kız.|Bilge|5,6,9
+Tom Sawyer|Mississippi'nin yaramaz çocuğu.|Çit boyamayı arkadaşlarına yaptıran kurnaz çocuk.|Kurnaz|8,6,8
 
 @pirate_crew|Korsan Gemisi Tayfası|Hayatta Kalma ve Ekip Kurma|ocean|Açık denizde hazineye ulaşacak beş kişilik tayfayı kur.|survival|Değerlendirme: Uzun bir deniz yolculuğu ve hazine avı. Puanlar rollerin yolculuktaki önemine dair tahmindir.
 !survival|Hayatta kalma|0.3|Denizde ayakta kalmaya katkı.
@@ -107,6 +135,16 @@ Papağan|Omuzdaki konuşkan dost.|Kaptanın omzunda oturup sözleri tekrarlayan 
 Mürettebat tercümanı|Limanlarda pazarlık yapar.|Farklı dillerde konuşup limanlarda erzak pazarlığını yürüten kişi.|Destek|7,8,6
 Barutçu|Barut deposundan sorumlu.|Barutu kuru ve güvende tutan dikkatli tayfa.|Savaşçı|6,8,4
 Kamarot|Geminin her işine koşan genç tayfa.|Kamaralardan güverteye her işe koşturan genç denizci.|Destek|6,5,8
+Kalafatçı|Gövdedeki su sızıntılarını kapatır.|Gemi tahtalarının arasını katranla dolduran usta.|Denizci|7,8,5
+Usta nişancı|Tüfekle uzaktan vurur.|Direk tepesinden düşmanı hedef alan atıcı.|Savaşçı|6,8,6
+Ahtapot avcısı|Denizden yiyecek çıkarır.|Zıpkınla deniz canlısı avlayan denizci.|Destek|7,6,6
+Halat ustası|Düğümleri ve yelken iplerini bilir.|Halatları onarıp bağlayan uzman.|Denizci|7,7,5
+Hikâye anlatıcı|Uzun gecelerin neşesi.|Mürettebata efsaneler anlatan yaşlı denizci.|Destek|4,3,10
+Hazinedar|Ganimeti adilce paylaştırır.|Sandıkların hesabını tutan güvenilir korsan.|Komuta|5,5,8
+Bıçak atıcı|Yakın dövüşte çevik.|Fırlattığı bıçağı hiç ıskalamayan savaşçı.|Savaşçı|6,8,6
+Kaptan köşkü kâtibi|Seyir defterini tutar.|Rotaları ve hava durumunu kaydeden yazıcı.|Komuta|5,6,6
+Gemi kedisi|Fareleri avlar.|Ambarı kemirgenlerden koruyan dört ayaklı tayfa.|Destek|6,4,9
+Topçu yardımcısı (barut maymunu)|Topa barutu taşır.|Güverteler arasında koşan çevik genç tayfa.|Savaşçı|5,5,6
 
 @home_appliances|Ev Aletleri|Araçlar ve Yaşam|house|Evini en çok kolaylaştıracak beş ev aletini seç.|use|Değerlendirme: Ortalama bir evde günlük kullanım. Puanlar kullanım alışkanlıklarına dair genel tahmindir.
 !use|Günlük fayda|0.3|Her gün sağladığı kolaylık.
@@ -133,6 +171,16 @@ Akıllı hoparlör|Sesle komut alır.|Müzik çalan, sesli komutla soru cevaplay
 Hava temizleyici|Havayı süzer.|Odadaki toz ve polenleri filtreleyen alet.|Konfor|7,5,5
 Buharlı temizleyici|Buharla dezenfekte eder.|Sıcak buharla zemin ve yüzeyleri temizleyen alet.|Temizlik|6,6,5
 Ekmek yapma makinesi|Evde ekmek pişirir.|Hamuru yoğurup mayalandırıp pişiren tezgâh aleti.|Mutfak|5,6,8
+Derin dondurucu|Uzun süre yiyecek saklar.|Ekstra dondurucu kapasiteli beyaz eşya.|Mutfak|7,6,2
+Çok amaçlı pişirici (multicooker)|Tek tuşla yemek.|Basınçlı pişirme, yavaş pişirme ve buhar bir arada.|Mutfak|8,9,5
+Şarjlı dikey süpürge|Hızlı temizlik.|Kablosuz, hafif el süpürgesi.|Temizlik|8,8,4
+Nem alma cihazı|Rutubeti ve küfü önler.|Havadaki fazla nemi çeken cihaz.|Bakım|6,4,2
+Espresso makinesi|Evde kafe tadında kahve.|Basınçla kahve demleyen makine.|Konfor|7,5,9
+Elektrikli ızgara|Evde mangal keyfi.|Fişe takılan, dumansız et pişirme cihazı.|Mutfak|6,6,7
+Çamaşır kurutmalı makine|Yıka ve kurut tek makinede.|Hem yıkayan hem kurutan çamaşır makinesi.|Temizlik|9,9,3
+Isıtıcı (kızılötesi)|Kışın hızlı ısınma.|Bulunduğu alanı çabucak ısıtan cihaz.|Konfor|6,6,3
+Su sebili|Her zaman soğuk ve sıcak su.|Damacanalı içme suyu sebili.|Mutfak|6,7,3
+Mutfak robotu|Doğrar, yoğurur, karıştırır.|Çok fonksiyonlu mutfak makinesi.|Mutfak|8,8,6
 
 @fruits|Meyve Sepeti|Yemekler|dessert|Herkesin bayılacağı beş meyvelik bir sepet hazırla.|taste|Değerlendirme: Mevsiminde yenen taze meyveler. Lezzet puanları genel beğeni tahminidir.
 !taste|Lezzet|0.3|Genel beğeni tahmini.
@@ -160,6 +208,16 @@ Kavun|Sarı kabuklu tatlı yaz meyvesi.|Karpuzun yaz sofrasındaki ortağı, tat
 Erik|Ekşi ya da tatlı küçük meyve.|Yeşilken tuzla, olgunken tatlı yenen küçük meyve.|Yaz|7,7,10
 Ayva|Sert, mis kokulu kış meyvesi.|Tatlısı yapılan, tüylü ve sert kış meyvesi.|Kış|6,8,4
 Hindistan cevizi|Sert kabuklu tropik meyve.|Kırılınca içinden beyaz eti ve suyu çıkan tropik meyve.|Tropik|7,7,2
+Yaban mersini|Antioksidan deposu.|Mavi-mor renkli küçük orman meyvesi.|Yaz|8,10,10
+Ahududu|Kadifemsi kırmızı meyve.|Dalından toplanan ekşi-tatlı orman meyvesi.|Kırmızı|9,8,7
+Greyfurt|Acımsı turunçgil.|Pembe içli, iri turunçgil.|Kış|6,8,6
+Limon|Ekşinin kralı.|Sarı kabuklu, mutfağın vazgeçilmez turunçgili.|Kış|4,9,8
+Papaya|Turuncu tropik meyve.|Siyah çekirdekli, tatlı tropik meyve.|Tropik|8,8,6
+Avokado|Kremamsı yağlı meyve.|Yeşil kabuklu, iri çekirdekli meyve.|Tropik|7,9,7
+Dut|Ağaçtan dökülen tatlı meyve.|Beyaz ve siyah çeşitleri olan yaz meyvesi.|Yaz|8,7,6
+Hurma|Çöllerin enerji meyvesi.|Kurutulmuş hâli tatlı olan palmiye meyvesi.|Kış|9,7,9
+Ejder meyvesi|Pembe kabuklu egzotik meyve.|Beyaz içi siyah çekirdekli tropik meyve.|Tropik|7,7,6
+Trabzon hurması|Kışın turuncu tatlısı.|Yumuşak, bal gibi kış meyvesi.|Kış|8,7,7
 
 @solar_system|Güneş Sistemi Turu|Gezi ve Diğer|space|Uzay aracınla gezeceğin beş durakta en etkileyici rotayı kur.|wow|Değerlendirme: Bir uzay turistinin gözünden. Puanlar manzara ve ilgi çekiciliğe dair tahmindir; bilgiler genel bilimsel bilgidir.
 !wow|Manzara|0.3|Görsel olarak ne kadar etkileyici olduğu.
@@ -186,3 +244,13 @@ Halley kuyruklu yıldızı|Yaklaşık 76 yılda bir görünen kuyruklu yıldız.
 Phobos|Mars'ın patates biçimli uydusu.|Mars'a çok yakın dolanan, yavaş yavaş gezegene yaklaşan küçük uydu.|Uydu|5,7,6
 Güneş|Sistemin merkezindeki yıldız.|Her şeyin etrafında döndüğü, yakından bakılamayacak kadar parlak yıldız.|Yıldız|10,9,1
 Asteroit kuşağı|Kayaların dolandığı bölge.|Mars ile Jüpiter arasında sayısız kaya parçasının dolandığı bölge.|Küçük cisim|6,7,4
+Callisto|Kraterli buz uydusu.|Jüpiter'in en çok krater taşıyan uydusu.|Uydu|6,6,5
+Eris|Plüton kadar büyük cüce gezegen.|Güneş Sistemi'nin uzak kenarındaki cüce gezegen.|Küçük cisim|6,8,1
+Haumea|Yumurta biçimli cüce gezegen.|Çok hızlı dönen uzak bir cüce gezegen.|Küçük cisim|6,8,1
+Vesta|Parlak asteroit.|Asteroit kuşağının en parlak cisimlerinden biri.|Küçük cisim|5,6,6
+Charon|Plüton'un dev arkadaşı.|Plüton'un kendisine göre çok büyük uydusu.|Uydu|6,7,2
+Kuiper kuşağı|Buzlu cisimlerin sınırı.|Neptün'ün ötesindeki buzlu cisimler bölgesi.|Küçük cisim|7,9,1
+Oort bulutu|Kuyruklu yıldızların yuvası.|Güneş Sistemi'ni saran varsayımsal buz bulutu.|Küçük cisim|8,10,1
+Deimos|Mars'ın küçük uydusu.|Mars'ın iki uydusundan küçük olanı.|Uydu|4,5,7
+Miranda|Yamalı yüzeyli uydu.|Uranüs'ün dev uçurumlu uydusu.|Uydu|7,8,2
+Titania|Uranüs'ün en büyük uydusu.|Shakespeare oyunundan adını alan uydu.|Uydu|5,6,2

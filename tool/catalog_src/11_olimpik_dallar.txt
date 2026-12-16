@@ -36,6 +36,10 @@ Simone Giannelli|İtalyan voleybolcu.|İtalya'yı dünya şampiyonu yapan pasör
 Lorenzo Bernardi|İtalyan voleybolcu.|Yüzyılın voleybolcusu seçilen İtalyan smaçör.|Voleybol|9,10,9
 Regla Torres|Kübalı voleybolcu.|Küba'ya üç olimpiyat altını kazandıran orta oyuncu.|Voleybol|9,10,9
 Logan Tom|Amerikalı voleybolcu.|Dört olimpiyata katılan ABD'li smaçör.|Voleybol|8,9,9
+Neslihan Demir Darnel|Türk voleybolunun efsane smaçörü.|Avrupa'nın en iyi skorerlerinden biri olmuş Türk oyuncu.|Voleybol|9,7,8
+Isabelle Haak|İsveç'in skor makinesi.|Uzun boylu, güçlü pasör çaprazı.|Voleybol|10,5,7
+Sergio Dutra (Serginho)|Efsane libero.|Brezilya'nın iki olimpiyat altınlı liberosu.|Voleybol|2,10,9
+Yuki Ishikawa|Japonya'nın kaptanı.|Teknik ve çevik Japon smaçör.|Voleybol|8,8,8
 
 @fencing_stars|Eskrimin Yıldızları|Futbol ve Spor|team|Pistin en usta beş eskrimcisini topla.|teknik|Eskrimciler kariyer zirvelerine göre değerlendirilir.
 !guc|Güç|0.3|Hamle ve atak sertliği.

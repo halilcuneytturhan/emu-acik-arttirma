@@ -25,6 +25,14 @@ Petra|Kayaya oyulmuş kent.|Pembe kayalara oyulmuş antik bir şehir.|Asya|9,9,7
 Venedik|Kanallar şehri.|Sokakları kanallardan oluşan, gondollarla gezilen şehir.|Avrupa|9,9,5
 Banff|Kanada Kayalık Dağları.|Turkuaz gölleri ve karlı dağlarıyla bir milli park.|Amerika|8,3,10
 Marakeş|Kızıl şehir.|Renkli çarşıları ve baharat kokulu meydanıyla bilinen Kuzey Afrika şehri.|Afrika|9,9,5
+Lizbon|Tepelerin ve tramvayların şehri.|Sarı tramvayları ve fado müziğiyle ünlü başkent.|Avrupa|8,8,6
+Prag|Yüz kuleli masal şehri.|Astronomik saatiyle ünlü Orta Avrupa başkenti.|Avrupa|8,9,5
+Seul|K-pop ve sarayların kenti.|Teknolojiyle geleneği buluşturan Asya başkenti.|Asya|9,8,5
+Havana|Klasik arabaların şehri.|Renkli binaları ve salsasıyla Karayip başkenti.|Amerika|8,9,6
+Cape Town|Masa Dağı'nın eteğinde.|İki okyanusun buluştuğu Afrika kenti.|Afrika|8,7,9
+Patagonya|Buzullar ve sivri dağlar.|Güney Amerika'nın vahşi ucu.|Amerika|8,5,10
+Ha Long Körfezi|Sudan yükselen kireçtaşı adalar.|Vietnam'ın zümrüt sulu körfezi.|Asya|8,6,10
+Santorini|Beyaz evler, mavi kubbeler.|Ege'nin volkanik adası.|Avrupa|9,6,8
 
 @turkey_tour|Türkiye Turu|Gezi ve Diğer|map|Türkiye'yi en iyi tanıtacak beş duraklı rotayı kur.|experience|Değerlendirme: İki haftalık bir Türkiye turu. Deneyim puanları gezgin beğenisine dayalı tahminlerdir.
 !experience|Deneyim|0.35|Görülecek ve yaşanacaklar.
@@ -53,6 +61,15 @@ Bozcaada|Rüzgârlı Ege adası.|Bağları ve kalesiyle bilinen küçük bir Ege
 Ankara (Anıtkabir)|Başkent.|Cumhuriyetin başkentinde, kurucusunun anıt mezarı.|İç Anadolu|7,9,3
 Bursa ve Uludağ|Yeşil Bursa.|Tarihî çarşıları ve kayak merkezi olan dağıyla şehir.|Marmara|8,8,7
 Fethiye Kelebekler Vadisi|Saklı vadi.|Denizden ulaşılan, kelebekleriyle ünlü bir vadi.|Akdeniz|8,3,10
+Amasra|Karadeniz'in incisi.|Bartın'da balığı ve adasıyla ünlü kasaba.|Karadeniz|7,7,8
+Alaçatı|Taş evler ve rüzgâr sörfü.|Çeşme'nin begonvilli sokakları.|Ege|8,7,7
+Divriği Ulu Camii|Taş işçiliğinin şaheseri.|UNESCO listesindeki Selçuklu yapısı.|İç Anadolu|7,10,5
+Hasankeyf|Dicle kıyısındaki kadim kent.|Mağaraları ve tarihi köprüsüyle ünlü kasaba.|Güneydoğu|7,9,7
+Saklıkent Kanyonu|Buz gibi suyun aktığı kanyon.|Muğla ve Antalya sınırındaki derin vadi.|Akdeniz|8,5,10
+Kaçkar Dağları|Yaylalar ve buzul gölleri.|Rize ve Artvin'in yüksek dağları.|Karadeniz|8,6,10
+Beypazarı|Konaklar ve kurusu.|Ankara'nın tarihi konaklı ilçesi.|İç Anadolu|7,8,6
+Cunda Adası|Ege'nin rakı-balık adası.|Ayvalık'ın taş evli adası.|Ege|8,7,7
+Erzurum Palandöken|Kış sporlarının merkezi.|Uzun kayak pistleriyle ünlü dağ.|Doğu|8,5,8
 
 @holiday_plan|Tatil Planı|Gezi ve Diğer|map|Bir haftalık kusursuz tatilin beş unsurunu seç.|enjoyment|Değerlendirme: Arkadaş grubuyla bir haftalık tatil.
 !enjoyment|Keyif|0.35|Tatilin eğlencesi.
@@ -81,6 +98,14 @@ Fotoğraf turu|Anıları yakalamak.|Rehberle en güzel manzaraları fotoğraflam
 Termal kaplıca|Şifalı sular.|Sıcak, mineralli sularda dinlenme.|Dinlenme|6,10,5
 Doğa yürüyüşü|Patikalar ve şelaleler.|Ormanda işaretli bir parkurda yürüyüş.|Doğa|7,6,7
 Lunapark veya tema parkı|Adrenalin ve eğlence.|Hız trenleri ve oyun alanlarıyla eğlence parkı.|Eğlence|9,2,7
+Kano turu|Sakin suda kürek.|Göl ya da nehirde iki kişilik tekne gezisi.|Aktivite|7,6,7
+Bağ bozumu|Üzüm toplama ve tadım.|Bağlarda hasat ve köy kahvaltısı.|Kültür|7,8,8
+Tren yolculuğu|Pencereden manzara.|Uzun bir manzaralı demiryolu gezisi.|Macera|8,9,9
+Yıldız gözlemi|Karanlık gökyüzü.|Şehir ışıklarından uzakta teleskopla gece.|Doğa|7,9,9
+Atlı doğa turu|Vadide at gezintisi.|Rehber eşliğinde patikalarda at sırtında gezi.|Macera|8,6,8
+Butik otel|Küçük ve özenli konaklama.|Az odalı, tasarım ağırlıklı otel.|Konaklama|7,9,7
+Su parkı|Kaydıraklarla eğlence.|Havuzlu ve kaydıraklı tema parkı.|Eğlence|8,4,6
+Hamam ve kese|Geleneksel arınma.|Göbek taşında kese ve köpük masajı.|Dinlenme|6,10,7
 
 @iconic_places|Dünyanın İkonik Yerleri|Gezi ve Diğer|map|Dünyanın en ikonik beş yerini koleksiyonuna ekle.|icon|Değerlendirme: Yerler bilinirlik, tarihî değer ve görsel etkiye göre değerlendirilir.
 !icon|İkonik değer|0.35|Dünya çapında tanınırlık.
@@ -109,6 +134,15 @@ Neuschwanstein Şatosu|Masal şatosu.|Bir animasyon stüdyosunun logosuna ilham 
 Moai heykelleri|Paskalya Adası'nın taş başları.|Pasifik'te uzak bir adada yan yana dizilmiş dev taş figürler.|Okyanusya|8,9,8
 Kremlin ve Kızıl Meydan|Moskova'nın kalbi.|Renkli soğan kubbeli bir katedralin süslediği meydan.|Avrupa|9,9,9
 Galata Kulesi|İstanbul'un orta çağ kulesi.|Haliç'e bakan, konik çatılı taş kule.|Avrupa|8,8,8
+Alhambra|Endülüs'ün saray kalesi.|Granada'daki İslam mimarisi şaheseri.|Avrupa|8,9,9
+Topkapı Sarayı|Osmanlı'nın yönetim merkezi.|Boğaz'a bakan, yüzyıllarca kullanılan saray.|Avrupa|8,10,8
+Golden Gate Köprüsü|Kızıl asma köprü.|San Francisco körfezini geçen ünlü köprü.|Amerika|9,7,9
+Akropolis|Atina'nın tepesindeki tapınak.|Parthenon'u barındıran antik kale.|Avrupa|9,10,8
+Chichén Itzá|Maya piramidi.|Yucatán'daki basamaklı Maya tapınağı.|Amerika|8,9,8
+Uluru|Çölün ortasındaki dev kaya.|Avustralya'nın kutsal kızıl monoliti.|Okyanusya|8,8,9
+Yasak Şehir|Çin imparatorlarının sarayı.|Pekin'in kalbindeki dev saray kompleksi.|Asya|8,10,9
+Göbeklitepe|Bilinen en eski tapınak.|Şanlıurfa'daki 12 bin yıllık taş yapılar.|Asya|8,10,8
+Victoria Şelalesi|"Gürleyen duman".|Zambiya ile Zimbabve sınırındaki dev şelale.|Afrika|8,6,10
 
 @concert_lineup|Konser Kadronu Kur|Gezi ve Diğer|stage|Hayalindeki festival için beş sanatçılık sahne kadrosunu kur.|stage|Sanatçılar kariyerlerinin zirvesindeki sahne performanslarına göre değerlendirilir; müzik zevki kişiseldir.
 !stage|Sahne performansı|0.35|Canlı şovun gücü.
@@ -138,6 +172,16 @@ Müslüm Gürses|Arabesk efsanesi.|"Müslüm Baba" diye anılan arabesk şarkıc
 Rammstein|Alman sanayi metal grubu.|Sahnede alev gösterileriyle bilinen Alman grup.|Metal|10,7,9
 BTS|K-pop fenomeni.|Dünya çapında hayran kitlesine sahip Güney Koreli grup.|Pop|9,9,10
 Shakira|Latin pop yıldızı.|"Kalçalar yalan söylemez" sözüyle ünlü Kolombiyalı şarkıcı.|Pop|9,9,9
+Dua Lipa|Dans pop'un yıldızı.|"Levitating" ile tanınan İngiliz şarkıcı.|Pop|8,9,8
+The Weeknd|Karanlık pop'un ustası.|"Blinding Lights" şarkısıyla rekor kıran Kanadalı.|Pop|9,10,9
+Kendrick Lamar|Rap'in şairi.|Pulitzer kazanan ilk rap sanatçısı.|Rap|9,9,9
+Nirvana|Grunge'ın simgesi.|Seattle çıkışlı, 90'ları sarsan rock grubu.|Rock|8,9,9
+Ajda Pekkan|"Süperstar".|Onlarca yıldır sahnede olan Türk pop divası.|Pop|9,9,9
+Cem Karaca|Anadolu rock'ın efsanesi.|Gür sesiyle ünlü Türk rock şarkıcısı.|Rock|9,8,8
+Mor ve Ötesi|Türk alternatif rock'ı.|Avrupa'da Türkiye'yi temsil eden rock grubu.|Rock|8,7,8
+Ferdi Tayfur|Arabeskin "İmparator"u.|Duygusal şarkılarıyla nesiller boyu dinlenen sanatçı.|Arabesk|8,9,8
+Avicii|Elektronik müziğin melodik ismi.|"Wake Me Up" ile tanınan İsveçli DJ.|Elektronik|8,9,8
+Pink Floyd|Psikedelik rock'ın devleri.|Dev ışık şovlarıyla ünlü İngiliz grubu.|Rock|10,9,9
 
 @profession_team|Mesleklerden Ekip Kur|Gezi ve Diğer|team|Bir yeni girişimi başarıya taşıyacak beş meslekten ekip kur.|impact|Senaryo: Sıfırdan bir teknoloji girişimi kurup ilk yılda büyütmek. Meslekler genel profiller olarak değerlendirilir.
 !impact|Girişime katkı|0.35|Ürün ve büyümeye katkı.
@@ -166,6 +210,14 @@ Proje yöneticisi|Takvimi yönetir.|İşlerin zamanında bitmesini sağlayan dü
 Yapay zekâ mühendisi|Akıllı sistemler.|Makine öğrenimi modelleri geliştiren uzman.|Teknik|9,6,6
 Öğretmen|Eğitim içerikleri.|Karmaşık şeyleri basitçe anlatan kişi.|Destek|5,7,8
 Lojistik uzmanı|Tedarik ve teslimat.|Ürünlerin zamanında ulaşmasını sağlayan uzman.|İş|6,5,6
+Mimar|Mekânı tasarlar.|Binaların planını çizen yaratıcı uzman.|Yaratıcı|7,6,6
+Finans direktörü|Parayı akıllıca yönetir.|Şirketin bütçe ve nakit planlamasını yapan yönetici.|İş|8,6,7
+İş geliştirme uzmanı|Yeni ortaklıklar kurar.|Pazarları büyüten bağlantı ustası.|İş|7,7,7
+DevOps mühendisi|Sistemleri ayakta tutar.|Yazılımın sorunsuz yayına çıkmasını sağlayan mühendis.|Teknik|8,6,8
+Kullanıcı deneyimi araştırmacısı|Kullanıcıyı dinler.|Ürünü kullanıcılarla test eden uzman.|Yaratıcı|6,6,8
+Fotoğrafçı|Görsel hikâye anlatır.|Ürün ve kampanya görüntülerini çeken uzman.|Yaratıcı|5,6,6
+Çevirmen|Dil engelini kaldırır.|Metinleri farklı dillere aktaran uzman.|Destek|5,7,6
+Ergonomi ve iş güvenliği uzmanı|Ekibi sağlıklı tutar.|Çalışma ortamındaki riskleri azaltan uzman.|Destek|4,5,7
 
 @inventions|Dünyayı Değiştiren İcatlar|Gezi ve Diğer|board|Issız bir medeniyeti yeniden kurmak için beş icat seç.|impact|Senaryo: Sıfırdan bir topluluğu yeniden kurmak. İcatlar insanlık tarihine etkileri ve yeniden üretilebilirliklerine göre değerlendirilir.
 !impact|Tarihsel etki|0.35|İnsanlığa etkisi.
@@ -194,6 +246,16 @@ Cam|Pencere ve mercek.|Kumdan üretilen saydam malzeme.|Malzeme|8,8,8
 Beton|Dayanıklı yapılar.|Kum, çakıl ve çimentoyla sağlam yapılar kuran malzeme.|Malzeme|8,8,7
 Kâğıt|Yazı malzemesi.|Bitki liflerinden üretilen ince yaprak.|İletişim|8,8,7
 Su kanalları ve kanalizasyon|Temiz su ve hijyen.|Şehirlere temiz su getirip atığı uzaklaştıran sistem.|Sağlık|10,10,7
+Röntgen|Bedenin içini görme.|Vücudun içini fotoğraflayan ışın teknolojisi.|Sağlık|9,6,8
+Radyo|Sesi kablosuz taşıma.|Dalgalarla haber ve müzik yayan buluş.|İletişim|8,7,8
+Fotoğraf makinesi|Anı dondurma.|Işığı kaydederek görüntü üreten cihaz.|Günlük|7,8,6
+Otomobil|Kişisel ulaşım devrimi.|Motorlu, dört tekerlekli kara taşıtı.|Ulaşım|9,9,7
+Demiryolu|Kıtaları birbirine bağlama.|Raylar üzerinde giden buharlı taşıma sistemi.|Ulaşım|9,6,9
+Güneş paneli|Güneşten elektrik.|Işığı doğrudan elektriğe çeviren levha.|Enerji|8,6,7
+Akıllı telefon|Cepteki bilgisayar.|Dokunmatik ekranlı, internete bağlı telefon.|İletişim|9,10,7
+Gözlük|Net görüş.|Görme bozukluklarını düzelten mercekli çerçeve.|Sağlık|7,9,6
+Saat|Zamanı ölçme.|Günü dakikalara bölüp gösteren alet.|Günlük|8,9,8
+DNA dizileme|Hayatın kodunu okuma.|Genetik bilgiyi harf harf çözen teknoloji.|Bilim|9,4,9
 
 @dream_five|Hayalindeki Beş Şey|Gezi ve Diğer|house|Bir yıl boyunca sahip olmak istediğin beş şeyi seç.|happiness|Değerlendirme: Bir yıl boyunca mutluluğa katkı. Puanlar genel beğeni tahminidir; mutluluk kişiseldir.
 !happiness|Mutluluk|0.35|Günlük mutluluğa katkı.
@@ -222,3 +284,11 @@ Evde temizlik hizmeti|Temiz ev, boş vakit.|Haftada birkaç kez evini toplayan y
 Tam teknoloji seti|En yeni cihazlar.|Telefon, bilgisayar ve tabletin en yenileri.|Eşya|6,5,8
 Masaj ve spa üyeliği|Haftalık rahatlama.|Her hafta stresini alan bir bakım.|Sağlık|8,5,6
 Bahçe ve sebzelik|Kendi yetiştirdiğin sebzeler.|Toprağa dokunup ürün alabileceğin bir alan.|Ev|7,6,5
+Kendi kafen|Hep istediğin mekân.|Kendi kahve dükkânını açma fırsatı.|Deneyim|7,8,5
+Sanat atölyesi|Resim ve seramik köşesi.|Evde ışık alan yaratıcı atölye.|Ev|7,6,5
+Kuzey ışıkları turu|Gökyüzünde dans eden ışıklar.|Kutup bölgesinde aurora izleme gezisi.|Deneyim|9,10,4
+Yıllık kitap kulübü|Her ay seçilmiş kitaplar.|Kapına gelen ve tartışılan kitaplar.|Gelişim|6,6,7
+Kişisel asistan|İşlerini düzenleyen yardımcı.|Randevu ve planlarını takip eden profesyonel.|Hizmet|7,4,10
+Dalış sertifikası ve tatili|Mercan resiflerine dalış.|Tropik denizde eğitimli dalış deneyimi.|Deneyim|8,9,5
+Elektrikli bisiklet ve rota haritası|Şehri pedalla keşfet.|Pedal destekli bisikletle günlük gezi.|Eşya|7,7,8
+Düzenli sağlık kontrolü paketi|Yıllık check-up.|Uzman doktorlarla tam sağlık taraması.|Sağlık|7,4,9

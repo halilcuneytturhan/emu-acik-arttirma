@@ -15190,5 +15190,187 @@
   "license": "CC BY-SA 4.0",
   "attribution": "Mert Günok 34 Fenerbahçe 20260805 (6) (cropped).JPG — User:Zafer, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
   "restrictions": "personality"
+ },
+ "football_clubs.roma": {
+  "asset": "assets/items/roma.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain,_Rome,_Italy_2_-_May_2007.jpg",
+  "author": "Diliff",
+  "license": "CC BY 3.0",
+  "attribution": "Trevi_Fountain,_Rome,_Italy_2_-_May_2007.jpg — Diliff, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "national_teams.misir": {
+  "asset": "assets/items/misir_haslama_kozleme.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/2370644550",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Grilled Blue Grenadier, Salad, Corn and Sambal - Hooked — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "strongest_animals.harpi_kartali": {
+  "asset": "assets/items/harpi_kartali.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Harpia_harpyja_001_800.jpg",
+  "author": "http://www.birdphotos.com",
+  "license": "CC BY 3.0",
+  "attribution": "Harpia_harpyja_001_800.jpg — http://www.birdphotos.com, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fastest_animals.atmaca": {
+  "asset": "assets/items/atmaca.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sperber_(Accipiter_nisus)_male_-20200308_(2).JPG",
+  "author": "Hajotthu",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Sperber_(Accipiter_nisus)_male_-20200308_(2).JPG — Hajotthu, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fastest_animals.penguen_gentoo": {
+  "asset": "assets/items/penguen.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Penguins_collage.png",
+  "author": "PaleoMatt",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Penguins_collage.png — PaleoMatt, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "sea_rulers.mavi_yuzgecli_orkinos": {
+  "asset": "assets/items/mavi_yuzgecli_orkinos.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bluefin-big.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "attribution": "Bluefin-big.jpg — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "sky_rulers.papagan_ara": {
+  "asset": "assets/items/papagan.jpg",
+  "source": "https://www.flickr.com/photos/8398907@N02/4309620348",
+  "author": "moonjazz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Blue and Yellow Macaw, Parrot Greetings — moonjazz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "supervillains.penguen": {
+  "asset": "assets/items/penguen.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Penguins_collage.png",
+  "author": "PaleoMatt",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Penguins_collage.png — PaleoMatt, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "zombie_team.ogretmen": {
+  "asset": "assets/items/ogretmen.jpg",
+  "source": "https://www.flickr.com/photos/74928973@N02/8501565632",
+  "author": "spirobolos",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Working it. #teacher #classroom #presentation #blazer #jeans — spirobolos, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "street_food.churros": {
+  "asset": "assets/items/churros.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/348229335",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Churros with Chocolate Sauce - Chocolateria San Churro — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "breakfast.tulum_peyniri": {
+  "asset": "assets/items/tulum_peyniri.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Otlu_tulum_peyniri.jpg",
+  "author": "E4024",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Otlu tulum peyniri.jpg — E4024, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "breakfast.bazlama": {
+  "asset": "assets/items/bazlama.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bazlama.jpg",
+  "author": "Noumenon",
+  "license": "Public domain",
+  "attribution": "Bazlama.jpg — Noumenon, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "breakfast.krep_tuzlu": {
+  "asset": "assets/items/krep.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/3097935110",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "On the grill - Banana, Ricotta, Almond, Maple Syrup Crepe - Concorde Creperie — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "iconic_places.gobeklitepe": {
+  "asset": "assets/items/gobeklitepe.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:G%C3%B6bekli_Tepe,_Urfa.jpg",
+  "author": "Teomancimit",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Göbekli_Tepe,_Urfa.jpg — Teomancimit, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "inventions.akilli_telefon": {
+  "asset": "assets/items/akilli_telefon.jpg",
+  "source": "https://www.flickr.com/photos/132674602@N04/19081088700",
+  "author": "melissa.barrausme",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Smartphones at Fashion Week — melissa.barrausme, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets.kirpi_afrika_cuce": {
+  "asset": "assets/items/kirpi.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Igel.JPG",
+  "author": "Gibe",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Igel.JPG — Gibe, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "insect_army.yusufcuk": {
+  "asset": "assets/items/yusufcuk.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sympetrum_flaveolum_-_side_(aka).jpg",
+  "author": "André Karwath aka Aka",
+  "license": "CC BY-SA 2.5",
+  "attribution": "Sympetrum_flaveolum_-_side_(aka).jpg — André Karwath aka Aka, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "drinks.turk_kahvesi": {
+  "asset": "assets/items/turk_kahvesi.jpg",
+  "source": "https://www.flickr.com/photos/12536177@N06/2361118537",
+  "author": "twentymindsomething",
+  "license": "CC BY 2.0",
+  "attribution": "Turkish Coffee — twentymindsomething, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "drinks.ayran": {
+  "asset": "assets/items/ayran.jpg",
+  "source": "https://www.flickr.com/photos/10559879@N00/4104879051",
+  "author": "avlxyz",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Ayran Yoghurt - Middle Eastern Restaurant AUD2.50 — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "drinks.salep": {
+  "asset": "assets/items/salep.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Salep_drink.jpg",
+  "author": "DesignbyNur",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Salep_drink.jpg — DesignbyNur, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_cities.istanbul": {
+  "asset": "assets/items/istanbul.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bosphorus_Bridge_(235499411).jpeg",
+  "author": "Alexxx Malev",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Bosphorus_Bridge_(235499411).jpeg — Alexxx Malev, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_cities.ankara": {
+  "asset": "assets/items/ankara_anitkabir.jpg",
+  "source": "https://www.flickr.com/photos/27612206@N02/3716785288",
+  "author": "Duru...",
+  "license": "CC BY 2.0",
+  "attribution": "Aslanlı Yol... — Duru..., CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_cities.antalya": {
+  "asset": "assets/items/antalya.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Falezlerden_Antalya_Konyaalt%C4%B1_Plaj%C4%B1na_do%C4%9Fru_bir_g%C3%B6r%C3%BCn%C3%BCm.jpg",
+  "author": "Esginmurat",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Falezlerden_Antalya_Konyaaltı_Plajına_doğru_bir_görünüm.jpg — Esginmurat, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_cities.gaziantep": {
+  "asset": "assets/items/gaziantep.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gaziantep_Archaeology_museum_Roman_Statues_Hall_4431.jpg",
+  "author": "Dosseman",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Gaziantep_Archaeology_museum_Roman_Statues_Hall_4431.jpg — Dosseman, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_cities.mardin": {
+  "asset": "assets/items/mardin.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mardin,_Mardin_Merkez-Mardin,_Turkey_-_panoramio_(1).jpg",
+  "author": "Ben Bender",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Mardin,_Mardin_Merkez-Mardin,_Turkey_-_panoramio_(1).jpg — Ben Bender, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_cities.sanliurfa": {
+  "asset": "assets/items/sanliurfa.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Balikli_G%C3%B6l_03.jpg",
+  "author": "Bernard Gagnon",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Balikli_Göl_03.jpg — Bernard Gagnon, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }

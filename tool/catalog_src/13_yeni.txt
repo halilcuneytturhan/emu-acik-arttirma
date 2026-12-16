@@ -1,0 +1,122 @@
+@insect_army|Böcek Ordusu|Hayvanlar ve Yaratıklar|wild|Doğanın küçük devlerinden beş böceklik bir ordu kur.|power|Böcekler boylarına göre güç, savunma ve takım çalışmasıyla değerlendirilir; puanlar eğlenceli tahminlerdir.
+!power|Güç|0.35|Boyuna göre kuvvet ve saldırı.
+!defense|Savunma|0.2|Zırh, zehir ya da kamuflaj.
+!team|Takım çalışması|0.2|Koloni ve iş birliği.
+!*balance|Ordu dengesi|0.25|Farklı yeteneklerden bir ordu.
+Gergedan böceği|Ağırlığının yüzlerce katını kaldırır.|Boynuzlu, kalın zırhlı dev böcek.|Güç|10,8,2
+Asker karınca|Yolundaki her şeyi temizleyen sürü.|Milyonlarca bireyle ilerleyen göçebe karınca kolonisi.|Koloni|7,6,10
+Yaprak kesen karınca|Mantar yetiştiren çiftçi.|Yaprak parçalarını yuvaya taşıyan çalışkan karınca.|Koloni|6,4,10
+Bal arısı|Koloninin çalışkan işçisi.|Çiçeklerden nektar toplayıp petek yapan böcek.|Koloni|4,6,10
+Dev eşek arısı (Asya)|Arı kovanlarının korkusu.|Turuncu başlı, iri ve saldırgan yaban arısı.|Saldırı|9,7,7
+Peygamber devesi|Pusu ustası avcı.|Ön bacaklarını dua eder gibi tutan yırtıcı böcek.|Saldırı|8,7,2
+Bombardıman böceği|Kaynar kimyasal püskürtür.|Arka ucundan sıcak sıvı fışkırtan böcek.|Savunma|5,9,2
+Hamam böceği|Hemen her şeye dayanır.|Çok dayanıklı, hızlı koşan gece böceği.|Savunma|3,9,3
+Çekirge|Sürü hâlinde tarlaları biçer.|Uzun bacaklarıyla zıplayan, göç eden böcek.|Koloni|5,4,8
+Ateş böceği|Gecenin ışıklı habercisi.|Karın kısmı ışık saçan kanatlı böcek.|Destek|2,4,6
+Kelebek (Hükümdar)|Binlerce kilometre göç eder.|Turuncu-siyah kanatlı, kıta aşan göçmen.|Destek|2,6,7
+Uğur böceği|Bahçenin dost avcısı.|Benekli, yaprak bitlerini yiyen küçük böcek.|Destek|3,6,4
+Yusufçuk|Havanın en isabetli avcısı.|Dört kanatlı, havada av yakalayan böcek.|Saldırı|6,5,2
+Termit|Kule yuvalar inşa eder.|Toprak kuleler yapan, ahşap kemiren koloni böceği.|Koloni|4,6,10
+Goliath böceği|En ağır böceklerden biri.|Afrika ormanlarının avuç büyüklüğündeki böceği.|Güç|8,8,2
+Değnek çekirgesi|Dal taklidi yapan usta.|Bir çubuktan ayırt edilemeyen böcek.|Savunma|2,9,2
+Orkide peygamber devesi|Çiçek gibi görünen avcı.|Pembe-beyaz, çiçek kılığında pusu kuran böcek.|Saldırı|6,9,2
+Kurşun karınca|Sokması en acı veren böcek.|Güney Amerika ormanlarının iri karıncası.|Saldırı|8,7,7
+Geyik böceği|Boynuz gibi çeneli savaşçı.|Dev çeneleriyle güreşen böcek.|Güç|8,7,2
+Ağustos böceği|Yazın şarkıcısı.|Yıllarca toprak altında yaşayıp yazın öten böcek.|Destek|3,5,4
+İpek böceği|İpeğin üreticisi.|Dut yaprağıyla beslenen, koza ören tırtıl.|Destek|1,3,5
+Dışkı böceği|Kendinden ağır topları yuvarlar.|Gübre toplarını yuvarlayan çalışkan böcek.|Güç|8,6,6
+Dev su böceği|Suyun içindeki yırtıcı.|Kurbağa ve balık bile avlayan iri su böceği.|Saldırı|7,6,2
+Tırtıl (Zehirli)|Kıllarıyla korunur.|Dokunanı yakan, renkli kıllı kelebek larvası.|Savunma|2,8,3
+
+@drinks|İçecekler|Yemekler|table|Uzun bir sohbet masası için beş içecek seç.|taste|Lezzet puanları genel beğeni tahminidir. Değerlendirme: Sıcak ve soğuk seçeneklerin olduğu bir sohbet masası. Alkollü içecekler kapsam dışıdır.
+!taste|Lezzet|0.35|Genel beğeni tahmini.
+!refresh|Ferahlık|0.2|Susuzluk giderme ve canlandırma.
+!crowd|Herkese hitap|0.2|Farklı damaklara uygunluk.
+!*balance|Masa çeşitliliği|0.25|Sıcak, soğuk ve geleneksel denge.
+Türk çayı|İnce belli bardakta demli çay.|Rize yamaçlarından gelen, çaydanlıkta demlenen içecek.|Sıcak|9,7,10
+Türk kahvesi|Köpüklü, telvesiyle içilen kahve.|Cezvede pişen, fincanla ikram edilen içecek.|Sıcak|9,5,8
+Ayran|Yoğurtlu köpüklü içecek.|Yoğurdun su ve tuzla çırpılmasıyla yapılan serinletici.|Soğuk|8,9,8
+Şalgam suyu|Adana'nın ekşi-acı içeceği.|Mor havuçtan yapılan fermente içecek.|Geleneksel|6,7,4
+Salep|Kışın tarçınlı sıcak içeceği.|Orkide kökünden elde edilen sütlü içecek.|Sıcak|9,3,8
+Boza|Ekşimsi, koyu kış içeceği.|Darıdan yapılan, leblebiyle içilen içecek.|Geleneksel|7,4,6
+Limonata|Ev yapımı serinlik.|Taze limon ve şekerle hazırlanan içecek.|Soğuk|8,10,9
+Şerbet|Osmanlı saray içeceği.|Meyve ve baharatla hazırlanan tatlı içecek.|Geleneksel|8,8,7
+Espresso|Yoğun İtalyan kahvesi.|Basınçla demlenen kısa, sert kahve.|Sıcak|8,6,6
+Latte|Sütlü yumuşak kahve.|Espresso üstüne bolca köpüklü süt.|Sıcak|8,5,9
+Soğuk demleme kahve (cold brew)|Saatlerce soğukta demlenir.|Soğuk suda uzun süre bekletilen kahve.|Soğuk|8,8,7
+Matcha latte|Yeşil çay tozlu süt.|Japon toz yeşil çayıyla yapılan köpüklü içecek.|Sıcak|7,6,6
+Sıcak çikolata|Kışın kakaolu keyif.|Erimiş çikolata ve sütle yapılan koyu içecek.|Sıcak|9,3,10
+Taze portakal suyu|Sabahın vitamini.|Sıkılmış portakaldan hazırlanan içecek.|Soğuk|9,9,10
+Nane-limon|Şifalı bitki çayı.|Nane yaprakları ve limonla demlenen çay.|Sıcak|6,7,8
+Ihlamur|Kış akşamlarının çayı.|Kurutulmuş çiçeklerden yapılan bitki çayı.|Sıcak|6,6,7
+Kombucha|Fermente çay.|Hafif ekşi, gazlı fermente içecek.|Soğuk|6,8,5
+Smoothie|Meyveli yoğun içecek.|Muz ve çilekle blenderda hazırlanan içecek.|Soğuk|8,8,9
+Milkshake|Dondurmalı süt içeceği.|Kalın pipetle içilen, köpüklü tatlı içecek.|Soğuk|9,6,10
+Soda (maden suyu)|Mineralli ferahlık.|Doğal kaynaktan çıkan gazlı su.|Soğuk|5,10,7
+Hindistan cevizi suyu|Tropik doğal içecek.|Taze meyvenin içinden çıkan berrak sıvı.|Soğuk|7,9,6
+Masala chai|Baharatlı Hint çayı.|Zencefil, kakule ve sütle kaynatılan çay.|Sıcak|8,5,7
+Demirhindi şerbeti|Ekşi-tatlı Ramazan içeceği.|Tropik bir meyveden yapılan koyu kırmızı şerbet.|Geleneksel|7,8,6
+Buzlu çay|Yazın serin çayı.|Soğutulmuş, limonlu ya da şeftalili çay.|Soğuk|8,9,9
+
+@turkey_cities|Türkiye Şehirleri|Gezi ve Diğer|map|Bir yıl yaşamak için Türkiye'den beş şehir seç.|life|Değerlendirme: Her mevsimi farklı bir şehirde geçirilen bir yıl. Puanlar genel algıya dayalı eğlenceli tahminlerdir.
+!life|Yaşam|0.3|Günlük hayat ve olanaklar.
+!food|Mutfak|0.25|Yöresel yemekler.
+!nature|Doğa|0.2|Doğal güzellikler ve iklim.
+!*balance|Rota çeşitliliği|0.25|Farklı bölgelerden şehirler.
+İstanbul|İki kıtayı birleştiren şehir.|Boğaz'ın iki yakasına yayılan en kalabalık şehir.|Marmara|10,9,6
+Ankara|Başkent.|Anıtkabir'in bulunduğu, geniş bulvarlı şehir.|İç Anadolu|8,6,4
+İzmir|Ege'nin incisi.|Kordon boyunda gün batımıyla ünlü liman kenti.|Ege|9,8,8
+Antalya|Turizmin başkenti.|Kaleiçi ve plajlarıyla ünlü Akdeniz kenti.|Akdeniz|8,7,9
+Bursa|Yeşil şehir.|İskender kebabın ve Uludağ'ın memleketi.|Marmara|7,9,8
+Gaziantep|Gastronominin başkenti.|Baklava ve kebaplarıyla UNESCO gastronomi kenti.|Güneydoğu|7,10,4
+Hatay|Medeniyetler ve lezzet kenti.|Künefe ve humusuyla ünlü sınır şehri.|Akdeniz|6,10,7
+Trabzon|Karadeniz'in kalbi.|Akçaabat köftesi ve yaylalarıyla ünlü şehir.|Karadeniz|7,8,9
+Rize|Çayın memleketi.|Yeşil çay bahçeleri ve yaylalarıyla ünlü il.|Karadeniz|5,7,10
+Eskişehir|Öğrenci şehri.|Porsuk Çayı'nda gondol ve tramvaylı şehir.|İç Anadolu|8,6,5
+Mardin|Taş evlerin şehri.|Mezopotamya ovasına bakan tarihi kent.|Güneydoğu|6,8,6
+Şanlıurfa|Peygamberler şehri.|Balıklıgöl ve çiğ köftesiyle ünlü şehir.|Güneydoğu|6,9,5
+Adana|Kebabın ve sıcağın şehri.|Seyhan kıyısında, adını kebaba veren şehir.|Akdeniz|7,10,5
+Konya|Mevlana'nın şehri.|Etli ekmeği ve Mevlana Müzesi'yle ünlü şehir.|İç Anadolu|7,8,4
+Kayseri|Erciyes'in eteğinde.|Mantı ve pastırmasıyla ünlü kayak şehri.|İç Anadolu|7,8,6
+Muğla|Koylar ve beyaz evler.|Bodrum, Fethiye ve Marmaris'i barındıran il.|Ege|8,7,10
+Çanakkale|Tarih ve Boğaz.|Truva ve Gelibolu'ya ev sahipliği yapan şehir.|Marmara|7,7,8
+Van|Gölün ve kahvaltının şehri.|Van kahvaltısı ve dev gölüyle ünlü şehir.|Doğu|6,8,8
+Erzurum|Kış ve cağ kebabı.|Palandöken kayak merkezi ve çifte minareli medrese.|Doğu|6,8,7
+Kars|Kaşar ve Ani.|Ani Harabeleri ve kaz eti ile bilinen şehir.|Doğu|5,7,7
+Nevşehir|Peribacaları.|Kapadokya'nın sıcak hava balonlu şehri.|İç Anadolu|6,6,9
+Edirne|Selimiye ve tava ciğer.|Selimiye Camii ve yağlı güreşleriyle ünlü sınır şehri.|Marmara|7,8,5
+Denizli|Pamukkale'nin şehri.|Beyaz travertenleri ve horozuyla bilinen şehir.|Ege|6,6,8
+Samsun|Kurtuluşun başladığı şehir.|Karadeniz'in en kalabalık liman kenti.|Karadeniz|7,7,7
+Sinop|Türkiye'nin en kuzeyi.|Mutlu insanlar şehri diye anılan sakin liman.|Karadeniz|6,6,9
+
+@scientists|Bilim İnsanları|Gezi ve Diğer|board|Büyük bir bilimsel sorunu çözecek beş kişilik bilim ekibi kur.|impact|Bilim insanları alanlarına yaptıkları katkılara göre değerlendirilir. Senaryo: Farklı disiplinlerin birlikte çalıştığı büyük bir proje.
+!impact|Etki|0.35|Bilime ve insanlığa katkı.
+!creativity|Yaratıcılık|0.2|Yeni fikirler ve buluşlar.
+!practical|Uygulama|0.2|Fikirleri işe yarar hâle getirme.
+!*balance|Disiplin dengesi|0.25|Farklı bilim dallarının uyumu.
+Albert Einstein|Görelilik kuramının babası.|Uzay ve zamanın birbirine bağlı olduğunu gösteren fizikçi.|Fizik|10,10,6
+Isaac Newton|Yerçekimi ve hareket yasaları.|Elma hikâyesiyle anılan İngiliz fizikçi ve matematikçi.|Fizik|10,9,8
+Marie Curie|İki farklı alanda Nobel.|Radyoaktiviteyi araştıran Polonya kökenli bilim insanı.|Kimya|10,8,8
+Nikola Tesla|Alternatif akımın öncüsü.|Kablosuz enerji hayalleri kuran mucit.|Mühendislik|9,10,8
+Charles Darwin|Evrim kuramı.|Galápagos gözlemleriyle doğal seçilimi açıklayan doğabilimci.|Biyoloji|10,9,5
+Galileo Galilei|Gözlemsel astronominin babası.|Teleskopla Jüpiter'in uydularını keşfeden İtalyan.|Astronomi|9,8,8
+Ada Lovelace|İlk bilgisayar programcısı.|Analitik makine için algoritma yazan matematikçi.|Matematik|8,10,6
+Alan Turing|Modern bilgisayarın kuramcısı.|Savaşta şifre çözen İngiliz matematikçi.|Matematik|10,9,9
+Cahit Arf|Türk matematiğinin dehası.|Adını taşıyan değişmezle tanınan, eski 10 liralık banknottaki matematikçi.|Matematik|8,9,6
+Aziz Sancar|DNA onarımını açıklayan Nobel'li.|2015 Nobel Kimya Ödülü'nü alan Türk bilim insanı.|Biyoloji|9,8,8
+Gazi Yaşargil|Mikronörocerrahinin babası.|Beyin cerrahisinde mikroskobu kullanan Türk hekim.|Tıp|9,9,10
+İbn-i Sina|Tıbbın kanunu.|Yüzyıllarca ders kitabı olan tıp ansiklopedisini yazan hekim.|Tıp|9,8,8
+El-Harezmi|Cebirin ve algoritmanın babası.|Adı "algoritma" sözcüğüne dönüşen matematikçi.|Matematik|10,8,7
+Uluğ Bey|Semerkant'ın gökbilimci hükümdarı.|Yıldız kataloğu hazırlatan Türk hükümdar ve astronom.|Astronomi|7,7,8
+Ali Kuşçu|Osmanlı'ya astronomi getiren bilgin.|Semerkant'tan İstanbul'a gelen astronom ve matematikçi.|Astronomi|6,7,7
+Louis Pasteur|Aşı ve pastörizasyon.|Mikropların hastalık yaptığını gösteren Fransız.|Biyoloji|10,8,10
+Alexander Fleming|Penisilini keşfetti.|Küf mantarından antibiyotik bulan İskoç.|Tıp|10,7,9
+Stephen Hawking|Kara deliklerin anlatıcısı.|Tekerlekli sandalyesinden evreni açıklayan fizikçi.|Fizik|9,9,5
+Rosalind Franklin|DNA'nın fotoğrafını çekti.|X-ışını kırınımıyla DNA yapısına ışık tutan kimyacı.|Kimya|8,8,8
+Dmitri Mendeleyev|Periyodik tablo.|Elementleri tabloya dizip boşlukları öngören kimyacı.|Kimya|10,9,8
+Thomas Edison|Binlerce patent.|Ampul ve fonografla tanınan Amerikalı mucit.|Mühendislik|9,8,10
+Leonardo da Vinci|Sanatçı ve mucit.|Uçan makine çizimleri yapan Rönesans dehası.|Mühendislik|8,10,6
+Niels Bohr|Atom modeli.|Kuantum kuramının öncülerinden Danimarkalı fizikçi.|Fizik|9,8,6
+Katalin Karikó|mRNA aşılarının öncüsü.|2023 Nobel Tıp Ödülü'nü alan Macar biyokimyacı.|Biyoloji|9,8,10
+Jane Goodall|Şempanzelerin dostu.|Yıllarca vahşi şempanzeleri gözlemleyen İngiliz.|Biyoloji|8,8,7
+Carl Sagan|Evreni herkese anlatan.|Bilimi popülerleştiren Amerikalı astronom.|Astronomi|8,8,6

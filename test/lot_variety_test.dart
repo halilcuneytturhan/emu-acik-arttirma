@@ -29,7 +29,7 @@ void main() {
   });
 
   test('sabit bir döngü yok: üç oyunda dönüşümlü aynı gruplar gelmez', () {
-    final c = catalog.categories.firstWhere((c) => c.items.length <= 22);
+    final c = catalog.categories.firstWhere((c) => c.items.length <= 26);
     final rng = Random(11);
     final games = <Set<String>>[];
     for (var g = 0; g < 6; g++) {

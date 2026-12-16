@@ -27,6 +27,15 @@ Tavuk göğsü|Tavuklu sütlü tatlı.|İçinde tavuk lifi olan şaşırtıcı b
 Ali Nazik|Yoğurtlu patlıcan üstünde kebap.|Gaziantep'ten, köz patlıcanlı yoğurt üstünde kebap.|Ana|9,8,8
 Tarhana çorbası|Kurutulmuş hamur çorbası.|Yaz aylarında kurutulup kışın pişirilen bir çorba.|Çorba|7,8,9
 Midye dolma|Pirinçli midye.|Baharatlı pirinçle doldurulmuş, limonla yenen deniz ürünü.|Meze|8,6,8
+Tandır|Fırında saatlerce pişen kuzu.|Kuyu fırında ağır ağır pişen et yemeği.|Ana|9,8,9
+Su böreği|Haşlanmış yufkalarla katmerli börek.|Yufkaları kaynatılıp peynirle katlanan fırın böreği.|Hamur|9,8,9
+Yayla çorbası|Yoğurtlu, naneli sıcak çorba.|Pirinç ve yoğurtla yapılan ekşimsi çorba.|Çorba|8,8,8
+İmam bayıldı|Zeytinyağlı patlıcan klasiği.|Soğanlı iç harçla doldurulmuş patlıcan.|Meze|8,9,9
+Etli ekmek|Konya'nın uzun pidesi.|İncecik hamur üstüne kıymalı harç.|Hamur|8,7,9
+Kayseri yağlaması|Katmerli bir Kayseri yemeği.|Kıymalı harçla katlanan ince yufkalar.|Hamur|8,8,8
+Testi kebabı|Toprak testide pişen et.|Masada kırılarak servis edilen Kapadokya yemeği.|Ana|9,8,8
+Şöbiyet|Kaymaklı, fıstıklı şerbetli tatlı.|Üçgen şekilli, içi kaymak dolu tatlı.|Tatlı|9,7,8
+Fava|Ege'nin bakla püresi.|Zeytinyağlı, kuru bakladan yapılan meze.|Meze|7,9,8
 
 @world_cuisine|Dünya Mutfağı|Yemekler|table|Dünya mutfaklarından beş parçalık uluslararası bir sofra kur.|harmony|Değerlendirme: Dünya mutfakları gecesi. Lezzet puanları genel beğeni tahminidir.
 !taste|Lezzet|0.3|Genel beğeni tahmini.
@@ -56,6 +65,14 @@ Churros|İspanyol kızarmış hamur.|Çikolataya batırılan uzun kızarmış ha
 Feijoada|Brezilya fasulye güveci.|Siyah fasulye ve etle pişen Brezilya güveci.|Brezilya|8,7,6
 Bibimbap|Kore karışık pilavı.|Pirinç üstünde sebze, et ve yumurtayla karıştırılan Kore kasesi.|Kore|8,8,7
 Lazanya|Katmanlı İtalyan makarnası.|Kat kat makarna, kıyma ve beşamelle fırınlanan yemek.|İtalya|9,7,9
+Shakshuka|Domates soslu yumurta.|Kuzey Afrika ve Ortadoğu'nun tavada yumurtası.|Ortadoğu|8,9,7
+Gyoza|Japon mantısı.|Tavada kızartılıp buharda pişen hamur.|Japonya|8,8,7
+Biryani|Baharatlı Hint pilavı.|Safranlı, etli katmanlı pilav.|Hindistan|9,9,8
+Tom yum|Ekşi-acı Tay çorbası.|Limon otu ve karidesli çorba.|Tayland|8,8,7
+Poutine|Patates, peynir ve sos.|Kanada'nın soslu kızarmış patatesi.|ABD|7,6,6
+Empanada|Hamur içi Latin lezzeti.|Etli harç doldurulmuş yarım ay hamur.|Brezilya|8,8,7
+Gulaş|Paprikalı Macar yahnisi.|Kırmızı biberli et yemeği.|Avusturya|8,8,7
+Bouillabaisse|Marsilya balık çorbası.|Safranlı karışık deniz ürünleri çorbası.|Fransa|8,8,8
 
 @desserts|Tatlılar|Yemekler|dessert|Tatlı krizine birebir beş parçalık servis tepsisini hazırla.|taste|Lezzet puanları genel beğeni tahminidir. Değerlendirme: Kalabalık bir davet için tatlı servisi.
 !taste|Lezzet|0.35|Genel beğeni tahmini.
@@ -84,6 +101,14 @@ Kemalpaşa tatlısı|Peynirli şerbetli toplar.|Bursa yöresinden, peynirli hamu
 Trileçe|Üç sütlü kek.|Üç farklı sütle ıslatılmış, karamel soslu bir kek.|Sütlü|8,7,8
 Ayva tatlısı|Kaymaklı ayva.|Fırında pişen, kaymakla servis edilen meyve tatlısı.|Meyveli|8,8,7
 Lokum|Gül veya fıstıklı geleneksel şekerleme.|Pudra şekerine bulanmış, dünyaca bilinen geleneksel şekerleme.|Kurabiye|7,7,8
+Supangle|Çikolatalı puding.|Kakaolu, kek parçalı kaşık tatlısı.|Çikolatalı|8,6,9
+Kadayıf dolması|Cevizli tel kadayıf.|Rulo yapılmış, şerbetli tel tatlı.|Şerbetli|9,7,8
+Şekerpare|Şerbetli irmikli kurabiye.|Bademli, yumuşak şerbetli tatlı.|Şerbetli|8,6,8
+Panna cotta|İtalyan krema tatlısı.|Meyve soslu, kremadan pelte tatlı.|Kremalı|8,8,8
+Crème brûlée|Karamelize şekerli krema.|Üstü yakılmış çıtır şekerli krema.|Kremalı|9,9,8
+Muhallebi|Sütlü sade tatlı.|Nişastalı, tarçınlı süt tatlısı.|Sütlü|7,6,8
+Keşkül|Bademli sütlü tatlı.|Hindistan cevizli, bademli muhallebi.|Sütlü|8,7,7
+Mochi|Japon pirinç tatlısı.|Yapışkan pirinç hamurlu, dondurmalı tatlı.|Soğuk|7,8,7
 
 @street_food|Sokak Lezzetleri|Yemekler|table|Bir sokak festivalinde en çok kuyruk oluşturacak beş tezgâhı kur.|taste|Değerlendirme: Ayakta yenebilen, hızlı ve uygun fiyatlı lezzetler. Lezzet puanları genel beğeni tahminidir.
 !taste|Lezzet|0.35|Genel beğeni tahmini.
@@ -112,6 +137,14 @@ Pizza dilimi|Dilim pizza.|Elde katlanarak yenen üçgen bir dilim.|Hamur|8,8,7
 Salep|Tarçınlı sıcak içecek.|Kış soğuğunda içilen, üstüne tarçın serpilen sıcak içecek.|İçecek|8,8,8
 Ayran|Köpüklü yoğurt içeceği.|Döner ve kebabın en iyi arkadaşı olan köpüklü içecek.|İçecek|7,9,10
 Pamuk şeker|Şekerden bulut.|Çubuğa sarılı, bulut gibi şekerden tatlı.|Tatlı|6,9,9
+Pide arası köfte|Seyyar köfte ekmek.|Közlenmiş köfte, domates ve biberle ekmek arası.|Et|9,9,8
+Kumru|İzmir'in sandviçi.|Susamlı ekmeğe sucuk ve kaşar.|Et|8,9,8
+Boyoz|İzmir'in kahvaltılık hamuru.|Yağlı, katmerli yuvarlak hamur işi.|Hamur|7,9,9
+Midye tava|Çıtır midye.|Una bulanıp kızartılan midyeler, tarator sosla.|Deniz|8,8,7
+Çiğ börek|Tatar usulü kızarmış börek.|İçi kıymalı yarım ay hamur.|Hamur|8,8,8
+Falafel dürüm|Nohut köfteli dürüm.|Yeşillik ve tahin soslu nohut köftesi.|Sebze|8,9,8
+Churros|İspanyol tatlı hamuru.|Şekerli, çikolata soslu uzun kızarmış hamur.|Tatlı|8,8,7
+Boza|Kışın ekşimsi içeceği.|Tarçın ve leblebiyle içilen darı içeceği.|İçecek|7,8,9
 
 @breakfast|Kahvaltı Sofrası|Yemekler|table|Pazar sabahının en güzel beş parçalık kahvaltı sofrasını kur.|harmony|Değerlendirme: Uzun bir pazar kahvaltısı. Lezzet puanları genel beğeni tahminidir.
 !taste|Lezzet|0.3|Genel beğeni tahmini.
@@ -140,6 +173,14 @@ Pankek|Akçaağaç şuruplu pankek.|Üstüne şurup dökülen kabarık küçük 
 Avokadolu tost|Modern kahvaltı.|Kızarmış ekmek üstünde ezilmiş yeşil meyve.|Hamur|7,6,6
 Haşlanmış yumurta|Rafadan veya kayısı kıvamı.|Kabuğuyla kaynatılan basit ama vazgeçilmez lezzet.|Sıcak|6,9,7
 Acuka / Muhammara|Cevizli biber ezmesi.|Biber, ceviz ve baharatla hazırlanan kahvaltılık ezme.|Soğuk|8,8,5
+Çılbır|Yoğurtlu yumurta.|Sarımsaklı yoğurt üstünde haşlanmış yumurta.|Sıcak|8,8,7
+Kaygana|Karadeniz omleti.|Unlu, yumurtalı ince tava yemeği.|Sıcak|7,7,7
+Lor peyniri|Hafif ve yumuşak peynir.|Taze, tuzsuz beyaz peynir çeşidi.|Peynir|6,8,6
+Tulum peyniri|Keçi derisinde olgunlaşan peynir.|Erzincan ve İzmir'in keskin peyniri.|Peynir|8,8,7
+Bazlama|Sacda kabaran ekmek.|Kalın, yumuşak sac ekmeği.|Hamur|8,8,8
+Granola ve yoğurt|Hafif enerji.|Yulaf, kuruyemiş ve yoğurtlu kase.|Soğuk|7,7,8
+Krep (tuzlu)|İnce, peynirli krep.|İçine kaşar ya da ıspanak konan ince hamur.|Sıcak|7,7,7
+Sahanda yumurta|Klasik tereyağlı yumurta.|Bakır sahanda pişen göz yumurta.|Sıcak|8,9,8
 
 @restaurant|Kendi Restoranını Kur|Yemekler|table|Kendi restoranının başarısını belirleyecek beş temel unsuru seç.|quality|Senaryo: Büyük bir şehirde yeni bir restoran; ilk yılda sadık müşteri kitlesi oluşturmak.
 !quality|Yemek kalitesi|0.3|Mutfağın seviyesi.
@@ -168,3 +209,11 @@ Otopark ve vale|Kolay ulaşım.|Arabasıyla gelenlere sorunsuz park imkânı.|Ko
 Çocuk oyun alanı|Aile dostu.|Aileler yemeğini rahatça yerken çocukların oynadığı köşe.|Salon|1,7,7
 Rezervasyon uygulaması|Kolay masa ayırma.|Telefonla birkaç saniyede masa ayırtma imkânı.|İşletme|2,7,7
 Tadım menüsü|Şefin özel menüsü.|Birçok küçük tabaktan oluşan özel bir akşam deneyimi.|Mutfak|9,8,6
+Barista|Kahvede uzmanlık.|Espresso bazlı içecekleri hazırlayan usta.|Mutfak|7,7,6
+Bitki bazlı menü|Vegan misafirler için seçenekler.|Etsiz ve sütsüz yemekler.|Mutfak|6,7,7
+Güler yüzlü garson ekibi|Misafirler kendini evinde hisseder.|Sıcak ve hızlı servis veren ekip.|Salon|7,9,7
+Fırın ekmeği üretimi|Her sabah taze ekmek.|Kendi ekşi mayalı ekmeğini yapan fırın.|Mutfak|8,7,6
+Bahçe salonu|Açık havada yemek.|Ağaçların altında masalar.|Salon|7,9,6
+Yemek kursu|Misafirlere atölye.|Şefle birlikte yemek yapma dersleri.|İşletme|6,8,7
+Gıda güvenliği sertifikası|Hijyen garantisi.|Mutfakta denetimli temizlik standardı.|İşletme|8,6,8
+Çevrimiçi yorum yönetimi|İtibarını korur.|Misafir yorumlarını yanıtlayan ekip.|İşletme|5,6,8

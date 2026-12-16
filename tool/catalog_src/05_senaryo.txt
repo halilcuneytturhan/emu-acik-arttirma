@@ -25,6 +25,14 @@ Eczacı|İlaçları tanır ve hazırlar.|Rafındaki ilaçları en iyi bilen sağ
 Paraşütçü asker|Özel harekât becerileri.|Zorlu görevlere alışkın, eğitimli bir asker.|Savaş|9,9,5
 Parkur sporcusu|Çatılardan kaçış ve keşif.|Binaların arasında hızla hareket edebilen çevik biri.|Keşif|8,4,3
 Kilit ustası|Kapalı kapıları açar.|Kilitli depo ve evlere girebilen usta.|Teknik|6,2,7
+Kaynakçı|Barikat ve zırh yapar.|Metal levhaları birleştirip araçları güçlendiren usta.|Teknik|7,4,8
+Okçu|Sessizce avlanır.|Ses çıkarmadan uzaktan vuran usta.|Savaş|7,8,4
+Tamirci|Araçları çalışır tutar.|Motorları sökmeyi ve onarmayı bilen usta.|Teknik|7,4,8
+Su mühendisi|Temiz suyu garanti eder.|Kuyu ve arıtma sistemi kuran uzman.|Bilim|8,2,9
+Arıcı|Bal ve tozlaşma uzmanı.|Kovanlardan yiyecek ve ilaç üreten çiftçi.|Doğa|7,2,6
+Komando|Yakın dövüş ve taktik eğitimli asker.|Gece operasyonlarına alışkın özel kuvvet askeri.|Savaş|9,10,5
+Öğretmen|Grubu düzen içinde tutar.|Çocukları ve grubu eğiten, sabırlı lider.|Destek|5,2,8
+Veteriner|Hayvanları ve gerektiğinde insanları tedavi eder.|Hayvan hekimliği bilen sağlıkçı.|Sağlık|7,3,8
 
 @island_bag|Issız Ada Çantası|Hayatta Kalma ve Ekip Kurma|camp|Issız adada hayatta kalmak için çantana beş eşya seç.|water|Senaryo: Tropik bir adada 30 gün hayatta kalmak. Tatlı su kaynağı belirsiz, yakında yardım yok. Elektronik cihazlar için şarj imkânı yok.
 !water|Su|0.25|Temiz suya erişim katkısı.
@@ -53,6 +61,14 @@ Mızrak ucu|Balık ve av için mızrak yapma.|Bir sopaya takılınca avlanma ara
 Böcek ilacı ve cibinlik|Sivrisinek ve hastalıklardan korur.|Tropiklerin küçük ama tehlikeli sakinlerine karşı koruma.|Sağlık|1,6,5
 Konserve stoku (10 kutu)|Kısa vadeli yiyecek.|Birkaç günlük garantili yiyecek.|Yiyecek|2,1,6
 Yağmurluk|Islanmayı önler.|Sağanakta seni kuru tutan bir giysi.|Barınak|2,6,1
+Su geçirmez çanta|Eşyaları kuru tutar.|Ağzı sarılarak kapanan, suya dayanıklı torba.|Barınak|6,6,5
+Güneş kremi|Güneş yanığına karşı.|Tropik güneşte cildi koruyan krem.|Sağlık|3,3,2
+Hamak|Yerden yüksekte uyku.|İki ağaç arasına asılan yatak.|Barınak|2,8,1
+Islık|Kurtarma ekiplerine ses ver.|Kilometrelerce duyulabilen sinyal aracı.|Kurtarma|2,2,2
+İşaret fişeği|Gemilere görünür ol.|Gökyüzüne kırmızı ışık atan kurtarma aracı.|Kurtarma|2,2,2
+Testere|Odun ve dal keser.|Barınak için kütük kesen dişli alet.|Alet|3,8,4
+Plastik şişeler (10 adet)|Su biriktirme ve taşıma.|Yağmur suyunu toplamak için kaplar.|Su|9,2,3
+Damıtma seti|Deniz suyundan içme suyu.|Buharlaştırıp yoğunlaştırarak tuzdan arındırma düzeneği.|Su|10,1,2
 
 @space_mission|Uzay Görevi|Hayatta Kalma ve Ekip Kurma|space|Mars'a gidecek beş kişilik uzay görev ekibini kur.|mission|Senaryo: Mars'ta 6 ay sürecek bir araştırma görevi. Seçenekler uzmanlık profilleri olarak değerlendirilir.
 !mission|Görev katkısı|0.35|Bilimsel ve teknik katkı.
@@ -81,6 +97,14 @@ Navigasyon uzmanı|Rota ve yörünge hesabı.|Gezegenler arası rotayı hesaplay
 Malzeme bilimci|3D yazıcıyla parça üretimi.|Kırılan parçaları yerinde üretebilen uzman.|Mühendis|8,7,6
 Dilbilimci|İletişim ve kayıt düzeni.|Kayıtları ve iletişimi düzenleyen uzman.|Destek|3,3,7
 Astronot eğitmeni|Eğitim ve fiziksel hazırlık.|Ekibin formunu koruyan tecrübeli eğitmen.|Destek|6,7,8
+Gezegen bilimci|Yeni dünyaları inceler.|Gezegen yüzeyi ve atmosferi uzmanı.|Bilim|9,5,6
+Mikrobiyolog|Mikroskobik yaşamı araştırır.|Uzayda mikrop ve bakteri riskini izleyen bilimci.|Bilim|7,8,6
+Radyasyon uzmanı|Ekibi kozmik ışınlardan korur.|Radyasyon dozlarını ölçen sağlık fizikçisi.|Sağlık|6,9,6
+Yaşam destek mühendisi|Oksijen ve suyu yönetir.|Hava ve su geri dönüşüm sistemlerinin sorumlusu.|Mühendis|8,10,7
+Kargo uzmanı|Malzemeyi düzenler.|İkmal ve envanter planlamacısı.|Destek|6,6,7
+İkinci pilot|Uzay aracının yedek pilotu.|Kalkış ve inişte komutana destek olan pilot.|Pilot|8,8,8
+Diş hekimi|Uzun görevlerde ağız sağlığı.|Ekibin diş sorunlarıyla ilgilenen hekim.|Sağlık|4,6,7
+Spor eğitmeni|Kas ve kemik kaybını önler.|Sıfır yerçekiminde egzersiz programı hazırlayan uzman.|Sağlık|5,7,8
 
 @medieval_army|Orta Çağ Ordusu|Hayatta Kalma ve Ekip Kurma|kingdom|Bir kale kuşatmasını kazanacak beş birimlik orduyu kur.|attack|Senaryo: Orta Çağ'da bir kaleyi kuşatmak veya savunmak. Birimler tarihî genel tasvirlerine göre değerlendirilir.
 !attack|Saldırı|0.3|Düşmana verdiği zarar.
@@ -109,6 +133,14 @@ Akıncı|Hızlı keşif süvarisi.|Düşman topraklarına hızlı akınlar yapan
 Okçu kulesi muhafızı|Surlardan ok yağdırır.|Kale burçlarından ok atan nöbetçi.|Okçu|6,8,6
 Haberci kuş ustası|Güvercinle iletişim.|Ordular arası mesajları güvercinle ileten usta.|Destek|1,1,7
 Ağır topçu (erken barut)|Surları döven top.|Erken dönem barutlu toplarla surları döven ekip.|Kuşatma|10,2,8
+Paralı askerler (Landsknecht)|Para karşılığı savaşan piyade.|Renkli giysili, uzun mızraklı paralı piyade.|Piyade|7,6,5
+Hafif süvari|Hızlı keşif ve baskın.|Düşmanı taciz eden hızlı atlılar.|Süvari|6,4,7
+Lağımcılar|Surların altını kazar.|Tünel kazıp kaleleri çökerten mühendisler.|Kuşatma|5,3,8
+Templier şövalyesi|Disiplinli rahip savaşçı.|Beyaz pelerinli, kızıl haçlı şövalye.|Süvari|8,8,7
+Memlük süvarisi|Okçu ve kılıç ustası atlı.|Kölelikten yetişmiş seçkin süvari.|Süvari|8,7,7
+Mızraklı süvari (Ağır)|Hücumla safları dağıtır.|Uzun mızrakla dörtnala saldıran ağır atlı.|Süvari|9,6,5
+Trebuşe ekibi|Dev taşları kilometreler öteye atar.|Karşı ağırlıklı dev mancınık ustaları.|Kuşatma|9,2,6
+Ordu aşçıları ve levazımcılar|Ordunun karnını doyurur.|Erzak ve malzeme taşıyan ikmal birliği.|Destek|1,3,8
 
 @own_kingdom|Kendi Krallığını Kur|Hayatta Kalma ve Ekip Kurma|kingdom|Krallığını en güçlü kılacak beş temel unsuru seç.|power|Senaryo: Orta büyüklükte bir krallığı 50 yıl boyunca refah içinde yönetmek.
 !power|Güç ve güvenlik|0.3|Krallığı koruma.
@@ -137,6 +169,14 @@ Atlı haberciler|Hızlı iletişim.|Emirleri krallığın her köşesine ulaşt�
 Gözcü kuleleri|Sınır gözetimi.|Uzaktan gelen tehlikeyi haber veren yüksek kuleler.|Askerî|7,2,6
 Veraset düzeni|Taht kavgasını önler.|Tahtın kime geçeceğini belirleyen açık kurallar.|Yönetim|6,5,9
 Bilim akademisi|İcat ve yenilik.|Yeni aletler ve fikirler üreten bilginler meclisi.|Kültür|5,7,10
+Sınır kaleleri|Düşmanı sınırda durdurur.|Krallığın kenarlarına dizilmiş savunma kaleleri.|Askerî|7,4,6
+Darphane|Güvenilir para basar.|Ekonominin temeli olan para basım evi.|Ekonomi|5,9,6
+Hastane ve hekimler okulu|Halkın sağlığını korur.|Hekim yetiştiren ve hasta bakan kurum.|Kültür|4,8,8
+Diplomatlar|Barış ve ittifak kurar.|Komşu krallıklarla anlaşma yapan elçiler.|Yönetim|6,7,7
+Süvari ahırları|Güçlü at stoğu.|Savaş ve ulaşım için at yetiştirme merkezi.|Askerî|7,5,5
+Gemi tersanesi|Donanma ve ticaret gemileri üretir.|Krallığın gemilerini inşa eden liman tesisi.|Ekonomi|7,8,7
+Kervansaraylar|Tüccarları ağırlar.|Ticaret yolları boyunca konaklama hanları.|Ekonomi|4,9,7
+Ulu cami ya da tapınak|Halkı bir arada tutar.|Krallığın manevi merkezi olan büyük yapı.|Kültür|3,6,10
 
 @city_building|Şehir Kurma|Hayatta Kalma ve Ekip Kurma|city|Yeni kuracağın şehrin en önemli beş yapısını seç.|livability|Senaryo: 100.000 kişilik yeni bir şehir. Bütçe sınırlı; ilk beş yapı şehrin kaderini belirler.
 !livability|Yaşanabilirlik|0.3|Halkın günlük yaşam kalitesi.
@@ -165,3 +205,11 @@ Sanayi bölgesi|Üretim ve iş.|Fabrikaların toplandığı bölge.|Ekonomi|3,10
 Polis merkezi|Güvenlik.|Şehrin güvenliğini sağlayan teşkilat binası.|Güvenlik|7,3,8
 Sosyal konut projesi|Uygun fiyatlı ev.|Herkesin ev sahibi olabilmesini sağlayan proje.|Yaşam|9,4,6
 Veri merkezi ve fiber altyapı|Hızlı internet.|Şehri hızlı internetle donatan altyapı.|Altyapı|6,8,6
+Çocuk parkları ve oyun alanları|Mahalleye nefes aldırır.|Kaydıraklı, salıncaklı küçük oyun alanları.|Yaşam|8,4,5
+Rüzgâr enerji santrali|Temiz elektrik üretir.|Tepelere dizilmiş türbinler.|Altyapı|6,7,8
+Tramvay hattı|Merkezi sessizce bağlar.|Raylı, düşük emisyonlu toplu taşıma.|Ulaşım|8,6,7
+Konser salonu|Şehrin kültür kalbi.|Senfoni ve konserlere ev sahipliği yapan salon.|Kültür|7,6,4
+Deprem izolatörlü yapılar|Binaları sarsıntıdan korur.|Deprem dalgalarını sönümleyen bina teknolojisi.|Güvenlik|6,5,10
+Kreş ağı|Çalışan aileleri destekler.|Mahallelerde erken çocukluk bakım merkezleri.|Eğitim|8,7,5
+Spor kompleksi|Halkı hareket ettirir.|Havuz, salon ve sahaları bir arada sunan tesis.|Sağlık|7,5,5
+Kent ormanı|Şehrin akciğeri.|Şehrin ortasında yürüyüş yolları olan geniş orman.|Yeşil|9,3,8
