@@ -515,8 +515,14 @@ class PlayerRegion extends StatelessWidget {
                     ? null
                     : Expanded(
                         child: LayoutBuilder(
-                          builder: (context, g) => _MiniPitch(
-                            size: g.biggest,
+                          // Saha çok uzamasın: dikdörtgen kalır ama boy en fazla enin 1.45 katı.
+                          builder: (context, g) => Align(
+                            alignment: Alignment.center,
+                            child: SizedBox(
+                              width: g.maxWidth,
+                              height: min(g.maxHeight, g.maxWidth * 1.45),
+                              child: _MiniPitch(
+                            size: Size(g.maxWidth, min(g.maxHeight, g.maxWidth * 1.45)),
                             info: pi0,
                             accent: accent,
                             items: [for (var i = 0; i < slots; i++) hidden(i) ? null : at(i)],
@@ -527,9 +533,11 @@ class PlayerRegion extends StatelessWidget {
                                 ? null
                                 : Offset(
                                     leftSide ? g.maxWidth + 19 : -19,
-                                    top ? g.maxHeight + 12 + reserve.vertical : -(12 + reserve.vertical),
+                                    top ? g.maxHeight + 12 + reserve.vertical - (g.maxHeight - min(g.maxHeight, g.maxWidth * 1.45)) / 2 : -(12 + reserve.vertical) - (g.maxHeight - min(g.maxHeight, g.maxWidth * 1.45)) / 2,
                                   ),
                             poolRadius: poolRadius + 14,
+                          ),
+                            ),
                           ),
                         ),
                       );

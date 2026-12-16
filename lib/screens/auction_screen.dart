@@ -740,7 +740,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final h = box.maxHeight;
-                        final topH = (h * 0.14).clamp(86.0, 124.0);
+                        // İki kişilik ekip maçında saha kareye yakın; kalan yer ürün fotoğrafına gider.
+                        final topH = s.seats.length <= 2 ? (h * 0.3).clamp(110.0, 250.0) : (h * 0.14).clamp(86.0, 124.0);
                         final plus = h < 620 ? 62.0 : (h < 680 ? 70.0 : 84.0);
                         return Column(
                           children: [
