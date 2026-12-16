@@ -1,3 +1,5 @@
+import '../widgets/character_avatar.dart';
+import '../core/wallet.dart';
 import '../l10n/lang.dart';
 import 'dart:async';
 
@@ -177,7 +179,28 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
                       ),
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 14),
+                  // Oyunun karakterleri logonun altında sırayla zıplayarak belirir.
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < _crew.length; i++)
+                        Builder(builder: (context) {
+                          final k = _phase(t, .45 + i * .07, .65 + i * .07, Curves.easeOutBack);
+                          return Opacity(
+                            opacity: k.clamp(0.0, 1.0),
+                            child: Transform.translate(
+                              offset: Offset(0, 18 * (1 - k)),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: w * 0.01),
+                                child: CharacterAvatar(_crew[i], size: w * (i == 2 ? 0.22 : 0.17), aura: false),
+                              ),
+                            ),
+                          );
+                        }),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
                   _Bar(width: w * 0.62, value: bar),
                 ],
               );
@@ -190,6 +213,10 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
     );
   }
 }
+
+final _crew = [
+  for (final id in ['pamuk', 'vrak', 'kral', 'zibo', 'kizil']) characters.firstWhere((c) => c.id == id),
+];
 
 class _Wipe extends CustomClipper<Rect> {
   _Wipe(this.t);
