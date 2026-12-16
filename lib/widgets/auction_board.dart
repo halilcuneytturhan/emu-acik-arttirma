@@ -1993,7 +1993,7 @@ class _MiniPitch extends StatelessWidget {
       var ps = lay(0);
       // Daireye değen olursa diziliş, dairenin altında kalan banda iner.
       if (!clear(ps) && pc != null) {
-        final top = (pc.dy + poolRadius + 2).clamp(0.0, h * 0.5);
+        final top = (pc.dy + poolRadius + 2).clamp(0.0, h * 0.75);
         ps = lay(top);
         for (var k = 0; k < 30 && b > 14 && !clear(ps); k++) {
           b = max(14.0, b * 0.96);
