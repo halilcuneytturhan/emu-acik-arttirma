@@ -1,6 +1,7 @@
 import '../l10n/lang.dart';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../core/currency.dart';
@@ -430,7 +431,11 @@ class PlayerRegion extends StatelessWidget {
             ],
           ),
           child: Padding(
-            padding: (pitch != null ? const EdgeInsets.fromLTRB(6, 8, 6, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 10)).add(reserve),
+            // Sahalı kartta yalnızca dikey pay bırakılır: saha kartın tüm genişliğini
+            // kullanır, ortadaki teklif dairesine yaklaşan yuvalar kendisi kaçar.
+            padding: pitch != null
+                ? const EdgeInsets.fromLTRB(6, 8, 6, 6).add(EdgeInsets.only(top: reserve.top, bottom: reserve.bottom))
+                : const EdgeInsets.fromLTRB(12, 10, 12, 10).add(reserve),
             child: LayoutBuilder(
               builder: (context, c) {
                 final header = Row(
@@ -2146,8 +2151,19 @@ class _MiniPitchPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = line;
+    // Zemin mat: doygunluk %55'e iner, hafif koyulaşır (göz yormasın,
+    // oyuncu kutuları öne çıksın).
+    const s = 0.55, k = 0.82;
+    const r = 0.2126 * (1 - s), g = 0.7152 * (1 - s), bl = 0.0722 * (1 - s);
+    canvas.saveLayer(Offset.zero & size, Paint()..colorFilter = const ColorFilter.matrix([
+      (r + s) * k, g * k, bl * k, 0, 0,
+      r * k, (g + s) * k, bl * k, 0, 0,
+      r * k, g * k, (bl + s) * k, 0, 0,
+      0, 0, 0, 1, 0,
+    ]));
     _surfacePaint(canvas, size, arena);
     if (!_ownLines.contains(arena)) _fieldDecor(canvas, size, arena, lp);
+    canvas.restore();
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
       final (a, b) = pairs[k];
@@ -2170,7 +2186,9 @@ class _MiniPitchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MiniPitchPainter o) => true;
+  bool shouldRepaint(_MiniPitchPainter o) =>
+      o.arena != arena || o.box != box || o.line != line ||
+      !listEquals(o.centers, centers) || !listEquals(o.links, links) || !listEquals(o.pairs, pairs);
 }
 
 /// Mat ton: rengin doygunluğu ve parlaklığı kısılır.
