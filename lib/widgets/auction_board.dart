@@ -1911,7 +1911,7 @@ class _MiniPitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = size.width, h = size.height;
     if (w < 60 || h < 60) return const SizedBox.shrink();
-    final b = min(w * 0.22, (h - 4 * 12) / 4).clamp(18.0, 40.0);
+    final b = min(w * 0.17, (h - 4 * 12) / 5).clamp(16.0, 32.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
@@ -1973,14 +1973,14 @@ class _MiniPitch extends StatelessWidget {
 
     /// Ad: önce yazı küçülür (en fazla 7 pt'ye), yine sığmazsa "…" ile kısalır.
     Widget nameText(String name, double width) {
-      const style = TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
+      const style = TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
       final tp = TextPainter(
         text: TextSpan(text: name, style: style),
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout();
       final avail = width - 6;
-      final size = tp.width <= avail ? 9.0 : max(7.0, 9 * avail / tp.width);
+      final size = tp.width <= avail ? 8.0 : max(6.5, 8 * avail / tp.width);
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 3),
         decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(4)),
