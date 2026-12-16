@@ -1923,11 +1923,22 @@ class _MiniPitch extends StatelessWidget {
     if (w < 60 || h < 60) return const SizedBox.shrink();
     final grid = !info.showChem;
     final b = grid
-        ? min(w * 0.34, (h - 3 * 12) / 3.3).clamp(18.0, 64.0)
+        ? min((w - 3 * 8) / 2, (h - 3 * 12 - 4 * 6) / 3).clamp(14.0, 64.0)
         : min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
+    if (grid) {
+      // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
+      const g = 8.0;
+      final rowH = (h - 6) / 3;
+      final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
+      for (var k = 0; k < 5; k++) {
+        final row = k ~/ 2;
+        final x = k == 4 ? w / 2 : xs[k % 2];
+        centers.add(Offset(x, 3 + rowH * row + (rowH - b - label) / 2 + b / 2));
+      }
+    } else
     for (final (px, py) in info.positions) {
       // Saha kartın tam ortasında; yalnızca daireye değen yuva dışa kaçar.
       var x = b / 2 + (w - b) * px;
@@ -1946,7 +1957,7 @@ class _MiniPitch extends StatelessWidget {
     final fw = b * (grid ? 1.1 : 1.9), fh = b + label + 3;
     final minY = b / 2, maxY = max(b / 2, h - b / 2 - label);
     final minX = b / 2, maxX = max(b / 2, w - b / 2);
-    for (var it = 0; it < 40; it++) {
+    for (var it = 0; it < (grid ? 0 : 40); it++) {
       var moved = false;
       for (var i = 0; i < centers.length; i++) {
         for (var j = i + 1; j < centers.length; j++) {
@@ -1969,6 +1980,7 @@ class _MiniPitch extends StatelessWidget {
     }
     // Ad genişliği: ad satırıyla aynı hizadaki komşu yuvaya (kutu ya da ad) taşmaz.
     double nameW(int i) {
+      if (grid) return min(b + 6, w / 2 - 4);
       var wv = fw;
       for (var j = 0; j < centers.length; j++) {
         if (j == i) continue;
@@ -2087,6 +2099,7 @@ class _MiniPitch extends StatelessWidget {
               centers: centers,
               links: info.links,
               pairs: info.pairs,
+              decor: !grid,
               line: Colors.white.withValues(alpha: 0.55),
             ),
           ),
@@ -2160,8 +2173,10 @@ class _MiniPitchPainter extends CustomPainter {
     required this.pairs,
     required this.line,
     required this.box,
+    this.decor = true,
   });
   final double box;
+  final bool decor;
   final String arena;
   final List<Offset> centers;
   final List<double?> links;
@@ -2185,7 +2200,7 @@ class _MiniPitchPainter extends CustomPainter {
       0, 0, 0, 1, 0,
     ]));
     _surfacePaint(canvas, size, arena);
-    if (!_ownLines.contains(arena)) _fieldDecor(canvas, size, arena, lp);
+    if (decor && !_ownLines.contains(arena)) _fieldDecor(canvas, size, arena, lp);
     canvas.restore();
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
