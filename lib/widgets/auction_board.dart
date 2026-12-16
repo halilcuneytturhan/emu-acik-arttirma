@@ -2031,7 +2031,17 @@ class _MiniPitch extends StatelessWidget {
       }
       // Kart kenarı.
       wv = min(wv, 2 * min(centers[i].dx, w - centers[i].dx) + 8);
-      return max(wv, b);
+      // Teklif dairesi: ad satırı dairenin hizasındaysa daireye uzanmaz.
+      final pcx = poolCenter;
+      if (pcx != null && poolRadius > 0) {
+        final ry = centers[i].dy + b / 2 + label / 2;
+        final dy = (ry - pcx.dy).abs();
+        if (dy < poolRadius) {
+          final edge = (pcx.dx - centers[i].dx).abs() - sqrt(poolRadius * poolRadius - dy * dy);
+          wv = min(wv, 2 * edge - 4);
+        }
+      }
+      return max(wv, b * 0.8);
     }
 
     /// Ad: önce yazı küçülür (en fazla 7 pt'ye), yine sığmazsa "…" ile kısalır.
@@ -2158,7 +2168,7 @@ class _MiniPitch extends StatelessWidget {
                       ? Center(child: nameText(items[i]!.name, nameW(i)))
                       : Center(
                           child: SizedBox(
-                            width: b * 1.4,
+                            width: min(b * 1.4, nameW(i) - 6),
                             height: 1.5,
                             child: CustomPaint(painter: _DashLinePainter(const Color(0x40FFFFFF))),
                           ),
