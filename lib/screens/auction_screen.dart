@@ -1344,7 +1344,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                       slotKey: (k) => _slotKey(i, k),
                       contentAlign: regionAlign(n, i),
                       reserve: _reserve(n, i, r, rects[i].size),
-                      poolRadius: n == 4 || (n == 3 && i < 2) ? r : 0,
+                      poolRadius: n == 2 || n == 4 || (n == 3 && i < 2) ? r : 0,
+                      poolKey: n == 2 ? _poolCoinKey : null,
                       slotOrder: s.lineup(i),
                       pitch: _pitchInfo(i),
                       pack: isPositional(s.category)

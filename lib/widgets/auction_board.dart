@@ -325,6 +325,7 @@ class PlayerRegion extends StatelessWidget {
     this.slotOrder,
     this.character,
     this.poolRadius = 0,
+    this.poolKey,
     this.pitch,
     this.pack,
   });
@@ -338,6 +339,10 @@ class PlayerRegion extends StatelessWidget {
   /// Ortadaki havuzun yarıçapı: satırlar dairenin altında kalmasın diye
   /// her satırın iç kenarı dairenin girdiği kadar içeri çekilir.
   final double poolRadius;
+
+  /// Havuz dairesinin anahtarı: verilirse sahadaki yuvalar dairenin
+  /// gerçek konumuna göre dışa kaçar (iki oyuncuda daire sahaların arasında).
+  final GlobalKey? poolKey;
 
   /// Oyuncunun karakteri (ad kısmının yanında).
   final EmuCharacter? character;
@@ -530,7 +535,9 @@ class PlayerRegion extends StatelessWidget {
                               // Geniş kartlarda (3 kişilikte alttaki) saha basıklaşmasın: ortada, dik kalır.
                               width: min(g.maxWidth, g.maxHeight * 1.1),
                               height: g.maxHeight,
-                              child: _MiniPitch(
+                              child: _PoolLocal(
+                            poolKey: poolKey,
+                            builder: (measured) => _MiniPitch(
                             size: Size(min(g.maxWidth, g.maxHeight * 1.1), g.maxHeight),
                             info: pi0,
                             accent: accent,
@@ -538,13 +545,14 @@ class PlayerRegion extends StatelessWidget {
                             category: category,
                             slotKey: slotKey,
                             outerLeft: leftSide,
-                            poolCenter: poolRadius <= 0 || reserve.horizontal > 0
+                            poolCenter: measured ?? (poolRadius <= 0 || reserve.horizontal > 0
                                 ? null
                                 : Offset(
                                     leftSide ? g.maxWidth + 19 : -19,
                                     top ? g.maxHeight + 12 + reserve.vertical - (g.maxHeight - g.maxHeight) / 2 : -(12 + reserve.vertical) - (g.maxHeight - g.maxHeight) / 2,
-                                  ),
+                                  )),
                             poolRadius: poolRadius + 14,
+                          ),
                           ),
                             ),
                           ),
@@ -3565,4 +3573,34 @@ void paintMatte(Canvas canvas, Size size, void Function() draw) {
   ]));
   draw();
   canvas.restore();
+}
+
+
+/// Havuz dairesinin merkezini bu kutunun yerel koordinatına çevirir
+/// (çizimden sonra ölçülür; konum değişirse yeniden hesaplanır).
+class _PoolLocal extends StatefulWidget {
+  const _PoolLocal({required this.poolKey, required this.builder});
+  final GlobalKey? poolKey;
+  final Widget Function(Offset? poolCenter) builder;
+  @override
+  State<_PoolLocal> createState() => _PoolLocalState();
+}
+
+class _PoolLocalState extends State<_PoolLocal> {
+  Offset? _pc;
+
+  void _measure(_) {
+    if (!mounted || widget.poolKey == null) return;
+    final me = context.findRenderObject() as RenderBox?;
+    final pool = widget.poolKey!.currentContext?.findRenderObject() as RenderBox?;
+    if (me == null || pool == null || !me.hasSize || !pool.hasSize) return;
+    final c = me.globalToLocal(pool.localToGlobal(pool.size.center(Offset.zero)));
+    if (_pc == null || (c - _pc!).distance > 1) setState(() => _pc = c);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.poolKey != null) WidgetsBinding.instance.addPostFrameCallback(_measure);
+    return widget.builder(_pc);
+  }
 }
