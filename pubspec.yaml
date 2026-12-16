@@ -81,6 +81,7 @@ flutter:
     - assets/covers/
     - assets/items/
     - assets/sfx/
+    - assets/music/
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-PixelifySans.txt
   fonts:

@@ -6,6 +6,7 @@ import '../social/friend_net.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import '../app/music.dart';
 import 'package:flutter/services.dart';
 
 import '../app/game_setup.dart';
@@ -54,7 +55,10 @@ class SetupScreen extends StatefulWidget {
   State<SetupScreen> createState() => _SetupScreenState();
 }
 
-class _SetupScreenState extends State<SetupScreen> {
+class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen> {
+  @override
+  MusicTrack get musicTrack => MusicTrack.menu;
+
   final g = GameSetup.instance;
   late final _me = TextEditingController(text: g.myName);
   late final _humans = List.generate(4, (i) => TextEditingController(text: g.humanName(i)));
@@ -595,6 +599,17 @@ class _SetupScreenState extends State<SetupScreen> {
             subtitle: isEnglish ? 'English · Türkçe\'ye geçmek için dokun' : 'Türkçe · Tap to switch to English',
             selected: false,
             onTap: () => AppSettings.instance.setLang(isEnglish ? 'tr' : 'en'),
+          ),
+          const SizedBox(height: 8),
+          ValueListenableBuilder<bool>(
+            valueListenable: Music.instance.enabled,
+            builder: (_, on, _) => ChoiceTile(
+              icon: 'mic',
+              title: L('Müzik'),
+              subtitle: on ? L('Açık · kapatmak için dokun') : L('Kapalı · açmak için dokun'),
+              selected: on,
+              onTap: () => Music.instance.enabled.value = !on,
+            ),
           ),
           const SizedBox(height: 8),
           ChoiceTile(

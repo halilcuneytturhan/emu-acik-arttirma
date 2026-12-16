@@ -4,6 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
 import '../app/config.dart';
+import '../app/music.dart';
 import '../app/sfx.dart';
 
 /// Stadyum sesleri: sürekli tribün uğultusu (top kaleye yaklaştıkça
@@ -56,6 +57,8 @@ class MatchAudio {
   }
 
   Future<void> start() async {
+    // Maçın kendi tribün/efekt sesleri var; arka plan müziği susar.
+    Music.instance.stop();
     if (!_on) return;
     try {
       final bed = AudioPlayer();

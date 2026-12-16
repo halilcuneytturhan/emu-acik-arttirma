@@ -1,5 +1,6 @@
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
+import '../app/music.dart';
 
 import '../app/game_setup.dart';
 import '../app/theme.dart';
@@ -24,7 +25,10 @@ class CategoriesScreen extends StatefulWidget {
   State<CategoriesScreen> createState() => _CategoriesScreenState();
 }
 
-class _CategoriesScreenState extends State<CategoriesScreen> {
+class _CategoriesScreenState extends State<CategoriesScreen> with MusicScreen<CategoriesScreen> {
+  @override
+  MusicTrack get musicTrack => MusicTrack.menu;
+
   final _scroll = ScrollController();
   bool _showTop = false;
   bool _searching = false;

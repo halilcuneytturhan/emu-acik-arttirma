@@ -1,0 +1,18 @@
+name: Branch kontrol (gecici)
+
+on:
+  push:
+    branches: ['claude/**']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/app/music.dart lib/app/app.dart lib/match/match_audio.dart lib/screens/setup_screen.dart lib/screens/categories_screen.dart lib/screens/result_screen.dart lib/screens/auction_screen.dart lib/screens/online_screens.dart
+      - run: flutter test

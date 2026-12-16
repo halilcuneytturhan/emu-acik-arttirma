@@ -4,6 +4,7 @@ import '../onboarding/coach.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../app/music.dart';
 
 import '../widgets/common.dart';
 import '../widgets/character_avatar.dart';
@@ -39,7 +40,10 @@ class LobbyScreen extends StatefulWidget {
   State<LobbyScreen> createState() => _LobbyScreenState();
 }
 
-class _LobbyScreenState extends State<LobbyScreen> {
+class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen> {
+  @override
+  MusicTrack get musicTrack => MusicTrack.lobby;
+
   final _b = Backend.instance;
   Map<String, dynamic>? _room;
   RealtimeChannel? _ch;
@@ -758,7 +762,10 @@ class QuickMatchScreen extends StatefulWidget {
   State<QuickMatchScreen> createState() => _QuickMatchScreenState();
 }
 
-class _QuickMatchScreenState extends State<QuickMatchScreen> {
+class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<QuickMatchScreen> {
+  @override
+  MusicTrack get musicTrack => MusicTrack.lobby;
+
   final _b = Backend.instance;
   Map<String, dynamic>? _room;
   Timer? _poll;

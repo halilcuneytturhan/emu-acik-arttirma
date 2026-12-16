@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../app/music.dart';
 
 import '../core/currency.dart';
 
@@ -60,7 +61,10 @@ class _Flight {
   final int slot;
 }
 
-class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateMixin {
+class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateMixin, MusicScreen<AuctionScreen> {
+  @override
+  MusicTrack get musicTrack => MusicTrack.auction;
+
   AuctionSession get s => widget.session;
   late final BidTable table = BidTable(s);
   final CoinFx fx = CoinFx(coinSize: 26);
