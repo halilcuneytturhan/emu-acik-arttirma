@@ -1927,6 +1927,31 @@ class _MiniPitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Teklif dairesi sahanın iç kenarına giriyorsa saha (çizgileri ve yuvalarıyla
+    // birlikte) o kadar daralır: diziliş hiç bozulmadan kendi sahasının tam
+    // ortasında kalır, hiçbir kutu, ad ya da çizgi dairenin altına girmez.
+    final pc0 = poolCenter;
+    if (pc0 != null && poolRadius > 0) {
+      final right = pc0.dx > size.width / 2;
+      final intr = (right ? size.width - (pc0.dx - poolRadius) : pc0.dx + poolRadius) + 4;
+      if (intr > 0) {
+        final cut = min(intr, size.width * 0.42);
+        return Padding(
+          padding: EdgeInsets.only(left: right ? 0 : cut, right: right ? cut : 0),
+          child: _MiniPitch(
+            size: Size(size.width - cut, size.height),
+            info: info,
+            accent: accent,
+            items: items,
+            category: category,
+            slotKey: slotKey,
+            outerLeft: outerLeft,
+            poolCenter: null,
+            poolRadius: 0,
+          ),
+        );
+      }
+    }
     final w = size.width, h = size.height;
     if (w < 60 || h < 60) return const SizedBox.shrink();
     // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
