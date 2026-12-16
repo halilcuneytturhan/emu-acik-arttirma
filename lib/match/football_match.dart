@@ -325,6 +325,9 @@ class _Sim {
   /// Penaltı kamerası (0 = tüm saha, 1 = kaleye yakın plan); ressam yumuşatır.
   double penCam = 0;
 
+  /// Penaltı kamerasının yakınlığı (2x, 3x, 4x); oyuncu üstteki tuşla değiştirir.
+  static double penZoom = 2;
+
   /// Penaltı golünde ağın parlaması (1 → 0).
   double penNet = 0;
   double penAimT = 0;
@@ -378,8 +381,8 @@ class _Sim {
       final waiting = players.where((p) => p != k && p != keeper).toList()..sort((a, b) => a.team != b.team ? a.team - b.team : a.slot - b.slot);
       for (var i = 0; i < waiting.length; i++) {
         final p = waiting[i];
-        // Yakın planda kontrollerin altında kalmasınlar diye kadraj dışında beklerler.
-        p.pos = Offset(kW / 2 + (i - (waiting.length - 1) / 2) * 2.4, g.dy + towards * 30);
+        // Gerçek maçtaki gibi ceza sahasının gerisinde, kaleye dönük yan yana beklerler.
+        p.pos = Offset(kW / 2 + (i - (waiting.length - 1) / 2) * 3.0, g.dy + towards * 16.5);
         p.face = Offset(0, -towards);
         p.dive = 0; // önceki atışta atlayan kaleci yerde yatık kalmasın
       }
@@ -2010,6 +2013,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 child: RotatedBox(quarterTurns: 2, child: _controls(_p2, 1, height: 212, inset: topInset)),
               ),
           ],
+          if (sim.pens && !sim.pensDone)
+            Positioned(
+              top: topInset + 12,
+              right: 12 + MediaQuery.paddingOf(context).right,
+              child: _penZoomChip(),
+            ),
           if (sim.intro > 0) Positioned.fill(child: _introView()),
           if (sim.over) Positioned.fill(child: _endView()),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
@@ -2485,6 +2494,26 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         ),
       ),
     );
+  }
+
+  Widget _penZoomChip() {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      for (final z in const [2.0, 3.0, 4.0])
+        GestureDetector(
+          onTap: () => setState(() => _Sim.penZoom = z),
+          child: Container(
+            margin: const EdgeInsets.only(left: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: _Sim.penZoom == z ? const Color(0xFFFFD23F) : const Color(0xCC0E1A12),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0x55FFFFFF)),
+            ),
+            child: Text('${z.toInt()}x',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _Sim.penZoom == z ? Colors.black : Colors.white)),
+          ),
+        ),
+    ]);
   }
 
   Widget _introView() {
@@ -3121,9 +3150,9 @@ class _PitchPainter extends CustomPainter {
       canvas.drawCircle(at(Offset(kW / 2, y + dir * kPenSpot)), scale * 0.35, dot);
       // Ceza yayı: ceza sahası dışında kalan kısım
       canvas.drawArc(
-        Rect.fromCircle(center: at(Offset(kW / 2, y + dir * kPenSpot)), radius: 4 * scale),
-        (top ? 0.0 : pi) + asin((kBoxDepth - kPenSpot) / 4),
-        pi - 2 * asin((kBoxDepth - kPenSpot) / 4),
+        Rect.fromCircle(center: at(Offset(kW / 2, y + dir * kPenSpot)), radius: 6 * scale),
+        (top ? 0.0 : pi) + asin((kBoxDepth - kPenSpot) / 6),
+        pi - 2 * asin((kBoxDepth - kPenSpot) / 6),
         false,
         line,
       );
@@ -3157,7 +3186,7 @@ class _PitchPainter extends CustomPainter {
       final tw = gy < kH / 2 ? 1.0 : -1.0;
       final focus = at(Offset(kW / 2, gy + tw * 6));
       final e = Curves.easeInOut.transform(sim.penCam);
-      final z = 1 + 1.7 * e;
+      final z = 1 + (_Sim.penZoom - 1) * e;
       final c = size.center(Offset.zero) + const Offset(0, -10);
       canvas.save();
       canvas.translate(c.dx, c.dy);
