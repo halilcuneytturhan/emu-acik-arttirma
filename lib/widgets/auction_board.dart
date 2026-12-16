@@ -1911,7 +1911,7 @@ class _MiniPitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = size.width, h = size.height;
     if (w < 60 || h < 60) return const SizedBox.shrink();
-    final b = min(w * 0.17, (h - 4 * 12) / 5).clamp(16.0, 32.0);
+    final b = min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
@@ -2030,7 +2030,17 @@ class _MiniPitch extends StatelessWidget {
                 ),
               ),
       );
-      final keyed = KeyedSubtree(key: slotKey(i), child: content);
+      // Dolu yuvaya dokununca kim olduğu büyük kartta görünür (rakibinki de).
+      final keyed = KeyedSubtree(
+        key: slotKey(i),
+        child: it == null
+            ? content
+            : GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => showSlotItem(context, it, category, fit == null ? accent : _fitColor(fit)),
+                child: content,
+              ),
+      );
       final swap = info.onSwap;
       if (swap == null) return keyed;
       return DragTarget<int>(
@@ -3442,3 +3452,68 @@ class _PixelChevron extends CustomPainter {
   @override
   bool shouldRepaint(_PixelChevron o) => o.color != color;
 }
+
+
+/// Sahadaki bir yuvanın büyük kartı: görsel, ad, rol ve açıklama.
+Future<void> showSlotItem(BuildContext context, Item it, Category category, Color accent) => showGeneralDialog<void>(
+  context: context,
+  barrierDismissible: true,
+  barrierLabel: it.name,
+  barrierColor: const Color(0xB3000000),
+  transitionDuration: const Duration(milliseconds: 180),
+  transitionBuilder: (_, a, _, child) => ScaleTransition(
+    scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+    child: FadeTransition(opacity: a, child: child),
+  ),
+  pageBuilder: (ctx, _, _) {
+    final w = min(MediaQuery.sizeOf(ctx).width * 0.78, 340.0);
+    return Center(
+      child: GestureDetector(
+        onTap: () => Navigator.pop(ctx),
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            width: w,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF17151B),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: accent, width: 3),
+              boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 24, offset: Offset(0, 10))],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: w - 24,
+                  height: (w - 24) * 1.05,
+                  child: LotArt(item: it, category: category, mystery: false, radius: 14),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  it.name,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+                ),
+                if (it.role != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    L(it.role!).replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase(),
+                    style: TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900, color: accent),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  it.description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF), height: 1.3),
+                ),
+                const SizedBox(height: 4),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+);
