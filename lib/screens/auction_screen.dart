@@ -1301,12 +1301,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     builder: (context, c) {
       final n = s.seats.length;
       final area = Size(c.maxWidth, c.maxHeight);
+      final rects = regionRects(area, n);
       // Mini alanlar ortada kalsın diye havuz küçük tutulur.
       final pool = (min(area.width, area.height) * 0.3).clamp(96.0, 132.0);
       final r = pool / 2;
-      // İki oyuncuda havuz sahaların altındaki şeride iner: sahaların üstüne binmez.
-      final rects = n == 2 ? regionRects(Size(area.width, area.height - pool - 14), n) : regionRects(area, n);
-      final center = n == 2 ? Offset(area.width / 2, area.height - r - 4) : Offset(area.width / 2, rects[0].bottom + 5);
+      final center = n == 2 ? Offset(area.width / 2, area.height / 2) : Offset(area.width / 2, rects[0].bottom + 5);
       final sectors = [
         for (var i = 0; i < n; i++)
           (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
@@ -1541,8 +1540,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   /// Havuzun örttüğü iç köşe payı.
   EdgeInsets _reserve(int n, int i, double r, Size region) {
-    // İki oyuncuda havuz sahaların altında durur; pay gerekmez.
-
+    if (n == 2) {
+      final d = min((r - 2) * 0.75, region.width * 0.3);
+      return i == 0 ? EdgeInsets.only(right: d) : EdgeInsets.only(left: d);
+    }
     // Mini alanda yuvalar daireden yana kaçar; dikey pay gerekmez.
     return EdgeInsets.zero;
   }
