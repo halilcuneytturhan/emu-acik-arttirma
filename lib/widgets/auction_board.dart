@@ -1921,6 +1921,9 @@ class _MiniPitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = size.width, h = size.height;
     if (w < 60 || h < 60) return const SizedBox.shrink();
+    // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
+    // zemin arkada görünür.
+    if (!info.showChem) return _listRows(context, w, h);
     final grid = !info.showChem;
     final b = grid
         ? min((w - 3 * 8) / 2, (h - 3 * 12 - 4 * 6) / 3).clamp(14.0, 64.0)
@@ -2162,6 +2165,64 @@ class _MiniPitch extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Widget _listRows(BuildContext context, double w, double h) {
+    const gap = 6.0;
+    final rowH = (h - 8 - gap * 4) / 5;
+    Widget row(int i) {
+      final it = items[i];
+      final child = Container(
+        height: rowH,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: const Color(0x8C060A2E),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: it != null ? accent : const Color(0xFF4A5590), width: 1.5),
+        ),
+        child: it == null
+            ? null
+            : Row(children: [
+                SizedBox.square(
+                  dimension: max(rowH - 8, 8),
+                  child: LotArt(item: it, category: category, mystery: false, compact: true, radius: 5),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    it.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: min(11, rowH * 0.36), fontWeight: FontWeight.w800, color: Colors.white),
+                  ),
+                ),
+              ]),
+      );
+      return KeyedSubtree(
+        key: slotKey(i),
+        child: it == null
+            ? child
+            : GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => showSlotItem(context, it, category, accent),
+                child: child,
+              ),
+      );
+    }
+
+    return Stack(children: [
+      Positioned.fill(
+        child: CustomPaint(
+          painter: _MiniPitchPainter(box: 0, arena: info.arena, centers: const [], links: const [], pairs: const [], decor: false, line: Colors.transparent),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.all(4),
+        child: Column(children: [
+          for (var i = 0; i < 5; i++) ...[if (i > 0) const SizedBox(height: gap), row(i)],
+        ]),
+      ),
+    ]);
   }
 }
 
