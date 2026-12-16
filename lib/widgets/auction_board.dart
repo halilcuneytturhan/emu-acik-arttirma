@@ -427,7 +427,7 @@ class PlayerRegion extends StatelessWidget {
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10).add(reserve),
+            padding: (pitch != null ? const EdgeInsets.fromLTRB(6, 8, 6, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 10)).add(reserve),
             child: LayoutBuilder(
               builder: (context, c) {
                 final header = Row(
@@ -515,14 +515,14 @@ class PlayerRegion extends StatelessWidget {
                     ? null
                     : Expanded(
                         child: LayoutBuilder(
-                          // Saha çok uzamasın: dikdörtgen kalır ama boy en fazla enin 1.45 katı.
+                          // Saha kartın tamamını kaplar.
                           builder: (context, g) => Align(
                             alignment: Alignment.center,
                             child: SizedBox(
                               width: g.maxWidth,
-                              height: min(g.maxHeight, g.maxWidth * 1.45),
+                              height: g.maxHeight,
                               child: _MiniPitch(
-                            size: Size(g.maxWidth, min(g.maxHeight, g.maxWidth * 1.45)),
+                            size: Size(g.maxWidth, g.maxHeight),
                             info: pi0,
                             accent: accent,
                             items: [for (var i = 0; i < slots; i++) hidden(i) ? null : at(i)],
@@ -533,7 +533,7 @@ class PlayerRegion extends StatelessWidget {
                                 ? null
                                 : Offset(
                                     leftSide ? g.maxWidth + 19 : -19,
-                                    top ? g.maxHeight + 12 + reserve.vertical - (g.maxHeight - min(g.maxHeight, g.maxWidth * 1.45)) / 2 : -(12 + reserve.vertical) - (g.maxHeight - min(g.maxHeight, g.maxWidth * 1.45)) / 2,
+                                    top ? g.maxHeight + 12 + reserve.vertical - (g.maxHeight - g.maxHeight) / 2 : -(12 + reserve.vertical) - (g.maxHeight - g.maxHeight) / 2,
                                   ),
                             poolRadius: poolRadius + 14,
                           ),
@@ -2228,7 +2228,7 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
   for (var k = 0; k < 140; k++) {
     final t = rnd.nextDouble();
     final side = rnd.nextInt(4);
-    final d = rnd.nextDouble() * 5;
+    final d = rnd.nextDouble() * 3;
     final o = switch (side) {
       0 => Offset(t * w, d),
       1 => Offset(t * w, h - d),
@@ -2238,7 +2238,7 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
     dot.color = crowd[rnd.nextInt(crowd.length)].withValues(alpha: 0.35 + rnd.nextDouble() * 0.3);
     canvas.drawCircle(o, 1.1, dot);
   }
-  final field = Rect.fromLTRB(7, 7, w - 7, h - 7);
+  final field = Rect.fromLTRB(4, 4, w - 4, h - 4);
   final rr = RRect.fromRectAndRadius(field, const Radius.circular(8));
   canvas.save();
   canvas.clipRRect(rr);
