@@ -559,32 +559,13 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
     _sheet(title: L('Kodla katıl'), body: _players, action: L('Odaya katıl'), onAction: _continue);
   }
 
+  /// Ayarlar: yalnızca uygulama ayarları (oyun kurulumu oyna penceresinde).
   void _opponents() {
-    if (g.type == PlayType.online) g.type = PlayType.bots;
     _sheet(
       title: L('Ayarlar'),
       body: () => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ChoiceTile(
-            icon: 'robot',
-            title: L('Botlara karşı'),
-            subtitle: L('Tek başına, bilgisayar rakiplerle.'),
-            selected: g.type == PlayType.bots,
-            onTap: () => g.type = PlayType.bots,
-          ),
-          const SizedBox(height: 8),
-          ChoiceTile(
-            icon: 'people',
-            title: L('Aynı telefonda'),
-            subtitle: L('Telefonu sırayla elden ele verin.'),
-            selected: g.type == PlayType.sameDevice,
-            onTap: () => g.type = PlayType.sameDevice,
-          ),
-          const SizedBox(height: 18),
-          _players(),
-          const SizedBox(height: 18),
-          SectionLabel(L('Ayarlar')),
           ChoiceTile(
             icon: 'gamepad',
             title: L('Kontrol ayarları'),
