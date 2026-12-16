@@ -377,11 +377,12 @@ class PlayerRegion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Board.accentOf(color);
+    // Ekip modunda renkler mat: doygunluğu ve parlaklığı düşük, neon yok.
+    final accent = pitch != null ? _matte(Board.accentOf(color)) : Board.accentOf(color);
     final base = color.computeLuminance() < 0.03 ? const Color(0xFF26292C) : Color.lerp(color, Board.background, 0.52)!;
     final glow = active ? 1.0 : 0.0;
     // Fosforlu sıra vurgusu: oyuncu renginin parlak, nabız atan hâli.
-    final neon = Color.lerp(accent, Colors.white, 0.18)!;
+    final neon = pitch != null ? accent : Color.lerp(accent, Colors.white, 0.18)!;
     final order = slotOrder ?? [for (var i = 0; i < slots; i++) i < items.length ? i : -1];
     Item? at(int i) => order[i] >= 0 && order[i] < items.length ? items[order[i]] : null;
     int? priceAt(int i) => order[i] >= 0 && order[i] < prices.length ? prices[order[i]] : null;
@@ -412,11 +413,13 @@ class PlayerRegion extends StatelessWidget {
             ),
             border: Border.all(
               color: active
-                  ? Color.lerp(neon, Colors.white, 0.25 * pulse + flash * 0.6)!
+                  ? Color.lerp(neon, Colors.white, (pitch != null ? 0.08 : 0.25) * pulse + flash * 0.6)!
                   : Color.lerp(accent.withValues(alpha: pitch != null ? 0.95 : 0.35), Colors.white, flash * 0.6)!,
               width: active ? 3 : (pitch != null ? 2.4 : 1.2),
             ),
-            boxShadow: [
+            boxShadow: pitch != null
+                ? [const BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4))]
+                : [
               BoxShadow(
                 color: neon.withValues(alpha: (0.55 + 0.35 * pulse) * glow + 0.7 * flash),
                 blurRadius: 16 + 16 * pulse * glow + 18 * flash,
@@ -2161,6 +2164,12 @@ class _MiniPitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MiniPitchPainter o) => true;
+}
+
+/// Mat ton: rengin doygunluğu ve parlaklığı kısılır.
+Color _matte(Color c) {
+  final h = HSLColor.fromColor(c);
+  return h.withSaturation((h.saturation * 0.55).clamp(0.0, 1.0)).withLightness((h.lightness * 0.85).clamp(0.0, 1.0)).toColor();
 }
 
 /// Kadro modunda kategoriye özel zemin: (koyu, açık şerit, tribün).
