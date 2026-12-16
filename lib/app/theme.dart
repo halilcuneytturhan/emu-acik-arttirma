@@ -348,7 +348,163 @@ class AppPalette {
     ],
   );
 
-  static const all = [blackGold, platinum, ruby, classic, brightBlue, night, emerald, ocean, sunset];
+  static const lavender = AppPalette(
+    id: 'lavanta',
+    name: 'Lavanta',
+    bright: true,
+    bordo: Color(0x8E6CC9),
+    bordoLight: Color(0xA98BE0),
+    bordoDark: Color(0x4A3478),
+    bordoSheen: Color(0xEFE4FF),
+    bordoShadow: Color(0xD9C8F5),
+    bandLight: Color(0xB79BEA),
+    band: Color(0x9A7AD6),
+    bandDark: Color(0x6A4FA8),
+    bandSheen: Color(0xF3EBFF),
+    page: Color(0x3A2A5E),
+    panel: Color(0x4C3874),
+    line: Color(0x634B8E),
+    button: Color(0x58428A),
+    grey: Color(0xE2D6F7),
+    homeTop: Color(0x8E6CC9),
+    homeBottom: Color(0x3A2A5E),
+    card: Color(0xCC4C3874),
+    tileA: [Color(0xFFC2E2), Color(0xF29AC8), Color(0xA8507E)],
+    tileB: [Color(0xC8B8FF), Color(0x9F88F0), Color(0x5E48B0)],
+    play: [Color(0xFFE38A), Color(0xF2C440), Color(0x8A6A10), Color(0x4A3478), Color(0x4A3410), Color(0x5E4412)],
+  );
+
+  static const forest = AppPalette(
+    id: 'orman',
+    name: 'Orman',
+    bordo: Color(0x2E5A2A),
+    bordoLight: Color(0x3E7638),
+    bordoDark: Color(0x0C1A0B),
+    bordoSheen: Color(0xD8F0C2),
+    bordoShadow: Color(0xB9DCA0),
+    bandLight: Color(0x6E9E3A),
+    band: Color(0x557F2C),
+    bandDark: Color(0x36551C),
+    bandSheen: Color(0xE8F8D2),
+    page: Color(0x0A120A),
+    panel: Color(0x162216),
+    line: Color(0x24331F),
+    button: Color(0x2C3E26),
+    grey: Color(0xA8BC9A),
+    homeTop: Color(0x1E3A1C),
+    homeBottom: Color(0x0A120A),
+    card: Color(0x40000000),
+    tileA: [Color(0xB8E06A), Color(0x86B83A), Color(0x4A6E18)],
+    tileB: [Color(0x3C4A34), Color(0x2A3424), Color(0x141A10)],
+    play: [Color(0xF2D27A), Color(0xD4A84A), Color(0x7A5A1A), Color(0x0C1A0B), Color(0x0C1A0B), Color(0x5A4214)],
+  );
+
+  static const coffee = AppPalette(
+    id: 'kahve',
+    name: 'Kahve',
+    bordo: Color(0x5E3E28),
+    bordoLight: Color(0x7A5438),
+    bordoDark: Color(0x1A120C),
+    bordoSheen: Color(0xF0D8BE),
+    bordoShadow: Color(0xDCBE9E),
+    bandLight: Color(0xA87A50),
+    band: Color(0x8A603C),
+    bandDark: Color(0x5E4028),
+    bandSheen: Color(0xF8E6D0),
+    page: Color(0x100C09),
+    panel: Color(0x1E1712),
+    line: Color(0x2E241C),
+    button: Color(0x3A2D22),
+    grey: Color(0xC2AE98),
+    homeTop: Color(0x34261A),
+    homeBottom: Color(0x100C09),
+    card: Color(0x40000000),
+    tileA: [Color(0xE8B98A), Color(0xC08A56), Color(0x6E4A26)],
+    tileB: [Color(0x3E3228), Color(0x2A221B), Color(0x15110D)],
+    play: [Color(0xFFD8A0), Color(0xE6A860), Color(0x8A5A20), Color(0x1A120C), Color(0x1A120C), Color(0x5E3A12)],
+  );
+
+  static const candy = AppPalette(
+    id: 'seker',
+    name: 'Şeker',
+    bright: true,
+    bordo: Color(0xD94F9A),
+    bordoLight: Color(0xF06FB4),
+    bordoDark: Color(0x7A4FD9),
+    bordoSheen: Color(0xFFE0F0),
+    bordoShadow: Color(0xFFC0DE),
+    bandLight: Color(0xFF8FC4),
+    band: Color(0xE66AA8),
+    bandDark: Color(0xB0447E),
+    bandSheen: Color(0xFFEAF4),
+    page: Color(0x6A2A7A),
+    panel: Color(0x82378F),
+    line: Color(0x9A4EA6),
+    button: Color(0x8E4498),
+    grey: Color(0xFFD8EE),
+    homeTop: Color(0xFF8FC4),
+    homeBottom: Color(0x6A2A7A),
+    card: Color(0xCC82378F),
+    tileA: [Color(0x7FE7F2), Color(0x3CC8DC), Color(0x177A8A)],
+    tileB: [Color(0xFFE27A), Color(0xF7C13A), Color(0xA8780E)],
+    play: [Color(0xB8FF8A), Color(0x7EE04A), Color(0x2E7A14), Color(0xD94F9A), Color(0x16400A), Color(0x1E5410)],
+  );
+
+  static const neon = AppPalette(
+    id: 'neon',
+    name: 'Neon',
+    bordo: Color(0x1E3A5A),
+    bordoLight: Color(0x2A5480),
+    bordoDark: Color(0x060A14),
+    bordoSheen: Color(0xA0F0FF),
+    bordoShadow: Color(0x7EE0F5),
+    bandLight: Color(0x2EC8E0),
+    band: Color(0x1AA0BC),
+    bandDark: Color(0x0E6478),
+    bandSheen: Color(0xC8FAFF),
+    page: Color(0x05070E),
+    panel: Color(0x0E1220),
+    line: Color(0x1A2033),
+    button: Color(0x20283E),
+    grey: Color(0x9AB0D0),
+    homeTop: Color(0x14183A),
+    homeBottom: Color(0x05070E),
+    card: Color(0x40000000),
+    tileA: [Color(0x5CFFE0), Color(0x1FDDB8), Color(0x0A7A64)],
+    tileB: [Color(0xFF5CC8), Color(0xDD2AA0), Color(0x7A0E58)],
+    play: [Color(0xFFF05C), Color(0xF2D21F), Color(0x8A780A), Color(0x060A14), Color(0x060A14), Color(0x5A4E06)],
+  );
+
+  static const ice = AppPalette(
+    id: 'buz',
+    name: 'Buz',
+    bright: true,
+    bordo: Color(0x4A8AC2),
+    bordoLight: Color(0x6CA8DC),
+    bordoDark: Color(0x2A5A8A),
+    bordoSheen: Color(0xE4F4FF),
+    bordoShadow: Color(0xC8E6FA),
+    bandLight: Color(0x8CC8F0),
+    band: Color(0x6AAEE0),
+    bandDark: Color(0x3E7AAE),
+    bandSheen: Color(0xEEF8FF),
+    page: Color(0x1E3E5E),
+    panel: Color(0x2A5274),
+    line: Color(0x3C6A8E),
+    button: Color(0x34628A),
+    grey: Color(0xDCEEFC),
+    homeTop: Color(0x7EC0E8),
+    homeBottom: Color(0x1E3E5E),
+    card: Color(0xCC2A5274),
+    tileA: [Color(0xFFFFFF), Color(0xD8ECFA), Color(0x7AA8CC)],
+    tileB: [Color(0xA8E0FF), Color(0x6CC4F2), Color(0x2A7AAA)],
+    play: [Color(0xFFB8D0), Color(0xF28AB0), Color(0x8A3A5A), Color(0x2A5A8A), Color(0x4A1428), Color(0x5E1A34)],
+  );
+
+  static const all = [
+    blackGold, platinum, ruby, classic, brightBlue, night, emerald, ocean, sunset,
+    lavender, forest, coffee, candy, neon, ice,
+  ];
 
   /// Palet seçmemiş oyuncu Siyah Altın ile başlar.
   static AppPalette byId(String? id) => all.where((p) => p.id == id).firstOrNull ?? blackGold;
@@ -378,6 +534,8 @@ abstract final class EmuColors {
   static Color get panel => _p.panel;
   static Color get line => _p.line;
   static Color get button => _p.button;
+  static Color get homeTop => _p.homeTop;
+  static Color get homeBottom => _p.homeBottom;
   // Metin
   static const ink = Color(0xFFF2F0F7);
   static Color get grey => _p.grey;

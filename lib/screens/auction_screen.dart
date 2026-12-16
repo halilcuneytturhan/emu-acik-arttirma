@@ -727,9 +727,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   Positioned.fill(
                     // Liste modunda maç yok: arka planda saha/oyun sahnesi değil, sade zemin.
                     child: _list
-                        ? const DecoratedBox(
+                        ? DecoratedBox(
+                            // Seçili renk paletine göre zemin.
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B1238), Color(0xFF241A4A), Color(0xFF14304F)]),
+                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [EmuColors.homeTop, EmuColors.page, EmuColors.homeBottom]),
                             ),
                           )
                         : ThemedBackdrop(arena: s.category.arena, focus: _poolFocus),
