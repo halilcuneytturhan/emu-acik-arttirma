@@ -2034,11 +2034,6 @@ class _MiniPitch extends StatelessWidget {
       if (side && !clear(pts)) {
         // İki aday, ikisi de tam ortalı: 2-2-1 blok ya da alt alta tek sütun.
         // Daireye değmeyen ve kutuların en büyük kaldığı seçilir.
-        List<Offset> column(double bb) {
-          final vg = bb * 0.2, rh = bb + label + vg;
-          final start = (h - 5 * rh + vg) / 2;
-          return [for (var k = 0; k < 5; k++) Offset(w / 2, start + k * rh + bb / 2)];
-        }
         bool okAt(double bb, List<Offset> Function(double) f) {
           final t = b;
           b = bb;
@@ -2054,15 +2049,24 @@ class _MiniPitch extends StatelessWidget {
           b = t;
           return ps;
         }
-        var bb1 = b, bb2 = b;
-        while (bb1 > 14 && !okAt(bb1, block)) {
-          bb1 *= 0.97;
+        // Her zaman 2-2-1, yatayda ortalı; blok dikeyde daireden uzaklaşabilir,
+        // kutuların en büyük kaldığı konum seçilir.
+        final b0 = b;
+        var bb1 = 0.0, bestV = 0.0;
+        for (var v = -h * 0.4; v <= h * 0.4; v += h * 0.02) {
+          vshift = v;
+          var bb = b0;
+          while (bb > 14 && !okAt(bb, block)) {
+            bb *= 0.97;
+          }
+          if (bb > bb1 + 0.5 || (bb > bb1 - 0.5 && v.abs() < bestV.abs())) {
+            bb1 = bb;
+            bestV = v;
+          }
         }
-        while (bb2 > 14 && !okAt(bb2, column)) {
-          bb2 *= 0.97;
-        }
-        final sp = bb1 >= bb2 * 0.95 ? block(bb1) : column(bb2);
-        b = bb1 >= bb2 * 0.95 ? bb1 : bb2;
+        vshift = bestV;
+        final sp = block(bb1);
+        b = bb1;
         pts = sp;
       }
       final away = 0.0;
