@@ -4,7 +4,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'dart:math' as math;
+
 import '../app/theme.dart';
+import '../widgets/sprites.dart' show Sprite;
 
 /// Açılış ekranı: EmuEzan'daki açılış yaklaşımının bu uygulamaya uyarlaması.
 /// Önce EMU harfleri, ardından altın kemer çizgisi soldan sağa tamamlanır,
@@ -27,8 +30,10 @@ class IntroScreen extends StatefulWidget {
   State<IntroScreen> createState() => _IntroScreenState();
 }
 
-class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
+class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  // Logonun arkasında yavaşça dönen kategori halkası.
+  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
   bool _warm = false, _anim = false, _done = false;
   Timer? _safety;
 
@@ -84,6 +89,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
   void dispose() {
     _safety?.cancel();
     _c.dispose();
+    _spin.dispose();
     super.dispose();
   }
 
@@ -105,7 +111,28 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
             colors: [appPalette.value.homeTop, appPalette.value.homeBottom],
           ),
         ),
-        child: Center(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Positioned.fill(child: CustomPaint(painter: _Stars())),
+            AnimatedBuilder(
+              animation: Listenable.merge([_c, _spin]),
+              builder: (context, _) {
+                final d = size.shortestSide * 1.02;
+                final show = _phase(_c.value, .05, .45);
+                return Opacity(
+                  opacity: show,
+                  child: Transform.scale(
+                    scale: 0.92 + 0.08 * show,
+                    child: Transform.rotate(
+                      angle: _spin.value * 2 * math.pi,
+                      child: SizedBox(width: d, height: d, child: const RepaintBoundary(child: _Ring())),
+                    ),
+                  ),
+                );
+              },
+            ),
+            Center(
           child: AnimatedBuilder(
             animation: _c,
             builder: (context, _) {
@@ -157,6 +184,8 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
             },
           ),
         ),
+          ],
+        ),
       ),
     );
   }
@@ -204,4 +233,78 @@ class _Bar extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Dönen halka: iki ince çember, çentikler ve aralarda oyunun kategori simgeleri.
+class _Ring extends StatelessWidget {
+  const _Ring();
+  static const _icons = ['ball', 'paw', 'crown', 'rocket', 'mask', 'trophy', 'bolt', 'car', 'cupcake', 'globe', 'mic', 'house'];
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final d = c.maxWidth;
+        final r = d * 0.42;
+        final icon = d * 0.07;
+        return Stack(children: [
+          const Positioned.fill(child: CustomPaint(painter: _RingPainter())),
+          for (var i = 0; i < _icons.length; i++)
+            Positioned(
+              left: d / 2 + r * math.cos(i * 2 * math.pi / _icons.length - math.pi / 2) - icon / 2,
+              top: d / 2 + r * math.sin(i * 2 * math.pi / _icons.length - math.pi / 2) - icon / 2,
+              child: Opacity(
+                opacity: 0.55,
+                child: Transform.rotate(
+                  angle: i * 2 * math.pi / _icons.length,
+                  child: Sprite(_icons[i], size: icon, shadow: false),
+                ),
+              ),
+            ),
+        ]);
+      });
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter();
+  @override
+  void paint(Canvas canvas, Size s) {
+    final c = s.center(Offset.zero);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = EmuColors.gold.withValues(alpha: 0.28)
+      ..strokeWidth = 1.2;
+    final outer = s.width * 0.48, inner = s.width * 0.36;
+    canvas.drawCircle(c, outer, line);
+    canvas.drawCircle(c, inner, line);
+    canvas.drawCircle(c, outer + 8, line..color = EmuColors.gold.withValues(alpha: 0.12));
+    line.color = EmuColors.gold.withValues(alpha: 0.28);
+    // 12 bölme çizgisi (simgelerin arasında) ve küçük çentikler.
+    for (var i = 0; i < 72; i++) {
+      final a = i * 2 * math.pi / 72 - math.pi / 2;
+      final big = i % 6 == 3;
+      final r0 = big ? inner : outer - (i.isEven ? 7 : 4);
+      final dir = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(c + dir * r0, c + dir * outer, line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => false;
+}
+
+/// Zemine serpiştirilmiş sabit, soluk yıldızlar.
+class _Stars extends CustomPainter {
+  const _Stars();
+  @override
+  void paint(Canvas canvas, Size s) {
+    final rnd = math.Random(7);
+    final p = Paint();
+    for (var i = 0; i < 60; i++) {
+      p.color = Colors.white.withValues(alpha: 0.15 + rnd.nextDouble() * 0.35);
+      canvas.drawCircle(Offset(rnd.nextDouble() * s.width, rnd.nextDouble() * s.height), 0.8 + rnd.nextDouble() * 1.4, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Stars old) => false;
 }
