@@ -6,8 +6,8 @@ import '../app/config.dart';
 /// Ana ekrandaki "Mod" seçimi. Normal ve gizemli açık artırmadır; diğer
 /// ikisi tek kişilik modlardır ve aynı kategorilerle oynanır.
 enum PlayMode {
-  normal('KADRO', 'Kadro kur · uyum ve maç sayılır', Icons.groups_rounded),
-  mystery('GİZEMLİ KADRO', 'Kadro kur · yalnızca ipucu görünür', Icons.help_outline_rounded),
+  normal('EKİP KUR', 'Ekibini kur · uyum ve karşılaşma sayılır', Icons.groups_rounded),
+  mystery('GİZEMLİ EKİP', 'Ekibini kur · yalnızca ipucu görünür', Icons.help_outline_rounded),
   table('NORMAL', 'Açık artırma · uyum aranmaz, seçenekler açık', Icons.visibility_rounded),
   tableMystery('GİZEMLİ', 'Açık artırma · uyum aranmaz, yalnızca ipucu', Icons.help_outline_rounded),
   rank('1\'DEN 10\'A', 'Tek kişilik · 10 seçeneği sırala', Icons.format_list_numbered_rounded),

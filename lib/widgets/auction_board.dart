@@ -396,7 +396,9 @@ class PlayerRegion extends StatelessWidget {
           curve: Curves.easeOut,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(
+            gradient: pitch != null
+                ? _standsGradient(pitch!.arena, accent, flash)
+                : LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
@@ -411,8 +413,8 @@ class PlayerRegion extends StatelessWidget {
             border: Border.all(
               color: active
                   ? Color.lerp(neon, Colors.white, 0.25 * pulse + flash * 0.6)!
-                  : Color.lerp(accent.withValues(alpha: 0.35), Colors.white, flash * 0.6)!,
-              width: active ? 3 : 1.2,
+                  : Color.lerp(accent.withValues(alpha: pitch != null ? 0.95 : 0.35), Colors.white, flash * 0.6)!,
+              width: active ? 3 : (pitch != null ? 2.4 : 1.2),
             ),
             boxShadow: [
               BoxShadow(
@@ -2038,7 +2040,7 @@ class _MiniPitch extends StatelessWidget {
               centers: centers,
               links: info.links,
               pairs: info.pairs,
-              line: Color.lerp(accent, Colors.white, 0.6)!.withValues(alpha: 0.14),
+              line: Colors.white.withValues(alpha: 0.55),
             ),
           ),
         ),
@@ -2125,6 +2127,7 @@ class _MiniPitchPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = line;
+    _surfacePaint(canvas, size, arena);
     _fieldDecor(canvas, size, arena, lp);
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
@@ -2149,6 +2152,130 @@ class _MiniPitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MiniPitchPainter o) => true;
+}
+
+/// Kadro modunda kategoriye özel zemin: (koyu, açık şerit, tribün).
+({Color a, Color b, Color stand, bool stripes}) _surface(String arena) => switch (arena) {
+  'pitch' || 'tournament' => (a: const Color(0xFF2E7D32), b: const Color(0xFF388E3C), stand: const Color(0xFF1B232B), stripes: true),
+  'court' => (a: const Color(0xFFC98A4B), b: const Color(0xFFD69A5C), stand: const Color(0xFF201A22), stripes: true),
+  'clay' => (a: const Color(0xFFC4612F), b: const Color(0xFFCF6E3A), stand: const Color(0xFF1E2A22), stripes: false),
+  'volley' => (a: const Color(0xFF2B6CB0), b: const Color(0xFFE59A3A), stand: const Color(0xFF1A1E2A), stripes: false),
+  'ring' => (a: const Color(0xFF1F4E8C), b: const Color(0xFF2A5FA3), stand: const Color(0xFF141418), stripes: false),
+  'mat' => (a: const Color(0xFFB8322E), b: const Color(0xFF2F5FB0), stand: const Color(0xFF16161C), stripes: false),
+  'track' => (a: const Color(0xFFB5462F), b: const Color(0xFF2E7D32), stand: const Color(0xFF1A1E24), stripes: false),
+  'race' => (a: const Color(0xFF3A3D42), b: const Color(0xFF45484E), stand: const Color(0xFF141619), stripes: false),
+  'pool' => (a: const Color(0xFF1E88C8), b: const Color(0xFF2A9AD8), stand: const Color(0xFF182630), stripes: false),
+  'ocean' => (a: const Color(0xFF125C8A), b: const Color(0xFF1A6E9E), stand: const Color(0xFF0C2234), stripes: false),
+  'wild' || 'camp' => (a: const Color(0xFF8A7A3A), b: const Color(0xFF9A8A46), stand: const Color(0xFF2A2414), stripes: false),
+  'sky' => (a: const Color(0xFF4A90C8), b: const Color(0xFF5AA0D8), stand: const Color(0xFF1C2E44), stripes: false),
+  'space' => (a: const Color(0xFF1A1838), b: const Color(0xFF242050), stand: const Color(0xFF08080F), stripes: false),
+  'stage' || 'team' => (a: const Color(0xFF6A4228), b: const Color(0xFF7A4E30), stand: const Color(0xFF2A1030), stripes: true),
+  'city' || 'garage' => (a: const Color(0xFF44474D), b: const Color(0xFF4E5157), stand: const Color(0xFF16181C), stripes: false),
+  'house' || 'gameroom' || 'board' => (a: const Color(0xFF8A5A34), b: const Color(0xFF96663E), stand: const Color(0xFF221812), stripes: true),
+  'kingdom' || 'realm' || 'haunted' => (a: const Color(0xFF5A5A60), b: const Color(0xFF66666C), stand: const Color(0xFF18161C), stripes: false),
+  'map' => (a: const Color(0xFFC8AE78), b: const Color(0xFFD4BC88), stand: const Color(0xFF2A2014), stripes: false),
+  'table' || 'dessert' => (a: const Color(0xFF1E5A3A), b: const Color(0xFF246844), stand: const Color(0xFF241810), stripes: false),
+  'power' => (a: const Color(0xFF3A2A6A), b: const Color(0xFF46347A), stand: const Color(0xFF120E20), stripes: false),
+  _ => (a: const Color(0xFF2E3A4A), b: const Color(0xFF36445A), stand: const Color(0xFF14181E), stripes: false),
+};
+
+/// Kategori kimliğinden sporun zemini (takım kategorileri için).
+String surfaceFor(String arena, String categoryId) {
+  if (arena != 'team') return arena;
+  final id = categoryId;
+  if (id.contains('basket')) return 'court';
+  if (id.contains('tennis')) return 'clay';
+  if (id.contains('volley')) return 'volley';
+  if (id.contains('boxing') || id.contains('mma') || id.contains('combat')) return 'ring';
+  if (id.contains('wrestl') || id.contains('judo') || id.contains('taekwondo')) return 'mat';
+  if (id.contains('athlet') || id.contains('olympic')) return 'track';
+  if (id.contains('motor') || id.contains('f1') || id.contains('race')) return 'race';
+  if (id.contains('swim')) return 'pool';
+  return 'team';
+}
+
+/// Oyuncu kartı zemini: koyu stad tribünü, oyuncu rengi yalnızca hafif ışık.
+LinearGradient _standsGradient(String arena, Color accent, double flash) {
+  final st = _surface(arena).stand;
+  return LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color.lerp(Color.lerp(st, accent, 0.18)!, Colors.white, 0.1 * flash)!,
+      st,
+      Color.lerp(st, Colors.black, 0.35)!,
+    ],
+  );
+}
+
+/// Saha zemini + çevresinde seyirci tribünü (kalabalık noktaları).
+void _surfacePaint(Canvas canvas, Size size, String arena) {
+  final sf = _surface(arena);
+  final w = size.width, h = size.height;
+  // Tribün kalabalığı: kenar boyunca renkli noktalar.
+  final rnd = Random(arena.hashCode & 0xff);
+  const crowd = [Color(0xFFE8E2D0), Color(0xFFD94F4F), Color(0xFF4F8FD9), Color(0xFFE6B53A), Color(0xFF9A9AA8)];
+  final dot = Paint();
+  for (var k = 0; k < 140; k++) {
+    final t = rnd.nextDouble();
+    final side = rnd.nextInt(4);
+    final d = rnd.nextDouble() * 5;
+    final o = switch (side) {
+      0 => Offset(t * w, d),
+      1 => Offset(t * w, h - d),
+      2 => Offset(d, t * h),
+      _ => Offset(w - d, t * h),
+    };
+    dot.color = crowd[rnd.nextInt(crowd.length)].withValues(alpha: 0.35 + rnd.nextDouble() * 0.3);
+    canvas.drawCircle(o, 1.1, dot);
+  }
+  final field = Rect.fromLTRB(7, 7, w - 7, h - 7);
+  final rr = RRect.fromRectAndRadius(field, const Radius.circular(8));
+  canvas.save();
+  canvas.clipRRect(rr);
+  canvas.drawRect(field, Paint()..color = sf.a);
+  switch (arena) {
+    case 'volley':
+      canvas.drawRect(Rect.fromLTRB(field.left + 8, field.top + 8, field.right - 8, field.bottom - 8), Paint()..color = sf.b);
+    case 'mat':
+      canvas.drawCircle(field.center, field.shortestSide * 0.38, Paint()..color = const Color(0xFFE8C64A));
+      canvas.drawCircle(field.center, field.shortestSide * 0.32, Paint()..color = sf.b);
+    case 'track':
+      canvas.drawRRect(RRect.fromRectAndRadius(field.deflate(10), Radius.circular(field.width / 2)), Paint()..color = sf.b);
+    case 'pool':
+      final lp = Paint()..color = Colors.white.withValues(alpha: 0.35)..strokeWidth = 1.2;
+      for (var k = 1; k < 5; k++) {
+        final x = field.left + field.width * k / 5;
+        for (var y = field.top; y < field.bottom; y += 6) {
+          canvas.drawLine(Offset(x, y), Offset(x, y + 3), lp);
+        }
+      }
+    case 'race':
+      final lp = Paint()..color = Colors.white.withValues(alpha: 0.5)..strokeWidth = 2;
+      for (var y = field.top; y < field.bottom; y += 14) {
+        canvas.drawLine(Offset(field.center.dx, y), Offset(field.center.dx, y + 7), lp);
+      }
+    default:
+      if (sf.stripes) {
+        final n = 8;
+        for (var k = 0; k < n; k += 2) {
+          canvas.drawRect(
+            Rect.fromLTWH(field.left, field.top + field.height * k / n, field.width, field.height / n),
+            Paint()..color = sf.b,
+          );
+        }
+      }
+  }
+  // Işıklandırma: ortası parlak, kenarlar gölgeli.
+  canvas.drawRect(
+    field,
+    Paint()
+      ..shader = RadialGradient(
+        colors: [Colors.white.withValues(alpha: 0.10), Colors.black.withValues(alpha: 0.28)],
+      ).createShader(field),
+  );
+  canvas.restore();
+  canvas.drawRRect(rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = Colors.white.withValues(alpha: 0.35));
 }
 
 /// Mini alanın hafif tema çizgileri: kategoriye göre saha, savan, dalga, yörünge...

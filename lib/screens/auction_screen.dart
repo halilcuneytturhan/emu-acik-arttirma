@@ -1416,7 +1416,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final lay = fieldLayout(c, f);
     final football = isPositional(c);
     return PitchInfo(
-      arena: football ? 'pitch' : c.arena,
+      arena: football ? 'pitch' : surfaceFor(c.arena, c.id),
       fits: [for (var k = 0; k < kSlots; k++) items[k] == null ? null : slotFit(c, items[k]!, k, f)],
       links: linkStrengths(c, picks, lineup, f),
       power: teamPower(c, picks),
