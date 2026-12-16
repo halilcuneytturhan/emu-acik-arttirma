@@ -2140,7 +2140,7 @@ class _MiniPitchPainter extends CustomPainter {
       ..strokeWidth = 1
       ..color = line;
     _surfacePaint(canvas, size, arena);
-    _fieldDecor(canvas, size, arena, lp);
+    if (!_ownLines.contains(arena)) _fieldDecor(canvas, size, arena, lp);
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
       final (a, b) = pairs[k];
@@ -2178,6 +2178,8 @@ Color _matte(Color c) {
   'court' => (a: const Color(0xFFC98A4B), b: const Color(0xFFD69A5C), stand: const Color(0xFF201A22), stripes: true),
   'clay' => (a: const Color(0xFFC4612F), b: const Color(0xFFCF6E3A), stand: const Color(0xFF1E2A22), stripes: false),
   'volley' => (a: const Color(0xFF2B6CB0), b: const Color(0xFFE59A3A), stand: const Color(0xFF1A1E2A), stripes: false),
+  'cage' => (a: const Color(0xFF2A2C30), b: const Color(0xFF34373C), stand: const Color(0xFF0E0F12), stripes: false),
+  'cinema' => (a: const Color(0xFF3A1416), b: const Color(0xFF5A1A1E), stand: const Color(0xFF120A0C), stripes: false),
   'ring' => (a: const Color(0xFF1F4E8C), b: const Color(0xFF2A5FA3), stand: const Color(0xFF141418), stripes: false),
   'mat' => (a: const Color(0xFFB8322E), b: const Color(0xFF2F5FB0), stand: const Color(0xFF16161C), stripes: false),
   'track' => (a: const Color(0xFFB5462F), b: const Color(0xFF2E7D32), stand: const Color(0xFF1A1E24), stripes: false),
@@ -2204,11 +2206,13 @@ String surfaceFor(String arena, String categoryId) {
   if (id.contains('basket')) return 'court';
   if (id.contains('tennis')) return 'clay';
   if (id.contains('volley')) return 'volley';
-  if (id.contains('boxing') || id.contains('mma') || id.contains('combat')) return 'ring';
+  if (id.contains('mma')) return 'cage';
+  if (id.contains('boxing') || id.contains('combat')) return 'ring';
   if (id.contains('wrestl') || id.contains('judo') || id.contains('taekwondo')) return 'mat';
   if (id.contains('athlet') || id.contains('olympic')) return 'track';
   if (id.contains('motor') || id.contains('f1') || id.contains('race')) return 'race';
   if (id.contains('swim')) return 'pool';
+  if (id.contains('series') || id.contains('movie') || id.contains('anime') || id.contains('cartoon') || id.contains('game')) return 'cinema';
   return 'team';
 }
 
@@ -2234,48 +2238,104 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
   final rnd = Random(arena.hashCode & 0xff);
   const crowd = [Color(0xFFE8E2D0), Color(0xFFD94F4F), Color(0xFF4F8FD9), Color(0xFFE6B53A), Color(0xFF9A9AA8)];
   final dot = Paint();
-  for (var k = 0; k < 140; k++) {
-    final t = rnd.nextDouble();
-    final side = rnd.nextInt(4);
-    final d = rnd.nextDouble() * 3;
-    final o = switch (side) {
-      0 => Offset(t * w, d),
-      1 => Offset(t * w, h - d),
-      2 => Offset(d, t * h),
-      _ => Offset(w - d, t * h),
-    };
-    dot.color = crowd[rnd.nextInt(crowd.length)].withValues(alpha: 0.35 + rnd.nextDouble() * 0.3);
-    canvas.drawCircle(o, 1.1, dot);
+  if (arena != 'cinema') {
+    for (var k = 0; k < 140; k++) {
+      final t = rnd.nextDouble();
+      final side = rnd.nextInt(4);
+      final d = rnd.nextDouble() * 3;
+      final o = switch (side) {
+        0 => Offset(t * w, d),
+        1 => Offset(t * w, h - d),
+        2 => Offset(d, t * h),
+        _ => Offset(w - d, t * h),
+      };
+      dot.color = crowd[rnd.nextInt(crowd.length)].withValues(alpha: 0.35 + rnd.nextDouble() * 0.3);
+      canvas.drawCircle(o, 1.1, dot);
+    }
   }
   final field = Rect.fromLTRB(4, 4, w - 4, h - 4);
   final rr = RRect.fromRectAndRadius(field, const Radius.circular(8));
+  final white = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.4
+    ..color = Colors.white.withValues(alpha: 0.7);
   canvas.save();
   canvas.clipRRect(rr);
   canvas.drawRect(field, Paint()..color = sf.a);
   switch (arena) {
+    case 'ring':
+      _paintRing(canvas, field);
+    case 'cage':
+      _paintCage(canvas, field);
+    case 'cinema' || 'stage':
+      _paintCinema(canvas, field);
+    case 'court':
+      _paintCourt(canvas, field, white);
+    case 'clay':
+      _paintTennis(canvas, field, white);
     case 'volley':
-      canvas.drawRect(Rect.fromLTRB(field.left + 8, field.top + 8, field.right - 8, field.bottom - 8), Paint()..color = sf.b);
+      final c = field.deflate(field.width * 0.1);
+      canvas.drawRect(c, Paint()..color = sf.b);
+      canvas.drawRect(c, white);
+      canvas.drawLine(Offset(c.left - 4, c.center.dy), Offset(c.right + 4, c.center.dy), white..strokeWidth = 3);
+      white.strokeWidth = 1.4;
+      for (final f in [-1, 1]) {
+        final y = c.center.dy + f * c.height / 6;
+        canvas.drawLine(Offset(c.left, y), Offset(c.right, y), white);
+      }
     case 'mat':
-      canvas.drawCircle(field.center, field.shortestSide * 0.38, Paint()..color = const Color(0xFFE8C64A));
-      canvas.drawCircle(field.center, field.shortestSide * 0.32, Paint()..color = sf.b);
+      canvas.drawCircle(field.center, field.shortestSide * 0.44, Paint()..color = const Color(0xFFE8C64A));
+      canvas.drawCircle(field.center, field.shortestSide * 0.4, Paint()..color = sf.b);
+      canvas.drawCircle(field.center, field.shortestSide * 0.08, white);
+      // Köşeler: kırmızı ve mavi.
+      canvas.drawCircle(field.topRight, field.shortestSide * 0.16, Paint()..color = const Color(0xFFB8322E));
+      canvas.drawCircle(field.bottomLeft, field.shortestSide * 0.16, Paint()..color = const Color(0xFF2F5FB0));
     case 'track':
-      canvas.drawRRect(RRect.fromRectAndRadius(field.deflate(10), Radius.circular(field.width / 2)), Paint()..color = sf.b);
-    case 'pool':
-      final lp = Paint()..color = Colors.white.withValues(alpha: 0.35)..strokeWidth = 1.2;
-      for (var k = 1; k < 5; k++) {
-        final x = field.left + field.width * k / 5;
-        for (var y = field.top; y < field.bottom; y += 6) {
-          canvas.drawLine(Offset(x, y), Offset(x, y + 3), lp);
-        }
+      final lanes = 6;
+      final inner = field.deflate(field.shortestSide * 0.32);
+      canvas.drawRRect(RRect.fromRectAndRadius(inner, Radius.circular(inner.width / 2)), Paint()..color = sf.b);
+      for (var k = 0; k <= lanes; k++) {
+        final r = inner.inflate(k * field.shortestSide * 0.3 / lanes);
+        canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(r.width / 2)), white..strokeWidth = 1);
       }
     case 'race':
-      final lp = Paint()..color = Colors.white.withValues(alpha: 0.5)..strokeWidth = 2;
-      for (var y = field.top; y < field.bottom; y += 14) {
-        canvas.drawLine(Offset(field.center.dx, y), Offset(field.center.dx, y + 7), lp);
+      // Asfalt, iki yanda kırmızı-beyaz bordür, start ızgarası.
+      final kerb = field.width * 0.07;
+      for (var y = field.top; y < field.bottom; y += 10) {
+        final red = ((y - field.top) ~/ 10).isEven;
+        final p = Paint()..color = red ? const Color(0xFFC62828) : Colors.white;
+        canvas.drawRect(Rect.fromLTWH(field.left, y, kerb, 10), p);
+        canvas.drawRect(Rect.fromLTWH(field.right - kerb, y, kerb, 10), p);
+      }
+      final dash = Paint()..color = Colors.white.withValues(alpha: 0.6)..strokeWidth = 2;
+      for (var y = field.top; y < field.bottom; y += 16) {
+        canvas.drawLine(Offset(field.center.dx, y), Offset(field.center.dx, y + 8), dash);
+      }
+      final sq = field.width / 12;
+      for (var k = 0; k < 12; k++) {
+        for (var r = 0; r < 2; r++) {
+          if ((k + r).isEven) {
+            canvas.drawRect(Rect.fromLTWH(field.left + k * sq, field.bottom - sq * (2 - r) - 6, sq, sq), Paint()..color = Colors.white.withValues(alpha: 0.85));
+          }
+        }
+      }
+    case 'pool':
+      // Kulvar ipleri: renkli şamandıra dizileri; dipte koyu kulvar çizgileri.
+      const lanes = 5;
+      final lw = field.width / lanes;
+      for (var k = 0; k < lanes; k++) {
+        canvas.drawRect(Rect.fromLTWH(field.left + lw * k + lw / 2 - 2, field.top + 14, 4, field.height - 28), Paint()..color = const Color(0xFF0E4A78));
+      }
+      for (var k = 1; k < lanes; k++) {
+        final x = field.left + lw * k;
+        for (var y = field.top; y < field.bottom; y += 6) {
+          final edge = y < field.top + 30 || y > field.bottom - 30;
+          canvas.drawCircle(Offset(x, y), 2.2, Paint()..color = edge ? const Color(0xFFD32F2F) : (((y ~/ 6) % 3 == 0) ? Colors.white : const Color(0xFF1E5FB0)));
+        }
       }
     default:
       if (sf.stripes) {
-        final n = 8;
+        const n = 8;
         for (var k = 0; k < n; k += 2) {
           canvas.drawRect(
             Rect.fromLTWH(field.left, field.top + field.height * k / n, field.width, field.height / n),
@@ -2289,11 +2349,199 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
     field,
     Paint()
       ..shader = RadialGradient(
-        colors: [Colors.white.withValues(alpha: 0.10), Colors.black.withValues(alpha: 0.28)],
+        colors: [Colors.white.withValues(alpha: 0.10), Colors.black.withValues(alpha: 0.32)],
       ).createShader(field),
   );
   canvas.restore();
-  canvas.drawRRect(rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = Colors.white.withValues(alpha: 0.35));
+  canvas.drawRRect(rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = Colors.white.withValues(alpha: 0.3));
+}
+
+/// Kendi çizgilerini çizen zeminler (eski tema çizgileri üstüne binmez).
+const _ownLines = {'ring', 'cage', 'cinema', 'stage', 'court', 'clay', 'volley', 'mat', 'track', 'race', 'pool'};
+
+/// Boks ringi: koyu önlük, açık kanvas, köşe direkleri ve üç sıra halat.
+void _paintRing(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..color = const Color(0xFF14161A));
+  final m = f.shortestSide * 0.08;
+  final c = f.deflate(m);
+  canvas.drawRect(
+    c,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF3C6FB0), Color(0xFF285490)],
+      ).createShader(c),
+  );
+  // Ortada logo dairesi.
+  canvas.drawCircle(c.center, c.shortestSide * 0.22, Paint()..color = Colors.white.withValues(alpha: 0.08));
+  canvas.drawCircle(c.center, c.shortestSide * 0.22, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = Colors.white.withValues(alpha: 0.25));
+  // Halatlar: kırmızı, beyaz, mavi (dıştan içe).
+  const ropes = [Color(0xFFD32F2F), Color(0xFFEDEDED), Color(0xFF1E5FB0)];
+  for (var k = 0; k < 3; k++) {
+    final r = c.deflate(k * 3.0 + 1);
+    canvas.drawRect(r, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = ropes[k]);
+  }
+  // Köşe direkleri ve minderleri: kırmızı, mavi, iki nötr beyaz.
+  final posts = [(c.topLeft, const Color(0xFFD32F2F)), (c.bottomRight, const Color(0xFF1E5FB0)), (c.topRight, Colors.white), (c.bottomLeft, Colors.white)];
+  for (final (o, col) in posts) {
+    canvas.drawCircle(o, 6, Paint()..color = const Color(0xFF9EA4AC));
+    canvas.drawCircle(o, 4, Paint()..color = col);
+  }
+}
+
+/// MMA kafesi: siyah zemin, sekizgen kanvas, tel örgü çit.
+void _paintCage(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..color = const Color(0xFF0E0F12));
+  final c = f.center;
+  final rx = f.width / 2 - 6, ry = f.height / 2 - 6;
+  Path oct(double sx, double sy) {
+    final p = Path();
+    for (var k = 0; k < 8; k++) {
+      final a = pi / 8 + k * pi / 4;
+      final o = Offset(c.dx + cos(a) * sx / cos(pi / 8), c.dy + sin(a) * sy / cos(pi / 8));
+      k == 0 ? p.moveTo(o.dx, o.dy) : p.lineTo(o.dx, o.dy);
+    }
+    return p..close();
+  }
+
+  final floor = oct(rx, ry);
+  canvas.drawPath(
+    floor,
+    Paint()
+      ..shader = RadialGradient(colors: const [Color(0xFF4A4D54), Color(0xFF2A2C30)]).createShader(f),
+  );
+  // Ortada amblem ve köşe sponsor şeritleri.
+  canvas.drawCircle(c, f.shortestSide * 0.2, Paint()..color = const Color(0x22FFFFFF));
+  canvas.drawCircle(c, f.shortestSide * 0.2, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0x55D8B65C));
+  canvas.drawRect(Rect.fromCenter(center: c.translate(0, -ry * 0.6), width: rx * 0.9, height: 6), Paint()..color = const Color(0x33D32F2F));
+  canvas.drawRect(Rect.fromCenter(center: c.translate(0, ry * 0.6), width: rx * 0.9, height: 6), Paint()..color = const Color(0x331E5FB0));
+  // Tel örgü: kalın kenar + ince çapraz desen.
+  canvas.save();
+  canvas.clipPath(Path.combine(PathOperation.difference, oct(rx + 6, ry + 6), oct(rx - 2, ry - 2)));
+  final mesh = Paint()..strokeWidth = 0.7..color = const Color(0x99B0B4BA);
+  for (var d = -f.height; d < f.width + f.height; d += 5) {
+    canvas.drawLine(Offset(f.left + d, f.top), Offset(f.left + d - f.height, f.bottom), mesh);
+    canvas.drawLine(Offset(f.left + d - f.height, f.top), Offset(f.left + d, f.bottom), mesh);
+  }
+  canvas.restore();
+  canvas.drawPath(oct(rx - 2, ry - 2), Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = const Color(0xFF1A1A1C));
+  canvas.drawPath(oct(rx + 6, ry + 6), Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = const Color(0xFF6A6E74));
+}
+
+/// Sinema sahnesi: kadife perdeler, ahşap sahne, spot ışıkları, altın çerçeve.
+void _paintCinema(Canvas canvas, Rect f) {
+  // Arka: perde arkası karanlık ve hafif ışıklı perde.
+  canvas.drawRect(
+    f,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF5A1018), Color(0xFF2A070C)],
+      ).createShader(f),
+  );
+  // Ahşap sahne zemini (alt bölüm, perspektif tahtalar).
+  final stageTop = f.top + f.height * 0.72;
+  final stage = Rect.fromLTRB(f.left, stageTop, f.right, f.bottom);
+  canvas.drawRect(
+    stage,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF8A5A30), Color(0xFF4A2C14)],
+      ).createShader(stage),
+  );
+  final plank = Paint()..strokeWidth = 0.8..color = const Color(0x40000000);
+  for (var k = 0; k <= 10; k++) {
+    final x = f.left + f.width * k / 10;
+    canvas.drawLine(Offset(f.center.dx + (x - f.center.dx) * 0.6, stageTop), Offset(x, f.bottom), plank);
+  }
+  canvas.drawLine(Offset(f.left, stageTop), Offset(f.right, stageTop), Paint()..strokeWidth = 2..color = const Color(0xFFD8B65C));
+  // Spot ışıkları: yukarıdan sahneye düşen konik ışık.
+  for (final x in [0.25, 0.5, 0.75]) {
+    final top = Offset(f.left + f.width * x, f.top);
+    final p = Path()
+      ..moveTo(top.dx - 3, top.dy)
+      ..lineTo(top.dx + 3, top.dy)
+      ..lineTo(top.dx + f.width * 0.16, f.bottom - f.height * 0.06)
+      ..lineTo(top.dx - f.width * 0.16, f.bottom - f.height * 0.06)
+      ..close();
+    canvas.drawPath(
+      p,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [const Color(0x55FFF1C8), const Color(0x08FFF1C8)],
+        ).createShader(f),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(top.dx, f.bottom - f.height * 0.08), width: f.width * 0.3, height: f.height * 0.06),
+      Paint()..color = const Color(0x30FFF1C8),
+    );
+  }
+  // Yan perdeler: kıvrımlı kadife.
+  for (final left in [true, false]) {
+    final cw = f.width * 0.16;
+    final r = left ? Rect.fromLTWH(f.left, f.top, cw, f.height) : Rect.fromLTWH(f.right - cw, f.top, cw, f.height);
+    canvas.drawRect(
+      r,
+      Paint()
+        ..shader = LinearGradient(
+          colors: const [Color(0xFF7A0E1A), Color(0xFFB01E2C), Color(0xFF6A0A14), Color(0xFFA01826), Color(0xFF5A0810)],
+          tileMode: TileMode.mirror,
+        ).createShader(Rect.fromLTWH(r.left, r.top, cw / 1.5, r.height)),
+    );
+    canvas.drawRect(r, Paint()..shader = LinearGradient(begin: left ? Alignment.centerLeft : Alignment.centerRight, end: left ? Alignment.centerRight : Alignment.centerLeft, colors: const [Color(0x00000000), Color(0x66000000)]).createShader(r));
+  }
+  // Üst saçak: altın püsküllü bordo şerit.
+  final val = Rect.fromLTWH(f.left, f.top, f.width, f.height * 0.07);
+  canvas.drawRect(val, Paint()..color = const Color(0xFF8A1020));
+  canvas.drawLine(val.bottomLeft, val.bottomRight, Paint()..strokeWidth = 2..color = const Color(0xFFD8B65C));
+  for (var x = f.left + 4; x < f.right; x += 8) {
+    canvas.drawCircle(Offset(x, val.bottom + 2), 1.6, Paint()..color = const Color(0xFFE6C36A));
+  }
+}
+
+/// Basketbol: parke tahtalar, boyalı pota alanları, orta yuvarlak, üçlük yayları.
+void _paintCourt(Canvas canvas, Rect f, Paint white) {
+  final plank = Paint()..strokeWidth = 0.6..color = const Color(0x30000000);
+  for (var x = f.left; x < f.right; x += 7) {
+    canvas.drawLine(Offset(x, f.top), Offset(x, f.bottom), plank);
+  }
+  final c = f.deflate(6);
+  canvas.drawRect(c, white);
+  canvas.drawLine(Offset(c.left, c.center.dy), Offset(c.right, c.center.dy), white);
+  canvas.drawCircle(c.center, c.width * 0.16, white);
+  canvas.drawCircle(c.center, c.width * 0.16, Paint()..color = const Color(0x33B03A2E));
+  final kw = c.width * 0.34, kh = c.height * 0.2;
+  for (final top in [true, false]) {
+    final key = Rect.fromLTWH(c.center.dx - kw / 2, top ? c.top : c.bottom - kh, kw, kh);
+    canvas.drawRect(key, Paint()..color = const Color(0x66B03A2E));
+    canvas.drawRect(key, white);
+    final arc = Rect.fromCenter(center: Offset(c.center.dx, top ? c.top : c.bottom), width: c.width * 0.86, height: c.height * 0.56);
+    canvas.drawArc(arc, top ? 0 : pi, pi, false, white);
+    canvas.drawCircle(Offset(c.center.dx, top ? c.top + 6 : c.bottom - 6), 3, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0xFFE07A2E));
+  }
+}
+
+/// Tenis: toprak kort, çift/tek çizgileri, servis kareleri ve file.
+void _paintTennis(Canvas canvas, Rect f, Paint white) {
+  final c = f.deflate(f.width * 0.1);
+  canvas.drawRect(c, white);
+  final single = c.deflate(c.width * 0.12).inflate(0);
+  canvas.drawLine(Offset(single.left, c.top), Offset(single.left, c.bottom), white);
+  canvas.drawLine(Offset(single.right, c.top), Offset(single.right, c.bottom), white);
+  for (final f2 in [-1, 1]) {
+    final y = c.center.dy + f2 * c.height * 0.27;
+    canvas.drawLine(Offset(single.left, y), Offset(single.right, y), white);
+  }
+  canvas.drawLine(Offset(c.center.dx, c.center.dy - c.height * 0.27), Offset(c.center.dx, c.center.dy + c.height * 0.27), white);
+  // File: gölgeli koyu şerit.
+  canvas.drawLine(Offset(c.left - 4, c.center.dy + 2), Offset(c.right + 4, c.center.dy + 2), Paint()..strokeWidth = 3..color = const Color(0x55000000));
+  canvas.drawLine(Offset(c.left - 4, c.center.dy), Offset(c.right + 4, c.center.dy), Paint()..strokeWidth = 2.5..color = const Color(0xFFF2F2F2));
 }
 
 /// Mini alanın hafif tema çizgileri: kategoriye göre saha, savan, dalga, yörünge...
