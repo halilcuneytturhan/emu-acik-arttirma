@@ -1959,11 +1959,22 @@ class _MiniPitch extends StatelessWidget {
     final centers = <Offset>[];
     final pc = poolCenter;
     final half0 = grid ? 0.55 : 0.5; // kutu ya da ad, hangisi genişse
+    // Daire sahanın bir köşesindeyse (4 kişi, 3 kişide üsttekiler) dört köşenin
+    // aynası da denetlenir: böylece bütün sahalar birebir aynı dizilir.
+    final corner = !wide && pc != null && poolRadius > 0 &&
+        (pc.dx - w / 2).abs() >= w * 0.3 && (pc.dy < h * 0.2 || pc.dy > h * 0.8);
+    final circles = pc == null
+        ? const <Offset>[]
+        : corner
+            ? [pc, Offset(w - pc.dx, pc.dy), Offset(pc.dx, h - pc.dy), Offset(w - pc.dx, h - pc.dy)]
+            : [pc];
     bool clear(List<Offset> ps) => pc == null || poolRadius <= 0 || ps.every((o) {
           final half = b * half0;
           final r = Rect.fromLTRB(o.dx - half, o.dy - b / 2, o.dx + half, o.dy + b / 2 + label);
-          final nx = pc.dx.clamp(r.left, r.right), ny = pc.dy.clamp(r.top, r.bottom);
-          return (Offset(nx, ny) - pc).distance >= poolRadius + (grid ? 6 : 1);
+          return circles.every((c) {
+            final nx = c.dx.clamp(r.left, r.right), ny = c.dy.clamp(r.top, r.bottom);
+            return (Offset(nx, ny) - c).distance >= poolRadius + (grid ? 6 : 1);
+          });
         });
     if (wide && grid) {
       // Dairenin iki yanında 1-2, altta 3-5-4.
@@ -1991,7 +2002,7 @@ class _MiniPitch extends StatelessWidget {
       }
       var pts = layout();
       // Önce blok dairenin karşı tarafına kayar (kenara kadar), yetmezse küçülür.
-      final vert = pc != null && (pc.dy < h * 0.2 || pc.dy > h * 0.8);
+      final vert = !corner && pc != null && (pc.dy < h * 0.2 || pc.dy > h * 0.8);
       if (vert) {
         // Daire üstte ya da altta: blok ters yöne (dikeyde) kayar.
         final dir = pc.dy < h / 2 ? 1.0 : -1.0;
@@ -2002,7 +2013,7 @@ class _MiniPitch extends StatelessWidget {
           pts = layout();
         }
       }
-      final away = vert || pc == null ? 0.0 : (pc.dx > w / 2 ? -1.0 : 1.0);
+      final away = corner || vert || pc == null ? 0.0 : (pc.dx > w / 2 ? -1.0 : 1.0);
       final room = (w / 2 - (b + b * 0.35) / 2 - b / 2 * 1.1 - 6).clamp(0.0, w);
       for (var k = 0; k < 30 && !clear(pts) && shift.abs() < room; k++) {
         shift = (shift + away * 3).clamp(-room, room);
@@ -2056,7 +2067,7 @@ class _MiniPitch extends StatelessWidget {
       }
       // Daire üstte ya da altta: diziliş uzak kenara doğru dikeyde sıkışır
       // (yan yana dizilim hiç değişmez).
-      if (!clear(centers) && (pc.dy < h * 0.2 || pc.dy > h * 0.8)) {
+      if (!corner && !clear(centers) && (pc.dy < h * 0.2 || pc.dy > h * 0.8)) {
         final anchorY = pc.dy < h / 2 ? h - b / 2 - label : b / 2;
         final vb = List<Offset>.of(centers);
         for (var k = 1; k < 50 && !clear(centers); k++) {
