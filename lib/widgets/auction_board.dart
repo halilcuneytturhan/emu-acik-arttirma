@@ -1977,15 +1977,30 @@ class _MiniPitch extends StatelessWidget {
           });
         });
     if (wide && grid) {
-      // Dairenin iki yanında 1-2, altta 3-5-4.
-      const ps = [(.13, .3), (.87, .3), (.3, .72), (.7, .72), (.5, .72)];
-      for (final (px, py) in ps) {
-        centers.add(Offset(w * px, b / 2 + (h - b - label) * py));
+      // Sırayla 1-2-3-4-5, tek satır; dairenin altındaki bantta ortalı.
+      final top = pc != null && poolRadius > 0 ? max(0.0, pc.dy + poolRadius + 4) : 0.0;
+      b = min(b, min((w - 6 * 10) / 5 / 1.1, (h - top - label - 6)));
+      final y = top + (h - top - b - label) / 2 + b / 2;
+      final step = (w - 2 * 14 - b) / 4;
+      for (var k = 0; k < 5; k++) {
+        centers.add(Offset(14 + b / 2 + step * k, y));
       }
     } else if (wide) {
-      for (final (px, py) in info.positions) {
-        centers.add(Offset(b / 2 + (w - b) * (0.04 + 0.92 * (1 - py)), b / 2 + (h - b - label) * px));
+      List<Offset> lay(double top) => [
+            for (final (px, py) in info.positions)
+              Offset(b / 2 + (w - b) * (0.04 + 0.92 * (1 - py)), top + b / 2 + (h - top - b - label) * px),
+          ];
+      var ps = lay(0);
+      // Daireye değen olursa diziliş, dairenin altında kalan banda iner.
+      if (!clear(ps) && pc != null) {
+        final top = (pc.dy + poolRadius + 2).clamp(0.0, h * 0.5);
+        ps = lay(top);
+        for (var k = 0; k < 30 && b > 14 && !clear(ps); k++) {
+          b = max(14.0, b * 0.96);
+          ps = lay(top);
+        }
       }
+      centers.addAll(ps);
     } else if (grid) {
       // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
       // Eşit aralıklı, kartın ortasında. Daireye değerse kutular küçülür.
@@ -2013,7 +2028,44 @@ class _MiniPitch extends StatelessWidget {
           pts = layout();
         }
       }
-      final away = corner || vert || pc == null ? 0.0 : (pc.dx > w / 2 ? -1.0 : 1.0);
+      // Daire yanda: blok ortada kalır; 1-2 dairenin üstüne, 3-4 ve 5 altına
+      // dizilir (yana hiç kaymaz). Sığmazsa kutular küçülür.
+      final side = !corner && !vert && pc != null && poolRadius > 0;
+      if (side && !clear(pts)) {
+        // İki aday, ikisi de tam ortalı: 2-2-1 blok ya da alt alta tek sütun.
+        // Daireye değmeyen ve kutuların en büyük kaldığı seçilir.
+        List<Offset> column(double bb) {
+          final vg = bb * 0.2, rh = bb + label + vg;
+          final start = (h - 5 * rh + vg) / 2;
+          return [for (var k = 0; k < 5; k++) Offset(w / 2, start + k * rh + bb / 2)];
+        }
+        bool okAt(double bb, List<Offset> Function(double) f) {
+          final t = b;
+          b = bb;
+          final ps = f(bb);
+          final ok = clear(ps) && ps.first.dy - bb / 2 >= 2 && ps.last.dy + bb / 2 + label <= h - 2;
+          b = t;
+          return ok;
+        }
+        List<Offset> block(double bb) {
+          final t = b;
+          b = bb;
+          final ps = layout();
+          b = t;
+          return ps;
+        }
+        var bb1 = b, bb2 = b;
+        while (bb1 > 14 && !okAt(bb1, block)) {
+          bb1 *= 0.97;
+        }
+        while (bb2 > 14 && !okAt(bb2, column)) {
+          bb2 *= 0.97;
+        }
+        final sp = bb1 >= bb2 * 0.95 ? block(bb1) : column(bb2);
+        b = bb1 >= bb2 * 0.95 ? bb1 : bb2;
+        pts = sp;
+      }
+      final away = 0.0;
       final room = (w / 2 - (b + b * 0.35) / 2 - b / 2 * 1.1 - 6).clamp(0.0, w);
       for (var k = 0; k < 30 && !clear(pts) && shift.abs() < room; k++) {
         shift = (shift + away * 3).clamp(-room, room);
@@ -2343,8 +2395,19 @@ class _MiniPitchPainter extends CustomPainter {
       r * k, g * k, (bl + s) * k, 0, 0,
       0, 0, 0, 1, 0,
     ]));
-    _surfacePaint(canvas, size, arena);
-    if (decor && !_ownLines.contains(arena)) _fieldDecor(canvas, size, arena, lp);
+    // Geniş alan (3 kişide alttaki): zemin de yatay çizilir.
+    if (size.width > size.height * 1.4) {
+      canvas.save();
+      canvas.translate(size.width, 0);
+      canvas.rotate(pi / 2);
+      final rs = Size(size.height, size.width);
+      _surfacePaint(canvas, rs, arena);
+      if (decor && !_ownLines.contains(arena)) _fieldDecor(canvas, rs, arena, lp);
+      canvas.restore();
+    } else {
+      _surfacePaint(canvas, size, arena);
+      if (decor && !_ownLines.contains(arena)) _fieldDecor(canvas, size, arena, lp);
+    }
     canvas.restore();
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
