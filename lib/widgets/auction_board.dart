@@ -537,12 +537,13 @@ class PlayerRegion extends StatelessWidget {
                             alignment: Alignment.center,
                             child: SizedBox(
                               // Geniş kartlarda (3 kişilikte alttaki) saha basıklaşmasın: ortada, dik kalır.
-                              width: min(g.maxWidth, g.maxHeight * 1.1),
+                              // Saha kartın tüm alanını kaplar (3 kişide alttaki geniş kart dahil).
+                              width: g.maxWidth,
                               height: g.maxHeight,
                               child: _PoolLocal(
                             poolKey: poolKey,
                             builder: (measured) => _MiniPitch(
-                            size: Size(min(g.maxWidth, g.maxHeight * 1.1), g.maxHeight),
+                            size: Size(g.maxWidth, g.maxHeight),
                             info: pi0,
                             accent: accent,
                             items: [for (var i = 0; i < slots; i++) hidden(i) ? null : at(i)],
@@ -1935,9 +1936,12 @@ class _MiniPitch extends StatelessWidget {
     if (w < 60 || h < 60) return const SizedBox.shrink();
     // Daire sahanın üst/alt kenarının ortasına giriyorsa (3 kişide alttaki saha)
     // yuvalar dairenin dışında kalan bantta dizilir; saha çizimi aynı kalır.
+    // Geniş saha (3 kişide alttaki): diziliş yatay yerleşir, kaleci solda,
+    // forvet sağda; yuvalar dairenin iki yanındaki tam boyu kullanır.
+    final wide = w > h * 1.4;
     var y0 = 0.0, y1 = h;
     final pv = poolCenter;
-    if (pv != null && poolRadius > 0 && (pv.dx - w / 2).abs() < w * 0.3) {
+    if (!wide && pv != null && poolRadius > 0 && (pv.dx - w / 2).abs() < w * 0.3) {
       if (pv.dy < h * 0.2) y0 = (pv.dy + poolRadius + 2).clamp(0.0, h * 0.45);
       if (pv.dy > h * 0.8) y1 = (pv.dy - poolRadius - 2).clamp(h * 0.55, h);
     }
@@ -1945,9 +1949,11 @@ class _MiniPitch extends StatelessWidget {
     // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
     // zemin arkada görünür.
     final grid = !info.showChem;
-    var b = grid
-        ? min(w * 0.6 / 2.35, (hs * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
-        : min(w * 0.145, (hs - 4 * 12) / 5.5).clamp(14.0, 27.0);
+    var b = wide
+        ? (grid ? ((h - 2 * 12) / 2.6).clamp(14.0, 46.0) : ((h - 3 * 12) / 4.2).clamp(14.0, 27.0))
+        : grid
+            ? min(w * 0.6 / 2.35, (hs * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
+            : min(w * 0.145, (hs - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
@@ -1959,7 +1965,17 @@ class _MiniPitch extends StatelessWidget {
           final nx = pc.dx.clamp(r.left, r.right), ny = pc.dy.clamp(r.top, r.bottom);
           return (Offset(nx, ny) - pc).distance >= poolRadius + (grid ? 6 : 1);
         });
-    if (grid) {
+    if (wide && grid) {
+      // Dairenin iki yanında 1-2, altta 3-5-4.
+      const ps = [(.13, .3), (.87, .3), (.3, .72), (.7, .72), (.5, .72)];
+      for (final (px, py) in ps) {
+        centers.add(Offset(w * px, b / 2 + (h - b - label) * py));
+      }
+    } else if (wide) {
+      for (final (px, py) in info.positions) {
+        centers.add(Offset(b / 2 + (w - b) * (0.04 + 0.92 * (1 - py)), b / 2 + (h - b - label) * px));
+      }
+    } else if (grid) {
       // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
       // Eşit aralıklı, kartın ortasında. Daireye değerse kutular küçülür.
       var shift = 0.0, vshift = 0.0;
