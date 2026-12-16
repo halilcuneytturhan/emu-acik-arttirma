@@ -106,7 +106,7 @@ class _PixelTutorial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const u = 3.0;
-    return CustomPaint(
+    return Stack(children: [CustomPaint(
       painter: PixelPanelPainter(u, const Color(0xFF1A1522), rampGold),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
@@ -174,7 +174,9 @@ class _PixelTutorial extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+      PixelCloseButton.positioned(u: u, onTap: onDone),
+    ]);
   }
 }
 
@@ -278,4 +280,75 @@ class PixelCard extends StatelessWidget {
       child: Padding(padding: const EdgeInsets.fromLTRB(22, 18, 22, 20), child: child),
     ),
   );
+}
+
+/// Piksel pencerelerin sağ üst köşesindeki kapatma tuşu. Çerçevenin içinde kalır.
+/// Bir `Stack` içinde `PixelCloseButton.positioned(...)` ile kullanılır.
+class PixelCloseButton extends StatefulWidget {
+  const PixelCloseButton({super.key, this.onTap, this.size = 30});
+  final VoidCallback? onTap;
+  final double size;
+
+  /// Çerçeve kalınlığı [u] olan bir panelin köşesine yerleştirir.
+  static Widget positioned({required double u, VoidCallback? onTap, double size = 30}) =>
+      Positioned(top: u * 3 + 6, right: u * 3 + 6, child: PixelCloseButton(onTap: onTap, size: size));
+
+  @override
+  State<PixelCloseButton> createState() => _PixelCloseButtonState();
+}
+
+class _PixelCloseButtonState extends State<PixelCloseButton> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.size;
+    return Semantics(
+      button: true,
+      label: 'Kapat',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _down = true),
+        onTapCancel: () => setState(() => _down = false),
+        onTapUp: (_) => setState(() => _down = false),
+        onTap: widget.onTap ?? () => Navigator.of(context).maybePop(),
+        child: Padding(
+          // Dokunma alanı görünen tuştan biraz geniş.
+          padding: const EdgeInsets.all(4),
+          child: SizedBox(
+            width: s,
+            height: s,
+            child: CustomPaint(painter: _CloseXPainter(_down)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CloseXPainter extends CustomPainter {
+  _CloseXPainter(this.down);
+  final bool down;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 11;
+    final dy = down ? u : 0.0;
+    // Gölge, koyu kontur, kırmızı gövde.
+    if (!down) canvas.drawRect(Rect.fromLTWH(u, u * 2, size.width - u, size.height - u), Paint()..color = const Color(0xFF2A0A0C));
+    final body = Rect.fromLTWH(0, dy, size.width - u, size.height - u);
+    canvas.drawRect(body, Paint()..color = const Color(0xFF2A0A0C));
+    canvas.drawRect(body.deflate(u), Paint()..color = down ? const Color(0xFF8E1C23) : const Color(0xFFC0303A));
+    canvas.drawRect(Rect.fromLTWH(body.left + u, body.top + u, body.width - u * 2, u), Paint()..color = const Color(0x55FFFFFF));
+    // Piksel X: 5x5 karelik çapraz.
+    final p = Paint()..color = Colors.white;
+    final c0 = Offset(body.left + (body.width - u * 5) / 2, body.top + (body.height - u * 5) / 2);
+    for (var k = 0; k < 5; k++) {
+      canvas.drawRect(Rect.fromLTWH(c0.dx + k * u, c0.dy + k * u, u, u), p);
+      canvas.drawRect(Rect.fromLTWH(c0.dx + (4 - k) * u, c0.dy + k * u, u, u), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CloseXPainter old) => old.down != down;
 }

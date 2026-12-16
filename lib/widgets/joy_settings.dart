@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'game_joystick.dart';
-import 'game_tutorial.dart' show PixelPanelPainter, PixelButton;
+import 'game_tutorial.dart' show PixelPanelPainter, PixelButton, PixelCloseButton;
 import 'pixel_text.dart';
 import 'sprites.dart' show rampGold, rampViolet;
 
@@ -261,23 +261,7 @@ class _JoySheetState extends State<_JoySheet> {
           ),
         ),
             // Çıkış: sağ üst köşede kapat düğmesi.
-            Positioned(
-              top: 10,
-              right: 10,
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).maybePop(),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFB3262E),
-                    border: Border.all(color: const Color(0xFF2A0A0C), width: 3),
-                    boxShadow: const [BoxShadow(color: Color(0xFF2A0A0C), offset: Offset(0, 3))],
-                  ),
-                  child: const Icon(Icons.close_rounded, color: Colors.white, size: 26),
-                ),
-              ),
-            ),
+            PixelCloseButton.positioned(u: 4),
           ],
         )
       ),

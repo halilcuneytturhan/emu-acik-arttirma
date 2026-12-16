@@ -8,7 +8,7 @@ import '../core/season.dart';
 import '../core/store.dart';
 import '../core/wallet.dart';
 import '../widgets/sprites.dart';
-import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
+import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton, PixelCloseButton;
 import '../core/ads.dart';
 import '../widgets/pixel_text.dart';
 import '../widgets/toast.dart';
@@ -66,7 +66,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           margin: const EdgeInsets.all(8),
           child: CustomPaint(
             painter: PixelPanelPainter(4, const Color(0xF2141220), rampGold),
-            child: SingleChildScrollView(
+            child: Stack(children: [SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,6 +105,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 ],
               ),
             ),
+            PixelCloseButton.positioned(u: 4, onTap: () => Navigator.pop(c)),
+            ]),
           ),
         ),
       ),
