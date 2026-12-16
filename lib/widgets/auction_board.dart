@@ -1973,7 +1973,7 @@ class _MiniPitch extends StatelessWidget {
           final r = Rect.fromLTRB(o.dx - half, o.dy - b / 2, o.dx + half, o.dy + b / 2 + label);
           return circles.every((c) {
             final nx = c.dx.clamp(r.left, r.right), ny = c.dy.clamp(r.top, r.bottom);
-            return (Offset(nx, ny) - c).distance >= poolRadius + (grid ? 6 : 1);
+            return (Offset(nx, ny) - c).distance >= poolRadius + (grid ? 0 : 1);
           });
         });
     if (wide && grid) {
