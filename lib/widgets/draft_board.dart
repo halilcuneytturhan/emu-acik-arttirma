@@ -293,11 +293,12 @@ class TableColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final headH = (height * 0.15).clamp(34.0, 56.0);
-    final infoH = (height * 0.075).clamp(18.0, 26.0);
-    final gap = (height * 0.022).clamp(4.0, 9.0);
-    final rowH = ((height - headH - infoH - gap * 6) / 5).clamp(26.0, 62.0);
-    final fs = (rowH * 0.42).clamp(12.0, 24.0);
+    final headH = (height * 0.15).clamp(22.0, 56.0);
+    final infoH = (height * 0.075).clamp(10.0, 26.0);
+    final gap = (height * 0.022).clamp(2.0, 9.0);
+    // Kalabalık masada ayrılan yükseklikten taşmasın (ortadaki ürüne binmesin).
+    final rowH = ((height - headH - infoH - gap * 6 - 5) / 5).clamp(14.0, 62.0);
+    final fs = (rowH * 0.42).clamp(9.0, 24.0);
     BoxDecoration deco({Color? edge, double w = 1}) => BoxDecoration(
       color: _box,
       borderRadius: BorderRadius.circular(3),
