@@ -99,7 +99,7 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final w = (size.shortestSide * 0.52).clamp(150.0, 260.0);
+    final w = (size.shortestSide * 0.42).clamp(130.0, 210.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       // Zemin ana sayfayla aynı: seçili paletin üst → alt geçişi.
