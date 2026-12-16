@@ -1982,8 +1982,37 @@ class _MiniPitch extends StatelessWidget {
     // Dizilişli sahalar: hiçbir kutu (ad dahil) dairenin içine girmez. Diziliş
     // bozulmaz ve ortalı kalır; gerekirse tümü saha ortasına doğru daralır.
     if (!grid && !clear(centers)) {
-      // Diziliş sahanın tam ortasında kalır; daireye değerse ortaya doğru
-      // aynı oranda biraz daralır.
+      // Daireye değen satır, genişliği hiç değişmeden alttaki boş alana
+      // (bir alt satırın üstüne kadar) iner; diziliş ortalı kalır.
+      // Altındaki satırlar da (kaleci hariç) aynı boşlukla birlikte iner.
+      final rowsY = {for (final c in centers) c.dy}.toList()..sort();
+      final gapMin = b + label + 4;
+      for (var r = 1; r < rowsY.length - 1; r++) {
+        List<int> at(double y) => [for (var i = 0; i < centers.length; i++) if ((centers[i].dy - y).abs() < 0.5) i];
+        final idx = at(rowsY[r]);
+        if (clear([for (final i in idx) centers[i]])) continue;
+        final last = rowsY.last;
+        while (!clear([for (final i in idx) centers[i]])) {
+          // Bu satırı 2 px indir; alttakiler sıkışırsa onları da it (kaleci sabit).
+          final ny = rowsY[r] + 2;
+          var ok = true;
+          final next = List<double>.of(rowsY);
+          next[r] = ny;
+          for (var q = r + 1; q < next.length - 1; q++) {
+            if (next[q] - next[q - 1] < gapMin) next[q] = next[q - 1] + gapMin;
+          }
+          if (next.length >= 2 && last - next[next.length - 2] < gapMin) ok = false;
+          if (!ok) break;
+          for (var q = r; q < next.length - 1; q++) {
+            for (final i in at(rowsY[q])) {
+              centers[i] = Offset(centers[i].dx, next[q]);
+            }
+          }
+          for (var q = r; q < next.length - 1; q++) {
+            rowsY[q] = next[q];
+          }
+        }
+      }
       final base = List<Offset>.of(centers);
       for (var k = 1; k < 60 && !clear(centers); k++) {
         final f = 1 - k * 0.012;
