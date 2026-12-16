@@ -1309,7 +1309,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       final area = Size(c.maxWidth, c.maxHeight);
       final rects = regionRects(area, n);
       // Mini alanlar ortada kalsın diye havuz küçük tutulur.
-      final pool = (min(area.width, area.height) * 0.3).clamp(96.0, 132.0);
+      final pool = (min(area.width, area.height) * 0.26).clamp(86.0, 116.0);
       final r = pool / 2;
       final center = n == 2 ? Offset(area.width / 2, area.height / 2) : Offset(area.width / 2, rects[0].bottom + 5);
       final sectors = [
