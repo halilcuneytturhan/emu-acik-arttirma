@@ -912,7 +912,23 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(shares != null ? '%${shares[t.team]}' : t.total.toStringAsFixed(1), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  // Sabit genişlik: tüm çubuklar aynı uzunlukta, puan 100 üzerinden okunur.
+                  SizedBox(
+                    width: 78,
+                    child: Text.rich(
+                      shares != null
+                          ? TextSpan(text: '%${shares[t.team]}')
+                          : TextSpan(
+                              text: t.total.clamp(0, 100).toStringAsFixed(1),
+                              children: const [
+                                TextSpan(text: '/100', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF))),
+                              ],
+                            ),
+                      textAlign: TextAlign.right,
+                      maxLines: 1,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                    ),
+                  ),
                 ],
               ),
             ),
