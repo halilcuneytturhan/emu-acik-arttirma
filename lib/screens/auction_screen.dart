@@ -741,7 +741,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                       builder: (context, box) {
                         final h = box.maxHeight;
                         // İki kişilik ekip maçında saha kareye yakın; kalan yer ürün fotoğrafına gider.
-                        final topH = s.seats.length <= 2 ? (h * 0.3).clamp(110.0, 250.0) : (h * 0.14).clamp(86.0, 124.0);
+                        final topH = s.seats.length <= 2 ? (h * 0.38).clamp(150.0, 320.0) : (h * 0.14).clamp(86.0, 124.0);
                         final plus = h < 620 ? 62.0 : (h < 680 ? 70.0 : 84.0);
                         return Column(
                           children: [
@@ -1030,7 +1030,24 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: s.mystery ? (_shownHint != null ? _showHint : null) : (_shownItem != null ? _zoomProduct : null),
-        child: ProductStage(
+        // İki kişide normal moddaki büyük fotoğraf kartı (ad ve kim olduğu altta).
+        child: s.seats.length <= 2
+            ? LayoutBuilder(
+                builder: (context, c) => DraftLot(
+                  key: _cardKey,
+                  item: _shownItem,
+                  category: s.category,
+                  mystery: s.mystery,
+                  hint: _shownHint,
+                  width: c.maxWidth,
+                  artHeight: max(60.0, c.maxHeight - 54),
+                  showName: true,
+                  showWho: true,
+                  framed: true,
+                  artKey: _artKey,
+                ),
+              )
+            : ProductStage(
           key: _cardKey,
           item: _shownItem,
           category: s.category,
