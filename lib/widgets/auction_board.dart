@@ -1940,27 +1940,6 @@ class _MiniPitch extends StatelessWidget {
     // forvet sağda; yuvalar dairenin iki yanındaki tam boyu kullanır.
     final wide = w > h * 1.4;
     final pv = poolCenter;
-    // Geniş saha (3 kişide alttaki): saha dairenin altından başlar, kalan
-    // alanda ortalanır; daire sahaya hiç girmez.
-    if (wide && pv != null && poolRadius > 0) {
-      final t = (pv.dy + poolRadius - 10).clamp(0.0, h * 0.4);
-      if (t > 1) {
-        return Padding(
-          padding: EdgeInsets.only(top: t),
-          child: _MiniPitch(
-            size: Size(w, h - t),
-            info: info,
-            accent: accent,
-            items: items,
-            category: category,
-            slotKey: slotKey,
-            outerLeft: outerLeft,
-            poolCenter: pv - Offset(0, t),
-            poolRadius: poolRadius,
-          ),
-        );
-      }
-    }
     var y0 = 0.0, y1 = h;
     if (!wide && pv != null && poolRadius > 0 && (pv.dx - w / 2).abs() < w * 0.3) {
       if (pv.dy < h * 0.2) y0 = (pv.dy + poolRadius + 2).clamp(0.0, h * 0.45);

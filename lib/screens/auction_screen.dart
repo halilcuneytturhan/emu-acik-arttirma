@@ -1312,6 +1312,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       final pool = (min(area.width, area.height) * 0.26).clamp(86.0, 116.0);
       final r = pool / 2;
       final center = n == 2 ? Offset(area.width / 2, area.height / 2) : Offset(area.width / 2, rects[0].bottom + 5);
+      // 3 kişide alttaki kutu, dairenin tamamen altından başlar.
+      if (n == 3) rects[2] = Rect.fromLTRB(rects[2].left, center.dy + r + 6, rects[2].right, rects[2].bottom);
       final sectors = [
         for (var i = 0; i < n; i++)
           (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
