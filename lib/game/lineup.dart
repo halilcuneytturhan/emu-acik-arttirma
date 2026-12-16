@@ -114,9 +114,18 @@ bool sameNation(Item a, Item b) => a.nation != null && a.nation == b.nation;
 bool isPositional(Category c) =>
     c.arena == 'pitch' && c.items.isNotEmpty && c.items.every((i) => _footballRoles.contains(i.role));
 
-/// [item] seçimi [slot] yuvasında ne kadar uyumlu (0..1). Mevkisiz
+/// Spor kategorilerinin kimlik parçaları (uyum yalnız bunlarda aranır).
+const _sportKeys = ['basket', 'volley', 'tennis', 'boxing', 'mma', 'combat', 'wrestl', 'judo', 'taekwondo', 'athlet', 'olympic', 'motor', 'swim'];
+
+/// Uyum (mevki ve kimya) aranır mı? Yalnız futbol ve diğer spor
+/// kategorilerinde; karakter, hayvan, yemek vb. kategorilerde yuvalar eşittir.
+bool hasChemistry(Category c) =>
+    c.arena == 'pitch' || c.arena == 'tournament' || (c.arena == 'team' && _sportKeys.any(c.id.contains));
+
+/// [item] seçimi [slot] yuvasında ne kadar uyumlu (0..1). Uyum aranmayan
 /// kategorilerde her yer eşittir (1).
 double slotFit(Category c, Item item, int slot, [Formation f = Formation.diamond]) {
+  if (!hasChemistry(c)) return 1;
   if (!isPositional(c)) {
     final want = slotRoles(c)[slot];
     if (want == null) return kJokerFit;
@@ -221,6 +230,7 @@ double lineupFit(Category c, List<Item> picks, List<int> lineup, [Formation f = 
 /// yerinde oynuyorsa bağ tam, biri mevkisi dışındaysa zayıflar.
 List<double?> linkStrengths(Category c, List<Item> picks, List<int> lineup, [Formation f = Formation.diamond]) {
   final items = slotItems(picks, lineup);
+  if (!hasChemistry(c)) return [for (final _ in fieldLayout(c, f).pairs) null];
   if (!isPositional(c)) {
     return [
       for (final (a, b) in fieldLayout(c, f).pairs)

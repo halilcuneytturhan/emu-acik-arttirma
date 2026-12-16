@@ -470,7 +470,8 @@ class ArenaSim {
       if (a >= items.length || b >= items.length || items[a] == null || items[b] == null) continue;
       final fa = slotFit(c, items[a]!, a, t.formation), fb = slotFit(c, items[b]!, b, t.formation);
       final place = 0.65 * min(fa, fb) + 0.35 * (fa + fb) / 2;
-      final s = (0.5 * place + 0.5 * packBond(c, items[a]!, items[b]!)).clamp(0.0, 1.0);
+      // Uyum aranmayan kategorilerde her bağ eşit: yalnız kartların gücü konuşur.
+      final s = hasChemistry(c) ? (0.5 * place + 0.5 * packBond(c, items[a]!, items[b]!)).clamp(0.0, 1.0) : 1.0;
       sum[a] += s;
       sum[b] += s;
       n[a]++;

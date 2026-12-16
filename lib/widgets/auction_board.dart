@@ -1773,7 +1773,11 @@ class PitchInfo {
     required this.formation,
     this.onSwap,
     this.onFormation,
+    this.showChem = true,
   });
+
+  /// Uyum (kimya) gösterilsin mi? Spor dışı kategorilerde gizli.
+  final bool showChem;
 
   /// Mini alanın teması (kategori arenası; futbolda 'pitch').
   final String arena;
@@ -1865,8 +1869,10 @@ class _PitchStats extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           chip(L('GÜÇ'), '${info.power}', Colors.white),
-          const SizedBox(width: 6),
-          chip(L('KİMYA'), info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
+          if (info.showChem) ...[
+            const SizedBox(width: 6),
+            chip(L('KİMYA'), info.chem.toStringAsFixed(1), _fitColor(info.chem / 10)),
+          ],
         ],
       ),
     );

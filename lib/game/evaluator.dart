@@ -139,8 +139,10 @@ class LocalEvaluator {
       final f = formations != null && t < formations.length ? formations[t] : Formation.diamond;
       final lineup = lineups != null && t < lineups.length ? lineups[t] : resolveLineup(c, team, null, f);
       final recipe = isRecipe(c);
-      final fit = plain || recipe ? 1.0 : lineupFit(c, team, lineup, f);
-      final chem = plain || recipe ? 10.0 : teamSynergy(c, team, lineup, f);
+      // Spor dışı kategorilerde uyum aranmaz: diziliş puanı etkilemez.
+      final noChem = recipe || !hasChemistry(c);
+      final fit = plain || noChem ? 1.0 : lineupFit(c, team, lineup, f);
+      final chem = plain || noChem ? 10.0 : teamSynergy(c, team, lineup, f);
       final notes = recipe ? recipeNotes(c, team) : null;
       final m = <String, double>{};
       for (final cr in c.criteria) {

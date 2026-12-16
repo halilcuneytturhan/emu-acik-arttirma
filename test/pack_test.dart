@@ -19,28 +19,23 @@ void main() {
     expect(cats.where((c) => c.arena == 'pitch').any(isPack), isFalse);
   });
 
-  test('çeşitli sürünün ekosistemi tek türlü sürüden yüksek, puanı da', () {
+  test('spor dışı kategorilerde uyum aranmaz: her yuva eşit, diziliş puanı değiştirmez', () {
+    expect(hasChemistry(c), isFalse);
+    expect(hasChemistry(catalog.category('superlig_best')!), isTrue);
+    expect(hasChemistry(catalog.category('basketball_stars')!), isTrue);
     final kara = c.items.where((i) => i.role == 'Kara').take(3).toList();
     final mixed = [kara.first, c.items.firstWhere((i) => i.role == 'Su'), c.items.firstWhere((i) => i.role == 'Hava')];
-    expect(ecosystem(c, mixed), greaterThan(ecosystem(c, kara)));
-    expect(ecosystem(c, mixed), lessThanOrEqualTo(10));
-    expect(packStats(c, mixed).length, 3);
-    final v = const LocalEvaluator().evaluate(c, [kara, kara]);
-    expect(v.teams[0].total, v.teams[1].total);
-  });
-
-  test('yuva türleri: en sık 4 tür + Joker; yerinde olan tam uyum', () {
+    for (var s = 0; s < kSlots; s++) {
+      expect(slotFit(c, kara.first, s), 1);
+    }
+    expect(chemistry(c, mixed, resolveLineup(c, mixed)), 10);
+    final ev = const LocalEvaluator();
+    final a = ev.evaluate(c, [mixed, mixed], lineups: [resolveLineup(c, mixed), swapSlots(resolveLineup(c, mixed), 0, 4)]);
+    expect(a.teams[0].total, a.teams[1].total);
+    // Yuva türleri yine katalogdan çıkar (sunucuyla aynı).
     final roles = slotRoles(c);
     expect(roles.length, 5);
     expect(roles.last, isNull);
-    expect(roles.first, 'Kara');
-    final kara = c.items.firstWhere((i) => i.role == 'Kara');
-    expect(slotFit(c, kara, 0), 1);
-    expect(slotFit(c, kara, 4), kJokerFit);
-    expect(slotFit(c, kara, roles.indexOf('Hava')), kOffRoleFit);
-    for (final cat in cats.where((x) => !isPositional(x))) {
-      expect(slotRoles(cat).whereType<String>().length, 4, reason: cat.id);
-    }
   });
 
   test('aynı ülkeden yan yana oynayanlar kimyayı artırır; uyruk verisi katalogda', () {

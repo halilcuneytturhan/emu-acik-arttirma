@@ -82,7 +82,7 @@ void main() {
     expect(weakWins, lessThanOrEqualTo(3));
   });
 
-  test('Uyum (kimya): farklı türlerden kadro, tek türden kadrodan güçlü', () {
+  test('Spor dışı kategoride uyum yok: tür karışımı kimyayı değiştirmez', () {
     final c = _cat('wild');
     MatchTeam squad(List<String> roles) => MatchTeam(
       name: 'T',
@@ -105,7 +105,7 @@ void main() {
     final mixed = squad(['Kara', 'Su', 'Hava', 'Deniz', 'Zehir']);
     final same = squad(['Kara', 'Kara', 'Kara', 'Kara', 'Kara']);
     final s = ArenaSim(c, mixed, same);
-    expect(s.chem(0), greaterThan(s.chem(1)));
+    expect(s.chem(0), s.chem(1));
   });
 
   testWidgets('Arena ekranı açılır ve tuşlar çalışır', (t) async {

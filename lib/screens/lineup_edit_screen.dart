@@ -145,8 +145,10 @@ class _LineupEditScreenState extends State<LineupEditScreen> {
               ],
               const SizedBox(height: 10),
               Text(
-                '${synergyName(c)} ${chemistry(c, picks, lineup, f).toStringAsFixed(1)}  ·  ' +
-                Lf('Mevki uyumu %{0}', {'0': (lineupFit(c, picks, lineup, f) * 100).round()}),
+                hasChemistry(c)
+                    ? '${synergyName(c)} ${chemistry(c, picks, lineup, f).toStringAsFixed(1)}  ·  ' +
+                          Lf('Mevki uyumu %{0}', {'0': (lineupFit(c, picks, lineup, f) * 100).round()})
+                    : L('Dizilişi dilediğin gibi yap'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Board.goldLight),
               ),

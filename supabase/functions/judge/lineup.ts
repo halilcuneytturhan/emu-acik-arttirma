@@ -40,6 +40,12 @@ const arenaOf = (c: CategoryRow) => String((c.meta as any)?.arena ?? "");
 export function isPositional(c: CategoryRow, items: ItemRow[]): boolean {
   return arenaOf(c) === "pitch" && items.length > 0 && items.every((i) => FOOTBALL.has(i.role ?? ""));
 }
+const SPORT_KEYS = ["basket", "volley", "tennis", "boxing", "mma", "combat", "wrestl", "judo", "taekwondo", "athlet", "olympic", "motor", "swim"];
+/** Uyum yalnız spor kategorilerinde aranır (lineup.dart hasChemistry ile aynı). */
+export function hasChemistry(c: CategoryRow): boolean {
+  const a = arenaOf(c);
+  return a === "pitch" || a === "tournament" || (a === "team" && SPORT_KEYS.some((k) => c.id.includes(k)));
+}
 export const isPack = (c: CategoryRow, pos: boolean) => !pos && ["wild", "ocean", "sky"].includes(arenaOf(c));
 
 export const NATION_BONUS = 0.15;
@@ -156,6 +162,7 @@ export function applyLineup(
   const all = teams.flat();
   const pos = isPositional(c, all);
   const pack = isPack(c, pos);
+  if (!hasChemistry(c)) return v;
   const out = v.teams.map((t) => {
     const picks = teams[t.team] ?? [];
     const f = pos ? (arrangement[t.team]?.formation ?? "1-2-1") : "1-2-1";

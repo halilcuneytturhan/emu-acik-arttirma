@@ -1439,6 +1439,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       links: linkStrengths(c, picks, lineup, f),
       power: teamPower(c, picks),
       chem: chemistry(c, picks, lineup, f),
+      showChem: hasChemistry(c),
       positions: lay.positions,
       short: lay.short,
       pairs: lay.pairs,
