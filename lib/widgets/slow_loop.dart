@@ -21,7 +21,9 @@ class SlowLoop extends Animation<double> with AnimationLocalListenersMixin, Anim
   double _value = 0;
 
   void _tick(Duration elapsed) {
-    if (elapsed - _last < Duration(microseconds: 1000000 ~/ fps)) return;
+    // %10 pay: vsync aralığı birkaç µs oynar; tam sınır bazen bir kare daha
+    // bekletip düzensiz akışa (takılma) yol açar.
+    if (elapsed - _last < Duration(microseconds: 900000 ~/ fps)) return;
     _last = elapsed;
     final t = (elapsed.inMicroseconds / duration.inMicroseconds);
     if (reverse) {
