@@ -54,11 +54,11 @@ class SeasonBox {
   String get valueLabel => max >= 9999 ? Lf('{0}+ elmas değerinde', {'0': min}) : Lf('{0}–{1} elmas değerinde', {'0': min, '1': max});
 }
 
-/// Aylık sezon kartı: oynadıkça XP, her 100 XP bir seviye.
+/// Aylık sezon kartı: oynadıkça XP, her 60 XP bir seviye (75 seviye).
 /// Ücretsiz yolda küçük ödüller, Sezon Kartı alanlara büyük ödüller.
 abstract final class Season {
-  static const levels = 20;
-  static const xpPerLevel = 100;
+  static const levels = 75;
+  static const xpPerLevel = 60;
   static const winXp = 40, playXp = 15;
 
   /// Sezon Kartının elmas fiyatı (gerçek para ürünü: Store.seasonPassId).
@@ -94,19 +94,19 @@ abstract final class Season {
   static int level([List<MatchRecord>? list]) => ((xp(list) + adLevels * xpPerLevel) ~/ xpPerLevel).clamp(0, levels);
 
   static SeasonReward free(int lv) => switch (lv) {
-    10 || 20 => SeasonReward(box: SeasonBox.bronze),
+    75 => SeasonReward(box: SeasonBox.gold),
+    25 || 50 => SeasonReward(box: SeasonBox.silver),
+    _ when lv % 10 == 0 => SeasonReward(box: SeasonBox.bronze),
     _ when lv % 5 == 0 => const SeasonReward(gems: 15),
     _ => const SeasonReward(tokens: 1),
   };
 
-  /// Kart yolu: 4 seviyede bir sürpriz kutu (gittikçe değerli).
+  /// Kart yolu: 5 seviyede bir sürpriz kutu, sezon ilerledikçe değerlenir;
+  /// 25, 50 ve 75. seviyede Efsane kutu.
   static SeasonReward premium(int lv) => switch (lv) {
-    4 => SeasonReward(box: SeasonBox.bronze),
-    8 => SeasonReward(box: SeasonBox.silver),
-    12 => SeasonReward(box: SeasonBox.silver),
-    16 => SeasonReward(box: SeasonBox.gold),
-    20 => SeasonReward(box: SeasonBox.legend),
-    _ => lv.isEven ? const SeasonReward(gems: 40) : const SeasonReward(tokens: 3),
+    25 || 50 || 75 => SeasonReward(box: SeasonBox.legend),
+    _ when lv % 5 == 0 => SeasonReward(box: lv < 25 ? SeasonBox.bronze : lv < 50 ? SeasonBox.silver : SeasonBox.gold),
+    _ => lv.isEven ? const SeasonReward(gems: 20) : const SeasonReward(tokens: 2),
   };
 
   static bool isBox(int lv) => free(lv).box != null || premium(lv).box != null;
@@ -156,7 +156,7 @@ abstract final class Season {
   }
 
   // ---------------------------------------------------------- reklamla kademe
-  /// 5 ödüllü reklam = 1 kademe (100 XP). Günde en çok 10 reklam.
+  /// 5 ödüllü reklam = 1 kademe (60 XP). Günde en çok 10 reklam.
   static const adsPerLevel = 5, adsPerDay = 10;
   static String get _adKey => 'season_ads_${key()}';
   static String get _adDayKey => 'season_ads_day';
