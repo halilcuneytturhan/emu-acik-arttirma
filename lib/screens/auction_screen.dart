@@ -448,7 +448,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final dir = v.distance == 0 ? const Offset(0, 1) : v / v.distance;
     // Yandan gelen yığınlar rakamın yanına değil, biraz altına ve kenara iner:
     // yoksa "6 MDH" gibi rakamın üstüne biner.
-    final base = r.center + dir * (r.width / 2 * 0.8) + Offset(0, r.width * 0.17 * dir.dx.abs());
+    // Yığın çemberin içinde, oyuncunun tarafında durur; rakamın üstüne binmez.
+    final rad = r.width / 2;
+    final base = r.center + Offset(dir.dx * rad * 0.42, dir.dy.abs() < 0.5 ? rad * 0.5 : dir.dy * rad * 0.55);
     final col = k ~/ 7, row = k % 7;
     final side = dir.dx >= 0 ? 1.0 : -1.0;
     return base + Offset(col * 7.0 * side, 8 - row * 3.4);
