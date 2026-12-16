@@ -8,13 +8,17 @@ import '../core/wallet.dart';
 /// Ücretli setlerdeki karakterlerin kendine özel aksesuarı ve setinin
 /// renginde parıltısı vardır; Efsane setinde parıltılar döner.
 class CharacterAvatar extends StatefulWidget {
-  const CharacterAvatar(this.character, {super.key, this.size = 64, this.animate = true, this.aura = true});
+  const CharacterAvatar(this.character, {super.key, this.size = 64, this.animate = true, this.aura = true, this.fly = false});
   final EmuCharacter character;
   final double size;
   final bool animate;
 
   /// Ücretli setin arka parıltısı (küçük ikonlarda kapatılabilir).
   final bool aura;
+
+  /// Uçuş pozu (oyuncu hazır): kollar iki yana açık, havada süzülür,
+  /// hafifçe salınır; arkada rüzgâr çizgileri akar.
+  final bool fly;
 
   @override
   State<CharacterAvatar> createState() => _CharacterAvatarState();
@@ -44,16 +48,17 @@ class _CharacterAvatarState extends State<CharacterAvatar> with SingleTickerProv
     child: AnimatedBuilder(
       animation: _c,
       builder: (_, _) =>
-          CustomPaint(size: Size.square(widget.size), painter: _CharPainter(widget.character, _c.value, widget.aura)),
+          CustomPaint(size: Size.square(widget.size), painter: _CharPainter(widget.character, _c.value, widget.aura, widget.fly)),
     ),
   );
 }
 
 class _CharPainter extends CustomPainter {
-  _CharPainter(this.c, this.t, this.aura);
+  _CharPainter(this.c, this.t, this.aura, [this.fly = false]);
   final EmuCharacter c;
   final double t;
   final bool aura;
+  final bool fly;
 
   static Paint _fill(Color col) => Paint()..color = col;
 
@@ -92,6 +97,83 @@ class _CharPainter extends CustomPainter {
           ..shader = RadialGradient(colors: [glow.withValues(alpha: 0.55), glow.withValues(alpha: 0)])
               .createShader(rect),
       );
+    }
+
+    if (fly) {
+      // Rüzgâr çizgileri: yukarı doğru akan ince beyaz çizgiler (düşüyormuş gibi).
+      for (var k = 0; k < 5; k++) {
+        final x = w * (0.12 + 0.19 * k);
+        final ph = (t * 2 + k * 0.37) % 1;
+        final y = w * (1.05 - ph * 1.3);
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x, y + w * 0.22),
+          Paint()
+            ..strokeWidth = w * 0.018
+            ..strokeCap = StrokeCap.round
+            ..color = Colors.white.withValues(alpha: 0.35 * sin(ph * pi)),
+        );
+      }
+      final bob = sin(t * 2 * pi) * w * 0.035;
+      final sway = sin(t * 2 * pi + 1) * 0.12;
+      canvas.save();
+      canvas.translate(w / 2, w * 0.5 + bob);
+      canvas.rotate(sway);
+      canvas.translate(-w / 2, -w * 0.5);
+      final fc = Offset(w / 2, w * 0.52);
+      final fr = w * 0.26;
+      final dark = Color.lerp(body, Colors.black, 0.12)!;
+      // Bacaklar: arkada, aşağı sarkık ve hafif açık.
+      for (final k in [-1.0, 1.0]) {
+        final leg = Rect.fromCenter(center: fc + Offset(k * fr * 0.42, fr * 0.98), width: fr * 0.42, height: fr * 0.6);
+        canvas.save();
+        canvas.translate(leg.center.dx, leg.center.dy);
+        canvas.rotate(k * 0.35);
+        final r2 = Rect.fromCenter(center: Offset.zero, width: leg.width, height: leg.height);
+        canvas.drawOval(r2, _fill(dark));
+        canvas.drawOval(r2, outline);
+        canvas.restore();
+      }
+      // Kollar: iki yana açık, uçları hafif yukarı; kanat çırpar gibi oynar.
+      final flap = sin(t * 4 * pi) * 0.12;
+      for (final k in [-1.0, 1.0]) {
+        canvas.save();
+        canvas.translate(fc.dx + k * fr * 0.85, fc.dy + fr * 0.1);
+        canvas.rotate(k * (-0.28 + flap));
+        final arm = RRect.fromRectAndRadius(
+          Rect.fromLTWH(k < 0 ? -fr * 0.72 : 0, -fr * 0.19, fr * 0.72, fr * 0.38),
+          Radius.circular(fr * 0.17),
+        );
+        canvas.drawRRect(arm, _fill(body));
+        canvas.drawRRect(arm, outline);
+        // Avuç: açık renk yuvarlak.
+        final hand = Offset(k * fr * 0.72, 0);
+        canvas.drawCircle(hand, fr * 0.21, _fill(belly));
+        canvas.drawCircle(hand, fr * 0.21, outline);
+        canvas.restore();
+      }
+      _behind(canvas, w, fc, fr, body, belly, outline);
+      _ears(canvas, w, fc, fr, body, belly, outline);
+      final bp = Path()..addOval(Rect.fromCenter(center: fc, width: fr * 2.12, height: fr * 2.0));
+      canvas.drawPath(
+        bp,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.35, -0.55),
+            colors: [Color.lerp(body, Colors.white, 0.45)!, body, Color.lerp(body, Colors.black, 0.28)!],
+            stops: const [0, 0.55, 1],
+          ).createShader(bp.getBounds()),
+      );
+      canvas.save();
+      canvas.clipPath(bp);
+      canvas.drawOval(Rect.fromCenter(center: fc + Offset(0, fr * 0.55), width: fr * 1.35, height: fr * 1.05), _fill(belly));
+      canvas.drawOval(Rect.fromCenter(center: fc + Offset(-fr * 0.45, -fr * 0.55), width: fr * 0.55, height: fr * 0.32), _fill(Colors.white.withValues(alpha: 0.35)));
+      canvas.restore();
+      canvas.drawPath(bp, outline);
+      _face(canvas, w, fc, fr, blink);
+      _front(canvas, w, fc, fr, body, belly, outline);
+      canvas.restore();
+      return;
     }
 
     // Gölge

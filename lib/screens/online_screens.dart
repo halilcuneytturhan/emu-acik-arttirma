@@ -570,7 +570,8 @@ class _LobbySeats extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(height: 18, child: isHost ? const Sprite('crown', size: 18, cells: 16, shadow: false) : null),
-            CharacterAvatar(ch, size: 58, aura: false),
+            // Hazır olan oyuncu havada süzülür (kollar açık, uçuş pozu).
+            CharacterAvatar(ch, size: 58, aura: false, fly: ready),
             const SizedBox(height: 6),
             FittedBox(
               fit: BoxFit.scaleDown,
