@@ -1,3 +1,4 @@
+import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:math';
 import '../match/game_ticker.dart';
 
@@ -1945,7 +1946,10 @@ class _ArenaPainter extends CustomPainter {
   final double? horizon;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size size) =>
+      paintMatte(canvas, size, () => _paintRaw(canvas, size));
+
+  void _paintRaw(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final u = max(2.0, (min(w, h * 0.5) / 96).floorToDouble());
     canvas.drawRect(

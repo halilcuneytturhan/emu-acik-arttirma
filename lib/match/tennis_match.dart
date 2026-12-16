@@ -1,3 +1,4 @@
+import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
 import 'dart:math';
 import 'game_ticker.dart';
@@ -1010,7 +1011,10 @@ class _CourtPainter extends CustomPainter {
   final Color c0, c1;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size size) =>
+      paintMatte(canvas, size, () => _paintRaw(canvas, size));
+
+  void _paintRaw(Canvas canvas, Size size) {
     // Stadyum futboldakinin birebir aynısı; kort (kaçış alanıyla) onun içine sığar.
     final (field, fu) = paintFootballStadium(
       canvas,

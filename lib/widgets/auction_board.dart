@@ -3524,3 +3524,18 @@ Future<void> showSlotItem(BuildContext context, Item it, Category category, Colo
     );
   },
 );
+
+/// Arka plan çizimini mat bir katmana alır: doygunluk düşer, hafif
+/// koyulaşır. Neon zeminlerin göz yormaması için.
+void paintMatte(Canvas canvas, Size size, void Function() draw) {
+  const s = 0.55, k = 0.82;
+  const r = 0.2126 * (1 - s), g = 0.7152 * (1 - s), bl = 0.0722 * (1 - s);
+  canvas.saveLayer(Offset.zero & size, Paint()..colorFilter = const ColorFilter.matrix([
+    (r + s) * k, g * k, bl * k, 0, 0,
+    r * k, (g + s) * k, bl * k, 0, 0,
+    r * k, g * k, (bl + s) * k, 0, 0,
+    0, 0, 0, 1, 0,
+  ]));
+  draw();
+  canvas.restore();
+}
