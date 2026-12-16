@@ -1562,7 +1562,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       if (table.notice == BidNotice.budgetCap && acting != null) {
         text = Lf('BÜTÇE SINIRI · EN FAZLA {0}', {'0': coins(s.maxBid(acting))});
         color = const Color(0xFFFF8A8A);
-      } else if (s.seats[t].isBot) {
+      } else if (s.seats[t].isBot && s is! OnlineSession) {
         text = Lf('SIRA {0} OYUNCUDA · DÜŞÜNÜYOR', {'0': cname});
       } else if (s.seats[t].isMe) {
         // Botlara karşı ya da online oynarken sıra bu cihazdaki oyuncudaysa doğrudan seslen.

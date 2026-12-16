@@ -952,9 +952,8 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
               footer: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (left != null)
-                    Text(left > 0 ? Lf('Boş koltuklar {0} sn sonra botlarla dolacak', {'0': left}) : L('Maç başlıyor…'), textAlign: TextAlign.center, style: sub),
-                  if (DateTime.now().difference(_since).inSeconds >= 15 && left == null)
+                  if (left != null && left <= 0) Text(L('Maç başlıyor…'), textAlign: TextAlign.center, style: sub),
+                  if (DateTime.now().difference(_since).inSeconds >= 15 && (left == null || left > 0))
                     Text(L('Daha geniş kapsamlı rakipler aranıyor'), textAlign: TextAlign.center, style: sub),
                   const SizedBox(height: 10),
                   FilledButton(
