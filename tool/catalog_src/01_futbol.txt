@@ -60,6 +60,20 @@ Pierre van Hooijdonk|Serbest vuruş uzmanı Hollandalı santrfor.|Serbest vuruş
 Gheorghe Popescu|Lider Rumen libero.|Avrupa kupası kazanan bir Türk takımının Doğu Avrupalı kaptanı.|CB|9,3,9
 Hami Mandıralı|Golcü Türk forvet.|Bir Karadeniz kulübünün efsane golcülerinden.|FW|8,9,2
 Oğuz Çetin|Zarif Türk orta saha.|Pas yeteneğiyle bilinen 1990'ların Türk orta sahası.|CM|8,6,6
+Hakan Şükür|Türk futbol tarihinin en golcü santrforu.|Millî takımda bir Dünya Kupası'nda en hızlı golü atmış, "Kral" lakaplı bir forvet.|FW|10,10,2
+Cláudio Taffarel|UEFA Kupası'nı kazanan Brezilyalı kaleci.|Dünya Kupası şampiyonu olup Türkiye'de Avrupa kupası kaldıran bir kaleci.|GK|9,1,9
+Harald Schumacher|Türkiye'de de oynamış Alman efsane kaleci.|İki Dünya Kupası finali görmüş, sert çıkışlarıyla tanınan bir kaleci.|GK|8,1,8
+Fernando Muslera|Uzun yıllar ligde şampiyonluklar yaşayan Uruguaylı kaleci.|Ligde en çok şampiyonluk yaşayan yabancı oyunculardan Güney Amerikalı bir kaleci.|GK|9,1,9
+Engin İpekoğlu|Seksenlerin güvenilir Türk kalecisi.|Millî takımın da kalesini korumuş, sakin ve güvenilir bir kaleci.|GK|7,1,8
+Fatih Akyel|Hızlı ve dayanıklı Türk sağ bek.|UEFA Kupası'nı kazanan kadroda sağ kanatta oynamış bir bek.|FB|8,5,8
+Hakan Ünsal|Sol ayaklı, hücuma katılan Türk sol bek.|Dünya Kupası üçüncülüğü yaşamış, ortalarıyla bilinen bir bek.|FB|8,6,7
+Servet Çetin|Hava toplarında güçlü Türk stoper.|İki büyük İstanbul kulübünde de oynamış uzun boylu bir savunmacı.|CB|7,3,8
+Rıza Çalımbay|Mücadeleci Türk ön libero.|Uzun yıllar aynı kulübün kaptanlığını yapmış, sonra teknik direktör olmuş bir orta saha.|DM|8,4,8
+Okan Buruk|Çalışkan ve teknik Türk kanat oyuncusu.|UEFA Kupası'nı kazanan kadroda yer almış, sonradan teknik direktör olarak da şampiyon olmuş bir kanat.|W|8,7,5
+Selçuk İnan|Duran toplarda usta Türk orta saha.|Frikik ve penaltılarıyla ünlü, uzun yıllar kaptanlık yapmış bir orta saha.|CM|8,7,6
+Wesley Sneijder|Ligde de şampiyon olan Hollandalı oyun kurucu.|Avrupa'da üçlü kupa kazanmış, uzaktan şutlarıyla ünlü bir orta saha.|AM|9,9,3
+Ümit Karan|Bitiriciliği yüksek Türk santrfor.|Büyük derbilerde attığı gollerle hatırlanan bir golcü.|FW|7,8,2
+Recep Çetin|Sert ve tecrübeli Türk stoper.|Doksanlarda millî takımın savunmasında yer almış, kaptanlık yapmış bir savunmacı.|CB|7,3,8
 
 @world_best|Dünyanın En İyi Futbolcuları|Futbol ve Spor|pitch|Dünyanın en iyi futbolcularından rakiplerini yenecek kadroyu kur.|quality|Oyuncular 2024-25 sezonundaki seviyelerine ve son dönem formlarına göre değerlendirilir.|2024-25|2025-06
 !quality|Oyuncu kalitesi|0.3|Genel seviye.
@@ -91,6 +105,20 @@ Federico Valverde|Uruguaylı çok yönlü orta saha.|Uzaktan sert şutları ve d
 Rúben Dias|Portekizli lider stoper.|Savunma organizasyonuyla bilinen İberyalı bir stoper.|CB|9,2,9,7
 Declan Rice|İngiliz orta saha.|Hem savunan hem duran toplarda etkili Avrupalı bir orta saha.|DM|9,6,9,9
 Ousmane Dembélé|Fransız çift ayaklı kanat/forvet.|İki ayağını da eşit kullanan Avrupalı bir hücumcu.|W|9,9,3,9
+Jan Oblak|Sakin ve güvenilir Sloven kaleci.|İspanya'da en az gol yiyen kaleci ödülünü defalarca kazanmış bir kaleci.|GK|9,1,9,8
+Mike Maignan|Refleksleri ve ayak oyunu güçlü Fransız kaleci.|İtalya'da şampiyon olmuş, penaltı kurtarmalarıyla bilinen bir kaleci.|GK|9,2,9,8
+Emiliano Martínez|Penaltı kurtarışlarıyla ünlü Arjantinli kaleci.|Dünya Kupası finalinde son dakikada maçı kurtaran bir kaleci.|GK|9,1,9,8
+Marquinhos|Liderliğiyle öne çıkan Brezilyalı stoper.|Fransa'da uzun yıllar kaptanlık yapmış, hızlı bir savunmacı.|CB|9,3,9,8
+Antonio Rüdiger|Fiziği çok güçlü Alman stoper.|Hem İngiltere'de hem İspanya'da Avrupa şampiyonu olmuş sert bir savunmacı.|CB|9,3,9,8
+Alessandro Bastoni|Sol ayaklı, pas kalitesi yüksek İtalyan stoper.|Üçlü savunmanın solunda oynayan, Avrupa şampiyonu bir savunmacı.|CB|9,4,9,8
+Trent Alexander-Arnold|Ortaları ve uzun paslarıyla ünlü İngiliz sağ bek.|Bekten oyun kurmasıyla bilinen, duran top ustası bir oyuncu.|FB|9,8,6,7
+Theo Hernández|Süratli Fransız sol bek.|Topu ayağında ceza sahasına kadar sürebilen, golcü bir bek.|FB|8,8,7,7
+Alphonso Davies|Çok hızlı Kanadalı sol bek.|Kanada'nın en ünlü futbolcusu, Almanya'da Avrupa şampiyonu olmuş bir bek.|FB|8,7,7,6
+Joshua Kimmich|Çok yönlü Alman orta saha.|Hem sağ bek hem ön libero oynayabilen, takımının kaptanı bir oyuncu.|DM|9,7,8,8
+Martin Ødegaard|Yaratıcı Norveçli oyun kurucu.|Genç yaşta keşfedilmiş, İngiltere'de takımının kaptanı olmuş bir orta saha.|AM|9,8,5,7
+Bruno Fernandes|Golcü ve asistçi Portekizli orta saha.|Penaltıları ve uzaktan şutlarıyla ünlü, takımının kaptanı bir orta saha.|AM|9,9,4,7
+Robert Lewandowski|Tecrübeli Polonyalı santrfor.|Almanya'da bir sezonda gol rekoru kırmış, dokuz dakikada beş gol atmış bir golcü.|FW|9,10,2,8
+Khvicha Kvaratskhelia|Çalım ustası Gürcü kanat.|İtalya'da şampiyonluk yaşayıp Fransa'da Avrupa şampiyonu olmuş bir sol kanat.|W|9,9,3,8
 
 @football_legends|Futbol Tarihinin Efsaneleri|Futbol ve Spor|pitch|Futbol tarihinin efsanelerinden rüya kadroyu kur.|quality|Her oyuncu kariyerinin zirve dönemine göre değerlendirilir.
 !quality|Efsane seviyesi|0.35|Kariyer zirvesindeki seviye.
@@ -121,6 +149,24 @@ Alfredo Di Stéfano|Real Madrid'in efsane forveti.|Birden fazla ülkenin millî 
 Ferenc Puskás|Macar efsane golcü.|Adı FIFA'nın gol ödülüne verilmiş bir oyuncu.|FW|10,10,2
 Lothar Matthäus|Alman çok yönlü orta saha.|Çok sayıda Dünya Kupası maçına çıkmış Avrupalı bir orta saha.|CM|10,7,8
 Kaká|Brezilyalı ofansif orta saha.|2007'de Altın Top kazanmış, hızlı bir 10 numara.|AM|10,9,3
+Iker Casillas|Refleksleriyle ünlü İspanyol efsane kaleci.|Hem Dünya Kupası'nı hem iki Avrupa Şampiyonası'nı kaptan olarak kaldırmış bir kaleci.|GK|10,1,10
+Manuel Neuer|Modern "libero kaleci" anlayışının öncüsü Alman.|Ceza sahasının çok dışına çıkıp oyun kurmasıyla bilinen dünya şampiyonu bir kaleci.|GK|10,2,10
+Dino Zoff|40 yaşında Dünya Kupası kaldıran İtalyan kaleci.|Uzun bir süre gol yemeden oynama rekoru kırmış İtalyan efsanesi.|GK|9,1,10
+Peter Schmeichel|Dev cüssesiyle kaleyi kapatan Danimarkalı.|Ülkesiyle Avrupa şampiyonu olmuş, İngiltere'de beşli kupa kazanmış bir kaleci.|GK|9,1,9
+Bobby Moore|Dünya Kupası kaldıran İngiliz kaptan.|Ülkesinin tek Dünya Kupası zaferinde kaptanlık yapmış zarif bir stoper.|CB|9,3,10
+Fabio Cannavaro|Ballon d'Or kazanmış İtalyan stoper.|Kısa boyuna rağmen hava toplarında güçlü, dünya şampiyonu bir savunmacı.|CB|9,2,10
+Sergio Ramos|Golcü İspanyol stoper.|Son dakika kafa golleriyle ünlü, dört kez Avrupa şampiyonu olmuş bir savunmacı.|CB|9,6,9
+Philipp Lahm|Kusursuz Alman bek.|Hem sağda hem solda oynayabilen, dünya şampiyonu kaptan bir bek.|FB|9,6,9
+Carles Puyol|Kıvırcık saçlı, savaşçı İspanyol stoper.|Kulübünün uzun yıllar kaptanı olmuş, dünya şampiyonu bir savunmacı.|CB|9,3,10
+Javier Zanetti|Yorulmak bilmeyen Arjantinli bek.|İtalya'da bir kulüpte yaklaşık yirmi yıl oynamış, "Traktör" lakaplı bir bek.|FB|9,5,9
+Andrea Pirlo|Uzun paslarıyla oyunu yöneten İtalyan.|Derinden oyun kuran, frikikleriyle ünlü dünya şampiyonu bir orta saha.|CM|9,8,5
+Patrick Vieira|Güçlü ve uzun boylu Fransız orta saha.|Yenilmez sezonu yaşayan İngiliz takımında kaptanlık yapmış bir orta saha.|DM|9,6,9
+Steven Gerrard|Uzaktan şutlarıyla ünlü İngiliz kaptan.|İstanbul'daki unutulmaz Avrupa finalinde geri dönüşü başlatan orta saha.|CM|9,8,7
+Eusébio|"Kara Panter" lakaplı Portekizli golcü.|Afrika doğumlu, bir Dünya Kupası'nda gol kralı olmuş bir forvet.|FW|10,10,2
+Garrincha|Çarpık bacaklarıyla çalım ustası Brezilyalı kanat.|İki Dünya Kupası kazanmış, "Kuşçuk" lakaplı bir sağ kanat.|W|10,10,2
+George Best|Kuzey İrlandalı çalım dehası.|Avrupa Kupası kazanmış, saha dışındaki yaşamıyla da ünlü bir kanat.|W|9,10,2
+Bobby Charlton|İngiltere'nin efsane orta sahası.|Uçak kazasından kurtulup dünya şampiyonu olmuş bir oyuncu.|AM|9,9,4
+Romário|Ceza sahasında ölümcül Brezilyalı golcü.|Dünya Kupası'nda turnuvanın en iyi oyuncusu seçilmiş kısa boylu bir forvet.|FW|10,10,1
 
 @future_stars|Geleceğin Futbol Yıldızları|Futbol ve Spor|pitch|Genç yeteneklerden geleceğin en güçlü kadrosunu kur.|potential|Oyuncular 2024-25 sezonundaki yaşları ve gelişim potansiyellerine göre değerlendirilir. Potansiyel bir tahmindir.|2024-25|2025-06
 !potential|Potansiyel|0.35|Gelecekteki tahmini seviye.
@@ -149,6 +195,17 @@ Joško Gvardiol|Hırvat stoper/sol bek.|Genç yaşta dünyanın en pahalı savun
 Michael Olise|Fransız sol ayaklı kanat.|Londra'da yetişip Münih'e transfer olmuş yaratıcı bir kanat.|W|9,9,3
 Archie Gray|Genç İngiliz orta saha/bek.|Futbolcu bir aileden gelen, çok yönlü genç bir İngiliz.|CM|8,5,7
 Rayan Cherki|Fransız yaratıcı ofansif oyuncu.|İki ayağını da kullanan, Lyon'da yetişmiş bir hücumcu.|AM|8,8,2
+Bart Verbruggen|Ayak oyunu güçlü genç Hollandalı kaleci.|Genç yaşta millî takımın kalesine geçmiş, İngiltere'de oynayan bir kaleci.|GK|8,1,8
+Guillaume Restes|Refleksleri güçlü genç Fransız kaleci.|Henüz gençken ligde ilk on birde yer almış, penaltı kurtarmalarıyla bilinen bir kaleci.|GK|8,1,8
+Lucas Chevalier|Sakin ve uzun boylu genç Fransız kaleci.|Fransa'da yılın kalecisi adayları arasına girmiş genç bir kaleci.|GK|8,1,8
+Nuno Mendes|Hızlı ve güçlü Portekizli sol bek.|Fransa'da Avrupa şampiyonu olmuş, hücuma bindiren bir bek.|FB|9,7,8
+Milos Kerkez|Enerjik Macar sol bek.|İngiltere'de forma giyen, bindirmeleriyle öne çıkan genç bir bek.|FB|8,7,7
+João Neves|Top kapma ve pas ustası Portekizli orta saha.|Kısa boylu ama çok çalışkan, genç yaşta Avrupa şampiyonu olmuş bir orta saha.|CM|9,6,8
+Aleksandar Pavlović|Sakin oyunlu genç Alman ön libero.|Kendi altyapısından yetişip Almanya'nın en büyük kulübünde forma giymiş bir orta saha.|DM|8,5,8
+Carlos Baleba|Fiziği güçlü Kamerunlu ön libero.|İngiltere'de yükselen, top kazanma gücüyle dikkat çeken genç bir orta saha.|DM|8,5,8
+Benjamin Šeško|Uzun boylu, hızlı Sloven santrfor.|Avusturya ve Almanya'da gol atmış, iki metreye yakın bir golcü.|FW|9,9,2
+Rasmus Højlund|Süratli Danimarkalı santrfor.|Genç yaşta İngiltere'nin büyük bir kulübüne transfer olmuş bir golcü.|FW|8,8,2
+Castello Lukeba|Sol ayaklı genç Fransız stoper.|Almanya'da forma giyen, hızlı ve pas kalitesi yüksek bir savunmacı.|CB|8,3,8
 
 @top_scorers|Gol Kralları|Futbol ve Spor|pitch|Tarihin gol krallarından en etkili hücum hattını kur.|goals|Golcüler kariyerlerinin en verimli dönemine göre değerlendirilir. Mevki zorunluluğu yoktur.
 !goals|Gol yeteneği|0.4|Bitiricilik ve gol sayısı.

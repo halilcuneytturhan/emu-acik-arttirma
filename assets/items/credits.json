@@ -15109,5 +15109,78 @@
   "license": "CC BY-SA 3.0",
   "attribution": "Gabi, Grand Prix Łódź, Poland.jpg — Zorro2212, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden.",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "superlig_legends.fernando_muslera": {
+  "asset": "assets/items/fernando_muslera_goalkeepers.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fernando_Muslera_in_2021.jpg",
+  "author": "Анна Нэсси",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Fernando Muslera in 2021.jpg — Анна Нэсси, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "world_best.jan_oblak": {
+  "asset": "assets/items/jan_oblak.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jan_Oblak_2019.jpg",
+  "author": "Анна Нэсси",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Jan Oblak 2019.jpg — Анна Нэсси, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "world_best.emiliano_martinez": {
+  "asset": "assets/items/emiliano_martinez.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Emiliano_Martinez_Argentina_v_Spain_19_July_2026-269.jpg",
+  "author": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Emiliano Martinez Argentina v Spain 19 July 2026-269.jpg — Bryan Berlin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "world_best.robert_lewandowski": {
+  "asset": "assets/items/robert_lewandowski.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Robert_Lewandowski_NYCFC_v_Chicago_25_July_2026-383.jpg",
+  "author": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Robert Lewandowski NYCFC v Chicago 25 July 2026-383.jpg — Bryan Berlin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "football_legends.iker_casillas": {
+  "asset": "assets/items/iker_casillas.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Iker_Casillas_2.jpg",
+  "author": "Зайцев Антон",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Iker Casillas 2.jpg — Зайцев Антон, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "football_legends.manuel_neuer": {
+  "asset": "assets/items/manuel_neuer.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Manuel_Neuer_Ecuador_v_Germany_25_June_2026-148.jpg",
+  "author": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Manuel Neuer Ecuador v Germany 25 June 2026-148.jpg — Bryan Berlin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
+ },
+ "football_legends.dino_zoff": {
+  "asset": "assets/items/dino_zoff.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dino_Zoff_-_1972_-_Juventus_FC_(cropped).jpg",
+  "author": "Original:  Unknown authorUnknown author / Derivative work:  Heiko Gerber",
+  "license": "Public domain",
+  "attribution": "Dino Zoff - 1972 - Juventus FC (cropped).jpg — Original:  Unknown authorUnknown author / Derivative work:  Heiko Gerber, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "football_legends.peter_schmeichel": {
+  "asset": "assets/items/peter_schmeichel.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Peter_Schmeichel_2012-01-25_001.jpg",
+  "author": "Carlsberg",
+  "license": "CC BY 3.0",
+  "attribution": "Peter Schmeichel 2012-01-25 001.jpg — Carlsberg, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "football_legends.eusebio": {
+  "asset": "assets/items/eusebio.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eusebio_en_1973.jpg",
+  "author": "Panini",
+  "license": "Public domain",
+  "attribution": "Eusebio en 1973.jpg — Panini, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "football_legends.romario": {
+  "asset": "assets/items/romario.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Senadores_da_57%C2%AA_Legislatura_(52689451805).jpg",
+  "author": "Agência Senado from Brasilia, Brazil",
+  "license": "CC BY 2.0",
+  "attribution": "Senadores da 57ª Legislatura (52689451805).jpg — Agência Senado from Brasilia, Brazil, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }

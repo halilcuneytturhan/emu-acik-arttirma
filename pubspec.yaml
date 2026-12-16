@@ -136,12 +136,12 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
 # Telefonun kendi açılış ekranı (EmuEzan ile aynı düzen): uygulama zemini
-# rengi + kutusuz logo. Değiştirince: dart run flutter_native_splash:create
+# rengi, logo yok (düz ekran). Değiştirince: dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#0B0A0D"
-  image: assets/branding/splash_logo.png
   android_12:
     color: "#0B0A0D"
-    image: assets/branding/splash_logo_android12.png
+    # Boş (saydam) görsel: Android 12+ yoksa uygulama ikonunu gösterir.
+    image: assets/branding/splash_blank.png
   ios_content_mode: center
   fullscreen: false

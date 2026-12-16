@@ -104,6 +104,7 @@ class LocalSession extends AuctionSession {
       reserveOrder: order,
     );
     markSeen(category.id, state.lots);
+    markLastGame(category.id, state.lots);
     final s = LocalSession._(
       catalog: catalog,
       category: category,
@@ -157,27 +158,24 @@ class LocalSession extends AuctionSession {
 
   static String _passedKey(String categoryId) => 'passed_$categoryId';
 
-  /// Açık artırmaya çıkma sırası: önce bu kategoride hiç görülmemişler
-  /// (karışık), sonra en uzun süredir görülmeyenler, en sonda kimsenin
-  /// almadığı (pas geçilen) seçenekler. Böylece aynı seçenekler art arda
-  /// gelmez ve pas geçilen bir seçenek, başka seçenek kaldıkça bir daha çıkmaz.
+  static String _lastKey(String categoryId) => 'last_$categoryId';
+
+  /// Açık artırmaya çıkma sırası: kategorinin tüm havuzundan her oyunda
+  /// rastgele seçilir. Bir önceki oyunda çıkanlar sona atılır (başka seçenek
+  /// kaldıkça tekrar gelmez). Sıra "en eski önce" gibi sabit bir döngü izlemez; böylece
+  /// aynı 10'lu gruplar dönüşümlü gelmez.
   static List<String> preferredOrder(Category category, Random rng) {
     final prefs = AppSettings.instance.prefs;
     final all = category.items.map((i) => i.id).toList();
-    final known = all.toSet();
-    final seen = [for (final id in prefs.getStringList(_seenKey(category.id)) ?? const <String>[]) if (known.contains(id)) id];
-    final passed = {for (final id in prefs.getStringList(_passedKey(category.id)) ?? const <String>[]) if (known.contains(id)) id};
-    final seenSet = seen.toSet();
-    final unseen = all.where((id) => !seenSet.contains(id) && !passed.contains(id)).toList()..shuffle(rng);
-    final old = seen.where((id) => !passed.contains(id)).toList();
-    // Aynı "yaştaki" seçenekler hep aynı sırada gelmesin: küçük gruplar halinde karıştır.
-    final oldMixed = <String>[];
-    for (var i = 0; i < old.length; i += 4) {
-      oldMixed.addAll(old.sublist(i, min(i + 4, old.length))..shuffle(rng));
-    }
-    final passedL = [...seen.where(passed.contains), ...passed.where((id) => !seenSet.contains(id))];
-    return [...unseen, ...oldMixed, ...passedL];
+    final last = {...?prefs.getStringList(_lastKey(category.id))};
+    final fresh = all.where((id) => !last.contains(id)).toList()..shuffle(rng);
+    final recent = all.where(last.contains).toList()..shuffle(rng);
+    return [...fresh, ...recent];
   }
+
+  /// Bu oyunda açık artırmaya çıkanları "son oyun" olarak kaydeder.
+  static void markLastGame(String categoryId, List<String> ids) =>
+      AppSettings.instance.prefs.setStringList(_lastKey(categoryId), ids);
 
   /// Görülen seçenekleri en yeni sona gelecek şekilde kaydeder.
   static void markSeen(String categoryId, List<String> ids) {

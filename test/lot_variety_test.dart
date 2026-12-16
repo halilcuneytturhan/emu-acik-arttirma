@@ -15,27 +15,33 @@ void main() {
     catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
   });
 
-  test('art arda maçlarda aynı seçenekler gelmez, pas geçilen en sona kalır', () {
-    for (final c in catalog.categories.where((c) => c.items.length < 25).take(10)) {
+  test('her oyun havuzdan rastgele seçilir, önceki oyunda çıkanlar tekrar gelmez', () {
+    for (final c in catalog.categories.take(20)) {
       final ids = c.items.map((i) => i.id).toList();
       final rng = Random(7);
-      // 1. maç: ilk 10 seçenek görüldü, ilk ikisi pas geçildi.
       final g1 = LocalSession.preferredOrder(c, rng).take(10).toList();
-      LocalSession.markSeen(c.id, g1);
-      LocalSession.markPassed(c.id, g1.take(2), g1.skip(2));
-      // 2. maç: önce hiç görülmemişler.
+      LocalSession.markLastGame(c.id, g1);
       final o2 = LocalSession.preferredOrder(c, rng);
-      final unseen = ids.length - 10;
-      expect(o2.take(unseen).toSet().intersection(g1.toSet()), isEmpty, reason: c.id);
-      final g2 = o2.take(10).toList();
-      LocalSession.markSeen(c.id, g2);
-      // 3. maç: pas geçilen ikisi hâlâ en sonda.
-      final o3 = LocalSession.preferredOrder(c, rng);
-      expect(o3.length, ids.length);
-      expect(o3.skip(ids.length - 2).toSet(), g1.take(2).toSet(), reason: c.id);
-      // Satılan, sonra tekrar çıkan seçenek pas listesinden düşer.
-      LocalSession.markPassed(c.id, const [], [g1.first]);
-      expect(LocalSession.preferredOrder(c, rng).last, g1[1], reason: c.id);
+      expect(o2.length, ids.length, reason: c.id);
+      // Önceki oyundakiler, başka seçenek kaldıkça öne gelmez.
+      expect(o2.take(ids.length - 10).toSet().intersection(g1.toSet()), isEmpty, reason: c.id);
     }
+  });
+
+  test('sabit bir döngü yok: üç oyunda dönüşümlü aynı gruplar gelmez', () {
+    final c = catalog.categories.firstWhere((c) => c.items.length <= 22);
+    final rng = Random(11);
+    final games = <Set<String>>[];
+    for (var g = 0; g < 6; g++) {
+      final lots = LocalSession.preferredOrder(c, rng).take(10).toList();
+      LocalSession.markLastGame(c.id, lots);
+      games.add(lots.toSet());
+    }
+    // 1. ve 3. oyun birebir aynı olmamalı (eski sistemde A, B, A, B dönüyordu).
+    var same = 0;
+    for (var g = 2; g < games.length; g++) {
+      if (games[g].containsAll(games[g - 2])) same++;
+    }
+    expect(same, lessThan(2));
   });
 }
