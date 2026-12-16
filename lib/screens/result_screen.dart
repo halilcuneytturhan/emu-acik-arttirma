@@ -318,7 +318,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
                   for (var i = 0; i < seats.length; i++)
                     ButtonSegment(
                       value: i,
-                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(seats[i].name, maxLines: 1)),
+                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(_tagged(seats[i]), maxLines: 1)),
                     ),
                 ],
                 selected: {_view},
@@ -939,7 +939,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
             PlayerBadge(seat: st, size: 22),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(st.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: seatColor(st))),
+              child: Text(_tagged(st), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: seatColor(st))),
             ),
           ],
         ),
@@ -1204,3 +1204,6 @@ Future<({String id, bool mystery})?> pickRoomCategory(BuildContext context, List
     ),
   );
 }
+
+/// Maç sonunda botlar açıkça belirtilir (oyuncu gerçek kişiyle oynadığını sanmasın).
+String _tagged(Seat s) => s.isBot && !s.name.toLowerCase().startsWith('bot') ? '${s.name} · BOT' : s.name;
