@@ -83,6 +83,9 @@ Future<(int, int)?> showFootballMatch(
 // ---- saha ölçüleri ----
 const double kW = 40, kH = 60, kGoal = 10, kBar = 2.4;
 
+/// Ceza sahası (yarı genişlik, derinlik) ve penaltı noktası (kaleden uzaklık).
+const double kBoxHalf = 13, kBoxDepth = 12, kPenSpot = 8.5;
+
 /// Maçın akış hızı: fizik sabit adımlı kalır, gerçek zamana göre %72 hızda
 /// ilerler (daha sakin, okunur bir maç).
 const _pace = 0.72;
@@ -370,7 +373,7 @@ class _Sim {
       final keeper = players.firstWhere((p) => p.team != penTeam && p.gk);
       final g = attackGoal(penTeam);
       final towards = g.dy < kH / 2 ? 1.0 : -1.0;
-      final spot = Offset(kW / 2, g.dy + towards * 9);
+      final spot = Offset(kW / 2, g.dy + towards * kPenSpot);
       // Diğerleri ceza sahasının hemen dışında yan yana bekler (sahnede görünsün).
       final waiting = players.where((p) => p != k && p != keeper).toList()..sort((a, b) => a.team != b.team ? a.team - b.team : a.slot - b.slot);
       for (var i = 0; i < waiting.length; i++) {
@@ -576,7 +579,7 @@ class _Sim {
   Offset attackGoal(int team) => goalOf(1 - team);
 
   /// Oyuncu kendi ceza sahasında mı (22 x 9 m).
-  bool inOwnBox(_P p) => (p.pos.dx - kW / 2).abs() <= 11 && (p.pos.dy - goalOf(p.team).dy).abs() <= 9;
+  bool inOwnBox(_P p) => (p.pos.dx - kW / 2).abs() <= kBoxHalf && (p.pos.dy - goalOf(p.team).dy).abs() <= kBoxDepth;
 
   /// Oyuncunun dokunarak seçtiği takım arkadaşı (yalnızca kendi takımı, kaleci hariç).
   _P? picked;
@@ -3113,14 +3116,14 @@ class _PitchPainter extends CustomPainter {
     for (final top in [true, false]) {
       final y = top ? 0.0 : kH;
       final dir = top ? 1.0 : -1.0;
-      canvas.drawRect(Rect.fromPoints(at(Offset(kW / 2 - 11, y)), at(Offset(kW / 2 + 11, y + dir * 9))), line);
+      canvas.drawRect(Rect.fromPoints(at(Offset(kW / 2 - kBoxHalf, y)), at(Offset(kW / 2 + kBoxHalf, y + dir * kBoxDepth))), line);
       canvas.drawRect(Rect.fromPoints(at(Offset(kW / 2 - 6, y)), at(Offset(kW / 2 + 6, y + dir * 3.5))), line);
-      canvas.drawCircle(at(Offset(kW / 2, y + dir * 6.5)), scale * 0.3, dot);
+      canvas.drawCircle(at(Offset(kW / 2, y + dir * kPenSpot)), scale * 0.35, dot);
       // Ceza yayı: ceza sahası dışında kalan kısım
       canvas.drawArc(
-        Rect.fromCircle(center: at(Offset(kW / 2, y + dir * 6.5)), radius: 4 * scale),
-        top ? 0.72 : pi + 0.72,
-        pi - 1.44,
+        Rect.fromCircle(center: at(Offset(kW / 2, y + dir * kPenSpot)), radius: 4 * scale),
+        (top ? 0.0 : pi) + asin((kBoxDepth - kPenSpot) / 4),
+        pi - 2 * asin((kBoxDepth - kPenSpot) / 4),
         false,
         line,
       );
@@ -3152,7 +3155,7 @@ class _PitchPainter extends CustomPainter {
       // Kamera sabit: penaltı noktası ile kale arası ortada, kale tamamen görünür.
       final gy = sim.attackGoal(sim.penTeam).dy;
       final tw = gy < kH / 2 ? 1.0 : -1.0;
-      final focus = at(Offset(kW / 2, gy + tw * 4.6));
+      final focus = at(Offset(kW / 2, gy + tw * 6));
       final e = Curves.easeInOut.transform(sim.penCam);
       final z = 1 + 1.7 * e;
       final c = size.center(Offset.zero) + const Offset(0, -10);
