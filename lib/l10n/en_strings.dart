@@ -1919,4 +1919,5 @@ const Map<String, String> enStrings = {
   '{0}: vurdukça dolar, dolunca 2 kat hasar': '{0}: fills as you hit, double damage when full',
   'İşlem yapılamadı: {0}': 'Could not complete: {0}',
   'Tuşlar: {0}': 'Buttons: {0}',
+  'RENK': 'COLOR',
 };

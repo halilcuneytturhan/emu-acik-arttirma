@@ -701,17 +701,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                               children: [
                                 Expanded(child: _ModeCard(mode: _mode, onTap: _chooseMode)),
                                 const SizedBox(width: 8),
-                                SizedBox(
-                                  width: 98,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      // Yayın modu şimdilik kapalı; giriş düğmesi gizli.
-                                      FittedBox(fit: BoxFit.scaleDown, child: _PalettePill(onTap: () => showPaletteSheet(context))),
-                                    ],
-                                  ),
-                                ),
+                                SizedBox(width: 88, child: _PaletteTile(onTap: () => showPaletteSheet(context))),
                               ],
                             ),
                           ),
@@ -1306,37 +1296,41 @@ class _BigTile extends StatelessWidget {
   );
 }
 
-class _PalettePill extends StatelessWidget {
-  const _PalettePill({required this.onTap});
+/// Renk paleti kutusu: mod kartıyla aynı yükseklik ve çerçevede.
+class _PaletteTile extends StatelessWidget {
+  const _PaletteTile({required this.onTap});
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final p = appPalette.value;
-    return Semantics(
-      button: true,
-      label: L('Renk paleti'),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
-          decoration: BoxDecoration(
-            color: const Color(0x55000000),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6), width: 1.4),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: L('Renk paleti'),
+    child: _Pressable(
+      edge: const Color(0xFF6B5220),
+      radius: 20,
+      depth: 4,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF3A2E14), Color(0xFF1A140A)],
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PaletteDots(p, size: 24),
-              const SizedBox(width: 8),
-              Text(L('Renk'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
-            ],
-          ),
+          border: Border.all(color: EmuColors.gold, width: 1.8),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            PaletteDots(appPalette.value, size: 34),
+            const SizedBox(height: 6),
+            Text(L('RENK'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: EmuColors.gold)),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Mod simgesi: açık artırma modları piksel çizim, tek kişilikler ikon.
