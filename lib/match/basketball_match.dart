@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
-import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelCloseButton;
 
 import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
@@ -791,11 +791,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           Positioned(
             top: pad.top + 4,
             left: 4,
-            child: IconButton(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close_rounded, color: Colors.white),
-              style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
-            ),
+            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(

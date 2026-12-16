@@ -2,6 +2,7 @@ import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_tutorial.dart' show PixelCloseButton;
 
 import '../widgets/sprites.dart';
 
@@ -101,10 +102,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
             Positioned(
               right: 8,
               top: 8,
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
-              ),
+              child: PixelCloseButton(onTap: () => Navigator.pop(context)),
             ),
             Center(
               child: Column(

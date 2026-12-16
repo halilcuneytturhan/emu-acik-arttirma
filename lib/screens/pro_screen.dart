@@ -1,5 +1,6 @@
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
+import '../widgets/game_tutorial.dart' show PixelCloseButton;
 
 import '../app/theme.dart';
 import '../core/store.dart';
@@ -98,10 +99,7 @@ class _ProScreenState extends State<ProScreen> {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded, color: Color(0x99FFFFFF), size: 26),
-                  ),
+                  child: PixelCloseButton(onTap: () => Navigator.pop(context)),
                 ),
                 Expanded(
                   child: ListView(

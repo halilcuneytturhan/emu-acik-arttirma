@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
-import '../widgets/game_tutorial.dart' show PixelCard, PixelButton;
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelCloseButton;
 
 import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
@@ -450,11 +450,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           Positioned(
             top: pad.top + 4,
             left: 4,
-            child: IconButton(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close_rounded, color: Colors.white),
-              style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
-            ),
+            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           // Dürbün: hedefin yakın görünümü (nişangâh ve oklar)
           Positioned(top: pad.top + 74, right: 10, child: SizedBox(width: 132, height: 132, child: CustomPaint(painter: _ScopePainter(sim, widget.me.color, widget.rival.color, widget.sport)))),

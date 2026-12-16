@@ -6,6 +6,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'game_tutorial.dart' show PixelCloseButton;
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
@@ -134,10 +135,7 @@ class _PanoramaScreenState extends State<PanoramaScreen> {
                 padding: const EdgeInsets.fromLTRB(4, 4, 12, 0),
                 child: Row(
                   children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded, color: Colors.white),
-                    ),
+                    PixelCloseButton(onTap: () => Navigator.pop(context)),
                     Expanded(
                       child: Text(
                         widget.name,

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_tutorial.dart' show PixelCloseButton;
 import '../app/music.dart';
 
 import '../core/currency.dart';
@@ -986,11 +987,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           ),
         Positioned(
           left: 4,
-          child: IconButton(
-            tooltip: L('Çık'),
-            onPressed: _tryExit,
-            icon: const Icon(Icons.close_rounded, color: Board.mute, size: 22),
-          ),
+          child: PixelCloseButton(onTap: _tryExit),
         ),
         if (s is OnlineSession)
           Positioned(

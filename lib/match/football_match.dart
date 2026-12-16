@@ -8,7 +8,7 @@ import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 
-import '../widgets/game_tutorial.dart' show PixelButton;
+import '../widgets/game_tutorial.dart' show PixelButton, PixelCloseButton;
 
 import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
@@ -2025,11 +2025,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   left: two ? null : 4,
                   right: two ? 4 : null,
                   bottom: two ? (screen.height - topInset - bottomInset) / 2 - 24 : null,
-                  child: IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white),
-                    style: IconButton.styleFrom(backgroundColor: const Color(0x66000000)),
-                  ),
+                  child: PixelCloseButton(onTap: () => Navigator.pop(context)),
                 ),
                 // Senin golünde seçtiğin gol efekti patlar.
                 if (sim.banner == 'GOOOL!' && sim.bannerT > 0 && sim.goals.isNotEmpty && sim.goals.last.team == 0)

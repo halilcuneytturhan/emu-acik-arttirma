@@ -4,6 +4,7 @@ import '../onboarding/coach.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_tutorial.dart' show PixelCloseButton;
 import '../app/music.dart';
 
 import '../widgets/common.dart';
@@ -975,10 +976,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
-              ),
+              child: PixelCloseButton(onTap: () => Navigator.pop(context)),
             ),
           ),
         ],

@@ -18,7 +18,7 @@ import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelV
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 import '../widgets/game_joystick.dart';
-import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter;
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter, PixelCloseButton;
 import 'pixel_fighter.dart';
 import '../sports/sport_core.dart';
 import '../sports/sport_view.dart';
@@ -1050,10 +1050,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.close_rounded, color: Colors.white),
-          ),
+          PixelCloseButton(onTap: () => Navigator.pop(context)),
           Expanded(
             child: Center(
               child: ConstrainedBox(
