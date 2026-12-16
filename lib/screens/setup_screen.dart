@@ -6,6 +6,8 @@ import '../social/friend_net.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import '../app/music.dart';
+import '../app/sfx.dart';
 import 'package:flutter/services.dart';
 
 import '../app/game_setup.dart';
@@ -54,7 +56,10 @@ class SetupScreen extends StatefulWidget {
   State<SetupScreen> createState() => _SetupScreenState();
 }
 
-class _SetupScreenState extends State<SetupScreen> {
+class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen> {
+  @override
+  MusicTrack get musicTrack => MusicTrack.menu;
+
   final g = GameSetup.instance;
   late final _me = TextEditingController(text: g.myName);
   late final _humans = List.generate(4, (i) => TextEditingController(text: g.humanName(i)));
@@ -596,6 +601,10 @@ class _SetupScreenState extends State<SetupScreen> {
             selected: false,
             onTap: () => AppSettings.instance.setLang(isEnglish ? 'tr' : 'en'),
           ),
+          const SizedBox(height: 8),
+          _VolumeSlider(icon: Icons.music_note_rounded, title: L('Müzik'), level: Music.instance.level),
+          const SizedBox(height: 8),
+          _VolumeSlider(icon: Icons.volume_up_rounded, title: L('Efektler'), level: Sfx.level),
           const SizedBox(height: 8),
           ChoiceTile(
             icon: 'book',
@@ -2282,4 +2291,47 @@ class _SeasonBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Ayarlardaki ses kaydırıcısı (müzik / efektler). En sola çekmek sesi kapatır.
+class _VolumeSlider extends StatelessWidget {
+  const _VolumeSlider({required this.icon, required this.title, required this.level});
+  final IconData icon;
+  final String title;
+  final ValueNotifier<double> level;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(14, 10, 8, 6),
+    decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
+    child: ValueListenableBuilder<double>(
+      valueListenable: level,
+      builder: (context, v, _) => Row(
+        children: [
+          Icon(v == 0 ? Icons.volume_off_rounded : icon, color: const Color(0xFFD9D5E0)),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 74,
+            child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFD9D5E0))),
+          ),
+          Expanded(
+            child: Slider(
+              value: v,
+              onChanged: (x) => level.value = x,
+              semanticFormatterCallback: (x) => '%${(x * 100).round()}',
+            ),
+          ),
+          SizedBox(
+            width: 40,
+            child: Text(
+              v == 0 ? L('Kapalı') : '%${(v * 100).round()}',
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFFD9D5E0)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
