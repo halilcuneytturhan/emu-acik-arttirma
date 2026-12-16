@@ -186,7 +186,7 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
                     children: [
                       for (var i = 0; i < _crew.length; i++)
                         Builder(builder: (context) {
-                          final k = _phase(t, .45 + i * .07, .65 + i * .07, Curves.easeOutBack);
+                          final k = _phase(t, .48 + i * .1, .62 + i * .1, Curves.easeOutBack);
                           return Opacity(
                             opacity: k.clamp(0.0, 1.0),
                             child: Transform.translate(
