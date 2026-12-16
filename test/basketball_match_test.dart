@@ -18,13 +18,17 @@ MatchTeam _team(String n, int v, Color c) => MatchTeam(
 
 void main() {
   test('Basketbol maçı oynanır: iki taraf da sayı atar, oynayan eşit güçte kazanabilir', () {
-    var myWins = 0, total = 0;
+    var myWins = 0, total = 0, shutouts = 0, rival = 0;
     for (var seed = 0; seed < 10; seed++) {
       final (a, b) = debugBasketballRun(_team('A', 7, Colors.red), _team('B', 7, Colors.blue), play: true, seed: seed);
       total += a + b;
       if (a > b) myWins++;
-      expect(b, greaterThan(0), reason: 'rakip de sayı üretmeli');
+      if (b == 0) shutouts++;
+      rival += b;
     }
+    // Rakip de sayı üretmeli (ÇAL işe yaradığı için arada bir sıfırda kalabilir).
+    expect(shutouts, lessThanOrEqualTo(1));
+    expect(rival, greaterThan(10));
     expect(total, greaterThan(10 * 8));
     expect(myWins, greaterThanOrEqualTo(2));
   });
@@ -49,5 +53,14 @@ void main() {
     // Misafir oynamazsa host açık ara kazanır: girdi gerçekten hosta gidiyor.
     final (h, _) = debugBasketballOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), play: false);
     expect(h.$1, greaterThan(h.$2));
+  });
+
+  test('ÇAL tuşu işe yarar: savunmada basan oyuncu maç boyunca top çalar', () {
+    debugTally.clear();
+    for (var seed = 0; seed < 4; seed++) {
+      debugBasketballRun(_team('A', 7, Colors.red), _team('B', 7, Colors.blue), play: true, seed: seed);
+    }
+    // Rakip hücumdayken benim çalmalarım (4 maçta).
+    expect(debugTally['1:steal'] ?? 0, greaterThanOrEqualTo(6));
   });
 }

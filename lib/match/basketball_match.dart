@@ -69,6 +69,9 @@ class _P {
   final double atk, ath, def;
   double stealCd = 0, jump = 0;
 
+  /// ÇAL basıldı: kısa süre top sürene atılma isteği (futboldaki KAP gibi).
+  double stealBuf = 0;
+
   static double _score(Item? it, int i) {
     if (it == null) return 5;
     final v = it.scores.values.toList();
@@ -153,7 +156,26 @@ class _BSim {
       }
     } else {
       mt = -1;
-      if (steal) _trySteal(m, human: true);
+      // ÇAL: kısa süre istek kalır; top süren menzildeyse ona atılır ve dener.
+      if (steal) m.stealBuf = 0.4;
+      if (m.stealBuf > 0) {
+        m.stealBuf -= dt;
+        final o = owner;
+        if (o == null || o.team == m.team) {
+          m.stealBuf = 0;
+        } else {
+          final d = o.pos - m.pos;
+          if (d.distance > 1.0 && d.distance < 4.5) {
+            m.pos += d / d.distance * min(d.distance - 0.8, m.speed * 2.4 * dt); // topa atıl
+          }
+          if (d.distance <= 2.2 && m.stealCd <= 0) {
+            _trySteal(m, human: true);
+            m.stealBuf = 0;
+          } else if (m.stealBuf <= 0 && d.distance > 2.2) {
+            _say('UZAK!');
+          }
+        }
+      }
       if (block) m.jump = 0.45;
     }
     if (second) {
@@ -486,13 +508,13 @@ class _BSim {
 
   void _trySteal(_P p, {bool human = false}) {
     if (p.stealCd > 0 || owner == null || owner!.team == p.team) return;
-    p.stealCd = 1.0;
     final o = owner!;
-    if ((o.pos - p.pos).distance > 1.4) {
-      if (human) _say('UZAK!');
-      return;
-    }
-    final prob = (0.1 + p.def * 0.03 - o.atk * 0.018).clamp(0.05, 0.38);
+    if ((o.pos - p.pos).distance > (human ? 2.2 : 1.4)) return;
+    p.stealCd = human ? 1.2 : 1.0; // art arda basarak top kesin alınmasın
+    // İnsan oyuncu için şans yüksek (futboldaki KAP ile aynı his); bot düşük kalır.
+    final prob = human
+        ? (0.33 + (p.def - o.atk) * 0.05).clamp(0.15, 0.6)
+        : (0.1 + p.def * 0.03 - o.atk * 0.018).clamp(0.05, 0.38);
     if (rng.nextDouble() < prob) {
       owner = p;
       attack = p.team;
@@ -500,6 +522,8 @@ class _BSim {
       _say(p.team == 0 ? 'TOP ÇALINDI!' : 'TOPU KAPTIRDIN');
       events.add('steal');
       _take(p);
+    } else if (human) {
+      _say('KAÇIRDIN');
     }
   }
 
