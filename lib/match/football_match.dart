@@ -7,6 +7,7 @@ import 'dart:ui' show PointMode;
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import '../widgets/game_tutorial.dart' show PixelButton, PixelCloseButton;
 
@@ -406,10 +407,10 @@ class _Sim {
       final keeperHuman = penHuman(1 - penTeam);
       banner = shooterHuman && penTeam == 0
           ? 'PENALTI SENDE'
-          : (keeperHuman && penTeam == 1 ? 'KALECİ SENSİN' : 'PENALTI');
+          : (keeperHuman && penTeam == 1 ? L('KALECİ SENSİN') : 'PENALTI');
       bannerSub = shooterHuman && penTeam == 0
           ? 'Joystick ile nişanı kaydır, ŞUT\'a bas'
-          : (keeperHuman && penTeam == 1 ? 'Joystick ile yön seç, ATLA ile sıçra' : k.label);
+          : (keeperHuman && penTeam == 1 ? L('Joystick ile yön seç, ATLA ile sıçra') : k.label);
       bannerT = bannerMax = penAimSeconds;
       bigBanner = false;
       return;
@@ -547,7 +548,7 @@ class _Sim {
       done = true;
     }
     banner = scored ? 'PENALTI GOL!' : (_penSaved ? 'KURTARDI!' : 'KAÇTI!');
-    bannerSub = '${k.label}  •  Penaltılar ${penGoals[0]} - ${penGoals[1]}';
+    bannerSub = '${k.label}  •  ${Lf('Penaltılar {0} - {1}', {'0': penGoals[0], '1': penGoals[1]})}';
     bannerT = bannerMax = 1.6;
     bigBanner = false;
     penT = 1.8;
@@ -873,7 +874,7 @@ class _Sim {
         time = endTime;
         penT = 2.2;
         events.add('whistle');
-        _bigBanner('PENALTILAR', 'Kazanan penaltılarla belli olacak', 2.0);
+        _bigBanner('PENALTILAR', L('Kazanan penaltılarla belli olacak'), 2.0);
         return;
       }
       events.add('whistle_end');
@@ -1073,7 +1074,7 @@ class _Sim {
       final save = (0.44 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ - power + far).clamp(0.15, 0.93);
       if (rng.nextDouble() < save) {
         saves[best.team]++;
-        _flash(best.team == 0 ? 'KURTARIŞ!' : 'Kaleci çıkardı', best.label);
+        _flash(best.team == 0 ? L('KURTARIŞ!') : L('Kaleci çıkardı'), best.label);
         events.add('save');
         // Kaleci çoğunlukla topu tutar; çok sert ya da yüksek şutları yana çeler.
         final parry = (0.08 + 0.006 * max(0.0, ballV.distance - 26) + 0.12 * ballZ).clamp(0.05, 0.4);
@@ -1181,7 +1182,7 @@ class _Sim {
       final near = (b.dx - kW / 2).abs() < kGoal / 2 + 4 && ballV.distance > 12;
       if (near) {
         events.add('ooh');
-        _flash(ballZ >= kBar ? 'Üstten dışarı' : 'Az farkla dışarı!', null);
+        _flash(ballZ >= kBar ? L('Üstten dışarı') : L('Az farkla dışarı!'), null);
       }
       if (last == defending) {
         _startSetPiece('corner', 1 - defending, Offset(b.dx < kW / 2 ? 0.6 : kW - 0.6, top ? 0.6 : kH - 0.6));
@@ -1217,7 +1218,7 @@ class _Sim {
     _flash(switch (kind) {
       'throw' => 'TAÇ',
       'corner' => 'KORNER',
-      _ => 'AUT ATIŞI',
+      _ => L('AUT ATIŞI'),
     }, team == 0 ? me.name : rival.name);
     events.add('whistle');
   }
@@ -1678,7 +1679,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     if (l != null && sim.human1 && l.peerLost) {
       sim.human1 = false; // arkadaş koptu: dönene kadar takımını bilgisayar oynar
       _aiCover = true;
-      _notice('Rakibin bağlantısı koptu', 'Dönene kadar takımını bilgisayar oynuyor');
+      _notice('Rakibin bağlantısı koptu', L('Dönene kadar takımını bilgisayar oynuyor'));
     } else if (l != null && _aiCover && !l.peerLost) {
       sim.human1 = true; // geri bağlandı: maç kaldığı yerden sürer
       _aiCover = false;
@@ -1807,7 +1808,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   Widget _rematchButton(MatchLink l) {
     final gone = l.peerGone;
-    final label = gone ? 'Rakip ayrıldı' : (l.myRematch ? 'Rakip bekleniyor…' : (l.peerRematch ? 'Rövanş! Rakip istiyor' : 'Rövanş'));
+    final label = gone ? L('Rakip ayrıldı') : (l.myRematch ? 'Rakip bekleniyor…' : (l.peerRematch ? L('Rövanş! Rakip istiyor') : L('Rövanş')));
     return FilledButton(
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
       onPressed: gone || l.myRematch ? null : l.requestRematch,
@@ -2181,7 +2182,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: 0,
                   bottom: 0,
                   child: _HoldBtn(
-                    label: 'ŞUT',
+                    label: L('ŞUT'),
                     sprite: 'ball',
                     size: 100,
                     ramp: rampGold,
@@ -2231,7 +2232,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: 90,
                   bottom: 86,
                   child: _HoldBtn(
-                    label: 'KOŞ',
+                    label: L('KOŞ'),
                     sprite: 'bolt',
                     size: 62,
                     ramp: rampGreen,
@@ -2521,7 +2522,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     fit: BoxFit.scaleDown,
                     child: Text(
                     // İtalik ilk harf kesilmesin diye iki yanda boşluk.
-                    big ? ' ${sim.banner!} ' : sim.banner!,
+                    big ? ' ${L(sim.banner!)} ' : L(sim.banner!),
                     style: TextStyle(
                       fontSize: big ? (sim.pens ? 34 : 46) : 22,
                       fontWeight: FontWeight.w900,
@@ -2533,7 +2534,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   ),
                   if (sim.bannerSub != null)
                     Text(
-                      sim.bannerSub!,
+                      L(sim.bannerSub!),
                       style: TextStyle(fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
                     ),
                 ],
@@ -2621,7 +2622,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    (widget.tournament == null ? null : trUpper(widget.tournament!)) ?? 'HALISAHA DERBİSİ',
+                    (widget.tournament == null ? null : trUpper(widget.tournament!)) ?? L('HALISAHA DERBİSİ'),
                     style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
                   ),
                   const SizedBox(height: 22),
@@ -2648,8 +2649,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     style: TextStyle(fontFamily: pixelFont, fontSize: 50, color: Colors.white, height: 1),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar',
+                  Text(
+                    L('Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
@@ -2664,7 +2665,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   Widget _endView() {
     final (w0, w1) = sim.result;
-    final r = w0 > w1 ? 'GALİBİYET' : (w0 < w1 ? 'MAĞLUBİYET' : 'BERABERLİK');
+    final r = w0 > w1 ? L('GALİBİYET') : (w0 < w1 ? L('MAĞLUBİYET') : L('BERABERLİK'));
     final total = sim.poss[0] + sim.poss[1];
     final p0 = total == 0 ? 50 : (sim.poss[0] / total * 100).round();
     Widget stat(String label, num a, num b, {String suffix = ''}) {
@@ -2725,8 +2726,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Column(
             children: [
-              const Text(
-                'MAÇ SONU',
+              Text(
+                L('MAÇ SONU'),
                 style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold),
               ),
               const SizedBox(height: 14),
@@ -2758,7 +2759,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               ),
               if (sim.pensDone)
                 Text(
-                  'Penaltılar ${sim.penGoals[0]} - ${sim.penGoals[1]}',
+                  Lf('Penaltılar {0} - {1}', {'0': sim.penGoals[0], '1': sim.penGoals[1]}),
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white70),
                 )
               else if (sim.extra)
@@ -2806,7 +2807,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Maçın yıldızı: ${sim.mvp()}',
+                        Lf('Maçın yıldızı: {0}', {'0': sim.mvp()}),
                         style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                     ),
@@ -2818,7 +2819,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 PixelButton(label: 'DEVAM', onTap: () => Navigator.pop(context, sim.result))
               else ...[
                 if (widget.link == null)
-                  PixelButton(label: 'RÖVANŞ', onTap: _restart)
+                  PixelButton(label: L('RÖVANŞ'), onTap: _restart)
                 else
                   _rematchButton(widget.link!),
                 const SizedBox(height: 8),

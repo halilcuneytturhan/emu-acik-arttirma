@@ -4,6 +4,7 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -40,7 +41,7 @@ Future<(int, int)?> showAthleticsMatch(
   MatchLink? link,
   RaceTheme? theme,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, question: 'Bu yarışta hangi sporcuyu sen yöneteceksin?', play: (a, b) => PausableMatch(child: AthleticsMatchScreen(me: a, rival: b, tournament: tournament, theme: theme ?? RaceTheme.of(category))))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, question: L('Bu yarışta hangi sporcuyu sen yöneteceksin?'), play: (a, b) => PausableMatch(child: AthleticsMatchScreen(me: a, rival: b, tournament: tournament, theme: theme ?? RaceTheme.of(category))))),
 );
 
 bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_animals', 'sky_rulers'}.contains(c.id);
@@ -346,7 +347,7 @@ class _ASim {
         final pos = runners.where((x) => x.finish != null).length;
         if (r.human) {
           events.add(pos <= 3 ? 'podium' : 'finish');
-          _say(pos == 1 ? 'BİRİNCİ!' : '$pos. SIRADA BİTİRDİN', 1.8);
+          _say(pos == 1 ? L('BİRİNCİ!') : '$pos. SIRADA BİTİRDİN', 1.8);
         } else if (pos == 1) {
           events.add('leader');
         }
@@ -418,7 +419,7 @@ class _ASim {
     if (myFinish == null && me.finish != null) {
       final pos = runners.where((x) => x.finish != null && x.finish! <= me.finish!).length;
       events.add(pos <= 3 ? 'podium' : 'finish');
-      _say(pos == 1 ? 'BİRİNCİ!' : '$pos. SIRADA BİTİRDİN', 1.8);
+      _say(pos == 1 ? L('BİRİNCİ!') : '$pos. SIRADA BİTİRDİN', 1.8);
     }
   }
 
@@ -660,7 +661,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    sim.bannerText!,
+                    L(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 25,
                       color: const Color(0xFFFFE15A),
@@ -681,7 +682,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: orbRow(
                   context,
-                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? 'İT' : widget.theme == RaceTheme.skating ? 'KAY' : 'SOL'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => _tap(0)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? L('İT') : widget.theme == RaceTheme.skating ? 'KAY' : 'SOL'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampBlue, onDown: () => _tap(0)),
                   GameOrb(
                       label: hurdles ? 'ZIPLA' : 'ATAK',
                       sprite: hurdles ? 'flag' : 'flame',
@@ -690,7 +691,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                       charge: hurdles ? null : sim.me.stamina,
                       onDown: _act,
                     ),
-                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? 'İT' : widget.theme == RaceTheme.skating ? 'KAY' : 'SAĞ'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => _tap(1)),
+                  GameOrb(label: widget.theme == RaceTheme.sky ? 'KANAT' : (widget.theme == RaceTheme.cycling ? 'PEDAL' : widget.theme == RaceTheme.ski ? L('İT') : widget.theme == RaceTheme.skating ? 'KAY' : 'SAĞ'), sprite: widget.theme == RaceTheme.sky ? 'cloud' : 'bolt', size: 104, ramp: rampRed, onDown: () => _tap(1)),
                 ),
               ),
             ),
@@ -805,14 +806,14 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(switch (widget.theme) { RaceTheme.humans => 'ATLETİZM', RaceTheme.animals => 'HAYVAN YARIŞI', RaceTheme.sky => 'GÖKYÜZÜ YARIŞI', RaceTheme.cycling => 'BİSİKLET', RaceTheme.ski => 'KAYAK', RaceTheme.skating => 'SÜRAT PATENİ' }, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
+        Text(switch (widget.theme) { RaceTheme.humans => L('ATLETİZM'), RaceTheme.animals => L('HAYVAN YARIŞI'), RaceTheme.sky => L('GÖKYÜZÜ YARIŞI'), RaceTheme.cycling => L('BİSİKLET'), RaceTheme.ski => 'KAYAK', RaceTheme.skating => L('SÜRAT PATENİ') }, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
         Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text(widget.theme.creatures ? 'Takımların en hızlı 4 hayvanı yarışıyor' : (widget.theme == RaceTheme.cycling ? 'Velodromda 800 metre: sırayla bas, pedal çevir' : widget.theme == RaceTheme.ski ? 'Karlı parkurda: sırayla bas, batonlarla it' : widget.theme == RaceTheme.skating ? 'Buz pistinde: sırayla bas, kaymaya devam et' : 'Takımların en güçlü 4 atleti piste çıkıyor'), style: const TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(widget.theme.creatures ? L('Takımların en hızlı 4 hayvanı yarışıyor') : (widget.theme == RaceTheme.cycling ? L('Velodromda 800 metre: sırayla bas, pedal çevir') : widget.theme == RaceTheme.ski ? L('Karlı parkurda: sırayla bas, batonlarla it') : widget.theme == RaceTheme.skating ? L('Buz pistinde: sırayla bas, kaymaya devam et') : L('Takımların en güçlü 4 atleti piste çıkıyor')), style: const TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
-          'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? 'Engele gelince ZIPLA' : 'Son düzlükte ATAK ile hızlan (güç harcar)'}',
+          'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? 'Engele gelince ZIPLA' : L('Son düzlükte ATAK ile hızlan (güç harcar)')}',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
@@ -833,7 +834,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
-          const Text('Aynı yarışta koşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+          Text(L('Aynı yarışta koşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
         ],
       ),
     ),
@@ -850,7 +851,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : 'KAYBETTİN',
+            win ? 'KAZANDIN!' : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),

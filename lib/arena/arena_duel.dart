@@ -2,6 +2,7 @@ import 'dart:math';
 import '../match/game_ticker.dart';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import '../widgets/pixel_text.dart';
 import 'package:flutter/scheduler.dart';
@@ -292,7 +293,7 @@ String specialMoveFor(Item item, Category c) {
   if (c.id == 'pirate_crew') return theme.special;
   final id = item.id.split('.').last;
   bool has(List<String> keys) => keys.any(id.contains);
-  if (c.id == 'cute_animals') return 'TATLI BAKIŞ';
+  if (c.id == 'cute_animals') return L('TATLI BAKIŞ');
   if (has(['kaplan_bocegi', 'kaplan_kopek', 'leopar_foku', 'leopar_geko'])) {
     // adı yırtıcıya benzeyen ama kükremeyenler aşağıdaki kurallara düşer
   } else if (has([
@@ -306,12 +307,12 @@ String specialMoveFor(Item item, Category c) {
     'spinosaurus',
     'carnotaurus',
   ])) {
-    return 'KÜKRE';
+    return L('KÜKRE');
   }
   if (has(['kobra', 'mamba', 'taipan', 'kurbaga', 'akrep', 'orumcek', 'denizanasi', 'halkali_ahtapot', 'tas_baligi']))
-    return 'ZEHİR';
-  if (has(['arisi', 'karinca', 'sivrisinek', 'kaplan_bocegi', 'yusufcuk'])) return 'İĞNE';
-  if (has(['anakonda'])) return 'SIKIŞTIR';
+    return L('ZEHİR');
+  if (has(['arisi', 'karinca', 'sivrisinek', 'kaplan_bocegi', 'yusufcuk'])) return L('İĞNE');
+  if (has(['anakonda'])) return L('SIKIŞTIR');
   if (has(['bok_bocegi'])) return 'YUVARLA';
   if (has([
     'timsah',
@@ -342,15 +343,15 @@ String specialMoveFor(Item item, Category c) {
     'okuz',
   ]))
     return 'TOSLA';
-  if (has(['ayi'])) return 'PENÇE';
-  if (has(['goril'])) return 'GÖĞÜS DÖV';
-  if (has(['kartal', 'dogan', 'atmaca', 'sahin', 'kondor', 'akbaba', 'firkateyn', 'baykus', 'puhu'])) return 'PİKE';
+  if (has(['ayi'])) return L('PENÇE');
+  if (has(['goril'])) return L('GÖĞÜS DÖV');
+  if (has(['kartal', 'dogan', 'atmaca', 'sahin', 'kondor', 'akbaba', 'firkateyn', 'baykus', 'puhu'])) return L('PİKE');
   if (has(['balina'])) return 'DEV DALGA';
   if (has(['yunus'])) return 'SONAR';
-  if (has(['ahtapot', 'murekkep', 'sepya'])) return 'MÜREKKEP';
+  if (has(['ahtapot', 'murekkep', 'sepya'])) return L('MÜREKKEP');
   if (has(['kilic_baligi', 'marlin', 'yelken_baligi', 'narval'])) return 'MIZRAK';
   if (has(['cita', 'antilop', 'springbok', '_ati', 'tazi', 'devekusu', 'tavsan', 'orkinos', 'ebabil', 'sumru']))
-    return 'SPRİNT';
+    return L('SPRİNT');
   if (has(['ankylosaurus', 'stegosaurus'])) return 'KUYRUK';
   if (has(['brachiosaurus', 'argentinosaurus', 'diplodocus', 'edmontosaurus', 'iguanodon', 'parasaurolophus']))
     return 'EZ';
@@ -716,10 +717,10 @@ class ArenaSim {
     if (attack && me.atkCd <= 0 && !block) {
       final d = (needlePos - 0.5).abs();
       final (mult, label, crit) = d < 0.1
-          ? (1.3, 'KRİTİK!', true)
+          ? (1.3, L('KRİTİK!'), true)
           : d < 0.28
           ? (1.0, '', false)
-          : (0.75, 'Sıyırdı', false);
+          : (0.75, L('Sıyırdı'), false);
       me.atkCd = me.atkCooldown;
       _hit(0, me.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
       if (!fighting) return;
@@ -781,10 +782,10 @@ class ArenaSim {
     {
       final r = rng.nextDouble();
       final (mult, label, crit) = r < 0.3
-          ? (1.3, 'KRİTİK!', true)
+          ? (1.3, L('KRİTİK!'), true)
           : r < 0.85
           ? (1.0, '', false)
-          : (0.75, 'Sıyırdı', false);
+          : (0.75, L('Sıyırdı'), false);
       _hit(1, foe.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
     }
   }
@@ -1289,7 +1290,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           if (sim.bannerT > 0)
             Center(
               child: Text(
-                sim.banner ?? '',
+                L(sim.banner ?? ''),
                 style: TextStyle(fontFamily: pixelFont, 
                   fontSize: 31,
                   color: theme.accent,
@@ -1300,7 +1301,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           if (sim.phase == ArenaPhase.roundEnd)
             Center(
               child: Text(
-                sim.roundWinner == 0 ? 'ROUND SENİN!' : 'ROUND RAKİBİN',
+                sim.roundWinner == 0 ? L('ROUND SENİN!') : L('ROUND RAKİBİN'),
                 style: TextStyle(fontFamily: pixelFont, 
                   fontSize: 34,
                   color: Color(0xFFFFE15A),
@@ -1343,7 +1344,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         ),
         const SizedBox(height: 6),
         Text(
-          'Bu round kimi gönderiyorsun?',
+          L('Bu round kimi gönderiyorsun?'),
           style: TextStyle(fontFamily: pixelFont, 
             fontSize: 22,
             shadows: [Shadow(color: Colors.black, offset: Offset(2, 2))],
@@ -1351,7 +1352,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         ),
         const SizedBox(height: 6),
         Text(
-          'Rakip de gizlice seçiyor. Seçimler aynı anda açılır.',
+          L('Rakip de gizlice seçiyor. Seçimler aynı anda açılır.'),
           style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.8)),
         ),
         const SizedBox(height: 18),
@@ -1497,7 +1498,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               TextSpan(
                 children: [
                   TextSpan(
-                    text: 'GÜÇ ${f.power.toStringAsFixed(1)} ',
+                    text: '${Lf('GÜÇ {0}', {'0': f.power.toStringAsFixed(1)})} ',
                     style: const TextStyle(color: Color(0xFFE6B53A)),
                   ),
                   TextSpan(
@@ -1580,7 +1581,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
               ),
             Text(
-              trUpper(theme.title),
+              trUpper(isEnglish && theme.title.endsWith(' Arenası') ? '${theme.title.substring(0, theme.title.length - 8)} Arena' : L(theme.title)),
               style: TextStyle(fontFamily: pixelFont, fontSize: 22, letterSpacing: 2),
             ),
             const SizedBox(height: 10),
@@ -1590,8 +1591,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               style: TextStyle(fontFamily: pixelFont, fontSize: 50, color: Color(0xFFFFE9A8)),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'İbre altın bölgedeyken vur · Yedeğe dokunup oyuna sok',
+            Text(
+              L('İbre altın bölgedeyken vur · Yedeğe dokunup oyuna sok'),
               style: TextStyle(fontSize: 12, color: Colors.white70),
             ),
             const SizedBox(height: 4),
@@ -1624,7 +1625,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
+                draw ? 'BERABERE' : (win ? 'KAZANDIN!' : L('KAYBETTİN')),
                 style: TextStyle(
                   fontFamily: pixelFont,
                   fontSize: 27,

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'sport_core.dart';
 
@@ -17,7 +18,7 @@ class TennisGame extends SportGame {
   @override
   SportKind get kind => SportKind.tennis;
   @override
-  String get hint => '◀ ▶ topa koş, top sarı bölgedeyken VUR. Vururken yön basılıysa köşeye gider.';
+  String get hint => L('◀ ▶ topa koş, top sarı bölgedeyken VUR. Vururken yön basılıysa köşeye gider.');
   @override
   double get duration => 40;
   @override
@@ -102,7 +103,7 @@ class TennisGame extends SportGame {
           final p = (0.5 + 0.7 * me.k) * (great ? 1.2 : 0.9);
           // Sert gelen topu karşılamak zayıf kart için zor: file riski.
           if (rng.nextDouble() < (0.03 + pace * 0.16 - 0.16 * me.k) * (great ? 0.7 : 1.3)) {
-            _point(1, 'FİLE');
+            _point(1, L('FİLE'));
             return;
           }
           rally++;
@@ -116,7 +117,7 @@ class TennisGame extends SportGame {
           return;
         }
       }
-      if (by > 1.02) _point(1, rally == 0 ? 'AS!' : 'SAYI RAKİBİN');
+      if (by > 1.02) _point(1, rally == 0 ? 'AS!' : L('SAYI RAKİBİN'));
     } else {
       by -= dt * pace * 1.1;
       final t = ((hitY - by) / travel).clamp(0.0, 1.0);
@@ -127,9 +128,9 @@ class TennisGame extends SportGame {
       if (by <= 0.1) {
         final gap = (foeX - toX).abs();
         final foeReach = 0.11 + 0.06 * foe.k;
-        if (gap > foeReach) return _point(0, 'KAZANAN VURUŞ!');
+        if (gap > foeReach) return _point(0, L('KAZANAN VURUŞ!'));
         final errP = (pace * 0.12 + gap * 1.0 - 0.24 * foe.k).clamp(0.02, 0.8);
-        if (rng.nextDouble() < errP) return _point(0, rng.nextBool() ? 'FİLE!' : 'AUT!');
+        if (rng.nextDouble() < errP) return _point(0, rng.nextBool() ? L('FİLE!') : 'AUT!');
         rally++;
         events.add('hit');
         final aggr = 0.22 + 0.3 * foe.k;

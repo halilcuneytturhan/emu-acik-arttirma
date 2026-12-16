@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'recipes.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -517,7 +518,7 @@ class LocalSession extends AuctionSession {
       // Yapay zekâya ulaşılamazsa sonuç bekletilmez: cihazdaki kural
       // değerlendirmesi açıkça etiketlenerek gösterilir.
       _judgeMessage = e is BackendUnavailable
-          ? 'Yapay zekâ hakemi bu sürümde etkin değil.'
+          ? L('Yapay zekâ hakemi bu sürümde etkin değil.')
           : 'Yapay zekâ hakemine ulaşılamadı; sonuç cihazda hesaplandı.';
       if (_verdict == null) {
         useLocalEvaluation();

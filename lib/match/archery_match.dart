@@ -4,6 +4,7 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -462,7 +463,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
               right: 0,
               child: Center(
                 child: Text(
-                  sim.banner!,
+                  L(sim.banner!),
                   style: TextStyle(fontFamily: pixelFont, fontSize: 31, color: const Color(0xFFFFE15A), shadows: const [Shadow(color: Color(0xFF2A1A04), offset: Offset(3, 3))]),
                 ),
               ),
@@ -521,7 +522,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
-          const Text('Sırayla atış yapacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+          Text(L('Sırayla atış yapacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
         ],
       ),
     ),
@@ -535,7 +536,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('RÜZGÂR ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white54)),
+          Text(L('RÜZGÂR '), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white54)),
           Icon(w >= 0 ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded, size: 16, color: const Color(0xFF7FD3FF)),
           Text(' ${w.abs().toStringAsFixed(1)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
         ],
@@ -608,7 +609,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white)),
+          Text(win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : L('KAYBETTİN')), style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white)),
           Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 18),
           PixelButton(width: 240, label: trUpper(widget.tournament != null ? 'Devam' : 'Bitir'), onTap: () => Navigator.pop(context, (a, b))),

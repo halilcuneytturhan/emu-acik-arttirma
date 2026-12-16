@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/config.dart';
@@ -88,7 +89,7 @@ class Backend {
 class BackendUnavailable implements Exception {
   const BackendUnavailable();
   @override
-  String toString() => 'Online hizmet bu sürümde yapılandırılmamış';
+  String toString() => L('Online hizmet bu sürümde yapılandırılmamış');
 }
 
 class BackendError implements Exception {
@@ -103,6 +104,6 @@ String friendlyError(Object e) {
   if (e is PostgrestException) return e.message;
   if (e is BackendError) return e.message;
   if (e is BackendUnavailable) return e.toString();
-  if (e is AuthException) return 'Oturum açılamadı. Bağlantını kontrol et.';
-  return 'Bağlantı sorunu. Tekrar dene.';
+  if (e is AuthException) return L('Oturum açılamadı. Bağlantını kontrol et.');
+  return L('Bağlantı sorunu. Tekrar dene.');
 }

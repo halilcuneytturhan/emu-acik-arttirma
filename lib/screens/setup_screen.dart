@@ -1122,10 +1122,10 @@ class _CategoriesCard extends StatelessWidget {
   static String _short(String n) => isEnglish ? groupShortEn(n) : switch (n) {
     'Hayvanlar ve Yaratıklar' => 'HAYVANLAR',
     'Kahramanlar ve Güçler' => 'KAHRAMANLAR',
-    'Dizi, Film ve Oyun Karakterleri' => 'DİZİ & FİLM',
+    'Dizi, Film ve Oyun Karakterleri' => L('DİZİ & FİLM'),
     'Hayatta Kalma ve Ekip Kurma' => 'HAYATTA KALMA',
-    'Araçlar ve Yaşam' => 'ARAÇLAR',
-    'Gezi ve Diğer' => 'GEZİ & DİĞER',
+    'Araçlar ve Yaşam' => L('ARAÇLAR'),
+    'Gezi ve Diğer' => L('GEZİ & DİĞER'),
     _ => n.replaceAll(' ve ', ' & ').toUpperCase(),
   };
 

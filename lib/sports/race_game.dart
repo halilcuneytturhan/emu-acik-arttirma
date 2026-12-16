@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'sport_core.dart';
 
@@ -79,7 +80,7 @@ class RaceGame extends SportGame {
     myX += myV * dt;
     foeX += foeV * dt;
     if (myX >= length || foeX >= length) {
-      say(myX >= foeX ? 'FOTO FİNİŞ!' : '');
+      say(myX >= foeX ? L('FOTO FİNİŞ!') : '');
       finish(myX >= foeX ? 0 : 1);
       events.add(myX >= foeX ? 'score' : 'concede');
     } else if (clock >= duration) {

@@ -2,6 +2,7 @@ import 'dart:math';
 import '../match/game_ticker.dart';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import 'package:flutter/services.dart';
 
 import '../match/match_audio.dart';
@@ -149,7 +150,7 @@ class _SportGameViewState extends State<SportGameView> with SingleTickerProvider
                         if (g.done)
                           Center(
                             child: _big(
-                              g.winner == 0 ? 'ROUND SENİN!' : 'ROUND RAKİBİN',
+                              g.winner == 0 ? L('ROUND SENİN!') : L('ROUND RAKİBİN'),
                               const Color(0xFFFFE15A),
                               40,
                             ),
@@ -215,7 +216,7 @@ class _SportGameViewState extends State<SportGameView> with SingleTickerProvider
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: s.color, letterSpacing: 0.6),
           ),
           Text(
-            'GÜÇ ${s.power.toStringAsFixed(1)}',
+            Lf('GÜÇ {0}', {'0': s.power.toStringAsFixed(1)}),
             style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white60),
           ),
         ],

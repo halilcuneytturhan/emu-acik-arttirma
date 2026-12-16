@@ -4,6 +4,7 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -39,7 +40,7 @@ Future<(int, int)?> showSwimmingMatch(
   bool rowing = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: category.id == 'sea_rulers' ? 'YÜZÜCÜNÜ SEÇ' : 'SPORCUNU SEÇ', question: 'Bu yarışta hangisini sen yöneteceksin?', play: (a, b) => PausableMatch(child: SwimmingMatchScreen(me: a, rival: b, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: category.id == 'sea_rulers' ? L('YÜZÜCÜNÜ SEÇ') : L('SPORCUNU SEÇ'), question: L('Bu yarışta hangisini sen yöneteceksin?'), play: (a, b) => PausableMatch(child: SwimmingMatchScreen(me: a, rival: b, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)))),
 );
 
 bool isSwimmingCategory(Category c) => c.id == 'swimming_stars' || c.id == 'sea_rulers';
@@ -300,7 +301,7 @@ class _WSim {
         final pos = swimmers.where((x) => x.finish != null).length;
         if (s.human) {
           events.add(pos <= 3 ? 'podium' : 'finish');
-          _say(pos == 1 ? 'BİRİNCİ!' : '$pos. SIRADA BİTİRDİN', 1.8);
+          _say(pos == 1 ? L('BİRİNCİ!') : '$pos. SIRADA BİTİRDİN', 1.8);
         } else {
           events.add('touch');
         }
@@ -366,7 +367,7 @@ class _WSim {
     if (myFinish == null && me.finish != null) {
       final pos = swimmers.where((x) => x.finish != null && x.finish! <= me.finish!).length;
       events.add(pos <= 3 ? 'podium' : 'finish');
-      _say(pos == 1 ? 'BİRİNCİ!' : '$pos. SIRADA BİTİRDİN', 1.8);
+      _say(pos == 1 ? L('BİRİNCİ!') : '$pos. SIRADA BİTİRDİN', 1.8);
     }
   }
 
@@ -586,7 +587,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    sim.bannerText!,
+                    L(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 25,
                       color: const Color(0xFFFFE15A),
@@ -607,9 +608,9 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: orbRow(
                   context,
-                  GameOrb(label: 'SOL', sprite: 'fish', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
+                  GameOrb(label: L('SOL'), sprite: 'fish', size: 104, ramp: rampBlue, onDown: () => sim.tap(0)),
                   GameOrb(
-                      label: wall ? 'DÖNÜŞ' : 'NEFES',
+                      label: wall ? L('DÖNÜŞ') : 'NEFES',
                       sprite: wall ? 'bolt' : 'cloud',
                       size: 74,
                       ramp: wall ? rampOrange : rampGreen,
@@ -617,7 +618,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                       sweet: wall,
                       onDown: _act,
                     ),
-                  GameOrb(label: 'SAĞ', sprite: 'fish', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
+                  GameOrb(label: L('SAĞ'), sprite: 'fish', size: 104, ramp: rampRed, onDown: () => sim.tap(1)),
                 ),
               ),
             ),
@@ -675,7 +676,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('P${sim.position(m)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFF5FC8F0))),
-              Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
+              Text(_sea ? L('AÇIK DENİZ') : (_row ? L('KÜREK') : sim.style.title), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
           const SizedBox(width: 14),
@@ -730,11 +731,11 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('YÜZME', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFF5FC8F0))),
+        Text(L('YÜZME'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFF5FC8F0))),
         const SizedBox(height: 6),
-        Text(_sea ? 'AÇIK DENİZ' : (_row ? 'KÜREK' : sim.style.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text(_sea ? L('AÇIK DENİZ') : (_row ? L('KÜREK') : sim.style.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        const Text('Takımların en güçlü 4 yüzücüsü havuzda', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(L('Takımların en güçlü 4 yüzücüsü havuzda'), style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         const Text(
           'SOL ve SAĞ ile sırayla kulaç at: hızlı ve ritmik = hızlı\nOksijen biterse yavaşlarsın, NEFES al\nDuvara gelince zamanında DÖNÜŞ yap',
@@ -758,7 +759,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
-          const Text('Aynı yarışta yüzeceksiniz', style: TextStyle(fontSize: 13, color: Colors.white70)),
+          Text(L('Aynı yarışta yüzeceksiniz'), style: TextStyle(fontSize: 13, color: Colors.white70)),
         ],
       ),
     ),
@@ -775,7 +776,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : 'KAYBETTİN',
+            win ? 'KAZANDIN!' : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),

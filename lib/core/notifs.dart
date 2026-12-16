@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -84,17 +85,17 @@ class Notifs {
       if (!enabled) return;
       final now = DateTime.now();
       // Yarın 19:00: görevler yenilendi.
-      await _at(1, DateTime(now.year, now.month, now.day + 1, 19), 'Günlük görevlerin yenilendi',
-          '3 yeni görev seni bekliyor. Tamamla, elmasları kap!');
+      await _at(1, DateTime(now.year, now.month, now.day + 1, 19), L('Günlük görevlerin yenilendi'),
+          L('3 yeni görev seni bekliyor. Tamamla, elmasları kap!'));
       // Sezonun bitmesine 2 gün kala.
       final end = now.add(Season.timeLeft(now));
       final warn = DateTime(end.year, end.month, end.day - 2, 18);
-      await _at(2, warn, '${Season.name(now)} bitiyor', 'Sezon ödüllerini almak için son 2 gün.');
+      await _at(2, warn, '${Season.name(now)} bitiyor', L('Sezon ödüllerini almak için son 2 gün.'));
       // Yeni haftanın karakteri.
       final next = now.add(limitedTimeLeft(now)).add(const Duration(hours: 2));
-      await _at(3, next, 'Haftanın karakteri değişti', 'Mağazada yeni sınırlı karakter var, kaçırma!');
+      await _at(3, next, L('Haftanın karakteri değişti'), L('Mağazada yeni sınırlı karakter var, kaçırma!'));
       // 3 gün oynamazsa.
-      await _at(4, now.add(const Duration(days: 3)), 'Seni özledik!', 'Rakiplerin teklif vermeye devam ediyor. Bir maç atalım mı?');
+      await _at(4, now.add(const Duration(days: 3)), L('Seni özledik!'), L('Rakiplerin teklif vermeye devam ediyor. Bir maç atalım mı?'));
     } catch (e) {
       debugPrint('Notifs.reschedule: $e');
     }

@@ -4,6 +4,7 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -37,7 +38,7 @@ Future<(int, int)?> showMotorMatch(
   String? tournament,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: 'PİLOTUNU SEÇ', question: 'Bu yarışta hangi pilotu sen süreceksin?', play: (a, b) => PausableMatch(child: MotorMatchScreen(me: a, rival: b, tournament: tournament, dirt: category.id == 'all_terrain')))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: L('PİLOTUNU SEÇ'), question: L('Bu yarışta hangi pilotu sen süreceksin?'), play: (a, b) => PausableMatch(child: MotorMatchScreen(me: a, rival: b, tournament: tournament, dirt: category.id == 'all_terrain')))),
 );
 
 /// Arazi parkuru (toprak pist); her yola uygun araçlar kategorisi.
@@ -717,7 +718,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    sim.bannerText!,
+                    L(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 23,
                       color: const Color(0xFFFFE15A),
@@ -747,7 +748,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                           right: 0,
                           bottom: 0,
                           child: GameOrb(
-                            label: 'NİTRO',
+                            label: L('NİTRO'),
                             sprite: 'flame',
                             size: 100,
                             ramp: rampOrange,
@@ -789,7 +790,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
-                      const Text('Aynı pistte yarışacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                      Text(L('Aynı pistte yarışacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -933,7 +934,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : 'KAYBETTİN'),
+            win ? 'KAZANDIN!' : (a == b ? 'BERABERE' : L('KAYBETTİN')),
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),

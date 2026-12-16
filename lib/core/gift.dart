@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -71,24 +72,24 @@ class Gifts extends ChangeNotifier {
   /// Kodu kullanır. Başarılıysa null, değilse kullanıcıya gösterilecek mesaj.
   Future<String?> redeem(String raw) async {
     final code = raw.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
-    if (code.length != 8) return 'Kod 8 haneli olmalı (ör. ABCD-2345).';
+    if (code.length != 8) return L('Kod 8 haneli olmalı (ör. ABCD-2345).');
     try {
       final b = Backend.instance;
-      if (!b.available) return 'Sunucuya bağlanılamadı. İnterneti kontrol et.';
+      if (!b.available) return L('Sunucuya bağlanılamadı. İnterneti kontrol et.');
       await b.ensureSession();
       final gems = await b.db.rpc('redeem_gift', params: {'p_code': code});
       final n = gems is num ? gems.toInt() : int.tryParse('$gems') ?? 0;
-      if (n <= 0) return 'Kod kullanılamadı.';
+      if (n <= 0) return L('Kod kullanılamadı.');
       Wallet.instance.addGems(n);
       return null;
     } on PostgrestException catch (e) {
       final m = e.message;
-      if (m.contains('own_code')) return 'Kendi aldığın kodu kullanamazsın, arkadaşına gönder.';
-      if (m.contains('already_used')) return 'Bu kod daha önce kullanılmış.';
-      if (m.contains('not_found')) return 'Böyle bir kod yok.';
-      return 'Kod kullanılamadı.';
+      if (m.contains('own_code')) return L('Kendi aldığın kodu kullanamazsın, arkadaşına gönder.');
+      if (m.contains('already_used')) return L('Bu kod daha önce kullanılmış.');
+      if (m.contains('not_found')) return L('Böyle bir kod yok.');
+      return L('Kod kullanılamadı.');
     } catch (_) {
-      return 'Sunucuya bağlanılamadı. İnterneti kontrol et.';
+      return L('Sunucuya bağlanılamadı. İnterneti kontrol et.');
     }
   }
 }

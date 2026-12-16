@@ -4,6 +4,7 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -38,7 +39,7 @@ Future<(int, int)?> showTennisMatch(
   bool volley = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: volley ? 'OYUNCUNU SEÇ' : 'TENİSÇİNİ SEÇ', question: volley ? 'Bu maça hangi oyuncunla çıkıyorsun?' : 'Bu maça hangi tenisçinle çıkıyorsun?', play: (a, b) => PausableMatch(child: TennisMatchScreen(me: a, rival: b, tournament: tournament, volley: volley)))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: volley ? L('OYUNCUNU SEÇ') : L('TENİSÇİNİ SEÇ'), question: volley ? L('Bu maça hangi oyuncunla çıkıyorsun?') : L('Bu maça hangi tenisçinle çıkıyorsun?'), play: (a, b) => PausableMatch(child: TennisMatchScreen(me: a, rival: b, tournament: tournament, volley: volley)))),
 );
 
 bool isTennisCategory(Category c) => c.id == 'tennis_stars';
@@ -551,7 +552,7 @@ class _TSim {
       if (serveBall && !secondServe && lastHitter == server) {
         _fault('FİLE');
       } else {
-        _endPoint(1 - lastHitter, 'FİLE!');
+        _endPoint(1 - lastHitter, L('FİLE!'));
       }
       return;
     }
@@ -565,7 +566,7 @@ class _TSim {
           if (serveBall && !secondServe) {
             _fault('SERVİS HATASI');
           } else {
-            _endPoint(1 - lastHitter, serveBall ? 'ÇİFT HATA' : 'AUT!');
+            _endPoint(1 - lastHitter, serveBall ? L('ÇİFT HATA') : 'AUT!');
           }
           return;
         }
@@ -573,7 +574,7 @@ class _TSim {
       } else {
         // İkinci sekme: vuran kazanır
         final ace = serveBall && rally == 0;
-        _endPoint(lastHitter, ace ? 'AS!' : (lastHitter == 0 ? 'KAZANAN VURUŞ!' : 'SAYI RAKİBİN'));
+        _endPoint(lastHitter, ace ? 'AS!' : (lastHitter == 0 ? L('KAZANAN VURUŞ!') : L('SAYI RAKİBİN')));
         return;
       }
       vz = -vz * 0.62;
@@ -581,7 +582,7 @@ class _TSim {
     }
     // Top kortun çok dışına kaçtıysa (sekmeden sonra) — vuran kazanır
     if (bouncedValid && (ball.dy < -6 || ball.dy > _cl + 6 || ball.dx < -5 || ball.dx > _cw + 5)) {
-      _endPoint(lastHitter, lastHitter == 0 ? 'KAZANAN VURUŞ!' : 'SAYI RAKİBİN');
+      _endPoint(lastHitter, lastHitter == 0 ? L('KAZANAN VURUŞ!') : L('SAYI RAKİBİN'));
     }
   }
 
@@ -784,7 +785,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    sim.bannerText!,
+                    L(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 25,
                       color: const Color(0xFFFFE15A),
@@ -821,7 +822,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                           right: 0,
                           bottom: 0,
                           child: GameOrb(
-                            label: myServe ? 'SERVİS' : (widget.volley ? 'SMAÇ' : 'VUR'),
+                            label: myServe ? L('SERVİS') : (widget.volley ? L('SMAÇ') : 'VUR'),
                             sprite: widget.volley ? 'ball' : 'tennis',
                             size: 100,
                             ramp: rampGreen,
@@ -831,13 +832,13 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                         Positioned(
                           right: 106,
                           bottom: 0,
-                          child: GameOrb(label: widget.volley ? 'MANŞET' : 'LOB', sprite: 'cloud', size: 84, ramp: rampBlue, onDown: () => _lob = true),
+                          child: GameOrb(label: widget.volley ? L('MANŞET') : 'LOB', sprite: 'cloud', size: 84, ramp: rampBlue, onDown: () => _lob = true),
                         ),
                         Positioned(
                           right: 30,
                           bottom: 108,
                           child: GameOrb(
-                            label: 'KOŞ',
+                            label: L('KOŞ'),
                             sprite: 'bolt',
                             size: 64,
                             ramp: rampOrange,
@@ -868,7 +869,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
-                      const Text('Aynı kortta karşılaşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                      Text(L('Aynı kortta karşılaşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -910,7 +911,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
               ),
               Text(
-                serve ? '● SERVİS' : team.name,
+                serve ? L('● SERVİS') : team.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: serve ? const Color(0xFFD7F03A) : Colors.white54),
@@ -958,17 +959,17 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.volley ? 'VOLEYBOL' : 'TENİS', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFD7F03A))),
+        Text(widget.volley ? 'VOLEYBOL' : L('TENİS'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFD7F03A))),
         const SizedBox(height: 8),
         Text(
           '${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}',
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 4),
-        const Text('Takımların en güçlü tenisçileri kortta', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(L('Takımların en güçlü tenisçileri kortta'), style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
-        const Text(
-          'Joystick: koş ve vuruş yönünü seç\nTop yanına gelince VUR, rakip fileye gelirse LOB\n7 sayıyı alan kazanır',
+        Text(
+          L('Joystick: koş ve vuruş yönünü seç\nTop yanına gelince VUR, rakip fileye gelirse LOB\n7 sayıyı alan kazanır'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
@@ -986,7 +987,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : 'KAYBETTİN',
+            win ? 'KAZANDIN!' : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           const SizedBox(height: 10),

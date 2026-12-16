@@ -86,7 +86,7 @@ ArenaSpec arenaFor(String type) => switch (type) {
     L('Okyanus'),
     [Color(0xFF1E6FA0), Color(0xFF0B2E4A)],
     _ring,
-    ['Yüzey', L('Resif'), L('Derinlik'), L('Açık deniz'), L('Kıyı')],
+    [L('Yüzey'), L('Resif'), L('Derinlik'), L('Açık deniz'), L('Kıyı')],
     ArenaMotif.ocean,
   ),
   'sky' => ArenaSpec(
@@ -114,7 +114,7 @@ ArenaSpec arenaFor(String type) => switch (type) {
     L('Güç yuvaları'),
     [Color(0xFF861C31), Color(0xFF3A0710)],
     _ring,
-    ['Ana güç', L('Destek'), L('Koruma'), L('Hareket'), L('Gizli')],
+    [L('Ana güç'), L('Destek'), L('Koruma'), L('Hareket'), L('Gizli')],
     ArenaMotif.power,
   ),
   'haunted' => ArenaSpec(

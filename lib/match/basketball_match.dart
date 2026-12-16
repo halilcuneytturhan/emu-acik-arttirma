@@ -3,6 +3,7 @@ import 'dart:math';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -528,7 +529,7 @@ class _BSim {
       owner = p;
       attack = p.team;
       possClock = 0;
-      _say(p.team == 0 ? 'TOP ÇALINDI!' : 'TOPU KAPTIRDIN');
+      _say(p.team == 0 ? L('TOP ÇALINDI!') : 'TOPU KAPTIRDIN');
       events.add('steal');
       _take(p);
     } else if (human) {
@@ -550,7 +551,7 @@ class _BSim {
             owner = o;
             attack = o.team;
             possClock = 0;
-            _say(o.team == 0 ? 'PAS ARASI!' : 'PAS KESİLDİ');
+            _say(o.team == 0 ? 'PAS ARASI!' : L('PAS KESİLDİ'));
             _take(o);
             return;
           }
@@ -562,7 +563,7 @@ class _BSim {
           if (f.made) {
             final t = (f.to - hoop(0)).distance < 0.1 ? 0 : 1;
             score[t] += f.pts;
-            _say(f.pts == 3 ? 'ÜÇLÜK!' : 'SAYI!');
+            _say(f.pts == 3 ? L('ÜÇLÜK!') : 'SAYI!');
             events.add(t == 0 ? 'score' : 'concede');
             _tipOff(1 - t);
           } else {
@@ -802,7 +803,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    sim.bannerText!,
+                    L(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 27,
                       color: const Color(0xFFFFE15A),
@@ -841,7 +842,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                                 right: 0,
                                 bottom: 0,
                                 child: GameOrb(
-                                  label: 'ŞUT',
+                                  label: L('ŞUT'),
                                   sprite: 'basket',
                                   size: 100,
                                   ramp: rampRed,
@@ -867,7 +868,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                               Positioned(
                                 right: 106,
                                 bottom: 0,
-                                child: GameOrb(label: 'ÇAL', sprite: 'shield', size: 84, ramp: rampRed, onDown: () => _steal = true),
+                                child: GameOrb(label: L('ÇAL'), sprite: 'shield', size: 84, ramp: rampRed, onDown: () => _steal = true),
                               ),
                               Positioned(right: 30, bottom: 108, child: _sprintOrb()),
                             ],
@@ -892,7 +893,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
-                      const Text('Aynı sahada karşılaşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                      Text(L('Aynı sahada karşılaşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -913,7 +914,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
   }
 
   Widget _sprintOrb() => GameOrb(
-    label: 'KOŞ',
+    label: L('KOŞ'),
     sprite: 'bolt',
     size: 64,
     ramp: rampGreen,
@@ -1039,7 +1040,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            draw ? 'BERABERE' : (win ? 'KAZANDIN!' : 'KAYBETTİN'),
+            draw ? 'BERABERE' : (win ? 'KAZANDIN!' : L('KAYBETTİN')),
             style: TextStyle(fontFamily: pixelFont, 
               fontSize: 28,
               letterSpacing: 2,

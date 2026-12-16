@@ -3,6 +3,7 @@ import 'dart:math';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -270,7 +271,7 @@ class _CSim {
       clock = 0;
       events.add('bell');
       pause = round >= _rounds ? 2.0 : _breakSec;
-      _say(round >= _rounds ? 'MAÇ BİTTİ' : 'RAUNT SONU');
+      _say(round >= _rounds ? L('MAÇ BİTTİ') : 'RAUNT SONU');
       return;
     }
 
@@ -474,12 +475,12 @@ class _CSim {
       a.points += 5;
       _lastCount = 0;
       events.add(b.side == 1 ? 'knockdown' : 'knocked');
-      _say(disc.grapple ? 'TUŞ!' : 'YERDE!', 0.9);
+      _say(disc.grapple ? L('TUŞ!') : 'YERDE!', 0.9);
       if (disc.grapple && b.knockdowns >= 2) {
         // güreş/judoda ikinci düşüş: tuş, maç biter
         ko = true;
         koWinner = a.side;
-        _say(a.side == 0 ? 'TUŞ! KAZANDIN' : 'TUŞ OLDUN', 2.4);
+        _say(a.side == 0 ? L('TUŞ! KAZANDIN') : L('TUŞ OLDUN'), 2.4);
         events.add(a.side == 0 ? 'ko' : 'concede');
         pause = 2.4;
       }
@@ -796,7 +797,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    sim.bannerText!,
+                    L(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 27,
                       color: const Color(0xFFFFE15A),
@@ -879,7 +880,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
-                      const Text('Aynı ringde karşılaşacaksınız', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                      Text(L('Aynı ringde karşılaşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -980,7 +981,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         const SizedBox(height: 8),
         Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        const Text('Takımların en güçlü dövüşçüleri karşı karşıya', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(L('Takımların en güçlü dövüşçüleri karşı karşıya'), style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
           'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\n${sim.disc.takedown ? 'YERE AL: bacaklara dal, yerdeki rakibe serbest vur\n' : ''}BLOK basılı tut, darbeyi azalt (yere almayı da savuşturur)\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
@@ -1001,18 +1002,18 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            win ? 'KAZANDIN!' : 'KAYBETTİN',
+            win ? 'KAZANDIN!' : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
           const SizedBox(height: 6),
           Text(
-            sim.koWinner != null ? (sim.disc.grapple ? 'TUŞ' : 'NAKAVT') : 'PUANLA',
+            sim.koWinner != null ? (sim.disc.grapple ? L('TUŞ') : 'NAKAVT') : 'PUANLA',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
           ),
           const SizedBox(height: 8),
           Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           Text(
-            'İsabet: ${sim.me.landed} - ${sim.foe.landed}',
+            Lf('İsabet: {0} - {1}', {'0': sim.me.landed, '1': sim.foe.landed}),
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),
           ),
           const SizedBox(height: 24),

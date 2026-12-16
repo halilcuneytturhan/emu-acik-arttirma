@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'match_link.dart';
 
@@ -41,12 +42,12 @@ class _OnlineVerdictState extends State<OnlineVerdict> {
   Widget build(BuildContext context) {
     final r = _res;
     final (a, b, why) = r ?? (widget.mine, widget.theirs, widget.reason);
-    final title = a > b ? 'KAZANDIN!' : (a < b ? 'KAYBETTİN' : 'BERABERE');
+    final title = a > b ? 'KAZANDIN!' : (a < b ? L('KAYBETTİN') : 'BERABERE');
     final color = a > b ? const Color(0xFFFFE15A) : (a < b ? const Color(0xFFFF7A7A) : Colors.white);
     final note = switch (why) {
-      'disconnect' => 'Bağlantı koptu; maç o anki skorla bitti.',
-      'noshow' => 'Rakip maça gelmedi; hükmen sonuç.',
-      _ => 'Kesin sonuç iki telefonda da aynı.',
+      'disconnect' => L('Bağlantı koptu; maç o anki skorla bitti.'),
+      'noshow' => L('Rakip maça gelmedi; hükmen sonuç.'),
+      _ => L('Kesin sonuç iki telefonda da aynı.'),
     };
     return ColoredBox(
       color: const Color(0xF5000000),
@@ -59,14 +60,14 @@ class _OnlineVerdictState extends State<OnlineVerdict> {
               if (r == null && !_failed) ...[
                 const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFE15A))),
                 const SizedBox(height: 14),
-                const Text('Sonuç kaydediliyor…', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
+                Text(L('Sonuç kaydediliyor…'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
               ] else ...[
                 Text(title, style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: color)),
                 const SizedBox(height: 6),
                 Text('$a – $b', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white)),
                 const SizedBox(height: 10),
                 Text(
-                  _failed ? 'Sonuç sunucuya kaydedilemedi. Bu telefondaki skor gösteriliyor.' : note,
+                  _failed ? L('Sonuç sunucuya kaydedilemedi. Bu telefondaki skor gösteriliyor.') : note,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 14, color: Colors.white70),
                 ),

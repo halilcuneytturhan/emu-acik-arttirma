@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import '../widgets/pixel_text.dart';
 import 'package:flutter/services.dart';
@@ -110,7 +111,7 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
         backgroundColor: const Color(0xFF0B0A0E),
         centerTitle: true,
         title: Text(
-          widget.tournament == null ? 'TAKIMINI SEÇ' : trUpper(widget.tournament!),
+          widget.tournament == null ? L('TAKIMINI SEÇ') : trUpper(widget.tournament!),
           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3),
         ),
       ),
@@ -120,19 +121,19 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
 
   Widget _pickView() {
     if (_mine.isEmpty || _theirs.isEmpty) {
-      return const Center(child: Text('Bu takımların maç kadrosu henüz yok.'));
+      return Center(child: Text(L('Bu takımların maç kadrosu henüz yok.')));
     }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
         Text(
-          'Bu maça hangi takımınla çıkıyorsun?',
+          L('Bu maça hangi takımınla çıkıyorsun?'),
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: pixelFont, fontSize: 20, ),
         ),
         const SizedBox(height: 4),
         Text(
-          '${widget.rival.name} de gizlice seçiyor. Seçimler aynı anda açılır.',
+          Lf('{0} de gizlice seçiyor. Seçimler aynı anda açılır.', {'0': widget.rival.name}),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
         ),
@@ -195,7 +196,7 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: _reveal.isCompleted ? _play : null,
-                child: const Text('Maça çık', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                child: Text(L('Maça çık'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ),
@@ -233,7 +234,7 @@ class _ClubCard extends StatelessWidget {
                       Text(team.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 2),
                       Text(
-                        'GÜÇ ${clubPower(team).toStringAsFixed(1)}',
+                        Lf('GÜÇ {0}', {'0': clubPower(team).toStringAsFixed(1)}),
                         style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFFE6B53A)),
                       ),
                       const SizedBox(height: 6),

@@ -77,7 +77,7 @@ String _question(Category c, bool photo) => switch (c.group) {
   'Gezi ve Diğer' when photo => 'Burası neresi?',
   'Yemekler' => photo ? 'Bu lezzet ne?' : 'Hangi lezzet anlatılıyor?',
   'Dizi, Film ve Oyun Karakterleri' => 'Bu karakter kim?',
-  _ => photo ? 'Bu hangisi?' : 'Hangisi anlatılıyor?',
+  _ => photo ? 'Bu hangisi?' : L('Hangisi anlatılıyor?'),
 };
 
 class _Q {
@@ -179,7 +179,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
         pick.sort((a, b) => (b.scores[c.key]!).compareTo(a.scores[c.key]!));
         final ans = low ? pick.last : pick.first;
         out.add(_Q(ans, pick..shuffle(_rng),
-            'Hangisinin "${c.label}" puanı en ${low ? 'düşük' : 'yüksek'}?'));
+            'Hangisinin "${c.label}" puanı en ${low ? 'düşük' : L('yüksek')}?'));
         continue;
       }
       var cand = all.where((x) => !used.contains(x.id) && x.description.trim().isNotEmpty).toList();
@@ -485,8 +485,8 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'İkiniz aynı soruları aynı anda cevaplayacaksınız',
+        Text(
+          L('İkiniz aynı soruları aynı anda cevaplayacaksınız'),
           style: TextStyle(fontSize: 13, color: Color(0xAAFFFFFF)),
         ),
       ],
@@ -584,7 +584,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           Column(
             children: [
               Text(
-                _done ? 'BİTTİ' : '${_i + 1}/${_qs.length}',
+                _done ? L('BİTTİ') : '${_i + 1}/${_qs.length}',
                 style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900, fontSize: 16),
               ),
               if (widget.tournament != null)
@@ -785,7 +785,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
           Sprite(win ? 'trophy' : 'medal', size: 72, shadow: false),
           const SizedBox(height: 12),
           Text(
-            win ? 'KAZANDIN!' : 'KAYBETTİN',
+            win ? 'KAZANDIN!' : L('KAYBETTİN'),
             style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: win ? EmuColors.gold : Colors.white),
           ),
           const SizedBox(height: 6),
@@ -850,7 +850,7 @@ class _OptionButton extends StatelessWidget {
                   margin: const EdgeInsets.only(left: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(color: rivalColor, borderRadius: BorderRadius.circular(8)),
-                  child: const Text('RAKİP', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+                  child: Text(L('RAKİP'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
                 ),
             ],
           ),

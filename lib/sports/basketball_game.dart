@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import 'sport_core.dart';
 
@@ -19,7 +20,7 @@ class BasketballGame extends SportGame {
   @override
   SportKind get kind => SportKind.basketball;
   @override
-  String get hint => 'Hücum: ŞUT basılı tut, ibre yeşildeyken bırak. Savunma: top sekerken ÇAL, şutta BLOK.';
+  String get hint => L('Hücum: ŞUT basılı tut, ibre yeşildeyken bırak. Savunma: top sekerken ÇAL, şutta BLOK.');
   @override
   double get duration => 40;
   @override

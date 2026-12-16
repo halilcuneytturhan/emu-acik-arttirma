@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import '../app/fonts.dart';
 import 'sport_core.dart';
@@ -19,7 +20,7 @@ class LiftGame extends SportGame {
   @override
   SportKind get kind => SportKind.lift;
   @override
-  String get hint => 'Notalar sarı çizgiye geldiğinde KALDIR. Ritmi tuttukça bar yükselir.';
+  String get hint => L('Notalar sarı çizgiye geldiğinde KALDIR. Ritmi tuttukça bar yükselir.');
   @override
   double get duration => 1.2 + count * gap + 2;
   @override
@@ -60,7 +61,7 @@ class LiftGame extends SportGame {
         final q = d < 0.09 + 0.03 * me.k ? 2 : (d < 0.2 ? 1 : 0);
         judged[best] = q;
         events.add(q == 2 ? 'perfect' : 'step');
-        float(q == 2 ? 'TAM!' : (q == 1 ? 'İYİ' : 'GEÇ'), q == 2 ? const Color(0xFFFFE15A) : Colors.white, const Offset(0.5, 0.2));
+        float(q == 2 ? 'TAM!' : (q == 1 ? L('İYİ') : L('GEÇ')), q == 2 ? const Color(0xFFFFE15A) : Colors.white, const Offset(0.5, 0.2));
         if (q == 0) shake = 0.3;
       }
     }
@@ -130,7 +131,7 @@ class _GymPainter extends CustomPainter {
     // rakibin hedefi (bitince)
     final tp = TextPainter(
       text: TextSpan(
-        text: g.done ? 'SEN ${g.myLift.round()} KG · RAKİP ${g.foeLift.round()} KG' : 'Hedef: rakipten ağır kaldır',
+        text: g.done ? 'SEN ${g.myLift.round()} KG · RAKİP ${g.foeLift.round()} KG' : L('Hedef: rakipten ağır kaldır'),
         style: TextStyle(fontFamily: AppFonts.family, fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white),
       ),
       textDirection: TextDirection.ltr,
