@@ -2682,10 +2682,10 @@ void _paintGarage(Canvas canvas, Rect f) {
 
 /// Oda: ahşap parke, halı ve duvar kenarı.
 void _paintRoom(Canvas canvas, Rect f) {
-  final wall = Rect.fromLTWH(f.left, f.top, f.width, f.height * 0.18);
+  final wall = Rect.fromLTWH(f.left, f.top, f.width, f.height * 0.07);
   canvas.drawRect(wall, Paint()..shader = _vgrad(wall, const [Color(0xFF4A6A7A), Color(0xFF3A5664)]));
   // Pencere.
-  final win = Rect.fromCenter(center: wall.center.translate(0, 2), width: f.width * 0.3, height: wall.height * 0.6);
+  final win = Rect.fromCenter(center: wall.center, width: f.width * 0.3, height: wall.height * 0.6);
   canvas.drawRect(win, Paint()..color = const Color(0xFFB8DCF0));
   canvas.drawRect(win, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = const Color(0xFFF2EAD8));
   canvas.drawLine(win.topCenter, win.bottomCenter, Paint()..strokeWidth = 1.5..color = const Color(0xFFF2EAD8));
@@ -2700,7 +2700,8 @@ void _paintRoom(Canvas canvas, Rect f) {
     }
   }
   canvas.drawLine(Offset(f.left, wall.bottom), Offset(f.right, wall.bottom), Paint()..strokeWidth = 3..color = const Color(0xFF2A1E14));
-  final rug = Rect.fromCenter(center: floor.center, width: f.width * 0.76, height: floor.height * 0.6);
+  // Halı zeminin neredeyse tamamını kaplar; kartlar halının içinde kalır.
+  final rug = Rect.fromCenter(center: floor.center, width: f.width * 0.9, height: floor.height * 0.92);
   canvas.drawRRect(RRect.fromRectAndRadius(rug, const Radius.circular(6)), Paint()..color = const Color(0xFF7A2A30));
   canvas.drawRRect(RRect.fromRectAndRadius(rug.deflate(5), const Radius.circular(4)), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = const Color(0xFFD8B65C));
   canvas.drawOval(Rect.fromCenter(center: rug.center, width: rug.width * 0.5, height: rug.height * 0.4), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0x99D8B65C));
