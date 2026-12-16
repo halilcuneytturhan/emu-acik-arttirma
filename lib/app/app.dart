@@ -9,6 +9,7 @@ import '../legal/legal_screens.dart';
 import '../screens/setup_screen.dart';
 import '../screens/intro_screen.dart';
 import 'theme.dart';
+import 'music.dart';
 import '../creator/creator_layout.dart';
 
 class EmuApp extends StatelessWidget {
@@ -27,6 +28,7 @@ class EmuApp extends StatelessWidget {
       child: MaterialApp(
         title: lang == 'en' ? 'EMU Auction' : 'Emu Açık Artırma',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [musicRoutes],
         builder: (context, child) => CreatorLayout(child: child ?? const SizedBox()),
         theme: buildTheme(),
         locale: lang == 'en' ? const Locale('en', 'US') : const Locale('tr', 'TR'),

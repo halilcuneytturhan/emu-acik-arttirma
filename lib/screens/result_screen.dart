@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
+import '../app/music.dart';
 
 import '../core/ads.dart';
 import '../core/cloud_save.dart';
@@ -64,7 +65,10 @@ class ResultScreen extends StatefulWidget {
 /// Yapay zekâ hakemi izni (null: henüz sorulmadı).
 const aiJudgeConsentKey = 'ai_judge_consent';
 
-class _ResultScreenState extends State<ResultScreen> {
+class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScreen> {
+  @override
+  MusicTrack get musicTrack => MusicTrack.menu;
+
   AuctionSession get s => widget.session;
   int _view = 0;
 
