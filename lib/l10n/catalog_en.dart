@@ -98,6 +98,7 @@ const Map<String, (String, String)> catalogEn = {
   'recipe_waffle': ('Waffle Master', 'Pick your batter, sauce and fruit, and build the best waffle plate.'),
   'insect_army': ('Insect Army', 'Build an army of five of nature\'s tiny giants.'),
   'drinks': ('Drinks', 'Pick five drinks for a long chat at the table.'),
+  'video_games': ('Video Games', 'Build a five-game collection for a game night.'),
   'turkey_cities': ('Cities of Türkiye', 'Pick five cities in Türkiye to live in for a year.'),
   'scientists': ('Scientists', 'Build a five-person science team to solve a big problem.'),
 };

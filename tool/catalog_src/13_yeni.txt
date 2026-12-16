@@ -120,3 +120,45 @@ Niels Bohr|Atom modeli.|Kuantum kuramının öncülerinden Danimarkalı fizikçi
 Katalin Karikó|mRNA aşılarının öncüsü.|2023 Nobel Tıp Ödülü'nü alan Macar biyokimyacı.|Biyoloji|9,8,10
 Jane Goodall|Şempanzelerin dostu.|Yıllarca vahşi şempanzeleri gözlemleyen İngiliz.|Biyoloji|8,8,7
 Carl Sagan|Evreni herkese anlatan.|Bilimi popülerleştiren Amerikalı astronom.|Astronomi|8,8,6
+
+@video_games|Video Oyunları|Dizi, Film ve Oyun Karakterleri|gameroom|Bir oyun gecesi için beş oyunluk koleksiyon kur.|fun|Oyunlar eğlence, bıraktığı iz ve tekrar oynanabilirliğe göre değerlendirilir; puanlar genel beğeniye dayalı eğlenceli tahminlerdir. Değerlendirme: Farklı türleri olan dengeli bir oyun gecesi.
+!fun|Eğlence|0.35|Oynarken alınan keyif.
+!legacy|İz bıraktı|0.25|Oyun dünyasına etkisi ve bilinirliği.
+!replay|Tekrar oynanır|0.2|Kaç kez açılsa sıkmaması.
+!*balance|Tür çeşitliliği|0.2|Aksiyon, spor, strateji ve parti oyunlarının dengesi.
+GTA 6|Vice City'e dönen yeni nesil açık dünya.|Rockstar'ın Lucia ve Jason ikilisini anlatan suç destanı.|Aksiyon|9,8,9
+GTA 5|Los Santos'ta üç soyguncunun hikâyesi.|Michael, Franklin ve Trevor'ın açık dünya macerası.|Aksiyon|10,10,10
+GTA: San Andreas|Grove Street'in efsane macerası.|CJ'in eve dönüşüyle başlayan klasik.|Aksiyon|10,10,9
+Red Dead Redemption 2|Vahşi Batı'nın son kanun kaçakları.|Arthur Morgan ve Van der Linde çetesinin hikâyesi.|Aksiyon|9,10,7
+Minecraft|Bloklarla sınırsız dünya inşa et.|Creeper'lardan kaçıp elmas aranan kum havuzu.|Kum havuzu|10,10,10
+Fortnite|Adada son kalan kazanır.|Yapı kurulabilen renkli battle royale.|Battle royale|9,9,10
+PUBG|Battle royale türünün öncülerinden.|Kazanınca "tavuk yemeği" diyen hayatta kalma oyunu.|Battle royale|8,9,9
+Call of Duty: Modern Warfare|Hızlı tempolu askeri nişancı.|Captain Price'ın yer aldığı nişancı serisi.|Nişancı|9,9,9
+Counter-Strike 2|Terörist ve antiterörist takımları.|Bomba kurup çözülen rekabetçi nişancı.|Nişancı|9,10,10
+Valorant|Ajan yetenekli taktik nişancı.|Riot'un beşe beş oynanan rekabetçi oyunu.|Nişancı|8,8,9
+League of Legends|Beşe beş efsane arenası.|Şampiyonlarla nexus yıkmaya çalışılan MOBA.|MOBA|8,10,10
+Dota 2|Antik'i koru, rakibinkini yık.|Valve'ın derin stratejili MOBA'sı.|MOBA|7,9,10
+FIFA / EA Sports FC|Dünyanın en çok oynanan futbol oyunu.|Ultimate Team kartlarıyla kadro kurulan seri.|Spor|9,9,10
+PES / eFootball|Konami'nin futbol klasiği.|Türkiye'de kahve köşelerinin vazgeçilmezi olan seri.|Spor|9,9,9
+NBA 2K|Basketbolun en gerçekçi simülasyonu.|MyCareer modunda yıldız olunan seri.|Spor|8,8,9
+Rocket League|Arabalarla futbol.|Uçan araçlarla dev topa vurulan spor oyunu.|Spor|9,8,10
+The Legend of Zelda: Breath of the Wild|Hyrule'da özgürce keşif.|Link'in dev açık dünya macerası.|Macera|10,10,8
+Super Mario Bros.|Platform oyunlarının atası.|Prenses Peach'i kurtarmaya giden tesisatçı.|Platform|9,10,8
+Pokémon|Hepsini yakala!|Pikachu ile başlayan yaratık toplama serisi.|Rol yapma|9,10,9
+The Witcher 3|Canavar avcısının son macerası.|Geralt'ın Ciri'yi aradığı rol yapma oyunu.|Rol yapma|9,10,7
+Elden Ring|Ara Topraklar'da zorlu keşif.|FromSoftware'in açık dünya ruhlar oyunu.|Rol yapma|9,9,8
+Skyrim|Ejderha avcısının kuzey diyarı.|Dovahkiin olarak oynanan dev rol yapma oyunu.|Rol yapma|9,10,9
+God of War|Kratos'un intikam ve babalık hikâyesi.|Spartalı savaşçının tanrılarla savaşı.|Aksiyon|9,9,7
+The Last of Us|Kıyamet sonrası duygusal yolculuk.|Joel ve Ellie'nin hayatta kalma hikâyesi.|Aksiyon|9,10,6
+Among Us|Aramızdaki haini bul.|Uzay gemisinde sahtekâr avı yapılan parti oyunu.|Parti|9,9,9
+Fall Guys|Engelli yarışma şovu.|Jöle gibi karakterlerle elenme yarışı.|Parti|9,7,9
+Tetris|Düşen blokları diz.|Satır tamamlayıp silinen bulmaca klasiği.|Bulmaca|9,10,10
+Pac-Man|Hayaletlerden kaç, noktaları ye.|Labirentte yem toplayan sarı kahraman.|Arcade|8,10,8
+Clash of Clans|Köyünü kur, klanınla saldır.|Barbarlar ve büyücülerle oynanan mobil strateji.|Strateji|8,9,9
+Age of Empires II|Çağdan çağa medeniyet kur.|Ortaçağ ordularıyla oynanan gerçek zamanlı strateji.|Strateji|9,10,9
+Mount & Blade II: Bannerlord|Türk yapımı ortaçağ savaş oyunu.|TaleWorlds'ün Calradia'da geçen savaş ve hanedan oyunu.|Strateji|8,8,9
+Hollow Knight|Böcek krallığında gizemli yolculuk.|Hallownest'in derinliklerinde geçen metroidvania.|Platform|9,8,8
+Stardew Valley|Dedenin çiftliğini yeniden canlandır.|Pelican Town'da ekin ekilen huzurlu oyun.|Simülasyon|9,9,10
+The Sims|Hayatı yönet, ev kur.|Simlerin günlük yaşamını yönettiğin simülasyon.|Simülasyon|9,10,9
+Subway Surfers|Raylarda sonsuz kaçış.|Trenlerin üstünden atlayarak koşulan mobil oyun.|Arcade|8,8,8
+Brawl Stars|Üçe üç hızlı mobil kapışma.|Supercell'in karakter toplamalı aksiyon oyunu.|Aksiyon|8,8,9

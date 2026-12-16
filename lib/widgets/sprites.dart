@@ -249,6 +249,7 @@ const _byCategory = {
   'anime_characters': 'c_onigiri',
   'cartoon_characters': 'pencil',
   'game_characters': 'gamepad',
+  'video_games': 'gamepad',
   'horror_characters': 'ghost',
   'zombie_team': 'c_brain',
   'island_bag': 'palm',
