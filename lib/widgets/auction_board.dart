@@ -919,7 +919,7 @@ class AuctionPool extends StatelessWidget {
   }
 }
 
-/// Havuz dilimleri: her oyuncunun yönünde, komşu yönlerin ortasından bölünmüş.
+/// Havuz dilimleri: her oyuncuya eşit dilim, oyuncunun yönüne bakar.
 class PoolSectorPainter extends CustomPainter {
   PoolSectorPainter(this.sectors);
   final List<({double angle, Color color})> sectors;
@@ -931,12 +931,19 @@ class PoolSectorPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final c = rect.center;
     final r = size.width / 2;
+    // Dilimler eşit (her oyuncuya 360/n); sıra oyuncuların yönüne göre,
+    // dilimler toplamda oyuncu yönlerine en iyi oturacak açıyla döndürülür.
+    final step = 2 * pi / n;
+    var sx = 0.0, sy = 0.0;
     for (var k = 0; k < n; k++) {
-      final prev = list[(k - 1 + n) % n].angle - (k == 0 ? 2 * pi : 0);
-      final next = list[(k + 1) % n].angle + (k == n - 1 ? 2 * pi : 0);
-      final a = list[k].angle;
-      final start = (prev + a) / 2;
-      final end = (a + next) / 2;
+      final d = list[k].angle - k * step;
+      sx += cos(d);
+      sy += sin(d);
+    }
+    final base = atan2(sy, sx);
+    for (var k = 0; k < n; k++) {
+      final start = base + k * step - step / 2;
+      final end = start + step;
       final col = Board.accentOf(list[k].color);
       canvas.drawArc(
         rect,
