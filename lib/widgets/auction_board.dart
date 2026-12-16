@@ -1939,8 +1939,29 @@ class _MiniPitch extends StatelessWidget {
     // Geniş saha (3 kişide alttaki): diziliş yatay yerleşir, kaleci solda,
     // forvet sağda; yuvalar dairenin iki yanındaki tam boyu kullanır.
     final wide = w > h * 1.4;
-    var y0 = 0.0, y1 = h;
     final pv = poolCenter;
+    // Geniş saha (3 kişide alttaki): saha dairenin altından başlar, kalan
+    // alanda ortalanır; daire sahaya hiç girmez.
+    if (wide && pv != null && poolRadius > 0) {
+      final t = (pv.dy + poolRadius - 10).clamp(0.0, h * 0.4);
+      if (t > 1) {
+        return Padding(
+          padding: EdgeInsets.only(top: t),
+          child: _MiniPitch(
+            size: Size(w, h - t),
+            info: info,
+            accent: accent,
+            items: items,
+            category: category,
+            slotKey: slotKey,
+            outerLeft: outerLeft,
+            poolCenter: pv - Offset(0, t),
+            poolRadius: poolRadius,
+          ),
+        );
+      }
+    }
+    var y0 = 0.0, y1 = h;
     if (!wide && pv != null && poolRadius > 0 && (pv.dx - w / 2).abs() < w * 0.3) {
       if (pv.dy < h * 0.2) y0 = (pv.dy + poolRadius + 2).clamp(0.0, h * 0.45);
       if (pv.dy > h * 0.8) y1 = (pv.dy - poolRadius - 2).clamp(h * 0.55, h);
@@ -1950,7 +1971,7 @@ class _MiniPitch extends StatelessWidget {
     // zemin arkada görünür.
     final grid = !info.showChem;
     var b = wide
-        ? (grid ? ((h - 2 * 12) / 2.6).clamp(14.0, 46.0) : ((h - 3 * 12) / 4.2).clamp(14.0, 27.0))
+        ? (grid ? ((h - 2 * 12) / 2.6).clamp(14.0, 46.0) : ((h - 2 * 12) / 3.4).clamp(14.0, 27.0))
         : grid
             ? min(w * 0.6 / 2.35, (hs * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
             : min(w * 0.145, (hs - 4 * 12) / 5.5).clamp(14.0, 27.0);
