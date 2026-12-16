@@ -1285,7 +1285,7 @@ class ProductStage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(14),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1297,17 +1297,18 @@ class ProductStage extends StatelessWidget {
       child: Row(
         children: [
           AspectRatio(
-            aspectRatio: 1,
+            // Normal moddaki gibi köşeleri yumuşak dikdörtgen fotoğraf.
+            aspectRatio: 0.82,
             child: Container(
               key: artKey,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(10),
                 color: const Color(0xFF3A3424),
                 border: Border.all(color: const Color(0x80D8B65C), width: 2),
                 boxShadow: const [BoxShadow(color: Color(0x40D8B65C), blurRadius: 18)],
               ),
               clipBehavior: Clip.antiAlias,
-              child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
+              child: LotArt(item: item, category: category, mystery: mystery, radius: 10),
             ),
           ),
           const SizedBox(width: 14),
