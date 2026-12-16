@@ -1730,15 +1730,19 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     return GestureDetector(
       onTap: _onPass,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF5A5F6E), Color(0xFF353845)]),
           border: Border.all(color: const Color(0xFFB8BCC8), width: 1.4),
           boxShadow: const [BoxShadow(color: Color(0x88000000), offset: Offset(0, 4), blurRadius: 6)],
         ),
-        child: FittedBox(
-          child: Text(L('PAS GEÇ'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(L('PAS GEÇ'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white)),
+            Text(L('bu üründen çekil'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFFC8CCD6))),
+          ],
         ),
       ),
     );

@@ -1921,4 +1921,5 @@ const Map<String, String> enStrings = {
   'Tuşlar: {0}': 'Buttons: {0}',
   'RENK': 'COLOR',
   'PAS GEÇ': 'PASS',
+  'bu üründen çekil': 'leave this item',
 };
