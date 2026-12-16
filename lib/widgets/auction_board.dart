@@ -1952,11 +1952,11 @@ class _MiniPitch extends StatelessWidget {
       }
     } else
     {
-      // Diziliş bozulmaz: daireye değerse tüm diziliş birlikte dışa kayar,
-      // gerekirse aynı oranda (şekli koruyarak) dış kenara doğru sıkışır.
+      // Diziliş bozulmaz ve ortalı kalır: daireye değerse tüm diziliş saha
+      // ortasına doğru aynı oranda daralır.
       final pc = poolCenter;
       final base = [for (final (px, py) in info.positions) Offset(b / 2 + (w - b) * px, b / 2 + (h - b - label) * py)];
-      final anchor = outerLeft ? b / 2 : w - b / 2;
+      final anchor = w / 2; // saha ortası: diziliş ortalı kalır
       bool clear(List<Offset> ps) => pc == null ||
           ps.every((o) => (Offset(o.dx, o.dy + label / 2) - pc).distance >= poolRadius + b * 0.6);
       var pts = base;
