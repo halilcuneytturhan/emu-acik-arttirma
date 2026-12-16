@@ -203,10 +203,53 @@ def main():
                 f"{sql_str(it.get('nation'))});")
     lines.append("commit;")
     seed.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    build_en(cats)
     total = sum(len(c["items"]) for c in cats)
     print(f"{len(cats)} kategori, {total} seçenek "
           f"(en az {min(len(c['items']) for c in cats)}), kapaklı: {sum(1 for c in cats if 'cover' in c)}, "
           f"fotoğraflı seçenek: {sum(1 for c in cats for it in c['items'] if 'image' in it)}")
+
+
+def build_en(cats):
+    """tool/catalog_en/*.txt -> assets/data/catalog_en.json (İngilizce içerik).
+
+    Biçim:  @kategori_id
+            !ölçüt|Label|Description
+            Türkçe ad|English name (boşsa aynı)|Description|Hint
+    """
+    src = ROOT / "tool" / "catalog_en"
+    by = {c["id"]: c for c in cats}
+    out, missing = {}, 0
+    cur = None
+    for f in sorted(src.glob("*.txt")) if src.exists() else []:
+        for ln, raw in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("@"):
+                cur = by.get(line[1:].strip())
+                if cur is None:
+                    print(f"UYARI {f.name}:{ln} bilinmeyen kategori {line}")
+                continue
+            if cur is None:
+                continue
+            p = [x.strip() for x in line.split("|")]
+            if line.startswith("!"):
+                out[f"{cur['id']}!{p[0][1:]}"] = [p[1], p[2] if len(p) > 2 else ""]
+                continue
+            if len(p) != 4:
+                print(f"UYARI {f.name}:{ln} 4 alan olmalı: {line[:60]}")
+                continue
+            it = next((i for i in cur["items"] if i["name"] == p[0]), None)
+            if it is None:
+                print(f"UYARI {f.name}:{ln} {cur['id']} içinde yok: {p[0]}")
+                continue
+            out[it["id"]] = [p[1] or p[0], p[2], p[3]]
+    for c in cats:
+        missing += sum(1 for i in c["items"] if i["id"] not in out)
+    (ROOT / "assets" / "data" / "catalog_en.json").write_text(
+        json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"İngilizce: {len(out)} kayıt, çevrilmemiş seçenek: {missing}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,280 @@
+@strongest_animals
+!power|Power|Muscle strength and physical dominance.
+!speed|Speed|Speed to escape and catch.
+!endurance|Endurance|Resistance to harsh conditions.
+!balance|Complementarity|A team that suits different terrains.
+Afrika fili|African elephant|The largest land animal.|A giant herbivore that can lift heavy loads with its trunk.
+Boz ayı|Brown bear|A big, powerful predator.|A hibernating mammal with very strong claws.
+Kutup ayısı|Polar bear|A giant predator of the ice.|A white-furred mammal that hunts on the frozen sea.
+Goril|Gorilla|The largest primate.|A forest primate known for beating its chest.
+Kaplan|Tiger|The largest cat species.|A solitary Asian predator known for its striped coat.
+Aslan|Lion|"King of the jungle".|A maned African predator that lives in prides.
+Su aygırı|Hippopotamus|The giant of African rivers.|A huge, aggressive herbivore that spends most of the day in water.
+Gergedan|Rhinoceros|A horned giant herbivore.|A thick-skinned herbivore with a horn on its nose.
+Tuzlu su timsahı|Saltwater crocodile|The largest reptile.|A giant reptile that lives in both fresh and salt water.
+Anakonda|Anaconda|A giant snake.|A South American water reptile that squeezes its prey.
+Bizon|Bison|A big horned herbivore.|A giant herbivore roaming North American plains in herds.
+Orka|Orca|The "killer whale".|A black-and-white sea mammal that hunts in pods.
+Kartal|Eagle|A powerful bird of prey.|A raptor that hunts with sharp eyes and talons.
+Jaguar|Jaguar|A powerful American cat.|A spotted American predator with a very strong bite.
+Kral kobra|King cobra|The longest venomous snake.|A long venomous snake that raises its head and spreads its hood.
+Bok böceği|Dung beetle|A beetle that pulls many times its weight.|A tiny insect that is one of the strongest creatures for its size.
+Yaban öküzü (Gaur)|Gaur|The world's largest wild cattle.|A huge wild ox living in Asian forests.
+Komodo ejderi|Komodo dragon|The largest lizard.|A giant lizard living on Indonesian islands.
+Kurt|Wolf|A pack hunter.|A predator that hunts in packs and is known for howling.
+Mors|Walrus|A tusked polar mammal.|A sea mammal that hauls itself onto ice with its long tusks.
+Deve|Camel|The desert survivor.|A humped mammal that can go days without water.
+Yaban domuzu|Wild boar|A strong, stubborn mammal.|A forest mammal known for its tusks and thick hide.
+Leopar|Leopard|A spotted cat that drags prey up trees.|A spotted predator that can haul prey heavier than itself up a tree.
+Gergedan böceği|Rhinoceros beetle|A beetle that can lift hundreds of times its weight.|A horned insect, one of the strongest creatures for its weight.
+Yaban mandası (Afrika)|African buffalo|A herd animal that stands up even to lions.|A short-tempered African herbivore with thick horns.
+Amerikan timsahı (Aligator)|American alligator|A swamp reptile with powerful jaws.|The armored hunter of Florida's swamps.
+Ayı balığı (Mors)|Walrus (sea bear)|A giant that climbs onto ice with its tusks.|A polar sea mammal with long ivory tusks.
+Dev Pasifik ahtapotu|Giant Pacific octopus|Its arms generate tons of pulling force.|A clever, powerful eight-armed sea creature.
+Harpi kartalı|Harpy eagle|Its grip rivals a bear's.|A giant rainforest raptor that hunts monkeys.
+Yak|Yak|The hardy pack animal of the mountains.|A giant long-haired ox living in the Himalayas.
+@dangerous_animals
+!danger|Danger|Potential to do harm.
+!stealth|Stealth|Approaching unnoticed.
+!survival|Survival|Toughness.
+!balance|Variety|Different kinds of threat.
+Kutu denizanası|Box jellyfish|A highly venomous jellyfish.|An almost transparent sea creature with deadly tentacles.
+İç Tayvan taipanı|Inland taipan|A snake with extremely potent venom.|A snake from inland Australia with extremely potent venom.
+Kara mamba|Black mamba|A fast, venomous African snake.|A fast African snake with a dark-colored mouth.
+Altın ok kurbağası|Golden poison frog|A small frog with toxic skin.|A tiny amphibian whose bright skin is extremely toxic.
+Sivrisinek|Mosquito|A disease-carrying insect.|A tiny creature that harms humans most through the diseases it spreads.
+Tuzlu su timsahı|Saltwater crocodile|A giant reptile and ambush master.|A giant reptile lying in ambush at the water's edge.
+Su aygırı|Hippopotamus|A giant herbivore that fiercely guards its turf.|A river giant that is very dangerous despite eating plants.
+Kutup ayısı|Polar bear|A predator that may see humans as prey.|A giant white-furred predator of the ice.
+Afrika mandası|African buffalo|An aggressive big herbivore.|An African herbivore hunters call "the black death".
+Beyaz köpek balığı|Great white shark|The big predator of the ocean.|A large ocean fish with pointed teeth.
+Mavi halkalı ahtapot|Blue-ringed octopus|A small but very venomous octopus.|A tiny sea creature that flashes bright rings when threatened.
+Taş balığı|Stonefish|A fish with venomous spines.|A fish that looks just like a rock and has venomous spines.
+Brezilya gezgin örümceği|Brazilian wandering spider|A big venomous spider.|A big venomous spider sometimes found in banana shipments.
+Akrep (Deathstalker)|Deathstalker scorpion|A venomous desert scorpion.|A yellowish desert arthropod with powerful venom.
+Kaplan|Tiger|A big cat and ambush master.|A big predator hidden in the forest by its stripes.
+Aslan|Lion|A pack-hunting predator.|A maned African predator that hunts in prides.
+Kral kobra|King cobra|A long venomous snake.|A long venomous snake that also hunts other snakes.
+Komodo ejderi|Komodo dragon|A venomous giant lizard.|A giant lizard with venom in its bite.
+Boz ayı|Brown bear|A predator with powerful claws.|A big mammal that turns very aggressive guarding its cubs.
+Ateş karıncası|Fire ant|An ant that stings in swarms.|A tiny colony insect whose sting burns.
+Afrika arısı|Africanized bee|An aggressive bee species.|An insect that chases anyone near its hive in a swarm.
+Kurt|Wolf|A pack predator.|A pack hunter that communicates by howling at night.
+Tse tse sineği|Tsetse fly|A fly that carries sleeping sickness.|A blood-sucking insect spreading a deadly parasite in Africa.
+Kum sineği|Sand fly|Carries the Leishmania parasite.|A tiny insect that spreads a serious disease.
+Puf engereği|Puff adder|The snake behind most bites in Africa.|A thick-bodied snake that waits motionless by the path.
+Benekli sırtlan|Spotted hyena|A pack hunter with bone-crushing jaws.|An African predator known for its laughing call.
+Leopar|Leopard|A silent, invisible hunter.|A spotted big cat that hunts at night.
+Boğa köpek balığı|Bull shark|An aggressive shark that enters fresh water.|A blunt-nosed sea hunter that swims far up rivers.
+Sydney huni ağ örümceği|Sydney funnel-web spider|Its venom is very dangerous to humans.|An aggressive spider living in Australia.
+Koni salyangozu|Cone snail|A snail that fires a harpoon-like venom tooth.|A sea creature with a colorful shell that you must not touch.
+@fastest_animals
+!speed|Top speed|Maximum speed in its own environment.
+!accel|Acceleration|Burst over a short distance.
+!stamina|Stamina|How long it can hold its speed.
+!balance|Stage variety|Balance of land, water and air.
+Alaca doğan|Peregrine falcon|The fastest creature in a dive.|A raptor reaching incredible speeds when diving on prey.
+Çita|Cheetah|The fastest land animal.|A spotted cat that runs fastest on land over short distances.
+Yelken balığı|Sailfish|One of the fastest fish.|A fast fish with a huge sail-like fin on its back.
+Kılıç balığı|Swordfish|A very fast ocean fish.|A fast ocean fish with a long, pointed bill.
+Pronghorn antilobu|Pronghorn|A fast runner with stamina.|A North American plains herbivore that runs fast over long distances.
+Altın kartal|Golden eagle|An eagle with fast dives.|A big raptor of mountain regions that speeds up hugely in a dive.
+Kutup sumrusu|Arctic tern|A bird known for its long migrations.|A small seabird that makes very long migrations every year.
+Kara sürmeli (ebabil)|Common swift|A bird that flies very fast.|A fast little bird that spends most of its life in the air.
+Marlin|Marlin|A big, fast ocean fish.|A big fish with a pointed bill, famous in sport fishing.
+Mako köpek balığı|Mako shark|The fastest shark.|A very fast shark that can leap out of the water.
+Orka|Orca|A fast sea mammal.|A black-and-white sea mammal that hunts in pods.
+Yunus|Dolphin|A fast, smart sea mammal.|A clever sea mammal that loves leaping out of the water.
+Safkan yarış atı|Thoroughbred racehorse|A horse bred for speed.|A riding animal bred for speed that races at the track.
+Tazı (Greyhound)|Greyhound|The fastest dog breed.|A slim, long-legged dog breed that runs in races.
+Devekuşu|Ostrich|The fastest running bird.|A giant bird that can't fly but runs very fast.
+Aslan|Lion|A predator with a strong short sprint.|A maned cat that attacks prey in a short, fast burst.
+Springbok|Springbok|The leaping African gazelle.|An African gazelle known for its high jumps.
+Kaplumbağa|Sea turtle|A symbol of slowness... but not at sea.|A shelled reptile that moves much faster at sea than on land.
+Yusufçuk|Dragonfly|An agile hunting insect of the air.|An insect that makes sudden turns in the air with four wings.
+Kaplan böceği|Tiger beetle|The fastest runner for its size.|A tiny beetle that runs very fast for its body length.
+Tavşan|Hare|A mammal that zigzags to escape.|A long-eared, fast mammal that zigzags when fleeing.
+Mavi yüzgeçli orkinos|Bluefin tuna|A fast, long-distance fish.|A big, almost warm-blooded fish that can cross oceans.
+Brezilya serbest kuyruklu yarasası|Brazilian free-tailed bat|One of the fastest animals measured in level flight.|A small night-flying mammal whose tail sticks out of its wing membrane.
+Ev kedisi|House cat|Reaches 45 km/h over short distances.|The agile four-legged hunter of our homes.
+Kanguru|Kangaroo|Can hop at up to 70 km/h.|The Australian jumper known for its pouch.
+Gnu|Wildebeest|Runs for hours during migration.|The antelope that stars in the Serengeti migration.
+Kahverengi tavşan (Yabani)|Brown hare|Outruns hunters with a zigzag run.|A long-eared, agile mammal of open fields.
+Atmaca|Sparrowhawk|Hunts birds with sudden dives.|A forest raptor and master of maneuvers.
+Penguen (Gentoo)|Gentoo penguin|The fastest swimming penguin.|A black-and-white bird that swims like a torpedo.
+Uçan balık|Flying fish|Leaps out of the water and glides for meters.|An ocean fish that spreads its fins like wings.
+@sea_rulers
+!power|Power|Physical strength and hunting ability.
+!speed|Underwater speed|Swimming speed and agility.
+!intel|Intelligence and tactics|Strategy and adaptability.
+!balance|Fleet balance|How different roles fit together.
+Orka|Orca|The ocean's apex hunter.|A clever black-and-white sea mammal that hunts in pods.
+Beyaz köpek balığı|Great white shark|A big predatory fish.|A big ocean predator known for its pointed teeth.
+Mavi balina|Blue whale|The largest animal on Earth.|The biggest known creature, a mammal that feeds on krill.
+İspermeçet balinası|Sperm whale|A toothed whale and deep-diving master.|A whale with a big square head that hunts giant squid.
+Dev mürekkep balığı|Giant squid|The mysterious giant of the deep.|A tentacled creature of the deep with enormous eyes.
+Kaplan köpek balığı|Tiger shark|A predator that eats anything.|A shark recognized by the stripes on its body.
+Çekiç başlı köpek balığı|Hammerhead shark|A shark with a hammer-shaped head.|A shark with eyes on both ends of its head.
+Yunus|Dolphin|A smart sea mammal.|A mammal that lives in groups and talks with whistles.
+Mavi halkalı ahtapot|Blue-ringed octopus|Small but venomous.|A tiny octopus that flashes bright rings when in danger.
+Dev ahtapot|Giant octopus|A clever master of camouflage.|A smart eight-armed creature that hides by changing color.
+Kılıç balığı|Swordfish|A fast fish with a spear nose.|A fast fish that stuns prey with its long, flat bill.
+Yelken balığı|Sailfish|The ocean's sprinter.|A very fast fish whose dorsal fin opens like a sail.
+Tuzlu su timsahı|Saltwater crocodile|A reptile that heads out to sea.|A giant reptile that swims between islands.
+Leopar foku|Leopard seal|The predatory seal of polar waters.|A spotted seal that hunts penguins in Antarctica.
+Mors|Walrus|A tusked polar mammal.|A big polar mammal with long ivory tusks.
+Vatoz (Manta)|Manta ray|A giant winged ray.|A giant fish gliding on wing-like fins.
+Balina köpek balığı|Whale shark|The largest fish.|A giant spotted shark that eats plankton.
+Kambur balina|Humpback whale|The singing whale.|A whale known for its long fins and "songs".
+Barakuda|Barracuda|A fast, toothy fish.|A long-bodied hunting fish with sharp teeth.
+Kutu denizanası|Box jellyfish|A venomous sea creature.|A transparent creature with venomous tentacles.
+Mürekkep balığı (Sepya)|Cuttlefish|A color-changing mollusk.|A color-changing creature that escapes by squirting ink.
+Fok|Seal|An agile sea mammal.|A whiskered mammal that crawls on land and swims nimbly.
+Mavi yüzgeçli orkinos|Bluefin tuna|The fast giant of ocean migrations.|A giant fish that can cross the whole Atlantic.
+Deniz aslanı|Sea lion|An agile, smart sea mammal.|An eared seal that barks on coastal rocks.
+Dev kalamar (Kolossal)|Colossal squid|The mysterious giant of the deep sea.|A deep-sea creature with eyes the size of a football.
+Mimik ahtapot|Mimic octopus|Imitates other creatures.|A tropical octopus and master of disguise.
+Narval|Narwhal|"The unicorn of the sea".|A polar whale with a long spiral tusk.
+Fener balığı|Anglerfish|Lures prey with a light on its head.|A fish of the dark deep with a glowing lure.
+Beluga|Beluga|The white, chatty whale.|The white whale called the "canary of the sea".
+Deniz kaplumbağası (Deri sırtlı)|Leatherback sea turtle|The largest sea turtle.|An ocean-crossing reptile with a leathery shell.
+@sky_rulers
+!power|Hunting power|Talons, beak and hunting skill.
+!flight|Flight ability|Speed, maneuvering and gliding.
+!senses|Senses|Sight, hearing and navigation.
+!balance|Fleet balance|Mix of day/night and habitats.
+Harpi kartalı|Harpy eagle|A rainforest eagle with giant talons.|A giant-taloned eagle that hunts monkeys in the trees.
+Altın kartal|Golden eagle|A powerful mountain eagle.|A big mountain eagle with golden nape feathers.
+Alaca doğan|Peregrine falcon|The diving record holder.|A raptor that is the fastest animal on Earth in a dive.
+Puhu|Eurasian eagle-owl|A big night-hunting owl.|A big night bird known for orange eyes and ear tufts.
+Peçeli baykuş|Barn owl|A silent night hunter.|A silent night hunter with a white heart-shaped face.
+And kondoru|Andean condor|A giant-winged scavenger.|A South American bird with one of the largest wingspans of any land bird.
+Gezgin albatros|Wandering albatross|The widest wingspan.|A seabird that glides over the ocean for ages without flapping.
+Kel kartal|Bald eagle|The white-headed eagle.|A North American eagle famous for its white head and yellow beak.
+Atmaca|Sparrowhawk|An agile forest raptor.|A raptor that hunts small birds with nimble flight through trees.
+Sakallı akbaba|Bearded vulture|A mountain bird that eats bones.|A mountain bird that drops bones from a height to break and eat them.
+Firkateyn kuşu|Frigatebird|A bird that plays pirate in the air.|A seabird with a red throat pouch that steals other birds' catch mid-air.
+Sinek kuşu|Hummingbird|A tiny bird that can hover.|A tiny bird that hovers by beating its wings extremely fast.
+Yarasa|Bat|A mammal that hunts by echolocation.|A flying mammal that navigates the dark with sound waves.
+Leylek|Stork|A long-distance migrant.|A bird known for long legs and beak that migrates between continents.
+Pelikan|Pelican|A seabird with a pouched beak.|A big bird that fishes with the pouch under its beak.
+Karga|Crow|A clever black bird.|A very smart black bird that can use tools.
+Martı|Seagull|The bold bird of the coast.|A coastal seabird known for its cries.
+Kara sürmeli|Common swift|A bird that lives in the air.|A small bird known to fly for months without landing.
+Kartal baykuşu (Blakiston)|Blakiston's fish owl|A giant fish-hunting owl.|One of the largest owls, fishing in Far East rivers.
+Balaban (Kızıl şahin)|Saker falcon|A fast hunting falcon.|A fast falcon of open country, trained for hunting.
+Arı kuşu|Bee-eater|A colorful insect hunter.|A colorful bird that catches bees and insects in flight.
+Flamingo|Flamingo|A pink migratory bird.|A pink bird known for standing on one leg.
+Kral akbaba|King vulture|A scavenger with a colorful head.|South America's vulture with a brightly colored head.
+Ak kuyruklu kartal|White-tailed eagle|Europe's largest eagle.|A giant eagle that fishes along coasts.
+Bayağı şahin (Kerkenez)|Common kestrel|Hunts by hovering in the air.|A small falcon that "hovers" over fields.
+Doğu baykuşu (Kar baykuşu)|Snowy owl|The white-feathered polar owl.|A white owl that also hunts by day on the tundra.
+Turna|Crane|Flies long journeys together.|A long-necked migratory bird that dances.
+Kırlangıç|Swallow|A migrant that catches insects in flight.|A fork-tailed bird that heralds spring.
+Papağan (Ara)|Macaw|A colorful, clever bird.|A chatty tropical bird with a powerful beak.
+Sekreter kuşu|Secretary bird|Hunts snakes by kicking them.|A long-legged raptor that walks the African savanna.
+@cute_animals
+!cuteness|Cuteness|How cute it looks.
+!friendly|Gentleness|How well it gets along with people.
+!charm|Charisma|How memorable it is.
+!balance|Variety|A team of different species.
+Kırmızı panda|Red panda|A cute red-furred tree mammal.|A red Asian tree mammal with a ringed tail.
+Dev panda|Giant panda|The bamboo-eating bear.|A black-and-white bear that eats bamboo.
+Quokka|Quokka|"The happiest animal in the world".|A small Australian marsupial that looks like it is smiling.
+Koala|Koala|A eucalyptus-eating marsupial.|A tree-dwelling marsupial that sleeps most of the day.
+Deniz samuru|Sea otter|A water mammal that sleeps holding hands.|A water mammal that cracks shells with a rock while floating on its back.
+Fenek tilkisi|Fennec fox|A desert fox with huge ears.|A small desert fox with ears huge for its body.
+Penguen|Penguin|The tuxedoed polar bird.|A flightless black-and-white bird known for its waddle.
+Kirpi|Hedgehog|A small spiny mammal.|A small spiny mammal that curls into a ball when scared.
+Tavşan|Rabbit|A long-eared mammal.|A long-eared mammal famous for loving carrots.
+Golden retriever|Golden retriever|A friendly dog breed.|A very friendly dog breed known for its golden coat.
+Kedi yavrusu|Kitten|A playful little cat.|A small pet that loves playing with balls of yarn.
+Tembel hayvan|Sloth|A very slow-moving mammal.|A very slow mammal that hangs upside down in trees.
+Aksolotl|Axolotl|The smiling water salamander.|A pink amphibian with feathery gills on both sides of its head.
+Baykuş yavrusu|Owlet|A fluffy baby bird.|A fluffy baby night bird with huge eyes.
+Hollanda cüce tavşanı|Netherland dwarf rabbit|A very small rabbit breed.|A tiny pet rabbit breed that fits in your palm.
+Alpaka|Alpaca|A fluffy Andean animal.|A long-necked Andean mammal known for its soft wool.
+Hamster|Hamster|A little rodent with full cheeks.|A small rodent that carries food in its cheeks.
+Şeker planör|Sugar glider|A tiny gliding marsupial.|A tiny marsupial that glides from tree to tree.
+Fil yavrusu|Baby elephant|A baby giant with a trunk.|A big-eared baby that loves playing with its trunk.
+Çinçilla|Chinchilla|A rodent with super-soft fur.|A rodent with one of the softest furs in the world.
+Pomeranian|Pomeranian|A fluffy little dog.|A small fluffy dog breed with a fox-like face.
+Yunus|Dolphin|The smiling sea mammal.|A clever, playful sea mammal that swims in leaps.
+Fok yavrusu|Seal pup|A white-furred, big-eyed baby.|A big-eyed baby sea mammal lying on the ice.
+Sincap|Squirrel|An agile nut-collecting rodent.|A fluffy-tailed rodent that lives in trees.
+Corgi|Corgi|A cheerful short-legged dog.|A short-legged herding dog loved by royalty.
+Lama|Llama|Cute, but may spit.|The long-necked pack animal of the Andes.
+Kuzu|Lamb|A soft woolly baby.|A woolly baby that hops around the meadows.
+Kolibri|Hummingbird|A tiny bird that hovers.|A small bird that beats its wings dozens of times a second.
+Kapibara|Capybara|A giant rodent friends with everyone.|The world's biggest rodent, very calm.
+Küçük ördek yavrusu|Duckling|Lines up behind its mother.|A yellow-feathered baby that walks in a line.
+@dinosaurs
+!power|Power|Attack and physical strength.
+!defense|Defense|Armor, horns and bulk.
+!agility|Agility|Speed and maneuvering.
+!balance|Herd balance|Mix of carnivores/herbivores and roles.
+Tyrannosaurus rex||The most famous meat-eating dinosaur.|A giant short-armed carnivore with an enormous bite.
+Spinosaurus||A carnivore with a sail on its back.|A long carnivore with a sail-like crest that also hunted in water.
+Giganotosaurus||A giant carnivorous dinosaur.|A T. rex-sized carnivore that lived in South America.
+Velociraptor||A small, clever hunter.|A small hunter with a sickle-shaped claw on its hind foot.
+Allosaurus||The carnivore of the Jurassic.|One of the most common big carnivores of the Jurassic.
+Utahraptor||A big sickle-clawed hunter.|One of the largest sickle-clawed hunters.
+Triceratops||The three-horned herbivore.|A herbivore known for its three horns and big bony frill.
+Ankylosaurus||The armored tank dinosaur.|An armored herbivore with a bony club at the tip of its tail.
+Stegosaurus||The plate-backed herbivore.|A herbivore with plates on its back and spikes on its tail.
+Brachiosaurus||The long-necked giant.|A giant-necked herbivore with front legs longer than its hind legs.
+Argentinosaurus||One of the largest known dinosaurs.|One of the heaviest known land animals, from South America.
+Diplodocus||A herbivore with a very long tail.|A giant herbivore with a whip-like, very long tail.
+Parasaurolophus||The crested duck-bill.|A herbivore with a long tube-shaped crest on its head.
+Pachycephalosaurus||The thick-headed dinosaur.|A herbivore whose skull top was made of very thick bone.
+Carnotaurus||A fast, horned carnivore.|A fast carnivore with two small horns above its eyes.
+Therizinosaurus||A strange dinosaur with giant claws.|A dinosaur with very long, blade-like claws.
+Iguanodon||A herbivore with a spiked thumb.|A herbivore with a sharp spike on its thumb.
+Gallimimus||An ostrich-like runner.|A very fast-running dinosaur that looked like an ostrich.
+Dilophosaurus||The double-crested carnivore.|An early carnivore with two thin crests on its head.
+Styracosaurus||A herbivore with a spiked frill.|A horned herbivore with long spikes on its bony frill.
+Baryonyx||A fish-hunting carnivore.|A carnivore that fished with its long, crocodile-like snout.
+Edmontosaurus||A duck-billed herbivore.|A duck-billed herbivore that lived in herds.
+Pteranodon||A giant-winged flying reptile.|Not a dinosaur, but a reptile that ruled the skies in their age.
+Mosasaurus||The giant hunter of the seas.|A giant reptile of the post-Jurassic seas.
+Deinonychus||An agile sickle-clawed hunter.|A raptor-family dinosaur that hunted in packs.
+Compsognathus||A tiny chicken-sized dinosaur.|One of the smallest known carnivorous dinosaurs.
+Microraptor||A small four-winged dinosaur.|A tiny feathered dinosaur that could glide.
+Kentrosaurus||A spiky-backed herbivore.|A herbivore with sharp spikes on its back and tail.
+Apatosaurus||A giant long-necked herbivore.|The giant once also called "Brontosaurus".
+Albertosaurus||T. rex's more agile relative.|A carnivore found in Canada that may have hunted in packs.
+@mythic_creatures
+!power|Power|Attack and supernatural strength.
+!magic|Magic|Magical abilities.
+!wisdom|Intelligence|Wits and cunning.
+!balance|Army balance|How different abilities fit together.
+Ejderha|Dragon|A winged, fire-breathing creature.|A giant winged, scaled creature found in the legends of many cultures.
+Anka kuşu|Phoenix|The bird reborn from its ashes.|A legendary bird believed to be reborn after it dies.
+Zümrüdüanka|Zümrüdüanka (Anka bird)|The bird of Mount Qaf.|A wise bird said in Eastern legends to live on Mount Qaf.
+Kraken|Kraken|A giant sea monster.|A giant-armed monster that sinks ships in Norse legends.
+Hidra|Hydra|A many-headed serpent.|A Greek monster that grows new heads when one is cut off.
+Minotor|Minotaur|A bull-headed monster.|A half-human, half-bull creature said to live in a labyrinth.
+Medusa|Medusa|The Gorgon whose gaze turns you to stone.|A creature with snakes for hair whose gaze turns people to stone.
+Grifon|Griffin|An eagle with a lion's body.|A creature with an eagle's head and wings and a lion's body.
+Pegasus|Pegasus|The winged horse.|The white winged horse of Greek legend.
+Tek boynuzlu at|Unicorn|A magical horned horse.|A horse with a single horn on its forehead and healing powers.
+Sfenks|Sphinx|The creature that asks riddles.|A lion-bodied creature that eats travelers who can't solve its riddle.
+Kerberos|Cerberus|The three-headed guard dog.|A three-headed dog guarding the gate of the underworld.
+Tepegöz|Tepegöz (Cyclops)|A one-eyed giant.|A one-eyed giant defeated in the tales of Dede Korkut.
+Şahmeran|Shahmaran|The queen of snakes.|A wise half-woman, half-snake queen from Anatolian legend.
+Kitsune|Kitsune|A nine-tailed fox spirit.|A fox from Japanese legend that grows stronger with more tails.
+Golem|Golem|A giant brought to life from clay.|A guardian said to be made of clay and brought to life.
+Behemot|Behemoth|The giant beast of the land.|A creature described in ancient texts as the greatest beast on land.
+Leviathan|Leviathan|The giant monster of the sea.|A creature described in ancient texts as the giant sea serpent.
+Kentaur|Centaur|Half human, half horse.|A creature with a horse's body below the waist, known for archery.
+Harpi|Harpy|A woman-headed bird creature.|A winged, taloned creature linked to storms.
+Tulpar|Tulpar|The winged horse of Turkic legend.|A winged horse that carries heroes in Turkic legends.
+Basilisk|Basilisk|The snake whose gaze kills.|The "king of serpents", believed to kill with a look.
+Şimşek kuşu (Thunderbird)|Thunderbird|Thunder rolls when it flaps its wings.|The giant bird of North American legends.
+Yeti|Yeti|The snowman of the Himalayas.|A giant creature said to leave tracks on snowy mountains.
+Banşi|Banshee|Her scream foretells death.|The wailing spirit of Irish legends.
+Genbu|Genbu (Black Tortoise)|The guardian creature of the north.|A guardian shaped like a giant tortoise wrapped by a snake.
+Simurg|Simurgh|The bird of wisdom.|A wise, giant bird of Persian legends.
+Selkie|Selkie|Becomes human when it sheds its seal skin.|A shape-shifting creature of Scottish seas.
+Fenrir|Fenrir|A giant wolf that scares even the gods.|A giant wolf of Norse legend that breaks its chains.
+Umay kuşu|Umay bird|A sacred bird that protects children.|A bird symbolizing fertility and protection in Turkic mythology.

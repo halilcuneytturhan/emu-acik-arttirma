@@ -5,31 +5,43 @@ library;
 import '../l10n/catalog_en.dart';
 import '../l10n/lang.dart';
 
+/// Katalog içeriklerinin İngilizcesi: seçenek id → [ad, açıklama, ipucu];
+/// 'kategori!ölçüt' → [ad, açıklama]. Açılışta assets/data/catalog_en.json'dan.
+Map<String, List<String>> itemEn = const {};
+
 class Criterion {
   const Criterion({
     required this.key,
     required String label,
     required this.weight,
-    required this.description,
+    required String description,
     this.computed = false,
-  }) : _label = label;
+    this.categoryId = '',
+  }) : _label = label,
+       _description = description;
+
+  final String categoryId;
+  final String _description;
+
+  /// Seçili dildeki ölçüt açıklaması.
+  String get description => isEnglish ? (itemEn['$categoryId!$key']?[1] ?? _description) : _description;
 
   /// Ölçüt anahtarı (ör. `attack`).
   final String key;
   final String _label;
 
   /// Seçili dildeki ölçüt adı.
-  String get label => L(_label);
+  String get label => isEnglish ? (itemEn['$categoryId!$key']?[0] ?? L(_label)) : _label;
 
   /// Ağırlık (kategori içi toplamı 1.0).
   final double weight;
-  final String description;
 
   /// true ise seçeneğe ait puan yoktur; takımın bütününden hesaplanır
   /// (ör. kadro dengesi, çeşitlilik).
   final bool computed;
 
-  factory Criterion.fromJson(Map<String, dynamic> j) => Criterion(
+  factory Criterion.fromJson(Map<String, dynamic> j, [String categoryId = '']) => Criterion(
+    categoryId: categoryId,
     key: j['key'] as String,
     label: j['label'] as String,
     weight: (j['weight'] as num).toDouble(),
@@ -67,26 +79,36 @@ class Item {
   const Item({
     required this.id,
     required this.categoryId,
-    required this.name,
-    required this.description,
-    required this.hint,
+    required String name,
+    required String description,
+    required String hint,
     required this.scores,
     this.role,
     this.tags = const [],
     this.image,
     this.nation,
-  });
+  }) : _name = name,
+       _description = description,
+       _hint = hint;
 
   /// Futbolcunun milli takım ülkesi (Wikidata; doğrulanmadıysa null).
   final String? nation;
 
   final String id;
   final String categoryId;
-  final String name;
-  final String description;
+  final String _name, _description, _hint;
+
+  List<String>? get _en => isEnglish ? itemEn[id] : null;
+
+  /// Seçili dildeki ad, açıklama ve ipucu (İngilizce yoksa Türkçe).
+  String get name => _en?[0] ?? _name;
+  String get description => _en?[1] ?? _description;
 
   /// Gizemli mod ipucu: doğru, ismi söylemeyen kısa cümle.
-  final String hint;
+  String get hint => _en?[2] ?? _hint;
+
+  /// Türkçe ad (sunucu ve kayıtlar için sabit).
+  String get trName => _name;
 
   /// Ölçüt anahtarı → 1..10 arası yapılandırılmış değer.
   final Map<String, int> scores;
@@ -187,7 +209,7 @@ class Category {
       group: j['group'] as String,
       arena: j['arena'] as String,
       goal: j['goal'] as String,
-      criteria: (j['criteria'] as List).map((e) => Criterion.fromJson(e as Map<String, dynamic>)).toList(),
+      criteria: (j['criteria'] as List).map((e) => Criterion.fromJson(e as Map<String, dynamic>, j['id'] as String)).toList(),
       primary: j['primary'] as String,
       assumptions: j['assumptions'] as String,
       ruleVersion: (j['ruleVersion'] as num).toInt(),

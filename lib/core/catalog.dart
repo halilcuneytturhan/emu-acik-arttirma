@@ -67,5 +67,11 @@ class Catalog {
     return cat;
   }
 
-  static Future<Catalog> load() async => fromJsonString(await rootBundle.loadString('assets/data/catalog.json'));
+  static Future<Catalog> load() async {
+    try {
+      final en = jsonDecode(await rootBundle.loadString('assets/data/catalog_en.json')) as Map<String, dynamic>;
+      itemEn = en.map((k, v) => MapEntry(k, (v as List).cast<String>()));
+    } catch (_) {}
+    return fromJsonString(await rootBundle.loadString('assets/data/catalog.json'));
+  }
 }
