@@ -368,8 +368,12 @@ class _Sim {
       final g = attackGoal(penTeam);
       final towards = g.dy < kH / 2 ? 1.0 : -1.0;
       final spot = Offset(kW / 2, g.dy + towards * 9);
-      for (final p in players) {
-        if (p != k && p != keeper) p.pos = Offset(kW / 2 + (p.slot - 2) * 2.2, kH / 2);
+      // Diğerleri ceza sahasının hemen dışında yan yana bekler (sahnede görünsün).
+      final waiting = players.where((p) => p != k && p != keeper).toList()..sort((a, b) => a.team != b.team ? a.team - b.team : a.slot - b.slot);
+      for (var i = 0; i < waiting.length; i++) {
+        final p = waiting[i];
+        p.pos = Offset(kW / 2 + (i - (waiting.length - 1) / 2) * 2.4, g.dy + towards * 19);
+        p.face = Offset(0, -towards);
       }
       k.pos = spot + Offset(0, towards * 1.6);
       keeper.pos = Offset(kW / 2, g.dy + towards * 0.6);
@@ -468,9 +472,9 @@ class _Sim {
     final g = attackGoal(st);
     final towards = g.dy < kH / 2 ? 1.0 : -1.0; // kaleden sahaya doğru
     _penFrom = ball;
-    _penTo = Offset(kW / 2 + aim * kGoal * 0.5, g.dy + towards * 0.5);
+    _penTo = Offset(kW / 2 + (_penScored ? aim.clamp(-0.84, 0.84) : aim) * kGoal * 0.5, g.dy + towards * 0.5);
     _penEnd = _penScored
-        ? Offset(_penTo.dx, g.dy - towards * 1.6) // ağlara
+        ? Offset(_penTo.dx.clamp(kW / 2 - kGoal * 0.42, kW / 2 + kGoal * 0.42), g.dy - towards * 1.1) // ağların içine
         : _penSaved
         ? Offset(_penTo.dx + (aim >= dive ? 1 : -1) * 4.5, g.dy + towards * 5) // kaleciden seker
         : Offset(_penTo.dx + aim.sign * 2.5, g.dy - towards * 2.5); // direğin dışından aut
@@ -504,7 +508,7 @@ class _Sim {
     }
     final t2 = ((_penFlyT - _penFly) / _penAfter).clamp(0.0, 1.0);
     ball = Offset.lerp(_penTo, _penEnd, Curves.easeOut.transform(t2))!;
-    ballZ = _penSaved ? (1 - t2) * 0.8 : (_penScored ? 1.5 * (1 - t2 * 0.6) : 1.0 * (1 - t2));
+    ballZ = _penSaved ? (1 - t2) * 0.8 : (_penScored ? 0.6 * (1 - t2) : 1.0 * (1 - t2));
     ballSpin += dt * 12;
     if (t2 < 1) return;
     _penFinish(st);
@@ -2429,7 +2433,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
     // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
     return Align(
-      alignment: Alignment(0, sim.pens && !sim.pensDone ? -0.62 : -0.15),
+      alignment: Alignment(0, sim.pens && !sim.pensDone ? 0.62 : -0.15),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -2446,15 +2450,19 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    sim.banner!,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                    // İtalik ilk harf kesilmesin diye iki yanda boşluk.
+                    big ? ' ${sim.banner!} ' : sim.banner!,
                     style: TextStyle(
-                      fontSize: big ? 46 : 22,
+                      fontSize: big ? (sim.pens ? 34 : 46) : 22,
                       fontWeight: FontWeight.w900,
                       fontStyle: big ? FontStyle.italic : null,
                       letterSpacing: big ? 3 : 1,
                       color: big ? ink : _goldLight,
                     ),
+                  ),
                   ),
                   if (sim.bannerSub != null)
                     Text(
@@ -3136,9 +3144,9 @@ class _PitchPainter extends CustomPainter {
     final zoomed = sim.penCam > 0.001;
     if (zoomed) {
       final goal = Offset(kW / 2, sim.ball.dy < kH / 2 ? 0 : kH);
-      final focus = at(Offset.lerp(sim.ball, goal, 0.62)!);
+      final focus = at(Offset.lerp(sim.ball, goal, 0.45)!);
       final e = Curves.easeInOut.transform(sim.penCam);
-      final z = 1 + 1.6 * e;
+      final z = 1 + 0.75 * e;
       final c = size.center(Offset.zero) + const Offset(0, -10);
       canvas.save();
       canvas.translate(c.dx, c.dy);
@@ -3419,17 +3427,17 @@ class _PitchPainter extends CustomPainter {
       const n = 12;
       final dash = Paint()
         ..color = col.withValues(alpha: 0.85)
-        ..strokeWidth = scale * 0.22
+        ..strokeWidth = scale * 0.1
         ..strokeCap = StrokeCap.round;
       for (var i = 0; i < n; i += 2) {
         canvas.drawLine(Offset.lerp(a, b, i / n)!, Offset.lerp(a, b, (i + 1) / n)!, dash);
       }
       // Hedef: nabız gibi atan halka ve artı.
       final c = at(target);
-      final rad = scale * (0.9 + 0.25 * pulse);
+      final rad = scale * (0.42 + 0.1 * pulse);
       final ring = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = scale * 0.28
+        ..strokeWidth = scale * 0.12
         ..color = col;
       canvas.drawCircle(c, rad, ring);
       canvas.drawLine(c + Offset(-rad * 1.5, 0), c + Offset(-rad * 0.5, 0), ring);
@@ -3443,7 +3451,7 @@ class _PitchPainter extends CustomPainter {
       final dir = sim.penDiveX.sign;
       final k = at(Offset(kW / 2 + dir * kGoal * 0.22, g.dy + towards * 1.4));
       final arrow = Paint()..color = _goldLight.withValues(alpha: 0.6 + 0.4 * pulse);
-      final w = scale * 1.1;
+      final w = scale * 0.55;
       canvas.drawPath(
         Path()
           ..moveTo(k.dx + dir * w, k.dy)
@@ -3460,8 +3468,10 @@ class _PitchPainter extends CustomPainter {
     if (p.gk && p.dive != 0) {
       final f = at(p.pos);
       canvas.save();
-      canvas.translate(f.dx, f.dy - scale * 1.2 * p.dive.abs());
-      canvas.rotate(p.dive * 1.25);
+      final d = p.dive.abs();
+      // Sıçrama yayı: önce yükselir, uzanırken yere iner; vücut yatay olur.
+      canvas.translate(f.dx + p.dive.sign * scale * 0.8 * d, f.dy - scale * (1.0 * d + 1.6 * sin(d * pi)));
+      canvas.rotate(p.dive.sign * 1.45 * Curves.easeOut.transform(d));
       canvas.translate(-f.dx, -f.dy);
       _playerBody(canvas, at, scale, p, ctrl);
       canvas.restore();

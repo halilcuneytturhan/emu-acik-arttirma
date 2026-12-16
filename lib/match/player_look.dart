@@ -45,16 +45,39 @@ class PlayerLook {
     final key = _norm(name ?? '');
     final known = _looks[key];
     if (known != null) return known;
-    // Bilinmeyen oyuncu: isimden türeyen ama her seferinde aynı görünüm.
-    final h = key.hashCode.abs();
-    const hairs = [Hair.short, Hair.buzz, Hair.slick, Hair.curly, Hair.short];
-    final skin = _skins[key];
-    return PlayerLook(
-      skin ?? 2 + h % 2,
-      hairs[h % hairs.length],
-      (h >> 3).isEven ? 'black' : 'brown',
-      Beard.values[(h >> 5) % 3],
-    );
+    // Bilinmeyen oyuncu: isimden türeyen, her seferinde aynı ve başka
+    // oyuncularla çakışmayan görünüm (ten, saç biçimi/rengi, sakal).
+    return _generated.putIfAbsent(key, () {
+      var h = _fnv(key);
+      final skin = _skins[key];
+      const hairs = [Hair.short, Hair.buzz, Hair.slick, Hair.curly, Hair.afro, Hair.long, Hair.bun, Hair.receding, Hair.bald];
+      const colors = ['black', 'brown', 'black', 'brown', 'blond', 'ginger', 'gray'];
+      for (var tries = 0; tries < 40; tries++) {
+        final sk = skin ?? 1 + h % 6;
+        var hair = hairs[(h >> 3) % hairs.length];
+        // Koyu tende afro/kıvırcık, açık tende düz saç daha olası.
+        if (sk >= 5 && (h >> 9) % 3 == 0) hair = Hair.afro;
+        var col = colors[(h >> 12) % colors.length];
+        if (sk >= 4 && (col == 'blond' || col == 'ginger')) col = 'black';
+        final look = PlayerLook(sk, hair, col, Beard.values[(h >> 16) % Beard.values.length]);
+        if (_taken.add(look._sig)) return look;
+        h = _fnv('$key#$tries');
+      }
+      return PlayerLook(skin ?? 3, Hair.short, 'black');
+    });
+  }
+
+  String get _sig => '$skin|${hair.index}|$hairColor|${beard.index}|${acc.index}';
+
+  static final _generated = <String, PlayerLook>{};
+  static final Set<String> _taken = {for (final l in _looks.values) l._sig};
+
+  static int _fnv(String s) {
+    var h = 0x811c9dc5;
+    for (final c in s.codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0x7fffffff;
+    }
+    return h;
   }
 
   static final _skins = <String, int>{};
