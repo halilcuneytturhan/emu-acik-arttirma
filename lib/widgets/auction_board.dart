@@ -2238,7 +2238,7 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
   final rnd = Random(arena.hashCode & 0xff);
   const crowd = [Color(0xFFE8E2D0), Color(0xFFD94F4F), Color(0xFF4F8FD9), Color(0xFFE6B53A), Color(0xFF9A9AA8)];
   final dot = Paint();
-  if (arena != 'cinema') {
+  if (const {'pitch', 'tournament', 'court', 'clay', 'volley', 'ring', 'cage', 'mat', 'track', 'race', 'pool'}.contains(arena)) {
     for (var k = 0; k < 140; k++) {
       final t = rnd.nextDouble();
       final side = rnd.nextInt(4);
@@ -2271,6 +2271,28 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
       _paintCinema(canvas, field);
     case 'court':
       _paintCourt(canvas, field, white);
+    case 'wild':
+      _paintSavanna(canvas, field);
+    case 'space' || 'power':
+      _paintSpace(canvas, field, arena == 'power');
+    case 'city':
+      _paintCity(canvas, field);
+    case 'ocean':
+      _paintOcean(canvas, field);
+    case 'sky':
+      _paintSky(canvas, field);
+    case 'kingdom' || 'realm' || 'haunted' || 'camp':
+      _paintCastle(canvas, field, arena == 'haunted' || arena == 'camp');
+    case 'garage':
+      _paintGarage(canvas, field);
+    case 'house' || 'gameroom' || 'board':
+      _paintRoom(canvas, field);
+    case 'map':
+      _paintMap(canvas, field);
+    case 'table' || 'dessert':
+      _paintTable(canvas, field, arena == 'dessert');
+    case 'team':
+      _paintOffice(canvas, field);
     case 'clay':
       _paintTennis(canvas, field, white);
     case 'volley':
@@ -2357,7 +2379,323 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
 }
 
 /// Kendi çizgilerini çizen zeminler (eski tema çizgileri üstüne binmez).
-const _ownLines = {'ring', 'cage', 'cinema', 'stage', 'court', 'clay', 'volley', 'mat', 'track', 'race', 'pool'};
+const _ownLines = {'ring', 'cage', 'cinema', 'stage', 'court', 'clay', 'volley', 'mat', 'track', 'race', 'pool', 'wild', 'camp', 'space', 'power', 'city', 'ocean', 'sky', 'kingdom', 'realm', 'haunted', 'garage', 'house', 'gameroom', 'board', 'map', 'table', 'dessert', 'team'};
+
+Shader _vgrad(Rect r, List<Color> c, [List<double>? stops]) =>
+    LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c, stops: stops).createShader(r);
+
+/// Savan: gün batımı gökyüzü, güneş, akasya ağaçları, kuru ot ve su birikintisi.
+void _paintSavanna(Canvas canvas, Rect f) {
+  final horizon = f.top + f.height * 0.34;
+  canvas.drawRect(Rect.fromLTRB(f.left, f.top, f.right, horizon), Paint()..shader = _vgrad(f, const [Color(0xFFF28A3A), Color(0xFFF7C46A)], const [0, 0.34]));
+  canvas.drawCircle(Offset(f.left + f.width * 0.66, horizon - f.height * 0.06), f.width * 0.13, Paint()..color = const Color(0xFFFFE6A0));
+  final ground = Rect.fromLTRB(f.left, horizon, f.right, f.bottom);
+  canvas.drawRect(ground, Paint()..shader = _vgrad(ground, const [Color(0xFFB59A4A), Color(0xFF8A7230), Color(0xFF6E5A24)]));
+  // Uzak tepeler.
+  final hills = Path()..moveTo(f.left, horizon);
+  for (var x = 0.0; x <= f.width; x += 6) {
+    hills.lineTo(f.left + x, horizon - 4 - sin(x / f.width * pi * 3) * 5);
+  }
+  hills..lineTo(f.right, horizon)..close();
+  canvas.drawPath(hills, Paint()..color = const Color(0xFF8A6A3A));
+  // Akasya siluetleri.
+  final tree = Paint()..color = const Color(0xFF2A1E10);
+  for (final (x, sc) in [(0.18, 1.0), (0.84, 0.75)]) {
+    final base = Offset(f.left + f.width * x, horizon + 2);
+    final th = f.height * 0.1 * sc;
+    canvas.drawLine(base, base.translate(0, -th), tree..strokeWidth = 2.2 * sc);
+    canvas.drawOval(Rect.fromCenter(center: base.translate(0, -th), width: f.width * 0.32 * sc, height: f.height * 0.03 * sc), tree);
+  }
+  // Su birikintisi.
+  canvas.drawOval(Rect.fromCenter(center: Offset(f.center.dx, f.top + f.height * 0.62), width: f.width * 0.6, height: f.height * 0.1), Paint()..color = const Color(0xFF4A86A8));
+  canvas.drawOval(Rect.fromCenter(center: Offset(f.center.dx - 6, f.top + f.height * 0.61), width: f.width * 0.3, height: f.height * 0.03), Paint()..color = const Color(0x55FFFFFF));
+  // Ot tutamları.
+  final rnd = Random(11);
+  final grass = Paint()..strokeWidth = 1..color = const Color(0xFFD8C070);
+  for (var k = 0; k < 60; k++) {
+    final o = Offset(f.left + rnd.nextDouble() * f.width, horizon + 10 + rnd.nextDouble() * (f.bottom - horizon - 10));
+    canvas.drawLine(o, o.translate(-2, -5), grass);
+    canvas.drawLine(o, o.translate(1.5, -6), grass);
+  }
+}
+
+/// Uzay: yıldız alanı, bulutsu, halkalı gezegen; güç kategorilerinde mor enerji.
+void _paintSpace(Canvas canvas, Rect f, bool power) {
+  canvas.drawRect(f, Paint()..shader = _vgrad(f, power ? const [Color(0xFF1A0E3A), Color(0xFF2A1458), Color(0xFF0E0820)] : const [Color(0xFF050818), Color(0xFF0E1236), Color(0xFF04050E)]));
+  canvas.drawCircle(Offset(f.left + f.width * 0.3, f.top + f.height * 0.4), f.width * 0.55,
+      Paint()..shader = RadialGradient(colors: [power ? const Color(0x667A3AE0) : const Color(0x553A5AE0), const Color(0x00000000)]).createShader(Rect.fromCircle(center: Offset(f.left + f.width * 0.3, f.top + f.height * 0.4), radius: f.width * 0.55)));
+  canvas.drawCircle(Offset(f.left + f.width * 0.8, f.top + f.height * 0.75), f.width * 0.4,
+      Paint()..shader = RadialGradient(colors: [power ? const Color(0x55E04AA0) : const Color(0x44C04AE0), const Color(0x00000000)]).createShader(Rect.fromCircle(center: Offset(f.left + f.width * 0.8, f.top + f.height * 0.75), radius: f.width * 0.4)));
+  final rnd = Random(7);
+  for (var k = 0; k < 90; k++) {
+    final o = Offset(f.left + rnd.nextDouble() * f.width, f.top + rnd.nextDouble() * f.height);
+    final r = rnd.nextDouble() * 1.1 + 0.3;
+    canvas.drawCircle(o, r, Paint()..color = Colors.white.withValues(alpha: 0.4 + rnd.nextDouble() * 0.6));
+  }
+  // Halkalı gezegen.
+  final pc = Offset(f.left + f.width * 0.78, f.top + f.height * 0.2);
+  final pr = f.width * 0.12;
+  canvas.drawCircle(pc, pr, Paint()..shader = RadialGradient(center: const Alignment(-0.4, -0.4), colors: power ? const [Color(0xFFE0A0FF), Color(0xFF6A2AA8)] : const [Color(0xFFF2C88A), Color(0xFFA0602A)]).createShader(Rect.fromCircle(center: pc, radius: pr)));
+  canvas.save();
+  canvas.translate(pc.dx, pc.dy);
+  canvas.rotate(-0.35);
+  canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: pr * 3.4, height: pr * 0.8), Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = const Color(0xAAE8D8B0));
+  canvas.restore();
+  // Küçük ay.
+  canvas.drawCircle(Offset(f.left + f.width * 0.16, f.top + f.height * 0.86), f.width * 0.06, Paint()..color = const Color(0xFFB8BCC8));
+}
+
+/// Şehir: gece silueti, ışıklı pencereler, ay ve ıslak cadde yansıması.
+void _paintCity(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..shader = _vgrad(f, const [Color(0xFF0E1A3A), Color(0xFF2A2A5A), Color(0xFF4A3060)]));
+  canvas.drawCircle(Offset(f.left + f.width * 0.78, f.top + f.height * 0.12), f.width * 0.07, Paint()..color = const Color(0xFFF2EAD0));
+  final rnd = Random(5);
+  final ground = f.top + f.height * 0.78;
+  for (final (far, col) in [(true, const Color(0xFF26284A)), (false, const Color(0xFF14152A))]) {
+    var x = f.left;
+    while (x < f.right) {
+      final bw = f.width * (0.1 + rnd.nextDouble() * 0.12);
+      final bh = f.height * (far ? 0.3 + rnd.nextDouble() * 0.3 : 0.18 + rnd.nextDouble() * 0.3);
+      final b = Rect.fromLTRB(x, ground - bh, x + bw, ground);
+      canvas.drawRect(b, Paint()..color = col);
+      if (!far) {
+        for (var wy = b.top + 4; wy < b.bottom - 4; wy += 6) {
+          for (var wx = b.left + 3; wx < b.right - 3; wx += 5) {
+            if (rnd.nextDouble() < 0.4) canvas.drawRect(Rect.fromLTWH(wx, wy, 2.2, 3), Paint()..color = const Color(0xFFF2C66A).withValues(alpha: 0.85));
+          }
+        }
+      }
+      x += bw + (far ? 0 : 2);
+    }
+  }
+  final road = Rect.fromLTRB(f.left, ground, f.right, f.bottom);
+  canvas.drawRect(road, Paint()..shader = _vgrad(road, const [Color(0xFF1A1A24), Color(0xFF0A0A10)]));
+  for (var x = f.left; x < f.right; x += 14) {
+    canvas.drawRect(Rect.fromLTWH(x, road.center.dy - 1, 7, 2), Paint()..color = const Color(0xCCE6C36A));
+  }
+  // Fener ışıkları.
+  for (final x in [0.2, 0.55, 0.9]) {
+    final o = Offset(f.left + f.width * x, ground + 2);
+    canvas.drawCircle(o, 10, Paint()..shader = RadialGradient(colors: const [Color(0x88FFD88A), Color(0x00FFD88A)]).createShader(Rect.fromCircle(center: o, radius: 10)));
+  }
+}
+
+/// Okyanus: yüzeyden ışık süzmeleri, derinlik, kabarcıklar, mercan ve kum.
+void _paintOcean(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..shader = _vgrad(f, const [Color(0xFF2AA8D8), Color(0xFF12609A), Color(0xFF06243E)]));
+  for (final x in [0.15, 0.45, 0.75]) {
+    final p = Path()
+      ..moveTo(f.left + f.width * x, f.top)
+      ..lineTo(f.left + f.width * (x + 0.1), f.top)
+      ..lineTo(f.left + f.width * (x + 0.25), f.bottom)
+      ..lineTo(f.left + f.width * (x + 0.05), f.bottom)
+      ..close();
+    canvas.drawPath(p, Paint()..shader = _vgrad(f, const [Color(0x40FFFFFF), Color(0x00FFFFFF)]));
+  }
+  final sand = Path()..moveTo(f.left, f.bottom - f.height * 0.1);
+  for (var x = 0.0; x <= f.width; x += 6) {
+    sand.lineTo(f.left + x, f.bottom - f.height * 0.1 - sin(x / f.width * pi * 2) * 5);
+  }
+  sand..lineTo(f.right, f.bottom)..lineTo(f.left, f.bottom)..close();
+  canvas.drawPath(sand, Paint()..color = const Color(0xFFC8A870));
+  // Mercanlar ve yosun.
+  final coral = Paint()..strokeWidth = 3..strokeCap = StrokeCap.round..color = const Color(0xFFE0605A);
+  final b1 = Offset(f.left + f.width * 0.2, f.bottom - f.height * 0.1);
+  canvas.drawLine(b1, b1.translate(0, -16), coral);
+  canvas.drawLine(b1.translate(0, -8), b1.translate(-7, -16), coral);
+  canvas.drawLine(b1.translate(0, -10), b1.translate(6, -18), coral);
+  final weed = Paint()..style = PaintingStyle.stroke..strokeWidth = 2.5..color = const Color(0xFF2E8A5A);
+  for (final x in [0.7, 0.78]) {
+    final b = Offset(f.left + f.width * x, f.bottom - f.height * 0.1);
+    canvas.drawPath(Path()..moveTo(b.dx, b.dy)..quadraticBezierTo(b.dx - 8, b.dy - 14, b.dx, b.dy - 26)..quadraticBezierTo(b.dx + 6, b.dy - 34, b.dx - 2, b.dy - 40), weed);
+  }
+  final rnd = Random(9);
+  for (var k = 0; k < 24; k++) {
+    final o = Offset(f.left + rnd.nextDouble() * f.width, f.top + rnd.nextDouble() * f.height * 0.85);
+    canvas.drawCircle(o, rnd.nextDouble() * 2 + 0.8, Paint()..style = PaintingStyle.stroke..strokeWidth = 0.8..color = const Color(0x88FFFFFF));
+  }
+}
+
+/// Gökyüzü: yumuşak gradyan, güneş ve katmanlı bulutlar.
+void _paintSky(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..shader = _vgrad(f, const [Color(0xFF3A8AD8), Color(0xFF8AC4F0), Color(0xFFDCEEFA)]));
+  final sun = Offset(f.left + f.width * 0.75, f.top + f.height * 0.14);
+  canvas.drawCircle(sun, f.width * 0.3, Paint()..shader = RadialGradient(colors: const [Color(0x88FFF2B0), Color(0x00FFF2B0)]).createShader(Rect.fromCircle(center: sun, radius: f.width * 0.3)));
+  canvas.drawCircle(sun, f.width * 0.08, Paint()..color = const Color(0xFFFFF2C0));
+  void cloud(double x, double y, double s) {
+    final c = Offset(f.left + f.width * x, f.top + f.height * y);
+    final u = f.width * 0.09 * s;
+    final p = Paint()..color = Colors.white.withValues(alpha: 0.92);
+    canvas.drawOval(Rect.fromCenter(center: c, width: u * 4, height: u * 1.3), p);
+    canvas.drawCircle(c.translate(-u * 0.7, -u * 0.4), u * 0.8, p);
+    canvas.drawCircle(c.translate(u * 0.5, -u * 0.6), u, p);
+  }
+  cloud(0.3, 0.3, 1);
+  cloud(0.72, 0.52, 0.8);
+  cloud(0.25, 0.75, 1.1);
+  cloud(0.8, 0.88, 0.9);
+}
+
+/// Şato avlusu: taş döşeme, surlar, kuleler ve bayraklar; perili için sis ve ay.
+void _paintCastle(Canvas canvas, Rect f, bool haunted) {
+  canvas.drawRect(f, Paint()..shader = _vgrad(f, haunted ? const [Color(0xFF14142A), Color(0xFF2A2440)] : const [Color(0xFF4A7AB8), Color(0xFF9AC0E0)]));
+  if (haunted) canvas.drawCircle(Offset(f.left + f.width * 0.75, f.top + f.height * 0.1), f.width * 0.09, Paint()..color = const Color(0xFFE8E4D0));
+  final wallTop = f.top + f.height * 0.3;
+  final stone = haunted ? const Color(0xFF3A3842) : const Color(0xFF8A8478);
+  final dark = haunted ? const Color(0xFF26242C) : const Color(0xFF6A645A);
+  canvas.drawRect(Rect.fromLTRB(f.left, wallTop, f.right, f.top + f.height * 0.42), Paint()..color = stone);
+  for (var x = f.left; x < f.right; x += 12) {
+    canvas.drawRect(Rect.fromLTWH(x, wallTop - 6, 7, 6), Paint()..color = stone);
+  }
+  for (final x in [0.12, 0.88]) {
+    final t = Rect.fromCenter(center: Offset(f.left + f.width * x, f.top + f.height * 0.27), width: f.width * 0.16, height: f.height * 0.3);
+    canvas.drawRect(t, Paint()..color = dark);
+    canvas.drawPath(Path()..moveTo(t.left - 3, t.top)..lineTo(t.center.dx, t.top - f.height * 0.08)..lineTo(t.right + 3, t.top)..close(), Paint()..color = haunted ? const Color(0xFF1A1820) : const Color(0xFF8A2A2A));
+    final pole = Offset(t.center.dx, t.top - f.height * 0.08);
+    canvas.drawLine(pole, pole.translate(0, -10), Paint()..strokeWidth = 1..color = Colors.white70);
+    canvas.drawPath(Path()..moveTo(pole.dx, pole.dy - 10)..lineTo(pole.dx + 8, pole.dy - 7)..lineTo(pole.dx, pole.dy - 4)..close(), Paint()..color = const Color(0xFFD8B65C));
+  }
+  // Kapı.
+  final gate = Rect.fromCenter(center: Offset(f.center.dx, f.top + f.height * 0.38), width: f.width * 0.16, height: f.height * 0.1);
+  canvas.drawRRect(RRect.fromRectAndCorners(gate, topLeft: Radius.circular(gate.width / 2), topRight: Radius.circular(gate.width / 2)), Paint()..color = const Color(0xFF2A1A10));
+  // Taş avlu.
+  final yard = Rect.fromLTRB(f.left, f.top + f.height * 0.42, f.right, f.bottom);
+  canvas.drawRect(yard, Paint()..color = haunted ? const Color(0xFF2E2C34) : const Color(0xFF9A9284));
+  final joint = Paint()..strokeWidth = 0.8..color = const Color(0x40000000);
+  var row = 0;
+  for (var y = yard.top; y < yard.bottom; y += 12, row++) {
+    canvas.drawLine(Offset(yard.left, y), Offset(yard.right, y), joint);
+    for (var x = yard.left + (row.isEven ? 0 : 10); x < yard.right; x += 20) {
+      canvas.drawLine(Offset(x, y), Offset(x, y + 12), joint);
+    }
+  }
+  if (haunted) {
+    canvas.drawRect(yard, Paint()..shader = _vgrad(yard, const [Color(0x00B0C0D0), Color(0x55B0C0D0)]));
+  }
+}
+
+/// Garaj: beton zemin, sarı park çizgileri, yağ lekeleri, alet panosu.
+void _paintGarage(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..shader = _vgrad(f, const [Color(0xFF55585E), Color(0xFF3A3C40)]));
+  final board = Rect.fromLTWH(f.left, f.top, f.width, f.height * 0.12);
+  canvas.drawRect(board, Paint()..color = const Color(0xFF6A4A2A));
+  for (var x = board.left + 6; x < board.right; x += 6) {
+    for (var y = board.top + 4; y < board.bottom; y += 6) {
+      canvas.drawCircle(Offset(x, y), 0.8, Paint()..color = const Color(0x55000000));
+    }
+  }
+  final y = Paint()..strokeWidth = 3..color = const Color(0xFFE6B53A);
+  for (final x in [0.33, 0.67]) {
+    canvas.drawLine(Offset(f.left + f.width * x, board.bottom + 10), Offset(f.left + f.width * x, f.bottom - 10), y);
+  }
+  for (var x = f.left; x < f.right; x += 16) {
+    canvas.drawPath(Path()..moveTo(x, f.bottom)..lineTo(x + 8, f.bottom)..lineTo(x + 14, f.bottom - 8)..lineTo(x + 6, f.bottom - 8)..close(), Paint()..color = const Color(0xFFE6B53A));
+  }
+  for (final (x, yy) in [(0.2, 0.5), (0.8, 0.7)]) {
+    canvas.drawOval(Rect.fromCenter(center: Offset(f.left + f.width * x, f.top + f.height * yy), width: 22, height: 12), Paint()..color = const Color(0x40000000));
+  }
+}
+
+/// Oda: ahşap parke, halı ve duvar kenarı.
+void _paintRoom(Canvas canvas, Rect f) {
+  final wall = Rect.fromLTWH(f.left, f.top, f.width, f.height * 0.18);
+  canvas.drawRect(wall, Paint()..shader = _vgrad(wall, const [Color(0xFF4A6A7A), Color(0xFF3A5664)]));
+  // Pencere.
+  final win = Rect.fromCenter(center: wall.center.translate(0, 2), width: f.width * 0.3, height: wall.height * 0.6);
+  canvas.drawRect(win, Paint()..color = const Color(0xFFB8DCF0));
+  canvas.drawRect(win, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = const Color(0xFFF2EAD8));
+  canvas.drawLine(win.topCenter, win.bottomCenter, Paint()..strokeWidth = 1.5..color = const Color(0xFFF2EAD8));
+  final floor = Rect.fromLTRB(f.left, wall.bottom, f.right, f.bottom);
+  canvas.drawRect(floor, Paint()..color = const Color(0xFF9A6A3E));
+  final plank = Paint()..strokeWidth = 0.7..color = const Color(0x40000000);
+  var row = 0;
+  for (var y = floor.top; y < floor.bottom; y += 9, row++) {
+    canvas.drawLine(Offset(floor.left, y), Offset(floor.right, y), plank);
+    for (var x = floor.left + (row % 3) * 14; x < floor.right; x += 42) {
+      canvas.drawLine(Offset(x, y), Offset(x, y + 9), plank);
+    }
+  }
+  canvas.drawLine(Offset(f.left, wall.bottom), Offset(f.right, wall.bottom), Paint()..strokeWidth = 3..color = const Color(0xFF2A1E14));
+  final rug = Rect.fromCenter(center: floor.center, width: f.width * 0.76, height: floor.height * 0.6);
+  canvas.drawRRect(RRect.fromRectAndRadius(rug, const Radius.circular(6)), Paint()..color = const Color(0xFF7A2A30));
+  canvas.drawRRect(RRect.fromRectAndRadius(rug.deflate(5), const Radius.circular(4)), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = const Color(0xFFD8B65C));
+  canvas.drawOval(Rect.fromCenter(center: rug.center, width: rug.width * 0.5, height: rug.height * 0.4), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0x99D8B65C));
+}
+
+/// Hazine haritası: parşömen, kıyı çizgisi, kesik rota, X ve pusula.
+void _paintMap(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..shader = RadialGradient(colors: const [Color(0xFFE8D4A0), Color(0xFFB8955A)]).createShader(f));
+  final sea = Path()
+    ..moveTo(f.left, f.top)
+    ..lineTo(f.left + f.width * 0.4, f.top)
+    ..quadraticBezierTo(f.left + f.width * 0.25, f.top + f.height * 0.3, f.left + f.width * 0.1, f.top + f.height * 0.45)
+    ..lineTo(f.left, f.top + f.height * 0.5)
+    ..close();
+  canvas.drawPath(sea, Paint()..color = const Color(0x664A8AA8));
+  final route = Path()
+    ..moveTo(f.left + f.width * 0.2, f.top + f.height * 0.15)
+    ..quadraticBezierTo(f.right, f.top + f.height * 0.3, f.left + f.width * 0.5, f.top + f.height * 0.55)
+    ..quadraticBezierTo(f.left, f.top + f.height * 0.8, f.left + f.width * 0.72, f.top + f.height * 0.86);
+  final dash = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.6..color = const Color(0xFF8A2A1A);
+  for (final m in route.computeMetrics()) {
+    for (var d = 0.0; d < m.length; d += 9) {
+      canvas.drawPath(m.extractPath(d, d + 5), dash);
+    }
+  }
+  final x = Offset(f.left + f.width * 0.72, f.top + f.height * 0.86);
+  final xp = Paint()..strokeWidth = 3..color = const Color(0xFFB0201A);
+  canvas.drawLine(x.translate(-6, -6), x.translate(6, 6), xp);
+  canvas.drawLine(x.translate(6, -6), x.translate(-6, 6), xp);
+  final c = Offset(f.right - f.width * 0.16, f.top + f.height * 0.12);
+  final r = f.width * 0.1;
+  canvas.drawCircle(c, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0xFF5A3A1A));
+  canvas.drawPath(Path()..moveTo(c.dx, c.dy - r)..lineTo(c.dx + 3, c.dy)..lineTo(c.dx, c.dy + r)..lineTo(c.dx - 3, c.dy)..close(), Paint()..color = const Color(0xFF5A3A1A));
+  // Eskimiş kenar gölgesi.
+  canvas.drawRect(f, Paint()..shader = RadialGradient(colors: const [Color(0x00000000), Color(0x555A3A1A)], stops: const [0.6, 1]).createShader(f));
+}
+
+/// Masa: yeşil çuha ya da pastane tezgâhı; tabak ve çatal-bıçak.
+void _paintTable(Canvas canvas, Rect f, bool dessert) {
+  if (dessert) {
+    canvas.drawRect(f, Paint()..color = const Color(0xFFF4E4D4));
+    const s = 14.0;
+    for (var y = f.top; y < f.bottom; y += s) {
+      for (var x = f.left; x < f.right; x += s) {
+        if ((((x - f.left) ~/ s) + ((y - f.top) ~/ s)).isEven) canvas.drawRect(Rect.fromLTWH(x, y, s, s), Paint()..color = const Color(0x55E08A9A));
+      }
+    }
+  } else {
+    canvas.drawRect(f, Paint()..color = const Color(0xFF6A4228));
+    final felt = f.deflate(8);
+    canvas.drawRRect(RRect.fromRectAndRadius(felt, const Radius.circular(18)), Paint()..shader = RadialGradient(colors: const [Color(0xFF2A7A4A), Color(0xFF15502E)]).createShader(felt));
+    canvas.drawRRect(RRect.fromRectAndRadius(felt.deflate(6), const Radius.circular(14)), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x66D8B65C));
+  }
+  final plate = f.center;
+  canvas.drawCircle(plate, f.shortestSide * 0.2, Paint()..color = Colors.white.withValues(alpha: 0.85));
+  canvas.drawCircle(plate, f.shortestSide * 0.15, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x55000000));
+}
+
+/// Ofis / ekip odası: toplantı masası, sandalyeler, beyaz tahta.
+void _paintOffice(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..color = const Color(0xFF4A505A));
+  const s = 16.0;
+  for (var y = f.top; y < f.bottom; y += s) {
+    for (var x = f.left; x < f.right; x += s) {
+      canvas.drawRect(Rect.fromLTWH(x, y, s, s), Paint()..style = PaintingStyle.stroke..strokeWidth = 0.6..color = const Color(0x22FFFFFF));
+    }
+  }
+  final board = Rect.fromLTWH(f.left + f.width * 0.15, f.top + 6, f.width * 0.7, f.height * 0.1);
+  canvas.drawRect(board, Paint()..color = const Color(0xFFEEF0F2));
+  canvas.drawRect(board, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = const Color(0xFF9AA0A8));
+  final table = Rect.fromCenter(center: f.center.translate(0, f.height * 0.06), width: f.width * 0.42, height: f.height * 0.56);
+  canvas.drawRRect(RRect.fromRectAndRadius(table, Radius.circular(table.width / 2)), Paint()..shader = _vgrad(table, const [Color(0xFF8A5A34), Color(0xFF5A3A1E)]));
+  for (var k = 0; k < 4; k++) {
+    final y = table.top + table.height * (0.2 + 0.2 * k);
+    for (final x in [table.left - 8, table.right + 8]) {
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y), width: 10, height: 12), const Radius.circular(3)), Paint()..color = const Color(0xFF22262C));
+    }
+  }
+}
 
 /// Boks ringi: koyu önlük, açık kanvas, köşe direkleri ve üç sıra halat.
 void _paintRing(Canvas canvas, Rect f) {
