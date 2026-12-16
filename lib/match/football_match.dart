@@ -966,12 +966,16 @@ class _Sim {
     if (frozen && joy.distance > 0.2) {
       c.face = joy / joy.distance; // yerinden oynamaz, yalnızca yönünü çevirir
     }
-    if (!frozen && joy.distance > 0.08) {
+    if (c == passTo && owner == null && !frozen) {
+      // Pas yoldayken alıcı topu kendisi karşılar: joystick hâlâ basılı olsa bile
+      // (pası atan parmak joystickten kalkmadan) alıcı top yönünden kaçmasın.
+      // Joystick yalnızca hafif yön verir.
+      final v = joy.distance > 1 ? joy / joy.distance : joy;
+      moveTo(c, ball + ballV * 0.18 + v * 1.2, dt, 1.0);
+    } else if (!frozen && joy.distance > 0.08) {
       final v = joy.distance > 1 ? joy / joy.distance : joy;
       final f = (run ? 1.32 : 1.0) * (owner == c ? 0.9 : 1.0);
       _go(c, v / v.distance, v.distance * c.speed * f * dt);
-    } else if (c == passTo && owner == null) {
-      moveTo(c, ball + ballV * 0.18, dt, 1.0); // joystick boştaysa pası kendisi karşılar
     }
     if (passTap && owner == c) pass(c, hint: joy);
     // KAP: kısa süre "atılma" isteği kalır; rakip menzile girince kapar.
@@ -3715,6 +3719,33 @@ List<String> debugBackPass(MatchTeam a, MatchTeam b) {
     if (!stolen) s.owner = gk;
   }
   return ['$target', '$got', '$ctrl', '$out', '$stolen'];
+}
+
+/// Testler için: joystick basılıyken pas atılınca pas kaç kez alıcıya ulaşır.
+/// Oyuncu parmağını joystickten kaldırmadan (ileri basılı) pas atar.
+@visibleForTesting
+double debugPassWhileHolding(MatchTeam a, MatchTeam b, {int n = 40}) {
+  var ok = 0;
+  for (var k = 0; k < n; k++) {
+    final s = _Sim(a, b)..intro = 0;
+    final mates = s.players.where((p) => p.team == 0 && !p.gk).toList();
+    for (final p in s.players) {
+      if (p.team == 1) p.pos = Offset(p.pos.dx, 4); // rakipler uzakta
+    }
+    final m = mates[0];
+    m.pos = Offset(kW / 2, kH - 20);
+    mates[1].pos = Offset(kW / 2 + 9, kH - 26);
+    s.owner = m;
+    // Joystick sağ-ileri basılı kalır; pas atılır, joystick bırakılmaz.
+    const joy = Offset(0.7, -0.7);
+    s.step(1 / 120, joy, passTap: true, shotPower: null, sprint: false);
+    final to = s.passTo;
+    for (var i = 0; i < 300 && s.owner == null; i++) {
+      s.step(1 / 120, joy, passTap: false, shotPower: null, sprint: false);
+    }
+    if (to != null && s.owner == to) ok++;
+  }
+  return ok / n;
 }
 
 /// Testler için: kendi oyuncuna ve rakibe dokunmanın sonucu.

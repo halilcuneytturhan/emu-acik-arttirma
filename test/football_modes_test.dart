@@ -115,6 +115,10 @@ void main() {
     expect(own[0], own[1]);
   });
 
+  test('joystick basılıyken atılan pas alıcıya ulaşır (alıcı topdan kaçmaz)', () {
+    expect(debugPassWhileHolding(_me, _rival), greaterThan(0.8));
+  });
+
   test('KAP: insan bilgisayardan belirgin şekilde daha etkili', () {
     final (hu, ai) = debugTackleRates(_me, _rival);
     expect(hu, greaterThan(0.55));
