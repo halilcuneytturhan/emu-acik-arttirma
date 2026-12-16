@@ -1939,12 +1939,12 @@ class _MiniPitch extends StatelessWidget {
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
     final pc = poolCenter;
-    final half0 = grid ? 0.55 : 0.62; // kutu ya da ad, hangisi genişse
+    final half0 = grid ? 0.55 : 0.5; // kutu ya da ad, hangisi genişse
     bool clear(List<Offset> ps) => pc == null || poolRadius <= 0 || ps.every((o) {
           final half = b * half0;
           final r = Rect.fromLTRB(o.dx - half, o.dy - b / 2, o.dx + half, o.dy + b / 2 + label);
           final nx = pc.dx.clamp(r.left, r.right), ny = pc.dy.clamp(r.top, r.bottom);
-          return (Offset(nx, ny) - pc).distance >= poolRadius + 6;
+          return (Offset(nx, ny) - pc).distance >= poolRadius + (grid ? 6 : 1);
         });
     if (grid) {
       // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
@@ -1982,6 +1982,18 @@ class _MiniPitch extends StatelessWidget {
     // Dizilişli sahalar: hiçbir kutu (ad dahil) dairenin içine girmez. Diziliş
     // bozulmaz ve ortalı kalır; gerekirse tümü saha ortasına doğru daralır.
     if (!grid && !clear(centers)) {
+      // Önce tüm diziliş dairenin karşı tarafına hafifçe kayar (şekil aynı),
+      // yetmezse ortaya doğru biraz daralır.
+      final away = pc!.dx > w / 2 ? -1.0 : 1.0;
+      final xs = [for (final c in centers) c.dx];
+      final room = away < 0 ? xs.reduce(min) - b / 2 - 2 : w - b / 2 - 2 - xs.reduce(max);
+      var dx = 0.0;
+      while (!clear(centers) && dx < room) {
+        dx = min(room, dx + 2);
+        for (var i = 0; i < centers.length; i++) {
+          centers[i] = Offset(xs[i] + away * dx, centers[i].dy);
+        }
+      }
       final base = List<Offset>.of(centers);
       for (var k = 1; k < 60 && !clear(centers); k++) {
         final f = 1 - k * 0.012;
