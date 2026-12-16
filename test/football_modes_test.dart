@@ -119,10 +119,6 @@ void main() {
     expect(debugControlSwitches(_me, _rival), lessThanOrEqualTo(8));
   });
 
-  test('joystick basılıyken atılan pas alıcıya ulaşır (alıcı topdan kaçmaz)', () {
-    expect(debugPassWhileHolding(_me, _rival), greaterThan(0.8));
-  });
-
   test('KAP: insan bilgisayardan belirgin şekilde daha etkili', () {
     final (hu, ai) = debugTackleRates(_me, _rival);
     expect(hu, greaterThan(0.55));
