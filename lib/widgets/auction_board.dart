@@ -1925,7 +1925,7 @@ class _MiniPitch extends StatelessWidget {
     // zemin arkada görünür.
     final grid = !info.showChem;
     final b = grid
-        ? min((w - 3 * 14) / 2 * 0.8, (h - 3 * 12 - 4 * 12) / 3).clamp(14.0, 54.0)
+        ? min(w * 0.6 / 2.35, (h * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
         : min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
@@ -1934,7 +1934,7 @@ class _MiniPitch extends StatelessWidget {
       // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
       // Eşit aralıklı, kartın ortasında toplanmış blok.
       final g = b * 0.35;
-      final vg = ((h - 3 * (b + label)) / 4).clamp(4.0, b * 0.45);
+      final vg = ((h * 0.82 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
       final top = (h - 3 * (b + label) - 2 * vg) / 2;
       final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
       for (var k = 0; k < 5; k++) {
