@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../widgets/common.dart';
 import '../widgets/character_avatar.dart';
+import '../widgets/match_start_scene.dart';
 import '../widgets/pearl.dart';
 import '../widgets/sprites.dart';
 
@@ -123,7 +124,22 @@ class _LobbyScreenState extends State<LobbyScreen> {
     if (_entered) return;
     _entered = true;
     final session = OnlineSession(catalog: widget.catalog, matchId: id);
-    await session.connect();
+    final players = [for (final p in (_room?['players'] as List? ?? const [])) (p as Map).cast<String, dynamic>()];
+    final me = _b.userId;
+    final chars = seatCharacters([for (final p in players) (name: '${p['user'] ?? p['nickname']}', me: p['user'] == me)]);
+    // Bağlanırken "MAÇ BAŞLIYOR" sahnesi: herkes gökyüzünde süzülür.
+    await showMatchStart(
+      context,
+      [
+        for (var i = 0; i < players.length; i++)
+          (
+            character: chars[i],
+            name: players[i]['user'] == me ? L('Sen') : Blocklist.display(players[i]['user'] as String?, players[i]['nickname'] as String),
+            color: EmuColors.players[i % EmuColors.players.length],
+          ),
+      ],
+      wait: session.connect(),
+    );
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
   }
