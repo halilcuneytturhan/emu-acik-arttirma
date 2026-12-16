@@ -1,0 +1,210 @@
+@dream_garage
+!performance|Performance|Speed, acceleration and handling.
+!comfort|Comfort and usability|Everyday usability.
+!style|Design|Looks and charisma.
+!balance|Garage variety|Having different vehicle types together.
+Bugatti Chiron||A record-fast hypercar.|A hypercar that broke speed records with its eight-liter W16 engine.
+Ferrari SF90 Stradale||A hybrid Italian supercar.|The hybrid model of an Italian brand synonymous with red.
+Lamborghini Revuelto||A V12 hybrid Italian supercar.|The scissor-door flagship of a brand with a bull logo.
+Porsche 911 Turbo S||A sports car you can use every day.|A legendary rear-engined sports car known for its frog-eye headlights.
+McLaren 720S||A British supercar.|The butterfly-door model of a British brand with Formula 1 roots.
+Rolls-Royce Phantom||An ultra-luxury sedan.|An ultra-luxury sedan with umbrellas hidden in its doors.
+Mercedes-AMG G 63||An iconic luxury off-roader.|A luxury off-roader with military roots, famous for its boxy design.
+Range Rover||A luxury off-roader.|A British luxury SUV comfortable on both pavement and dirt.
+Tesla Model S Plaid||A very fast electric sedan.|An electric sedan that's silent but accelerates extremely fast.
+Toyota Land Cruiser||A tough off-roader.|An off-roader famous for its durability on the world's toughest roads.
+Ford Mustang GT||An American muscle car.|An American classic with a horse logo and a V8 engine.
+Chevrolet Corvette Z06||An American supercar.|A new-generation mid-engined American sports car.
+Audi R8||A German supercar.|The V10 sports car of a brand with a rings logo.
+BMW M3||A sports sedan.|A four-door German sedan that's very serious on track.
+Toyota GR Supra||A Japanese sports car.|The new generation of a symbol of Japanese sports car culture.
+Nissan GT-R||The Japanese sports car nicknamed "Godzilla".|A Japanese sports car with strong all-wheel-drive acceleration.
+Volkswagen Golf GTI||The hot hatch.|A sporty compact that's practical every day.
+Mazda MX-5||A light open-top roadster.|A small convertible that's fun to drive thanks to its light weight.
+Porsche Taycan||An electric sports sedan.|The first electric model from a German sports brand.
+Togg T10X||A Turkish electric SUV.|An electric SUV made in Turkey.
+Aston Martin DB12||A British grand tourer.|The modern GT from the brand a secret agent drives in films.
+Jeep Wrangler Rubicon||An off-road monster.|An off-roader with removable doors that climbs rocks.
+Lamborghini Huracán||A sharp-lined V10 supercar.|An Italian car with a bull logo and a roaring engine.
+Ferrari Roma||An elegant GT.|A stylish Italian GT for long drives.
+Bentley Continental GT||Luxury and power together.|A British GT with a handcrafted interior.
+Porsche Cayenne Turbo||An SUV with a sports car soul.|A fast German SUV for families.
+Rivian R1T||An electric adventure truck.|An electric pickup that can spin like a tank.
+Honda Civic Type R||A track-eager hot hatch.|A Japanese compact with a big rear wing.
+Koenigsegg Jesko||Born for speed records.|The hypercar of a small Swedish maker.
+Dodge Challenger SRT Hellcat||Roaring American muscle.|A supercharged V8 American classic.
+@classic_cars
+!icon|Iconic value|Its place in history and fame.
+!design|Design|Design for its era.
+!drive|Driving fun|Performance and drive for its era.
+!balance|Collection variety|Cars from different countries and eras.
+Ford Model T||The car that brought driving to the people.|The first legendary car built on a mass production line.
+Volkswagen Beetle||The "Bug".|One of the most produced cars ever, likened to a turtle.
+Mini Cooper (klasik)|Mini Cooper (classic)|The little British legend.|A small British car that won rally victories.
+Jaguar E-Type||"The most beautiful car".|A British sports car famous for its long hood and elegant lines.
+Mercedes-Benz 300 SL||The gullwing-door legend.|A 1950s German sports car with doors that open upward.
+Ferrari 250 GTO||One of the most valuable classics.|An Italian race car that sold for record prices at auction.
+Porsche 911 (1964)||The first of a long-lived legend.|The first model of a series made for over sixty years.
+Chevrolet Bel Air (1957)||An American '50s classic.|A car whose tail fins symbolize 1950s America.
+Ford Mustang (1965)||The first "pony car".|An American sports car that gave its name to a class of cars.
+Cadillac Eldorado (1959)||Luxury with giant tail fins.|An American luxury car famous for its pointed tail fins.
+Citroën DS||The French sedan nicknamed "the Goddess".|A French sedan far ahead of its time with hydropneumatic suspension.
+Fiat 500 (1957)||The little Italian city car.|A tiny car made for the narrow streets of Italian cities.
+Lamborghini Miura||The first mid-engined supercar.|The Italian car credited with starting the "supercar" idea.
+Aston Martin DB5||The secret agent's car.|A British GT that became the iconic car of a spy film.
+Anadol||The first mass-produced Turkish car.|The first mass-produced Turkish car, with a fiberglass body.
+Devrim||The first Turkish car prototype.|A domestic prototype built in 1961 whose story was made into a film.
+Tofaş Murat 131 "Şahin"||Turkey's beloved sedan.|A sedan that roamed Turkish roads for years as the "Şahin".
+Shelby Cobra||A light-bodied V8 monster.|A car born from fitting an American V8 into a British body.
+Toyota 2000GT||Japan's first supercar.|An elegant 1960s sports car that showed the power of Japan's car industry.
+Lancia Stratos||A rally legend.|An Italian car with a wedge design that won rally championships.
+DeLorean DMC-12||The stainless steel car.|A car that became a time machine in a time-travel film.
+Land Rover Series I||One of the first off-road legends.|A simple British off-roader built for post-war farmers.
+Volkswagen T1 (Bulli)||The hippies' legendary van.|A two-tone German van with a V-shaped front.
+Alfa Romeo Giulia (1962)||Italian driving joy.|A boxy, sporty Italian sedan.
+BMW 2002||The ancestor of the sports sedan.|A small, nimble German sedan from the 1960s.
+Datsun 240Z||The starting point of Japanese sports cars.|An affordable Japanese sports car with a long hood.
+Renault 12 (Toros)||The workhorse of Turkish roads.|A tough family car built in Bursa.
+Chevrolet Impala (1964)||An American road cruiser.|A long American classic with chrome details.
+Ferrari Testarossa||The poster car of the '80s.|An Italian supercar famous for its side strakes.
+Land Rover Defender (klasik)|Land Rover Defender (classic)|The boxy SUV that goes anywhere.|An angular, rugged British off-roader.
+@all_terrain
+!versatility|Versatility|Usable in different conditions.
+!capability|Off-road ability|Performance in tough conditions.
+!practical|Practicality|Ease of maintenance, fuel and use.
+!balance|Fleet balance|Vehicles for different environments.
+Toyota Land Cruiser||A tough off-roader.|An off-roader famous for its durability in harsh terrain.
+Jeep Wrangler||The rock climber.|A short-wheelbase off-roader that can climb rocky trails.
+Unimog||A multi-purpose German truck.|A multi-purpose vehicle used for everything from farming to firefighting.
+Kar motosikleti|Snowmobile|Fast travel on snow.|A vehicle that runs on snow with tracks and skis.
+Paletli kar aracı|Tracked snow vehicle|The vehicle of polar expeditions.|A tracked vehicle used in polar research.
+Hovercraft||An air-cushion vehicle.|A vehicle that glides on an air cushion over both water and land.
+Amfibi araç|Amphibious vehicle|Both on land and in water.|A vehicle that can drive from land straight into the water.
+Sürat teknesi|Speedboat|Fast sea travel.|A boat that races over the waves.
+Yelkenli|Sailboat|Sailing by wind.|A boat that travels by wind with no fuel.
+Helikopter|Helicopter|Lands anywhere.|An aircraft that reaches anywhere with vertical takeoff and landing.
+Hafif deniz uçağı|Light seaplane|A plane that can land on water.|A small plane that can land on lakes and the sea.
+Arazi motosikleti|Dirt bike|Nimble on narrow trails.|A two-wheeler that moves nimbly on mountain trails.
+ATV (dört tekerli motosiklet)|ATV (quad bike)|Fun in sand and mud.|A four-wheeler that roams dunes and mud.
+Elektrikli dağ bisikleti|Electric mountain bike|Quiet and light.|A pedal-assisted bike suited to mountain roads.
+Kamp karavanı (4x4)|Camper van (4x4)|Home comfort on the road.|An off-road-capable home with a bed and kitchen inside.
+Denizaltı (mini)|Mini submarine|Underwater exploration.|A small vessel that can dive into the ocean depths.
+Sıcak hava balonu|Hot air balloon|Views from the sky.|An aircraft with a basket that drifts with the wind.
+Kızak ve köpek takımı|Dog sled team|A polar tradition.|A traditional sled pulled by dogs over snow.
+Deve kervanı|Camel caravan|The ship of the desert.|Animals that can travel the desert for days.
+Kano|Canoe|Light river travel.|A light, paddled boat for rivers.
+Monster truck||A giant-wheeled truck.|A show vehicle whose giant wheels roll over cars.
+Pickup (çift kabin)|Pickup (double cab)|Cargo and passengers together.|A vehicle with an open bed in the back for carrying loads.
+Su jeti (jet ski)|Jet ski|Fun speed on the sea.|A vehicle that rides on water like a motorcycle.
+Paramotor||Flying with a motor on your back.|A personal flying machine that glides with a parachute and propeller.
+Buzkıran gemi|Icebreaker ship|Smashes polar ice.|A powerful ship that breaks ice with its thick hull.
+Fat bike||A wide-tire bike for sand and snow.|A mountain bike with thick tires.
+Gyrocopter||A light, simple flying machine.|A small aircraft with a freely spinning rotor on top.
+Paletli ATV|Tracked ATV|Gets through swamp and snow.|A four-wheel drive with tracks instead of wheels.
+Katamaran|Catamaran|A wide, stable twin-hull boat.|A twin-hull sailboat suited to ocean crossings.
+At|Horse|Living transport for any terrain.|A four-legged companion that makes its way through mountains and forests.
+@dream_house
+!comfort|Comfort|Everyday enjoyment.
+!practical|Practicality|Frequent use and function.
+!wow|Wow factor|Makes people say "wow".
+!balance|House balance|Covers different needs.
+Bahçe|Garden|Greenery and fresh air.|The house's outdoor living space with flowers and trees.
+Havuz|Pool|The joy of swimming.|A water-filled space by the house for cooling off in summer.
+Sinema odası|Home cinema|Movie nights at home.|A room with a big screen and comfy seats.
+Deniz manzarası|Sea view|Blue every morning.|Blue stretching to the horizon from the window.
+Geniş mutfak|Big kitchen|The heart of the family table.|A cooking space with an island and wide counters.
+Ev ofisi|Home office|A quiet place to work.|A room with a door, desk and bookshelf.
+Spor salonu|Home gym|Working out at home.|An exercise room with equipment and a mirror.
+Sauna ve hamam|Sauna and steam room|Relaxation.|A corner for resting in steam and heat.
+Şömine|Fireplace|Warmth on winter evenings.|A crackling hearth that warms the living room.
+Çatı terası|Rooftop terrace|Sunsets and sky.|An open terrace with seating on top of the house.
+Akıllı ev sistemi|Smart home system|Everything at one touch.|A system that controls lights and heat by voice.
+Güneş panelleri|Solar panels|Your own energy.|Panels on the roof that make electricity.
+Giyinme odası|Walk-in closet|An organized wardrobe.|A large clothes room with shelves.
+Oyun odası|Game room|An entertainment corner.|A room with pool and game consoles.
+Kütüphane|Library|For book lovers.|A reading room lined with shelves to the ceiling.
+Kış bahçesi|Conservatory|A glass-enclosed green space.|A glass room for growing plants all year.
+Misafir dairesi|Guest suite|A separate guest wing.|A separate area where guests can be comfortable.
+Garaj ve atölye|Garage and workshop|Space for cars and hobbies.|The place for cars and hand tools.
+Sebze bahçesi|Vegetable garden|Your own tomatoes.|Small plots for growing fresh vegetables.
+Jakuzi|Hot tub|Bubbly relaxation.|A tub that massages with hot water.
+Asansör|Elevator|Easy travel between floors.|A small cabin that carries you between floors.
+Orman manzarası|Forest view|In the middle of nature.|A spot with green trees outside the window.
+Bowling salonu|Bowling alley|Your own lane at home.|A private bowling lane in the basement.
+Şarap mahzeni|Wine cellar|A cool, dark collection room.|A cellar kept at a constant temperature.
+Kapalı havuz|Indoor pool|Swimming all year.|A heated indoor pool with a glass roof.
+Gözlemevi|Observatory|A rooftop dome with a telescope.|A rotating dome for watching the stars.
+Müzik stüdyosu|Music studio|A soundproof recording room.|A room with instruments and a mixing desk.
+Panik odası|Panic room|A safe room to escape to.|A thick-walled security room with its own air.
+Ağaç ev|Treehouse|A childhood dream in the garden.|A room built in the branches of a big tree.
+Kayak dolabı ve dağ manzarası|Ski locker and mountain view|From the door to the slopes.|A spot right next to the ski resort.
+@game_room
+!fun|Fun|How fun it is.
+!social|Playing together|Good for playing as a group.
+!comfort|Comfort|Comfort and atmosphere.
+!balance|Variety|Different kinds of fun.
+PlayStation 5||Sony's game console.|The white-designed game console of a Japanese tech giant.
+Nintendo Switch||A portable console.|A console you can connect to the TV or play in your hands.
+Xbox Series X||Microsoft's game console.|A black tower-shaped game console.
+Oyun bilgisayarı|Gaming PC|A powerful desktop PC.|A high-performance computer with a colorful lit case.
+VR gözlüğü|VR headset|Virtual reality.|A headset that takes you to other worlds.
+Bilardo masası|Pool table|A classic game.|A green-felt table played with cues.
+Langırt|Foosball|Table football.|Table football played by spinning rods.
+Masa tenisi|Table tennis|A fast reflex game.|A table game played with paddles.
+Dart tahtası|Dartboard|An accuracy game.|A wall-hung target you throw darts at.
+Kutu oyunu koleksiyonu|Board game collection|Strategy and party games.|Boxed games lined up on a shelf.
+Retro arcade makinesi|Retro arcade machine|Old-school arcade games.|An old-school game cabinet with a joystick and buttons.
+Projeksiyon ve dev perde|Projector and giant screen|The big screen.|A device that projects a giant image on the wall.
+Puf ve oyun koltukları|Beanbags and gaming chairs|Comfy seating.|Comfy seats you sink into.
+Ses sistemi|Sound system|Immersive sound.|Speakers that surround the room.
+Karaoke seti|Karaoke set|Singing along.|A setup with a microphone and screen for singing.
+Atari direksiyonu ve koltuk|Racing wheel and seat|A racing simulator.|A racing game experience with a wheel and pedals.
+Mini buzdolabı ve atıştırmalık köşesi|Mini fridge and snack corner|A treats area.|A small corner full of drinks and snacks.
+Satranç takımı|Chess set|A game of wits.|The classic strategy game played on black and white squares.
+Air hockey masası|Air hockey table|Air hockey.|A game played with a disc on a table that blows air.
+Dans platformu|Dance pad|A rhythm game.|Play with your feet and keep the beat.
+Neon ışıklandırma|Neon lighting|Atmosphere.|Strips that decorate the room with colorful light.
+Kart oyunları masası|Card table|Fun with okey and cards.|A green-covered table for tile and card games.
+Pinball makinesi|Pinball machine|The classic steel ball game.|A sloped table game with lights and sounds.
+Masa futbolu turnuva seti|Tournament foosball set|Guaranteed competition.|A professional rod football table.
+Bowling simülatörü|Bowling simulator|Virtual bowling.|A motion-sensing bowling game system.
+Retro konsol koleksiyonu|Retro console collection|A nostalgia corner.|Old-generation consoles and cartridges.
+Simülasyon kokpiti|Simulation cockpit|Flight and racing simulator.|A seat with a wheel, pedals and multiple screens.
+Akustik gitar ve amfi|Acoustic guitar and amp|A live music corner.|A guitar and speaker for jamming.
+Fasulye torbası (bean bag) koltuk|Bean bag chair|Super-soft seating.|A giant cushion that shapes to your body.
+Uzaktan kumandalı yarış pisti|Slot car track|Tabletop car racing.|A track played with small electric cars.
+@tech_basket
+!usefulness|Usefulness|Everyday benefit.
+!fun|Enjoyment|How fun it is to use.
+!value|Value|What you get for the price.
+!balance|Basket variety|Covers different needs.
+Akıllı telefon|Smartphone|A computer in your pocket.|A pocket device for calls, photos and the internet.
+Dizüstü bilgisayar|Laptop|Portable work.|A computer that folds up and fits in a bag.
+Tablet|Tablet|Reading and watching.|A portable device with a big touchscreen.
+Akıllı saat|Smartwatch|Health tracking on your wrist.|A wrist device that measures pulse and steps.
+Gürültü engelleyici kulaklık|Noise-cancelling headphones|Silence and music.|Wireless headphones that block outside sounds.
+Robot süpürge|Robot vacuum|Automatic cleaning.|A device that roams the house on its own cleaning the floors.
+Kahve makinesi|Coffee machine|Fresh coffee every morning.|A kitchen device that makes coffee at the push of a button.
+Hava fritözü|Air fryer|Low-oil cooking.|A kitchen device that crisps food with hot air.
+E-kitap okuyucu|E-reader|Thousands of books in your pocket.|A reading device with a screen that looks like paper.
+Oyun konsolu|Game console|Entertainment.|A gaming device that connects to the TV.
+Akıllı televizyon|Smart TV|A big screen with internet.|A big screen that runs apps.
+Taşınabilir şarj cihazı|Power bank|Energy on the go.|A small battery that charges your phone outside.
+Akıllı hoparlör|Smart speaker|A voice assistant.|A speaker that plays music and answers questions by voice.
+Elektrikli scooter|Electric scooter|Short-distance transport.|An electric vehicle you ride standing up in the city.
+Drone|Drone|Aerial photos.|A remote-controlled flying device with a camera.
+Aksiyon kamerası|Action camera|Adventure recording.|A small, tough camera you can mount on a helmet.
+Aynasız fotoğraf makinesi|Mirrorless camera|Professional photos.|A camera with interchangeable lenses.
+Akıllı ev güvenlik kamerası|Smart home security camera|Watch your home remotely.|A home camera that sends alerts to your phone.
+Bulaşık makinesi|Dishwasher|Saves time.|A kitchen appliance that washes dishes.
+3D yazıcı|3D printer|Make your own parts.|A device that prints objects in plastic.
+Mekanik klavye|Mechanical keyboard|Satisfying typing.|A keyboard whose key sounds make typing fun.
+Akıllı tartı|Smart scale|Body measurements.|A scale that sends weight and body ratios to your phone.
+Akıllı yüzük|Smart ring|Tracks sleep and health.|A health tracker you wear on your finger.
+Katlanabilir telefon|Foldable phone|A tablet that fits in your pocket.|A phone with a flexible screen that folds in half.
+Taşınabilir projektör|Portable projector|Turns any wall into a cinema.|A palm-sized projector.
+Elektrikli bisiklet|E-bike|Pedal assist for hills.|A battery-powered, pedal-assisted bike.
+Kablosuz kulak içi kulaklık|Wireless earbuds|Wireless music.|Small earbuds carried in a charging case.
+Akıllı kapı kilidi|Smart door lock|Keyless entry.|A lock that opens by phone or fingerprint.
+Taşınabilir güç istasyonu|Portable power station|Electricity while camping.|A portable energy box with a big battery and outlets.
+Monitör (4K, 27 inç)|Monitor (4K, 27-inch)|A sharp, big work screen.|A high-resolution desktop display.

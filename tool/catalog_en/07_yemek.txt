@@ -1,0 +1,214 @@
+@turkish_cuisine
+!taste|Taste|Estimated overall appeal.
+!harmony|Table harmony|How the dishes complement each other.
+!tradition|Tradition|Place in food culture.
+!balance|Variety|Balance of soup, main, meze and dessert.
+İskender kebap|İskender kebab|Döner with butter, yogurt and tomato sauce.|A meat dish tied to Bursa, served with melted butter poured over.
+Mercimek çorbası|Lentil soup|The essential soup of every table.|A soup made with red lentils, served with lemon.
+Karnıyarık|Karnıyarık (stuffed eggplant)|Eggplant with minced meat.|A vegetable dish split down the middle and filled with minced meat.
+Mantı|Mantı (Turkish dumplings)|Tiny dough parcels with yogurt.|Tiny parcels tied to Kayseri, eaten with yogurt and butter sauce.
+Lahmacun|Lahmacun|Spiced minced meat on thin dough.|A thin flatbread you squeeze lemon on and roll up with greens.
+Adana kebap|Adana kebab|A spicy hand-minced kebab.|A spicy minced-meat kebab pressed onto a wide skewer.
+Zeytinyağlı yaprak sarma|Stuffed vine leaves|Rice wrapped in vine leaves.|Vine leaf rolls cooked in olive oil and eaten cold.
+Baklava|Baklava|Syrupy dessert with walnuts or pistachios.|A dessert of thin pastry layers and syrup, famous in Gaziantep.
+Künefe|Künefe|Cheese-filled shredded pastry dessert.|A hot dessert with stretchy melted cheese.
+Hünkâr beğendi|Hünkâr beğendi|Meat on smoky eggplant purée.|A palace dish of meat on creamy roasted eggplant.
+Cacık|Cacık|Yogurt with cucumber.|A cooling yogurt side made with garlic and mint.
+Pide|Pide|Open or closed baked flatbread.|A boat-shaped oven bread, common on the Black Sea too.
+Ezogelin çorbası|Ezogelin soup|Lentil soup with bulgur.|A mint soup named after a bride's story.
+Kuru fasulye ve pilav|Beans and rice|The classic workers' lunch duo.|A bean stew eaten side by side with rice.
+İçli köfte|İçli köfte|Bulgur shells stuffed with meat.|A fried meatball with a bulgur shell and minced meat inside.
+Menemen|Menemen|Tomatoes, peppers and eggs.|A pan dish of tomatoes, peppers and eggs.
+Sütlaç|Rice pudding|Baked milk and rice pudding.|A milk dessert with its top browned in the oven.
+Hamsi tava|Fried anchovies|The fish of the Black Sea.|Small Black Sea fish coated in cornmeal and fried.
+Çiğ köfte (etsiz)|Çiğ köfte (meatless)|Spiced bulgur patties.|A spiced bulgur mix wrapped in lettuce and eaten with pomegranate molasses.
+Kısır|Kısır|Bulgur salad.|A salad made with fine bulgur, pepper paste and greens.
+Tavuk göğsü|Tavuk göğsü (chicken pudding)|A milk pudding with chicken.|A surprising palace dessert with shredded chicken inside.
+Ali Nazik|Ali Nazik|Kebab on yogurt and eggplant.|A Gaziantep kebab on smoky eggplant yogurt.
+Tarhana çorbası|Tarhana soup|A dried dough soup.|A soup dried in summer and cooked in winter.
+Midye dolma|Stuffed mussels|Mussels stuffed with rice.|Seafood stuffed with spiced rice, eaten with lemon.
+Tandır|Tandır lamb|Lamb slow-cooked for hours.|A meat dish slowly cooked in a pit oven.
+Su böreği|Su böreği|Layered pastry with boiled sheets.|A baked pastry with boiled dough sheets layered with cheese.
+Yayla çorbası|Yayla soup|Hot soup with yogurt and mint.|A tangy soup made with rice and yogurt.
+İmam bayıldı|İmam bayıldı|The classic olive oil eggplant.|Eggplant stuffed with an onion filling.
+Etli ekmek|Etli ekmek|Konya's long flatbread.|Minced meat topping on very thin dough.
+Kayseri yağlaması|Kayseri yağlaması|A layered dish from Kayseri.|Thin flatbreads layered with a minced meat filling.
+Testi kebabı|Pottery kebab|Meat cooked in a clay pot.|A Cappadocian dish served by breaking the pot at the table.
+Şöbiyet|Şöbiyet|Syrupy dessert with cream and pistachios.|A triangle-shaped dessert filled with clotted cream.
+Fava|Fava|The Aegean's broad bean purée.|A meze made from dried broad beans with olive oil.
+@world_cuisine
+!taste|Taste|Estimated overall appeal.
+!harmony|Table harmony|How well they're served together.
+!fame|Worldwide fame|How well known it is.
+!balance|Variety|Different countries and dish types.
+Pizza Margherita||An Italian classic.|A dish with tomato, mozzarella and basil, the symbol of an Italian city.
+Sushi||Japanese rice and raw fish.|Japanese bites made with vinegared rice and fish.
+Ramen||Japanese noodle soup.|Japanese noodles served in a rich broth.
+Tacos||Mexican wraps.|A Mexican dish with meat and salsa in a corn tortilla.
+Paella||A Spanish rice dish.|A saffron Spanish rice with seafood cooked in a wide pan.
+Croissant||A French breakfast pastry.|A crescent-shaped French pastry with buttery layers.
+Pad Thai||Thai noodles.|Thai noodles with peanuts and a sweet-sour sauce.
+Pekin ördeği|Peking duck|China's roast duck.|A Chinese dish with crispy skin wrapped in thin pancakes.
+Kimchi||Korean fermented cabbage.|A spicy, fermented Korean pickle.
+Butter chicken||Indian butter chicken.|An Indian dish of chicken in a creamy tomato sauce.
+Hamburger||An American classic.|A patty between two buns, the global fast food symbol.
+Falafel||Chickpea fritters.|Fried chickpea balls, the taste of Middle Eastern streets.
+Hummus||Chickpea dip.|A creamy chickpea meze made with tahini and lemon.
+Moussaka||A Greek eggplant bake.|A Greek dish baked with eggplant layers and béchamel.
+Fish and chips||British fish and chips.|The duo of fried fish and fries.
+Wiener Schnitzel||Austrian schnitzel.|Thin-pounded, breaded veal.
+Ceviche||Fish "cooked" with lime.|A Peruvian fish dish marinated in lime juice.
+Pho||Vietnamese noodle soup.|Vietnamese soup with spiced broth, rice noodles and fresh herbs.
+Tiramisu||An Italian coffee dessert.|An Italian dessert of coffee-dipped biscuits and mascarpone.
+Churros||Spanish fried dough.|Long fried dough sticks dipped in chocolate.
+Feijoada||A Brazilian bean stew.|A Brazilian stew of black beans and meat.
+Bibimbap||Korean mixed rice.|A Korean bowl of rice mixed with vegetables, meat and egg.
+Lazanya|Lasagna|Layered Italian pasta.|A dish baked in layers of pasta, minced meat and béchamel.
+Shakshuka||Eggs in tomato sauce.|The pan-cooked eggs of North Africa and the Middle East.
+Gyoza||Japanese dumplings.|Dumplings pan-fried and then steamed.
+Biryani||Spiced Indian rice.|A layered rice dish with saffron and meat.
+Tom yum||Hot and sour Thai soup.|A soup with lemongrass and shrimp.
+Poutine||Fries, cheese and gravy.|Canada's gravy-covered fries.
+Empanada||A Latin filled pastry.|A half-moon pastry filled with meat.
+Gulaş|Goulash|A Hungarian paprika stew.|A meat dish with red paprika.
+Bouillabaisse||Marseille fish soup.|A saffron soup of mixed seafood.
+@desserts
+!taste|Taste|Estimated overall appeal.
+!presentation|Presentation|Visual appeal.
+!crowd|Crowd-pleaser|Suits different tastes.
+!balance|Tray variety|Balance of syrupy, milky, chocolate and fruity.
+Baklava||A syrupy pastry dessert.|A syrupy dessert made with layers of thin pastry and pistachios.
+Künefe||A hot cheese dessert.|A hot dessert made with cheese between shredded pastry.
+Sütlaç|Rice pudding|A milk and rice dessert.|A milk dessert whose top browns in the oven.
+Kazandibi||Burnt-bottom milk pudding.|A milk pudding with a deliberately caramelized base.
+Tiramisu||An Italian coffee dessert.|A dessert layered with coffee biscuits and cream.
+Cheesecake||A cream cheese cake.|A cake made with cream cheese on a biscuit base.
+Çikolatalı sufle|Chocolate lava cake|A cake with a molten center.|A small cake that oozes hot chocolate when you cut it.
+Profiterol|Profiteroles|Pastry puffs with chocolate sauce.|Cream-filled small puffs topped with chocolate sauce.
+Dondurma (Maraş usulü)|Maraş ice cream|Stretchy mastic ice cream.|A stretchy cold treat that sellers serve with a show.
+Makaron|Macarons|Colorful French cookies.|Colorful little treats made from almond flour.
+Lokma|Lokma|Syrupy dough balls.|Small dough balls fried and dipped in syrup.
+Tulumba|Tulumba|Ridged syrupy dessert.|A long, ridged fried dessert soaked in syrup.
+Aşure|Aşure (Noah's pudding)|A pudding of plenty.|A sharing dessert made with wheat, legumes and dried fruit.
+Güllaç|Güllaç|Ramadan's milk dessert.|A dessert of thin sheets soaked in rose water and milk.
+Brownie||A rich chocolate cake.|A dense chocolate cake cut into squares.
+Meyveli tart|Fruit tart|A tart full of fruit.|Cream and fresh fruit on a shortbread crust.
+Krep|Crêpe|A thin French pancake.|Chocolate or fruit inside a thin pancake.
+Revani|Revani|A syrupy semolina cake.|A soft, syrupy cake made with semolina.
+Kemalpaşa tatlısı|Kemalpaşa dessert|Syrupy cheese balls.|Syrupy balls of cheese dough from the Bursa region.
+Trileçe|Trileçe (tres leches)|Three-milk cake.|A cake soaked in three kinds of milk with caramel sauce.
+Ayva tatlısı|Quince dessert|Quince with clotted cream.|A baked fruit dessert served with clotted cream.
+Lokum|Turkish delight|A traditional rose or pistachio sweet.|A world-famous traditional sweet dusted in powdered sugar.
+Supangle|Supangle|Chocolate pudding.|A cocoa pudding with cake pieces.
+Kadayıf dolması|Kadayıf rolls|Shredded pastry with walnuts.|Rolled, syrupy shredded-pastry dessert.
+Şekerpare|Şekerpare|Syrupy semolina cookies.|Soft syrupy cookies topped with almonds.
+Panna cotta||An Italian cream dessert.|A set cream dessert with fruit sauce.
+Crème brûlée||Cream with caramelized sugar.|Custard with a crispy torched sugar top.
+Muhallebi|Muhallebi|A plain milk pudding.|A starch-thickened milk pudding with cinnamon.
+Keşkül|Keşkül|An almond milk pudding.|A milk pudding with coconut and almonds.
+Mochi||A Japanese rice dessert.|A sticky rice dough treat with ice cream.
+@street_food
+!taste|Taste|Estimated overall appeal.
+!portable|Eat on the go|Easy to eat by hand.
+!price|Affordable|Cheap and filling.
+!balance|Stall variety|Balance of savory, sweet and drinks.
+Simit|Simit|A sesame bread ring.|A sesame-covered bread ring bought with tea in the morning.
+Döner dürüm|Döner wrap|Döner wrapped in lavash.|Street food of meat cooked on a vertical spit, wrapped in flatbread.
+Islak hamburger|Wet burger|A steamed burger in garlic sauce.|A saucy steamed burger tied to Taksim.
+Kokoreç|Kokoreç|A spiced grill.|A spicy street food wrapped on a skewer and cooked over coals.
+Midye dolma|Stuffed mussels|Mussels stuffed with rice.|Rice-stuffed seafood eaten with lemon, using the shell as a spoon.
+Balık ekmek|Fish sandwich|A grilled fish sandwich.|Grilled fish in bread, sold from boats by the shore.
+Kumpir|Kumpir|A loaded baked potato.|A big baked potato filled with countless toppings.
+Çiğ köfte dürüm|Çiğ köfte wrap|A spiced bulgur wrap.|A spiced bulgur mix wrapped in flatbread.
+Tantuni|Tantuni|A Mersin-style meat wrap.|Finely chopped meat cooked on a griddle and wrapped in flatbread.
+Gözleme|Gözleme|Thin dough cooked on a griddle.|Thin dough filled with cheese or potato and cooked on a griddle.
+Kestane kebap|Roasted chestnuts|Chestnuts over coals.|A nut roasted over coals on the street on winter evenings.
+Mısır (haşlama/közleme)|Corn on the cob|Corn from a street stall.|A yellow cob sprinkled with salt and eaten by hand.
+Lokma|Lokma|Syrupy dough balls.|Sweet balls fried in hot oil and dipped in syrup.
+Waffle|Waffle|A waffle with fruit and chocolate.|A grid-patterned dough topped with fruit and chocolate.
+Dondurma külahı|Ice cream cone|Ice cream in a cone.|The essential cold treat of summer days.
+Hot dog||A sausage sandwich.|A street classic with a sausage in a long bun.
+Tacos||A Mexican street wrap.|A Mexican taste with meat and salsa in a corn tortilla.
+Bánh mì||A Vietnamese sandwich.|A Vietnamese-style filling in a French baguette.
+Pizza dilimi|Pizza slice|A slice of pizza.|A triangle slice you fold and eat by hand.
+Salep|Salep|A hot drink with cinnamon.|A hot drink sprinkled with cinnamon, enjoyed in winter cold.
+Ayran|Ayran|A frothy yogurt drink.|A frothy drink, the best friend of döner and kebab.
+Pamuk şeker|Cotton candy|A cloud of sugar.|A cloud-like sugar treat wrapped on a stick.
+Pide arası köfte|Köfte in bread|Street meatball sandwich.|Grilled meatballs with tomato and pepper in bread.
+Kumru|Kumru|İzmir's sandwich.|Sucuk sausage and kashar cheese in a sesame bun.
+Boyoz|Boyoz|İzmir's breakfast pastry.|An oily, layered round pastry.
+Midye tava|Fried mussels|Crispy mussels.|Mussels dredged in flour and fried, with tarator sauce.
+Çiğ börek|Çiğ börek|Fried Tatar-style pastry.|A half-moon pastry filled with minced meat.
+Falafel dürüm|Falafel wrap|A wrap with chickpea fritters.|Chickpea fritters with greens and tahini sauce.
+Churros||A sweet Spanish dough.|Long fried dough with sugar and chocolate sauce.
+Boza|Boza|A tangy winter drink.|A millet drink served with cinnamon and roasted chickpeas.
+@breakfast
+!taste|Taste|Estimated overall appeal.
+!harmony|Table harmony|How the dishes complement each other.
+!energy|Filling|Starts the day with energy.
+!balance|Variety|Balance of hot, cold, sweet and savory.
+Menemen|Menemen|Eggs with tomatoes.|A hot pan dish of tomatoes, peppers and eggs.
+Sucuklu yumurta|Eggs with sucuk|Sucuk and eggs in a pan.|Pan-fried eggs cooked with a spiced sausage.
+Beyaz peynir|White cheese|The classic cheese.|The salty white staple of breakfast.
+Kaşar peyniri|Kashar cheese|Yellow cheese.|A sliced yellow cheese.
+Zeytin (siyah ve yeşil)|Olives (black and green)|A breakfast must.|The small, oily fruit of the Aegean and Marmara.
+Bal ve kaymak|Honey and clotted cream|A sweet duo.|A dairy treat famous in Afyon together with the bees' gift.
+Simit|Simit|A sesame ring.|A sesame bread ring eaten with tea.
+Poğaça|Poğaça|Soft cheese pastry.|A soft pastry with cheese, fresh from the oven.
+Börek|Börek|Layered pastry.|Layers of pastry with cheese or spinach, baked in the oven.
+Gözleme|Gözleme|Griddle flatbread.|A thin filled flatbread cooked on a griddle.
+Domates ve salatalık|Tomatoes and cucumbers|Fresh vegetables.|Sliced fresh vegetables that add freshness to breakfast.
+Reçel çeşitleri|Assorted jams|Homemade jam.|A sweet made by boiling fruit with sugar.
+Tahin pekmez|Tahini and grape molasses|An energy duo.|A mix of sesame paste and grape syrup.
+Pişi|Pişi|Fried dough.|Soft dough that puffs up in hot oil.
+Kuymak / Mıhlama|Kuymak / Mıhlama|The Black Sea's stretchy cheese dish.|A Black Sea dish of cornmeal and stretchy cheese.
+Çay|Tea|Strong Turkish tea.|A dark hot drink served in a tulip-shaped glass.
+Türk kahvesi|Turkish coffee|Frothy coffee.|A frothy coffee drunk from a small cup after breakfast.
+Taze sıkılmış portakal suyu|Fresh orange juice|Vitamin C.|The refreshing orange drink of the morning.
+Pankek|Pancakes|Pancakes with maple syrup.|Fluffy small pancakes with syrup poured over.
+Avokadolu tost|Avocado toast|The modern breakfast.|Mashed green fruit on toasted bread.
+Haşlanmış yumurta|Boiled egg|Soft or medium boiled.|A simple but essential taste boiled in its shell.
+Acuka / Muhammara|Acuka / Muhammara|Walnut pepper spread.|A breakfast spread made with peppers, walnuts and spices.
+Çılbır|Çılbır|Eggs on yogurt.|Poached eggs on garlic yogurt.
+Kaygana|Kaygana|The Black Sea omelet.|A thin pan dish of flour and eggs.
+Lor peyniri|Lor cheese|A light, soft cheese.|A fresh, unsalted white cheese.
+Tulum peyniri|Tulum cheese|Cheese aged in goatskin.|The sharp cheese of Erzincan and İzmir.
+Bazlama|Bazlama|Puffed griddle bread.|A thick, soft griddle bread.
+Granola ve yoğurt|Granola and yogurt|Light energy.|A bowl of oats, nuts and yogurt.
+Krep (tuzlu)|Savory crêpe|A thin cheese crêpe.|Thin dough filled with kashar cheese or spinach.
+Sahanda yumurta|Fried eggs|Classic eggs in butter.|Sunny-side-up eggs cooked in a copper pan.
+@restaurant
+!quality|Food quality|The kitchen's level.
+!experience|Guest experience|Service and atmosphere.
+!business|Business strength|Profitability and sustainability.
+!balance|Restaurant balance|Balance of kitchen, dining room and business.
+Yıldızlı şef|Starred chef|An award-winning, creative chef.|A creative kitchen leader honored by famous guides.
+İşlek cadde konumu|Busy street location|Heavy foot traffic.|A corner spot on a street that's crowded all day.
+Deniz manzaralı teras|Sea-view terrace|Tables with a view.|An open-air area for dining facing the sunset.
+Özel imza tarif|Signature recipe|A taste only you have.|A secret recipe found nowhere else.
+Dekorasyon ve iç mimari|Decor and interior design|A photo-worthy dining room.|A stylish interior guests will want to photograph.
+Hızlı servis sistemi|Fast service system|Orders in minutes.|A smooth setup that sends orders from table to kitchen instantly.
+Yerel çiftlik tedarikçisi|Local farm supplier|Fresh, seasonal ingredients.|A supply chain where vegetables and meat arrive fresh every morning.
+Deneyimli salon müdürü|Experienced floor manager|Flawless hospitality.|An experienced manager who greets guests by name.
+Sosyal medya pazarlaması|Social media marketing|Visibility.|Promotion that gets your dishes shared online.
+Paket servis ağı|Delivery network|Orders to your door.|Fast delivery that brings the food to homes.
+Şarap ve içecek uzmanı|Drinks expert|Drink pairing.|An expert who recommends the right drink for each dish.
+Pastane bölümü|In-house pastry|Its own desserts.|A corner where desserts are made inside the restaurant.
+Açık mutfak|Open kitchen|Cooking as a show.|A transparent kitchen where guests can watch the cooking.
+Canlı müzik|Live music|Evening atmosphere.|A small band that plays on weekends.
+Muhasebe ve maliyet kontrolü|Accounting and cost control|A profitable business.|A tidy system that calculates the cost of every portion.
+Sadakat programı|Loyalty program|Regular customers.|A card system that rewards frequent guests.
+Mevsimlik menü|Seasonal menu|Constant novelty.|A menu that changes with the seasons and offers new tastes each visit.
+Odun ateşli fırın|Wood-fired oven|Oven-baked flavor.|A traditional oven that gives pizza and bread a smoky taste.
+Otopark ve vale|Parking and valet|Easy access.|Hassle-free parking for guests who come by car.
+Çocuk oyun alanı|Kids' play area|Family friendly.|A corner where kids play while families eat in peace.
+Rezervasyon uygulaması|Reservation app|Easy table booking.|Book a table by phone in seconds.
+Tadım menüsü|Tasting menu|The chef's special menu.|A special evening of many small plates.
+Barista|Barista|Coffee expertise.|A master who makes espresso-based drinks.
+Bitki bazlı menü|Plant-based menu|Options for vegan guests.|Meat-free and dairy-free dishes.
+Güler yüzlü garson ekibi|Friendly waitstaff|Guests feel at home.|A team that gives warm, fast service.
+Fırın ekmeği üretimi|In-house bakery|Fresh bread every morning.|A bakery that makes its own sourdough.
+Bahçe salonu|Garden dining|Eating outdoors.|Tables under the trees.
+Yemek kursu|Cooking class|Workshops for guests.|Cooking lessons with the chef.
+Gıda güvenliği sertifikası|Food safety certificate|Hygiene guarantee.|An inspected cleanliness standard in the kitchen.
+Çevrimiçi yorum yönetimi|Online review management|Protects your reputation.|A team that replies to guest reviews.

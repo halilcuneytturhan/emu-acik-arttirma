@@ -1,0 +1,210 @@
+@zombie_team
+!survival|Survival|Helps the team stay alive in danger.
+!combat|Defense|Power to protect the team.
+!support|Support|Healing, food, repairs and similar help.
+!balance|Team balance|Having different skills together.
+Acil tıp doktoru|Emergency doctor|Treats wounds and infections.|A life-saving expert who knows hospital corridors well.
+Askerî keskin nişancı|Military sniper|Takes out threats from a distance.|A trained shooter who hits targets from far away.
+Makine mühendisi|Mechanical engineer|Fixes vehicles and generators.|A technical person who can get broken engines running.
+İtfaiyeci|Firefighter|Fires, rescues and physical strength.|A physically strong person used to entering burning buildings.
+Avcı|Hunter|Finds food and tracks.|A quiet mover who knows how to track in the forest.
+Aşçı|Cook|Makes nourishing meals from little.|Someone who can make filling meals from few ingredients.
+Elektrikçi|Electrician|Sets up power systems.|Someone who can wire cables and solar panels.
+Dövüş sanatları hocası|Martial arts teacher|Close combat and training.|Someone who can teach unarmed defense to others.
+Çiftçi|Farmer|Grows food from seed.|Someone who can work the land and produce food long-term.
+Pilot|Pilot|Escape by helicopter or plane.|Someone who can fly an aircraft and carry the team far away.
+Dağcı|Mountaineer|Climbing and moving over rough ground.|Someone who gets past obstacles with rope and climbing gear.
+Biyolog|Biologist|Understands the outbreak.|A scientist who can study viruses and diseases.
+Marangoz|Carpenter|Builds barricades and shelters.|A craftsman who can build solid structures from wood.
+Polis memuru|Police officer|Order, weapons and organization.|A weapons-trained person used to leading a group in a crisis.
+Hemşire|Nurse|Care and first aid.|A calm, tough health worker who cares for the wounded.
+Kamyon şoförü|Truck driver|Long roads and big vehicles.|Someone who knows long routes with heavy vehicles.
+Radyo amatörü|Ham radio operator|Makes contact and gathers news.|Someone who can reach distant people by radio.
+Psikolog|Psychologist|Morale and group harmony.|Someone who keeps the team's spirits up in hard times.
+Eczacı|Pharmacist|Knows and prepares medicines.|The health worker who knows the medicine shelf best.
+Paraşütçü asker|Paratrooper|Special operations skills.|A trained soldier used to tough missions.
+Parkur sporcusu|Parkour athlete|Rooftop escapes and scouting.|An agile person who moves fast between buildings.
+Kilit ustası|Locksmith|Opens locked doors.|A craftsman who can get into locked storerooms and houses.
+Kaynakçı|Welder|Makes barricades and armor.|A craftsman who joins metal sheets and reinforces vehicles.
+Okçu|Archer|Hunts silently.|A master who shoots from afar without a sound.
+Tamirci|Mechanic|Keeps vehicles running.|A craftsman who can take apart and fix engines.
+Su mühendisi|Water engineer|Guarantees clean water.|An expert who builds wells and filtration systems.
+Arıcı|Beekeeper|Honey and pollination expert.|A farmer who gets food and medicine from hives.
+Komando|Commando|A soldier trained in close combat and tactics.|A special forces soldier used to night operations.
+Öğretmen|Teacher|Keeps the group in order.|A patient leader who teaches the kids and the group.
+Veteriner|Veterinarian|Treats animals, and people if needed.|A health worker who knows animal medicine.
+@island_bag
+!water|Water|Helps get clean water.
+!shelter|Shelter and fire|Shelter, warmth and fire.
+!food|Food and safety|Finding food and staying safe.
+!balance|Versatility|Items covering different needs.
+Su filtresi|Water filter|Makes dirty water drinkable.|A small device that makes cloudy water safe to drink.
+Çok amaçlı bıçak|Multi-purpose knife|Cutting, carving, building shelter.|A sharp tool you carry that's useful for many jobs.
+Çakmaktaşı|Flint|Sparks even when wet.|A fire starter that sparks when struck and lasts for years.
+Çakmak|Lighter|Quick fire starting.|A small device that lights fire in seconds but runs out of gas.
+Balık ağı|Fishing net|Catching fish.|A woven net for gathering food from the sea.
+İp (30 m)|Rope (30 m)|Shelter, traps and climbing.|A long, strong material for tying and fastening.
+Branda|Tarp|Keeps off rain, collects water.|A wide sheet that can be both a roof and a rain collector.
+Tencere|Cooking pot|Boiling water and cooking.|A metal pot that also cleans water by boiling it.
+Balta|Axe|Chopping wood and building shelter.|A heavy tool for cutting trees.
+İlk yardım çantası|First aid kit|Treats wounds.|A box with bandages and antiseptic.
+Olta takımı|Fishing kit|Catching fish.|A food-finding tool made of hooks and line.
+Uyku tulumu|Sleeping bag|Keeps you warm at night.|A bed you climb into on cold nights.
+Pala|Machete|Clears vegetation.|A long-bladed tool that cuts through thick plants.
+Güneş enerjili fener|Solar lantern|Light at night.|A light that charges in the sun by day and lights the night.
+Pusula ve harita|Compass and map|Finding your way.|A tool that points north and a paper guide.
+Su arıtma tableti (100 adet)|Water purification tablets (100)|Disinfects water.|Small tablets that kill germs when dropped in water.
+Sinyal aynası|Signal mirror|Signals rescue teams.|A mirror that reflects sunlight to send signals far away.
+Kürek|Shovel|Digging and making a water well.|A tool for digging the ground.
+Mızrak ucu|Spearhead|Make a spear for fishing and hunting.|Sharp metal that becomes a hunting tool when fixed to a stick.
+Böcek ilacı ve cibinlik|Bug spray and mosquito net|Protects from mosquitoes and disease.|Protection against the tropics' small but dangerous residents.
+Konserve stoku (10 kutu)|Canned food (10 cans)|Short-term food.|A few days of guaranteed food.
+Yağmurluk|Raincoat|Keeps you from getting wet.|Clothing that keeps you dry in a downpour.
+Su geçirmez çanta|Dry bag|Keeps belongings dry.|A waterproof bag that seals by rolling its top.
+Güneş kremi|Sunscreen|Against sunburn.|A cream that protects skin in the tropical sun.
+Hamak|Hammock|Sleeping off the ground.|A bed hung between two trees.
+Islık|Whistle|Make noise for rescuers.|A signal tool that can be heard for kilometers.
+İşaret fişeği|Flare|Get seen by ships.|A rescue tool that shoots red light into the sky.
+Testere|Saw|Cuts wood and branches.|A toothed tool that cuts logs for a shelter.
+Plastik şişeler (10 adet)|Plastic bottles (10)|Storing and carrying water.|Containers for collecting rainwater.
+Damıtma seti|Distillation kit|Drinking water from seawater.|A setup that removes salt by evaporating and condensing.
+@space_mission
+!mission|Mission value|Scientific and technical contribution.
+!safety|Safety|Protecting the crew in a crisis.
+!team|Harmony|Living together for a long time.
+!balance|Expertise balance|Experts from different fields.
+Komutan pilot|Commander pilot|Runs the craft and makes crisis decisions.|An experienced pilot who has the final say on the mission.
+Uçuş mühendisi|Flight engineer|System maintenance and repairs.|An engineer who knows every screw of the spacecraft.
+Uzay hekimi|Space doctor|Crew health.|A doctor who knows how zero gravity affects the body.
+Jeolog|Geologist|Studies Martian rocks.|A scientist who reads the red planet's stones.
+Biyolog|Biologist|Looks for signs of life, builds a greenhouse.|A scientist at the microscope searching for signs of life.
+Robotik uzmanı|Robotics expert|Operates the rovers.|An expert who programs remote-controlled vehicles.
+Botanikçi|Botanist|Grows plants in space.|A plant expert who can grow food indoors.
+Psikolog|Psychologist|Morale and conflict management.|An expert who handles the effects of long isolation.
+Astrofizikçi|Astrophysicist|Studies celestial bodies.|A scientist who studies stars and radiation.
+Yazılım mühendisi|Software engineer|Computer systems.|An expert who writes and fixes the craft's software.
+İletişim uzmanı|Communications expert|Link with Earth.|An expert who keeps contact across millions of kilometers.
+Aşçı / beslenme uzmanı|Cook / nutritionist|Balanced, morale-boosting meals.|An expert who prepares healthy menus with limited supplies.
+Kimyager|Chemist|Fuel and oxygen production.|A scientist who can make useful substances from the Martian atmosphere.
+Elektrik mühendisi|Electrical engineer|Solar panels and power.|An expert who keeps the base powered without interruption.
+Meteorolog|Meteorologist|Dust storm forecasting.|An expert who senses Martian dust storms in advance.
+Belgesel yönetmeni|Documentary director|Records the mission.|A camera master who will share historic moments with the world.
+Ziraat mühendisi|Agricultural engineer|Soil and hydroponics.|An expert who grows food without soil.
+Acil durum teknisyeni|Emergency technician|Accident and fire response.|An expert who responds instantly to accidents in a closed space.
+Navigasyon uzmanı|Navigation expert|Route and orbit calculation.|An expert who calculates the route between planets.
+Malzeme bilimci|Materials scientist|Making parts with a 3D printer.|An expert who can make broken parts on the spot.
+Dilbilimci|Linguist|Communication and record keeping.|An expert who organizes records and communications.
+Astronot eğitmeni|Astronaut trainer|Training and physical prep.|An experienced trainer who keeps the crew fit.
+Gezegen bilimci|Planetary scientist|Studies new worlds.|An expert in planetary surfaces and atmospheres.
+Mikrobiyolog|Microbiologist|Researches microscopic life.|A scientist who monitors germ and bacteria risks in space.
+Radyasyon uzmanı|Radiation specialist|Protects the crew from cosmic rays.|A health physicist who measures radiation doses.
+Yaşam destek mühendisi|Life support engineer|Manages oxygen and water.|The person in charge of air and water recycling systems.
+Kargo uzmanı|Cargo specialist|Organizes supplies.|The resupply and inventory planner.
+İkinci pilot|Co-pilot|The spacecraft's backup pilot.|A pilot who supports the commander during launch and landing.
+Diş hekimi|Dentist|Oral health on long missions.|A doctor who handles the crew's dental problems.
+Spor eğitmeni|Fitness trainer|Prevents muscle and bone loss.|An expert who designs workouts for zero gravity.
+@medieval_army
+!attack|Attack|Damage dealt to the enemy.
+!defense|Defense|Toughness and protection.
+!tactics|Tactical value|Help with sieges and maneuvers.
+!balance|Army balance|Balance of infantry, cavalry, archers and siege.
+Ağır zırhlı şövalye|Heavy armored knight|An elite mounted, armored warrior.|A head-to-toe armored warrior on horseback with a lance.
+Atlı okçu|Horse archer|Fast cavalry that attacks from range.|A fast warrior who can turn and shoot arrows from horseback.
+Uzun yaycı|Longbowman|A long-range archer.|An archer who shoots very far with a bow as tall as himself.
+Arbaletçi|Crossbowman|An armor-piercing shooter.|A soldier whose mechanical bow can pierce armor.
+Mızraklı piyade|Pikeman|A wall against cavalry.|A soldier who stops cavalry charges with long pikes.
+Kalkanlı piyade|Shield infantry|A solid defensive line.|A soldier who forms a wall with big shields.
+Mancınık ekibi|Catapult crew|Breaks down castle walls.|A siege engine that hurls big stones at walls.
+Koçbaşı ekibi|Battering ram crew|Breaks the castle gate.|A siege team that smashes gates with a heavy log.
+Kuşatma kulesi|Siege tower|Carries troops onto the walls.|A wheeled tower that gets soldiers to the top of the walls.
+Yeniçeri|Janissary|Disciplined elite infantry.|The disciplined infantry corps of the Ottoman army.
+Sipahi|Sipahi|Ottoman cavalry.|A mounted soldier who served in return for land.
+Viking savaşçısı|Viking warrior|An axe-wielding raider.|An axe warrior from the northern seas.
+Samuray|Samurai|Japan's warrior class.|A disciplined warrior famous for his long sword.
+Mühendis|Engineer|Digs tunnels and sets traps.|An expert who digs tunnels under the walls.
+Hekim|Physician|Heals the wounded.|A healer who bandages wounds on the battlefield.
+Casus|Spy|Gathers enemy intel.|Someone who sneaks into the enemy camp.
+Savaş fili|War elephant|A giant animal unit.|Huge animals that charge into enemy lines.
+Rum ateşi ekibi|Greek fire crew|An incendiary weapon team.|A crew that throws fire said not to go out with water.
+Akıncı|Akinji raider|Fast scouting cavalry.|A horseman who makes quick raids into enemy lands.
+Okçu kulesi muhafızı|Tower archer|Rains arrows from the walls.|A sentry who shoots from the castle towers.
+Haberci kuş ustası|Pigeon master|Communication by pigeon.|A master who carries messages between armies by pigeon.
+Ağır topçu (erken barut)|Heavy artillery (early gunpowder)|Cannons that pound walls.|A crew pounding walls with early gunpowder cannons.
+Paralı askerler (Landsknecht)|Mercenaries (Landsknecht)|Infantry who fight for pay.|Colorfully dressed mercenary infantry with long pikes.
+Hafif süvari|Light cavalry|Fast scouting and raids.|Fast horsemen who harass the enemy.
+Lağımcılar|Sappers|Dig under the walls.|Engineers who dig tunnels to collapse castles.
+Templier şövalyesi|Templar knight|A disciplined warrior monk.|A knight with a white cloak and red cross.
+Memlük süvarisi|Mamluk cavalry|A mounted master of bow and sword.|Elite cavalry raised from slavery.
+Mızraklı süvari (Ağır)|Heavy lancers|Break lines with a charge.|Heavy horsemen who gallop in with long lances.
+Trebuşe ekibi|Trebuchet crew|Throws giant stones very far.|Masters of the giant counterweight catapult.
+Ordu aşçıları ve levazımcılar|Army cooks and quartermasters|Keep the army fed.|A supply unit carrying food and materials.
+@own_kingdom
+!power|Power and security|Protecting the kingdom.
+!prosperity|Prosperity|The people's wealth and happiness.
+!legacy|Lasting impact|Long-term effect.
+!balance|Balance|Military, economic and cultural balance.
+Güçlü ordu|Strong army|Disciplined, trained soldiers.|A well-trained force that guards the borders.
+Bilge danışman|Wise advisor|Brains for the right decisions.|Someone who whispers the truth into the king's ear.
+Verimli tarım arazisi|Fertile farmland|Feeds the people.|Wide, fertile, irrigable lands.
+Altın madeni|Gold mine|Fills the treasury.|A place where precious ore comes out of the ground.
+Sağlam kale|Strong castle|Protection against attacks.|A structure with thick walls and moats.
+Ticaret limanı|Trade port|Foreign trade and income.|A busy shore where ships dock.
+Adil yasa sistemi|Fair laws|Peace and trust.|A set of rules that treats everyone equally.
+Kütüphane ve okul|Library and school|Knowledge and education.|Places where knowledge is gathered and taught.
+Güçlü donanma|Strong navy|Rule of the seas.|Ships that protect the coasts and trade routes.
+İstihbarat ağı|Intelligence network|Knows threats in advance.|A secret network that learns the neighbors' plans.
+Sağlık evleri|Healing houses|Protection against epidemics.|Places where the sick are treated.
+Ustalar loncası|Craftsmen's guild|Crafts and production.|A union of smiths, weavers and carpenters.
+Su kemerleri|Aqueducts|Clean water for the city.|Structures that carry water to the city from far away.
+Müttefik krallık|Allied kingdom|Outside support.|A friendly neighbor who'll help in hard times.
+Pazar meydanı|Market square|The heart of trade.|The city's lively center where people shop.
+Yol ağı|Road network|Transport and communication.|Stone-paved roads linking the cities.
+Sanatçılar ve şenlikler|Artists and festivals|Culture and happiness.|Bards and festivals that entertain the people.
+Ambar ve erzak deposu|Granary and storehouse|Insurance against famine.|Buildings where food is stored for bad years.
+Atlı haberciler|Mounted messengers|Fast communication.|Riders who carry orders to every corner of the kingdom.
+Gözcü kuleleri|Watchtowers|Border watch.|Tall towers that warn of approaching danger.
+Veraset düzeni|Succession rules|Prevents fights over the throne.|Clear rules on who inherits the throne.
+Bilim akademisi|Academy of sciences|Invention and innovation.|A council of scholars producing new tools and ideas.
+Sınır kaleleri|Border forts|Stop the enemy at the border.|Defensive forts lined along the kingdom's edges.
+Darphane|Mint|Makes reliable coins.|The coin-making house at the core of the economy.
+Hastane ve hekimler okulu|Hospital and medical school|Protects public health.|An institution that trains physicians and cares for the sick.
+Diplomatlar|Diplomats|Make peace and alliances.|Envoys who make deals with neighboring kingdoms.
+Süvari ahırları|Cavalry stables|A strong stock of horses.|A center breeding horses for war and transport.
+Gemi tersanesi|Shipyard|Builds navy and trade ships.|The harbor facility that builds the kingdom's ships.
+Kervansaraylar|Caravanserais|Host merchants.|Inns along the trade routes.
+Ulu cami ya da tapınak|Grand mosque or temple|Holds the people together.|A large building that is the kingdom's spiritual center.
+@city_building
+!livability|Livability|Quality of daily life for residents.
+!economy|Economy|Creating jobs and income.
+!resilience|Resilience|Readiness for disasters and crises.
+!balance|City balance|Meeting different needs.
+Hastane|Hospital|Healthcare.|A building with an emergency room where patients are treated.
+Okul|School|Education.|A building where children have lessons.
+Üniversite|University|Higher education and research.|A campus that attracts young people and researchers.
+Metro hattı|Metro line|Fast public transport.|A rail system linking the city underground.
+Büyük park|Big park|Green space and relaxation.|A large tree-filled place to unwind.
+Su arıtma tesisi|Water treatment plant|Clean drinking water.|A facility that makes clean water flow from taps.
+Güneş enerji santrali|Solar power plant|Clean electricity.|Wide panels that make electricity from the sun.
+İtfaiye merkezi|Fire station|Fires and rescues.|A team that heads out in red trucks in emergencies.
+Teknoloji parkı|Tech park|Innovative companies.|Offices of entrepreneurs and software developers.
+Liman|Port|Sea trade.|A coastal facility where ships unload cargo.
+Havalimanı|Airport|A link to the world.|A facility where planes take off and land.
+Kütüphane|Library|Knowledge and culture.|A building where anyone can read books for free.
+Stadyum|Stadium|Sports and events.|An arena that hosts matches and concerts.
+Toplanma alanları ve sığınak|Assembly areas and shelters|Disaster readiness.|Areas where people can gather safely in disasters like earthquakes.
+Halk pazarı|Farmers' market|Fresh produce and trade.|A weekly market where producers set up stalls.
+Bisiklet yolu ağı|Bike lane network|Healthy transport.|Lanes that let you get around the city by bike.
+Geri dönüşüm tesisi|Recycling plant|Waste management.|A facility that sorts and reuses trash.
+Müze|Museum|History and tourism.|A building that displays artifacts and draws tourists.
+Sanayi bölgesi|Industrial zone|Production and jobs.|An area where factories are clustered.
+Polis merkezi|Police station|Security.|The building of the force that keeps the city safe.
+Sosyal konut projesi|Social housing project|Affordable homes.|A project that lets everyone own a home.
+Veri merkezi ve fiber altyapı|Data center and fiber network|Fast internet.|Infrastructure that equips the city with fast internet.
+Çocuk parkları ve oyun alanları|Playgrounds|Gives neighborhoods room to breathe.|Small play areas with slides and swings.
+Rüzgâr enerji santrali|Wind farm|Makes clean electricity.|Turbines lined up on the hills.
+Tramvay hattı|Tram line|Quietly connects the center.|Low-emission rail public transport.
+Konser salonu|Concert hall|The city's cultural heart.|A hall that hosts symphonies and concerts.
+Deprem izolatörlü yapılar|Seismic-isolated buildings|Protect buildings from shaking.|Building technology that absorbs earthquake waves.
+Kreş ağı|Daycare network|Supports working families.|Early childhood care centers in neighborhoods.
+Spor kompleksi|Sports complex|Gets people moving.|A facility with a pool, gym and fields together.
+Kent ormanı|Urban forest|The city's lungs.|A large forest with walking trails in the middle of the city.

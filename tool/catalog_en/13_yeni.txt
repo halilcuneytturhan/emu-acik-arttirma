@@ -1,0 +1,160 @@
+@insect_army
+!power|Power|Strength and attack for its size.
+!defense|Defense|Armor, venom or camouflage.
+!team|Teamwork|Colonies and cooperation.
+!balance|Army balance|An army of different abilities.
+Gergedan böceği|Rhinoceros beetle|Lifts hundreds of times its weight.|A huge horned beetle with thick armor.
+Asker karınca|Army ant|A swarm that clears everything in its path.|A nomadic ant colony that advances by the millions.
+Yaprak kesen karınca|Leafcutter ant|The farmer that grows fungus.|A hardworking ant that carries leaf pieces to its nest.
+Bal arısı|Honeybee|The colony's hard worker.|An insect that collects nectar from flowers and builds honeycomb.
+Dev eşek arısı (Asya)|Asian giant hornet|The terror of beehives.|A large, aggressive orange-headed hornet.
+Peygamber devesi|Praying mantis|A master ambush hunter.|A predatory insect that holds its front legs as if praying.
+Bombardıman böceği|Bombardier beetle|Sprays boiling chemicals.|A beetle that squirts hot liquid from its rear.
+Hamam böceği|Cockroach|Survives almost anything.|A very tough, fast-running night insect.
+Çekirge|Locust|Mows down fields in swarms.|A migrating insect that jumps with its long legs.
+Ateş böceği|Firefly|The glowing messenger of the night.|A winged insect whose belly gives off light.
+Kelebek (Hükümdar)|Monarch butterfly|Migrates thousands of kilometers.|An orange-and-black migrant that crosses continents.
+Uğur böceği|Ladybug|The garden's friendly hunter.|A small spotted beetle that eats aphids.
+Yusufçuk|Dragonfly|The air's most accurate hunter.|A four-winged insect that catches prey in mid-air.
+Termit|Termite|Builds tower nests.|A colony insect that builds earth towers and chews wood.
+Goliath böceği|Goliath beetle|One of the heaviest insects.|The palm-sized beetle of African forests.
+Değnek çekirgesi|Stick insect|A master of mimicking twigs.|An insect you can't tell apart from a stick.
+Orkide peygamber devesi|Orchid mantis|A hunter that looks like a flower.|A pink-and-white insect that ambushes disguised as a flower.
+Kurşun karınca|Bullet ant|The most painful sting of any insect.|A big ant of South American forests.
+Geyik böceği|Stag beetle|A warrior with antler-like jaws.|A beetle that wrestles with its giant jaws.
+Ağustos böceği|Cicada|The singer of summer.|An insect that lives underground for years and sings in summer.
+İpek böceği|Silkworm|The maker of silk.|A caterpillar that feeds on mulberry leaves and spins a cocoon.
+Dışkı böceği|Dung beetle|Rolls balls heavier than itself.|A hardworking beetle that rolls balls of dung.
+Dev su böceği|Giant water bug|The predator in the water.|A big water insect that even hunts frogs and fish.
+Tırtıl (Zehirli)|Venomous caterpillar|Protected by its hairs.|A colorful hairy butterfly larva that stings when touched.
+@drinks
+!taste|Taste|Estimated overall appeal.
+!refresh|Refreshment|Quenches thirst and revives.
+!crowd|Crowd-pleaser|Suits different tastes.
+!balance|Table variety|Balance of hot, cold and traditional.
+Türk çayı|Turkish tea|Strong tea in a tulip glass.|A drink from the slopes of Rize, brewed in a double teapot.
+Türk kahvesi|Turkish coffee|Frothy coffee drunk with its grounds.|A drink brewed in a small pot and served in a cup.
+Ayran|Ayran|A frothy yogurt drink.|A cooling drink of yogurt whisked with water and salt.
+Şalgam suyu|Şalgam|Adana's sour-spicy drink.|A fermented drink made from purple carrots.
+Salep|Salep|Winter's hot drink with cinnamon.|A milky drink made from orchid root.
+Boza|Boza|A tangy, thick winter drink.|A drink made from millet, served with roasted chickpeas.
+Limonata|Lemonade|Homemade refreshment.|A drink made with fresh lemons and sugar.
+Şerbet|Sherbet|An Ottoman palace drink.|A sweet drink made with fruit and spices.
+Espresso|Espresso|Strong Italian coffee.|A short, strong coffee brewed under pressure.
+Latte|Latte|Smooth milky coffee.|Espresso topped with plenty of foamed milk.
+Soğuk demleme kahve (cold brew)|Cold brew coffee|Brewed cold for hours.|Coffee steeped in cold water for a long time.
+Matcha latte|Matcha latte|Milk with green tea powder.|A frothy drink made with Japanese powdered green tea.
+Sıcak çikolata|Hot chocolate|A cocoa treat in winter.|A thick drink made with melted chocolate and milk.
+Taze portakal suyu|Fresh orange juice|The morning's vitamins.|A drink made from squeezed oranges.
+Nane-limon|Mint-lemon tea|A soothing herbal tea.|A tea brewed with mint leaves and lemon.
+Ihlamur|Linden tea|The tea of winter evenings.|An herbal tea made from dried blossoms.
+Kombucha|Kombucha|Fermented tea.|A slightly sour, fizzy fermented drink.
+Smoothie|Smoothie|A thick fruit drink.|A drink blended with banana and strawberries.
+Milkshake|Milkshake|A milk drink with ice cream.|A frothy sweet drink sipped through a thick straw.
+Soda (maden suyu)|Mineral water|Mineral-rich refreshment.|Sparkling water from a natural spring.
+Hindistan cevizi suyu|Coconut water|A natural tropical drink.|The clear liquid from inside a fresh coconut.
+Masala chai|Masala chai|Spiced Indian tea.|Tea boiled with ginger, cardamom and milk.
+Demirhindi şerbeti|Tamarind sherbet|A sweet-sour Ramadan drink.|A dark red sherbet made from a tropical fruit.
+Buzlu çay|Iced tea|Summer's cool tea.|Chilled tea with lemon or peach.
+@turkey_cities
+!life|Life|Daily life and amenities.
+!food|Cuisine|Local dishes.
+!nature|Nature|Natural beauty and climate.
+!balance|Route variety|Cities from different regions.
+İstanbul|Istanbul|The city linking two continents.|The most populous city, spread across both shores of the Bosphorus.
+Ankara|Ankara|The capital.|A city of wide boulevards, home to Anıtkabir.
+İzmir|İzmir|Pearl of the Aegean.|A port city famous for sunsets along the Kordon.
+Antalya|Antalya|The capital of tourism.|A Mediterranean city famous for Kaleiçi and its beaches.
+Bursa|Bursa|The green city.|Home of the İskender kebab and Uludağ.
+Gaziantep|Gaziantep|The capital of gastronomy.|A UNESCO city of gastronomy known for baklava and kebabs.
+Hatay|Hatay|City of civilizations and flavor.|A border city famous for künefe and hummus.
+Trabzon|Trabzon|The heart of the Black Sea.|A city famous for Akçaabat meatballs and its highlands.
+Rize|Rize|The home of tea.|A province famous for its green tea gardens and highlands.
+Eskişehir|Eskişehir|A student city.|A city with gondolas on the Porsuk river and trams.
+Mardin|Mardin|City of stone houses.|A historic city overlooking the Mesopotamian plain.
+Şanlıurfa|Şanlıurfa|City of prophets.|A city famous for Balıklıgöl and çiğ köfte.
+Adana|Adana|City of kebab and heat.|A city on the Seyhan river that gave its name to a kebab.
+Konya|Konya|Rumi's city.|A city famous for etli ekmek and the Mevlana Museum.
+Kayseri|Kayseri|At the foot of Erciyes.|A ski city famous for mantı and pastırma.
+Muğla|Muğla|Coves and white houses.|The province that includes Bodrum, Fethiye and Marmaris.
+Çanakkale|Çanakkale|History and the strait.|A city that hosts Troy and Gallipoli.
+Van|Van|City of the lake and breakfast.|A city famous for Van breakfast and its huge lake.
+Erzurum|Erzurum|Winter and cağ kebab.|Palandöken ski resort and the Twin Minaret Madrasa.
+Kars|Kars|Kashar cheese and Ani.|A city known for the Ani ruins and goose meat.
+Nevşehir|Nevşehir|Fairy chimneys.|Cappadocia's city of hot air balloons.
+Edirne|Edirne|Selimiye and fried liver.|A border city famous for the Selimiye Mosque and oil wrestling.
+Denizli|Denizli|The city of Pamukkale.|A city known for its white travertines and rooster.
+Samsun|Samsun|Where the liberation began.|The Black Sea's most populous port city.
+Sinop|Sinop|Turkey's northernmost point.|A calm port known as the city of happy people.
+@scientists
+!impact|Impact|Contribution to science and humanity.
+!creativity|Creativity|New ideas and discoveries.
+!practical|Application|Turning ideas into something useful.
+!balance|Field balance|Harmony of different sciences.
+Albert Einstein|Albert Einstein|Father of the theory of relativity.|The physicist who showed that space and time are linked.
+Isaac Newton|Isaac Newton|Gravity and the laws of motion.|An English physicist and mathematician remembered for the apple story.
+Marie Curie|Marie Curie|Nobel prizes in two different fields.|A Polish-born scientist who researched radioactivity.
+Nikola Tesla|Nikola Tesla|Pioneer of alternating current.|An inventor who dreamed of wireless energy.
+Charles Darwin|Charles Darwin|The theory of evolution.|A naturalist who explained natural selection through his Galápagos observations.
+Galileo Galilei|Galileo Galilei|Father of observational astronomy.|An Italian who discovered Jupiter's moons with a telescope.
+Ada Lovelace|Ada Lovelace|The first computer programmer.|A mathematician who wrote an algorithm for the Analytical Engine.
+Alan Turing|Alan Turing|The theorist of the modern computer.|A British mathematician who broke codes during the war.
+Cahit Arf|Cahit Arf|The genius of Turkish mathematics.|A mathematician known for the invariant named after him, pictured on the old 10-lira note.
+Aziz Sancar|Aziz Sancar|The Nobel laureate who explained DNA repair.|A Turkish scientist who won the 2015 Nobel Prize in Chemistry.
+Gazi Yaşargil|Gazi Yaşargil|Father of microneurosurgery.|A Turkish doctor who brought the microscope into brain surgery.
+İbn-i Sina|Avicenna|The Canon of Medicine.|A physician whose medical encyclopedia was a textbook for centuries.
+El-Harezmi|Al-Khwarizmi|Father of algebra and the algorithm.|A mathematician whose name became the word "algorithm".
+Uluğ Bey|Ulugh Beg|Samarkand's astronomer-ruler.|A Turkic ruler and astronomer who had a star catalog made.
+Ali Kuşçu|Ali Qushji|The scholar who brought astronomy to the Ottomans.|An astronomer and mathematician who came from Samarkand to Istanbul.
+Louis Pasteur|Louis Pasteur|Vaccines and pasteurization.|A Frenchman who showed that germs cause disease.
+Alexander Fleming|Alexander Fleming|Discovered penicillin.|A Scot who found an antibiotic in mold.
+Stephen Hawking|Stephen Hawking|The explainer of black holes.|A physicist who explained the universe from his wheelchair.
+Rosalind Franklin|Rosalind Franklin|Photographed DNA.|A chemist who shed light on DNA's structure with X-ray diffraction.
+Dmitri Mendeleyev|Dmitri Mendeleev|The periodic table.|A chemist who arranged the elements in a table and predicted the gaps.
+Thomas Edison|Thomas Edison|Thousands of patents.|An American inventor known for the light bulb and phonograph.
+Leonardo da Vinci|Leonardo da Vinci|Artist and inventor.|A Renaissance genius who drew flying machines.
+Niels Bohr|Niels Bohr|The atomic model.|A Danish physicist and a pioneer of quantum theory.
+Katalin Karikó|Katalin Karikó|Pioneer of mRNA vaccines.|A Hungarian biochemist who won the 2023 Nobel Prize in Medicine.
+Jane Goodall|Jane Goodall|Friend of the chimpanzees.|A British scientist who watched wild chimpanzees for years.
+Carl Sagan|Carl Sagan|The man who explained the universe to everyone.|An American astronomer who popularized science.
+@video_games
+!fun|Fun|Enjoyment while playing.
+!legacy|Legacy|Influence and fame in the gaming world.
+!replay|Replayability|Doesn't get boring however often you play.
+!balance|Genre variety|Balance of action, sports, strategy and party games.
+GTA 6|GTA 6|The new-generation open world returning to Vice City.|Rockstar's crime epic about the duo Lucia and Jason.
+GTA 5|GTA 5|The story of three robbers in Los Santos.|The open-world adventure of Michael, Franklin and Trevor.
+GTA: San Andreas|GTA: San Andreas|Grove Street's legendary adventure.|The classic that starts with CJ coming home.
+Red Dead Redemption 2|Red Dead Redemption 2|The last outlaws of the Wild West.|The story of Arthur Morgan and the Van der Linde gang.
+Minecraft|Minecraft|Build endless worlds with blocks.|A sandbox where you dodge Creepers and dig for diamonds.
+Fortnite|Fortnite|Last one standing on the island wins.|A colorful battle royale where you can build.
+PUBG|PUBG|One of the pioneers of battle royale.|A survival game that says "chicken dinner" when you win.
+Call of Duty: Modern Warfare|Call of Duty: Modern Warfare|A fast-paced military shooter.|The shooter series featuring Captain Price.
+Counter-Strike 2|Counter-Strike 2|Terrorist and counter-terrorist teams.|A competitive shooter where bombs are planted and defused.
+Valorant|Valorant|A tactical shooter with agent abilities.|Riot's competitive five-versus-five game.
+League of Legends|League of Legends|The five-versus-five arena of legends.|A MOBA where champions try to destroy the nexus.
+Dota 2|Dota 2|Protect your Ancient, destroy theirs.|Valve's deeply strategic MOBA.
+FIFA / EA Sports FC|FIFA / EA Sports FC|The world's most played football game.|The series where you build a squad with Ultimate Team cards.
+PES / eFootball|PES / eFootball|Konami's football classic.|The series that's a must in Turkish game cafés.
+NBA 2K|NBA 2K|Basketball's most realistic simulation.|The series where you become a star in MyCareer mode.
+Rocket League|Rocket League|Football with cars.|A sports game where flying cars hit a giant ball.
+The Legend of Zelda: Breath of the Wild|The Legend of Zelda: Breath of the Wild|Free exploration in Hyrule.|Link's huge open-world adventure.
+Super Mario Bros.|Super Mario Bros.|The ancestor of platform games.|A plumber on his way to rescue Princess Peach.
+Pokémon|Pokémon|Gotta catch 'em all!|The creature-collecting series that starts with Pikachu.
+The Witcher 3|The Witcher 3|The monster hunter's last adventure.|The role-playing game where Geralt searches for Ciri.
+Elden Ring|Elden Ring|Tough exploration in the Lands Between.|FromSoftware's open-world soulslike.
+Skyrim|Skyrim|The northern realm of the dragon hunter.|A huge role-playing game where you play as the Dovahkiin.
+God of War|God of War|Kratos' story of revenge and fatherhood.|A Spartan warrior's war against the gods.
+The Last of Us|The Last of Us|An emotional post-apocalyptic journey.|Joel and Ellie's survival story.
+Among Us|Among Us|Find the traitor among us.|A party game hunting for impostors on a spaceship.
+Fall Guys|Fall Guys|An obstacle course game show.|An elimination race with jelly-bean characters.
+Tetris|Tetris|Stack the falling blocks.|The puzzle classic where completed lines disappear.
+Pac-Man|Pac-Man|Run from ghosts, eat the dots.|A yellow hero collecting pellets in a maze.
+Clash of Clans|Clash of Clans|Build your village, attack with your clan.|A mobile strategy game with barbarians and wizards.
+Age of Empires II|Age of Empires II|Build a civilization through the ages.|A real-time strategy game with medieval armies.
+Mount & Blade II: Bannerlord|Mount & Blade II: Bannerlord|A Turkish-made medieval war game.|TaleWorlds' game of war and dynasties set in Calradia.
+Hollow Knight|Hollow Knight|A mysterious journey through a bug kingdom.|A metroidvania set in the depths of Hallownest.
+Stardew Valley|Stardew Valley|Bring grandpa's farm back to life.|A peaceful game of planting crops in Pelican Town.
+The Sims|The Sims|Run a life, build a home.|A simulation where you guide the daily life of Sims.
+Subway Surfers|Subway Surfers|An endless escape on the rails.|A mobile game where you run and jump over trains.
+Brawl Stars|Brawl Stars|Fast three-versus-three mobile brawls.|Supercell's character-collecting action game.

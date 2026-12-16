@@ -1,0 +1,180 @@
+@recipe_burger
+!taste|Taste|How the ingredients taste.
+!fill|Filling|How filling it is.
+!value|Value for money|Value for its cost.
+!harmony|Recipe harmony|Is every slot filled, and do the ingredients go together?
+Brioche ekmeği|Brioche bun|A buttery, soft, slightly sweet bun.|A shiny French bun enriched with egg and butter.
+Susamlı ekmek|Sesame bun|The classic burger bun.|A classic bun topped with small white seeds.
+Patates ekmeği|Potato bun|A moist, super-soft bun.|A fluffy bun with mashed root vegetable in the dough.
+Tam buğday ekmeği|Whole wheat bun|A lighter, high-fiber choice.|A brown bun made with whole wheat flour.
+Pretzel ekmeği|Pretzel bun|A salty bun with a dark crust.|A German-style bun darkened by a lye bath, topped with coarse salt.
+Dana köfte|Beef patty|A grilled, juicy beef patty.|The classic minced-meat disc cooked on the grill.
+Çıtır tavuk|Crispy chicken|Fried chicken breast.|White meat coated in breadcrumbs and fried.
+Tenders|Tenders|Crispy chicken strips.|Chicken cut into long strips and fried.
+Falafel köftesi|Falafel patty|A plant-based chickpea patty.|A Middle Eastern veggie disc made with legumes and spices.
+Smash köfte|Smash patty|A thin-smashed patty with crispy edges.|Thin minced meat pressed on a hot griddle until the edges turn lacy.
+Cheddar|Cheddar|A melty orange cheese.|The classic orange slice of burgers, from England.
+Gouda|Gouda|A creamy Dutch cheese.|A soft, slightly sweet yellow slice from the Netherlands.
+Mozzarella|Mozzarella|A stretchy white cheese.|A white Italian slice that stretches into strings when melted.
+Mavi peynir|Blue cheese|A sharp, moldy cheese.|A strongly flavored slice with greenish veins.
+Füme peynir|Smoked cheese|A cheese with a smoky flavor.|A dark yellow slice smoked over a fire.
+Barbekü sos|BBQ sauce|A sweet, smoky sauce.|The dark red, sweet-smoky partner of American barbecue.
+Ranch sos|Ranch sauce|A creamy herb sauce.|An American white herb mix made on a buttermilk-like base.
+Acı sos|Hot sauce|A fiery red chili sauce.|A mouth-burning mix made from red chilies.
+Burger sos|Burger sauce|A special ketchup-mayo sauce.|A pinkish secret recipe with bits of pickle.
+Ballı hardal|Honey mustard|A sweet-tangy yellow sauce.|A yellow seed mix sweetened with a bee product.
+Karamelize soğan|Caramelized onions|Onions cooked until sweet.|Rings slowly browned and sweetened over low heat.
+Dana füme|Smoked beef|Crispy smoked meat slices.|Thin, crisped strips of smoked meat.
+Jalapeño|Jalapeño|A hot Mexican pepper.|A hot green pepper from Mexico, cut into rings.
+Turşu|Pickles|Sour cucumber slices.|Crunchy green slices soaked in vinegar.
+Marul ve domates|Lettuce and tomato|Fresh greens.|A leaf and a red slice that add garden freshness.
+@recipe_pizza
+!taste|Taste|How the ingredients taste.
+!fill|Filling|How filling it is.
+!value|Value for money|Value for its cost.
+!harmony|Recipe harmony|Is every slot filled, and do the ingredients go together?
+İnce hamur|Thin crust|A crispy, thin base.|A flat base that crisps up in a stone oven.
+Napoli hamuru|Neapolitan crust|A soft base with puffy edges.|An Italian base whose edges get leopard spots in a wood oven.
+Kalın hamur|Thick crust|A filling, puffy base.|A fluffy, thick base cooked in a pan.
+Tam buğday hamur|Whole wheat crust|A whole grain base.|A high-fiber base kneaded with brown flour.
+Peynirli kenar|Stuffed crust|A base with cheese in the edge.|A base whose rolled edge hides a melty surprise.
+Domates sos|Tomato sauce|The classic sauce with basil.|The classic Italian base made from ripe red vegetables.
+Pesto|Pesto|A green basil sauce.|A Genoese mix with pine nuts and green leaves.
+Beyaz sos|White sauce|A creamy sauce.|A pale base made with cream and garlic.
+Acılı domates sos|Spicy tomato sauce|Red sauce with chili flakes.|A red base boosted with hot pepper.
+Barbekü pizza sosu|BBQ pizza sauce|A sweet-smoky sauce.|A dark, sweet base with a barbecue taste.
+Mozzarella|Mozzarella|The classic stretchy pizza cheese.|The Italian classic that stretches into strings when melted.
+Kaşar|Kashar|A Turkish-style yellow cheese.|Turkey's toastie and pide classic, a melting yellow slice.
+Parmesan|Parmesan|A hard, salty Italian cheese.|A long-aged hard Italian classic you grate.
+Gorgonzola|Gorgonzola|A blue-veined cheese.|A sharp, moldy variety from northern Italy.
+Burrata|Burrata|A fresh cheese with a creamy center.|A fresh Italian cheese, soft outside with cream flowing inside.
+Pepperoni|Pepperoni|Spicy cured meat slices.|American-style spicy slices whose edges curl like cups.
+Sucuk|Sucuk|Spiced Turkish sausage.|A garlicky cured meat tied to Kayseri.
+Tavuk|Chicken|Grilled chicken pieces.|Diced grilled white meat.
+Ton balığı|Tuna|Canned fish.|Flaky seafood straight from the can.
+Kıyma|Minced meat|Spiced browned mince.|Spiced ground meat browned in a pan.
+Mantar|Mushrooms|Sliced mushrooms.|Sliced capped vegetables that release their juice in the oven.
+Mısır|Sweetcorn|Sweet corn kernels.|Small, sweet yellow kernels.
+Zeytin|Olives|Black olive rings.|The black rings of the Mediterranean.
+Fesleğen|Basil|Fresh green leaves.|Fragrant green leaves added after baking.
+Ananas|Pineapple|A sweet tropical fruit.|The tropical fruit that starts arguments when it goes on top.
+@recipe_durum
+!taste|Taste|How the ingredients taste.
+!fill|Filling|How filling it is.
+!value|Value for money|Value for its cost.
+!harmony|Recipe harmony|Is every slot filled, and do the ingredients go together?
+Lavaş|Lavash|A thin, soft flatbread.|A thin flatbread baked in a tandoor, great for wrapping.
+Tortilla|Tortilla|A Mexican-style flatbread.|A Mexican flatbread made with corn or wheat flour.
+Bazlama|Bazlama|A puffy village bread.|A thick, soft Anatolian bread cooked on a griddle.
+Pita|Pita|A pocket flatbread.|A Mediterranean flatbread you open and fill.
+Tırnaklı pide|Fingerprint pide|Hot pide from the oven.|A sesame oven bread pressed with fingerprints on top.
+Et döner|Beef döner|Sliced beef döner.|Thin slices of meat browned on a turning vertical spit.
+Tavuk döner|Chicken döner|Marinated chicken döner.|Yogurt-marinated white meat cooked on a vertical spit.
+Adana köfte|Adana kebab|Spicy hand-minced meat.|Spicy minced meat pressed on a wide skewer and grilled over coals.
+Falafel|Falafel|Chickpea fritters.|Fried balls made with chickpeas and spices.
+Izgara hellim|Grilled halloumi|Grilled Cypriot cheese.|A sturdy cheese from Cyprus that squeaks on the grill.
+Yoğurtlu sos|Yogurt sauce|Garlic yogurt.|A white, cooling mix whisked with garlic.
+Acı ezme|Spicy ezme|A spicy tomato relish.|A spicy mix of finely chopped tomato, pepper and pomegranate molasses.
+Tahin sos|Tahini sauce|A sesame paste sauce.|A beige mix loosened with sesame paste and lemon.
+Mayonez|Mayonnaise|The classic white sauce.|A white mix whisked from egg yolk and oil.
+Nar ekşisi|Pomegranate molasses|A dark sweet-sour sauce.|A dark sour sauce made by boiling down the red fruit's juice.
+Soğan salatası|Onion salad|Onions with sumac.|Thin rings rubbed with a purple spice.
+Domates|Tomato|Fresh tomato slices.|Slices of the red, juicy garden vegetable.
+Karışık turşu|Mixed pickles|Sour pickles.|Assorted vegetables soaked in vinegar.
+Marul|Lettuce|Crisp green leaves.|A salad vegetable with crisp green leaves.
+Közlenmiş biber|Roasted peppers|Peppers with a smoky taste.|A red vegetable whose skin blackens and sweetens over fire.
+Patates kızartması|Fries|Crispy fries inside the wrap.|Root vegetable fried in thin sticks.
+Erimiş kaşar|Melted kashar|Melty yellow cheese.|A yellow Turkish cheese that flows with heat.
+Maydanoz|Parsley|Fresh greens.|A fragrant green herb chopped and sprinkled on.
+Közlenmiş patlıcan|Roasted eggplant|Smoky eggplant.|A purple vegetable charred over fire until soft inside.
+Acı biber|Chili pepper|Green hot pepper.|A thin, long green vegetable that burns your mouth.
+@recipe_pasta
+!taste|Taste|How the ingredients taste.
+!fill|Filling|How filling it is.
+!value|Value for money|Value for its cost.
+!harmony|Recipe harmony|Is every slot filled, and do the ingredients go together?
+Spagetti|Spaghetti|Long thin pasta.|A long, thin, round Italian classic.
+Penne|Penne|Quill pasta.|Tube-shaped pasta with diagonally cut ends.
+Fettuccine|Fettuccine|Flat ribbon pasta.|A wide Roman ribbon suited to creamy sauces.
+Fusilli|Fusilli|Spiral pasta.|Spiral pasta that holds sauce in its twists.
+Taze erişte|Fresh erişte|Handmade Turkish noodles.|Egg noodles cut and dried at home in Anatolia.
+Napoliten sos|Napoletana sauce|Tomato and basil.|A Neapolitan red mix of tomato and basil.
+Alfredo sos|Alfredo sauce|A buttery cream sauce.|A creamy white Roman mix of butter and cheese.
+Bolonez sos|Bolognese sauce|A meaty tomato sauce.|A slow-simmered meat ragù from Bologna.
+Pesto sos|Pesto sauce|A green basil sauce.|A Genoese green mix with pine nuts and olive oil.
+Arrabbiata|Arrabbiata|A spicy tomato sauce.|A spicy red mix whose name means "angry".
+Izgara tavuk|Grilled chicken|Sliced grilled chicken.|Sliced white meat cooked on the grill.
+Karides|Shrimp|Sautéed shrimp.|Pink-shelled seafood sautéed with garlic.
+Köfte|Meatballs|Mini beef meatballs.|Italian-American style round meatballs.
+Somon|Salmon|Baked salmon pieces.|An oily cold-water fish with pink flesh.
+Nohut|Chickpeas|Boiled chickpeas.|A round beige legume.
+Mantar|Mushrooms|Sautéed mushrooms.|Capped vegetables browned in butter.
+Kiraz domates|Cherry tomatoes|Tiny tomatoes.|Small, sweet red vegetables cut in half.
+Ispanak|Spinach|Fresh spinach.|Dark green leaves that wilt when sautéed.
+Brokoli|Broccoli|Boiled broccoli.|A dark green tree-shaped cabbage relative.
+Kuru domates|Sun-dried tomatoes|Tomatoes dried in the sun.|A red vegetable whose flavor concentrates as it dries in the sun.
+Parmesan|Parmesan|Grated hard cheese.|A long-aged hard Italian classic.
+Pecorino|Pecorino|A salty sheep's cheese.|A salty hard Roman cheese made from sheep's milk.
+Mozzarella|Mozzarella|A melty fresh cheese.|A fresh Italian cheese that stretches into strings.
+Tulum peyniri|Tulum cheese|A sharp Turkish cheese.|A crumbly white cheese aged in a skin bag.
+Ricotta|Ricotta|A light curd cheese.|A soft Italian curd made from whey.
+@recipe_toast
+!taste|Taste|How the ingredients taste.
+!fill|Filling|How filling it is.
+!value|Value for money|Value for its cost.
+!harmony|Recipe harmony|Is every slot filled, and do the ingredients go together?
+Tost ekmeği|Sandwich bread|Classic sliced bread.|Soft white bread in square slices.
+Ekşi maya ekmek|Sourdough bread|Naturally leavened bread.|A crusty loaf that rises slowly with natural yeast.
+Somun ekmek|Bakery loaf|An oven loaf.|The classic Turkish bread from the neighborhood bakery.
+Çavdar ekmeği|Rye bread|A dark bread.|A Northern European bread made with dark grain flour.
+Ayvalık tost ekmeği|Ayvalık toast bread|A huge sandwich loaf.|A long, soft bread made for the Aegean's famous toastie.
+Kaşar|Kashar|A melty yellow cheese.|Turkey's favorite melting yellow slice.
+Beyaz peynir|White cheese|A salty white cheese.|A crumbly Turkish classic kept in brine.
+Cheddar|Cheddar|A sharp orange cheese.|An orange slice from England.
+Hellim|Halloumi|Cypriot cheese.|A squeaky Mediterranean classic that doesn't melt with heat.
+Çeçil|Çeçil|String cheese.|An Eastern Anatolian classic wound like a braid that pulls apart in strings.
+Sucuk|Sucuk|Spiced slices.|A garlicky Turkish cured meat.
+Hindi füme|Smoked turkey|Thin turkey slices.|Thin slices of smoked poultry.
+Pastırma|Pastırma|Cured meat with spice paste.|Kayseri's cured meat coated in a fenugreek paste.
+Kavurma|Kavurma|Meat in its own fat.|Traditional meat browned and preserved in its own fat.
+Salam|Salami|Beef salami slices.|Processed meat sliced into rounds.
+Tereyağı|Butter|Butter spread on the bread.|The yellow dairy product that gives a golden color when toasting.
+Ketçap|Ketchup|Tomato sauce.|The red partner of fries.
+Hardal|Mustard|Yellow mustard.|A sharp yellow mix made from seeds.
+Biber salçası|Pepper paste|A spicy pepper paste.|A red paste thickened in the sun.
+Pesto|Pesto|Basil sauce.|A Genoese mix of green leaves and pine nuts.
+Domates|Tomato|A fresh tomato slice.|A slice of the juicy red garden vegetable.
+Turşu|Pickles|Cucumber pickles.|Crunchy green slices soaked in vinegar.
+Yumurta|Egg|A fried egg.|The breakfast classic cooked in a pan with a runny yolk.
+Kekik|Thyme|Dried thyme.|A fragrant dried herb picked from the mountains.
+Mantar sote|Sautéed mushrooms|Sautéed mushrooms.|Capped vegetables browned in butter.
+@recipe_waffle
+!taste|Taste|How the ingredients taste.
+!fill|Filling|How filling it is.
+!value|Value for money|Value for its cost.
+!harmony|Recipe harmony|Is every slot filled, and do the ingredients go together?
+Belçika waffle|Belgian waffle|A thick, airy waffle.|A Brussels-style fluffy batter with deep pockets.
+Liège waffle|Liège waffle|A waffle with sugar crystals.|A sweet dough whose pearl sugar caramelizes inside.
+Kakaolu waffle|Cocoa waffle|A chocolate batter.|A dark sweet with brown powder in the batter.
+Pankek|Pancake|A soft round pancake.|A fluffy American breakfast cooked in a pan and stacked up.
+Krep|Crêpe|A thin French crêpe.|A very thin French batter served folded.
+Sütlü çikolata|Milk chocolate|Runny milk chocolate.|A sweet brown drizzle melted and poured on.
+Bitter çikolata|Dark chocolate|A rich cocoa sauce.|A dark, slightly bitter drizzle high in cocoa.
+Beyaz çikolata|White chocolate|A creamy white sauce.|An ivory sweet drizzle made from cocoa butter.
+Karamel|Caramel|Salted caramel sauce.|A golden drizzle of burnt sugar loosened with cream.
+Akçaağaç şurubu|Maple syrup|Canadian syrup.|A sweetener boiled down from the sap of trees in Canadian forests.
+Çilek|Strawberries|Fresh strawberries.|A red, heart-shaped spring fruit.
+Muz|Banana|Sliced banana.|Slices of the yellow-skinned tropical fruit.
+Böğürtlen|Blackberries|Dark blackberries.|A dark purple fruit that grows on brambles.
+Kivi|Kiwi|Green kiwi slices.|A fuzzy fruit, green inside with black seeds.
+Vişne|Sour cherries|Tart sour cherries.|A small, tart, dark red fruit.
+Fındık|Hazelnuts|Roasted hazelnuts.|The Black Sea's roasted nut.
+Antep fıstığı|Pistachios|Green pistachios.|The green nut famous in Gaziantep.
+Bisküvi kırığı|Cookie crumbs|Crushed biscuits.|Crumbled cocoa cookie pieces.
+Renkli şekerleme|Sprinkles|Colorful sugar sprinkles.|Tiny colorful bits sprinkled on cakes.
+Hindistan cevizi|Coconut|Shredded coconut.|White shavings of the big tropical fruit.
+Vanilyalı dondurma|Vanilla ice cream|Classic vanilla.|The classic scoop flavored with orchid seeds.
+Çikolatalı dondurma|Chocolate ice cream|A cocoa scoop.|The classic brown scoop.
+Maraş dondurması|Maraş ice cream|Stretchy salep ice cream.|A scoop made with goat's milk and salep, cut with a knife.
+Çilekli dondurma|Strawberry ice cream|A pink scoop.|A pink fruity scoop.
+Fıstıklı dondurma|Pistachio ice cream|A green pistachio scoop.|A scoop made with the green nut.

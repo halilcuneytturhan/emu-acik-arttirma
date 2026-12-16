@@ -1,0 +1,446 @@
+@volleyball_stars
+!guc|Power|Spike, serve and jumping power.
+!teknik|Technique|Mastery of digs, sets and blocks.
+!dayaniklilik|Endurance|Pace over long sets.
+Karch Kiraly||An American volleyball player.|The only player to win Olympic gold in both indoor and beach volleyball.
+Giba||A Brazilian volleyball player.|Brazil's legendary outside hitter who won Olympic gold in 2004.
+Zhu Ting||A Chinese volleyball player.|An outside hitter who led China to 2016 Olympic gold and was named MVP.
+Eda Erdem Dündar||A Turkish volleyball player.|A middle blocker who captained the "Sultans of the Net" for many years.
+Melissa Vargas||A Turkish volleyball player.|An opposite with one of the hardest serves and spikes in the world.
+Ebrar Karakurt||A Turkish volleyball player.|An opposite who won the Nations League and European title with the national team.
+Zehra Güneş||A Turkish volleyball player.|A national team middle blocker known for her height and blocks.
+Naz Aydemir Akyol||A Turkish volleyball player.|A setter who ran the national team's play for many years.
+Paola Egonu||An Italian volleyball player.|A hard-hitting opposite who led Italy to 2024 Olympic gold.
+Wilfredo León||A Polish volleyball player.|A Cuban-born outside hitter known for serve speed records.
+Earvin N'Gapeth||A French volleyball player.|A showman outside hitter who led France to two Olympic golds in a row.
+Ivan Zaytsev||An Italian volleyball player.|An opposite nicknamed "the Tsar", known for his jump serve.
+Sergio Santos||A Brazilian volleyball player.|A libero nicknamed "Escadinha" with two Olympic golds.
+Kim Yeon-koung||A Korean volleyball player.|A legendary Korean outside hitter who also played in Türkiye and won the European title.
+Gabi Guimarães||A Brazilian volleyball player.|An outside hitter who captained Brazil for many years.
+Tijana Bošković||A Serbian volleyball player.|An opposite who made Serbia world and European champions.
+Misty May-Treanor||An American volleyball player.|A player who won three beach volleyball Olympic golds in a row.
+Kerri Walsh Jennings||An American volleyball player.|A tall player with three beach volleyball Olympic golds.
+Yuji Nishida||A Japanese volleyball player.|An opposite famous for very hard serves despite his height.
+Matt Anderson||An American volleyball player.|The USA's scoring outside hitter for many years.
+Hande Baladın||A Turkish volleyball player.|An outside hitter who won the European title with the national team.
+Meliha İsmailoğlu||A Turkish volleyball player.|An outside hitter who played for the national team for many years.
+Cansu Özbay||A Turkish volleyball player.|The European champion setter of the "Sultans of the Net".
+Gizem Örge||A Turkish volleyball player.|The national team's reliable libero.
+Neriman Özsoy||A Turkish volleyball player.|A national team outside hitter known for her long career.
+Bartosz Kurek||A Polish volleyball player.|An opposite who made Poland world champions.
+Simone Giannelli||An Italian volleyball player.|A setter who made Italy world champions.
+Lorenzo Bernardi||An Italian volleyball player.|An Italian outside hitter named volleyball player of the century.
+Regla Torres||A Cuban volleyball player.|A middle blocker who won three Olympic golds for Cuba.
+Logan Tom||An American volleyball player.|A US outside hitter who played at four Olympics.
+Neslihan Demir Darnel||A legendary Turkish outside hitter.|A Turkish player who was one of Europe's top scorers.
+Isabelle Haak||Sweden's scoring machine.|A tall, powerful opposite.
+Sergio Dutra (Serginho)||A legendary libero.|Brazil's libero with two Olympic golds.
+Yuki Ishikawa||Japan's captain.|A technical, agile Japanese outside hitter.
+@fencing_stars
+!guc|Power|Force of lunges and attacks.
+!teknik|Technique|Bladework and timing.
+!dayaniklilik|Endurance|Focus over a long tournament.
+Aladár Gerevich||A Hungarian fencer.|A sabre fencer who won gold at six different Olympics.
+Edoardo Mangiarotti||An Italian fencer.|An épée fencer who won thirteen Olympic medals in total.
+Valentina Vezzali||An Italian fencer.|An athlete who won individual foil gold at three Olympics in a row.
+Áron Szilágyi||A Hungarian fencer.|A fencer who won individual sabre gold at three Olympics in a row.
+Ramón Fonst||A Cuban fencer.|An early fencer considered Latin America's first Olympic champion.
+Christian d'Oriola||A French fencer.|A fencer who won two Olympic and four world foil titles.
+Stanislav Pozdnyakov||A Russian fencer.|A sabre fencer with an Olympic title and countless world titles.
+Mariel Zagunis||An American fencer.|A sabre fencer who won the USA's first fencing gold in over a century.
+Inna Deriglazova||A Russian fencer.|The 2016 Olympic individual foil champion.
+Lee Kiefer||An American fencer.|A fencer who won individual foil gold at two Olympics in a row.
+Romain Cannone||A French fencer.|A fencer who surprisingly won Olympic épée gold in 2021.
+Daniele Garozzo||An Italian fencer.|The 2016 Olympic individual foil champion.
+Ruben Limardo||A Venezuelan fencer.|An épée fencer who won his country's first Olympic fencing gold.
+Sofya Velikaya||A Russian fencer.|A woman sabre fencer with many world titles.
+Olga Kharlan||A Ukrainian fencer.|A sabre fencer with four Olympic medals and many world titles.
+Oh Sang-uk||A Korean fencer.|The 2024 Olympic individual sabre champion.
+Gu Bon-gil||A Korean fencer.|A fencer who led Korea to back-to-back Olympic team sabre titles.
+Cheung Ka-long||A Hong Kong fencer.|A fencer who won individual foil gold at two Olympics in a row.
+Nathalie Moellhausen||A Brazilian fencer.|An Italian-born fencer who became épée world champion.
+Elisa Di Francisca||An Italian fencer.|A fencer who won individual and team foil Olympic gold in 2012.
+Paolo Pizzo||An Italian fencer.|A Sicilian fencer who became épée world champion twice.
+Rudolf Kárpáti||A Hungarian fencer.|A Hungarian who won six Olympic golds in sabre.
+Ilona Elek||A Hungarian fencer.|A fencer who won two Olympic individual foil golds.
+Nedo Nadi||An Italian fencer.|A fencer who won five golds at a single Olympics.
+Philippe Riboud||A French fencer.|An Olympic and world épée champion.
+Laura Flessel||A French fencer.|An épée champion nicknamed "the Guadeloupe Wasp".
+Enzo Lefort||A French fencer.|A fencer who won Olympic team foil gold.
+Alexander Massialas||An American fencer.|A fencer who won Olympic medals in foil.
+Vivian Kong||A Hong Kong fencer.|The 2024 Olympic individual épée champion.
+Sára Kun||A Hungarian fencer.|A rising young Hungarian sabre fencer.
+@weightlifting_stars
+!guc|Power|Weight lifted.
+!teknik|Technique|Technique in the snatch and clean & jerk.
+!dayaniklilik|Endurance|Focus across three attempts.
+Naim Süleymanoğlu||A Turkish weightlifter.|The "Pocket Hercules", who won gold at three Olympics in a row.
+Halil Mutlu||A Turkish weightlifter.|A weightlifter who was Olympic champion three times in a row in the lightest class.
+Nurcan Taylan||A Turkish weightlifter.|The athlete who won Türkiye's first women's Olympic weightlifting gold.
+Taner Sağır||A Turkish weightlifter.|A weightlifter who became Olympic champion at 19 in 2004.
+Lasha Talakhadze||A Georgian weightlifter.|A super heavyweight who has broken world records again and again.
+Pyrros Dimas||A Greek weightlifter.|A Greek who won gold at three Olympics in a row.
+Lü Xiaojun||A Chinese weightlifter.|An Olympic champion with a long career whose technique is textbook.
+Shi Zhiyong||A Chinese weightlifter.|A weightlifter with two Olympic golds at 73 kg and world records.
+Hossein Rezazadeh||An Iranian weightlifter.|A super heavyweight nicknamed "Iran's Hercules" with two Olympic titles.
+Vasily Alekseyev||A Soviet weightlifter.|A legendary heavyweight who broke over eighty world records.
+Tommy Kono||An American weightlifter.|A weightlifter who set world records in three weight classes.
+Leonid Taranenko||A Soviet weightlifter.|A heavyweight whose clean & jerk record stood for decades.
+Hidilyn Diaz||A Filipino weightlifter.|The weightlifter who won the Philippines' first-ever Olympic gold.
+Tatiana Kashirina||A Russian weightlifter.|A woman who broke many super heavyweight world records.
+Li Wenwen||A Chinese weightlifter.|An Olympic and world champion in women's super heavyweight.
+Hou Zhihui||A Chinese weightlifter.|A weightlifter who won 49 kg gold at two Olympics in a row.
+Akakios Kakiasvili||A Greek weightlifter.|A weightlifter who won three Olympic golds under different flags.
+Karlos Nasar||A Bulgarian weightlifter.|A weightlifter who set world records young and won Olympic gold in 2024.
+Mohamed Ehab||An Egyptian weightlifter.|Egypt's world champion and Olympic medalist weightlifter.
+Sevdalin Minchev||A Bulgarian weightlifter.|A Bulgarian weightlifter known for European titles.
+Yurik Vardanyan||A Soviet weightlifter.|A 1980 Olympic champion with many records.
+Andrei Chemerkin||A Russian weightlifter.|The 1996 Olympic super heavyweight champion.
+Ilya Ilyin||A Kazakh weightlifter.|A weightlifter with two Olympic golds and world records.
+Rim Jong-sim||A North Korean weightlifter.|A weightlifter who won Olympic gold in two weight classes.
+Chen Lijun||A Chinese weightlifter.|An Olympic champion at 67 kg.
+Sukanya Srisurat||A Thai weightlifter.|An Olympic champion at 58 kg.
+Sibel Özkan||A Turkish weightlifter.|A Turkish woman weightlifter with an Olympic medal.
+Daniyar İsmayilov||A Turkish weightlifter.|A weightlifter with world and European titles.
+Muhammed Furkan Özbek||A Turkish weightlifter.|A young Turkish weightlifter with European titles.
+Behdad Salimi||An Iranian weightlifter.|A super heavyweight who set a snatch world record.
+@gymnastics_stars
+!guc|Power|Jumping and grip strength.
+!teknik|Technique|Difficulty and flawless execution.
+!dayaniklilik|Endurance|Composure under pressure.
+Simone Biles||An American gymnast.|The most decorated female gymnast, with many moves named after her.
+Nadia Comăneci||A Romanian gymnast.|The gymnast who scored the first perfect 10 in Olympic history.
+Larisa Latynina||A Soviet gymnast.|An athlete who long held the record with eighteen Olympic medals.
+Kōhei Uchimura||A Japanese gymnast.|A gymnast nicknamed "King" with two Olympic and six world titles.
+Ferhat Arıcan||A Turkish gymnast.|The athlete who won Türkiye's first Olympic gymnastics medal.
+Adem Asil||A Turkish gymnast.|A Turkish gymnast who became world and European champion on rings.
+İbrahim Çolak||A Turkish gymnast.|Türkiye's first world champion on rings.
+Olga Korbut||A Soviet gymnast.|A gymnast who made the world love the sport with daring moves in 1972.
+Vitaly Scherbo||A Belarusian gymnast.|A gymnast who won six golds at a single Olympics.
+Nikolai Andrianov||A Soviet gymnast.|The long-time men's record holder with fifteen Olympic medals.
+Sawao Kato||A Japanese gymnast.|A Japanese gymnast with eight Olympic golds.
+Věra Čáslavská||A Czech gymnast.|A Czechoslovak legend with seven Olympic golds.
+Svetlana Khorkina||A Russian gymnast.|A tall gymnast with many world titles on uneven bars.
+Daiki Hashimoto||A Japanese gymnast.|A young gymnast who became Olympic all-around champion in 2020.
+Rebeca Andrade||A Brazilian gymnast.|The athlete who won Brazil's first Olympic gold in women's gymnastics.
+Aliya Mustafina||A Russian gymnast.|A gymnast with two Olympic golds on uneven bars.
+Max Whitlock||A British gymnast.|A gymnast who won three Olympic golds on pommel horse.
+Kim Zmeskal||An American gymnast.|The USA's first female all-around world champion.
+Sunisa Lee||An American gymnast.|The 2020 Olympic all-around champion.
+Oksana Chusovitina||An Uzbek gymnast.|A gymnast famous for her long career who competed at eight Olympics.
+Mary Lou Retton||An American gymnast.|The 1984 Olympic all-around champion.
+Shannon Miller||An American gymnast.|An American with seven Olympic medals.
+Gabby Douglas||An American gymnast.|The 2012 Olympic all-around champion.
+Aly Raisman||An American gymnast.|A captain who became Olympic floor champion.
+Li Ning||A Chinese gymnast.|A gymnast who won three Olympic golds in 1984.
+Alexei Nemov||A Russian gymnast.|A Russian with twelve Olympic medals.
+Epke Zonderland||A Dutch gymnast.|An Olympic champion on the high bar.
+Oleg Verniaiev||A Ukrainian gymnast.|An Olympic champion on parallel bars.
+Göksu Üçtaş Şanlı||A Turkish gymnast.|A Turkish woman gymnast who competed at the Olympics.
+Ahmet Önder||A Turkish gymnast.|A Turkish gymnast with world and European medals.
+@hockey_stars
+!guc|Power|Shooting and checking power.
+!teknik|Technique|Skating, passing and finishing.
+!dayaniklilik|Endurance|Stamina through fast-paced periods.
+Wayne Gretzky||A Canadian hockey player.|"The Great One", the legend who broke the NHL's goal and assist records.
+Mario Lemieux||A Canadian hockey player.|A forward who beat illness, returned to the ice and won two Stanley Cups.
+Gordie Howe||A Canadian hockey player.|"Mr. Hockey", a durable forward who played in five different decades.
+Bobby Orr||A Canadian hockey player.|A legendary defenseman who won the scoring title as a defender.
+Sidney Crosby||A Canadian hockey player.|A three-time Stanley Cup captain who scored Canada's Olympic "golden goal".
+Alexander Ovechkin||A Russian hockey player.|A powerful forward, the NHL's all-time leading goal scorer.
+Connor McDavid||A Canadian hockey player.|A forward known for his dizzying skating speed.
+Jaromír Jágr||A Czech hockey player.|A long-lasting forward who played pro until about age fifty.
+Maurice Richard||A Canadian hockey player.|"The Rocket", the first player to score fifty goals in a season.
+Patrick Roy||A Canadian hockey player.|A legendary goalie who won four Stanley Cups.
+Dominik Hašek||A Czech hockey player.|"The Dominator", the goalie hero of the 1998 Olympic gold.
+Vladislav Tretiak||A Soviet hockey player.|A legendary goalie who won three Olympic golds for the Soviets.
+Nicklas Lidström||A Swedish hockey player.|A calm defenseman named best defenseman seven times.
+Teemu Selänne||A Finnish hockey player.|"The Finnish Flash", who scored 76 goals in his rookie season.
+Pavel Datsyuk||A Russian hockey player.|A forward called "the Magic Man" for his puck control and dekes.
+Auston Matthews||An American hockey player.|A forward who won goal-scoring titles with a hard, accurate shot.
+Nathan MacKinnon||A Canadian hockey player.|A forward with explosive speed who won the Stanley Cup.
+Hayley Wickenheiser||A Canadian hockey player.|A women's hockey legend who won four Olympic golds for Canada.
+Marie-Philip Poulin||A Canadian hockey player.|A captain who scored gold-winning goals in several Olympic finals.
+Mark Messier||A Canadian hockey player.|The only captain to lift the Stanley Cup with two different teams.
+Jean Béliveau||A Canadian hockey player.|An elegant captain who won ten Stanley Cups.
+Bobby Hull||A Canadian hockey player.|A forward with a hard shot nicknamed "the Golden Jet".
+Guy Lafleur||A Canadian hockey player.|Montreal's legendary fast forward.
+Steve Yzerman||A Canadian hockey player.|A captain who led Detroit to three Stanley Cups.
+Joe Sakic||A Canadian hockey player.|A 2002 Olympic champion and captain with two Stanley Cups.
+Martin Brodeur||A Canadian hockey player.|The goalie with the most wins in the NHL.
+Peter Forsberg||A Swedish hockey player.|A forward who scored an unforgettable shootout goal in an Olympic final.
+Sergei Fedorov||A Russian hockey player.|A versatile forward who won three Stanley Cups.
+Henrik Lundqvist||A Swedish hockey player.|A legendary goalie nicknamed "King Henrik".
+Leon Draisaitl||A German hockey player.|A German forward who won the NHL scoring title.
+@handball_stars
+!guc|Power|Shooting and jumping power.
+!teknik|Technique|Passing, feints and finishing at goal.
+!dayaniklilik|Endurance|Toughness in a contact game.
+Nikola Karabatić||A French handball player.|A legendary playmaker with three Olympic golds and four world titles.
+Mikkel Hansen||A Danish handball player.|A hard-shooting left back named world's best three times.
+Ivano Balić||A Croatian handball player.|A playmaker known for magical passes, twice named world's best.
+Talant Dujshebaev||A Spanish handball player.|A Kyrgyz-born playmaker who became a legend as player and coach.
+Thierry Omeyer||A French handball player.|A legendary goalkeeper who won Olympic and world titles for France.
+Niklas Landin||A Danish handball player.|A tall goalkeeper who made Denmark Olympic and world champions.
+Domagoj Duvnjak||A Croatian handball player.|A playmaker who captained Croatia for many years.
+Mathias Gidsel||A Danish handball player.|A quick right back who was top scorer at the 2024 Olympics.
+Sander Sagosen||A Norwegian handball player.|Norway's creative, goalscoring playmaker.
+Aron Pálmarsson||An Icelandic handball player.|An Icelandic playmaker who won European cups many times.
+Daniel Narcisse||A French handball player.|A playmaker nicknamed "Air France", famous for his jumps.
+Uwe Gensheimer||A German handball player.|A left winger who captained Germany for many years.
+Kiril Lazarov||A Macedonian handball player.|A right back who broke scoring records at major tournaments.
+Laszlo Nagy||A Hungarian handball player.|A tall right back successful in European cups.
+Anja Andersen||A Danish handball player.|A star who won women's Olympic and world titles for Denmark.
+Cristina Neagu||A Romanian handball player.|A left back named the world's best female player four times.
+Stine Oftedal||A Norwegian handball player.|A playmaker who made Norway Olympic and world champions.
+Nora Mørk||A Norwegian handball player.|A right back who was top scorer at major tournaments.
+Dika Mem||A French handball player.|A hard-shooting right back for France and Barcelona.
+Remili Ludovic||A French handball player.|A left back who led France to the 2020 Olympic title.
+Jackson Richardson||A French handball player.|A legendary playmaker known for his braided hair.
+Magnus Wislander||A Swedish handball player.|A pivot named handball player of the century.
+Stefan Lövgren||A Swedish handball player.|The scorer of Sweden's golden generation.
+Iker Romero||A Spanish handball player.|A playmaker who made Spain world champions.
+Luc Abalo||A French handball player.|A right winger known for acrobatic goals.
+Andreas Wolff||A German handball player.|A goalkeeper who made Germany European champions.
+Alex Dujshebaev||A Spanish handball player.|A right back following in his father's footsteps.
+Doğan Ali Kazdal||A Turkish handball player.|An experienced player of the Turkish national team.
+Yasemin Güler||A Turkish handball player.|A national team player who has played in European cups.
+Heidi Løke||A Norwegian handball player.|A pivot who made Norway Olympic champions.
+@waterpolo_stars
+!guc|Power|Shooting and fighting in the water.
+!teknik|Technique|Passing and finishing.
+!dayaniklilik|Endurance|Staying in the game while swimming nonstop.
+Dezső Gyarmati||A Hungarian water polo player.|A legendary player who won medals at five Olympics.
+Tibor Benedek||A Hungarian water polo player.|The star of Hungary's three Olympic golds in a row.
+Manuel Estiarte||A Spanish water polo player.|A scorer nicknamed "the Maradona of water polo" who played at six Olympics.
+Tamás Kásás||A Hungarian water polo player.|A tall defensive master with three Olympic golds.
+Filip Filipović||A Serbian water polo player.|A hard-shooting scorer who won two Olympic golds for Serbia.
+Dušan Mandić||A Serbian water polo player.|A left-handed scorer known for long-range bombs.
+Felipe Perrone||A Spanish water polo player.|A creative player who has played for three different countries.
+Aleksandar Šapić||A Serbian water polo player.|A Serbian scorer who broke international scoring records.
+Ratko Rudić||A Croatian water polo player.|A legend behind many Olympic golds as player and coach.
+Maggie Steffens||An American water polo player.|A captain who won three Olympic golds for the USA.
+Brenda Villa||An American water polo player.|A women's water polo legend with four Olympic medals.
+Tony Azevedo||An American water polo player.|The USA's best-known water polo player, who played at five Olympics.
+Pietro Figlioli||An Italian water polo player.|A scorer who played at the Olympics for both Australia and Italy.
+Dénes Varga||A Hungarian water polo player.|A Hungarian scorer known for world titles.
+Francesco Di Fulvio||An Italian water polo player.|A hard-shooting player who made Italy world champions.
+Gergely Kiss||A Hungarian water polo player.|Hungary's left winger with three Olympic golds.
+Ashleigh Johnson||An American water polo player.|The USA's Olympic champion goalkeeper with great reflexes.
+Stefano Tempesti||An Italian water polo player.|A legendary Italian goalkeeper who played at five Olympics.
+Viktor Nagy||A Hungarian water polo player.|A goalkeeper who won a world title for Hungary.
+Bea Ortiz||A Spanish water polo player.|A young woman scorer who made Spain world champions.
+Ferenc Szívós||A Hungarian water polo player.|A Hungarian Olympic champion defender.
+Igor Milanović||A Serbian water polo player.|A scorer who led Yugoslavia to two Olympic golds.
+Alessandro Campagna||An Italian water polo player.|An Italian 1992 Olympic champion.
+Vanja Udovičić||A Serbian water polo player.|A Serbian world champion player.
+Nikola Jakšić||A Serbian water polo player.|A defender with two Olympic golds.
+Sandro Sukno||A Croatian water polo player.|A scorer who made Croatia Olympic champions.
+Josip Pavić||A Croatian water polo player.|A legendary goalkeeper and 2012 Olympic champion.
+Kaleigh Gilchrist||An American water polo player.|A player who became Olympic champion with the USA.
+Rita Keszthelyi||A Hungarian water polo player.|Hungary's goalscoring woman player.
+Laura Ester||A Spanish water polo player.|A goalkeeper who made Spain world champions.
+@ski_stars
+!hiz|Speed|Downhill and course speed.
+!teknik|Technique|Turns and gate passing.
+!dayaniklilik|Endurance|Form over a long season.
+Ingemar Stenmark||A Swedish skier.|A slalom legend who won over eighty World Cup races.
+Mikaela Shiffrin||An American skier.|The athlete who broke the record for most World Cup race wins.
+Lindsey Vonn||An American skier.|An Olympic downhill champion who broke records for many years.
+Marcel Hirscher||An Austrian skier.|A skier who won the World Cup eight times in a row.
+Hermann Maier||An Austrian skier.|"The Herminator", who won Olympic gold after a terrible crash.
+Alberto Tomba||An Italian skier.|"La Bomba", a slalom star with three Olympic golds.
+Jean-Claude Killy||A French skier.|A skier who won Olympic gold in all three alpine events in 1968.
+Marit Bjørgen||A Norwegian skier.|The woman with the most Winter Olympic medals.
+Bjørn Dæhlie||A Norwegian skier.|A cross-country legend with eight Olympic golds.
+Ole Einar Bjørndalen||A Norwegian biathlete.|"The King of Biathlon", with thirteen Olympic medals.
+Johannes Høsflot Klæbo||A Norwegian skier.|A cross-country sprinter who has collected Olympic and world titles.
+Aksel Lund Svindal||A Norwegian skier.|A Norwegian speed skier who became Olympic downhill champion.
+Lasse Kjus||A Norwegian skier.|A skier who won medals in all five events at one world championships.
+Janica Kostelić||A Croatian skier.|A skier who won three golds at a single Winter Olympics.
+Annemarie Moser-Pröll||An Austrian skier.|A legendary woman skier who won the World Cup six times.
+Bode Miller||An American skier.|An Olympic champion famous for bold, risky runs.
+Marco Odermatt||A Swiss skier.|A young star who became Olympic and world giant slalom champion.
+Tina Maze||A Slovenian skier.|A versatile skier who scored record points in one season.
+Kjetil André Aamodt||A Norwegian skier.|A skier who won eight Olympic medals in alpine events.
+Petra Vlhová||A Slovak skier.|A Slovak skier who became Olympic slalom champion.
+Toni Sailer||An Austrian skier.|A skier who won Olympic gold in three alpine events in 1956.
+Franz Klammer||An Austrian skier.|The legendary 1976 Olympic downhill champion.
+Pirmin Zurbriggen||A Swiss skier.|A four-time World Cup champion.
+Vreni Schneider||A Swiss skier.|A slalom master with three Olympic golds.
+Katja Seizinger||A German skier.|A skier who won two Olympic downhill golds.
+Anja Pärson||A Swedish skier.|A skier who became world champion in all five alpine events.
+Didier Cuche||A Swiss skier.|A skier who won the Kitzbühel downhill five times.
+Sofia Goggia||An Italian skier.|The 2018 Olympic downhill champion.
+Henrik Kristoffersen||A Norwegian skier.|A skier who became slalom world champion.
+Therese Johaug||A Norwegian skier.|An Olympic cross-country champion.
+@skating_stars
+!hiz|Speed|Speed and glide on ice.
+!teknik|Technique|Corners, jumps and balance.
+!dayaniklilik|Endurance|Stamina over long distances.
+Eric Heiden||An American skater.|An athlete who won five speed skating golds at a single Winter Olympics.
+Sven Kramer||A Dutch skater.|A speed skater who won four Olympic golds over long distances.
+Ireen Wüst||A Dutch skater.|A speed skater who won gold at five different Winter Olympics.
+Bonnie Blair||An American skater.|A sprint speed skater who won five Olympic golds.
+Claudia Pechstein||A German skater.|A long-lasting skater who raced at the Olympics after turning forty.
+Apolo Ohno||An American skater.|A short track skater who won eight Olympic medals.
+Viktor Ahn||A Russian-Korean skater.|A skater who won short track Olympic gold for two different countries.
+Arianna Fontana||An Italian skater.|The short track skater with the most Olympic medals.
+Yuzuru Hanyu||A Japanese skater.|An athlete who won figure skating Olympic gold twice in a row.
+Kim Yuna||A Korean skater.|A figure skater who became Olympic champion with a record score in 2010.
+Katarina Witt||A German skater.|A legend who won two Olympic figure skating golds.
+Evgeni Plushenko||A Russian skater.|A figure skater who won medals at four Olympics.
+Nathan Chen||An American skater.|A skater who became 2022 Olympic champion with his quad jumps.
+Scott Hamilton||An American skater.|The 1984 Olympic champion known for his backflips.
+Sonja Henie||A Norwegian skater.|A figure skating legend with three Olympic golds who later became a film star.
+Irina Rodnina||A Soviet skater.|A pairs skater with three Olympic and ten world titles.
+Tessa Virtue||A Canadian skater.|Half of the ice dance pair with the most Olympic medals.
+Kjeld Nuis||A Dutch skater.|A speed skater who won two Olympic golds over middle distances.
+Nao Kodaira||A Japanese skater.|A Japanese speed skater who set an Olympic record in the 500 m.
+Jordan Stolz||An American skater.|A speed skater who became world champion at several distances while young.
+Gunda Niemann-Stirnemann||A German skater.|A skater who won three Olympic golds over long distances.
+Johann Olav Koss||A Norwegian skater.|Three Olympic golds and a world record in 1994.
+Lidia Skoblikova||A Soviet skater.|A speed skater who won four golds at a single Olympics.
+Marc Gagnon||A Canadian skater.|Three Olympic golds in short track.
+Choi Min-jeong||A Korean skater.|An Olympic short track champion.
+Alina Zagitova||A Russian skater.|The 2018 Olympic figure skating champion.
+Tara Lipinski||An American skater.|A skater who became Olympic champion at 15.
+Brian Boitano||An American skater.|The 1988 Olympic figure skating champion.
+Patrick Chan||A Canadian skater.|A three-time world figure skating champion.
+Shoma Uno||A Japanese skater.|A two-time world figure skating champion.
+@archery_stars
+!guc|Power|Bow-drawing strength.
+!teknik|Technique|Aim and accuracy.
+!dayaniklilik|Endurance|Calm under pressure.
+Mete Gazoz||A Turkish archer.|The athlete who won Türkiye's first Olympic archery gold.
+Yasemin Anagöz||A Turkish archer.|A European champion archer who has contended for Olympic medals.
+Natalia Avdeeva||A Russian archer.|A Russian Olympic archer successful in European cups.
+Kim Woo-jin||A Korean archer.|The male archer with a record number of Olympic golds.
+An San||A Korean archer.|The first archer to win three golds at a single Olympics.
+Lim Si-hyeon||A Korean archer.|A young archer who won three Olympic golds in 2024.
+Kim Soo-nyung||A Korean archer.|"The queen of archery", with four Olympic golds.
+Darrell Pace||An American archer.|A legendary American archer with two Olympic golds.
+Brady Ellison||An American archer.|An American archer who has won the World Cup final many times.
+Mauro Nespoli||An Italian archer.|An Italian archer with Olympic medals and a world title.
+Marco Galiazzo||An Italian archer.|The athlete who won Italy's first individual Olympic archery gold.
+Ku Bon-chan||A Korean archer.|An archer who won individual and team Olympic gold in 2016.
+Deepika Kumari||An Indian archer.|An Indian archer who rose to world number one.
+Ki Bo-bae||A Korean archer.|An archer who won individual and team Olympic gold in 2012.
+Park Sung-hyun||A Korean archer.|A Korean woman who became champion with an Olympic record.
+Florian Unruh||A German archer.|A German archer who reached the 2024 Olympic final.
+Sjef van den Berg||A Dutch archer.|A Dutch Olympic archer who became European champion.
+Steve Wijler||A Dutch archer.|A Dutch archer with medals at European and world events.
+Justin Huish||An American archer.|An archer who won individual and team Olympic gold in 1996.
+Mackenzie Brown||An American archer.|An American archer with World Cup medals.
+Hubert Van Innis||A Belgian archer.|The most decorated archer in Olympic history.
+Simon Fairweather||An Australian archer.|An archer who became Olympic champion at home in 2000.
+Viktor Ruban||A Ukrainian archer.|The 2008 Olympic archery champion.
+Oh Jin-hyek||A Korean archer.|The 2012 individual Olympic champion.
+Kang Chae-young||A Korean archer.|A woman archer who reached the top of the world rankings.
+Zhang Juanjuan||A Chinese archer.|An archer who beat her Korean rivals to win Olympic gold in 2008.
+Gülnaz Coşkun||A Turkish archer.|An archer who won international medals with the national team.
+Fatih Bozlar||A Turkish archer.|An experienced member of the Turkish national archery team.
+Ayşe Bera Süzer||A Turkish archer.|A Turkish compound archery world champion.
+Mathias Fullerton||A Danish archer.|A compound archery world champion.
+@cycling_stars
+!hiz|Speed|Sprints and breakaways.
+!teknik|Technique|Tactics and descending skill.
+!dayaniklilik|Endurance|Stamina on mountain stages.
+Eddy Merckx||A Belgian cyclist.|"The Cannibal", the legend who won the Tour de France five times.
+Bernard Hinault||A French cyclist.|"The Badger", a cyclist with five Tour de France wins.
+Miguel Induráin||A Spanish cyclist.|The first cyclist to win the Tour de France five times in a row.
+Jacques Anquetil||A French cyclist.|The first cyclist to win the Tour de France five times.
+Fausto Coppi||An Italian cyclist.|"Il Campionissimo", a legend of the Giro and the Tour.
+Tadej Pogačar||A Slovenian cyclist.|A versatile cyclist who won the Giro and the Tour in the same year.
+Jonas Vingegaard||A Danish cyclist.|A climber who won the Tour de France twice in a row.
+Chris Froome||A British cyclist.|A British cyclist with four Tour de France wins.
+Mark Cavendish||A British cyclist.|The sprinter with the most Tour de France stage wins.
+Peter Sagan||A Slovak cyclist.|A cyclist who won three road world titles in a row.
+Wout van Aert||A Belgian cyclist.|A versatile cyclist who can win sprints, climbs and time trials.
+Mathieu van der Poel||A Dutch cyclist.|A multi-discipline cyclist with classics wins and world titles.
+Remco Evenepoel||A Belgian cyclist.|A cyclist who won Olympic gold in both the road race and time trial in 2024.
+Marianne Vos||A Dutch cyclist.|A woman legend who became world champion on road, track and cyclocross.
+Chris Hoy||A British cyclist.|A track sprinter who won six Olympic golds.
+Jason Kenny||A British cyclist.|A British track cyclist who won seven Olympic golds.
+Laura Kenny||A British cyclist.|A woman track cyclist who won five Olympic golds.
+Greg LeMond||An American cyclist.|The first American to win the Tour de France.
+Ahmet Örken||A Turkish cyclist.|A Turkish road cyclist successful in international races.
+Primož Roglič||A Slovenian cyclist.|A former ski jumper who has won the Vuelta many times.
+Lance Armstrong||An American cyclist.|A controversial cyclist whose wins were erased for doping.
+Alberto Contador||A Spanish cyclist.|A climber who won all three Grand Tours.
+Vincenzo Nibali||An Italian cyclist.|"The Shark of Messina", who won all three Grand Tours.
+Marco Pantani||An Italian cyclist.|A legendary climber nicknamed "the Pirate".
+Fabian Cancellara||A Swiss cyclist.|"Spartacus", an Olympic time trial champion.
+Bradley Wiggins||A British cyclist.|The first Briton to win the Tour de France.
+Geraint Thomas||A Welsh cyclist.|The 2018 Tour de France champion.
+Tom Boonen||A Belgian cyclist.|A sprinter and king of the classics.
+Annemiek van Vleuten||A Dutch cyclist.|A woman who won all the major Grand Tours.
+Elia Viviani||An Italian cyclist.|A sprinter who became Olympic track champion.
+@rowing_stars
+!guc|Power|Pulling power.
+!teknik|Technique|Rhythm and technique.
+!dayaniklilik|Endurance|Stamina over 2000 meters.
+Steve Redgrave||A British rower.|A legendary rower who won gold at five Olympics in a row.
+Matthew Pinsent||A British rower.|A powerful British rower with four Olympic golds.
+Elisabeta Lipă||A Romanian rower.|A woman rower who won medals at six different Olympics.
+Pertti Karppinen||A Finnish rower.|A rower who won single sculls gold at three Olympics in a row.
+Mahé Drysdale||A New Zealand rower.|A tall rower with two Olympic single sculls golds.
+Hamish Bond||A New Zealand rower.|Half of a pair unbeaten for years.
+Eric Murray||A New Zealand rower.|A rower with two Olympic golds in the pair.
+Kim Brennan||An Australian rower.|The 2016 Olympic single sculls champion.
+Ekaterina Karsten||A Belarusian rower.|A rower with two Olympic single sculls golds.
+Oliver Zeidler||A German rower.|A single sculls world champion who won Olympic gold in 2024.
+Helen Glover||A British rower.|A British rower with two Olympic golds in the pair.
+Birgit Fischer||A German canoeist.|A canoe legend who won eight golds across six Olympics.
+Gert Fredriksson||A Swedish canoeist.|A canoe legend with six Olympic golds.
+Isaquias Queiroz||A Brazilian canoeist.|A Brazilian who became Olympic champion in canoe.
+Lisa Carrington||A New Zealand canoeist.|An athlete who won eight Olympic golds in kayak.
+Sebastian Brendel||A German canoeist.|A canoeist with three Olympic golds.
+Adam van Koeverden||A Canadian canoeist.|A Canadian who became Olympic kayak champion.
+Tony Estanguet||A French canoeist.|An athlete who won three Olympic golds in canoe slalom.
+Danuta Kozák||A Hungarian canoeist.|A Hungarian who won six Olympic kayak golds.
+Jessica Fox||An Australian canoeist.|An athlete with Olympic titles in slalom canoe and kayak.
+Jack Beresford||A British rower.|A rower who won medals at five Olympics.
+Vyacheslav Ivanov||A Soviet rower.|Three Olympic golds in single sculls.
+Thomas Lange||A German rower.|Two Olympic golds in single sculls.
+Xeno Müller||A Swiss rower.|The 1996 Olympic single sculls champion.
+Paul O'Donovan||An Irish rower.|An Olympic champion in lightweight double sculls.
+Martin Sinković||A Croatian rower.|A rower who won two Olympic golds with his brother.
+Max Rendschmidt||A German canoeist.|An athlete with Olympic titles in team kayak.
+Knut Holmann||A Norwegian canoeist.|Three Olympic golds in kayak.
+Marcus Walz||A Spanish canoeist.|The 2016 Olympic kayak champion.
+Emma Twigg||A New Zealand rower.|The 2020 Olympic single sculls champion.
+@curling_stars
+!guc|Power|Control of the stone and the broom.
+!teknik|Technique|Shot accuracy and strategy.
+!dayaniklilik|Endurance|Calm over long matches.
+Kevin Martin||A Canadian curler.|The captain who won Olympic gold for host Canada in 2010.
+Brad Gushue||A Canadian curler.|A Canadian captain who became Olympic and world champion.
+Niklas Edin||A Swedish curler.|A captain who led Sweden to Olympic gold and many world titles.
+Anna Hasselborg||A Swedish curler.|The captain who made Sweden Olympic champions in 2018.
+Jennifer Jones||A Canadian curler.|A captain who won Olympic gold without losing a game.
+Eve Muirhead||A Scottish curler.|The captain who made Great Britain Olympic champions in 2022.
+Thomas Ulsrud||A Norwegian curler.|A Norwegian captain famous for his team's colorful trousers.
+Rachel Homan||A Canadian curler.|A Canadian captain with powerful shots and world titles.
+John Shuster||An American curler.|The captain who won the USA's first Olympic curling gold in 2018.
+Bruce Mouat||A Scottish curler.|A Scottish captain who became world champion and played in an Olympic final.
+Silvana Tirinzoni||A Swiss curler.|A captain who made Switzerland world champions again and again.
+Peja Lindholm||A Swedish curler.|A Swedish captain with three world titles.
+Pål Trulsen||A Norwegian curler.|The captain who made Norway Olympic champions in 2002.
+Mirjam Ott||A Swiss curler.|A Swiss captain with two Olympic silvers.
+Rhona Martin||A Scottish curler.|The captain whose last stone won Britain Olympic gold in 2002.
+Satsuki Fujisawa||A Japanese curler.|A captain who led Japan to Olympic medals.
+Kim Eun-jung||A Korean curler.|A captain famous for her glasses who won Olympic silver for Korea.
+Stefania Constantini||An Italian curler.|A player who became Olympic mixed doubles champion in 2022.
+Amos Mosaner||An Italian curler.|A player who became Olympic mixed doubles champion in 2022.
+Glenn Howard||A Canadian curler.|A long-career Canadian player with four world titles.
+Ernie Richardson||A Canadian curler.|An early legend with four world titles.
+Sandra Schmirler||A Canadian curler.|The first women's Olympic curling champion, in 1998.
+Brad Jacobs||A Canadian curler.|The 2014 Olympic champion captain.
+Kaitlyn Lawes||A Canadian curler.|An Olympic champion in team and mixed doubles.
+John Morris||A Canadian curler.|A curler with two Olympic golds.
+David Murdoch||A Scottish curler.|A Scottish world champion and Olympic medalist.
+Torger Nergård||A Norwegian curler.|Norway's successful player for many years.
+Yannick Schwaller||A Swiss curler.|A Swiss captain successful at world events.
+Dilşat Yıldız||A Turkish curler.|The captain of the Turkish women's national curling team.
+Uğurcan Karagöz||A Turkish curler.|A player on the Turkish men's national curling team.

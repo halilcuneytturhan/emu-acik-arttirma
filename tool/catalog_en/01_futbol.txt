@@ -1,0 +1,386 @@
+@superlig_best
+!quality|Player quality|The player's current overall level.
+!attack|Attack|Goals, assists and attacking contribution.
+!defense|Defense|Winning the ball, defending and keeping goal.
+!form|Current form|Recent performances, goal/assist and save streaks, injuries.
+!balance|Squad balance|Having different positions together.
+Victor Osimhen||A strong, fast Nigerian striker.|An African goalscorer who is also dangerous in the air.
+Rafael Leão||A quick, tricky Portuguese left winger.|A long-striding winger who won a title in Italy.
+Leroy Sané||A left-footed, speedy German winger.|A fast winger who played for Germany's big clubs.
+İlkay Gündoğan||A German central midfielder with great game intelligence.|An experienced midfielder who won many titles in England.
+Lucas Torreira||A ball-winning, energetic Uruguayan midfielder.|A short South American midfielder known for his fight.
+Mario Lemina||A physically strong Gabonese holding midfielder.|An African defensive midfielder with Premier League experience.
+Barış Alper Yılmaz||A fast, strong Turkish winger.|A Turkish winger who troubles defenses with his physique.
+Uğurcan Çakır||A Turkish goalkeeper with sharp reflexes.|A Turkish goalkeeper who has also kept goal for the national team.
+Romelu Lukaku||A physically very strong Belgian striker.|A big forward who is his country's all-time top scorer.
+N'Golo Kanté||A tireless French midfielder.|A World Cup-winning midfielder and master ball-winner.
+Marco Asensio||A Spanish attacker with a deadly left foot.|An attacker who played for years at Spain's biggest club.
+Ederson||A Brazilian goalkeeper who builds play with his feet.|A keeper known for long passes who won many trophies in England.
+Nathan Aké||A left-footed, versatile Dutch defender.|A European defender who can play center-back and left-back.
+Mason Greenwood||An English attacker who uses both feet.|A young wide forward who scored plenty in France.
+Matteo Guendouzi||An energetic French central midfielder.|A midfielder known for his long hair and running power.
+Milan Škriniar||An experienced Slovak center-back.|A Central European center-back who won a title in Italy.
+Kerem Aktürkoğlu||A quick, goalscoring Turkish winger.|A Turkish player who also played in Portugal and cuts in from the left.
+Nélson Semedo||A fast Portuguese right-back.|A speedy full-back who also played for a big Spanish club.
+Dušan Vlahović||A left-footed, powerful Serbian striker.|A tall goalscorer who played for Italy's big clubs.
+Leandro Trossard||A technical, versatile Belgian attacker.|A player for London clubs who can play wide or up front.
+Orkun Kökçü||A Turkish central midfielder with great passing.|A Turkish midfielder who captained a club in the Netherlands and takes good set pieces.
+Wilfred Ndidi||A ball-winning Nigerian holding midfielder.|An African defensive midfielder who played many years in England.
+Alexander Nübel||A tall German goalkeeper.|A keeper who played in goal for many German clubs on loan.
+Abbosbek Fayzullaev||A creative Uzbek attacking midfielder.|A young player from Central Asia who stands out with his dribbling.
+Davinson Sánchez||A fast, strong Colombian center-back.|A South American defender, strong in the air, who also played in England.
+Wilfried Singo||An athletic Ivorian defender.|A fast, strong African who can play center-back and right-back.
+Ismail Jakobs||A speedy Senegalese left-back.|A fast full-back raised in Germany who loves to overlap.
+Eren Elmalı||A hardworking Turkish left-back.|A national team full-back who has played for two big clubs.
+Gabriel Sara||A Brazilian midfielder with great passing.|A midfielder who shone in England's lower league before coming to Turkey and takes good set pieces.
+Yunus Akgün||A quick, technical Turkish winger.|A left-footed right winger from his club's own academy.
+Mauro Icardi||An Argentine penalty-box striker.|A forward famous for his finishing who was top scorer in Italy.
+Mert Günok||An experienced Turkish goalkeeper.|A keeper who stood out with his saves for the national team at the Euros.
+Jayden Oosterwolde||A left-footed, fast Dutch center-back.|A tall young defender who can play center-back and left-back.
+Çağlar Söyüncü||An aggressive Turkish center-back.|A national team defender who was in a title-winning squad in England.
+Mert Müldür||A versatile Turkish right-back.|A defender who also played in Italy and can play full-back or center-back.
+Archie Brown||An attacking English left-back.|A full-back with good crosses who came to Turkey after shining in Belgium.
+İsmail Yüksek||A Turkish holding midfielder who wins lots of balls.|A combative defensive midfielder who also plays for the national team.
+Dorgeles Nene||A fast Malian winger and dribbling master.|A quick African winger who shone in Austria.
+Emmanuel Agbadou||A physically strong Ivorian center-back.|A tough, tall defender who played in France and England.
+Tiago Djaló||A fast Portuguese center-back.|A defender who rose in France and moved to a big Italian club.
+Amir Murillo||A speedy Panamanian right-back.|A Central American full-back who also played in France and loves to overlap.
+Rıdvan Yılmaz||A left-footed Turkish left-back.|A young Turkish full-back who won a title in Scotland.
+Salih Özcan||A Turkish midfielder known for his passing and fight.|A national team midfielder who played for big clubs in Germany.
+Václav Černý||A Czech winger with a dangerous left foot.|A high-scoring winger who played in the Netherlands and Germany.
+Ernest Poku||A fast Dutch wide forward.|A young attacker rising in the Dutch league, dangerous one-on-one.
+Oh Hyeon-gyu||A strong South Korean striker.|An Asian goalscorer, strong in the air, who played in Scotland and Belgium.
+@superlig_legends
+!quality|Legend level|Impact and longevity in the league.
+!attack|Attack|Goals and assists.
+!defense|Defense|Defending and keeping goal.
+!balance|Squad balance|How different positions fit together.
+Mário Jardel||A Brazilian striker who left his mark on one Süper Lig season.|A Brazilian famous for headers in the box who was a top scorer in Europe.
+Metin Oktay||The legendary scorer nicknamed "the Uncrowned King".|An old legend remembered for a goal that tore the net.
+Lefter Küçükandonyadis||The legendary player nicknamed "the Professor".|A legendary Istanbul-born player whose nickname is an academic title.
+Gheorghe Hagi||Romania's playmaker, "the Maradona of the Carpathians".|An Eastern European number 10 remembered for his magical left foot.
+Alex de Souza||A Brazilian playmaker, the league's legendary number 10.|A South American number 10 remembered for free kicks and assists.
+Tanju Çolak||A scorer who won Europe's Golden Shoe.|A Turkish striker once honored as Europe's top scorer.
+Rüştü Reçber||The star goalkeeper of the 2002 World Cup.|A Turkish keeper remembered for his face paint.
+Volkan Demirel||A Turkish goalkeeper who played in the league for many years.|An experienced Turkish keeper who guarded one club's goal for a long time.
+Bülent Korkmaz||A tough Turkish center-back and leader.|A Turkish center-back who captained one club for many years.
+Alpay Özalan||A center-back strong in the air.|A Turkish center-back in the 2002 World Cup squad.
+Ogün Temizkanoğlu||A versatile Turkish defender.|A former Turkish international who could play center-back or midfield.
+Tugay Kerimoğlu||A Turkish midfielder with great passing.|A long-haired Turkish midfielder who also played years in England.
+Emre Belözoğlu||A technically gifted Turkish midfielder.|A Turkish playmaker who played in both Italy and Spain.
+Sergen Yalçın||A playmaker remembered for his skill.|A Turk who became a legend with the ball and later a manager.
+Arif Erdem||A fast, versatile forward.|A former Turkish international who played wide and up front.
+Feyyaz Uçar||A former Turkish forward known for his goals.|A scorer remembered with the chant "this one's from Feyyaz".
+Şenol Güneş||A legendary Turkish keeper, later a manager.|A keeper who guarded a Black Sea club's goal for many years.
+Rıdvan Dilmen||A former Turkish midfielder known for his technique.|A former Turkish attacker later known as a pundit.
+Pierre van Hooijdonk||A Dutch striker and free-kick specialist.|A tall European scorer who scored from free kicks.
+Gheorghe Popescu||A Romanian sweeper and leader.|The Eastern European captain of a Turkish side that won a European cup.
+Hami Mandıralı||A goalscoring Turkish forward.|One of a Black Sea club's legendary scorers.
+Oğuz Çetin||An elegant Turkish midfielder.|A 1990s Turkish midfielder known for his passing.
+Hakan Şükür||The highest-scoring striker in Turkish football history.|A forward nicknamed "the King" who scored the fastest goal in World Cup history.
+Cláudio Taffarel||The Brazilian keeper who won the UEFA Cup.|A World Cup winner who lifted a European cup in Turkey.
+Harald Schumacher||A legendary German keeper who also played in Turkey.|A keeper who reached two World Cup finals, known for his tough charges.
+Fernando Muslera||A Uruguayan keeper who won titles in the league for years.|A South American keeper, one of the foreigners with the most league titles.
+Engin İpekoğlu||A reliable Turkish keeper of the eighties.|A calm, reliable keeper who also played for the national team.
+Fatih Akyel||A fast, durable Turkish right-back.|A full-back on the right in the squad that won the UEFA Cup.
+Hakan Ünsal||A left-footed Turkish left-back who joined attacks.|A full-back known for his crosses who finished third at the World Cup.
+Servet Çetin||A Turkish center-back strong in the air.|A tall defender who played for two big Istanbul clubs.
+Rıza Çalımbay||A combative Turkish holding midfielder.|A midfielder who captained the same club for years and later became a manager.
+Okan Buruk||A hardworking, technical Turkish winger.|A winger in the UEFA Cup-winning squad who later won titles as a manager.
+Selçuk İnan||A Turkish midfielder and set-piece master.|A midfielder famous for free kicks and penalties who captained for years.
+Wesley Sneijder||A Dutch playmaker who also won the league here.|A midfielder who won a European treble, famous for long-range shots.
+Ümit Karan||A clinical Turkish striker.|A scorer remembered for his goals in big derbies.
+Recep Çetin||A tough, experienced Turkish center-back.|A defender who captained the national team's defense in the nineties.
+@world_best
+!quality|Player quality|Overall level.
+!attack|Attack|Goals and assists.
+!defense|Defense|Defending and keeping goal.
+!form|Current form|Recent performances, goal/assist and save streaks, injuries.
+!balance|Squad balance|Variety of positions.
+Kylian Mbappé||A very fast French forward.|A European forward known for his pace who won the World Cup young.
+Erling Haaland||A Scandinavian goalscoring striker.|A tall, very strong, record-breaking Scandinavian scorer.
+Mohamed Salah||An Egyptian left-footed wide scorer.|A North African, left-footed, very prolific winger.
+Vinícius Júnior||A Brazilian dribbling left winger.|A South American left winger known for his pace and dribbling.
+Jude Bellingham||An English box-to-box midfielder.|A European midfielder who became a star at a big Spanish club young.
+Rodri||A Spanish holding midfielder and Ballon d'Or winner.|An Iberian midfielder who controls the game and won the Golden Ball.
+Lamine Yamal||A young Spanish right winger.|A left-footed winger who became European champion very young.
+Harry Kane||An English striker and captain.|A European striker who both scores and creates.
+Kevin De Bruyne||A Belgian playmaker.|A European attacking midfielder and master of assists.
+Virgil van Dijk||A Dutch center-back and leader.|A tall European center-back known for his leadership.
+William Saliba||A French center-back.|A fast, calm young European center-back.
+Achraf Hakimi||A fast Moroccan right-back.|A North African right-back who adds a lot to the attack.
+Thibaut Courtois||A tall Belgian goalkeeper.|A very tall European goalkeeper.
+Alisson Becker||A Brazilian goalkeeper.|A South American keeper good with his feet.
+Gianluigi Donnarumma||An Italian goalkeeper.|A very tall keeper who became European champion young.
+Florian Wirtz||A German attacking midfielder.|A young German known for his creativity in tight spaces.
+Jamal Musiala||A German dribbling attacker.|A young German and master dribbler in tight spaces.
+Pedri||A Spanish central midfielder.|A young Canarian known for his passing intelligence.
+Bukayo Saka||An English right winger.|The left-footed young star of a London club.
+Lautaro Martínez||An Argentine striker.|A World Cup winner who captained a club in Italy.
+Federico Valverde||A versatile Uruguayan midfielder.|A midfielder known for powerful long shots and stamina.
+Rúben Dias||A Portuguese center-back and leader.|An Iberian center-back known for organizing the defense.
+Declan Rice||An English midfielder.|A European midfielder who defends well and is dangerous from set pieces.
+Ousmane Dembélé||A two-footed French winger/forward.|A European attacker who uses both feet equally.
+Jan Oblak||A calm, reliable Slovenian goalkeeper.|A keeper who won Spain's best goalkeeper award many times.
+Mike Maignan||A French goalkeeper with great reflexes and footwork.|A keeper who won the title in Italy, known for saving penalties.
+Emiliano Martínez||An Argentine goalkeeper famous for penalty saves.|A keeper who saved the game in the last minute of a World Cup final.
+Marquinhos||A Brazilian center-back known for his leadership.|A fast defender who captained for many years in France.
+Antonio Rüdiger||A physically very strong German center-back.|A tough defender who won the Champions League in both England and Spain.
+Alessandro Bastoni||A left-footed Italian center-back with great passing.|A European champion who plays on the left of a back three.
+Trent Alexander-Arnold||An English right-back famous for crosses and long passes.|A set-piece master known for playmaking from full-back.
+Theo Hernández||A speedy French left-back.|A goalscoring full-back who can carry the ball into the box.
+Alphonso Davies||A very fast Canadian left-back.|Canada's most famous footballer, a European champion in Germany.
+Joshua Kimmich||A versatile German midfielder.|His team's captain, able to play right-back or holding midfield.
+Martin Ødegaard||A creative Norwegian playmaker.|A midfielder discovered young who became captain in England.
+Bruno Fernandes||A Portuguese midfielder who scores and assists.|His team's captain, famous for penalties and long shots.
+Robert Lewandowski||An experienced Polish striker.|A scorer who set Germany's single-season record and scored five in nine minutes.
+Khvicha Kvaratskhelia||A Georgian winger and dribbling master.|A left winger who won the title in Italy and the Champions League in France.
+@football_legends
+!quality|Legend level|Level at career peak.
+!attack|Attack|Goals and creativity.
+!defense|Defense|Defending and keeping goal.
+!balance|Squad balance|Variety of positions.
+Pelé||The Brazilian legend who won three World Cups.|A South American forward who was world champion three times.
+Diego Maradona||Argentina's star of the 1986 World Cup.|A number 10 also remembered for the "hand of God" goal.
+Lionel Messi||The Argentine with a record number of Ballon d'Ors.|A left-footed legend who has won many Golden Balls.
+Cristiano Ronaldo||The record-scoring Portuguese forward.|An Iberian who holds the record for international goals.
+Johan Cruyff||The Dutch star of "Total Football".|A European legend with a turn named after him.
+Franz Beckenbauer||The German sweeper nicknamed "the Kaiser".|A European who won the World Cup as both player and manager.
+Zinedine Zidane||The French playmaker.|A European number 10 who scored two headers in a World Cup final.
+Ronaldo Nazário||The Brazilian striker nicknamed "O Fenômeno".|A 2002 world champion whose nickname means "the Phenomenon".
+Paolo Maldini||A legendary Italian left-back/center-back.|A European defender who played over twenty years for one club.
+Lev Yashin||The only goalkeeper to win the Ballon d'Or.|An Eastern European keeper nicknamed "the Black Spider".
+Gianluigi Buffon||A legendary Italian goalkeeper.|A long-career keeper who became world champion in 2006.
+Ronaldinho||The Brazilian magician.|A South American star known for his smile and dribbling.
+Andrés Iniesta||A Spanish midfielder.|An Iberian midfielder who scored in extra time of a World Cup final.
+Xavi Hernández||The Spanish passing master.|An Iberian midfielder who became a legend for his pass completion.
+Thierry Henry||A fast French forward.|A European scorer who became a legend in London.
+Marco van Basten||An elegant Dutch striker.|A scorer who hit a volley from a tight angle in a Euros final.
+Roberto Carlos||A Brazilian left-back.|A left-back known for a free kick that bent the laws of physics.
+Cafu||A Brazilian right-back.|A right-back who played in three World Cup finals.
+Franco Baresi||An Italian sweeper.|A defender who became a legend in Milan, known for his leadership.
+Gerd Müller||A German goalscorer.|A record-breaking scorer nicknamed "the Bomber".
+Alfredo Di Stéfano||Real Madrid's legendary forward.|A legendary forward who played for more than one national team.
+Ferenc Puskás||A legendary Hungarian goalscorer.|A player whose name was given to FIFA's goal award.
+Lothar Matthäus||A versatile German midfielder.|A European midfielder who played many World Cup matches.
+Kaká||A Brazilian attacking midfielder.|A fast number 10 who won the 2007 Golden Ball.
+Iker Casillas||A legendary Spanish keeper famous for his reflexes.|A keeper who lifted the World Cup and two Euros as captain.
+Manuel Neuer||The German pioneer of the modern "sweeper-keeper".|A world champion keeper known for leaving his box to build play.
+Dino Zoff||The Italian keeper who won the World Cup at 40.|An Italian legend who set a record for going a long time without conceding.
+Peter Schmeichel||The Dane who filled the goal with his huge frame.|A keeper who won the Euros with his country and a treble in England.
+Bobby Moore||The English captain who lifted the World Cup.|An elegant center-back who captained his country's only World Cup win.
+Fabio Cannavaro||The Italian center-back who won the Ballon d'Or.|A world champion defender strong in the air despite being short.
+Sergio Ramos||The goalscoring Spanish center-back.|A four-time European champion famous for late headed goals.
+Philipp Lahm||The flawless German full-back.|A world champion captain who could play on either side.
+Carles Puyol||The curly-haired Spanish warrior at center-back.|A world champion defender who captained his club for years.
+Javier Zanetti||The tireless Argentine full-back.|A full-back nicknamed "the Tractor" who played about twenty years for an Italian club.
+Andrea Pirlo||The Italian who ran games with long passes.|A world champion deep-lying playmaker famous for free kicks.
+Patrick Vieira||A strong, tall French midfielder.|A midfielder who captained the English side that went a season unbeaten.
+Steven Gerrard||The English captain famous for long-range shots.|The midfielder who started the comeback in the unforgettable European final in Istanbul.
+Eusébio||The Portuguese scorer nicknamed "the Black Panther".|An African-born forward who was top scorer at a World Cup.
+Garrincha||The Brazilian winger and dribbling master with bent legs.|A right winger nicknamed "Little Bird" who won two World Cups.
+George Best||The Northern Irish dribbling genius.|A winger who won the European Cup, also famous for his life off the pitch.
+Bobby Charlton||England's legendary midfielder.|A player who survived a plane crash and became world champion.
+Romário||The Brazilian scorer deadly in the box.|A short forward named the World Cup's best player.
+@future_stars
+!potential|Potential|Expected future level.
+!attack|Attack|Attacking contribution.
+!defense|Defense|Defensive contribution.
+!balance|Squad balance|Variety of positions.
+Lamine Yamal||A very young Spanish winger.|A winger who became European champion as a teenager.
+Arda Güler||A left-footed Turkish attacking midfielder.|A Turkish number 10 who moved to a big Spanish club young.
+Kenan Yıldız||A young Turkish attacker.|A German-born young Turk who wore the number 10 in Italy.
+Endrick||A young Brazilian forward.|A short South American scorer who moved to Europe young.
+Pau Cubarsí||A young Spanish center-back.|A center-back with good passing who broke into the first team as a teen.
+Warren Zaïre-Emery||A young French midfielder.|A midfielder who played for France very young.
+Alejandro Garnacho||A young Argentine winger.|A young winger who won an award for a bicycle-kick goal.
+Kobbie Mainoo||A young English midfielder.|A young English midfielder who scored in a cup final.
+Désiré Doué||A young French attacker.|A young French attacker who starred in a European final.
+Estêvão||A young Brazilian winger.|A left-footed young winger nicknamed "Messinho".
+Leny Yoro||A young French center-back.|A center-back who moved to England young for a big fee.
+Mathys Tel||A young French forward.|A Frenchman who scored in the Bundesliga very young.
+Can Uzun||A young Turkish attacker.|A tall young Turkish attacker playing in Germany.
+Semih Kılıçsoy||A young Turkish forward.|An academy product known for his long-range shooting.
+Franco Mastantuono||A young Argentine attacking midfielder.|A number 10 who moved young from Buenos Aires to a big Spanish club.
+Lennart Karl||A young German attacker.|A left-footed young German raised in Bavaria.
+Jorrel Hato||A young Dutch left-back/center-back.|A left-footed young defender from Amsterdam's academy.
+Xavi Simons||A Dutch attacking midfielder.|A long-haired Dutch number 10 raised in Spain.
+Joško Gvardiol||A Croatian center-back/left-back.|A Balkan who became one of the world's most expensive defenders young.
+Michael Olise||A left-footed French winger.|A creative winger raised in London who moved to Munich.
+Archie Gray||A young English midfielder/full-back.|A versatile young Englishman from a footballing family.
+Rayan Cherki||A creative French attacker.|An attacker raised in Lyon who uses both feet.
+Bart Verbruggen||A young Dutch goalkeeper good with his feet.|A keeper who became national team number one young and plays in England.
+Guillaume Restes||A young French goalkeeper with great reflexes.|A keeper who started in the league while still young, known for saving penalties.
+Lucas Chevalier||A calm, tall young French goalkeeper.|A young keeper nominated for goalkeeper of the year in France.
+Nuno Mendes||A fast, strong Portuguese left-back.|A full-back who won the Champions League in France and loves to overlap.
+Milos Kerkez||An energetic Hungarian left-back.|A young full-back in England who stands out with his overlaps.
+João Neves||A Portuguese midfielder who wins the ball and passes well.|A short but very hardworking midfielder who became European champion young.
+Aleksandar Pavlović||A calm young German holding midfielder.|A midfielder from his club's academy who plays for Germany's biggest club.
+Carlos Baleba||A physically strong Cameroonian holding midfielder.|A young midfielder rising in England, notable for winning the ball.
+Benjamin Šeško||A tall, fast Slovenian striker.|A nearly two-meter scorer who scored in Austria and Germany.
+Rasmus Højlund||A speedy Danish striker.|A scorer who moved to a big English club young.
+Castello Lukeba||A left-footed young French center-back.|A fast defender with good passing who plays in Germany.
+@top_scorers
+!goals|Scoring|Finishing and number of goals.
+!link|Link play|Passing, assists and connecting play.
+!big|Big-game impact|Performance in finals and key matches.
+!balance|Line balance|How different kinds of scorers fit together.
+Gerd Müller||A legendary German scorer.|A penalty-box scorer nicknamed "the Bomber".
+Cristiano Ronaldo||One of the highest scorers of all time.|An Iberian who holds the record for official goals.
+Lionel Messi||The Argentine who scored a record number of goals in a year.|A legend who scored over ninety goals in one calendar year.
+Robert Lewandowski||A Polish striker.|A scorer who netted five goals in nine minutes.
+Marco van Basten||A Dutch scorer known for elegant strikes.|A scorer who hit a volley from a tight angle in a Euros final.
+Tanju Çolak||The Turkish scorer who won the Golden Shoe.|A Turk who received Europe's top scorer award.
+Metin Oktay||A Turkish legend who was top scorer six times.|A scorer nicknamed "the Uncrowned King".
+Ferenc Puskás||A legendary Hungarian scorer.|A player whose name was given to the goal of the year award.
+Pelé||The Brazilian said to have scored over a thousand goals.|A scorer who was world champion three times.
+Ronaldo Nazário||Brazil's "Fenômeno".|A scorer who was top scorer at the 2002 World Cup.
+Erling Haaland||The record-breaking Scandinavian scorer.|A young scorer who set the single-season goal record in England.
+Harry Kane||An English scorer and creative striker.|A striker who broke his country's national team scoring record.
+Thierry Henry||A fast French scorer.|A forward who became a London club's all-time top scorer.
+Romário||The Brazilian master of the penalty box.|A short scorer who became world champion in 1994.
+Eusébio||A legendary Portuguese scorer.|A scorer nicknamed "the Black Panther".
+Miroslav Klose||The German World Cup record holder.|The player with the most goals in World Cup history.
+Luis Suárez||A Uruguayan scorer.|A South American scorer who won the Golden Shoe in two different leagues.
+Zlatan Ibrahimović||The acrobatic Swedish striker.|A tall Scandinavian known for acrobatic goals.
+Karim Benzema||A French striker.|A Ballon d'Or-winning striker who adds a lot to the build-up.
+Alan Shearer||The Premier League's record scorer.|The English league's all-time top scorer.
+Kylian Mbappé||A fast French scorer.|A young forward who scored three goals in a World Cup final.
+Mauro Icardi||A clinical Argentine striker.|A scorer who stood out in the scoring race in both Italy and Turkey.
+Gabriel Batistuta||A scorer with thunderous shots.|The Argentine striker nicknamed "Batigol".
+Raúl González||Real Madrid's quiet goalscorer.|A Spaniard who celebrated goals by kissing his ring.
+Andriy Shevchenko||Ukraine's Golden Ball-winning scorer.|A Ukrainian forward who was top scorer at Milan.
+Ruud van Nistelrooy||The fox in the box.|A Dutchman who never missed from close range.
+Samuel Eto'o||A fast Cameroonian forward with many trophies.|An African scorer who won back-to-back trebles.
+Didier Drogba||The big-game man.|An Ivorian striker famous for goals in finals.
+Edin Džeko||A tall, technically gifted scorer.|Bosnia and Herzegovina's all-time top scorer.
+Hakan Şükür||Turkey's goal king.|The legendary striker nicknamed "the Bull of the Bosphorus".
+Burak Yılmaz||The leader who never gets old in front of goal.|A Turkish forward who was top scorer with four different clubs.
+Alessandro Del Piero||A scoring zone named after him.|The master of placed finishes from the corner of the box.
+@goalkeepers
+!saves|Shot-stopping|Reflexes and save percentage.
+!command|Commanding the box|High balls and organizing the defense.
+!feet|Playing with feet|Passing and contribution to build-up.
+!balance|Profile variety|Having different types of keepers together.
+Lev Yashin||"The Black Spider".|The only goalkeeper to win the Ballon d'Or.
+Gianluigi Buffon||An Italian legend.|An Italian who played at the top level past forty.
+Manuel Neuer||The German "sweeper-keeper".|A German known for leaving his box.
+Iker Casillas||Spain's "Saint Iker".|A keeper with great reflexes who spent most of his career in Madrid.
+Peter Schmeichel||The giant Danish keeper.|A Scandinavian known for his star-jump saves.
+Oliver Kahn||Germany's "Titan".|The keeper named player of the tournament at the 2002 World Cup.
+Thibaut Courtois||A tall Belgian keeper.|A tall keeper who made a record number of saves in a Champions League final.
+Alisson Becker||A Brazilian goalkeeper.|A keeper who even scored a header in the last minute of a match.
+Ederson||A Brazilian keeper very good with his feet.|A keeper who can make assists with his long passes.
+Rüştü Reçber||A legendary Turkish keeper.|The Turkish hero of the 2002 World Cup.
+Volkan Demirel||A Turkish goalkeeper.|A Turk who played many years for an Istanbul club.
+Uğurcan Çakır||A Turkish goalkeeper.|A Turk raised in Trabzon with great reflexes.
+Mert Günok||A Turkish national team keeper.|A Turk remembered for a last-second save at the Euros.
+Fernando Muslera||A Uruguayan goalkeeper.|A South American who won many titles in Turkey.
+Dino Zoff||An Italian legend.|A keeper who became world champion at forty.
+Gordon Banks||An English legend.|A keeper remembered for saving Pelé's header in 1970.
+Jan Oblak||A Slovenian goalkeeper.|A Balkan keeper who won Madrid's best goalkeeper award for years.
+Emiliano Martínez||An Argentine goalkeeper.|A keeper who made a last-minute save in a World Cup final.
+Marc-André ter Stegen||A German goalkeeper.|A German good with his feet who played many years in Barcelona.
+Gianluigi Donnarumma||An Italian goalkeeper.|A keeper named player of the tournament at a Euros.
+Yassine Bounou||A Moroccan goalkeeper.|A North African who was the penalty hero of the 2022 World Cup.
+Petr Čech||A Czech goalkeeper.|A tall keeper known for his headgear.
+Sepp Maier||Bayern's "Cat".|Germany's keeper at the 1974 World Cup.
+Edwin van der Sar||A Dutch keeper good with his feet.|A tall, calm keeper with career records.
+David de Gea||Saves with his feet.|Manchester United's Spanish keeper for many years.
+Keylor Navas||Costa Rica's three-time Champions League keeper.|A keeper who won the Champions League three times at Real Madrid.
+Mike Maignan||A French keeper known for long passes and reflexes.|The keeper of Milan and the French national team.
+Hugo Lloris||A world champion captain in goal.|The keeper who led France to the trophy in 2018.
+José Luis Chilavert||The goalkeeper who scored goals.|A Paraguayan who scored from free kicks and penalties.
+Engin İpekoğlu||Fenerbahçe's unforgettable keeper.|A keeper who also played for the national team in the '80s and '90s.
+Ömer Çatkıç||Gençlerbirliği's legendary keeper.|A keeper who guarded the Ankara side's goal for many years.
+@football_clubs
+!strength|Current strength|Season squad and results.
+!history|History|Record of trophies and titles.
+!fans|Fan power|Fans and home atmosphere.
+!balance|Variety|Clubs from different leagues.
+Real Madrid||A Spanish giant.|The white-shirted club with the most European Cups.
+FC Barcelona||A Catalan club.|A Catalan club known for the slogan "More than a club".
+Manchester City||An English club.|A sky-blue English club that won a historic treble in one season.
+Liverpool||An English club.|An English club whose anthem is "You'll Never Walk Alone".
+Arsenal||A London club.|A London club that went a whole season unbeaten.
+Bayern Münih|Bayern Munich|A German giant.|The Bavarian club with a record number of league titles.
+Paris Saint-Germain||A French club.|The capital's red-and-navy French club.
+Inter||An Italian club.|Milan's black-and-blue club.
+AC Milan||An Italian club.|Milan's red-and-black club with many European trophies.
+Juventus||An Italian club.|Turin's club in black-and-white stripes.
+Borussia Dortmund||A German club.|A German club famous for its "Yellow Wall" stand.
+Atlético Madrid||A Spanish club.|Madrid's club in red-and-white stripes.
+Galatasaray||A Turkish club.|The first Turkish club to win the UEFA Cup.
+Fenerbahçe||A Turkish club.|Kadıköy's yellow-and-navy club.
+Beşiktaş||A Turkish club.|Istanbul's black-and-white club with an eagle symbol.
+Trabzonspor||A Turkish club.|The first Turkish club from outside Istanbul to win the league.
+Benfica||A Portuguese club.|Lisbon's red-shirted club with an eagle symbol.
+FC Porto||A Portuguese club.|Northern Portugal's blue-and-white club.
+Ajax||A Dutch club.|Amsterdam's club known for its legendary academy.
+Chelsea||A London club.|A blue-shirted London club that has been European champion twice.
+Manchester United||An English club.|The English club nicknamed "the Red Devils".
+Napoli||An Italian club.|The southern Italian club where Maradona became a legend.
+Bayer Leverkusen||A German club.|A German club that finished a league season unbeaten.
+@national_teams
+!strength|Current strength|Squad quality and recent results.
+!history|History|World and continental titles.
+!depth|Squad depth|Quality of the bench.
+!balance|Continent variety|Teams from different continents.
+Arjantin|Argentina|A South American giant.|The sky-blue-and-white team that became world champion for the third time in 2022.
+Fransa|France|A European giant.|"Les Bleus", world champions in 1998 and 2018.
+İspanya|Spain|A European giant.|"La Roja", record winners of the European Championship.
+İngiltere|England|The birthplace of football.|The team that became world champion at home in 1966.
+Brezilya|Brazil|The five-star team.|The yellow-shirted team with the most World Cups.
+Almanya|Germany|A European giant.|A four-time world champion team.
+Portekiz|Portugal|An Iberian team.|The maroon-shirted team that became European champion in 2016.
+Hollanda|Netherlands|"The Oranje".|The orange-shirted team that has lost three World Cup finals.
+İtalya|Italy|"The Azzurri".|The blue-shirted team that has been world champion four times.
+Belçika|Belgium|"The Red Devils".|A team that once stayed top of the FIFA rankings for a long time.
+Hırvatistan|Croatia|A Balkan team.|A team famous for its checkerboard shirt that reached the 2018 final.
+Uruguay|Uruguay|"La Celeste".|The South American team that won the first World Cup.
+Türkiye|Türkiye|"The Crescent-Stars".|The team that finished third at the 2002 World Cup.
+Fas|Morocco|"The Atlas Lions".|The first African team to reach a World Cup semi-final, in 2022.
+Japonya|Japan|"The Samurai Blue".|One of the teams with the most Asian Cups.
+Kolombiya|Colombia|"Los Cafeteros".|The yellow-shirted team, 2024 Copa América finalist.
+Senegal|Senegal|"The Lions of Teranga".|Champions of the 2021 Africa Cup of Nations.
+ABD|USA|A North American team.|The team that hosted the 1994 World Cup.
+Meksika|Mexico|"El Tri".|A team that has hosted the World Cup twice.
+Güney Kore|South Korea|An Asian team.|The team that reached the semi-finals as hosts in 2002.
+İsviçre|Switzerland|An Alpine team.|A red-shirted European team that's consistent at big tournaments.
+Danimarka|Denmark|A Scandinavian team.|The team that won a tournament it joined at the last moment in 1992.
+@coaches
+!tactics|Tactics|Game plan and innovation.
+!trophies|Trophies|Titles won.
+!man|Man management|Managing the team and its stars.
+!balance|School variety|Different schools of football.
+Pep Guardiola||A Catalan manager.|A Spaniard who won titles in several countries with passing football.
+Sir Alex Ferguson||A Scottish legend.|A Scot who managed in Manchester for over twenty years.
+José Mourinho||"The Special One".|A Portuguese who won the Champions League with two different clubs.
+Carlo Ancelotti||An Italian manager.|An Italian famous for his eyebrow who won a record number of Champions Leagues.
+Jürgen Klopp||The German master of "gegenpressing".|A bespectacled German known for intense pressing.
+Fatih Terim||"The Emperor".|The Turkish manager who won the UEFA Cup.
+Arsène Wenger||France's "Professor".|A Frenchman who had an unbeaten season in London.
+Johan Cruyff||The manager of Total Football.|The Dutchman who built Barcelona's playing identity.
+Arrigo Sacchi||The Italian master of zonal defense.|An Italian who built a legendary team in Milan.
+Diego Simeone||The fighting Argentine manager.|An Argentine in a black suit who managed in Madrid for many years.
+Zinedine Zidane||A French manager.|A manager who won three Champions Leagues in a row.
+Luis Enrique||A Spanish manager.|A Spaniard who won the treble with two different clubs.
+Mircea Lucescu||An experienced Romanian coach.|An Eastern European who coached two big clubs in Turkey.
+Şenol Güneş||A Turkish manager.|The manager who led his team to third place at the 2002 World Cup.
+Marcelo Bielsa||"El Loco".|An Argentine who inspired many other managers.
+Antonio Conte||An Italian manager.|An Italian who won titles in several countries with a back three.
+Mikel Arteta||A Spanish manager.|A young coach who went from Guardiola's assistant to London.
+Rinus Michels||The father of "Total Football".|The Dutchman who won the 1988 European Championship.
+Vicente del Bosque||A Spanish manager.|A Spaniard who won both the World Cup and the European Championship.
+Xabi Alonso||A young Spanish manager.|The manager who led Leverkusen to an unbeaten title.
+Ernst Happel||A legendary Austrian coach.|An Austrian who won the European Cup with two different clubs.
+Mustafa Denizli||A Turkish manager.|The manager who won the league with all three of Turkey's big clubs.
+Luiz Felipe Scolari||The man who gave Brazil its fifth star.|The 2002 world champion manager nicknamed "Felipão".
+Unai Emery||The Europa League specialist.|A Spaniard who won the UEFA Europa League four times.
+Didier Deschamps||World champion as both player and coach.|The manager who took France to the top in 2018.
+Helmut Schön||West Germany's legendary coach.|The manager who won the 1972 Euros and the 1974 World Cup.
+Valeriy Lobanovskyi||Pioneer of scientific football.|A Soviet coach who ran Dynamo Kyiv with data.
+Ange Postecoglou||A champion of attacking football.|An Australian coach who won trophies at Celtic and Tottenham.
+Thomas Tuchel||A master of tactical detail.|A German coach who won the Champions League with Chelsea.
+Okan Buruk||Led Galatasaray to back-to-back titles.|A coach who was also a Galatasaray legend as a player.
+Ottmar Hitzfeld||Won the Champions League with two clubs.|"The General", European champion with Dortmund and Bayern.

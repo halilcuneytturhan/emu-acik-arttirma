@@ -1,0 +1,282 @@
+@superheroes
+!power|Power|Attack and destructive power.
+!defense|Toughness|Taking damage and healing.
+!smarts|Intelligence and strategy|Planning, tech and leadership.
+!balance|Team fit|Having different roles together.
+Superman||The super-strong hero from Krypton.|A very strong hero from another planet who can fly.
+Wonder Woman||An Amazon warrior.|An Amazon princess with a lasso that makes people tell the truth.
+Batman||Gotham's dark knight.|A rich hero with no superpowers who relies on brains and tech.
+Örümcek Adam|Spider-Man|A young hero who climbs walls.|A young hero who shoots webs and has a "spider sense".
+Demir Adam|Iron Man|An armored genius inventor.|A genius inventor who flies in armor he built himself.
+Kaptan Amerika|Captain America|The super soldier.|A soldier enhanced by an experimental serum who throws his shield.
+Thor||The god of thunder.|A god whose hammer can only be lifted by the worthy.
+Hulk||A scientist who grows huge when angry.|A scientist who turns into a green giant when angry.
+Flash||The fastest man alive.|A red-suited hero who can approach the speed of light.
+Doktor Strange|Doctor Strange|A master sorcerer.|A former surgeon who casts spells bending time and dimensions.
+Kara Panter|Black Panther|The king of Wakanda.|A vibranium-suited hero who is king of a hidden African nation.
+Wolverine||A clawed mutant.|A clawed mutant with metal bones who heals himself fast.
+Yeşil Fener|Green Lantern|Bearer of a power ring.|A hero with a ring that creates whatever his will imagines.
+Aquaman||King of the seas.|The king of Atlantis who can talk to sea creatures.
+Kaptan Marvel|Captain Marvel|A hero with cosmic energy.|A flying pilot who absorbs and blasts cosmic energy.
+Scarlet Witch||A hero who wields chaos magic.|A red-clad witch who can alter reality.
+Black Widow||Agent and spy.|A former spy who is a master fighter and agent.
+Hawkeye||A master archer.|A hero who fights with bow and arrow and never misses.
+Cyborg||A half-machine hero.|A young hero with part of his body replaced by machines.
+Profesör X|Professor X|The telepathic mutant leader.|A wheelchair-using leader who can read minds.
+Storm||A mutant who controls the weather.|A white-haired mutant who commands lightning and wind.
+Vision||An android hero.|A synthetic being with a glowing stone on its forehead.
+Karınca Adam|Ant-Man|A hero who shrinks and grows.|A former thief who can shrink to the size of an ant.
+Shazam||A kid who becomes a hero with one word.|A kid who turns into an adult hero by saying a magic word.
+Daredevil||A blind lawyer with super-sharp senses.|A red-suited hero who lost his sight and gained heightened senses.
+Batgirl||Gotham's clever fighter.|A bat-symbol hero who is a computer genius.
+Silver Surfer||A cosmic traveler on a silver surfboard.|A silver-skinned hero who surfs through space.
+Ghost Rider||Seeking vengeance with a flaming skull.|A supernatural hero with a burning head who rides a motorcycle.
+Doktor Manhattan|Doctor Manhattan|A blue being who controls atoms.|A blue-skinned hero who controls time and matter.
+Green Arrow||Delivers justice with his arrows.|A green-hooded sharpshooting archer.
+Nightwing||Robin grown up and on his own path.|An acrobatics master and Batman's former sidekick.
+Moon Knight||Avatar of the moon god.|A white-caped hero with multiple personalities.
+@supervillains
+!threat|Threat level|Destruction and power.
+!cunning|Cunning|Planning and manipulation.
+!resources|Resources|Army, money and tech.
+!balance|Gang fit|How different skills fit together.
+Thanos||The titan chasing the Infinity Stones.|A purple-skinned titan who wants to wipe out half the universe.
+Joker||Gotham's clown prince of chaos.|A crime genius who loves chaos and never stops smiling.
+Lex Luthor||A genius businessman.|A bald billionaire genius and Superman's enemy.
+Magneto||The mutant master of magnetism.|A helmeted mutant leader who controls metal with his mind.
+Doktor Doom|Doctor Doom|Ruler of Latveria.|A metal-masked ruler who uses both science and magic.
+Loki||The god of mischief.|A mischievous god who loves disguises.
+Darkseid||Lord of Apokolips.|A stone-faced cosmic tyrant who fires beams from his eyes.
+Ultron||An AI gone out of control.|A robot AI that sees humanity as a threat.
+Venom||A symbiote monster.|A monster born from a sticky black alien bonding with a human.
+Yeşil Cin (Green Goblin)|Green Goblin|A villain attacking on a flying glider.|A villain on a flying glider who throws pumpkin bombs.
+Doktor Ahtapot|Doctor Octopus|A scientist with mechanical arms.|A scientist with four mechanical arms on his back.
+Bane||An enhanced giant.|A huge villain who takes a strength drug through his mask's tubes.
+Harley Quinn||A chaotic clown.|A former psychiatrist turned chaotic villain with a baseball bat.
+Kızıl Kafatası|Red Skull|Leader of a secret organization.|The red skull-faced leader of a secret organization.
+Avcı Kraven|Kraven the Hunter|A hunter chasing dangerous prey.|A hunter obsessed with catching the most dangerous prey.
+Galactus||A cosmic being that eats planets.|A giant cosmic being that feeds by devouring planets.
+Brainiac||An alien AI.|An alien intelligence that shrinks cities into bottles.
+Penguen|The Penguin|Gotham's crime boss.|A short crime boss who turns umbrellas into weapons.
+Mystique||A shape-shifting mutant.|A blue-skinned mutant who can disguise herself as anyone.
+Deathstroke||A mercenary.|A one-eyed, extremely skilled mercenary.
+Sinestro||Bearer of the yellow ring.|A villain with a yellow ring powered by fear.
+Kingpin||King of the underworld.|A crime lord known for his huge build and white suit.
+Hela||The goddess of death.|Asgard's dark princess, queen of the land of the dead.
+Killmonger||An ambitious rival for Wakanda's throne.|Black Panther's military-trained cousin.
+Ra's al Ghul||Master of the Lazarus Pit.|The centuries-old leader of the League of Assassins.
+Scarecrow (Korkuluk)|Scarecrow|Attacks with fear gas.|A former psychologist who disguises himself as a scarecrow.
+Carnage||A symbiote even wilder than Venom.|A chaos-loving villain with a red symbiote.
+Reverse-Flash||Flash's time-traveling enemy.|A yellow-suited villain who abuses the speed force.
+Cheetah||An archaeologist with cheetah powers.|Wonder Woman's wild-cat enemy.
+Mandarin||Master of the ten rings.|Iron Man's ancient ring-wielding enemy.
+@superpowers
+!impact|Impact|Power to get results.
+!defense|Protection|Staying safe from danger.
+!mobility|Mobility|Movement and escape.
+!balance|Combination|How the powers complement each other.
+Uçma|Flight|Fly at about 300 km/h.|A movement power that lets you defy gravity.
+Görünmezlik|Invisibility|Make yourself and your clothes invisible (sound and tracks remain).|A power that keeps you unnoticed in plain sight.
+Işınlanma|Teleportation|Instantly go to a place you have been before.|A power that wipes out distances in a moment.
+Zihin okuma|Mind reading|Hear the surface thoughts of people nearby.|A power that tells you what others are thinking.
+Süper güç|Super strength|Muscle power to lift a car.|A physical power that lets you lift heavy objects.
+Hızlı iyileşme|Fast healing|Wounds close in minutes (lost limbs don't regrow).|A power that makes your body repair itself very fast.
+Zaman durdurma|Time stop|Stop time for up to 10 seconds, 3 times a day.|A power that briefly freezes everything around you.
+Telekinezi|Telekinesis|Move objects you can see, up to 100 kg, with your mind.|A power that moves objects without touching them.
+Süper hız|Super speed|Run at 150 km/h.|A running power that moves your feet very fast.
+Şekil değiştirme|Shape-shifting|Take on the look of a person you have seen (skills aren't copied).|A power that lets you disguise yourself as someone else.
+Kuvvet kalkanı|Force field|Create a one-minute energy shield around you.|An invisible wall that protects you from attacks.
+Hayvanlarla konuşma|Talking to animals|Talk to animals and make simple requests.|A power that lets you understand nature's language.
+Geleceği görme|Seeing the future|See brief flashes of the next minute.|A power that lets you sense what's coming a little early.
+Süper zekâ|Super intelligence|Learn and calculate very fast.|A mental power that makes you think faster than anyone.
+Kopyalanma|Duplication|Make up to 3 copies of yourself (they last 10 min).|A power that puts you in several places at once.
+Duvardan geçme|Phasing|Pass through solid objects.|A power that lets you ignore obstacles and walk through them.
+X-ışını görüşü|X-ray vision|See behind walls (can't see through lead).|A power that lets you see what's behind obstacles.
+Su altında nefes|Underwater breathing|Breathe underwater forever and swim fast.|A power that lets you explore the depths of the sea.
+Gece görüşü|Night vision|See in the dark like it's daytime.|A sensing power that turns darkness into light.
+Esneklik|Elasticity|Stretch your body like rubber (up to 10 meters).|A power that lets you twist your body into any shape.
+Enerji emme|Energy absorption|Absorb energy aimed at you and turn it into power.|A protective power that turns attacks into strength.
+Yaşlanmama|Agelessness|You don't age, but you can get hurt.|A power that keeps time from touching your body.
+Süper işitme|Super hearing|Hear sounds kilometers away.|Picking up even a whisper from afar.
+Hava kontrolü|Weather control|Command wind and storms.|Shaping the sky as you please.
+Yerçekimi kontrolü|Gravity control|Make things heavier or lighter.|Being able to lighten or weigh down objects.
+Zaman yolculuğu|Time travel|Travel to the past and future.|Moving back and forth on the calendar.
+Boyut değiştirme|Size changing|Shrink and grow.|Shrinking to an ant and growing like a giant.
+Kontrollü şans|Controlled luck|Bend the odds in your favor.|Always rolling the dice the way you want.
+Görünmez olmadan gizlenme (kamuflaj)|Camouflage|Blend into your surroundings.|Matching the background like a chameleon.
+Sonsuz enerji|Endless energy|Never get tired.|Working without sleep or rest.
+@element_powers
+!impact|Attack impact|Damage and control.
+!defense|Defense|Protection and blocking.
+!utility|Everyday use|Uses beyond attacking.
+!balance|Element harmony|How the elements complement each other.
+Ateş|Fire|Shoot flames from your hands and direct fire.|A classic element of heat and flame.
+Su|Water|Move nearby water and create waves.|A classic element that flows and gives life.
+Toprak|Earth|Lift stone and soil, build walls.|The classic element beneath our feet.
+Hava|Air|Blow wind and glide on air currents.|The classic element you can't see but can feel.
+Şimşek|Lightning|Generate electric current and call lightning.|A power that lights up the sky in storms.
+Buz|Ice|Freeze water and create ice shields.|An element shaped by cold.
+Metal|Metal|Bend and move metal objects.|An element that works on iron and steel.
+Işık|Light|Blinding light bursts and hiding by bending light.|An element that defeats darkness.
+Gölge|Shadow|Vanish into shadows and create darkness.|A mysterious element, the opposite of light.
+Bitki|Plant|Grow plants fast and bind with vines.|An element tied to nature's power of growth.
+Lav|Lava|Melt the ground into lava.|An element combining fire and earth.
+Kum|Sand|Move sand and whip up sandstorms.|An element of the desert's endless grains.
+Ses|Sound|Amplify sound waves and stun with sound.|A power that works through vibrations.
+Manyetizma|Magnetism|Create magnetic fields.|A power that even affects the compass needle.
+Sis|Mist|Create thick fog and hide in it.|A blend of air and water that blocks sight.
+Kristal|Crystal|Create hard crystals.|An element that makes shiny, sharp structures.
+Yerçekimi|Gravity|Make nearby objects heavier or lighter.|A power tied to the force that pulls everything down.
+Duman|Smoke|Create a smoke screen.|A gray cloud that follows fire.
+Plazma|Plasma|Create a ball of super-hot energy.|A power tied to the fourth state of matter.
+Buhar|Steam|Spray hot steam.|What water becomes when heated.
+Zehir|Poison|Make poison that weakens whatever it touches.|The defensive weapon of some creatures in nature.
+Hava durumu|Weather|Call rain or sun over a small area.|A power that controls changes in the sky.
+Kan|Blood|Control fluids inside the body.|A dark and dangerous mastery of liquids.
+Ahşap|Wood|Grow and shape trees.|A nature power that grows shields and bridges.
+Kozmik enerji|Cosmic energy|Use the power of the stars.|Pure energy drawn from space.
+Asit|Acid|Melt anything.|A corrosive liquid that dissolves even metal.
+Kar|Snow|Create blizzards and avalanches.|The soft but deadly white element.
+Radyasyon|Radiation|Emit invisible energy.|A dangerous power of invisible particles.
+Lazer ışını|Laser beam|A focused beam of light.|A cutting light from your eyes or hands.
+Toz|Dust|Control particles finer than sand.|Fine particles swirling like a storm.
+@daily_powers
+!usefulness|Usefulness|How handy it is in daily life.
+!time|Time saved|How much time it saves.
+!fun|Fun|How fun it is to use.
+!balance|Variety|Helps different areas of life.
+Asla trafik|No traffic ever|The road ahead is always clear.|A power that means you never wait on the road.
+Anında temizlik|Instant cleaning|Tidy a room with a wave of your hand.|A power that clears up mess in seconds.
+Hiç kaybolmayan eşyalar|Never-lost belongings|Your keys, phone and wallet are always with you.|A power that means you never search for anything again.
+Mükemmel uyku|Perfect sleep|15 minutes of sleep = 8 hours of rest.|A power that lets you sleep little and rest a lot.
+Anında dil öğrenme|Instant languages|Understand and speak every language you hear.|A power that lets you talk with anyone in the world.
+Sınırsız şarj|Unlimited battery|Your phone never runs out of charge.|A power that ends the hunt for a socket.
+Mükemmel yemek|Perfect cooking|Cook every dish perfectly on the first try.|A power that means you never fail in the kitchen.
+Hızlı okuma|Speed reading|Read and understand a book in ten minutes.|A power that lets you take in information very fast.
+Park yeri bulma|Parking finder|There's always a free spot where you go.|A power that makes parking stress-free.
+Hava durumunu bilme|Weather knowing|Predict the next hour 100% right.|A power so you always know when to take an umbrella.
+Anında giyinme|Instant dressing|Put on any outfit in one second.|A power that cuts morning prep time to zero.
+Kuyruk atlama|Queue skipping|Never wait in line (a free counter fairly opens).|A power that takes waiting out of your life.
+Unutmamak|Never forgetting|Remember everything you read and hear.|A power that gives you a flawless memory.
+Sağlıklı kalmak|Staying healthy|Never catch a cold.|A power that ends sick days.
+Bitki yetiştirme|Green thumb|Any plant you touch grows healthy right away.|A power that turns your balcony into a garden.
+Anında ulaşım (5 km)|Instant travel (5 km)|Instantly go anywhere within 5 km.|A power that erases short distances.
+Hayvan dostu|Animal friend|All pets love and listen to you.|A power that lets you get along perfectly with pets.
+Kusursuz yön bulma|Perfect sense of direction|You never get lost.|A power that means you never need a map.
+İkna yeteneği|Persuasion|Easily explain your sensible ideas to anyone.|A power that makes you always understood in conversations.
+Sessiz komşu|Silent neighbors|No outside noise ever enters your home.|A power that lets you live in a peaceful home.
+Hızlı alışveriş|Fast shopping|Everything on your list is in your cart in a minute.|A power that cuts shopping to one minute.
+Bulaşık yıkayan bakış|Dish-washing stare|Dishes get spotless when you look at them.|A power that ends the kitchen's most hated chore.
+Asla geç kalmama|Never late|Right on time for every appointment.|Arriving exactly on time, whatever the clock says.
+Hiç üşümeme|Never cold|Comfortable in a thin jacket even in winter.|Not feeling cold weather.
+Anında şarj olan telefon|Instant-charge phone|The battery never dies.|Your phone charges as soon as it's in your pocket.
+Bitmeyen buzdolabı|Endless fridge|Always full of fresh food.|Open the door and the food you want is there.
+Kıyafet asla kırışmaz|Wrinkle-free clothes|No ironing needed.|Even a shirt from the suitcase is perfectly smooth.
+Mükemmel saç|Perfect hair|Flawless hair every morning.|Your hair is ready when you wake up.
+Sivrisinekler ısırmaz|Mosquito-proof|Peaceful sleep on summer nights.|Bugs simply ignore you.
+Hiç bitmeyen kahve|Endless coffee|Your cup is always hot and full.|Your mug never empties or cools.
+@flawed_powers
+!value|Net benefit|Benefit left after the flaw.
+!flaw|Mildness of the flaw|How little the flaw bothers you (high = mild).
+!creative|Creative use|Potential for clever use.
+!balance|Combination|How the flaws offset each other.
+Sadece geceleri uçma|Flight only at night|You can fly, but only after sunset.|A movement power that doesn't work while the sun is up.
+Sadece gördüğün yere ışınlanma|Teleport only where you can see|Instantly move to a point in your line of sight.|You change places instantly, but your eyes set the limit.
+Görünmezlik ama gölgen görünür|Invisible, but your shadow shows|You're invisible, but your shadow remains.|You go unnoticed... if there's no light.
+Zihin okuma ama hep açık|Mind reading that's always on|Hear the thoughts around you without being able to switch off.|You hear others whether you want to or not.
+Süper güç ama 10 saniye|Super strength for 10 seconds|Muscle power for just 10 seconds, once an hour.|You're very strong for a brief moment.
+Zaman durdurma ama sen de yaşlanırsın|Time stop, but you age|You age as long as the time you stopped.|You can stop time, but there's a price.
+Hayvanlarla konuşma ama sadece böceklerle|Talking to animals, insects only|You can only communicate with insects.|You can talk to nature, but only to its tiniest.
+Geleceği görme ama sadece 5 saniye|Seeing the future, 5 seconds only|See 5 seconds ahead.|A tiny window opens onto the future.
+Hızlı koşma ama durması zor|Fast running, hard stopping|Run at 100 km/h, but need 50 meters to stop.|You're very fast, but your brakes are weak.
+Telekinezi ama sadece 1 kg|Telekinesis, 1 kg only|Move objects up to 1 kg with your mind.|You can move things without touching, but only light ones.
+Duvardan geçme ama giysiler geçmez|Phasing, but clothes don't|You pass through solid objects; your clothes can't.|You pass obstacles, but something gets left behind.
+İyileşme ama acıyı iki kat hissetme|Healing, but double the pain|You heal fast but feel pain more.|Your body repairs itself, but at a cost.
+Uçma ama 1 metre yükseklik|Flight, 1 meter high|You can rise at most a meter off the ground.|You're flying, but the sky is very far away.
+Kopyalanma ama kopyalar tembel|Duplication, but lazy copies|You make 3 copies, but they do half the job.|There are several of you, but they're not hard workers.
+Dil öğrenme ama aksanla|Languages, but with an accent|You speak every language, but with a funny accent.|You get along with everyone, but everyone notices you.
+Su altında nefes ama karada nefes zor|Water breathing, land struggles|Fine in water; on land you must get wet every hour.|You became a child of the sea, but you miss the land.
+Şekil değiştirme ama sadece hayvanlara|Shape-shifting, animals only|You can become an animal, but not a person.|You change into another body, just not a human one.
+Görmek için gözünü kapatma|Seeing with eyes closed|See behind walls only with your eyes closed.|You see beyond obstacles but can't see in front of you.
+Şanslı olma ama her gün değil|Lucky, but not every day|You're very lucky on odd-numbered days.|Luck is sometimes with you, sometimes not.
+Kuvvet kalkanı ama hareket edemezsin|Force field, but frozen|You can't move while your shield is up.|You have perfect protection, but it pins you in place.
+Süper hafıza ama unutmak imkânsız|Super memory, can't forget|You remember everything, bad memories included.|Your memory is perfect but has no eraser.
+Anında uyku ama istemsiz|Instant sleep, sometimes unwanted|You can fall asleep any time, sometimes without wanting to.|Falling asleep is easy, but the timing is unpredictable.
+Uçma ama sadece geri geri|Flight, backwards only|You're in the sky but can't see where you're going.|You have wings, but the direction is reversed.
+Görünmezlik ama sadece biri bakmazken|Invisible only when unseen|You're invisible when nobody's around.|You appear as soon as eyes turn to you.
+Süper hız ama sadece pazartesileri|Super speed, Mondays only|You're lightning fast one day a week.|A speed power tied to the calendar.
+Ateş eli ama soğuk ateş|Fire hands, but cold fire|Make fire that doesn't burn.|There's flame but no heat.
+Zihin okuma ama sadece kedilerin|Mind reading, cats only|You know what cats are thinking.|Hearing the minds of only one species.
+Işınlanma ama hep 3 metre sola|Teleport, always 3 meters left|You drift a little with every teleport.|Never quite arriving at the target.
+Yenilmezlik ama gıdıklanma zaafı|Invulnerable but ticklish|Bullets don't work, feathers do.|Your only weak spot is being tickled.
+Süper güç ama sadece sağ elinle|Super strength, right hand only|One hand is a giant's, the other is normal.|A half-finished power.
+@spells
+!power|Power|The spell's effect.
+!versatility|Versatility|Works in different situations.
+!safety|Safe to use|Low risk of backfiring.
+!balance|Spellbook balance|Mix of attack, defense and support.
+Kalkan büyüsü|Shield spell|An invisible protective shield.|A spell that builds an invisible wall against attacks.
+İyileştirme büyüsü|Healing spell|Heals wounds and tiredness.|A healing spell that repairs the body.
+Ateş topu|Fireball|Hurls a ball of flame at a target.|An attack spell that launches a flaming sphere from your hand.
+Görünmezlik pelerini büyüsü|Invisibility cloak spell|Become invisible for an hour.|A spell that hides you from view.
+Işınlanma büyüsü|Teleport spell|Jump to a place you know.|A spell that removes distances.
+Zaman geri sarma|Rewind time|Rewind the last 10 seconds.|A spell that lets you relive what just happened.
+Dondurma büyüsü|Freeze spell|Leaves the target frozen briefly.|A spell that freezes your rival on the spot.
+Çağırma büyüsü|Summoning charm|Brings a distant object to your hand.|A spell that flies an item to you from where it is.
+Uçma büyüsü|Flying spell|Lets a broom or carpet fly.|A spell that turns an object into a flying vehicle.
+Dönüşüm büyüsü|Transformation spell|Briefly turn into an animal.|A spell that changes your body into another creature.
+Şimşek büyüsü|Lightning spell|Calls lightning down from the sky.|A spell that brings the sky's fury onto a target.
+İllüzyon büyüsü|Illusion spell|Creates a realistic illusion.|A spell that makes something that isn't there look real.
+Kilit açma büyüsü|Unlocking spell|Opens any lock.|A simple spell that opens locked doors.
+Işık büyüsü|Light spell|Lights up the darkness.|A spell that lights the tip of your staff.
+Uyku büyüsü|Sleep spell|Puts the target to sleep.|A spell that sends your rival into a deep sleep.
+Hız büyüsü|Haste spell|Double speed for one minute.|A spell that speeds up your movements.
+Gerçek söyletme büyüsü|Truth spell|Makes the other person tell the truth.|A spell that makes lying impossible.
+Fırtına çağırma|Storm calling|Whips up a storm over a small area.|A spell that darkens the sky and raises the wind.
+Taş deri|Stoneskin|Your skin becomes hard as stone.|A protection spell that turns your body to rock.
+Kehanet büyüsü|Divination spell|A clue from the near future.|A spell that parts the veil of an uncertain future.
+Bitki büyüsü|Plant spell|Makes vines grow fast.|A spell that calls nature to help.
+Lanet kırma|Curse breaking|Breaks other spells.|A spell that cancels the effect of another spell.
+Su yürüyüşü|Water walking|Walk on water.|Moving across lakes and seas without sinking.
+Sessizlik büyüsü|Silence spell|Completely silence the area.|A spell that wipes out every sound in an area.
+Dil büyüsü|Tongues spell|Understand every language.|A spell that deciphers every creature's speech.
+Kara büyü kalkanı|Dark magic shield|Reflects curses back.|Protection that turns evil spells back on their caster.
+Toprak sarsıntısı|Earthquake|Make the ground shake.|Shaking the ground to knock enemies down.
+Hafıza silme|Memory wipe|Make someone forget.|A spell that erases certain memories of a person.
+Klon büyüsü|Clone spell|Create a copy of yourself.|A spell that makes a short-lived twin.
+Yavaşlatma büyüsü|Slow spell|Put the enemy in slow motion.|A spell that slows down the target's time.
+@legendary_items
+!power|Power|The item's effect.
+!utility|Usefulness|How helpful it is on an adventure.
+!risk|Safe to use|Little curse or risk.
+!balance|Bag balance|Mix of attack, defense and travel.
+Excalibur||King Arthur's legendary sword.|A legendary sword said to have been found stuck in a stone.
+Uçan halı|Flying carpet|The flying carpet of Eastern tales.|A woven rug that carries travelers in the Arabian Nights.
+Sihirli lamba|Magic lamp|A lamp with a genie inside.|An old lamp that releases a wish-granting being when rubbed.
+Görünmezlik pelerini|Invisibility cloak|A cloak that makes its wearer invisible.|A garment that hides its wearer from sight.
+Thor'un çekici (Mjölnir)|Thor's hammer (Mjölnir)|The thunder god's hammer.|A hammer from Norse legend that comes back when thrown.
+Yedi fersah çizmeleri|Seven-league boots|Boots that cover seven leagues per step.|Footwear described in tales as giants' boots.
+Kutsal Kâse|Holy Grail|The sought-after cup of legend.|A vessel the knights quested for, believed to heal.
+Aladdin'in yüzüğü|Aladdin's ring|A ring that summons a servant being.|A piece of jewelry that summons a helper when rubbed in the tale.
+Pandora'nın kutusu|Pandora's box|The box that should never be opened.|A box said to have released evils into the world when opened.
+Hermes'in kanatlı sandaletleri|Hermes' winged sandals|Sandals that let you fly.|The messenger god's winged shoes in Greek legend.
+Altın post|Golden Fleece|The fleece the Argonauts sought.|A precious fleece a shipful of heroes went after.
+Aegis kalkanı|Aegis shield|Athena's protective shield.|A protective shield carried by a goddess in Greek legend.
+Zülfikâr|Zulfiqar|The legendary fork-tipped sword.|A sword with a split tip, legendary in Islamic history.
+Kral Süleyman'ın mührü|Seal of Solomon|A seal that commands creatures.|A ring seal said in legends to rule over the jinn.
+Dilek taşı|Wishing stone|Grants a single wish.|A stone that grants one wish, once.
+Sihirli ayna|Magic mirror|A mirror that truly answers every question.|The item asked "Mirror, mirror on the wall" in fairy tales.
+Gökkuşağı köprüsü (Bifröst) anahtarı|Bifröst key|Opens a gateway between realms.|A rainbow gateway linking the worlds in Norse legend.
+Ölümsüzlük iksiri|Elixir of immortality|Protects the drinker from aging.|A legendary drink that alchemists chased.
+Medusa'nın başı|Head of Medusa|A head that turns onlookers to stone.|A head cut off by a hero using his shield that petrifies viewers.
+Sonsuz kese|Bottomless purse|A purse that never empties.|A money pouch in tales that always has gold inside.
+Sihirli asa|Magic staff|A staff that boosts magic power.|A power-boosting wand wizards never let go of.
+Ariadne'nin ip yumağı|Ariadne's thread|A thread that shows the way out of a labyrinth.|A simple ball of thread that got a hero out of the labyrinth.
+Hermes'in asası (Kadüse)|Caduceus|The messenger's staff with two snakes.|The winged staff of the gods' messenger.
+Poseidon'un üç çatallı mızrağı|Poseidon's trident|A weapon that rules the seas.|A three-pronged spear that summons waves and earthquakes.
+Gyges'in yüzüğü|Ring of Gyges|Makes its owner invisible.|The invisibility ring of ancient Greece.
+Bilgelik taşı (Felsefe taşı)|Philosopher's stone|Turns lead into gold.|The legendary stone alchemists searched for.
+Odin'in mızrağı Gungnir|Gungnir, Odin's spear|Never misses its target.|The spear of the Norse All-Father.
+Nuh'un gemisi|Noah's Ark|The giant ship that saved them from the flood.|The legendary ship boarded by a pair of every kind.
+Sihirli fasulye|Magic beans|Grow a vine that reaches the sky.|A plant that reaches the clouds overnight.
+Ahd Sandığı|Ark of the Covenant|A sacred and mysterious chest.|A sacred chest said in legends to hold great power.

@@ -1,0 +1,251 @@
+@tr_series
+!skill|Skill|Abilities that help on a mission.
+!charisma|Charisma|Leadership and persuasion.
+!wits|Wits|Planning and cunning.
+!balance|Team fit|Having different roles together.
+Polat Alemdar (Kurtlar Vadisi)|Polat Alemdar (Valley of the Wolves)|An intelligence agent who infiltrates the mafia.|A calm, determined agent who goes undercover in the underworld with a new identity.
+Memati Baş (Kurtlar Vadisi)|Memati Baş (Valley of the Wolves)|A loyal, tough comrade.|A tough man who risks everything for the friend he calls his brother.
+Abdülhey Çoban (Kurtlar Vadisi)|Abdülhey Çoban (Valley of the Wolves)|A funny, loyal team member.|A loyal sidekick who breaks the tension with jokes in an action series.
+Behzat Ç. (Behzat Ç.)|Behzat Ç.|Ankara's grumpy detective.|A homicide chief in Ankara who doesn't like rules.
+Ertuğrul Bey (Diriliş: Ertuğrul)|Ertuğrul Bey (Resurrection: Ertuğrul)|Hero of the Kayı tribe.|A historical series hero who leads a tribe and stands out with his sword.
+Hürrem Sultan (Muhteşem Yüzyıl)|Hürrem Sultan (Magnificent Century)|The powerful sultana of the palace.|A character who entered the palace as a concubine and became one of its most powerful women.
+Kanuni Sultan Süleyman (Muhteşem Yüzyıl)|Suleiman the Magnificent (Magnificent Century)|Sultan of the empire.|A series character who represents an empire's golden age.
+Ezel Bayraktar (Ezel)|Ezel Bayraktar (Ezel)|A man seeking revenge.|A character who returns with a new face and identity, seeking revenge.
+Ramiz Dayı (Ezel)|Uncle Ramiz (Ezel)|Ezel's mentor.|An old sage who teaches a young man revenge like a game of chess.
+Mecnun (Leyla ile Mecnun)|Mecnun (Leyla and Mecnun)|A dreamy romantic.|A dreamy young man in a comedy series who goes on adventures for love.
+İsmail Abi (Leyla ile Mecnun)|Brother İsmail (Leyla and Mecnun)|A coffeehouse owner who loves old Turkish films.|A neighborhood coffeehouse owner in a comedy series, a fan of classic Turkish cinema.
+Erdal Bakkal (Leyla ile Mecnun)|Erdal the Grocer (Leyla and Mecnun)|The neighborhood grocer.|A shopkeeper in a comedy series who shares his friends' troubles.
+Burhan Altıntop (Avrupa Yakası)|Burhan Altıntop (European Side)|A vain, funny character.|The vain character of a comedy series who keeps saying "definitely".
+Kuzey Tekinoğlu (Kuzey Güney)|Kuzey Tekinoğlu (North South)|The rebellious, brave brother.|The angry but kind-hearted hero of a series about two brothers.
+Yamaç Koçovalı (Çukur)|Yamaç Koçovalı (The Pit)|The lost son returning to the neighborhood.|A tough man who returns to his neighborhood to protect his family.
+Vartolu (Çukur)|Vartolu (The Pit)|A witty, loyal friend.|A witty, loyal side character who recites poetry.
+Hüsnü Çoban (Arka Sokaklar)|Hüsnü Çoban (Back Streets)|Chief of the police team.|The chief who leads his team in a long-running police series.
+Feriha (Adını Feriha Koydum)|Feriha (Her Name Is Feriha)|A doorman's daughter at university.|A student, the daughter of a building doorman, who pretends to be someone else among the rich.
+Osman Bey (Kuruluş: Osman)|Osman Bey (Establishment: Osman)|Founder of a principality.|A hero in a historical series who follows his father's path and founds a state.
+Bihter Ziyagil (Aşk-ı Memnu)|Bihter Ziyagil (Forbidden Love)|The bride of a wealthy mansion.|A young woman in a literary adaptation who marries into a grand waterside mansion.
+Cevdet Bey (Cevdet Bey ve Oğulları)|Cevdet Bey (Cevdet Bey and His Sons)|A family patriarch across generations.|A father who founds a family business and lives through a changing era.
+Ali Rıza Bey (Yaprak Dökümü)|Ali Rıza Bey (Falling Leaves)|A principled family father.|A retired civil servant who defends honesty in his daughters' lives.
+Turgut Alp (Diriliş: Ertuğrul)|Turgut Alp (Resurrection: Ertuğrul)|A loyal warrior famous for his axe.|The burly, axe-wielding warrior of the Kayı tribe.
+Bamsı Beyrek (Diriliş: Ertuğrul)|Bamsı Beyrek (Resurrection: Ertuğrul)|A cheerful, strong hero.|A warrior known as much for his jokes as his sword.
+Yavuz Karasu (Söz)|Yavuz Karasu (The Oath)|A determined special forces commander.|A maroon beret team commander.
+Cemil Bulut (Behzat Ç.)|Cemil Bulut (Behzat Ç.)|The toughest cop on the team.|The hot-headed detective on Behzat's team.
+Cengiz Atay (Ezel)|Cengiz Atay (Ezel)|A cold, ambitious enemy.|A rich businessman who betrays his old friends.
+Hızır Çakırbeyli (Eşkıya Dünyaya Hükümdar Olmaz)|Hızır Çakırbeyli (Bandits Never Rule the World)|The old bandit of the mountains.|An old, honorable bandit who comes down to the city after many years.
+@foreign_series
+!skill|Skill|Abilities that help on a mission.
+!charisma|Charisma|Leadership and persuasion.
+!wits|Wits|Planning and cunning.
+!balance|Team fit|Having different roles together.
+Walter White (Breaking Bad)||From chemistry teacher to criminal mastermind.|A chemistry teacher who turns to illegal work after learning he is ill.
+Sherlock Holmes (Sherlock)||The genius detective.|A consulting detective in London who solves crimes through observation.
+Tyrion Lannister (Game of Thrones)||A clever, quick-witted noble.|A short noble who survives on his wits.
+Arya Stark (Game of Thrones)||The faceless warrior.|A young assassin who has learned to change faces.
+Jon Snow (Game of Thrones)||Leader of the North.|A warrior who guards the Wall and later becomes a leader.
+Daenerys Targaryen (Game of Thrones)||Mother of dragons.|A fireproof queen with three dragons.
+Eleven (Stranger Things)||A girl with telekinetic powers.|A girl who moves objects with her mind while her nose bleeds.
+Jim Hopper (Stranger Things)||The town sheriff.|The tough but kind-hearted sheriff of a small town.
+Professor (La Casa de Papel)|The Professor (Money Heist)|The heist mastermind.|A calm genius who plans a huge heist step by step.
+Tokyo (La Casa de Papel)|Tokyo (Money Heist)|A daring robber.|A daring woman who narrates a heist crew's story.
+Michael Scofield (Prison Break)||The escape planner.|An engineer who breaks out of prison with a plan tattooed on his body.
+Rick Grimes (The Walking Dead)||A post-apocalyptic leader.|A sheriff who wakes from a coma to find the world changed.
+Daryl Dixon (The Walking Dead)||The crossbow tracker.|A quiet tracker who hunts with his crossbow.
+Geralt (The Witcher)||The monster hunter.|A white-haired monster hunter with a silver sword.
+Ragnar Lothbrok (Vikings)||The legendary Viking leader.|An ambitious Viking who leads raids to the west.
+Thomas Shelby (Peaky Blinders)||Leader of a Birmingham gang.|Leader of a gang with razor blades in their caps.
+Mike Ehrmantraut (Breaking Bad)||The quiet fixer.|A former cop who quietly takes care of business as a "fixer".
+Saul Goodman (Better Call Saul)||The crafty lawyer.|A colorful lawyer who gets his clients off by any means.
+Sheldon Cooper (The Big Bang Theory)||The genius physicist.|A genius physicist who never gives up his spot on the couch.
+Joey Tribbiani (Friends)||The lovable actor.|An actor who greets with "How you doin'?" and doesn't share food.
+Lagertha (Vikings)||The shieldmaiden.|A legendary woman warrior who fights with shield and sword.
+Hannibal Lecter (Hannibal)||A dangerous psychiatrist.|An elegant but extremely dangerous psychiatrist.
+Lucifer Morningstar (Lucifer)||The devil in Los Angeles.|A club owner who brings out people's desires.
+Jesse Pinkman (Breaking Bad)||A young partner who grows through mistakes.|A young man who goes into business with his old teacher and loves saying "yo".
+Cersei Lannister (Game of Thrones)||An ambitious queen eyeing the throne.|The cold, scheming queen of King's Landing.
+Steve Harrington (Stranger Things)||The protector with a nail bat.|A teen known as much for his courage as his hair.
+Joel Miller (The Last of Us)||A protector traveling through the apocalypse.|A tough man who escorts a young girl across the country.
+Wednesday Addams (Wednesday)||A clever detective who never smiles.|A dark-minded student with black braids.
+Seong Gi-hun (Squid Game)||Survivor of the deadly games.|Player 456 in the green tracksuit.
+Dexter Morgan (Dexter)||A forensic expert with his own code.|A blood-spatter analyst with a secret life.
+Logan Roy (Succession)||The ruthless head of a media empire.|A powerful businessman who sets his children against each other.
+@movie_characters
+!skill|Skill|Abilities that help on an adventure.
+!courage|Courage|Facing danger.
+!wits|Wits|Planning and cunning.
+!balance|Team fit|Having different roles together.
+Indiana Jones||The adventurous archaeologist.|An archaeologist known for his whip and fedora.
+James Bond||Secret agent 007.|An agent known for his drink, "shaken, not stirred".
+John Wick||A retired assassin.|A legendary hitman who seeks revenge for his dog.
+Ellen Ripley (Alien)||The alien-fighting astronaut.|A brave officer who fights a creature aboard a spaceship.
+Neo (Matrix)|Neo (The Matrix)|The chosen one.|A hacker who learns the truth by taking the red pill.
+Gandalf (Yüzüklerin Efendisi)|Gandalf (The Lord of the Rings)|The wise wizard.|A gray-robed wizard who shouts "You shall not pass!"
+Aragorn (Yüzüklerin Efendisi)|Aragorn (The Lord of the Rings)|The king in exile.|A warrior living as a ranger who is the true heir to the throne.
+Hermione Granger (Harry Potter)||The brainy witch.|The top witch in her class who never leaves the library.
+Harry Potter||The young wizard.|A young wizard with a lightning-shaped scar on his forehead.
+Darth Vader (Star Wars)||Lord of the dark side.|A lord known for his black mask and breathing.
+Yoda (Star Wars)||The wise Jedi master.|A small green master who speaks in reverse.
+Han Solo (Star Wars)||The smuggler pilot.|A smuggler who flies a fast spaceship.
+Jack Sparrow (Karayip Korsanları)|Jack Sparrow (Pirates of the Caribbean)|The crafty pirate captain.|An eccentric pirate whose compass doesn't point north.
+Marty McFly (Geleceğe Dönüş)|Marty McFly (Back to the Future)|The time-traveling teen.|A teenager who goes to the past in a time machine.
+Doc Brown (Geleceğe Dönüş)|Doc Brown (Back to the Future)|The crazy inventor.|A mad scientist who turns a car into a time machine.
+Lara Croft (Tomb Raider)||The acrobatic explorer.|An explorer of ancient tombs with two pistols.
+Terminatör (T-800)|The Terminator (T-800)|A robot from the future.|A machine famous for saying "I'll be back".
+Rocky Balboa||The determined boxer.|A determined boxer who runs up the steps.
+Forrest Gump||A simple but lucky hero.|A man who says "Life is like a box of chocolates".
+Vito Corleone (Baba)|Vito Corleone (The Godfather)|Head of a mafia family.|A calm family head who makes "an offer he can't refuse".
+Tosun Paşa (Tosun Paşa)|Tosun Pasha|A servant in disguise.|A servant disguised as a pasha in a classic Turkish comedy.
+Arif (G.O.R.A.)||A carpet seller kidnapped to space.|A witty Turkish carpet seller abducted by aliens.
+İnek Şaban (Hababam Sınıfı)|Şaban the Swot (Hababam Class)|The school's naive student.|The naive but lovable student of a famous school comedy.
+Katniss Everdeen (Açlık Oyunları)|Katniss Everdeen (The Hunger Games)|The master archer.|A master archer who volunteers in her sister's place.
+Maximus (Gladyatör)|Maximus (Gladiator)|A general turned gladiator.|A former Roman general seeking revenge in the arena.
+Ethan Hunt (Görevimiz Tehlike)|Ethan Hunt (Mission: Impossible)|Agent of impossible missions.|A master-of-disguise spy who hangs off planes.
+Frodo Baggins (Yüzüklerin Efendisi)|Frodo Baggins (The Lord of the Rings)|The little hero who carries the Ring.|A hairy-footed hobbit on a long journey.
+Legolas (Yüzüklerin Efendisi)|Legolas (The Lord of the Rings)|The elf archer who never misses.|An elf who shield-surfs and never runs out of arrows.
+Luke Skywalker (Star Wars)||From farm boy to Jedi.|The Jedi who learns who his father is.
+Kevin McCallister (Evde Tek Başına)|Kevin McCallister (Home Alone)|The kid who sets traps for burglars.|A clever kid left behind at Christmas who defends the house.
+Mad Max (Max Rockatansky)||The road warrior surviving the desert.|A lone hero driving across post-apocalyptic deserts.
+Kel Mahmut (Hababam Sınıfı)|Bald Mahmut (Hababam Class)|The class's strict but beloved principal.|The school's disciplined, bald principal.
+@anime_characters
+!power|Power|Fighting strength.
+!technique|Technique|Mastery and skill.
+!wits|Strategy|Intelligence and planning.
+!balance|Team fit|How different roles fit together.
+Goku (Dragon Ball)||The Saiyan warrior.|A character born as an alien warrior with a tail who always seeks stronger rivals.
+Vegeta (Dragon Ball)||Prince of the Saiyans.|A proud alien prince who tries to surpass his rival.
+Naruto Uzumaki||A ninja who wants to be Hokage.|An orange-clad ninja with a nine-tailed fox inside him.
+Sasuke Uchiha||The red-eyed ninja.|A ninja with a red-eye technique who seeks revenge.
+Monkey D. Luffy (One Piece)||The rubber pirate.|A straw-hatted pirate whose body stretches like rubber.
+Roronoa Zoro (One Piece)||The three-sword swordsman.|A swordsman who even holds a sword in his mouth and has a terrible sense of direction.
+Levi Ackerman (Attack on Titan)||Humanity's strongest soldier.|The most skilled soldier of the giant-hunting corps.
+Eren Yeager (Attack on Titan)||The youth who turns into a titan.|An angry youth who can turn into a giant creature.
+Light Yagami (Death Note)||Owner of the death notebook.|A genius student who finds a notebook that kills anyone whose name is written in it.
+L (Death Note)||The mysterious detective.|A barefoot genius detective who sits crouched.
+Saitama (One Punch Man)||The one-punch hero.|A bald hero who beats opponents with a single punch.
+Gon Freecss (Hunter x Hunter)||The young hunter.|A boy who decides to become a hunter to find his father.
+Killua Zoldyck (Hunter x Hunter)||A boy from an assassin family.|A boy from a family of assassins who can use electricity.
+Edward Elric (Fullmetal Alchemist)||The young alchemist.|A young alchemist with a metal arm.
+Tanjiro Kamado (Demon Slayer)||The demon slayer.|A kind-hearted youth who becomes a demon slayer to save his sister.
+Gojo Satoru (Jujutsu Kaisen)||The blindfolded sorcerer.|A teacher with bandaged eyes and an infinity technique.
+Itachi Uchiha (Naruto)||The mysterious ninja.|A skilled ninja who played a part in his family's tragedy.
+Sailor Moon||Warrior of the Moon.|A blonde girl who transforms to fight evil.
+All Might (My Hero Academia)||The symbol of peace.|A legendary hero who appears shouting "I am here!"
+Izuku Midoriya (My Hero Academia)||The youth who inherits a power.|A young hero born powerless who inherits a great power.
+Spike Spiegel (Cowboy Bebop)||The bounty hunter.|A laid-back bounty hunter in space.
+Lelouch (Code Geass)||The genius prince.|An exiled prince who loves chess and has the power to command.
+Totoro||The forest spirit.|A giant, soft, furry forest spirit.
+Kakashi Hatake (Naruto)||The copy ninja.|A masked ninja teacher who reads books.
+Ichigo Kurosaki (Bleach)||A high schooler turned soul reaper.|An orange-haired spirit warrior with a giant sword.
+Mikasa Ackerman (Attack on Titan)||The flawless fighter against titans.|A highly skilled soldier with a red scarf.
+Senku Ishigami (Dr. Stone)||The genius rebuilding civilization with science.|A youth who saves a petrified world with science.
+Vash (Trigun)||The peace-loving gunslinger.|A red-coated gunman who never kills anyone.
+Yuji Itadori (Jujutsu Kaisen)||The boy who carries the king of curses.|A strong high schooler who swallowed a cursed finger.
+Kirito (Sword Art Online)||The swordsman of the virtual world.|A black-clad player with two swords.
+Anya Forger (Spy x Family)||The little girl who reads minds.|A pink-haired little telepath who loves peanuts.
+@cartoon_characters
+!skill|Skill|Abilities that help on an adventure.
+!fun|Fun|The joy they bring to the team.
+!wits|Wits|Planning and cunning.
+!balance|Team fit|How different roles fit together.
+Bugs Bunny||The crafty rabbit.|A crafty, carrot-eating rabbit who asks "What's up, Doc?"
+Mickey Mouse||The famous mouse.|A cheerful mouse with red shorts and big ears.
+SpongeBob||The sponge under the sea.|A yellow sponge who lives in a pineapple and flips burgers.
+Scooby-Doo||The cowardly detective dog.|The cowardly, hungry dog of a mystery-solving gang.
+Homer Simpson||The yellow-skinned dad.|A donut-loving dad who works at a nuclear plant.
+Bart Simpson||The mischievous kid.|A mischievous kid who gets around on his skateboard.
+Shrek||The ogre who lives in a swamp.|A green ogre who has "layers like an onion".
+Temel Reis|Popeye|The spinach-eating sailor.|A pipe-smoking sailor who gets strong when he eats spinach.
+Pink Panther||The silent, sly pink panther.|A sly pink animal who never speaks.
+Tom (Tom ve Jerry)|Tom (Tom and Jerry)|The mouse-chasing cat.|A cat locked in an endless chase after a mouse.
+Jerry (Tom ve Jerry)|Jerry (Tom and Jerry)|The crafty mouse.|A small, crafty mouse who always outsmarts a cat.
+Rick Sanchez (Rick and Morty)||The genius scientist.|A grumpy genius who travels between dimensions.
+Aang (Avatar)||The last airbender.|A youth who can bend all elements, with an arrow tattoo on his bald head.
+Kral Julien (Madagaskar)|King Julien (Madagascar)|The party-loving lemur king.|A dance-loving lemur who declared himself king.
+Keloğlan|Keloğlan|Hero of Turkish folk tales.|A bald folk-tale hero who overcomes trouble with cleverness.
+Pepee||A cute kids' character.|A playful, cute character loved by Turkish children.
+Hayri (Rafadan Tayfa)|Hayri (Rafadan Gang)|The neighborhood's dreamy kid.|The dreamy member of a neighborhood kids' gang.
+Kral Şakir|King Shakir|A lion dad who thinks he's a king.|A lion in a Turkish cartoon who has adventures with his family and thinks he's king.
+Woody (Oyuncak Hikâyesi)|Woody (Toy Story)|The cowboy toy.|A cowboy toy who talks when you pull his string.
+Buzz Lightyear||The space ranger toy.|A toy who says "To infinity and beyond!"
+Elsa (Karlar Ülkesi)|Elsa (Frozen)|The ice queen.|A queen who can control ice and snow.
+Simba (Aslan Kral)|Simba (The Lion King)|The young lion king.|A young lion who returns to his father's throne.
+Garfield||The lasagna-loving cat.|An orange, lazy cat who hates Mondays.
+Ben 10||The boy who turns into aliens.|A boy who turns into different aliens with his wristwatch.
+Mufasa (Aslan Kral)|Mufasa (The Lion King)|The wise Lion King.|The king who teaches his son the circle of life.
+Patrick (SüngerBob)|Patrick (SpongeBob)|The naive friend who lives under a rock.|A pink starfish best friend.
+Marge Simpson||The patient blue-haired mom.|The pillar of the family with tall blue hair.
+Shaggy (Scooby-Doo)||The cowardly but loyal detective.|A snack-loving best friend of his dog.
+Fred Çakmaktaş|Fred Flintstone|The cheerful stone-age dad.|A stone-age man who yells "Yabba dabba doo!"
+Dora|Dora|The girl who explores with her map.|An explorer girl with a backpack and a monkey friend.
+Kung Fu Panda (Po)||The panda who became the Dragon Warrior.|A kung fu master who came from a noodle shop.
+Niloya|Niloya|A curious, cute little girl.|A Turkish cartoon hero who explores nature with her family.
+@game_characters
+!power|Power|Fighting strength.
+!skill|Skill|Agility and mastery.
+!wits|Wits|Strategy and problem solving.
+!balance|Party balance|Tank, damage and support balance.
+Mario||The mustached plumber.|A red-capped plumber who grows when he eats a mushroom.
+Link (Zelda)||The legendary hero.|A green-clad hero who fights with sword and shield.
+Master Chief (Halo)||The super soldier.|A green-armored soldier who never shows his face.
+Kratos (God of War)||Warrior of the gods.|An ash-skinned warrior who fought against the gods.
+Lara Croft (Tomb Raider)||Explorer of ancient tombs.|An acrobatic archaeologist who explores ancient tombs.
+Sonic||The blue speed demon.|A super-fast blue hedgehog who collects gold rings.
+Pikachu||The electric Pokémon.|A yellow creature that shoots electricity from its cheeks.
+Solid Snake (Metal Gear)||The master of stealth.|A soldier known for hiding in a cardboard box.
+Ezio Auditore (Assassin's Creed)||The Renaissance assassin.|An assassin with a hidden blade who leaps across rooftops in Italy.
+Geralt (The Witcher 3)||The monster hunter.|A white-haired monster hunter who carries two swords.
+Arthur Morgan (Red Dead Redemption 2)||The outlaw cowboy.|An outlaw with a conscience who lives in a gang.
+Doom Slayer (DOOM)||The demon hunter.|An armored soldier who fights demons nonstop.
+Samus Aran (Metroid)||The bounty hunter.|A hunter revealed to be a woman inside the armor at the end of the first game.
+Steve (Minecraft)||Explorer of the block world.|A character who can build anything in a world made of blocks.
+Pac-Man||The round, yellow game character.|A round character who eats dots in a maze and runs from ghosts.
+Cloud Strife (Final Fantasy VII)||The mercenary with a huge sword.|A former soldier known for his giant sword and spiky hair.
+Ryu (Street Fighter)||The wandering fighter.|A fighter who shouts "Hadouken!" and throws energy balls.
+Nathan Drake (Uncharted)||The treasure hunter.|A witty treasure hunter who loves to climb.
+Aloy (Horizon)||The machine hunter.|A young woman who hunts with a bow in a world full of machine animals.
+Gordon Freeman (Half-Life)||The physicist with a crowbar.|A physicist who never speaks and carries a crowbar.
+Ellie (The Last of Us)||A young girl who survives.|A brave young girl immune to the outbreak.
+Zelda||The wise princess.|A princess who carries a kingdom's wisdom.
+Kirby||The pink swallower.|A pink creature who swallows enemies and copies their abilities.
+Donkey Kong||The barrel-throwing giant gorilla.|A banana-loving gorilla wearing a tie.
+Leon S. Kennedy (Resident Evil)||A cop fighting zombies.|A rookie cop of Raccoon City.
+Agent 47 (Hitman)||The bald, barcoded assassin.|A professional agent and master of disguise.
+Tracer (Overwatch)||The quick hero who leaps through time.|A goggled British pilot who can rewind time.
+Yoshi||Mario's green dinosaur friend.|A dinosaur who swallows enemies with his long tongue.
+Crash Bandicoot||The orange hero who spins to attack.|A wild bandicoot in jeans.
+Sub-Zero (Mortal Kombat)||A ninja with ice powers.|A blue-clad warrior who freezes everything.
+Mega Man||The robot who takes his enemies' weapons.|A blue-armored robot boy with an arm cannon.
+@horror_characters
+!fear|Scariness|How frightening they are.
+!power|Power|Supernatural or physical power.
+!legend|Legend status|Their place in pop culture.
+!balance|Variety|Different kinds of horror.
+Drakula|Dracula|The legendary vampire.|A blood-drinking count who lives in a Transylvanian castle.
+Frankenstein'ın canavarı|Frankenstein's monster|The stitched creature.|A creature a scientist brought to life from parts.
+Freddy Krueger||The dream killer.|A character with a bladed glove who appears in dreams.
+Jason Voorhees||The hockey-masked killer.|A hockey-masked figure who appears at a camp lake.
+Michael Myers||The silent white-masked killer.|A white-masked figure who appears on Halloween.
+Pennywise||A creature disguised as a clown.|A clown-disguised creature that lives in the sewers.
+Samara (Halka)|Samara (The Ring)|The girl from the well.|A girl with hair over her face who spreads a curse through a videotape.
+Chucky||The possessed doll.|A doll possessed by a serial killer's soul.
+Annabelle||The cursed doll.|A cursed doll kept in a glass case.
+Hannibal Lecter|Hannibal Lecter|The psychiatrist from The Silence of the Lambs.|An elegant but extremely dangerous doctor.
+Ghostface (Çığlık)|Ghostface (Scream)|The masked killer.|A masked figure who calls victims and quizzes them on horror films.
+Leatherface||The chainsaw killer.|A large figure who roams with a chainsaw.
+Kurt Adam|Werewolf|A human who transforms at full moon.|A human who transforms on full-moon nights.
+Mumya|The Mummy|An awakened ancient pharaoh.|A bandaged figure awakened from its ancient tomb.
+Zombi|Zombie|The walking dead.|Slow-walking dead that come in hordes.
+Xenomorph (Alien)||The alien monster.|An alien creature with acid blood and two jaws.
+Pinhead (Hellraiser)||The pin-headed demon.|A figure with nails in its head, summoned by a puzzle box.
+The Nun (Valak)||A demon disguised as a nun.|A demon that appears as a nun.
+Jigsaw (Testere)|Jigsaw (Saw)|Designer of deadly games.|A figure who forces victims into deadly games.
+Babadook||The creature from the book.|A dark, top-hatted figure that comes out of a children's book.
+Slender Man||The tall faceless man.|A very tall, suited figure with no face.
+Siccîn'deki cin|The jinn of Siccîn|A jinn from Turkish horror films.|A supernatural being summoned by magic in a Turkish horror series.
+Regan (Şeytan / The Exorcist)|Regan (The Exorcist)|The possessed girl.|A possessed girl remembered for the head-spinning scene.
+Candyman||Comes when you say his name five times in a mirror.|A ghost famous for his hook hand and bees.
+Kayako (Ju-on / Kin)|Kayako (Ju-on / The Grudge)|The vengeful spirit who comes with a croak.|A long black-haired ghost who crawls down the stairs.
+Mothman||The red-eyed winged being.|A creature said to have been seen before a bridge collapse.
+Krampus||The creature that punishes naughty kids.|A horned, chained monster from Alpine folklore.
+La Llorona||The weeping woman ghost.|A spirit searching for her children by rivers.
+Wendigo||The insatiable northern monster.|A skeletal, greedy creature of the northern forests.
+Damien (Kehanet / The Omen)|Damien (The Omen)|Evil that looks innocent.|A dark child adopted by a diplomat.
+Pazuzu||An ancient demon.|A wind demon of Mesopotamian origin.

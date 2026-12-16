@@ -1,0 +1,287 @@
+@world_tour
+!experience|Experience|Things to see and do.
+!culture|Culture|History, art and food.
+!nature|Nature|Natural beauty.
+!balance|Route variety|Different continents and experiences.
+Tokyo||Japan's capital.|A capital that blends tradition and tech with neon lights and temples.
+Paris||France's capital.|The "City of Light", synonymous with an iron tower.
+İstanbul|Istanbul|The city spanning two continents.|A two-continent city built on both shores of a strait.
+New York||"The city that never sleeps".|A city known for its skyscrapers and a statue holding a torch.
+Roma|Rome|"The eternal city".|A capital known for an ancient arena and its fountains.
+Kyoto||Japan's city of temples.|An old capital known for thousands of temples and traditional streets.
+Rio de Janeiro||The carnival city.|A beach city watched over by a giant statue with open arms.
+Kapadokya|Cappadocia|Land of fairy chimneys.|A region famous for rock-carved homes and morning hot air balloons.
+İzlanda|Iceland|Land of fire and ice.|An island country known for geysers, glaciers and the northern lights.
+Machu Picchu||An ancient city in the Andes.|An ancient Inca city on a mountaintop among the clouds.
+Bali||Indonesia's island of the gods.|A tropical island with rice terraces and temples.
+Maldivler|Maldives|Coral islands.|Turquoise islands known for overwater bungalows.
+Kahire ve Gize|Cairo and Giza|City of the pyramids.|A capital at the desert's edge, home to ancient pyramids.
+Serengeti||An African safari.|A vast African plain that hosts the great migration.
+Barselona|Barcelona|Gaudí's city.|A beach city known for an unfinished basilica and colorful mosaics.
+Sidney|Sydney|The city of the opera house.|A harbor city famous for its sail-shaped opera house.
+Dubai||City of skyscrapers.|A desert city where the world's tallest building rises.
+Yeni Zelanda|New Zealand|A nature paradise.|A country of fjords and green hills where a film series was shot.
+Petra||A city carved into rock.|An ancient city carved into pink rock.
+Venedik|Venice|City of canals.|A city whose streets are canals, explored by gondola.
+Banff||The Canadian Rockies.|A national park with turquoise lakes and snowy mountains.
+Marakeş|Marrakesh|The red city.|A North African city known for colorful markets and a spice-scented square.
+Lizbon|Lisbon|City of hills and trams.|A capital famous for yellow trams and fado music.
+Prag|Prague|The fairy-tale city of a hundred spires.|A Central European capital famous for its astronomical clock.
+Seul|Seoul|City of K-pop and palaces.|An Asian capital where tech meets tradition.
+Havana||City of classic cars.|A Caribbean capital of colorful buildings and salsa.
+Cape Town||At the foot of Table Mountain.|An African city where two oceans meet.
+Patagonya|Patagonia|Glaciers and jagged peaks.|The wild tip of South America.
+Ha Long Körfezi|Ha Long Bay|Limestone islands rising from the water.|Vietnam's emerald-water bay.
+Santorini||White houses, blue domes.|A volcanic island in the Aegean.
+@turkey_tour
+!experience|Experience|Things to see and do.
+!culture|History and culture|Historical and cultural richness.
+!nature|Nature|Natural beauty.
+!balance|Route variety|Different regions and experiences.
+İstanbul|Istanbul|The historic peninsula and the Bosphorus.|A city that links two continents and served as an imperial capital.
+Kapadokya|Cappadocia|Fairy chimneys and balloons.|A region known for rock-cut churches and underground cities.
+Pamukkale||White travertines.|A region where hot water flows down snow-white limestone terraces.
+Efes|Ephesus|An ancient city.|An ancient port city famous for the facade of its great library.
+Nemrut Dağı|Mount Nemrut|Giant statue heads.|A mountain famous for sunrise, with giant stone heads on its summit.
+Göbeklitepe|Göbekli Tepe|The world's oldest temple.|A site with giant prehistoric stone pillars.
+Mardin||A historic city of stone houses.|A city famous for stone houses overlooking the Mesopotamian plain.
+Antalya||Turquoise coasts.|A Mediterranean city known for ancient cities and long beaches.
+Kaş ve Kalkan|Kaş and Kalkan|Pearls of the Mediterranean.|Small coastal towns known for clear coves and dive spots.
+Ölüdeniz||Paragliding and a lagoon.|A turquoise lagoon you can paraglide down to from the hilltop.
+Uzungöl||A Black Sea lake village.|A village on the shore of a mountain lake surrounded by forests.
+Sümela Manastırı|Sumela Monastery|A monastery carved into rock.|A historic monastery built on the face of a steep cliff.
+Ayder Yaylası|Ayder Plateau|A Black Sea highland.|A green plateau among the clouds.
+Safranbolu||Ottoman mansions.|A UNESCO-listed town with wooden mansions.
+Gaziantep||The capital of gastronomy.|A city famous for its baklava and mosaic museum.
+Şanlıurfa||City of prophets.|A city known for its fish pond and historic bazaar.
+Van Gölü ve Akdamar|Lake Van and Akdamar|Turkey's biggest lake.|A historic church on an island in the middle of a big soda lake.
+Ani Harabeleri|Ruins of Ani|City of a thousand and one churches.|A medieval city of ruined churches right at the border.
+Bozcaada||A windy Aegean island.|A small Aegean island known for vineyards and a castle.
+Ankara (Anıtkabir)|Ankara (Anıtkabir)|The capital.|The mausoleum of the republic's founder in its capital.
+Bursa ve Uludağ|Bursa and Uludağ|Green Bursa.|A city with historic bazaars and a mountain with a ski resort.
+Fethiye Kelebekler Vadisi|Butterfly Valley, Fethiye|A hidden valley.|A valley reached by sea, famous for its butterflies.
+Amasra||Pearl of the Black Sea.|A town in Bartın famous for its fish and island.
+Alaçatı||Stone houses and windsurfing.|Çeşme's bougainvillea-lined streets.
+Divriği Ulu Camii|Great Mosque of Divriği|A masterpiece of stonework.|A UNESCO-listed Seljuk building.
+Hasankeyf||An ancient city on the Tigris.|A town famous for its caves and historic bridge.
+Saklıkent Kanyonu|Saklıkent Canyon|A canyon with ice-cold water.|A deep gorge on the Muğla–Antalya border.
+Kaçkar Dağları|Kaçkar Mountains|Highlands and glacial lakes.|The high mountains of Rize and Artvin.
+Beypazarı||Mansions and dried treats.|A district of Ankara with historic mansions.
+Cunda Adası|Cunda Island|The Aegean's fish-and-raki island.|Ayvalık's island of stone houses.
+Erzurum Palandöken||The center of winter sports.|A mountain famous for long ski runs.
+@holiday_plan
+!enjoyment|Enjoyment|How fun the holiday is.
+!relax|Relaxation|How restful it is.
+!memory|Memorable|Value as a memory.
+!balance|Plan balance|Balance of rest, adventure and culture.
+Her şey dahil otel|All-inclusive hotel|Comfortable and unlimited.|Comfortable lodging with food and drinks included.
+Bungalov ve doğa|Bungalow in nature|A home in the forest.|A small wooden cabin among the trees.
+Tekne turu|Boat tour|Cove to cove.|A boat that cruises the coves all day.
+Dalış|Diving|The underwater world.|Exploring under the sea with scuba gear.
+Yamaç paraşütü|Paragliding|Views from the sky.|Gliding from a hilltop out toward the sea.
+Spa ve masaj|Spa and massage|Total relaxation.|Unwinding with hot stones and scented oils.
+Rafting|Rafting|A white-water river adventure.|Going down a rushing river in a raft.
+Müze ve antik kent gezisi|Museums and ancient sites|Culture.|Exploring a historic site with a guide.
+Yerel yemek turu|Local food tour|Discovering flavors.|Trying local tastes with a guide.
+Kamp ateşi gecesi|Campfire night|Under the stars.|Talking by the fire and watching the sky.
+Plaj günü|Beach day|Sand, sun and sea.|A book and a cool drink on a sun lounger.
+Safari turu|Safari tour|Wildlife.|Watching animals in their natural habitat from a jeep.
+Kayak|Skiing|Snow and speed.|Skiing down snowy slopes.
+Konser veya festival|Concert or festival|Music and fun.|Seeing favorite bands outdoors.
+Gün batımı yemeği|Sunset dinner|A romantic evening.|Dinner facing the sea as the sun sets.
+Bisiklet turu|Bike tour|Active exploring.|Touring the city or villages by bike.
+Sıcak hava balonu|Hot air balloon|A sunrise flight.|Drifting in a balloon early in the morning.
+Yoga kampı|Yoga retreat|Mind and body.|A program of morning stretches and meditation.
+Fotoğraf turu|Photo tour|Capturing memories.|Photographing the best views with a guide.
+Termal kaplıca|Thermal spa|Healing waters.|Relaxing in hot mineral waters.
+Doğa yürüyüşü|Nature hike|Trails and waterfalls.|A walk on a marked trail in the forest.
+Lunapark veya tema parkı|Theme park|Adrenaline and fun.|An amusement park with roller coasters and games.
+Kano turu|Canoe trip|Paddling on calm water.|A two-person boat trip on a lake or river.
+Bağ bozumu|Grape harvest|Picking grapes and tasting.|Harvesting in the vineyards and a village breakfast.
+Tren yolculuğu|Train journey|Views from the window.|A long, scenic railway trip.
+Yıldız gözlemi|Stargazing|Dark skies.|A night with a telescope far from city lights.
+Atlı doğa turu|Horseback trail ride|Riding through a valley.|A guided horseback ride on trails.
+Butik otel|Boutique hotel|Small, thoughtful lodging.|A design-focused hotel with few rooms.
+Su parkı|Water park|Fun on the slides.|A theme park with pools and water slides.
+Hamam ve kese|Hammam and scrub|Traditional cleansing.|A scrub and foam massage on the warm marble stone.
+@iconic_places
+!icon|Iconic value|Worldwide recognition.
+!history|Historical value|History and culture.
+!wow|Visual impact|How much it impresses.
+!balance|Collection variety|Different continents and types.
+Çin Seddi|Great Wall of China|A wall thousands of kilometers long.|A defensive wall built over centuries, thousands of kilometers long.
+Gize piramitleri|Pyramids of Giza|A wonder of the ancient world.|The only one of the Seven Wonders of the Ancient World still standing.
+Eyfel Kulesi|Eiffel Tower|Paris's iron tower.|An iron lattice tower built for a world's fair.
+Taj Mahal||A white marble mausoleum.|A white marble tomb a ruler built for his wife.
+Kolezyum|Colosseum|Rome's arena.|An ancient arena where gladiators fought.
+Ayasofya|Hagia Sophia|A 1,500-year-old building.|An Istanbul building whose dome left its mark on architectural history.
+Özgürlük Heykeli|Statue of Liberty|The statue holding a torch.|A copper statue holding a torch, a gift from France.
+Machu Picchu||A city among the clouds.|An Inca city discovered in the Andes.
+Petra||A treasure carved into rock.|An ancient city with facades carved into pink rock.
+Angkor Wat||A giant temple complex.|One of the world's largest religious buildings, deep in the jungle.
+Stonehenge||A mysterious stone circle.|A circle of giant prehistoric stones.
+Sidney Opera Binası|Sydney Opera House|The sail-shaped opera.|A harborside building with roofs that look like sails.
+Burj Khalifa||The world's tallest building.|A tower reaching into the sky in the middle of the desert.
+Kurtarıcı İsa Heykeli|Christ the Redeemer|Rio's symbol.|A giant statue with open arms on a mountaintop.
+Büyük Kanyon|Grand Canyon|A canyon carved by nature.|A giant canyon a river carved over millions of years.
+Niagara Şelaleleri|Niagara Falls|Giant waterfalls.|Powerful falls on the border of two countries.
+Sagrada Família||The unfinished basilica.|A basilica that has been under construction for over a hundred years.
+Big Ben||London's clock tower.|The famous clock tower next to the Houses of Parliament.
+Neuschwanstein Şatosu|Neuschwanstein Castle|A fairy-tale castle.|A Bavarian castle that inspired an animation studio's logo.
+Moai heykelleri|Moai statues|Easter Island's stone heads.|Giant stone figures lined up on a remote Pacific island.
+Kremlin ve Kızıl Meydan|Kremlin and Red Square|The heart of Moscow.|A square graced by a cathedral with colorful onion domes.
+Galata Kulesi|Galata Tower|Istanbul's medieval tower.|A cone-roofed stone tower overlooking the Golden Horn.
+Alhambra||Andalusia's palace fortress.|A masterpiece of Islamic architecture in Granada.
+Topkapı Sarayı|Topkapı Palace|The Ottoman seat of government.|A palace overlooking the Bosphorus, used for centuries.
+Golden Gate Köprüsü|Golden Gate Bridge|The red suspension bridge.|The famous bridge across San Francisco Bay.
+Akropolis|Acropolis|The temple on Athens' hilltop.|The ancient citadel that holds the Parthenon.
+Chichén Itzá||A Maya pyramid.|A stepped Maya temple in the Yucatán.
+Uluru||A giant rock in the middle of the desert.|Australia's sacred red monolith.
+Yasak Şehir|Forbidden City|The palace of China's emperors.|A huge palace complex in the heart of Beijing.
+Göbeklitepe|Göbekli Tepe|The oldest known temple.|12,000-year-old stone structures in Şanlıurfa.
+Victoria Şelalesi|Victoria Falls|"The smoke that thunders".|A huge waterfall on the Zambia–Zimbabwe border.
+@concert_lineup
+!stage|Stage performance|Power of the live show.
+!hits|Hit songs|Songs everyone knows.
+!crowd|Crowd energy|Connection with the audience.
+!balance|Genre variety|Different music genres.
+Queen (Freddie Mercury)||The legendary rock band.|A British rock band known for a historic performance at a charity concert.
+Michael Jackson||The King of Pop.|The "King of Pop", famous for the moonwalk.
+Beyoncé||A pop and R&B star.|A pop queen known for her powerful voice and stage shows.
+Taylor Swift||A record-breaking pop star.|A singer who broke records with a huge tour split into eras.
+Tarkan||A Turkish pop megastar.|A Turkish singer who hit world charts with "Şımarık".
+Sezen Aksu||"The Little Sparrow".|A songwriter and singer who gave Turkish pop hundreds of songs.
+Barış Manço||An Anatolian rock legend.|A singer known for his long hair and rings who also made a kids' show.
+Coldplay||A stadium rock band.|A British band that hands out light-up wristbands at concerts.
+The Beatles||Liverpool's legend.|A four-piece British band seen as the most influential ever.
+Metallica||A metal giant.|An American metal band known for heavy guitar riffs.
+AC/DC||A hard rock legend.|An Australian band famous for its guitarist in a school uniform.
+Eminem||A rap legend.|A Detroit rapper known for his fast rhymes.
+Ezhel||A Turkish rap star.|One of the young, popular names of the Turkish rap scene.
+Ed Sheeran||A guitar-playing pop star.|A singer who fills stadiums alone with a loop pedal.
+Daft Punk||The helmeted electronic duo.|A French electronic music duo who wear robot helmets.
+Bruno Mars||A funk and pop showman.|An energetic singer known for retro dance shows.
+Adele||A powerful voice.|A British singer whose emotional ballads set sales records.
+Manga||A Turkish rock band.|A Turkish rock band that came second at Eurovision.
+Duman||A Turkish rock band.|A Turkish rock band fronted by Kaan Tangöze.
+Müslüm Gürses||An arabesque legend.|An arabesque singer known as "Father Müslüm".
+Rammstein||A German industrial metal band.|A German band known for flame shows on stage.
+BTS||A K-pop phenomenon.|A South Korean group with a worldwide fan base.
+Shakira||A Latin pop star.|A Colombian singer famous for "Hips Don't Lie".
+Dua Lipa||A dance-pop star.|A British singer known for "Levitating".
+The Weeknd||A master of dark pop.|A Canadian who broke records with "Blinding Lights".
+Kendrick Lamar||Rap's poet.|The first rap artist to win a Pulitzer.
+Nirvana||The symbol of grunge.|A Seattle rock band that shook the '90s.
+Ajda Pekkan||"The Superstar".|A Turkish pop diva on stage for decades.
+Cem Karaca||A legend of Anatolian rock.|A Turkish rock singer famous for his booming voice.
+Mor ve Ötesi||Turkish alternative rock.|A rock band that represented Turkey in Europe.
+Ferdi Tayfur||The "Emperor" of arabesque.|An artist whose emotional songs have been loved for generations.
+Avicii||The melodic name of electronic music.|A Swedish DJ known for "Wake Me Up".
+Pink Floyd||Giants of psychedelic rock.|A British band famous for huge light shows.
+@profession_team
+!impact|Startup impact|Contribution to product and growth.
+!versatility|Versatility|Fits different jobs.
+!team|Team spirit|Harmony within the team.
+!balance|Team balance|Balance of tech, business and creative.
+Yazılım mühendisi|Software engineer|Builds the product.|An expert who writes the code and makes the product work.
+Tasarımcı|Designer|Shapes the user experience.|A creative who makes screens and the brand look great.
+Pazarlamacı|Marketer|Reaches customers.|An expert who matches the product with the right audience.
+Satış uzmanı|Sales expert|Brings in revenue.|Someone who persuades customers and closes deals.
+Muhasebeci|Accountant|Keeps finances in order.|An expert who tracks income, expenses and taxes.
+Avukat|Lawyer|Contracts and law.|An expert who protects the company from legal risks.
+Veri bilimci|Data scientist|Gets insights from data.|An analyst who turns numbers into meaningful results.
+Ürün yöneticisi|Product manager|Draws the roadmap.|The bridge who decides what gets done and when.
+İnsan kaynakları uzmanı|HR specialist|Finds the right people.|An expert who brings talented people into the team.
+Psikolog|Psychologist|Protects team morale.|An expert who supports the well-being of a stressed team.
+Metin yazarı|Copywriter|Persuasive writing.|The person who writes ads and website copy.
+Video prodüktörü|Video producer|Promo videos.|A creative who shoots short films explaining the product.
+Siber güvenlik uzmanı|Cybersecurity expert|Protects the systems.|An expert who keeps systems safe from attacks.
+Müşteri temsilcisi|Customer support rep|Listens to users.|A patient person who solves users' problems.
+Elektronik mühendisi|Electronics engineer|Develops hardware.|An engineer who designs circuits and devices.
+Yatırım uzmanı|Investment specialist|Finds funding.|Someone who finds investors and capital for the startup.
+Sosyal medya yöneticisi|Social media manager|Builds a community.|The brand's voice online.
+Aşçı|Cook|Feeds the team.|The person who makes meals that keep everyone happy at the office.
+Proje yöneticisi|Project manager|Manages the schedule.|An organized person who makes sure work finishes on time.
+Yapay zekâ mühendisi|AI engineer|Smart systems.|An expert who builds machine learning models.
+Öğretmen|Teacher|Educational content.|Someone who explains complex things simply.
+Lojistik uzmanı|Logistics expert|Supply and delivery.|An expert who makes sure products arrive on time.
+Mimar|Architect|Designs the space.|A creative expert who draws building plans.
+Finans direktörü|Finance director|Manages money wisely.|The executive who plans the company's budget and cash.
+İş geliştirme uzmanı|Business developer|Builds new partnerships.|A connector who grows into new markets.
+DevOps mühendisi|DevOps engineer|Keeps systems running.|An engineer who makes sure software ships smoothly.
+Kullanıcı deneyimi araştırmacısı|UX researcher|Listens to users.|An expert who tests the product with users.
+Fotoğrafçı|Photographer|Tells visual stories.|An expert who shoots product and campaign images.
+Çevirmen|Translator|Removes the language barrier.|An expert who translates texts into other languages.
+Ergonomi ve iş güvenliği uzmanı|Ergonomics and safety expert|Keeps the team healthy.|An expert who reduces workplace risks.
+@inventions
+!impact|Historical impact|Effect on humanity.
+!daily|Everyday benefit|How soon the community can use it.
+!foundation|Foundation|Paves the way for other inventions.
+!balance|Field variety|Inventions from different fields.
+Tekerlek|The wheel|The foundation of transport.|An ancient invention whose round shape changed transport.
+Ateşi kontrol etme|Controlling fire|Cooking and warmth.|One of humanity's first big steps; a source of heat and light.
+Yazı|Writing|Recording knowledge.|The invention that turns speech into lasting marks.
+Matbaa|The printing press|Copying books.|The invention that sped up the spread of knowledge with movable type.
+Elektrik|Electricity|The energy of the modern world.|The energy that powers everything from lamps to computers.
+Penisilin|Penicillin|The first antibiotic.|A medicine discovered from mold that has saved millions of lives.
+Aşı|Vaccines|Protection against epidemics.|A medical breakthrough that trains the immune system in advance.
+İnternet|The internet|A global network.|The network that connects the world's computers.
+Telefon|The telephone|Talking at a distance.|The invention that carries voice far away over wires.
+Buhar makinesi|The steam engine|The industrial revolution.|A machine that turns heat into motion and started the factories.
+Pusula|The compass|Finding direction.|A tool whose magnetic needle points north.
+Saban ve tarım aletleri|Plow and farm tools|The agricultural revolution.|Tools that worked the soil and started settled life.
+Ampul|The light bulb|Lighting the night.|A glass bulb that gives light with electricity.
+Mikroskop|The microscope|Seeing the invisible.|A tool that shows tiny creatures and cells.
+Teleskop|The telescope|Exploring the sky.|A tool that brings distant celestial bodies closer.
+Uçak|The airplane|Travel in the sky.|A powered vehicle that carries people through the air.
+Bilgisayar|The computer|A calculating machine.|An electronic device that processes calculations and information.
+Buzdolabı|The refrigerator|Storing food.|An appliance that keeps food from spoiling by cooling it.
+Cam|Glass|Windows and lenses.|A transparent material made from sand.
+Beton|Concrete|Durable structures.|A material that builds solid structures with sand, gravel and cement.
+Kâğıt|Paper|Writing material.|Thin sheets made from plant fibers.
+Su kanalları ve kanalizasyon|Water and sewer systems|Clean water and hygiene.|A system that brings clean water to cities and takes waste away.
+Röntgen|X-ray|Seeing inside the body.|A ray technology that photographs the inside of the body.
+Radyo|Radio|Carrying sound wirelessly.|The invention that broadcasts news and music by waves.
+Fotoğraf makinesi|The camera|Freezing the moment.|A device that makes images by recording light.
+Otomobil|The automobile|A personal transport revolution.|A motorized, four-wheeled land vehicle.
+Demiryolu|The railway|Connecting continents.|A steam transport system that runs on rails.
+Güneş paneli|Solar panel|Electricity from the sun.|A sheet that turns light directly into electricity.
+Akıllı telefon|The smartphone|A computer in your pocket.|A touchscreen phone connected to the internet.
+Gözlük|Eyeglasses|Clear vision.|A frame with lenses that corrects vision problems.
+Saat|The clock|Measuring time.|A tool that divides the day into minutes and shows them.
+DNA dizileme|DNA sequencing|Reading the code of life.|A technology that decodes genetic information letter by letter.
+@dream_five
+!happiness|Happiness|Adds to everyday happiness.
+!experience|Experience|Unforgettable memories.
+!practical|Practicality|Makes life easier.
+!balance|Life balance|Helps different areas of life.
+Dünya turu bileti|Round-the-world ticket|10 countries in a year.|A journey that will fill your passport with stamps.
+Sahil evi|Beach house|A house right on the sea.|A home where you wake up to the sound of waves every morning.
+Hayalindeki araba|Your dream car|A dream car in your garage.|A car that makes you smile when you get behind the wheel.
+Bir yıl izin|A year off|A year without work.|A year where the calendar is entirely yours.
+Köpek dostu|A dog friend|A loyal companion.|A friend who greets you at the door wagging its tail.
+Kişisel şef|Personal chef|Healthy food every day.|Someone who cooks just for you in your kitchen every day.
+Konser biletleri (yıl boyu)|Year-long concert pass|Unlimited concerts.|The right to see every artist you love live.
+Yeni bir yetenek|A new talent|Mastering an instrument.|A new skill you'll master in a year.
+Aile ve arkadaş tatili|Holiday with family and friends|A week with loved ones.|A holiday with everyone you love together.
+Ev kütüphanesi|Home library|Thousands of books.|A room with walls covered in books.
+Kişisel antrenör|Personal trainer|A year in shape.|A coach who motivates you every week.
+Sınırsız uçuş kartı|Unlimited flight pass|Other cities on weekends.|The right to fly anywhere you want for a year.
+Ev sineması|Home cinema|Movie nights at home.|A room with a giant screen and comfy seats.
+Bahçeli dağ evi|Mountain cabin with a garden|A getaway in nature.|A cabin with a fireplace in the middle of the forest.
+Gönüllülük projesi|Volunteer project|Meaningful work.|A project where you touch other people's lives.
+Tekne|A boat|Your own boat.|A small boat of your own to anchor in the coves.
+Kurs ve eğitim bursu|Course scholarship|Any education you want.|The chance to study any field you're curious about.
+Uzay yolculuğu bileti|Space flight ticket|Seeing Earth from above.|A short trip beyond the atmosphere.
+Evde temizlik hizmeti|Home cleaning service|A clean home, free time.|A helper who tidies your home a few times a week.
+Tam teknoloji seti|Full tech set|The newest devices.|The latest phone, computer and tablet.
+Masaj ve spa üyeliği|Massage and spa membership|Weekly relaxation.|A treatment every week that takes away your stress.
+Bahçe ve sebzelik|Garden and veggie patch|Vegetables you grow yourself.|A space to touch the soil and harvest crops.
+Kendi kafen|Your own café|The place you always wanted.|The chance to open your own coffee shop.
+Sanat atölyesi|Art studio|A painting and ceramics corner.|A bright creative studio at home.
+Kuzey ışıkları turu|Northern lights tour|Lights dancing in the sky.|An aurora-watching trip in the polar region.
+Yıllık kitap kulübü|Year-long book club|Hand-picked books every month.|Books delivered to your door and discussed.
+Kişisel asistan|Personal assistant|A helper who organizes your work.|A professional who keeps track of your appointments and plans.
+Dalış sertifikası ve tatili|Diving certificate and trip|Diving on coral reefs.|A trained diving experience in a tropical sea.
+Elektrikli bisiklet ve rota haritası|E-bike and route map|Explore the city by pedal.|Daily trips on a pedal-assisted bike.
+Düzenli sağlık kontrolü paketi|Health check-up package|An annual check-up.|A full health screening with specialist doctors.

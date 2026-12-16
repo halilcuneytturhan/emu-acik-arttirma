@@ -1,0 +1,248 @@
+@olympic_sports
+!thrill|Excitement|Tension while watching.
+!skill|Mastery|Technical and physical skill required.
+!fame|Popularity|Worldwide following.
+!balance|Variety|Balance of team, individual, water and winter events.
+Atletizm 100 metre|Athletics 100 meters|The Olympics' shortest sprint.|A race of about ten seconds that crowns the fastest human.
+Yüzme|Swimming|Pool races in different strokes.|A water sport with freestyle, butterfly, backstroke and breaststroke.
+Basketbol|Basketball|A five-a-side hoop game.|An indoor game for five a side where the ball is shot through a hoop.
+Voleybol|Volleyball|A six-a-side net game.|A game where the ball is sent over the net without touching the ground.
+Futbol|Football|A team game also played at the Olympics.|An eleven-a-side team sport played with the feet.
+Jimnastik|Gymnastics|Apparatus and floor routines.|An acrobatic sport on parallel bars, rings and beam.
+Güreş|Wrestling|Greco-Roman and freestyle.|A sport where you try to pin the opponent's back to the mat; it has won Turkey many medals.
+Okçuluk|Archery|Shooting arrows at a target.|A sport where you aim at a distant colored target with bow and arrow.
+Halter|Weightlifting|Lifting weights.|A sport of lifting weights with the snatch and clean and jerk.
+Boks|Boxing|Gloved fist fighting.|A combat sport fought in rounds in a ring with gloves.
+Tenis|Tennis|A racket court sport.|A sport where the ball is hit over the net to the other side with a racket.
+Masa tenisi|Table tennis|A small-ball game on a table.|A fast game where a light ball is hit across a table with paddles.
+Hentbol|Handball|A team goal game played by hand.|A seven-a-side team sport where the ball is thrown into a goal.
+Su topu|Water polo|A team goal game in the pool.|A team game with goals played while swimming in a pool.
+Kürek|Rowing|A boat rowing race.|A speed race on water in single or team boats.
+Kayak (alp disiplini)|Alpine skiing|Speed and slalom on snowy slopes.|A winter event racing down a mountain between gates.
+Buz pateni|Ice skating|Figure and speed on ice.|A winter event with spins and jumps set to music.
+Buz hokeyi|Ice hockey|A stick team game on ice.|A fast winter team game played with skates, sticks and a puck.
+Curling|Curling|Sliding stones on ice.|A winter sport where stones slide toward rings as players sweep the ice.
+Eskrim|Fencing|A sword dueling sport.|A dueling sport with foil, épée and sabre.
+Bisiklet (yol)|Road cycling|A long-distance pedal race.|An endurance race pedaling for kilometers on the road.
+Taekwondo|Taekwondo|A kicking martial art.|A Korean combat sport known for its high kicks.
+Triatlon|Triathlon|Swimming, cycling and running together.|An endurance race doing three sports back to back.
+Modern pentatlon|Modern pentathlon|Five sports in one event.|A mix of fencing, swimming, riding, shooting and running.
+Sörf|Surfing|Dancing on the waves.|The sport of riding waves on a board.
+Kaykay|Skateboarding|From street culture to the Olympics.|The sport of doing tricks on ramps and rails.
+Spor tırmanış|Sport climbing|Speed and strength on the wall.|A race climbing walls with holds.
+Binicilik|Equestrian|Harmony of horse and rider.|Horse events like show jumping and dressage.
+Kano ve kayak|Canoe and kayak|Paddling races on water.|Boat races on rivers and still water.
+Yelken|Sailing|Racing with the wind.|Course races in boats.
+Kayak atlama|Ski jumping|Flying off a ramp.|A race to fly the farthest off a ramp on skis.
+Snowboard|Snowboarding|One board on the snow.|Halfpipe and slopestyle tricks.
+@pets
+!love|Affection|Loyalty and cuteness.
+!harmony|Home fit|Gets along with other pets and the home.
+!care|Easy care|How easy it is to look after.
+!balance|Variety|Balance of mammals, birds, reptiles and fish.
+Golden retriever|Golden retriever|A gentle, playful dog.|A breed known for its golden coat, loved as a family dog.
+Tekir kedi|Tabby cat|A striped street and house cat.|A cat recognized by its tiger-like striped pattern.
+Van kedisi|Van cat|A cat with different-colored eyes.|A cat from eastern Turkey known for loving water and having two eye colors.
+Muhabbet kuşu|Budgie|A small, colorful, chatty bird.|A small parrot kept in a cage that can mimic sounds.
+Hamster|Hamster|A small rodent with full cheeks.|A small rodent that carries food in its cheek pouches and runs on a wheel.
+Tavşan|Rabbit|A long-eared herbivore.|A long-eared plant eater known for loving carrots.
+Japon balığı|Goldfish|The orange aquarium fish.|The orange fish most often kept in bowls and aquariums.
+Kaplumbağa|Tortoise|Shelled and slow.|A slow, long-lived animal that carries its shell on its back.
+Gine domuzu|Guinea pig|A social little rodent.|A social rodent that makes piglet-like sounds.
+Sultan papağanı|Cockatiel|A crested parrot.|A parrot known for its crest and cheek patches.
+Kanarya|Canary|A yellow bird famous for its song.|A small, usually yellow bird loved for its beautiful song.
+Labrador|Labrador|A smart, loyal dog.|A water-loving breed that also works as a guide dog.
+Kangal|Kangal|The Anatolian shepherd dog.|A large shepherd dog tied to Sivas that guards flocks.
+Pug|Pug|A small flat-faced dog.|A small breed known for its wrinkly, flat face.
+İran kedisi|Persian cat|A calm, long-haired cat.|A calm cat with a flat face and long, fluffy fur.
+Leopar geko|Leopard gecko|A small spotted lizard.|A small, spotted, nocturnal lizard kept in a terrarium.
+Beta balığı|Betta fish|A fighting fish with fan fins.|A fish with long, colorful fins that is kept alone.
+Gelincik|Ferret|Curious and playful.|A small mammal with a long, thin body, playful and curious.
+Chinchilla|Chinchilla|A soft-furred rodent.|A rodent known for its very dense, soft fur that takes sand baths.
+Sakallı ejder|Bearded dragon|A calm lizard.|A calm Australian lizard with spikes under its chin.
+Ördek|Duck|A garden bird.|A quacking, water-loving bird you can keep in a garden.
+Beagle|Beagle|A cheerful dog with a powerful nose.|A long-eared hunting dog that loves following a scent.
+Ankara kedisi|Turkish Angora|A smart Turkish cat with white fur.|A long-haired white cat breed from Anatolia.
+British Shorthair|British Shorthair|A calm, chubby cat.|A calm, round-faced cat with gray fur.
+Jako papağanı|African grey parrot|A smart bird that mimics words.|A gray African parrot famous for talking.
+Mısır yılanı|Corn snake|A docile, easy-care snake.|A calm reptile with an orange pattern.
+Lepistes|Guppy|A colorful little aquarium fish.|An easy-care freshwater fish that breeds fast.
+Border collie|Border collie|The smartest dog breed.|A very energetic shepherd dog that herds sheep.
+Hollanda lop tavşanı|Holland lop rabbit|A rabbit with floppy ears.|A cute rodent friend whose ears hang down.
+Kirpi (Afrika cüce)|African pygmy hedgehog|A spiky but docile pet.|A small, nocturnal spiny mammal.
+@tale_heroes
+!wit|Wit|Intelligence and quick thinking.
+!courage|Courage|Heart in the face of hardship.
+!fame|Fame|How well known their story is.
+!balance|Variety|Heroes from different cultures and roles.
+Nasreddin Hoca|Nasreddin Hodja|A wise man known for his anecdotes.|A folk-tale hero tied to Akşehir, remembered for riding his donkey backwards.
+Keloğlan|Keloğlan|The crafty hero of Turkish tales.|A bald folk-tale hero who outwits even giants.
+Dede Korkut|Dede Korkut|Narrator of the Oghuz epics.|A wise bard who tells the stories of the Oghuz tribes with his lute.
+Deli Dumrul|Deli Dumrul|The hero who challenged the angel of death.|An Oghuz hero who built a bridge over a dry riverbed and charged a toll.
+Köroğlu|Köroğlu|The heroic bard of a folk epic.|An epic hero who rides to the mountains on his gray horse, both hero and bard.
+Alpamış|Alpamysh|An epic hero shared by Turkic peoples.|An epic hero, common in Central Asia, who sets out for his beloved.
+Ali Baba|Ali Baba|Hero of the forty thieves tale.|A woodcutter who opens the cave with "Open sesame".
+Alaaddin|Aladdin|Owner of the magic lamp.|A young man whose life changes thanks to the genie from the lamp.
+Sinbad|Sinbad|The sailor of seven voyages.|A merchant in the Arabian Nights who made seven dangerous voyages.
+Şehrazat|Scheherazade|The storyteller who saved her life with tales.|A narrator who tells a tale each night and leaves the ending for the next.
+Kırmızı Başlıklı Kız|Little Red Riding Hood|The girl who meets a wolf in the woods.|A fairy-tale hero who meets a wolf on the way to her grandmother's.
+Pinokyo|Pinocchio|The puppet whose nose grows when he lies.|A wooden puppet who comes to life and whose nose grows with each lie.
+Robin Hood|Robin Hood|The archer who robs the rich to give to the poor.|A legendary English archer who lives in Sherwood Forest.
+Kral Arthur|King Arthur|King of the Round Table.|A legendary British king who became king by pulling a sword from a stone.
+Herkül|Hercules|The Greek hero famous for his strength.|A demigod who completed twelve tough labors.
+Odysseus|Odysseus|The crafty king of the long journey.|A king remembered for the Trojan horse whose trip home took years.
+Mulan|Mulan|The girl who went to war in her father's place.|A warrior from a Chinese folk poem who disguised herself to join the army.
+Hansel ile Gretel|Hansel and Gretel|The siblings who found a candy house.|Siblings lost in the woods who reach a witch's candy house.
+Pamuk Prenses|Snow White|The princess who lived with seven dwarfs.|A princess hidden in the dwarfs' house who fell asleep from a poisoned apple.
+Çizmeli Kedi|Puss in Boots|The crafty talking cat.|An animal in tall boots who plays tricks to win his master fame and fortune.
+Battal Gazi|Battal Gazi|An epic hero of Anatolia.|A raider hero tied to Malatya, subject of many legends.
+Hacivat|Hacivat|The know-it-all who talks like a book.|The flowery-speaking hero of the shadow play.
+Karagöz|Karagöz|The cheerful hero who speaks like the common folk.|Hacivat's companion, a shadow play hero.
+Bamsı Beyrek (Dede Korkut)|Bamsı Beyrek (Dede Korkut)|A hero true to his word.|A lord in the Dede Korkut tales who is captured and returns.
+Gılgamış|Gilgamesh|The king who sought immortality.|The legendary demigod king of Uruk.
+Siegfried|Siegfried|The dragon-slaying hero.|A Germanic hero made invincible by bathing in dragon's blood.
+Peter Pan|Peter Pan|The boy who never grows up.|A green-clad boy who flies in Neverland.
+Alice (Harikalar Diyarı)|Alice (Wonderland)|The curious girl who fell down the rabbit hole.|A girl who falls into a strange world and explores it.
+Külkedisi|Cinderella|The patient girl with glass slippers.|A young girl who runs from the ball at midnight.
+Tom Sawyer|Tom Sawyer|The mischievous boy of the Mississippi.|A crafty boy who gets his friends to paint the fence.
+@pirate_crew
+!survival|Survival|Helps the crew survive at sea.
+!skill|Expertise|How indispensable they are at their job.
+!morale|Morale|Adds to the crew's spirits.
+!balance|Variety|Balance of command, seamanship, combat and support.
+Kaptan|Captain|Commands the ship and crew.|The head of the ship who sets the course and has the final word.
+Dümenci|Helmsman|Steers the ship.|The sailor at the wheel who keeps the ship on course.
+Rotacı|Navigator|Finds the way with maps.|An expert who plots the route from stars and maps.
+Gemi doktoru|Ship's doctor|Heals the wounded.|The person who treats illness and wounds on long voyages.
+Aşçı|Cook|Feeds the crew.|The galley chief who tries to feed everyone even on scarce rations.
+Marangoz|Carpenter|Repairs the hull.|The craftsman who fixes the hull and broken masts after storms.
+Gözcü|Lookout|Watches the horizon from the mast.|The first to spot distant land, ships or storms.
+Topçu|Gunner|Fires the ship's cannons.|An expert who loads and aims the cannons in battle.
+Kılıç ustası|Swordmaster|Master of close combat.|A fighter who leads boarding parties and duels.
+Lostromo|Boatswain|Runs the deck work.|A senior sailor who manages ropes, sails and the crew's daily work.
+Müzisyen|Musician|Boosts morale with accordion and songs.|The one who sings on long nights and lifts the crew's mood.
+Balıkçı|Fisherman|Brings food from the sea.|A crewman who brings fish to the table with nets and lines when supplies run out.
+Dalgıç|Diver|Goes underwater.|A crewman who dives to wrecks and the seabed holding his breath.
+Kaptan yardımcısı|First mate|The captain's right hand.|The second in command who takes over when the captain is away.
+Hazine haritası okuyucu|Treasure map reader|Decodes secret maps.|The one who solves the marks and riddles on old maps.
+Yelkenci|Sailmaker|Sews and sets the sails.|A sailor who sets the sails to catch the wind best.
+Papağan|Parrot|The chatty friend on your shoulder.|A colorful bird that sits on the captain's shoulder repeating words.
+Mürettebat tercümanı|Crew interpreter|Haggles at ports.|Someone who speaks many languages and haggles for supplies at ports.
+Barutçu|Powder keeper|In charge of the powder store.|A careful crewman who keeps the gunpowder dry and safe.
+Kamarot|Cabin boy|A young crewman who runs every errand.|A young sailor who rushes from the cabins to the deck for every job.
+Kalafatçı|Caulker|Seals leaks in the hull.|A craftsman who fills gaps between the planks with tar.
+Usta nişancı|Sharpshooter|Shoots from afar with a musket.|A marksman who targets enemies from the top of the mast.
+Ahtapot avcısı|Octopus hunter|Brings food from the sea.|A sailor who hunts sea creatures with a harpoon.
+Halat ustası|Rope master|Knows knots and rigging.|An expert who repairs and ties the ropes.
+Hikâye anlatıcı|Storyteller|The joy of long nights.|An old sailor who tells the crew legends.
+Hazinedar|Treasurer|Shares the loot fairly.|A trusted pirate who keeps track of the chests.
+Bıçak atıcı|Knife thrower|Nimble in close combat.|A fighter whose thrown knife never misses.
+Kaptan köşkü kâtibi|Ship's clerk|Keeps the logbook.|The writer who records routes and the weather.
+Gemi kedisi|Ship's cat|Hunts the rats.|A four-legged crewmate who guards the hold from rodents.
+Topçu yardımcısı (barut maymunu)|Powder monkey|Carries powder to the cannons.|A nimble young crewman who runs between decks.
+@home_appliances
+!use|Everyday benefit|How much it helps every day.
+!time|Time saved|How much time it saves.
+!fun|Enjoyment|How fun it is to use.
+!balance|Variety|Balance of kitchen, cleaning, care and comfort.
+Buzdolabı|Refrigerator|Keeps food cold.|The kitchen appliance that keeps food fresh and gets opened the most.
+Çamaşır makinesi|Washing machine|Washes clothes.|An appliance that washes dirty clothes by spinning them.
+Bulaşık makinesi|Dishwasher|Washes the dishes.|A kitchen appliance that washes plates and glasses with hot water.
+Robot süpürge|Robot vacuum|Cleans by itself.|A round device that roams the rooms cleaning the floor.
+Elektrikli süpürge|Vacuum cleaner|Sucks up dust.|An appliance that cleans rugs and floors by suction.
+Çay makinesi|Tea maker|Combines kettle and teapot.|An appliance that both boils water and brews tea, always on the table.
+Türk kahvesi makinesi|Turkish coffee machine|Makes frothy coffee.|A device that makes frothy coffee without a coffee pot.
+Mikrodalga fırın|Microwave oven|Heats food fast.|A kitchen appliance that heats food in minutes.
+Airfryer|Air fryer|Fries with little oil.|A device that makes crispy food with little oil by circulating hot air.
+Blender|Blender|Blends and chops.|A device that purées smoothies, soups and sauces in seconds.
+Ütü|Iron|Smooths out wrinkles.|A device that removes wrinkles from clothes with heat.
+Saç kurutma makinesi|Hair dryer|Dries hair fast.|A device that dries wet hair by blowing hot air.
+Klima|Air conditioner|Cools and heats.|A wall unit that cools in summer and can heat in winter.
+Kurutma makinesi|Tumble dryer|Dries laundry.|A machine that dries washed clothes without a drying rack.
+Tost makinesi|Toastie maker|Makes cheese toasties.|A device that makes crispy toasties between two hot plates.
+Su ısıtıcı|Electric kettle|Boils water fast.|A small cordless device that boils water in a few minutes.
+Akıllı hoparlör|Smart speaker|Takes voice commands.|A small device that plays music and answers questions by voice.
+Hava temizleyici|Air purifier|Filters the air.|A device that filters dust and pollen from the room.
+Buharlı temizleyici|Steam cleaner|Disinfects with steam.|A device that cleans floors and surfaces with hot steam.
+Ekmek yapma makinesi|Bread maker|Bakes bread at home.|A countertop device that kneads, proofs and bakes dough.
+Derin dondurucu|Chest freezer|Stores food for a long time.|An extra freezer appliance.
+Çok amaçlı pişirici (multicooker)|Multicooker|Meals at one touch.|Pressure cooking, slow cooking and steaming in one.
+Şarjlı dikey süpürge|Cordless stick vacuum|Quick cleaning.|A cordless, light handheld vacuum.
+Nem alma cihazı|Dehumidifier|Prevents damp and mold.|A device that pulls extra moisture from the air.
+Espresso makinesi|Espresso machine|Café-quality coffee at home.|A machine that brews coffee under pressure.
+Elektrikli ızgara|Electric grill|Barbecue fun at home.|A plug-in device for cooking meat without smoke.
+Çamaşır kurutmalı makine|Washer-dryer|Wash and dry in one machine.|A washing machine that both washes and dries.
+Isıtıcı (kızılötesi)|Infrared heater|Quick warmth in winter.|A device that quickly heats the area around it.
+Su sebili|Water dispenser|Cold and hot water anytime.|A drinking water dispenser with a large bottle.
+Mutfak robotu|Food processor|Chops, kneads and mixes.|A multi-function kitchen machine.
+@fruits
+!taste|Taste|Estimated overall appeal.
+!health|Nutrition|Vitamins and fiber.
+!ease|Easy to eat|Eaten without peeling or fuss.
+!balance|Variety|Balance of summer, winter, tropical and red fruits.
+Karpuz|Watermelon|A big fruit that cools you in summer.|A summer essential with red flesh and black seeds.
+Kiraz|Cherry|A red fruit with a stem.|A small red fruit on a stem you can hang on your ear like an earring.
+Çilek|Strawberry|A heart-shaped red fruit.|A red fruit with seeds on the outside, loved with cream.
+Muz|Banana|A tropical fruit that's easy to peel.|An energy-giving tropical fruit with an easy-peel yellow skin.
+Elma|Apple|The classic fruit of every season.|The fruit said to "keep the doctor away" if you eat one a day.
+Portakal|Orange|A citrus full of vitamin C.|An orange-skinned citrus juiced in winter.
+Mandalina|Mandarin|A small, easy-peel citrus.|A small winter citrus whose segments come apart easily.
+Üzüm|Grapes|A fruit that grows in bunches.|A fruit that grows in bunches in vineyards and is also eaten dried.
+İncir|Fig|A honeyed, soft fruit.|A sweet fruit full of tiny seeds, tied to the Aegean.
+Şeftali|Peach|A juicy fruit with fuzzy skin.|A juicy summer fruit with velvety skin.
+Kayısı|Apricot|The fruit synonymous with Malatya.|An orange summer fruit also famous dried.
+Nar|Pomegranate|A red fruit full of seeds.|A fruit that releases hundreds of red seeds when you break it open.
+Ananas|Pineapple|A tropical fruit with a spiky skin.|A big tropical fruit with a crown of leaves on top.
+Mango|Mango|A tropical fruit with yellow flesh.|A tropical fruit known for its sweet yellow-orange flesh.
+Kivi|Kiwi|A green fruit with fuzzy brown skin.|A fruit that's fuzzy brown outside and green with black seeds inside.
+Armut|Pear|A juicy drop-shaped fruit.|A juicy fruit that's wide at the bottom and narrows toward the stem.
+Böğürtlen|Blackberry|A purple-black forest fruit.|A small dark fruit that grows on thorny bushes.
+Kavun|Melon|A sweet yellow-skinned summer fruit.|The watermelon's partner on the summer table, with a sweet scent.
+Erik|Plum|A small sour or sweet fruit.|A small fruit eaten with salt when green and sweet when ripe.
+Ayva|Quince|A hard, fragrant winter fruit.|A fuzzy, hard winter fruit made into dessert.
+Hindistan cevizi|Coconut|A hard-shelled tropical fruit.|A tropical fruit with white flesh and water inside when cracked.
+Yaban mersini|Blueberry|Packed with antioxidants.|A small blue-purple forest fruit.
+Ahududu|Raspberry|A velvety red fruit.|A sweet-tart forest fruit picked from the bush.
+Greyfurt|Grapefruit|A bitter-ish citrus.|A large citrus with pink flesh.
+Limon|Lemon|The king of sour.|A yellow-skinned citrus essential in the kitchen.
+Papaya|Papaya|An orange tropical fruit.|A sweet tropical fruit with black seeds.
+Avokado|Avocado|A creamy, oily fruit.|A green-skinned fruit with a large pit.
+Dut|Mulberry|A sweet fruit that falls from the tree.|A summer fruit that comes in white and black.
+Hurma|Date|The energy fruit of the desert.|A palm fruit that's sweet when dried.
+Ejder meyvesi|Dragon fruit|An exotic fruit with pink skin.|A tropical fruit with white flesh and black seeds.
+Trabzon hurması|Persimmon|Winter's orange sweet.|A soft, honey-like winter fruit.
+@solar_system
+!wow|Scenery|How visually impressive it is.
+!mystery|Mystery|Secrets that intrigue scientists.
+!reach|Reachability|Closeness to Earth and how reachable it is.
+!balance|Variety|Balance of planets, moons and small bodies.
+Ay|The Moon|Earth's only natural satellite.|The only celestial body people have walked on.
+Mars|Mars|The red planet.|A planet that looks red because of iron oxide on its surface.
+Jüpiter|Jupiter|The largest planet in the Solar System.|The biggest gas giant, home to a giant storm.
+Satürn|Saturn|The planet famous for its rings.|A gas giant with bright rings made of ice and rock pieces.
+Venüs|Venus|The hottest planet.|A planet whose thick atmosphere makes its surface hot enough to melt lead.
+Merkür|Mercury|The planet closest to the Sun.|The smallest planet and the fastest to orbit the Sun.
+Uranüs|Uranus|The tilted ice giant.|A blue-green ice giant whose axis is almost horizontal.
+Neptün|Neptune|The farthest planet.|The dark blue, windy ice giant farthest from the Sun.
+Plüton|Pluto|The dwarf planet.|A body removed from the planet list in 2006, with a heart-shaped region on its surface.
+Europa|Europa|An icy moon of Jupiter.|A moon thought to have an ocean under its thick ice crust.
+Titan|Titan|Saturn's moon with an atmosphere.|A moon with a thick atmosphere and lakes of liquid methane.
+Enceladus|Enceladus|The moon that sprays ice.|A small Saturn moon that blasts water vapor into space from its south pole.
+Io|Io|Jupiter's volcanic moon.|A yellow moon that is the most volcanic body in the Solar System.
+Ganymede|Ganymede|The largest moon.|A moon of Jupiter that is even bigger than Mercury.
+Triton|Triton|The moon that orbits backwards.|A moon of Neptune that orbits against the planet's spin.
+Ceres|Ceres|The dwarf planet in the asteroid belt.|The largest body in the belt between Mars and Jupiter.
+Halley kuyruklu yıldızı|Halley's Comet|A comet seen about every 76 years.|A famous comet you can usually see once in a lifetime.
+Phobos|Phobos|Mars' potato-shaped moon.|A small moon orbiting very close to Mars and slowly getting closer.
+Güneş|The Sun|The star at the center of the system.|The star everything orbits, too bright to look at up close.
+Asteroit kuşağı|The asteroid belt|Where the rocks orbit.|The region between Mars and Jupiter where countless rocks orbit.
+Callisto|Callisto|A cratered ice moon.|Jupiter's most heavily cratered moon.
+Eris|Eris|A dwarf planet as big as Pluto.|A dwarf planet at the far edge of the Solar System.
+Haumea|Haumea|An egg-shaped dwarf planet.|A distant dwarf planet that spins very fast.
+Vesta|Vesta|A bright asteroid.|One of the brightest bodies in the asteroid belt.
+Charon|Charon|Pluto's giant companion.|A moon very large compared to Pluto itself.
+Kuiper kuşağı|The Kuiper belt|The edge of icy bodies.|A region of icy bodies beyond Neptune.
+Oort bulutu|The Oort cloud|The home of comets.|A hypothetical cloud of ice surrounding the Solar System.
+Deimos|Deimos|Mars' small moon.|The smaller of Mars' two moons.
+Miranda|Miranda|A moon with a patchwork surface.|A moon of Uranus with giant cliffs.
+Titania|Titania|Uranus' largest moon.|A moon named after a character in a Shakespeare play.

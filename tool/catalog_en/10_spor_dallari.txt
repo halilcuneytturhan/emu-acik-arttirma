@@ -1,0 +1,451 @@
+@basketball_stars
+!hucum|Offense|Scoring and shooting.
+!atletizm|Athleticism|Speed, leaping and physique.
+!savunma|Defense|Blocks, steals and rebounds.
+Michael Jordan||A basketball legend.|A player named Finals MVP in all six of his NBA championships.
+LeBron James||A basketball star.|The player who broke the NBA's all-time scoring record.
+Kareem Abdul-Jabbar||A legendary center.|A center named MVP six times, famous for his "skyhook".
+Magic Johnson||A legendary point guard.|A point guard over two meters tall who won five titles with the Lakers.
+Larry Bird||A Celtics legend.|A Boston forward named MVP three seasons in a row.
+Kobe Bryant||A Lakers legend.|The "Black Mamba", who scored 81 points in one game.
+Shaquille O'Neal||A giant center.|A center named Finals MVP in all three finals from 2000 to 2002.
+Tim Duncan||A Spurs legend.|A quiet, consistent big man who won five titles with San Antonio.
+Stephen Curry||The three-point master.|The player with the most three-pointers in NBA history.
+Kevin Durant||A scoring forward.|A forward with two Finals MVP awards and four Olympic golds.
+Giannis Antetokounmpo||"The Greek Freak".|The Greek forward who led Milwaukee to the 2021 title.
+Nikola Jokić||A Serbian center.|A three-time MVP center who amazes with his passing.
+Hakeem Olajuwon||"The Dream".|The Nigerian-born center who won back-to-back titles with Houston in 1994 and 1995.
+Wilt Chamberlain||The man of records.|The legendary center who scored 100 points in one game.
+Bill Russell||The heart of the Celtics.|A defensive master who won eleven NBA titles.
+Dirk Nowitzki||A German forward.|A forward famous for his one-legged fadeaway who won the 2011 title with Dallas.
+Luka Dončić||A Slovenian star.|A guard who won the EuroLeague with Real Madrid at just 19.
+Victor Wembanyama||A French giant.|A big man picked first in the 2023 draft and named Rookie of the Year.
+Kevin Garnett||"The Big Ticket".|A big man named MVP in 2004 who won the title with Boston in 2008.
+Hidayet Türkoğlu||A Turkish basketball player.|A Turkish forward who won the NBA's Most Improved Player award.
+Alperen Şengün||A Turkish center.|A young Turkish center selected as an NBA All-Star.
+Mehmet Okur||A Turkish center.|The first Turkish player to win an NBA title, with Detroit in 2004.
+Allen Iverson||A giant scorer in a small frame.|A guard nicknamed "The Answer", famous for his crossover.
+Charles Barkley||"Sir" of the rebounds.|A forward who dominated under the rim despite being undersized.
+Scottie Pippen||Jordan's greatest sidekick.|The versatile forward of the Bulls' six championships.
+Dwyane Wade||Miami's "Flash".|A shooting guard famous for his quick drives.
+Kawhi Leonard||Quiet but deadly.|A forward who was Finals MVP with two different teams.
+Jayson Tatum||Boston's star forward.|The scorer who led the Celtics to the 2024 title.
+Shai Gilgeous-Alexander||Oklahoma's cool-headed scorer.|A Canadian guard, 2025 NBA MVP and champion.
+Cedi Osman||Turkey's NBA representative.|A Turkish wing who played many years in Cleveland.
+İbrahim Kutluay||Turkish basketball's sharpshooter.|A shooter who played for Fenerbahçe and Panathinaikos.
+@tennis_stars
+!vurus|Shot power|Serve and forehand.
+!hareket|Court movement|Speed and defense.
+!mental|Mental strength|Winning under pressure.
+Serena Williams||An American tennis player.|A player who won 23 Grand Slam singles titles.
+Novak Đoković||A Serbian tennis player.|The man with the most Grand Slam singles titles.
+Roger Federer||A Swiss tennis player.|A player known for his elegant game who won Wimbledon eight times.
+Rafael Nadal||A Spanish tennis player.|A player who won Roland Garros fourteen times.
+Carlos Alcaraz||A young Spanish star.|The youngest man ever to be world number one, at 19.
+Jannik Sinner||An Italian tennis player.|The first Italian man to reach world number one.
+Pete Sampras||The American master of the serve.|A player feared for his serve who won Wimbledon seven times.
+Andre Agassi||An American tennis player.|A player who completed the "Golden Slam" with all four majors and Olympic gold.
+Steffi Graf||A German tennis player.|A player who won all four majors and Olympic gold in the same year, 1988.
+Martina Navratilova||A tennis legend.|A net master who won Wimbledon singles nine times.
+Björn Borg||A Swedish legend.|An ice-cool player who won Wimbledon five years in a row.
+John McEnroe||An American legend.|An artist at the net, famous for yelling "You cannot be serious!" at umpires.
+Venus Williams||An American tennis player.|A five-time Wimbledon singles champion who changed tennis with her sister.
+Maria Sharapova||A Russian tennis player.|A player who won Wimbledon at 17.
+Iga Świątek||A Polish tennis player.|A clay master who has won Roland Garros several times.
+Aryna Sabalenka||A Belarusian tennis player.|A hard-hitting player who won the Australian Open in 2023 and 2024.
+Andy Murray||A Scottish tennis player.|A two-time Olympic singles champion who ended Britain's 77-year Wimbledon wait in 2013.
+Rod Laver||An Australian legend.|The only player to win all four majors in the same year twice.
+Naomi Osaka||A Japanese tennis player.|A Japanese player with four Grand Slam singles titles.
+Monica Seles||A tennis legend.|A player famous for two-handed shots who won Roland Garros at 16.
+Çağla Büyükakçay||A Turkish tennis player.|The first Turkish woman to win a WTA singles title.
+Ivan Lendl||The disciplined champion of the '80s.|A Czech-born player who won eight Grand Slams.
+Boris Becker||Wimbledon champion at 17.|A German known for his "Boom Boom" serve.
+Chris Evert||The queen of clay.|An American with a record career win percentage.
+Billie Jean King||A symbol of the fight for equality.|The legend who won the "Battle of the Sexes".
+Justine Henin||Master of the one-handed backhand.|A Belgian who won Roland Garros four times.
+Stan Wawrinka||A big-match player.|A Swiss who won three different Grand Slams.
+Coco Gauff||A Grand Slam champion at a young age.|An American who won the US Open at 19.
+Marsel İlhan||A pioneer of Turkish tennis.|The first Turkish man to reach the ATP top 100.
+Zeynep Sönmez||A rising star of Turkish tennis.|A Turkish player who has won a WTA title.
+@motorsport_stars
+!hiz|Speed|One-lap pace and courage.
+!zeka|Racecraft|Strategy and tire management.
+!sampiyonluk|Championships|World titles.
+Lewis Hamilton||A British F1 driver.|A seven-time world champion with the most F1 race wins.
+Ayrton Senna||A Brazilian legend.|A three-time F1 champion who became a legend for driving in the rain.
+Michael Schumacher||A German legend.|A seven-time world champion who won five in a row with Ferrari.
+Max Verstappen||A Dutch driver.|A driver who won four F1 titles in a row with Red Bull.
+Valentino Rossi||An Italian motorcycle racer.|A nine-time world champion known for his number 46.
+Alain Prost||"The Professor".|A Frenchman who won four F1 titles with calculated driving.
+Juan Manuel Fangio||An Argentine legend.|F1's first great star, a five-time world champion in the 1950s.
+Niki Lauda||An Austrian legend.|A three-time champion who returned to racing weeks after a terrible fire in 1976.
+Sebastian Vettel||A German driver.|A driver who won four F1 titles in a row with Red Bull.
+Fernando Alonso||A Spanish driver.|A champion with Renault in 2005 and 2006 who stayed at the top for years.
+Kimi Räikkönen||"The Iceman".|A quiet Finn who won the 2007 title with Ferrari.
+Jim Clark||A Scottish legend.|The 1963 and 1965 F1 champion, considered the fastest of his era.
+Jackie Stewart||A Scottish driver.|A three-time F1 champion who fought for track safety.
+Nigel Mansell||A British driver.|A brave driver who won F1 in 1992 and IndyCar the following year.
+Mika Häkkinen||"The Flying Finn".|A driver who won titles with McLaren in 1998 and 1999.
+Charles Leclerc||A driver from Monaco.|A Ferrari driver who won his home city's race in 2024.
+Lando Norris||A British driver.|A McLaren driver who took his first F1 win at Miami 2024.
+Sébastien Loeb||A French rally driver.|A driver who won the World Rally Championship nine years in a row.
+Marc Márquez||A Spanish motorcycle racer.|An aggressive rider who won six MotoGP titles with Honda.
+Giacomo Agostini||An Italian legend.|The record holder with fifteen motorcycle world titles.
+Kenan Sofuoğlu||A Turkish motorcycle racer.|A Turk who was Supersport world champion five times.
+Toprak Razgatlıoğlu||A Turkish motorcycle racer.|The first Turk to become Superbike world champion, in 2021.
+Oscar Piastri||McLaren's cool-headed Australian.|A young driver who rose quickly in Formula 1.
+Jenson Button||A champion with a smooth driving style.|The British 2009 Formula 1 world champion.
+Nico Rosberg||The one who beat Hamilton to the title.|A German who retired after winning the 2016 title.
+Damon Hill||A champion like his father.|The 1996 Formula 1 world champion.
+Sébastien Ogier||Eight-time rally world champion.|A French rally driver who followed in Loeb's footsteps.
+Colin McRae||A rally legend.|The Scottish 1995 world rally champion.
+Casey Stoner||MotoGP's fearless Australian.|A two-time MotoGP champion.
+Francesco Bagnaia||Ducati's champion.|An Italian two-time MotoGP world champion.
+Cem Bölükbaşı||A Turkish driver who reached Formula 2.|A Turkish driver who moved from sim racing to real tracks.
+@combat_stars
+!guc|Power|Striking and lifting power.
+!ceviklik|Agility|Speed and reflexes.
+!dayaniklilik|Durability|Resistance to blows and fatigue.
+Muhammad Ali||A boxing legend.|The boxer who said "Float like a butterfly, sting like a bee".
+Mike Tyson||A heavyweight legend.|The youngest heavyweight champion in history, at 20.
+Floyd Mayweather Jr.||The unbeaten boxer.|A boxer who ended his pro career at 50 wins and zero losses.
+Manny Pacquiao||A Filipino boxer.|A boxer who won world titles in eight different weight classes.
+Sugar Ray Robinson||A boxing legend.|A boxer considered the best ever, pound for pound.
+Joe Louis||"The Brown Bomber".|A boxer who defended the heavyweight title 25 times.
+Rocky Marciano||The unbeaten heavyweight.|A heavyweight who ended his career unbeaten in 49 fights.
+Canelo Álvarez||A Mexican boxer.|A boxer who unified all the belts at super middleweight.
+Oleksandr Usyk||A Ukrainian boxer.|An Olympic champion who unified all belts at both cruiserweight and heavyweight.
+Vasyl Lomachenko||A Ukrainian boxer.|A two-time Olympic champion who dazzles with footwork.
+Busenaz Sürmeneli||A Turkish boxer.|A Turkish woman who became world champion twice.
+Khabib Nurmagomedov||A Dagestani fighter.|A UFC champion who ended his career at 29 wins and zero losses.
+Conor McGregor||An Irish fighter.|The first fighter to hold UFC titles in two divisions at once.
+Jon Jones||An American fighter.|The UFC's youngest champion, at 23.
+Aleksandr Karelin||"The Russian Bear".|A Greco-Roman wrestler with three Olympic golds who went unbeaten for years.
+Hamza Yerlikaya||A Turkish wrestler.|A Turkish wrestler who won two Greco-Roman world titles.
+Taha Akgül||A Turkish wrestler.|A Turk who became Olympic champion in 125 kg freestyle in 2016.
+Rıza Kayaalp||A Turkish wrestler.|A Turk who won several world titles in Greco-Roman 130 kg.
+Yasemin Adar Yiğit||A Turkish wrestler.|The first Turkish woman to become wrestling world champion.
+Servet Tazegül||A Turkish taekwondo athlete.|The athlete who won Türkiye's first Olympic taekwondo gold in 2012.
+Teddy Riner||A French judoka.|A heavyweight judoka with several Olympic golds and many world titles.
+Joe Frazier||"Smokin' Joe".|The boxer who handed Ali his first pro loss in the 1971 "Fight of the Century".
+George Foreman||"Big George".|A boxer who became the oldest heavyweight champion at 45.
+Evander Holyfield||"The Real Deal".|The only boxer to win the heavyweight world title four times.
+Tyson Fury||"The Gypsy King".|A 2.06 m British boxer who took the belts from Klitschko in 2015.
+Lennox Lewis||A British heavyweight.|A boxer who won Olympic gold in 1988, then became undisputed heavyweight champion.
+Georges St-Pierre||A Canadian fighter.|A fighter who defended the welterweight title nine times in a row and also won at middleweight.
+Anderson Silva||"The Spider".|A Brazilian who defended the middleweight title ten times in a row.
+Israel Adesanya||"The Last Stylebender".|A New Zealander who came from kickboxing to become UFC middleweight champion.
+Francis Ngannou||"The Predator".|A Cameroonian UFC heavyweight champion with the hardest punch ever measured.
+Amanda Nunes||A Brazilian fighter.|The first woman to hold UFC titles in two divisions at once.
+Ronda Rousey||An American fighter.|An Olympic medal-winning judoka who became the UFC's first female champion.
+Fedor Emelianenko||"The Last Emperor".|A Russian heavyweight legend who went unbeaten for about ten years.
+Yaşar Doğu||A legendary Turkish wrestler.|A wrestler who won freestyle Olympic gold in London 1948, with arenas named after him.
+Hamit Kaplan||A Turkish heavyweight.|A wrestler who won Olympic gold in 1956 and medals at three Olympics.
+Mijaín López||A Cuban wrestler.|A Greco-Roman heavyweight who won gold at five Olympics in a row.
+Kaori Icho||A Japanese wrestler.|The first woman to win gold at four Olympics in a row.
+Yasuhiro Yamashita||A Japanese judoka.|A 1984 Olympic champion who ended his career with 203 straight wins.
+Ryoko Tani||A Japanese judoka.|A tiny judoka with two Olympic golds and seven world titles.
+Tadahiro Nomura||A Japanese judoka.|The first judoka to win gold at three Olympics in a row.
+Steven López||An American taekwondo athlete.|An athlete who won Olympic gold in 2000 and 2004.
+Nur Tatar||A Turkish taekwondo athlete.|A Turk who won Olympic silver in 2012 and bronze in 2016.
+@boxing_stars
+!guc|Power|Striking and lifting power.
+!ceviklik|Agility|Speed and reflexes.
+!dayaniklilik|Durability|Resistance to blows and fatigue.
+Muhammad Ali||A boxing legend.|The boxer who said "Float like a butterfly, sting like a bee".
+Mike Tyson||A heavyweight legend.|The youngest heavyweight champion in history, at 20.
+Floyd Mayweather Jr.||The unbeaten boxer.|A boxer who ended his pro career at 50 wins and zero losses.
+Manny Pacquiao||A Filipino boxer.|A boxer who won world titles in eight different weight classes.
+Sugar Ray Robinson||A boxing legend.|A boxer considered the best ever, pound for pound.
+Joe Louis||"The Brown Bomber".|A boxer who defended the heavyweight title 25 times.
+Rocky Marciano||The unbeaten heavyweight.|A heavyweight who ended his career unbeaten in 49 fights.
+Canelo Álvarez||A Mexican boxer.|A boxer who unified all the belts at super middleweight.
+Oleksandr Usyk||A Ukrainian boxer.|An Olympic champion who unified all belts at both cruiserweight and heavyweight.
+Vasyl Lomachenko||A Ukrainian boxer.|A two-time Olympic champion who dazzles with footwork.
+Busenaz Sürmeneli||A Turkish boxer.|A Turkish woman who became world champion twice.
+Buse Naz Çakıroğlu||A Turkish boxer.|A Turkish woman who won Olympic silver at Tokyo 2020.
+Joe Frazier||"Smokin' Joe".|The boxer who handed Ali his first pro loss in the 1971 "Fight of the Century".
+George Foreman||"Big George".|A boxer who became the oldest heavyweight champion at 45.
+Lennox Lewis||A British heavyweight.|A boxer who won Olympic gold in 1988, then became undisputed heavyweight champion.
+Wladimir Klitschko||"Dr. Steelhammer".|A Ukrainian who held the heavyweight title for about nine and a half years.
+Evander Holyfield||"The Real Deal".|The only boxer to win the heavyweight world title four times.
+Tyson Fury||"The Gypsy King".|A 2.06 m British boxer who took the belts from Klitschko in 2015.
+Naoya Inoue||"The Monster".|A Japanese boxer who unified all the belts in two weight classes.
+Terence Crawford||An American boxer.|An unbeaten boxer who unified all the belts in more than one weight class.
+Sugar Ray Leonard||An American boxer.|A boxer who won world titles in five classes after 1976 Olympic gold.
+Marvin Hagler||"Marvelous" Marvin.|A bald boxer who held the middleweight title for about seven years.
+Jack Dempsey||"The Manassa Mauler".|A 1920s heavyweight champion and star of the first million-dollar fights.
+Jack Johnson||"The Galveston Giant".|The first Black heavyweight world champion, in 1908.
+Larry Holmes||"The Easton Assassin".|A boxer famous for his left jab who defended the heavyweight title 20 times.
+Julio César Chávez||A Mexican legend.|A Mexican boxer who won over 80 fights and went unbeaten for years.
+Roberto Durán||"Hands of Stone".|A Panamanian who won world titles in four weight classes.
+Thomas Hearns||"The Hitman".|A boxer famous for his long arms who won world titles in five classes.
+Oscar De La Hoya||"Golden Boy".|A boxer who won world titles in six classes after 1992 Olympic gold.
+Bernard Hopkins||"The Executioner".|A boxer who set the oldest-champion record in his late forties.
+Roy Jones Jr.||An American boxer.|A boxer who started at middleweight and also became heavyweight world champion.
+Pernell Whitaker||"Sweet Pea".|A 1984 Olympic champion famous for his defense.
+Gennady Golovkin||"GGG".|A Kazakh boxer famous for his knockout power who long reigned at middleweight.
+Anthony Joshua||A British heavyweight.|A boxer who became heavyweight world champion after 2012 Olympic gold.
+Deontay Wilder||"The Bronze Bomber".|A 2008 Olympic bronze medalist heavyweight famous for his right hand.
+Vitali Klitschko||"Dr. Ironfist".|A boxer who ruled the heavyweights with his brother, then became mayor of Kyiv.
+Archie Moore||"The Old Mongoose".|The boxer credited with the most knockout wins in history.
+Henry Armstrong||"Hammerin' Hank".|A boxer who held world titles in three classes at once in 1938.
+Willie Pep||"Will o' the Wisp".|A featherweight master with over 200 career wins.
+Claressa Shields||An American boxer.|A woman who won pro titles in three classes after two Olympic golds.
+Katie Taylor||An Irish boxer.|A woman who unified all lightweight belts after 2012 Olympic gold.
+Sinan Şamil Sam||A Turkish heavyweight.|A Turkish boxer who became European heavyweight champion as a pro.
+Ricky Hatton||"The Hitman".|A super lightweight world champion from Manchester.
+Naseem Hamed||"The Prince".|A British featherweight famous for flashy ring entrances and a surprising style.
+@mma_stars
+!guc|Power|Striking and lifting power.
+!ceviklik|Agility|Speed and reflexes.
+!dayaniklilik|Durability|Resistance to blows and fatigue.
+Khabib Nurmagomedov||A Dagestani fighter.|A UFC champion who ended his career at 29 wins and zero losses.
+Conor McGregor||An Irish fighter.|The first fighter to hold UFC titles in two divisions at once.
+Jon Jones||An American fighter.|The UFC's youngest champion, at 23.
+Georges St-Pierre||A Canadian fighter.|A fighter who defended the welterweight title nine times in a row and also won at middleweight.
+Anderson Silva||"The Spider".|A Brazilian who defended the middleweight title ten times in a row.
+Israel Adesanya||"The Last Stylebender".|A New Zealander who came from kickboxing to become UFC middleweight champion.
+Alex Pereira||"Poatan".|A Brazilian who won titles in two divisions in both kickboxing and the UFC.
+Islam Makhachev||A Dagestani fighter.|Khabib's teammate and a UFC lightweight champion.
+Kamaru Usman||"The Nigerian Nightmare".|A Nigerian-born UFC welterweight champion.
+Amanda Nunes||A Brazilian fighter.|The first woman to hold UFC titles in two divisions at once.
+Ronda Rousey||An American fighter.|An Olympic medal-winning judoka who became the UFC's first female champion.
+Fedor Emelianenko||"The Last Emperor".|A Russian heavyweight legend who went unbeaten for about ten years.
+Daniel Cormier||An American fighter.|A former Olympic wrestler who held UFC light heavyweight and heavyweight titles at once.
+Stipe Miocic||An American fighter.|A UFC heavyweight champion who also worked as a firefighter.
+Francis Ngannou||"The Predator".|A Cameroonian UFC heavyweight champion with the hardest punch ever measured.
+Max Holloway||"Blessed".|A Hawaiian with the record for most significant strikes in UFC history.
+Dustin Poirier||"The Diamond".|An American who beat McGregor twice.
+Alexander Volkanovski||An Australian fighter.|A former rugby player who became UFC featherweight champion.
+Demetrious Johnson||"Mighty Mouse".|A fighter who defended the flyweight title eleven times in a row.
+Valentina Shevchenko||"Bullet".|A Kyrgyzstan-born UFC women's flyweight champion.
+Charles Oliveira||"Do Bronx".|A Brazilian with the most submission wins in the UFC.
+Henry Cejudo||An American fighter.|An Olympic wrestling gold medalist who won UFC titles in two divisions.
+Cain Velasquez||An American fighter.|A Mexican-American UFC heavyweight champion famous for his cardio.
+Brock Lesnar||An American fighter.|A giant who came from wrestling and entertainment to become UFC heavyweight champion.
+Chuck Liddell||"The Iceman".|A UFC light heavyweight champion known for his mohawk.
+Randy Couture||"Captain America".|A fighter who won UFC titles in two divisions in his forties.
+B.J. Penn||"The Prodigy".|A Hawaiian who won UFC titles in two divisions.
+José Aldo||A Brazilian fighter.|The UFC's first featherweight champion, unbeaten for years.
+Khamzat Chimaev||"Borz".|A Chechen fighter representing Sweden who crushes his opponents.
+Tom Aspinall||A British fighter.|A British UFC heavyweight champion who surprises with his speed.
+Ilia Topuria||"El Matador".|A Spaniard of Georgian descent who knocked out Volkanovski to win featherweight gold.
+Leon Edwards||"Rocky".|A Briton who won the title with a last-minute head kick KO of Usman.
+Jiří Procházka||"Samurai".|A Czech UFC light heavyweight champion who lives by the samurai philosophy.
+Zhang Weili||"Magnum".|China's first UFC champion, a woman fighter.
+Rose Namajunas||"Thug Rose".|An American woman who won the strawweight title twice.
+Joanna Jędrzejczyk||A Polish fighter.|A woman with a Muay Thai background who became UFC strawweight champion.
+Holly Holm||"The Preacher's Daughter".|A former boxer who won the title by knocking out Rousey with a kick.
+Nate Diaz||An American fighter.|A fighter who submitted McGregor in 2016.
+Tony Ferguson||"El Cucuy".|An unpredictable fighter who put together a long win streak at lightweight.
+Justin Gaethje||"The Highlight".|A wrestling-based fighter famous for war-like fights.
+Sean O'Malley||"Suga".|A UFC bantamweight champion known for his colorful hair.
+Mirko Cro Cop||A Croatian fighter.|A former policeman and MP famous for his left high kick.
+Royce Gracie||A Brazilian fighter.|The man who won the first UFC tournament with jiu-jitsu and put the sport on the map.
+Merab Dvalishvili||"The Machine".|A Georgian who became bantamweight champion with relentless wrestling.
+@wrestling_stars
+!guc|Power|Striking and lifting power.
+!ceviklik|Agility|Speed and reflexes.
+!dayaniklilik|Durability|Resistance to blows and fatigue.
+Aleksandr Karelin||"The Russian Bear".|A Greco-Roman wrestler with three Olympic golds who went unbeaten for years.
+Hamza Yerlikaya||A Turkish wrestler.|A Turkish wrestler who won two Greco-Roman world titles.
+Taha Akgül||A Turkish wrestler.|A Turk who became Olympic champion in 125 kg freestyle in 2016.
+Rıza Kayaalp||A Turkish wrestler.|A Turk who won several world titles in Greco-Roman 130 kg.
+Yasemin Adar Yiğit||A Turkish wrestler.|The first Turkish woman to become wrestling world champion.
+Yaşar Doğu||A legendary Turkish wrestler.|A wrestler who won freestyle Olympic gold in London 1948, with arenas named after him.
+Hamit Kaplan||A Turkish heavyweight.|A wrestler who won Olympic gold in 1956 and medals at three Olympics.
+Ahmet Ayık||A Turkish wrestler.|A Turk who became Olympic champion in 87 kg freestyle in Mexico 1968.
+Mithat Bayrak||A Turkish wrestler.|A Turk who won back-to-back Greco-Roman Olympic golds in 1956 and 1960.
+Gazanfer Bilge||A Turkish wrestler.|A Turk who became Olympic champion at freestyle featherweight in 1948.
+Nasuh Akar||A Turkish wrestler.|A Turk who became Olympic champion at freestyle bantamweight in 1948.
+Celal Atik||A Turkish wrestler.|A Turk who became Olympic champion at freestyle lightweight in 1948.
+Mahmut Atalay||A Turkish wrestler.|A Turk who became Olympic champion in 78 kg freestyle in 1968.
+Ramazan Şahin||A Turkish wrestler.|A Turk who became Olympic champion in 66 kg freestyle in Beijing 2008.
+Recep Kara||An oil wrestler.|An oil wrestler who was head wrestler at Kırkpınar several times.
+Mijaín López||A Cuban wrestler.|A Greco-Roman heavyweight who won gold at five Olympics in a row.
+Buvaisar Saitiev||A Russian wrestler.|A technical genius who won three freestyle Olympic golds.
+Jordan Burroughs||An American wrestler.|A freestyle Olympic champion at London 2012, famous for his double-leg takedown.
+Kaori Icho||A Japanese wrestler.|The first woman to win gold at four Olympics in a row.
+Saori Yoshida||A Japanese wrestler.|A woman wrestler with three Olympic golds and thirteen world titles.
+Abdulrashid Sadulaev||"The Russian Tank".|A freestyle Olympic champion in 2016 and 2020.
+Dan Gable||An American wrestler.|A wrestler who won 1972 Olympic gold without giving up a single point.
+Yaşar Erkan||A Turkish wrestler.|The Greco-Roman wrestler who won Türkiye's first Olympic gold, in Berlin 1936.
+Mustafa Dağıstanlı||A Turkish wrestler.|A Turk who won two freestyle Olympic golds, in 1956 and 1960.
+Hasan Gemici||A Turkish wrestler.|A Turk who became Olympic champion at freestyle flyweight in Helsinki 1952.
+Bayram Şit||A Turkish wrestler.|A Turk who became Olympic champion at freestyle featherweight in 1952.
+İsmet Atlı||A Turkish wrestler.|A Turk who became Olympic champion in 87 kg freestyle in Rome 1960.
+Müzahir Sille||A Turkish wrestler.|A Turk who became Olympic champion at Greco-Roman featherweight in 1960.
+Tevfik Kış||A Turkish wrestler.|A Turk who became Olympic champion in Greco-Roman 87 kg in 1960.
+Ahmet Bilek||A Turkish wrestler.|A Turk who became Olympic champion at freestyle flyweight in 1960.
+Mehmet Oktav||A Turkish wrestler.|A Turk who became Olympic champion at Greco-Roman featherweight in 1948.
+Ahmet Kireççi||A Turkish wrestler.|A Turk who became Olympic champion at Greco-Roman middleweight in 1948.
+Selçuk Çebi||A Turkish wrestler.|A Turkish Greco-Roman world champion.
+Metehan Başar||A Turkish wrestler.|A Turkish Greco-Roman world champion.
+Soner Demirtaş||A Turkish wrestler.|A Turkish freestyle world champion.
+Kurtdereli Mehmet Pehlivan||An Ottoman head wrestler.|A legendary oil-wrestling champion of the Ottoman era, considered unbeatable.
+Koca Yusuf||An Ottoman wrestler.|A wrestler who became famous in America and died when his ship sank on the way home.
+Bruce Baumgartner||An American wrestler.|A wrestler who won four Olympic medals at freestyle heavyweight.
+John Smith||An American wrestler.|A freestyle Olympic champion in 1988 and 1992.
+Kyle Snyder||An American wrestler.|The youngest US Olympic wrestling champion, in 2016.
+Helen Maroulis||An American wrestler.|The athlete who won the USA's first Olympic gold in women's wrestling.
+Gable Steveson||An American wrestler.|A wrestler who won heavyweight Olympic gold in the last seconds at Tokyo 2020.
+Ivar Johansson||A Swedish wrestler.|A wrestler who won Olympic gold in both freestyle and Greco-Roman in 1932.
+@judo_stars
+!guc|Power|Striking and lifting power.
+!ceviklik|Agility|Speed and reflexes.
+!dayaniklilik|Durability|Resistance to blows and fatigue.
+Teddy Riner||A French judoka.|A heavyweight judoka with several Olympic golds and many world titles.
+Yasuhiro Yamashita||A Japanese judoka.|A 1984 Olympic champion who ended his career with 203 straight wins.
+Tadahiro Nomura||A Japanese judoka.|The first judoka to win gold at three Olympics in a row.
+Ryoko Tani||A Japanese judoka.|A tiny judoka with two Olympic golds and seven world titles.
+Kayla Harrison||An American judoka.|The athlete who won the USA's first Olympic judo gold, then won it again four years later.
+Shohei Ono||A Japanese judoka.|An Olympic champion at 73 kg in 2016 and 2020.
+Hitoshi Saito||A Japanese judoka.|An Olympic heavyweight champion in 1984 and 1988.
+David Douillet||A French judoka.|A judoka who won Olympic gold in 1996 and 2000, then became a minister.
+Ilias Iliadis||A Greek judoka.|A judoka who became Olympic champion at 17 in 2004.
+Hifumi Abe||A Japanese judoka.|A judoka who won Olympic gold on the same day as his sister at Tokyo 2020.
+Uta Abe||A Japanese judoka.|A judoka who won Olympic gold on the same day as her brother at Tokyo 2020.
+Clarisse Agbegnenou||A French judoka.|A Tokyo 2020 Olympic champion and multiple world champion.
+Majlinda Kelmendi||A Kosovar judoka.|The judoka who won her country's first Olympic gold in 2016.
+Peter Seisenbacher||An Austrian judoka.|The first judoka to win two Olympic golds in a row.
+Anton Geesink||A Dutch judoka.|A giant judoka who beat the Japanese to win open-class gold in Tokyo 1964.
+Kosei Inoue||A Japanese judoka.|An ippon master who became Olympic champion at 100 kg in Sydney 2000.
+Lukáš Krpálek||A Czech judoka.|A judoka who won Olympic gold in two different weight classes.
+Jigoro Kano||The founder of judo.|A Japanese educator who founded the sport by opening his own school in 1882.
+Daria Bilodid||A Ukrainian judoka.|The youngest judo world champion in history, at 17 in 2018.
+Aaron Wolf||A Japanese judoka.|An Olympic champion at 100 kg at Tokyo 2020.
+Masato Uchishiba||A Japanese judoka.|An Olympic champion at 66 kg in 2004 and 2008.
+Keiji Suzuki||A Japanese judoka.|An Olympic heavyweight champion in Athens 2004.
+Satoshi Ishii||A Japanese judoka.|A 2008 Olympic heavyweight champion who later moved to MMA.
+Naohisa Takato||A Japanese judoka.|An Olympic champion at 60 kg at Tokyo 2020.
+Takanori Nagase||A Japanese judoka.|An Olympic champion at 81 kg at Tokyo 2020.
+Rafaela Silva||A Brazilian judoka.|A woman who won gold at the 2016 Olympics in her own country.
+Mayra Aguiar||A Brazilian judoka.|A woman who won bronze at three Olympics.
+Distria Krasniqi||A Kosovar judoka.|An Olympic champion at 48 kg at Tokyo 2020.
+Nora Gjakova||A Kosovar judoka.|An Olympic champion at 57 kg at Tokyo 2020.
+Lasha Bekauri||A Georgian judoka.|An Olympic champion at 90 kg at Tokyo 2020.
+Beslan Mudranov||A Russian judoka.|An Olympic champion at 60 kg in 2016.
+Khasan Khalmurzaev||A Russian judoka.|An Olympic champion at 81 kg in 2016.
+Fabio Basile||An Italian judoka.|A judoka who won a surprise Olympic gold at 66 kg in 2016.
+Kaori Matsumoto||A Japanese judoka.|An Olympic champion at 57 kg at London 2012.
+Mashu Baker||A Japanese judoka.|An Olympic champion at 90 kg in 2016.
+Akira Sone||A Japanese judoka.|An Olympic champion at over 78 kg at Tokyo 2020.
+Chizuru Arai||A Japanese judoka.|An Olympic champion at 70 kg at Tokyo 2020.
+Idalys Ortiz||A Cuban judoka.|An Olympic champion at over 78 kg in 2012.
+Driulis González||A Cuban judoka.|A 1996 Olympic champion who won medals at four Olympics.
+Robert Van de Walle||A Belgian judoka.|A Belgian legend who became Olympic champion in 1980.
+Wilhelm Ruska||A Dutch judoka.|A judoka who won Olympic gold in two categories in 1972.
+Hidehiko Yoshida||A Japanese judoka.|A 1992 Olympic champion who later fought in MMA.
+@taekwondo_stars
+!guc|Power|Striking and lifting power.
+!ceviklik|Agility|Speed and reflexes.
+!dayaniklilik|Durability|Resistance to blows and fatigue.
+Servet Tazegül||A Turkish taekwondo athlete.|The athlete who won Türkiye's first Olympic taekwondo gold in 2012.
+Steven López||An American taekwondo athlete.|An athlete who won Olympic gold in 2000 and 2004.
+Hadi Saei||An Iranian taekwondo athlete.|An athlete who won Olympic gold in 2004 and 2008.
+Jade Jones||A Welsh taekwondo athlete.|"The Headhunter", Olympic champion in 2012 and 2016.
+Wu Jingyu||A Chinese taekwondo athlete.|A woman who won Olympic gold in 2008 and 2012.
+Hwang Kyung-seon||A Korean taekwondo athlete.|A woman who won medals at three Olympics, two of them gold.
+Moon Dae-sung||A Korean taekwondo athlete.|A heavyweight who won the 2004 Olympic final with a spinning-kick knockout.
+Nur Tatar||A Turkish taekwondo athlete.|A Turk who won Olympic silver in 2012 and bronze in 2016.
+Bahri Tanrıkulu||A Turkish taekwondo athlete.|A Turkish world champion who won Olympic silver in Athens 2004.
+Azize Tanrıkulu||A Turkish taekwondo athlete.|A Turkish woman who won Olympic silver in Beijing 2008.
+Hatice Kübra İlgün||A Turkish taekwondo athlete.|A Turkish woman who won Olympic bronze at Tokyo 2020.
+Zheng Shuyin||A Chinese taekwondo athlete.|A woman who became Olympic champion at over 67 kg in 2016.
+Ahmad Abughaush||A Jordanian taekwondo athlete.|The athlete who won his country's first Olympic gold in 2016.
+Vito Dell'Aquila||An Italian taekwondo athlete.|An Olympic champion at 58 kg at Tokyo 2020.
+Cheick Sallah Cissé||An Ivorian taekwondo athlete.|An Olympic champion who won the 2016 final with a last-second kick.
+Ulugbek Rashitov||An Uzbek taekwondo athlete.|An athlete who won back-to-back Olympic titles in 2020 and 2024.
+Lee Dae-hoon||A Korean taekwondo athlete.|An athlete with several world titles and two Olympic medals.
+Chen Shih-hsin||A Taiwanese taekwondo athlete.|The woman who won her country's first Olympic gold in 2004.
+Joel González||A Spanish taekwondo athlete.|An Olympic champion at 58 kg at London 2012.
+Anastasija Zolotic||An American taekwondo athlete.|The athlete who won the USA's first women's Olympic taekwondo gold.
+Milica Mandić||A Serbian taekwondo athlete.|A heavyweight woman who became Olympic champion in 2012 and 2020.
+Bianca Walkden||A British taekwondo athlete.|A heavyweight woman who became world champion three times.
+Kim So-hui||A Korean taekwondo athlete.|An Olympic champion at 49 kg in 2016.
+Oh Hye-ri||A Korean taekwondo athlete.|An Olympic champion at 67 kg in 2016.
+Panipak Wongpattanakit||A Thai taekwondo athlete.|A woman who won 49 kg gold at two Olympics in a row.
+Matea Jelić||A Croatian taekwondo athlete.|An Olympic champion at 67 kg at Tokyo 2020.
+Maksim Khramtsov||A Russian taekwondo athlete.|An Olympic champion at 80 kg at Tokyo 2020.
+Vladislav Larin||A Russian taekwondo athlete.|An Olympic champion at over 80 kg at Tokyo 2020.
+Sebastián Crismanich||An Argentine taekwondo athlete.|An Olympic champion at 80 kg in 2012.
+Carlo Molfetta||An Italian taekwondo athlete.|An Olympic champion at over 80 kg in 2012.
+Kim Kyong-hun||A Korean taekwondo athlete.|An Olympic heavyweight champion in 2000.
+Pascal Gentil||A French taekwondo athlete.|A heavyweight who won bronze at two Olympics.
+Sarah Stevenson||A British taekwondo athlete.|A world champion woman who won Olympic bronze in 2008.
+Ángel Matos||A Cuban taekwondo athlete.|An Olympic champion at 80 kg in 2000.
+Zhao Shuai||A Chinese taekwondo athlete.|An Olympic champion at 58 kg in 2016.
+Chen Zhong||A Chinese taekwondo athlete.|A heavyweight woman who became Olympic champion in 2000 and 2004.
+Mark López||An American taekwondo athlete.|A 2004 Olympic silver medalist from a family of taekwondo athletes.
+Diana López||An American taekwondo athlete.|A 2008 Olympic bronze medalist whose older brothers also do taekwondo.
+Rohullah Nikpai||An Afghan taekwondo athlete.|The athlete who won his country's first Olympic medal in 2008.
+Aaron Cook||A British taekwondo athlete.|An athlete known for European titles who later competed for Moldova.
+Lutalo Muhammad||A British taekwondo athlete.|An athlete who won Olympic bronze in 2012 and silver in 2016.
+@athletics_stars
+!hiz|Speed|Explosiveness and pace.
+!dayaniklilik|Endurance|Patience over long distances.
+!teknik|Technique|Stride, jumping and rhythm.
+Usain Bolt||A Jamaican sprinter.|The holder of the still-standing 100 m and 200 m world records.
+Carl Lewis||An American legend.|An athlete who won nine Olympic golds in sprinting and long jump.
+Jesse Owens||An American legend.|An athlete who won four golds at the 1936 Berlin Olympics.
+Florence Griffith-Joyner||"Flo-Jo".|The holder of the 100 m and 200 m records unbroken since 1988.
+Eliud Kipchoge||A Kenyan marathoner.|The first human to run a marathon in under two hours.
+Mo Farah||A British distance runner.|Olympic champion in both 5000 m and 10000 m in 2012 and 2016.
+Haile Gebrselassie||An Ethiopian legend.|An athlete who broke dozens of world records in distance running.
+Kenenisa Bekele||An Ethiopian athlete.|An athlete who held the 5000 m and 10000 m world records for many years.
+Sergey Bubka||A Ukrainian pole vaulter.|An athlete who broke 35 world records in the pole vault.
+Armand Duplantis||A Swedish pole vaulter.|A young athlete who keeps raising the pole vault world record.
+Yelena İsinbayeva|Yelena Isinbayeva|A Russian pole vaulter.|The first woman to clear 5 meters in the pole vault.
+Michael Johnson||An American sprinter.|The sprinter in golden shoes who won 200 m and 400 m gold in 1996.
+Allyson Felix||An American sprinter.|The American athlete with the most Olympic medals.
+Shelly-Ann Fraser-Pryce||A Jamaican sprinter.|The "Pocket Rocket", two-time Olympic 100 m champion.
+Jackie Joyner-Kersee||An American heptathlete.|An athlete considered the greatest ever in the seven-event competition.
+Faith Kipyegon||A Kenyan middle-distance runner.|An athlete who won three Olympic golds in the 1500 m.
+Noah Lyles||An American sprinter.|A flashy sprinter who won the 100 m at the 2024 Olympics.
+Sydney McLaughlin-Levrone||An American hurdler.|An athlete who has broken the 400 m hurdles world record again and again.
+Paavo Nurmi||"The Flying Finn".|A distance legend who won nine Olympic golds.
+Wilma Rudolph||An American sprinter.|An athlete who overcame childhood polio and won three Olympic golds in 1960.
+Ramil Guliyev||A Turkish sprinter.|A Turkish athlete who became 200 m world champion in 2017.
+Yasemin Can||A Turkish distance runner.|A Turkish athlete who became European champion in 5000 m and 10000 m in 2016.
+Edwin Moses||Unbeaten for years in the 400 m hurdles.|An American who won 122 races in a row.
+Bob Beamon||"The leap of the century".|The athlete who improved the long jump record by half a meter in 1968.
+Javier Sotomayor||The high jump record holder.|A Cuban with the 2.45 m world record.
+Jan Železný||The javelin record holder.|A Czech javelin thrower with three Olympic golds.
+Wayde van Niekerk||400 m world record holder.|A South African who set the record from lane eight.
+Jakob Ingebrigtsen||Norway's middle-distance phenomenon.|An Olympic champion in the 1500 m and 5000 m.
+Süreyya Ayhan||Turkish athletics' 1500 m star.|A Turkish middle-distance runner who became European champion.
+Elvan Abeylegesse||A Turkish distance record holder.|A distance runner who broke many Turkish records.
+@swimming_stars
+!hiz|Speed|Sprint pace.
+!dayaniklilik|Endurance|Pace over long distances.
+!teknik|Technique|Stroke, turns and starts.
+Michael Phelps||An American swimmer.|The athlete with the most Olympic golds.
+Mark Spitz||An American legend.|A swimmer who won seven golds at a single Olympics in 1972.
+Katie Ledecky||An American swimmer.|A swimmer unrivaled for years in distance freestyle.
+Ian Thorpe||"Thorpedo".|An Australian freestyle master with five Olympic golds.
+Caeleb Dressel||An American sprinter.|A sprint swimmer who won five golds at the Tokyo Olympics.
+Léon Marchand||A French swimmer.|A swimmer who won four individual golds at the 2024 Olympics in his own country.
+Ryan Lochte||An American swimmer.|An individual medley master with twelve Olympic medals.
+Missy Franklin||An American swimmer.|A backstroke master who won four golds at the 2012 Olympics at 17.
+Sarah Sjöström||A Swedish swimmer.|A swimmer who broke many world records in sprint freestyle and butterfly.
+Adam Peaty||A British swimmer.|The first human to swim the 100 m breaststroke in under 57 seconds.
+Federica Pellegrini||An Italian swimmer.|A 2008 Olympic champion and 200 m freestyle world record holder.
+Summer McIntosh||A Canadian swimmer.|A swimmer who won three golds at the 2024 Olympics at 17.
+Dara Torres||An American swimmer.|A swimmer who competed at five Olympics and won a medal at 41.
+Matt Biondi||An American swimmer.|A sprint swimmer who won eight Olympic golds.
+Kyle Chalmers||An Australian swimmer.|A swimmer who became Olympic 100 m freestyle champion at 18.
+Ariarne Titmus||"The Terminator".|An Australian who passed her legendary rival to win 400 m freestyle gold in Tokyo.
+Katinka Hosszú||"The Iron Lady".|A Hungarian medley swimmer who won three golds at the 2016 Olympics.
+Alexander Popov||A Russian sprint master.|Olympic champion in both 50 m and 100 m freestyle in 1992 and 1996.
+Krisztina Egerszegi||A Hungarian swimmer.|A backstroke legend with five Olympic golds.
+Emre Sakçı||A Turkish swimmer.|A Turkish swimmer who set records in sprint breaststroke.
+Derya Büyükuncu||A Turkish swimmer.|A Turkish backstroke swimmer who competed at six Olympics.
+Johnny Weissmuller||Olympic champion, then Tarzan.|A swimmer who won five golds and became a film star.
+Grant Hackett||Legend of the 1500 m freestyle.|An Australian unbeaten for years over long distances.
+Kosuke Kitajima||Japan's breaststroke master.|A swimmer who won double gold at two Olympics in a row.
+Pan Zhanle||100 m freestyle world record holder.|A Chinese swimmer who set a record at Paris 2024.
+Kaylee McKeown||The queen of backstroke.|An Australian Olympic backstroke champion.
+Ruta Meilutyte||Olympic champion at 15.|A Lithuanian breaststroke swimmer.
+Merve Tuncel||A young star of Turkish swimming.|A distance swimmer with a European title.
+Kuzey Tunçelli||A Turkish distance hope.|A freestyle swimmer who became European junior champion.
