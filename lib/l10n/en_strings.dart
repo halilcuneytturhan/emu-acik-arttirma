@@ -1920,4 +1920,5 @@ const Map<String, String> enStrings = {
   'İşlem yapılamadı: {0}': 'Could not complete: {0}',
   'Tuşlar: {0}': 'Buttons: {0}',
   'RENK': 'COLOR',
+  'PAS GEÇ': 'PASS',
 };

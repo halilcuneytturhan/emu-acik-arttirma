@@ -1726,6 +1726,24 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     );
   }
 
+  Widget _passButton() {
+    return GestureDetector(
+      onTap: _onPass,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF5A5F6E), Color(0xFF353845)]),
+          border: Border.all(color: const Color(0xFFB8BCC8), width: 1.4),
+          boxShadow: const [BoxShadow(color: Color(0x88000000), offset: Offset(0, 4), blurRadius: 6)],
+        ),
+        child: FittedBox(
+          child: Text(L('PAS GEÇ'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white)),
+        ),
+      ),
+    );
+  }
+
   Widget _confirmButton(Color accent) {
     final ready = table.canConfirm;
     return AnimatedOpacity(
@@ -1770,12 +1788,19 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         children: [
-          // PAS GEÇ düğmesi yok: süre teklifsiz dolunca oyuncu o seçenekten çekilir.
+          // PAS GEÇ: para atılmadan basılırsa süreyi beklemeden çekilir.
           // ONAYLA: para atıldıktan sonra süreyi beklemeden teklifi gönderir.
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: on ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _confirmButton(accent)) : const SizedBox(),
+              child: on
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      // Para atılmadıysa ve seçeneği açan değilse: beklemeden PAS GEÇ.
+                      child: !table.canConfirm && !table.mustOpen ? _passButton() : _confirmButton(accent),
+                    )
+                  : const SizedBox(),
             ),
           ),
           Column(
