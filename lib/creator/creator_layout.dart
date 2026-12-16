@@ -1,3 +1,4 @@
+import 'dart:math';
 import '../l10n/lang.dart';
 import 'dart:async';
 import 'dart:io';
@@ -427,12 +428,7 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
       );
       final c = CameraController(front, ResolutionPreset.veryHigh, enableAudio: false);
       await c.initialize();
-      // Uygulama dikey: görüntü telefon yatık dursa da yan dönmesin.
-      try {
-        await c.lockCaptureOrientation(DeviceOrientation.portraitUp);
-      } catch (e) {
-        debugPrint('creator_layout: $e');
-      }
+      // Yön kilitlenmez: uygulama zaten dikey. iOS'ta kilit, önizlemeyi yan çevirebiliyor.
       if (!mounted) {
         await c.dispose();
         return;
@@ -453,24 +449,18 @@ class _CameraBackdropState extends State<_CameraBackdrop> {
   Widget build(BuildContext context) {
     final cam = _cam;
     if (cam != null && cam.value.isInitialized) {
-      // CameraPreview dikeyde kendi oranını ve dönüşünü ayarlar; ekranı
-      // gerdirmeden kaplaması için yalnızca büyütülür (kırpılır).
-      return LayoutBuilder(
-        builder: (context, box) {
-          final screen = box.maxWidth / box.maxHeight;
-          final preview = 1 / cam.value.aspectRatio; // dikey oran
-          final scale = screen > preview ? screen / preview : preview / screen;
-          return ClipRect(
-            child: OverflowBox(
-              maxWidth: double.infinity,
-              maxHeight: double.infinity,
-              child: Transform.scale(
-                scale: scale,
-                child: SizedBox(width: box.maxWidth, child: CameraPreview(cam)),
-              ),
-            ),
-          );
-        },
+      // Önizleme dikey oranıyla (genişlik < yükseklik) çizilir, ekranı kaplayacak
+      // kadar büyütülüp taşan kısım kırpılır; gerilmez, dönmez.
+      final ps = cam.value.previewSize;
+      final pw = ps == null ? 9.0 : min(ps.width, ps.height);
+      final ph = ps == null ? 16.0 : max(ps.width, ps.height);
+      return ClipRect(
+        child: SizedBox.expand(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(width: pw, height: ph, child: CameraPreview(cam)),
+          ),
+        ),
       );
     }
     return DecoratedBox(
