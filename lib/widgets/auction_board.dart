@@ -1817,9 +1817,6 @@ class PitchInfo {
 }
 
 /// Uyum aranmayan kategorilerde yuvalar: üstte 2, ortada 2, altta 1 kutu.
-/// Önizleme: 1 kartlar, 2 alt şerit, 3 ince satırlar.
-int kNoChemStyle = 1;
-
 const kGridSlots = [(0.22, 0.0), (0.78, 0.0), (0.22, 0.5), (0.78, 0.5), (0.5, 1.0)];
 
 Color _fitColor(double v) =>
@@ -1926,24 +1923,24 @@ class _MiniPitch extends StatelessWidget {
     if (w < 60 || h < 60) return const SizedBox.shrink();
     // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
     // zemin arkada görünür.
-    if (!info.showChem && kNoChemStyle == 2) return _strip(context, w, h);
-    if (!info.showChem && kNoChemStyle == 3) return _listRows(context, w, h);
     final grid = !info.showChem;
     final b = grid
-        ? min((w - 3 * 8) / 2, (h - 3 * 12 - 4 * 6) / 3).clamp(14.0, 64.0)
+        ? min((w - 3 * 14) / 2 * 0.8, (h - 3 * 12 - 4 * 12) / 3).clamp(14.0, 54.0)
         : min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
     if (grid) {
       // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
-      const g = 8.0;
-      final rowH = (h - 6) / 3;
+      // Eşit aralıklı, kartın ortasında toplanmış blok.
+      final g = b * 0.35;
+      final vg = ((h - 3 * (b + label)) / 4).clamp(4.0, b * 0.45);
+      final top = (h - 3 * (b + label) - 2 * vg) / 2;
       final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
       for (var k = 0; k < 5; k++) {
         final row = k ~/ 2;
         final x = k == 4 ? w / 2 : xs[k % 2];
-        centers.add(Offset(x, 3 + rowH * row + (rowH - b - label) / 2 + b / 2));
+        centers.add(Offset(x, top + row * (b + label + vg) + b / 2));
       }
     } else
     for (final (px, py) in info.positions) {
@@ -2171,100 +2168,6 @@ class _MiniPitch extends StatelessWidget {
     );
   }
 
-  Widget _strip(BuildContext context, double w, double h) {
-    const gap = 4.0;
-    final b = min((w - 8 - gap * 4) / 5, h * 0.3);
-    Widget cell(int i) {
-      final it = items[i];
-      final c = Container(
-        width: b,
-        height: b,
-        decoration: BoxDecoration(
-          color: const Color(0x99060A2E),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: it != null ? accent : const Color(0xFF4A5590), width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: it == null ? null : LotArt(item: it, category: category, mystery: false, compact: true, radius: 5),
-      );
-      return KeyedSubtree(
-        key: slotKey(i),
-        child: it == null ? c : GestureDetector(onTap: () => showSlotItem(context, it, category, accent), child: c),
-      );
-    }
-
-    return Stack(children: [
-      Positioned.fill(
-        child: CustomPaint(
-          painter: _MiniPitchPainter(box: 0, arena: info.arena, centers: const [], links: const [], pairs: const [], decor: false, line: Colors.transparent),
-        ),
-      ),
-      Positioned(
-        left: 4,
-        right: 4,
-        bottom: 4,
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (var i = 0; i < 5; i++) cell(i)]),
-      ),
-    ]);
-  }
-
-  Widget _listRows(BuildContext context, double w, double h) {
-    const gap = 6.0;
-    final rowH = min((h - 8 - gap * 4) / 5, 30.0);
-    Widget row(int i) {
-      final it = items[i];
-      final child = Container(
-        height: rowH,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(
-          color: const Color(0x33060A2E),
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: it != null ? accent : const Color(0xFF4A5590), width: 1.5),
-        ),
-        child: it == null
-            ? null
-            : Row(children: [
-                SizedBox.square(
-                  dimension: max(rowH - 8, 8),
-                  child: LotArt(item: it, category: category, mystery: false, compact: true, radius: 5),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    it.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: min(11, rowH * 0.36), fontWeight: FontWeight.w800, color: Colors.white),
-                  ),
-                ),
-              ]),
-      );
-      return KeyedSubtree(
-        key: slotKey(i),
-        child: it == null
-            ? child
-            : GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => showSlotItem(context, it, category, accent),
-                child: child,
-              ),
-      );
-    }
-
-    return Stack(children: [
-      Positioned.fill(
-        child: CustomPaint(
-          painter: _MiniPitchPainter(box: 0, arena: info.arena, centers: const [], links: const [], pairs: const [], decor: false, line: Colors.transparent),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.all(4),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (var i = 0; i < 5; i++) ...[if (i > 0) const SizedBox(height: gap), row(i)],
-        ]),
-      ),
-    ]);
-  }
 }
 
 class _MiniPitchPainter extends CustomPainter {
