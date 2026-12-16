@@ -941,6 +941,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
     // Beklerken de herkes gökyüzünde süzülür; gelen oyuncu aşağıdan uçarak girer.
     return Scaffold(
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: MatchStartScene(
@@ -973,10 +974,14 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
               ),
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+          Positioned(
+            left: 0,
+            top: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+              ),
             ),
           ),
         ],
