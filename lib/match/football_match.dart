@@ -325,7 +325,7 @@ class _Sim {
   /// Penaltı kamerası (0 = tüm saha, 1 = kaleye yakın plan); ressam yumuşatır.
   double penCam = 0;
 
-  /// Penaltı kamerasının yakınlığı (2x, 3x, 4x); oyuncu üstteki tuşla değiştirir.
+  /// Penaltı kamerasının yakınlığı (Normal = 1, 2x, 3x, 4x); oyuncu üstteki tuşla değiştirir.
   static double penZoom = 2;
 
   /// Penaltı golünde ağın parlaması (1 → 0).
@@ -2498,7 +2498,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   Widget _penZoomChip() {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      for (final z in const [2.0, 3.0, 4.0])
+      for (final z in const [1.0, 2.0, 3.0, 4.0])
         GestureDetector(
           onTap: () => setState(() => _Sim.penZoom = z),
           child: Container(
@@ -2509,7 +2509,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0x55FFFFFF)),
             ),
-            child: Text('${z.toInt()}x',
+            child: Text(z == 1 ? 'Normal' : '${z.toInt()}x',
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _Sim.penZoom == z ? Colors.black : Colors.white)),
           ),
         ),
@@ -3176,7 +3176,7 @@ class _PitchPainter extends CustomPainter {
     Offset at(Offset p) => frame.at(o, scale, p);
 
     // Penaltıda kamera kaleye yaklaşır: top uçuşu ve kaleci atlayışı görünsün.
-    final camT = sim.pens && !sim.pensDone ? 1.0 : 0.0;
+    final camT = sim.pens && !sim.pensDone && _Sim.penZoom > 1 ? 1.0 : 0.0;
     sim.penCam += (camT - sim.penCam) * 0.08;
     if ((sim.penCam - camT).abs() < 0.002) sim.penCam = camT;
     final zoomed = sim.penCam > 0.001;
@@ -3186,7 +3186,7 @@ class _PitchPainter extends CustomPainter {
       final tw = gy < kH / 2 ? 1.0 : -1.0;
       final focus = at(Offset(kW / 2, gy + tw * 6));
       final e = Curves.easeInOut.transform(sim.penCam);
-      final z = 1 + (_Sim.penZoom - 1) * e;
+      final z = 1 + (max(_Sim.penZoom, 2.0) - 1) * e;
       final c = size.center(Offset.zero) + const Offset(0, -10);
       canvas.save();
       canvas.translate(c.dx, c.dy);
