@@ -485,7 +485,7 @@ class _Sim {
     _penFrom = ball;
     _penTo = Offset(kW / 2 + (_penScored ? aim.clamp(-0.72, 0.72) : aim) * kGoal * 0.5, g.dy + towards * 0.2);
     _penEnd = _penScored
-        ? Offset(_penTo.dx.clamp(kW / 2 - kGoal * 0.3, kW / 2 + kGoal * 0.3), g.dy - towards * 1.6) // ağların derinine
+        ? Offset(_penTo.dx.clamp(kW / 2 - kGoal * 0.22, kW / 2 + kGoal * 0.22), g.dy - towards * 1.3) // ağların derinine
         : _penSaved
         ? Offset(_penTo.dx + (aim >= dive ? 1 : -1) * 4.5, g.dy + towards * 5) // kaleciden seker
         : Offset(_penTo.dx + aim.sign * 2.5, g.dy - towards * 2.5); // direğin dışından aut
@@ -2496,21 +2496,19 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     );
   }
 
+  // Emote paketi tarzı piksel tuşlar: seçili olan altın, diğerleri çelik.
   Widget _penZoomChip() {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       for (final z in const [1.0, 2.0, 3.0, 4.0])
-        GestureDetector(
-          onTap: () => setState(() => _Sim.penZoom = z),
-          child: Container(
-            margin: const EdgeInsets.only(left: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: _Sim.penZoom == z ? const Color(0xFFFFD23F) : const Color(0xCC0E1A12),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0x55FFFFFF)),
-            ),
-            child: Text(z == 1 ? 'Normal' : '${z.toInt()}x',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: _Sim.penZoom == z ? Colors.black : Colors.white)),
+        Padding(
+          padding: const EdgeInsets.only(left: 6),
+          child: PixelButton(
+            label: z == 1 ? 'NORMAL' : '${z.toInt()}X',
+            onTap: () => setState(() => _Sim.penZoom = z),
+            ramp: _Sim.penZoom == z ? rampGold : rampSteel,
+            width: z == 1 ? 96 : 58,
+            height: 44,
+            fontSize: 15,
           ),
         ),
     ]);
