@@ -1951,18 +1951,29 @@ class _MiniPitch extends StatelessWidget {
         centers.add(Offset(x, top + row * (b + label + vg) + b / 2));
       }
     } else
-    for (final (px, py) in info.positions) {
-      // Saha kartın tam ortasında; yalnızca daireye değen yuva dışa kaçar.
-      var x = b / 2 + (w - b) * px;
-      final y = b / 2 + (h - b - label) * py;
+    {
+      // Diziliş bozulmaz: daireye değen satırın tamamı birlikte yukarı ya da
+      // aşağı kayar; yatay konumlar aynı kalır.
       final pc = poolCenter;
-      if (pc != null) {
-        for (var k = 0; k < 40 && (Offset(x, y + label / 2) - pc).distance < poolRadius + b * 0.75; k++) {
-          x += outerLeft ? -3 : 3;
+      final rows = <double, double>{};
+      bool hits(double x, double y) =>
+          pc != null && (Offset(x, y + label / 2) - pc).distance < poolRadius + b * 0.75;
+      for (final (_, py) in info.positions) {
+        if (rows.containsKey(py)) continue;
+        var y = b / 2 + (h - b - label) * py;
+        final xs = [for (final (qx, qy) in info.positions) if (qy == py) b / 2 + (w - b) * qx];
+        if (pc != null) {
+          final dir = (y + label / 2) < pc.dy ? -3.0 : 3.0;
+          for (var k = 0; k < 60 && xs.any((x) => hits(x, y)); k++) {
+            y += dir;
+          }
+          y = y.clamp(b / 2, h - b / 2 - label);
         }
-        x = x.clamp(b / 2, w - b / 2);
+        rows[py] = y;
       }
-      centers.add(Offset(x, y));
+      for (final (px, py) in info.positions) {
+        centers.add(Offset(b / 2 + (w - b) * px, rows[py]!));
+      }
     }
     // Çakışma çözümü: her yuvanın kutu + ad alanı ayrı kalsın; önce dikey,
     // sığmazsa yatay itilir. Ad genişliği hedefi b * 1.9.
