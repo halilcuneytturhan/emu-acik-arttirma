@@ -382,7 +382,9 @@ class _Sim {
       for (var i = 0; i < waiting.length; i++) {
         final p = waiting[i];
         // Gerçek maçtaki gibi ceza sahasının gerisinde, kaleye dönük yan yana beklerler.
-        p.pos = Offset(kW / 2 + (i - (waiting.length - 1) / 2) * 3.0, g.dy + towards * 16.5);
+        // 4X'te kamera yakın: sıra sağa kayar ki sol alttaki joystick'in arkasında kalmasın.
+        final x0 = _Sim.penZoom >= 4 ? kW / 2 + 4.0 + i * 2.6 : kW / 2 + (i - (waiting.length - 1) / 2) * 3.0;
+        p.pos = Offset(x0, g.dy + towards * 16.5);
         p.face = Offset(0, -towards);
         p.dive = 0; // önceki atışta atlayan kaleci yerde yatık kalmasın
       }

@@ -522,10 +522,11 @@ class PlayerRegion extends StatelessWidget {
                           builder: (context, g) => Align(
                             alignment: Alignment.center,
                             child: SizedBox(
-                              width: g.maxWidth,
+                              // Geniş kartlarda (3 kişilikte alttaki) saha basıklaşmasın: ortada, dik kalır.
+                              width: min(g.maxWidth, g.maxHeight * 1.1),
                               height: g.maxHeight,
                               child: _MiniPitch(
-                            size: Size(g.maxWidth, g.maxHeight),
+                            size: Size(min(g.maxWidth, g.maxHeight * 1.1), g.maxHeight),
                             info: pi0,
                             accent: accent,
                             items: [for (var i = 0; i < slots; i++) hidden(i) ? null : at(i)],
@@ -2318,8 +2319,22 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
       canvas.drawCircle(field.center, field.shortestSide * 0.4, Paint()..color = sf.b);
       canvas.drawCircle(field.center, field.shortestSide * 0.08, white);
       // Köşeler: kırmızı ve mavi.
-      canvas.drawCircle(field.topRight, field.shortestSide * 0.16, Paint()..color = const Color(0xFFB8322E));
-      canvas.drawCircle(field.bottomLeft, field.shortestSide * 0.16, Paint()..color = const Color(0xFF2F5FB0));
+      // Köşe üçgenleri alanın içinde kalır; ikisi de tam görünür.
+      final cs = field.shortestSide * 0.2;
+      canvas.drawPath(
+          Path()
+            ..moveTo(field.right, field.top)
+            ..lineTo(field.right - cs, field.top)
+            ..lineTo(field.right, field.top + cs)
+            ..close(),
+          Paint()..color = const Color(0xFFB8322E));
+      canvas.drawPath(
+          Path()
+            ..moveTo(field.left, field.bottom)
+            ..lineTo(field.left + cs, field.bottom)
+            ..lineTo(field.left, field.bottom - cs)
+            ..close(),
+          Paint()..color = const Color(0xFF2F5FB0));
     case 'track':
       final lanes = 6;
       final inner = field.deflate(field.shortestSide * 0.32);
