@@ -33,6 +33,29 @@ Orkun Kökçü|Pas kalitesi yüksek Türk merkez orta saha.|Hollanda'da kaptanl�
 Wilfred Ndidi|Top kapan Nijeryalı ön libero.|İngiltere'de uzun yıllar oynamış Afrikalı bir savunmacı orta saha.|DM|7,4,8,7
 Alexander Nübel|Uzun boylu Alman kaleci.|Almanya'da kiralık olarak birçok kulübün kalesini korumuş bir kaleci.|GK|7,1,8,7
 Abbosbek Fayzullaev|Yaratıcı Özbek ofansif orta saha.|Orta Asya'dan gelen, çalımlarıyla öne çıkan genç bir oyuncu.|AM|7,7,3,7
+Davinson Sánchez|Hızlı ve güçlü Kolombiyalı stoper.|İngiltere'de de forma giymiş, hava toplarında etkili Güney Amerikalı bir savunmacı.|CB|8,3,8,7
+Wilfried Singo|Atletik Fildişili savunma oyuncusu.|Hem stoper hem sağ bek oynayabilen, hızlı ve güçlü bir Afrikalı.|CB|8,4,8,7
+Ismail Jakobs|Süratli Senegalli sol bek.|Almanya'da yetişmiş, hücuma bindiren hızlı bir bek.|FB|7,6,7,7
+Eren Elmalı|Çalışkan Türk sol bek.|Millî takımda da forma giyen, iki büyük kulüpte oynamış bir bek.|FB|7,5,7,7
+Gabriel Sara|Pas kalitesi yüksek Brezilyalı orta saha.|İngiltere'nin alt liginde öne çıkıp Türkiye'ye gelen, duran topları iyi kullanan bir orta saha.|CM|8,7,6,8
+Yunus Akgün|Çabuk ve teknik Türk kanat.|Kendi altyapısından yetişmiş, sol ayaklı bir sağ kanat.|W|7,7,3,7
+Mauro Icardi|Ceza sahası golcüsü Arjantinli santrfor.|İtalya'da gol kralı olmuş, bitiriciliğiyle ünlü bir forvet.|FW|8,9,1,6
+Mert Günok|Tecrübeli Türk kaleci.|Millî takımda Avrupa Şampiyonası'nda kurtarışlarıyla öne çıkmış bir kaleci.|GK|8,1,8,7
+Jayden Oosterwolde|Sol ayaklı, hızlı Hollandalı stoper.|Hem stoper hem sol bek oynayabilen, uzun boylu genç bir savunmacı.|CB|7,4,8,7
+Çağlar Söyüncü|Agresif Türk stoper.|İngiltere'de şampiyonluk yaşamış kadroda yer almış bir millî savunmacı.|CB|7,3,8,6
+Mert Müldür|Çok yönlü Türk sağ bek.|İtalya'da da oynamış, hem bek hem stoper oynayabilen bir savunmacı.|FB|7,5,7,7
+Archie Brown|Hücumcu İngiliz sol bek.|Belçika'da öne çıktıktan sonra Türkiye'ye gelmiş, ortaları iyi bir bek.|FB|7,6,6,7
+İsmail Yüksek|Top kapma gücü yüksek Türk ön libero.|Millî takımda da forma giyen, mücadeleci bir savunma orta sahası.|DM|7,4,8,7
+Dorgeles Nene|Hızlı ve dripling ustası Malili kanat.|Avusturya'da öne çıkmış, çabuk bir Afrikalı kanat oyuncusu.|W|7,7,3,7
+Emmanuel Agbadou|Fiziği güçlü Fildişili stoper.|Fransa ve İngiltere'de oynamış, sert ve uzun boylu bir savunmacı.|CB|7,3,8,7
+Tiago Djaló|Hızlı Portekizli stoper.|Fransa'da yükselip İtalya'nın büyük bir kulübüne transfer olmuş bir savunmacı.|CB|7,3,7,6
+Amir Murillo|Süratli Panamalı sağ bek.|Fransa'da da forma giymiş, hücuma bindiren Orta Amerikalı bir bek.|FB|7,6,6,7
+Rıdvan Yılmaz|Sol ayaklı Türk sol bek.|İskoçya'da şampiyonluk yaşamış genç bir Türk bek.|FB|7,6,6,6
+Salih Özcan|Pas ve mücadelesiyle öne çıkan Türk orta saha.|Almanya'da büyük kulüplerde oynamış, millî bir orta saha.|DM|7,5,7,7
+Václav Černý|Sol ayağı etkili Çek kanat.|Hollanda ve Almanya'da oynamış, gol katkısı yüksek bir kanat.|W|7,7,3,7
+Ernest Poku|Hızlı Hollandalı kanat forvet.|Hollanda liginde yükselen, bire birde etkili genç bir hücum oyuncusu.|W|7,7,2,7
+Oh Hyeon-gyu|Güçlü Güney Koreli santrfor.|İskoçya ve Belçika'da oynamış, hava toplarında etkili bir Asyalı golcü.|FW|7,8,2,7
+
 @superlig_legends|Süper Lig Efsaneleri|Futbol ve Spor|pitch|Süper Lig tarihinin efsanelerinden en güçlü kadroyu kur.|quality|Her oyuncu Süper Lig'deki en parlak dönemine göre değerlendirilir.
 !quality|Efsane seviyesi|0.35|Ligdeki etkisi ve kalıcılığı.
 !attack|Hücum|0.2|Gol ve asist katkısı.
