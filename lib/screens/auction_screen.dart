@@ -450,7 +450,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     // yoksa "6 MDH" gibi rakamın üstüne biner.
     // Yığın çemberin içinde, oyuncunun tarafında durur; rakamın üstüne binmez.
     final rad = r.width / 2;
-    final base = r.center + Offset(dir.dx * rad * 0.42, dir.dy.abs() < 0.5 ? rad * 0.5 : dir.dy * rad * 0.55);
+    // Hep rakamın altındaki bantta: üstteki oyuncular kenara yakın, alttakiler
+    // ortaya yakın; böylece 3-4 kişide de yazının üstüne binmez, çakışmaz.
+    final up = dir.dy < -0.5, down = dir.dy > 0.5;
+    final base = r.center +
+        Offset(dir.dx.sign * rad * (up ? 0.58 : down ? 0.28 : 0.42), rad * (up ? 0.4 : down ? 0.6 : 0.5));
     final col = k ~/ 7, row = k % 7;
     final side = dir.dx >= 0 ? 1.0 : -1.0;
     return base + Offset(col * 7.0 * side, 8 - row * 3.4);
@@ -1345,7 +1349,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                       contentAlign: regionAlign(n, i),
                       reserve: _reserve(n, i, r, rects[i].size),
                       poolRadius: n == 2 || n == 4 || (n == 3 && i < 2) ? r : 0,
-                      poolKey: n == 2 ? _poolCoinKey : null,
+                      pitchPoolRadius: r,
+                      poolKey: _poolCoinKey,
                       slotOrder: s.lineup(i),
                       pitch: _pitchInfo(i),
                       pack: isPositional(s.category)

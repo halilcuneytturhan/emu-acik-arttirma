@@ -325,6 +325,7 @@ class PlayerRegion extends StatelessWidget {
     this.slotOrder,
     this.character,
     this.poolRadius = 0,
+    this.pitchPoolRadius = 0,
     this.poolKey,
     this.pitch,
     this.pack,
@@ -339,6 +340,9 @@ class PlayerRegion extends StatelessWidget {
   /// Ortadaki havuzun yarıçapı: satırlar dairenin altında kalmasın diye
   /// her satırın iç kenarı dairenin girdiği kadar içeri çekilir.
   final double poolRadius;
+
+  /// Saha düzeni için teklif dairesinin yarıçapı (her oyuncu sayısında).
+  final double pitchPoolRadius;
 
   /// Havuz dairesinin anahtarı: verilirse sahadaki yuvalar dairenin
   /// gerçek konumuna göre dışa kaçar (iki oyuncuda daire sahaların arasında).
@@ -551,7 +555,7 @@ class PlayerRegion extends StatelessWidget {
                                     leftSide ? g.maxWidth + 19 : -19,
                                     top ? g.maxHeight + 12 + reserve.vertical - (g.maxHeight - g.maxHeight) / 2 : -(12 + reserve.vertical) - (g.maxHeight - g.maxHeight) / 2,
                                   )),
-                            poolRadius: poolRadius + 14,
+                            poolRadius: measured != null ? max(poolRadius, pitchPoolRadius) + 14 : poolRadius + 14,
                           ),
                           ),
                             ),
@@ -1929,12 +1933,21 @@ class _MiniPitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = size.width, h = size.height;
     if (w < 60 || h < 60) return const SizedBox.shrink();
+    // Daire sahanın üst/alt kenarının ortasına giriyorsa (3 kişide alttaki saha)
+    // yuvalar dairenin dışında kalan bantta dizilir; saha çizimi aynı kalır.
+    var y0 = 0.0, y1 = h;
+    final pv = poolCenter;
+    if (pv != null && poolRadius > 0 && (pv.dx - w / 2).abs() < w * 0.3) {
+      if (pv.dy < h * 0.2) y0 = (pv.dy + poolRadius + 2).clamp(0.0, h * 0.45);
+      if (pv.dy > h * 0.8) y1 = (pv.dy - poolRadius - 2).clamp(h * 0.55, h);
+    }
+    final hs = y1 - y0;
     // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
     // zemin arkada görünür.
     final grid = !info.showChem;
     var b = grid
-        ? min(w * 0.6 / 2.35, (h * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
-        : min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
+        ? min(w * 0.6 / 2.35, (hs * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
+        : min(w * 0.145, (hs - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
@@ -1949,20 +1962,31 @@ class _MiniPitch extends StatelessWidget {
     if (grid) {
       // Düz ızgara: iki sütun, üç satır; kutular ve adlar asla üst üste binmez.
       // Eşit aralıklı, kartın ortasında. Daireye değerse kutular küçülür.
-      var shift = 0.0;
+      var shift = 0.0, vshift = 0.0;
       List<Offset> layout() {
         final g = b * 0.35;
-        final vg = ((h * 0.82 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
-        final top = (h - 3 * (b + label) - 2 * vg) / 2;
+        final vg = ((hs * 0.82 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
+        final top = y0 + (hs - 3 * (b + label) - 2 * vg) / 2;
         final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
         return [
           for (var k = 0; k < 5; k++)
-            Offset((k == 4 ? w / 2 : xs[k % 2]) + shift, top + (k ~/ 2) * (b + label + vg) + b / 2),
+            Offset((k == 4 ? w / 2 : xs[k % 2]) + shift, top + vshift + (k ~/ 2) * (b + label + vg) + b / 2),
         ];
       }
       var pts = layout();
       // Önce blok dairenin karşı tarafına kayar (kenara kadar), yetmezse küçülür.
-      final away = pc == null ? 0.0 : (pc.dx > w / 2 ? -1.0 : 1.0);
+      final vert = pc != null && (pc.dy < h * 0.2 || pc.dy > h * 0.8);
+      if (vert) {
+        // Daire üstte ya da altta: blok ters yöne (dikeyde) kayar.
+        final dir = pc.dy < h / 2 ? 1.0 : -1.0;
+        final ys = [for (final o in pts) o.dy];
+        final vroom = dir > 0 ? h - label - b / 2 - ys.reduce(max) : ys.reduce(min) - b / 2;
+        for (var k = 0; k < 60 && !clear(pts) && vshift.abs() < vroom; k++) {
+          vshift = (vshift + dir * 2).clamp(-vroom, vroom);
+          pts = layout();
+        }
+      }
+      final away = vert || pc == null ? 0.0 : (pc.dx > w / 2 ? -1.0 : 1.0);
       final room = (w / 2 - (b + b * 0.35) / 2 - b / 2 * 1.1 - 6).clamp(0.0, w);
       for (var k = 0; k < 30 && !clear(pts) && shift.abs() < room; k++) {
         shift = (shift + away * 3).clamp(-room, room);
@@ -1976,7 +2000,7 @@ class _MiniPitch extends StatelessWidget {
     } else
     {
       for (final (px, py) in info.positions) {
-        centers.add(Offset(b / 2 + (w - b) * px, b / 2 + (h - b - label) * py));
+        centers.add(Offset(b / 2 + (w - b) * px, y0 + b / 2 + (hs - b - label) * py));
       }
     }
     // Dizilişli sahalar: hiçbir kutu (ad dahil) dairenin içine girmez. Diziliş
@@ -1987,7 +2011,8 @@ class _MiniPitch extends StatelessWidget {
       // Altındaki satırlar da (kaleci hariç) aynı boşlukla birlikte iner.
       final rowsY = {for (final c in centers) c.dy}.toList()..sort();
       final gapMin = b + label + 4;
-      for (var r = 1; r < rowsY.length - 1; r++) {
+      final side = pc!.dy >= h * 0.2 && pc.dy <= h * 0.8;
+      for (var r = 1; side && r < rowsY.length - 1; r++) {
         List<int> at(double y) => [for (var i = 0; i < centers.length; i++) if ((centers[i].dy - y).abs() < 0.5) i];
         final idx = at(rowsY[r]);
         if (clear([for (final i in idx) centers[i]])) continue;
@@ -2010,6 +2035,18 @@ class _MiniPitch extends StatelessWidget {
           }
           for (var q = r; q < next.length - 1; q++) {
             rowsY[q] = next[q];
+          }
+        }
+      }
+      // Daire üstte ya da altta: diziliş uzak kenara doğru dikeyde sıkışır
+      // (yan yana dizilim hiç değişmez).
+      if (!clear(centers) && (pc.dy < h * 0.2 || pc.dy > h * 0.8)) {
+        final anchorY = pc.dy < h / 2 ? h - b / 2 - label : b / 2;
+        final vb = List<Offset>.of(centers);
+        for (var k = 1; k < 50 && !clear(centers); k++) {
+          final f = 1 - k * 0.012;
+          for (var i = 0; i < vb.length; i++) {
+            centers[i] = Offset(vb[i].dx, anchorY + (vb[i].dy - anchorY) * f);
           }
         }
       }
@@ -2211,8 +2248,11 @@ class _MiniPitch extends StatelessWidget {
         // Sağ alt köşede küçük, yarı saydam diziliş hapı.
         if (info.onFormation != null)
           Positioned(
-            right: 3,
-            bottom: 3,
+            // Dairenin karşı köşesinde; daire altta ise üst köşede.
+            right: pc != null && pc.dx > w / 2 ? null : 3,
+            left: pc != null && pc.dx > w / 2 ? 3 : null,
+            bottom: pc != null && pc.dy > h * 0.8 && (pc.dx - w / 2).abs() < w * 0.25 ? null : 3,
+            top: pc != null && pc.dy > h * 0.8 && (pc.dx - w / 2).abs() < w * 0.25 ? 3 : null,
             child: GestureDetector(
               onTap: info.onFormation,
               child: Container(
