@@ -43,7 +43,9 @@ class _GameJoystickState extends State<GameJoystick> {
   /// Bölgeden gelen dokunuş (ekran koordinatı).
   void downGlobal(PointerDownEvent e) {
     final b = _box;
-    if (b == null || !b.attached || _pointer != null) return;
+    // Yeni bir parmak joystick bölgesine değerse joystick ona geçer: önceki
+    // parmağın kalkışı kaçırıldıysa joystick takılı kalmaz.
+    if (b == null || !b.attached || _pointer == e.pointer) return;
     _pointer = e.pointer;
     final l = b.globalToLocal(e.position);
     _anchor = JoySettings.floating ? l : _center;
@@ -66,7 +68,7 @@ class _GameJoystickState extends State<GameJoystick> {
   Offset get _center => Offset(_size / 2, _size / 2);
 
   void _down(PointerDownEvent e) {
-    if (_pointer != null) return;
+    if (_pointer == e.pointer) return; // bölge de aynı dokunuşu iletir
     _pointer = e.pointer;
     // Hareketli: merkez parmağın dokunduğu yer (kutunun içinde kalacak şekilde).
     _anchor = JoySettings.floating ? e.localPosition : _center;

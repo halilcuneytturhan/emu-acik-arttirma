@@ -130,6 +130,8 @@ class _BSim {
   int controlled2 = 5;
   _P get me2 => players[controlled2];
   Offset rJoy = Offset.zero;
+  /// Savunmada son otomatik oyuncu geçişinden beri geçen süre.
+  double switchT = 0;
   bool rPass = false, rDown = false, rUp = false, rSteal = false, rBlock = false, rSprint = false;
   double stamina2 = 1, meter2 = -1;
 
@@ -238,13 +240,20 @@ class _BSim {
     stamina = (stamina + (running ? -dt * 0.35 : dt * 0.18)).clamp(0.0, 1.0);
 
     // Savunmada kontrol: topa en yakın oyuncum (otomatik geçiş).
-    if (attack == 1 && !isLoose && flight == null) {
+    // Geçiş yapışkan: başka biri belirgin şekilde yakın değilse ve son geçişten
+    // beri biraz zaman geçmediyse kontrol aynı oyuncuda kalır (joystickle
+    // koşarken oyuncu atlamasın).
+    switchT += dt;
+    if (attack == 1 && !isLoose && flight == null && switchT > 0.7) {
       final ball = ballPos;
       var best = me;
       for (final p in team(0)) {
-        if ((p.pos - ball).distance < (best.pos - ball).distance - 1.2) best = p;
+        if ((p.pos - ball).distance < (best.pos - ball).distance - 3) best = p;
       }
-      controlled = players.indexOf(best);
+      if (best != me) {
+        controlled = players.indexOf(best);
+        switchT = 0;
+      }
     }
     if (remote && attack == 0 && !isLoose && flight == null) {
       final ball = ballPos;

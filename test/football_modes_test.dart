@@ -115,6 +115,10 @@ void main() {
     expect(own[0], own[1]);
   });
 
+  test('kontrol edilen oyuncu joystickle koşarken sürekli başkasına atlamaz', () {
+    expect(debugControlSwitches(_me, _rival), lessThanOrEqualTo(8));
+  });
+
   test('joystick basılıyken atılan pas alıcıya ulaşır (alıcı topdan kaçmaz)', () {
     expect(debugPassWhileHolding(_me, _rival), greaterThan(0.8));
   });

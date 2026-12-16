@@ -576,6 +576,7 @@ class _Sim {
     noPickup = 0;
     aiThink = 0.6;
     picked = null;
+    auto0 = auto1 = null;
   }
 
   Offset goalOf(int team) => Offset(kW / 2, team == 0 ? kH : 0);
@@ -634,15 +635,57 @@ class _Sim {
   }
 
   _P controlled([int team = 0]) {
-    if (setPiece != null && setTaker != null && setTaker!.team == team && !setTaker!.gk) return setTaker!;
+    _P keep(_P p) {
+      // Kesin seçimler (top sende, pas alıcısı, dokunarak seçilen) otomatik
+      // seçimi de günceller: top elden çıkınca kontrol aynı oyuncuda kalır.
+      if (!p.gk) {
+        if (team == 0) {
+          auto0 = p;
+        } else {
+          auto1 = p;
+        }
+      }
+      return p;
+    }
+
+    if (setPiece != null && setTaker != null && setTaker!.team == team && !setTaker!.gk) return keep(setTaker!);
     // Top kendi kalecindeyse (geri pas, kurtarış) kontrol ona geçer: oradan pas atılır.
-    if (owner != null && owner!.team == team) return owner!;
+    if (owner != null && owner!.team == team) return keep(owner!);
     final pk = team == 0 ? picked : picked1;
-    if (pk != null) return pk;
-    if (owner == null && passTo != null && passTo!.team == team) return passTo!;
+    if (pk != null) return keep(pk);
+    if (owner == null && passTo != null && passTo!.team == team) return keep(passTo!);
+    // Otomatik seçim yapışkan: her karede "topa en yakın" yeniden seçilirse
+    // joystickle koşarken kontrol oyuncudan oyuncuya atlar. Yalnızca başka bir
+    // oyuncu belirgin şekilde daha yakınsa ve son geçişten beri biraz zaman
+    // geçtiyse kontrol ona geçer.
     final mine = players.where((p) => p.team == team && !p.gk);
-    return mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
+    final near = mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
+    var cur = team == 0 ? auto0 : auto1;
+    final t = team == 0 ? autoT0 : autoT1;
+    if (cur == null || cur.team != team || cur.gk) {
+      cur = near;
+    } else if (near != cur) {
+      final dc = (cur.pos - ball).distance, dn = (near.pos - ball).distance;
+      if (t > 0.7 && (dn < dc - 5 || (dc > 14 && dn < dc - 2))) {
+        cur = near;
+        if (team == 0) {
+          autoT0 = 0;
+        } else {
+          autoT1 = 0;
+        }
+      }
+    }
+    if (team == 0) {
+      auto0 = cur;
+    } else {
+      auto1 = cur;
+    }
+    return cur;
   }
+
+  /// Otomatik kontrol edilen oyuncu ve son geçişten beri geçen süre.
+  _P? auto0, auto1;
+  double autoT0 = 0, autoT1 = 0;
 
   void kick(_P p, Offset target, double power, {double spread = 0, double lift = 0}) {
     var dir = target - p.pos;
@@ -845,6 +888,8 @@ class _Sim {
       kickoff(0);
     }
     noPickup = max(0, noPickup - dt);
+    autoT0 += dt;
+    autoT1 += dt;
     for (final p in players) {
       p.tackleCd = max(0, p.tackleCd - dt);
       p.stun = max(0, p.stun - dt);
@@ -2104,7 +2149,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 return Listener(
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: (e) {
-                    if (pad.pointer != null) return;
+                    // En son değen parmak joystick'i alır: önceki parmağın kalkışı
+                    // kaçırıldıysa (ör. ekran yeniden kurulurken) joystick takılı kalmaz.
+                    if (pad.pointer == e.pointer) return;
                     pad.pointer = e.pointer;
                     pad.anchor = JoySettings.floating ? e.localPosition : center;
                     update(e.localPosition);
@@ -3719,6 +3766,25 @@ List<String> debugBackPass(MatchTeam a, MatchTeam b) {
     if (!stolen) s.owner = gk;
   }
   return ['$target', '$got', '$ctrl', '$out', '$stolen'];
+}
+
+/// Testler için: rakip top sürerken joystickle kovalayan oyuncunun kontrolü
+/// kaç kez başka oyuncuya atlar (10 saniyede).
+@visibleForTesting
+int debugControlSwitches(MatchTeam a, MatchTeam b) {
+  final s = _Sim(a, b)..intro = 0;
+  var switches = 0;
+  _P? last;
+  for (var i = 0; i < 1200 && !s.over; i++) {
+    final c = s.controlled();
+    if (last != null && c != last) switches++;
+    last = c;
+    // Joystick topa doğru ama yarı yarıya sapmalı tutulur (gerçek oyundaki gibi).
+    final d = s.ball - c.pos;
+    final j = d.distance > 0.1 ? d / d.distance : Offset.zero;
+    s.step(1 / 120, Offset(j.dx * 0.6 + 0.5, j.dy * 0.6), passTap: false, shotPower: null, sprint: false);
+  }
+  return switches;
 }
 
 /// Testler için: joystick basılıyken pas atılınca pas kaç kez alıcıya ulaşır.
