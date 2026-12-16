@@ -1958,7 +1958,7 @@ class _MiniPitch extends StatelessWidget {
       final base = [for (final (px, py) in info.positions) Offset(b / 2 + (w - b) * px, b / 2 + (h - b - label) * py)];
       final anchor = w / 2; // saha ortası: diziliş ortalı kalır
       bool clear(List<Offset> ps) => pc == null ||
-          ps.every((o) => (Offset(o.dx, o.dy + label / 2) - pc).distance >= poolRadius + b * 0.6);
+          ps.every((o) => (Offset(o.dx, o.dy + label / 2) - pc).distance >= poolRadius + b * 0.15);
       var pts = base;
       for (var k = 0; k < 40 && !clear(pts); k++) {
         final f = 1 - k * 0.012;
@@ -2143,31 +2143,28 @@ class _MiniPitch extends StatelessWidget {
               ],
             ),
           ),
-        // Sağ altta büyük "Diziliş" düğmesi: kalecinin hemen üstünde, sağ kenarda
-        // (dar kartlarda da hiçbir oyuncunun üstüne binmez).
+        // Sağ alt köşede küçük, yarı saydam diziliş hapı.
         if (info.onFormation != null)
           Positioned(
-            right: -4,
-            bottom: max(0.0, size.height - (centers.map((c) => c.dy).reduce(max) - b / 2) + 6),
+            right: 3,
+            bottom: 3,
             child: GestureDetector(
               onTap: info.onFormation,
               child: Container(
-                width: 50,
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.fromLTRB(6, 3, 7, 3),
                 decoration: BoxDecoration(
-                  color: Board.gold,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 3))],
+                  color: const Color(0xB3121016),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Board.gold.withValues(alpha: .7), width: 1),
                 ),
-                child: Column(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.swap_horiz_rounded, size: 22, color: Color(0xFF1A1408)),
-                    FittedBox(
-                      child: Text(
-                        info.formation,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF1A1408)),
-                      ),
+                    Icon(Icons.tune_rounded, size: 11, color: Board.goldLight),
+                    const SizedBox(width: 3),
+                    Text(
+                      info.formation,
+                      style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: Board.goldLight, letterSpacing: .3),
                     ),
                   ],
                 ),
