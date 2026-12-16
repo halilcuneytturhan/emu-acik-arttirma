@@ -1816,6 +1816,9 @@ class PitchInfo {
   final void Function(int a, int b)? onSwap;
 }
 
+/// Uyum aranmayan kategorilerde yuvalar: üstte 2, ortada 2, altta 1 kutu.
+const kGridSlots = [(0.22, 0.0), (0.78, 0.0), (0.22, 0.5), (0.78, 0.5), (0.5, 1.0)];
+
 Color _fitColor(double v) =>
     v >= 0.85 ? const Color(0xFF4ADE80) : (v >= 0.6 ? const Color(0xFFFACC15) : const Color(0xFFF87171));
 
@@ -1918,7 +1921,10 @@ class _MiniPitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = size.width, h = size.height;
     if (w < 60 || h < 60) return const SizedBox.shrink();
-    final b = min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
+    final grid = !info.showChem;
+    final b = grid
+        ? min(w * 0.34, (h - 3 * 12) / 3.3).clamp(18.0, 64.0)
+        : min(w * 0.145, (h - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
     final centers = <Offset>[];
@@ -1937,7 +1943,7 @@ class _MiniPitch extends StatelessWidget {
     }
     // Çakışma çözümü: her yuvanın kutu + ad alanı ayrı kalsın; önce dikey,
     // sığmazsa yatay itilir. Ad genişliği hedefi b * 1.9.
-    final fw = b * 1.9, fh = b + label + 3;
+    final fw = b * (grid ? 1.1 : 1.9), fh = b + label + 3;
     final minY = b / 2, maxY = max(b / 2, h - b / 2 - label);
     final minX = b / 2, maxX = max(b / 2, w - b / 2);
     for (var it = 0; it < 40; it++) {
@@ -2004,7 +2010,7 @@ class _MiniPitch extends StatelessWidget {
 
     Widget box(int i) {
       final it = items[i];
-      final fit = info.fits[i];
+      final fit = grid ? null : info.fits[i];
       final content = SizedBox.square(
         dimension: b,
         child: it != null

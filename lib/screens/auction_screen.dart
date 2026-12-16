@@ -1441,9 +1441,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       power: teamPower(c, picks),
       chem: chemistry(c, picks, lineup, f),
       showChem: hasChemistry(c),
-      positions: lay.positions,
-      short: lay.short,
-      pairs: lay.pairs,
+      // Uyum aranmayan kategorilerde mevki yok: yuvalar düz kutu ızgarası.
+      positions: hasChemistry(c) ? lay.positions : kGridSlots,
+      short: hasChemistry(c) ? lay.short : const ['1', '2', '3', '4', '5'],
+      pairs: hasChemistry(c) ? lay.pairs : const [],
       formation: football ? f.id : '',
       onFormation: football && s.canSetFormation(seat) && mine ? () => _pickFormation(seat) : null,
       onSwap: s.canArrange(seat) && (s.seats[seat].isMe || widget.isLocal)
