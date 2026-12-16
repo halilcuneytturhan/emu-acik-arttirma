@@ -233,7 +233,9 @@ class _JoySheetState extends State<_JoySheet> {
       margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
       child: CustomPaint(
         painter: PixelPanelPainter(4, const Color(0xF2141220), rampGold),
-        child: SingleChildScrollView(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -258,6 +260,26 @@ class _JoySheetState extends State<_JoySheet> {
             ],
           ),
         ),
+            // Çıkış: sağ üst köşede kapat düğmesi.
+            Positioned(
+              top: 10,
+              right: 10,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).maybePop(),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB3262E),
+                    border: Border.all(color: const Color(0xFF2A0A0C), width: 3),
+                    boxShadow: const [BoxShadow(color: Color(0xFF2A0A0C), offset: Offset(0, 3))],
+                  ),
+                  child: const Icon(Icons.close_rounded, color: Colors.white, size: 26),
+                ),
+              ),
+            ),
+          ],
+        )
       ),
     ),
   );
