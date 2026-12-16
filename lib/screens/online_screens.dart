@@ -754,10 +754,13 @@ class _RoomHeader extends StatelessWidget {
 /// "Rastgele rakip bul": sunucu oyuncuyu bekleyen bir herkese açık odaya
 /// koyar ya da yenisini açar. Süre dolunca boş koltuklar botlarla dolar.
 class QuickMatchScreen extends StatefulWidget {
-  const QuickMatchScreen({super.key, required this.catalog, required this.nickname, required this.mystery});
+  const QuickMatchScreen({super.key, required this.catalog, required this.nickname, required this.mystery, this.size});
   final Catalog catalog;
   final String nickname;
   final bool mystery;
+
+  /// Oda boyutu (2-4); null: rastgele, yeri olan herhangi bir oda.
+  final int? size;
 
   @override
   State<QuickMatchScreen> createState() => _QuickMatchScreenState();
@@ -789,7 +792,14 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
     try {
       await _b.ensureSession();
       await OnlineSession.pushCosmetics();
-      final r = await _b.rpc('quick_match', {'p_nickname': widget.nickname, 'p_mode': widget.mystery ? 'mystery' : 'normal'});
+      final args = {'p_nickname': widget.nickname, 'p_mode': widget.mystery ? 'mystery' : 'normal'};
+      Map<String, dynamic> r;
+      try {
+        r = await _b.rpc('quick_match', {...args, 'p_size': widget.size});
+      } catch (_) {
+        // Sunucu henüz oda boyutunu tanımıyorsa eski (rastgele) eşleşme.
+        r = await _b.rpc('quick_match', args);
+      }
       _accept(r);
       _poll = Timer.periodic(const Duration(seconds: 2), (_) => _tick());
     } catch (_) {

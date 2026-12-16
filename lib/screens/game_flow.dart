@@ -139,11 +139,63 @@ Future<void> quickMatch(BuildContext context, Catalog catalog) async {
     _snack(context, L('Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).'));
     return;
   }
+  // Oda boyutu: 2, 3, 4 kişilik ya da rastgele (yeri olan herhangi bir oda).
+  final size = await showModalBottomSheet<int>(
+    context: context,
+    backgroundColor: const Color(0xFF17151B),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              L('Kaç kişilik oda?'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (final n in const [2, 3, 4]) ...[
+                  if (n > 2) const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        backgroundColor: const Color(0xFF2A2730),
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () => Navigator.pop(ctx, n),
+                      child: Text(Lf('{0} kişi', {'0': n}), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                backgroundColor: const Color(0xFFE6B53A),
+                foregroundColor: const Color(0xFF1A1408),
+              ),
+              onPressed: () => Navigator.pop(ctx, 0),
+              child: Text(L('Rastgele · en hızlı oda'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (size == null || !context.mounted) return;
   if (!await _needToken(context)) return;
   if (!context.mounted) return;
   await Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) => QuickMatchScreen(catalog: catalog, nickname: setup.nickname, mystery: setup.mystery),
+      builder: (_) => QuickMatchScreen(catalog: catalog, nickname: setup.nickname, mystery: setup.mystery, size: size == 0 ? null : size),
     ),
   );
 }

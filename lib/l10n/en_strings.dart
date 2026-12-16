@@ -112,6 +112,8 @@ const Map<String, String> enStrings = {
   'Ateş': 'Fire',
   'Atla': 'Jump',
   'Ayarlar': 'Settings',
+  'Kaç kişilik oda?': 'How many players?',
+  'Rastgele · en hızlı oda': 'Random · fastest room',
   'Aylık': 'Monthly',
   'Ayna': 'Mirror',
   'Aynı telefon': 'Same phone',
