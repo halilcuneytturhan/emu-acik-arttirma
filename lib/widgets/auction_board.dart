@@ -2281,8 +2281,10 @@ void _surfacePaint(Canvas canvas, Size size, String arena) {
       _paintOcean(canvas, field);
     case 'sky':
       _paintSky(canvas, field);
-    case 'kingdom' || 'realm' || 'haunted' || 'camp':
-      _paintCastle(canvas, field, arena == 'haunted' || arena == 'camp');
+    case 'camp':
+      _paintCamp(canvas, field);
+    case 'kingdom' || 'realm' || 'haunted':
+      _paintCastle(canvas, field, arena == 'haunted');
     case 'garage':
       _paintGarage(canvas, field);
     case 'house' || 'gameroom' || 'board':
@@ -2695,6 +2697,77 @@ void _paintOffice(Canvas canvas, Rect f) {
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y), width: 10, height: 12), const Radius.circular(3)), Paint()..color = const Color(0xFF22262C));
     }
   }
+}
+
+/// Terk edilmiş kamp: yeşilimsi sisli gece, kuru ağaçlar, yırtık çadırlar,
+/// sönmek üzere bir kamp ateşi ve yıkık tel örgü çit.
+void _paintCamp(Canvas canvas, Rect f) {
+  canvas.drawRect(f, Paint()..shader = _vgrad(f, const [Color(0xFF0E1612), Color(0xFF1E2A1E), Color(0xFF2A2A1A)]));
+  canvas.drawCircle(Offset(f.left + f.width * 0.72, f.top + f.height * 0.1), f.width * 0.08, Paint()..color = const Color(0xFFD8E0B8));
+  canvas.drawCircle(Offset(f.left + f.width * 0.72, f.top + f.height * 0.1), f.width * 0.22,
+      Paint()..shader = RadialGradient(colors: const [Color(0x40C8E0A0), Color(0x00C8E0A0)]).createShader(Rect.fromCircle(center: Offset(f.left + f.width * 0.72, f.top + f.height * 0.1), radius: f.width * 0.22)));
+  final horizon = f.top + f.height * 0.3;
+  // Kuru çam siluetleri.
+  final tree = Paint()..color = const Color(0xFF080C08);
+  for (var k = 0; k < 7; k++) {
+    final x = f.left + f.width * (k / 6);
+    final th = f.height * (0.1 + (k * 37 % 5) * 0.02);
+    canvas.drawPath(Path()..moveTo(x - 9, horizon)..lineTo(x, horizon - th)..lineTo(x + 9, horizon)..close(), tree);
+  }
+  // Toprak zemin.
+  final ground = Rect.fromLTRB(f.left, horizon, f.right, f.bottom);
+  canvas.drawRect(ground, Paint()..shader = _vgrad(ground, const [Color(0xFF3A3424), Color(0xFF26221A)]));
+  final rnd = Random(13);
+  for (var k = 0; k < 40; k++) {
+    final o = Offset(f.left + rnd.nextDouble() * f.width, horizon + rnd.nextDouble() * ground.height);
+    canvas.drawCircle(o, rnd.nextDouble() * 1.5 + 0.5, Paint()..color = const Color(0x30000000));
+  }
+  // Yırtık çadırlar.
+  void tent(double x, double y, double s, Color c) {
+    final b = Offset(f.left + f.width * x, f.top + f.height * y);
+    final w = f.width * 0.26 * s, h = f.height * 0.1 * s;
+    canvas.drawPath(Path()..moveTo(b.dx - w / 2, b.dy)..lineTo(b.dx, b.dy - h)..lineTo(b.dx + w / 2, b.dy)..close(), Paint()..color = c);
+    canvas.drawPath(Path()..moveTo(b.dx - w * 0.1, b.dy)..lineTo(b.dx, b.dy - h * 0.6)..lineTo(b.dx + w * 0.14, b.dy)..close(), Paint()..color = const Color(0xFF0A0C08));
+    canvas.drawLine(Offset(b.dx + w * 0.2, b.dy - h * 0.35), Offset(b.dx + w * 0.32, b.dy - h * 0.15), Paint()..strokeWidth = 1..color = const Color(0x88000000));
+  }
+  tent(0.22, 0.42, 1, const Color(0xFF4A5A34));
+  tent(0.8, 0.5, 0.85, const Color(0xFF5A4A2A));
+  // Kamp ateşi: kor ve sıcak ışık.
+  final fire = Offset(f.center.dx, f.top + f.height * 0.7);
+  canvas.drawCircle(fire, f.width * 0.3, Paint()..shader = RadialGradient(colors: const [Color(0x55F2782A), Color(0x00F2782A)]).createShader(Rect.fromCircle(center: fire, radius: f.width * 0.3)));
+  final log = Paint()..strokeWidth = 4..strokeCap = StrokeCap.round..color = const Color(0xFF3A2414);
+  canvas.drawLine(fire.translate(-10, 4), fire.translate(10, -2), log);
+  canvas.drawLine(fire.translate(-10, -2), fire.translate(10, 4), log);
+  canvas.drawPath(Path()..moveTo(fire.dx - 5, fire.dy)..quadraticBezierTo(fire.dx, fire.dy - 14, fire.dx + 5, fire.dy)..close(), Paint()..color = const Color(0xFFF2A03A));
+  for (var k = 0; k < 6; k++) {
+    final a = k * pi / 3;
+    canvas.drawCircle(fire + Offset(cos(a) * 13, sin(a) * 6), 2.6, Paint()..color = const Color(0xFF55585A));
+  }
+  // Yıkık tel örgü çit (altta) ve uyarı tabelası.
+  final fy = f.bottom - f.height * 0.1;
+  final post = Paint()..strokeWidth = 2..color = const Color(0xFF5A5A52);
+  final wire = Paint()..strokeWidth = 0.7..color = const Color(0x99A0A090);
+  for (var k = 0; k <= 5; k++) {
+    final x = f.left + f.width * k / 5;
+    final lean = k == 3 ? 8.0 : 0.0;
+    canvas.drawLine(Offset(x, f.bottom), Offset(x + lean, fy - 6), post);
+  }
+  for (var x = f.left; x < f.right; x += 5) {
+    if (x > f.left + f.width * 0.5 && x < f.left + f.width * 0.66) continue; // yırtık kısım
+    canvas.drawLine(Offset(x, fy), Offset(x + 5, f.bottom), wire);
+    canvas.drawLine(Offset(x + 5, fy), Offset(x, f.bottom), wire);
+  }
+  final sign = Rect.fromCenter(center: Offset(f.left + f.width * 0.2, fy - 4), width: f.width * 0.2, height: 10);
+  canvas.save();
+  canvas.translate(sign.center.dx, sign.center.dy);
+  canvas.rotate(-0.12);
+  canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: sign.width, height: sign.height), Paint()..color = const Color(0xFFB89A2A));
+  for (var x = -sign.width / 2; x < sign.width / 2; x += 6) {
+    canvas.drawLine(Offset(x, sign.height / 2), Offset(x + 4, -sign.height / 2), Paint()..strokeWidth = 2..color = const Color(0xFF1A1A1A));
+  }
+  canvas.restore();
+  // Yerde yeşil zehirli sis.
+  canvas.drawRect(ground, Paint()..shader = _vgrad(ground, const [Color(0x0090D070), Color(0x3090D070)]));
 }
 
 /// Boks ringi: koyu önlük, açık kanvas, köşe direkleri ve üç sıra halat.
