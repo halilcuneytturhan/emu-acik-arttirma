@@ -1163,6 +1163,8 @@ const Map<String, String> enStrings = {
   'Cesaret': 'Courage',
   'Teknik': 'Technique',
   'Strateji': 'Strategy',
+  'Sohbet': 'Chat',
+  'Oyun': 'Gaming',
   'Old school': 'Old school',
   'Lirik': 'Lyrical',
   'Melodik': 'Melodic',

@@ -100,6 +100,7 @@ const Map<String, (String, String)> catalogEn = {
   'drinks': ('Drinks', 'Pick five drinks for a long chat at the table.'),
   'video_games': ('PC Games', 'Build a five-game collection for a night at the computer.'),
   'console_games': ('Console Games', 'Build a five-game collection for a console night.'),
+  'streamers': ('Streamers', 'Build a five-streamer line-up for a joint stream.'),
   'mobile_games': ('Mobile Games', 'Build a five-game collection to play on your phone.'),
   'turkish_rappers': ('Turkish Rappers', 'Build a five-rapper line-up of Turkish rappers for your dream rap show.'),
   'foreign_rappers': ('Foreign Rappers', 'Build a five-rapper line-up of international rappers for your dream rap show.'),
