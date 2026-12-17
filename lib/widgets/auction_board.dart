@@ -2413,6 +2413,8 @@ class _MiniPitchPainter extends CustomPainter {
       if (decor && !_ownLines.contains(arena)) _fieldDecor(canvas, size, arena, lp);
     }
     canvas.restore();
+    // Sofra: her yemeğin altında kendi tabağı (zemin matlaştırmasından sonra, canlı renkte).
+    if (arena == 'table' || arena == 'dessert') _paintDishes(canvas, centers, box, arena == 'dessert');
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
       final (a, b) = pairs[k];
@@ -2945,25 +2947,92 @@ void _paintMap(Canvas canvas, Rect f) {
   canvas.drawRect(f, Paint()..shader = RadialGradient(colors: const [Color(0x00000000), Color(0x555A3A1A)], stops: const [0.6, 1]).createShader(f));
 }
 
-/// Masa: yeşil çuha ya da pastane tezgâhı; tabak ve çatal-bıçak.
+/// Sofra: ahşap masa üstünde örtü. Tabaklar her yemeğin altına ayrı çizilir
+/// (bkz. [_paintDishes]); ortada tek boş tabak yok.
 void _paintTable(Canvas canvas, Rect f, bool dessert) {
-  if (dessert) {
-    canvas.drawRect(f, Paint()..color = const Color(0xFFF4E4D4));
-    const s = 14.0;
-    for (var y = f.top; y < f.bottom; y += s) {
-      for (var x = f.left; x < f.right; x += s) {
-        if ((((x - f.left) ~/ s) + ((y - f.top) ~/ s)).isEven) canvas.drawRect(Rect.fromLTWH(x, y, s, s), Paint()..color = const Color(0x55E08A9A));
-      }
-    }
-  } else {
-    canvas.drawRect(f, Paint()..color = const Color(0xFF6A4228));
-    final felt = f.deflate(8);
-    canvas.drawRRect(RRect.fromRectAndRadius(felt, const Radius.circular(18)), Paint()..shader = RadialGradient(colors: const [Color(0xFF2A7A4A), Color(0xFF15502E)]).createShader(felt));
-    canvas.drawRRect(RRect.fromRectAndRadius(felt.deflate(6), const Radius.circular(14)), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x66D8B65C));
+  // Ahşap masa kenarı.
+  canvas.drawRect(f, Paint()..color = const Color(0xFF6A4228));
+  final cloth = f.deflate(6);
+  // Yemek: kırmızı-beyaz kareli köy sofrası örtüsü; tatlı: krem dantel örtü.
+  canvas.drawRRect(RRect.fromRectAndRadius(cloth, const Radius.circular(10)), Paint()..color = dessert ? const Color(0xFFF6EBDD) : const Color(0xFFF4EEE6));
+  canvas.save();
+  canvas.clipRRect(RRect.fromRectAndRadius(cloth, const Radius.circular(10)));
+  final s = cloth.width / 8;
+  final band = Paint()..color = dessert ? const Color(0x33E08A9A) : const Color(0x66C8322E);
+  for (var x = cloth.left; x < cloth.right; x += s * 2) {
+    canvas.drawRect(Rect.fromLTWH(x, cloth.top, s, cloth.height), band);
   }
-  final plate = f.center;
-  canvas.drawCircle(plate, f.shortestSide * 0.2, Paint()..color = Colors.white.withValues(alpha: 0.85));
-  canvas.drawCircle(plate, f.shortestSide * 0.15, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x55000000));
+  for (var y = cloth.top; y < cloth.bottom; y += s * 2) {
+    canvas.drawRect(Rect.fromLTWH(cloth.left, y, cloth.width, s), band);
+  }
+  canvas.restore();
+  // Örtü kenarında ince dikiş.
+  final seam = Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = dessert ? const Color(0x88C86A8A) : const Color(0x88A0201C);
+  final inner = RRect.fromRectAndRadius(cloth.deflate(4), const Radius.circular(8));
+  for (final m in (Path()..addRRect(inner)).computeMetrics()) {
+    for (var d = 0.0; d < m.length; d += 6) {
+      canvas.drawPath(m.extractPath(d, d + 3), seam);
+    }
+  }
+}
+
+/// Sofradaki her yemeğin altına kendi kabı: pizza tahtası, burger tahtası,
+/// çorba kâsesi, oval servis tabağı, düz tabak. Tatlıda: pasta altlığı, tatlı
+/// tabakları. [box] kutu boyu; kap kutudan biraz büyük çizilir.
+void _paintDishes(Canvas canvas, List<Offset> centers, double box, bool dessert) {
+  final r = box * 0.68;
+  final shadow = Paint()..color = const Color(0x44000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+  final rim = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0x33000000);
+  const porcelain = Color(0xFFFDFBF7), wood = Color(0xFFB07A44), woodDark = Color(0xFF7A4E26), slate = Color(0xFF3A3A40);
+  void round(Offset c, double rad, Color fill, {Color? ring}) {
+    canvas.drawCircle(c.translate(0, 2), rad, shadow);
+    canvas.drawCircle(c, rad, Paint()..color = fill);
+    canvas.drawCircle(c, rad, rim);
+    if (ring != null) canvas.drawCircle(c, rad * 0.74, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = ring);
+  }
+  for (var i = 0; i < centers.length; i++) {
+    final c = centers[i];
+    final kind = dessert ? i % 3 + 5 : i % 5;
+    switch (kind) {
+      case 0: // Pizza tahtası: yuvarlak ahşap, sapıyla.
+        final h = Rect.fromCenter(center: c.translate(r * 1.05, 0), width: r * 0.6, height: r * 0.28);
+        canvas.drawRRect(RRect.fromRectAndRadius(h, Radius.circular(r * 0.14)), Paint()..color = woodDark);
+        round(c, r, wood, ring: woodDark.withValues(alpha: 0.5));
+      case 1: // Burger tahtası: köşeleri yuvarlak kare ahşap + kâğıt.
+        final b = Rect.fromCenter(center: c, width: r * 2, height: r * 1.8);
+        canvas.drawRRect(RRect.fromRectAndRadius(b.shift(const Offset(0, 2)), Radius.circular(r * 0.2)), shadow);
+        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(r * 0.2)), Paint()..color = wood);
+        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(r * 0.2)), rim);
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(-0.2);
+        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: r * 1.3, height: r * 1.3), Paint()..color = const Color(0xFFEFE3C8));
+        canvas.restore();
+      case 2: // Çorba kâsesi: derin, iç gölgeli.
+        round(c, r * 0.95, porcelain);
+        canvas.drawCircle(c, r * 0.72, Paint()..shader = RadialGradient(colors: const [Color(0xFFEDE6DA), Color(0xFFC9BFAF)]).createShader(Rect.fromCircle(center: c, radius: r * 0.72)));
+      case 3: // Oval servis tabağı (kebap, döner…).
+        final o = Rect.fromCenter(center: c, width: r * 2.3, height: r * 1.6);
+        canvas.drawOval(o.shift(const Offset(0, 2)), shadow);
+        canvas.drawOval(o, Paint()..color = porcelain);
+        canvas.drawOval(o, rim);
+        canvas.drawOval(o.deflate(r * 0.2), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0x66B8962E));
+      case 4: // Taş servis tabağı (siyah arduvaz).
+        final b = Rect.fromCenter(center: c, width: r * 2.2, height: r * 1.5);
+        canvas.drawRRect(RRect.fromRectAndRadius(b.shift(const Offset(0, 2)), Radius.circular(r * 0.12)), shadow);
+        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(r * 0.12)), Paint()..color = slate);
+      case 5: // Pasta altlığı: dantelli kenar.
+        for (var k = 0; k < 16; k++) {
+          final a = k * pi / 8;
+          canvas.drawCircle(c + Offset(cos(a), sin(a)) * r, r * 0.16, Paint()..color = const Color(0xFFFFFFFF));
+        }
+        round(c, r, porcelain, ring: const Color(0x66E08A9A));
+      case 6: // Altın kenarlı tatlı tabağı.
+        round(c, r * 0.95, porcelain, ring: const Color(0xAAD8B65C));
+      default: // Cam tatlı kâsesi.
+        round(c, r * 0.9, const Color(0xDDE8F4F8), ring: const Color(0x55FFFFFF));
+    }
+  }
 }
 
 /// Ofis / ekip odası: toplantı masası, sandalyeler, beyaz tahta.
