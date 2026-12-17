@@ -100,10 +100,10 @@ Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
 ## AdMob ve vergi (kullanıcının yapacakları, 2026-12-17)
 Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (bireysel). Ödeme profili, W-8BEN, banka ve 20/B hesabı hepsi onun adına olmalı.
 - [x] Avrupa (GDPR) mesajı yayında.
-- [ ] Ödeme profilindeki ad, W-8BEN'deki ad ve banka hesabı sahibi aynı kişi olmalı (kontrol et).
-- [ ] W-8BEN (ABD vergi): ad Türkçe harfsiz, Türkiye, Yabancı TIN = TC kimlik, ABD'de etkinlik yok.
+- [x] Ödeme profilindeki ad Emrullah olarak düzeltildi. Banka hesabı da onun adına olmalı.
+- [x] W-8BEN onaylandı (17 Aralık 2026, 2029 sonuna kadar geçerli): Hizmetler (AdMob) stopajı %0.
 - [ ] Türkiye vergi bilgileri, telefon, IBAN (Ödeme yöntemleri).
-- [ ] **İLK ÖDEME GELMEDEN ÖNCE:** Mali müşavirle konuş; GVK 20/B (mobil uygulama geliştirici istisnası) için ayrı banka hesabı aç ve AdMob'daki IBAN'ı o hesap yap. Ödeme doğrudan IBAN'a yattığı için sonradan düzeltmek zor. Ödeme eşiği şu an 200 $.
+- [ ] **İLK ÖDEME GELMEDEN ÖNCE:** Mali müşavirle konuş; GVK 20/B (mobil uygulama geliştirici istisnası) için ayrı banka hesabı aç ve AdMob'daki IBAN'ı o hesap yap. Ödeme doğrudan IBAN'a yattığı için sonradan düzeltmek zor. Ödeme eşiği şu an 200 TL (düşük; ilk ödeme erken gelebilir).
 - [ ] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla; geliştirici sitesine `app-ads.txt` koy.
 - [ ] Apple tarafı (arkadaş kendi adına): Paid Apps sözleşmesi, W-8BEN, banka.
 - [ ] Android: AdMob'da Android uygulaması açılınca kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
