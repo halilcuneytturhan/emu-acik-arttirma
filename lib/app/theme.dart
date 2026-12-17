@@ -806,8 +806,8 @@ ThemeData buildTheme() {
       errorBorder: const PixelInputBorder(color: Color(0xFFEE5A45)),
       focusedErrorBorder: const PixelInputBorder(color: Color(0xFFEE5A45)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      hintStyle: TextStyle(color: EmuColors.grey, fontFamily: 'PixelifySans', fontWeight: FontWeight.w600, letterSpacing: 0.6),
-      errorStyle: const TextStyle(color: Color(0xFFFF8A75), fontFamily: 'PixelifySans', fontWeight: FontWeight.w600),
+      hintStyle: TextStyle(color: EmuColors.grey, fontFamily: 'Baloo2', fontWeight: FontWeight.w600, letterSpacing: 0.6),
+      errorStyle: const TextStyle(color: Color(0xFFFF8A75), fontFamily: 'Baloo2', fontWeight: FontWeight.w600),
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: EmuColors.panel,
@@ -818,7 +818,7 @@ ThemeData buildTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: const Color(0xF2191422),
-      contentTextStyle: const TextStyle(fontFamily: 'PixelifySans', fontSize: 15, height: 1.25, color: Color(0xFFF4F0E6)),
+      contentTextStyle: const TextStyle(fontFamily: 'Baloo2', fontSize: 15, height: 1.25, color: Color(0xFFF4F0E6)),
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       shape: BeveledRectangleBorder(

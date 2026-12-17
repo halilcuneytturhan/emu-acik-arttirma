@@ -708,7 +708,7 @@ class _BoxPainter extends CustomPainter {
     c.drawPath(poly([mix(b, r, .42), mix(b, r, .58), mix(bb, rb, .58), mix(bb, rb, .42)]), ribD);
     // "?" sağ yüzde.
     final tp = TextPainter(
-      text: TextSpan(text: '?', style: TextStyle(fontFamily: L('PixelifySans'), fontSize: body * 0.62, color: Colors.white, shadows: const [Shadow(color: Color(0xAA000000), offset: Offset(1, 1))])),
+      text: TextSpan(text: '?', style: TextStyle(fontFamily: 'Baloo2', fontSize: body * 0.62, color: Colors.white, shadows: const [Shadow(color: Color(0xAA000000), offset: Offset(1, 1))])),
       textDirection: TextDirection.ltr,
     )..layout();
     final fc = mix(mix(l, b, .2), mix(lb, bb, .2), .5);

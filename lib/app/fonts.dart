@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 
-/// Uygulama yazı tipi: emote paketinin piksel yazısı (Pixelify Sans, OFL 1.1,
-/// `assets/fonts/OFL-PixelifySans.txt`). Bütün ekranlar, düğmeler ve oyun içi
-/// çizimler aynı piksel yazıyı kullanır.
+/// Uygulama yazı tipi: Baloo 2 (OFL 1.1, `assets/fonts/OFL-Baloo2.txt`).
+/// Yuvarlak ve kalın; karakterlerin sevimli tarzına uyar. Bütün ekranlar,
+/// düğmeler ve oyun içi çizimler aynı yazıyı kullanır.
 ///
-/// Piksel yazıda olmayan birkaç simge (₺, →, ✓ ...) [fallback] ile Inter'den gelir.
+/// Yazıda olmayan birkaç simge [fallback] ile Inter'den gelir.
 abstract final class AppFonts {
-  static const String family = 'PixelifySans';
+  static const String family = 'Baloo2';
 
-  /// Piksel yazıda bulunmayan karakterler için yedek.
+  /// Yazıda bulunmayan karakterler için yedek.
   static const fallback = <String>['Inter'];
 
   /// Eski davranış (platform yazısı) gerektiğinde; şu an kullanılmıyor.

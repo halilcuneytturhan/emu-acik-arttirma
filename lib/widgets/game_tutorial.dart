@@ -127,11 +127,11 @@ class _PixelTutorial extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(L('NASIL OYNANIR'),
-                      style: TextStyle(fontFamily: L('PixelifySans'), fontSize: 13, letterSpacing: 2, color: rampGold[3])),
+                      style: TextStyle(fontFamily: 'Baloo2', fontSize: 13, letterSpacing: 2, color: rampGold[3])),
                   const SizedBox(height: 2),
                   Text(help.title.toUpperCase(),
                       style: TextStyle(
-                        fontFamily: L('PixelifySans'),
+                        fontFamily: 'Baloo2',
                         fontSize: 24,
                         height: 1.05,
                         color: Colors.white,
@@ -155,7 +155,7 @@ class _PixelTutorial extends StatelessWidget {
                       painter: PixelPanelPainter(2, rampGold[2], [Colors.black, ...rampGold.skip(1)], thin: true),
                       child: Center(
                         child: Text('${i + 1}',
-                            style: TextStyle(fontFamily: L('PixelifySans'), fontSize: 14, color: rampGold[0])),
+                            style: TextStyle(fontFamily: 'Baloo2', fontSize: 14, color: rampGold[0])),
                       ),
                     ),
                   ),
@@ -249,7 +249,7 @@ class _PixelButtonState extends State<PixelButton> {
               child: Center(
                 child: Text(widget.label,
                     style: TextStyle(
-                      fontFamily: L('PixelifySans'),
+                      fontFamily: 'Baloo2',
                       fontSize: widget.fontSize,
                       letterSpacing: 2,
                       color: widget.ramp[0],

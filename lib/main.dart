@@ -23,7 +23,7 @@ Future<void> main() async {
   // Inter font lisansı (OFL 1.1): lisanslar sayfasında gösterilir.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Inter'], await rootBundle.loadString('assets/fonts/OFL-Inter.txt'));
-    yield LicenseEntryWithLineBreaks(['Pixelify Sans'], await rootBundle.loadString('assets/fonts/OFL-PixelifySans.txt'));
+    yield LicenseEntryWithLineBreaks(['Baloo 2'], await rootBundle.loadString('assets/fonts/OFL-Baloo2.txt'));
   });
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await AppSettings.init();

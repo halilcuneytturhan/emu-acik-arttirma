@@ -139,7 +139,7 @@ class _PausableMatchState extends State<PausableMatch> {
   );
 }
 
-final _px = L('PixelifySans');
+final _px = 'Baloo2';
 
 /// Emote paketi tarzında duraklatma paneli: büyük piksel sayaç geriye sayar,
 /// altında boşalan piksel bloklar.

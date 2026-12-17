@@ -842,7 +842,7 @@ class _OptionButton extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(label, style: const TextStyle(fontFamily: 'PixelifySans', fontSize: 18, height: 1.1, color: Colors.white)),
+                child: Text(label, style: const TextStyle(fontFamily: 'Baloo2', fontSize: 18, height: 1.1, color: Colors.white)),
               ),
               if (state == _Opt.right) Sprite('check', size: 22, shadow: false),
               if (rival)
