@@ -505,9 +505,13 @@ EmuCharacter? characterById(String id) {
   return null;
 }
 
-/// Maçtaki her koltuğun karakteri: sen seçtiğin karakterle görünürsün;
-/// diğerleri adlarına göre (her maçta aynı kalan) farklı karakterler alır.
-/// Efsane (Pro) karakterler yalnızca sahibinde görünür.
+/// Online oyuncuların sunucudan gelen gerçek karakterleri (kullanıcı kimliği → karakter).
+final Map<String, String> remoteCharacters = {};
+
+/// Maçtaki her koltuğun karakteri: sen seçtiğin karakterle görünürsün.
+/// Online oyuncular sunucuya bildirdikleri kendi karakterleriyle görünür
+/// ([remoteCharacters]); bilinmeyenler (botlar, eski sürümler) adlarına göre
+/// her maçta aynı kalan bir karakter alır.
 List<EmuCharacter> seatCharacters(List<({String name, bool me})> seats) {
   final mine = characterById(Wallet.instance.selected) ?? characters.first;
   final pool = characters.where((c) => !c.pack.pro && !c.pack.special && c != mine).toList();
@@ -516,6 +520,12 @@ List<EmuCharacter> seatCharacters(List<({String name, bool me})> seats) {
     for (final s in seats)
       if (s.me)
         mine
+      else if (remoteCharacters[s.name] case final id? when characterById(id) != null)
+        () {
+          final c = characterById(id)!;
+          used.add(c);
+          return c;
+        }()
       else
         () {
           var h = 0;

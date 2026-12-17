@@ -62,6 +62,8 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
   @override
   void initState() {
     super.initState();
+    // Kendi karakterini bildir: odadakiler seni seçtiğin karakterle görsün.
+    OnlineSession.pushCosmetics();
     _refresh();
     _ch = _b.client
         .channel('room:${widget.roomId}')
@@ -83,6 +85,9 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
     _poll = Timer.periodic(const Duration(seconds: 3), (_) => _refresh());
   }
 
+  String? _charIds;
+  DateTime _charAt = DateTime(2000);
+
   Future<void> _refresh() async {
     try {
       final r = await _b.rpc('get_room', {'p_room': widget.roomId});
@@ -94,6 +99,17 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
         _room = r;
         _error = null;
       });
+      // Oyuncular değişince herkesin seçtiği karakter sunucudan alınır.
+      final users = [for (final p in (r['players'] as List? ?? const [])) '${(p as Map)['user']}'];
+      final ids = users.join(',');
+      // Karakteri henüz gelmeyen (yeni giren) oyuncu varsa tekrar sorulur.
+      final missing = users.any((u) => u != _b.userId && !remoteCharacters.containsKey(u));
+      final now0 = DateTime.now();
+      if (ids != _charIds || missing && now0.difference(_charAt) > const Duration(seconds: 8)) {
+        _charIds = ids;
+        _charAt = now0;
+        if (await OnlineSession.fetchRoomCharacters(r['id'] as String? ?? widget.roomId) && mounted) setState(() {});
+      }
       // Odaya biri girince oda sahibi fark etsin: ekran aşağı (oyuncular ve
       // başlat düğmesine) kayar ve kısa bir bildirim çıkar.
       if (before != null && now > before) {

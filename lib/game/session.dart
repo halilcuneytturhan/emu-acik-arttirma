@@ -9,8 +9,10 @@ import 'lineup.dart';
 /// Açık artırma ekranının okuduğu ortak arayüz. Yerel (bot / aynı telefon)
 /// ve online oturumlar bunu uygular; ekran kodu tek kalır.
 class Seat {
-  const Seat({required this.name, required this.color, this.isBot = false, this.isMe = false});
+  const Seat({required this.name, required this.color, this.isBot = false, this.isMe = false, this.userId});
   final String name;
+  /// Online oyuncunun kullanıcı kimliği (karakteri sunucudan gelir).
+  final String? userId;
   final int color;
   final bool isBot;
   final bool isMe;

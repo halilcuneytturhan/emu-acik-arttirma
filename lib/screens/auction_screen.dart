@@ -108,7 +108,16 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   String get _tourId => _list ? (s.mystery ? 'listMystery' : 'list') : (s.mystery ? 'mystery' : 'normal');
 
   /// Koltuk karakterleri: maç boyunca sabit.
-  late final List<EmuCharacter> _chars = seatCharacters([for (final st in s.seats) (name: st.name, me: st.isMe)]);
+  // Online rakiplerin karakteri sunucudan sonradan gelebilir: gelince yenilenir.
+  List<EmuCharacter>? _charsCache;
+  int _charsKey = -1;
+  List<EmuCharacter> get _chars {
+    if (_charsCache == null || _charsKey != remoteCharacters.length) {
+      _charsKey = remoteCharacters.length;
+      _charsCache = seatCharacters([for (final st in s.seats) (name: st.userId ?? st.name, me: st.isMe)]);
+    }
+    return _charsCache!;
+  }
   Timer? _countTimer;
   Set<int> _knownLeft = {};
   // Üstteki kartın gösterdiği ürün (oturum bir sonraki ürüne geçse bile

@@ -54,6 +54,8 @@ class OnlineSession extends AuctionSession {
     await _b.ensureSession();
     await pushCosmetics();
     await _refresh();
+    // Rakiplerin gerçek karakterleri (eşleşmeyle gelen maçta lobi görülmedi).
+    if (await fetchRoomCharacters(_s?['roomId'] as String?)) notifyListeners();
     _channel?.unsubscribe();
     _channel = _b.client
         .channel('match:$matchId')
@@ -164,6 +166,33 @@ class OnlineSession extends AuctionSession {
     } catch (e) {
       debugPrint('online_session: $e');
     }
+    // Seçili karakter: odadakiler seni kendi telefonlarında aynı karakterle görsün.
+    try {
+      await Backend.instance.rpc('set_character', {'p_character': Wallet.instance.selected});
+    } catch (e) {
+      debugPrint('online_session: $e');
+    }
+  }
+
+  /// Odadaki oyuncuların gerçek karakterlerini sunucudan alır (hata önemsiz).
+  static Future<bool> fetchRoomCharacters(String? roomId) async {
+    if (roomId == null) return false;
+    try {
+      final r = await Backend.instance.rpc('room_cards', {'p_room': roomId});
+      var changed = false;
+      for (final c in (r['cards'] as List? ?? const [])) {
+        final m = c as Map;
+        final u = m['user'] as String?, ch = m['character'] as String?;
+        if (u != null && ch != null && remoteCharacters[u] != ch) {
+          remoteCharacters[u] = ch;
+          changed = true;
+        }
+      }
+      return changed;
+    } catch (e) {
+      debugPrint('online_session: $e');
+      return false;
+    }
   }
 
   /// Maçın parası: en yüksek rütbeli oyuncunun (eşitlikte Pro, sonra koltuk).
@@ -239,6 +268,7 @@ class OnlineSession extends AuctionSession {
         color: p['seat'] as int,
         isBot: p['bot'] == true,
         isMe: p['seat'] == mySeat,
+        userId: p['bot'] == true ? null : p['user'] as String?,
       ),
   ];
 
