@@ -757,6 +757,7 @@ ThemeData buildTheme() {
     useMaterial3: true,
     brightness: Brightness.dark,
     fontFamily: AppFonts.family,
+    fontFamilyFallback: AppFonts.fallback,
     colorScheme: ColorScheme.dark(
       primary: EmuColors.gold,
       onPrimary: EmuColors.bordoDark,

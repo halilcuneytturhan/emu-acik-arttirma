@@ -1,3 +1,4 @@
+import '../app/fonts.dart';
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
 import 'dart:math';
@@ -867,10 +868,10 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                       const SizedBox(height: 16),
                       Text(
                         _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
-                      Text(L('Aynı kortta karşılaşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
+                      Text(L('Aynı kortta karşılaşacaksınız'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -895,7 +896,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     Widget side(MatchTeam team, _TP pl, int s, bool left, bool serve) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, )),
+        if (!left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
         if (!left) const SizedBox(width: 10),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -909,19 +910,19 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                 shortName(pl.name).toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
+                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
               ),
               Text(
                 serve ? L('● SERVİS') : team.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: serve ? const Color(0xFFD7F03A) : Colors.white54),
+                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, color: serve ? const Color(0xFFD7F03A) : Colors.white54),
               ),
             ],
           ),
         ),
         if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, )),
+        if (left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
       ],
     );
     return Container(
@@ -942,9 +943,9 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
               children: [
                 Text(
                   sim.golden ? L('ALTIN') : '$t',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFD7F03A)),
+                  style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFD7F03A)),
                 ),
-                Text(L('TIE-BREAK'), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
+                Text(L('TIE-BREAK'), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
           ),
@@ -964,15 +965,15 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
         const SizedBox(height: 8),
         Text(
           '${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 4),
-        Text(L('Takımların en güçlü tenisçileri kortta'), style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(L('Takımların en güçlü tenisçileri kortta'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
           L('Joystick: koş ve vuruş yönünü seç\nTop yanına gelince VUR, rakip fileye gelirse LOB\n7 sayıyı alan kazanır'),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
+          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
       ],
     ),
@@ -1111,7 +1112,7 @@ class _CourtPainter extends CustomPainter {
     canvas.drawLine(w(const Offset(0, _net - atk)), w(const Offset(_cw, _net - atk)), line);
     canvas.drawLine(w(const Offset(0, _net + atk)), w(const Offset(_cw, _net + atk)), line);
     final tp = TextPainter(
-      text: TextSpan(text: 'EMU', style: TextStyle(fontSize: s * 1.6, fontWeight: FontWeight.w900, color: const Color(0x33FFFFFF), letterSpacing: s * 0.2)),
+      text: TextSpan(text: 'EMU', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: s * 1.6, fontWeight: FontWeight.w900, color: const Color(0x33FFFFFF), letterSpacing: s * 0.2)),
       textDirection: TextDirection.ltr,
     )..layout();
     for (final y in [_net / 2, _net * 1.5]) {

@@ -1,3 +1,4 @@
+import '../app/fonts.dart';
 import 'dart:math';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +31,7 @@ class OutlinedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextStyle base(Paint? fg, Color? c) => TextStyle(
+    TextStyle base(Paint? fg, Color? c) => TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
       fontSize: size,
       fontWeight: FontWeight.w900,
       height: 1.15,
@@ -247,7 +248,7 @@ class DraftLot extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFE9C46A)),
+                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFE9C46A)),
               ),
           ],
         ),
@@ -310,7 +311,7 @@ class TableColumn extends StatelessWidget {
       child: Text(
         s,
         maxLines: 1,
-        style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, color: c, height: 1.1, letterSpacing: 0.2),
+        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: size, fontWeight: FontWeight.w900, color: c, height: 1.1, letterSpacing: 0.2),
       ),
     );
     final nameBox = Expanded(
@@ -401,7 +402,7 @@ class _SlotName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontSize: fs, fontWeight: FontWeight.w900, color: Colors.white, height: 1.05);
+    final style = TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: fs, fontWeight: FontWeight.w900, color: Colors.white, height: 1.05);
     var longest = 0.0;
     for (final w in text.split(' ')) {
       final tp = TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout();
@@ -435,7 +436,7 @@ class PriceTag extends StatelessWidget {
     child: Text(
       coins(price),
       maxLines: 1,
-      style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w900, color: const Color(0xFF2A1E08), fontFeatures: const [FontFeature.tabularFigures()]),
+      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: size, height: 1.1, fontWeight: FontWeight.w900, color: const Color(0xFF2A1E08), fontFeatures: const [FontFeature.tabularFigures()]),
     ),
   );
 }

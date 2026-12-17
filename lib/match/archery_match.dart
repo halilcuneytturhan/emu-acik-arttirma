@@ -519,10 +519,10 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           const SizedBox(height: 16),
           Text(
             _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
-          Text(L('Sırayla atış yapacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
+          Text(L('Sırayla atış yapacaksınız'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white70)),
         ],
       ),
     ),
@@ -536,9 +536,9 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(L('RÜZGÂR '), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white54)),
+          Text(L('RÜZGÂR '), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white54)),
           Icon(w >= 0 ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded, size: 16, color: const Color(0xFF7FD3FF)),
-          Text(' ${w.abs().toStringAsFixed(1)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
+          Text(' ${w.abs().toStringAsFixed(1)}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
         ],
       ),
     );
@@ -555,7 +555,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_name(t).toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: sim.turn == t ? const Color(0xFFFFE15A) : Colors.white70)),
+            Text(_name(t).toUpperCase(), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: sim.turn == t ? const Color(0xFFFFE15A) : Colors.white70)),
             Text('$pts', style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
           ],
         ),
@@ -573,7 +573,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('OK', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white38)),
+                const Text('OK', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white38)),
                 Text('$n/$arrowsEach', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFB13A))),
               ],
             ),
@@ -594,9 +594,9 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
         const SizedBox(height: 8),
         Text(widget.sport.title, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
-        Text('${_name(0)}  vs  ${_name(1)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+        Text('${_name(0)}  vs  ${_name(1)}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 16, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
-        Text(widget.sport.help, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w700)),
+        Text(widget.sport.help, textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w700)),
       ],
     ),
   );

@@ -877,10 +877,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                       const SizedBox(height: 16),
                       Text(
                         _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
-                      Text(L('Aynı ringde karşılaşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
+                      Text(L('Aynı ringde karşılaşacaksınız'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -920,7 +920,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!left) Text('${x.points}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
+              if (!left) Text('${x.points}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
               if (!left) const SizedBox(width: 6),
               Container(width: 4, height: 15, color: team.color),
               const SizedBox(width: 4),
@@ -931,11 +931,11 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   // Düz yazı tipi: piksel yazıda S ve Z ters gibi görünüyordu.
-                  style: TextStyle(fontSize: 15, height: 1, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
+                  style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, height: 1, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
                 ),
               ),
               if (left) const SizedBox(width: 6),
-              if (left) Text('${x.points}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
+              if (left) Text('${x.points}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
             ],
           ),
           const SizedBox(height: 3),
@@ -959,8 +959,8 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
-                Text('RAUNT ${sim.round}/$_rounds', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
+                Text('${sim.clock.ceil()}', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
+                Text('RAUNT ${sim.round}/$_rounds', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
               ],
             ),
           ),
@@ -979,14 +979,14 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
       children: [
         Text(sim.disc.title, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
-        Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text(L('Takımların en güçlü dövüşçüleri karşı karşıya'), style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(L('Takımların en güçlü dövüşçüleri karşı karşıya'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
           'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\n${sim.disc.takedown ? L('YERE AL: bacaklara dal, yerdeki rakibe serbest vur\n') : ''}BLOK basılı tut, darbeyi azalt (yere almayı da savuşturur)\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
       ],
     ),
@@ -1008,13 +1008,13 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           const SizedBox(height: 6),
           Text(
             sim.koWinner != null ? (sim.disc.grapple ? L('TUŞ') : 'NAKAVT') : 'PUANLA',
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
           ),
           const SizedBox(height: 8),
           Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
           Text(
             Lf('İsabet: {0} - {1}', {'0': sim.me.landed, '1': sim.foe.landed}),
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),
           ),
           const SizedBox(height: 24),
           PixelButton(width: 240, label: trUpper(widget.tournament != null ? L('Devam') : L('Bitir')), onTap: () => Navigator.pop(context, (a, b))),

@@ -657,7 +657,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_snm(m.name).toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
+              Text(_snm(m.name).toUpperCase(), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
               const SizedBox(height: 3),
               Container(
                 width: 90,
@@ -675,8 +675,8 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P${sim.position(m)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFF5FC8F0))),
-              Text(_sea ? L('AÇIK DENİZ') : (_row ? L('KÜREK') : sim.style.title), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
+              Text('P${sim.position(m)}', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFF5FC8F0))),
+              Text(_sea ? L('AÇIK DENİZ') : (_row ? L('KÜREK') : sim.style.title), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
           const SizedBox(width: 14),
@@ -684,8 +684,8 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('$left m', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-              Text(sim.raceTime.toStringAsFixed(1), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white54)),
+              Text('$left m', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 16, fontWeight: FontWeight.w900)),
+              Text(sim.raceTime.toStringAsFixed(1), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
         ],
@@ -709,13 +709,13 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('${i + 1}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
+            Text('${i + 1}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
             const SizedBox(width: 3),
             Container(width: 3, height: 9, color: _col(r.team)),
             const SizedBox(width: 3),
             Text(
               _snm(r.name),
-              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: r.human ? const Color(0xFFFFE15A) : Colors.white),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: r.human ? const Color(0xFFFFE15A) : Colors.white),
             ),
           ],
         ),
@@ -733,14 +733,14 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
       children: [
         Text(L('YÜZME'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFF5FC8F0))),
         const SizedBox(height: 6),
-        Text(_sea ? L('AÇIK DENİZ') : (_row ? L('KÜREK') : sim.style.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text(_sea ? L('AÇIK DENİZ') : (_row ? L('KÜREK') : sim.style.title), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text(L('Takımların en güçlü 4 yüzücüsü havuzda'), style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(L('Takımların en güçlü 4 yüzücüsü havuzda'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         const Text(
           'SOL ve SAĞ ile sırayla kulaç at: hızlı ve ritmik = hızlı\nOksijen biterse yavaşlarsın, NEFES al\nDuvara gelince zamanında DÖNÜŞ yap',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
+          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
       ],
     ),
@@ -756,10 +756,10 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           const SizedBox(height: 16),
           Text(
             _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
-          Text(L('Aynı yarışta yüzeceksiniz'), style: TextStyle(fontSize: 13, color: Colors.white70)),
+          Text(L('Aynı yarışta yüzeceksiniz'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white70)),
         ],
       ),
     ),
@@ -788,17 +788,17 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                 width: 270,
                 child: Row(
                   children: [
-                    SizedBox(width: 26, child: Text('${i + 1}.', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
+                    SizedBox(width: 26, child: Text('${i + 1}.', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: Colors.white70))),
                     Container(width: 8, height: 16, color: _col(st[i].team)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _snm(st[i].name),
-                        style: TextStyle(fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
+                        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
                       ),
                     ),
-                    Text(st[i].finish!.toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white54)),
-                    SizedBox(width: 36, child: Text('+${_points[i]}', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
+                    Text(st[i].finish!.toStringAsFixed(2), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w700, color: Colors.white54)),
+                    SizedBox(width: 36, child: Text('+${_points[i]}', textAlign: TextAlign.right, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: Colors.white70))),
                   ],
                 ),
               ),

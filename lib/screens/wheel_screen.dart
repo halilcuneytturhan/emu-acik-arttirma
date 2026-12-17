@@ -67,8 +67,8 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
-                  Expanded(child: Text(e.key, style: const TextStyle(fontWeight: FontWeight.w700))),
-                  Text('%${e.value.toStringAsFixed(e.value == e.value.roundToDouble() ? 0 : 1)}', style: const TextStyle(fontWeight: FontWeight.w900)),
+                  Expanded(child: Text(e.key, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w700))),
+                  Text('%${e.value.toStringAsFixed(e.value == e.value.roundToDouble() ? 0 : 1)}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900)),
                 ],
               ),
             ),
@@ -128,7 +128,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                 children: [
                   Text(
                     L('GÜNLÜK ÇARK'),
-                    style: TextStyle(
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 3,
@@ -138,13 +138,13 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                   const SizedBox(height: 4),
                   Text(
                     w.pro ? L('Pro: günde 2 ücretsiz çevirme') : L('Günde 1 ücretsiz çevirme'),
-                    style: const TextStyle(color: Color(0xB3FFFFFF)),
+                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0xB3FFFFFF)),
                   ),
                   TextButton(
                     onPressed: _showOdds,
                     child: Text(
                       L('Olasılıklar'),
-                      style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w800, decoration: TextDecoration.underline, decorationColor: EmuColors.gold),
+                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: EmuColors.gold, fontWeight: FontWeight.w800, decoration: TextDecoration.underline, decorationColor: EmuColors.gold),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -175,7 +175,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                           child: const Center(
                             child: Text(
                               'EMU',
-                              style: TextStyle(fontWeight: FontWeight.w900, color: EmuColors.gold, fontSize: 15),
+                              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: EmuColors.gold, fontSize: 15),
                             ),
                           ),
                         ),
@@ -203,7 +203,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                                 prize.character != null
                                     ? Lf('Yeni karakter: {0}!', {'0': characterById(prize.character!)!.name})
                                     : Lf('Kazandın: {0}', {'0': prize.label}),
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                               ),
                             ],
                           ),
@@ -230,7 +230,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                               if (ad) ...[const Icon(Icons.play_circle_fill, size: 22), const SizedBox(width: 6)],
                               Text(
                                 w.canSpin ? L('ÇEVİR') : ad ? L('REKLAMLA TEKRAR ÇEVİR') : L('Yarın tekrar gel'),
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                               ),
                             ],
                           ),
@@ -253,7 +253,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                                   backgroundColor: EmuColors.gold,
                                   foregroundColor: Colors.black,
                                 ),
-                                child: Text(L('Tamam'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                                child: Text(L('Tamam'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900)),
                               ),
                             ),
                           ],

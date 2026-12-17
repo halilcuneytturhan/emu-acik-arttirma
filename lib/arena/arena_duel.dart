@@ -1028,7 +1028,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Colors.white, height: 1.1),
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Colors.white, height: 1.1),
                 ),
               ),
               if (s == 0) const SizedBox(width: 4),
@@ -1040,7 +1040,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           const SizedBox(height: 2),
           Text(
             '${synergyName(widget.category)} ${chem.toStringAsFixed(1)}',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _bondColor(chem / 10), height: 1.1),
+            style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: _bondColor(chem / 10), height: 1.1),
           ),
         ],
       );
@@ -1072,12 +1072,12 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                             children: [
                               Text(
                                 '${sim.wins[0]}-${sim.wins[1]}',
-                                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, height: 1, color: rampGold[4], shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))]),
+                                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 28, fontWeight: FontWeight.w900, height: 1, color: rampGold[4], shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))]),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 sim.fighting ? 'R${sim.round + 1}/${sim.rounds} · ${t}s' : 'R${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white70, height: 1.1),
+                                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white70, height: 1.1),
                               ),
                             ],
                           ),
@@ -1260,7 +1260,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               child: Text(
                 _sportLine,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                   color: theme.accent,
@@ -1279,7 +1279,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                 child: Text(
                   fl.text,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                     fontSize: fl.big ? 30 : 16,
                     fontWeight: FontWeight.w900,
                     color: fl.color,
@@ -1341,7 +1341,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       children: [
         Text(
           'ROUND ${sim.round + 1}/${sim.rounds}',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
+          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
         ),
         const SizedBox(height: 6),
         Text(
@@ -1354,7 +1354,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         const SizedBox(height: 6),
         Text(
           L('Rakip de gizlice seçiyor. Seçimler aynı anda açılır.'),
-          style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.8)),
+          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12.5, color: Colors.white.withValues(alpha: 0.8)),
         ),
         const SizedBox(height: 18),
         FittedBox(
@@ -1381,7 +1381,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         const SizedBox(height: 8),
         Text(
           Lf('{0} · kalan {1} kart', {'0': widget.rival.name, '1': sim.rounds - sim.used[1].length}),
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white70),
+          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white70),
         ),
       ],
     );
@@ -1398,7 +1398,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(L('SIRADA'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white54)),
+          Text(L('SIRADA'), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white54)),
           const SizedBox(width: 6),
           for (final f in left) Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: PixelPortrait(item: f.item, size: 26, edge: widget.me.color, u: 2)),
         ],
@@ -1481,7 +1481,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                         color: res == 0 ? const Color(0xFF13A86B) : const Color(0xFFD7262E),
                         child: Text(
                           res == 0 ? 'G' : 'M',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
+                          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w900),
                         ),
                       ),
                     ),
@@ -1493,22 +1493,22 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               f.item.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10.5, fontWeight: FontWeight.w800),
             ),
             Text.rich(
               TextSpan(
                 children: [
                   TextSpan(
                     text: '${Lf('GÜÇ {0}', {'0': f.power.toStringAsFixed(1)})} ',
-                    style: const TextStyle(color: Color(0xFFE6B53A)),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0xFFE6B53A)),
                   ),
                   TextSpan(
                     text: '${f.synergyPct >= 0 ? '+' : ''}${f.synergyPct}%',
-                    style: TextStyle(color: _bondColor(f.bond)),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: _bondColor(f.bond)),
                   ),
                 ],
               ),
-              style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900),
+              style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9.5, fontWeight: FontWeight.w900),
             ),
           ],
         ),
@@ -1579,7 +1579,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             if (widget.tournament != null)
               Text(
                 trUpper(widget.tournament!),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
+                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: theme.accent),
               ),
             Text(
               trUpper(isEnglish && theme.title.endsWith(' Arenası') ? '${theme.title.substring(0, theme.title.length - 8)} Arena' : L(theme.title)),
@@ -1594,7 +1594,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             const SizedBox(height: 6),
             Text(
               L('İbre altın bölgedeyken vur · Yedeğe dokunup oyuna sok'),
-              style: TextStyle(fontSize: 12, color: Colors.white70),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white70),
             ),
             const SizedBox(height: 4),
             Container(
@@ -1604,7 +1604,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               child: Text(
                 Lf('Altın düğme ({0}) vurdukça dolar; dolunca bas, 2 kat hasar!', {'0': sim.cur(0).move}),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: Color(0xFFFFD45A), fontWeight: FontWeight.w800),
+                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Color(0xFFFFD45A), fontWeight: FontWeight.w800),
               ),
             ),
           ],
@@ -1682,7 +1682,7 @@ class PixelPortrait extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               item.name.characters.first.toUpperCase(),
-              style: TextStyle(fontSize: size * 0.4, fontWeight: FontWeight.w900),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: size * 0.4, fontWeight: FontWeight.w900),
             ),
           )
         : Image.asset(
@@ -1760,7 +1760,7 @@ class _HpBar extends StatelessWidget {
                       f.item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
                         shadows: [Shadow(color: Colors.black, offset: Offset(1, 1))],
@@ -1770,7 +1770,7 @@ class _HpBar extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     '${f.synergyPct >= 0 ? '+' : ''}${f.synergyPct}%',
-                    style: TextStyle(
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
                       color: _ArenaDuelScreenState._bondColor(f.bond),
@@ -1917,7 +1917,7 @@ class _PixelButtonState extends State<_PixelButton> {
                           child: Text(
                             widget.label,
                             maxLines: 1,
-                            style: const TextStyle(
+                            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                               fontSize: 13,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.2,

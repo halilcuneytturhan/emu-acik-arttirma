@@ -1,3 +1,4 @@
+import '../app/fonts.dart';
 import '../l10n/lang.dart';
 import 'dart:ui' as ui;
 
@@ -113,7 +114,7 @@ class ResultCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       decoration: BoxDecoration(gradient: EmuColors.bordoGradient, borderRadius: BorderRadius.circular(26)),
       child: DefaultTextStyle(
-        style: TextStyle(color: EmuColors.ink, fontFamily: L('Inter')),
+        style: TextStyle(color: EmuColors.ink, fontFamily: AppFonts.family),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

@@ -1,3 +1,4 @@
+import '../app/fonts.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
@@ -78,7 +79,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   const SizedBox(height: 10),
                   Text(
                     L('Ürün çıkarsa sahip olmadığın, değeri kutuya uyan karakter, forma, top ve gol efektleri arasından eşit şansla seçilir (karakterler 2 kat şanslı). Hepsine sahipsen kutunun değeri kadar elmas verilir.'),
-                    style: TextStyle(fontSize: 12.5, height: 1.35, color: Color(0xCCFFFFFF)),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12.5, height: 1.35, color: Color(0xCCFFFFFF)),
                   ),
                   const SizedBox(height: 12),
                   for (final b in SeasonBox.all) ...[
@@ -94,7 +95,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                               Text(
                                 Lf('Ürün {0} ({1})\n', {'0': pc(1 - b.currency.$1), '1': b.valueLabel}) +
                                 Lf('Elmas {0} ({1}–{2}) · Jeton {3} ({4})', {'0': pc(b.currency.$1 / 2), '1': b.currency.$2, '2': b.currency.$3, '3': pc(b.currency.$1 / 2), '4': b.currency.$4}),
-                                style: const TextStyle(fontSize: 12, height: 1.35, color: Colors.white),
+                                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, height: 1.35, color: Colors.white),
                               ),
                             ],
                           ),
@@ -135,12 +136,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(L('SEZON KARTI'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, color: _gold, fontSize: 16)),
+            Text(L('SEZON KARTI'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, letterSpacing: 3, color: _gold, fontSize: 16)),
             const SizedBox(height: 8),
             Text(
               L('5 sürpriz kutu (karakter, forma, top, gol efekti), her seviyede ekstra elmas ve jeton. Ulaştığın seviyelerin ödülleri hemen açılır.'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Colors.white70, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 18),
             SizedBox(
@@ -157,7 +158,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                           _store.buy(Store.seasonPassId);
                         }
                       },
-                child: Text(Lf('{0} ile al', {'0': _store.displayPrice(Store.seasonPassId)}), style: const TextStyle(fontWeight: FontWeight.w900)),
+                child: Text(Lf('{0} ile al', {'0': _store.displayPrice(Store.seasonPassId)}), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900)),
               ),
             ),
             const SizedBox(height: 10),
@@ -179,7 +180,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   children: [
                     const Sprite('gem', size: 16, cells: 16, shadow: false),
                     const SizedBox(width: 6),
-                    Text('${Season.gemPrice} elmasla al', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+                    Text('${Season.gemPrice} elmasla al', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: Colors.white)),
                   ],
                 ),
               ),
@@ -384,8 +385,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   Widget _num(String a, String b) => Text.rich(
     TextSpan(children: [
-      TextSpan(text: a, style: const TextStyle(color: Colors.white)),
-      TextSpan(text: b, style: const TextStyle(color: Color(0x88FFFFFF))),
+      TextSpan(text: a, style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Colors.white)),
+      TextSpan(text: b, style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0x88FFFFFF))),
     ]),
     style: TextStyle(fontFamily: pixelFont, fontSize: 15),
   );
@@ -828,7 +829,7 @@ class _BoxOpeningState extends State<BoxOpening> with SingleTickerProviderStateM
                 opacity: reveal,
                 child: Column(
                   children: [
-                    Text(L('İçinden çıktı:'), style: TextStyle(color: Color(0xAAFFFFFF), fontSize: 14)),
+                    Text(L('İçinden çıktı:'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0xAAFFFFFF), fontSize: 14)),
                     const SizedBox(height: 6),
                     Text(widget.got, textAlign: TextAlign.center, style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white)),
                     const SizedBox(height: 22),

@@ -1792,7 +1792,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               Text(
                 sub,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70, fontSize: 15),
+                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Colors.white70, fontSize: 15),
               ),
               const SizedBox(height: 26),
               OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(spinner ? L('Vazgeç') : L('Çık'))),
@@ -1811,7 +1811,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     return FilledButton(
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
       onPressed: gone || l.myRematch ? null : l.requestRematch,
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+      child: Text(label, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 16)),
     );
   }
 
@@ -1889,7 +1889,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 opacity: t < 0.75 ? 1 : ((1 - t) / 0.25).clamp(0.0, 1.0),
                 child: Transform.scale(
                   scale: 0.6 + min(1.0, t * 6) * 0.6,
-                  child: Text(f.$1, style: const TextStyle(fontSize: 40)),
+                  child: Text(f.$1, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 40)),
                 ),
               ),
             ),
@@ -1928,7 +1928,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           const SizedBox(width: 4),
           Text(
             text,
-            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800),
+            style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: color, fontSize: 11, fontWeight: FontWeight.w800),
           ),
         ],
       ),
@@ -1950,7 +1950,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   onTap: () => _sendEmoji(e),
                   child: Padding(
                     padding: const EdgeInsets.all(5),
-                    child: Text(e, style: const TextStyle(fontSize: 24)),
+                    child: Text(e, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 24)),
                   ),
                 ),
             ],
@@ -2286,7 +2286,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(5)),
                     child: Text(
                       '${c.number}',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15110A)),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15110A)),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -2296,7 +2296,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       c.item?.name ?? '—',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
                     ),
                   ),
                 ],
@@ -2352,12 +2352,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               ),
               child: Text(
                 teamCode(t.name).substring(0, 1),
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: fg),
+                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 14, color: fg),
               ),
             );
       final code = Text(
         teamCode(t.name),
-        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.2, color: Colors.white),
+        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.2, color: Colors.white),
       );
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -2376,7 +2376,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       ),
       child: Text(
         '$v',
-        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 21, color: Colors.white),
+        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 21, color: Colors.white),
       ),
     );
 
@@ -2414,7 +2414,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                         children: [
                           Text(
                             "${sim.minute}'",
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: _goldLight),
+                            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 13, color: _goldLight),
                           ),
                           const SizedBox(height: 2),
                           Row(
@@ -2431,7 +2431,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                               const SizedBox(width: 3),
                               Text(
                                 sim.over ? 'MS' : L('CANLI'),
-                                style: const TextStyle(
+                                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 1,
@@ -2482,7 +2482,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   const SizedBox(width: 5),
                   Text(
                     "${last.name} ${last.minute}'",
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white),
+                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                 ],
               ),
@@ -2522,7 +2522,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     child: Text(
                     // İtalik ilk harf kesilmesin diye iki yanda boşluk.
                     big ? ' ${L(sim.banner!)} ' : L(sim.banner!),
-                    style: TextStyle(
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                       fontSize: big ? (sim.pens ? 34 : 46) : 22,
                       fontWeight: FontWeight.w900,
                       fontStyle: big ? FontStyle.italic : null,
@@ -2534,7 +2534,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   if (sim.bannerSub != null)
                     Text(
                       L(sim.bannerSub!),
-                      style: TextStyle(fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
+                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
                     ),
                 ],
               ),
@@ -2576,11 +2576,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             team.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           Text(
             team.formation.id,
-            style: const TextStyle(color: _gold, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: _gold, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           for (var i = 0; i < 5; i++)
@@ -2595,7 +2595,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       left ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}' : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
                     ),
                   ),
                   if (left) ...[const SizedBox(width: 6), PixelFaceIcon(team.items[i]?.name, size: 26)],
@@ -2622,7 +2622,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 children: [
                   Text(
                     (widget.tournament == null ? null : trUpper(widget.tournament!)) ?? L('HALISAHA DERBİSİ'),
-                    style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
                   ),
                   const SizedBox(height: 22),
                   Row(
@@ -2651,7 +2651,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   Text(
                     L('Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -2677,13 +2677,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               children: [
                 SizedBox(
                   width: 44,
-                  child: Text('$a$suffix', style: const TextStyle(fontWeight: FontWeight.w900)),
+                  child: Text('$a$suffix', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900)),
                 ),
                 Expanded(
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xAAFFFFFF)),
+                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xAAFFFFFF)),
                   ),
                 ),
                 SizedBox(
@@ -2691,7 +2691,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   child: Text(
                     '$b$suffix',
                     textAlign: TextAlign.end,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900),
                   ),
                 ),
               ],
@@ -2727,7 +2727,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             children: [
               Text(
                 L('MAÇ SONU'),
-                style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold),
+                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold),
               ),
               const SizedBox(height: 14),
               Row(
@@ -2737,7 +2737,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       widget.me.name,
                       textAlign: TextAlign.end,
                       maxLines: 2,
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
                     ),
                   ),
                   Padding(
@@ -2751,7 +2751,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     child: Text(
                       widget.rival.name,
                       maxLines: 2,
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
                     ),
                   ),
                 ],
@@ -2759,13 +2759,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               if (sim.pensDone)
                 Text(
                   Lf('Penaltılar {0} - {1}', {'0': sim.penGoals[0], '1': sim.penGoals[1]}),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white70),
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white70),
                 )
               else if (sim.extra)
-                const Text('Uzatmalar sonunda', style: TextStyle(fontSize: 13, color: Colors.white54)),
+                const Text('Uzatmalar sonunda', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white54)),
               Text(
                 r,
-                style: const TextStyle(fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight),
+                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight),
               ),
               const SizedBox(height: 12),
               for (final g in sim.goals)
@@ -2773,7 +2773,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   alignment: g.team == 0 ? Alignment.centerLeft : Alignment.centerRight,
                   child: Text(
                     "⚽ ${g.name} ${g.minute}'",
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                 ),
               const SizedBox(height: 14),
@@ -2781,7 +2781,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
                 child: DefaultTextStyle.merge(
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Colors.white),
                   child: Column(
                     children: [
                       stat('Topla oynama', p0, 100 - p0, suffix: '%'),
@@ -2807,7 +2807,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     Flexible(
                       child: Text(
                         Lf('Maçın yıldızı: {0}', {'0': sim.mvp()}),
-                        style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white),
+                        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                     ),
                   ],
@@ -2934,7 +2934,7 @@ class _HoldBtnState extends State<_HoldBtn> {
                     SizedBox(height: u * 0.4),
                     Text(
                       widget.label,
-                      style: TextStyle(
+                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                         fontWeight: FontWeight.w900,
                         fontSize: max(11.0, s * 0.14),
                         letterSpacing: 1.5,

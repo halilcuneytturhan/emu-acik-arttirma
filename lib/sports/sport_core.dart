@@ -370,7 +370,7 @@ class _SportPixelButtonState extends State<SportPixelButton> {
                       if (widget.icon.isNotEmpty) Sprite(widget.icon, size: widget.height * 0.38, cells: 16, shadow: false),
                       Text(
                         widget.label,
-                        style: TextStyle(
+                        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                           fontSize: widget.icon.isEmpty ? 26 : 13,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 1.2,

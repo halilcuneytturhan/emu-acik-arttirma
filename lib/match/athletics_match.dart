@@ -731,7 +731,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_nm(m.name, widget.theme).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
+              Text(_nm(m.name, widget.theme).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
               const SizedBox(height: 3),
               Container(
                 width: 90,
@@ -749,8 +749,8 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('P$pos', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFFFFB13A))),
-              Text(sim.kind.title, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
+              Text('P$pos', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFFFFB13A))),
+              Text(sim.kind.title, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
           const SizedBox(width: 14),
@@ -758,8 +758,8 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('$left m', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-              Text(sim.raceTime.toStringAsFixed(1), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white54)),
+              Text('$left m', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 16, fontWeight: FontWeight.w900)),
+              Text(sim.raceTime.toStringAsFixed(1), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white54)),
             ],
           ),
         ],
@@ -784,13 +784,13 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('${i + 1}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
+            Text('${i + 1}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
             const SizedBox(width: 3),
             Container(width: 3, height: 9, color: col),
             const SizedBox(width: 3),
             Text(
               _nm(r.name, widget.theme),
-              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: r.human ? const Color(0xFFFFE15A) : Colors.white),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: r.human ? const Color(0xFFFFE15A) : Colors.white),
             ),
           ],
         ),
@@ -808,14 +808,14 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
       children: [
         Text(switch (widget.theme) { RaceTheme.humans => L('ATLETİZM'), RaceTheme.animals => L('HAYVAN YARIŞI'), RaceTheme.sky => L('GÖKYÜZÜ YARIŞI'), RaceTheme.cycling => L('BİSİKLET'), RaceTheme.ski => 'KAYAK', RaceTheme.skating => L('SÜRAT PATENİ') }, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 6),
-        Text(sim.kind.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text(sim.kind.title, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text(widget.theme.creatures ? L('Takımların en hızlı 4 hayvanı yarışıyor') : (widget.theme == RaceTheme.cycling ? L('Velodromda 800 metre: sırayla bas, pedal çevir') : widget.theme == RaceTheme.ski ? L('Karlı parkurda: sırayla bas, batonlarla it') : widget.theme == RaceTheme.skating ? L('Buz pistinde: sırayla bas, kaymaya devam et') : L('Takımların en güçlü 4 atleti piste çıkıyor')), style: const TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(widget.theme.creatures ? L('Takımların en hızlı 4 hayvanı yarışıyor') : (widget.theme == RaceTheme.cycling ? L('Velodromda 800 metre: sırayla bas, pedal çevir') : widget.theme == RaceTheme.ski ? L('Karlı parkurda: sırayla bas, batonlarla it') : widget.theme == RaceTheme.skating ? L('Buz pistinde: sırayla bas, kaymaya devam et') : L('Takımların en güçlü 4 atleti piste çıkıyor')), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
           'SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın\nAynı tuşa iki kez basarsan tökezlersin\n${sim.kind == RaceKind.hurdles ? L('Engele gelince ZIPLA') : L('Son düzlükte ATAK ile hızlan (güç harcar)')}',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
       ],
     ),
@@ -831,10 +831,10 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           const SizedBox(height: 16),
           Text(
             _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 6),
-          Text(L('Aynı yarışta koşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
+          Text(L('Aynı yarışta koşacaksınız'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white70)),
         ],
       ),
     ),
@@ -863,17 +863,17 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                 width: 270,
                 child: Row(
                   children: [
-                    SizedBox(width: 26, child: Text('${i + 1}.', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
+                    SizedBox(width: 26, child: Text('${i + 1}.', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: Colors.white70))),
                     Container(width: 8, height: 16, color: _col(st[i].team)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _nm(st[i].name, widget.theme),
-                        style: TextStyle(fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
+                        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
                       ),
                     ),
-                    Text(st[i].finish!.toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white54)),
-                    SizedBox(width: 36, child: Text('+${_points[i]}', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70))),
+                    Text(st[i].finish!.toStringAsFixed(2), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w700, color: Colors.white54)),
+                    SizedBox(width: 36, child: Text('+${_points[i]}', textAlign: TextAlign.right, style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: Colors.white70))),
                   ],
                 ),
               ),

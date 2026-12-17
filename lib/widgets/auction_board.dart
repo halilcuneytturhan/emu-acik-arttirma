@@ -1,3 +1,4 @@
+import '../app/fonts.dart';
 import 'game_tutorial.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
@@ -79,7 +80,7 @@ class InfoBox extends StatelessWidget {
         FittedBox(
           child: Text(
             label,
-            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, letterSpacing: 1, color: Board.mute),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10.5, fontWeight: FontWeight.w600, letterSpacing: 1, color: Board.mute),
           ),
         ),
         const SizedBox(height: 4),
@@ -149,7 +150,7 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
                 child: Text(
                   '–.–',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, color: Board.ink),
+                  style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 26, fontWeight: FontWeight.w800, height: 1, color: Board.ink),
                 ),
               ),
             )
@@ -165,7 +166,7 @@ class _CountdownBoxState extends State<CountdownBox> with SingleTickerProviderSt
                       child: Text(
                         secs.clamp(0, 99).toStringAsFixed(1).padLeft(4, '0'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
                           height: 1,
@@ -230,7 +231,7 @@ class ProductCard extends StatelessWidget {
               child: Text(
                 name,
                 maxLines: 1,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: Board.ink),
+                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: Board.ink),
               ),
             ),
           ),
@@ -493,7 +494,7 @@ class PlayerRegion extends StatelessWidget {
                         child: Text(
                           name.toUpperCase(),
                           maxLines: 1,
-                          style: TextStyle(
+                          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.8,
@@ -517,7 +518,7 @@ class PlayerRegion extends StatelessWidget {
                         ),
                         child: const Text(
                           'PAS',
-                          style: TextStyle(
+                          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                             fontSize: 9,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.8,
@@ -535,7 +536,7 @@ class PlayerRegion extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: AnimatedValue(
                           coins(max(0, budget - offer)),
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Board.ink),
+                          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, fontWeight: FontWeight.w800, color: Board.ink),
                         ),
                       ),
                     ),
@@ -628,7 +629,7 @@ class PlayerRegion extends StatelessWidget {
                                                       maxLines: 1,
                                                       softWrap: false,
                                                       overflow: TextOverflow.ellipsis,
-                                                      style: TextStyle(
+                                                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                                                         fontSize: min(13.0, row * 0.42),
                                                         fontWeight: FontWeight.w800,
                                                         color: Colors.white,
@@ -647,7 +648,7 @@ class PlayerRegion extends StatelessWidget {
                                                     const SizedBox(width: 4),
                                                     Text(
                                                       coins(priceAt(i)!),
-                                                      style: TextStyle(
+                                                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                                                         fontSize: min(10.5, row * 0.34),
                                                         fontWeight: FontWeight.w800,
                                                         color: Board.goldLight,
@@ -746,7 +747,7 @@ Widget _tag(String text, Color color) => Container(
   ),
   child: Text(
     text,
-    style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: color),
+    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: color),
   ),
 );
 
@@ -895,7 +896,7 @@ class AuctionPool extends StatelessWidget {
                       children: [
                         Text(
                           celebrate > 0 ? L('SATILDI') : L('EN YÜKSEK TEKLİF'),
-                          style: const TextStyle(
+                          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.6,
@@ -905,7 +906,7 @@ class AuctionPool extends StatelessWidget {
                         const SizedBox(height: 2),
                         AnimatedValue(
                           amount > 0 ? coins(amount) : '—',
-                          style: const TextStyle(
+                          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                             fontSize: 40,
                             fontWeight: FontWeight.w900,
                             height: 1.05,
@@ -926,7 +927,7 @@ class AuctionPool extends StatelessWidget {
                             ],
                             Text(
                               leader?.toUpperCase() ?? L('TEKLİF BEKLENİYOR'),
-                              style: TextStyle(
+                              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.8,
@@ -1028,7 +1029,7 @@ class TreasuryBox extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           L('HARCANAN'),
-          style: TextStyle(
+          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
             fontSize: 10,
             fontWeight: FontWeight.w800,
             letterSpacing: 1,
@@ -1038,7 +1039,7 @@ class TreasuryBox extends StatelessWidget {
         const SizedBox(width: 6),
         AnimatedValue(
           '$total',
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
+          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
         ),
       ],
     ),
@@ -1109,7 +1110,7 @@ class StartCountdown extends StatelessWidget {
             children: [
               Text(
                 value > 0 ? L('MAÇ BAŞLIYOR') : L('HAZIR OL'),
-                style: const TextStyle(
+                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 3,
@@ -1375,7 +1376,7 @@ class ProductStage extends StatelessWidget {
               children: [
                 Text(
                   Lf('ÜRÜN {0} / {1}', {'0': lot, '1': total}),
-                  style: const TextStyle(
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 2,
@@ -1390,7 +1391,7 @@ class ProductStage extends StatelessWidget {
                     child: Text(
                       name.toUpperCase(),
                       maxLines: 2,
-                      style: const TextStyle(
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                         fontSize: 22,
                         height: 1.1,
                         fontWeight: FontWeight.w900,
@@ -1414,7 +1415,7 @@ class ProductStage extends StatelessWidget {
                             child: Text(
                               pos.toUpperCase(),
                               maxLines: 1,
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white),
+                              style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white),
                             ),
                           ),
                         ),
@@ -1429,7 +1430,7 @@ class ProductStage extends StatelessWidget {
                         item!.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: Board.mute),
+                        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: Board.mute),
                       ),
                     ),
                   ],
@@ -1440,7 +1441,7 @@ class ProductStage extends StatelessWidget {
                       hint!,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: Board.goldLight),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: Board.goldLight),
                     ),
                   )
                 else
@@ -1448,7 +1449,7 @@ class ProductStage extends StatelessWidget {
                     mystery ? (hint == null ? L('İpucu için dokun') : L('İpucunu görmek için dokun')) : category.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute),
+                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w600, color: Board.mute),
                   ),
               ],
             ),
@@ -1488,7 +1489,7 @@ class SoldStamp extends StatelessWidget {
             ),
             child: Text(
               L('SATILDI'),
-              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 4, color: color, height: 1.1),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 4, color: color, height: 1.1),
             ),
           ),
         ),
@@ -1725,7 +1726,7 @@ class _RoleBadge extends StatelessWidget {
       ),
       child: Text(
         text.toUpperCase(),
-        style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, letterSpacing: 0.4, color: c),
+        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: size, fontWeight: FontWeight.w900, letterSpacing: 0.4, color: c),
       ),
     );
   }
@@ -1754,7 +1755,7 @@ class _PackStats extends StatelessWidget {
         children: [
           Text(
             '${_shortLabel(label)} ${v.toStringAsFixed(1)}',
-            style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Board.mute),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Board.mute),
           ),
           const SizedBox(height: 2),
           Container(
@@ -1787,15 +1788,15 @@ class _PackStats extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: '${info.label} ',
-                    style: const TextStyle(color: Board.mute),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Board.mute),
                   ),
                   TextSpan(
                     text: info.eco.toStringAsFixed(1),
-                    style: TextStyle(color: _fitColor(info.eco / 10)),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: _fitColor(info.eco / 10)),
                   ),
                 ],
               ),
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+              style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
             ),
           ),
         ],
@@ -1869,15 +1870,15 @@ class _PitchStats extends StatelessWidget {
           children: [
             TextSpan(
               text: '$k ',
-              style: const TextStyle(color: Board.mute),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Board.mute),
             ),
             TextSpan(
               text: v,
-              style: TextStyle(color: c),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: c),
             ),
           ],
         ),
-        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
       ),
     );
     return FittedBox(
@@ -1900,7 +1901,7 @@ class _PitchStats extends StatelessWidget {
                 children: [
                   Text(
                     info.formation,
-                    style: const TextStyle(
+                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.6,
@@ -2258,7 +2259,7 @@ class _MiniPitch extends StatelessWidget {
 
     /// Ad: önce yazı küçülür (en fazla 7 pt'ye), yine sığmazsa "…" ile kısalır.
     Widget nameText(String name, double width) {
-      const style = TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
+      const style = TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1);
       final tp = TextPainter(
         text: TextSpan(text: name, style: style),
         textDirection: TextDirection.ltr,
@@ -2304,7 +2305,7 @@ class _MiniPitch extends StatelessWidget {
                       child: Text(
                         info.short[i],
                         maxLines: 1,
-                        style: TextStyle(
+                        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                           fontSize: b * (info.short[i].length > 2 ? 0.22 : 0.3),
                           fontWeight: FontWeight.w900,
                           color: const Color(0x99FFFFFF),
@@ -2418,7 +2419,7 @@ class _MiniPitch extends StatelessWidget {
                     const SizedBox(width: 3),
                     Text(
                       info.formation,
-                      style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: Board.goldLight, letterSpacing: .3),
+                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9.5, fontWeight: FontWeight.w800, color: Board.goldLight, letterSpacing: .3),
                     ),
                   ],
                 ),
@@ -3872,20 +3873,20 @@ Future<void> showSlotItem(BuildContext context, Item it, Category category, Colo
                 Text(
                   it.name,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
                 ),
                 if (it.role != null) ...[
                   const SizedBox(height: 4),
                   Text(
                     L(it.role!).replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase(),
-                    style: TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900, color: accent),
+                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900, color: accent),
                   ),
                 ],
                 const SizedBox(height: 8),
                 Text(
                   it.description,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF), height: 1.3),
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF), height: 1.3),
                 ),
                 const SizedBox(height: 4),
               ],

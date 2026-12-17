@@ -891,10 +891,10 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                       const SizedBox(height: 16),
                       Text(
                         _link?.connected == false ? L('Bağlanılıyor…') : 'Rakip bekleniyor… ${_link?.waitLeft ?? 0} sn',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 6),
-                      Text(L('Aynı sahada karşılaşacaksınız'), style: TextStyle(fontSize: 13, color: Colors.white70)),
+                      Text(L('Aynı sahada karşılaşacaksınız'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -945,7 +945,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
             const SizedBox(width: 3),
             Text(
               shortName(p.item?.name),
-              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: ctl ? const Color(0xFFFFE15A) : Colors.white),
+              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: ctl ? const Color(0xFFFFE15A) : Colors.white),
             ),
             if (ball) ...[
               const SizedBox(width: 3),
@@ -968,7 +968,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, )),
+        if (!left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
         if (!left) const SizedBox(width: 10),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
@@ -978,11 +978,11 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
             team.name.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
+            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
           ),
         ),
         if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, )),
+        if (left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
       ],
     );
     return Container(
@@ -1001,8 +1001,8 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$t', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFFFB13A))),
-                const Text('SN', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
+                Text('$t', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFFFB13A))),
+                const Text('SN', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
           ),
@@ -1020,12 +1020,12 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
       children: [
         Text('BASKETBOL', style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
         const SizedBox(height: 8),
-        Text('${widget.me.name}  vs  ${widget.rival.name}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        Text('${widget.me.name}  vs  ${widget.rival.name}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 18),
         const Text(
           'Joystick: oyuncunu yönet\nŞUT basılı tut, halka yeşildeyken bırak\nSavunmada ÇAL ve BLOK',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
+          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
       ],
     ),
