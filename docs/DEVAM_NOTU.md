@@ -103,7 +103,9 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - [x] Ödeme profilindeki ad Emrullah olarak düzeltildi. Banka hesabı da onun adına olmalı.
 - [x] W-8BEN onaylandı (17 Aralık 2026, 2029 sonuna kadar geçerli): Hizmetler (AdMob) stopajı %0.
 - [x] Türkiye vergi bilgileri kabul edildi (bireysel, KDV no yok).
-- [ ] Telefon numarası, IBAN (Ödeme yöntemleri, Emrullah adına) ve küçük test parasıyla doğrulama.
+- [x] Ödeme profili adı Emrullah Memduhoğlu.
+- [ ] Telefon numarası (ödeme profili).
+- [ ] Kazanç ~10 $'ı geçince: profildeki adrese posta ile PIN gelir → AdMob > Ödemeler > Doğrulama. Aynı dönemde "Ödeme yöntemleri" açılır → IBAN (Emrullah adına; 20/B hesabı açıldıysa o) → küçük test parasıyla doğrula. Kazanç 0 iken bu bölüm görünmez.
 - [ ] **İLK ÖDEME GELMEDEN ÖNCE:** Mali müşavirle konuş; GVK 20/B (mobil uygulama geliştirici istisnası) için ayrı banka hesabı aç ve AdMob'daki IBAN'ı o hesap yap. Ödeme doğrudan IBAN'a yattığı için sonradan düzeltmek zor. Ödeme eşiği şu an 200 TL (düşük; ilk ödeme erken gelebilir).
 - [ ] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla; geliştirici sitesine `app-ads.txt` koy.
 - [ ] Apple tarafı (arkadaş kendi adına): Paid Apps sözleşmesi, W-8BEN, banka.
