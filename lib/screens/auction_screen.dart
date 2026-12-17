@@ -1,3 +1,4 @@
+import '../modes/play_mode.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../onboarding/onboarding.dart';
@@ -958,6 +959,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     );
   }
 
+  /// Oynanan mod: liste görünümü NORMAL/GİZEMLİ, maçlı olanlar KUR VE OYNA.
+  PlayMode get _playMode => s.listMode
+      ? (s.mystery ? PlayMode.tableMystery : PlayMode.table)
+      : (s.mystery ? PlayMode.mystery : PlayMode.normal);
+
   Widget _header() => SizedBox(
     height: 56,
     width: double.infinity,
@@ -1008,13 +1014,31 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const EmuWordmark(height: 20),
+            // "Açık Artırma" yerine oynanan modun adı (KUR VE OYNA, GİZEMLİ…).
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const EmuLogo(size: 27),
+                const SizedBox(width: 7),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 250),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _playMode.label,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        letterSpacing: 1,
+                        color: Board.goldLight,
+                        shadows: [Shadow(color: Color(0xFF3A2208), offset: Offset(2, 2))],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 3),
-            if (s.mystery)
-              Text(
-                L('GİZEMLİ MOD'),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: Board.mute),
-              ),
             if (Currency.instance.matchOwner case final o?)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
