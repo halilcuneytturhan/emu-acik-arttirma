@@ -1952,7 +1952,7 @@ class _MiniPitch extends StatelessWidget {
     var b = wide
         ? (grid ? ((h - 2 * 12) / 2.6).clamp(14.0, 46.0) : ((h - 2 * 12) / 3.4).clamp(14.0, 27.0))
         : grid
-            ? min(w * 0.6 / 2.35, (hs * 0.82 - 3 * 12) / 3.7).clamp(14.0, 50.0)
+            ? min(w * 0.86 / 2.35, (hs * 0.9 - 3 * 12) / 3.5).clamp(14.0, 72.0)
             : min(w * 0.145, (hs - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
@@ -2007,7 +2007,7 @@ class _MiniPitch extends StatelessWidget {
       var shift = 0.0, vshift = 0.0;
       List<Offset> layout() {
         final g = b * 0.35;
-        final vg = ((hs * 0.82 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
+        final vg = ((hs * 0.9 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
         final top = y0 + (hs - 3 * (b + label) - 2 * vg) / 2;
         final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
         return [
@@ -2042,9 +2042,13 @@ class _MiniPitch extends StatelessWidget {
           b = t;
           return ok;
         }
+        // Blok, daireden uzaklaşacak şekilde kartın dış kenarına yaslanır;
+        // böylece taşlar tahtayı daha çok kullanır.
+        final dir = pc.dx < w / 2 ? 1.0 : -1.0;
         List<Offset> block(double bb) {
           final t = b;
           b = bb;
+          shift = dir * max(0.0, (w - bb * 2.35) / 2 - bb * 0.2 - 6);
           final ps = layout();
           b = t;
           return ps;
@@ -2056,7 +2060,7 @@ class _MiniPitch extends StatelessWidget {
         for (var v = 0.0; v <= 0.0; v += 1) {
           vshift = v;
           var bb = b0;
-          while (bb > 14 && !okAt(bb, block)) {
+          while (bb > 14 && !okAt(bb, (x) => block(x))) {
             bb *= 0.97;
           }
           if (bb > bb1 + 0.5 || (bb > bb1 - 0.5 && v.abs() < bestV.abs())) {
@@ -2067,6 +2071,7 @@ class _MiniPitch extends StatelessWidget {
         vshift = bestV;
         final sp = block(bb1);
         b = bb1;
+        shift = dir * max(0.0, (w - b * 2.35) / 2 - b * 0.2 - 6);
         pts = sp;
       }
       final away = 0.0;
@@ -2980,7 +2985,7 @@ void _paintTable(Canvas canvas, Rect f, bool dessert) {
 /// çorba kâsesi, oval servis tabağı, düz tabak. Tatlıda: pasta altlığı, tatlı
 /// tabakları. [box] kutu boyu; kap kutudan biraz büyük çizilir.
 void _paintDishes(Canvas canvas, List<Offset> centers, double box, bool dessert) {
-  final r = box * 0.68;
+  final r = box * 0.58;
   final shadow = Paint()..color = const Color(0x44000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
   final rim = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0x33000000);
   const porcelain = Color(0xFFFDFBF7), wood = Color(0xFFB07A44), woodDark = Color(0xFF7A4E26), slate = Color(0xFF3A3A40);
