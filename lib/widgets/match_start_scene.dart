@@ -174,10 +174,14 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
                         ),
                       ),
                     Positioned(
-                      left: 0,
-                      right: 0,
-                      top: MediaQuery.paddingOf(context).top + 18,
-                      child: _Title(widget.title ?? L('MAÇ BAŞLIYOR'), size: 34),
+                      // Sol üstteki kapat düğmesiyle çakışmasın: iki yandan boşluk, tek satıra sığdır.
+                      left: 64,
+                      right: 64,
+                      top: MediaQuery.paddingOf(context).top + 22,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _Title(widget.title ?? L('MAÇ BAŞLIYOR'), size: 26),
+                      ),
                     ),
                     Positioned(
                       left: 16,
