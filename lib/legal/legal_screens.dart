@@ -32,6 +32,9 @@ Future<void> _saveAcceptance() => AppSettings.instance.prefs.setString(
 );
 
 /// İlk açılışta (ve metin sürümü değişince) gösterilen onay ekranı.
+/// Yasal metinlerin yazısı: piksel değil, normal ve okunaklı (Inter).
+const legalTextStyle = TextStyle(fontFamily: 'Inter', fontFamilyFallback: <String>[]);
+
 class LegalConsentScreen extends StatefulWidget {
   const LegalConsentScreen({super.key, required this.onAccepted});
   final VoidCallback onAccepted;
@@ -61,7 +64,7 @@ class _LegalConsentScreenState extends State<LegalConsentScreen> {
             'Oynamaya başlamadan önce kullanım koşullarını ve gizlilik politikasını gözden geçir. '
             'Hesap gerekmez; çevrimdışı modlarda bilgiler yalnızca telefonunda kalır.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: EmuColors.grey, height: 1.4),
+            style: TextStyle(color: EmuColors.grey, height: 1.4).merge(legalTextStyle),
           ),
           const SizedBox(height: 22),
           _DocTile(doc: termsOfUse, label: L('Kullanım Koşulları')),
@@ -77,7 +80,7 @@ class _LegalConsentScreenState extends State<LegalConsentScreen> {
             checkColor: EmuColors.page,
             title: Text(
               L('Kullanım Koşulları\'nı kabul ediyorum; Gizlilik Politikası ve KVKK Aydınlatma Metni\'ni okudum.'),
-              style: TextStyle(fontSize: 14, height: 1.35),
+              style: TextStyle(fontSize: 14, height: 1.35).merge(legalTextStyle),
             ),
           ),
           const SizedBox(height: 16),
@@ -126,7 +129,8 @@ class LegalDocumentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(identical(document, privacyPolicy) ? L('Gizlilik') : L('Kullanım Koşulları'))),
-    body: ListView(
+    // Yasal metinler okunaklı olsun diye piksel değil, normal yazıyla (Inter).
+    body: DefaultTextStyle.merge(style: legalTextStyle, child: ListView(
       padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.paddingOf(context).bottom + 24),
       children: [
         Text(document.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.25)),
@@ -139,7 +143,7 @@ class LegalDocumentScreen extends StatelessWidget {
           for (final para in body.split('\n\n')) _Paragraph(text: para),
         ],
       ],
-    ),
+    )),
   );
 }
 
@@ -220,7 +224,13 @@ class AboutScreen extends StatelessWidget {
           tile(
             Icons.article_outlined,
             L('Lisanslar'),
-            () => showLicensePage(context: context, applicationName: L('Emu Açık Artırma'), applicationVersion: '1.0'),
+            () => Navigator.of(context).push(MaterialPageRoute<void>(
+              // Lisans metinleri de normal yazıyla.
+              builder: (c) => Theme(
+                data: Theme.of(c).copyWith(textTheme: Theme.of(c).textTheme.apply(fontFamily: 'Inter')),
+                child: LicensePage(applicationName: L('Emu Açık Artırma'), applicationVersion: '1.0'),
+              ),
+            )),
           ),
           tile(
             Icons.mail_outline_rounded,

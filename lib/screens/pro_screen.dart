@@ -188,7 +188,8 @@ class _ProScreenState extends State<ProScreen> {
                     child: Text(
                       L('Ödeme, satın alma onaylandığında Apple Kimliğinden / Google hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik yenilenir. Aboneliğini mağaza hesabının Abonelikler bölümünden yönetebilir ve iptal edebilirsin.'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0x80FFFFFF), fontSize: 11.5),
+                      // Abonelik açıklaması yasal metin: okunaklı normal yazı.
+                      style: TextStyle(color: Color(0x80FFFFFF), fontSize: 11.5).merge(legalTextStyle),
                     ),
                   ),
                 Row(
