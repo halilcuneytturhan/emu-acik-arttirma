@@ -1881,6 +1881,25 @@ List<_Layer> _layers(String kind) {
 }
 
 final Map<String, ui.Image> _cache = {};
+final Map<int, ui.Image> _shadows = {};
+
+/// [w] genişliğindeki ikonun zemin gölgesi (w × w*0.48 alanın ortasında), 2x çözünürlükte.
+ui.Image _shadowImage(double w) {
+  const k = 2.0;
+  final iw = (w * k).ceil(), ih = (w * .48 * k).ceil();
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec)..scale(k);
+  c.drawOval(
+    Rect.fromCenter(center: Offset(w * .52, w * .24), width: w * .62, height: w * .12),
+    Paint()
+      ..color = const Color(0x40000000)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * .06),
+  );
+  final pic = rec.endRecording();
+  final img = pic.toImageSync(iw, ih);
+  pic.dispose();
+  return img;
+}
 
 /// EmuAstro tarzı ikon. [cells] piksel ızgara boyutudur (küçük = daha iri piksel).
 class Sprite extends StatelessWidget {
@@ -1908,16 +1927,12 @@ class _SpritePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (shadow) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(size.width * .52, size.height * .92),
-          width: size.width * .62,
-          height: size.height * .12,
-        ),
-        Paint()
-          ..color = const Color(0x40000000)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * .06),
-      );
+      // Bulanık gölge her karede yeniden hesaplanmasın (iPhone her karede bütün
+      // ekranı çizer): boyuta göre bir kez görüntüye çizilir, sonra basılır.
+      final w = size.width;
+      final sh = _shadows.putIfAbsent(w.round(), () => _shadowImage(w));
+      canvas.drawImageRect(sh, Rect.fromLTWH(0, 0, sh.width.toDouble(), sh.height.toDouble()),
+          Rect.fromLTWH(0, size.height * .92 - w * .24, w, w * .48), Paint()..filterQuality = FilterQuality.low);
     }
     final img = _cache.putIfAbsent('$kind/${n.toInt()}', () => _raster(kind, n.toInt()));
     canvas.drawImageRect(

@@ -9,7 +9,7 @@ import '../core/wallet.dart';
 /// Ücretli setlerdeki karakterlerin kendine özel aksesuarı ve setinin
 /// renginde parıltısı vardır; Efsane setinde parıltılar döner.
 class CharacterAvatar extends StatefulWidget {
-  const CharacterAvatar(this.character, {super.key, this.size = 64, this.animate = true, this.aura = true, this.fly = false});
+  const CharacterAvatar(this.character, {super.key, this.size = 64, this.animate = true, this.aura = true, this.fly = false, this.fps = 30});
   final EmuCharacter character;
   final double size;
   final bool animate;
@@ -21,6 +21,10 @@ class CharacterAvatar extends StatefulWidget {
   /// hafifçe salınır; arkada rüzgâr çizgileri akar.
   final bool fly;
 
+  /// Nefes animasyonunun saniyedeki kare sayısı. Menüde düşük tutulur: ekranda
+  /// tek bir şey oynasa bile iPhone bütün ekranı yeniden çizer.
+  final int fps;
+
   @override
   State<CharacterAvatar> createState() => _CharacterAvatarState();
 }
@@ -29,7 +33,7 @@ class _CharacterAvatarState extends State<CharacterAvatar> with SingleTickerProv
   // Her karakter biraz farklı hızda nefes alsın: yan yana dururken senkron olmasın.
   // Nefes/kanat süsü saniyede 30 kare yeterli (ısınmayı azaltır).
   late final Animation<double> _c = widget.animate
-      ? SlowLoop(vsync: this, duration: Duration(milliseconds: 2600 + widget.character.id.hashCode.abs() % 900))
+      ? SlowLoop(vsync: this, duration: Duration(milliseconds: 2600 + widget.character.id.hashCode.abs() % 900), fps: widget.fps)
       : const AlwaysStoppedAnimation(0.0);
 
   @override

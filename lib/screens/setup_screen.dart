@@ -641,7 +641,8 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                   builder: (context, box) => SingleChildScrollView(
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
-                    child: ConstrainedBox(
+                    // Kaydırırken içerik yeniden çizilmesin: tek katman olarak kayar.
+                    child: RepaintBoundary(child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: box.maxHeight - 32 - MediaQuery.paddingOf(context).bottom),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -764,7 +765,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                           ),
                         ],
                       ),
-                    ),
+                    )),
                   ),
                 ),
               ),
@@ -1825,7 +1826,7 @@ class _TopBar extends StatelessWidget {
                   color: const Color(0x33000000),
                   border: Border.all(color: EmuColors.gold.withValues(alpha: 0.7), width: 2),
                 ),
-                child: Center(child: CharacterAvatar(me, size: 40)),
+                child: Center(child: CharacterAvatar(me, size: 40, fps: 8)),
               ),
               // Ad yazılmamışsa profilde yazması için küçük uyarı noktası.
               if (playerDisplayName().isEmpty)

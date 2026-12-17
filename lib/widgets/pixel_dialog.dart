@@ -164,7 +164,8 @@ Future<T?> showPixelSheet<T>({
       backgroundColor: Colors.transparent,
       elevation: 0,
       constraints: constraints,
-      builder: (ctx) => PixelSheetFrame(handle: showDragHandle, child: Builder(builder: builder)),
+      // İçerik kendi katmanında: sayfa kayarken her karede yeniden çizilmez.
+      builder: (ctx) => PixelSheetFrame(handle: showDragHandle, child: RepaintBoundary(child: Builder(builder: builder))),
     );
 
 class PixelSheetFrame extends StatelessWidget {
