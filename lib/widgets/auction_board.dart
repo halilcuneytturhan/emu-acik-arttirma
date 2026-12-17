@@ -406,6 +406,10 @@ class PlayerRegion extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
+          // Çerçeve kalınlığı sırayla değişir; bu pay onu dengeler, iç alan hep aynı
+          // boyutta kalır. Yoksa her sıra değişiminde tahta 300 ms boyunca her karede
+          // yeniden yerleşip baştan çizilir (takılma).
+          padding: EdgeInsets.all(3 - (active ? 3 : (pitch != null ? 2.4 : 1.2))),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             gradient: pitch != null
@@ -455,7 +459,11 @@ class PlayerRegion extends StatelessWidget {
                 : const EdgeInsets.fromLTRB(12, 10, 12, 10).add(reserve),
             child: LayoutBuilder(
               builder: (context, c) {
-                final header = Row(
+                // Başlık sabit yükseklikte: para sayacı (AnimatedValue) sayarken veya
+                // sıra değişince başlık bir piksel bile oynarsa alttaki tahta her karede
+                // yeniden yerleşip baştan çizilir (takılmanın ana sebebi).
+                final avatar = min(c.maxHeight * 0.14, c.maxWidth * 0.14).clamp(18.0, 44.0);
+                final header = SizedBox(height: character != null ? avatar + 9 : 22, child: Row(
                   children: [
                     if (character != null) ...[
                       // Oyuncunun karakteri: kartın kimliği, belirgin ve renkli halkalı.
@@ -471,7 +479,7 @@ class PlayerRegion extends StatelessWidget {
                         ),
                         child: CharacterAvatar(
                           character!,
-                          size: min(c.maxHeight * 0.14, c.maxWidth * 0.14).clamp(18.0, 44.0),
+                          size: avatar,
                           aura: false,
                         ),
                       ),
@@ -532,7 +540,7 @@ class PlayerRegion extends StatelessWidget {
                       ),
                     ),
                   ],
-                );
+                ));
                 final top = contentAlign.y <= 0;
                 final leftSide = contentAlign.x <= 0;
                 final pi0 = pitch;
@@ -986,7 +994,9 @@ class PoolSectorPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PoolSectorPainter old) => true;
+  bool shouldRepaint(PoolSectorPainter old) =>
+      old.sectors.length != sectors.length ||
+      [for (var i = 0; i < sectors.length; i++) old.sectors[i].angle != sectors[i].angle || old.sectors[i].color != sectors[i].color].any((x) => x);
 }
 
 /// Masada biriken paraların gittiği kasa: açık artırması kapanan paralar
@@ -1222,7 +1232,8 @@ class _PoolTimerState extends State<PoolTimer> with SingleTickerProviderStateMix
         child: Stack(
           alignment: Alignment.center,
           children: [
-            widget.child,
+            // Sayaç her karede döner; havuz ve kartlar ayrı katmanda kalsın, yeniden çizilmesin.
+            RepaintBoundary(child: widget.child),
             IgnorePointer(
               child: SizedBox.square(
                 dimension: ring,
@@ -2337,12 +2348,16 @@ class _MiniPitch extends StatelessWidget {
       );
     }
 
-    return Stack(
+    // Kendi katmanı: ortadaki sayaç/havuz animasyonu her karede bu tahtayı
+    // (renk filtresi katmanı, örtü, tabaklar, yuvalar) yeniden çizdirmesin.
+    return RepaintBoundary(child: Stack(
       // Kutulu kategorilerde yuvalar kutunun dışına hiç çıkmaz: ölçek doğru, kırpma yalnızca güvence.
       clipBehavior: fill ? Clip.hardEdge : Clip.none,
       children: [
         Positioned.fill(
-          child: CustomPaint(
+          // Zemin (renk filtresi katmanı + örtü + tabaklar) en pahalı çizim: kendi katmanında
+          // kalır, üstündeki yuvalar/kartlar oynasa da yeniden çizilmez.
+          child: RepaintBoundary(child: CustomPaint(
             painter: _MiniPitchPainter(
               box: b,
               arena: info.arena,
@@ -2352,7 +2367,7 @@ class _MiniPitch extends StatelessWidget {
               decor: !grid,
               line: Colors.white.withValues(alpha: 0.55),
             ),
-          ),
+          )),
         ),
         for (var i = 0; i < 5; i++)
           Positioned(
@@ -2411,7 +2426,7 @@ class _MiniPitch extends StatelessWidget {
             ),
           ),
       ],
-    );
+    ));
   }
 
 }
