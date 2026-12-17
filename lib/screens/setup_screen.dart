@@ -21,6 +21,7 @@ import '../screens/season_screen.dart' show showSeason;
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
+import '../core/outfit.dart';
 import '../widgets/palette_sheet.dart';
 import '../widgets/character_avatar.dart';
 import 'profile_screen.dart';
@@ -1826,7 +1827,7 @@ class _TopBar extends StatelessWidget {
                   color: const Color(0x33000000),
                   border: Border.all(color: EmuColors.gold.withValues(alpha: 0.7), width: 2),
                 ),
-                child: Center(child: CharacterAvatar(me, size: 40, fps: 8)),
+                child: Center(child: CharacterAvatar(me, size: 40, fps: 8, outfit: Outfit.mine)),
               ),
               // Ad yazılmamışsa profilde yazması için küçük uyarı noktası.
               if (playerDisplayName().isEmpty)

@@ -22,6 +22,8 @@ import '../core/currency.dart';
 import '../core/history.dart';
 import '../core/store.dart';
 import 'pro_screen.dart';
+import 'wardrobe_screen.dart';
+import '../core/outfit.dart';
 import 'stats_screen.dart';
 import '../widgets/toast.dart';
 
@@ -209,6 +211,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  Future<void> _openWardrobe() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WardrobeScreen()));
+    if (mounted) setState(() {});
+  }
+
   Catalog get catalog => widget.catalog;
 
   Future<void> _editName() async {
@@ -276,7 +283,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ],
                         ),
-                        TierGlow(tier: CharLevel.tierIndex(me.id), size: 170, child: FramedAvatar(frame: ProfileStyle.frame, size: 170, child: CharacterAvatar(me, size: 140))),
+                        GestureDetector(
+                          onTap: _openWardrobe,
+                          child: TierGlow(tier: CharLevel.tierIndex(me.id), size: 170, child: FramedAvatar(frame: ProfileStyle.frame, size: 170, child: CharacterAvatar(me, size: 140, outfit: Outfit.mine))),
+                        ),
+                        const SizedBox(height: 6),
+                        PxOutlinedButton.icon(
+                          onPressed: _openWardrobe,
+                          icon: const Icon(Icons.checkroom_rounded, size: 18),
+                          label: Text(L('Dolap')),
+                        ),
                         const SizedBox(height: 8),
                         Semantics(
                           button: true,

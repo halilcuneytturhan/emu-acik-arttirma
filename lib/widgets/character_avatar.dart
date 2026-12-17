@@ -3,13 +3,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'slow_loop.dart';
 
+import '../core/outfit.dart';
 import '../core/wallet.dart';
+import 'outfit_paint.dart';
 
 /// Tatlı, yuvarlak karakter. Hafifçe nefes alır (zıplar), ara ara göz kırpar.
 /// Ücretli setlerdeki karakterlerin kendine özel aksesuarı ve setinin
 /// renginde parıltısı vardır; Efsane setinde parıltılar döner.
 class CharacterAvatar extends StatefulWidget {
-  const CharacterAvatar(this.character, {super.key, this.size = 64, this.animate = true, this.aura = true, this.fly = false, this.fps = 30});
+  const CharacterAvatar(this.character, {super.key, this.size = 64, this.animate = true, this.aura = true, this.fly = false, this.fps = 30, this.outfit, this.arms = true});
   final EmuCharacter character;
   final double size;
   final bool animate;
@@ -24,6 +26,12 @@ class CharacterAvatar extends StatefulWidget {
   /// Nefes animasyonunun saniyedeki kare sayısı. Menüde düşük tutulur: ekranda
   /// tek bir şey oynasa bile iPhone bütün ekranı yeniden çizer.
   final int fps;
+
+  /// Giyilen parçalar (şapka, kolye, saat, ayakkabı). Boşsa çıplak karakter.
+  final Outfit? outfit;
+
+  /// Ayakta dururken iki yanda kollar.
+  final bool arms;
 
   @override
   State<CharacterAvatar> createState() => _CharacterAvatarState();
@@ -53,13 +61,15 @@ class _CharacterAvatarState extends State<CharacterAvatar> with SingleTickerProv
     child: AnimatedBuilder(
       animation: _c,
       builder: (_, _) =>
-          CustomPaint(size: Size.square(widget.size), painter: _CharPainter(widget.character, _c.value, widget.aura, widget.fly)),
+          CustomPaint(size: Size.square(widget.size), painter: _CharPainter(widget.character, _c.value, widget.aura, widget.fly, widget.outfit, widget.arms)),
     ),
   );
 }
 
 class _CharPainter extends CustomPainter {
-  _CharPainter(this.c, this.t, this.aura, [this.fly = false]);
+  _CharPainter(this.c, this.t, this.aura, [this.fly = false, this.outfit, this.arms = true]);
+  final Outfit? outfit;
+  final bool arms;
   final EmuCharacter c;
   final double t;
   final bool aura;
@@ -177,6 +187,9 @@ class _CharPainter extends CustomPainter {
       canvas.drawPath(bp, outline);
       _face(canvas, w, fc, fr, blink);
       _front(canvas, w, fc, fr, body, belly, outline);
+      final op = OutfitPainter(canvas, fc, fr, line, t);
+      if (outfit?[OutfitSlot.neck] case final n?) op.necklace(n);
+      if (outfit?[OutfitSlot.hat] case final h?) op.hat(h);
       canvas.restore();
       return;
     }
@@ -201,8 +214,10 @@ class _CharPainter extends CustomPainter {
         width: r * 0.62,
         height: r * 0.34,
       );
-      canvas.drawOval(f, _fill(Color.lerp(body, Colors.black, 0.12)!));
-      canvas.drawOval(f, outline);
+      if (outfit?[OutfitSlot.shoes] == null) {
+        canvas.drawOval(f, _fill(Color.lerp(body, Colors.black, 0.12)!));
+        canvas.drawOval(f, outline);
+      }
     }
 
     _ears(canvas, w, center, r, body, belly, outline);
@@ -235,8 +250,21 @@ class _CharPainter extends CustomPainter {
     canvas.restore();
     canvas.drawPath(bodyPath, outline);
 
+    final op = OutfitPainter(canvas, center, r, line, t);
+    // Ayakkabılar gövdenin önünde: daha büyük ve görünür.
+    if (outfit?[OutfitSlot.shoes] case final sh?) {
+      for (final k in [-1.0, 1.0]) {
+        op.shoe(sh, Rect.fromCenter(center: Offset(w / 2 + k * r * 0.52, ground - r * 0.14), width: r * 0.78, height: r * 0.4), k);
+      }
+    }
+    if (arms) op.arms(body, belly);
     _face(canvas, w, center, r, blink);
     _front(canvas, w, center, r, body, belly, outline);
+    if (outfit?[OutfitSlot.neck] case final n?) op.necklace(n);
+    if (outfit?[OutfitSlot.hat] case final h?) op.hat(h);
+    if (arms) {
+      if (outfit?[OutfitSlot.watch] case final wt?) op.watch(wt);
+    }
 
     canvas.restore();
 
@@ -599,5 +627,5 @@ class _CharPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CharPainter o) => o.c != c || o.t != t || o.aura != aura;
+  bool shouldRepaint(_CharPainter o) => o.c != c || o.t != t || o.aura != aura || o.outfit != outfit || o.arms != arms;
 }

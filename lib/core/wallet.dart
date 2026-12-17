@@ -132,6 +132,14 @@ class Wallet extends ChangeNotifier {
     return g;
   }
 
+  /// [n] elmas harcar; yetmezse false.
+  bool spendGems(int n) {
+    if (n < 0 || gems < n) return false;
+    _setGems(gems - n);
+    notifyListeners();
+    return true;
+  }
+
   void addGems(int n) {
     _setGems(gems + n);
     notifyListeners();
