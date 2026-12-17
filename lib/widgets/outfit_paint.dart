@@ -23,43 +23,43 @@ class OutfitPainter {
     ..color = line;
 
   /// Elin merkezi (k = -1 sol, 1 sağ).
-  Offset hand(double k) => c0 + Offset(k * r * 1.36, r * 0.5 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.025);
+  Offset hand(double k) => c0 + Offset(k * r * 1.3, r * 1.0 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.02);
 
-  /// Ayakta duruşta iki yanda tombul, gövdeye yapışık kollar: omuzdan
-  /// aşağı-dışa doğru inen damla biçimi, ucu yuvarlak el.
-  void arms(Color body, Color belly) {
-    final shade = Color.lerp(body, Colors.black, 0.1)!;
+  static Offset _shoulder(Offset c0, double r, double k) => c0 + Offset(k * r * 0.72, r * 0.08);
+
+  /// Kolun dış hattı: gövdenin içinden başlar, yana ve aşağı iner, ucu
+  /// yuvarlak. Gövdeyle birleştirilip tek parça çizilir; omuzda dikiş olmaz.
+  Path armPath(double k) {
+    final sh = _shoulder(c0, r, k);
+    final h = hand(k);
+    final d = h - sh;
+    final len = d.distance;
+    final w0 = r * 0.24, w1 = r * 0.27;
+    final local = Path()
+      ..moveTo(-w0, 0)
+      ..arcToPoint(Offset(w0, 0), radius: Radius.circular(w0))
+      ..lineTo(w1, len)
+      ..arcToPoint(Offset(-w1, len), radius: Radius.circular(w1))
+      ..close();
+    final a = atan2(d.dy, d.dx) - pi / 2;
+    final m = Matrix4.identity()
+      ..translateByDouble(sh.dx, sh.dy, 0, 1)
+      ..rotateZ(a);
+    return local.transform(m.storage);
+  }
+
+  /// Kolun gövdeye bakan iç kenarı: kolun alt yarısında ince bir çizgi
+  /// (kolun gövdeden ayrıldığını belli eder).
+  void armCrease() {
     for (final k in [-1.0, 1.0]) {
+      final sh = _shoulder(c0, r, k);
       final h = hand(k);
-      final sh = c0 + Offset(k * r * 0.88, -r * 0.12);
-      final dir = h - sh;
-      final len = dir.distance;
-      canvas.save();
-      canvas.translate(sh.dx, sh.dy);
-      canvas.rotate(atan2(dir.dy, dir.dx) - pi / 2);
-      // Omuzda ince, elde dolgun damla
-      final w0 = r * 0.21, w1 = r * 0.27;
-      final p = Path()
-        ..moveTo(-w0, 0)
-        ..quadraticBezierTo(-w0, -r * 0.12, 0, -r * 0.14)
-        ..quadraticBezierTo(w0, -r * 0.12, w0, 0)
-        ..lineTo(w1, len)
-        ..arcToPoint(Offset(-w1, len), radius: Radius.circular(w1))
-        ..close();
-      canvas.drawPath(p, Paint()
-        ..shader = LinearGradient(
-          colors: [body, shade],
-          begin: Alignment(k < 0 ? -1 : 1, 0),
-          end: Alignment(k < 0 ? 1 : -1, 0),
-        ).createShader(Rect.fromLTRB(-w1, -r * 0.14, w1, len + w1)));
-      canvas.drawPath(p, _o(0.09));
-      // Avuç: açık renk küçük leke
-      canvas.drawOval(Rect.fromCenter(center: Offset(0, len + w1 * 0.25), width: w1 * 1.0, height: w1 * 0.8), _f(belly.withValues(alpha: 0.9)));
-      // Başparmak: elin gövdeye bakan yanında küçük çıkıntı
-      final th = Offset(-k * w1 * 0.95, len - w1 * 0.1);
-      canvas.drawCircle(th, w1 * 0.42, _f(body));
-      canvas.drawCircle(th, w1 * 0.42, _o(0.07));
-      canvas.restore();
+      final d = h - sh;
+      final n = Offset(-d.dy, d.dx) / d.distance * (k > 0 ? 1 : -1);
+      final w1 = r * 0.27;
+      final from = sh + d * 0.45 + n * (r * 0.255);
+      final to = h + n * w1 * 0.95 - d / d.distance * (r * 0.02);
+      canvas.drawLine(from, to, _o(0.075));
     }
   }
 

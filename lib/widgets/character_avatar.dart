@@ -229,7 +229,13 @@ class _CharPainter extends CustomPainter {
 
     // Gövde
     // Kollu duruşta yumurta gövde: baş aynı yerde, gövde aşağı doğru uzar.
-    final bodyPath = arms ? _egg(center, r) : (Path()..addOval(Rect.fromCenter(center: center, width: r * 2.12, height: r * 2.0)));
+    var bodyPath = arms ? _egg(center, r) : (Path()..addOval(Rect.fromCenter(center: center, width: r * 2.12, height: r * 2.0)));
+    if (arms) {
+      final op0 = OutfitPainter(canvas, center, r, line, t);
+      for (final k in [-1.0, 1.0]) {
+        bodyPath = Path.combine(PathOperation.union, bodyPath, op0.armPath(k));
+      }
+    }
     final bodyRect = bodyPath.getBounds();
     canvas.drawPath(
       bodyPath,
@@ -264,7 +270,7 @@ class _CharPainter extends CustomPainter {
         op.shoe(sh, fr, k);
       }
     }
-    if (arms) op.arms(body, belly);
+    if (arms) op.armCrease();
     _face(canvas, w, center, r, blink);
     _front(canvas, w, center, r, body, belly, outline);
     if (outfit?[OutfitSlot.neck] case final n?) op.necklace(n);
