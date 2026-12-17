@@ -98,9 +98,9 @@ class _CharPainter extends CustomPainter {
     // Göz kırpma: döngünün kısa bir anında.
     final blink = (t > 0.62 && t < 0.68) ? (1 - sin((t - 0.62) / 0.06 * pi)).clamp(0.08, 1.0) : 1.0;
 
-    final r = w * (arms ? 0.3 : 0.33);
+    final r = w * (arms ? 0.27 : 0.33);
     final ground = w * 0.9;
-    final center = Offset(w / 2, ground - r * (arms ? 1.28 : 1.0) * sy);
+    final center = Offset(w / 2, ground - r * (arms ? 1.68 : 1.0) * sy);
 
     // Set parıltısı
     if (paid && aura) {
@@ -228,7 +228,8 @@ class _CharPainter extends CustomPainter {
     _ears(canvas, w, center, r, body, belly, outline);
 
     // Gövde
-    final bodyPath = Path()..addOval(Rect.fromCenter(center: center, width: r * 2.12, height: r * 2.0));
+    // Kollu duruşta yumurta gövde: baş aynı yerde, gövde aşağı doğru uzar.
+    final bodyPath = arms ? _egg(center, r) : (Path()..addOval(Rect.fromCenter(center: center, width: r * 2.12, height: r * 2.0)));
     final bodyRect = bodyPath.getBounds();
     canvas.drawPath(
       bodyPath,
@@ -244,7 +245,7 @@ class _CharPainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(bodyPath);
     canvas.drawOval(
-      Rect.fromCenter(center: center + Offset(0, r * 0.55), width: r * 1.35, height: r * 1.05),
+      Rect.fromCenter(center: center + Offset(0, r * (arms ? 0.85 : 0.55)), width: r * (arms ? 1.45 : 1.35), height: r * (arms ? 1.25 : 1.05)),
       _fill(belly),
     );
     // Kenar ışığı (sağ alt) ve parlama (sol üst)
@@ -285,6 +286,17 @@ class _CharPainter extends CustomPainter {
       final a = (t * 2) % 1;
       _sparkle(canvas, Offset(w * 0.82, w * 0.22), w * 0.045 * sin(a * pi), Colors.white);
     }
+  }
+
+  static Path _egg(Offset c, double r) {
+    final x = c.dx, top = c.dy - r, bot = c.dy + r * 1.4, mid = c.dy + r * 0.45;
+    return Path()
+      ..moveTo(x, top)
+      ..cubicTo(x + r * 0.62, top, x + r * 1.08, c.dy - r * 0.4, x + r * 1.08, mid)
+      ..cubicTo(x + r * 1.08, c.dy + r * 1.05, x + r * 0.66, bot, x, bot)
+      ..cubicTo(x - r * 0.66, bot, x - r * 1.08, c.dy + r * 1.05, x - r * 1.08, mid)
+      ..cubicTo(x - r * 1.08, c.dy - r * 0.4, x - r * 0.62, top, x, top)
+      ..close();
   }
 
   static void _sparkle(Canvas canvas, Offset p, double size, Color col) {
