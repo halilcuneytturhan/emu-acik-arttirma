@@ -201,7 +201,7 @@ class Missions extends ChangeNotifier {
 
   // ------------------------------------------------------------- başarımlar
 
-  static final achievements = <Achievement>[
+  static List<Achievement> get achievements => <Achievement>[
     Achievement('a_w1', L('İlk Zafer'), L('İlk maçını kazan'), 20, 'trophy', () => _stat('wins'), 1),
     Achievement('a_w10', L('Seri Galip'), L('10 maç kazan'), 50, 'medal', () => _stat('wins'), 10),
     Achievement('a_w50', L('Usta'), L('50 maç kazan'), 120, 'crown', () => _stat('wins'), 50),

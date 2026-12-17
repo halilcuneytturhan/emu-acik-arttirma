@@ -30,16 +30,19 @@ class SeasonReward {
 
 /// Sürpriz kutu kademesi: değeri (elmas karşılığı) kutuya göre belli.
 class SeasonBox {
-  const SeasonBox(this.id, this.name, this.min, this.max);
-  final String id, name;
+  const SeasonBox(this.id, this._name, this.min, this.max);
+  final String id, _name;
+
+  /// Ad her okunuşta güncel dile çevrilir (dil değişince eski dilde kalmaz).
+  String get name => L(_name);
 
   /// İçinden çıkacak ürünün elmas değeri aralığı.
   final int min, max;
 
-  static final bronze = SeasonBox('bronze', L('Bronz kutu'), 0, 70);
-  static final silver = SeasonBox('silver', L('Gümüş kutu'), 50, 100);
-  static final gold = SeasonBox('gold', L('Altın kutu'), 80, 150);
-  static final legend = SeasonBox('legend', L('Efsane kutu'), 120, 9999);
+  static final bronze = SeasonBox('bronze', 'Bronz kutu', 0, 70);
+  static final silver = SeasonBox('silver', 'Gümüş kutu', 50, 100);
+  static final gold = SeasonBox('gold', 'Altın kutu', 80, 150);
+  static final legend = SeasonBox('legend', 'Efsane kutu', 120, 9999);
 
   /// Elmas/jeton çıkma olasılığı ve miktarları (kutu açılışıyla aynı).
   (double, int, int, int) get currency => switch (id) {

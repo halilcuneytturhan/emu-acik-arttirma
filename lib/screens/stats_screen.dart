@@ -19,7 +19,7 @@ class StatsScreen extends StatefulWidget {
 class _StatsScreenState extends State<StatsScreen> {
   late List<MatchRecord> _list = MatchHistory.all();
 
-  static final _kinds = {'bots': L('Botlara karşı'), 'local': L('Aynı telefonda'), 'online': L('Online')};
+  static Map<String, String> get _kinds => {'bots': L('Botlara karşı'), 'local': L('Aynı telefonda'), 'online': L('Online')};
 
   Future<void> _clear() async {
     final ok = await showDialog<bool>(

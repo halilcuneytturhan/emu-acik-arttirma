@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
@@ -6,8 +7,11 @@ import 'wallet.dart';
 /// Karakter yükseltme: seçili karakter maç oynadıkça XP toplar ve
 /// Bronz → Gümüş → Altın → Elmas olur. Bir sonraki kademe elmasla da açılır.
 class CharTier {
-  const CharTier(this.name, this.xp, this.color, this.upgradePrice);
-  final String name;
+  const CharTier(this._name, this.xp, this.color, this.upgradePrice);
+  final String _name;
+
+  /// Güncel dilde kademe adı ('Elmas' burada para birimi değil, kademe).
+  String get name => isEnglish ? const {'Bronz': 'Bronze', 'Gümüş': 'Silver', 'Altın': 'Gold', 'Elmas': 'Diamond'}[_name] ?? _name : _name;
   final int xp;
   final Color color;
 

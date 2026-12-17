@@ -16,7 +16,7 @@ const _line = Color(0x1FFFFFFF);
 const _gold = Color(0xFFE6B53A);
 
 /// Hazır kombinasyonlar: tek dokunuşla başlangıç noktası.
-final _presets = <(String, Kit)>[
+List<(String, Kit)> get _presets => <(String, Kit)>[
   (
     L('Altın Gece'),
     Kit(

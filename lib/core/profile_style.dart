@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -26,8 +27,10 @@ const profileFrames = <ProfileFrame>[
 
 /// Profilde adının altında görünen unvan.
 class ProfileTitle {
-  const ProfileTitle(this.id, this.name, this.price, this.color);
-  final String id, name;
+  const ProfileTitle(this.id, this._name, this.price, this.color);
+  final String id, _name;
+
+  String get name => L(_name);
   final int price;
   final Color color;
 }

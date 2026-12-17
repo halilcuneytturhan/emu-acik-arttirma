@@ -904,7 +904,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
                     Row(
                       children: [
                         Expanded(
-                          child: _CardStat(label: L('Rütbe'), value: PlayerRank.titles[PlayerRank.tierOfLevel(level ?? 0)]),
+                          child: _CardStat(label: L('Rütbe'), value: PlayerRank.titleOf(level ?? 0)),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -1147,7 +1147,7 @@ Future<void> showLobbyPlayer(
                     Row(
                       children: [
                         Expanded(
-                          child: _CardStat(label: L('Rütbe'), value: PlayerRank.titles[PlayerRank.tierOfLevel(level ?? 0)]),
+                          child: _CardStat(label: L('Rütbe'), value: PlayerRank.titleOf(level ?? 0)),
                         ),
                         const SizedBox(width: 10),
                         Expanded(

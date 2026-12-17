@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:convert';
 
 import '../app/config.dart';
@@ -148,7 +149,10 @@ abstract final class PlayerRank {
     return t;
   }
 
-  static String title([List<MatchRecord>? list]) => titles[tierOfLevel(level(list))];
+  static String title([List<MatchRecord>? list]) => L(titles[tierOfLevel(level(list))]);
+
+  /// Seviyeden güncel dilde rütbe adı.
+  static String titleOf(int level) => L(titles[tierOfLevel(level)]);
 
   /// Bir sonraki rütbeye ilerleme (0..1) ve kalan puan.
   static (double, int) progress([List<MatchRecord>? list]) {

@@ -22,7 +22,7 @@ class _Plan {
 
 // Fiyat, indirim ve notlar yalnızca mağazadan gelen fiyatlarla gösterilir
 // (mağaza yüklenemezse fiyat yerine "—").
-final _plans = [
+List<_Plan> get _plans => [
   _Plan(Store.proWeekly, L('Haftalık'), L('/ hafta')),
   _Plan(Store.proMonthly, L('Aylık'), L('/ ay')),
   _Plan(Store.proYearly, L('Yıllık'), L('/ yıl')),
@@ -35,7 +35,7 @@ class ProScreen extends StatefulWidget {
   State<ProScreen> createState() => _ProScreenState();
 }
 
-final _renew = {
+Map<String, String> get _renew => {
   Store.proWeekly: L('Her hafta yenilenir'),
   Store.proMonthly: L('Her ay yenilenir'),
   Store.proYearly: L('Her yıl yenilenir'),

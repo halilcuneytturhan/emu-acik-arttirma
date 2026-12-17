@@ -13,7 +13,7 @@ import '../widgets/toast.dart';
 /// Engellenen oyuncular yalnızca bu cihazda tutulur (anonim kullanıcı kimliği).
 abstract final class Blocklist {
   static const _key = 'blocked.users';
-  static final hiddenName = L('Engellenen oyuncu');
+  static String get hiddenName => L('Engellenen oyuncu');
 
   static Set<String> get _ids => (AppSettings.instance.prefs.getStringList(_key) ?? const []).toSet();
 

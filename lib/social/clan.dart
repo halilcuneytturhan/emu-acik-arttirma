@@ -14,19 +14,22 @@ import '../online/backend.dart';
 
 /// Klan rütbesi: klana katıldıktan sonra oynanan maç ve galibiyetlerle yükselir.
 class ClanRank {
-  const ClanRank(this.title, this.xp, this.sprite);
-  final String title, sprite;
+  const ClanRank(this._title, this.xp, this.sprite);
+  final String _title, sprite;
+
+  /// Güncel dilde rütbe adı.
+  String get title => L(_title);
   final int xp;
 
   static final all = [
-    ClanRank(L('Çaylak'), 0, 'person'),
-    ClanRank(L('Er'), 40, 'shield'),
-    ClanRank(L('Onbaşı'), 120, 'shield'),
-    ClanRank(L('Çavuş'), 250, 'sword'),
-    ClanRank(L('Teğmen'), 450, 'sword'),
-    ClanRank(L('Yüzbaşı'), 700, 'medal'),
-    ClanRank(L('Binbaşı'), 1000, 'medal'),
-    ClanRank(L('Komutan'), 1500, 'crown'),
+    ClanRank('Çaylak', 0, 'person'),
+    ClanRank('Er', 40, 'shield'),
+    ClanRank('Onbaşı', 120, 'shield'),
+    ClanRank('Çavuş', 250, 'sword'),
+    ClanRank('Teğmen', 450, 'sword'),
+    ClanRank('Yüzbaşı', 700, 'medal'),
+    ClanRank('Binbaşı', 1000, 'medal'),
+    ClanRank('Komutan', 1500, 'crown'),
   ];
 }
 
@@ -37,7 +40,7 @@ class ClanEmote {
   final int price;
   final Color color;
 
-  static final all = [
+  static List<ClanEmote> get all => [
     ClanEmote('roar', L('Kükreme'), 'flame', 15, Color(0xFFFF7A2A)),
     ClanEmote('shield', L('Kalkan Duvarı'), 'shield', 15, Color(0xFF4F8DF0)),
     ClanEmote('sword', L('Hücum!'), 'sword', 18, Color(0xFFD7262E)),

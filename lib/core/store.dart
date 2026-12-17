@@ -49,7 +49,7 @@ class Store extends ChangeNotifier {
   };
 
   static const proIds = {proWeekly, proMonthly, proYearly};
-  static final _packIds = {packForestId: L('Orman'), packSpaceId: L('Uzay')};
+  static Map<String, String> get _packIds => {packForestId: L('Orman'), packSpaceId: L('Uzay')};
   static Set<String> get allIds => {
     ...proIds,
     packForestId,

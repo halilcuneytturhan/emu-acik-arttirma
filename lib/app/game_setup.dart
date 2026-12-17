@@ -110,7 +110,7 @@ class GameSetup extends ChangeNotifier {
   };
 
   /// Kategori ekranındaki küçük özet: "3 kişi · Aynı telefon · Gizemli".
-  String get summary => '$playerCount kişi · $typeLabel · ${_mystery ? L('Gizemli') : 'Normal'}';
+  String get summary => '${Lf('{0} kişi', {'0': playerCount})} · $typeLabel · ${_mystery ? L('Gizemli') : L('Normal')}';
 
   /// Aynı telefonda boş isimlere verilen varsayılanlar.
   List<String> resolvedHumanNames() {
