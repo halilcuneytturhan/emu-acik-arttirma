@@ -622,7 +622,10 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
       ),
       body: TexturedSurface(
         theme: _theme,
-        child: SafeArea(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: IgnorePointer(child: _PremiumBackdrop())),
+            SafeArea(
           bottom: false,
           child: Column(
             children: [
@@ -772,6 +775,8 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
               ),
             ],
           ),
+        ),
+          ],
         ),
       ),
     );
@@ -1005,9 +1010,12 @@ class _CategoriesCard extends StatelessWidget {
       label: '${L(g.name)}, ${cats.length} ${L('kategori')}',
       child: Material(
         color: theme.surface,
-        borderRadius: BorderRadius.circular(14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: Color(0x33FFFFFF)),
+        ),
         clipBehavior: Clip.antiAlias,
-        elevation: 3,
+        elevation: 4,
         child: InkWell(
           onTap: () => _openGroup(context, g),
           child: Stack(
@@ -1107,9 +1115,14 @@ class _CategoriesCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
-        color: appPalette.value.card,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(appPalette.value.card, Colors.white, 0.06)!, appPalette.value.card],
+        ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0x1FFFFFFF)),
+        border: Border.all(color: EmuColors.gold.withValues(alpha: 0.35), width: 1.2),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1258,7 +1271,16 @@ class _BigTile extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]),
-        border: Border.all(color: const Color(0x33FFFFFF)),
+        border: Border.all(color: const Color(0x55FFFFFF), width: 1.2),
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x40FFFFFF), Color(0x08FFFFFF), Color(0x00FFFFFF)],
+          stops: [0, 0.45, 0.5],
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -1266,7 +1288,12 @@ class _BigTile extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0x33FFFFFF),
+              border: Border.all(color: EmuColors.gold.withValues(alpha: 0.7), width: 1.5),
+              boxShadow: [BoxShadow(color: EmuColors.gold.withValues(alpha: 0.35), blurRadius: 10)],
+            ),
             child: PixelIcon(icon, color: EmuColors.gold, size: 22),
           ),
           const SizedBox(height: 8),
@@ -1552,14 +1579,82 @@ class _ModeCard extends StatelessWidget {
   );
 }
 
-class _PlayButton extends StatelessWidget {
+class _PlayButton extends StatefulWidget {
   const _PlayButton({required this.busy, required this.subtitle, required this.onTap});
   final bool busy;
   final String subtitle;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => _Pressable(
+  State<_PlayButton> createState() => _PlayButtonState();
+}
+
+/// Düğmenin üstünden ara ara geçen ışık. Yalnızca geçiş sırasında kare
+/// çizilir (aralarda ekran durur; iPhone'da ısınma ve takılma olmasın).
+class _PlayButtonState extends State<_PlayButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _shine = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+  Timer? _next;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  void _schedule() {
+    _next = Timer(const Duration(seconds: 4), () async {
+      if (!mounted) return;
+      await _shine.forward(from: 0);
+      if (mounted) _schedule();
+    });
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    _shine.dispose();
+    super.dispose();
+  }
+
+  bool get busy => widget.busy;
+  String get subtitle => widget.subtitle;
+  VoidCallback get onTap => widget.onTap;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      _button(),
+      Positioned.fill(
+        child: IgnorePointer(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: AnimatedBuilder(
+              animation: _shine,
+              builder: (_, _) => _shine.value == 0 || _shine.value == 1
+                  ? const SizedBox()
+                  : FractionalTranslation(
+                      translation: Offset(-1 + _shine.value * 2.2, 0),
+                      child: Transform(
+                        transform: Matrix4.skewX(-0.35),
+                        child: FractionallySizedBox(
+                          widthFactor: 0.35,
+                          alignment: Alignment.centerLeft,
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(colors: [Color(0x00FFFFFF), Color(0x66FFFFFF), Color(0x00FFFFFF)]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _button() => _Pressable(
     edge: appPalette.value.play[2],
     radius: 26,
     depth: 7,
@@ -1574,7 +1669,18 @@ class _PlayButton extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: [appPalette.value.play[0], appPalette.value.play[1]],
         ),
-        border: Border.all(color: const Color(0x88FFF4C8), width: 1.4),
+        border: Border.all(color: const Color(0xCCFFF4C8), width: 1.6),
+        boxShadow: [BoxShadow(color: appPalette.value.play[0].withValues(alpha: 0.45), blurRadius: 22, spreadRadius: 1)],
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        // Cam parlaklığı: üst yarıda yumuşak beyaz
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x55FFFFFF), Color(0x10FFFFFF), Color(0x00FFFFFF), Color(0x14000000)],
+          stops: [0, 0.42, 0.5, 1],
+        ),
       ),
       child: Row(
         children: [
@@ -1583,8 +1689,12 @@ class _PlayButton extends StatelessWidget {
             height: 70,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: appPalette.value.play[3],
+              gradient: RadialGradient(
+                center: const Alignment(-0.35, -0.45),
+                colors: [Color.lerp(appPalette.value.play[3], Colors.white, 0.18)!, appPalette.value.play[3]],
+              ),
               border: Border.all(color: Colors.white, width: 4),
+              boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
             ),
             child: const Center(
               child: Padding(padding: EdgeInsets.only(left: 5), child: Sprite('tri', size: 40, cells: 16)),
@@ -2277,5 +2387,29 @@ class _VolumeSlider extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+
+/// Ana ekranın arka planı: üstte altın bir ışık ve kenarlarda koyulaşma.
+/// Sabit çizilir (animasyon yok).
+class _PremiumBackdrop extends StatelessWidget {
+  const _PremiumBackdrop();
+
+  @override
+  Widget build(BuildContext context) => const Stack(
+    fit: StackFit.expand,
+    children: [
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(center: Alignment(0, -1.05), radius: 0.9, colors: [Color(0x33F2C14E), Color(0x00F2C14E)]),
+        ),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(radius: 1.15, colors: [Color(0x00000000), Color(0x00000000), Color(0x66000000)], stops: [0, 0.65, 1]),
+        ),
+      ),
+    ],
   );
 }
