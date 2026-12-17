@@ -98,9 +98,9 @@ class _CharPainter extends CustomPainter {
     // Göz kırpma: döngünün kısa bir anında.
     final blink = (t > 0.62 && t < 0.68) ? (1 - sin((t - 0.62) / 0.06 * pi)).clamp(0.08, 1.0) : 1.0;
 
-    final r = w * 0.33;
+    final r = w * (arms ? 0.3 : 0.33);
     final ground = w * 0.9;
-    final center = Offset(w / 2, ground - r * 1.0 * sy);
+    final center = Offset(w / 2, ground - r * (arms ? 1.28 : 1.0) * sy);
 
     // Set parıltısı
     if (paid && aura) {
@@ -214,8 +214,12 @@ class _CharPainter extends CustomPainter {
         width: r * 0.62,
         height: r * 0.34,
       );
-      // Kollu duruşta ayaklar gövdenin önünde çizilir (aşağıda).
-      if (!arms) {
+      if (arms) {
+        if (outfit?[OutfitSlot.shoes] == null) {
+          OutfitPainter(canvas, center, r, line, t)
+              .foot(Rect.fromCenter(center: Offset(w / 2 + k * r * 0.42, ground - r * 0.1), width: r * 0.74, height: r * 0.42), k, body);
+        }
+      } else {
         canvas.drawOval(f, _fill(Color.lerp(body, Colors.black, 0.12)!));
         canvas.drawOval(f, outline);
       }
@@ -257,8 +261,6 @@ class _CharPainter extends CustomPainter {
       final fr = Rect.fromCenter(center: Offset(w / 2 + k * r * 0.46, ground - r * 0.12), width: r * 0.74, height: r * 0.42);
       if (outfit?[OutfitSlot.shoes] case final sh?) {
         op.shoe(sh, fr, k);
-      } else if (arms) {
-        op.foot(fr, k, body);
       }
     }
     if (arms) op.arms(body, belly);

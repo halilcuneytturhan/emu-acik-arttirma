@@ -23,7 +23,7 @@ class OutfitPainter {
     ..color = line;
 
   /// Elin merkezi (k = -1 sol, 1 sağ).
-  Offset hand(double k) => c0 + Offset(k * r * 1.2, r * 0.42 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.025);
+  Offset hand(double k) => c0 + Offset(k * r * 1.36, r * 0.5 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.025);
 
   /// Ayakta duruşta iki yanda tombul, gövdeye yapışık kollar: omuzdan
   /// aşağı-dışa doğru inen damla biçimi, ucu yuvarlak el.
@@ -31,14 +31,14 @@ class OutfitPainter {
     final shade = Color.lerp(body, Colors.black, 0.1)!;
     for (final k in [-1.0, 1.0]) {
       final h = hand(k);
-      final sh = c0 + Offset(k * r * 0.98, r * 0.02);
+      final sh = c0 + Offset(k * r * 0.88, -r * 0.12);
       final dir = h - sh;
       final len = dir.distance;
       canvas.save();
       canvas.translate(sh.dx, sh.dy);
       canvas.rotate(atan2(dir.dy, dir.dx) - pi / 2);
       // Omuzda ince, elde dolgun damla
-      final w0 = r * 0.12, w1 = r * 0.19;
+      final w0 = r * 0.21, w1 = r * 0.27;
       final p = Path()
         ..moveTo(-w0, 0)
         ..quadraticBezierTo(-w0, -r * 0.12, 0, -r * 0.14)
@@ -55,24 +55,24 @@ class OutfitPainter {
       canvas.drawPath(p, _o(0.09));
       // Avuç: açık renk küçük leke
       canvas.drawOval(Rect.fromCenter(center: Offset(0, len + w1 * 0.25), width: w1 * 1.0, height: w1 * 0.8), _f(belly.withValues(alpha: 0.9)));
+      // Başparmak: elin gövdeye bakan yanında küçük çıkıntı
+      final th = Offset(-k * w1 * 0.95, len - w1 * 0.1);
+      canvas.drawCircle(th, w1 * 0.42, _f(body));
+      canvas.drawCircle(th, w1 * 0.42, _o(0.07));
       canvas.restore();
     }
   }
 
-  /// Çıplak ayak: gövdenin önünde, hafif dışa dönük, parmak çizgili.
+  /// Çıplak ayak: gövdenin altından çıkan kısa, tombul bacak.
   void foot(Rect f, double k, Color body) {
-    final col = Color.lerp(body, Colors.black, 0.08)!;
-    canvas.save();
-    canvas.translate(f.center.dx, f.center.dy);
-    canvas.rotate(k * 0.12);
-    final rr = Rect.fromCenter(center: Offset.zero, width: f.width, height: f.height);
-    canvas.drawOval(rr, _f(col));
-    canvas.drawOval(rr.translate(0, f.height * 0.12).deflate(f.height * 0.18), _f(Color.lerp(body, Colors.white, 0.25)!));
-    canvas.drawOval(rr, _o(0.08));
-    for (final x in [-0.18, 0.0, 0.18]) {
-      canvas.drawLine(Offset(x * f.width, -f.height * 0.5), Offset(x * f.width, -f.height * 0.25), _o(0.05));
-    }
-    canvas.restore();
+    final col = Color.lerp(body, Colors.black, 0.1)!;
+    final leg = RRect.fromRectAndCorners(
+      Rect.fromLTRB(f.center.dx - f.width * 0.36, f.top - f.height * 0.9, f.center.dx + f.width * 0.36, f.bottom),
+      bottomLeft: Radius.circular(f.width * 0.3), bottomRight: Radius.circular(f.width * 0.3),
+      topLeft: Radius.circular(f.width * 0.1), topRight: Radius.circular(f.width * 0.1),
+    );
+    canvas.drawRRect(leg, _f(col));
+    canvas.drawRRect(leg, _o(0.08));
   }
 
   // ---------------- Ayakkabı ----------------
