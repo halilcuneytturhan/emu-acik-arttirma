@@ -83,6 +83,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra aşağıdaki "Ka
   - `docs/support.html`: destek sayfası.
 
 ## App Store başvurusu (sıradaki adımlar)
+**GÖNDERİLDİ (2026-12-17 18:04):** iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu, durum "Waiting for Review". Otomatik yayın açık. Reddedilirse Apple'ın mesajına göre düzelt. Onaylanınca: AdMob'da uygulamayı App Store'a bağla (app-ads.txt zaten halilcuneytturhan.github.io/app-ads.txt'de, Marketing URL kökü gösteriyor). "Sınırlı …" (emu_limited_*) 6 ürün bilerek gönderilmedi (yalnızca elmasla). Mağaza görselleri: docs/magaza/yukle_6_9 (6.9"), yukle_6_5, yukle_6_3.
+
 Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
 1. Codemagic build'i TestFlight'a düşsün, telefonda dene (açan pas geçemez, Tablo modu, maç).
 2. Business: Paid Apps Agreement, banka ve vergi bilgileri.
