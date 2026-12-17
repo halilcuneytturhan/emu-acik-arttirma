@@ -751,10 +751,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final h = box.maxHeight;
-                        // İki kişide fotoğraf en fazla kullanılabilir yüksekliğin %29u (küçük ekranda %20); oyuncu kartları
-                        // her ekranda büyük kalsın (büyük ekranda fotoğrafı genişlik sınırlar).
-                        final topH = s.seats.length <= 2 ? min((box.maxWidth - 28) * 0.6, h * (h < 700 ? 0.2 : 0.29)) + 54 : (h * 0.14).clamp(86.0, 124.0);
                         final plus = h < 620 ? 62.0 : (h < 680 ? 70.0 : 84.0);
+                        // İki kişide her telefonda aynı oran (Pro Max'teki görünüm standart):
+                        // oyuncu kartları kullanılabilir yüksekliğin %38'ini alır; fotoğraf,
+                        // başlık/durum/alt butonların (≈ plus + 138) kalanını kullanır.
+                        final topH = s.seats.length <= 2 ? max(120.0, h * 0.62 - (plus + 138)) : (h * 0.14).clamp(86.0, 124.0);
                         return Column(
                           children: [
                             _header(),
