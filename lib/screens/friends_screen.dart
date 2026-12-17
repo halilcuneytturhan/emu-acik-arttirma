@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../core/wallet.dart';
+import '../online/online_session.dart';
+import '../widgets/character_avatar.dart';
 import '../core/catalog.dart';
 import '../widgets/sprites.dart';
 import '../online/invite_links.dart';
@@ -287,6 +289,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
   Widget _row({
     required String name,
+    String? user,
     String? sub,
     bool? online,
     required List<Widget> actions,
@@ -304,19 +307,23 @@ class _FriendsScreenState extends State<FriendsScreen> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFC98E1F)]),
+              // Arkadaşın kendi seçtiği karakter (bilinmiyorsa baş harfi).
+              if (user != null)
+                SizedBox(width: 44, height: 44, child: CharacterAvatar(characterForUser(user), size: 44, animate: false, aura: false))
+              else
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFC98E1F)]),
+                  ),
+                  child: Text(
+                    name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                    style: const TextStyle(color: Color(0xFF1A1206), fontWeight: FontWeight.w900, fontSize: 18),
+                  ),
                 ),
-                child: Text(
-                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-                  style: const TextStyle(color: Color(0xFF1A1206), fontWeight: FontWeight.w900, fontSize: 18),
-                ),
-              ),
               if (online != null)
                 Positioned(
                   right: -1,
@@ -436,6 +443,14 @@ class _FriendsScreenState extends State<FriendsScreen> {
             ],
           ),
       ],
+      // Arkadaşların seçtiği karakterler sunucudan alınır.
+      if (net.friends.any((f) => !remoteCharacters.containsKey(f.user)))
+        ...(() {
+          OnlineSession.fetchCharacters([for (final f in net.friends) f.user]).then((ch) {
+            if (ch && mounted) setState(() {});
+          });
+          return const <Widget>[];
+        })(),
       if (net.incoming.isNotEmpty) ...[
         _label(Lf('GELEN İSTEKLER · {0}', {'0': net.incoming.length})),
         for (final f in net.incoming)
@@ -459,6 +474,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       for (final f in net.friends)
         _row(
           name: f.nickname,
+          user: f.user,
           online: f.online,
           actions: [
             Opacity(

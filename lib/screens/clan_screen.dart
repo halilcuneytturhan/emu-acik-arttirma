@@ -6,6 +6,8 @@ import '../social/friend_net.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/wallet.dart';
+import '../online/online_session.dart';
+import '../widgets/character_avatar.dart';
 import '../online/moderation.dart';
 import '../social/clan.dart';
 import '../widgets/game_tutorial.dart' show PixelPanelPainter, PixelButton;
@@ -331,6 +333,13 @@ class _ClanScreenState extends State<ClanScreen> {
   /// Üyeler: rütbe ve XP'ye göre; kurucu üyeyi çıkarabilir.
   Widget _membersPanel(BuildContext context, Clan c) {
     final ms = c.members;
+    // Üyelerin seçtiği karakterler sunucudan (yeni üye gelince) alınır.
+    final ask = [for (final m in ms) if (!m.me && !remoteCharacters.containsKey(m.user)) m.user];
+    if (ask.isNotEmpty) {
+      OnlineSession.fetchCharacters(ask).then((ch) {
+        if (ch && mounted) setState(() {});
+      });
+    }
     return _Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -356,7 +365,10 @@ class _ClanScreenState extends State<ClanScreen> {
               child: Row(
                 children: [
                   SizedBox(width: 22, child: Text('${i + 1}', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white54))),
-                  Sprite(ms[i].rank.sprite, size: 20, shadow: false),
+                  CharacterAvatar(characterForUser(ms[i].user, me: ms[i].me), size: 34, animate: false, aura: false),
+                  const SizedBox(width: 6),
+                  // Kendi satırında XP, üstteki rütbe çubuğuyla aynı (bu telefondaki son maçlar dahil).
+                  Sprite((ms[i].me ? c.rank : ms[i].rank).sprite, size: 20, shadow: false),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -368,7 +380,7 @@ class _ClanScreenState extends State<ClanScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white),
                         ),
-                        Text('${ms[i].rank.title} · ${ms[i].xp} XP', style: const TextStyle(fontSize: 11, color: Color(0x99FFFFFF))),
+                        Text(ms[i].me ? '${c.rank.title} · ${c.xp} XP' : '${ms[i].rank.title} · ${ms[i].xp} XP', style: const TextStyle(fontSize: 11, color: Color(0x99FFFFFF))),
                       ],
                     ),
                   ),

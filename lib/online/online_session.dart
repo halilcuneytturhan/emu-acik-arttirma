@@ -174,6 +174,35 @@ class OnlineSession extends AuctionSession {
     }
   }
 
+  /// Verilen oyuncuların (klan, arkadaşlar) karakterlerini sunucudan alır.
+  /// Kısa sürede aynı liste için tekrar sorulmaz.
+  static final _askedAt = <String, DateTime>{};
+  static Future<bool> fetchCharacters(Iterable<String> users) async {
+    final now = DateTime.now();
+    final ask = [
+      for (final u in users.toSet())
+        if (now.difference(_askedAt[u] ?? DateTime(2000)) > const Duration(seconds: 30)) u,
+    ].take(60).toList();
+    if (ask.isEmpty) return false;
+    for (final u in ask) {
+      _askedAt[u] = now;
+    }
+    try {
+      final r = await Backend.instance.rpc('player_characters', {'p_users': ask});
+      var changed = false;
+      r.forEach((u, ch) {
+        if (ch is String && remoteCharacters[u] != ch) {
+          remoteCharacters[u] = ch;
+          changed = true;
+        }
+      });
+      return changed;
+    } catch (e) {
+      debugPrint('online_session: $e');
+      return false;
+    }
+  }
+
   /// Odadaki oyuncuların gerçek karakterlerini sunucudan alır (hata önemsiz).
   static Future<bool> fetchRoomCharacters(String? roomId) async {
     if (roomId == null) return false;

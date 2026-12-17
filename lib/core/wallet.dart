@@ -508,6 +508,20 @@ EmuCharacter? characterById(String id) {
 /// Online oyuncuların sunucudan gelen gerçek karakterleri (kullanıcı kimliği → karakter).
 final Map<String, String> remoteCharacters = {};
 
+/// Tek bir oyuncunun karakteri (klan ve arkadaş listesi): sen seçtiğinle,
+/// diğerleri sunucudan gelen karakterle; bilinmiyorsa kimliğe göre sabit biri.
+EmuCharacter characterForUser(String user, {bool me = false}) {
+  if (me) return characterById(Wallet.instance.selected) ?? characters.first;
+  final known = characterById(remoteCharacters[user] ?? '');
+  if (known != null) return known;
+  final pool = characters.where((c) => !c.pack.pro && !c.pack.special).toList();
+  var h = 0;
+  for (final u in user.codeUnits) {
+    h = (h * 31 + u) & 0x7fffffff;
+  }
+  return pool[h % pool.length];
+}
+
 /// Maçtaki her koltuğun karakteri: sen seçtiğin karakterle görünürsün.
 /// Online oyuncular sunucuya bildirdikleri kendi karakterleriyle görünür
 /// ([remoteCharacters]); bilinmeyenler (botlar, eski sürümler) adlarına göre

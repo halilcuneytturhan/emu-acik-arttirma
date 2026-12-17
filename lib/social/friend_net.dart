@@ -1,3 +1,4 @@
+import '../core/wallet.dart';
 import '../l10n/lang.dart';
 import 'dart:async';
 
@@ -106,6 +107,8 @@ class FriendNet extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  String? _pushedChar;
+
   /// "Buradayım" sinyali: adı kaydeder, istek sayısını ve davetleri alır.
   Future<void> ping() async {
     final name = myName.trim();
@@ -116,6 +119,12 @@ class FriendNet extends ChangeNotifier with WidgetsBindingObserver {
       incomingCount = (r['incoming'] as num?)?.toInt() ?? 0;
       _setInvites([for (final e in (r['invites'] as List? ?? const [])) RoomInvite.fromJson(e as Map)]);
       notifyListeners();
+      // Seçili karakter değiştiyse bildirilir: arkadaşlar ve klan seni doğru karakterle görsün.
+      final ch = Wallet.instance.selected;
+      if (ch != _pushedChar) {
+        await Backend.instance.rpc('set_character', {'p_character': ch});
+        _pushedChar = ch;
+      }
     } catch (_) {
       // Bağlantı yoksa bir sonraki sinyalde tekrar denenir.
     }

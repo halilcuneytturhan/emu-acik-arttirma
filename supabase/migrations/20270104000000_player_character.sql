@@ -37,3 +37,19 @@ $$;
 
 revoke all on function emu_aa.room_cards(uuid) from public, anon;
 grant execute on function emu_aa.room_cards(uuid) to authenticated;
+
+-- Klan üyeleri ve arkadaş listesi için: verilen oyuncuların seçtiği karakter.
+-- Karakter herkese açık bir görünüm bilgisidir; en çok 60 oyuncu sorulur.
+create or replace function emu_aa.player_characters(p_users uuid[])
+returns jsonb language sql stable security definer set search_path = emu_aa, public as $$
+  select case when auth.uid() is null or coalesce(array_length(p_users, 1), 0) > 60
+    then '{}'::jsonb
+    else coalesce((
+      select jsonb_object_agg(pc.user_id::text, pc.character)
+      from emu_aa.player_cosmetics pc
+      where pc.user_id = any(p_users) and pc.character is not null), '{}'::jsonb)
+  end;
+$$;
+
+revoke all on function emu_aa.player_characters(uuid[]) from public, anon;
+grant execute on function emu_aa.player_characters(uuid[]) to authenticated;
