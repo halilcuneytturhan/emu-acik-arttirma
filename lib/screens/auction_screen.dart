@@ -1,4 +1,3 @@
-import '../modes/play_mode.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../onboarding/onboarding.dart';
@@ -959,11 +958,6 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     );
   }
 
-  /// Oynanan mod: liste görünümü NORMAL/GİZEMLİ, maçlı olanlar KUR VE OYNA.
-  PlayMode get _playMode => s.listMode
-      ? (s.mystery ? PlayMode.tableMystery : PlayMode.table)
-      : (s.mystery ? PlayMode.mystery : PlayMode.normal);
-
   Widget _header() => SizedBox(
     height: 56,
     width: double.infinity,
@@ -1014,7 +1008,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // "Açık Artırma" yerine oynanan modun adı (KUR VE OYNA, GİZEMLİ…).
+            // "Açık Artırma" yerine oynanan kategorinin adı (Tatlılar, Süper Lig Efsaneleri…).
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1022,23 +1016,32 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                 const SizedBox(width: 7),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 250),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      _playMode.label,
-                      maxLines: 1,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        letterSpacing: 1,
-                        color: Board.goldLight,
-                        shadows: [Shadow(color: Color(0xFF3A2208), offset: Offset(2, 2))],
-                      ),
-                    ),
-                  ),
+                  // Uzun adlar (ör. "Günlük Hayatı Kolaylaştıran Güçler") iki satıra iner.
+                  child: s.category.title.length > 16
+                      ? Text(
+                          s.category.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: s.category.title.length > 26 ? 11.5 : 14, height: 1.1, color: Board.goldLight, shadows: const [Shadow(color: Color(0xFF3A2208), offset: Offset(1.5, 1.5))]),
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            s.category.title,
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 20, letterSpacing: 1, color: Board.goldLight, shadows: [Shadow(color: Color(0xFF3A2208), offset: Offset(2, 2))]),
+                          ),
+                        ),
                 ),
               ],
             ),
             const SizedBox(height: 3),
+            if (s.mystery)
+              Text(
+                L('GİZEMLİ MOD'),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: Board.mute),
+              ),
             if (Currency.instance.matchOwner case final o?)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
