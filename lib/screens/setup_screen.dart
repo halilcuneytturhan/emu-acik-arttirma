@@ -4,7 +4,6 @@ import '../app/config.dart';
 import '../onboarding/onboarding.dart';
 import 'dart:async';
 import '../social/friend_net.dart';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import '../app/music.dart';
@@ -1726,13 +1725,14 @@ class _BottomBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(40),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
+        // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
+        // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
+        // ve ısınmaya yol açıyordu. Yerine neredeyse opak, koyu bir zemin.
+        child: Container(
             height: 80,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0x8C1A0E12),
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
               borderRadius: BorderRadius.circular(40),
               border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
             ),
@@ -1763,7 +1763,6 @@ class _BottomBar extends StatelessWidget {
               ],
             ),
           ),
-        ),
       ),
     );
   }

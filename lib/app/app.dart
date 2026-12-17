@@ -31,6 +31,9 @@ class EmuApp extends StatelessWidget {
         navigatorObservers: [musicRoutes],
         builder: (context, child) => CreatorLayout(child: child ?? const SizedBox()),
         theme: buildTheme(),
+        // Palet değişince tema 200 ms boyunca karıştırılmasın: her karede bütün
+        // uygulama yeniden kurulup takılıyordu. Yeni renkler tek karede gelir.
+        themeAnimationDuration: Duration.zero,
         locale: lang == 'en' ? const Locale('en', 'US') : const Locale('tr', 'TR'),
         supportedLocales: const [Locale('tr', 'TR'), Locale('en', 'US')],
         localizationsDelegates: const [
