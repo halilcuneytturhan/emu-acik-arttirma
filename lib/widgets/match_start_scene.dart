@@ -179,7 +179,7 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
                       left: 64,
                       right: 64,
                       // Kapat düğmesiyle aynı hizada, ekranın tam ortasında.
-                      top: MediaQuery.paddingOf(context).top + 1,
+                      top: (MediaQuery.paddingOf(context).top - 10).clamp(8.0, double.infinity) - 3,
                       height: 40,
                       child: Center(
                         child: FittedBox(
