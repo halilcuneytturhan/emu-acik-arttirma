@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'dart:ui' show ImageFilter;
 import 'dart:math';
@@ -103,7 +104,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final free = WeeklyCup.proFreeAvailable;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => PixelAlertDialog(
         backgroundColor: const Color(0xFF15131C),
         title: Text(L('HAFTALIK KUPA'), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: EmuColors.gold)),
         content: Text(
@@ -1670,7 +1671,7 @@ class _GiftPanel extends StatelessWidget {
     final ctl = TextEditingController();
     final code = await showDialog<String>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => PixelAlertDialog(
         backgroundColor: const Color(0xFF15141A),
         title: Row(children: [
           Sprite('chest', size: 26, cells: 16, shadow: false),
@@ -2060,14 +2061,10 @@ Future<void> _showChar(BuildContext context, EmuCharacter c) => showGeneralDialo
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Material(
             color: Colors.transparent,
-            child: Container(
+            child: CustomPaint(
+              painter: PixelPanelPainter(3, Color.lerp(col, Colors.black, .6)!, rampGold),
+              child: Container(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(28),
-                gradient: RadialGradient(center: const Alignment(0, -.4), radius: 1.1, colors: [Color.lerp(col, Colors.white, .25)!, Color.lerp(col, Colors.black, .7)!]),
-                border: Border.all(color: EmuColors.gold, width: 2),
-                boxShadow: [BoxShadow(color: col.withValues(alpha: .6), blurRadius: 40)],
-              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -2104,7 +2101,7 @@ Future<void> _showChar(BuildContext context, EmuCharacter c) => showGeneralDialo
                   ],
                 ],
               ),
-            ),
+            )),
           ),
         ),
       );

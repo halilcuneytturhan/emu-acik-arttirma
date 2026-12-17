@@ -1,3 +1,4 @@
+import 'pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -98,7 +99,7 @@ class AchievementsCard extends StatelessWidget {
               ),
             if (!all)
               TextButton(
-                onPressed: () => showModalBottomSheet<void>(
+                onPressed: () => showPixelSheet<void>(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: const Color(0xFF15110A),
@@ -235,7 +236,7 @@ class _CloudCardState extends State<CloudCard> {
     if (!mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => PixelAlertDialog(
         title: Text(L('Taşıma kodun')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -263,7 +264,7 @@ class _CloudCardState extends State<CloudCard> {
     final ctl = TextEditingController();
     final code = await showDialog<String>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => PixelAlertDialog(
         title: Text(L('Kodla geri yükle')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -290,7 +291,7 @@ class _CloudCardState extends State<CloudCard> {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (c) => AlertDialog(
+        builder: (c) => PixelAlertDialog(
           title: Text(L('Geri yüklendi')),
           content: Text(L('İlerlemen bu telefona alındı. Görmek için uygulamayı kapatıp yeniden aç.')),
         ),
@@ -381,7 +382,7 @@ class LeaderboardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    onTap: () => showModalBottomSheet<void>(
+    onTap: () => showPixelSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF14101A),

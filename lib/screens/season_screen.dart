@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
 
@@ -125,7 +126,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   }
 
   void _buyPass() {
-    showModalBottomSheet<void>(
+    showPixelSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF15131C),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

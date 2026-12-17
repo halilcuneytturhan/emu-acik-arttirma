@@ -1,3 +1,4 @@
+import 'game_tutorial.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
 
@@ -3840,15 +3841,10 @@ Future<void> showSlotItem(BuildContext context, Item it, Category category, Colo
         onTap: () => Navigator.pop(ctx),
         child: Material(
           color: Colors.transparent,
-          child: Container(
+          child: CustomPaint(painter: PixelPanelPainter(3, const Color(0xFF17151B), rampGold), child: Container(
             width: w,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF17151B),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: accent, width: 3),
-              boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 24, offset: Offset(0, 10))],
-            ),
+            
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -3879,7 +3875,7 @@ Future<void> showSlotItem(BuildContext context, Item it, Category category, Colo
                 const SizedBox(height: 4),
               ],
             ),
-          ),
+          )),
         ),
       ),
     );

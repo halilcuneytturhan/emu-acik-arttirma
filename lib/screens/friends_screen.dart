@@ -1,3 +1,5 @@
+import '../widgets/game_tutorial.dart';
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -39,14 +41,9 @@ Future<bool?> showFriendInviteDialog(BuildContext context, RoomInvite inv, {Cata
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: Material(
             type: MaterialType.transparency,
-            child: Container(
+            child: CustomPaint(painter: PixelPanelPainter(3, const Color(0xF2221A3A), rampGold), child: Container(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2D62), Color(0xFF16121F)]),
-                border: Border.all(color: const Color(0xFFE6B53A), width: 2),
-                boxShadow: const [BoxShadow(color: Color(0xAA000000), blurRadius: 20, offset: Offset(0, 8))],
-              ),
+              
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,7 +106,7 @@ Future<bool?> showFriendInviteDialog(BuildContext context, RoomInvite inv, {Cata
                   ),
                 ],
               ),
-            ),
+            )),
           ),
         ),
       ),
@@ -161,7 +158,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     final name = TextEditingController();
     String? err;
     var busy = false;
-    await showModalBottomSheet<void>(
+    await showPixelSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: EmuColors.panel,
@@ -228,7 +225,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Future<void> _invite(NetFriend f) async {
     final room = roomCode;
     if (room == null) {
-      await showModalBottomSheet<void>(
+      await showPixelSheet<void>(
         context: context,
         backgroundColor: EmuColors.panel,
         showDragHandle: true,
@@ -271,7 +268,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Future<void> _confirmRemove(NetFriend f) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => PixelAlertDialog(
         backgroundColor: EmuColors.panel,
         title: Text(Lf('{0} silinsin mi?', {'0': f.nickname})),
         actions: [

@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -101,7 +102,7 @@ class _ClanScreenState extends State<ClanScreen> {
     await net.refresh();
     if (!context.mounted) return;
     final sent = <String>{};
-    await showModalBottomSheet<void>(
+    await showPixelSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF14111C),
       showDragHandle: true,
@@ -308,7 +309,7 @@ class _ClanScreenState extends State<ClanScreen> {
         onPressed: () async {
           final ok = await showDialog<bool>(
             context: context,
-            builder: (d) => AlertDialog(
+            builder: (d) => PixelAlertDialog(
               title: Text(L('Klandan ayrıl?')),
               content: Text(c.founder ? L('Kurucusu olduğun klandan ayrılırsın; kurucu en yüksek rütbeli üye olur. Ödediğin elmas geri gelmez.') : L('Klandan ayrılırsın, klan rütben sıfırlanır. Emotların sende kalır.')),
               actions: [
@@ -423,7 +424,7 @@ class _ClanScreenState extends State<ClanScreen> {
     var color = 0;
     var badge = 'shield';
     String? err;
-    await showModalBottomSheet<void>(
+    await showPixelSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF14121A),
@@ -499,7 +500,7 @@ class _ClanScreenState extends State<ClanScreen> {
   Future<void> _join(BuildContext context) async {
     final code = TextEditingController();
     String? err;
-    await showModalBottomSheet<void>(
+    await showPixelSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF14121A),

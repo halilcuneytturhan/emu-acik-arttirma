@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../social/friend_net.dart';
 import 'package:flutter/material.dart';
@@ -254,7 +255,7 @@ class AboutScreen extends StatelessWidget {
   Future<void> _aiConsent(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => PixelAlertDialog(
         title: Text(L('Yapay zekâ hakemi'), style: TextStyle(fontWeight: FontWeight.w900)),
         content: Text(
           'İzin verirsen maç sonunda kategori ve kadrolar (isimler, dizilişler) Google Gemini ve '
@@ -274,7 +275,7 @@ class AboutScreen extends StatelessWidget {
 
   void _contact(BuildContext context) => showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => PixelAlertDialog(
       title: Text(L('İletişim ve bildirim')),
       content: Text(
         'Soru, öneri, KVKK başvurusu veya uygunsuz bir takma adı bildirmek için e-posta gönderebilirsin:\n\n'
@@ -299,7 +300,7 @@ class AboutScreen extends StatelessWidget {
   Future<void> _deleteOnline(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => PixelAlertDialog(
         title: Text(L('Online verilerini sil')),
         content: Text(
           'Bulunduğun online odalar, bu odalardaki maç kayıtları ve anonim kimliğin sunucudan kalıcı olarak silinir. '

@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../game/recipes.dart';
 import '../widgets/recipe_view.dart';
 import '../l10n/lang.dart';
@@ -95,7 +96,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       ok = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (c) => AlertDialog(
+        builder: (c) => PixelAlertDialog(
           title: Text(L('Yapay zekâ hakemi'), style: TextStyle(fontWeight: FontWeight.w900)),
           content: Text(
             'Kazananı belirlemek için kategori ve seçtiğiniz kadrolar (isimler, dizilişler) '
@@ -1174,7 +1175,7 @@ class _ShortSummaryState extends State<_ShortSummary> {
 Future<({String id, bool mystery})?> pickRoomCategory(BuildContext context, List<Category> categories, String current, bool mystery) {
   var cat = current;
   var mys = mystery;
-  return showModalBottomSheet<({String id, bool mystery})>(
+  return showPixelSheet<({String id, bool mystery})>(
     context: context,
     isScrollControlled: true,
     backgroundColor: EmuColors.page,

@@ -1,3 +1,5 @@
+import '../widgets/game_tutorial.dart';
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../core/char_level.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +28,7 @@ import '../widgets/toast.dart';
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
 /// Jeton bittiğinde ya da üstteki jetona basınca açılan pencere.
-Future<void> showTokenSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showTokenSheet(BuildContext context) => showPixelSheet<void>(
   context: context,
   backgroundColor: EmuColors.panel,
   showDragHandle: true,
@@ -484,7 +486,7 @@ class CurrencyPicker extends StatelessWidget {
     var note = cur.customNote;
     // Kısa ad, elle değiştirilene kadar tam addan otomatik doldurulur.
     var symTouched = cur.customSymbol.isNotEmpty && cur.customSymbol != Currency.shortFrom(cur.customName);
-    await showModalBottomSheet<void>(
+    await showPixelSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF15100F),
@@ -1063,14 +1065,15 @@ Future<void> showPackSheet(BuildContext context, CharacterPack pack) => showGene
   pageBuilder: (ctx, _, _) => Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Material(
-        color: const Color(0xFF221A3A),
-        borderRadius: BorderRadius.circular(26),
-        clipBehavior: Clip.antiAlias,
+      child: CustomPaint(
+        painter: PixelPanelPainter(3, const Color(0xF2221A3A), rampGold),
+        child: Material(
+        type: MaterialType.transparency,
         child: Padding(
-          padding: const EdgeInsets.only(top: 18),
+          padding: const EdgeInsets.fromLTRB(9, 18, 9, 9),
           child: _packSheetBody(ctx, pack),
         ),
+      ),
       ),
     ),
   ),

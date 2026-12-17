@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -41,7 +42,7 @@ Future<void> showPlayerActions(
   VoidCallback? onKick,
 }) async {
   final blocked = Blocklist.isBlocked(user);
-  final action = await showModalBottomSheet<String>(
+  final action = await showPixelSheet<String>(
     context: context,
     backgroundColor: EmuColors.page,
     builder: (ctx) => SafeArea(
@@ -100,7 +101,7 @@ Future<void> showPlayerActions(
     case 'report':
       final reason = await showDialog<String>(
         context: context,
-        builder: (ctx) => SimpleDialog(
+        builder: (ctx) => PixelSimpleDialog(
           title: Text(L('Şikâyet sebebi')),
           children: [
             for (final e in _reasons.entries)
@@ -122,7 +123,7 @@ Future<void> showPlayerActions(
       if (!context.mounted || Blocklist.isBlocked(user)) return;
       final alsoBlock = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => PixelAlertDialog(
           content: Text(L('Bu oyuncuyu engellemek ister misin? Takma adı bu telefonda gizlenir.')),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Hayır'))),

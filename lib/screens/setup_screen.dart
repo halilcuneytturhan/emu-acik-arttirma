@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../app/config.dart';
 import '../onboarding/onboarding.dart';
@@ -237,7 +238,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
     setState(() {});
   }
 
-  Future<void> _chooseMode() => showModalBottomSheet<void>(
+  Future<void> _chooseMode() => showPixelSheet<void>(
     context: context,
     backgroundColor: const Color(0xFF14111C),
     showDragHandle: true,
@@ -361,7 +362,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
     if (g.type == PlayType.online) g.type = PlayType.bots;
     // Sekme: botlar, aynı telefon ya da online (rakip bul / oda).
     final online = ValueNotifier<bool>(false);
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showPixelSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF14111C),
@@ -512,7 +513,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
     required Widget Function() body,
     String? action,
     VoidCallback? onAction,
-  }) => showModalBottomSheet<void>(
+  }) => showPixelSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: EmuColors.panel,

@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -68,7 +69,7 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
   if (LocalSession.hasSaved()) {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => PixelAlertDialog(
         title: Text(L('Yarım kalan maç var')),
         content: Text(L('Yeni maç başlatırsan yarım kalan maç silinir.')),
         actions: [
@@ -140,7 +141,7 @@ Future<void> quickMatch(BuildContext context, Catalog catalog) async {
     return;
   }
   // Oda boyutu: 2, 3, 4 kişilik ya da rastgele (yeri olan herhangi bir oda).
-  final size = await showModalBottomSheet<int>(
+  final size = await showPixelSheet<int>(
     context: context,
     backgroundColor: const Color(0xFF17151B),
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),

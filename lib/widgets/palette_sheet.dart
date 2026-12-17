@@ -1,3 +1,4 @@
+import 'pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -36,7 +37,7 @@ class PaletteDots extends StatelessWidget {
 }
 
 /// Renk paleti seçimi: dokununca uygulama anında yeni renklere geçer.
-Future<void> showPaletteSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showPaletteSheet(BuildContext context) => showPixelSheet<void>(
   context: context,
   backgroundColor: EmuColors.panel,
   showDragHandle: true,

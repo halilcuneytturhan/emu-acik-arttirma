@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -23,7 +24,7 @@ class _StatsScreenState extends State<StatsScreen> {
   Future<void> _clear() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => PixelAlertDialog(
         title: Text(L('Geçmişi sil')),
         content: Text(L('Bu telefondaki tüm maç geçmişi ve istatistikler silinir. Geri alınamaz.')),
         actions: [

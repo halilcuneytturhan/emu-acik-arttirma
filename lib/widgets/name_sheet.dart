@@ -1,3 +1,4 @@
+import 'pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +17,7 @@ String playerDisplayName() {
 
 /// Adı düzenleme penceresi. Kaydedilen ad botlu, aynı telefon (1. oyuncu)
 /// ve online maçlarda kullanılır. Kaydedilirse yeni adı döndürür.
-Future<String?> showNameSheet(BuildContext context) => showModalBottomSheet<String>(
+Future<String?> showNameSheet(BuildContext context) => showPixelSheet<String>(
   context: context,
   isScrollControlled: true,
   backgroundColor: EmuColors.panel,

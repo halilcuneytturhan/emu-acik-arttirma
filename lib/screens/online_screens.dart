@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../onboarding/coach.dart';
 
@@ -374,7 +375,7 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
     String cat = r['categoryId'] as String;
     bool mystery = r['mode'] == 'mystery';
     var query = '';
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showPixelSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -865,7 +866,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
       }
       return <String, dynamic>{};
     });
-    await showModalBottomSheet<void>(
+    await showPixelSheet<void>(
       context: context,
       backgroundColor: EmuColors.panel,
       showDragHandle: true,
@@ -1100,7 +1101,7 @@ Future<void> showLobbyPlayer(
   bool friend() => net.friends.any((f) => f.user == user) || net.outgoing.any((f) => f.user == user);
   String? note;
   var busy = false;
-  return showModalBottomSheet<void>(
+  return showPixelSheet<void>(
     context: context,
     backgroundColor: EmuColors.panel,
     showDragHandle: true,

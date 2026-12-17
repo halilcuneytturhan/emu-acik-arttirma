@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../onboarding/onboarding.dart';
 import '../onboarding/coach.dart';
@@ -6,7 +7,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../widgets/slow_loop.dart';
-import '../widgets/game_tutorial.dart' show PixelCloseButton;
+import '../widgets/game_tutorial.dart' show PixelCloseButton, PixelPanelPainter;
 import '../app/music.dart';
 
 import '../core/currency.dart';
@@ -609,15 +610,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         child: Center(
           child: Material(
             type: MaterialType.transparency,
-            child: Container(
+            child: CustomPaint(painter: PixelPanelPainter(3, const Color(0xF2161320), rampGold), child: Container(
               width: 300,
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-              decoration: BoxDecoration(
-                color: Board.panel,
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
-                boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
-              ),
+              
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -643,7 +639,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   ),
                 ],
               ),
-            ),
+            )),
           ),
         ),
       ),
@@ -660,7 +656,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   void _showCollection(int seat) {
     final st = s.seats[seat];
-    showModalBottomSheet<void>(
+    showPixelSheet<void>(
       context: context,
       backgroundColor: Board.panel,
       showDragHandle: true,
@@ -894,7 +890,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   Future<void> _reactionPicker() async {
     final online = s as OnlineSession;
-    final e = await showModalBottomSheet<String>(
+    final e = await showPixelSheet<String>(
       context: context,
       backgroundColor: EmuColors.page,
       builder: (ctx) => SafeArea(
@@ -928,7 +924,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     final roomId = online.roomId;
     final others = online.otherPlayers;
     if (roomId == null || others.isEmpty) return;
-    final picked = await showModalBottomSheet<({String user, String nickname})>(
+    final picked = await showPixelSheet<({String user, String nickname})>(
       context: context,
       backgroundColor: EmuColors.page,
       builder: (ctx) => SafeArea(
@@ -1470,7 +1466,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   /// Diziliş seçimi: üç halısaha dizilişi, mini önizleme ve anlık kimya.
   void _pickFormation(int seat) {
-    showModalBottomSheet<void>(
+    showPixelSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Board.panel,

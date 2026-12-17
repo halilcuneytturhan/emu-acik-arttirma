@@ -1,3 +1,4 @@
+import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
 
@@ -54,7 +55,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
 
   void _showOdds() => showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => PixelAlertDialog(
       title: Text(L('Ödül olasılıkları')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
