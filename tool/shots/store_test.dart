@@ -29,6 +29,11 @@ Future<void> _fonts() async {
     if (f.existsSync()) l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
   }
   await l.load();
+  // Oyun içi piksel yazı (yüklenmezse yazılar kutu görünür).
+  final px = File('assets/fonts/PixelifySans-600.ttf');
+  if (px.existsSync()) {
+    await (FontLoader('PixelifySans')..addFont(Future.value(ByteData.sublistView(px.readAsBytesSync())))).load();
+  }
   // Material simgeleri (testte varsayılan olarak yüklenmez).
   final root = Platform.environment['FLUTTER_ROOT'] ?? '';
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');

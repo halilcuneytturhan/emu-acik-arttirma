@@ -16,10 +16,10 @@ SHOTS = [
     ('1_home', 'Kategorini seç,\naçık artırma başlasın!', 'Arkadaşlarınla ya da botlara karşı', ((92, 18, 36), (24, 6, 12))),
     ('2_auction', 'Teklif ver,\nrakibini geç!', '20 EMU ile en güçlü 5\'liyi kur', ((30, 70, 52), (8, 24, 18))),
     ('3_mystery', 'Gizemli modda\nsadece ipucu var', 'Ne aldığını satıştan sonra öğren', ((70, 34, 110), (20, 8, 36))),
-    ('4_table', 'Yayınlardaki gibi\nTablo modu', 'İsim, bütçe ve beş kutu', ((28, 40, 120), (6, 10, 40))),
-    ('5_categories', 'Futboldan dinozorlara\n96 kategori', 'Ara, seç, hemen oyna', ((20, 90, 70), (6, 30, 22))),
-    ('6_modes', '8 farklı\noyun modu', 'Normal, Gizemli, Liste, Tablo ve tek kişilik', ((110, 80, 20), (34, 22, 4))),
-    ('7_football', 'Kadronla\nsahaya çık!', 'Açık artırma bitince maç başlar', ((24, 100, 40), (6, 32, 12))),
+    ('4_table', 'Normal modda\nkadronu kur', 'En güçlü kadroyu hakem seçer', ((28, 40, 120), (6, 10, 40))),
+    ('5_categories', 'Futboldan oyunlara\n100+ kategori', 'Ara, seç, hemen oyna', ((20, 90, 70), (6, 30, 22))),
+    ('6_modes', '6 farklı\noyun modu', 'Normal, Gizemli, Kur ve Oyna, tek kişilik', ((110, 80, 20), (34, 22, 4))),
+    ('7_football', 'Kur ve Oyna:\nsahaya çık!', 'Açık artırma bitince maç başlar', ((24, 100, 40), (6, 32, 12))),
     ('8_combat', 'Düelloda güçlü\nolan kazansın', 'Hayvanlar, dinozorlar, savaşçılar', ((130, 40, 20), (40, 10, 6))),
 ]
 

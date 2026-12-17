@@ -83,6 +83,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra aşağıdaki "Ka
   - `docs/support.html`: destek sayfası.
 
 ## App Store başvurusu (sıradaki adımlar)
+**GÖNDERİLDİ (2026-12-17 18:04):** iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu, durum "Waiting for Review". Otomatik yayın açık. Reddedilirse Apple'ın mesajına göre düzelt. Onaylanınca: AdMob'da uygulamayı App Store'a bağla (app-ads.txt zaten halilcuneytturhan.github.io/app-ads.txt'de, Marketing URL kökü gösteriyor). "Sınırlı …" (emu_limited_*) 6 ürün bilerek gönderilmedi (yalnızca elmasla). Mağaza görselleri: docs/magaza/yukle_6_9 (6.9"), yukle_6_5, yukle_6_3.
+
 Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
 1. Codemagic build'i TestFlight'a düşsün, telefonda dene (açan pas geçemez, Tablo modu, maç).
 2. Business: Paid Apps Agreement, banka ve vergi bilgileri.
@@ -96,6 +98,21 @@ Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
   - `terms.html`, `privacy.html` ve `support.html` GitHub Pages sitesinde (halilcuneytturhan.github.io/emuacikartirma/) güncel ve açık olmalı. Ayrı depodan yayınlanıyorsa oraya da kopyalanmalı.
   - Red riskleri: 4.3 (benzer uygulama) ve 5.2.2 (gerçek kişi/marka). Mağaza görsellerinde gerçek kişi ve marka yok.
 - Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`, `docs/ABONELIK_KURULUM.md`.
+
+## AdMob ve vergi (kullanıcının yapacakları, 2026-12-17)
+Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (bireysel). Ödeme profili, W-8BEN, banka ve 20/B hesabı hepsi onun adına olmalı.
+- [x] Avrupa (GDPR) mesajı yayında.
+- [x] Ödeme profilindeki ad Emrullah olarak düzeltildi. Banka hesabı da onun adına olmalı.
+- [x] W-8BEN onaylandı (17 Aralık 2026, 2029 sonuna kadar geçerli): Hizmetler (AdMob) stopajı %0.
+- [x] Türkiye vergi bilgileri kabul edildi (bireysel, KDV no yok).
+- [x] Ödeme profili adı Emrullah Memduhoğlu.
+- [x] Telefon numarası (ödeme profili).
+- [ ] Kazanç ~10 $'ı geçince: profildeki adrese posta ile PIN gelir → AdMob > Ödemeler > Doğrulama. Aynı dönemde "Ödeme yöntemleri" açılır → IBAN (Emrullah adına; 20/B hesabı açıldıysa o) → küçük test parasıyla doğrula. Kazanç 0 iken bu bölüm görünmez.
+- [ ] **İLK ÖDEME GELMEDEN ÖNCE:** Mali müşavirle konuş; GVK 20/B (mobil uygulama geliştirici istisnası) için ayrı banka hesabı aç ve AdMob'daki IBAN'ı o hesap yap. Ödeme doğrudan IBAN'a yattığı için sonradan düzeltmek zor. Ödeme eşiği şu an 200 TL (düşük; ilk ödeme erken gelebilir).
+- [ ] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla; geliştirici sitesine `app-ads.txt` koy.
+- [ ] Apple tarafı (arkadaş kendi adına): Paid Apps sözleşmesi, W-8BEN, banka.
+- [ ] Android: AdMob'da Android uygulaması açılınca kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
+- Reklam yerleri (kodda): maç sonu geçiş (2 maçta 1), maç sonu elmas 2 katı (günde 5), jeton (mağaza/profil/jeton bitti penceresi, günde 3), sezon (günde 10), çarkta tekrar çevir (günde 1). iOS Info.plist'te Google'ın 50 SKAdNetwork kimliği var.
 
 ## Sonra yapılacaklar
 0. **Fotoğraflar (sıradaki iş):**
