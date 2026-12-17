@@ -260,6 +260,20 @@ class _CharPainter extends CustomPainter {
       Rect.fromCenter(center: center + Offset(-r * 0.45, -r * 0.55), width: r * 0.55, height: r * 0.32),
       _fill(Colors.white.withValues(alpha: 0.35)),
     );
+    // Kenar ışığı: sağ altta ince açık hat; karın üstünde başın yumuşak gölgesi
+    canvas.drawPath(
+      bodyPath.shift(Offset(-r * 0.07, -r * 0.05)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.1
+        ..color = Colors.white.withValues(alpha: 0.16),
+    );
+    if (arms) {
+      canvas.drawOval(
+        Rect.fromCenter(center: center + Offset(0, r * 0.3), width: r * 1.2, height: r * 0.22),
+        _fill(Colors.black.withValues(alpha: 0.05)),
+      );
+    }
     canvas.restore();
     canvas.drawPath(bodyPath, outline);
 
@@ -271,7 +285,7 @@ class _CharPainter extends CustomPainter {
         op.shoe(sh, fr, k);
       }
     }
-    if (arms) op.armCrease();
+    if (arms) op.handDetail(body);
     _face(canvas, w, center, r, blink);
     _front(canvas, w, center, r, body, belly, outline);
     if (outfit?[OutfitSlot.glasses] case final g?) op.glasses(g);

@@ -61,8 +61,45 @@ class OutfitPainter {
       bottomLeft: Radius.circular(f.width * 0.3), bottomRight: Radius.circular(f.width * 0.3),
       topLeft: Radius.circular(f.width * 0.1), topRight: Radius.circular(f.width * 0.1),
     );
-    canvas.drawRRect(leg, _f(col));
+    canvas.drawRRect(leg, Paint()
+      ..shader = LinearGradient(colors: [Color.lerp(body, Colors.white, 0.15)!, col, Color.lerp(body, Colors.black, 0.25)!], stops: const [0, 0.5, 1])
+          .createShader(leg.outerRect));
+    // Taban yastığı ve parmak çizgileri
+    final pad = Rect.fromCenter(center: Offset(leg.center.dx, leg.bottom - f.height * 0.18), width: leg.width * 0.62, height: f.height * 0.22);
+    canvas.drawOval(pad, _f(Color.lerp(body, Colors.white, 0.35)!.withValues(alpha: 0.7)));
+    for (final x in [-0.17, 0.17]) {
+      canvas.drawLine(Offset(leg.center.dx + x * leg.width, leg.bottom - f.height * 0.02), Offset(leg.center.dx + x * leg.width, leg.bottom - f.height * 0.2), _o(0.04));
+    }
     canvas.drawRRect(leg, _o(0.08));
+  }
+
+  /// El ucu detayı: parmak çizgileri ve parlama (kolun uç noktasında).
+  void handDetail(Color body) {
+    for (final k in [-1.0, 1.0]) {
+      final h = hand(k);
+      final d = h - _shoulder(c0, r, k);
+      final u = d / d.distance;
+      final n = Offset(-u.dy, u.dx);
+      final tip = h + u * (r * 0.21);
+      for (final s in [-0.08, 0.08]) {
+        canvas.drawLine(tip + n * (r * s) - u * (r * 0.02), tip + n * (r * s) - u * (r * 0.13), _o(0.04));
+      }
+      canvas.drawCircle(h - n * (r * 0.08 * k) - u * (r * 0.05), r * 0.05, _f(Colors.white.withValues(alpha: 0.3)));
+    }
+  }
+
+  /// Kesik çizgi (dikiş).
+  void stitch(Path p, Color col, [double k = 0.025]) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * k
+      ..strokeCap = StrokeCap.round
+      ..color = col;
+    for (final m in p.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += r * 0.1) {
+        canvas.drawPath(m.extractPath(d, min(d + r * 0.05, m.length)), paint);
+      }
+    }
   }
 
   // ---------------- Ayakkabı ----------------
@@ -142,6 +179,10 @@ class OutfitPainter {
       }
     }
     canvas.restore();
+    // Yaka dikişi
+    stitch(Path()
+      ..moveTo(upper.left + h * 0.2, upper.top + h * 0.22)
+      ..quadraticBezierTo(upper.center.dx, upper.top + h * 0.05, upper.right - h * 0.2, upper.top + h * 0.22), Color.lerp(col, Colors.black, 0.3)!, 0.018);
     canvas.drawRRect(upperR, _o(0.07));
     // Taban: şeritli
     canvas.drawRRect(sole, _f(soleCol));
@@ -348,7 +389,16 @@ class OutfitPainter {
           ..arcTo(crown, pi, pi, false)
           ..lineTo(crown.right, crown.center.dy + r * 0.12)
           ..close();
-        canvas.drawPath(dome, _f(col));
+        canvas.drawPath(dome, Paint()
+          ..shader = RadialGradient(center: const Alignment(-0.4, -0.6), colors: [Color.lerp(col, Colors.white, 0.3)!, col, Color.lerp(col, Colors.black, 0.3)!], stops: const [0, 0.55, 1])
+              .createShader(crown));
+        // Panel dikişleri ve havalandırma delikleri
+        for (final x in [-0.42, 0.42]) {
+          stitch(Path()
+            ..moveTo(c0.dx + x * r * 0.25, crown.top + r * 0.05)
+            ..quadraticBezierTo(c0.dx + x * r * 1.0, crown.top + r * 0.2, c0.dx + x * r * 1.3, crown.center.dy + r * 0.08), Color.lerp(col, Colors.white, 0.3)!);
+          canvas.drawCircle(Offset(c0.dx + x * r * 0.9, crown.top + r * 0.28), r * 0.03, _f(Color.lerp(col, Colors.black, 0.4)!));
+        }
         canvas.drawPath(dome, _o(0.07));
         // Ön panel dikişi ve tepe düğmesi
         canvas.drawLine(Offset(c0.dx, crown.top + r * 0.04), Offset(c0.dx, crown.center.dy + r * 0.1), _o(0.03)..color = Color.lerp(col, Colors.white, 0.25)!);
@@ -359,9 +409,18 @@ class OutfitPainter {
           Radius.circular(r * 0.05),
         );
         canvas.drawRRect(brim, _f(Color.lerp(col, Colors.black, 0.15)!));
+        // Siperlik dikişleri (paralel)
+        for (var q = 1; q <= 2; q++) {
+          stitch(Path()
+            ..moveTo(brim.left + r * 0.1, brim.top + brim.height * q / 3)
+            ..lineTo(brim.right - r * 0.1, brim.top + brim.height * q / 3), Color.lerp(col, Colors.white, 0.25)!, 0.018);
+        }
         canvas.drawRRect(brim, _o(0.06));
-        // Siperlikteki yuvarlak etiket
-        canvas.drawCircle(Offset(brim.left + brim.width * 0.72, brim.center.dy), r * 0.07, _f(acc));
+        // Siperlikteki yuvarlak etiket (parlak)
+        final st = Offset(brim.left + brim.width * 0.72, brim.center.dy);
+        canvas.drawCircle(st, r * 0.075, _f(acc));
+        canvas.drawCircle(st, r * 0.045, _f(Color.lerp(acc, Colors.white, 0.5)!));
+        canvas.drawCircle(st, r * 0.075, _o(0.015));
         // Ön logo yerine basit nakış
         _star(canvas, Offset(c0.dx + r * 0.22, crown.center.dy - r * 0.1), r * 0.13, acc);
       case 'crown': // taç
@@ -376,15 +435,42 @@ class OutfitPainter {
         p
           ..lineTo(c0.dx + cw / 2, base)
           ..close();
-        canvas.drawPath(p, _f(col));
-        canvas.drawRect(Rect.fromLTWH(c0.dx - cw / 2, base - r * 0.16, cw, r * 0.16), _f(Color.lerp(col, Colors.black, 0.12)!));
+        canvas.drawPath(p, Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.lerp(col, Colors.white, 0.45)!, col, Color.lerp(col, Colors.black, 0.25)!],
+          ).createShader(p.getBounds()));
+        final band = Rect.fromLTWH(c0.dx - cw / 2, base - r * 0.16, cw, r * 0.16);
+        canvas.drawRect(band, _f(Color.lerp(col, Colors.black, 0.12)!));
+        // Bant üstünde inci sırası
+        for (var q = 0; q < 9; q++) {
+          canvas.drawCircle(Offset(band.left + band.width * (q + 0.5) / 9, band.top + r * 0.02), r * 0.022, _f(Colors.white.withValues(alpha: 0.85)));
+        }
+        // Dikey parlama
+        canvas.drawLine(Offset(c0.dx - cw * 0.3, base - r * 0.3), Offset(c0.dx - cw * 0.3, base - r * 0.04), _o(0.04)..color = Colors.white.withValues(alpha: 0.5));
         canvas.drawPath(p, _o(0.06));
         for (var k = 0; k < 5; k++) {
           final x0 = c0.dx - cw / 2 + cw * k / 4;
           canvas.drawCircle(Offset(x0, base - (k.isEven ? r * 0.55 : r * 0.42)), r * 0.06, _f(Color.lerp(col, Colors.white, 0.4)!));
         }
         for (final (x, g) in [(-0.3, const Color(0xFF3FA9F5)), (0.0, acc), (0.3, const Color(0xFF3FD07A))]) {
-          canvas.drawCircle(Offset(c0.dx + x * cw, base - r * 0.08), r * 0.06, _f(g));
+          final gp = Offset(c0.dx + x * cw, base - r * 0.08);
+          // Elmas kesimli taş: koyu kenar, parlak yüz, ışık noktası
+          final gem = Path()
+            ..moveTo(gp.dx, gp.dy - r * 0.075)
+            ..lineTo(gp.dx + r * 0.065, gp.dy)
+            ..lineTo(gp.dx, gp.dy + r * 0.075)
+            ..lineTo(gp.dx - r * 0.065, gp.dy)
+            ..close();
+          canvas.drawPath(gem, _f(Color.lerp(g, Colors.black, 0.25)!));
+          canvas.drawPath(Path()
+            ..moveTo(gp.dx, gp.dy - r * 0.075)
+            ..lineTo(gp.dx + r * 0.065, gp.dy)
+            ..lineTo(gp.dx, gp.dy)
+            ..close(), _f(Color.lerp(g, Colors.white, 0.35)!));
+          canvas.drawCircle(gp + Offset(-r * 0.02, -r * 0.025), r * 0.014, _f(Colors.white));
+          canvas.drawPath(gem, _o(0.015));
         }
       case 'fedora':
         final crown = Rect.fromCenter(center: Offset(c0.dx, top + r * 0.12), width: r * 1.25, height: r * 0.95);
