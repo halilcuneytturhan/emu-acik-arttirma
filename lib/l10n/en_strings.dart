@@ -1981,4 +1981,11 @@ const Map<String, String> enStrings = {
   'Çift Şeritli': 'Twin-Stripe Sneaker',
   'Damalı Kaykay': 'Checkered Skate Shoe',
   'Kırmızı Bilekli': 'Red High-Top',
+  'Şapkalar': 'Hats',
+  'Kolyeler': 'Necklaces',
+  'Saatler': 'Watches',
+  'Ayakkabılar': 'Shoes',
+  'parça senin': 'items owned',
+  'GİYİM': 'OUTFITS',
+  'Altın Taç': 'Gold Crown',
 };

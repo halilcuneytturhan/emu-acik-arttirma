@@ -31,6 +31,7 @@ const outfitItems = <OutfitItem>[
   OutfitItem('cap_black', OutfitSlot.hat, 'Düz Siperlik (Siyah)', 0, 'cap', 0xFF1E1E26, 0xFFFFD447),
   OutfitItem('cap_navy', OutfitSlot.hat, 'Düz Siperlik (Lacivert)', 25, 'cap', 0xFF1F3366, 0xFFE8E8F0),
   OutfitItem('cap_red', OutfitSlot.hat, 'Düz Siperlik (Kırmızı)', 25, 'cap', 0xFFC8283A, 0xFFFFFFFF),
+  OutfitItem('crown_gold', OutfitSlot.hat, 'Altın Taç', 90, 'crown', 0xFFF2C14E, 0xFFE8434F),
   OutfitItem('beanie', OutfitSlot.hat, 'Ponponlu Bere', 20, 'beanie', 0xFF3E8F6A, 0xFFF4F1E8),
   OutfitItem('bucket', OutfitSlot.hat, 'Balıkçı Şapka', 30, 'bucket', 0xFFD9C7A0, 0xFF8A7650),
   // Kolyeler

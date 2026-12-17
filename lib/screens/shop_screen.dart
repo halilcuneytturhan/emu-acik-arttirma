@@ -21,6 +21,7 @@ import '../core/profile_style.dart';
 import '../core/store.dart';
 import '../onboarding/coach.dart';
 import '../core/wallet.dart';
+import '../core/outfit.dart';
 import '../core/catalog.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
@@ -314,6 +315,41 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
         ],
       ),
+      for (final (slot, icon, label, glow) in [
+        (OutfitSlot.hat, 'crown', L('Şapkalar'), _cyan),
+        (OutfitSlot.neck, 'medal', L('Kolyeler'), _gold),
+        (OutfitSlot.watch, 'clock', L('Saatler'), _violet),
+        (OutfitSlot.shoes, 'c_shoe', L('Ayakkabılar'), _orange),
+      ])
+        _ShopCard(
+          icon: icon,
+          label: label,
+          big: '${outfitItems.where((i) => i.slot == slot && Wardrobe.instance.owns(i)).length}',
+          unit: '/${outfitItems.where((i) => i.slot == slot).length}',
+          sub: L('parça senin'),
+          glow: glow,
+          rows: [
+            for (final it in outfitItems.where((i) => i.slot == slot))
+              _ShopRow(
+                L(it.trName),
+                leading: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 40, animate: false, aura: false, outfit: Outfit({slot: it})),
+                right: Outfit.mine[slot]?.id == it.id
+                    ? L('Giyili')
+                    : (Wardrobe.instance.owns(it) ? L('Senin') : (it.price == 0 ? L('Ücretsiz') : gem(it.price))),
+                done: Wardrobe.instance.owns(it),
+                onTap: () {
+                  if (Wardrobe.instance.owns(it)) {
+                    Outfit.mine[slot]?.id == it.id ? Wardrobe.instance.takeOff(slot) : Wardrobe.instance.wear(it);
+                  } else if (Wardrobe.instance.buy(it)) {
+                    _snack(context, Lf('{0} artık senin!', {'0': L(it.trName)}));
+                  } else {
+                    _snack(context, _gemErr(w, it.price));
+                  }
+                  setState(() {});
+                },
+              ),
+          ],
+        ),
       _ShopCard(
         icon: 'ball',
         label: L('Toplar'),
@@ -770,6 +806,7 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
           for (final (title, labels) in [
             (L('KARAKTERLER'), [L('Haftanın karakteri'), L('Karakterler')]),
+            (L('GİYİM'), [L('Şapkalar'), L('Kolyeler'), L('Saatler'), L('Ayakkabılar')]),
             (L('GÖRÜNÜM'), [L('Gol efektleri'), L('Toplar'), L('Formalar'), L('Profil')]),
             (L('JETON VE ETKİNLİKLER'), [L('Jeton'), L('Etkinlikler')]),
             (L('HEDİYE'), [L('Hediye et')]),

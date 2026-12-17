@@ -23,9 +23,9 @@ class OutfitPainter {
     ..color = line;
 
   /// Elin merkezi (k = -1 sol, 1 sağ).
-  Offset hand(double k) => c0 + Offset(k * r * 1.3, r * 1.0 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.02);
+  Offset hand(double k) => c0 + Offset(k * r * 1.5, r * 0.98 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.02);
 
-  static Offset _shoulder(Offset c0, double r, double k) => c0 + Offset(k * r * 0.72, r * 0.08);
+  static Offset _shoulder(Offset c0, double r, double k) => c0 + Offset(k * r * 0.86, r * 0.02);
 
   /// Kolun dış hattı: gövdenin içinden başlar, yana ve aşağı iner, ucu
   /// yuvarlak. Gövdeyle birleştirilip tek parça çizilir; omuzda dikiş olmaz.
@@ -34,7 +34,7 @@ class OutfitPainter {
     final h = hand(k);
     final d = h - sh;
     final len = d.distance;
-    final w0 = r * 0.24, w1 = r * 0.27;
+    final w0 = r * 0.21, w1 = r * 0.21; // düz, insan kolu gibi
     final local = Path()
       ..moveTo(-w0, 0)
       ..arcToPoint(Offset(w0, 0), radius: Radius.circular(w0))
@@ -50,18 +50,8 @@ class OutfitPainter {
 
   /// Kolun gövdeye bakan iç kenarı: kolun alt yarısında ince bir çizgi
   /// (kolun gövdeden ayrıldığını belli eder).
-  void armCrease() {
-    for (final k in [-1.0, 1.0]) {
-      final sh = _shoulder(c0, r, k);
-      final h = hand(k);
-      final d = h - sh;
-      final n = Offset(-d.dy, d.dx) / d.distance * (k > 0 ? 1 : -1);
-      final w1 = r * 0.27;
-      final from = sh + d * 0.45 + n * (r * 0.255);
-      final to = h + n * w1 * 0.95 - d / d.distance * (r * 0.02);
-      canvas.drawLine(from, to, _o(0.075));
-    }
-  }
+  void armCrease() {}
+
 
   /// Çıplak ayak: gövdenin altından çıkan kısa, tombul bacak.
   void foot(Rect f, double k, Color body) {
@@ -81,93 +71,138 @@ class OutfitPainter {
     final col = Color(i.color), acc = Color(i.accent);
     final h = f.height;
     final high = i.style == 'high';
-    final upper = Rect.fromLTRB(f.left, f.top - (high ? h * 0.75 : h * 0.15), f.right, f.bottom - h * 0.12);
+    final upper = Rect.fromLTRB(f.left, f.top - (high ? h * 0.8 : h * 0.2), f.right, f.bottom - h * 0.14);
     final upperR = RRect.fromRectAndCorners(upper,
         topLeft: Radius.circular(h * 0.6), topRight: Radius.circular(h * 0.6),
         bottomLeft: Radius.circular(h * 0.2), bottomRight: Radius.circular(h * 0.2));
-    // Taban
-    final sole = RRect.fromRectAndRadius(Rect.fromLTRB(f.left - h * 0.06, f.bottom - h * 0.32, f.right + h * 0.06, f.bottom + h * 0.06), Radius.circular(h * 0.18));
+    final sole = RRect.fromRectAndRadius(Rect.fromLTRB(f.left - h * 0.08, f.bottom - h * 0.34, f.right + h * 0.08, f.bottom + h * 0.08), Radius.circular(h * 0.2));
+    final soleCol = switch (i.style) {
+      'check' || 'star' => const Color(0xFFF4EBD8),
+      'high' => const Color(0xFFF7F7F7),
+      _ => const Color(0xFFFFFFFF),
+    };
+    // Gölge
+    canvas.drawOval(Rect.fromCenter(center: Offset(f.center.dx, f.bottom + h * 0.1), width: f.width * 1.1, height: h * 0.22), _f(const Color(0x33000000)));
     canvas.drawRRect(upperR, _f(col));
     canvas.save();
     canvas.clipRRect(upperR);
+    // Burun kapağı (açık ton)
+    canvas.drawOval(Rect.fromCenter(center: Offset(f.center.dx, upper.bottom), width: f.width * 0.9, height: h * 0.55), _f(Color.lerp(col, Colors.white, 0.18)!));
     switch (i.style) {
       case 'wing': // yandan kıvrılan kanat çizgisi
         final p = Path()
-          ..moveTo(f.left + f.width * 0.18, f.bottom - h * 0.3)
-          ..quadraticBezierTo(f.center.dx, f.bottom - h * 0.05, f.right - f.width * 0.08, f.top + h * 0.05)
-          ..quadraticBezierTo(f.center.dx + f.width * 0.05, f.bottom - h * 0.32, f.left + f.width * 0.18, f.bottom - h * 0.3);
+          ..moveTo(f.left + f.width * 0.12, f.bottom - h * 0.32)
+          ..quadraticBezierTo(f.center.dx, f.bottom - h * 0.05, f.right - f.width * 0.05, f.top - h * 0.05)
+          ..quadraticBezierTo(f.center.dx + f.width * 0.05, f.bottom - h * 0.36, f.left + f.width * 0.12, f.bottom - h * 0.32);
         canvas.drawPath(p, _f(acc));
       case 'star': // yıldız yaması, altın topuk, eskitme lekeleri
-        _star(canvas, Offset(f.center.dx + k * f.width * 0.05, upper.center.dy), h * 0.32, acc);
-        canvas.drawRect(Rect.fromLTWH(k < 0 ? upper.right - f.width * 0.18 : upper.left, upper.top, f.width * 0.18, upper.height), _f(acc));
-        for (final d in [const Offset(-0.3, -0.1), const Offset(0.25, 0.15)]) {
-          canvas.drawCircle(upper.center + Offset(d.dx * f.width, d.dy * h), h * 0.08, _f(const Color(0x55776655)));
+        canvas.drawRect(Rect.fromLTWH(k < 0 ? upper.right - f.width * 0.2 : upper.left, upper.top, f.width * 0.2, upper.height), _f(acc));
+        _star(canvas, Offset(f.center.dx + k * f.width * 0.06, upper.center.dy + h * 0.04), h * 0.3, acc);
+        for (final d in [const Offset(-0.3, -0.05), const Offset(0.22, 0.2), const Offset(0.05, -0.3)]) {
+          canvas.drawCircle(upper.center + Offset(d.dx * f.width, d.dy * h), h * 0.07, _f(const Color(0x44776655)));
         }
       case 'stripe': // iki çapraz şerit
         for (var s = 0; s < 2; s++) {
-          final x = f.center.dx + (s - 0.5) * f.width * 0.22;
+          final x = f.center.dx + (s - 0.5) * f.width * 0.24;
           canvas.drawLine(Offset(x - f.width * 0.1, upper.bottom), Offset(x + f.width * 0.08, upper.top), Paint()
             ..strokeWidth = f.width * 0.09
             ..color = acc);
         }
-      case 'check': // dama deseni
-        final n = 4;
+        // Topuk etiketi
+        canvas.drawRect(Rect.fromLTWH(k < 0 ? upper.right - f.width * 0.12 : upper.left, upper.top, f.width * 0.12, upper.height), _f(acc));
+      case 'check': // dama deseni (yanlarda), düz burun
+        const n = 5;
         final cw = f.width / n;
         for (var a = 0; a < n; a++) {
           for (var b = 0; b < 3; b++) {
             if ((a + b).isEven) canvas.drawRect(Rect.fromLTWH(f.left + a * cw, upper.top + b * cw, cw, cw), _f(acc));
           }
         }
-      case 'high': // bilekli, beyaz burun ve bağcık
-        canvas.drawRect(Rect.fromLTRB(f.left, f.bottom - h * 0.6, f.right, f.bottom), _f(acc));
-        canvas.drawCircle(Offset(f.center.dx, upper.top + upper.height * 0.35), h * 0.14, _f(acc));
+      case 'high': // bilekli: beyaz burun, bilek yuvarlağı
+        canvas.drawRect(Rect.fromLTRB(f.left, f.bottom - h * 0.58, f.right, f.bottom), _f(acc));
+        canvas.drawCircle(Offset(k < 0 ? upper.right - f.width * 0.2 : upper.left + f.width * 0.2, upper.top + upper.height * 0.32), h * 0.15, _f(acc));
+        canvas.drawCircle(Offset(k < 0 ? upper.right - f.width * 0.2 : upper.left + f.width * 0.2, upper.top + upper.height * 0.32), h * 0.15, _o(0.03));
+    }
+    // Bağcıklar: dilin üstünde çapraz çizgiler
+    if (i.style != 'check') {
+      final lx = f.center.dx, top = upper.top + h * 0.12;
+      final lace = Paint()
+        ..strokeWidth = r * 0.035
+        ..strokeCap = StrokeCap.round
+        ..color = i.style == 'high' ? const Color(0xFFF7F7F7) : const Color(0xFFFFFFFF);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(lx, top + h * 0.2), width: f.width * 0.32, height: h * 0.5), Radius.circular(h * 0.1)), _f(Color.lerp(col, Colors.black, 0.15)!));
+      for (var q = 0; q < 3; q++) {
+        final y = top + h * (0.04 + q * 0.15);
+        canvas.drawLine(Offset(lx - f.width * 0.13, y), Offset(lx + f.width * 0.13, y + h * 0.06), lace);
+      }
     }
     canvas.restore();
     canvas.drawRRect(upperR, _o(0.07));
-    canvas.drawRRect(sole, _f(i.style == 'check' ? const Color(0xFFF4F1E8) : const Color(0xFFFFFFFF)));
+    // Taban: şeritli
+    canvas.drawRRect(sole, _f(soleCol));
+    canvas.drawLine(Offset(sole.left + h * 0.12, sole.center.dy + h * 0.02), Offset(sole.right - h * 0.12, sole.center.dy + h * 0.02), Paint()
+      ..strokeWidth = r * 0.025
+      ..color = i.style == 'high' ? const Color(0xFFC8283A) : const Color(0x33000000));
     canvas.drawRRect(sole, _o(0.06));
   }
 
   // ---------------- Kolye ----------------
   void necklace(OutfitItem i) {
     final col = Color(i.color), acc = Color(i.accent);
-    // Boynu tam saran: uçlar gövdenin kenarına kadar, ortası göğüste.
-    final a = c0 + Offset(-r * 1.02, r * 0.38), b = c0 + Offset(r * 1.02, r * 0.38);
-    final mid = c0 + Offset(0, r * 0.92);
-    final path = Path()
-      ..moveTo(a.dx, a.dy)
-      ..quadraticBezierTo(mid.dx, mid.dy + r * 0.12, b.dx, b.dy);
+    // Boynun iki yanından inen U: üstte gövde kenarına yakın, altta göğüste.
+    final a = c0 + Offset(-r * 0.9, r * 0.28), b = c0 + Offset(r * 0.9, r * 0.28);
+    final bottom = c0.dy + r * 0.98;
+    final c1 = Offset(a.dx + r * 0.08, bottom), c2 = Offset(b.dx - r * 0.08, bottom);
     Offset at(double u) {
-      final ctrl = Offset(mid.dx, mid.dy + r * 0.12);
-      final p = (1 - u) * (1 - u);
-      return Offset(p * a.dx + 2 * (1 - u) * u * ctrl.dx + u * u * b.dx, p * a.dy + 2 * (1 - u) * u * ctrl.dy + u * u * b.dy);
+      final v = 1 - u;
+      return a * (v * v * v) + c1 * (3 * v * v * u) + c2 * (3 * v * u * u) + b * (u * u * u);
     }
 
+    final path = Path()
+      ..moveTo(a.dx, a.dy)
+      ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, b.dx, b.dy);
+    // Arkadan gelen kısım: uçlarda gövdeye giren gölgeli kısa parça
+    for (final e in [a, b]) {
+      canvas.drawCircle(e, r * 0.05, _f(Color.lerp(acc, Colors.black, 0.3)!));
+    }
     switch (i.style) {
       case 'pearl':
-        for (var k = 0; k <= 16; k++) {
-          final p = at(k / 16);
-          canvas.drawCircle(p, r * 0.07, _f(col));
-          canvas.drawCircle(p, r * 0.07, _o(0.025)..color = acc);
-          canvas.drawCircle(p + Offset(-r * 0.02, -r * 0.02), r * 0.022, _f(Colors.white));
+        const n = 18;
+        for (var k = 0; k <= n; k++) {
+          final p = at(k / n);
+          final big = (k - n / 2).abs() < 1.5;
+          final rr = r * (big ? 0.085 : 0.065);
+          canvas.drawCircle(p + Offset(0, r * 0.015), rr, _f(const Color(0x33000000)));
+          canvas.drawCircle(p, rr, _f(col));
+          canvas.drawCircle(p, rr, _o(0.022)..color = acc);
+          canvas.drawCircle(p + Offset(-rr * 0.35, -rr * 0.35), rr * 0.32, _f(Colors.white));
         }
-      default: // zincir (madalyonda da)
+      default: // halkalı zincir (madalyonda da)
         canvas.drawPath(path, Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.11
-          ..color = acc);
-        canvas.drawPath(path, Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.07
-          ..color = col);
-        for (var k = 1; k < 16; k++) {
-          canvas.drawCircle(at(k / 16), r * 0.022, _f(acc));
+          ..strokeWidth = r * 0.12
+          ..color = Color.lerp(acc, Colors.black, 0.2)!);
+        const n = 20;
+        for (var k = 0; k < n; k++) {
+          final p = at((k + 0.5) / n);
+          final q = at((k + 1) / n) - at(k / n);
+          canvas.save();
+          canvas.translate(p.dx, p.dy);
+          canvas.rotate(atan2(q.dy, q.dx) + (k.isEven ? 0.5 : -0.5));
+          final link = Rect.fromCenter(center: Offset.zero, width: r * 0.13, height: r * 0.085);
+          canvas.drawOval(link, _f(col));
+          canvas.drawOval(link, _o(0.018)..color = acc);
+          canvas.drawCircle(Offset(-r * 0.02, -r * 0.015), r * 0.014, _f(Colors.white.withValues(alpha: 0.8)));
+          canvas.restore();
         }
         if (i.style == 'medal') {
-          final m = at(0.5) + Offset(0, r * 0.16);
-          canvas.drawCircle(m, r * 0.19, _f(col));
-          canvas.drawCircle(m, r * 0.19, _o(0.04)..color = acc);
-          _star(canvas, m, r * 0.1, acc);
+          final m = at(0.5) + Offset(0, r * 0.2);
+          canvas.drawLine(at(0.5), m, _o(0.04)..color = acc);
+          canvas.drawCircle(m + Offset(0, r * 0.02), r * 0.21, _f(const Color(0x33000000)));
+          canvas.drawCircle(m, r * 0.21, _f(acc));
+          canvas.drawCircle(m, r * 0.17, _f(col));
+          _star(canvas, m, r * 0.11, acc);
+          canvas.drawCircle(m + Offset(-r * 0.07, -r * 0.08), r * 0.035, _f(Colors.white.withValues(alpha: 0.8)));
         }
     }
   }
@@ -177,42 +212,106 @@ class OutfitPainter {
   void watch(OutfitItem i, {Offset? at}) {
     final col = Color(i.color), acc = Color(i.accent);
     final h = at ?? hand(1);
-    // Bilek: kolun ucundan biraz yukarıda, kola dik bant.
+    // Bilek: kolun ucundan biraz yukarıda, kola dik kayış.
     final d = h - _shoulder(c0, r, 1);
     final u = d / d.distance;
-    final wrist = h - u * (r * 0.24);
+    final wrist = h - u * (r * 0.26);
     canvas.save();
     canvas.translate(wrist.dx, wrist.dy);
     canvas.rotate(atan2(u.dy, u.dx) - pi / 2);
-    final band = i.style == 'sport' || i.style == 'diver' ? Color.lerp(col, Colors.black, i.style == 'diver' ? 0.2 : 0)! : col;
-    final bandR = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: r * 0.6, height: r * 0.17), Radius.circular(r * 0.05));
-    canvas.drawRRect(bandR, _f(band));
-    canvas.drawRRect(bandR, _o(0.035));
-    final cr = i.style == 'classic' ? r * 0.12 : r * 0.145;
-    if (i.style == 'sport') {
-      final face = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: cr * 2, height: cr * 2.2), Radius.circular(cr * 0.5));
-      canvas.drawRRect(face, _f(col));
-      canvas.drawRRect(face.deflate(cr * 0.3), _f(acc));
-      canvas.drawRRect(face, _o(0.035));
+    final bw = r * 0.5, bh = r * 0.18;
+    final metal = i.style == 'gold' || i.style == 'diver';
+    final band = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: bw, height: bh), Radius.circular(r * 0.05));
+    final strap = switch (i.style) {
+      'classic' => const Color(0xFF5A3A22), // deri kayış
+      'sport' => col,
+      _ => col,
+    };
+    canvas.drawRRect(band, _f(strap));
+    canvas.save();
+    canvas.clipRRect(band);
+    if (metal) {
+      // Bilezik baklaları
+      for (var x = -bw / 2; x < bw / 2; x += r * 0.08) {
+        canvas.drawLine(Offset(x, -bh / 2), Offset(x, bh / 2), _o(0.015)..color = Color.lerp(col, Colors.black, 0.35)!);
+      }
+      canvas.drawRect(Rect.fromLTWH(-bw / 2, -bh * 0.12, bw, bh * 0.24), _f(Color.lerp(col, Colors.white, 0.3)!));
+    } else if (i.style == 'classic') {
+      for (final x in [-bw * 0.32, -bw * 0.22]) {
+        canvas.drawCircle(Offset(x, 0), r * 0.018, _f(const Color(0xFF2A1A10)));
+      }
     } else {
-      // Kasa
-      canvas.drawCircle(Offset.zero, cr, _f(i.style == 'diver' ? const Color(0xFF2A3346) : col));
+      for (final x in [-bw * 0.34, -bw * 0.24, bw * 0.28]) {
+        canvas.drawCircle(Offset(x, 0), r * 0.02, _f(Color.lerp(col, Colors.black, 0.4)!));
+      }
+    }
+    canvas.restore();
+    canvas.drawRRect(band, _o(0.03));
+    final cr = i.style == 'classic' ? r * 0.14 : r * 0.165;
+    // Kurma kolu (sağda)
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cr * 1.08, 0), width: cr * 0.32, height: cr * 0.4), Radius.circular(cr * 0.08)),
+        _f(i.style == 'sport' ? Color.lerp(col, Colors.white, 0.3)! : col));
+    if (i.style == 'sport') {
+      final face = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: cr * 2, height: cr * 2.3), Radius.circular(cr * 0.5));
+      canvas.drawRRect(face, _f(col));
+      canvas.drawRRect(face.deflate(cr * 0.28), _f(const Color(0xFF0E1A22)));
+      // Ekranda saat ve nabız çizgisi
+      final tp = Paint()
+        ..strokeWidth = cr * 0.12
+        ..strokeCap = StrokeCap.round
+        ..color = acc;
+      canvas.drawLine(Offset(-cr * 0.45, -cr * 0.25), Offset(cr * 0.45, -cr * 0.25), tp);
+      final pulse = Path()
+        ..moveTo(-cr * 0.5, cr * 0.3)
+        ..lineTo(-cr * 0.15, cr * 0.3)
+        ..lineTo(0, cr * 0.05)
+        ..lineTo(cr * 0.15, cr * 0.5)
+        ..lineTo(cr * 0.5, cr * 0.3);
+      canvas.drawPath(pulse, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = cr * 0.1
+        ..color = const Color(0xFFFF6B8A));
+      canvas.drawRRect(face, _o(0.03));
+    } else {
+      // Kasa ve çerçeve
+      canvas.drawCircle(Offset(0, cr * 0.08), cr, _f(const Color(0x33000000)));
+      canvas.drawCircle(Offset.zero, cr, _f(col));
       if (i.style == 'gold') {
-        // Tırtıklı çerçeve
-        for (var k = 0; k < 12; k++) {
-          final a = k * pi / 6;
-          canvas.drawCircle(Offset(cos(a), sin(a)) * cr * 0.92, cr * 0.12, _f(Color.lerp(col, Colors.white, 0.35)!));
+        for (var k = 0; k < 16; k++) {
+          final a = k * pi / 8;
+          canvas.drawCircle(Offset(cos(a), sin(a)) * cr * 0.9, cr * 0.09, _f(Color.lerp(col, Colors.white, 0.4)!));
         }
       }
-      canvas.drawCircle(Offset.zero, cr * 0.7, _f(acc));
-      // Akrepler
+      if (i.style == 'diver') {
+        canvas.drawCircle(Offset.zero, cr * 0.95, _f(const Color(0xFF1E2A4A)));
+        for (var k = 0; k < 12; k++) {
+          final a = k * pi / 6;
+          canvas.drawLine(Offset(cos(a), sin(a)) * cr * 0.78, Offset(cos(a), sin(a)) * cr * 0.92, _o(0.02)..color = Colors.white70);
+        }
+        canvas.drawCircle(Offset(0, -cr * 0.85), cr * 0.08, _f(const Color(0xFFFFE27A)));
+      }
+      final dial = cr * (i.style == 'diver' ? 0.7 : 0.76);
+      canvas.drawCircle(Offset.zero, dial, _f(acc));
+      // Saat işaretleri
+      final mk = i.style == 'classic' ? const Color(0xFF8C6A40) : Colors.white;
+      for (var k = 0; k < 12; k++) {
+        final a = k * pi / 6;
+        final big = k % 3 == 0;
+        canvas.drawLine(Offset(cos(a), sin(a)) * dial * (big ? 0.62 : 0.72), Offset(cos(a), sin(a)) * dial * 0.88, Paint()
+          ..strokeWidth = cr * (big ? 0.1 : 0.05)
+          ..color = mk);
+      }
+      // Akrep ve yelkovan
       final hp = Paint()
-        ..strokeWidth = cr * 0.14
+        ..strokeWidth = cr * 0.12
         ..strokeCap = StrokeCap.round
         ..color = i.style == 'classic' ? const Color(0xFF2A2A30) : Colors.white;
-      canvas.drawLine(Offset.zero, Offset(0, -cr * 0.5), hp);
-      canvas.drawLine(Offset.zero, Offset(cr * 0.38, 0), hp);
-      canvas.drawCircle(Offset.zero, cr, _o(0.035));
+      canvas.drawLine(Offset.zero, Offset(0, -dial * 0.72), hp);
+      canvas.drawLine(Offset.zero, Offset(dial * 0.5, dial * 0.12), hp);
+      canvas.drawCircle(Offset.zero, cr * 0.09, _f(i.style == 'classic' ? const Color(0xFF2A2A30) : col));
+      // Cam parlaması
+      canvas.drawCircle(Offset(-dial * 0.35, -dial * 0.35), dial * 0.22, _f(Colors.white.withValues(alpha: 0.35)));
+      canvas.drawCircle(Offset.zero, cr, _o(0.03));
     }
     canvas.restore();
   }
@@ -245,6 +344,28 @@ class OutfitPainter {
         canvas.drawCircle(Offset(brim.left + brim.width * 0.72, brim.center.dy), r * 0.07, _f(acc));
         // Ön logo yerine basit nakış
         _star(canvas, Offset(c0.dx + r * 0.22, crown.center.dy - r * 0.1), r * 0.13, acc);
+      case 'crown': // taç
+        final base = top + r * 0.32;
+        final cw = r * 1.2;
+        final p = Path()..moveTo(c0.dx - cw / 2, base);
+        for (var k = 0; k < 5; k++) {
+          final x0 = c0.dx - cw / 2 + cw * k / 4;
+          if (k > 0) p.lineTo(x0 - cw / 8, base - r * 0.3);
+          p.lineTo(x0, base - (k.isEven ? r * 0.55 : r * 0.42));
+        }
+        p
+          ..lineTo(c0.dx + cw / 2, base)
+          ..close();
+        canvas.drawPath(p, _f(col));
+        canvas.drawRect(Rect.fromLTWH(c0.dx - cw / 2, base - r * 0.16, cw, r * 0.16), _f(Color.lerp(col, Colors.black, 0.12)!));
+        canvas.drawPath(p, _o(0.06));
+        for (var k = 0; k < 5; k++) {
+          final x0 = c0.dx - cw / 2 + cw * k / 4;
+          canvas.drawCircle(Offset(x0, base - (k.isEven ? r * 0.55 : r * 0.42)), r * 0.06, _f(Color.lerp(col, Colors.white, 0.4)!));
+        }
+        for (final (x, g) in [(-0.3, const Color(0xFF3FA9F5)), (0.0, acc), (0.3, const Color(0xFF3FD07A))]) {
+          canvas.drawCircle(Offset(c0.dx + x * cw, base - r * 0.08), r * 0.06, _f(g));
+        }
       case 'beanie':
         final b = Rect.fromCenter(center: Offset(c0.dx, top + r * 0.3), width: r * 1.7, height: r * 1.15);
         final dome = Path()

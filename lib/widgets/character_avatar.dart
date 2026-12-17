@@ -550,6 +550,9 @@ class _CharPainter extends CustomPainter {
 
   // ---- Önde duran aksesuarlar ----
   void _front(Canvas canvas, double w, Offset c0, double r, Color body, Color belly, Paint outline) {
+    // Şapka giyilince karakterin kendi başlığı (yaprak, çiçek, taç, kask)
+    // çizilmez: şapka her karaktere aynı biçimde otursun.
+    if (outfit?[OutfitSlot.hat] != null && const {'vak', 'vrak', 'kral', 'roket'}.contains(c.id)) return;
     switch (c.id) {
       case 'vak': // başında yaprak
         canvas.save();
