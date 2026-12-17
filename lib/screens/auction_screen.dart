@@ -751,7 +751,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                         // İki kişide her telefonda aynı oran (Pro Max'teki görünüm standart):
                         // oyuncu kartları kullanılabilir yüksekliğin %38'ini alır; fotoğraf,
                         // başlık/durum/alt butonların (≈ plus + 138) kalanını kullanır.
-                        final topH = s.seats.length <= 2 ? max(120.0, h * 0.62 - (plus + 138)) : (h * 0.14).clamp(86.0, 124.0);
+                        // Küçük ekranda (iPhone SE) fotoğraf biraz kısalır, tabaklar büyüsün diye
+                        // oyuncu kartlarına daha çok yer kalır.
+                        final topH = s.seats.length <= 2 ? max(120.0, h * (h < 680 ? 0.55 : 0.62) - (plus + 138)) : (h * 0.14).clamp(86.0, 124.0);
                         return Column(
                           children: [
                             _header(),

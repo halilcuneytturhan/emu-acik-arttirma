@@ -2366,6 +2366,7 @@ class _MiniPitch extends StatelessWidget {
               links: info.links,
               pairs: info.pairs,
               decor: !grid,
+              dishes: [for (var i = 0; i < centers.length; i++) _dishKind(i < items.length ? items[i] : null, i, info.arena == 'dessert')],
               line: Colors.white.withValues(alpha: 0.55),
             ),
           )),
@@ -2440,9 +2441,12 @@ class _MiniPitchPainter extends CustomPainter {
     required this.pairs,
     required this.line,
     required this.box,
+    this.dishes = const [],
     this.decor = true,
   });
   final double box;
+  /// Her yuvanın kabı (bkz. [_dishKind]).
+  final List<int> dishes;
   final bool decor;
   final String arena;
   final List<Offset> centers;
@@ -2481,7 +2485,7 @@ class _MiniPitchPainter extends CustomPainter {
     }
     canvas.restore();
     // Sofra: her yemeğin altında kendi tabağı (zemin matlaştırmasından sonra, canlı renkte).
-    if (arena == 'table' || arena == 'dessert') _paintDishes(canvas, centers, box, arena == 'dessert');
+    if (arena == 'table' || arena == 'dessert') _paintDishes(canvas, centers, box, dishes);
     // Kimya bağları: yeşil güçlü, sarı orta, kırmızı zayıf.
     for (var k = 0; k < pairs.length && k < links.length; k++) {
       final (a, b) = pairs[k];
@@ -2505,7 +2509,7 @@ class _MiniPitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MiniPitchPainter o) =>
-      o.arena != arena || o.box != box || o.line != line ||
+      o.arena != arena || o.box != box || o.line != line || !listEquals(o.dishes, dishes) ||
       !listEquals(o.centers, centers) || !listEquals(o.links, links) || !listEquals(o.pairs, pairs);
 }
 
@@ -3048,7 +3052,27 @@ void _paintTable(Canvas canvas, Rect f, bool dessert) {
 /// Sofradaki her yemeğin altına kendi kabı: pizza tahtası, burger tahtası,
 /// çorba kâsesi, oval servis tabağı, düz tabak. Tatlıda: pasta altlığı, tatlı
 /// tabakları. [box] kutu boyu; kap kutudan biraz büyük çizilir.
-void _paintDishes(Canvas canvas, List<Offset> centers, double box, bool dessert) {
+/// Yemeğin türüne göre kabı: 0 pizza tahtası, 1 burger tahtası, 2 kâse,
+/// 3 oval servis tabağı, 4 taş tabak, 5 pasta altlığı, 6 tatlı tabağı,
+/// 7 cam kâse. Boş yuvada sıraya göre seçilir (sofra dolu görünsün).
+int _dishKind(Item? it, int i, bool dessert) {
+  if (it == null) return dessert ? i % 3 + 5 : i % 5;
+  final n = it.trName.toLowerCase();
+  bool has(List<String> w) => w.any(n.contains);
+  if (dessert) {
+    if (has(['pasta', 'cheesecake', 'tiramisu', 'kek', 'turta', 'sufle', 'brownie', 'profiterol', 'ekler', 'magnolia'])) return 5;
+    if (has(['sütlaç', 'muhallebi', 'puding', 'dondurma', 'aşure', 'keşkül', 'güllaç', 'tavuk göğsü', 'trileçe', 'kazandibi', 'panna', 'krem', 'mousse', 'sorbe'])) return 7;
+    if (has(['karpuz', 'kiraz', 'çilek', 'üzüm', 'yaban', 'nar', 'böğürtlen', 'ahududu', 'dut'])) return 7;
+    return 6;
+  }
+  if (has(['pizza', 'pide', 'lahmacun', 'hamur', 'gözleme', 'tortilla', 'lavaş', 'bazlama', 'pita'])) return 0;
+  if (has(['burger', 'tost', 'dürüm', 'sandviç', 'ekmek', 'simit', 'kumpir', 'hot dog', 'taco', 'waffle', 'krep', 'pankek', 'ekmeği'])) return 1;
+  if (has(['çorba', 'ramen', 'pho', 'güveç', 'mantı', 'makarna', 'spagetti', 'penne', 'erişte', 'pilav', 'risotto', 'paella', 'kuru fasulye', 'nohut', 'menemen', 'çay', 'kahve', 'ayran', 'salep', 'boza', 'şalgam', 'zeytin', 'bal ve', 'reçel', 'kaymak', 'sos', 'curry', 'köri'])) return 2;
+  if (has(['sushi', 'steak', 'biftek', 'peynir', 'kaşar', 'sucuk', 'pastırma', 'balık', 'somon', 'midye'])) return 4;
+  return 3; // kebap, köfte, döner, karnıyarık… oval servis tabağı
+}
+
+void _paintDishes(Canvas canvas, List<Offset> centers, double box, List<int> dishes) {
   // Her kap, dalgalı kenarı ve gölgesi dahil yuvanın (box × box) içinde kalır:
   // dış yarıçap en fazla R; gölge için 2 pay ayrılır.
   final R = box / 2 - 2;
@@ -3063,7 +3087,7 @@ void _paintDishes(Canvas canvas, List<Offset> centers, double box, bool dessert)
   }
   for (var i = 0; i < centers.length; i++) {
     final c = centers[i];
-    final kind = dessert ? i % 3 + 5 : i % 5;
+    final kind = i < dishes.length ? dishes[i] : i % 5;
     switch (kind) {
       case 0: // Pizza tahtası: yuvarlak ahşap, sapı köşeye doğru; hepsi R içinde.
         final r = R * 0.8;
