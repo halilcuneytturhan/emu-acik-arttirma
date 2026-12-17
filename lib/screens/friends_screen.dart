@@ -195,7 +195,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 Text(err!, style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
               ],
               const SizedBox(height: 16),
-              FilledButton(
+              PxFilledButton(
                 onPressed: busy
                     ? null
                     : () async {

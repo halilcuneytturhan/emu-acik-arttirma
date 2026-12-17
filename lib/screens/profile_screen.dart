@@ -81,7 +81,7 @@ Future<void> showTokenSheet(BuildContext context, {bool empty = false}) => showP
                 ),
                 const SizedBox(height: 14),
                 if (adOk) ...[
-                  FilledButton.icon(
+                  PxFilledButton.icon(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(60),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -192,7 +192,7 @@ class _SheetRow extends StatelessWidget {
               ],
             ),
           ),
-          FilledButton(onPressed: onTap, child: Text(action)),
+          PxFilledButton(onPressed: onTap, child: Text(action)),
         ],
       ),
     ),
@@ -640,7 +640,7 @@ class CurrencyPicker extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 18),
-                FilledButton(
+                PxFilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: EmuColors.gold,
                     foregroundColor: EmuColors.onGold,

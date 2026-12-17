@@ -1267,7 +1267,7 @@ Future<({String id, bool mystery})?> pickRoomCategory(BuildContext context, List
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: FilledButton(onPressed: () => Navigator.pop(ctx, (id: cat, mystery: mys)), child: Text(L('Kaydet'))),
+                child: PxFilledButton(onPressed: () => Navigator.pop(ctx, (id: cat, mystery: mys)), child: Text(L('Kaydet'))),
               ),
             ],
           ),

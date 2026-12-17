@@ -200,3 +200,146 @@ class PixelSheetFrame extends StatelessWidget {
     );
   }
 }
+
+/// Renkten 6 tonluk piksel rampası (koyu → açık), PixelPanelPainter için.
+List<Color> _rampOf(Color c) {
+  final h = HSLColor.fromColor(c.withValues(alpha: 1));
+  Color l(double v) => h.withLightness(v.clamp(0.0, 1.0)).toColor();
+  final b = h.lightness;
+  return [l(b * 0.35), l(b * 0.6), l(b * 0.85), c.withValues(alpha: 1), l(b + (1 - b) * 0.45), l(b + (1 - b) * 0.85)];
+}
+
+Color? _styleColor(WidgetStateProperty<Color?>? p) => p?.resolve(<WidgetState>{});
+
+/// Alt sayfalardaki Material düğmelerin emote tarzı piksel karşılığı. Aynı
+/// alanları alır (onPressed, style, child); stilden yalnızca zemin/yazı rengi okunur.
+class _PxButton extends StatefulWidget {
+  const _PxButton({required this.onPressed, required this.child, this.style, required this.kind, this.onLongPress});
+  final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final Widget child;
+  final ButtonStyle? style;
+  final int kind; // 0 dolu, 1 çerçeveli, 2 yazı
+
+  @override
+  State<_PxButton> createState() => _PxButtonState();
+}
+
+class _PxButtonState extends State<_PxButton> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onPressed != null;
+    final bg = _styleColor(widget.style?.backgroundColor);
+    final fgStyle = _styleColor(widget.style?.foregroundColor);
+    const u = 3.0;
+    final List<Color> ramp = switch (widget.kind) {
+      0 => bg != null && bg.a > 0.2 ? _rampOf(bg) : rampGold,
+      1 => rampSteel,
+      _ => rampGold,
+    };
+    if (widget.kind == 2) {
+      // Yazı düğmesi: çerçevesiz, piksel yazıyla altın bağlantı.
+      final fg = fgStyle ?? _gold;
+      return Opacity(
+        opacity: enabled ? 1 : 0.45,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onPressed,
+          onLongPress: widget.onLongPress,
+          onTapDown: (_) => setState(() => _down = true),
+          onTapCancel: () => setState(() => _down = false),
+          onTapUp: (_) => setState(() => _down = false),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Center(
+                widthFactor: 1,
+                child: _label(fg.withValues(alpha: _down ? 0.6 : 1), const Color(0x99000000)),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final face = _down ? ramp[2] : ramp[3];
+    final lum = face.computeLuminance();
+    final fg = fgStyle ?? (lum > 0.45 ? const Color(0xFF2A1E08) : Colors.white);
+    final shadow = lum > 0.45 ? ramp[4] : const Color(0x99000000);
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onPressed,
+        onLongPress: widget.onLongPress,
+        onTapDown: enabled ? (_) => setState(() => _down = true) : null,
+        onTapCancel: () => setState(() => _down = false),
+        onTapUp: (_) => setState(() => _down = false),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 46, minWidth: 64),
+          child: Stack(alignment: Alignment.center, children: [
+            Positioned.fill(
+              top: _down ? u * 2 : 0,
+              bottom: _down ? 0 : u * 2,
+              child: CustomPaint(painter: PixelPanelPainter(u, face, ramp, thin: true)),
+            ),
+            if (!_down) Positioned(left: u * 2, right: u * 2, bottom: 0, height: u * 2, child: ColoredBox(color: ramp[0])),
+            Padding(
+              padding: EdgeInsets.fromLTRB(14, 10 + (_down ? u * 2 : 0), 14, 10 + (_down ? 0 : u * 2)),
+              child: Center(widthFactor: 1, heightFactor: 1, child: _label(fg, shadow)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _label(Color fg, Color shadow) => IconTheme.merge(
+    data: IconThemeData(color: fg, size: 20),
+    child: DefaultTextStyle.merge(
+      style: TextStyle(fontFamily: pixelFont, fontWeight: FontWeight.w600, fontSize: 16, letterSpacing: 1.2, color: fg, shadows: [Shadow(color: shadow, offset: const Offset(1, 1))]),
+      textAlign: TextAlign.center,
+      child: FittedBox(fit: BoxFit.scaleDown, child: widget.child),
+    ),
+  );
+}
+
+Widget _iconLabel(Widget icon, Widget label) => Row(mainAxisSize: MainAxisSize.min, children: [icon, const SizedBox(width: 8), Flexible(child: label)]);
+
+/// FilledButton / ElevatedButton yerine (alt sayfalarda).
+class PxFilledButton extends StatelessWidget {
+  const PxFilledButton({super.key, required this.onPressed, required this.child, this.style, this.onLongPress});
+  PxFilledButton.icon({super.key, required this.onPressed, required Widget icon, required Widget label, this.style, this.onLongPress}) : child = _iconLabel(icon, label);
+  final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final Widget child;
+  final ButtonStyle? style;
+  @override
+  Widget build(BuildContext context) => _PxButton(onPressed: onPressed, onLongPress: onLongPress, style: style, kind: 0, child: child);
+}
+
+/// OutlinedButton yerine (alt sayfalarda).
+class PxOutlinedButton extends StatelessWidget {
+  const PxOutlinedButton({super.key, required this.onPressed, required this.child, this.style, this.onLongPress});
+  PxOutlinedButton.icon({super.key, required this.onPressed, required Widget icon, required Widget label, this.style, this.onLongPress}) : child = _iconLabel(icon, label);
+  final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final Widget child;
+  final ButtonStyle? style;
+  @override
+  Widget build(BuildContext context) => _PxButton(onPressed: onPressed, onLongPress: onLongPress, style: style, kind: 1, child: child);
+}
+
+/// TextButton yerine (alt sayfalarda).
+class PxTextButton extends StatelessWidget {
+  const PxTextButton({super.key, required this.onPressed, required this.child, this.style, this.onLongPress});
+  PxTextButton.icon({super.key, required this.onPressed, required Widget icon, required Widget label, this.style, this.onLongPress}) : child = _iconLabel(icon, label);
+  final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final Widget child;
+  final ButtonStyle? style;
+  @override
+  Widget build(BuildContext context) => _PxButton(onPressed: onPressed, onLongPress: onLongPress, style: style, kind: 2, child: child);
+}

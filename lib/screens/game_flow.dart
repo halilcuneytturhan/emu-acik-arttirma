@@ -163,7 +163,7 @@ Future<void> quickMatch(BuildContext context, Catalog catalog) async {
                 for (final n in const [2, 3, 4]) ...[
                   if (n > 2) const SizedBox(width: 10),
                   Expanded(
-                    child: FilledButton(
+                    child: PxFilledButton(
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 18),
                         backgroundColor: const Color(0xFF2A2730),
@@ -177,7 +177,7 @@ Future<void> quickMatch(BuildContext context, Catalog catalog) async {
               ],
             ),
             const SizedBox(height: 10),
-            FilledButton(
+            PxFilledButton(
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 backgroundColor: const Color(0xFFE6B53A),

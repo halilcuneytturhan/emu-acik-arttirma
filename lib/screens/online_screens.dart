@@ -482,7 +482,7 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                     child: SizedBox(
                       height: 52,
-                      child: FilledButton(
+                      child: PxFilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: EmuColors.gold,
                           foregroundColor: const Color(0xFF2A1E08),
@@ -1160,7 +1160,7 @@ Future<void> showLobbyPlayer(
                     ),
                   if (!me && user != null) ...[
                     const SizedBox(height: 16),
-                    FilledButton.icon(
+                    PxFilledButton.icon(
                       style: FilledButton.styleFrom(backgroundColor: EmuColors.gold, foregroundColor: EmuColors.onGold, minimumSize: const Size.fromHeight(50)),
                       onPressed: busy || friend()
                           ? null
@@ -1185,7 +1185,7 @@ Future<void> showLobbyPlayer(
                         ),
                       ),
                     const SizedBox(height: 8),
-                    TextButton.icon(
+                    PxTextButton.icon(
                       onPressed: () {
                         Navigator.pop(ctx);
                         showPlayerActions(context, roomId: roomId, user: user, nickname: nickname, canKick: canKick, onChanged: onChanged);

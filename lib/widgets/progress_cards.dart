@@ -98,7 +98,7 @@ class AchievementsCard extends StatelessWidget {
                 onClaim: Missions.canClaimAch(a) ? () => Missions.instance.claimAch(a) : null,
               ),
             if (!all)
-              TextButton(
+              PxTextButton(
                 onPressed: () => showPixelSheet<void>(
                   context: context,
                   isScrollControlled: true,

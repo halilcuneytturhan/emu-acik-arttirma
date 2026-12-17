@@ -134,7 +134,7 @@ class _ClanScreenState extends State<ClanScreen> {
                             subtitle: Text(f.online ? L('Çevrim içi') : L('Çevrim dışı'), style: const TextStyle(fontSize: 12)),
                             trailing: sent.contains(f.user)
                                 ? Text(L('Gönderildi'), style: const TextStyle(color: Color(0xFF6BE38C), fontWeight: FontWeight.w800))
-                                : FilledButton(
+                                : PxFilledButton(
                                     onPressed: () async {
                                       final err = await c.inviteFriend(f.user);
                                       if (err == null) {
@@ -151,7 +151,7 @@ class _ClanScreenState extends State<ClanScreen> {
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: OutlinedButton.icon(
+                  child: PxOutlinedButton.icon(
                     onPressed: () => SharePlus.instance.share(ShareParams(text: c.inviteText, subject: L('Klan daveti'))),
                     icon: const PixelIcon(Icons.ios_share_rounded, size: 18),
                     label: Text(L('Bağlantı paylaş')),

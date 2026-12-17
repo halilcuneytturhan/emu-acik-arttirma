@@ -145,7 +145,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: PxFilledButton(
                 style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black, padding: const EdgeInsets.all(14)),
                 onPressed: _store.busy
                     ? null
@@ -163,7 +163,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton(
+              child: PxOutlinedButton(
                 style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(14), side: const BorderSide(color: Color(0x557FD8FF))),
                 onPressed: () {
                   Navigator.pop(c);

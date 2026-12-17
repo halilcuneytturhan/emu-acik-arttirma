@@ -531,7 +531,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
               body(),
               if (action != null) ...[
                 const SizedBox(height: 18),
-                FilledButton(
+                PxFilledButton(
                   onPressed: () {
                     Navigator.pop(ctx);
                     onAction?.call();

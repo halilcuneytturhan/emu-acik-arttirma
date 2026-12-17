@@ -135,7 +135,7 @@ class _NameSheetState extends State<_NameSheet> {
             const SizedBox(height: 12),
             SizedBox(
               height: 52,
-              child: FilledButton(
+              child: PxFilledButton(
                 onPressed: len == 0 ? null : _save,
                 style: FilledButton.styleFrom(
                   backgroundColor: EmuColors.gold,
