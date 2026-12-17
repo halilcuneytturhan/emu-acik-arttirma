@@ -25,6 +25,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   static String _slotName(OutfitSlot s) => switch (s) {
     OutfitSlot.hat => L('Şapka'),
+    OutfitSlot.glasses => L('Gözlük'),
     OutfitSlot.neck => L('Kolye'),
     OutfitSlot.watch => L('Saat'),
     OutfitSlot.shoes => L('Ayakkabı'),

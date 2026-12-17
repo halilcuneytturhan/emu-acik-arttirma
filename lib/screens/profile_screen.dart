@@ -23,6 +23,7 @@ import '../core/history.dart';
 import '../core/store.dart';
 import 'pro_screen.dart';
 import 'wardrobe_screen.dart';
+import 'character_creator_screen.dart';
 import '../core/outfit.dart';
 import 'stats_screen.dart';
 import '../widgets/toast.dart';
@@ -288,10 +289,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: TierGlow(tier: CharLevel.tierIndex(me.id), size: 170, child: FramedAvatar(frame: ProfileStyle.frame, size: 170, child: CharacterAvatar(me, size: 140, outfit: Outfit.mine))),
                         ),
                         const SizedBox(height: 6),
-                        PxOutlinedButton.icon(
-                          onPressed: _openWardrobe,
-                          icon: const Icon(Icons.checkroom_rounded, size: 18),
-                          label: Text(L('Dolap')),
+                        Wrap(
+                          spacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            PxOutlinedButton.icon(
+                              onPressed: () async {
+                                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CharacterCreatorScreen()));
+                                if (mounted) setState(() {});
+                              },
+                              icon: const Icon(Icons.brush_rounded, size: 18),
+                              label: Text(L('Karakterini yap')),
+                            ),
+                            PxOutlinedButton.icon(
+                              onPressed: _openWardrobe,
+                              icon: const Icon(Icons.checkroom_rounded, size: 18),
+                              label: Text(L('Dolap')),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
                         Semantics(

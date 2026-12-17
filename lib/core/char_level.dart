@@ -29,7 +29,7 @@ const charTiers = <CharTier>[
 class CharLevel {
   static const winXp = 50, matchXp = 20;
 
-  static String _k(String id) => 'clv_$id';
+  static String _k(String id) => 'clv_${id.startsWith("ozel_") ? "ozel" : id}';
 
   static int xp(String id) {
     try {

@@ -22,6 +22,7 @@ import '../core/store.dart';
 import '../onboarding/coach.dart';
 import '../core/wallet.dart';
 import '../core/outfit.dart';
+import 'character_creator_screen.dart';
 import '../core/catalog.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
@@ -315,8 +316,18 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
         ],
       ),
+      _ShopCard(
+        icon: 'pencil',
+        label: L('Karakterini yap'),
+        big: L('Ücretsiz'),
+        unit: '',
+        sub: L('renk, göz, kulak'),
+        glow: _green,
+        rows: const [],
+      ),
       for (final (slot, icon, label, glow) in [
         (OutfitSlot.hat, 'crown', L('Şapkalar'), _cyan),
+        (OutfitSlot.glasses, 'eye', L('Gözlükler'), _magenta),
         (OutfitSlot.neck, 'medal', L('Kolyeler'), _gold),
         (OutfitSlot.watch, 'clock', L('Saatler'), _violet),
         (OutfitSlot.shoes, 'c_shoe', L('Ayakkabılar'), _orange),
@@ -494,6 +505,10 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   void _open(BuildContext context, _ShopCard card, int i) {
+    if (card.label == L('Karakterini yap')) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CharacterCreatorScreen())).then((_) => setState(() {}));
+      return;
+    }
     if (card.label == L('Karakterler')) {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _CharacterShop()));
       return;
@@ -806,7 +821,7 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
           for (final (title, labels) in [
             (L('KARAKTERLER'), [L('Haftanın karakteri'), L('Karakterler')]),
-            (L('GİYİM'), [L('Şapkalar'), L('Kolyeler'), L('Saatler'), L('Ayakkabılar')]),
+            (L('GİYİM'), [L('Karakterini yap'), L('Şapkalar'), L('Gözlükler'), L('Kolyeler'), L('Saatler'), L('Ayakkabılar')]),
             (L('GÖRÜNÜM'), [L('Gol efektleri'), L('Toplar'), L('Formalar'), L('Profil')]),
             (L('JETON VE ETKİNLİKLER'), [L('Jeton'), L('Etkinlikler')]),
             (L('HEDİYE'), [L('Hediye et')]),

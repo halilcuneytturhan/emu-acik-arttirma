@@ -70,7 +70,7 @@ class OutfitPainter {
   void shoe(OutfitItem i, Rect f, double k) {
     final col = Color(i.color), acc = Color(i.accent);
     final h = f.height;
-    final high = i.style == 'high';
+    final high = i.style == 'high' || i.style == 'boot';
     final upper = Rect.fromLTRB(f.left, f.top - (high ? h * 0.8 : h * 0.2), f.right, f.bottom - h * 0.14);
     final upperR = RRect.fromRectAndCorners(upper,
         topLeft: Radius.circular(h * 0.6), topRight: Radius.circular(h * 0.6),
@@ -79,6 +79,7 @@ class OutfitPainter {
     final soleCol = switch (i.style) {
       'check' || 'star' => const Color(0xFFF4EBD8),
       'high' => const Color(0xFFF7F7F7),
+      'boot' => const Color(0xFF3A2414),
       _ => const Color(0xFFFFFFFF),
     };
     // Gölge
@@ -118,13 +119,17 @@ class OutfitPainter {
             if ((a + b).isEven) canvas.drawRect(Rect.fromLTWH(f.left + a * cw, upper.top + b * cw, cw, cw), _f(acc));
           }
         }
+      case 'boot': // bot: dikişli burun, bilekte kıvrık yaka
+        canvas.drawRect(Rect.fromLTRB(f.left, upper.top, f.right, upper.top + h * 0.25), _f(acc));
+        canvas.drawArc(Rect.fromCenter(center: Offset(f.center.dx, upper.bottom), width: f.width * 0.8, height: h * 0.7), pi, pi, false,
+            _o(0.025)..color = Color.lerp(col, Colors.white, 0.35)!);
       case 'high': // bilekli: beyaz burun, bilek yuvarlağı
         canvas.drawRect(Rect.fromLTRB(f.left, f.bottom - h * 0.58, f.right, f.bottom), _f(acc));
         canvas.drawCircle(Offset(k < 0 ? upper.right - f.width * 0.2 : upper.left + f.width * 0.2, upper.top + upper.height * 0.32), h * 0.15, _f(acc));
         canvas.drawCircle(Offset(k < 0 ? upper.right - f.width * 0.2 : upper.left + f.width * 0.2, upper.top + upper.height * 0.32), h * 0.15, _o(0.03));
     }
     // Bağcıklar: dilin üstünde çapraz çizgiler
-    if (i.style != 'check') {
+    if (i.style != 'check' && i.style != 'boot') {
       final lx = f.center.dx, top = upper.top + h * 0.12;
       final lace = Paint()
         ..strokeWidth = r * 0.035
@@ -177,6 +182,21 @@ class OutfitPainter {
           canvas.drawCircle(p, rr, _o(0.022)..color = acc);
           canvas.drawCircle(p + Offset(-rr * 0.35, -rr * 0.35), rr * 0.32, _f(Colors.white));
         }
+      case 'bowtie':
+        final m = c0 + Offset(0, r * 0.55);
+        for (final k in [-1.0, 1.0]) {
+          final wing = Path()
+            ..moveTo(m.dx, m.dy)
+            ..lineTo(m.dx + k * r * 0.34, m.dy - r * 0.2)
+            ..quadraticBezierTo(m.dx + k * r * 0.42, m.dy, m.dx + k * r * 0.34, m.dy + r * 0.2)
+            ..close();
+          canvas.drawPath(wing, _f(col));
+          canvas.drawLine(m + Offset(k * r * 0.12, -r * 0.06), m + Offset(k * r * 0.26, -r * 0.1), _o(0.025)..color = acc);
+          canvas.drawPath(wing, _o(0.05));
+        }
+        final knot = RRect.fromRectAndRadius(Rect.fromCenter(center: m, width: r * 0.16, height: r * 0.2), Radius.circular(r * 0.05));
+        canvas.drawRRect(knot, _f(acc));
+        canvas.drawRRect(knot, _o(0.05));
       default: // halkalı zincir (madalyonda da)
         canvas.drawPath(path, Paint()
           ..style = PaintingStyle.stroke
@@ -366,6 +386,21 @@ class OutfitPainter {
         for (final (x, g) in [(-0.3, const Color(0xFF3FA9F5)), (0.0, acc), (0.3, const Color(0xFF3FD07A))]) {
           canvas.drawCircle(Offset(c0.dx + x * cw, base - r * 0.08), r * 0.06, _f(g));
         }
+      case 'fedora':
+        final crown = Rect.fromCenter(center: Offset(c0.dx, top + r * 0.12), width: r * 1.25, height: r * 0.95);
+        final brim = Rect.fromCenter(center: Offset(c0.dx, top + r * 0.5), width: r * 2.2, height: r * 0.34);
+        canvas.drawOval(brim, _f(Color.lerp(col, Colors.black, 0.15)!));
+        canvas.drawOval(brim, _o(0.06));
+        final dome = Path()
+          ..moveTo(crown.left, top + r * 0.52)
+          ..lineTo(crown.left + r * 0.05, crown.top + r * 0.2)
+          ..quadraticBezierTo(c0.dx - r * 0.2, crown.top - r * 0.05, c0.dx, crown.top + r * 0.14)
+          ..quadraticBezierTo(c0.dx + r * 0.2, crown.top - r * 0.05, crown.right - r * 0.05, crown.top + r * 0.2)
+          ..lineTo(crown.right, top + r * 0.52)
+          ..close();
+        canvas.drawPath(dome, _f(col));
+        canvas.drawRect(Rect.fromLTWH(crown.left + r * 0.02, top + r * 0.3, crown.width - r * 0.04, r * 0.16), _f(acc));
+        canvas.drawPath(dome, _o(0.06));
       case 'beanie':
         final b = Rect.fromCenter(center: Offset(c0.dx, top + r * 0.3), width: r * 1.7, height: r * 1.15);
         final dome = Path()
@@ -405,6 +440,62 @@ class OutfitPainter {
         canvas.drawPath(dome, _o(0.07));
         canvas.drawRect(Rect.fromLTWH(b.left + r * 0.02, b.center.dy - r * 0.02, b.width - r * 0.04, r * 0.12), _f(acc));
     }
+  }
+
+  // ---------------- Gözlük ----------------
+  void glasses(OutfitItem i) {
+    final col = Color(i.color), acc = Color(i.accent);
+    final y = c0.dy - r * 0.12;
+    final frame = _o(0.06)..color = col;
+    final lens = <Rect>[for (final k in [-1.0, 1.0]) Rect.fromCenter(center: Offset(c0.dx + k * r * 0.42, y), width: r * 0.52, height: r * 0.44)];
+    // Kollar (yana)
+    for (final k in [-1.0, 1.0]) {
+      canvas.drawLine(Offset(c0.dx + k * r * 0.68, y - r * 0.08), Offset(c0.dx + k * r * 1.0, y - r * 0.16), frame);
+    }
+    switch (i.style) {
+      case 'visor': // tek parça spor vizör
+        final v = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c0.dx, y), width: r * 1.5, height: r * 0.4), Radius.circular(r * 0.2));
+        canvas.drawRRect(v, Paint()
+          ..shader = LinearGradient(colors: [col, acc]).createShader(v.outerRect));
+        canvas.drawLine(Offset(v.left + r * 0.2, v.top + r * 0.1), Offset(v.left + r * 0.55, v.top + r * 0.1), Paint()
+          ..strokeWidth = r * 0.05
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withValues(alpha: 0.6));
+        canvas.drawRRect(v, _o(0.05));
+        return;
+      case 'star':
+        for (final l in lens) {
+          _star(canvas, l.center, r * 0.33, col);
+          _star(canvas, l.center, r * 0.2, acc.withValues(alpha: 0.7));
+        }
+      case 'round':
+        for (final l in lens) {
+          canvas.drawCircle(l.center, r * 0.23, _f(acc));
+          canvas.drawCircle(l.center, r * 0.23, frame);
+        }
+      case 'aviator':
+        for (final l in lens) {
+          final p = Path()
+            ..moveTo(l.left, l.top)
+            ..lineTo(l.right, l.top)
+            ..quadraticBezierTo(l.right + r * 0.02, l.bottom, l.center.dx, l.bottom + r * 0.04)
+            ..quadraticBezierTo(l.left - r * 0.02, l.bottom, l.left, l.top)
+            ..close();
+          canvas.drawPath(p, _f(acc.withValues(alpha: 0.9)));
+          canvas.drawPath(p, frame);
+          canvas.drawLine(l.topLeft + Offset(r * 0.08, r * 0.08), l.topLeft + Offset(r * 0.2, r * 0.08), _o(0.03)..color = Colors.white70);
+        }
+        canvas.drawLine(Offset(c0.dx - r * 0.16, y - r * 0.2), Offset(c0.dx + r * 0.16, y - r * 0.2), frame);
+      default: // sun: kalın siyah çerçeve, koyu cam
+        for (final l in lens) {
+          final rr = RRect.fromRectAndRadius(l, Radius.circular(r * 0.12));
+          canvas.drawRRect(rr, _f(acc));
+          canvas.drawRRect(rr, _o(0.08)..color = col);
+          canvas.drawLine(l.topLeft + Offset(r * 0.1, r * 0.1), l.topLeft + Offset(r * 0.22, r * 0.1), _o(0.035)..color = Colors.white54);
+        }
+    }
+    // Köprü
+    canvas.drawLine(Offset(c0.dx - r * 0.16, y - r * 0.04), Offset(c0.dx + r * 0.16, y - r * 0.04), frame);
   }
 
   static void _star(Canvas canvas, Offset c, double s, Color col) {

@@ -218,7 +218,7 @@ class Wallet extends ChangeNotifier {
     return {...base, ...(jsonDecode(raw) as List).cast<String>()};
   }
 
-  bool owns(String id) => owned.contains(id) || (pro && characterById(id)?.pack.pro == true);
+  bool owns(String id) => (id.startsWith(customPrefix) && characterById(id) != null) || owned.contains(id) || (pro && characterById(id)?.pack.pro == true);
 
   void _own(String id) => _p.setString('w_chars', jsonEncode([...owned, id]));
 
@@ -438,7 +438,16 @@ const packOffer = CharacterPack(
 
 /// Tatlı, yuvarlak karakter: gövde rengi, kulak/aksesuar türü.
 class EmuCharacter {
-  const EmuCharacter(this.id, this.trName, this.pack, this.body, this.belly, this.kind);
+  const EmuCharacter(this.id, this.trName, this.pack, this.body, this.belly, this.kind, {this.eyes = 0, this.iris});
+
+  /// Göz biçimi: 0 normal, 1 mutlu, 2 iri, 3 uykulu, 4 yıldız.
+  final int eyes;
+
+  /// Göz rengi (iris). Boşsa ücretli setlerin rengi kullanılır.
+  final int? iris;
+
+  /// Oyuncunun kendi yaptığı karakter mi.
+  bool get custom => id.startsWith(customPrefix);
   final String id;
 
   /// Türkçe ad (kaynak); ekranda [name] seçili dilde görünür.
@@ -506,7 +515,31 @@ Duration limitedTimeLeft([DateTime? now]) {
 /// Sınırlı karakterin elmas fiyatı.
 const limitedGemPrice = 90;
 
+/// Kendi yapılan karakterin kimliği bu önekle başlar; ayarları kimliğin
+/// içindedir (renk, karın, kulak, göz, iris). Böylece sunucuya yalnızca
+/// kimlik gider ve diğer oyuncular da aynı karakteri görür.
+const customPrefix = 'ozel_';
+
+const customKinds = ['bunny', 'bear', 'cat', 'frog', 'chick', 'alien', 'robot'];
+const customIris = [0xFF6B4A2B, 0xFF3FA9F5, 0xFF3FD07A, 0xFFE8434F, 0xFF9B6CF0, 0xFFF2C14E, 0xFFFF7FB0, 0xFF1E1A24];
+
+String encodeCustom({required int body, required int belly, required String kind, required int eyes, required int iris}) {
+  String hx(int c) => (c & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+  return '$customPrefix${hx(body)}_${hx(belly)}_${kind}_${eyes}_$iris';
+}
+
+EmuCharacter? _decodeCustom(String id) {
+  final p = id.substring(customPrefix.length).split('_');
+  if (p.length != 5) return null;
+  final body = int.tryParse(p[0], radix: 16), belly = int.tryParse(p[1], radix: 16);
+  final eyes = int.tryParse(p[3]), iris = int.tryParse(p[4]);
+  if (body == null || belly == null || eyes == null || iris == null || !customKinds.contains(p[2])) return null;
+  return EmuCharacter(id, 'Benim Karakterim', packStarter, 0xFF000000 | body, 0xFF000000 | belly, p[2],
+      eyes: eyes.clamp(0, 4), iris: customIris[iris.clamp(0, customIris.length - 1)]);
+}
+
 EmuCharacter? characterById(String id) {
+  if (id.startsWith(customPrefix)) return _decodeCustom(id);
   for (final c in characters) {
     if (c.id == id) return c;
   }

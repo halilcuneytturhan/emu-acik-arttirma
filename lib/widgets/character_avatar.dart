@@ -188,6 +188,7 @@ class _CharPainter extends CustomPainter {
       _face(canvas, w, fc, fr, blink);
       _front(canvas, w, fc, fr, body, belly, outline);
       final op = OutfitPainter(canvas, fc, fr, line, t);
+      if (outfit?[OutfitSlot.glasses] case final g?) op.glasses(g);
       if (outfit?[OutfitSlot.neck] case final n?) op.necklace(n);
       if (outfit?[OutfitSlot.hat] case final h?) op.hat(h);
       canvas.restore();
@@ -273,6 +274,7 @@ class _CharPainter extends CustomPainter {
     if (arms) op.armCrease();
     _face(canvas, w, center, r, blink);
     _front(canvas, w, center, r, body, belly, outline);
+    if (outfit?[OutfitSlot.glasses] case final g?) op.glasses(g);
     if (outfit?[OutfitSlot.neck] case final n?) op.necklace(n);
     if (outfit?[OutfitSlot.hat] case final h?) op.hat(h);
     if (arms) {
@@ -453,9 +455,33 @@ class _CharPainter extends CustomPainter {
         );
         continue;
       }
-      final eh = r * 0.42 * blink;
-      final ew = r * 0.33;
+      final big = c.eyes == 2;
+      final eh = r * (big ? 0.5 : 0.42) * blink;
+      final ew = r * (big ? 0.4 : 0.33);
       final eye = Rect.fromCenter(center: e, width: ew, height: eh);
+      final ink = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.03
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFF1E1A24);
+      if (c.eyes == 1) {
+        // Mutlu: ters U
+        canvas.drawArc(Rect.fromCenter(center: e + Offset(0, r * 0.06), width: ew, height: r * 0.3), pi, pi, false, ink);
+        continue;
+      }
+      if (c.eyes == 4) {
+        // Yıldız gözler
+        final st = Path();
+        for (var q = 0; q < 10; q++) {
+          final a = -pi / 2 + q * pi / 5;
+          final rr = (q.isEven ? r * 0.21 : r * 0.09) * (0.4 + 0.6 * blink);
+          final pt = e + Offset(cos(a), sin(a)) * rr;
+          q == 0 ? st.moveTo(pt.dx, pt.dy) : st.lineTo(pt.dx, pt.dy);
+        }
+        canvas.drawPath(st..close(), _fill(Color(c.iris ?? 0xFFF2C14E)));
+        canvas.drawPath(st, ink..strokeWidth = w * 0.015);
+        continue;
+      }
       if (blink < 0.3) {
         canvas.drawLine(
           e - Offset(ew / 2, 0),
@@ -468,18 +494,26 @@ class _CharPainter extends CustomPainter {
         continue;
       }
       canvas.drawOval(eye, _fill(night ? const Color(0xFFFFE27A) : const Color(0xFF1E1A24)));
-      if (c.pack.price > 0 || c.pack.pro) {
-        // Renkli iris (ücretli setler)
+      if (c.iris != null || c.pack.price > 0 || c.pack.pro) {
+        // Renkli iris (ücretli setler ve kendi yapılan karakter)
         canvas.drawOval(
           Rect.fromCenter(center: e + Offset(0, eh * 0.18), width: ew * 0.75, height: eh * 0.5),
-          _fill((night ? const Color(0xFFFFB020) : Color(c.pack.color)).withValues(alpha: 0.85)),
+          _fill((night ? const Color(0xFFFFB020) : Color(c.iris ?? c.pack.color)).withValues(alpha: 0.85)),
         );
       }
       if (night) {
         canvas.drawOval(Rect.fromCenter(center: e, width: ew * 0.25, height: eh * 0.8), _fill(const Color(0xFF1E1A24)));
       }
-      canvas.drawCircle(e + Offset(-ew * 0.18, -eh * 0.2), r * 0.085, _fill(Colors.white));
+      canvas.drawCircle(e + Offset(-ew * 0.18, -eh * 0.2), r * (big ? 0.11 : 0.085), _fill(Colors.white));
       canvas.drawCircle(e + Offset(ew * 0.2, eh * 0.18), r * 0.04, _fill(Colors.white));
+      if (c.eyes == 3) {
+        // Uykulu: üst yarıyı kapatan göz kapağı
+        canvas.save();
+        canvas.clipRect(Rect.fromLTRB(eye.left - r * 0.05, eye.top - r * 0.05, eye.right + r * 0.05, eye.center.dy));
+        canvas.drawOval(eye.inflate(r * 0.03), _fill(Color(c.body)));
+        canvas.restore();
+        canvas.drawLine(Offset(eye.left - r * 0.02, eye.center.dy), Offset(eye.right + r * 0.02, eye.center.dy), ink);
+      }
     }
     if (c.id == 'zibo') {
       // Üçüncü göz
