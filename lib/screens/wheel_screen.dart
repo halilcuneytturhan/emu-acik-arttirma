@@ -3,6 +3,8 @@ import '../l10n/lang.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/toast.dart';
+import '../core/ads.dart';
 import '../widgets/game_tutorial.dart' show PixelCloseButton;
 
 import '../widgets/sprites.dart';
@@ -75,6 +77,21 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L('Tamam')))],
     ),
   );
+
+  bool _watching = false;
+
+  /// Ücretsiz hak bitti: reklam izlenirse çark hemen yeniden döner.
+  Future<void> _adSpin() async {
+    setState(() => _watching = true);
+    final ok = await Ads.instance.watchForSpin();
+    if (!mounted) return;
+    setState(() => _watching = false);
+    if (ok) {
+      _spin();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Reklam şu an hazır değil. Biraz sonra tekrar dene.')));
+    }
+  }
 
   void _spin() {
     if (!w.canSpin || _c.isAnimating) return;
@@ -195,14 +212,27 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                   ListenableBuilder(
                     listenable: w,
                     builder: (_, _) {
+                      final ad = !w.canSpin && w.canAdSpin && !_c.isAnimating;
                       final spin = FilledButton(
-                        onPressed: w.canSpin && !_c.isAnimating ? _spin : null,
+                        onPressed: _c.isAnimating || _watching
+                            ? null
+                            : w.canSpin
+                            ? _spin
+                            : ad
+                            ? _adSpin
+                            : null,
                         style: FilledButton.styleFrom(minimumSize: Size(w.canSpin ? 220 : 0, 54)),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            w.canSpin ? L('ÇEVİR') : L('Yarın tekrar gel'),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (ad) ...[const Icon(Icons.play_circle_fill, size: 22), const SizedBox(width: 6)],
+                              Text(
+                                w.canSpin ? L('ÇEVİR') : ad ? L('REKLAMLA TEKRAR ÇEVİR') : L('Yarın tekrar gel'),
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                              ),
+                            ],
                           ),
                         ),
                       );

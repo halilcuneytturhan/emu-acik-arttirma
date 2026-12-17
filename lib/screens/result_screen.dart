@@ -30,6 +30,7 @@ import '../widgets/arena.dart';
 import '../widgets/common.dart';
 import '../widgets/result_card.dart';
 import '../widgets/sprites.dart';
+import '../widgets/reward_burst.dart';
 import '../online/backend.dart';
 import '../online/match_link.dart';
 import '../online/online_session.dart';
@@ -134,6 +135,67 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
 
   /// Sonuç belli olunca maç bir kez geçmişe yazılır (yalnızca bu telefonda).
   bool _recorded = false;
+
+  /// Bu maçta kazanılan elmas; reklamla 2 katına çıkarıldıysa [_doubled].
+  int _gems = 0;
+  bool _doubled = false, _doubling = false;
+
+  Future<void> _double() async {
+    if (_doubling) return;
+    setState(() => _doubling = true);
+    final ok = await Ads.instance.watchForDouble(_gems);
+    if (!mounted) return;
+    setState(() {
+      _doubling = false;
+      if (ok) _doubled = true;
+    });
+    if (ok) {
+      showRewardBurst(context, sprite: 'gem', text: '+$_gems', title: L('ÖDÜL 2 KATI!'));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Reklam şu an hazır değil. Biraz sonra tekrar dene.')));
+    }
+  }
+
+  Widget _gemReward() {
+    final total = _doubled ? _gems * 2 : _gems;
+    final canDouble = !_doubled && !Wallet.instance.pro && Ads.instance.doubleLeft > 0;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: const Color(0x33000000),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: EmuColors.gold.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        children: [
+          const Sprite('gem', size: 22, cells: 16, shadow: false),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              Lf('+{0} elmas kazandın', {'0': total}),
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+            ),
+          ),
+          if (canDouble)
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: _doubling ? null : _double,
+              icon: const Icon(Icons.play_circle_fill, size: 20),
+              label: FittedBox(child: Text(L('2 KATINA ÇIKAR'))),
+            )
+          else if (_doubled)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Text(L('2 kat!'), style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900)),
+            ),
+        ],
+      ),
+    );
+  }
   void _record() {
     final v = s.verdict;
     if (_recorded || v == null) return;
@@ -148,6 +210,12 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       Notifs.instance.askOnce();
       final s0 = s;
       if (s0 is OnlineSession) Leaderboard.reportOnline(matchId: s0.matchId, name: playerDisplayName());
+      // Maç ödülü: herkese açık maç galibiyeti 5, galibiyet 3, katılım 1 elmas.
+      final pub = s0 is OnlineSession && s0.isPublic;
+      _gems = Wallet.instance.grantMatchGems(
+        rec.won ? (pub ? 5 : 3) : 1,
+        matchId: s0 is OnlineSession ? s0.matchId : null,
+      );
     }
     // Ücretsiz oyuncuya 2 maçta bir, sonuç açılmadan önce geçiş reklamı (Pro'da yok).
     WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.matchFinished());
@@ -387,6 +455,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_gems > 0) ...[
+                _gemReward(),
+                const SizedBox(height: 8),
+              ],
               if (_inRoom) ...[
                 _roomCategoryInfo(),
                 const SizedBox(height: 8),
@@ -761,24 +833,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     );
   }
 
-  /// Herkese açık maçı kazanan +5 elmas alır (maç başına bir kez).
-  void _reward(Verdict v) {
-    final s = this.s;
-    if (s is! OnlineSession || !s.isPublic) return;
-    final me = s.mySeat;
-    if (me == null || !v.winners.contains(me)) return;
-    if (Wallet.instance.claimMatchReward(s.matchId)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(emuSnack(L('Herkese açık maçı kazandın: +5 elmas 💎')));
-        }
-      });
-    }
-  }
-
   Widget _winner(Verdict v) {
-    _reward(v);
     final seats = s.seats;
     final names = v.winners.map((i) => seats[i].name).join(L(' ve '));
     final ai = v.source == JudgeSource.ai;

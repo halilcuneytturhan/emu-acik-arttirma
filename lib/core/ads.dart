@@ -46,6 +46,9 @@ abstract final class AdConfig {
 
   /// Günde en çok kaç kez "reklam izle → jeton" alınabilir.
   static const rewardedPerDay = 3;
+
+  /// Günde en çok kaç kez "reklam izle → maç ödülü 2 katı" yapılabilir.
+  static const doublePerDay = 5;
 }
 
 /// Reklamlar: maç sonunda geçiş reklamı ve isteğe bağlı ödüllü reklam.
@@ -189,6 +192,32 @@ class Ads extends ChangeNotifier {
   Future<bool> watchForSeason() async {
     if (!_on || Season.adsLeftToday <= 0) return false;
     return _watch(() => Season.countAd());
+  }
+
+  /// Bugün kalan "maç ödülünü 2 katına çıkar" hakkı.
+  int get doubleLeft {
+    final prefs = AppSettings.instance.prefs;
+    if (prefs.getString('ads_dbl_day') != _today) return AdConfig.doublePerDay;
+    return AdConfig.doublePerDay - (prefs.getInt('ads_dbl_count') ?? 0);
+  }
+
+  /// Maç sonu ödülünü 2 katına çıkarır: reklam sonuna kadar izlenirse
+  /// [gems] elmas daha verir (günlük maç sınırına sayılmaz).
+  Future<bool> watchForDouble(int gems) async {
+    if (!_on || doubleLeft <= 0 || gems <= 0) return false;
+    return _watch(() {
+      final prefs = AppSettings.instance.prefs;
+      final used = prefs.getString('ads_dbl_day') == _today ? (prefs.getInt('ads_dbl_count') ?? 0) : 0;
+      prefs.setString('ads_dbl_day', _today);
+      prefs.setInt('ads_dbl_count', used + 1);
+      Wallet.instance.addGems(gems);
+    });
+  }
+
+  /// Çark: reklam sonuna kadar izlenirse bugün bir çevirme daha açılır.
+  Future<bool> watchForSpin() async {
+    if (!_on || !Wallet.instance.canAdSpin) return false;
+    return _watch(Wallet.instance.grantAdSpin);
   }
 
   /// Ödüllü reklamı gösterir; sonuna kadar izlenirse 1 jeton verir.

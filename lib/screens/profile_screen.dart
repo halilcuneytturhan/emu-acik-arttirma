@@ -28,7 +28,9 @@ import '../widgets/toast.dart';
 void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(emuSnack(t));
 
 /// Jeton bittiğinde ya da üstteki jetona basınca açılan pencere.
-Future<void> showTokenSheet(BuildContext context) => showPixelSheet<void>(
+/// Jeton penceresi. [empty]: maça girerken jeton bitti; jeton alınınca pencere
+/// kendiliğinden kapanır ve maç başlar.
+Future<void> showTokenSheet(BuildContext context, {bool empty = false}) => showPixelSheet<void>(
   context: context,
   backgroundColor: EmuColors.panel,
   showDragHandle: true,
@@ -36,6 +38,26 @@ Future<void> showTokenSheet(BuildContext context) => showPixelSheet<void>(
     listenable: Wallet.instance,
     builder: (_, _) {
       final w = Wallet.instance;
+      void got() {
+        if (empty) {
+          Navigator.pop(ctx);
+          showRewardBurst(context, sprite: 'bolt', text: L('+1 jeton'));
+        } else {
+          showRewardBurst(ctx, sprite: 'bolt', text: L('+1 jeton'));
+        }
+      }
+
+      Future<void> watch() async {
+        final ok = await Ads.instance.watchForToken();
+        if (!ctx.mounted) return;
+        if (ok) {
+          got();
+        } else {
+          _snack(ctx, L('Şu an reklam yok, biraz sonra tekrar dene.'));
+        }
+      }
+
+      final adOk = !w.pro && Ads.instance.rewardedLeft > 0;
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -43,6 +65,41 @@ Future<void> showTokenSheet(BuildContext context) => showPixelSheet<void>(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (empty) ...[
+                Text(
+                  L('JETONUN BİTTİ'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: EmuColors.gold, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.2),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  adOk
+                      ? L('Kısa bir reklam izle, hemen oynamaya devam et.')
+                      : Lf('Her gün {0} jetona kadar ücretsiz dolar.', {'0': Wallet.dailyTokens}),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: EmuColors.grey),
+                ),
+                const SizedBox(height: 14),
+                if (adOk) ...[
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(60),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      textStyle: Theme.of(ctx).textTheme.labelLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w900),
+                    ),
+                    onPressed: watch,
+                    icon: const Icon(Icons.play_circle_fill, size: 26),
+                    label: FittedBox(child: Text(L('REKLAM İZLE, HEMEN OYNA'))),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    Lf('+1 jeton · bugün {0} hak', {'0': Ads.instance.rewardedLeft}),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: EmuColors.grey, fontSize: 12),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+              ] else
               Row(
                 children: [
                   const Sprite('bolt', size: 30, cells: 16),
@@ -53,12 +110,14 @@ Future<void> showTokenSheet(BuildContext context) => showPixelSheet<void>(
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                Lf('Her maç 1 jeton. Her gün {0} jetona kadar ücretsiz dolar.', {'0': Wallet.dailyTokens}),
-                style: TextStyle(color: EmuColors.grey),
-              ),
-              const SizedBox(height: 16),
+              if (!empty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  Lf('Her maç 1 jeton. Her gün {0} jetona kadar ücretsiz dolar.', {'0': Wallet.dailyTokens}),
+                  style: TextStyle(color: EmuColors.grey),
+                ),
+                const SizedBox(height: 16),
+              ],
               _SheetRow(
                 icon: Icons.diamond_rounded,
                 iconColor: const Color(0xFF7FD8FF),
@@ -69,26 +128,18 @@ Future<void> showTokenSheet(BuildContext context) => showPixelSheet<void>(
                 onTap: w.gems >= Wallet.gemsPerToken
                     ? () {
                         w.buyTokenWithGems();
-                        showRewardBurst(ctx, sprite: 'bolt', text: L('+1 jeton'));
+                        got();
                       }
                     : null,
               ),
-              if (!w.pro && Ads.instance.rewardedLeft > 0)
+              if (adOk && !empty)
                 _SheetRow(
                   icon: Icons.ondemand_video_rounded,
                   iconColor: Colors.white,
                   title: L('Reklam izle → 1 jeton'),
                   subtitle: Lf('Kısa bir reklam · bugün {0} hak', {'0': Ads.instance.rewardedLeft}),
                   action: L('İzle'),
-                  onTap: () async {
-                    final ok = await Ads.instance.watchForToken();
-                    if (!ctx.mounted) return;
-                    if (ok) {
-                      showRewardBurst(ctx, sprite: 'bolt', text: L('+1 jeton'));
-                    } else {
-                      _snack(ctx, L('Şu an reklam yok, biraz sonra tekrar dene.'));
-                    }
-                  },
+                  onTap: watch,
                 ),
               _SheetRow(
                 icon: Icons.workspace_premium_rounded,
