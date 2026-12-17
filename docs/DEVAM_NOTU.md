@@ -97,6 +97,18 @@ Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
   - Red riskleri: 4.3 (benzer uygulama) ve 5.2.2 (gerçek kişi/marka). Mağaza görsellerinde gerçek kişi ve marka yok.
 - Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`, `docs/ABONELIK_KURULUM.md`.
 
+## AdMob ve vergi (kullanıcının yapacakları, 2026-12-17)
+AdMob hesabı Halil adına (bireysel); App Store hesabı arkadaşın adına (bireysel). Reklam geliri Halil'e, mağaza satışları arkadaşa gider.
+- [x] Avrupa (GDPR) mesajı yayında.
+- [ ] Ödeme profilindeki ad, W-8BEN'deki ad ve banka hesabı sahibi aynı kişi olmalı (kontrol et).
+- [ ] W-8BEN (ABD vergi): ad Türkçe harfsiz, Türkiye, Yabancı TIN = TC kimlik, ABD'de etkinlik yok.
+- [ ] Türkiye vergi bilgileri, telefon, IBAN (Ödeme yöntemleri).
+- [ ] **İLK ÖDEME GELMEDEN ÖNCE:** Mali müşavirle konuş; GVK 20/B (mobil uygulama geliştirici istisnası) için ayrı banka hesabı aç ve AdMob'daki IBAN'ı o hesap yap. Ödeme doğrudan IBAN'a yattığı için sonradan düzeltmek zor. Ödeme eşiği şu an 200 $.
+- [ ] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla; geliştirici sitesine `app-ads.txt` koy.
+- [ ] Apple tarafı (arkadaş kendi adına): Paid Apps sözleşmesi, W-8BEN, banka.
+- [ ] Android: AdMob'da Android uygulaması açılınca kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
+- Reklam yerleri (kodda): maç sonu geçiş (2 maçta 1), maç sonu elmas 2 katı (günde 5), jeton (mağaza/profil/jeton bitti penceresi, günde 3), sezon (günde 10), çarkta tekrar çevir (günde 1). iOS Info.plist'te Google'ın 50 SKAdNetwork kimliği var.
+
 ## Sonra yapılacaklar
 0. **Fotoğraflar (sıradaki iş):**
    - Yapay zekâ portreleri ve eksik lisanslar: BİTTİ (`a244247`, `375cd7c`). Katalogda `ai_generated` yok, lisanssız kayıt yok.
