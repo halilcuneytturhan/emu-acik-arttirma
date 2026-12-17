@@ -23,25 +23,56 @@ class OutfitPainter {
     ..color = line;
 
   /// Elin merkezi (k = -1 sol, 1 sağ).
-  Offset hand(double k) => c0 + Offset(k * r * 1.08, r * 0.52 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.03);
+  Offset hand(double k) => c0 + Offset(k * r * 1.2, r * 0.42 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.025);
 
-  /// Ayakta duruşta iki yanda kısa, tombul kollar.
+  /// Ayakta duruşta iki yanda tombul, gövdeye yapışık kollar: omuzdan
+  /// aşağı-dışa doğru inen damla biçimi, ucu yuvarlak el.
   void arms(Color body, Color belly) {
+    final shade = Color.lerp(body, Colors.black, 0.1)!;
     for (final k in [-1.0, 1.0]) {
-      final from = c0 + Offset(k * r * 0.78, r * 0.02);
-      final to = hand(k);
-      final w = r * 0.36;
-      canvas.drawLine(from, to, Paint()
-        ..strokeWidth = w + r * 0.1
-        ..strokeCap = StrokeCap.round
-        ..color = line);
-      canvas.drawLine(from, to, Paint()
-        ..strokeWidth = w
-        ..strokeCap = StrokeCap.round
-        ..color = body);
-      canvas.drawCircle(to, r * 0.19, _f(belly));
-      canvas.drawCircle(to, r * 0.19, _o(0.08));
+      final h = hand(k);
+      final sh = c0 + Offset(k * r * 0.98, r * 0.02);
+      final dir = h - sh;
+      final len = dir.distance;
+      canvas.save();
+      canvas.translate(sh.dx, sh.dy);
+      canvas.rotate(atan2(dir.dy, dir.dx) - pi / 2);
+      // Omuzda ince, elde dolgun damla
+      final w0 = r * 0.12, w1 = r * 0.19;
+      final p = Path()
+        ..moveTo(-w0, 0)
+        ..quadraticBezierTo(-w0, -r * 0.12, 0, -r * 0.14)
+        ..quadraticBezierTo(w0, -r * 0.12, w0, 0)
+        ..lineTo(w1, len)
+        ..arcToPoint(Offset(-w1, len), radius: Radius.circular(w1))
+        ..close();
+      canvas.drawPath(p, Paint()
+        ..shader = LinearGradient(
+          colors: [body, shade],
+          begin: Alignment(k < 0 ? -1 : 1, 0),
+          end: Alignment(k < 0 ? 1 : -1, 0),
+        ).createShader(Rect.fromLTRB(-w1, -r * 0.14, w1, len + w1)));
+      canvas.drawPath(p, _o(0.09));
+      // Avuç: açık renk küçük leke
+      canvas.drawOval(Rect.fromCenter(center: Offset(0, len + w1 * 0.25), width: w1 * 1.0, height: w1 * 0.8), _f(belly.withValues(alpha: 0.9)));
+      canvas.restore();
     }
+  }
+
+  /// Çıplak ayak: gövdenin önünde, hafif dışa dönük, parmak çizgili.
+  void foot(Rect f, double k, Color body) {
+    final col = Color.lerp(body, Colors.black, 0.08)!;
+    canvas.save();
+    canvas.translate(f.center.dx, f.center.dy);
+    canvas.rotate(k * 0.12);
+    final rr = Rect.fromCenter(center: Offset.zero, width: f.width, height: f.height);
+    canvas.drawOval(rr, _f(col));
+    canvas.drawOval(rr.translate(0, f.height * 0.12).deflate(f.height * 0.18), _f(Color.lerp(body, Colors.white, 0.25)!));
+    canvas.drawOval(rr, _o(0.08));
+    for (final x in [-0.18, 0.0, 0.18]) {
+      canvas.drawLine(Offset(x * f.width, -f.height * 0.5), Offset(x * f.width, -f.height * 0.25), _o(0.05));
+    }
+    canvas.restore();
   }
 
   // ---------------- Ayakkabı ----------------

@@ -214,7 +214,8 @@ class _CharPainter extends CustomPainter {
         width: r * 0.62,
         height: r * 0.34,
       );
-      if (outfit?[OutfitSlot.shoes] == null) {
+      // Kollu duruşta ayaklar gövdenin önünde çizilir (aşağıda).
+      if (!arms) {
         canvas.drawOval(f, _fill(Color.lerp(body, Colors.black, 0.12)!));
         canvas.drawOval(f, outline);
       }
@@ -252,9 +253,12 @@ class _CharPainter extends CustomPainter {
 
     final op = OutfitPainter(canvas, center, r, line, t);
     // Ayakkabılar gövdenin önünde: daha büyük ve görünür.
-    if (outfit?[OutfitSlot.shoes] case final sh?) {
-      for (final k in [-1.0, 1.0]) {
-        op.shoe(sh, Rect.fromCenter(center: Offset(w / 2 + k * r * 0.52, ground - r * 0.14), width: r * 0.78, height: r * 0.4), k);
+    for (final k in [-1.0, 1.0]) {
+      final fr = Rect.fromCenter(center: Offset(w / 2 + k * r * 0.46, ground - r * 0.12), width: r * 0.74, height: r * 0.42);
+      if (outfit?[OutfitSlot.shoes] case final sh?) {
+        op.shoe(sh, fr, k);
+      } else if (arms) {
+        op.foot(fr, k, body);
       }
     }
     if (arms) op.arms(body, belly);
