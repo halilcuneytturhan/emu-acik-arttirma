@@ -751,8 +751,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final h = box.maxHeight;
-                        // İki kişilik ekip maçında saha kareye yakın; kalan yer ürün fotoğrafına gider.
-                        final topH = s.seats.length <= 2 ? min((box.maxWidth - 28) * 0.6, h * 0.36) + 54 : (h * 0.14).clamp(86.0, 124.0);
+                        // İki kişide fotoğraf en fazla kullanılabilir yüksekliğin %29u (küçük ekranda %20); oyuncu kartları
+                        // her ekranda büyük kalsın (büyük ekranda fotoğrafı genişlik sınırlar).
+                        final topH = s.seats.length <= 2 ? min((box.maxWidth - 28) * 0.6, h * (h < 700 ? 0.2 : 0.29)) + 54 : (h * 0.14).clamp(86.0, 124.0);
                         final plus = h < 620 ? 62.0 : (h < 680 ? 70.0 : 84.0);
                         return Column(
                           children: [
@@ -1311,7 +1312,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       // Mini alanlar ortada kalsın diye havuz küçük tutulur. İki kişide rozet
       // iki kartın arasındaki boşlukta durur: boşluk, rozet (halkası dahil)
       // kartın tabak kutusuna değmeyecek kadar açılır.
-      final pool = n == 2 ? (area.width * 0.2).clamp(64.0, 92.0) : (min(area.width, area.height) * 0.26).clamp(86.0, 116.0);
+      final pool = n == 2 ? (area.width * 0.24).clamp(76.0, 104.0) : (min(area.width, area.height) * 0.26).clamp(86.0, 116.0);
       final rects = regionRects(area, n, gap: n == 2 ? pool * 0.62 + 16 : 10);
       final r = pool / 2;
       final center = n == 2 ? Offset(area.width / 2, area.height / 2) : Offset(area.width / 2, rects[0].bottom + 5);

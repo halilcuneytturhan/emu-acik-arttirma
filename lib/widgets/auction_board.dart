@@ -446,7 +446,10 @@ class PlayerRegion extends StatelessWidget {
                 ? (_tableArena(pitch!.arena)
                         // Sofra: örtü kartın kenarlarına her yanda eşit (~10) uzaklıkta.
                         ? const EdgeInsets.fromLTRB(0, 6, 0, 0)
-                        : const EdgeInsets.fromLTRB(6, 8, 6, 6))
+                        : !pitch!.showChem
+                            // Düz kutulu kategoriler: zemin kartın kenarlarına her yanda ~8.
+                            ? const EdgeInsets.fromLTRB(4, 6, 4, 4)
+                            : const EdgeInsets.fromLTRB(6, 8, 6, 6))
                     .add(EdgeInsets.only(top: reserve.top, bottom: reserve.bottom))
                 : const EdgeInsets.fromLTRB(12, 10, 12, 10).add(reserve),
             child: LayoutBuilder(
@@ -1946,10 +1949,12 @@ class _MiniPitch extends StatelessWidget {
     // Sofra kutusu: 2-2-1 ile tek sıra (5 yan yana) arasından, ölçülen iç alana
     // göre tabağı daha büyük çıkan dizilim seçilir.
     final tbl = _tableArena(info.arena);
-    final tIn = tbl ? 12.0 : 0.0;
+    // Düz kutulu (uyumsuz) kategorilerin hepsi kutunun ölçülen iç alanına göre dizilir.
+    final fill = !info.showChem;
+    final tIn = tbl ? 12.0 : (fill ? 8.0 : 0.0);
     final b221 = min((w - 2 * tIn) / 2.35, (h - 2 * tIn - 3 * 12 - 2 * 4) / 3);
     final bRow = min((w - 2 * tIn - 4 * 6) / 5, h - 2 * tIn - 12);
-    final wide = tbl && !info.showChem ? bRow > b221 : w > h * 1.4;
+    final wide = fill ? bRow > b221 : w > h * 1.4;
     var y0 = 0.0, y1 = h;
     if (!wide && pv != null && poolRadius > 0 && (pv.dx - w / 2).abs() < w * 0.3) {
       if (pv.dy < h * 0.2) y0 = (pv.dy + poolRadius + 2).clamp(0.0, h * 0.45);
@@ -1958,7 +1963,7 @@ class _MiniPitch extends StatelessWidget {
     final hs = y1 - y0;
     // Yuvaların (tabak dahil) kalacağı iç pay: sofra zemininde örtünün kenarı
     // (zemin 4 + ahşap kenar 6) ve 2'lik nefes payı.
-    final inset = _tableArena(info.arena) ? 12.0 : 0.0;
+    final inset = tIn;
     // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
     // zemin arkada görünür.
     final grid = !info.showChem;
@@ -1994,8 +1999,9 @@ class _MiniPitch extends StatelessWidget {
         });
     if (wide && grid) {
       // Sırayla 1-2-3-4-5, tek satır; dairenin altındaki bantta ortalı.
-      if (tbl) {
-        // Sofra: sıra dikeyde ortalı; yatayda kutunun iç kenarından, daire
+      // Daire yandaysa (2 kişi) ya da yoksa; üst/alt ortadaysa (3 kişide alttaki kart) eski dizilim.
+      if (fill && (pc == null || (pc.dx - w / 2).abs() >= w * 0.3)) {
+        // Sıra dikeyde ortalı; yatayda kutunun iç kenarından, daire
         // kutuya giriyorsa dairenin bittiği yerden başlar (tabak daireye girmez).
         var lo = inset, hi = w - inset;
         final y = h / 2 - label / 2;
@@ -2331,8 +2337,8 @@ class _MiniPitch extends StatelessWidget {
     }
 
     return Stack(
-      // Sofrada tabaklar kutunun dışına hiç çıkmaz: ölçek doğru, kırpma yalnızca güvence.
-      clipBehavior: _tableArena(info.arena) ? Clip.hardEdge : Clip.none,
+      // Kutulu kategorilerde yuvalar kutunun dışına hiç çıkmaz: ölçek doğru, kırpma yalnızca güvence.
+      clipBehavior: fill ? Clip.hardEdge : Clip.none,
       children: [
         Positioned.fill(
           child: CustomPaint(
