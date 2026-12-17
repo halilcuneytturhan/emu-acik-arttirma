@@ -1922,4 +1922,8 @@ const Map<String, String> enStrings = {
   'RENK': 'COLOR',
   'PAS GEÇ': 'PASS',
   'bu üründen çekil': 'leave this item',
+  '+{0} elmas kazandın': '+{0} gems earned',
+  '2 KATINA ÇIKAR': 'DOUBLE IT',
+  'ÖDÜL 2 KATI!': 'REWARD DOUBLED!',
+  '2 kat!': 'Doubled!',
 };

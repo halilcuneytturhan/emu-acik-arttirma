@@ -105,13 +105,31 @@ class Wallet extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Herkese açık maç galibiyeti ödülü; aynı maç için bir kez verilir.
-  bool claimMatchReward(String matchId) {
-    final done = _p.getStringList('w_rewarded') ?? const [];
-    if (done.contains(matchId)) return false;
-    _p.setStringList('w_rewarded', [...done.skip(done.length > 50 ? done.length - 50 : 0), matchId]);
-    addGems(5);
-    return true;
+  /// Maç sonu elmas ödülünün günlük üst sınırı (bot maçlarıyla elmas
+  /// kasılmasın diye).
+  static const matchGemsPerDay = 30;
+
+  /// Bugün maçlardan kazanılabilecek kalan elmas.
+  int get matchGemsLeft {
+    final used = _p.getString('w_mg_day') == _today ? (_p.getInt('w_mg_n') ?? 0) : 0;
+    return max(0, matchGemsPerDay - used);
+  }
+
+  /// Maç sonu ödülü: [n] elmas verir, günlük sınırı aşmaz. [matchId] verilirse
+  /// aynı maç için yalnızca bir kez verilir. Dönüş: verilen elmas.
+  int grantMatchGems(int n, {String? matchId}) {
+    if (matchId != null) {
+      final done = _p.getStringList('w_rewarded') ?? const [];
+      if (done.contains(matchId)) return 0;
+      _p.setStringList('w_rewarded', [...done.skip(done.length > 50 ? done.length - 50 : 0), matchId]);
+    }
+    final g = min(n, matchGemsLeft);
+    if (g <= 0) return 0;
+    final used = _p.getString('w_mg_day') == _today ? (_p.getInt('w_mg_n') ?? 0) : 0;
+    _p.setString('w_mg_day', _today);
+    _p.setInt('w_mg_n', used + g);
+    addGems(g);
+    return g;
   }
 
   void addGems(int n) {
