@@ -251,6 +251,7 @@ const _byCategory = {
   'game_characters': 'gamepad',
   'video_games': 'tv',
   'console_games': 'gamepad',
+  'mobile_games': 'phone',
   'turkish_rappers': 'mic',
   'foreign_rappers': 'mic',
   'horror_characters': 'ghost',
