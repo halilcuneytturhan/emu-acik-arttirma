@@ -98,7 +98,7 @@ Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
 - Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`, `docs/ABONELIK_KURULUM.md`.
 
 ## AdMob ve vergi (kullanıcının yapacakları, 2026-12-17)
-AdMob hesabı Halil adına (bireysel); App Store hesabı arkadaşın adına (bireysel). Reklam geliri Halil'e, mağaza satışları arkadaşa gider.
+Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (bireysel). Ödeme profili, W-8BEN, banka ve 20/B hesabı hepsi onun adına olmalı.
 - [x] Avrupa (GDPR) mesajı yayında.
 - [ ] Ödeme profilindeki ad, W-8BEN'deki ad ve banka hesabı sahibi aynı kişi olmalı (kontrol et).
 - [ ] W-8BEN (ABD vergi): ad Türkçe harfsiz, Türkiye, Yabancı TIN = TC kimlik, ABD'de etkinlik yok.
