@@ -178,10 +178,14 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
                       // Sol üstteki kapat düğmesiyle çakışmasın: iki yandan boşluk, tek satıra sığdır.
                       left: 64,
                       right: 64,
-                      top: MediaQuery.paddingOf(context).top + 6,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: _Title(widget.title ?? L('MAÇ BAŞLIYOR'), size: 30, pixel: true),
+                      // Kapat düğmesiyle aynı hizada, ekranın tam ortasında.
+                      top: MediaQuery.paddingOf(context).top + 1,
+                      height: 40,
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _Title(widget.title ?? L('MAÇ BAŞLIYOR'), size: 30, pixel: true),
+                        ),
                       ),
                     ),
                     Positioned(

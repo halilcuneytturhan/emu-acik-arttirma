@@ -984,15 +984,11 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
               ),
             ),
           ),
+          // Başlıkla aynı satırda, çentiğin hemen altında.
           Positioned(
-            left: 0,
-            top: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: PixelCloseButton(onTap: () => Navigator.pop(context)),
-              ),
-            ),
+            left: 12,
+            top: MediaQuery.paddingOf(context).top + 4,
+            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
         ],
       ),
