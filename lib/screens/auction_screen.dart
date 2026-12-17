@@ -751,8 +751,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final h = box.maxHeight;
-                        // İki kişilik ekip maçında saha kareye yakın; kalan yer ürün fotoğrafına gider.
-                        final topH = s.seats.length <= 2 ? min((box.maxWidth - 28) * 0.6, h * 0.36) + 54 : (h * 0.14).clamp(86.0, 124.0);
+                        // İki kişide fotoğraf ekran yüksekliğine göre boylanır (küçük ekranda %18, diğerlerinde %24); kalan yer
+                        // oyuncu alanlarına gider. +54: ürün adı ve açıklaması.
+                        final topH = s.seats.length <= 2 ? min((box.maxWidth - 28) * 0.5, h * (h < 620 ? 0.18 : 0.24)).clamp(80.0, 260.0) + 54 : (h * 0.14).clamp(86.0, 124.0);
                         final plus = h < 620 ? 62.0 : (h < 680 ? 70.0 : 84.0);
                         return Column(
                           children: [
@@ -761,11 +762,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                             if (s.lastError != null) _notice(Icons.info_outline_rounded, s.lastError!),
                             if (!_list) ...[
                               SizedBox(height: topH, child: _topRow(activeAccent)),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 10),
                             ],
                             Expanded(
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
+                                // Oyuncu alanları ekran genişliğini daha çok kullanır.
+                                padding: EdgeInsets.symmetric(horizontal: _list ? 14 : 8),
                                 child: _list ? _listBoard() : _board(),
                               ),
                             ),
