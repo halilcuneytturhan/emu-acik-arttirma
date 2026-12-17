@@ -876,8 +876,8 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
   Widget _scores(Verdict v) {
     final seats = s.seats;
     final teams = [...v.teams]..sort((a, b) => b.total.compareTo(a.total));
-    // NORMAL'de tek ölçü kazanma payı: üstteki çubukla aynı yüzdeler.
-    final shares = s.directResult && teams.length > 1 ? winShares(v.teams) : null;
+    // Her modda (kadro kur ve oyna dahil) tek ölçü kazanma payı: toplam %100.
+    final shares = teams.length > 1 ? winShares(v.teams) : null;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
