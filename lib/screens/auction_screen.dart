@@ -761,7 +761,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                             if (s.lastError != null) _notice(Icons.info_outline_rounded, s.lastError!),
                             if (!_list) ...[
                               SizedBox(height: topH, child: _topRow(activeAccent)),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 8),
                             ],
                             Expanded(
                               child: Padding(
@@ -1308,9 +1308,11 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     builder: (context, c) {
       final n = s.seats.length;
       final area = Size(c.maxWidth, c.maxHeight);
-      final rects = regionRects(area, n);
-      // Mini alanlar ortada kalsın diye havuz küçük tutulur.
-      final pool = (min(area.width, area.height) * 0.26).clamp(86.0, 116.0);
+      // Mini alanlar ortada kalsın diye havuz küçük tutulur. İki kişide rozet
+      // iki kartın arasındaki boşlukta durur: boşluk, rozet (halkası dahil)
+      // kartın tabak kutusuna değmeyecek kadar açılır.
+      final pool = n == 2 ? (area.width * 0.2).clamp(64.0, 92.0) : (min(area.width, area.height) * 0.26).clamp(86.0, 116.0);
+      final rects = regionRects(area, n, gap: n == 2 ? pool * 0.62 + 16 : 10);
       final r = pool / 2;
       final center = n == 2 ? Offset(area.width / 2, area.height / 2) : Offset(area.width / 2, rects[0].bottom + 5);
       // 3 kişide alttaki kutu, dairenin tamamen altından başlar.

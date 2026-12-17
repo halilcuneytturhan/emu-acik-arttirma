@@ -443,7 +443,11 @@ class PlayerRegion extends StatelessWidget {
             // Sahalı kartta yalnızca dikey pay bırakılır: saha kartın tüm genişliğini
             // kullanır, ortadaki teklif dairesine yaklaşan yuvalar kendisi kaçar.
             padding: pitch != null
-                ? const EdgeInsets.fromLTRB(6, 8, 6, 6).add(EdgeInsets.only(top: reserve.top, bottom: reserve.bottom))
+                ? (_tableArena(pitch!.arena)
+                        // Sofra: örtü kartın kenarlarına her yanda eşit (~10) uzaklıkta.
+                        ? const EdgeInsets.fromLTRB(0, 6, 0, 0)
+                        : const EdgeInsets.fromLTRB(6, 8, 6, 6))
+                    .add(EdgeInsets.only(top: reserve.top, bottom: reserve.bottom))
                 : const EdgeInsets.fromLTRB(12, 10, 12, 10).add(reserve),
             child: LayoutBuilder(
               builder: (context, c) {
@@ -1938,21 +1942,33 @@ class _MiniPitch extends StatelessWidget {
     // yuvalar dairenin dışında kalan bantta dizilir; saha çizimi aynı kalır.
     // Geniş saha (3 kişide alttaki): diziliş yatay yerleşir, kaleci solda,
     // forvet sağda; yuvalar dairenin iki yanındaki tam boyu kullanır.
-    final wide = w > h * 1.4;
     final pv = poolCenter;
+    // Sofra kutusu: 2-2-1 ile tek sıra (5 yan yana) arasından, ölçülen iç alana
+    // göre tabağı daha büyük çıkan dizilim seçilir.
+    final tbl = _tableArena(info.arena);
+    final tIn = tbl ? 12.0 : 0.0;
+    final b221 = min((w - 2 * tIn) / 2.35, (h - 2 * tIn - 3 * 12 - 2 * 4) / 3);
+    final bRow = min((w - 2 * tIn - 4 * 6) / 5, h - 2 * tIn - 12);
+    final wide = tbl && !info.showChem ? bRow > b221 : w > h * 1.4;
     var y0 = 0.0, y1 = h;
     if (!wide && pv != null && poolRadius > 0 && (pv.dx - w / 2).abs() < w * 0.3) {
       if (pv.dy < h * 0.2) y0 = (pv.dy + poolRadius + 2).clamp(0.0, h * 0.45);
       if (pv.dy > h * 0.8) y1 = (pv.dy - poolRadius - 2).clamp(h * 0.55, h);
     }
     final hs = y1 - y0;
+    // Yuvaların (tabak dahil) kalacağı iç pay: sofra zemininde örtünün kenarı
+    // (zemin 4 + ahşap kenar 6) ve 2'lik nefes payı.
+    final inset = _tableArena(info.arena) ? 12.0 : 0.0;
     // Uyum aranmayan kategoriler: normal moddaki gibi alt alta beş satır,
     // zemin arkada görünür.
     final grid = !info.showChem;
     var b = wide
         ? (grid ? ((h - 2 * 12) / 2.6).clamp(14.0, 46.0) : ((h - 2 * 12) / 3.4).clamp(14.0, 27.0))
         : grid
-            ? min(w * 0.86 / 2.35, (hs * 0.9 - 3 * 12) / 3.5).clamp(14.0, 72.0)
+            // 2-2-1 blok kutunun ölçülen iç alanına sığar: çap = min(genişliğe
+            // göre, yüksekliğe göre). Genişlik: 2 yuva + 0.35 aralık = 2.35b.
+            // Yükseklik: 3 sıra (yuva + ad satırı) + 2 en az 4'lük aralık.
+            ? min((w - 2 * inset) / 2.35, (hs - 2 * inset - 3 * 12 - 2 * 4) / 3).clamp(14.0, 96.0)
             : min(w * 0.145, (hs - 4 * 12) / 5.5).clamp(14.0, 27.0);
     const label = 12.0;
     // Yuva merkezleri; dairenin girdiği yerden dış kenara doğru kaçırılır.
@@ -1978,12 +1994,39 @@ class _MiniPitch extends StatelessWidget {
         });
     if (wide && grid) {
       // Sırayla 1-2-3-4-5, tek satır; dairenin altındaki bantta ortalı.
+      if (tbl) {
+        // Sofra: sıra dikeyde ortalı; yatayda kutunun iç kenarından, daire
+        // kutuya giriyorsa dairenin bittiği yerden başlar (tabak daireye girmez).
+        var lo = inset, hi = w - inset;
+        final y = h / 2 - label / 2;
+        if (pc != null && poolRadius > 0) {
+          // Rozetin gerçek yarıçapı (halkası dahil; [poolRadius] 6 fazla paylıdır).
+          // Sıranın hizasında dairenin kapladığı yarı genişlik (en yakın nokta).
+          final pr = poolRadius - 6;
+          // Tabak + ad satırının dikey aralığı (tabağın alabileceği en büyük boyla).
+          final bMax = h - 2 * inset - label;
+          final top = y - bMax / 2, bot = y + bMax / 2 + label;
+          final dy = pc.dy < top ? top - pc.dy : (pc.dy > bot ? pc.dy - bot : 0.0);
+          final half = dy >= pr ? 0.0 : sqrt(pr * pr - dy * dy);
+          if (pc.dx > w / 2) {
+            hi = min(hi, pc.dx - half - 2);
+          } else {
+            lo = max(lo, pc.dx + half + 2);
+          }
+        }
+        b = min((hi - lo - 4 * 6) / 5, h - 2 * inset - label).clamp(14.0, 96.0);
+        final step = (hi - lo - b) / 4;
+        for (var k = 0; k < 5; k++) {
+          centers.add(Offset(lo + b / 2 + step * k, y));
+        }
+      } else {
       final top = pc != null && poolRadius > 0 ? max(0.0, pc.dy + poolRadius + 4) : 0.0;
       b = min(b, min((w - 6 * 10) / 5 / 1.1, (h - top - label - 6)));
       final y = top + (h - top - b - label) / 2 + b / 2;
       final step = (w - 2 * 14 - b) / 4;
       for (var k = 0; k < 5; k++) {
         centers.add(Offset(14 + b / 2 + step * k, y));
+      }
       }
     } else if (wide) {
       List<Offset> lay(double top) => [
@@ -2007,7 +2050,7 @@ class _MiniPitch extends StatelessWidget {
       var shift = 0.0, vshift = 0.0;
       List<Offset> layout() {
         final g = b * 0.35;
-        final vg = ((hs * 0.9 - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
+        final vg = ((hs - 2 * inset - 3 * (b + label)) / 2).clamp(4.0, b * 0.35);
         final top = y0 + (hs - 3 * (b + label) - 2 * vg) / 2;
         final xs = [w / 2 - (b + g) / 2, w / 2 + (b + g) / 2];
         return [
@@ -2042,13 +2085,9 @@ class _MiniPitch extends StatelessWidget {
           b = t;
           return ok;
         }
-        // Blok, daireden uzaklaşacak şekilde kartın dış kenarına yaslanır;
-        // böylece taşlar tahtayı daha çok kullanır.
-        final dir = pc.dx < w / 2 ? 1.0 : -1.0;
         List<Offset> block(double bb) {
           final t = b;
           b = bb;
-          shift = dir * max(0.0, (w - bb * 2.35) / 2 - bb * 0.2 - 6);
           final ps = layout();
           b = t;
           return ps;
@@ -2060,7 +2099,7 @@ class _MiniPitch extends StatelessWidget {
         for (var v = 0.0; v <= 0.0; v += 1) {
           vshift = v;
           var bb = b0;
-          while (bb > 14 && !okAt(bb, (x) => block(x))) {
+          while (bb > 14 && !okAt(bb, block)) {
             bb *= 0.97;
           }
           if (bb > bb1 + 0.5 || (bb > bb1 - 0.5 && v.abs() < bestV.abs())) {
@@ -2071,7 +2110,6 @@ class _MiniPitch extends StatelessWidget {
         vshift = bestV;
         final sp = block(bb1);
         b = bb1;
-        shift = dir * max(0.0, (w - b * 2.35) / 2 - b * 0.2 - 6);
         pts = sp;
       }
       final away = 0.0;
@@ -2293,7 +2331,8 @@ class _MiniPitch extends StatelessWidget {
     }
 
     return Stack(
-      clipBehavior: Clip.none,
+      // Sofrada tabaklar kutunun dışına hiç çıkmaz: ölçek doğru, kırpma yalnızca güvence.
+      clipBehavior: _tableArena(info.arena) ? Clip.hardEdge : Clip.none,
       children: [
         Positioned.fill(
           child: CustomPaint(
@@ -2952,6 +2991,8 @@ void _paintMap(Canvas canvas, Rect f) {
   canvas.drawRect(f, Paint()..shader = RadialGradient(colors: const [Color(0x00000000), Color(0x555A3A1A)], stops: const [0.6, 1]).createShader(f));
 }
 
+bool _tableArena(String a) => a == 'table' || a == 'dessert';
+
 /// Sofra: ahşap masa üstünde örtü. Tabaklar her yemeğin altına ayrı çizilir
 /// (bkz. [_paintDishes]); ortada tek boş tabak yok.
 void _paintTable(Canvas canvas, Rect f, bool dessert) {
@@ -2985,12 +3026,14 @@ void _paintTable(Canvas canvas, Rect f, bool dessert) {
 /// çorba kâsesi, oval servis tabağı, düz tabak. Tatlıda: pasta altlığı, tatlı
 /// tabakları. [box] kutu boyu; kap kutudan biraz büyük çizilir.
 void _paintDishes(Canvas canvas, List<Offset> centers, double box, bool dessert) {
-  final r = box * 0.58;
-  final shadow = Paint()..color = const Color(0x44000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+  // Her kap, dalgalı kenarı ve gölgesi dahil yuvanın (box × box) içinde kalır:
+  // dış yarıçap en fazla R; gölge için 2 pay ayrılır.
+  final R = box / 2 - 2;
+  final shadow = Paint()..color = const Color(0x44000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5);
   final rim = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0x33000000);
   const porcelain = Color(0xFFFDFBF7), wood = Color(0xFFB07A44), woodDark = Color(0xFF7A4E26), slate = Color(0xFF3A3A40);
   void round(Offset c, double rad, Color fill, {Color? ring}) {
-    canvas.drawCircle(c.translate(0, 2), rad, shadow);
+    canvas.drawCircle(c.translate(0, 1), rad, shadow);
     canvas.drawCircle(c, rad, Paint()..color = fill);
     canvas.drawCircle(c, rad, rim);
     if (ring != null) canvas.drawCircle(c, rad * 0.74, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = ring);
@@ -2999,43 +3042,48 @@ void _paintDishes(Canvas canvas, List<Offset> centers, double box, bool dessert)
     final c = centers[i];
     final kind = dessert ? i % 3 + 5 : i % 5;
     switch (kind) {
-      case 0: // Pizza tahtası: yuvarlak ahşap, sapıyla.
-        final h = Rect.fromCenter(center: c.translate(r * 1.05, 0), width: r * 0.6, height: r * 0.28);
-        canvas.drawRRect(RRect.fromRectAndRadius(h, Radius.circular(r * 0.14)), Paint()..color = woodDark);
+      case 0: // Pizza tahtası: yuvarlak ahşap, sapı köşeye doğru; hepsi R içinde.
+        final r = R * 0.8;
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(-pi / 4);
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTRB(r * 0.6, -r * 0.14, R, r * 0.14), Radius.circular(r * 0.14)), Paint()..color = woodDark);
+        canvas.restore();
         round(c, r, wood, ring: woodDark.withValues(alpha: 0.5));
       case 1: // Burger tahtası: köşeleri yuvarlak kare ahşap + kâğıt.
-        final b = Rect.fromCenter(center: c, width: r * 2, height: r * 1.8);
-        canvas.drawRRect(RRect.fromRectAndRadius(b.shift(const Offset(0, 2)), Radius.circular(r * 0.2)), shadow);
-        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(r * 0.2)), Paint()..color = wood);
-        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(r * 0.2)), rim);
+        final b = Rect.fromCenter(center: c, width: R * 1.9, height: R * 1.7);
+        canvas.drawRRect(RRect.fromRectAndRadius(b.shift(const Offset(0, 1)), Radius.circular(R * 0.2)), shadow);
+        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(R * 0.2)), Paint()..color = wood);
+        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(R * 0.2)), rim);
         canvas.save();
         canvas.translate(c.dx, c.dy);
         canvas.rotate(-0.2);
-        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: r * 1.3, height: r * 1.3), Paint()..color = const Color(0xFFEFE3C8));
+        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: R * 1.2, height: R * 1.2), Paint()..color = const Color(0xFFEFE3C8));
         canvas.restore();
       case 2: // Çorba kâsesi: derin, iç gölgeli.
-        round(c, r * 0.95, porcelain);
-        canvas.drawCircle(c, r * 0.72, Paint()..shader = RadialGradient(colors: const [Color(0xFFEDE6DA), Color(0xFFC9BFAF)]).createShader(Rect.fromCircle(center: c, radius: r * 0.72)));
+        round(c, R, porcelain);
+        canvas.drawCircle(c, R * 0.76, Paint()..shader = RadialGradient(colors: const [Color(0xFFEDE6DA), Color(0xFFC9BFAF)]).createShader(Rect.fromCircle(center: c, radius: R * 0.76)));
       case 3: // Oval servis tabağı (kebap, döner…).
-        final o = Rect.fromCenter(center: c, width: r * 2.3, height: r * 1.6);
-        canvas.drawOval(o.shift(const Offset(0, 2)), shadow);
+        final o = Rect.fromCenter(center: c, width: R * 2, height: R * 1.45);
+        canvas.drawOval(o.shift(const Offset(0, 1)), shadow);
         canvas.drawOval(o, Paint()..color = porcelain);
         canvas.drawOval(o, rim);
-        canvas.drawOval(o.deflate(r * 0.2), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0x66B8962E));
+        canvas.drawOval(o.deflate(R * 0.18), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0x66B8962E));
       case 4: // Taş servis tabağı (siyah arduvaz).
-        final b = Rect.fromCenter(center: c, width: r * 2.2, height: r * 1.5);
-        canvas.drawRRect(RRect.fromRectAndRadius(b.shift(const Offset(0, 2)), Radius.circular(r * 0.12)), shadow);
-        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(r * 0.12)), Paint()..color = slate);
-      case 5: // Pasta altlığı: dantelli kenar.
+        final b = Rect.fromCenter(center: c, width: R * 2, height: R * 1.4);
+        canvas.drawRRect(RRect.fromRectAndRadius(b.shift(const Offset(0, 1)), Radius.circular(R * 0.12)), shadow);
+        canvas.drawRRect(RRect.fromRectAndRadius(b, Radius.circular(R * 0.12)), Paint()..color = slate);
+      case 5: // Pasta altlığı: dantelli kenar; dantel dahil dış yarıçap R.
+        final r = R / 1.16;
         for (var k = 0; k < 16; k++) {
           final a = k * pi / 8;
           canvas.drawCircle(c + Offset(cos(a), sin(a)) * r, r * 0.16, Paint()..color = const Color(0xFFFFFFFF));
         }
         round(c, r, porcelain, ring: const Color(0x66E08A9A));
       case 6: // Altın kenarlı tatlı tabağı.
-        round(c, r * 0.95, porcelain, ring: const Color(0xAAD8B65C));
+        round(c, R, porcelain, ring: const Color(0xAAD8B65C));
       default: // Cam tatlı kâsesi.
-        round(c, r * 0.9, const Color(0xDDE8F4F8), ring: const Color(0x55FFFFFF));
+        round(c, R * 0.95, const Color(0xDDE8F4F8), ring: const Color(0x55FFFFFF));
     }
   }
 }
