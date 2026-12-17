@@ -17,12 +17,12 @@ Yeniden üretmek için: `flutter test tool/shots/store_test.dart --update-golden
 
 ## Tanıtım metni
 ```
-Yeni: Tablo modu! Yayınlardaki gibi isim, bütçe ve beş kutu. Gizemli modda ipucu artık kartın üstünde. Arkadaşlarını davet et, açık artırma başlasın!
+Teklif ver, kadronu kur! Normal ve Gizemli açık artırma, Kur ve Oyna'da maçını izle. 2-4 kişilik online odalar ve 100'den fazla kategori seni bekliyor!
 ```
 
 ## Anahtar kelimeler
 ```
-açık artırma,teklif,kadro,futbol,parti oyunu,arkadaş,online,bilgi,yarışma,draft,liste,tablo,eğlence
+açık artırma,teklif,kadro,futbol,parti oyunu,arkadaş,online,bilgi,yarışma,draft,strateji,eğlence
 ```
 
 ## Açıklama
@@ -38,27 +38,28 @@ NASIL OYNANIR?
 • Kadrolar dolunca puanlanır, en güçlü kadro kazanır.
 
 OYUN MODLARI
-• Normal: seçenekler açık, fotoğraflarıyla.
+• Normal: seçenekler açık, fotoğraflarıyla. En güçlü kadroyu hakem belirler.
 • Gizemli: yalnızca ipucu görünür, ne aldığını satıştan sonra öğrenirsin.
-• Liste: video altyazısı gibi kalın listeler.
-• Tablo: yayınlardaki gibi isim, bütçe ve beş kutu.
+• Kur ve Oyna: kadronu diz; uyum ve karşılaşma da sayılır, maçı izle.
+• Gizemli Kur ve Oyna: ipuçlarıyla kadro kur, sonra sahaya çık.
 • 1'den 10'a ve O mu Bu mu: tek başına oynanan modlar.
 
 NASIL OYNAMAK İSTERSİN?
 • Botlara karşı: kolay, normal ya da zor.
 • Aynı telefonda: telefonu elden ele dolaştır.
-• Online: oda kur, kodu paylaş, arkadaşlarınla oyna ya da rastgele rakip bul.
+• Online: 2, 3 ya da 4 kişilik oda kur, arkadaşlarını davet et ya da rastgele rakip bul.
 
-96 KATEGORİ
-Futbol ve spor, hayvanlar ve yaratıklar, kahramanlar, dizi ve film, hayatta kalma, araçlar, yemekler, gezi ve daha fazlası.
+100'DEN FAZLA KATEGORİ
+Futbol ve spor, hayvanlar ve yaratıklar, kahramanlar, dizi ve film, video oyunları, hayatta kalma, araçlar, yemekler, gezi ve daha fazlası.
 
 DAHA FAZLASI
 • Klanlar, arkadaşlar, sezon ve günlük görevler
 • Sonuç kartını paylaş, rövanş iste
-• Futbol kategorilerinde kadronu sahaya diz, maçı izle
+• Spor kategorilerinde kadronu sahaya diz, maçı izle
+• Günlük ücretsiz jeton, çark ve isteğe bağlı ödüllü reklamlar
 
 EMU PRO (isteğe bağlı abonelik)
-Sınırsız maç hakkı, günde iki çark, efsane karakter seti ve kendi para adını belirleme. Haftalık, aylık ve yıllık seçenekler vardır; fiyatlar satın alma ekranında ülkendeki para birimiyle gösterilir. Ödeme, satın almayı onayladığında Apple Kimliğinden alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir. Aboneliğini Ayarlar > [adın] > Abonelikler bölümünden yönetebilir ve iptal edebilirsin.
+Sınırsız maç hakkı, reklamsız oyun, günde iki çark, efsane karakter seti ve kendi para adını belirleme. Haftalık, aylık ve yıllık seçenekler vardır; fiyatlar satın alma ekranında ülkendeki para birimiyle gösterilir. Ödeme, satın almayı onayladığında Apple Kimliğinden alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir. Aboneliğini Ayarlar > [adın] > Abonelikler bölümünden yönetebilir ve iptal edebilirsin.
 
 Kullanım Koşulları (EULA): https://halilcuneytturhan.github.io/emuacikartirma/terms.html
 Gizlilik Politikası: https://halilcuneytturhan.github.io/emuacikartirma/privacy.html
@@ -96,13 +97,13 @@ EMU, oyun içi sanal bir puandır; gerçek para karşılığı yoktur. Uygulama 
 Emu Açık Artırma is a party auction game. No account or login is required (anonymous sign-in happens automatically for online mode).
 
 HOW TO TEST QUICKLY
-1. Tap the big yellow "HEMEN OYNA" (Play now) button on the home screen. A match against 2 bots starts.
+1. Tap the big yellow "HEMEN OYNA" (Play now) button on the home screen, then choose "BOTLAR" (Bots). A match against bots starts after picking a category.
 2. When it is your turn, tap the "+" button to raise the bid by 1 EMU. Each player has 20 EMU and 5 slots.
 3. The opener of each item must bid at least 1 EMU; others may raise or drop out. After all slots are filled the squads are scored and the result screen appears.
-4. Game modes can be changed with "DEĞİŞTİR" (Change) on the home screen: Normal (default), Mystery (only a hint is shown), List, Squad ("Kadro": lineup and a short match), and two solo modes.
+4. Game modes can be changed with "DEĞİŞTİR" (Change) on the home screen: Normal (default; the judge picks the strongest squad), Mystery ("Gizemli": only a hint is shown), Build & Play ("Kur ve Oyna": lineup and a short simulated match), Mystery Build & Play, and two solo modes.
 
 ONLINE
-Online rooms ("ODA KUR" / "KODLA KATIL") need a second device. "Rakip bul" (Find opponent) searches for a random player; if no one is online it keeps searching. The full game is playable offline against bots.
+"HEMEN OYNA" > "ONLINE OYNA": "ODA KUR" (create a 2-4 player room) / "KODLA KATIL" (join with code) need a second device. "RAKİP BUL" (Find opponent) searches for a random player; if not enough players are found, empty seats are filled with bots so the match can start (bots are marked "BOT" on the result screen). The full game is playable offline against bots.
 
 EMU / VIRTUAL CURRENCY
 "EMU" is an in-game virtual point with no real-money value. It cannot be cashed out or exchanged for prizes. There is no gambling.
@@ -110,14 +111,17 @@ EMU / VIRTUAL CURRENCY
 SUBSCRIPTION
 EMU Pro (weekly / monthly / yearly auto-renewable) opens from the Profile tab (last icon in the bottom bar, "Pro" banner) or from the Shop (chest icon in the bottom bar). Restore Purchases ("Geri yükle"), Terms of Use and Privacy Policy links are on the Pro screen.
 
+ADS
+Free players see an interstitial ad after every second finished match (at most one every 3 minutes) and can optionally watch rewarded ads (double the match reward, +1 token, extra wheel spin, season progress). Ads are requested as non-personalized; there is no tracking and no ATT prompt. EMU Pro removes all ads.
+
 PERMISSIONS
-Camera and microphone are used only in the optional "Çekim" (recording) mode, which shows the player in the background of the game for screen recordings. They are never used otherwise.
+The app never asks for camera or microphone access in this version (a recording feature is disabled).
 
 CONTENT
 All photos are from openly licensed sources (Wikimedia Commons / Openverse, Creative Commons or public domain). Photographer, source and licence of each image are listed in About (Hakkında) > Image credits (Görsel kaynakları). Real names (players, brands, characters) are used only as descriptive labels; no club logos or trademarks are used. The app is not affiliated with, endorsed or sponsored by any athlete, club, league, brand or rights holder named in it; this is stated in the Terms of Use ("Kategoriler, isimler ve görseller"). Any rights holder can ask for removal via the contact address below.
 
 AI SCORING
-At the end of a match, only the category and item names are sent to an AI service to write a short fun commentary. No personal data is sent. If the service is unavailable, scores are computed with fixed published rules.
+At the end of a match, after the player's consent, only the category and the chosen item names / lineups are sent to an AI service, which scores the squads and writes a short commentary. No personal data is sent. If the player declines or the service is unavailable, scores are computed on the device with fixed published rules.
 
 User-generated content: nicknames in online mode. Players can report and block others with the flag icon, and room hosts can remove players. Reports are reviewed within 24 hours.
 
