@@ -106,7 +106,8 @@ class _ProScreenState extends State<ProScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 22),
                     children: [
                       // Kompakt başlık: efsane karakterler + logo, fiyatlar ilk ekranda görünsün.
-                      Row(
+                      FittedBox(fit: BoxFit.scaleDown, child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           // EMU PRO yazısı iki efsane karakterin ortasında.
@@ -116,7 +117,7 @@ class _ProScreenState extends State<ProScreen> {
                           const SizedBox(width: 12),
                           if (legend.length > 1) CharacterAvatar(legend[1], size: 56),
                         ],
-                      ),
+                      )),
                       const SizedBox(height: 14),
                       Text(
                         pro ? L('Pro üyeliğin aktif') : L('Planını seç'),

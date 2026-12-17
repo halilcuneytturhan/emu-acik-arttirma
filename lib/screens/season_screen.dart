@@ -325,20 +325,24 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Row(
-                      children: [
+                    // Dar ekranda (320) sığmazsa satır orantılı küçülür, taşmaz.
+                    LayoutBuilder(builder: (context, b) => FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: ConstrainedBox(constraints: BoxConstraints(minWidth: b.maxWidth), child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [Row(mainAxisSize: MainAxisSize.min, children: [
                         _pill(Lf('SEVİYE {0}', {'0': lv}), rampGold, const Color(0xFF2A1A04)),
                         const SizedBox(width: 8),
                         _pill(Lf('{0} GÜN', {'0': Season.timeLeft().inDays}), rampViolet, Colors.white),
                         const SizedBox(width: 8),
                         GestureDetector(onTap: _odds, child: _pill('%', rampBlue, Colors.white, icon: 'info')),
-                        const Spacer(),
+                        const SizedBox(width: 8),
+                        ]),
                         GestureDetector(
                           onTap: pass ? null : _buyPass,
                           child: _pill(pass ? L('KART AÇIK') : L('SEZON KARTI'), pass ? rampGreen : rampDark, pass ? const Color(0xFF0E2A12) : _gold, icon: 'crown'),
                         ),
                       ],
-                    ),
+                    )))),
                     const SizedBox(height: 8),
                     // 5 reklam = 1 kademe.
                     GestureDetector(
@@ -347,7 +351,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                         painter: PixelPanelPainter(2.5, const Color(0xF21A1528), rampBlue, thin: true),
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(12, 9, 14, 9),
-                          child: Row(
+                          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Sprite('play', size: 20, cells: 16, shadow: false),
@@ -364,7 +368,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                               const SizedBox(width: 6),
                               Text(L('= 1 KADEME'), style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Color(0xCCFFFFFF))),
                             ],
-                          ),
+                          ),)
                         ),
                       ),
                     ),

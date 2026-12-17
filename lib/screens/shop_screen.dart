@@ -1164,9 +1164,8 @@ class SpinningGem extends StatefulWidget {
 }
 
 class _SpinningGemState extends State<SpinningGem> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))
-    ..value = widget.delay
-    ..repeat();
+  // Süs dönüşü saniyede 30 kare yeterli; 60/120 Hz'de sürekli çizim ısınma ve takılma yapar.
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 2600));
 
   @override
   void dispose() {
@@ -1177,10 +1176,10 @@ class _SpinningGemState extends State<SpinningGem> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final gem = Sprite('gem', size: widget.size, cells: 16);
-    return AnimatedBuilder(
+    return RepaintBoundary(child: AnimatedBuilder(
       animation: _c,
       builder: (_, child) {
-        final t = _c.value;
+        final t = (_c.value + widget.delay) % 1;
         final a = t * 2 * pi;
         final bob = sin(a) * widget.size * 0.06;
         // Yan döndüğünde parlama: elmasın üstünden ışık geçer.
@@ -1229,7 +1228,7 @@ class _SpinningGemState extends State<SpinningGem> with SingleTickerProviderStat
         );
       },
       child: gem,
-    );
+    ));
   }
 }
 
