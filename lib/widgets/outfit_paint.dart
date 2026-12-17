@@ -131,8 +131,9 @@ class OutfitPainter {
   // ---------------- Kolye ----------------
   void necklace(OutfitItem i) {
     final col = Color(i.color), acc = Color(i.accent);
-    final a = c0 + Offset(-r * 0.62, r * 0.16), b = c0 + Offset(r * 0.62, r * 0.16);
-    final mid = c0 + Offset(0, r * 0.62);
+    // Boynu tam saran: uçlar gövdenin kenarına kadar, ortası göğüste.
+    final a = c0 + Offset(-r * 1.02, r * 0.38), b = c0 + Offset(r * 1.02, r * 0.38);
+    final mid = c0 + Offset(0, r * 0.92);
     final path = Path()
       ..moveTo(a.dx, a.dy)
       ..quadraticBezierTo(mid.dx, mid.dy + r * 0.12, b.dx, b.dy);
@@ -144,8 +145,8 @@ class OutfitPainter {
 
     switch (i.style) {
       case 'pearl':
-        for (var k = 0; k <= 10; k++) {
-          final p = at(k / 10);
+        for (var k = 0; k <= 16; k++) {
+          final p = at(k / 16);
           canvas.drawCircle(p, r * 0.07, _f(col));
           canvas.drawCircle(p, r * 0.07, _o(0.025)..color = acc);
           canvas.drawCircle(p + Offset(-r * 0.02, -r * 0.02), r * 0.022, _f(Colors.white));
@@ -159,8 +160,8 @@ class OutfitPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = r * 0.07
           ..color = col);
-        for (var k = 1; k < 12; k++) {
-          canvas.drawCircle(at(k / 12), r * 0.022, _f(acc));
+        for (var k = 1; k < 16; k++) {
+          canvas.drawCircle(at(k / 16), r * 0.022, _f(acc));
         }
         if (i.style == 'medal') {
           final m = at(0.5) + Offset(0, r * 0.16);
@@ -176,12 +177,15 @@ class OutfitPainter {
   void watch(OutfitItem i, {Offset? at}) {
     final col = Color(i.color), acc = Color(i.accent);
     final h = at ?? hand(1);
-    final wrist = h + Offset(-r * 0.12, -r * 0.2);
+    // Bilek: kolun ucundan biraz yukarıda, kola dik bant.
+    final d = h - _shoulder(c0, r, 1);
+    final u = d / d.distance;
+    final wrist = h - u * (r * 0.24);
     canvas.save();
     canvas.translate(wrist.dx, wrist.dy);
-    canvas.rotate(-0.35);
+    canvas.rotate(atan2(u.dy, u.dx) - pi / 2);
     final band = i.style == 'sport' || i.style == 'diver' ? Color.lerp(col, Colors.black, i.style == 'diver' ? 0.2 : 0)! : col;
-    final bandR = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: r * 0.42, height: r * 0.16), Radius.circular(r * 0.05));
+    final bandR = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: r * 0.6, height: r * 0.17), Radius.circular(r * 0.05));
     canvas.drawRRect(bandR, _f(band));
     canvas.drawRRect(bandR, _o(0.035));
     final cr = i.style == 'classic' ? r * 0.12 : r * 0.145;
