@@ -837,9 +837,22 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
     final now = r['serverNow'] as String?;
     if (now != null) _offset = DateTime.parse(now).difference(DateTime.now());
     setState(() => _room = r);
+    // Gelen rakiplerin gerçek karakterleri (eksik olan varsa sorulur).
+    final missing = (r['players'] as List? ?? const []).any((p) {
+      final u = (p as Map)['user'] as String?;
+      return u != null && u != _b.userId && p['bot'] != true && !remoteCharacters.containsKey(u);
+    });
+    if (missing && DateTime.now().difference(_charAt) > const Duration(seconds: 4)) {
+      _charAt = DateTime.now();
+      OnlineSession.fetchRoomCharacters(r['id'] as String?).then((ch) {
+        if (ch && mounted) setState(() {});
+      });
+    }
     final m = r['matchId'] as String?;
     if (r['status'] == 'playing' && m != null) _enter(m);
   }
+
+  DateTime _charAt = DateTime(2000);
 
   Future<void> _enter(String id) async {
     if (_entered) return;
