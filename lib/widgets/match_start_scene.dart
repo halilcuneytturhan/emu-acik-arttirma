@@ -1,3 +1,4 @@
+import 'pixel_text.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -94,7 +95,7 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
             final size = (w / (total <= 2 ? 2.2 : 2.6)).clamp(110.0, 220.0);
             // Yerleşim: zikzak, kimse üst üste binmez (örnekteki gibi dağınık).
             final spots = <Offset>[
-              Offset(w * 0.3, h * 0.26),
+              Offset(w * 0.3, h * 0.3), // başlıkla (kulaklar dahil) arada boşluk kalsın
               Offset(w * 0.7, h * 0.4),
               Offset(w * 0.32, h * 0.56),
               Offset(w * 0.7, h * 0.7),
@@ -177,10 +178,10 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
                       // Sol üstteki kapat düğmesiyle çakışmasın: iki yandan boşluk, tek satıra sığdır.
                       left: 64,
                       right: 64,
-                      top: MediaQuery.paddingOf(context).top + 22,
+                      top: MediaQuery.paddingOf(context).top + 6,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: _Title(widget.title ?? L('MAÇ BAŞLIYOR'), size: 26),
+                        child: _Title(widget.title ?? L('MAÇ BAŞLIYOR'), size: 30, pixel: true),
                       ),
                     ),
                     Positioned(
@@ -208,17 +209,21 @@ class _MatchStartSceneState extends State<MatchStartScene> with SingleTickerProv
 
 /// Beyaz, kalın, koyu gölgeli başlık.
 class _Title extends StatelessWidget {
-  const _Title(this.text, {required this.size});
+  const _Title(this.text, {required this.size, this.pixel = false});
   final String text;
   final double size;
+
+  /// Emote paketiyle aynı piksel yazı tipi.
+  final bool pixel;
 
   @override
   Widget build(BuildContext context) => Text(
     text,
     textAlign: TextAlign.center,
     style: TextStyle(
+      fontFamily: pixel ? pixelFont : null,
       fontSize: size,
-      fontWeight: FontWeight.w900,
+      fontWeight: pixel ? FontWeight.w600 : FontWeight.w900,
       letterSpacing: 2,
       color: Colors.white,
       shadows: const [Shadow(color: Color(0x553A6AB0), offset: Offset(0, 4), blurRadius: 0)],
