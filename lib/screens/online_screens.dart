@@ -885,7 +885,6 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
     final user = p['user'] as String?;
     final name = Blocklist.display(user, p['nickname'] as String);
     final me = user != null && user == _b.userId;
-    final color = EmuColors.players[i];
     final cards = _b.rpc('room_cards', {'p_room': _room?['id']}).then((r) {
       for (final c in (r['cards'] as List? ?? const [])) {
         if ((c as Map)['user'] == user) return Map<String, dynamic>.from(c);
@@ -909,14 +908,8 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircleAvatar(
-                    radius: 34,
-                    backgroundColor: color,
-                    child: Text(
-                      name.characters.first.toUpperCase(),
-                      style: TextStyle(fontSize: 28, color: EmuColors.onColor(color), fontWeight: FontWeight.w900),
-                    ),
-                  ),
+                  // Baş harf yerine oyuncunun seçtiği karakter.
+                  CharacterAvatar(user == null ? characterForUser(name) : characterForUser(user, me: me), size: 76, aura: false),
                   const SizedBox(height: 10),
                   Text('$name${me ? L(' (sen)') : ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                   if (pro) ...[
@@ -1146,14 +1139,7 @@ Future<void> showLobbyPlayer(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: CircleAvatar(
-                      radius: 36,
-                      backgroundColor: color,
-                      child: Text(
-                        name.characters.first.toUpperCase(),
-                        style: TextStyle(fontSize: 30, color: EmuColors.onColor(color), fontWeight: FontWeight.w900),
-                      ),
-                    ),
+                    child: CharacterAvatar(user == null ? characterForUser(name) : characterForUser(user, me: me), size: 80, aura: false),
                   ),
                   const SizedBox(height: 10),
                   Text(
