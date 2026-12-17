@@ -110,18 +110,7 @@ class _NameSheetState extends State<_NameSheet> {
                 hintText: L('Örn. Kaptan'),
                 counterText: '',
                 errorText: _error,
-                filled: true,
-                fillColor: const Color(0x22000000),
                 contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: Color(0x33FFFFFF)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: EmuColors.gold, width: 2),
-                ),
               ),
             ),
             Padding(

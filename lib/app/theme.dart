@@ -1,3 +1,4 @@
+import '../widgets/pixel_input_border.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
@@ -793,11 +794,19 @@ ThemeData buildTheme() {
         textStyle: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w700, fontSize: 15),
       ),
     ),
+    // Yazı kutuları emote tarzı piksel çerçeveli: gri, odakta altın, hatada kırmızı.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: EmuColors.panel,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-      hintStyle: TextStyle(color: EmuColors.grey),
+      fillColor: const Color(0xFF15121C),
+      border: const PixelInputBorder(),
+      enabledBorder: const PixelInputBorder(),
+      disabledBorder: const PixelInputBorder(color: Color(0xFF55555F)),
+      focusedBorder: const PixelInputBorder(color: Color(0xFFEFC64A)),
+      errorBorder: const PixelInputBorder(color: Color(0xFFEE5A45)),
+      focusedErrorBorder: const PixelInputBorder(color: Color(0xFFEE5A45)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      hintStyle: TextStyle(color: EmuColors.grey, fontFamily: 'PixelifySans', fontWeight: FontWeight.w600, letterSpacing: 0.6),
+      errorStyle: const TextStyle(color: Color(0xFFFF8A75), fontFamily: 'PixelifySans', fontWeight: FontWeight.w600),
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: EmuColors.panel,
