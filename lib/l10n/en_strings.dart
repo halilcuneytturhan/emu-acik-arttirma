@@ -2038,4 +2038,5 @@ const Map<String, String> enStrings = {
   'Kırmızı Damalı': 'Red Checkered',
   'Mavi Bilekli': 'Blue High-Top',
   'Kahve Bot': 'Brown Boot',
+  'Rastgele': 'Random',
 };
