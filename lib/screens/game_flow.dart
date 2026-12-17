@@ -33,7 +33,7 @@ void _snack(BuildContext context, String text) =>
 Future<bool> _needToken(BuildContext context) async {
   Wallet.instance.refresh();
   if (Wallet.instance.canPlay) return true;
-  await showTokenSheet(context);
+  await showTokenSheet(context, empty: true);
   return Wallet.instance.canPlay;
 }
 

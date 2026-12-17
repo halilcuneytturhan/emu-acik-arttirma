@@ -1926,4 +1926,10 @@ const Map<String, String> enStrings = {
   '2 KATINA ÇIKAR': 'DOUBLE IT',
   'ÖDÜL 2 KATI!': 'REWARD DOUBLED!',
   '2 kat!': 'Doubled!',
+  'JETONUN BİTTİ': 'OUT OF TOKENS',
+  'Kısa bir reklam izle, hemen oynamaya devam et.': 'Watch a short ad and keep playing right away.',
+  'Her gün {0} jetona kadar ücretsiz dolar.': 'Refills for free up to {0} tokens every day.',
+  'REKLAM İZLE, HEMEN OYNA': 'WATCH AD, PLAY NOW',
+  '+1 jeton · bugün {0} hak': '+1 token · {0} left today',
+  'REKLAMLA TEKRAR ÇEVİR': 'WATCH AD, SPIN AGAIN',
 };

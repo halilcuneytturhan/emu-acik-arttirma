@@ -214,6 +214,12 @@ class Ads extends ChangeNotifier {
     });
   }
 
+  /// Çark: reklam sonuna kadar izlenirse bugün bir çevirme daha açılır.
+  Future<bool> watchForSpin() async {
+    if (!_on || !Wallet.instance.canAdSpin) return false;
+    return _watch(Wallet.instance.grantAdSpin);
+  }
+
   /// Ödüllü reklamı gösterir; sonuna kadar izlenirse 1 jeton verir.
   /// Dönüş: jeton verildiyse true.
   Future<bool> watchForToken() async {

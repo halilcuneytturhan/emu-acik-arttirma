@@ -160,7 +160,19 @@ class Wallet extends ChangeNotifier {
 
   // ---- Günlük çark ----
   /// Günde 1 ücretsiz çevirme; Pro'da 2.
-  bool get canSpin => (_p.getInt('w_spins_$_today') ?? 0) < (pro ? 2 : 1);
+  /// Reklam izlenince günde bu kadar ek çevirme açılır.
+  static const adSpinsPerDay = 1;
+  int get _adSpins => _p.getInt('w_adspins_$_today') ?? 0;
+  bool get canSpin => (_p.getInt('w_spins_$_today') ?? 0) < (pro ? 2 : 1) + _adSpins;
+
+  /// Ücretsiz hak bitti, reklamla bir çevirme daha açılabilir mi.
+  bool get canAdSpin => !pro && !canSpin && _adSpins < adSpinsPerDay;
+
+  /// Reklam izlendi: bugün bir çevirme hakkı daha.
+  void grantAdSpin() {
+    _p.setInt('w_adspins_$_today', _adSpins + 1);
+    notifyListeners();
+  }
 
   /// Çarkı çevirir: kazanılan dilimin sırasını döndürür ve ödülü verir.
   int spin([Random? rng]) {
