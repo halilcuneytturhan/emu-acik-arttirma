@@ -29,11 +29,13 @@ Future<void> _fonts() async {
     if (f.existsSync()) l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
   }
   await l.load();
-  // Oyun içi piksel yazı (yüklenmezse yazılar kutu görünür).
-  final px = File('assets/fonts/PixelifySans-600.ttf');
-  if (px.existsSync()) {
-    await (FontLoader('PixelifySans')..addFont(Future.value(ByteData.sublistView(px.readAsBytesSync())))).load();
+  // Oyunun yazı tipi (yüklenmezse yazılar kutu görünür).
+  final game = FontLoader('Baloo2');
+  for (final w in [400, 500, 600, 700, 800]) {
+    final f = File('assets/fonts/Baloo2-$w.ttf');
+    if (f.existsSync()) game.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
   }
+  await game.load();
   // Material simgeleri (testte varsayılan olarak yüklenmez).
   final root = Platform.environment['FLUTTER_ROOT'] ?? '';
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');

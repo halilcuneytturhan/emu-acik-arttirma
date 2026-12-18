@@ -1,13 +1,39 @@
-# Devam notu: oyun, AI hakem, App Store başvurusu (2026-12-16)
+# Devam notu: oyun, sunucu, reklam, App Store (2026-12-18)
 
-Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra aşağıdaki "Kaldığımız yer" bölümünü oku. **Şu an App Store başvurusu yapılıyor** (aşağıda "App Store başvurusu"). Bu not oyun ve sunucu tarafını anlatır. Abonelik (EMU Pro, App Store) için: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
+Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku. Kullanıcı ("kral") gayriresmî Türkçe yazar; kısa, sade, samimi Türkçe cevap ver. Ortağı Emrullah. Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
 
-## Kaldığımız yer (2026-12-16)
-- Her şey `main`'de ve push edildi (son kod commit'i `375cd7c`). Kullanıcı bu sürümle yeni Codemagic build'i alacak; TestFlight'ta deneyip geri bildirim verecek.
-- Bekleyen kararlar: "KADRO" mod adı (geçici), ödüllü reklam +1 mi +2 jeton mu, online'da KADRO da olsun mu (şu an yok).
-- Sıradaki büyük iş: fotoğraflar (aşağıda "Sonra yapılacaklar" 0. madde) ve App Store başvurusu.
-- **Push'tan önce mutlaka `flutter test` (tüm testler) çalıştır.** Codemagic build'i testlerde düşerse TestFlight'a hiçbir şey gitmez (bir kez oldu: varsayılan mod değişince 9 test düştü).
-- Aynı klasörde ikinci bir Claude oturumu çalışabiliyor; `git status`'ta senin yapmadığın değişiklik görürsen dokunma, kullanıcıya sor.
+## Kaldığımız yer (2026-12-18)
+- **App Store'a gönderildi, Apple'ın cevabı bekleniyor.** 2026-12-17 18:04'te iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu "Waiting for Review". "Automatically release" açık: onaylanınca kendiliğinden yayına çıkar.
+  - Kullanıcı Apple'ın cevabını yazacak. **Reddedilirse:** mesajı oku, sebebi düzelt, yeni build + yeniden gönderim. App Store Connect arayüzü İngilizce; kullanıcıya çok ayrıntılı, adım adım, düğme adlarıyla anlat (bunu açıkça istedi).
+  - Apple sadece build 106'yı inceliyor; main'e push incelemeyi etkilemez.
+  - App Store hesabı Emrullah adına (bireysel). Paid Apps sözleşmesi, W-8BEN ve banka da onun adına olmalı.
+- **Onaylanınca yapılacaklar:** AdMob'da uygulamayı App Store'a bağla (Uygulamalar > Uygulama ayarları > Mağaza ekle). `app-ads.txt` zaten https://halilcuneytturhan.github.io/app-ads.txt adresinde, doğru yayıncı numarasıyla; App Store'da Marketing URL = https://halilcuneytturhan.github.io/ . Gerçek telefonda mağazadan indirip satın alma ve reklamı dene.
+- **Başka bir oturum aynı anda çalışıyor:** 2026-12-17/18'de main'e karakter yapma/dolap, giyim parçaları, yazı tipi değişikliği (Pixelify Sans → **Baloo 2**) ve "premium" ana menü geldi. Bunlar build 106'da YOK; bir sonraki build'e girer. Kendi yapmadığın değişikliklere dokunma, `git status`'ta beklenmedik bir şey görürsen kullanıcıya sor.
+- **Push'tan önce mutlaka `flutter test` (tüm testler) çalıştır.** Codemagic testlerde düşerse TestFlight'a bir şey gitmez. `flutter analyze` öncesi `flutter pub get` gerekebilir (yoksa `just_audio` bulunamadı hatası).
+- Sunucu tarafında bekleyen iş YOK (tüm SQL'ler çalıştırıldı, `judge` son hâliyle deploy edildi; ayrıntı aşağıda).
+- `supabase/seed/_parcalar/` git'e eklenmemiş geçici klasör (katalog SQL'inin 5 parçası); silinebilir.
+
+## Bu oturumda yapılanlar (2026-12-16/18, hepsi main'de)
+- **Sunucu:** Kullanıcı şunları SQL Editor'de çalıştırdı: `20261230000000_clan_invites`, `20270101000000_random_lot_pool`, `20270102000000_bot_real_names`, `20270103000000_quick_match_size`, `supabase/seed/catalog.sql`. `judge` b5f6d09 sonrası yeniden deploy edildi.
+  - `catalog.sql` ~1,1 MB, SQL Editor "Query is too large" diyor. Satır başına bir ifade olduğu için ~230 KB parçalara bölünüp (begin/commit ile) sırayla çalıştırıldı; ilk parça `delete from emu_aa.catalog_items` içerir. Yine gerekirse aynı yöntem.
+- **Ödüllü reklam ve elmas (kod):**
+  - Maç sonu elmas ödülü: katılım 1, galibiyet 3, herkese açık online galibiyet 5; maçlardan günde en çok 30 (`Wallet.grantMatchGems`, `matchGemsPerDay`). Sonuç ekranının alt çubuğunda "+N elmas kazandın" ve **2 KATINA ÇIKAR** (ödüllü reklam, günde 5, `Ads.watchForDouble`, `AdConfig.doublePerDay`).
+  - Jeton bitince `showTokenSheet(context, empty: true)`: "JETONUN BİTTİ" + büyük **REKLAM İZLE, HEMEN OYNA**; jeton gelince pencere kapanır ve maç başlar (günlük 3 jeton reklamı hakkını kullanır).
+  - Çark: ücretsiz hak bitince **REKLAMLA TEKRAR ÇEVİR**, günde 1 (`Wallet.canAdSpin/grantAdSpin`, `Ads.watchForSpin`).
+  - Tüm reklam yerleri: maç sonu geçiş reklamı (2 maçta 1, en az 3 dk arayla), 2 katı (günde 5), jeton (mağaza/profil/jeton bitti, günde 3), sezon (günde 10), çark (günde 1). Pro'da reklam yok.
+  - iOS `Info.plist`: Google'ın önerdiği 50 SKAdNetwork kimliği eklendi.
+- **App Store metinleri** (`docs/magaza/APPSTORE_METIN.md`) güncel modlara göre yeniden yazıldı (Kur ve Oyna, 2-4 kişilik oda, 100+ kategori, reklam bölümü, bot doldurma ve BOT etiketi, AI hakem izni, kamera izni istenmiyor).
+- **Mağaza görselleri** yeniden üretildi: `flutter test tool/shots/store_test.dart --update-goldens` → `python tool/make_store_shots.py` → `docs/magaza/appstore_1..8.png` (1290x2796). Yükleme setleri (JPG): `docs/magaza/yukle_6_9` (1290x2796), `yukle_6_5` (1284x2778), `yukle_6_3` (1179x2556). Apple her ekran alanı için farklı boyut ister; kullanıcı ilk önce yanlışlıkla 6.1"/6.3" alanına yükledi. `store_test.dart` artık Baloo 2 yazı tipini yükler (yüklenmezse yazılar kutu çıkar).
+- **Satın almalar:** App Store Connect'te 15 ürün var; **9'u gönderildi** (Başlangıç, Elmas 50/150/400, Hediye 150/400, Orman, Uzay, Sezon Kartı) + Pro haftalık/aylık/yıllık. **"Sınırlı …" 6 ürün (`emu_limited_*`) bilerek gönderilmedi**: oyunda yalnızca elmasla alınıyor, Apple bulamazsa reddeder. Yeni arayüzde satın almalar ürün sayfasındaki "Add for Review" ile taslak gönderime eklenir; abonelik grubunun (EMU Pro) da gönderime girmesi gerekti.
+- **Dikkat (karar bekliyor):** Yapay zekâ izin penceresinde "Google Gemini ve Groq" adları açıkça yazıyor (`result_screen.dart`). Eski kural "AI sağlayıcısının adı uygulamada geçmez" idi; App Store 5.1.2 açıklaması için bilerek eklenmiş olabilir. Kullanıcıya söylendi, dokunulmadı.
+
+## AdMob ve ödeme (2026-12-17)
+- AdMob hesabı (yayıncı `pub-6421157294075465`) ödemeleri **Emrullah adına** (bireysel). Ödeme profili adı Emrullah Memduhoğlu; telefon girildi.
+- **Avrupa (GDPR) mesajı yayında. W-8BEN onaylandı** (Hizmetler/AdMob stopajı %0, 2029 sonuna kadar geçerli). **Türkiye vergi bilgisi kabul edildi** (bireysel, KDV no yok).
+- Ödeme eşiği 200 **TL** (düşük). IBAN ekleme yeri kazanç ~10 $ olana kadar görünmez; o zaman adrese posta ile PIN gelir (Ödemeler > Doğrulama).
+- **İlk ödemeden önce:** mali müşavirle GVK 20/B (mobil uygulama geliştirici istisnası) konuşulup o hesap IBAN olarak girilmeli. Kullanıcı bunu ödemeler başlayınca yapacak.
+- Android: AdMob uygulama kimliği ve reklam birimleri hâlâ test kimliği (`lib/core/ads.dart`, `AndroidManifest.xml`).
+- Vergi soruları kişisel/yasal: genel bilgi ver, mali müşavire yönlendir; TC kimlik, IBAN gibi bilgileri sohbete ya da dosyalara yazma.
 
 ## Proje bilgileri
 - Depo: `halilcuneytturhan/emu-acik-arttirma`, dal `main`. Her değişiklikten sonra push edilir.
@@ -30,7 +56,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra aşağıdaki "Ka
 ## Sunucu durumu (hepsi çalıştırıldı)
 - Migration'lar: `20261208` (varlık/rövanş/diziliş), `20261209` (hızlı eşleşme), `20261210` (görünümler), `20261211` (online diziliş), `20261212` (milliyet), `20261213-14` (abonelik), `20261231000000_opener_must_bid` (açan oyuncu pas geçemez; kullanıcı çalıştırdı), `20261229000000_room_category_after_match` (maç sonu kategori değiştirme; kullanıcı çalıştırdı). Doğrulama:
   `select prosrc like '%Açan oyuncu pas geçemez%' from pg_proc where proname = '_advance';`
-- Katalog: `supabase/seed/catalog.sql`. 67 kategori, 1486 seçenek.
+- Katalog: `supabase/seed/catalog.sql`. 101 kategori, ~3100 seçenek (2026-12-16).
   - Katalog değişirse `python tool/build_catalog.py` ile yeniden üretilir, sonra SQL Editor'de çalıştırılır.
   - Kategorileri silmez, günceller, çünkü odalar kategoriye bağlı.
 - Hızlı eşleşme (`quick_match`) test edildi, çalışıyor.
@@ -46,7 +72,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra aşağıdaki "Ka
 - Uygulamada açık: `codemagic.yaml` ve `android-apk.yml` içinde `--dart-define=AI_JUDGE=true`.
 - Hata ayıklama: geçici olarak 502 yanıtına `debug: String(e)` ekleyip gerçek sağlayıcı hatasına bak, sonra kaldır.
 
-## Son oturumda yapılanlar (2026-12-15/16, hepsi main'de)
+## Önceki oturumda yapılanlar (2026-12-15/16, hepsi main'de)
 - **Modlar (güncel hâl):** Mod ekranında yalnız **NORMAL, GİZEMLİ** (uyum yok, sonuç doğrudan AI; varsayılan) ve **KADRO, GİZEMLİ KADRO** (uyum, diziliş, maç) + tek kişilik 1'DEN 10'A, O MU BU MU. **LİSTE modu kaldırıldı:** enum'dan `list`/`listMystery` silindi; `isList` = `isTable` (doğrudan sonuç). Ayar anahtarları: `list_style` = NORMAL mi (true) KADRO mu (false); `table_style` = NORMAL'in görünümü (true tablo, false liste).
 - **Oyun ekranı:** `_list` artık oturumdan gelir (`s.listMode`). NORMAL'de sağ üstteki düğme yalnız tablo ↔ liste görünümünü değiştirir (`table_style`); KADRO'da düğme yok.
 - **Online maçlar NORMAL kuralıyla:** `OnlineSession.listMode => true`, `Backend.judgeMatch` `mode: 'list'` gönderir (sunucu zaten destekliyordu, deploy gerekmedi). KADRO yalnız botlu / aynı telefonda.
@@ -77,12 +103,13 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra aşağıdaki "Ka
 - **Kategori ekranı:** Arama çubuğu, grup çipleri (dokununca o bölüme kayar), simgeli bölüm başlıkları, "Tümünü gör".
 - **Koşullar 1.5:** EMU'nun parası yok; elmas/karakter/set/sezon kartı tek seferlik satın alım maddesi. `lib/legal/legal_texts.dart` → `python3 tool/build_legal_html.py` → `docs/terms.html`. Sürüm arttığı için kullanıcılar yeniden onay verir.
 - **Mağaza malzemeleri (`docs/magaza/`):**
-  - `appstore_1..8.png` (1290x2796): ana sayfa, açık artırma, gizemli, tablo, kategoriler, modlar, futbol maçı (hayali oyuncu adları), düello (Kaplan–Gergedan).
+  - `appstore_1..8.png` (1290x2796): ana sayfa, açık artırma (Kur ve Oyna), gizemli, normal, kategoriler, modlar, futbol maçı (hayali oyuncu adları), düello (Kaplan–Gergedan). 2026-12-17'de yeniden üretildi; App Store'a yüklenen bunlar.
   - Üretim: `flutter test tool/shots/store_test.dart --update-goldens` → `python3 tool/make_store_shots.py`.
   - `APPSTORE_METIN.md`: ad, alt başlık, tanıtım, anahtar kelimeler, açıklama, yaş anketi, App Privacy, İngilizce inceleme notu, **13 satın alma ürününün kimlik/tür/fiyat tablosu**.
   - `docs/support.html`: destek sayfası.
 
-## App Store başvurusu (sıradaki adımlar)
+## App Store başvurusu
+**Aşağıdaki liste yapıldı ve 2026-12-17'de gönderildi; ayrıntı en üstte "Kaldığımız yer"de.**
 **GÖNDERİLDİ (2026-12-17 18:04):** iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu, durum "Waiting for Review". Otomatik yayın açık. Reddedilirse Apple'ın mesajına göre düzelt. Onaylanınca: AdMob'da uygulamayı App Store'a bağla (app-ads.txt zaten halilcuneytturhan.github.io/app-ads.txt'de, Marketing URL kökü gösteriyor). "Sınırlı …" (emu_limited_*) 6 ürün bilerek gönderilmedi (yalnızca elmasla). Mağaza görselleri: docs/magaza/yukle_6_9 (6.9"), yukle_6_5, yukle_6_3.
 
 Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
@@ -99,7 +126,7 @@ Kullanıcıya adım adım şu liste verildi; hangisinde kaldığını ona sor:
   - Red riskleri: 4.3 (benzer uygulama) ve 5.2.2 (gerçek kişi/marka). Mağaza görsellerinde gerçek kişi ve marka yok.
 - Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`, `docs/ABONELIK_KURULUM.md`.
 
-## AdMob ve vergi (kullanıcının yapacakları, 2026-12-17)
+### AdMob yapılacaklar listesi
 Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (bireysel). Ödeme profili, W-8BEN, banka ve 20/B hesabı hepsi onun adına olmalı.
 - [x] Avrupa (GDPR) mesajı yayında.
 - [x] Ödeme profilindeki ad Emrullah olarak düzeltildi. Banka hesabı da onun adına olmalı.
@@ -109,7 +136,8 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - [x] Telefon numarası (ödeme profili).
 - [ ] Kazanç ~10 $'ı geçince: profildeki adrese posta ile PIN gelir → AdMob > Ödemeler > Doğrulama. Aynı dönemde "Ödeme yöntemleri" açılır → IBAN (Emrullah adına; 20/B hesabı açıldıysa o) → küçük test parasıyla doğrula. Kazanç 0 iken bu bölüm görünmez.
 - [ ] **İLK ÖDEME GELMEDEN ÖNCE:** Mali müşavirle konuş; GVK 20/B (mobil uygulama geliştirici istisnası) için ayrı banka hesabı aç ve AdMob'daki IBAN'ı o hesap yap. Ödeme doğrudan IBAN'a yattığı için sonradan düzeltmek zor. Ödeme eşiği şu an 200 TL (düşük; ilk ödeme erken gelebilir).
-- [ ] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla; geliştirici sitesine `app-ads.txt` koy.
+- [x] `app-ads.txt` sitede hazır (https://halilcuneytturhan.github.io/app-ads.txt), App Store Marketing URL kökü gösteriyor.
+- [ ] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla.
 - [ ] Apple tarafı (arkadaş kendi adına): Paid Apps sözleşmesi, W-8BEN, banka.
 - [ ] Android: AdMob'da Android uygulaması açılınca kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
 - Reklam yerleri (kodda): maç sonu geçiş (2 maçta 1), maç sonu elmas 2 katı (günde 5), jeton (mağaza/profil/jeton bitti penceresi, günde 3), sezon (günde 10), çarkta tekrar çevir (günde 1). iOS Info.plist'te Google'ın 50 SKAdNetwork kimliği var.
@@ -118,10 +146,11 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 0. **Fotoğraflar (sıradaki iş):**
    - Yapay zekâ portreleri ve eksik lisanslar: BİTTİ (`a244247`, `375cd7c`). Katalogda `ai_generated` yok, lisanssız kayıt yok.
    - Tanju Çolak, Can Uzun, Lennart Karl, Pernell Whitaker, Sinan Şamil Sam, Tom Aspinall: Wikidata'da da Commons'ta da uygun fotoğraf bulunamadı, fotoğrafsız (yedek kart).
-   - Fotoğrafı olmayan 91 sporcu (güreş, halter, tekvando, sutopu, okçuluk…): `tool/find_athlete_photos.py`.
+   - Başka oturum 2026-12-17'de 207 yeni öğe fotoğrafı ekledi (`3fdc884`, `tool/add_generated_photos.py`, lisanslar `credits.json`'da); kalan eksikler için önce `tool/find_missing_photos.py` çalıştır.
+   - Fotoğrafı olmayan 91 sporcu (eski sayı) (güreş, halter, tekvando, sutopu, okçuluk…): `tool/find_athlete_photos.py`.
    - Kullanıcının isteği: fotoğraflar güncel ve düzgün seçilsin (eski kulüp forması, kötü kırpma). Her bulunanı gözle kontrol et.
    - Dizi/film/oyun karakterlerine fotoğraf konmaz (telif).
-- Reklam: iOS AdMob kimlikleri girili; Android birimleri boş ve uygulama kimliği test kimliği. Günde 10 ücretsiz jetonla ödüllü reklam +1 jeton zayıf kalıyor, +2 önerildi (karar bekliyor).
+- Reklam: ayrıntı yukarıda "AdMob ve ödeme" ve "Bu oturumda yapılanlar"da. Android kimlikleri eksik.
 1. Görseli olmayan seçenekler: soyut konulara kendi çizimlerimiz; kişi ve markalar için baş harfli yedek kart.
 2. Ücretsiz katman (karar verildi, uygulandı): günlük 10 jeton, reklam 2 maçta bir, ödüllü reklam 1 jeton.
 3. Oynanış fikirleri (`docs/YAPILACAKLAR.md`): turnuva, kendi kategorini yaz, bot kişilikleri, günün kategorisi, rozetler.
@@ -132,3 +161,7 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - Uygulamada AI sağlayıcısının adı (Gemini vb.) geçmez.
 - Başkasının dallarını kullanıcının sözü olmadan birleştirme. `claude/yayinci-modu` bilerek dışarıda.
 - Kullanıcı Türkçe ve samimi konuşur; cevaplar kısa, sade Türkçe.
+- Uygulamada AI sağlayıcısının adı (Gemini vb.) geçmez — istisna: yapay zekâ izin penceresinde adlar yazıyor (App Store 5.1.2), karar kullanıcıda.
+- Her değişiklikten sonra main'e push; push'tan önce tüm testler.
+- `docs/appstore_ekran/` ve `p5.json`'a dokunma (kullanıcı istemedi).
+- Kullanıcıya bir şeyi yaptırırken (App Store Connect, AdMob, Supabase) adım adım, ekrandaki düğme adlarıyla ve ayrıntılı anlat; ekran görüntüsü atmasını iste. Kişisel numaraları (TC, IBAN) sohbette/dosyada tekrar etme.
