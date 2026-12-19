@@ -15,7 +15,8 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.emuacikartirma.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications ve androidx.core API 37 ister; Flutter'ın varsayılanı 36.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

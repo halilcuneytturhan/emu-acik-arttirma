@@ -126,7 +126,10 @@ void main() {
     }
     final seen = <String>{};
     var snapped = false;
-    for (var i = 0; i < 2600; i++) {
+    // Berabere biten maç uzatmaya ve penaltılara gider (skor rastgele), bu yüzden
+    // sabit süre değil, bitiş ekranı beklenir. Üst sınır: 10 oyun dakikası.
+    final end = find.text('MAÇ SONU');
+    for (var i = 0; i < 18000 && end.evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 33));
       if (i % 5 == 0) {
         for (final s in ['TAÇ', 'KORNER', 'AUT ATIŞI']) {
@@ -142,7 +145,7 @@ void main() {
     }
     // ignore: avoid_print
     print('Duran toplar: $seen');
-    expect(find.text('MAÇ SONU'), findsOneWidget);
+    expect(end, findsOneWidget);
   });
 
   test('Taç, aut atışı ve korner doğru takıma verilir', () {
