@@ -5,7 +5,15 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 ## Sürüm 1.0.1 hazırlığı (2026-12-19)
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
 - Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.1 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
-- **BEKLEYEN SQL:** `supabase/migrations/20270106000000_client_level_and_errors.sql`, 1.0.1'i göndermeden önce SQL Editor'de çalıştırılacak. (Yerelde PGlite ile denendi.)
+- **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
+- **Sıradaki:** Codemagic iOS derlemesine bak → TestFlight'ta online maç, rapçi kategorisi, satın alma, reklam dene → App Store Connect'te 1.0.1'i incelemeye gönder.
+- **AdMob doğrulaması bekliyor:** "uygulamayı doğrulayamadık" diyor. Kontrol edildi (19 Aralık): app-ads.txt doğru, App Store'daki geliştirici sitesi doğru, engel yok. Dosyayı ve Marketing URL'yi değiştirme; "Güncellemeleri kontrol edin"e 24 saatte bir bas. Bir hafta sürerse AdMob desteği.
+- **Android derlemesi düzeldi** (16 Aralık'tan beri düşüyordu): `compileSdk` en az 37, GitHub'da Java 21.
+- **Futbol maçı testi** ara sıra düşüyordu: berabere maç uzatma ve penaltıya gidince sabit süreye sığmıyordu. Artık bitiş ekranını bekliyor.
+- **Uygulama boyutu:** hedef en çok 70 MB (APK 140 MB'tı).
+  - Test APK'sı yalnız arm64 (32 bit eski telefonlara ve x86 emülatöre kurulmaz); `--split-debug-info`, semboller Actions çıktısında ("symbols"). Play Store'a APK değil AAB yüklenir.
+  - Fotoğraflar en çok 384 px, WebP kalite 40; kapaklar kalite 50. Yeni fotoğrafta `tool/compress_items.py` aynı ayarı uygular. Sıkıştırılmış dosyaları yeniden sıkıştırma, kalite düşer.
+  - Katalogda kullanılmayan 53 görsel dosyası silindi (git geçmişinde var).
 - **Sürüm seviyesi (`AppConfig.level`, şu an 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
   - Yeni kategori eklerken: level'i 1 artır, `catalog_categories.min_level`'i o kategoride yeni level yap. Eski sürüm odaya girince çökmez, "güncelle" mesajı görür.
   - Yeni sürüm YAYINA GİRDİKTEN sonra: `update emu_aa.app_release set latest_level = <level>;` (açılışta güncelleme uyarısı çıkar).
@@ -14,11 +22,11 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
 ## Kaldığımız yer (2026-12-18)
-- **App Store'a gönderildi, Apple'ın cevabı bekleniyor.** 2026-12-17 18:04'te iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu "Waiting for Review". "Automatically release" açık: onaylanınca kendiliğinden yayına çıkar.
+- **Onaylandı ve 18 Aralık'ta yayına girdi** (aşağısı gönderim geçmişi). 2026-12-17 18:04'te gönderildi: iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu.
   - Kullanıcı Apple'ın cevabını yazacak. **Reddedilirse:** mesajı oku, sebebi düzelt, yeni build + yeniden gönderim. App Store Connect arayüzü İngilizce; kullanıcıya çok ayrıntılı, adım adım, düğme adlarıyla anlat (bunu açıkça istedi).
   - Apple sadece build 106'yı inceliyor; main'e push incelemeyi etkilemez.
   - App Store hesabı Emrullah adına (bireysel). Paid Apps sözleşmesi, W-8BEN ve banka da onun adına olmalı.
-- **Onaylanınca yapılacaklar:** AdMob'da uygulamayı App Store'a bağla (Uygulamalar > Uygulama ayarları > Mağaza ekle). `app-ads.txt` zaten https://halilcuneytturhan.github.io/app-ads.txt adresinde, doğru yayıncı numarasıyla; App Store'da Marketing URL = https://halilcuneytturhan.github.io/ . Gerçek telefonda mağazadan indirip satın alma ve reklamı dene.
+- **Yayın sonrası:** AdMob'da mağaza bilgisi eklendi, doğrulama bekliyor (en üstte). `app-ads.txt` zaten https://halilcuneytturhan.github.io/app-ads.txt adresinde, doğru yayıncı numarasıyla; App Store'da Marketing URL = https://halilcuneytturhan.github.io/ . Gerçek telefonda mağazadan indirip satın alma ve reklamı dene.
 - **Başka bir oturum aynı anda çalışıyor:** 2026-12-17/18'de main'e karakter yapma/dolap, giyim parçaları, yazı tipi değişikliği (Pixelify Sans → **Baloo 2**) ve "premium" ana menü geldi. Bunlar build 106'da YOK; bir sonraki build'e girer. Kendi yapmadığın değişikliklere dokunma, `git status`'ta beklenmedik bir şey görürsen kullanıcıya sor.
 - **Push'tan önce mutlaka `flutter test` (tüm testler) çalıştır.** Codemagic testlerde düşerse TestFlight'a bir şey gitmez. `flutter analyze` öncesi `flutter pub get` gerekebilir (yoksa `just_audio` bulunamadı hatası).
 - Sunucu tarafında bekleyen iş YOK. `supabase/migrations/20270105000000_new_categories.sql` (rapçiler, konsol ve mobil oyunlar) 2026-12-19'da kullanıcı tarafından çalıştırıldı.
@@ -91,7 +99,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **Yüzdeli sonuç:** NORMAL sonucunda renkli çubuk, toplam tam %100 (`winShares` in `evaluator.dart`, AI toplam puanlarından softmax, k=0.12; test `test/win_shares_test.dart`).
 - **Hemen oyna penceresi yenilendi** (`setup_screen.dart` `_quickPlay`): mod kartları tarzı `_TypeTile` (BOTLAR / AYNI TELEFON / ONLINE), `_TileChoice` seçenek kutuları, `_SheetButton` büyük düğmeler. ONLINE sekmesinde RAKİP BUL, ODA KUR, KODLA KATIL.
 - **Sezon kartı (battle pass) ana sayfada:** "Hemen oyna"nın üstünde `_SeasonBanner` (seviye, ilerleme, kalan gün; dokununca sezon ekranı).
-- **Fotoğraflar (başka oturum, `a244247`):** 14 yapay zekâ portresi kaldırıldı; Hamilton, Ferguson, Valverde, Agostini, Gabi, Mustang, Porsche Commons fotoğrafıyla; lisans/yazar kayıtları dolduruldu. Pernell Whitaker'a lakabı yüzünden çiçek çizimi bağlanmıştı, katalogdan çıkarıldı (dosya `assets/items/pernell_whitaker.jpg` duruyor, kullanılmıyor; `can_uzun.jpg`, `lennart_karl.jpg`, `tanju_colak.jpg` de yanlış ve kullanılmıyor, silinebilir).
+- **Fotoğraflar (başka oturum, `a244247`):** 14 yapay zekâ portresi kaldırıldı; Hamilton, Ferguson, Valverde, Agostini, Gabi, Mustang, Porsche Commons fotoğrafıyla; lisans/yazar kayıtları dolduruldu. Pernell Whitaker'a lakabı yüzünden çiçek çizimi bağlanmıştı, katalogdan çıkarıldı (yanlış fotoğraf dosyaları 2026-12-19'da silindi).
 - **İnceleme notu** (`docs/magaza/APPSTORE_METIN.md`): kişi/kulüp/markalarla bağlantı olmadığı cümlesi ve güncel mod adları. Koşullar'da bu açıklama zaten vardı.
 - **Test:** `test/bid_table_test.dart` masa görünümünü açıkça seçer. Önizleme görüntüleri: `flutter test tool/shots/yeni_test.dart --update-goldens` → `tool/shots/out/yeni_*.png`.
 
@@ -159,7 +167,7 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
    - Yapay zekâ portreleri ve eksik lisanslar: BİTTİ (`a244247`, `375cd7c`). Katalogda `ai_generated` yok, lisanssız kayıt yok.
    - Tanju Çolak, Can Uzun, Lennart Karl, Pernell Whitaker, Sinan Şamil Sam, Tom Aspinall: Wikidata'da da Commons'ta da uygun fotoğraf bulunamadı, fotoğrafsız (yedek kart).
    - Başka oturum 2026-12-17'de 207 yeni öğe fotoğrafı ekledi (`3fdc884`, `tool/add_generated_photos.py`, lisanslar `credits.json`'da); kalan eksikler için önce `tool/find_missing_photos.py` çalıştır.
-   - Fotoğrafı olmayan 91 sporcu (eski sayı) (güreş, halter, tekvando, sutopu, okçuluk…): `tool/find_athlete_photos.py`.
+   - **Sayım (2026-12-19):** 3245 seçeneğin 460'ı görselsiz. 340'ı kurgu/oyun/dizi kategorileri (telif, bilerek kartlı). Kalan 120 aranabilir: Türk rapçiler 18, güreş 13, tekvando 13, halter 12, su topu 9, körling 7, okçuluk 6, judo 6, Süper Lig efsaneleri 6, diğer 30. Araç: `tool/find_athlete_photos.py`.
    - Kullanıcının isteği: fotoğraflar güncel ve düzgün seçilsin (eski kulüp forması, kötü kırpma). Her bulunanı gözle kontrol et.
    - Dizi/film/oyun karakterlerine fotoğraf konmaz (telif).
 - Reklam: ayrıntı yukarıda "AdMob ve ödeme" ve "Bu oturumda yapılanlar"da. Android kimlikleri eksik.

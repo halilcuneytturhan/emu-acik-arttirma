@@ -40,11 +40,18 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          flutter build apk --release \
+          flutter build apk --release --target-platform android-arm64 \
+            --split-debug-info=build/symbols \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
             --dart-define=AI_JUDGE=true
           cp build/app/outputs/flutter-apk/app-release.apk emu-acik-artirma.apk
+
+      # Çökme kayıtlarını okumak için: flutter symbolize -d app.android-arm64.symbols
+      - uses: actions/upload-artifact@v4
+        with:
+          name: symbols
+          path: build/symbols
 
       # Etiketi en son commit'e taşı ki Release her zaman güncel olsun.
       - name: Etiketi güncelle

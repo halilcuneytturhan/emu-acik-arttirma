@@ -1,6 +1,6 @@
 """Ürün fotoğraflarını WebP'ye çevirir (uygulama boyutu için).
 
-assets/items/*.jpg -> aynı adla .webp (kalite 75), jpg silinir. credits.json
+assets/items/*.jpg -> aynı adla .webp (en çok 384 px, kalite 40), jpg silinir. credits.json
 değişmez: tool/build_catalog.py, .jpg bulunamazsa aynı adlı .webp'yi kullanır.
 Yeni fotoğraf eklendikten sonra çalıştır:
     python tool/compress_items.py && python tool/build_catalog.py
@@ -19,7 +19,9 @@ def main() -> None:
         webp = jpg.with_suffix(".webp")
         before += jpg.stat().st_size
         with Image.open(jpg) as im:
-            im.convert("RGB").save(webp, "WEBP", quality=75, method=6)
+            im = im.convert("RGB")
+            im.thumbnail((384, 384), Image.LANCZOS)
+            im.save(webp, "WEBP", quality=40, method=6)
         after += webp.stat().st_size
         jpg.unlink()
         n += 1
