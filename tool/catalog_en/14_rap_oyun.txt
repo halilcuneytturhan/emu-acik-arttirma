@@ -1,0 +1,188 @@
+@turkish_rappers
+!flow|Flow & technique|Rhymes, delivery and wordplay.
+!hits|Hit songs|Songs everyone knows.
+!stage|Stage energy|Firing up the crowd live.
+!balance|Style variety|Balance of old-school, lyrical, trap and melodic rap.
+Ceza|Ceza|Master of fast rap.|Known for "Suspus", fitting countless syllables per second.
+Sagopa Kajmer|Sagopa Kajmer|The poet of Turkish rap.|Known for melancholic lyrics and the song "Galiba".
+Ezhel|Ezhel|The new wave of Turkish rap.|Reggae-tinged rapper known for "Felaket" and "Geceler".
+Ben Fero|Ben Fero|Energetic voice of street rap.|Broke through with the song named after a pop star.
+Şanışer|Şanışer|A rapper whose lyrics make you think.|One of the lead names of the "Susamam" project.
+Norm Ender|Norm Ender|The sharp-tongued rapper.|Known for "Mekanın Sahibi" and critical lyrics.
+Gazapizm|Gazapizm|Lyrical rapper from İzmir.|Poetic rapper known for "Heyecanı Yok".
+Uzi|Uzi|Star of the trap scene.|Topped the charts with "Krvn" and "Makina".
+Lvbel C5|Lvbel C5|Young trap phenomenon.|Young rapper who blew up online with a distinctive voice.
+Motive|Motive|Young rapper with a hard flow.|Fast-rising Turkish trap name known for "Bul Beni".
+Murda|Murda|Dutch-born hit machine.|Rapper who dominated charts with songs like "Bi Daha".
+Khontkar|Khontkar|Dark-toned trap name.|Rapper known for a dark, distinctive atmosphere.
+Allame|Allame|Master of wordplay.|Known for dense rhymes and philosophical lyrics.
+Hidra|Hidra|Solid pen of the underground.|Underground rapper known for plain, honest lyrics.
+Contra|Contra|Unforgettable battle rapper.|Rapper famed for rap battles and sharp rhymes.
+Server Uraz|Server Uraz|Lyrical voice of the new generation.|Young rapper standing out with deep, emotional lyrics.
+Sansar Salvo|Sansar Salvo|Voice of the streets.|Veteran rapper known for gritty street stories.
+Joker|Joker|A classic of Turkish rap.|Old-school rapper known for storytelling.
+Kolera|Kolera|Humour and anger together.|Rapper known for lyrics that are both funny and harsh.
+Killa Hakan|Killa Hakan|Street rap from Germany.|Berlin-born pioneer of Turkish street rap.
+Fuat Ergin|Fuat Ergin|Turkish rap's first wave.|One of the first names to bring rap to Turkish.
+Massaka|Massaka|Rapper of hard punches.|Veteran rapper known for an aggressive style.
+Aspova|Aspova|Popular name in melodic trap.|Rapper reaching young listeners with emotional melodies.
+Cakal|Cakal|Fast-rising trap star.|Young rapper who hit millions of streams in no time.
+Blok3|Blok3|The viral young rapper.|New-generation rapper whose songs go viral online.
+Reckol|Reckol|Hit name of melodic rap.|Known for romantic melodies and catchy hooks.
+Batuflex|Batuflex|Energetic trap rapper.|Known for lively beats and stage energy.
+Heijan|Heijan|One of the young trap icons.|Rapper whose songs spread fast among young people.
+Mavi|Mavi|Young voice of emotional rap.|Young rapper known for melancholic melodies.
+Patron|Patron|Tough name of the battles.|Rapper known for hard rhymes in rap battles.
+
+@foreign_rappers
+!flow|Flow & technique|Rhymes, delivery and wordplay.
+!hits|Hit songs|Songs everyone knows.
+!stage|Stage energy|Firing up the crowd live.
+!balance|Style variety|Balance of old-school, lyrical, trap and melodic rap.
+Eminem|Eminem|Rap God.|Detroit rapper with lightning rhymes who won an Oscar for "Lose Yourself".
+Kendrick Lamar|Kendrick Lamar|Rap's poet.|The first rap artist to win a Pulitzer Prize.
+Tupac Shakur|Tupac Shakur|West Coast legend.|Legend remembered for "Changes", who died in 1996.
+The Notorious B.I.G.|The Notorious B.I.G.|King of the East Coast.|New Yorker nicknamed "Biggie", known for "Juicy".
+Jay-Z|Jay-Z|Rap's businessman.|Brooklyn rapper and label boss, married to Beyoncé.
+Nas|Nas|New York's pen.|Wrote one of rap's classics with the album "Illmatic".
+Snoop Dogg|Snoop Dogg|Laid-back West Coast icon.|Tall Californian rapper with a relaxed flow.
+Dr. Dre|Dr. Dre|Legendary producer-rapper.|Producer who discovered Eminem, also famed for a headphone brand.
+Kanye West|Kanye West|Boundary-pushing producer.|Chicago rapper-producer who changes style every album.
+Drake|Drake|The record-breaking rapper.|Canadian rapper known for "God's Plan".
+Travis Scott|Travis Scott|King of stage shows.|Known for "Sicko Mode" and huge concerts.
+J. Cole|J. Cole|The honest lyricist.|North Carolina rapper known for personal stories.
+Lil Wayne|Lil Wayne|New Orleans legend.|Known for his distinctive voice and countless mixtapes.
+50 Cent|50 Cent|The man behind "In da Club".|New York rapper famous for surviving nine bullets.
+Nicki Minaj|Nicki Minaj|Queen of rap.|Known for colourful alter egos and a fast flow.
+Cardi B|Cardi B|Energetic Bronx star.|Hit the top with "Bodak Yellow".
+Post Malone|Post Malone|Bridging rap and pop.|Known for face tattoos and the song "Circles".
+Ice Cube|Ice Cube|Gangsta rap pioneer.|Came out of N.W.A and also moved into acting.
+Lil Nas X|Lil Nas X|Viral hit phenomenon.|Broke records with "Old Town Road".
+A$AP Rocky|A$AP Rocky|Fashion-icon rapper.|Harlem rapper also known for his style.
+Tyler, the Creator|Tyler, the Creator|Creative and colourful.|Produces his own albums, known for an unusual style.
+Future|Future|Architect of trap.|Shaped trap music with his Auto-Tuned voice.
+21 Savage|21 Savage|Calm-voiced trap name.|Atlanta rapper known for a low, calm voice.
+Megan Thee Stallion|Megan Thee Stallion|Houston's star.|Energetic rapper known for "Savage".
+Missy Elliott|Missy Elliott|Innovative queen of rap.|Known for unusual videos and dance beats.
+Run-DMC|Run-DMC|Rap's pioneering group.|Group iconic for sneakers, mixing rap with rock.
+Wu-Tang Clan|Wu-Tang Clan|Legendary crew.|New York rap group inspired by martial-arts films.
+OutKast|OutKast|The South's colourful duo.|Atlanta duo who got the world dancing with "Hey Ya!".
+Stormzy|Stormzy|British grime star.|Rapper from London's grime scene.
+Busta Rhymes|Busta Rhymes|The speed record-holder.|Known for breathtakingly fast verses.
+Lil Uzi Vert|Lil Uzi Vert|Energetic trap star.|Known for the diamond in his forehead and his energy.
+
+@video_games
+!fun|Fun|Enjoyment while playing.
+!legacy|Legacy|Influence and fame in the gaming world.
+!replay|Replayability|Doesn't get boring however often you play.
+!balance|Genre variety|Balance of action, sports, strategy and party games.
+GTA 5|GTA 5|The story of three robbers in Los Santos.|The open-world adventure of Michael, Franklin and Trevor.
+GTA: San Andreas|GTA: San Andreas|Grove Street's legendary adventure.|The classic that starts with CJ coming home.
+Minecraft|Minecraft|Build endless worlds with blocks.|A sandbox where you dodge Creepers and dig for diamonds.
+Fortnite|Fortnite|Last one standing on the island wins.|A colorful battle royale where you can build.
+PUBG|PUBG|One of the pioneers of battle royale.|A survival game that says "chicken dinner" when you win.
+Call of Duty: Modern Warfare|Call of Duty: Modern Warfare|A fast-paced military shooter.|The shooter series featuring Captain Price.
+Counter-Strike 2|Counter-Strike 2|Terrorist and counter-terrorist teams.|A competitive shooter where bombs are planted and defused.
+Valorant|Valorant|A tactical shooter with agent abilities.|Riot's competitive five-versus-five game.
+League of Legends|League of Legends|The five-versus-five arena of legends.|A MOBA where champions try to destroy the nexus.
+Dota 2|Dota 2|Protect your Ancient, destroy theirs.|Valve's deeply strategic MOBA.
+The Witcher 3|The Witcher 3|The monster hunter's last adventure.|The role-playing game where Geralt searches for Ciri.
+Elden Ring|Elden Ring|Tough exploration in the Lands Between.|FromSoftware's open-world soulslike.
+Skyrim|Skyrim|The northern realm of the dragon hunter.|A huge role-playing game where you play as the Dovahkiin.
+Among Us|Among Us|Find the traitor among us.|A party game hunting for impostors on a spaceship.
+Fall Guys|Fall Guys|An obstacle course game show.|An elimination race with jelly-bean characters.
+Age of Empires II|Age of Empires II|Build a civilization through the ages.|A real-time strategy game with medieval armies.
+Mount & Blade II: Bannerlord|Mount & Blade II: Bannerlord|A Turkish-made medieval war game.|TaleWorlds' game of war and dynasties set in Calradia.
+Hollow Knight|Hollow Knight|A mysterious journey through a bug kingdom.|A metroidvania set in the depths of Hallownest.
+Stardew Valley|Stardew Valley|Bring grandpa's farm back to life.|A peaceful game of planting crops in Pelican Town.
+The Sims|The Sims|Run a life, build a home.|A simulation where you guide the daily life of Sims.
+Tetris|Tetris|Stack the falling blocks.|The puzzle classic where completed lines disappear.
+Rocket League|Rocket League|Football with cars.|A sports game where flying cars hit a giant ball.
+World of Warcraft|World of Warcraft|Legendary online world.|The world of Azeroth played by millions at once.
+StarCraft II|StarCraft II|Space strategy.|Real-time strategy with three races at war.
+Half-Life 2|Half-Life 2|The scientist with a crowbar.|Gordon Freeman fights with a physics gun.
+Cyberpunk 2077|Cyberpunk 2077|Adventure in a neon city.|Futuristic role-playing game set in Night City.
+Baldur's Gate 3|Baldur's Gate 3|Adventure by the dice.|Huge RPG played by tabletop dice rules.
+Civilization VI|Civilization VI|The "one more turn" game.|Lead a civilization from the stone age to space.
+Football Manager|Football Manager|Football manager simulation.|Manage real clubs and players.
+Euro Truck Simulator 2|Euro Truck Simulator 2|Trucking across Europe.|Haul cargo across Europe's roads by truck.
+Terraria|Terraria|2D digging and exploring.|A 2D world where you dig, build and fight bosses.
+Diablo IV|Diablo IV|War with hell.|Action RPG of fighting demons and collecting loot.
+Portal 2|Portal 2|Puzzles with portals.|Solve puzzles by opening portals on walls.
+Apex Legends|Apex Legends|Battle royale with abilities.|Team battle royale with special-power characters.
+Rust|Rust|Ruthless survival.|Multiplayer survival where you start with nothing and build a base.
+
+@console_games
+!fun|Fun|Enjoyment while playing.
+!legacy|Legacy|Influence and fame in the gaming world.
+!replay|Replayability|Doesn't get boring however often you play.
+!balance|Genre variety|Balance of action, sports, strategy and party games.
+GTA 6|GTA 6|The new-generation open world returning to Vice City.|Rockstar's crime epic about the duo Lucia and Jason.
+Red Dead Redemption 2|Red Dead Redemption 2|The last outlaws of the Wild West.|The story of Arthur Morgan and the Van der Linde gang.
+FIFA / EA Sports FC|FIFA / EA Sports FC|The world's most played football game.|The series where you build a squad with Ultimate Team cards.
+PES / eFootball|PES / eFootball|Konami's football classic.|The series that's a must in Turkish game cafés.
+NBA 2K|NBA 2K|Basketball's most realistic simulation.|The series where you become a star in MyCareer mode.
+The Legend of Zelda: Breath of the Wild|The Legend of Zelda: Breath of the Wild|Free exploration in Hyrule.|Link's huge open-world adventure.
+Super Mario Bros.|Super Mario Bros.|The ancestor of platform games.|A plumber on his way to rescue Princess Peach.
+Pokémon|Pokémon|Gotta catch 'em all!|The creature-collecting series that starts with Pikachu.
+God of War|God of War|Kratos' story of revenge and fatherhood.|A Spartan warrior's war against the gods.
+The Last of Us|The Last of Us|An emotional post-apocalyptic journey.|Joel and Ellie's survival story.
+Uncharted 4|Uncharted 4|A treasure hunter's last adventure.|Nathan Drake hunts a pirate treasure.
+Marvel's Spider-Man|Marvel's Spider-Man|Web-swinging through New York.|Superhero game where you swing over the city as Peter Parker.
+Ghost of Tsushima|Ghost of Tsushima|A samurai epic.|The story of a samurai fighting the Mongol invasion.
+Horizon Zero Dawn|Horizon Zero Dawn|Hunting robot dinosaurs.|Red-haired hunter Aloy's world of mechanical beasts.
+Gran Turismo 7|Gran Turismo 7|Realistic racing simulator.|Race hundreds of real cars on real tracks.
+Mario Kart 8|Mario Kart 8|Shell-throwing racing.|Race your friends with banana peels and turtle shells.
+Super Smash Bros. Ultimate|Super Smash Bros. Ultimate|A brawl of legends.|Nintendo characters try to knock each other off the stage.
+Animal Crossing: New Horizons|Animal Crossing: New Horizons|Peaceful island life.|Build your own island with talking animal neighbours.
+Halo|Halo|Master Chief's war.|A green-armoured super soldier fights aliens.
+Gears of War|Gears of War|War from behind cover.|Heavily armoured soldiers fight creatures from underground.
+Forza Horizon 5|Forza Horizon 5|Open-world racing in Mexico.|Endless driving through Mexico's deserts and jungles.
+Bloodborne|Bloodborne|Dark and brutal.|Hunt monsters in a gothic city in this hard action game.
+Crash Bandicoot|Crash Bandicoot|The spinning marsupial.|An orange bandicoot spins to smash crates.
+Sonic the Hedgehog|Sonic the Hedgehog|The blue speedster.|A super-fast blue hedgehog collecting gold rings.
+Metal Gear Solid|Metal Gear Solid|Father of stealth games.|Legendary agent Snake hides in a cardboard box.
+Final Fantasy VII|Final Fantasy VII|Legendary Japanese RPG.|The story of mercenary Cloud and his giant sword.
+Resident Evil 4|Resident Evil 4|Horror meets action.|Leon's terrifying mission to rescue the president's daughter.
+Mortal Kombat|Mortal Kombat|Gory fighting legend.|Fighting game famous for its "Fatality" moves.
+Tekken|Tekken|Tournament of the iron fist.|3D fighter about the Mishima family feud.
+Street Fighter|Street Fighter|Grandfather of fighting games.|The fighter where Ryu shouts "Hadouken".
+Super Mario Odyssey|Super Mario Odyssey|A world tour with a hat.|The plumber travels kingdoms with a talking hat.
+It Takes Two|It Takes Two|Adventure for two.|Co-op adventure of a couple turned into dolls.
+
+@mobile_games
+!fun|Fun|Enjoyment while playing.
+!legacy|Legacy|Influence and fame in the gaming world.
+!replay|Replayability|Doesn't get boring however often you play.
+!balance|Genre variety|Balance of action, sports, strategy and party games.
+Emu Açık Artırma|Emu Açık Artırma|Build your squad, beat your rivals.|The game where you collect options by auction and build the strongest five.
+Clash of Clans|Clash of Clans|Build your village, attack with your clan.|A mobile strategy game with barbarians and wizards.
+Subway Surfers|Subway Surfers|An endless escape on the rails.|A mobile game where you run and jump over trains.
+Brawl Stars|Brawl Stars|Fast three-versus-three mobile brawls.|Supercell's character-collecting action game.
+Pac-Man|Pac-Man|Run from ghosts, eat the dots.|A yellow hero collecting pellets in a maze.
+Clash Royale|Clash Royale|Tower battles with cards.|Supercell game where you destroy enemy towers with a card deck.
+Candy Crush Saga|Candy Crush Saga|Candy matching.|Puzzle where you pop candies by lining up three of a colour.
+Angry Birds|Angry Birds|Flinging angry birds.|Sling birds to topple the pigs' towers.
+Fruit Ninja|Fruit Ninja|Slicing fruit.|Swipe to slice fruit flying across the screen.
+Temple Run|Temple Run|Escape from the temple.|Endless runner fleeing monsters from an ancient temple.
+PUBG Mobile|PUBG Mobile|Battle royale on mobile.|A hundred players fight to be the last one standing on an island.
+Free Fire|Free Fire|Fast battle royale.|Mobile battle royale known for short ten-minute matches.
+Call of Duty: Mobile|Call of Duty: Mobile|A shooter in your pocket.|The famous shooter series adapted for phones.
+Mobile Legends|Mobile Legends|Mobile MOBA.|Five-versus-five mobile arena game of destroying towers.
+Pokémon GO|Pokémon GO|Pokémon hunting in the street.|Catch Pokémon by walking around the real world.
+Roblox|Roblox|Games made by players.|Platform where millions build and share their own games.
+Minecraft (Mobil)|Minecraft (Mobil)|Block world in your pocket.|Phone version of the game where you build anything with blocks.
+Hay Day|Hay Day|Farm building.|Farm game of planting crops, raising animals and selling goods.
+Plants vs. Zombies|Plants vs. Zombies|Plants against zombies.|Strategy game defending your garden from zombies with plants.
+Geometry Dash|Geometry Dash|Jumping to the beat.|Hard game of jumping obstacles to the beat of the music.
+Stumble Guys|Stumble Guys|Obstacle race.|Party game of racing a crowd through obstacles to the finish.
+Hill Climb Racing|Hill Climb Racing|Hill climbing race.|Physics game of driving over hills without flipping.
+Asphalt 9|Asphalt 9|Mobile speed racing.|Racing game with supercars and stunts.
+8 Ball Pool|8 Ball Pool|Online pool.|Play pool against rivals from around the world.
+Okey Plus|Okey Plus|Online okey.|Play the tile game okey with friends or online rivals.
+Genshin Impact|Genshin Impact|Anime-style open world.|Collect characters and explore a magical world.
+Monument Valley|Monument Valley|Impossible-architecture puzzle.|Guide a princess through optical-illusion buildings.
+Flappy Bird|Flappy Bird|The bird between pipes.|Tap to fly a bird between pipes in this hard game.
+Pou|Pou|Virtual pet.|A cute virtual pet you feed, wash and play with.
+Among Us (Mobil)|Among Us (Mobil)|The traitor among us.|Party game of finding the impostor aboard a spaceship.
+Shadow Fight 2|Shadow Fight 2|Shadow fighting.|Mobile fighting game with armed shadow fighters.

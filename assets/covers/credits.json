@@ -40,5 +40,698 @@
   "author": "Katie Gieratz, U.S. Air Force",
   "license": "Public domain",
   "attribution": "Camera set - Army wives.JPG — Katie Gieratz, U.S. Air Force, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "goalkeepers": {
+  "asset": "assets/covers/goalkeepers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Football_Gloves_Cone1.jpg",
+  "author": "Walter Mains",
+  "license": "Public domain",
+  "attribution": "Football Gloves Cone1.jpg — Walter Mains, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fastest_animals": {
+  "asset": "assets/covers/fastest_animals.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Cheetah_chase.jpg",
+  "author": "Hein waschefort",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Cheetah chase.jpg — Hein waschefort, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "sky_rulers": {
+  "asset": "assets/covers/sky_rulers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Bald_eagle_in_Alaska_2016-3.jpg",
+  "author": "Andy Morffew from Itchen Abbas, Hampshire, UK",
+  "license": "CC BY 2.0",
+  "attribution": "Bald eagle in Alaska 2016-3.jpg — Andy Morffew from Itchen Abbas, Hampshire, UK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cute_animals": {
+  "asset": "assets/covers/cute_animals.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:MC_Kleiner_Panda.jpg",
+  "author": "Christian Mehlführer, User:Chmehl. Edit by Böhringer",
+  "license": "CC BY 2.5",
+  "attribution": "MC Kleiner Panda.jpg — Christian Mehlführer, User:Chmehl. Edit by Böhringer, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "daily_powers": {
+  "asset": "assets/covers/daily_powers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:A_person_is_pouring_white_milk_into_a_glass_cup.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "attribution": "A person is pouring white milk into a glass cup.jpg — Shixart1985, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "flawed_powers": {
+  "asset": "assets/covers/flawed_powers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Full_Snow_Moon_with_halo_and_clouds_over_Tuntorp,_Brastad_2.jpg",
+  "author": "W.carter",
+  "license": "CC BY 4.0",
+  "attribution": "Full Snow Moon with halo and clouds over Tuntorp, Brastad 2.jpg — W.carter, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "spells": {
+  "asset": "assets/covers/spells.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Rorup,_NSG_Roruper_Holz_--_2021_--_8187-91_(cinematic).jpg",
+  "author": "Dietmar Rabich",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Dülmen, Rorup, NSG Roruper Holz -- 2021 -- 8187-91 (cinematic).jpg — Dietmar Rabich, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_series": {
+  "asset": "assets/covers/foreign_series.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:QTQ9_Sony_studio_camera_with_Canon_lense_20110815.jpg",
+  "author": "NJM2010",
+  "license": "CC BY-SA 3.0",
+  "attribution": "QTQ9 Sony studio camera with Canon lense 20110815.jpg — NJM2010, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "movie_characters": {
+  "asset": "assets/covers/movie_characters.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Empty_Liverpool_Theatre_during_COVID.jpg",
+  "author": "Pete from Liverpool, UK",
+  "license": "CC BY 2.0",
+  "attribution": "Empty Liverpool Theatre during COVID.jpg — Pete from Liverpool, UK, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "anime_characters": {
+  "asset": "assets/covers/anime_characters.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Akihabara_at_night.jpg",
+  "author": "Stéfan Le Dû from Nantes, France",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Akihabara at night.jpg — Stéfan Le Dû from Nantes, France, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_characters": {
+  "asset": "assets/covers/game_characters.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Arcade_(8409657650).jpg",
+  "author": "Faruk Ateş from Vancouver &amp; SF",
+  "license": "CC BY 2.0",
+  "attribution": "Arcade (8409657650).jpg — Faruk Ateş from Vancouver &amp; SF, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "island_bag": {
+  "asset": "assets/covers/island_bag.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Koh_Mak_(island),_Thailand,_Palms_on_the_beach.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "attribution": "Koh Mak (island), Thailand, Palms on the beach.jpg — Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "space_mission": {
+  "asset": "assets/covers/space_mission.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Bruce_McCandless_II_during_EVA_in_1984.jpg",
+  "author": "NASA",
+  "license": "Public domain",
+  "attribution": "Bruce McCandless II during EVA in 1984.jpg — NASA, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_garage": {
+  "asset": "assets/covers/dream_garage.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_Ferrari_sports_car_in_HK_20190608_191418_A.jpg",
+  "author": "David290",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Red Ferrari sports car in HK 20190608 191418 A.jpg — David290, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "all_terrain": {
+  "asset": "assets/covers/all_terrain.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Modified_fj_4x4.jpg",
+  "author": "Carlos Aguilar",
+  "license": "Public domain",
+  "attribution": "Modified fj 4x4.jpg — Carlos Aguilar, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_house": {
+  "asset": "assets/covers/dream_house.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:3D_Rendering_of_Modern_Luxury_Villa_Exterior_with_Pool.jpg",
+  "author": "Tuantranseo",
+  "license": "CC BY 4.0",
+  "attribution": "3D Rendering of Modern Luxury Villa Exterior with Pool.jpg — Tuantranseo, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkish_cuisine": {
+  "asset": "assets/covers/turkish_cuisine.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Iskender_Kebap_Bursa_Iskender.JPG",
+  "author": "Benreis",
+  "license": "CC BY 3.0",
+  "attribution": "Iskender Kebap Bursa Iskender.JPG — Benreis, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "restaurant": {
+  "asset": "assets/covers/restaurant.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Restaurant_N%C3%A4sinneula.jpg",
+  "author": "kallerna",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Restaurant Näsinneula.jpg — kallerna, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "holiday_plan": {
+  "asset": "assets/covers/holiday_plan.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Georgia,_Abkhasia,_Pitsunda_-_%D0%9F%D0%B8%D1%86%D1%83%D0%BD%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%B1%D1%83%D1%85%D1%82%D0%B0_WMID3826983.jpg",
+  "author": "mikhail21021989",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Georgia, Abkhasia, Pitsunda - Пицундская бухта WMID3826983.jpg — mikhail21021989, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "iconic_places": {
+  "asset": "assets/covers/iconic_places.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Tour_eiffel_at_sunrise_from_the_trocadero.jpg",
+  "author": "Tristan Nitot",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Tour eiffel at sunrise from the trocadero.jpg — Tristan Nitot, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dream_five": {
+  "asset": "assets/covers/dream_five.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:McMath_Pierce_Solar_Telescope_Facility_with_Milky_Way_(noirlab2122a).tiff",
+  "author": "KPNO/NOIRLab/NSF/AURA/D. Salman",
+  "license": "CC BY 4.0",
+  "attribution": "McMath Pierce Solar Telescope Facility with Milky Way (noirlab2122a).tiff — KPNO/NOIRLab/NSF/AURA/D. Salman, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "home_appliances": {
+  "asset": "assets/covers/home_appliances.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Modern_Kitchen_Design_in_the_USA.jpg",
+  "author": "XanderL",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Modern Kitchen Design in the USA.jpg — XanderL, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fruits": {
+  "asset": "assets/covers/fruits.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:A_basket_of_fruits.jpg",
+  "author": "Suyash Dwivedi",
+  "license": "CC BY-SA 4.0",
+  "attribution": "A basket of fruits.jpg — Suyash Dwivedi, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mma_stars": {
+  "asset": "assets/covers/mma_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:PLMMA_Cage-Octagon_MMA.JPG",
+  "author": "Tyka17",
+  "license": "CC BY-SA 4.0",
+  "attribution": "PLMMA Cage-Octagon MMA.JPG — Tyka17, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "judo_stars": {
+  "asset": "assets/covers/judo_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Judo_throw.jpg",
+  "author": "Schnuffel2002",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Judo throw.jpg — Schnuffel2002, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "taekwondo_stars": {
+  "asset": "assets/covers/taekwondo_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Taekwondo_Jumping_Side_Kick_at_Sunset,_Houlgate_Beach_-_01.jpg",
+  "author": "Benjamin Bellamy",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Taekwondo Jumping Side Kick at Sunset, Houlgate Beach - 01.jpg — Benjamin Bellamy, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "athletics_stars": {
+  "asset": "assets/covers/athletics_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Hurdle_on_athletic_track.jpg",
+  "author": "Santeri Viinamäki",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Hurdle on athletic track.jpg — Santeri Viinamäki, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "weightlifting_stars": {
+  "asset": "assets/covers/weightlifting_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Weight_plates.jpg",
+  "author": "Cobragym1",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Weight plates.jpg — Cobragym1, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "waterpolo_stars": {
+  "asset": "assets/covers/waterpolo_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Water_polo_ball_shade.png",
+  "author": "Gb89.2",
+  "license": "CC0",
+  "attribution": "Water polo ball shade.png — Gb89.2, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "archery_stars": {
+  "asset": "assets/covers/archery_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Archery_Arrows_Target_WA_80z.jpg",
+  "author": "Wacky1976",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Archery Arrows Target WA 80z.jpg — Wacky1976, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cycling_stars": {
+  "asset": "assets/covers/cycling_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:20180928_UCI_Road_World_Championships_Innsbruck_Men_under_23_Road_Race_850_7396.jpg",
+  "author": "Granada",
+  "license": "CC BY-SA 4.0",
+  "attribution": "20180928 UCI Road World Championships Innsbruck Men under 23 Road Race 850 7396.jpg — Granada, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "curling_stars": {
+  "asset": "assets/covers/curling_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Curling_in_East_York.jpg",
+  "author": "Benson Kua from Toronto, Canada",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Curling in East York.jpg — Benson Kua from Toronto, Canada, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_burger": {
+  "asset": "assets/covers/recipe_burger.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Cultivated_hamburger,_2013.jpg",
+  "author": "Mosa Meat",
+  "license": "CC BY 4.0",
+  "attribution": "Cultivated hamburger, 2013.jpg — Mosa Meat, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pizza": {
+  "asset": "assets/covers/recipe_pizza.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Margherita_Originale.JPG",
+  "author": "Mario56",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Margherita Originale.JPG — Mario56, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_durum": {
+  "asset": "assets/covers/recipe_durum.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Smoked_chicken_and_avocado_wrap.jpg",
+  "author": "Takeaway",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Smoked chicken and avocado wrap.jpg — Takeaway, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_pasta": {
+  "asset": "assets/covers/recipe_pasta.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Spaghetti_and_meatballs.jpg",
+  "author": "HaJunkiyada",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Liat Portal for Foodie Disorder - Spaghetti and meatballs.jpg — HaJunkiyada, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_waffle": {
+  "asset": "assets/covers/recipe_waffle.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Waffles_with_Strawberries.jpg",
+  "author": "Parkerman &amp; Christie from San Diego, USA",
+  "license": "CC BY 2.0",
+  "attribution": "Waffles with Strawberries.jpg — Parkerman &amp; Christie from San Diego, USA, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "drinks": {
+  "asset": "assets/covers/drinks.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Cocktails_mit_Schirmchen.jpg",
+  "author": "Alpha du centaure",
+  "license": "CC BY 2.0",
+  "attribution": "Cocktails mit Schirmchen.jpg — Alpha du centaure, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_best": {
+  "asset": "assets/covers/superlig_best.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Football_pitch_and_Charlton_Court_-_geograph.org.uk_-_3682477.jpg",
+  "author": "Marathon",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Football pitch and Charlton Court - geograph.org.uk - 3682477.jpg — Marathon, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "world_best": {
+  "asset": "assets/covers/world_best.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Soccer_ball_on_grass.jpg",
+  "author": "Speedrunz",
+  "license": "CC BY 4.0",
+  "attribution": "Soccer ball on grass.jpg — Speedrunz, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "football_legends": {
+  "asset": "assets/covers/football_legends.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Vintage_(19513885).jpeg",
+  "author": "Jamie Hyde",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Vintage (19513885).jpeg — Jamie Hyde, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "future_stars": {
+  "asset": "assets/covers/future_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Silhouette_goalkeeper_catching_the_ball_(Unsplash).jpg",
+  "author": "david clarke davidclarke",
+  "license": "CC0",
+  "attribution": "Silhouette goalkeeper catching the ball (Unsplash).jpg — david clarke davidclarke, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "top_scorers": {
+  "asset": "assets/covers/top_scorers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Soccer_Net,_Woodland_Chase_Park,_Mississauga_(21729038406).jpg",
+  "author": "Mustang Joe",
+  "license": "CC0",
+  "attribution": "Soccer Net, Woodland Chase Park, Mississauga (21729038406).jpg — Mustang Joe, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "football_clubs": {
+  "asset": "assets/covers/football_clubs.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Peninsula_Stadium_at_night_-_Salford_City_-_Aug_24.jpg",
+  "author": "Emessem T",
+  "license": "CC BY-SA 4.0",
+  "attribution": "The Peninsula Stadium at night - Salford City - Aug 24.jpg — Emessem T, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "national_teams": {
+  "asset": "assets/covers/national_teams.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Flagpoles_at_International_Linguistic_Center,_Dallas.png",
+  "author": "Pete unseth",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Flagpoles at International Linguistic Center, Dallas.png — Pete unseth, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dangerous_animals": {
+  "asset": "assets/covers/dangerous_animals.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Nile_Crocodile_(Crocodylus_niloticus)_big_male_..._(51991988586).jpg",
+  "author": "Bernard DUPONT from FRANCE",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Nile Crocodile (Crocodylus niloticus) big male ... (51991988586).jpg — Bernard DUPONT from FRANCE, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "sea_rulers": {
+  "asset": "assets/covers/sea_rulers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:SRKW_breaching_1.jpg",
+  "author": "NOAA Fisheries",
+  "license": "Public domain",
+  "attribution": "SRKW breaching 1.jpg — NOAA Fisheries, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "dinosaurs": {
+  "asset": "assets/covers/dinosaurs.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Tyrannosaurus_Stan_National_Museum_of_Nature_and_Science.jpg",
+  "author": "Momotarou2012",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Tyrannosaurus Stan National Museum of Nature and Science.jpg — Momotarou2012, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mythic_creatures": {
+  "asset": "assets/covers/mythic_creatures.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:2008-02-19_Chinese_sculpture_of_dragon_in_Tainan.jpg",
+  "author": "Pascal Terjan",
+  "license": "CC BY-SA 2.0",
+  "attribution": "2008-02-19 Chinese sculpture of dragon in Tainan.jpg — Pascal Terjan, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superheroes": {
+  "asset": "assets/covers/superheroes.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:New_York_City_at_night_HDR.jpg",
+  "author": "Paulo Barcellos Jr.",
+  "license": "CC BY-SA 2.0",
+  "attribution": "New York City at night HDR.jpg — Paulo Barcellos Jr., CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "cartoon_characters": {
+  "asset": "assets/covers/cartoon_characters.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Colouring_pencils.jpg",
+  "author": "MichaelMaggs",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Colouring pencils.jpg — MichaelMaggs, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "horror_characters": {
+  "asset": "assets/covers/horror_characters.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Odd_Shot_02741_(202867025).jpeg",
+  "author": "Jens Aber",
+  "license": "CC BY 3.0",
+  "attribution": "Odd Shot 02741 (202867025).jpeg — Jens Aber, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "zombie_team": {
+  "asset": "assets/covers/zombie_team.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Azure_Swimming_Pool_in_Pripyat,_Ukraine.jpg",
+  "author": "Quintin Soloviev",
+  "license": "CC BY 4.0",
+  "attribution": "Azure Swimming Pool in Pripyat, Ukraine.jpg — Quintin Soloviev, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "medieval_army": {
+  "asset": "assets/covers/medieval_army.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Re-enactment.jpg",
+  "author": "Lance Anthony",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Re-enactment.jpg — Lance Anthony, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "own_kingdom": {
+  "asset": "assets/covers/own_kingdom.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Schwangau_-_Schloss_Neuschwanstein_(b).JPG",
+  "author": "C.Stadler/Bwag (talk / email)",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Schwangau - Schloss Neuschwanstein (b).JPG — C.Stadler/Bwag (talk / email), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "city_building": {
+  "asset": "assets/covers/city_building.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Construction_cranes_on_Toronto%27s_skyline,_2023_07_04_(53021232182).jpg",
+  "author": "Geo Swan from Toronto, Canada",
+  "license": "CC0",
+  "attribution": "Construction cranes on Toronto's skyline, 2023 07 04 (53021232182).jpg — Geo Swan from Toronto, Canada, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "classic_cars": {
+  "asset": "assets/covers/classic_cars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:PACKARD_120_CONVERTIBLE_COUPE_(1939)_(50072477626).jpg",
+  "author": "Pedro Ribeiro Simões from Lisboa, Portugal",
+  "license": "CC BY 2.0",
+  "attribution": "PACKARD 120 CONVERTIBLE COUPE (1939) (50072477626).jpg — Pedro Ribeiro Simões from Lisboa, Portugal, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "game_room": {
+  "asset": "assets/covers/game_room.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:MAGFest2025-Arcade-HighAngle.jpg",
+  "author": "Xarathion",
+  "license": "CC BY-SA 4.0",
+  "attribution": "MAGFest2025-Arcade-HighAngle.jpg — Xarathion, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tech_basket": {
+  "asset": "assets/covers/tech_basket.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:A_person_is_focused_on_their_smartphone.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "attribution": "A person is focused on their smartphone.jpg — Shixart1985, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "world_cuisine": {
+  "asset": "assets/covers/world_cuisine.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg",
+  "author": "chidorian from Japan",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Sushi platter.jpg — chidorian from Japan, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "desserts": {
+  "asset": "assets/covers/desserts.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Pistachio_Baklava_from_Sarigerme,_Turkey_(49070918302).jpg",
+  "author": "dronepicr",
+  "license": "CC BY 2.0",
+  "attribution": "Pistachio Baklava from Sarigerme, Turkey (49070918302).jpg — dronepicr, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "street_food": {
+  "asset": "assets/covers/street_food.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Simit,_Istanbul,_Turkey_(49579014147).jpg",
+  "author": "Andrey Filippov 安德烈",
+  "license": "CC BY 2.0",
+  "attribution": "Simit, Istanbul, Turkey (49579014147).jpg — Andrey Filippov 安德烈, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "breakfast": {
+  "asset": "assets/covers/breakfast.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Turkish_Breakfast_Spread.jpg",
+  "author": "Glassmug29",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Turkish Breakfast Spread.jpg — Glassmug29, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "world_tour": {
+  "asset": "assets/covers/world_tour.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:(New_Solar_Telluric_Globe)._(with)_Joslin%27s_Six_Inch_Terrestrial_Globe,_Containing_the_Latest_Discoveries...1854._Drawn_and_(IA_dr_new-solar-telluric-globe-with-joslins-six-inch-terrestrial-globe-con-00084053).jpg",
+  "author": "Joslin, Gilman",
+  "license": "Public domain",
+  "attribution": "(New Solar Telluric Globe). (with) Joslin's Six Inch Terrestrial Globe, Containing the Latest Discoveries...1854. Drawn and (IA dr new-solar-telluric-globe-with-joslins-six-inch-terrestrial-globe-con-00084053).jpg — Joslin, Gilman, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_tour": {
+  "asset": "assets/covers/turkey_tour.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Hot_air_balloon_in_Cappadocia_01.jpg",
+  "author": "Bernard Gagnon",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Hot air balloon in Cappadocia 01.jpg — Bernard Gagnon, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "concert_lineup": {
+  "asset": "assets/covers/concert_lineup.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Beach-Please-2022-crowd-stage-lights-night-performance.jpg",
+  "author": "PinkBeachPlanet",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Beach-Please-2022-crowd-stage-lights-night-performance.jpg — PinkBeachPlanet, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkish_rappers": {
+  "asset": "assets/covers/turkish_rappers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Studio_microphone_with_pop-shield_crop.jpg",
+  "author": "Galak76",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Studio microphone with pop-shield crop.jpg — Galak76, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "foreign_rappers": {
+  "asset": "assets/covers/foreign_rappers.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Audio-Technica_turntable_playing_coloured_vinyl.jpg",
+  "author": "M. Johnson",
+  "license": "CC BY 2.0",
+  "attribution": "Audio-Technica turntable playing coloured vinyl.jpg — M. Johnson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "inventions": {
+  "asset": "assets/covers/inventions.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Light_Bulb_3.jpg",
+  "author": "Ch Maheswara Raju",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Light Bulb 3.jpg — Ch Maheswara Raju, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "olympic_sports": {
+  "asset": "assets/covers/olympic_sports.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Aldersley_Stadium_-_geograph.org.uk_-_286144.jpg",
+  "author": "John M",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Aldersley Stadium - geograph.org.uk - 286144.jpg — John M, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pets": {
+  "asset": "assets/covers/pets.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Cocker_spaniel_and_cat_are_friends.jpg",
+  "author": "Bubamara",
+  "license": "CC BY 2.5",
+  "attribution": "Cocker spaniel and cat are friends.jpg — Bubamara, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tale_heroes": {
+  "asset": "assets/covers/tale_heroes.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Fairy_Tale_Castle_(126517279).jpeg",
+  "author": "Nicu Buculei",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Fairy Tale Castle (126517279).jpeg — Nicu Buculei, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "solar_system": {
+  "asset": "assets/covers/solar_system.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Top_view_of_the_rings_of_Saturn_by_Cassini_-_October_10,_2013.jpg",
+  "author": "NASA/JPL-Caltech/SSI/Cornell",
+  "license": "Public domain",
+  "attribution": "Top view of the rings of Saturn by Cassini - October 10, 2013.jpg — NASA/JPL-Caltech/SSI/Cornell, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "basketball_stars": {
+  "asset": "assets/covers/basketball_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Basketball_hoop_1210388.jpg",
+  "author": "Ermell",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Basketball hoop 1210388.jpg — Ermell, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "motorsport_stars": {
+  "asset": "assets/covers/motorsport_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:1965_Sam_Tingle_Formula_1_LDS_Race_Car-1_(29891690293).jpg",
+  "author": "naeem mayet",
+  "license": "CC BY 2.0",
+  "attribution": "1965 Sam Tingle Formula 1 LDS Race Car-1 (29891690293).jpg — naeem mayet, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "combat_stars": {
+  "asset": "assets/covers/combat_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:TOKYODO_karate_uniforms_and_belts.jpg",
+  "author": "Yong9111",
+  "license": "CC BY-SA 3.0",
+  "attribution": "TOKYODO karate uniforms and belts.jpg — Yong9111, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "boxing_stars": {
+  "asset": "assets/covers/boxing_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Lace_Up_Boxing_Gloves.jpg",
+  "author": "Danielaarceo123",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Lace Up Boxing Gloves.jpg — Danielaarceo123, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "wrestling_stars": {
+  "asset": "assets/covers/wrestling_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Women%27s_Freestyle_65kg_Bronze_Medal_Match_Wrestling_MGL-NGR_YOG18_13-10-2018_(05).jpg",
+  "author": "Mauricio V. Genta",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Women's Freestyle 65kg Bronze Medal Match Wrestling MGL-NGR YOG18 13-10-2018 (05).jpg — Mauricio V. Genta, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "swimming_stars": {
+  "asset": "assets/covers/swimming_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Swimming_Pool_lanes_and_starting_blocks_at_AIS.jpg",
+  "author": "KeepActive Australia",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Swimming Pool lanes and starting blocks at AIS.jpg — KeepActive Australia, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "volleyball_stars": {
+  "asset": "assets/covers/volleyball_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:USMC-111007-M-UV915-234.jpg",
+  "author": "Bilinmiyor",
+  "license": "Public domain",
+  "attribution": "USMC-111007-M-UV915-234.jpg — Bilinmiyor, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "hockey_stars": {
+  "asset": "assets/covers/hockey_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Ice_hockey_stick_and_puck_20170120.jpg",
+  "author": "Santeri Viinamäki",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ice hockey stick and puck 20170120.jpg — Santeri Viinamäki, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "ski_stars": {
+  "asset": "assets/covers/ski_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Powder_skiing_in_Chamonix_Mont_Blanc.JPG",
+  "author": "Webwizzard",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Powder skiing in Chamonix Mont Blanc.JPG — Webwizzard, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "skating_stars": {
+  "asset": "assets/covers/skating_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Ermine_Skate_A110_Nordic_skates_on_the_Susitna_Flats.jpg",
+  "author": "Mudflattop",
+  "license": "CC BY 4.0",
+  "attribution": "Ermine Skate A110 Nordic skates on the Susitna Flats.jpg — Mudflattop, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "rowing_stars": {
+  "asset": "assets/covers/rowing_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Aiguebelette_2015_-_09-06_Australie.JPG",
+  "author": "Florian Pépellin",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Aiguebelette 2015 - 09-06 Australie.JPG — Florian Pépellin, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "recipe_toast": {
+  "asset": "assets/covers/recipe_toast.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:-2022-02-16_Cheese_and_onion_toastie_sandwich,_Trimingham,_Norfolk.JPG",
+  "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+  "license": "CC BY-SA 4.0",
+  "attribution": "-2022-02-16 Cheese and onion toastie sandwich, Trimingham, Norfolk.JPG — Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "insect_army": {
+  "asset": "assets/covers/insect_army.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Stag_beetle_2_-_Flickr_-_chidorian.jpg",
+  "author": "Ishikawa Ken from Yokohama, Japan",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Stag beetle 2 - Flickr - chidorian.jpg — Ishikawa Ken from Yokohama, Japan, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "turkey_cities": {
+  "asset": "assets/covers/turkey_cities.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Istanbul_Galata_Tower_IMG_8211_1920.jpg",
+  "author": "Alexxx1979",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Istanbul Galata Tower IMG 8211 1920.jpg — Alexxx1979, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "scientists": {
+  "asset": "assets/covers/scientists.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Microscope_-_school_laboratory_(1).jpg",
+  "author": "Kvr.lohith",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Microscope - school laboratory (1).jpg — Kvr.lohith, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "video_games": {
+  "asset": "assets/covers/video_games.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Xbox_One_gamepads,_gaming_keyboard_and_mouse.jpg",
+  "author": "Jean-Marc Trappler",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Xbox One gamepads, gaming keyboard and mouse.jpg — Jean-Marc Trappler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "console_games": {
+  "asset": "assets/covers/console_games.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Hands_holding_video_game_controller_(50811892858).jpg",
+  "author": "Vu Hoang",
+  "license": "CC BY 2.0",
+  "attribution": "Hands holding video game controller (50811892858).jpg — Vu Hoang, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_legends": {
+  "asset": "assets/covers/superlig_legends.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Soccer_Ball_(27181880724).jpg",
+  "author": "USARJ NCO CORPS",
+  "license": "CC BY 2.0",
+  "attribution": "Soccer Ball (27181880724).jpg — USARJ NCO CORPS, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "pirate_crew": {
+  "asset": "assets/covers/pirate_crew.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Galleon-spanish.jpg",
+  "author": "Thyes",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Galleon-spanish.jpg — Thyes, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "profession_team": {
+  "asset": "assets/covers/profession_team.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Iron_Worker.jpg",
+  "author": "Baytownbert",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Iron Worker.jpg — Baytownbert, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "coaches": {
+  "asset": "assets/covers/coaches.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Banquillo_Rico_P%C3%A9rez_2010.JPG",
+  "author": "Dilema",
+  "license": "Public domain",
+  "attribution": "Banquillo Rico Pérez 2010.JPG — Dilema, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "tennis_stars": {
+  "asset": "assets/covers/tennis_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Tennis_ball_on_tennis_court_20170619.jpg",
+  "author": "Santeri Viinamäki",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Tennis ball on tennis court 20170619.jpg — Santeri Viinamäki, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "fencing_stars": {
+  "asset": "assets/covers/fencing_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:2nd_Leonidas_Pirgos_Fencing_Tournament._8th_parry_by_the_fencer_Nikolaos_Delis.jpg",
+  "author": "George E. Koronaios",
+  "license": "CC0",
+  "attribution": "2nd Leonidas Pirgos Fencing Tournament. 8th parry by the fencer Nikolaos Delis.jpg — George E. Koronaios, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "handball_stars": {
+  "asset": "assets/covers/handball_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Handball_match_France_-_Norway_05.03.2009.png",
+  "author": "Leticia Hernández",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Handball match France - Norway 05.03.2009.png — Leticia Hernández, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "gymnastics_stars": {
+  "asset": "assets/covers/gymnastics_stars.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:2018-10-07_Gymnastics_at_2018_Summer_Youth_Olympics_%E2%80%93_Boys%27_Artistic_Gymnastics_%E2%80%93_Pommel_horse_qualification_(Martin_Rulsch)_195.jpg",
+  "author": "Martin Rulsch, Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
+  "attribution": "2018-10-07 Gymnastics at 2018 Summer Youth Olympics – Boys' Artistic Gymnastics – Pommel horse qualification (Martin Rulsch) 195.jpg — Martin Rulsch, Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "mobile_games": {
+  "asset": "assets/covers/mobile_games.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Playing_with_smartphone.jpg",
+  "author": "Santeri Viinamäki",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Playing with smartphone.jpg — Santeri Viinamäki, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  }
 }

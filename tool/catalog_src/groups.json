@@ -63,6 +63,11 @@
   "profession_team": "Meslek Ekibi",
   "inventions": "İcatlar",
   "restaurant": "Restoranını Kur",
-  "game_room": "Oyun Odası"
+  "game_room": "Oyun Odası",
+  "turkish_rappers": "Türk Rapçiler",
+  "foreign_rappers": "Yabancı Rapçiler",
+  "video_games": "PC Oyunları",
+  "console_games": "Konsol Oyunları",
+  "mobile_games": "Mobil Oyunlar"
  }
 }

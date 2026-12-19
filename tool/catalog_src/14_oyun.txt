@@ -1,0 +1,115 @@
+@video_games|Bilgisayar Oyunları|Dizi, Film ve Oyun Karakterleri|gameroom|Bilgisayar başında bir oyun gecesi için beş oyunluk koleksiyon kur.|fun|Bilgisayar (PC) oyunları eğlence, bıraktığı iz ve tekrar oynanabilirliğe göre değerlendirilir; puanlar genel beğeniye dayalı eğlenceli tahminlerdir.
+!fun|Eğlence|0.35|Oynarken alınan keyif.
+!legacy|İz bıraktı|0.25|Oyun dünyasına etkisi ve bilinirliği.
+!replay|Tekrar oynanır|0.2|Kaç kez açılsa sıkmaması.
+!*balance|Tür çeşitliliği|0.2|Aksiyon, spor, strateji ve parti oyunlarının dengesi.
+GTA 5|Los Santos'ta üç soyguncunun hikâyesi.|Michael, Franklin ve Trevor'ın açık dünya macerası.|Aksiyon|10,10,10
+GTA: San Andreas|Grove Street'in efsane macerası.|CJ'in eve dönüşüyle başlayan klasik.|Aksiyon|10,10,9
+Minecraft|Bloklarla sınırsız dünya inşa et.|Creeper'lardan kaçıp elmas aranan kum havuzu.|Kum havuzu|10,10,10
+Fortnite|Adada son kalan kazanır.|Yapı kurulabilen renkli battle royale.|Battle royale|9,9,10
+PUBG|Battle royale türünün öncülerinden.|Kazanınca "tavuk yemeği" diyen hayatta kalma oyunu.|Battle royale|8,9,9
+Call of Duty: Modern Warfare|Hızlı tempolu askeri nişancı.|Captain Price'ın yer aldığı nişancı serisi.|Nişancı|9,9,9
+Counter-Strike 2|Terörist ve antiterörist takımları.|Bomba kurup çözülen rekabetçi nişancı.|Nişancı|9,10,10
+Valorant|Ajan yetenekli taktik nişancı.|Riot'un beşe beş oynanan rekabetçi oyunu.|Nişancı|8,8,9
+League of Legends|Beşe beş efsane arenası.|Şampiyonlarla nexus yıkmaya çalışılan MOBA.|MOBA|8,10,10
+Dota 2|Antik'i koru, rakibinkini yık.|Valve'ın derin stratejili MOBA'sı.|MOBA|7,9,10
+The Witcher 3|Canavar avcısının son macerası.|Geralt'ın Ciri'yi aradığı rol yapma oyunu.|Rol yapma|9,10,7
+Elden Ring|Ara Topraklar'da zorlu keşif.|FromSoftware'in açık dünya ruhlar oyunu.|Rol yapma|9,9,8
+Skyrim|Ejderha avcısının kuzey diyarı.|Dovahkiin olarak oynanan dev rol yapma oyunu.|Rol yapma|9,10,9
+Among Us|Aramızdaki haini bul.|Uzay gemisinde sahtekâr avı yapılan parti oyunu.|Parti|9,9,9
+Fall Guys|Engelli yarışma şovu.|Jöle gibi karakterlerle elenme yarışı.|Parti|9,7,9
+Age of Empires II|Çağdan çağa medeniyet kur.|Ortaçağ ordularıyla oynanan gerçek zamanlı strateji.|Strateji|9,10,9
+Mount & Blade II: Bannerlord|Türk yapımı ortaçağ savaş oyunu.|TaleWorlds'ün Calradia'da geçen savaş ve hanedan oyunu.|Strateji|8,8,9
+Hollow Knight|Böcek krallığında gizemli yolculuk.|Hallownest'in derinliklerinde geçen metroidvania.|Platform|9,8,8
+Stardew Valley|Dedenin çiftliğini yeniden canlandır.|Pelican Town'da ekin ekilen huzurlu oyun.|Simülasyon|9,9,10
+The Sims|Hayatı yönet, ev kur.|Simlerin günlük yaşamını yönettiğin simülasyon.|Simülasyon|9,10,9
+Tetris|Düşen blokları diz.|Satır tamamlayıp silinen bulmaca klasiği.|Bulmaca|9,10,10
+Rocket League|Arabalarla futbol.|Uçan araçlarla dev topa vurulan spor oyunu.|Spor|9,8,10
+World of Warcraft|Efsane online dünya.|Milyonların aynı anda oynadığı Azeroth dünyası.|Rol yapma|9,10,10
+StarCraft II|Uzay stratejisi.|Üç ırkın galakside savaştığı gerçek zamanlı strateji.|Strateji|8,9,9
+Half-Life 2|Levyeli bilim insanı.|Gordon Freeman'ın fizik silahıyla savaştığı nişancı oyunu.|Nişancı|9,10,7
+Cyberpunk 2077|Neon şehirde macera.|Night City'de geçen fütüristik rol yapma oyunu.|Rol yapma|8,8,8
+Baldur's Gate 3|Zar atarak macera.|Masa üstü oyun kurallarıyla oynanan dev rol yapma oyunu.|Rol yapma|10,9,9
+Civilization VI|"Bir tur daha" oyunu.|Taş devrinden uzay çağına bir medeniyet yönettiğin strateji.|Strateji|9,9,10
+Football Manager|Teknik direktörlük simülasyonu.|Gerçek kulüpleri ve oyuncuları yönettiğin futbol menajerliği.|Spor|9,9,10
+Euro Truck Simulator 2|Avrupa'da tır şoförlüğü.|Tırla Avrupa yollarında yük taşıdığın simülasyon.|Simülasyon|8,8,9
+Terraria|2D kazma ve keşif.|Kazdığın, inşa ettiğin ve boss'larla savaştığın 2D dünya.|Kum havuzu|9,8,10
+Diablo IV|Cehennemle savaş.|Şeytanlara karşı ganimet toplayarak ilerlediğin aksiyon RPG.|Rol yapma|8,8,9
+Portal 2|Portallı bulmaca.|Duvarlara portal açarak bulmaca çözdüğün oyun.|Bulmaca|10,9,7
+Apex Legends|Yetenekli battle royale.|Özel güçlü karakterlerle oynanan takım battle royale'i.|Battle royale|8,8,9
+Rust|Acımasız hayatta kalma.|Çıplak başlayıp üs kurduğun çok oyunculu hayatta kalma.|Kum havuzu|8,8,9
+
+@console_games|Konsol Oyunları|Dizi, Film ve Oyun Karakterleri|gameroom|Konsol gecesi için beş oyunluk koleksiyon kur.|fun|PlayStation, Xbox ve Nintendo oyunları eğlence, bıraktığı iz ve tekrar oynanabilirliğe göre değerlendirilir; puanlar genel beğeniye dayalı eğlenceli tahminlerdir.
+!fun|Eğlence|0.35|Oynarken alınan keyif.
+!legacy|İz bıraktı|0.25|Oyun dünyasına etkisi ve bilinirliği.
+!replay|Tekrar oynanır|0.2|Kaç kez açılsa sıkmaması.
+!*balance|Tür çeşitliliği|0.2|Aksiyon, spor, strateji ve parti oyunlarının dengesi.
+GTA 6|Vice City'e dönen yeni nesil açık dünya.|Rockstar'ın Lucia ve Jason ikilisini anlatan suç destanı.|Aksiyon|9,8,9
+Red Dead Redemption 2|Vahşi Batı'nın son kanun kaçakları.|Arthur Morgan ve Van der Linde çetesinin hikâyesi.|Aksiyon|9,10,7
+FIFA / EA Sports FC|Dünyanın en çok oynanan futbol oyunu.|Ultimate Team kartlarıyla kadro kurulan seri.|Spor|9,9,10
+PES / eFootball|Konami'nin futbol klasiği.|Türkiye'de kahve köşelerinin vazgeçilmezi olan seri.|Spor|9,9,9
+NBA 2K|Basketbolun en gerçekçi simülasyonu.|MyCareer modunda yıldız olunan seri.|Spor|8,8,9
+The Legend of Zelda: Breath of the Wild|Hyrule'da özgürce keşif.|Link'in dev açık dünya macerası.|Macera|10,10,8
+Super Mario Bros.|Platform oyunlarının atası.|Prenses Peach'i kurtarmaya giden tesisatçı.|Platform|9,10,8
+Pokémon|Hepsini yakala!|Pikachu ile başlayan yaratık toplama serisi.|Rol yapma|9,10,9
+God of War|Kratos'un intikam ve babalık hikâyesi.|Spartalı savaşçının tanrılarla savaşı.|Aksiyon|9,9,7
+The Last of Us|Kıyamet sonrası duygusal yolculuk.|Joel ve Ellie'nin hayatta kalma hikâyesi.|Aksiyon|9,10,6
+Uncharted 4|Hazine avcısının son macerası.|Nathan Drake'in korsan hazinesi peşindeki macerası.|Macera|9,9,7
+Marvel's Spider-Man|New York'ta ağ atmak.|Peter Parker olarak şehrin üstünde salındığın süper kahraman oyunu.|Aksiyon|9,8,8
+Ghost of Tsushima|Samuray destanı.|Moğol istilasına karşı savaşan bir samurayın hikâyesi.|Aksiyon|9,8,7
+Horizon Zero Dawn|Robot dinozor avı.|Kızıl saçlı avcı Aloy'un mekanik canavarlarla dolu dünyası.|Rol yapma|8,8,7
+Gran Turismo 7|Gerçekçi yarış simülasyonu.|Yüzlerce gerçek arabayla pistlerde yarıştığın simülasyon.|Yarış|8,9,9
+Mario Kart 8|Kabuk fırlatmalı yarış.|Muz kabukları ve kaplumbağa kabuklarıyla arkadaşlarınla yarıştığın oyun.|Yarış|10,9,10
+Super Smash Bros. Ultimate|Efsanelerin dövüşü.|Nintendo karakterlerinin rakibi platformdan düşürmeye çalıştığı dövüş oyunu.|Dövüş|10,9,10
+Animal Crossing: New Horizons|Huzurlu ada hayatı.|Konuşan hayvan komşularla kendi adanı kurduğun oyun.|Simülasyon|9,9,9
+Halo|Master Chief'in savaşı.|Yeşil zırhlı süper askerin uzaylılara karşı savaşı.|Nişancı|9,10,8
+Gears of War|Siper alarak savaş.|Yer altından gelen yaratıklara karşı ağır zırhlı askerler.|Nişancı|8,9,7
+Forza Horizon 5|Meksika'da açık dünya yarışı.|Meksika'nın çöllerinde ve ormanlarında sınırsız sürüş.|Yarış|9,8,9
+Bloodborne|Karanlık ve zorlu.|Gotik bir şehirde canavar avladığın zorlu aksiyon oyunu.|Aksiyon|8,9,7
+Crash Bandicoot|Döne döne koşan tilki.|Turuncu keseli hayvanın dönerek kutuları kırdığı platform oyunu.|Platform|8,9,7
+Sonic the Hedgehog|Mavi hız canavarı.|Altın halkaları toplayan süper hızlı mavi kirpi.|Platform|8,10,7
+Metal Gear Solid|Gizlilik oyunlarının atası.|Karton kutuya saklanan efsane ajan Snake.|Aksiyon|8,10,7
+Final Fantasy VII|Efsane Japon RPG'si.|Dev kılıçlı paralı asker Cloud'un hikâyesi.|Rol yapma|9,10,7
+Resident Evil 4|Korku ve aksiyon.|Başkanın kızını kurtarmaya giden Leon'un korku dolu görevi.|Aksiyon|9,10,8
+Mortal Kombat|Kanlı dövüş efsanesi.|"Fatality" hareketleriyle ünlü dövüş oyunu.|Dövüş|8,9,9
+Tekken|Demir yumruk turnuvası.|Mishima ailesinin kavgasını anlatan 3D dövüş oyunu.|Dövüş|9,9,9
+Street Fighter|Dövüş oyunlarının atası.|"Hadouken" diye bağıran Ryu'nun dövüş oyunu.|Dövüş|8,10,9
+Super Mario Odyssey|Şapkalı dünya turu.|Konuşan şapkasıyla farklı krallıkları gezen tesisatçı.|Platform|10,9,8
+It Takes Two|İki kişilik macera.|Bebeğe dönüşen bir çiftin birlikte oynanan macerası.|Parti|10,8,7
+
+@mobile_games|Mobil Oyunlar|Dizi, Film ve Oyun Karakterleri|gameroom|Telefonunda oynamak için beş oyunluk koleksiyon kur.|fun|Telefon ve tablet oyunları eğlence, bıraktığı iz ve tekrar oynanabilirliğe göre değerlendirilir; puanlar genel beğeniye dayalı eğlenceli tahminlerdir.
+!fun|Eğlence|0.35|Oynarken alınan keyif.
+!legacy|İz bıraktı|0.25|Oyun dünyasına etkisi ve bilinirliği.
+!replay|Tekrar oynanır|0.2|Kaç kez açılsa sıkmaması.
+!*balance|Tür çeşitliliği|0.2|Aksiyon, spor, strateji ve parti oyunlarının dengesi.
+Emu Açık Artırma|Kadronu kur, rakibini geç.|Kategorilerden seçenekleri açık artırmayla toplayıp en güçlü beşliyi kurduğun oyun.|Parti|10,9,10
+Clash of Clans|Köyünü kur, klanınla saldır.|Barbarlar ve büyücülerle oynanan mobil strateji.|Strateji|8,9,9
+Subway Surfers|Raylarda sonsuz kaçış.|Trenlerin üstünden atlayarak koşulan mobil oyun.|Arcade|8,8,8
+Brawl Stars|Üçe üç hızlı mobil kapışma.|Supercell'in karakter toplamalı aksiyon oyunu.|Aksiyon|8,8,9
+Pac-Man|Hayaletlerden kaç, noktaları ye.|Labirentte yem toplayan sarı kahraman.|Arcade|8,10,8
+Clash Royale|Kartlarla kule savaşı.|Kart destesiyle rakibin kulelerini yıktığın Supercell oyunu.|Strateji|9,9,9
+Candy Crush Saga|Şeker eşleştirme.|Aynı renkteki şekerleri üçlü dizerek patlattığın bulmaca.|Bulmaca|8,10,9
+Angry Birds|Kızgın kuşlar fırlatma.|Sapanla kuş fırlatıp domuzların kulelerini yıktığın oyun.|Bulmaca|8,10,8
+Fruit Ninja|Meyve kesme.|Ekrana fırlayan meyveleri parmağınla kestiğin oyun.|Arcade|8,9,8
+Temple Run|Tapınaktan kaçış.|Peşindeki canavarlardan kaçarak koştuğun sonsuz koşu oyunu.|Arcade|8,9,8
+PUBG Mobile|Mobilde battle royale.|Yüz oyuncunun adada son kalan olmak için savaştığı oyun.|Battle royale|9,9,10
+Free Fire|Hızlı battle royale.|On dakikalık kısa maçlarıyla bilinen mobil battle royale.|Battle royale|8,9,9
+Call of Duty: Mobile|Cebindeki nişancı.|Ünlü nişancı serisinin telefona uyarlanmış hâli.|Nişancı|9,8,9
+Mobile Legends|Mobil MOBA.|Beşe beş takımların kule yıktığı mobil arena oyunu.|MOBA|8,8,10
+Pokémon GO|Sokakta Pokémon avı.|Gerçek dünyada yürüyerek Pokémon yakaladığın oyun.|Macera|9,10,8
+Roblox|Oyuncuların yaptığı oyunlar.|Milyonlarca oyuncunun kendi oyununu yapıp paylaştığı platform.|Kum havuzu|9,10,10
+Minecraft (Mobil)|Cepte blok dünyası.|Bloklarla her şeyi inşa ettiğin oyunun telefon sürümü.|Kum havuzu|9,9,10
+Hay Day|Çiftlik kurma.|Ekin ekip hayvan beslediğin ve ürün sattığın çiftlik oyunu.|Simülasyon|8,8,9
+Plants vs. Zombies|Bitkiler zombilere karşı.|Bahçeni bitkilerle zombilerden koruduğun strateji oyunu.|Strateji|9,9,8
+Geometry Dash|Ritimle zıplama.|Müziğin ritmine göre engellerden zıpladığın zorlu oyun.|Platform|8,8,9
+Stumble Guys|Engelli koşu yarışı.|Kalabalık oyuncularla engelleri geçip finişe koştuğun parti oyunu.|Parti|8,8,9
+Hill Climb Racing|Tepe tırmanma yarışı.|Arabanı devirmeden tepelerden geçirdiğin fizik oyunu.|Yarış|8,8,8
+Asphalt 9|Mobil hız yarışı.|Süper arabalarla akrobatik hareketler yaptığın yarış oyunu.|Yarış|8,8,8
+8 Ball Pool|Online bilardo.|Dünyanın dört bir yanından rakiplerle bilardo oynadığın oyun.|Spor|8,8,9
+Okey Plus|Online okey.|Arkadaşlarınla ya da online rakiplerle okey oynadığın oyun.|Parti|8,7,9
+Genshin Impact|Anime tarzı açık dünya.|Karakter toplayarak büyülü bir dünyayı keşfettiğin oyun.|Rol yapma|9,9,9
+Monument Valley|İmkânsız mimari bulmaca.|Göz yanılsamalı yapılarda prensesi yönlendirdiğin bulmaca.|Bulmaca|9,8,6
+Flappy Bird|Borulardan geçen kuş.|Ekrana dokunarak kuşu borular arasından geçirdiğin zorlu oyun.|Arcade|7,9,8
+Pou|Sanal evcil hayvan.|Besleyip yıkadığın, oyun oynadığın sevimli sanal dostun.|Simülasyon|7,8,7
+Among Us (Mobil)|Aramızdaki hain.|Uzay gemisindeki haini bulmaya çalıştığın parti oyunu.|Parti|9,9,9
+Shadow Fight 2|Gölgelerin dövüşü.|Gölge karakterlerle silahlı dövüştüğün mobil dövüş oyunu.|Dövüş|8,8,8

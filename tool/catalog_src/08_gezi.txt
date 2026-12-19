@@ -183,6 +183,79 @@ Ferdi Tayfur|Arabeskin "İmparator"u.|Duygusal şarkılarıyla nesiller boyu din
 Avicii|Elektronik müziğin melodik ismi.|"Wake Me Up" ile tanınan İsveçli DJ.|Elektronik|8,9,8
 Pink Floyd|Psikedelik rock'ın devleri.|Dev ışık şovlarıyla ünlü İngiliz grubu.|Rock|10,9,9
 
+@turkish_rappers|Türk Rapçiler|Gezi ve Diğer|stage|Hayalindeki rap konseri için beş Türk rapçiden kadro kur.|flow|Rapçiler kariyerlerinin zirvesine göre değerlendirilir; puanlar genel beğeniye dayalı eğlenceli tahminlerdir, müzik zevki kişiseldir.
+!flow|Flow ve teknik|0.35|Kafiye, akış ve söz ustalığı.
+!hits|Hit parçalar|0.25|Herkesin bildiği şarkılar.
+!stage|Sahne enerjisi|0.15|Konserde kalabalığı coşturma.
+!*balance|Tarz çeşitliliği|0.25|Old school, lirik, trap ve melodik rapin dengesi.
+Ceza|Hızlı rapin ustası.|Saniyede sayısız hece sığdıran, "Suspus" şarkısıyla bilinen rapçi.|Old school|10,9,9
+Sagopa Kajmer|Türk rapinin kara kalemi.|Hüzünlü sözleriyle bilinen, "Galiba" şarkısının sahibi.|Lirik|9,9,7
+Ezhel|Türk rapinin yeni dalgası.|"Felaket" ve "Geceler" ile tanınan, reggae esintili rapçi.|Melodik|8,10,8
+Ben Fero|Sokak rapinin enerjik sesi.|"Demet Akalın" şarkısıyla patlama yapan rapçi.|Trap|7,9,9
+Şanışer|Sözleriyle düşündüren rapçi.|"Susamam" projesinin öncü isimlerinden.|Lirik|9,8,7
+Norm Ender|Keskin dilli rapçi.|"Mekanın Sahibi" ile tanınan, eleştirel sözleriyle bilinen rapçi.|Lirik|9,9,8
+Gazapizm|İzmirli lirik rapçi.|"Heyecanı Yok" şarkısıyla tanınan, şiirsel sözlü rapçi.|Lirik|9,9,7
+Uzi|Trap sahnesinin yıldızı.|"Krvn" ve "Makina" ile listelerin başına oturan rapçi.|Trap|7,10,9
+Lvbel C5|Genç trap fenomeni.|Sosyal medyada patlayan, kendine has sesiyle bilinen genç rapçi.|Trap|7,9,9
+Motive|Sert flow'lu genç rapçi.|"Bul Beni" ile tanınan, Türk trapinin hızlı yükselen ismi.|Trap|8,9,8
+Murda|Hollanda doğumlu hit makinesi.|"Bi Daha" gibi şarkılarla listeleri domine eden rapçi.|Melodik|7,10,8
+Khontkar|Karanlık tonlu trap ismi.|Kendine has karanlık atmosferiyle bilinen rapçi.|Trap|8,8,7
+Allame|Kelime oyunlarının ustası.|Yoğun kafiyeleri ve felsefi sözleriyle bilinen rapçi.|Lirik|10,7,6
+Hidra|Underground'un sağlam kalemi.|Sade ve dürüst sözleriyle bilinen underground rapçi.|Lirik|9,7,6
+Contra|Battle rapin unutulmazı.|Rap düellolarıyla ün kazanmış, keskin kafiyeli rapçi.|Old school|9,7,7
+Server Uraz|Yeni neslin lirik ismi.|Duygusal ve derin sözleriyle öne çıkan genç rapçi.|Lirik|9,7,7
+Sansar Salvo|Sokakların sesi.|Sert sokak hikâyeleriyle bilinen deneyimli rapçi.|Old school|8,8,7
+Joker|Türk rapinin klasiği.|Eski kuşak rapçilerden, şarkılarındaki hikâyelerle bilinen isim.|Old school|8,7,6
+Kolera|Mizah ve öfke bir arada.|Hem komik hem sert sözleriyle bilinen rapçi.|Old school|8,7,7
+Killa Hakan|Almanya'dan gelen sokak rapi.|Berlin çıkışlı, Türkçe sokak rapinin öncülerinden.|Old school|7,8,8
+Fuat Ergin|Türk rapinin ilk dalgası.|Türkçe rapi ilk duyuran isimlerden biri.|Old school|8,6,6
+Massaka|Sert vuruşların rapçisi.|Agresif tarzıyla bilinen deneyimli rapçi.|Old school|8,7,7
+Aspova|Melodik trapin popüler ismi.|Duygusal melodileriyle genç dinleyiciye ulaşan rapçi.|Melodik|7,9,8
+Cakal|Hızla yükselen trap yıldızı.|Kısa sürede milyonlarca dinlenmeye ulaşan genç rapçi.|Trap|7,9,8
+Blok3|Viral olan genç rapçi.|Şarkıları sosyal medyada viral olan genç nesil rapçi.|Trap|7,9,9
+Reckol|Melodik rapin hit ismi.|Romantik melodileri ve akılda kalan nakaratlarıyla bilinen rapçi.|Melodik|7,9,8
+Batuflex|Enerjik trap rapçisi.|Hareketli ritimleri ve sahne enerjisiyle bilinen rapçi.|Trap|7,8,9
+Heijan|Genç trap ikonlarından.|Gençler arasında hızla yayılan şarkılarıyla bilinen rapçi.|Trap|7,8,8
+Mavi|Duygusal rapin genç sesi.|Hüzünlü melodileriyle bilinen genç rapçi.|Melodik|7,8,7
+Patron|Battle'ların sert ismi.|Rap düellolarındaki sert kafiyeleriyle tanınan rapçi.|Old school|8,7,7
+
+@foreign_rappers|Yabancı Rapçiler|Gezi ve Diğer|stage|Hayalindeki rap konseri için beş yabancı rapçiden kadro kur.|flow|Rapçiler kariyerlerinin zirvesine göre değerlendirilir; puanlar genel beğeniye dayalı eğlenceli tahminlerdir, müzik zevki kişiseldir.
+!flow|Flow ve teknik|0.35|Kafiye, akış ve söz ustalığı.
+!hits|Hit parçalar|0.25|Herkesin bildiği şarkılar.
+!stage|Sahne enerjisi|0.15|Konserde kalabalığı coşturma.
+!*balance|Tarz çeşitliliği|0.25|Old school, lirik, trap ve melodik rapin dengesi.
+Eminem|Rap God.|Hızlı kafiyeleriyle bilinen, "Lose Yourself" ile Oscar kazanan Detroitli rapçi.|Lirik|10,10,9
+Kendrick Lamar|Rapin şairi.|Pulitzer ödülü kazanan ilk rap sanatçısı.|Lirik|10,9,9
+Tupac Shakur|Batı yakasının efsanesi.|"Changes" ile hatırlanan, 1996'da hayatını kaybeden efsane.|Old school|9,10,9
+The Notorious B.I.G.|Doğu yakasının kralı.|"Biggie" lakaplı, "Juicy" ile tanınan New Yorklu rapçi.|Old school|10,9,8
+Jay-Z|Rap dünyasının iş insanı.|Brooklynli rapçi ve plak şirketi patronu, Beyoncé'nin eşi.|Old school|9,10,8
+Nas|New York'un kalemi.|"Illmatic" albümüyle rapin klasiklerini yazan isim.|Lirik|10,8,7
+Snoop Dogg|Rahat tavırlı batı yakası ikonu.|Uzun boyu ve rahat flow'uyla bilinen Kaliforniyalı rapçi.|Old school|8,9,9
+Dr. Dre|Efsane yapımcı rapçi.|Eminem'i keşfeden, kulaklık markasıyla da ünlü yapımcı.|Old school|8,9,8
+Kanye West|Sınırları zorlayan yapımcı.|Her albümünde tarz değiştiren Chicagolu rapçi ve yapımcı.|Melodik|8,10,8
+Drake|Rekorların rapçisi.|"God's Plan" ile tanınan Kanadalı rapçi.|Melodik|8,10,8
+Travis Scott|Sahne şovlarının kralı.|"Sicko Mode" ile tanınan, dev konserleriyle ünlü rapçi.|Trap|7,9,10
+J. Cole|Dürüst sözlü rapçi.|Kişisel hikâyeleriyle bilinen Kuzey Karolinalı rapçi.|Lirik|9,8,7
+Lil Wayne|New Orleans'ın efsanesi.|Kendine has sesi ve sayısız mixtape'iyle bilinen rapçi.|Trap|9,9,8
+50 Cent|"In da Club"ın sahibi.|Dokuz kurşundan sağ çıkmasıyla bilinen New Yorklu rapçi.|Old school|7,9,8
+Nicki Minaj|Rapin kraliçesi.|Renkli karakterleri ve hızlı flow'uyla bilinen rapçi.|Trap|8,9,9
+Cardi B|Bronx'un enerjik yıldızı.|"Bodak Yellow" ile zirveye çıkan rapçi.|Trap|7,9,9
+Post Malone|Rap ile popu buluşturan.|Yüz dövmeleri ve "Circles" şarkısıyla bilinen sanatçı.|Melodik|6,10,8
+Ice Cube|Gangsta rapin öncüsü.|N.W.A grubundan çıkıp oyunculuğa da geçen rapçi.|Old school|8,8,8
+Lil Nas X|Viral hit fenomeni.|"Old Town Road" ile rekor kıran rapçi.|Melodik|6,9,8
+A$AP Rocky|Moda ikonu rapçi.|Harlem çıkışlı, tarzıyla da bilinen rapçi.|Trap|8,8,8
+Tyler, the Creator|Yaratıcı ve renkli.|Kendi albümlerini yapan, sıra dışı tarzıyla bilinen rapçi.|Melodik|8,8,8
+Future|Trapin mimarı.|Auto-Tune'lu sesiyle trap müziğini şekillendiren rapçi.|Trap|7,9,8
+21 Savage|Sakin sesli trap ismi.|Alçak, sakin sesiyle bilinen Atlantalı rapçi.|Trap|7,8,7
+Megan Thee Stallion|Houston'un yıldızı.|"Savage" ile tanınan, enerjik rapçi.|Trap|8,9,9
+Missy Elliott|Yenilikçi rap kraliçesi.|Sıra dışı klipleri ve dans ritimleriyle bilinen rapçi.|Old school|8,9,9
+Run-DMC|Rapin öncü grubu.|Spor ayakkabılarıyla ikonlaşan, rap ile rock'ı buluşturan grup.|Old school|8,8,9
+Wu-Tang Clan|Kalabalık efsane grup.|Dövüş filmlerinden esinlenen New Yorklu rap grubu.|Old school|9,8,9
+OutKast|Güneyin renkli ikilisi.|"Hey Ya!" ile dünyayı dans ettiren Atlantalı ikili.|Melodik|9,9,9
+Stormzy|İngiliz grime yıldızı.|Londra'nın grime sahnesinden çıkan rapçi.|Lirik|8,8,9
+Busta Rhymes|Hız rekortmeni.|Nefes kesen hızlı kıtalarıyla bilinen rapçi.|Old school|10,8,9
+Lil Uzi Vert|Enerjik trap yıldızı.|Alnındaki pırlantası ve enerjisiyle bilinen rapçi.|Trap|7,9,9
+
 @profession_team|Mesleklerden Ekip Kur|Gezi ve Diğer|team|Bir yeni girişimi başarıya taşıyacak beş meslekten ekip kur.|impact|Senaryo: Sıfırdan bir teknoloji girişimi kurup ilk yılda büyütmek. Meslekler genel profiller olarak değerlendirilir.
 !impact|Girişime katkı|0.35|Ürün ve büyümeye katkı.
 !versatility|Çok yönlülük|0.25|Farklı işlere uyum.

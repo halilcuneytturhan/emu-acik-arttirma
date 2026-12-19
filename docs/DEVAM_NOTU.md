@@ -10,7 +10,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **Onaylanınca yapılacaklar:** AdMob'da uygulamayı App Store'a bağla (Uygulamalar > Uygulama ayarları > Mağaza ekle). `app-ads.txt` zaten https://halilcuneytturhan.github.io/app-ads.txt adresinde, doğru yayıncı numarasıyla; App Store'da Marketing URL = https://halilcuneytturhan.github.io/ . Gerçek telefonda mağazadan indirip satın alma ve reklamı dene.
 - **Başka bir oturum aynı anda çalışıyor:** 2026-12-17/18'de main'e karakter yapma/dolap, giyim parçaları, yazı tipi değişikliği (Pixelify Sans → **Baloo 2**) ve "premium" ana menü geldi. Bunlar build 106'da YOK; bir sonraki build'e girer. Kendi yapmadığın değişikliklere dokunma, `git status`'ta beklenmedik bir şey görürsen kullanıcıya sor.
 - **Push'tan önce mutlaka `flutter test` (tüm testler) çalıştır.** Codemagic testlerde düşerse TestFlight'a bir şey gitmez. `flutter analyze` öncesi `flutter pub get` gerekebilir (yoksa `just_audio` bulunamadı hatası).
-- Sunucu tarafında bekleyen iş YOK (tüm SQL'ler çalıştırıldı, `judge` son hâliyle deploy edildi; ayrıntı aşağıda).
+- Sunucu tarafında bekleyen iş YOK. `supabase/migrations/20270105000000_new_categories.sql` (rapçiler, konsol ve mobil oyunlar) 2026-12-19'da kullanıcı tarafından çalıştırıldı.
+  - **`supabase/seed/catalog.sql`'i tam hâliyle ŞİMDİ ÇALIŞTIRMA:** build 106 yeni kategorileri tanımıyor, hızlı eşleşmede denk gelirse maç ekranı çöker. Herkes yeni sürüme geçince çalıştırılabilir.
 - `supabase/seed/_parcalar/` git'e eklenmemiş geçici klasör (katalog SQL'inin 5 parçası); silinebilir.
 
 ## Bu oturumda yapılanlar (2026-12-16/18, hepsi main'de)
