@@ -60,7 +60,7 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     (
       'Çocuklar',
-      'Uygulama genel kitleye yönelik bir kelime ve strateji oyunudur; kumar veya bahis içermez. İsteğe bağlı EMU Pro aboneliği dışında satın alma yoktur; satın almalar mağazanın ebeveyn denetimlerine (ör. Satın Almak İçin Sor) tabidir. 13 yaşından küçük çocukların online modu ebeveyn gözetiminde kullanmasını öneririz. 13 yaşından küçük bir çocuğa ait online verinin işlendiğini fark eden ebeveynler aşağıdaki adresten silinmesini isteyebilir.',
+      'Uygulama genel kitleye yönelik bir kelime ve strateji oyunudur; kumar veya bahis içermez. İsteğe bağlı EMU Pro aboneliği ile tek seferlik satın almalar (ör. elmas paketleri, hediye elmas, setler, sezon kartı) vardır; tüm satın almalar mağazanın ebeveyn denetimlerine (ör. Satın Almak İçin Sor) tabidir. 13 yaşından küçük çocukların online modu ebeveyn gözetiminde kullanmasını öneririz. 13 yaşından küçük bir çocuğa ait online verinin işlendiğini fark eden ebeveynler aşağıdaki adresten silinmesini isteyebilir.',
     ),
     (
       'Haklarınız',
