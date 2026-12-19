@@ -1,4 +1,5 @@
 import '../l10n/lang.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/config.dart';
@@ -15,7 +16,12 @@ class Backend {
   static Future<void> init() async {
     if (!AppConfig.onlineConfigured) return;
     try {
-      await Supabase.initialize(url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
+      await Supabase.initialize(
+        url: AppConfig.supabaseUrl,
+        anonKey: AppConfig.supabaseAnonKey,
+        // Tarayıcıda Edge Function'ların CORS listesi bu başlığı kabul etmez.
+        headers: kIsWeb ? null : const {'x-emu-level': '${AppConfig.level}'},
+      );
       instance._ready = true;
     } catch (_) {
       instance._ready = false;
@@ -101,7 +107,7 @@ class BackendError implements Exception {
 
 /// Sunucu hata mesajını kullanıcıya kısa ve Türkçe gösterir.
 String friendlyError(Object e) {
-  if (e is PostgrestException) return e.message;
+  if (e is PostgrestException) return L(e.message);
   if (e is BackendError) return e.message;
   if (e is BackendUnavailable) return e.toString();
   if (e is AuthException) return L('Oturum açılamadı. Bağlantını kontrol et.');

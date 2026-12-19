@@ -49,11 +49,15 @@ class OnlineSession extends AuctionSession {
 
   bool get loaded => _s != null;
 
+  /// Maçın kategorisi bu sürümde yok: maç ekranı açılmaz, güncelleme istenir.
+  bool needsUpdate = false;
+
   /// Yeniden bağlanma sırası: önce snapshot, sonra olay dinleme.
   Future<void> connect() async {
     await _b.ensureSession();
     await pushCosmetics();
     await _refresh();
+    if (needsUpdate) return;
     // Rakiplerin gerçek karakterleri (eşleşmeyle gelen maçta lobi görülmedi).
     if (await fetchRoomCharacters(_s?['roomId'] as String?)) notifyListeners();
     _channel?.unsubscribe();
@@ -101,6 +105,10 @@ class OnlineSession extends AuctionSession {
   }
 
   void _accept(Map<String, dynamic> s) {
+    if (catalog.category('${s['categoryId']}') == null) {
+      needsUpdate = true;
+      return;
+    }
     final cur = _s;
     // Gecikmiş/eski yanıt yeni durumu ezmez.
     if (cur != null && (s['version'] as int) < (cur['version'] as int)) return;

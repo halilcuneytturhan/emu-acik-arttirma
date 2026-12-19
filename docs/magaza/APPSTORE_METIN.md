@@ -90,7 +90,7 @@ EMU, oyun içi sanal bir puandır; gerçek para karşılığı yoktur. Uygulama 
 | Satın Almalar › Satın alma geçmişi (abonelik doğrulama) | Uygulama İşlevselliği | Hayır |
 | Tanımlayıcılar › Cihaz Kimliği (AdMob) | Üçüncü Taraf Reklamcılık | Hayır |
 | Kullanım Verileri › Ürün etkileşimi (AdMob) | Üçüncü Taraf Reklamcılık | Hayır |
-| Tanılama › Kilitlenme verileri (AdMob SDK) | Analiz | Hayır |
+| Tanılama › Kilitlenme verileri (AdMob SDK, uygulamanın hata kayıtları) | Analiz | Hayır |
 
 ## İnceleme notu (App Review Information › Notes) — İngilizce
 ```

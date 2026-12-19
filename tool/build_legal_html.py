@@ -13,7 +13,7 @@ def doc(name):
     body = m.group(1)
     title = unq(re.search(r'title:\s*' + STR, body).group(1))
     version = unq(re.search(r'version:\s*' + STR, body).group(1))
-    secs = re.findall(r'\(\s*' + STR + r',\s*' + STR + r',\s*\)', body, re.S)
+    secs = re.findall(r'\(\s*' + STR + r',\s*' + STR + r',?\s*\)', body, re.S)
     out = []
     for t, b in secs:
         parts, items = [], []

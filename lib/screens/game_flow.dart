@@ -7,6 +7,7 @@ import '../core/catalog.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
 import '../game/local_session.dart';
+import '../online/app_update.dart';
 import '../online/backend.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
@@ -114,6 +115,11 @@ Future<void> joinRoom(BuildContext context, Catalog catalog, String code, String
       // Yeniden bağlanma: maç sürüyorsa doğrudan maça dön.
       final session = OnlineSession(catalog: catalog, matchId: room['matchId'] as String);
       await session.connect();
+      if (session.needsUpdate) {
+        session.dispose();
+        if (context.mounted) await AppUpdate.required(context);
+        return;
+      }
       await nav.push(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
       return;
     }

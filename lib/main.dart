@@ -9,6 +9,7 @@ import 'app/app.dart';
 import 'app/config.dart';
 import 'core/ads.dart';
 import 'core/cloud_save.dart';
+import 'core/crash_log.dart';
 import 'core/missions.dart';
 import 'core/notifs.dart';
 import 'core/wallet.dart';
@@ -20,6 +21,7 @@ import 'widgets/panorama_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  CrashLog.instance.install();
   // Inter font lisansı (OFL 1.1): lisanslar sayfasında gösterilir.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Inter'], await rootBundle.loadString('assets/fonts/OFL-Inter.txt'));
@@ -34,6 +36,7 @@ Future<void> main() async {
   // Elmas, karakter ya da alım değişince bulut yedeği (birleştirilerek).
   Wallet.instance.addListener(CloudSave.instance.scheduleBackup);
   Missions.instance.addListener(CloudSave.instance.scheduleBackup);
+  unawaited(CrashLog.instance.flush());
   InviteLinks.init();
   FriendNet.instance.boot();
   unawaited(Store.instance.init());

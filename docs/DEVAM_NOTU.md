@@ -2,6 +2,17 @@
 
 Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku. Kullanıcı ("kral") gayriresmî Türkçe yazar; kısa, sade, samimi Türkçe cevap ver. Ortağı Emrullah. Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
 
+## Sürüm 1.0.1 hazırlığı (2026-12-19)
+- **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
+- Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.1 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
+- **BEKLEYEN SQL:** `supabase/migrations/20270106000000_client_level_and_errors.sql`, 1.0.1'i göndermeden önce SQL Editor'de çalıştırılacak. (Yerelde PGlite ile denendi.)
+- **Sürüm seviyesi (`AppConfig.level`, şu an 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
+  - Yeni kategori eklerken: level'i 1 artır, `catalog_categories.min_level`'i o kategoride yeni level yap. Eski sürüm odaya girince çökmez, "güncelle" mesajı görür.
+  - Yeni sürüm YAYINA GİRDİKTEN sonra: `update emu_aa.app_release set latest_level = <level>;` (açılışta güncelleme uyarısı çıkar).
+- **Hata kayıtları:** `select * from emu_aa.client_errors order by id desc;` Yalnız Dart hataları ve yalnız release derlemede. Kod adları gizlidir; okumak için Codemagic `build/symbols` + `flutter symbolize`. Yerel iOS çökmeleri App Store Connect / Xcode'da.
+- Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
+- Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
+
 ## Kaldığımız yer (2026-12-18)
 - **App Store'a gönderildi, Apple'ın cevabı bekleniyor.** 2026-12-17 18:04'te iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu "Waiting for Review". "Automatically release" açık: onaylanınca kendiliğinden yayına çıkar.
   - Kullanıcı Apple'ın cevabını yazacak. **Reddedilirse:** mesajı oku, sebebi düzelt, yeni build + yeniden gönderim. App Store Connect arayüzü İngilizce; kullanıcıya çok ayrıntılı, adım adım, düğme adlarıyla anlat (bunu açıkça istedi).

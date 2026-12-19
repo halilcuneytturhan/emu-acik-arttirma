@@ -31,6 +31,7 @@ import '../widgets/common.dart';
 import '../widgets/result_card.dart';
 import '../widgets/sprites.dart';
 import '../widgets/reward_burst.dart';
+import '../online/app_update.dart';
 import '../online/backend.dart';
 import '../online/match_link.dart';
 import '../online/online_session.dart';
@@ -286,6 +287,11 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       final online = s as OnlineSession;
       final next = OnlineSession(catalog: online.catalog, matchId: s.nextMatchId!);
       await next.connect();
+      if (next.needsUpdate) {
+        next.dispose();
+        if (mounted) await AppUpdate.required(context);
+        return;
+      }
       nav.pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: next, isLocal: false)));
       return;
     }

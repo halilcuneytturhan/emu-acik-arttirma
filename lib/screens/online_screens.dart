@@ -22,6 +22,7 @@ import '../app/theme.dart';
 import '../core/wallet.dart';
 import '../core/history.dart';
 import '../core/catalog.dart';
+import '../online/app_update.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
 import '../online/moderation.dart';
@@ -163,6 +164,12 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
       wait: session.connect(),
     );
     if (!mounted) return;
+    if (session.needsUpdate) {
+      session.dispose();
+      await AppUpdate.required(context);
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
   }
 
@@ -877,6 +884,12 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
       wait: session.connect(),
     );
     if (!mounted) return;
+    if (session.needsUpdate) {
+      session.dispose();
+      await AppUpdate.required(context);
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
   }
 

@@ -2039,4 +2039,10 @@ const Map<String, String> enStrings = {
   'Mavi Bilekli': 'Blue High-Top',
   'Kahve Bot': 'Brown Boot',
   'Rastgele': 'Random',
+  'Emu Açık Artırma\'nın yeni sürümü çıktı.': 'A new version of EMU Auction is out.',
+  'Bu maçın kategorisi yeni sürümde. Oynamak için uygulamayı güncelle.': 'This match uses a category from a newer version. Update the app to play.',
+  'Güncelleme var': 'Update available',
+  'Güncelle': 'Update',
+  'Bu kategori için uygulamayı App Store\'dan güncellemelisin.': 'Update the app from the App Store to play this category.',
+  'Odadaki bir oyuncunun uygulaması eski. Bu kategori için güncellemesi gerekiyor.': 'A player in the room has an old version and needs to update for this category.',
 };

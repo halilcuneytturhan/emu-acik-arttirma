@@ -29,6 +29,7 @@ import 'shop_screen.dart';
 import 'friends_screen.dart';
 import 'wheel_screen.dart';
 import '../core/nickname.dart';
+import '../online/app_update.dart';
 import '../online/invite_links.dart';
 import 'stats_screen.dart';
 import '../game/bot.dart';
@@ -86,7 +87,11 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _onInvite();
       final first = widget.firstCategory;
-      if (first != null) _startGuided(first);
+      if (first != null) {
+        _startGuided(first);
+      } else {
+        unawaited(AppUpdate.check(context));
+      }
       maybeOpenDevArena(context, widget.catalog); // yalnız yerel deneme derlemesi
     });
   }
