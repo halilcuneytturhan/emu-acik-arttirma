@@ -31,6 +31,7 @@ import '../widgets/common.dart';
 import '../widgets/result_card.dart';
 import '../widgets/sprites.dart';
 import '../widgets/reward_burst.dart';
+import '../modes/play_mode.dart';
 import '../online/app_update.dart';
 import '../online/backend.dart';
 import '../online/match_link.dart';
@@ -308,7 +309,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     final o = s as OnlineSession;
     final next = o.roomCategory;
     if (next == null) return const SizedBox.shrink();
-    final changed = next.id != s.category.id || o.roomMystery != s.mystery;
+    final changed = next.id != s.category.id || o.roomMystery != s.mystery || o.roomBuild == s.listMode;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(color: const Color(0x22FFFFFF), borderRadius: BorderRadius.circular(14)),
@@ -318,7 +319,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              Lf('Sıradaki maç: {0}{1}', {'0': next.title, '1': o.roomMystery ? ' · ${L('Gizemli')}' : ''}),
+              Lf('Sıradaki maç: {0}{1}', {'0': next.title, '1': ' · ${_roomMode(o.roomBuild, o.roomMystery).label}'}),
               style: TextStyle(fontWeight: changed ? FontWeight.w900 : FontWeight.w600, color: changed ? EmuColors.gold : null),
             ),
           ),
@@ -329,10 +330,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
 
   Future<void> _changeRoomCategory() async {
     final o = s as OnlineSession;
-    final picked = await pickRoomCategory(context, o.catalog.categories, o.roomCategory?.id ?? s.category.id, o.roomMystery);
+    final picked = await pickRoomCategory(context, o.catalog.categories, o.roomCategory?.id ?? s.category.id, o.roomMystery, build: o.roomBuild);
     if (picked == null || !mounted) return;
     try {
-      await o.changeRoomCategory(picked.id, mystery: picked.mystery);
+      await o.changeRoomCategory(picked.id, mystery: picked.mystery, build: picked.build);
       if (mounted) setState(() => _voted = false);
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(emuSnack(friendlyError(e)));
@@ -1233,10 +1234,13 @@ class _ShortSummaryState extends State<_ShortSummary> {
 }
 
 /// Oda kategorisi ve modu seçimi (lobide ve maç sonunda aynı pencere).
-Future<({String id, bool mystery})?> pickRoomCategory(BuildContext context, List<Category> categories, String current, bool mystery) {
+PlayMode _roomMode(bool build, bool mystery) =>
+    build ? (mystery ? PlayMode.mystery : PlayMode.normal) : (mystery ? PlayMode.tableMystery : PlayMode.table);
+
+Future<({String id, bool mystery, bool build})?> pickRoomCategory(BuildContext context, List<Category> categories, String current, bool mystery, {bool build = false}) {
   var cat = current;
-  var mys = mystery;
-  return showPixelSheet<({String id, bool mystery})>(
+  var mode = _roomMode(build, mystery);
+  return showPixelSheet<({String id, bool mystery, bool build})>(
     context: context,
     isScrollControlled: true,
     backgroundColor: EmuColors.page,
@@ -1248,13 +1252,14 @@ Future<({String id, bool mystery})?> pickRoomCategory(BuildContext context, List
             children: [
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(value: false, label: Text(L('Normal'))),
-                    ButtonSegment(value: true, label: Text(L('Gizemli'))),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final m in const [PlayMode.table, PlayMode.tableMystery, PlayMode.normal, PlayMode.mystery])
+                      ChoiceChip(label: Text(m.label), selected: mode == m, onSelected: (_) => set(() => mode = m)),
                   ],
-                  selected: {mys},
-                  onSelectionChanged: (v) => set(() => mys = v.first),
                 ),
               ),
               Expanded(
@@ -1273,7 +1278,7 @@ Future<({String id, bool mystery})?> pickRoomCategory(BuildContext context, List
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: PxFilledButton(onPressed: () => Navigator.pop(ctx, (id: cat, mystery: mys)), child: Text(L('Kaydet'))),
+                child: PxFilledButton(onPressed: () => Navigator.pop(ctx, (id: cat, mystery: mode.isMystery, build: !mode.isList)), child: Text(L('Kaydet'))),
               ),
             ],
           ),

@@ -255,10 +255,10 @@ class OnlineSession extends AuctionSession {
 
   bool get isPublic => _s?['isPublic'] == true;
 
-  /// Online maçlar NORMAL kuralıyla oynanır: uyum ve maç yok, sonuç doğrudan
-  /// yapay zekâdan (KADRO yalnız botlu ve aynı telefonda).
+  /// Oda biçimi: NORMAL/GİZEMLİ (liste) ya da KUR VE OYNA (kadro, uyum, maç).
+  /// Eski sunucu biçim göndermez: liste sayılır.
   @override
-  bool get listMode => true;
+  bool get listMode => _s?['style'] != 'build';
 
   static const reactionEmojis = ['👏', '😂', '😱', '🔥', '😎', '🙈'];
 
@@ -339,13 +339,15 @@ class OnlineSession extends AuctionSession {
   /// Sıradaki maçın kategorisi: oda sahibi sonuç ekranında değiştirdiyse yenisi.
   Category? get roomCategory => catalog.category((_s?['roomCategory'] as String?) ?? (_s?['categoryId'] as String? ?? ''));
   bool get roomMystery => ((_s?['roomMode'] as String?) ?? _s?['mode']) == 'mystery';
+  bool get roomBuild => ((_s?['roomStyle'] as String?) ?? _s?['style']) == 'build';
 
   /// Maç bitince odadan çıkmadan kategori/mod değiştirme (yalnız oda sahibi).
   /// Tekrar oyna oyları sıfırlanır; herkes yeniden onaylayınca yeni maç açılır.
-  Future<void> changeRoomCategory(String categoryId, {required bool mystery}) async {
+  Future<void> changeRoomCategory(String categoryId, {required bool mystery, required bool build}) async {
     final r = roomId;
     if (r == null) return;
     await _b.rpc('update_room', {'p_room': r, 'p_category': categoryId, 'p_mode': mystery ? 'mystery' : 'normal'});
+    if (build != roomBuild) await _b.rpc('set_room_style', {'p_room': r, 'p_style': build ? 'build' : 'list'});
     await _refresh();
   }
 
@@ -510,7 +512,7 @@ class OnlineSession extends AuctionSession {
     notifyListeners();
     try {
       // Tüm cihazlara sunucudaki tek kesin sonuç döner.
-      _verdict = await _b.judgeMatch(matchId);
+      _verdict = await _b.judgeMatch(matchId, list: listMode);
       _judgeState = JudgeState.done;
     } catch (e) {
       // Yerel değerlendirme deterministiktir: herkes aynı kadrolarla aynı sonucu görür.

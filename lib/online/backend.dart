@@ -75,9 +75,9 @@ class Backend {
     return _verdict(res);
   }
 
-  Future<Verdict> judgeMatch(String matchId) async {
+  Future<Verdict> judgeMatch(String matchId, {bool list = true}) async {
     await ensureSession();
-    final res = await client.functions.invoke('judge', body: {'matchId': matchId, 'mode': 'list'});
+    final res = await client.functions.invoke('judge', body: {'matchId': matchId, if (list) 'mode': 'list'});
     return _verdict(res);
   }
 

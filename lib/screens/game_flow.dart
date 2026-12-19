@@ -56,6 +56,10 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
         'p_mode': setup.mystery ? 'mystery' : 'normal',
         'p_max_players': setup.onlinePlayers,
       });
+      // KUR VE OYNA seçiliyse oda o biçimde açılır.
+      if (!setup.listStyle) {
+        await Backend.instance.rpc('set_room_style', {'p_room': room['id'], 'p_style': 'build'});
+      }
       Wallet.instance.spendToken();
       await nav.push(
         MaterialPageRoute(

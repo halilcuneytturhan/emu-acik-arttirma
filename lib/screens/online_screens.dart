@@ -22,6 +22,7 @@ import '../app/theme.dart';
 import '../core/wallet.dart';
 import '../core/history.dart';
 import '../core/catalog.dart';
+import '../modes/play_mode.dart';
 import '../online/app_update.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
@@ -250,6 +251,7 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
                               title: cat?.title ?? '—',
                               sprite: cat == null ? 'star' : spriteForCategory(cat.id, cat.arena),
                               mystery: r['mode'] == 'mystery',
+                              buildStyle: r['style'] == 'build',
                               onEdit: isHost ? () => _editSettings(r) : null,
                             ),
                             const SizedBox(height: 16),
@@ -396,7 +398,9 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
 
   Future<void> _editSettings(Map<String, dynamic> r) async {
     String cat = r['categoryId'] as String;
-    bool mystery = r['mode'] == 'mystery';
+    final build0 = r['style'] == 'build';
+    final mystery0 = r['mode'] == 'mystery';
+    var mode = build0 ? (mystery0 ? PlayMode.mystery : PlayMode.normal) : (mystery0 ? PlayMode.tableMystery : PlayMode.table);
     var query = '';
     final ok = await showPixelSheet<bool>(
       context: context,
@@ -424,12 +428,22 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
+                    child: Column(
                       children: [
-                        for (final m in [false, true]) ...[
-                          if (m) const SizedBox(width: 8),
-                          Expanded(
-                            child: _ModeChoice(mystery: m, selected: mystery == m, onTap: () => set(() => mystery = m)),
+                        for (final row in const [
+                          [PlayMode.table, PlayMode.tableMystery],
+                          [PlayMode.normal, PlayMode.mystery],
+                        ]) ...[
+                          if (row.first == PlayMode.normal) const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              for (final m in row) ...[
+                                if (m != row.first) const SizedBox(width: 8),
+                                Expanded(
+                                  child: _ModeChoice(mode: m, selected: mode == m, onTap: () => set(() => mode = m)),
+                                ),
+                              ],
+                            ],
                           ),
                         ],
                       ],
@@ -521,15 +535,19 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
       ),
     );
     if (ok == true) {
-      await _call('update_room', {'p_room': widget.roomId, 'p_category': cat, 'p_mode': mystery ? 'mystery' : 'normal'});
+      await _call('update_room', {'p_room': widget.roomId, 'p_category': cat, 'p_mode': mode.isMystery ? 'mystery' : 'normal'});
+      final build = !mode.isList;
+      if (build != build0) await _call('set_room_style', {'p_room': widget.roomId, 'p_style': build ? 'build' : 'list'});
     }
   }
 }
 
-/// Oda ayarlarında mod kartı (NORMAL / GİZEMLİ).
+/// Oda ayarlarında mod kartı (NORMAL / GİZEMLİ / KUR VE OYNA / GİZEMLİ KUR VE OYNA).
 class _ModeChoice extends StatelessWidget {
-  const _ModeChoice({required this.mystery, required this.selected, required this.onTap});
-  final bool mystery, selected;
+  const _ModeChoice({required this.mode, required this.selected, required this.onTap});
+  final PlayMode mode;
+  final bool selected;
+  bool get mystery => mode.isMystery;
   final VoidCallback onTap;
 
   @override
@@ -547,7 +565,7 @@ class _ModeChoice extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Sprite(mystery ? 'mystery' : 'eye', size: 34, cells: 20, shadow: false),
+          Sprite(mystery ? 'mystery' : (mode.isList ? 'eye' : 'grid'), size: 34, cells: 20, shadow: false),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -556,10 +574,10 @@ class _ModeChoice extends StatelessWidget {
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(mystery ? L('GİZEMLİ') : L('NORMAL'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                  child: Text(mode.label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
                 ),
                 Text(
-                  mystery ? L('Yalnız ipucu görünür') : L('Seçenekler açık'),
+                  mode.isList ? (mystery ? L('Yalnız ipucu görünür') : L('Seçenekler açık')) : (mystery ? L('Kadro kur · yalnız ipucu') : L('Kadro kur ve maça çık')),
                   maxLines: 2,
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF)),
                 ),
@@ -675,10 +693,10 @@ class _LobbySeats extends StatelessWidget {
 /// Odanın kategorisi ve modu: büyük, ortalı, görselli. Mod rozeti kurulumdaki
 /// Normal/Gizemli kartlarıyla aynı görünümdedir.
 class _RoomHeader extends StatelessWidget {
-  const _RoomHeader({super.key, required this.title, required this.sprite, required this.mystery, this.onEdit});
+  const _RoomHeader({super.key, required this.title, required this.sprite, required this.mystery, this.buildStyle = false, this.onEdit});
   final String title;
   final String sprite;
-  final bool mystery;
+  final bool mystery, buildStyle;
   final VoidCallback? onEdit;
 
   @override
@@ -738,8 +756,8 @@ class _RoomHeader extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(mystery ? L('Gizemli mod') : L('Normal mod'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                          Text(mystery ? L('İpucunu gör, sürprize teklif ver.') : L('Seçeneği gör, teklif ver.'), style: const TextStyle(color: Color(0xB8F2F0F7), fontSize: 12)),
+                          Text(buildStyle ? (mystery ? L('Gizemli kur ve oyna') : L('Kur ve oyna')) : (mystery ? L('Gizemli mod') : L('Normal mod')), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                          Text(buildStyle ? L('Kadronu kur, uyum ve maç sayılır.') : (mystery ? L('İpucunu gör, sürprize teklif ver.') : L('Seçeneği gör, teklif ver.')), style: const TextStyle(color: Color(0xB8F2F0F7), fontSize: 12)),
                         ],
                       ),
                     ],
