@@ -230,13 +230,12 @@ class _CharPainter extends CustomPainter {
 
     // Gövde
     // Kollu duruşta yumurta gövde: baş aynı yerde, gövde aşağı doğru uzar.
-    var bodyPath = arms ? _egg(center, r) : (Path()..addOval(Rect.fromCenter(center: center, width: r * 2.12, height: r * 2.0)));
-    if (arms) {
-      final op0 = OutfitPainter(canvas, center, r, line, t);
-      for (final k in [-1.0, 1.0]) {
-        bodyPath = Path.combine(PathOperation.union, bodyPath, op0.armPath(k));
-      }
-    }
+    final bodyPath = arms
+        ? _armedBody.transform((Matrix4.identity()
+              ..translateByDouble(center.dx, center.dy, 0, 1)
+              ..scaleByDouble(r / 100, r / 100, 1, 1))
+            .storage)
+        : (Path()..addOval(Rect.fromCenter(center: center, width: r * 2.12, height: r * 2.0)));
     final bodyRect = bodyPath.getBounds();
     canvas.drawPath(
       bodyPath,
@@ -309,6 +308,13 @@ class _CharPainter extends CustomPainter {
       _sparkle(canvas, Offset(w * 0.82, w * 0.22), w * 0.045 * sin(a * pi), Colors.white);
     }
   }
+
+  /// Kollu gövde (yarıçap 100, merkez sıfır). Bir kez birleştirilir, sonra yalnız
+  /// ölçeklenir: her karede birleştirince bazı karelerde kol kayboluyor, karakter titriyordu.
+  static final Path _armedBody = [-1.0, 1.0].fold(
+    _egg(Offset.zero, 100),
+    (p, k) => Path.combine(PathOperation.union, p, OutfitPainter.armPath(Offset.zero, 100, k)),
+  );
 
   static Path _egg(Offset c, double r) {
     final x = c.dx, top = c.dy - r, bot = c.dy + r * 1.4, mid = c.dy + r * 0.45;

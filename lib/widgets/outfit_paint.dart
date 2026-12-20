@@ -23,15 +23,17 @@ class OutfitPainter {
     ..color = line;
 
   /// Elin merkezi (k = -1 sol, 1 sağ).
-  Offset hand(double k) => c0 + Offset(k * r * 1.5, r * 0.98 + sin(t * 2 * pi + (k > 0 ? 0 : pi)) * r * 0.02);
+  Offset hand(double k) => _hand(c0, r, k);
+
+  static Offset _hand(Offset c0, double r, double k) => c0 + Offset(k * r * 1.5, r * 0.98);
 
   static Offset _shoulder(Offset c0, double r, double k) => c0 + Offset(k * r * 0.86, r * 0.02);
 
   /// Kolun dış hattı: gövdenin içinden başlar, yana ve aşağı iner, ucu
   /// yuvarlak. Gövdeyle birleştirilip tek parça çizilir; omuzda dikiş olmaz.
-  Path armPath(double k) {
+  static Path armPath(Offset c0, double r, double k) {
     final sh = _shoulder(c0, r, k);
-    final h = hand(k);
+    final h = _hand(c0, r, k);
     final d = h - sh;
     final len = d.distance;
     final w0 = r * 0.21, w1 = r * 0.21; // düz, insan kolu gibi
@@ -107,8 +109,8 @@ class OutfitPainter {
   void shoe(OutfitItem i, Rect f, double k) {
     final col = Color(i.color), acc = Color(i.accent);
     final h = f.height;
-    final high = i.style == 'high' || i.style == 'boot';
-    final upper = Rect.fromLTRB(f.left, f.top - (high ? h * 0.8 : h * 0.2), f.right, f.bottom - h * 0.14);
+    // Bütün ayakkabılar aynı boyda; modeller yalnız desenle ayrılır.
+    final upper = Rect.fromLTRB(f.left, f.top - h * 0.2, f.right, f.bottom - h * 0.14);
     final upperR = RRect.fromRectAndCorners(upper,
         topLeft: Radius.circular(h * 0.6), topRight: Radius.circular(h * 0.6),
         bottomLeft: Radius.circular(h * 0.2), bottomRight: Radius.circular(h * 0.2));
