@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../app/config.dart';
 import '../creator/app_qr.dart';
 import '../online/invite_links.dart';
+import 'referral.dart';
 
 /// Arkadaş: ad (eski kayıtlarda telefon alanı boş kalır). Yalnızca bu telefonda saklanır.
 class Friend {
@@ -71,7 +72,11 @@ class Friends extends ChangeNotifier {
   /// Davet metni: oda kodu varsa odaya, yoksa uygulamaya çağırır.
   static String inviteText({String? roomCode}) => roomCode != null
       ? InviteLinks.shareText(roomCode)
-      : Lf('Emu Açık Artırma\'da benimle oyna! Kategoriyi seç, açık artırmada en iyi kadroyu kur.\n{0}', {'0': kAppSiteUrl});
+      : [
+          Lf('Emu Açık Artırma\'da benimle oyna! Kategoriyi seç, açık artırmada en iyi kadroyu kur.\n{0}', {'0': kAppSiteUrl}),
+          if (Referral.instance.code case final c?)
+            Lf('Arkadaşlar ekranında davet kodumu yaz, ikimiz de {0} elmas alalım: {1}', {'0': Referral.gems, '1': c}),
+        ].join('\n');
 
   static Future<void> shareOther(String text) =>
       SharePlus.instance.share(ShareParams(text: text, subject: L('Emu Açık Artırma daveti')));

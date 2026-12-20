@@ -21,6 +21,11 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Reklam geliri ve davet ödülü (2026-12-20)
+- Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
+- **BEKLEYEN SQL:** `supabase/migrations/20270108000000_invite_rewards.sql` (davet kodu, iki tarafa 25 elmas, davet eden en çok 10 kişi). Çalıştırılana kadar davet kartı uygulamada görünmez. Yerelde PostgreSQL olmadığı için SQL denenmedi.
+- İngilizce mağaza metni ve video senaryoları: `docs/magaza/TANITIM.md`.
+
 ## Kaldığımız yer (2026-12-18)
 - **Onaylandı ve 18 Aralık'ta yayına girdi** (aşağısı gönderim geçmişi). 2026-12-17 18:04'te gönderildi: iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu.
   - Kullanıcı Apple'ın cevabını yazacak. **Reddedilirse:** mesajı oku, sebebi düzelt, yeni build + yeniden gönderim. App Store Connect arayüzü İngilizce; kullanıcıya çok ayrıntılı, adım adım, düğme adlarıyla anlat (bunu açıkça istedi).

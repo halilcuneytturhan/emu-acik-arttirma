@@ -152,52 +152,59 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       if (ok) _doubled = true;
     });
     if (ok) {
-      showRewardBurst(context, sprite: 'gem', text: '+$_gems', title: L('ÖDÜL 2 KATI!'));
+      showRewardBurst(context, sprite: 'gem', text: '+${AdConfig.doubleBonus(_gems)}', title: L('REKLAM ÖDÜLÜ!'));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Reklam şu an hazır değil. Biraz sonra tekrar dene.')));
     }
   }
 
   Widget _gemReward() {
-    final total = _doubled ? _gems * 2 : _gems;
+    final bonus = AdConfig.doubleBonus(_gems);
     final canDouble = !_doubled && !Wallet.instance.pro && Ads.instance.doubleLeft > 0;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: const Color(0x33000000),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: EmuColors.gold.withValues(alpha: 0.5)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Sprite('gem', size: 22, cells: 16, shadow: false),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              Lf('+{0} elmas kazandın', {'0': total}),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Sprite('gem', size: 22, cells: 16, shadow: false),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  Lf('+{0} elmas kazandın', {'0': _doubled ? _gems + bonus : _gems}),
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+                ),
+              ),
+            ],
           ),
-          if (canDouble)
+          if (canDouble) ...[
+            const SizedBox(height: 8),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 40),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                minimumSize: const Size.fromHeight(50),
+                backgroundColor: EmuColors.gold,
+                foregroundColor: const Color(0xFF2A1C00),
+                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w900),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              onPressed: _doubling ? null : _double,
-              icon: const Icon(Icons.play_circle_fill, size: 20),
-              label: FittedBox(child: Text(L('2 KATINA ÇIKAR'))),
-            )
-          else if (_doubled)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Text(L('2 kat!'), style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900)),
+              // Geri sayımda kapalı: reklam yeni maçın üstüne açılmasın.
+              onPressed: _doubling || _count != null ? null : _double,
+              icon: const Icon(Icons.play_circle_fill, size: 24),
+              label: FittedBox(child: Text(Lf('REKLAM İZLE, +{0} ELMAS KAP', {'0': bonus}))),
             ),
+          ],
         ],
       ),
     );
   }
+
   void _record() {
     final v = s.verdict;
     if (_recorded || v == null) return;

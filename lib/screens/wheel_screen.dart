@@ -137,7 +137,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    w.pro ? L('Pro: günde 2 ücretsiz çevirme') : L('Günde 1 ücretsiz çevirme'),
+                    w.pro ? L('Pro: günde 2 ücretsiz çevirme') : L('Günde 1 ücretsiz, 1 de reklamla çevirme'),
                     style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0xB3FFFFFF)),
                   ),
                   TextButton(
@@ -212,7 +212,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                   ListenableBuilder(
                     listenable: w,
                     builder: (_, _) {
-                      final ad = !w.canSpin && w.canAdSpin && !_c.isAnimating;
+                      final ad = w.canAdSpin;
                       final spin = FilledButton(
                         onPressed: _c.isAnimating || _watching
                             ? null
@@ -229,7 +229,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                             children: [
                               if (ad) ...[const Icon(Icons.play_circle_fill, size: 22), const SizedBox(width: 6)],
                               Text(
-                                w.canSpin ? L('ÇEVİR') : ad ? L('REKLAMLA TEKRAR ÇEVİR') : L('Yarın tekrar gel'),
+                                w.canSpin ? L('ÇEVİR') : ad ? L('REKLAM İZLE, 1 KEZ DAHA ÇEVİR') : L('Yarın tekrar gel'),
                                 style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                               ),
                             ],

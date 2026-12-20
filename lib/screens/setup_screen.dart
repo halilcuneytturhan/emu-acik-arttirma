@@ -1997,6 +1997,22 @@ class _TopBar extends StatelessWidget {
                         border: Border.all(color: Colors.white, width: 2),
                       ),
                     ),
+                  )
+                // Ücretsiz hak bitti ama reklamla bir çevirme daha var.
+                else if (w.canAdSpin)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: EmuColors.gold,
+                        border: Border.all(color: Colors.black, width: 2),
+                      ),
+                      child: const Icon(Icons.play_arrow_rounded, size: 15, color: Colors.black),
+                    ),
                   ),
               ],
             ),

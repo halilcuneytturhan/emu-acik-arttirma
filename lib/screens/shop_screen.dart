@@ -1,3 +1,4 @@
+import '../widgets/reward_burst.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'dart:ui' show ImageFilter;
@@ -580,6 +581,7 @@ class _ShopScreenState extends State<ShopScreen> {
           padding: const EdgeInsets.only(bottom: 30),
           children: [
             KeyedSubtree(key: _ringKey, child: _StoreRing(value: w.gems, index: tab, count: cards.length, color: card.glow[1])),
+            if (!w.pro) const _ChestTile(),
             const SizedBox(height: 26),
             SizedBox(
               key: _carouselKey,
@@ -839,6 +841,80 @@ class _ShopScreenState extends State<ShopScreen> {
                   if (_indexOf(all, l, top) >= 0)
                     _CategoryBox(card: all[_indexOf(all, l, top)], onTap: () => _open(context, all[_indexOf(all, l, top)], _indexOf(all, l, top))),
               ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Günlük sandık: reklam izle, sıradaki sandığı aç (günde 3, ödül giderek artar).
+class _ChestTile extends StatefulWidget {
+  const _ChestTile();
+  @override
+  State<_ChestTile> createState() => _ChestTileState();
+}
+
+class _ChestTileState extends State<_ChestTile> {
+  bool _busy = false;
+
+  Future<void> _open() async {
+    setState(() => _busy = true);
+    final gems = await Ads.instance.watchForChest();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (gems > 0) {
+      showRewardBurst(context, sprite: 'gem', text: '+$gems', title: L('SANDIK AÇILDI!'));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Reklam şu an hazır değil. Biraz sonra tekrar dene.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: Wallet.instance, builder: (context, _) => _tile(context));
+
+  Widget _tile(BuildContext context) {
+    final w = Wallet.instance;
+    final left = w.chestsLeft;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0x55000000),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: EmuColors.gold.withValues(alpha: 0.6)),
+      ),
+      child: Row(
+        children: [
+          const Sprite('chest', size: 44, cells: 16),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(L('Günlük sandık'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
+                Text(
+                  left > 0
+                      ? Lf('Reklam izle, {0} elmas kap · {1} hak', {'0': Wallet.chestGems[w.chestsOpened], '1': left})
+                      : L('Bugünkü sandıklar bitti, yarın yine gel.'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF)),
+                ),
+              ],
+            ),
+          ),
+          if (left > 0) ...[
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                backgroundColor: EmuColors.gold,
+                foregroundColor: const Color(0xFF2A1C00),
+              ),
+              onPressed: _busy ? null : _open,
+              icon: const Icon(Icons.play_circle_fill, size: 20),
+              label: Text(L('AÇ'), style: const TextStyle(fontWeight: FontWeight.w900)),
             ),
           ],
         ],

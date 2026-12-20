@@ -28,7 +28,7 @@ class Wallet extends ChangeNotifier {
   Wallet._();
   static final Wallet instance = Wallet._();
 
-  static const dailyTokens = 10;
+  static const dailyTokens = 5;
   static const maxTokens = 99;
   static const startGems = 20;
 
@@ -205,6 +205,24 @@ class Wallet extends ChangeNotifier {
     }
     notifyListeners();
     return i;
+  }
+
+  // ---- Günlük sandık (ödüllü reklam) ----
+  /// Her reklamla sıradaki sandık açılır; ödüller sabittir ve giderek büyür.
+  static const chestGems = [5, 8, 12];
+
+  /// Bugün açılan sandık sayısı.
+  int get chestsOpened => _p.getString('w_chest_day') == _today ? (_p.getInt('w_chest_n') ?? 0) : 0;
+  int get chestsLeft => max(0, chestGems.length - chestsOpened);
+
+  /// Sıradaki sandığı açar. Dönüş: verilen elmas (hak yoksa 0).
+  int openChest() {
+    final n = chestsOpened;
+    if (n >= chestGems.length) return 0;
+    _p.setString('w_chest_day', _today);
+    _p.setInt('w_chest_n', n + 1);
+    addGems(chestGems[n]);
+    return chestGems[n];
   }
 
   // ---- Karakterler ----

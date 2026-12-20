@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -45,10 +46,16 @@ abstract final class AdConfig {
   static const interstitialMinGap = Duration(minutes: 3);
 
   /// Günde en çok kaç kez "reklam izle → jeton" alınabilir.
-  static const rewardedPerDay = 3;
+  static const rewardedPerDay = 5;
 
   /// Günde en çok kaç kez "reklam izle → maç ödülü 2 katı" yapılabilir.
   static const doublePerDay = 5;
+
+  /// Maç sonu reklamının en az ödülü: kaybeden (1 elmas) için de izlemeye değsin.
+  static const doubleMinGems = 5;
+
+  /// [gems] kazanılan maçtan sonra izlenen reklamın verdiği ek elmas.
+  static int doubleBonus(int gems) => gems <= 0 ? 0 : max(gems, doubleMinGems);
 }
 
 /// Reklamlar: maç sonunda geçiş reklamı ve isteğe bağlı ödüllü reklam.
@@ -70,6 +77,8 @@ class Ads extends ChangeNotifier {
   RewardedAd? _rewarded;
   bool _loadingI = false, _loadingR = false;
   DateTime? _lastInterstitial;
+  Timer? _retryR;
+  int _failsR = 0;
 
   /// Ödüllü reklam şu an izlenebilir mi.
   bool get rewardedReady => _rewarded != null;
@@ -137,10 +146,16 @@ class Ads extends ChangeNotifier {
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _loadingR = false;
+          _failsR = 0;
           _rewarded = ad;
           notifyListeners();
         },
-        onAdFailedToLoad: (_) => _loadingR = false,
+        onAdFailedToLoad: (_) {
+          _loadingR = false;
+          // Reklam gelmezse kendiliğinden yeniden dene: 30 sn, 1 dk, 2 dk … en çok 8 dk.
+          _retryR?.cancel();
+          _retryR = Timer(Duration(seconds: 30 << min(_failsR++, 4)), _loadRewarded);
+        },
       ),
     );
   }
@@ -201,8 +216,8 @@ class Ads extends ChangeNotifier {
     return AdConfig.doublePerDay - (prefs.getInt('ads_dbl_count') ?? 0);
   }
 
-  /// Maç sonu ödülünü 2 katına çıkarır: reklam sonuna kadar izlenirse
-  /// [gems] elmas daha verir (günlük maç sınırına sayılmaz).
+  /// Maç sonu ödülünü artırır: reklam sonuna kadar izlenirse
+  /// [AdConfig.doubleBonus] kadar elmas daha verir (günlük maç sınırına sayılmaz).
   Future<bool> watchForDouble(int gems) async {
     if (!_on || doubleLeft <= 0 || gems <= 0) return false;
     return _watch(() {
@@ -210,7 +225,7 @@ class Ads extends ChangeNotifier {
       final used = prefs.getString('ads_dbl_day') == _today ? (prefs.getInt('ads_dbl_count') ?? 0) : 0;
       prefs.setString('ads_dbl_day', _today);
       prefs.setInt('ads_dbl_count', used + 1);
-      Wallet.instance.addGems(gems);
+      Wallet.instance.addGems(AdConfig.doubleBonus(gems));
     });
   }
 
@@ -218,6 +233,15 @@ class Ads extends ChangeNotifier {
   Future<bool> watchForSpin() async {
     if (!_on || !Wallet.instance.canAdSpin) return false;
     return _watch(Wallet.instance.grantAdSpin);
+  }
+
+  /// Günlük sandık: reklam sonuna kadar izlenirse sıradaki sandık açılır.
+  /// Dönüş: verilen elmas (reklam yoksa ya da yarıda kaldıysa 0).
+  Future<int> watchForChest() async {
+    if (!_on || Wallet.instance.chestsLeft <= 0) return 0;
+    var gems = 0;
+    await _watch(() => gems = Wallet.instance.openChest());
+    return gems;
   }
 
   /// Ödüllü reklamı gösterir; sonuna kadar izlenirse 1 jeton verir.
@@ -267,6 +291,7 @@ class Ads extends ChangeNotifier {
 
   /// Pro alınınca önbellekteki reklamları bırakır.
   void release() {
+    _retryR?.cancel();
     _interstitial?.dispose();
     _interstitial = null;
     _rewarded?.dispose();

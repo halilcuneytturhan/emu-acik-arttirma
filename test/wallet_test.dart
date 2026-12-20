@@ -30,6 +30,27 @@ void main() {
     expect(w.tokens + w.gems, greaterThan(before - 1));
   });
 
+  test('Çark: ikinci çevirme yalnız reklamla, üçüncüsü yok', () {
+    final w = Wallet.instance..refresh();
+    expect(w.canAdSpin, isFalse); // önce ücretsiz hak
+    w.spin(Random(1));
+    expect(w.canSpin, isFalse);
+    expect(w.canAdSpin, isTrue);
+    w.grantAdSpin();
+    expect(w.canSpin, isTrue);
+    w.spin(Random(2));
+    expect(w.canSpin, isFalse);
+    expect(w.canAdSpin, isFalse);
+  });
+
+  test('Günlük sandık: 3 hak, ödül giderek artar', () {
+    final w = Wallet.instance..refresh();
+    final before = w.gems;
+    expect([for (var i = 0; i < 4; i++) w.openChest()], [5, 8, 12, 0]);
+    expect(w.chestsLeft, 0);
+    expect(w.gems, before + 25);
+  });
+
   test('Ücretsiz karakterler açık, paket elmasla açılır, Pro paketi açılmaz', () {
     final w = Wallet.instance;
     expect(w.owns('pamuk'), isTrue);

@@ -13,8 +13,10 @@ import '../online/invite_links.dart';
 import '../social/clan.dart';
 import '../social/friend_net.dart';
 import '../social/friends.dart';
+import '../social/referral.dart';
 import '../widgets/name_sheet.dart';
 import '../widgets/pixel_text.dart';
+import '../widgets/reward_burst.dart';
 import '../widgets/toast.dart';
 import 'clan_screen.dart';
 
@@ -154,6 +156,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
   void initState() {
     super.initState();
     net.activate();
+    if (roomCode == null) _loadReferral();
+  }
+
+  /// Davet kodunu getirir; katılan arkadaş varsa ödülünü gösterir.
+  Future<void> _loadReferral() async {
+    final gems = await Referral.instance.load();
+    if (gems > 0 && mounted) showRewardBurst(context, sprite: 'gem', text: '+$gems', title: L('ARKADAŞIN KATILDI!'));
   }
 
   Future<void> _add() async {
@@ -562,6 +571,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
             children: [
               _InviteHero(roomCode: roomCode, onShare: () => Friends.shareOther(_text)),
+              if (roomCode == null) const _ReferralCard(),
               const SizedBox(height: 14),
               const _ClanCard(),
               ...(net.available ? _netList() : _localList()),
@@ -634,6 +644,88 @@ class _InviteHero extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// Davet ödülü: kendi kodun ve arkadaşının kodunu girme düğmesi.
+/// Kod sunucudan gelmediyse hiç görünmez.
+class _ReferralCard extends StatelessWidget {
+  const _ReferralCard();
+
+  Future<void> _enter(BuildContext context) async {
+    var text = '';
+    final code = await showDialog<String>(
+      context: context,
+      builder: (c) => PixelAlertDialog(
+        title: Text(L('Davet kodu'), style: const TextStyle(fontWeight: FontWeight.w900)),
+        content: TextField(
+          autofocus: true,
+          maxLength: 7,
+          textCapitalization: TextCapitalization.characters,
+          style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 20),
+          decoration: InputDecoration(hintText: L('Arkadaşının kodu'), counterText: ''),
+          onChanged: (v) => text = v,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L('Vazgeç'))),
+          FilledButton(onPressed: () => Navigator.pop(c, text), child: Text(L('Kullan'))),
+        ],
+      ),
+    );
+    if (code == null || code.trim().isEmpty) return;
+    final err = await Referral.instance.use(code);
+    if (!context.mounted) return;
+    if (err != null) return showEmuSnack(context, err);
+    showRewardBurst(context, sprite: 'gem', text: '+${Referral.gems}', title: L('HOŞ GELDİN!'));
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Referral.instance,
+    builder: (context, _) {
+      final r = Referral.instance;
+      final code = r.code;
+      if (code == null) return const SizedBox.shrink();
+      return Container(
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0x33000000),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: EmuColors.gold.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Sprite('gem', size: 28, cells: 16, shadow: false),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    Lf('Arkadaşın kodunu girsin, ikiniz de {0} elmas alın', {'0': Referral.gems}),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SelectableText(
+              code,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 5, color: EmuColors.gold),
+            ),
+            if (r.joined > 0)
+              Text(
+                Lf('{0} arkadaşın katıldı', {'0': r.joined}),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF)),
+              ),
+            if (!r.used) TextButton(onPressed: () => _enter(context), child: Text(L('Davet kodun mu var? Gir'))),
+          ],
+        ),
+      );
+    },
   );
 }
 
