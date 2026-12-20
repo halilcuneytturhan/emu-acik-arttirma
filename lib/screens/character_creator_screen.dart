@@ -201,7 +201,7 @@ class _CharacterCreatorScreenState extends State<CharacterCreatorScreen> {
               CharacterStage(
                 height: 220,
                 accent: Color(_body),
-                child: CharacterAvatar(_char, size: 170, outfit: Outfit.mine),
+                child: CharacterAvatar(_char, size: 170, fps: 60, outfit: Outfit.mine),
               ),
               Expanded(
                 child: ListView(

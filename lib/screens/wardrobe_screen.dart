@@ -79,7 +79,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             top: false,
             child: Column(
               children: [
-                CharacterStage(height: 230, child: CharacterAvatar(me, size: 185, outfit: _try)),
+                CharacterStage(height: 230, child: CharacterAvatar(me, size: 185, fps: 60, outfit: _try)),
                 const SizedBox(height: 6),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),

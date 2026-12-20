@@ -259,9 +259,12 @@ class _CharPainter extends CustomPainter {
       Rect.fromCenter(center: center + Offset(-r * 0.45, -r * 0.55), width: r * 0.55, height: r * 0.32),
       _fill(Colors.white.withValues(alpha: 0.35)),
     );
-    // Kenar ışığı: sağ altta ince açık hat; karın üstünde başın yumuşak gölgesi
+    // Kenar ışığı: sağ altta ince açık hat; karın üstünde başın yumuşak gölgesi.
+    // Yalnız gövdede: kolların içinde kesik kesik gri izler bırakıyordu.
+    final rim = arms ? _egg(center, r) : bodyPath;
+    canvas.clipPath(rim);
     canvas.drawPath(
-      bodyPath.shift(Offset(-r * 0.07, -r * 0.05)),
+      rim.shift(Offset(-r * 0.07, -r * 0.05)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = r * 0.1

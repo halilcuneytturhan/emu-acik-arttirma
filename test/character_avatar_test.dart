@@ -30,4 +30,14 @@ void main() {
       }
     }
   });
+
+  // Büyük vitrin karakteri her karede çizilir, kesik kesik oynamaz.
+  testWidgets('60 kare istenince animasyon durup beklemez', (tester) async {
+    await tester.pumpWidget(CharacterAvatar(characterById('ozel_1e1e26_ffd2d6_frog_0_1')!, fps: 60));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -92,27 +92,24 @@ class _StagePainter extends CustomPainter {
     canvas.drawRect(side, Paint()
       ..shader = LinearGradient(colors: [const Color(0xFF3A2E5A), const Color(0xFF241C38)], begin: Alignment.topCenter, end: Alignment.bottomCenter)
           .createShader(side));
+    // Işık lekesi tablanın biçiminde yayılır (daire kalınca ortada koyu bir top gibi duruyordu);
+    // çok koyu karakterde bile taban altın kalır.
+    final glow = Color.lerp(accent, const Color(0xFFD9A92E), 0.6)!;
+    canvas.save();
+    canvas.translate(base.dx, base.dy);
+    canvas.scale(1, top.height / top.width);
+    final disc = Rect.fromCircle(center: Offset.zero, radius: top.width / 2);
     canvas.drawOval(
-      top,
+      disc,
       Paint()
-        ..shader = RadialGradient(colors: [Color.lerp(accent, Colors.white, 0.5)!, accent, const Color(0xFF6A4A10)], stops: const [0, 0.55, 1])
-            .createShader(top),
+        ..shader = RadialGradient(colors: [Color.lerp(glow, Colors.white, 0.35)!, glow, const Color(0xFF6A4A10)], stops: const [0, 0.55, 1])
+            .createShader(disc),
     );
+    canvas.restore();
     canvas.drawOval(top.deflate(top.height * 0.18), Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..color = Colors.white.withValues(alpha: 0.45));
-    // Kaideden yükselen ışık
-    final beam = Rect.fromLTRB(top.left + top.width * 0.1, s.height * 0.2, top.right - top.width * 0.1, base.dy);
-    canvas.drawRect(
-      beam,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [accent.withValues(alpha: 0.22), accent.withValues(alpha: 0)],
-        ).createShader(beam),
-    );
   }
 
   @override

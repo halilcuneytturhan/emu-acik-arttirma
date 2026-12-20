@@ -36,6 +36,7 @@ class SlowLoop extends Animation<double> with AnimationLocalListenersMixin, Anim
       _value = t % 1;
     }
     notifyListeners();
+    if (fps >= 60) return; // akıcı: ekranın her karesinde (yalnız ekrandaki tek büyük karakter için)
     // Bir sonraki kareye kadar kare isteme: Ticker durur, süre dolunca yeniden başlar.
     _ticker.stop();
     _wait = Timer(Duration(microseconds: 1000000 ~/ fps), () {
