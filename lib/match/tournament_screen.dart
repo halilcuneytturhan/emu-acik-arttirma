@@ -7,7 +7,10 @@ import '../widgets/pixel_text.dart';
 
 import '../widgets/sprites.dart';
 import '../arena/arena_duel.dart' show PixelPortrait;
+import '../core/ads.dart';
+import '../widgets/ad_offer.dart';
 import '../core/models.dart';
+import '../core/wallet.dart' show Wallet;
 import '../game/lineup.dart';
 import 'football_match.dart';
 import 'kit.dart';
@@ -24,9 +27,10 @@ Future<void> showTournament(
   Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title)? play,
   String tiebreak = 'Penaltılar',
   void Function(int place)? onFinished,
+  bool secondChance = false,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => TournamentScreen(teams: teams, human: human, play: play, tiebreak: tiebreak, onFinished: onFinished),
+    builder: (_) => TournamentScreen(teams: teams, human: human, play: play, tiebreak: tiebreak, onFinished: onFinished, secondChance: secondChance),
   ),
 );
 
@@ -125,7 +129,11 @@ class TournamentScreen extends StatefulWidget {
     this.play,
     this.tiebreak = 'Penaltılar',
     this.onFinished,
+    this.secondChance = false,
   });
+
+  /// Kaybedilen maç, reklam izlenerek bir kez tekrar oynanabilir (haftalık kupa).
+  final bool secondChance;
 
   /// Turnuva bitince senin yerin: 0 şampiyon, 1 finalist, 2 elendin.
   final void Function(int place)? onFinished;
@@ -182,6 +190,38 @@ class _TournamentScreenState extends State<TournamentScreen> {
     }
   }
 
+  bool _retried = false;
+
+  /// Maçı kaybettin: reklam izlersen sonuç silinir, aynı maç yeniden oynanır.
+  Future<bool> _retry(Fixture f) async {
+    final h = widget.human;
+    final lost = (f.a == h || f.b == h) && f.winner != h;
+    if (!lost || !widget.secondChance || _retried || !Ads.instance.canOffer(AdSlot.cup)) return false;
+    final pro = Wallet.instance.pro;
+    final ok = await offerAd(
+      context,
+      title: L('İKİNCİ ŞANS'),
+      text: pro
+          ? L('Bu maçı kaybettin. Pro ile bir kez ücretsiz tekrar oynayabilirsin.')
+          : L('Bu maçı kaybettin. Kısa bir reklam izlersen maçı bir kez daha oynarsın.'),
+      label: pro ? L('TEKRAR OYNA') : L('REKLAM İZLE, TEKRAR OYNA'),
+      skip: L('Sonucu kabul et'),
+      dismissible: false,
+    );
+    if (ok != true || !mounted) return false;
+    final got = await Ads.instance.watchFor(AdSlot.cup, () => _retried = true);
+    if (!mounted) return false;
+    if (!got) {
+      showNoAd(context);
+      return _retry(f); // reklam gelmedi: yeniden dene ya da sonucu kabul et
+    }
+    setState(() {
+      f.sa = f.sb = f.penA = f.penB = null;
+      _busy = false;
+    });
+    return true;
+  }
+
   Future<void> _playNext() async {
     final f = _next;
     if (f == null || f.a == null || f.b == null || _busy) return;
@@ -214,6 +254,8 @@ class _TournamentScreenState extends State<TournamentScreen> {
       f.penA = pa;
       f.penB = pb;
     }
+    if (await _retry(f)) return;
+    if (!mounted) return;
     _advance();
     _report();
     setState(() => _busy = false);

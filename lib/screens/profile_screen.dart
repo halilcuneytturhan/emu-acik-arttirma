@@ -1,3 +1,4 @@
+import '../widgets/ad_offer.dart';
 import '../widgets/game_tutorial.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
@@ -1300,7 +1301,7 @@ Widget _packSheetBody(BuildContext context, CharacterPack pack) => Builder(
                     if (w.buyPack(pack)) {
                       _snack(ctx, Lf('{p} seti senin!', {'p': pack.title}));
                     } else {
-                      _snack(ctx, Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': pack.price}));
+                      showGemShort(ctx, pack.price);
                     }
                   },
                 ),

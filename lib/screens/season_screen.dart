@@ -1,3 +1,4 @@
+import '../widgets/ad_offer.dart';
 import '../app/fonts.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
@@ -172,7 +173,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     _snack(L('Sezon Kartı açıldı!'));
                     setState(() {});
                   } else {
-                    _snack(Lf('Yeterli elmasın yok ({0}/{1}).', {'0': Wallet.instance.gems, '1': Season.gemPrice}));
+                    showGemShort(context, Season.gemPrice);
                   }
                 },
                 child: Row(

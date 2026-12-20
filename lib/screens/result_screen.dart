@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import '../app/music.dart';
 
 import '../core/ads.dart';
+import '../widgets/ad_offer.dart';
+import 'pro_screen.dart';
 import '../core/cloud_save.dart';
 import '../core/leaderboard.dart';
 import '../widgets/game_tutorial.dart';
@@ -234,6 +236,8 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
   void dispose() {
     s.removeListener(_on);
     _countTimer?.cancel();
+    // Karakter denemesi bu maçla biter (ekran kapanırken dinleyiciler çizilemez).
+    if (_recorded) Future.microtask(Wallet.instance.endTrial);
     s.dispose();
     if (widget.isLocal && s.verdict != null) LocalSession.clearSaved();
     super.dispose();
@@ -291,6 +295,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
 
   Future<void> _launch() async {
     final nav = Navigator.of(context);
+    Wallet.instance.endTrial();
     if (s is OnlineSession) {
       final online = s as OnlineSession;
       final next = OnlineSession(catalog: online.catalog, matchId: s.nextMatchId!);
@@ -372,6 +377,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
             children: [
               if (v == null) _pending() else _winner(v),
               const SizedBox(height: 16),
+              if (v != null) TrialBuyCard(onPro: () => showPro(context)),
               if (v != null) ...[
                 _scores(v),
                 const SizedBox(height: 10),

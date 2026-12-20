@@ -51,11 +51,41 @@ abstract final class AdConfig {
   /// Günde en çok kaç kez "reklam izle → maç ödülü 2 katı" yapılabilir.
   static const doublePerDay = 5;
 
+  /// Elmas yetmeyince izlenen reklamın verdiği elmas.
+  static const gemAdReward = 10;
+
   /// Maç sonu reklamının en az ödülü: kaybeden (1 elmas) için de izlemeye değsin.
   static const doubleMinGems = 5;
 
   /// [gems] kazanılan maçtan sonra izlenen reklamın verdiği ek elmas.
   static int doubleBonus(int gems) => gems <= 0 ? 0 : max(gems, doubleMinGems);
+}
+
+/// Maç dışı/yan ödüllü reklam yerleri ve günlük sınırları.
+enum AdSlot {
+  /// Günlük görev ödülü 2 katı.
+  mission(3),
+
+  /// Kilitli karakteri bir maç deneme.
+  trial(2, proFree: true),
+
+  /// Elmas yetmeyince küçük elmas.
+  gems(3),
+
+  /// Botlara karşı gizemli maçta ikinci ipucu (maçta bir).
+  hint(10, proFree: true),
+
+  /// Haftalık kupada kaybedilen maçı tekrar oynama (kupada bir).
+  cup(5, proFree: true),
+
+  /// Günlük görevi değiştirme.
+  swap(1, proFree: true);
+
+  const AdSlot(this.perDay, {this.proFree = false});
+  final int perDay;
+
+  /// Pro'da reklam yok: bu haklar Pro oyuncuya reklamsız verilir.
+  final bool proFree;
 }
 
 /// Reklamlar: maç sonunda geçiş reklamı ve isteğe bağlı ödüllü reklam.
@@ -227,6 +257,45 @@ class Ads extends ChangeNotifier {
       prefs.setInt('ads_dbl_count', used + 1);
       Wallet.instance.addGems(AdConfig.doubleBonus(gems));
     });
+  }
+
+  /// [slot] için bugün kalan hak.
+  int left(AdSlot slot) {
+    final prefs = AppSettings.instance.prefs;
+    if (prefs.getString('ads_${slot.name}_day') != _today) return slot.perDay;
+    return max(0, slot.perDay - (prefs.getInt('ads_${slot.name}_count') ?? 0));
+  }
+
+  /// [slot] şu an önerilebilir mi (hak var; Pro'da yalnız reklamsız verilenler).
+  bool canOffer(AdSlot slot) => left(slot) > 0 && (!Wallet.instance.pro || slot.proFree);
+
+  /// Testlerde gerçek reklamın yerine geçer: true dönerse izlendi sayılır.
+  @visibleForTesting
+  static Future<bool> Function()? fakeWatch;
+
+  /// Reklam sonuna kadar izlenirse [onEarned] çalışır ve günlük hak düşer.
+  /// Pro'da [AdSlot.proFree] yerler reklamsız verilir. Dönüş: verildiyse true.
+  Future<bool> watchFor(AdSlot slot, void Function() onEarned) async {
+    if (!canOffer(slot)) return false;
+    void grant() {
+      final prefs = AppSettings.instance.prefs;
+      final used = slot.perDay - left(slot);
+      prefs.setString('ads_${slot.name}_day', _today);
+      prefs.setInt('ads_${slot.name}_count', used + 1);
+      onEarned();
+    }
+
+    if (Wallet.instance.pro) {
+      grant();
+      return true;
+    }
+    if (fakeWatch case final fake?) {
+      if (!await fake()) return false;
+      grant();
+      return true;
+    }
+    if (!_on) return false;
+    return _watch(grant);
   }
 
   /// Çark: reklam sonuna kadar izlenirse bugün bir çevirme daha açılır.

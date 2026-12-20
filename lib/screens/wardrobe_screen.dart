@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/ad_offer.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../core/outfit.dart';
@@ -45,7 +46,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Lf('{0} giyildi', {'0': L(i.trName)}))));
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L('Yeterli elmasın yok'))));
+      showGemShort(context, i.price);
     }
   }
 

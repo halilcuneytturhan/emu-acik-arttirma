@@ -3,12 +3,16 @@ import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/ads.dart';
 import '../core/cloud_save.dart';
 import '../core/leaderboard.dart';
 import '../core/missions.dart';
 import '../core/notifs.dart';
+import '../core/wallet.dart';
 import '../online/backend.dart';
 import '../screens/shop_screen.dart' show SpinningGem;
+import 'ad_offer.dart';
+import 'reward_burst.dart';
 import 'sprites.dart';
 import 'toast.dart';
 
@@ -18,6 +22,38 @@ const _gold = Color(0xFFE6B53A);
 /// Bugünün 3 görevi: ilerleme çubuğu, ödülü hazırsa AL düğmesi.
 class MissionsCard extends StatelessWidget {
   const MissionsCard({super.key});
+
+  /// Ödül hazır: hak varsa reklamla 2 katı önerilir.
+  Future<void> _claim(BuildContext context, Mission x) async {
+    final m = Missions.instance;
+    if (!Ads.instance.canOffer(AdSlot.mission)) return m.claim(x);
+    final ok = await offerAd(
+      context,
+      title: L('GÖREV TAMAM!'),
+      text: Lf('Kısa bir reklam izle, {0} yerine {1} elmas al.', {'0': x.gems, '1': x.gems * 2}),
+      label: Lf('REKLAM İZLE, {0} ELMAS AL', {'0': x.gems * 2}),
+      skip: Lf('Reklamsız {0} elmas al', {'0': x.gems}),
+    );
+    if (ok == null) return;
+    if (!ok) return m.claim(x);
+    final got = await Ads.instance.watchFor(AdSlot.mission, () => m.claim(x, doubled: true));
+    if (!context.mounted) return;
+    if (!got) return showNoAd(context);
+    showRewardBurst(context, sprite: 'gem', text: '+${x.gems * 2}', title: L('ÖDÜL 2 KATI!'));
+  }
+
+  Future<void> _swap(BuildContext context, Mission x) async {
+    final pro = Wallet.instance.pro;
+    final ok = await offerAd(
+      context,
+      title: L('GÖREVİ DEĞİŞTİR'),
+      text: Lf('"{0}" yerine başka bir görev gelir. Günde 1 kez.', {'0': x.text}),
+      label: pro ? L('DEĞİŞTİR') : L('REKLAM İZLE, DEĞİŞTİR'),
+    );
+    if (ok != true) return;
+    final got = await Ads.instance.watchFor(AdSlot.swap, () => Missions.instance.swap(x));
+    if (!got && context.mounted) showNoAd(context);
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -52,7 +88,8 @@ class MissionsCard extends StatelessWidget {
                 goal: x.goal,
                 gems: x.gems,
                 done: m.claimed(x),
-                onClaim: m.canClaim(x) ? () => m.claim(x) : null,
+                onClaim: m.canClaim(x) ? () => _claim(context, x) : null,
+                onSwap: m.canSwap(x) && Ads.instance.canOffer(AdSlot.swap) ? () => _swap(context, x) : null,
               ),
           ],
         ),
@@ -132,12 +169,13 @@ class _Row extends StatelessWidget {
     required this.done,
     this.sub,
     this.onClaim,
+    this.onSwap,
   });
   final String sprite, title;
   final String? sub;
   final int value, goal, gems;
   final bool done;
-  final VoidCallback? onClaim;
+  final VoidCallback? onClaim, onSwap;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -168,7 +206,14 @@ class _Row extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          if (onSwap != null)
+            IconButton(
+              tooltip: L('Görevi değiştir'),
+              onPressed: onSwap,
+              icon: const Icon(Icons.autorenew_rounded, size: 22, color: _gold),
+            )
+          else
+            const SizedBox(width: 10),
           SizedBox(
             width: 84,
             child: done

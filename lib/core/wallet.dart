@@ -240,10 +240,34 @@ class Wallet extends ChangeNotifier {
 
   void _own(String id) => _p.setString('w_chars', jsonEncode([...owned, id]));
 
-  String get selected => _p.getString('w_char') ?? characters.first.id;
+  String get selected => trialCharacter ?? _p.getString('w_char') ?? characters.first.id;
+
+  /// Reklamla denenen kilitli karakter: bir maç boyunca (en geç gün sonuna
+  /// kadar) seçili görünür, sonra eski karakter geri gelir.
+  String? get trialCharacter => _p.getString('w_trial_day') == _today ? _p.getString('w_trial') : null;
+
+  /// Denenebilir mi: sahip olunmayan, satılan ya da Pro karakterleri.
+  bool canTry(EmuCharacter c) => !owns(c.id) && trialCharacter != c.id && (c.pack.pro || shopGemPrice(c) > 0);
+
+  void startTrial(EmuCharacter c) {
+    if (!canTry(c)) return;
+    _p.setString('w_trial_day', _today);
+    _p.setString('w_trial', c.id);
+    notifyListeners();
+  }
+
+  void endTrial() {
+    if (_p.getString('w_trial') == null) return;
+    _p.remove('w_trial');
+    _p.remove('w_trial_day');
+    notifyListeners();
+  }
+
   set selected(String id) {
     if (!owns(id)) return;
     _p.setString('w_char', id);
+    _p.remove('w_trial');
+    _p.remove('w_trial_day');
     notifyListeners();
   }
 

@@ -1,4 +1,5 @@
 import '../widgets/reward_burst.dart';
+import '../widgets/ad_offer.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'dart:ui' show ImageFilter;
@@ -128,7 +129,7 @@ class _ShopScreenState extends State<ShopScreen> {
     );
     if (ok != true || !mounted) return;
     if (!WeeklyCup.enter()) {
-      _snack(context, Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': WeeklyCup.entryGems}));
+      await showGemShort(context, WeeklyCup.entryGems);
       return;
     }
     final name = playerDisplayName();
@@ -138,6 +139,7 @@ class _ShopScreenState extends State<ShopScreen> {
       context,
       teams: teams,
       human: 0,
+      secondChance: true,
       onFinished: (place) {
         final g = WeeklyCup.reward(place);
         if (g > 0 && mounted) _snack(context, place == 0 ? Lf('Şampiyonsun! +{0} elmas', {'0': g}) : Lf('Finalist! +{0} elmas', {'0': g}));
@@ -163,8 +165,6 @@ class _ShopScreenState extends State<ShopScreen> {
   static const _green = [Color(0xFF0E8F5B), Color(0xFF7CF2B4)];
   static const _gold = [Color(0xFFB5781A), Color(0xFFFFD86A)];
   static const _cyan = [Color(0xFF0B7FA6), Color(0xFF7EEBFF)];
-
-  String _gemErr(Wallet w, int need) => Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': need});
 
   List<_ShopCard> _cards(BuildContext context, Wallet w) {
     final sellable = characters.where((c) => c.pack != packStarter).toList();
@@ -246,7 +246,7 @@ class _ShopScreenState extends State<ShopScreen> {
             w.selected = lim.id;
             _snack(context, Lf('{0} artık senin!', {'0': lim.name}));
           } else {
-            _snack(context, _gemErr(w, limitedGemPrice));
+            showGemShort(context, limitedGemPrice);
           }
         },
       ),
@@ -283,7 +283,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   w.selected = c.id;
                   _openProfile(context, Lf('{0} artık senin! Maçta onunla çıkacaksın.', {'0': c.name}));
                 } else {
-                  _snack(context, _gemErr(w, Wallet.shopGemPrice(c)));
+                  showGemShort(context, Wallet.shopGemPrice(c));
                 }
               },
             ),
@@ -310,7 +310,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 } else if (GoalFxStore.buy(fx)) {
                   _snack(context, Lf('{0} efekti artık senin!', {'0': fx.name}));
                 } else {
-                  _snack(context, _gemErr(w, fx.price));
+                  showGemShort(context, fx.price);
                 }
                 setState(() {});
               },
@@ -355,7 +355,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   } else if (Wardrobe.instance.buy(it)) {
                     _snack(context, Lf('{0} artık senin!', {'0': L(it.trName)}));
                   } else {
-                    _snack(context, _gemErr(w, it.price));
+                    showGemShort(context, it.price);
                   }
                   setState(() {});
                 },
@@ -382,7 +382,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 } else if (BallSkinStore.buy(b)) {
                   _snack(context, Lf('{0} topu artık senin!', {'0': b.name}));
                 } else {
-                  _snack(context, _gemErr(w, b.price));
+                  showGemShort(context, b.price);
                 }
                 setState(() {});
               },
@@ -409,7 +409,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 } else if (KitSetStore.buy(k)) {
                   _snack(context, Lf('{0} forması artık senin! Maçta bununla çıkacaksın.', {'0': k.name}));
                 } else {
-                  _snack(context, _gemErr(w, k.price));
+                  showGemShort(context, k.price);
                 }
                 setState(() {});
               },
@@ -435,7 +435,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 } else if (ProfileStyle.buyFrame(f)) {
                   _snack(context, Lf('{0} çerçevesi artık senin!', {'0': f.name}));
                 } else {
-                  _snack(context, _gemErr(w, f.price));
+                  showGemShort(context, f.price);
                 }
                 setState(() {});
               },
@@ -451,7 +451,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 } else if (ProfileStyle.buyTitle(t)) {
                   _snack(context, Lf('"{0}" unvanı artık senin!', {'0': t.name}));
                 } else {
-                  _snack(context, _gemErr(w, t.price));
+                  showGemShort(context, t.price);
                 }
                 setState(() {});
               },
@@ -482,7 +482,7 @@ class _ShopScreenState extends State<ShopScreen> {
         glow: _blue,
         rows: [
           _ShopRow(L('1 jeton'), right: gem(Wallet.gemsPerToken), onTap: () {
-            if (!w.buyTokenWithGems()) _snack(context, _gemErr(w, Wallet.gemsPerToken));
+            if (!w.buyTokenWithGems()) showGemShort(context, Wallet.gemsPerToken);
           }),
           if (!w.pro && Ads.instance.rewardedLeft > 0)
             _ShopRow(L('Reklam izle → 1 jeton'), right: L('İzle'), rightSub: Lf('bugün {0} hak', {'0': Ads.instance.rewardedLeft}), onTap: () async {
@@ -2217,11 +2217,27 @@ Future<void> _showChar(BuildContext context, EmuCharacter c) => showGeneralDialo
                         Navigator.pop(ctx);
                         _celebrate(context, c);
                       } else {
-                        _snack(ctx, Lf('Yeterli elmasın yok ({0}/{1}).', {'0': w.gems, '1': price}));
+                        showGemShort(ctx, price);
                       }
                     },
                     child: _BuyChip(owned: owned, selected: w.selected == c.id, pro: c.pack.pro, price: price, big: true),
                   ),
+                  if (w.trialCharacter == c.id) ...[
+                    const SizedBox(height: 12),
+                    Text(L('Deniyorsun: sıradaki maçta bu karakterlesin.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                  ] else if (w.canTry(c) && Ads.instance.canOffer(AdSlot.trial)) ...[
+                    const SizedBox(height: 12),
+                    AdButton(
+                      label: w.pro ? L('1 MAÇ DENE') : L('REKLAM İZLE, 1 MAÇ DENE'),
+                      onTap: () async {
+                        final ok = await Ads.instance.watchFor(AdSlot.trial, () => w.startTrial(c));
+                        if (!ctx.mounted) return;
+                        if (!ok) return showNoAd(ctx);
+                        Navigator.pop(ctx);
+                        if (context.mounted) _snack(context, Lf('{0} sıradaki maçında seninle!', {'0': c.name}));
+                      },
+                    ),
+                  ],
                   if (!owned && !c.pack.pro) ...[
                     const SizedBox(height: 8),
                     Text(Lf('Elmasın: {0}', {'0': w.gems}), style: const TextStyle(color: Color(0xCCFFFFFF), fontWeight: FontWeight.w700)),

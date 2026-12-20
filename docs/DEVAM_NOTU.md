@@ -25,6 +25,9 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
 - **BEKLEYEN SQL:** `supabase/migrations/20270108000000_invite_rewards.sql` (davet kodu, iki tarafa 25 elmas, davet eden en çok 10 kişi). Çalıştırılana kadar davet kartı uygulamada görünmez. Yerelde PostgreSQL olmadığı için SQL denenmedi.
 - İngilizce mağaza metni ve video senaryoları: `docs/magaza/TANITIM.md`.
+- **Altı yeni ödüllü reklam yeri** (`AdSlot`, `Ads.watchFor`, ortak pencere `lib/widgets/ad_offer.dart`), parantezde günlük sınır: görev ödülü 2 katı (3), karakteri 1 maç deneme (2), elmas yetmeyince +10 (3), botlara karşı gizemli maçta 2. ipucu (maçta 1), kupada kaybedilen maçı tekrar oynama (kupada 1), görev değiştirme (1).
+  - Pro'da reklam yok; deneme, ipucu, kupa ve görev değiştirme Pro'ya reklamsız verilir. Elmas veren yerler Pro'da çıkmaz.
+  - Görev değiştirme yalnız cihazdadır (`mis_swap`), sunucunun listesinin üstüne uygulanır; SQL gerekmez.
 
 ## Kaldığımız yer (2026-12-18)
 - **Onaylandı ve 18 Aralık'ta yayına girdi** (aşağısı gönderim geçmişi). 2026-12-17 18:04'te gönderildi: iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu.

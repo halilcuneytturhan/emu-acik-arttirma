@@ -10,7 +10,9 @@ import '../widgets/slow_loop.dart';
 import '../widgets/game_tutorial.dart' show PixelCloseButton, PixelPanelPainter;
 import '../app/music.dart';
 
+import '../core/ads.dart';
 import '../core/currency.dart';
+import '../widgets/ad_offer.dart';
 
 import '../app/fonts.dart';
 import '../app/sfx.dart';
@@ -597,11 +599,48 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     });
   }
 
+  /// Reklamla açılan ikinci ipucu: maçta bir kez, yalnız botlara karşı.
+  String? _extraHint;
+  int _extraHintLot = -1;
+  bool _hintBusy = false;
+
+  bool get _canBuyHint =>
+      _extraHint == null &&
+      !_hintBusy &&
+      !_introActive &&
+      !_busyAnim &&
+      !Onboarding.guiding &&
+      !CreatorMode.instance.on &&
+      _shownHint != null &&
+      _shownLot == s.lotIndex &&
+      s.secondHint != null &&
+      Ads.instance.canOffer(AdSlot.hint);
+
+  /// Reklam boyunca oyun durur; izlenince o anki ürünün ikinci ipucu açılır.
+  Future<void> _buyHint() async {
+    if (!_canBuyHint) return;
+    _hintBusy = true;
+    _setUserPaused(true);
+    final ok = await Ads.instance.watchFor(AdSlot.hint, () {
+      _extraHint = s.secondHint;
+      _extraHintLot = s.lotIndex;
+    });
+    if (!mounted) return;
+    _hintBusy = false;
+    if (ok) {
+      await _showHint();
+    } else {
+      showNoAd(context);
+    }
+    if (mounted) _setUserPaused(false);
+  }
+
   /// Gizemli üründe karta dokununca ipucu tekrar gösterilir.
-  void _showHint() {
-    final hint = _shownHint;
-    if (hint == null) return;
-    showGeneralDialog<void>(
+  Future<void> _showHint() async {
+    final base = _shownHint;
+    if (base == null) return;
+    final hint = _extraHint != null && _extraHintLot == _shownLot ? '$base\n\n$_extraHint' : base;
+    await showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: L('Kapat'),
@@ -1067,7 +1106,29 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     ),
   );
 
-  Widget _topRow(Color accent) => Padding(
+  Widget _topRow(Color accent) => Stack(
+    children: [
+      Positioned.fill(child: _lotCard(accent)),
+      if (_canBuyHint && _countdown == null && _zoomNav == null)
+        Positioned(
+          top: 4,
+          right: 18,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              backgroundColor: Board.gold,
+              foregroundColor: const Color(0xFF2A1C00),
+            ),
+            onPressed: _buyHint,
+            icon: Icon(Wallet.instance.pro ? Icons.lightbulb_rounded : Icons.play_circle_fill, size: 18),
+            label: Text(L('2. İPUCU'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
+          ),
+        ),
+    ],
+  );
+
+  Widget _lotCard(Color accent) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 14),
     child: Opacity(
       opacity: _introActive || _countdown != null || _zoomNav != null ? 0 : 1,

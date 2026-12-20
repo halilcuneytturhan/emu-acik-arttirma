@@ -317,6 +317,17 @@ class LocalSession extends AuctionSession {
     return catalog.item(id)?.hint;
   }
 
+  @override
+  String? get secondHint {
+    final id = _state.currentItemId;
+    if (id == null || !_mystery || _humanCount != 1 || players.length < 2) return null;
+    final name = catalog.item(id)?.name.trim() ?? '';
+    if (name.isEmpty) return null;
+    final words = name.split(RegExp(r'\s+')).length;
+    final letters = RegExp(r'[\p{L}\p{N}]', unicode: true).allMatches(name).length;
+    return Lf('Baş harfi: {0} · {1} kelime, {2} harf', {'0': String.fromCharCode(name.runes.first), '1': words, '2': letters});
+  }
+
   bool _isHuman(int? seat) => seat != null && players[seat].bot == null;
 
   int? _firstHumanTurn() => _isHuman(_state.turn) ? _state.turn : null;

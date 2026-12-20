@@ -1,6 +1,7 @@
 import '../l10n/lang.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
 
@@ -77,10 +78,44 @@ class Missions extends ChangeNotifier {
 
   /// Bugünün 3 görevi: sunucunun kişiye özel seçimi; yoksa bu cihaza özel yedek seçim.
   List<Mission> today([DateTime? d]) {
-    if (d == null) {
-      final srv = _serverToday();
-      if (srv != null) return srv;
-    }
+    if (d != null) return _pick(d);
+    final list = _serverToday() ?? _pick();
+    final (from, to) = _swapped();
+    final i = list.indexWhere((m) => m.id == from);
+    if (i < 0 || to == null || list.any((m) => m.id == to.id)) return list;
+    return [...list]..[i] = to;
+  }
+
+  /// Bugün değiştirilen görev: (eski kimlik, yeni görev). Yalnız bu cihazda
+  /// tutulur; sunucunun verdiği listenin üstüne uygulanır.
+  (String?, Mission?) _swapped() {
+    final v = AppSettings.instance.prefs.getStringList('mis_swap');
+    if (v == null || v.length != 3 || v[0] != _day()) return (null, null);
+    return (v[1], _pool.where((m) => m.id == v[2]).firstOrNull);
+  }
+
+  /// Bugün için [m] yerine gelebilecek görevler (olayı listede olmayanlar).
+  List<Mission> _swapOptions() {
+    final events = today().map((m) => m.event).toSet();
+    return [for (final m in _pool) if (!events.contains(m.event)) m];
+  }
+
+  /// Görev değiştirilebilir mi: ödülü hazır ya da alınmış değil, bugün hiç değişmemiş.
+  bool canSwap(Mission m) => _swapped().$1 == null && !claimed(m) && !canClaim(m) && _swapOptions().isNotEmpty;
+
+  /// [m] yerine rastgele başka bir görev koyar.
+  void swap(Mission m, [Random? rng]) {
+    if (!canSwap(m)) return;
+    final opts = _swapOptions();
+    final to = opts[(rng ?? Random()).nextInt(opts.length)];
+    final p = AppSettings.instance.prefs;
+    p.remove('mis_p_${to.id}');
+    p.remove('mis_c_${to.id}');
+    p.setStringList('mis_swap', [_day(), m.id, to.id]);
+    notifyListeners();
+  }
+
+  List<Mission> _pick([DateTime? d]) {
     final t = d ?? DateTime.now();
     // Kişiye özel tohum: oyuncu kimliği (yoksa cihaz kimliği) + tarih.
     final who = Backend.instance.available ? (Backend.instance.userId ?? _deviceSeed()) : _deviceSeed();
@@ -168,10 +203,11 @@ class Missions extends ChangeNotifier {
   int get readyCount =>
       today().where(canClaim).length + achievements.where(canClaimAch).length;
 
-  void claim(Mission m) {
+  /// Ödülü alır; [doubled] reklam izlendiyse 2 katını verir.
+  void claim(Mission m, {bool doubled = false}) {
     if (!canClaim(m)) return;
     AppSettings.instance.prefs.setBool(Lf('mis_c_{0}', {'0': m.id}), true);
-    Wallet.instance.addGems(m.gems);
+    Wallet.instance.addGems(doubled ? m.gems * 2 : m.gems);
     notifyListeners();
     // Sunucuda da alındı olarak işaretlenir; başka cihazda ikinci kez alınamaz.
     if (Backend.instance.available && _serverToday() != null) {
