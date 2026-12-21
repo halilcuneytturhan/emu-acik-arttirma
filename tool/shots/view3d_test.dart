@@ -8,6 +8,7 @@ import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
+import 'package:emu_acik_artirma/match/action_match.dart';
 import 'package:emu_acik_artirma/match/archery_match.dart';
 import 'package:emu_acik_artirma/match/athletics_match.dart';
 import 'package:emu_acik_artirma/match/basketball_match.dart';
@@ -35,6 +36,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await AppSettings.init();
     Sfx.disabled = true;
+    ActionMatchScreen.debugAuto = true;
     JoySettings.view3d = Platform.environment['SHOT_2D'] == null;
     for (final (fam, ws) in [('Inter', [400, 500, 600, 700, 800, 900]), ('Baloo2', [400, 500, 600, 700, 800])]) {
       final l = FontLoader(fam);
@@ -61,12 +63,15 @@ void main() {
     'penalti': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'basket': (200, () => BasketballMatchScreen(me: foot.$1, rival: foot.$2)),
     'tenis': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final (i, n) in [100, 150, 175, 200].indexed) 'masa$i': (n, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, table: true)),
     'voleybol': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, volley: true)),
     for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('judo', 'judo'), ('eskrim', 'eskrim')])
       k: (190, () {
         final p = pair(['Muhammad Ali'], ['Mike Tyson'], role);
         return CombatMatchScreen(me: p.$1, rival: p.$2);
       }),
+    for (final s in ActSport.values)
+      for (final (i, n) in [215, 470, 640].indexed) 'dal_${s.name}$i': (n, () => ActionMatchScreen(sport: s, me: many.$1, rival: many.$2, seed: 3)),
     'motor': (230, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_start': (60, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_sollama': (185, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),

@@ -21,6 +21,17 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Kendi oyunu olan olimpik dallar (2026-12-21)
+- **Dokuz yeni oyun:** sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış, triatlon, snowboard, kayakla atlama. Artık düelloya ya da başka dalın oyununa gitmezler.
+  - `lib/match/action_sim.dart`: kurallar, botlar, çevrimiçi durum (`ActSport`, `ActSim`). Bot oyuncuyla aynı tuşlara basar (`ai`).
+  - `lib/match/action_paint.dart`: 3B çizim (`_Rig` + `_body`: eklemli sporcu). 2 boyut ayarında aynı çizim, daha tepeden kamera.
+  - `lib/match/action_match.dart`: ekran, kontroller, göstergeler. `ActionMatchScreen.debugAuto` yalnız görüntü almak için.
+- **Masa tenisi:** `tennis_match.dart` içinde `table: true`. Vole yok, servis önce kendi yarıda seker, servis iki sayıda bir değişir.
+- Yönlendirme `result_screen.dart` → `olympicGame` (yeni anahtarlar: surf, skate, horse, sail, pentathlon, climb, triathlon, snowboard, skijump, pingpong).
+- Puan: 8 sporcuda 10-8-6-5-4-3-2-1; 4 sporcuda (sörf, kaykay, binicilik, kayakla atlama) 10-7-4-2.
+- Denge ölçümü: `flutter test --dart-define=LOG=true test/action_match_test.dart`. Görüntü: `flutter test tool/shots/view3d_test.dart --name "dal_|masa"`.
+- Gerçek telefonda ve iki telefonla çevrimiçi henüz denenmedi (çevrimiçi yalnız simülasyonla sınandı).
+
 ## Motor yarışında çarpışma (2026-12-21)
 - Araçlar artık daire değil, yönüyle dönen dikdörtgen (`_MSim._overlap`, `_collide`, `_bump`). Ölçü çizimden: `vehicleFootprint` (`vehicles3d.dart`). Araç çizimi değişirse orası da değişmeli; test çizimle karşılaştırır. Pervane, kanat ve balon sayılmaz (diğer araçların üstünden geçer).
 - Izgara kimse değmeyecek şekilde kurulur (`sim.grid`). Botlar yanında boşluk varsa sollar, yoksa takip eder; duran aracın yanından süzülür.

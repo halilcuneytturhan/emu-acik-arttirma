@@ -12,9 +12,9 @@ typedef P3 = (double, double, double);
 /// kameraya bakıp bakmadığına göre elenir, ışığa göre gölgelenir; parçalar
 /// uzaktan yakına çizilir.
 class Solid3D {
-  Solid3D(this.m, this.p, double heading, this.u) : _c = cos(heading), _s = sin(heading) {
+  Solid3D(this.m, this.p, double heading, this.u, {this.z0 = 0}) : _c = cos(heading), _s = sin(heading) {
     final g = m.cam.ground - p;
-    eye = ((-g.dx * _s + g.dy * _c) / u, -(g.dx * _c + g.dy * _s) / u, m.cam.height / u);
+    eye = ((-g.dx * _s + g.dy * _c) / u, -(g.dx * _c + g.dy * _s) / u, (m.cam.height - z0) / u);
     // Güneş dünyada sabit; araç dönünce gölgeli yanı değişir.
     const lx = -0.42, ly = 0.38;
     _light = (-lx * _s + ly * _c, -(lx * _c + ly * _s), 0.82);
@@ -25,6 +25,9 @@ class Solid3D {
   final Mesh3D m;
   final Offset p;
   final double u, _c, _s;
+
+  /// Cismin yerden yüksekliği (zıplayan at gibi), dünya birimi.
+  final double z0;
   late final P3 eye, _light;
   late final double px;
 
@@ -37,7 +40,7 @@ class Solid3D {
   P3 world(P3 q) => _w(q);
   P3 _w(P3 q) {
     final x = q.$1 * u, y = q.$2 * u;
-    return (p.dx - x * _s - y * _c, p.dy + x * _c - y * _s, q.$3 * u);
+    return (p.dx - x * _s - y * _c, p.dy + x * _c - y * _s, q.$3 * u + z0);
   }
 
   double _d2(P3 a) {

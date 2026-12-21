@@ -5,6 +5,7 @@ import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
+import 'package:emu_acik_artirma/match/action_match.dart';
 import 'package:emu_acik_artirma/match/archery_match.dart';
 import 'package:emu_acik_artirma/match/athletics_match.dart';
 import 'package:emu_acik_artirma/match/basketball_match.dart';
@@ -95,6 +96,7 @@ void main() {
     'basketbol': () => BasketballMatchScreen(me: a, rival: b),
     'tenis': () => TennisMatchScreen(me: a, rival: b),
     'voleybol': () => TennisMatchScreen(me: a, rival: b, volley: true),
+    'masa tenisi': () => TennisMatchScreen(me: a, rival: b, table: true),
     'dövüş': () => CombatMatchScreen(me: a, rival: b),
     'motor': () => MotorMatchScreen(me: a, rival: b),
     'off-road': () => MotorMatchScreen(me: a, rival: b, dirt: true),
@@ -102,6 +104,7 @@ void main() {
     'deniz': () => SwimmingMatchScreen(me: a, rival: b, sea: true),
     'kürek': () => SwimmingMatchScreen(me: a, rival: b, rowing: true),
     for (final t in RaceTheme.values) 'yarış ${t.name}': () => AthleticsMatchScreen(me: a, rival: b, theme: t),
+    for (final s in ActSport.values) 'dal ${s.name}': () => ActionMatchScreen(sport: s, me: a, rival: b, seed: 1),
     for (final s in AimSport.values) 'atış ${s.name}': () => ArcheryMatchScreen(me: a, rival: b, sport: s),
   };
   for (final MapEntry(key: name, value: make) in screens.entries) {

@@ -42,6 +42,7 @@ import 'game_flow.dart';
 import 'auction_screen.dart';
 import '../arena/arena_duel.dart';
 import '../sports/sport_core.dart' show isSportsCategory;
+import '../match/action_match.dart';
 import '../match/basketball_match.dart';
 import '../match/tennis_match.dart';
 import '../match/athletics_match.dart';
@@ -563,8 +564,16 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     if (isPositional(c) || isClubCategory(c)) return ('ball', L('Maça çık'));
     final o = sportCategoryGame[c.id] ??
         (c.id == 'olympic_sports' ? olympicGame([for (var i = 0; i < s.seats.length; i++) ...s.picks(i)]) : null);
+    if (ActSport.of(o) case final a?) {
+      return switch (a) {
+        ActSport.surf || ActSport.sail => ('fish', L('Suya gir')),
+        ActSport.skate || ActSport.climb || ActSport.skijump => ('medal', L('Sahneye çık')),
+        _ => ('flag', L('Yarışa başla')),
+      };
+    }
     if (isBasketballCategory(c) || o == 'basket') return ('basket', L('Parkeye çık'));
     if (o == 'volley') return ('volley', L('Fileye geç'));
+    if (o == 'pingpong') return ('tennis', L('Masaya geç'));
     if (isTennisCategory(c) || o == 'tennis') return ('tennis', L('Korta çık'));
     if (isMotorCategory(c)) return ('car', L('Piste çık'));
     if (c.id == 'fencing_stars') return ('sword', L('Piste çık'));
@@ -612,8 +621,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     // hazır oyunlardan biri açılır (oyunu olmayan dallar düelloda kalır).
     final olympic = sportCategoryGame[category.id] ??
         (category.id == 'olympic_sports' ? olympicGame([...s.picks(_view), ...s.picks(r)]) : null);
+    final act = ActSport.of(olympic);
     final basket = isBasketballCategory(category) || olympic == 'basket';
-    final tennis = isTennisCategory(category) || olympic == 'tennis' || olympic == 'volley';
+    final tennis = isTennisCategory(category) || olympic == 'tennis' || olympic == 'volley' || olympic == 'pingpong';
+    final table = olympic == 'pingpong';
     final volley = olympic == 'volley';
     final motor = isMotorCategory(category);
     final combat = isCombatCategory(category) || olympic == 'combat';
@@ -636,12 +647,14 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     );
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => pitchSport != null
         ? ballGame(c, me, rival, title)
+        : act != null
+        ? showActionMatch(c, sport: act, me: me, rival: rival, tournament: title)
         : clubs
         ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
         : basket
         ? showBasketballMatch(c, category: category, me: me, rival: rival, tournament: title)
         : tennis
-        ? showTennisMatch(c, category: category, me: me, rival: rival, tournament: title, volley: volley)
+        ? showTennisMatch(c, category: category, me: me, rival: rival, tournament: title, volley: volley, table: table)
         : motor
         ? showMotorMatch(c, category: category, me: me, rival: rival, tournament: title)
         : combat
@@ -660,10 +673,14 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? 'football'
         : pitchSport != null || clubs
         ? 'football'
+        : act != null
+        ? act.name
         : basket
         ? 'basket'
         : volley
         ? 'volley'
+        : table
+        ? 'pingpong'
         : tennis
         ? 'tennis'
         : motor
@@ -701,6 +718,9 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     if (arena) {
       if (pitchSport != null) {
         ballGame(context, team(_view), team(r), null);
+      } else if (act != null) {
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        showActionMatch(context, sport: act, me: team(_view), rival: team(r), link: link);
       } else if (clubs) {
         showClubMatch(context, category: category, me: team(_view), rival: team(r));
       } else if (basket) {
@@ -708,7 +728,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         showBasketballMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else if (tennis) {
         final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley, link: link);
+        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley, table: table, link: link);
       } else if (motor) {
         final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
         showMotorMatch(context, category: category, me: team(_view), rival: team(r), link: link);
@@ -1196,16 +1216,26 @@ String? olympicGame(List<Item> cards) {
     if (n.contains('hentbol')) return 'handball';
     if (n.contains('su topu')) return 'waterpolo';
     if (n == 'futbol') return 'football';
+    if (n.contains('masa tenisi')) return 'pingpong';
     if (n.contains('tenis')) return 'tennis';
     if (n.contains('boks') || n.contains('güreş') || n.contains('taekwondo') || n.contains('eskrim') || n.contains('judo')) return 'combat';
     if (n.contains('okçu')) return 'archery';
     if (n.contains('curling')) return 'curling';
     if (n.contains('halter')) return 'weights';
     if (n.contains('jimnastik')) return 'gym';
-    if (n.contains('bisiklet') || n.contains('triatlon')) return 'cycling';
+    if (n.contains('sörf')) return 'surf';
+    if (n.contains('kaykay')) return 'skate';
+    if (n.contains('binicilik')) return 'horse';
+    if (n.contains('yelken')) return 'sail';
+    if (n.contains('pentatlon')) return 'pentathlon';
+    if (n.contains('tırmanış')) return 'climb';
+    if (n.contains('triatlon')) return 'triathlon';
+    if (n.contains('snowboard')) return 'snowboard';
+    if (n.contains('kayak') && n.contains('atlama')) return 'skijump';
+    if (n.contains('bisiklet')) return 'cycling';
     // 'Kano ve kayak' su sporudur: karda kayaktan önce bakılır.
     if (n.contains('kürek') || n.contains('kano')) return 'rowing';
-    if (n.contains('kayak') || n.contains('snowboard')) return 'ski';
+    if (n.contains('kayak')) return 'ski';
     if (n.contains('pateni') || n.contains('patinaj')) return 'skating';
   }
   return null;

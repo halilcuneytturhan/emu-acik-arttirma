@@ -17,8 +17,8 @@ const _m = 3.0;
 
 /// Aracın 3 boyutlu modeli: gerçek ölçülerden kurulan gövde. [u] birimi üstten
 /// görünüşle aynıdır (F1 boyu ≈ 16u); burun [heading] yönündedir.
-void addVehicle3d(Mesh3D m, Offset p, double heading, double u, VehicleLook v, {double boost = 0, double time = 0, double speed = 1}) {
-  final s = Solid3D(m, p, heading, u);
+void addVehicle3d(Mesh3D m, Offset p, double heading, double u, VehicleLook v, {double boost = 0, double time = 0, double speed = 1, double z = 0}) {
+  final s = Solid3D(m, p, heading, u, z0: z);
   final spec = v.model == null ? null : carSpecs[v.model];
   final spin = time * 9 * speed;
   if (spec != null) {

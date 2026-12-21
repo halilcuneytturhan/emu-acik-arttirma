@@ -79,10 +79,10 @@ void main() {
     }
   });
 
-  test('kano su sporu, snowboard kar sporu', () {
+  test('kano su sporu, snowboard kendi oyununda', () {
     Item c(String n) => Item(id: n, categoryId: 'olympic_sports', name: n, description: '', hint: '', scores: const {'thrill': 5});
     expect(olympicGame([c('Kano ve kayak')]), 'rowing');
-    expect(olympicGame([c('Snowboard')]), 'ski');
+    expect(olympicGame([c('Snowboard')]), 'snowboard');
     expect(olympicGame([c('Kayak (alp disiplini)')]), 'ski');
   });
 }
