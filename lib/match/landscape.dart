@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../widgets/joy_settings.dart';
+
 /// Futboldaki gibi isteğe bağlı yatay oynama: telefon yan çevrilince saha
 /// 90° döner (kendi kalen solda), joystick de sahaya göre çevrilir.
 bool isLand(BuildContext c) {
@@ -23,6 +25,11 @@ void portraitOnly() => unawaited(SystemChrome.setPreferredOrientations(const [De
 
 /// Dikte olduğu gibi; yatayda skorbordun altında dönmüş saha.
 Widget sportCanvas(BuildContext c, CustomPainter Function(double top) make, double top) {
+  // 3 boyutta saha tuvali dönmez: kamera sahaya yandan bakar.
+  if (JoySettings.view3d) {
+    sportLand = false;
+    return CustomPaint(painter: make(top), size: Size.infinite);
+  }
   sportLand = isLand(c);
   if (!sportLand) return CustomPaint(painter: make(top));
   final pad = MediaQuery.paddingOf(c);

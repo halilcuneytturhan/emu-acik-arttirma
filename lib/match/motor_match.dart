@@ -23,6 +23,9 @@ import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
 import 'match_audio.dart';
+import 'models3d.dart';
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -187,6 +190,8 @@ class _Car {
 }
 
 class _MSim {
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
   _MSim(MatchTeam a, MatchTeam b, {int seed = 7, int? layout}) : rng = Random(seed) {
     layoutIndex = (layout ?? seed) % _tracks.length;
     _track = _tracks[layoutIndex];
@@ -595,14 +600,19 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       if (l.host) {
         l.sendState(sim.snapshot());
       } else {
-        l.sendInput({'j': [_joy.dx, _joy.dy], 'b': _brake, 'n': _nitros});
+        final joy = _joy;
+        l.sendInput({'j': [joy.dx, joy.dy], 'b': _braking, 'n': _nitros});
       }
     });
   }
   late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
-  Offset _joy = Offset.zero;
+  /// Joystick'in ekrandaki hâli. 3 boyutta kamera aracın arkasındadır: yukarı
+  /// itmek ileri, yana itmek dönüş, aşağı çekmek frendir.
+  Offset _raw = Offset.zero;
+  Offset get _joy => view3dOn ? chaseSteer(_raw, sim.rig.yaw ?? sim.me.h) : landJoy(context, _raw);
+  bool get _braking => _brake || (view3dOn && chaseBrake(_raw));
   bool _brake = false, _nitro = false, _ended = false;
 
   @override
@@ -652,9 +662,10 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       _nitro = false;
     } else {
       var left = dt;
+      final joy = _joy, brake = _braking;
       while (left > 0) {
         final s = min(1 / 120, left);
-        sim.step(s, _joy, brake: _brake, useNitro: _nitro);
+        sim.step(s, joy, brake: brake, useNitro: _nitro);
         _nitro = false;
         left -= s;
       }
@@ -728,7 +739,9 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                 ),
               ),
             ),
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -737,7 +750,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
               padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
               child: sideRow(
                 context,
-                GameJoystick(size: 150, onChanged: (v) => _joy = landJoy(context, v)),
+                GameJoystick(size: 150, onChanged: (v) => _raw = v),
                 SizedBox(
                     width: 206,
                     height: 186,
@@ -970,14 +983,181 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
 
 // ======================================================================= pist
 
+/// Takip kamerasında joystick → saha yönü. [yaw]: kameranın baktığı yön.
+/// Kamera araçla döndüğü için yana itiş sürekli dönüş demektir; açı bu yüzden
+/// kısılır (hafif itince hafif döner).
+Offset chaseSteer(Offset j, double yaw) {
+  final m = j.distance;
+  if (m < 0.01 || chaseBrake(j)) return Offset.zero;
+  final a = atan2(j.dx, -j.dy).clamp(-1.75, 1.75) * 0.6 * min(1.0, m * 1.2);
+  return Offset(cos(yaw + a), sin(yaw + a)) * m;
+}
+
+/// Joystick aşağı çekilmiş mi (fren)?
+bool chaseBrake(Offset j) => j.dy > 0.45 && j.dx.abs() < j.dy * 0.8;
+
 class _CircuitPainter extends CustomPainter {
   _CircuitPainter(this.sim, this.c0, this.c1, this.top);
   final _MSim sim;
   final Color c0, c1;
   final double top;
 
+  // ---------------------------------------------------------------- 3 boyut
+  /// Pist birimi → saha birimi (100x150 → 40x60).
+  static const _k = 0.4;
+  static final Map<String, List<Offset>> _treeCache = {};
+
+  static List<Offset> get _trees => _treeCache[_track.name] ??= () {
+    final r = Random(4);
+    return [
+      for (var i = 0; i < 34; i++)
+        if (Offset(12 + r.nextDouble() * 76, 14 + r.nextDouble() * 122) case final p when _track.pts.every((q) => (q - p).distance > _half + 5)) p,
+    ];
+  }();
+
+  void _paint3d(Canvas canvas, Size size) {
+    final land = size.width > size.height;
+    final me = sim.me;
+    final cam = sim.rig.chase(
+      size,
+      target: me.pos * _k,
+      heading: me.h,
+      dist: 11,
+      focal: (land ? size.width * 0.5 : size.width * 1.12) * (sim.boost > 0 ? 0.94 : 1),
+      bounds: field3d.inflate(1.2),
+      pitch: land ? 0.36 : 0.42,
+    );
+    paintStadium3d(canvas, size, cam, c0: c0, c1: c1, time: sim.time, surface: _dirt ? const Color(0xFF6E8A3A) : const Color(0xFF2F6E3A), excite: sim.banner > 0 ? 0.8 : 0.0, crowd: CrowdStyle.motor, stand: const Color(0xFF2A2E38));
+
+    final m = Mesh3D(cam);
+    (double, double, double) g(Offset p, [double z = 0]) => (p.dx * _k, p.dy * _k, z);
+    for (var y = 0.0; y < _fh; y += 10) {
+      m.ground(Rect.fromLTWH(0, y * _k, 40, 5 * _k), _dirt ? const Color(0xFF7A9443) : const Color(0xFF357A41));
+    }
+    final n = _track.n;
+    // Yalnız kameranın önündeki parçalar
+    final seen = [for (final p in _track.pts) cam.depth(p * _k) > -4];
+    void band(double a, double b, Color Function(int i) col, {bool Function(int i)? when, int step = 1}) {
+      for (var i = 0; i < n; i += step) {
+        final j = (i + step) % n;
+        if (!seen[i] && !seen[j]) continue;
+        if (when != null && !when(i)) continue;
+        final p = _track.pts[i], q = _track.pts[j], np = _track.normal(i), nq = _track.normal(j);
+        m.poly([g(p + np * a), g(p + np * b), g(q + nq * b), g(q + nq * a)], col(i));
+      }
+    }
+
+    final side = _dirt ? const Color(0xFF8A6A3E) : const Color(0xFFCDBB8A);
+    band(-_half - 1.6, _half + 1.6, (_) => side);
+    final road = _dirt ? const Color(0xFFA9784A) : const Color(0xFF4A4D53);
+    final road2 = Mesh3D.shade(road, 0.94);
+    band(-_half, _half, (i) => (i ~/ 4).isEven ? road : road2);
+    if (_dirt) {
+      for (final off in [-2.6, -0.9, 0.9, 2.6]) {
+        band(off - 0.2, off + 0.2, (_) => const Color(0x30402010));
+      }
+    } else {
+      for (final sd in [-1.0, 1.0]) {
+        band(sd * _half, sd * (_half + 1.1), (i) => (i ~/ 2).isEven ? const Color(0xFFD7262E) : Colors.white, when: (i) => _track.curve[i] >= 0.1);
+        band(sd * (_half - 0.35), sd * _half, (_) => const Color(0xCCFFFFFF));
+      }
+      band(-0.14, 0.14, (_) => const Color(0x66FFFFFF), when: (i) => (i ~/ 3).isEven);
+    }
+    // Start çizgisi ve grid kutuları
+    final n0 = _track.normal(0), t0 = _track.tan[0], p0 = _track.pts[0];
+    for (var r = 0; r < 2; r++) {
+      for (var k = 0; k < 8; k++) {
+        final a = p0 + n0 * (-_half + k * _half / 4) + t0 * (r * 0.9);
+        m.poly([g(a), g(a + n0 * (_half / 4)), g(a + n0 * (_half / 4) + t0 * 0.9), g(a + t0 * 0.9)], (k + r).isEven ? Colors.white : const Color(0xFF111114));
+      }
+    }
+    for (var q = 0; q < 10; q++) {
+      final i = _track.ahead(0, -(5.0 + q * 5.2));
+      final tn = _track.tan[i], nr = _track.normal(i);
+      final c = _track.pts[i] + nr * (q.isEven ? 2.0 : -2.0) + tn * 4.2;
+      m.poly([g(c - nr * 1.7), g(c + nr * 1.7), g(c + nr * 1.7 - tn * 0.4), g(c - nr * 1.7 - tn * 0.4)], const Color(0xAAFFFFFF));
+    }
+    // Pit yolu
+    m.ground(const Rect.fromLTRB(0.2, 19.6, 2.4, 38), const Color(0xFF55595F));
+
+    final list = DepthList(cam);
+    // Pit garajları
+    for (var i = 0; i < 10; i++) {
+      final r = Rect.fromLTWH(-0.4, 20 + i * 1.76, 1.3, 1.6);
+      list.add(r.center, () => m.box(r, 0, 1.5, i.isEven ? c0 : c1, top: const Color(0xFFDADDE3)), bias: 1);
+    }
+    for (final t in _trees) {
+      final p = t * _k;
+      if (cam.depth(p) > 5) list.add(p, () => addTree3d(m, p, 0.85));
+    }
+    // Start kapısı
+    final ga = (p0 + n0 * (_half + 2)) * _k, gb = (p0 - n0 * (_half + 2)) * _k;
+    list.add(p0 * _k, () {
+      for (final q in [ga, gb]) {
+        m.box(Rect.fromCenter(center: q, width: 0.3, height: 0.3), 0, 3.9, const Color(0xFFC9CED6));
+      }
+      for (var i = 0; i < 16; i++) {
+        for (var j = 0; j < 2; j++) {
+          final a = Offset.lerp(ga, gb, i / 16)!, b = Offset.lerp(ga, gb, (i + 1) / 16)!, z = 2.9 + j * 0.5;
+          m.poly([(a.dx, a.dy, z), (b.dx, b.dy, z), (b.dx, b.dy, z + 0.5), (a.dx, a.dy, z + 0.5)], (i + j).isEven ? Colors.white : const Color(0xFF15161A));
+        }
+      }
+    });
+    if (_dirt) {
+      for (var i = 0; i < n; i += 9) {
+        if (_track.curve[i] < 0.1) continue;
+        for (final sd in [-1.0, 1.0]) {
+          final p = (_track.pts[i] + _track.normal(i) * sd * (_half + 2.2)) * _k;
+          list.add(p, () => m.box(Rect.fromCenter(center: p, width: 0.9, height: 0.6), 0, 0.5, const Color(0xFFE2C25A)));
+        }
+      }
+    }
+    // Araçlar: ≈ 7.6 pist birimi boyunda
+    for (final c in sim.cars) {
+      final p = c.pos * _k;
+      // Kamerayla aracın arasına giren araç görüşü kapatmasın.
+      if (!c.human && cam.depth(p) < 6.2) continue;
+      if (c.human) {
+        // Senin aracın: yerde sarı halka
+        for (var i = 0; i < 20; i++) {
+          final a = Offset(cos(i * pi / 10), sin(i * pi / 10)), b = Offset(cos((i + 1) * pi / 10), sin((i + 1) * pi / 10));
+          final p0 = p + a * 1.95, p1 = p + b * 1.95, p2 = p + b * 2.1, p3 = p + a * 2.1;
+          m.poly([(p0.dx, p0.dy, 0.03), (p1.dx, p1.dy, 0.03), (p2.dx, p2.dy, 0.03), (p3.dx, p3.dy, 0.03)], const Color(0xFFFFE15A));
+        }
+      }
+      list.add(p, () {
+        addVehicle3d(m, p, c.h, 7.6 / 16 * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time);
+        if (!c.human) {
+          // Takım renginde ok: kimin aracı olduğu uzaktan belli olsun
+          final z = 2.0, a = cam.at(p, z), u = cam.scaleAt(p, z) * 0.28;
+          if (cam.depth(p, z) > 4) m.tri(a, a + Offset(-u, -u * 1.2), a + Offset(u, -u * 1.2), (c.team == 0 ? c0 : c1).toARGB32());
+        }
+      });
+    }
+    list.paint();
+    m.flush(canvas);
+    paintVignette3d(canvas, size);
+    _minimap(canvas, land ? Rect.fromLTWH(size.width - 100, 76, 72, 108) : Rect.fromLTWH(12, top + 74, 64, 96));
+  }
+
+  /// Kuş bakışı küçük harita: takip kamerasında kimin nerede olduğu görünsün.
+  void _minimap(Canvas canvas, Rect r) {
+    canvas.drawRRect(RRect.fromRectAndRadius(r.inflate(5), const Radius.circular(8)), Paint()..color = const Color(0x99101216));
+    Offset w(Offset p) => r.topLeft + Offset(p.dx / _fw * r.width, p.dy / _fh * r.height);
+    final path = Path()..addPolygon([for (final p in _track.pts) w(p)], true);
+    canvas.drawPath(path, Paint()..color = const Color(0xFFE6E9EE)..style = PaintingStyle.stroke..strokeWidth = 3.5);
+    canvas.drawPath(path, Paint()..color = const Color(0xFF4A4D53)..style = PaintingStyle.stroke..strokeWidth = 2);
+    for (final c in sim.cars) {
+      if (c.human) continue;
+      canvas.drawCircle(w(c.pos), 2.4, Paint()..color = c.team == 0 ? c0 : c1);
+    }
+    canvas.drawCircle(w(sim.me.pos), 4.4, Paint()..color = const Color(0xFF15161A));
+    canvas.drawCircle(w(sim.me.pos), 3.4, Paint()..color = const Color(0xFFFFE15A));
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (view3dOn) return _paint3d(canvas, size);
     // Stadyum futboldakinin birebir aynısı; pist (100x150) aynı orana sahip, tam oturur.
     final (fr, _) = paintFootballStadium(
       canvas,
@@ -1182,6 +1362,34 @@ class _CircuitPainter extends CustomPainter {
     sim.step(dt, joy, useNitro: play && rng.nextDouble() < 0.01);
   }
   return sim.teamPoints();
+}
+
+/// Test: takip kamerasıyla sürüş. Sürücü, kameranın baktığı yöne göre hedefi
+/// görür ve joystick'i o tarafa yatırır (120 ms gecikmeli tepki). (sıra puanları,
+/// pist dışında geçen süre oranı)
+@visibleForTesting
+((int, int), double) debugMotorChase(MatchTeam a, MatchTeam b, {int seed = 1, double gain = 1.0}) {
+  final sim = _MSim(a, b, seed: seed);
+  var yaw = sim.me.h, off = 0, n = 0;
+  final lag = <Offset>[];
+  for (var f = 0; f < 60 * 120 && !sim.over; f++) {
+    final c = sim.me;
+    final d = _track.pts[_track.ahead(c.idx, 9 + c.v * 0.3)] - c.pos;
+    final e = atan2(d.dy, d.dx) - yaw;
+    final a = (atan2(sin(e), cos(e)) * gain).clamp(-1.4, 1.4);
+    lag.add(Offset(sin(a), -cos(a)) * (a.abs() > 0.7 ? 0.7 : 1.0));
+    final joy = lag.length > 7 ? lag[lag.length - 8] : Offset.zero;
+    for (var k = 0; k < 2; k++) {
+      sim.step(1 / 120, chaseSteer(joy, yaw));
+    }
+    final t = c.h - yaw;
+    yaw += atan2(sin(t), cos(t)) * 0.07;
+    if (sim.racing && c.finishTime == null) {
+      n++;
+      if (c.off) off++;
+    }
+  }
+  return (sim.teamPoints(), off / max(1, n));
 }
 
 /// Test: çevrimiçi yarış. Misafir aracını hostun simülasyonunda sürer; misafir

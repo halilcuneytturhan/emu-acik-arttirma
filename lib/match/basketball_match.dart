@@ -1,6 +1,7 @@
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
@@ -26,6 +27,8 @@ import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
 import 'match_audio.dart';
 import '../sports/sport_core.dart' show athleteNumber;
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -95,6 +98,9 @@ class _Flight {
 }
 
 class _BSim {
+  /// 3 boyutlu görünümün kamerası; [viewZ] boştaki topun yumuşatılmış yüksekliği.
+  final rig = CamRig();
+  double viewZ = 0;
   _BSim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
     // Hücum yerleşimi (potaya göre): oyun kurucu, iki kanat, iki uzun.
     const spots = [Offset(0.5, 0.62), Offset(0.15, 0.4), Offset(0.85, 0.4), Offset(0.3, 0.18), Offset(0.7, 0.18)];
@@ -815,7 +821,9 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
               ),
             ),
           // Kontroller
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -1072,7 +1080,147 @@ class _CourtPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) =>
       paintMatte(canvas, size, () => _paintRaw(canvas, size));
 
+  // ---------------------------------------------------------------- 3 boyut
+  /// 1 metre = kaç saha birimi (saha 40 x 60'lık stadyuma ortalanır).
+  static const _k = 60 / (_l + 1.2);
+  static Offset _f(Offset p) => const Offset(20, 30) + (p - const Offset(_w / 2, _l / 2)) * _k;
+  static const _rimZ = 6.4;
+  static ui.Picture? _court;
+
+  void _paint3d(Canvas canvas, Size size) {
+    final cam = sim.rig.broadcast(size, target: _f(sim.ballPos), span: 35, landSpan: 72, follow: const Offset(0.45, 0.6), pitch: 0.62, zoom: sim.banner > 0 ? 1.1 : 1);
+    paintStadium3d(canvas, size, cam, c0: c0, c1: c1, time: sim.time, surface: const Color(0xFF5A2C16), excite: sim.banner > 0 ? 1.0 : 0.0, crowd: CrowdStyle.arena, stand: const Color(0xFF33222C), indoor: true);
+    if (_court == null || _courtKey != (c0, c1)) {
+      final rec = ui.PictureRecorder();
+      _ground(Canvas(rec), _k * groundRes, (p) => _f(p) * groundRes);
+      _court = rec.endRecording();
+      _courtKey = (c0, c1);
+    }
+    cam.onGround(canvas, () => canvas.drawPicture(_court!));
+
+    final list = DepthList(cam);
+    for (final p in sim.players) {
+      list.add(_f(p.pos), () {
+        _u = cam.scaleAt(_f(p.pos));
+        _man(canvas, p, cam.at(_f(p.pos)), _u, c0, c1);
+      });
+    }
+    for (final top in [true, false]) {
+      list.add(_f(Offset(_w / 2, top ? _hoopY : _l - _hoopY)), () => _hoop3d(canvas, cam, top));
+    }
+    final own = sim.owner;
+    final held = own != null && sim.flight == null && !sim.isLoose;
+    if (held) {
+      final g = _f(own.pos);
+      list.add(g, () {
+        _u = cam.scaleAt(g);
+        _heldBall(canvas, own, _u, (p) => cam.at(_f(p)));
+      }, bias: -0.2);
+      sim.viewZ = 1.6;
+    } else {
+      final g = _f(sim.ballPos);
+      list.add(g, () => _ball3d(canvas, cam, g), bias: -0.2);
+    }
+    list.paint();
+    paintVignette3d(canvas, size);
+  }
+
+  static (Color, Color)? _courtKey;
+
+  /// Uçan top: şut elden çembere doğru yay çizer; sonra potadan yere düşer.
+  void _ball3d(Canvas canvas, Cam3D cam, Offset g) {
+    final f = sim.flight;
+    if (f != null) {
+      final k = (f.t / f.dur).clamp(0.0, 1.0);
+      final to = f.shot ? _rimZ : 2.6;
+      final dist = (f.to - f.from).distance;
+      sim.viewZ = 3.6 + (to - 3.6) * k + sin(k * pi) * (f.shot ? 2.0 + dist * 0.35 : 0.9);
+    } else {
+      sim.viewZ += (0.5 - sim.viewZ) * CamRig.ease(0.16);
+    }
+    final z = sim.viewZ, u = cam.scaleAt(g);
+    canvas.drawOval(Rect.fromCenter(center: cam.at(g), width: u * (0.9 + z * 0.06), height: u * 0.5), Paint()..color = const Color(0x66000000));
+    final c = cam.at(g, z), br = cam.scaleAt(g, z) * 0.5;
+    canvas.drawCircle(c, br * 1.12, Paint()..color = const Color(0xFF3A1A08));
+    canvas.drawCircle(c, br, Paint()..color = const Color(0xFFE8731F));
+    canvas.drawCircle(c - Offset(br * 0.3, br * 0.35), br * 0.3, Paint()..color = const Color(0x66FFD9B0));
+    final seam = Paint()
+      ..color = const Color(0xFF3A1A08)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(0.8, br * 0.12);
+    canvas.drawLine(c - Offset(br, 0), c + Offset(br, 0), seam);
+    canvas.drawArc(Rect.fromCircle(center: c - Offset(br * 1.1, 0), radius: br), -0.9, 1.8, false, seam);
+    canvas.drawArc(Rect.fromCircle(center: c + Offset(br * 1.1, 0), radius: br), pi - 0.9, 1.8, false, seam);
+  }
+
+  /// Pota: pedli dikme, konsol, cam panya, turuncu çember ve file.
+  void _hoop3d(Canvas canvas, Cam3D cam, bool top) {
+    final dir = top ? 1.0 : -1.0;
+    final h = _f(Offset(_w / 2, top ? _hoopY : _l - _hoopY));
+    final by = h.dy - dir * 1.0; // panya düzlemi
+    final py = h.dy - dir * 4.6; // dikme
+    void stem() {
+      final m = Mesh3D(cam);
+      m.box(Rect.fromCenter(center: Offset(h.dx, py), width: 1.8, height: 1.6), 0, 3.4, const Color(0xFF1F4FD1));
+      m.box(Rect.fromCenter(center: Offset(h.dx, py), width: 0.7, height: 0.7), 3.4, _rimZ + 1.6, const Color(0xFF3A404C));
+      m.box(Rect.fromLTRB(h.dx - 0.25, min(py, by), h.dx + 0.25, max(py, by)), _rimZ + 0.9, _rimZ + 1.5, const Color(0xFF3A404C));
+      m.flush(canvas);
+    }
+
+    void board() {
+      canvas.save();
+      // Panya yazı düzlemi: x sağa, y aşağı
+      canvas.transform(cam.plane((h.dx - 2.3, by, _rimZ + 3.0), (0.1, 0, 0), (0, 0, -0.1)));
+      const r = Rect.fromLTWH(0, 0, 46, 34);
+      canvas.drawRect(r, Paint()..color = const Color(0x88DDEFFF));
+      canvas.drawPath(
+        Path()
+          ..moveTo(4, 34)
+          ..lineTo(20, 0)
+          ..lineTo(28, 0)
+          ..lineTo(12, 34)
+          ..close(),
+        Paint()..color = const Color(0x33FFFFFF),
+      );
+      canvas.drawRect(r, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2.4);
+      canvas.drawRect(const Rect.fromLTWH(15, 13, 16, 14), Paint()..color = const Color(0xFFD7262E)..style = PaintingStyle.stroke..strokeWidth = 2);
+      canvas.restore();
+    }
+
+    void rim() {
+      const n = 14, rr = 0.95;
+      final net = Paint()
+        ..color = const Color(0xCCFFFFFF)
+        ..strokeWidth = max(0.8, cam.scaleAt(h) * 0.07);
+      Offset ring(double i, double r, double z) => cam.at(h + Offset(cos(i * 2 * pi / n), sin(i * 2 * pi / n)) * r, z);
+      for (var i = 0; i < n; i++) {
+        for (final d in [-0.5, 0.5]) {
+          canvas.drawLine(ring(i + 0.0, rr, _rimZ), ring(i + d, rr * 0.75, _rimZ - 0.8), net);
+          canvas.drawLine(ring(i + d, rr * 0.75, _rimZ - 0.8), ring(i + 0.0, rr * 0.55, _rimZ - 1.6), net);
+        }
+      }
+      line3d(canvas, cam, Offset(h.dx, by), _rimZ, Offset(h.dx, h.dy - dir * rr), _rimZ, 0.35, const Color(0xFFB8420E));
+      final path = Path()..addPolygon([for (var i = 0; i < 24; i++) ring(i * n / 24, rr, _rimZ)], true);
+      final w = cam.scaleAt(h, _rimZ);
+      canvas.drawPath(path, Paint()..color = const Color(0xFF7A2A06)..style = PaintingStyle.stroke..strokeWidth = w * 0.34);
+      canvas.drawPath(path, Paint()..color = const Color(0xFFFF6A1A)..style = PaintingStyle.stroke..strokeWidth = w * 0.2);
+    }
+
+    canvas.drawOval(Rect.fromCenter(center: cam.at(h), width: cam.scaleAt(h) * 2.4, height: cam.scaleAt(h) * 1.2), Paint()..color = const Color(0x33000000));
+    // Kameraya göre arkadaki parça önce
+    if (cam.depthXY(h.dx, py) >= cam.depth(h)) {
+      stem();
+      board();
+      rim();
+    } else {
+      rim();
+      board();
+      stem();
+    }
+  }
+
   void _paintRaw(Canvas canvas, Size size) {
+    if (view3dOn) return _paint3d(canvas, size);
     // Stadyum futboldakinin birebir aynısı; basketbol sahası onun içine sığar.
     final (field, fu) = paintFootballStadium(
       canvas,
@@ -1089,7 +1237,24 @@ class _CourtPainter extends CustomPainter {
     final s = min(field.width / (_w + 1.2), field.height / (_l + 1.2));
     final o = Offset(field.center.dx - _w * s / 2, field.center.dy - _l * s / 2);
     Offset w2s(Offset p) => o + p * s;
-    // Parke
+    _ground(canvas, s, w2s);
+    for (final top in [true, false]) {
+      _hoop2d(canvas, s, w2s, top);
+    }
+
+    // Oyuncular (yukarıdakiler önce)
+    final ps = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
+    // İsim etiketleri en sonda, çakışanlar kaydırılarak çizilir.
+    for (final p in ps) {
+      final at = w2s(p.pos);
+      upright(canvas, at, () => _man(canvas, p, at, s, c0, c1));
+    }
+    _ballAndRest(canvas, size, s, w2s);
+  }
+
+  /// Parke ve çizgiler (3 boyutta yere serilir).
+  void _ground(Canvas canvas, double s, Offset Function(Offset) w2s) {
+    final o = w2s(Offset.zero);
     final court = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
     canvas.drawRect(court, Paint()..color = const Color(0xFFD39A5B));
     for (var x = 0.0; x < _w; x += 0.75) {
@@ -1126,6 +1291,13 @@ class _CourtPainter extends CustomPainter {
         false,
         line,
       );
+    }
+  }
+
+  void _hoop2d(Canvas canvas, double s, Offset Function(Offset) w2s, bool top) {
+      final hy = top ? _hoopY : _l - _hoopY;
+      final dir = top ? 1.0 : -1.0;
+      final hc = w2s(Offset(_w / 2, hy));
       // Pota: dikme + koruma pedi, cam panya (beyaz çerçeve, kırmızı kare),
       // turuncu çember ve file.
       final px = s;
@@ -1167,16 +1339,6 @@ class _CourtPainter extends CustomPainter {
       canvas.drawCircle(hc, rimR, Paint()..color = const Color(0xFFFF6A1A)..style = PaintingStyle.stroke..strokeWidth = max(2, px * 0.09));
       canvas.drawArc(Rect.fromCircle(center: hc, radius: rimR), pi * 1.1, pi * 0.6, false,
           Paint()..color = const Color(0xFFFFB98A)..style = PaintingStyle.stroke..strokeWidth = max(1, px * 0.04));
-    }
-
-    // Oyuncular (yukarıdakiler önce)
-    final ps = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
-    // İsim etiketleri en sonda, çakışanlar kaydırılarak çizilir.
-    for (final p in ps) {
-      final at = w2s(p.pos);
-      upright(canvas, at, () => _man(canvas, p, at, s, c0, c1));
-    }
-    _ballAndRest(canvas, size, s, w2s);
   }
 
   /// Futbol ölçeği: oyuncular futboldakiyle aynı boyda çizilir.

@@ -21,6 +21,16 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## 3 boyutlu Kur ve Oyna maçları (2026-12-21)
+- Kullanıcı istedi: bütün Kur ve Oyna sporları perspektif 3 boyutlu. Oyun mantığı (sim) değişmedi, yalnız çizim. Tam 3B motor (Unity vb.) bilerek kullanılmadı: boyut, ısınma ve piksel tarz.
+- Ortak katman: `lib/match/view3d.dart` (kamera, `CamRig`, `Mesh3D`, derinlik sırası), `venue3d.dart` (stadyum/salon, seyirci, dönen EMU panoları), `models3d.dart` (araçlar, ağaç, hacimli hayvan). Her sporun çizicisinde `_paint3d`; düz zemin çizimi iki görünümde ortaktır.
+- Ayar: joystick ayarlarında "3 boyutlu maç" (varsayılan açık). Kapalıyken eski 2B görünüm. Aynı telefonda iki kişilik futbol hep 2B.
+- Yatayda 3B tuval dönmez, kamera kenardan bakar (kendi kalen solda). Okçuluk ailesinde kamera her iki yönde atıcının arkasındadır.
+- Motorda kamera aracın arkasında: joystick yukarı = ileri, yana = dönüş, aşağı = fren (`chaseSteer`). Küçük harita eklendi. Kontrol hassasiyeti `chaseSteer` içindeki 0.6 çarpanı.
+- Düzeltilen eski hata: maç yazısı ("BAŞLA!" vb.) kaybolurken basılı joystick kopuyordu (`ValueKey('controls')`, silme).
+- Görüntü almak: `flutter test tool/shots/view3d_test.dart` (`SHOT_2D=1` ile 2B).
+- **Bekleyen:** gerçek telefonda akıcılık/ısınma ve motor hassasiyeti denenmedi.
+
 ## Reklam geliri ve davet ödülü (2026-12-20)
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
 - **SQL çalıştırıldı** (2026-12-21'de sunucuda doğrulandı): `20270107000000_room_build_style.sql` ve `20270108000000_invite_rewards.sql` (davet kodu, iki tarafa 25 elmas, davet eden en çok 10 kişi). Bilinen bekleyen SQL yok.

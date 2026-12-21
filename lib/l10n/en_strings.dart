@@ -69,6 +69,8 @@ const Map<String, String> enStrings = {
   'Adın (isteğe bağlı)': 'Your name (optional)',
   'Adını yaz': 'Enter your name',
   'Aktif': 'Active',
+  '3 boyutlu maç': '3D matches',
+  'Kapatırsan saha üstten, 2 boyutlu görünür; eski telefonda daha hafif': 'When off, the field is shown in 2D from above; lighter on older phones',
   'Akıcı oynanış (60 FPS)': 'Smooth play (60 FPS)',
   'Al': 'Buy',
   'Alan': 'Field',

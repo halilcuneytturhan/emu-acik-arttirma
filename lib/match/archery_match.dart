@@ -26,6 +26,8 @@ import 'footballer_figure.dart';
 import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -70,6 +72,8 @@ class _Arrow {
 }
 
 class _ArcSim {
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
   _ArcSim(MatchTeam a, MatchTeam b, {int seed = 3}) : rng = Random(seed) {
     Item? best(MatchTeam t) {
       if (t.lead != null) return t.lead;
@@ -468,7 +472,9 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
                 ),
               ),
             ),
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -627,8 +633,179 @@ class _RangePainter extends CustomPainter {
   final Color c0, c1;
   final AimSport sport;
 
+  void _lawn(Canvas canvas, double s, Offset Function(Offset) w) {
+    // Çim şeritleri ve mesafe çizgileri
+    for (var y = 0.0; y < 60; y += 6) {
+      canvas.drawRect(Rect.fromPoints(w(Offset(0, y)), w(Offset(40, y + 3))), Paint()..color = const Color(0xFF468F4B));
+    }
+    for (final y in [20.0, 30.0, 40.0, 48.0]) {
+      canvas.drawLine(w(Offset(4, y)), w(Offset(36, y)), Paint()..color = const Color(0x88FFFFFF)..strokeWidth = 1.2);
+      final tp = TextPainter(
+        text: TextSpan(text: '${((_archerAt.dy - y) * 2).round()}m', style: TextStyle(fontFamily: AppFonts.family, fontSize: s * 0.9, fontWeight: FontWeight.w800, color: Colors.white54)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      upright(canvas, w(Offset(5.5, y - 0.8)), () => tp.paint(canvas, w(Offset(5.5, y - 0.8)) - Offset(tp.width / 2, tp.height / 2)));
+    }
+  }
+
+  // ---------------------------------------------------------------- 3 boyut
+  /// Kamera her iki yönde de atıcıların arkasındadır.
+  void _paint3d(Canvas canvas, Size size) {
+    final land = size.width > size.height;
+    final far = sport == AimSport.archery || sport == AimSport.curling;
+    final f = sim.flight;
+    // Ok/taş yoldayken kamera onunla gider.
+    final slide = f == null ? 0.0 : (sport == AimSport.curling ? 1 - pow(1 - f, 2).toDouble() : f);
+    final cam = sim.rig.broadcast(
+      size,
+      target: far ? Offset(20, 34 - 16 * slide) : const Offset(20, 30),
+      span: switch (sport) {
+        AimSport.archery => 24,
+        AimSport.curling => 24,
+        AimSport.weights => 25,
+        AimSport.gym => 36,
+      },
+      landSpan: far ? 58 : (sport == AimSport.gym ? 72 : 52),
+      follow: const Offset(1, 1),
+      pitch: far ? 0.42 : 0.46,
+      sideways: false,
+      zoom: f != null ? 1.15 : 1,
+      lift: land ? 10 : 0,
+    );
+    paintStadium3d(
+      canvas,
+      size,
+      cam,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: switch (sport) {
+        AimSport.archery => const Color(0xFF3F8A45),
+        AimSport.curling => const Color(0xFFB9CEDF),
+        AimSport.weights => const Color(0xFF2A2730),
+        AimSport.gym => const Color(0xFF243A6E),
+      },
+      excite: sim.bannerT > 0 ? 0.6 : 0.0,
+      crowd: sport == AimSport.archery ? CrowdStyle.tennis : CrowdStyle.arena,
+      stand: const Color(0xFF2A2C34),
+      indoor: sport != AimSport.archery,
+    );
+    Offset g(Offset p) => p * groundRes;
+    final list = DepthList(cam);
+    switch (sport) {
+      case AimSport.archery:
+        cam.onGround(canvas, () => _lawn(canvas, groundRes, g));
+        list.add(_target, () => _target3d(canvas, cam));
+        for (final t in [0, 1]) {
+          final p = _archerAt + Offset(t == 0 ? -2.2 : 2.2, 0);
+          list.add(p, () => _archer(canvas, cam.at(p), cam.scaleAt(p), t));
+        }
+        if (f != null) {
+          final a = _archerAt + Offset(sim.turn == 0 ? -2.2 : 2.2, -0.6);
+          (Offset, double) path(double t) => (
+            Offset.lerp(a, _target + Offset(sim.flightHit.dx * _tk3, 0), t)!,
+            2.6 + (_tz - sim.flightHit.dy * _tk3 - 2.6) * t + sin(t * pi) * 3.2,
+          );
+          final (p, z) = path(f);
+          list.add(p, () {
+            final (q, qz) = path(max(0.0, f - 0.06));
+            canvas.drawOval(Rect.fromCenter(center: cam.at(p), width: cam.scaleAt(p) * 0.9, height: cam.scaleAt(p) * 0.3), Paint()..color = const Color(0x44000000));
+            line3d(canvas, cam, q, qz, p, z, 0.16, const Color(0xFFF4F0E0));
+            line3d(canvas, cam, q, qz, Offset.lerp(q, p, 0.3)!, qz + (z - qz) * 0.3, 0.42, sim.turn == 0 ? c0 : c1);
+          });
+        }
+      case AimSport.curling:
+        cam.onGround(canvas, () => _ice(canvas, groundRes, g));
+        for (final a in sim.arrows) {
+          final p = _target + a.hit * 1.4;
+          list.add(p, () => _stone3d(canvas, cam, p, a.team == 0 ? c0 : c1));
+        }
+        final start = _archerAt + Offset(sim.turn == 0 ? -1.5 : 1.5, -3);
+        if (f != null || !sim.over) {
+          final p = f != null ? Offset.lerp(start, _target + sim.flightHit * 1.4, slide)! : start + Offset(0, sim.draw * 1.5);
+          list.add(p, () => _stone3d(canvas, cam, p, sim.turn == 0 ? c0 : c1));
+        }
+        for (final t in [0, 1]) {
+          final p = _archerAt + Offset(t == 0 ? -4.5 : 4.5, 2);
+          list.add(p, () => _person(canvas, cam.at(p), cam.scaleAt(p), t, crouch: true));
+        }
+      case AimSport.weights || AimSport.gym:
+        _stage3d(canvas, cam, list);
+    }
+    list.paint();
+    paintVignette3d(canvas, size);
+  }
+
+  /// Hedefin 3 boyuttaki yüksekliği ve ölçeği (1 m → saha birimi).
+  static const _tz = 4.2, _tk3 = 0.85;
+
+  void _target3d(Canvas canvas, Cam3D cam) {
+    const wood = Color(0xFF6B4A2B);
+    cam.decal(canvas, _target, () => canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 6.4 * groundRes, height: 2.2 * groundRes), Paint()..color = const Color(0x55000000)));
+    line3d(canvas, cam, _target + const Offset(0, -2), 0, _target, _tz + 1, 0.4, Mesh3D.shade(wood, 0.7));
+    for (final k in [-1.0, 1.0]) {
+      line3d(canvas, cam, _target + Offset(k * 2.2, 0.2), 0, _target + Offset(k * 0.6, 0), _tz + 2.4, 0.4, wood);
+    }
+    final u = cam.scaleAt(_target, _tz), c = cam.at(_target, _tz);
+    final r = _ringW * 10 * _tk3 * u;
+    // Hasır gövdenin kalınlığı
+    canvas.drawCircle(c + Offset(u * 0.12, u * 0.22), r * 1.08, Paint()..color = const Color(0xFF9A7A3E));
+    canvas.drawCircle(c, r * 1.06, Paint()..color = const Color(0xFFD9BC74));
+    _rings(canvas, c, r);
+    for (final a in sim.arrows) {
+      final p = c + a.hit * _tk3 * u;
+      final col = a.team == 0 ? c0 : c1;
+      // Saplanan ok bize doğru uzanır
+      final tail = p + Offset(a.hit.dx * 0.12, 0.5) * u;
+      canvas.drawLine(p, tail, Paint()..color = const Color(0xFFF4F0E0)..strokeWidth = max(1.2, u * 0.1));
+      canvas.drawCircle(tail, max(1.6, u * 0.2), Paint()..color = col);
+    }
+  }
+
+  void _stone3d(Canvas canvas, Cam3D cam, Offset p, Color col) {
+    void disc(double z, double r, Color c) => cam.decal(canvas, p, () => canvas.drawCircle(Offset.zero, r * groundRes, Paint()..color = c), z: z);
+    disc(0.02, 0.95, const Color(0x44000000));
+    for (var i = 0; i < 5; i++) {
+      disc(0.1 + i * 0.13, i == 0 || i == 4 ? 0.68 : 0.76, Mesh3D.shade(const Color(0xFF6E737C), 0.6 + i * 0.1));
+    }
+    disc(0.66, 0.5, col);
+    line3d(canvas, cam, p + const Offset(-0.3, 0), 1.0, p + const Offset(0.3, 0), 1.0, 0.2, Mesh3D.shade(col, 0.7));
+  }
+
+  void _stage3d(Canvas canvas, Cam3D cam, DepthList list) {
+    final gym = sport == AimSport.gym;
+    final half = gym ? 16.2 : 7.8, z = gym ? 0.7 : 1.3;
+    const c = Offset(20, 30);
+    final m = Mesh3D(cam);
+    m.box(Rect.fromCenter(center: c, width: half * 2, height: half * 2), 0, z, gym ? const Color(0xFFD7262E) : const Color(0xFF3A3C46));
+    m.flush(canvas);
+    final w = (gym ? 30 : 14) * groundRes;
+    cam.onGround(canvas, () => _mat(canvas, Rect.fromCenter(center: c * groundRes, width: w, height: w), groundRes, gym), z: z);
+    // Hakemler masanın arkasında oturur
+    const ty = 10.5;
+    for (var i = 0; i < 3; i++) {
+      final p = Offset(20 + (i - 1) * 5.4, ty - 1.6);
+      list.add(p, () => _judge(canvas, cam.at(p, 0.9), cam.scaleAt(p), i));
+    }
+    list.add(const Offset(20, ty), () {
+      m.box(const Rect.fromLTWH(11, ty - 0.8, 18, 1.6), 0, 2.0, const Color(0xFF2A2A32), top: const Color(0xFFFFB13A));
+      m.flush(canvas);
+    });
+    var i = 0;
+    for (final a in sim.arrows) {
+      final p = Offset(8.45 + i++ * 2.1, ty + 0.9);
+      list.add(p, () => _scoreBall(canvas, cam.at(p, 1.0), cam.scaleAt(p) * 0.95, a));
+    }
+    for (final t in [0, 1]) {
+      final on = sim.turn == t && !sim.over;
+      final p = on ? c : Offset(20 + (t == 0 ? -1 : 1) * (gym ? 13 : 9), gym ? 49 : 41);
+      list.add(p, () => _person(canvas, cam.at(p, on ? z : 0), cam.scaleAt(p) * (on ? 1.25 : 1.0), t, lift: on));
+    }
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (view3dOn) return _paint3d(canvas, size);
     final (field, s) = paintFootballStadium(
       canvas,
       size,
@@ -656,18 +833,7 @@ class _RangePainter extends CustomPainter {
       case AimSport.archery:
         break;
     }
-    // Çim şeritleri ve mesafe çizgileri
-    for (var y = 0.0; y < 60; y += 6) {
-      canvas.drawRect(Rect.fromPoints(w(Offset(0, y)), w(Offset(40, y + 3))), Paint()..color = const Color(0xFF468F4B));
-    }
-    for (final y in [20.0, 30.0, 40.0, 48.0]) {
-      canvas.drawLine(w(Offset(4, y)), w(Offset(36, y)), Paint()..color = const Color(0x88FFFFFF)..strokeWidth = 1.2);
-      final tp = TextPainter(
-        text: TextSpan(text: '${((_archerAt.dy - y) * 2).round()}m', style: TextStyle(fontFamily: AppFonts.family, fontSize: s * 0.9, fontWeight: FontWeight.w800, color: Colors.white54)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      upright(canvas, w(Offset(5.5, y - 0.8)), () => tp.paint(canvas, w(Offset(5.5, y - 0.8)) - Offset(tp.width / 2, tp.height / 2)));
-    }
+    _lawn(canvas, s, w);
     // Hedef: ayaklı, renkli halkalar (dışta beyaz → siyah → mavi → kırmızı → sarı)
     final tc = w(_target);
     canvas.drawRect(Rect.fromCenter(center: tc + Offset(0, s * 3.6), width: s * 0.3, height: s * 3), Paint()..color = const Color(0xFF6B4A2B));
@@ -697,24 +863,9 @@ class _RangePainter extends CustomPainter {
 
   /// Curling: buz pisti, yukarıda "ev" (halkalar), atıcılar aşağıda; kayan taş.
   void _curling(Canvas canvas, double s, Offset Function(Offset) w) {
-    final sheet = Rect.fromPoints(w(const Offset(12, 2)), w(const Offset(28, 58)));
-    canvas.drawRect(sheet.inflate(3), Paint()..color = const Color(0xFF8FA5B8));
-    canvas.drawRect(sheet, Paint()..color = const Color(0xFFF2F8FC));
-    final r = Random(7);
-    for (var i = 0; i < 160; i++) {
-      canvas.drawCircle(Offset(sheet.left + r.nextDouble() * sheet.width, sheet.top + r.nextDouble() * sheet.height), 0.7, Paint()..color = const Color(0x22000000));
-    }
-    final line = Paint()..strokeWidth = 2;
-    for (final (y, col) in [(_target.dy, const Color(0xFF15161A)), (_target.dy + 9, const Color(0xFFD7262E)), (_archerAt.dy - 4, const Color(0xFFD7262E))]) {
-      canvas.drawLine(Offset(sheet.left, w(Offset(0, y)).dy), Offset(sheet.right, w(Offset(0, y)).dy), line..color = col);
-    }
-    canvas.drawLine(Offset(w(_target).dx, sheet.top), Offset(w(_target).dx, sheet.bottom), Paint()..color = const Color(0x6615161A)..strokeWidth = 1.2);
+    _ice(canvas, s, w);
     final tc = w(_target);
     final tk = s * 1.4;
-    final R = _ringW * 10 * tk;
-    for (final (k, col) in [(1.0, const Color(0xFF1F5FD1)), (0.66, Colors.white), (0.33, const Color(0xFFD7262E)), (0.12, Colors.white)]) {
-      canvas.drawCircle(tc, R * k, Paint()..color = col);
-    }
     void stone(Offset p, Color col) {
       canvas.drawCircle(p + const Offset(1, 2), s * 0.55, Paint()..color = const Color(0x44000000));
       canvas.drawCircle(p, s * 0.55, Paint()..color = const Color(0xFF6E737C));
@@ -738,22 +889,32 @@ class _RangePainter extends CustomPainter {
     }
   }
 
+  void _ice(Canvas canvas, double s, Offset Function(Offset) w) {
+    final sheet = Rect.fromPoints(w(const Offset(12, 2)), w(const Offset(28, 58)));
+    canvas.drawRect(sheet.inflate(3), Paint()..color = const Color(0xFF8FA5B8));
+    canvas.drawRect(sheet, Paint()..color = const Color(0xFFF2F8FC));
+    final r = Random(7);
+    for (var i = 0; i < 160; i++) {
+      canvas.drawCircle(Offset(sheet.left + r.nextDouble() * sheet.width, sheet.top + r.nextDouble() * sheet.height), 0.7, Paint()..color = const Color(0x22000000));
+    }
+    final line = Paint()..strokeWidth = 2;
+    for (final (y, col) in [(_target.dy, const Color(0xFF15161A)), (_target.dy + 9, const Color(0xFFD7262E)), (_archerAt.dy - 4, const Color(0xFFD7262E))]) {
+      canvas.drawLine(Offset(sheet.left, w(Offset(0, y)).dy), Offset(sheet.right, w(Offset(0, y)).dy), line..color = col);
+    }
+    canvas.drawLine(Offset(w(_target).dx, sheet.top), Offset(w(_target).dx, sheet.bottom), Paint()..color = const Color(0x6615161A)..strokeWidth = 1.2);
+    final tc = w(_target);
+    final tk = s * 1.4;
+    final R = _ringW * 10 * tk;
+    for (final (k, col) in [(1.0, const Color(0xFF1F5FD1)), (0.66, Colors.white), (0.33, const Color(0xFFD7262E)), (0.12, Colors.white)]) {
+      canvas.drawCircle(tc, R * k, Paint()..color = col);
+    }
+  }
+
   /// Halter / jimnastik: ortada platform ya da minder, sırası gelen sporcu sahnede.
   void _stage(Canvas canvas, double s, Offset Function(Offset) w) {
     final gym = sport == AimSport.gym;
     final mat = Rect.fromCenter(center: w(const Offset(20, 30)), width: s * (gym ? 30 : 14), height: s * (gym ? 30 : 14));
-    if (gym) {
-      canvas.drawRect(mat.inflate(s * 1.2), Paint()..color = const Color(0xFFD7262E));
-      canvas.drawRect(mat, Paint()..color = const Color(0xFF2F6FB3));
-      canvas.drawRect(mat.deflate(s * 1.0), Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
-    } else {
-      canvas.drawRect(mat.inflate(s * 0.8), Paint()..color = const Color(0xFF15161A));
-      canvas.drawRect(mat, Paint()..color = const Color(0xFFB98B5A));
-      for (var i = 1; i < 7; i++) {
-        final x = mat.left + mat.width * i / 7;
-        canvas.drawLine(Offset(x, mat.top), Offset(x, mat.bottom), Paint()..color = const Color(0x33402010)..strokeWidth = 1);
-      }
-    }
+    _mat(canvas, mat, s, gym);
     // Hakem masası ve puanlar (her denemenin puanı)
     final table = Rect.fromCenter(center: w(const Offset(20, 9)), width: s * 18, height: s * 2.2);
     canvas.drawRect(table, Paint()..color = const Color(0xFF2A2A32));
@@ -766,18 +927,38 @@ class _RangePainter extends CustomPainter {
     for (final a in sim.arrows) {
       final at = w(Offset(8.0 + x0 * 2.1, 14));
       x0++;
-      canvas.drawCircle(at, s * 0.85, Paint()..color = a.team == 0 ? c0 : c1);
-      final tp = TextPainter(
-        text: TextSpan(text: '${a.score}', style: TextStyle(fontFamily: AppFonts.family, fontSize: s * 1.0, fontWeight: FontWeight.w900, color: Colors.white)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      upright(canvas, at, () => tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2)));
+      _scoreBall(canvas, at, s, a);
     }
     // Sırası gelen sporcu sahnede, diğeri kenarda bekler
     for (final t in [0, 1]) {
       final on = sim.turn == t && !sim.over;
       final at = on ? mat.center : w(Offset(t == 0 ? 6 : 34, 50));
       upright(canvas, at, () => _person(canvas, at, s * (on ? 1.25 : 1.0), t, lift: on));
+    }
+  }
+
+  void _scoreBall(Canvas canvas, Offset at, double s, _Arrow a) {
+    canvas.drawCircle(at, s * 0.85, Paint()..color = a.team == 0 ? c0 : c1);
+    final tp = TextPainter(
+      text: TextSpan(text: '${a.score}', style: TextStyle(fontFamily: AppFonts.family, fontSize: s * 1.0, fontWeight: FontWeight.w900, color: Colors.white)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    upright(canvas, at, () => tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2)));
+  }
+
+  /// Halter platformu ya da jimnastik minderi.
+  void _mat(Canvas canvas, Rect mat, double s, bool gym) {
+    if (gym) {
+      canvas.drawRect(mat.inflate(s * 1.2), Paint()..color = const Color(0xFFD7262E));
+      canvas.drawRect(mat, Paint()..color = const Color(0xFF2F6FB3));
+      canvas.drawRect(mat.deflate(s * 1.0), Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
+    } else {
+      canvas.drawRect(mat.inflate(s * 0.8), Paint()..color = const Color(0xFF15161A));
+      canvas.drawRect(mat, Paint()..color = const Color(0xFFB98B5A));
+      for (var i = 1; i < 7; i++) {
+        final x = mat.left + mat.width * i / 7;
+        canvas.drawLine(Offset(x, mat.top), Offset(x, mat.bottom), Paint()..color = const Color(0x33402010)..strokeWidth = 1);
+      }
     }
   }
 

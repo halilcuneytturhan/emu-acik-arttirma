@@ -26,6 +26,8 @@ import 'footballer_figure.dart';
 import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -98,6 +100,8 @@ Item? bestOf(MatchTeam t) {
 }
 
 class _TSim {
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
   _TSim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
     p = [_TP(0, bestOf(a)), _TP(1, bestOf(b))];
     firstServer = rng.nextInt(2);
@@ -797,7 +801,9 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                 ),
               ),
             ),
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -1015,23 +1021,9 @@ class _CourtPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) =>
       paintMatte(canvas, size, () => _paintRaw(canvas, size));
 
-  void _paintRaw(Canvas canvas, Size size) {
-    // Stadyum futboldakinin birebir aynısı; kort (kaçış alanıyla) onun içine sığar.
-    final (field, fu) = paintFootballStadium(
-      canvas,
-      size,
-      c0: c0,
-      c1: c1,
-      time: sim.time,
-      surface: volley ? const Color(0xFF1F5FA8) : const Color(0xFF3E8E5E),
-      excite: sim.banner > 0 ? 0.8 : 0.0,
-      crowd: volley ? CrowdStyle.arena : CrowdStyle.tennis,
-      stand: volley ? const Color(0xFF141A26) : const Color(0xFF15241A),
-    );
-    _u = fu;
-    final s = min(field.width / (_cw + 3.4), field.height / (_cl + 5.4));
-    final o = Offset(field.center.dx - _cw * s / 2, field.center.dy - _cl * s / 2);
-    Offset w(Offset p) => o + p * s;
+  /// Kort zemini, çizgiler ve servis kutusu (3 boyutta yere serilir).
+  void _ground(Canvas canvas, double s, Offset Function(Offset) w) {
+    final o = w(Offset.zero);
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
 
     if (volley) {
@@ -1064,6 +1056,133 @@ class _CourtPainter extends CustomPainter {
         Paint()..color = const Color(0x33D7F03A),
       );
     }
+  }
+
+  // ---------------------------------------------------------------- 3 boyut
+  static const _k = 60 / (_cl + 5.4);
+  static Offset _f(Offset p) => const Offset(20, 30) + (p - const Offset(_cw / 2, _cl / 2)) * _k;
+
+  void _paint3d(Canvas canvas, Size size) {
+    final cam = sim.rig.broadcast(size, target: Offset.lerp(_f(sim.ball), _f(sim.me.pos), 0.4)!, span: 31, landSpan: 72, follow: const Offset(0.4, 0.35), pitch: volley ? 0.52 : 0.6, lift: size.width > size.height ? 0 : 34);
+    paintStadium3d(
+      canvas,
+      size,
+      cam,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: volley ? const Color(0xFF1F5FA8) : const Color(0xFF3E8E5E),
+      excite: sim.banner > 0 ? 0.8 : 0.0,
+      crowd: volley ? CrowdStyle.arena : CrowdStyle.tennis,
+      stand: volley ? const Color(0xFF242C3E) : const Color(0xFF24402F),
+      indoor: volley,
+    );
+    cam.onGround(canvas, () => _ground(canvas, _k * groundRes, (p) => _f(p) * groundRes));
+
+    // Vuruş menzili halkası yerde, oyuncunun altında
+    final me = sim.me;
+    final d = (sim.ball - me.pos).distance;
+    if (sim.live && sim.lastHitter == 1 && sim.ball.dy > _net && d < me.reach * 1.6) {
+      final ok = d < me.reach && sim.z < 3;
+      cam.onGround(
+        canvas,
+        () => canvas.drawCircle(
+          _f(me.pos) * groundRes,
+          me.reach * _k * groundRes,
+          Paint()
+            ..color = ok ? const Color(0xCCD7F03A) : const Color(0x55FFFFFF)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = ok ? 4 : 2,
+        ),
+      );
+    }
+
+    final list = DepthList(cam);
+    for (final pl in sim.p) {
+      final g = _f(pl.pos);
+      list.add(g, () {
+        _u = cam.scaleAt(g);
+        _playerRaw(canvas, pl, cam.at(g), _u);
+      });
+    }
+    // Hakem, yandan bakışta kortun karşı kenarında oturur (oyunu kapatmaz).
+    final chair = _f(Offset(size.width > size.height ? -1.6 : _cw + 1.5, _net));
+    list.add(chair, () => _umpire3d(canvas, cam, chair));
+    list.add(_f(const Offset(_cw / 2, _net)), () => _net3d(canvas, cam));
+    final b = _f(sim.ball);
+    list.add(b, () {
+      final u = cam.scaleAt(b), z = 0.35 + max(0.0, sim.z) * _k * 1.05;
+      canvas.drawOval(Rect.fromCenter(center: cam.at(b), width: u * (1.0 + z * 0.04), height: u * 0.5), Paint()..color = const Color(0x66000000));
+      _ballAt(canvas, cam.at(b, z), cam.scaleAt(b, z) * 0.36);
+    }, bias: -0.3);
+    list.paint();
+    paintVignette3d(canvas, size);
+  }
+
+  /// Hakem kulesi: merdivenli yüksek sandalye, üstünde hakem.
+  void _umpire3d(Canvas canvas, Cam3D cam, Offset c) {
+    final m = Mesh3D(cam);
+    for (final (dx, dy) in [(-0.8, -0.8), (0.8, -0.8), (-0.8, 0.8), (0.8, 0.8)]) {
+      m.box(Rect.fromCenter(center: c + Offset(dx, dy), width: 0.25, height: 0.25), 0, 3.2, const Color(0xFF1F5E3A));
+    }
+    m.box(Rect.fromCenter(center: c, width: 2.0, height: 2.0), 3.2, 3.6, const Color(0xFF2E7D4F));
+    m.flush(canvas);
+    final u = cam.scaleAt(c, 3.6), at = cam.at(c, 3.6);
+    paintFootballer(canvas, at, u, kit: Kit.plain(const Color(0xFF1A2A4A)), name: 'hakem', hands: (at + Offset(-u * 0.5, -u * 1.3), at + Offset(u * 0.5, -u * 1.3)), shorts: const Color(0xFF1A2A4A));
+  }
+
+  void _net3d(Canvas canvas, Cam3D cam) {
+    final a = _f(const Offset(-0.9, _net)), b = _f(const Offset(_cw + 0.9, _net));
+    final hi = volley ? 5.0 : _netH * _k * 1.05, lo = volley ? 2.7 : 0.0;
+    Offset pt(double t, double z) => cam.at(Offset.lerp(a, b, t)!, z);
+    canvas.drawPath(Path()..addPolygon([pt(0, lo), pt(1, lo), pt(1, hi), pt(0, hi)], true), Paint()..color = const Color(0x44101010));
+    final mesh = Paint()
+      ..color = const Color(0x77FFFFFF)
+      ..strokeWidth = 0.8;
+    for (var i = 0; i <= 44; i++) {
+      canvas.drawLine(pt(i / 44, lo), pt(i / 44, hi), mesh);
+    }
+    for (var i = 0; i <= 4; i++) {
+      final z = lo + (hi - lo) * i / 4;
+      canvas.drawLine(pt(0, z), pt(1, z), mesh);
+    }
+    line3d(canvas, cam, a, hi, b, hi, 0.28, Colors.white);
+    if (!volley) {
+      // Orta bant
+      final c = Offset.lerp(a, b, 0.5)!;
+      line3d(canvas, cam, c, 0, c, hi, 0.2, Colors.white);
+    }
+    for (final p in [a, b]) {
+      line3d(canvas, cam, p, 0, p, hi + 0.15, 0.32, const Color(0xFF2A2C33));
+    }
+    if (volley) {
+      for (final p in [_f(const Offset(0, _net)), _f(const Offset(_cw, _net))]) {
+        for (var i = 0; i < 6; i++) {
+          line3d(canvas, cam, p, hi - 0.6 + i * 0.4, p, hi - 0.2 + i * 0.4, 0.16, i.isEven ? const Color(0xFFD7262E) : Colors.white, cap: StrokeCap.butt);
+        }
+      }
+    }
+  }
+
+  void _paintRaw(Canvas canvas, Size size) {
+    if (view3dOn) return _paint3d(canvas, size);
+    // Stadyum futboldakinin birebir aynısı; kort (kaçış alanıyla) onun içine sığar.
+    final (field, fu) = paintFootballStadium(
+      canvas,
+      size,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: volley ? const Color(0xFF1F5FA8) : const Color(0xFF3E8E5E),
+      excite: sim.banner > 0 ? 0.8 : 0.0,
+      crowd: volley ? CrowdStyle.arena : CrowdStyle.tennis,
+      stand: volley ? const Color(0xFF141A26) : const Color(0xFF15241A),
+    );
+    _u = fu;
+    final s = min(field.width / (_cw + 3.4), field.height / (_cl + 5.4));
+    final o = Offset(field.center.dx - _cw * s / 2, field.center.dy - _cl * s / 2);
+    Offset w(Offset p) => o + p * s;
+    _ground(canvas, s, w);
 
     final players = [...sim.p]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
     // Üstteki oyuncu fileden önce, alttaki sonra çizilir.
@@ -1150,7 +1269,10 @@ class _CourtPainter extends CustomPainter {
     final g = w(sim.ball);
     final r = s * 0.16 + 1.2;
     c.drawOval(Rect.fromCenter(center: g, width: r * 2.4, height: r * 1.0), Paint()..color = const Color(0x55000000));
-    final at = g - Offset(0, sim.z * s * 1.1);
+    _ballAt(c, g - Offset(0, sim.z * s * 1.1), r);
+  }
+
+  void _ballAt(Canvas c, Offset at, double r) {
     if (volley) {
       // Voleybol topu: büyük, sarı-mavi-beyaz paneller
       final vr = r * 1.7;

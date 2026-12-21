@@ -29,6 +29,8 @@ import 'match_audio.dart';
 import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper;
 import 'venue.dart' show paintOutside, paintStadiumShell;
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'match_pause.dart';
 import '../widgets/joy_settings.dart';
 
@@ -325,6 +327,9 @@ class _Sim {
   bool penAiming = false;
   /// Penaltı kamerası (0 = tüm saha, 1 = kaleye yakın plan); ressam yumuşatır.
   double penCam = 0;
+
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
 
   /// Penaltı kamerasının yakınlığı (Normal = 1, 2x, 3x, 4x); oyuncu üstteki tuşla değiştirir.
   static double penZoom = 2;
@@ -1982,7 +1987,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               builder: (context, box) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapDown: (d) {
-                  final p = frame.toPitch(box.biggest, d.localPosition);
+                  final cam = view3dOn && !two ? sim.rig.cam : null;
+                  final p = cam?.toGround(d.localPosition) ?? frame.toPitch(box.biggest, d.localPosition);
                   // İki kişilikte ekranın üst yarısı üstteki oyuncunun.
                   final team = two && d.localPosition.dy < box.maxHeight / 2 ? 1 : 0;
                   if (sim.pickAt(p, team: team)) HapticFeedback.selectionClick();
@@ -1994,7 +2000,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 },
                 child: CustomPaint(
                   size: box.biggest,
-                  painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit], frame),
+                  painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit], frame, three: view3dOn && !two),
                 ),
               ),
             ),
@@ -2500,7 +2506,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
     // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
     return Align(
-      alignment: Alignment(0, sim.pens && !sim.pensDone ? 0.9 : -0.15),
+      alignment: Alignment(0, sim.pens && !sim.pensDone ? (_land ? 0.9 : 0.36) : -0.15),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -3062,7 +3068,10 @@ enum PitchStyle { grass, ice, court, water }
 PitchStyle activePitch = PitchStyle.grass;
 
 class _PitchPainter extends CustomPainter {
-  _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame);
+  _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame, {this.three = false});
+
+  /// 3 boyutlu görünüm (iki kişilik maçta kapalı: karşıda oturana ters gelir).
+  final bool three;
   final _Frame frame;
   final _Sim sim;
   final Color c0, c1;
@@ -3092,7 +3101,6 @@ class _PitchPainter extends CustomPainter {
 
   void _drawStatic(Canvas canvas, double scale) {
     Offset at(Offset p) => p * scale;
-    final field = Offset.zero & Size(kW * scale, kH * scale);
     // Tribün
     canvas.drawRect(
       Rect.fromPoints(at(const Offset(-13, -13)), at(const Offset(kW + 13, kH + 13))),
@@ -3118,6 +3126,15 @@ class _PitchPainter extends CustomPainter {
     final board = Rect.fromPoints(at(const Offset(-2.8, -2.8)), at(const Offset(kW + 2.8, kH + 2.8)));
     canvas.drawRRect(RRect.fromRectAndRadius(board, Radius.circular(scale)), Paint()..color = const Color(0xFF1B1E24));
 
+    _drawGround(canvas, scale);
+    _goal(canvas, at, scale, true);
+    _goal(canvas, at, scale, false);
+  }
+
+  /// Yalnız oyun zemini ve çizgiler (3 boyutta yere serilir).
+  void _drawGround(Canvas canvas, double scale) {
+    Offset at(Offset p) => p * scale;
+    final field = Offset.zero & Size(kW * scale, kH * scale);
     // Çim: biçilmiş şeritler + hafif dama
     final grass = Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(kW + 1.4, kH + 1.4)));
     final (base, band) = switch (activePitch) {
@@ -3181,8 +3198,6 @@ class _PitchPainter extends CustomPainter {
           canvas.drawCircle(at(Offset(x, y)), scale * 0.6, Paint()..color = col);
         }
       }
-      _goal(canvas, at, scale, true);
-      _goal(canvas, at, scale, false);
       return;
     }
     canvas.drawRect(field, line);
@@ -3208,14 +3223,135 @@ class _PitchPainter extends CustomPainter {
       final start = c.dx == 0 ? (c.dy == 0 ? 0.0 : -pi / 2) : (c.dy == 0 ? pi / 2 : pi);
       canvas.drawArc(Rect.fromCircle(center: at(c), radius: scale * 1.2), start, pi / 2, false, line);
     }
+  }
 
-    _goal(canvas, at, scale, true);
-    _goal(canvas, at, scale, false);
+  static ui.Picture? _groundPic;
+  static PitchStyle? _groundKey;
+
+  /// Topun ve kalenin yüksekliği, iri başlı oyunculara orantılı görünsün diye
+  /// 3 boyutta bu kadar büyütülür (ikisi birlikte: direk üstü yine üst).
+  static const _zGain = 1.9;
+
+  void _paint3d(Canvas canvas, Size size) {
+    final pen = sim.pens && !sim.pensDone;
+    final close = pen && _Sim.penZoom > 1;
+    final goalY = sim.attackGoal(sim.penTeam).dy;
+    final cam = sim.rig.broadcast(
+      size,
+      target: close ? Offset(kW / 2, goalY < kH / 2 ? 5.5 : kH - 7) : sim.ball,
+      follow: close ? const Offset(1, 1) : const Offset(0.55, 0.62),
+      span: 36,
+      landSpan: 70,
+      zoom: close ? _Sim.penZoom * 0.85 : (sim.banner == 'GOOOL!' && sim.bannerT > 0 ? 1.18 : 1.0),
+      pitch: close ? (size.width > size.height ? 0.5 : 0.64) : 0.68,
+      speed: close ? 0.05 : 0.07,
+    );
+    final goal = sim.banner == 'GOOOL!' && sim.bannerT > 0;
+    paintStadium3d(
+      canvas,
+      size,
+      cam,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: const Color(0xFF2B7A3B),
+      excite: goal ? 1 : 0,
+      indoor: activePitch != PitchStyle.grass,
+    );
+    if (_groundKey != activePitch) {
+      final rec = ui.PictureRecorder();
+      _drawGround(Canvas(rec), groundRes);
+      _groundPic = rec.endRecording();
+      _groundKey = activePitch;
+    }
+    cam.onGround(canvas, () => canvas.drawPicture(_groundPic!));
+
+    // Topun izi: havadaki yüksekliğiyle birlikte yerde kalır
+    for (var i = 1; i < sim.trail.length; i++) {
+      line3d(canvas, cam, sim.trail[i - 1], 0.1, sim.trail[i], 0.1, 0.55 * i / sim.trail.length, Colors.white.withValues(alpha: 0.05 + 0.25 * i / sim.trail.length));
+    }
+    final pt = sim.passTo;
+    if (sim.owner == null && pt != null && pt.team == 0) {
+      final d = pt.pos - sim.ball;
+      final n = (d.distance / 0.9).floor();
+      for (var i = 0; i < n; i += 2) {
+        line3d(canvas, cam, sim.ball + d * (i / n), 0.05, sim.ball + d * ((i + 1) / n), 0.05, 0.22, const Color(0xAAFFE9A8));
+      }
+    }
+
+    final ctrl = sim.controlled();
+    final list = DepthList(cam);
+    for (final p in sim.players) {
+      list.add(p.pos, () {
+        final u = cam.scaleAt(p.pos);
+        if (activePitch == PitchStyle.water) {
+          _swimmer(canvas, cam.at, u, p, p == ctrl);
+        } else {
+          _player(canvas, cam.at, u, p, p == ctrl);
+        }
+      });
+    }
+    for (final top in [true, false]) {
+      final y = top ? 0.0 : kH;
+      final shake = sim.penNet > 0 && (goalY < kH / 2) == top ? sin(sim.penNet * 30) * 0.4 * sim.penNet : 0.0;
+      if (size.width > size.height) {
+        // Yandan: arka direk ve ağ oyuncuların arkasında, öndeki direk önünde
+        list.add(Offset(kW / 2 - kGoal / 2, y), () => _goal3d(canvas, cam, top, shake));
+        list.add(Offset(kW / 2 + kGoal / 2, y), () => line3d(canvas, cam, Offset(kW / 2 + kGoal / 2, y), 0, Offset(kW / 2 + kGoal / 2, y), kBar * _zGain, 0.34, Colors.white));
+      } else {
+        list.add(Offset(kW / 2, y), () => _goal3d(canvas, cam, top, shake), bias: top ? 0.6 : -0.6);
+      }
+    }
+    list.paint();
+    if (sim.penNet > 0) sim.penNet = max(0.0, sim.penNet - 0.02);
+    _penaltyAim(canvas, (p) => cam.at(p, 0.6), cam.scaleAt(sim.attackGoal(sim.penTeam)));
+
+    // Top: gölge yerde kalır, top yükseldikçe ayrılır
+    final g = cam.at(sim.ball), u = cam.scaleAt(sim.ball), z = sim.ballZ;
+    canvas.drawOval(
+      Rect.fromCenter(center: g, width: u * (1.2 + z * 0.1), height: u * 0.7),
+      Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
+    );
+    final up = 0.45 + z * _zGain;
+    _ballAt(canvas, cam.at(sim.ball, up), cam.scaleAt(sim.ball, up) * 0.58);
+    paintVignette3d(canvas, size);
+  }
+
+  void _goal3d(Canvas canvas, Cam3D cam, bool top, double shake) {
+    const l = kW / 2 - kGoal / 2, r = kW / 2 + kGoal / 2, h = kBar * _zGain;
+    final y = top ? 0.0 : kH, dir = top ? -1.0 : 1.0;
+    // Ağ: üstte sığ, altta derin
+    final backTop = y + dir * 1.0, backLow = y + dir * (2.6 + shake);
+    final net = Paint()
+      ..color = const Color(0x77FFFFFF)
+      ..strokeWidth = 1;
+    void ln(double x1, double y1, double z1, double x2, double y2, double z2) => canvas.drawLine(cam.at(Offset(x1, y1), z1), cam.at(Offset(x2, y2), z2), net);
+    for (var i = 0; i <= 12; i++) {
+      final x = l + kGoal * i / 12;
+      ln(x, y, h, x, backTop, h);
+      ln(x, backTop, h, x, backLow, 0);
+    }
+    for (var i = 0; i <= 6; i++) {
+      final t = i / 6, yy = backTop + (backLow - backTop) * (1 - t), z = h * t;
+      ln(l, yy, z, r, yy, z);
+      for (final x in [l, r]) {
+        ln(x, y, z, x, yy, z);
+      }
+    }
+    for (final x in [l, r]) {
+      for (final t in [0.35, 0.7]) {
+        ln(x, y + (backTop - y) * t, h, x, y + (backLow - y) * t, 0);
+      }
+    }
+    for (final (a, za, b, zb) in [(l, 0.0, l, h), (r, 0.0, r, h), (l, h, r, h)]) {
+      line3d(canvas, cam, Offset(a, y), za, Offset(b, y), zb, 0.34, Colors.white);
+    }
   }
 
   /// Ekran noktasını saha koordinatına çevirir (paint ile aynı yerleşim).
   @override
   void paint(Canvas canvas, Size size) {
+    if (three) return _paint3d(canvas, size);
     // Yayın kamerası: hafif yakın plan, topu izler, saha dışına taşmaz.
     // Saha tam ekrana sığdırılır ve ortalanır: her yeri her an görünür.
     // Üstte skorbord, altta kontroller için pay bırakılır.
@@ -3681,7 +3817,10 @@ class _PitchPainter extends CustomPainter {
       Rect.fromCenter(center: g + Offset(scale * 0.25, scale * 0.35), width: scale * 1.1, height: scale * 0.7),
       Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
     );
-    final b = g - Offset(0, z * scale * 0.9);
+    _ballAt(canvas, g - Offset(0, z * scale * 0.9), r);
+  }
+
+  void _ballAt(Canvas canvas, Offset b, double r) {
     switch (activePitch) {
       case PitchStyle.ice:
         // Buz hokeyi diski
