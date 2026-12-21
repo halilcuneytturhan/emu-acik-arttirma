@@ -138,6 +138,20 @@ class LotArt extends StatelessWidget {
   final bool compact;
   final double? radius;
 
+  /// Fotoğrafın tamamı. Yuvarlak kartta köşeler daire dışında kalmasın diye
+  /// fotoğraf biraz küçülür ve köşeleri yumuşar.
+  static Widget _wholePhoto(String asset, {required bool round}) {
+    final photo = Image.asset(asset, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox());
+    if (!round) return photo;
+    return Center(
+      child: FractionallySizedBox(
+        widthFactor: 0.84,
+        heightFactor: 0.84,
+        child: FittedBox(child: ClipRRect(borderRadius: BorderRadius.circular(100), child: photo)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Ürünün kendi fotoğrafı yoksa kategori kapağı GÖSTERİLMEZ (yanıltıcı olur):
@@ -161,14 +175,14 @@ class LotArt extends StatelessWidget {
           if (asset != null && !compact) ...[
             BlurredPhoto(asset),
             const ColoredBox(color: Color(0x66000000)),
-            Image.asset(asset, fit: BoxFit.contain, alignment: Alignment.center, errorBuilder: (_, _, _) => const SizedBox()),
-          ] else if (asset != null)
-            Image.asset(
-              asset,
-              fit: BoxFit.cover,
-              alignment: const Alignment(0, -0.6),
-              errorBuilder: (_, _, _) => const SizedBox(),
-            )
+            _wholePhoto(asset, round: (radius ?? 22) >= 100),
+          ] else if (asset != null) ...[
+            // Küçük kart: 12 piksele indirilmiş kopya, bulanıklık filtresi
+            // maliyeti olmadan aynı zemini verir.
+            Image.asset(asset, fit: BoxFit.cover, cacheWidth: 12, errorBuilder: (_, _, _) => const SizedBox()),
+            const ColoredBox(color: Color(0x66000000)),
+            _wholePhoto(asset, round: (radius ?? 10) >= 100),
+          ]
           else if (!compact)
             CustomPaint(painter: _MonogramBackdrop()),
           if (asset == null || mystery)

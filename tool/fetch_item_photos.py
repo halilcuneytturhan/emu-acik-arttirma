@@ -68,16 +68,12 @@ def info(title):
     )
 
 
-def square(raw):
+def whole(raw):
     im = Image.open(io.BytesIO(raw)).convert("RGBA")
     bg = Image.new("RGBA", im.size, (255, 255, 255, 255))  # saydam PNG/SVG beyaz zemine
     im = Image.alpha_composite(bg, im).convert("RGB")
-    w, h = im.size
-    s = min(w, h)
-    # Portrelerde yüz genelde üst kısımdadır: dikeyde üstten %12 kayık kırp.
-    top = 0 if h <= w else int(min(h - s, h * 0.12))
-    left = (w - s) // 2
-    return im.crop((left, top, left + s, top + s)).resize((SIZE, SIZE), Image.LANCZOS)
+    im.thumbnail((SIZE, SIZE), Image.LANCZOS)  # kırpılmaz: oyunda eşya ekrana tam sığsın
+    return im
 
 
 def main():
@@ -100,7 +96,7 @@ def main():
             print(f"[{iid}] lisans kabul edilmedi: {m['license']!r}")
             continue
         try:
-            img = square(download(m["thumb"]))
+            img = whole(download(m["thumb"]))
         except Exception as e:
             print(f"[{iid}] İNDİRME HATASI {e}")
             continue
@@ -109,7 +105,7 @@ def main():
             asset=asset, source=m["source"], author=m["author"], license=m["license"],
             attribution=f"{title.removeprefix('File:')} — {m['author']}, {m['license']}"
                         + (f" ({m['licenseUrl']})" if m["licenseUrl"] else "")
-                        + ", Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+                        + ", Wikimedia Commons üzerinden. Yeniden boyutlandırıldı.",
             **({"restrictions": m["restrictions"]} if m["restrictions"] else {}),
         )
         credits_path.write_text(json.dumps(credits, ensure_ascii=False, indent=1), encoding="utf-8")
