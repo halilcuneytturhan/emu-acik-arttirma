@@ -1202,10 +1202,11 @@ String? olympicGame(List<Item> cards) {
     if (n.contains('curling')) return 'curling';
     if (n.contains('halter')) return 'weights';
     if (n.contains('jimnastik')) return 'gym';
-    if (n.contains('bisiklet')) return 'cycling';
-    if (n.contains('kayak')) return 'ski';
-    if (n.contains('pateni') || n.contains('patinaj')) return 'skating';
+    if (n.contains('bisiklet') || n.contains('triatlon')) return 'cycling';
+    // 'Kano ve kayak' su sporudur: karda kayaktan önce bakılır.
     if (n.contains('kürek') || n.contains('kano')) return 'rowing';
+    if (n.contains('kayak') || n.contains('snowboard')) return 'ski';
+    if (n.contains('pateni') || n.contains('patinaj')) return 'skating';
   }
   return null;
 }

@@ -298,9 +298,17 @@ class Mesh3D {
   void ground(Rect r, Color c, [double z = 0]) =>
       poly([(r.left, r.top, z), (r.right, r.top, z), (r.right, r.bottom, z), (r.left, r.bottom, z)], c);
 
-  static Color shade(Color c, double k) => k >= 1
-      ? Color.lerp(c, const Color(0xFFFFFFFF), min(1, k - 1))!.withValues(alpha: c.a)
-      : Color.lerp(c, const Color(0xFF000000), min(1, 1 - k))!.withValues(alpha: c.a);
+  static Color shade(Color c, double k) {
+    // Karede binlerce kez çağrılır: Color.lerp yerine düz tam sayı işlemi.
+    final v = c.toARGB32();
+    final t = k >= 1 ? min(1.0, k - 1) : min(1.0, 1 - k), to = k >= 1 ? 255 : 0;
+    int ch(int sh) {
+      final x = (v >> sh) & 255;
+      return (x + (to - x) * t).round() << sh;
+    }
+
+    return Color((v & 0xFF000000) | ch(16) | ch(8) | ch(0));
+  }
 
   /// Altı yüzlü: [b] alt dört köşe, [t] üst dört köşe (yukarıdan bakınca saat
   /// yönünde). Yalnız kameraya bakan yüzler çizilir, yanlar gölgelenir.
@@ -311,7 +319,7 @@ class Mesh3D {
       final l = sqrt(dx * dx + dy * dy);
       // Yüzün dışa bakan yönü: ışık sol arkadan gelir.
       final lit = l < 1e-6 ? 0.8 : 0.72 + 0.16 * ((dy / l) * -0.6 + (-dx / l) * -0.8);
-      poly([b[j], b[i], t[i], t[j]], shade(c, lit), cull: true);
+      poly([b[i], b[j], t[j], t[i]], shade(c, lit), cull: true);
     }
     poly(t, top ?? shade(c, 1.1), cull: true);
   }

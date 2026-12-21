@@ -21,6 +21,14 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Gerçeğe benzeyen araçlar, kategoriye uygun hakem, yeni paletler (2026-12-21)
+- **Araçlar:** 60 otomobil gerçek ölçülerinden kuruluyor (`lib/match/car_specs.dart` + `vehicles3d.dart`), 27 arazi/su/hava aracı `crafts3d.dart`. Marka, logo ve sponsor yazısı bilerek YOK (marka hakkı); plakada EMU yazar. 2B üstten görünüm aynı modelden, bir kez çizilip saklanır.
+- **Hayvan, yüz, olimpiyat:** yanlış çizilen hayvanlar düzeltildi, spor kategorilerindeki bütün sporcuların yüzü elle tanımlı, "Kano ve kayak" kürek oyununu açar. `test/catalog_looks_test.dart` yeni kart eklenince eksik görünümü yakalar.
+- **Hakem:** her kategorinin konusu, üslubu ve iki senaryosu var: `lib/game/judge_voice.dart` (cihaz) ve `supabase/functions/judge/voice.ts` (sunucu); ikisi aynı olmalı (`test/judge_voice_test.dart`). Yeni kategori eklenince ikisine de yazılır. Sunucu, konu dışına kayan ya da seçim adı anmayan yorumu bir kez yeniden ister. `PROMPT_VERSION = 6`.
+- **BEKLİYOR:** sunucudaki hakem ancak `npx --yes supabase functions deploy judge --project-ref nhbaodkiztfgclwmetsu --use-api` ile güncellenir (kullanıcı kendi Supabase girişiyle).
+- 10 yeni palet eklendi (toplam 25).
+- Kendi oyunu olmayan olimpik dallar: sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış (düello). Triatlon bisiklet, snowboard kayak oyununu açar.
+
 ## 3 boyutlu Kur ve Oyna maçları (2026-12-21)
 - Kullanıcı istedi: bütün Kur ve Oyna sporları perspektif 3 boyutlu. Oyun mantığı (sim) değişmedi, yalnız çizim. Tam 3B motor (Unity vb.) bilerek kullanılmadı: boyut, ısınma ve piksel tarz.
 - Ortak katman: `lib/match/view3d.dart` (kamera, `CamRig`, `Mesh3D`, derinlik sırası), `venue3d.dart` (stadyum/salon, seyirci, dönen EMU panoları), `models3d.dart` (araçlar, ağaç, hacimli hayvan). Her sporun çizicisinde `_paint3d`; düz zemin çizimi iki görünümde ortaktır.

@@ -5,6 +5,7 @@
 /// oyuncu adı, sıra veya bot/insan olmak puanı etkilemez.
 library;
 
+import 'judge_voice.dart';
 import 'recipes.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
@@ -165,7 +166,7 @@ class LocalEvaluator {
         // Kimya / ekosistem: uyumlu takım daha iyi işler.
         if (chem < 10) m[cr.key] = round1(m[cr.key]! * (0.88 + 0.012 * chem));
       }
-      final sorted = c.criteria.toList()..sort((a, b) => (m[b.key]!).compareTo(m[a.key]!));
+      final voice = _voiceNotes(c, team, m);
       // Futbolda güncel form yoruma girer: en formdaki yıldız ve formsuz oyuncu.
       final form = c.criteria.any((cr) => cr.key == 'form') ? formNotes(team) : null;
       scores.add(
@@ -173,9 +174,9 @@ class LocalEvaluator {
           team: t,
           criteria: m,
           total: weightedTotal(c, m),
-          strength: notes?.strength ?? form?.strength ?? Lf('{0} öne çıkıyor.', {'0': sorted.first.label}),
+          strength: notes?.strength ?? form?.strength ?? voice.strength,
           weakness: notes != null
-              ? (notes.weakness ?? Lf('{0} görece zayıf.', {'0': sorted.last.label}))
+              ? (notes.weakness ?? voice.weakness)
               : form?.weakness != null
               ? form!.weakness!
               : fit < 0.8
@@ -186,7 +187,7 @@ class LocalEvaluator {
                     : isPack(c)
                     ? L('Ekosistem dengesiz: yan yana aynı türden ya da aynı güçte hayvanlar var.')
                     : L('Uyum zayıf: yan yana duranlar birbirini tamamlamıyor.'))
-              : Lf('{0} görece zayıf.', {'0': sorted.last.label}),
+              : voice.weakness,
         ),
       );
     }
@@ -214,9 +215,9 @@ class LocalEvaluator {
       teams: scores,
       winners: w.winners,
       tieBrokenBy: w.tieBrokenBy,
-      summary: c.criteria.any((cr) => cr.key == 'form')
+      summary: '${_story(c, teams, scores, w.winners)} ${c.criteria.any((cr) => cr.key == 'form')
           ? L('Puanlar oyuncuların seviyesi ve güncel formuyla cihazda hesaplandı.')
-          : L('Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.'),
+          : L('Puanlar kategorinin ilan edilmiş ölçütleriyle cihazda hesaplandı.')}',
     );
   }
 }
@@ -227,16 +228,7 @@ String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores,
   final order = [...scores]..sort((a, b) => b.total.compareTo(a.total));
   final best = order.first;
   final out = <String>[];
-  String star(int t) {
-    final team = teams[t];
-    if (team.isEmpty) return '';
-    Item top = team.first;
-    double val(Item i) => c.criteria.where((cr) => !cr.computed).fold(0.0, (s, cr) => s + (i.scores[cr.key] ?? 5));
-    for (final i in team) {
-      if (val(i) > val(top)) top = i;
-    }
-    return top.name;
-  }
+  String star(int t) => _star(c, teams[t]);
 
   if (winners.length > 1) {
     out.add(Lf('Liste puanları başa baş: {0} oyuncu {1} puanla eşit.', {'0': winners.length, '1': best.total.toStringAsFixed(1)}));
@@ -245,7 +237,9 @@ String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores,
     final gap = second == null ? 0.0 : best.total - second.total;
     out.add(gap < 2
         ? Lf('Kıl payı bir zafer: {0} puanlık liste rakibini yalnızca {1} puanla geçti.', {'0': best.total.toStringAsFixed(1), '1': gap.toStringAsFixed(1)})
-        : 'Kazanan liste ${best.total.toStringAsFixed(1)} puanla ${second == null ? 'öne çıktı' : 'rakibini ${gap.toStringAsFixed(1)} puan geride bıraktı'}.');
+        : second == null
+        ? Lf('Kazanan liste {0} puanla öne çıktı.', {'0': best.total.toStringAsFixed(1)})
+        : Lf('Kazanan liste {0} puanla rakibini {1} puan geride bıraktı.', {'0': best.total.toStringAsFixed(1), '1': gap.toStringAsFixed(1)}));
     if (second != null) {
       String? key;
       var diff = 0.0;
@@ -263,48 +257,75 @@ String _plainSummary(Category c, List<List<Item>> teams, List<TeamScore> scores,
     final s = star(sc.team);
     if (s.isNotEmpty) out.add(Lf('{0}. oyuncunun listesinde en parlak seçim {1}.', {'0': sc.team + 1, '1': s}));
   }
-  out.addAll(_versusLines(c, teams, star));
+  out.addAll(_scenes(c, teams));
   out.add(L('Liste modunda sıralama ve uyum yoktur; yalnız seçeneklerin kendi puanları sayıldı (cihazda hesaplandı).'));
   return out.join(' ');
 }
 
-/// Canlı seçenekli kategorilerde (sporcu, hayvan, kahraman, karakter) uyumdan
-/// bağımsız, yalnız güce bakan iki senaryo: dövüşseler ve futbol oynasalar.
-const _livingGroups = {'Futbol ve Spor', 'Hayvanlar ve Yaratıklar', 'Kahramanlar ve Güçler', 'Dizi, Film ve Oyun Karakterleri'};
-const _fightKeys = {'guc', 'power', 'strength', 'combat', 'danger', 'threat', 'attack', 'hucum', 'dayaniklilik', 'endurance', 'ceviklik', 'agility', 'courage', 'fear', 'defense', 'savunma'};
-const _footballKeys = {'hiz', 'speed', 'accel', 'teknik', 'technique', 'skill', 'quality', 'attack', 'hucum', 'ceviklik', 'agility', 'atletizm', 'stamina', 'dayaniklilik', 'endurance', 'form', 'goals', 'tactics', 'team', 'feet'};
+/// Ölçütlerin toplamında en güçlü seçenek.
+String _star(Category c, List<Item> team) {
+  if (team.isEmpty) return '';
+  double val(Item i) => c.criteria.where((cr) => !cr.computed).fold(0.0, (s, cr) => s + (i.scores[cr.key] ?? 5));
+  var top = team.first;
+  for (final i in team) {
+    if (val(i) > val(top)) top = i;
+  }
+  return top.name;
+}
 
-List<String> _versusLines(Category c, List<List<Item>> teams, String Function(int) star) {
-  if (!_livingGroups.contains(c.group)) return const [];
+/// Güçlü ve zayıf yön: kategorinin diliyle, seçeneğin ve ölçütün adıyla.
+({String strength, String weakness}) _voiceNotes(Category c, List<Item> team, Map<String, double> m) {
+  if (team.isEmpty) return (strength: '', weakness: L('Hiç seçim yapılmadı.'));
+  final v = voiceFor(c.id, c.group);
+  int s(Item i, String k) => i.scores[k] ?? 5;
+  final own = c.criteria.where((cr) => !cr.computed).toList()..sort((a, b) => m[b.key]!.compareTo(m[a.key]!));
+  if (own.isEmpty) return (strength: '', weakness: '');
+  final hi = own.first, lo = own.last;
+  final best = team.reduce((a, b) => s(b, hi.key) > s(a, hi.key) ? b : a);
+  final rest = [for (final i in team) if (i != best) i];
+  final worst = (rest.isEmpty ? team : rest).reduce((a, b) => s(b, lo.key) < s(a, lo.key) ? b : a);
+  final mix = c.criteria.where((cr) => cr.computed && m[cr.key]! < m[lo.key]! - 0.5).firstOrNull;
+  return (
+    strength: Lf(v.strength, {'0': best.name, '1': hi.label}),
+    weakness: mix != null ? Lf(v.alike, {'1': mix.label}) : Lf(v.weakness, {'0': worst.name, '1': lo.label}),
+  );
+}
+
+/// Kategorinin doğasına uygun iki durum: kim önde olurdu?
+List<String> _scenes(Category c, List<List<Item>> teams) {
   final filled = [for (var t = 0; t < teams.length; t++) if (teams[t].isNotEmpty) t];
   if (filled.length < 2) return const [];
-  double power(int t, Set<String> keys) {
-    final team = teams[t];
-    var sum = 0.0;
-    for (final i in team) {
-      final ks = i.scores.keys.where(keys.contains).toList();
-      final pool = ks.isEmpty ? i.scores.keys.toList() : ks;
-      sum += pool.isEmpty ? 5 : pool.map((k) => i.scores[k]!).reduce((a, b) => a + b) / pool.length;
-    }
-    // Eksik liste güç kaybeder: beş kişiye göre toplam.
-    return sum;
+  final own = {for (final cr in c.criteria) if (!cr.computed) cr.key};
+  String line(String label, Set<String> want) {
+    final keys = own.intersection(want).isEmpty ? own : own.intersection(want);
+    // Eksik liste güç kaybeder: ortalama değil toplam.
+    double power(int t) => teams[t].fold(0.0, (s, i) => s + keys.fold(0.0, (p, k) => p + (i.scores[k] ?? 5)) / keys.length);
+    final ranked = [...filled]..sort((a, b) => power(b).compareTo(power(a)));
+    if (power(ranked[0]) - power(ranked[1]) < 0.5) return Lf('{0}: iki taraf da başa baş.', {'0': L(label)});
+    final hero = teams[ranked[0]].reduce((a, b) => keys.fold(0, (p, k) => p + (b.scores[k] ?? 5)) > keys.fold(0, (p, k) => p + (a.scores[k] ?? 5)) ? b : a);
+    return Lf('{0}: {1} sayesinde o taraf bir adım önde.', {'0': L(label), '1': hero.name});
   }
 
-  String line(String label, Set<String> keys) {
-    final ranked = [...filled]..sort((a, b) => power(b, keys).compareTo(power(a, keys)));
-    final a = ranked[0], b = ranked[1];
-    final pa = power(a, keys), pb = power(b, keys);
-    if ((pa - pb).abs() < 0.5) return Lf('{0}: güçler denk, kazananı tek bir an belirler.', {'0': label});
-    return Lf('{0}: {1} ve ekibi kazanır ({2} - {3} güç).', {'0': label, '1': star(a), '2': pa.toStringAsFixed(0), '3': pb.toStringAsFixed(0)});
-  }
+  return [for (final (label, keys) in voiceFor(c.id, c.group).scenes) line(label, keys)];
+}
 
-  if (c.group == 'Futbol ve Spor') {
-    final fighters = RegExp(r'boks|dövüş|mma|ufc|güreş|kick|judo|tekvando|karate', caseSensitive: false).hasMatch('${c.id} ${c.title} ${c.arena}');
-    if (fighters) return [line(L('Ringde karşılaşsalar'), _fightKeys)];
-    final football = RegExp(r'futbol|lig|kaleci|forvet|stoper|orta saha|kanat|football|soccer', caseSensitive: false).hasMatch('${c.id} ${c.title} ${c.arena}');
-    return [line(football ? L('Maç yapsalar') : L('Aynı yarışmada'), _footballKeys)];
+/// Kısa karşılaştırma: kazananı kim taşıdı, fark nereden geldi, iki durum.
+String _story(Category c, List<List<Item>> teams, List<TeamScore> scores, List<int> winners) {
+  final order = [...scores.where((s) => teams[s.team].isNotEmpty)]..sort((a, b) => b.total.compareTo(a.total));
+  if (order.length < 2) return '';
+  final a = order[0], b = order[1];
+  final out = <String>[];
+  if (winners.length > 1) {
+    out.add(Lf('Sonuç başa baş: {0} ile {1} birbirini dengeledi.', {'0': _star(c, teams[a.team]), '1': _star(c, teams[b.team])}));
+  } else {
+    out.add(Lf('Kazanan tarafı {0} sırtladı.', {'0': _star(c, teams[a.team])}));
+    final cr = c.criteria.reduce((x, y) => (a.criteria[y.key]! - b.criteria[y.key]!) * y.weight > (a.criteria[x.key]! - b.criteria[x.key]!) * x.weight ? y : x);
+    out.add(a.total - b.total < 2
+        ? Lf('Kıl payı bir sonuç: aradaki fark yalnızca {0} puan.', {'0': (a.total - b.total).toStringAsFixed(1)})
+        : Lf('Farkı en çok {0} yarattı.', {'0': cr.label}));
+    out.add(Lf('Diğer tarafta en parlak seçim {0}.', {'0': _star(c, teams[b.team])}));
   }
-  return [line(L('Karşı karşıya gelseler'), _fightKeys), line(L('Hayatta kalma mücadelesinde'), {..._fightKeys, ..._footballKeys})];
+  return [...out, ..._scenes(c, teams)].join(' ');
 }
 
 String _short(String name) {

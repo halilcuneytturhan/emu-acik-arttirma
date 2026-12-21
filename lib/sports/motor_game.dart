@@ -3,6 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../match/car_specs.dart';
+import '../match/vehicles3d.dart' show paintVehicleTop;
+
 import '../app/fonts.dart';
 import 'sport_core.dart';
 
@@ -191,9 +194,6 @@ class _TrackPainter extends CustomPainter {
 /// sarı motosiklet); diğerleri kart renginde F1.
 enum VehicleKind { f1, moto, rally, classic, road, craft }
 
-/// Yol arabası gövde tipi.
-enum RoadShape { sport, suv, sedan, hatch, round, luxury, fins, roadster }
-
 class VehicleLook {
   const VehicleLook({
     required this.body,
@@ -206,14 +206,16 @@ class VehicleLook {
     this.kind,
     this.sponsor = 'EMU',
     this.sponsorColor = Colors.white,
-    this.shape = RoadShape.sedan,
-    this.stripe = false,
+    this.model,
+    this.retro = false,
     this.feats = const {},
   });
-  final RoadShape shape;
-  final bool stripe;
-  /// Modele özgü ayrıntılar: mid, longhood, twotone, whiteroof, spare, round,
-  /// glassroof, kidney, scoop, boxy, wing, quad, hips, lightbar, grille, chrome.
+
+  /// Otomobil tarifi (car_specs.dart); diğer araçlarda [feats] türü söyler.
+  final String? model;
+
+  /// Eski dönem yarış aracı (halosuz F1, telli jantlı motosiklet).
+  final bool retro;
   final Set<String> feats;
   final Color body, accent, helmet, helmetStripe, numberColor, sponsorColor;
   final int? number;
@@ -227,125 +229,38 @@ class VehicleLook {
   static const _w = Color(0xFFF4F4F4), _r = Color(0xFFD7262E), _y = Color(0xFFF2D21B), _k = Color(0xFF1A1A20);
   static const _known = {
     'lewis hamilton': VehicleLook(body: Color(0xFFBFC5CE), accent: Color(0xFF00A19C), helmet: _y, helmetStripe: Color(0xFF7A3CC8), number: 44, numberColor: _k, sponsor: 'EmuFit', sponsorColor: Color(0xFF00A19C)),
-    'ayrton senna': VehicleLook(body: _w, accent: _r, helmet: _y, helmetStripe: Color(0xFF1C8A3A), number: 12, numberColor: _r, sponsor: 'EmuMini', sponsorColor: _r),
-    'michael schumacher': VehicleLook(body: _r, accent: _w, helmet: _r, helmetStripe: _w, number: 1, sponsor: 'EmuAstro'),
+    'ayrton senna': VehicleLook(retro: true, body: _w, accent: _r, helmet: _y, helmetStripe: Color(0xFF1C8A3A), number: 12, numberColor: _r, sponsor: 'EmuMini', sponsorColor: _r),
+    'michael schumacher': VehicleLook(retro: true, body: _r, accent: _w, helmet: _r, helmetStripe: _w, number: 1, sponsor: 'EmuAstro'),
     'max verstappen': VehicleLook(body: Color(0xFF1B2A6B), accent: _r, helmet: _y, helmetStripe: Color(0xFFFF7A1A), number: 1, sponsor: 'EmuGider', sponsorColor: _y),
     'sebastian vettel': VehicleLook(body: Color(0xFF1B2A6B), accent: _y, helmet: _w, helmetStripe: _r, number: 5, sponsor: 'EmuEzan', sponsorColor: _y),
     'charles leclerc': VehicleLook(body: _r, accent: _k, helmet: _w, helmetStripe: _r, number: 16, sponsor: 'EmuProm'),
     'lando norris': VehicleLook(body: Color(0xFFFF8A1E), accent: Color(0xFF2B6FD6), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF3CF07A), number: 4, numberColor: _k, sponsor: 'EmuKim', sponsorColor: _k),
     'fernando alonso': VehicleLook(body: Color(0xFF1F4FD1), accent: _y, helmet: Color(0xFF1F4FD1), helmetStripe: _r, number: 14, sponsor: 'EmuYuva', sponsorColor: _y),
-    'mika häkkinen': VehicleLook(body: Color(0xFFBFC5CE), accent: _r, helmet: _w, helmetStripe: Color(0xFF1F4FD1), number: 1, numberColor: _k, sponsor: 'EmuMakro', sponsorColor: _r),
+    'mika häkkinen': VehicleLook(retro: true, body: Color(0xFFBFC5CE), accent: _r, helmet: _w, helmetStripe: Color(0xFF1F4FD1), number: 1, numberColor: _k, sponsor: 'EmuMakro', sponsorColor: _r),
     'kimi räikkönen': VehicleLook(body: _r, accent: _w, helmet: _w, helmetStripe: _k, number: 7, sponsor: 'EmuFit'),
-    'alain prost': VehicleLook(body: _w, accent: _r, helmet: Color(0xFF1F4FD1), helmetStripe: _w, number: 2, numberColor: _r, sponsor: 'EmuMini', sponsorColor: _r),
-    'niki lauda': VehicleLook(body: _r, accent: _w, helmet: _r, helmetStripe: _w, number: 12, sponsor: 'EmuAstro'),
-    'nigel mansell': VehicleLook(body: Color(0xFF1B3B8F), accent: _y, helmet: Color(0xFF1B3B8F), helmetStripe: _r, number: 5, numberColor: _r, sponsor: 'EmuGider', sponsorColor: _y),
+    'alain prost': VehicleLook(retro: true, body: _w, accent: _r, helmet: Color(0xFF1F4FD1), helmetStripe: _w, number: 2, numberColor: _r, sponsor: 'EmuMini', sponsorColor: _r),
+    'niki lauda': VehicleLook(retro: true, body: _r, accent: _w, helmet: _r, helmetStripe: _w, number: 12, sponsor: 'EmuAstro'),
+    'nigel mansell': VehicleLook(retro: true, body: Color(0xFF1B3B8F), accent: _y, helmet: Color(0xFF1B3B8F), helmetStripe: _r, number: 5, numberColor: _r, sponsor: 'EmuGider', sponsorColor: _y),
     'juan manuel fangio': VehicleLook(body: Color(0xFFC0182A), accent: Color(0xFFE8E0C8), helmet: Color(0xFFE8E0C8), helmetStripe: _k, number: 2, kind: VehicleKind.classic),
     'jim clark': VehicleLook(body: Color(0xFF1E6B3A), accent: _y, helmet: Color(0xFF1B2A6B), helmetStripe: _w, number: 1, kind: VehicleKind.classic),
     'jackie stewart': VehicleLook(body: Color(0xFF1F4FD1), accent: _w, helmet: _w, helmetStripe: Color(0xFFC0182A), number: 2, kind: VehicleKind.classic),
-    'sébastien loeb': VehicleLook(body: _r, accent: Color(0xFF1B2A6B), helmet: _w, helmetStripe: Color(0xFF1F4FD1), number: 1, kind: VehicleKind.rally, sponsor: 'EmuYuva', sponsorColor: _y),
+    'sébastien loeb': VehicleLook(body: _r, accent: Color(0xFF1B2A6B), helmet: _w, helmetStripe: Color(0xFF1F4FD1), number: 1, kind: VehicleKind.rally, model: 'rally_c4', sponsor: 'EmuYuva', sponsorColor: _y),
+    'sébastien ogier': VehicleLook(body: Color(0xFF1B3B8F), accent: _w, helmet: _w, helmetStripe: _r, number: 1, kind: VehicleKind.rally, model: 'rally_polo'),
+    'colin mcrae': VehicleLook(body: Color(0xFF1C3FA8), accent: _y, helmet: Color(0xFF1C3FA8), helmetStripe: _w, number: 4, numberColor: _y, kind: VehicleKind.rally, model: 'rally_impreza'),
+    'casey stoner': VehicleLook(body: _r, accent: _w, helmet: _r, helmetStripe: Color(0xFF1F4FD1), number: 27, moto: true),
+    'francesco bagnaia': VehicleLook(body: _r, accent: _k, helmet: _r, helmetStripe: _y, number: 63, moto: true),
+    'oscar piastri': VehicleLook(body: Color(0xFFFF8A1E), accent: _k, helmet: Color(0xFF1F4FD1), helmetStripe: _y, number: 81, numberColor: _k, sponsorColor: _w),
+    'jenson button': VehicleLook(body: _w, accent: Color(0xFFD8F01C), helmet: _w, helmetStripe: _r, number: 22, numberColor: _k, sponsorColor: _k, retro: true),
+    'nico rosberg': VehicleLook(body: Color(0xFFBFC5CE), accent: Color(0xFF00A19C), helmet: Color(0xFF1A1A20), helmetStripe: Color(0xFFBFC5CE), number: 6, numberColor: _k, retro: true),
+    'damon hill': VehicleLook(body: Color(0xFF1B2A6B), accent: _w, helmet: Color(0xFF14204A), helmetStripe: _w, number: 5, sponsorColor: Color(0xFF1B2A6B), retro: true),
+    'cem bölükbaşı': VehicleLook(body: Color(0xFF14204A), accent: _r, helmet: _r, helmetStripe: _w, number: 29),
     'marc márquez': VehicleLook(body: Color(0xFFFF7A1A), accent: _r, helmet: _r, helmetStripe: _k, number: 93, moto: true, sponsor: 'EmuFit'),
-    'giacomo agostini': VehicleLook(body: _r, accent: Color(0xFFC9CED6), helmet: _w, helmetStripe: _r, number: 1, moto: true),
+    'giacomo agostini': VehicleLook(retro: true, body: _r, accent: Color(0xFFC9CED6), helmet: _w, helmetStripe: _r, number: 1, moto: true),
     'kenan sofuoğlu': VehicleLook(body: Color(0xFF2FA84F), accent: _k, helmet: _r, helmetStripe: _w, number: 54, moto: true, sponsor: 'EmuKim'),
     'toprak razgatlıoğlu': VehicleLook(body: Color(0xFF1F4FD1), accent: _w, helmet: _r, helmetStripe: _w, number: 54, moto: true, sponsor: 'EmuEzan'),
     'valentino rossi': VehicleLook(body: Color(0xFFE8E21C), accent: Color(0xFF1F4FD1), helmet: Color(0xFFE8E21C), helmetStripe: Color(0xFF1F9D55), number: 46, numberColor: Color(0xFF1F4FD1), moto: true, sponsor: 'EmuGider', sponsorColor: Color(0xFF1F4FD1)),
   };
 
-
-  /// Garaj ve klasik araba kategorilerinin gerçek gövde tipi, rengi ve markası.
-  static const _road = <String, (RoadShape, Color, String, bool)>{
-    'bugatti chiron': (RoadShape.sport, Color(0xFF1F3F8F), 'BUGATTI', false),
-    'ferrari sf90 stradale': (RoadShape.sport, Color(0xFFD7141A), 'FERRARI', false),
-    'lamborghini revuelto': (RoadShape.sport, Color(0xFF8BC424), 'LAMBO', false),
-    'porsche 911 turbo s': (RoadShape.sport, Color(0xFFB8BEC6), 'PORSCHE', false),
-    'mclaren 720s': (RoadShape.sport, Color(0xFFFF7A00), 'McLAREN', false),
-    'rolls-royce phantom': (RoadShape.luxury, Color(0xFF1C1C24), 'ROLLS', false),
-    'mercedes-amg g 63': (RoadShape.suv, Color(0xFF2A2C30), 'AMG', false),
-    'range rover': (RoadShape.suv, Color(0xFF3B4A3F), 'RANGE', false),
-    'tesla model s plaid': (RoadShape.sedan, Color(0xFFF0F0F2), 'TESLA', false),
-    'toyota land cruiser': (RoadShape.suv, Color(0xFFE6E2D8), 'TOYOTA', false),
-    'ford mustang gt': (RoadShape.sport, Color(0xFF1E4FC8), 'MUSTANG', true),
-    'chevrolet corvette z06': (RoadShape.sport, Color(0xFFE8C21C), 'VETTE', false),
-    'audi r8': (RoadShape.sport, Color(0xFF2B2B30), 'AUDI', false),
-    'bmw m3': (RoadShape.sedan, Color(0xFF2E6FD8), 'BMW', false),
-    'toyota gr supra': (RoadShape.sport, Color(0xFFD7262E), 'SUPRA', false),
-    'nissan gt-r': (RoadShape.sport, Color(0xFFC9CED6), 'GT-R', false),
-    'volkswagen golf gti': (RoadShape.hatch, Color(0xFFD7262E), 'GTI', false),
-    'mazda mx-5': (RoadShape.roadster, Color(0xFFB0122A), 'MAZDA', false),
-    'porsche taycan': (RoadShape.sedan, Color(0xFF6A8FB0), 'TAYCAN', false),
-    'togg t10x': (RoadShape.suv, Color(0xFF1F7FA8), 'TOGG', false),
-    'aston martin db12': (RoadShape.sport, Color(0xFF1F5A3E), 'ASTON', false),
-    'jeep wrangler rubicon': (RoadShape.suv, Color(0xFFE8B01C), 'JEEP', false),
-    'ford model t': (RoadShape.roadster, Color(0xFF151518), 'FORD', false),
-    'volkswagen beetle': (RoadShape.round, Color(0xFF6FA8DC), 'VW', false),
-    'mini cooper (klasik)': (RoadShape.round, Color(0xFF1E5E3A), 'MINI', true),
-    'jaguar e-type': (RoadShape.fins, Color(0xFF1E5A3A), 'JAGUAR', false),
-    'mercedes-benz 300 sl': (RoadShape.sport, Color(0xFFC9CED6), 'BENZ', false),
-    'ferrari 250 gto': (RoadShape.sport, Color(0xFFC8141A), 'FERRARI', false),
-    'porsche 911 (1964)': (RoadShape.round, Color(0xFFE8E0C8), 'PORSCHE', false),
-    'chevrolet bel air (1957)': (RoadShape.fins, Color(0xFF5FC8C0), 'CHEVY', false),
-    'ford mustang (1965)': (RoadShape.sport, Color(0xFFD7262E), 'MUSTANG', true),
-    'cadillac eldorado (1959)': (RoadShape.fins, Color(0xFFF2A8C0), 'CADDY', false),
-    'citroën ds': (RoadShape.luxury, Color(0xFF2A3A5C), 'CITROËN', false),
-    'fiat 500 (1957)': (RoadShape.round, Color(0xFFF2E6C8), 'FIAT', false),
-    'lamborghini miura': (RoadShape.sport, Color(0xFFFF8A1E), 'MIURA', false),
-    'aston martin db5': (RoadShape.fins, Color(0xFFB8BEC6), 'ASTON', false),
-    'anadol': (RoadShape.sedan, Color(0xFFE8B01C), 'ANADOL', false),
-    'devrim': (RoadShape.fins, Color(0xFF151518), 'DEVRİM', false),
-    'tofaş murat 131 "şahin"': (RoadShape.sedan, Color(0xFFF4F4F4), 'ŞAHİN', false),
-    'shelby cobra': (RoadShape.roadster, Color(0xFF1E4FC8), 'COBRA', true),
-    'toyota 2000gt': (RoadShape.sport, Color(0xFFF4F4F4), 'TOYOTA', false),
-    'lancia stratos': (RoadShape.hatch, Color(0xFF1F7FC8), 'STRATOS', true),
-    'delorean dmc-12': (RoadShape.sport, Color(0xFFB8BEC6), 'DMC', false),
-    'land rover series i': (RoadShape.suv, Color(0xFF6B7A4A), 'LAND', false),
-  };
-
-
-  static const _roadFeat = <String, Set<String>>{
-    'bugatti chiron': {'mid', 'twotone', 'quad', 'hips'},
-    'ferrari sf90 stradale': {'mid', 'quad', 'hips'},
-    'lamborghini revuelto': {'mid', 'boxy', 'wing', 'hips'},
-    'porsche 911 turbo s': {'round', 'hips', 'wing', 'lightbar'},
-    'mclaren 720s': {'mid', 'hips'},
-    'rolls-royce phantom': {'grille', 'longhood', 'twotone'},
-    'mercedes-amg g 63': {'boxy', 'spare', 'round'},
-    'range rover': {'boxy', 'lightbar'},
-    'tesla model s plaid': {'glassroof'},
-    'toyota land cruiser': {'boxy'},
-    'ford mustang gt': {'longhood', 'scoop'},
-    'chevrolet corvette z06': {'longhood', 'quad', 'wing'},
-    'audi r8': {'mid', 'hips'},
-    'bmw m3': {'kidney', 'scoop'},
-    'toyota gr supra': {'longhood', 'hips'},
-    'nissan gt-r': {'quad', 'wing', 'scoop'},
-    'volkswagen golf gti': {},
-    'mazda mx-5': {'longhood'},
-    'porsche taycan': {'glassroof', 'lightbar', 'hips'},
-    'togg t10x': {'lightbar', 'glassroof'},
-    'aston martin db12': {'longhood', 'hips', 'grille'},
-    'jeep wrangler rubicon': {'boxy', 'spare', 'round'},
-    'ford model t': {'boxy', 'round', 'chrome'},
-    'volkswagen beetle': {'round', 'chrome'},
-    'mini cooper (klasik)': {'round', 'whiteroof', 'chrome'},
-    'jaguar e-type': {'longhood', 'round', 'chrome'},
-    'mercedes-benz 300 sl': {'longhood', 'round', 'chrome'},
-    'ferrari 250 gto': {'longhood', 'round'},
-    'porsche 911 (1964)': {'round', 'chrome'},
-    'chevrolet bel air (1957)': {'grille', 'chrome', 'twotone'},
-    'ford mustang (1965)': {'longhood', 'chrome'},
-    'cadillac eldorado (1959)': {'grille', 'chrome', 'whiteroof'},
-    'citroën ds': {'chrome', 'whiteroof'},
-    'fiat 500 (1957)': {'round', 'chrome'},
-    'lamborghini miura': {'mid', 'round'},
-    'aston martin db5': {'longhood', 'chrome', 'grille'},
-    'anadol': {'chrome'},
-    'devrim': {'chrome', 'grille'},
-    'tofaş murat 131 "şahin"': {'boxy', 'chrome'},
-    'shelby cobra': {'longhood', 'round', 'chrome'},
-    'toyota 2000gt': {'longhood', 'round'},
-    'lancia stratos': {'mid', 'wing'},
-    'delorean dmc-12': {'mid', 'boxy'},
-    'land rover series i': {'boxy', 'spare', 'round'},
-  };
 
   static VehicleLook of(SportAthlete a) => forName(a.name, a.color);
 
@@ -353,72 +268,56 @@ class VehicleLook {
   static VehicleLook forName(String name, Color color) {
     final k = _known[name.toLowerCase()];
     if (k != null) return k;
-    final r = _road[name.toLowerCase()];
-    if (r != null) {
-      final (shape, body, brand, stripe) = r;
-      final acc = Color.lerp(body, Colors.black, 0.45)!;
-      return VehicleLook(body: body, accent: acc, kind: VehicleKind.road, shape: shape, sponsor: brand, sponsorColor: body.computeLuminance() > 0.45 ? const Color(0xFF111114) : Colors.white, stripe: stripe, feats: _roadFeat[name.toLowerCase()] ?? const {});
-    }
-    final off = _offroad(name.toLowerCase(), color);
+    final n = name.toLowerCase();
+    final off = _offroad(n, color);
     if (off != null) return off;
+    if (carSpecs.containsKey(n)) return _car(n);
     final dark = Color.lerp(color, Colors.black, 0.4)!;
     return VehicleLook(body: color, accent: dark, number: 2 + name.hashCode.abs() % 97);
   }
+
+  static VehicleLook _car(String key, [Color? paint]) {
+    final body = paint ?? carSpecs[key]!.color;
+    return VehicleLook(body: body, accent: Color.lerp(body, Colors.black, 0.45)!, kind: VehicleKind.road, model: key);
+  }
 }
 
-/// Her yola uygun araçlar: iki tekerlilere motosiklet, diğerlerine arazi kasası.
+/// Her yola uygun araçlar: her biri kendi biçiminde (bkz. crafts3d.dart).
+/// Sıra önemli: daha özel ad önce gelir.
+const _craftOf = <(String, String, Color)>[
+  ('buzkıran', 'icebreaker', Color(0xFFC8281E)),
+  ('katamaran', 'catamaran', Color(0xFFF4F4F4)),
+  ('jet ski', 'jetski', Color(0xFF1FA8D8)),
+  ('sürat teknesi', 'boat', Color(0xFFF4F4F4)),
+  ('yelkenli', 'sail', Color(0xFFF4F4F4)),
+  ('kano', 'kano', Color(0xFFD9662A)),
+  ('denizaltı', 'sub', Color(0xFFF2C21C)),
+  ('gyrocopter', 'gyro', Color(0xFFF2C21C)),
+  ('helikopter', 'heli', Color(0xFFD7262E)),
+  ('deniz uçağı', 'plane', Color(0xFFF2C21C)),
+  ('paramotor', 'paramotor', Color(0xFFFF7A1A)),
+  ('balon', 'balloon', Color(0xFFE24A2A)),
+  ('hovercraft', 'hover', Color(0xFF1F6FD1)),
+  ('kar motosikleti', 'snowmobile', Color(0xFFF2A81C)),
+  ('paletli kar', 'snowcat', Color(0xFFD7262E)),
+  ('paletli atv', 'trackatv', Color(0xFFD7262E)),
+  ('atv', 'atv', Color(0xFF2FA84F)),
+  ('arazi motosikleti', 'dirt', Color(0xFFFF7A1A)),
+  ('dağ bisikleti', 'ebike', Color(0xFF2FB8C8)),
+  ('fat bike', 'fatbike', Color(0xFFE8E21C)),
+  ('kızak', 'dogsled', Color(0xFFB0302A)),
+  ('deve', 'camel', Color(0xFFC99A5E)),
+  ('unimog', 'unimog', Color(0xFFE0821C)),
+  ('amfibi', 'amphib', Color(0xFF6E7A3A)),
+  ('karavan', 'camper', Color(0xFFD8C8A0)),
+  ('monster', 'monster', Color(0xFF7A2BD1)),
+];
+
 VehicleLook? _offroad(String n, Color team) {
-  const two = ['motosiklet', 'atv', 'bisiklet', 'kızak', 'deve'];
-  // Kara aracı olmayanlar: üstten kendi biçimleriyle (tekne, yelken, helikopter…).
-  const craft = <String, (Color, String)>{
-    'sürat teknesi': (Color(0xFFF4F4F4), 'boat'),
-    'yelkenli': (Color(0xFFF4F4F4), 'sail'),
-    'helikopter': (Color(0xFFD7262E), 'heli'),
-    'deniz uçağı': (Color(0xFFF2C21C), 'plane'),
-    'denizaltı': (Color(0xFFF2C21C), 'sub'),
-    'balon': (Color(0xFFE24A2A), 'balloon'),
-    'hovercraft': (Color(0xFF1F6FD1), 'hover'),
-    'kano': (Color(0xFFE0782A), 'kano'),
-  };
-  for (final e in craft.entries) {
-    if (n.contains(e.key)) {
-      final (body, kind) = e.value;
-      return VehicleLook(body: body, accent: team, kind: VehicleKind.craft, feats: {kind}, sponsor: 'EMU');
-    }
-  }
-  const table = <String, (Color, String, Set<String>)>{
-    'land cruiser': (Color(0xFFE8E4DA), 'TOYOTA', {'boxy', 'spare'}),
-    'wrangler': (Color(0xFF2F6B3A), 'JEEP', {'boxy', 'spare', 'round'}),
-    'unimog': (Color(0xFFE0A21C), 'UNIMOG', {'boxy'}),
-    'paletli': (Color(0xFFD7262E), 'SNOW', {'boxy'}),
-    'hovercraft': (Color(0xFF1F6FD1), 'HOVER', {'round'}),
-    'amfibi': (Color(0xFF6E7A3A), 'AMFİBİ', {'boxy'}),
-    'tekne': (Color(0xFFF4F4F4), 'SPEED', {}),
-    'yelkenli': (Color(0xFFF4F4F4), 'SAİL', {}),
-    'helikopter': (Color(0xFFD7262E), 'HELİ', {'round'}),
-    'deniz uçağı': (Color(0xFFF2C21C), 'AİR', {}),
-    'karavan': (Color(0xFFDCD3BE), 'CAMP', {'boxy', 'spare'}),
-    'denizaltı': (Color(0xFFF2C21C), 'SUB', {'round'}),
-    'balon': (Color(0xFFE24A2A), 'BALON', {'round'}),
-    'monster': (Color(0xFF7A2BD1), 'MONSTER', {'boxy'}),
-    'pickup': (Color(0xFF8A1C1C), 'PICKUP', {'boxy'}),
-  };
-  if (two.any(n.contains)) {
-    return VehicleLook(body: team, accent: Color.lerp(team, Colors.black, 0.45)!, kind: VehicleKind.moto, number: 2 + n.hashCode.abs() % 97);
-  }
-  for (final e in table.entries) {
-    if (n.contains(e.key)) {
-      final (body, brand, feats) = e.value;
-      return VehicleLook(
-        body: body,
-        accent: Color.lerp(body, Colors.black, 0.45)!,
-        kind: VehicleKind.road,
-        shape: RoadShape.suv,
-        sponsor: brand,
-        sponsorColor: body.computeLuminance() > 0.45 ? const Color(0xFF111114) : Colors.white,
-        feats: feats,
-      );
-    }
+  if (n == 'at') return VehicleLook(body: const Color(0xFF8A5A34), accent: team, kind: VehicleKind.craft, feats: const {'horse'});
+  if (n.startsWith('pickup')) return VehicleLook._car('pickup');
+  for (final (key, kind, body) in _craftOf) {
+    if (n.contains(key)) return VehicleLook(body: body, accent: team, kind: VehicleKind.craft, feats: {kind});
   }
   return null;
 }
@@ -485,14 +384,12 @@ void paintTopVehicle(Canvas c, double cx, double cy, double u, VehicleLook v) {
   switch (v.type) {
     case VehicleKind.moto:
       return _paintTopMoto(c, cx, cy, u, v);
-    case VehicleKind.rally:
-      return _paintTopRally(c, cx, cy, u, v);
     case VehicleKind.classic:
       return _paintTopClassic(c, cx, cy, u, v);
     case VehicleKind.road:
-      return _paintTopRoad(c, cx, cy, u, v);
+    case VehicleKind.rally:
     case VehicleKind.craft:
-      return _paintTopCraft(c, cx, cy, u, v);
+      return paintVehicleTop(c, cx, cy, u, v);
     case VehicleKind.f1:
       break;
   }
@@ -545,218 +442,6 @@ void paintTopVehicle(Canvas c, double cx, double cy, double u, VehicleLook v) {
   _paintVehicleNumber(c, cx, cy - u * 5.0, u * 1.4, v);
 }
 
-/// Ralli arabası: kapalı kasa, cam, tavan, tavan kepçesi, çamurluk ve spoiler.
-void _paintTopRally(Canvas c, double cx, double cy, double u, VehicleLook v) {
-  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * 8, height: u * 15), Radius.circular(u * 2)), Paint()..color = const Color(0x40000000));
-  _tyre(c, cx - u * 3.9, cy - u * 5.4, u * 1.4, u * 2.8);
-  _tyre(c, cx + u * 2.5, cy - u * 5.4, u * 1.4, u * 2.8);
-  _tyre(c, cx - u * 3.9, cy + u * 2.6, u * 1.4, u * 2.8);
-  _tyre(c, cx + u * 2.5, cy + u * 2.6, u * 1.4, u * 2.8);
-  final body = Paint()..color = v.body;
-  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: u * 6.4, height: u * 14), Radius.circular(u * 1.6)), body);
-  c.drawPath(_poly(cx, cy, u, [3.2, -2.0, 3.2, 1.0, 2.6, 1.0, 2.6, -2.0]), Paint()..color = v.accent);
-  final glass = Paint()..color = const Color(0xFF2A3A4C);
-  c.drawPath(_poly(cx, cy, u, [2.2, -3.6, 2.6, -1.6, 0, -1.6, 0, -3.9]), glass); // ön cam
-  c.drawPath(_poly(cx, cy, u, [2.4, 3.2, 2.1, 4.6, 0, 4.7, 0, 3.2]), glass); // arka cam
-  c.drawRect(Rect.fromLTRB(cx - u * 2.4, cy - u * 1.6, cx + u * 2.4, cy + u * 3.2), Paint()..color = Color.lerp(v.body, Colors.white, 0.12)!);
-  c.px(cx - u * 0.6, cy - u * 1.2, u * 1.2, u * 1.1, v.accent); // tavan kepçesi
-  c.px(cx - u * 3.3, cy + u * 6.2, u * 6.6, u * 1.1, v.accent); // spoiler
-  c.px(cx - u * 2.6, cy - u * 6.9, u * 1.2, u * 0.6, const Color(0xFFFFF4B0)); // farlar
-  c.px(cx + u * 1.4, cy - u * 6.9, u * 1.2, u * 0.6, const Color(0xFFFFF4B0));
-  _sponsorText(c, cx, cy - u * 5.0, u, 5.2, v.sponsor, _contrast(v.sponsorColor, v.body, v.accent));
-  _paintVehicleNumber(c, cx, cy + u * 1.0, u * 1.8, v);
-}
-
-/// Üstten yol arabası: kavisli gövde (çamurluk şişkinlikleri, bel), gölgeli boya,
-/// cam ve tavan oranları gövde tipine ve motor yerleşimine göre; modele özgü
-/// ayrıntılar ([VehicleLook.feats]) ve kaputta marka.
-void _paintTopRoad(Canvas c, double cx, double cy, double u, VehicleLook v) {
-  final f = v.feats;
-  bool has(String k) => f.contains(k);
-  // ölçüler (birim): boy, ön/ön çamurluk/bel/arka çamurluk/arka genişlik, köşe
-  var (l, wn, wfa, wm, wra, wt, rc) = switch (v.shape) {
-    RoadShape.sport => (14.0, 5.0, 6.4, 5.9, 6.8, 5.6, 1.6),
-    RoadShape.suv => (14.0, 6.4, 6.9, 6.8, 6.9, 6.5, 0.9),
-    RoadShape.sedan => (14.6, 5.6, 6.4, 6.2, 6.4, 6.0, 1.3),
-    RoadShape.hatch => (12.0, 5.6, 6.3, 6.1, 6.4, 6.0, 1.2),
-    RoadShape.round => (11.6, 4.2, 6.2, 5.2, 6.4, 4.8, 2.4),
-    RoadShape.luxury => (16.0, 6.0, 6.7, 6.6, 6.7, 6.3, 1.2),
-    RoadShape.fins => (15.6, 5.8, 6.6, 6.3, 6.9, 6.6, 1.4),
-    RoadShape.roadster => (12.8, 4.6, 6.0, 5.2, 6.2, 5.2, 1.8),
-  };
-  if (has('hips')) wra += 0.5;
-  if (has('boxy')) {
-    rc *= 0.5;
-    wn = max(wn, wm - 0.4);
-  }
-  final top = cy - u * l / 2, bot = cy + u * l / 2;
-  double y(double t) => top + u * l * t; // 0 burun, 1 kuyruk
-  // tekerlekler
-  final tw = u * 1.15, th = u * 2.5;
-  for (final (side, t, hw) in [(-1.0, 0.2, wfa), (1.0, 0.2, wfa), (-1.0, 0.79, wra), (1.0, 0.79, wra)]) {
-    final x = cx + side * u * (hw / 2 - 0.25) - (side < 0 ? tw * 0.5 : tw * 0.5);
-    _tyre(c, x, y(t) - th / 2, tw, th);
-  }
-  // gövde yolu (simetrik, kavisli)
-  Path bodyPath() {
-    final pts = <Offset>[
-      Offset(0, 0), Offset(wn / 2 - rc * 0.4, 0.0), Offset(wn / 2, rc / l * 0.9),
-      Offset(wfa / 2, 0.2), Offset(wm / 2, 0.5), Offset(wra / 2, 0.79),
-      Offset(wt / 2, 1 - rc / l * 0.9), Offset(wt / 2 - rc * 0.4, 1.0), Offset(0, 1.0),
-    ];
-    final right = [for (final p in pts) Offset(cx + p.dx * u, y(p.dy))];
-    final left = [for (final p in pts.reversed) Offset(cx - p.dx * u, y(p.dy))];
-    final all = [...right, ...left.skip(1)];
-    final path = Path()..moveTo(all.first.dx, all.first.dy);
-    for (var i = 1; i < all.length; i++) {
-      final m = Offset((all[i - 1].dx + all[i].dx) / 2, (all[i - 1].dy + all[i].dy) / 2);
-      path.quadraticBezierTo(all[i - 1].dx, all[i - 1].dy, m.dx, m.dy);
-    }
-    path.lineTo(all.last.dx, all.last.dy);
-    return path..close();
-  }
-
-  final bp = bodyPath();
-  c.drawPath(bp.shift(Offset(u * 0.5, u * 0.6)), Paint()..color = const Color(0x48000000));
-  final hi = Color.lerp(v.body, Colors.white, 0.28)!, lo = Color.lerp(v.body, Colors.black, 0.35)!;
-  final hw = u * max(wfa, wra) / 2;
-  c.drawPath(bp, Paint()..shader = LinearGradient(colors: [lo, v.body, hi, v.body, lo], stops: const [0, 0.2, 0.5, 0.8, 1]).createShader(Rect.fromLTRB(cx - hw, top, cx + hw, bot)));
-  if (has('twotone')) {
-    // iki renk: yanlar/ön koyu (Bugatti C çizgisi, Rolls alt gövde)
-    c.save();
-    c.clipPath(bp);
-    final dk = Paint()..color = Color.lerp(v.body, Colors.black, 0.6)!;
-    c.drawRect(Rect.fromLTRB(cx - hw, top, cx - u * (wm / 2 - 1.0), bot), dk);
-    c.drawRect(Rect.fromLTRB(cx + u * (wm / 2 - 1.0), top, cx + hw, bot), dk);
-    c.restore();
-  }
-  // kabin konumu
-  final mid = has('mid');
-  final (cs, ce) = mid
-      ? (0.30, 0.60)
-      : has('longhood')
-      ? (0.46, 0.80)
-      : switch (v.shape) {
-          RoadShape.suv => (0.26, 0.88),
-          RoadShape.hatch => (0.32, 0.90),
-          RoadShape.round => (0.30, 0.78),
-          RoadShape.luxury => (0.36, 0.80),
-          RoadShape.fins => (0.36, 0.72),
-          RoadShape.roadster => (0.42, 0.72),
-          _ => (0.34, 0.80),
-        };
-  final cwF = (wm - 1.3), cwR = (wm - (v.shape == RoadShape.suv ? 1.0 : 1.8));
-  final glass = Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: const [Color(0xFF6C8AA4), Color(0xFF1E2A36)]).createShader(Rect.fromLTRB(cx - hw, y(cs), cx + hw, y(ce)));
-  Path trap(double t0, double t1, double w0, double w1) => Path()
-    ..moveTo(cx - u * w0 / 2, y(t0))
-    ..lineTo(cx + u * w0 / 2, y(t0))
-    ..lineTo(cx + u * w1 / 2, y(t1))
-    ..lineTo(cx - u * w1 / 2, y(t1))
-    ..close();
-  final roofCol = has('whiteroof') ? const Color(0xFFF2F0EA) : Color.lerp(v.body, Colors.white, 0.08)!;
-  if (v.shape == RoadShape.roadster) {
-    c.drawPath(trap(cs, cs + 0.035, cwF - 0.6, cwF), glass);
-    final seat = Paint()..color = const Color(0xFF3A2418);
-    final sw = u * (cwF / 2 - 0.4);
-    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * 0.2 - sw, y(cs + 0.06), sw, y(ce) - y(cs + 0.06)), Radius.circular(u * 0.7)), seat);
-    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx + u * 0.2, y(cs + 0.06), sw, y(ce) - y(cs + 0.06)), Radius.circular(u * 0.7)), seat);
-    c.drawCircle(Offset(cx - u * 0.2 - sw / 2, y(cs + 0.12)), u * 0.75, Paint()..color = const Color(0xFF2A1E18));
-  } else {
-    final span = ce - cs;
-    final fw = mid || v.shape == RoadShape.sport ? 0.34 : (v.shape == RoadShape.suv ? 0.14 : 0.24);
-    final rw = v.shape == RoadShape.suv || v.shape == RoadShape.hatch ? 0.10 : 0.2;
-    final t1 = cs + span * fw, t2 = ce - span * rw;
-    c.drawPath(trap(cs, t1, cwF - 0.9, cwF), glass); // ön cam
-    final roof = RRect.fromRectAndRadius(Rect.fromLTRB(cx - u * cwF / 2, y(t1), cx + u * cwF / 2, y(t2)), Radius.circular(u * (has('boxy') ? 0.2 : 0.8)));
-    if (has('glassroof')) {
-      c.drawRRect(roof, glass);
-    } else {
-      c.drawRRect(roof, Paint()..color = roofCol);
-    }
-    // yan camlar (tavanın kenarından görünen ince şerit)
-    final side = Paint()..color = const Color(0xFF26333F);
-    c.drawRect(Rect.fromLTRB(cx - u * (cwF / 2 + 0.35), y(t1), cx - u * cwF / 2, y(t2)), side);
-    c.drawRect(Rect.fromLTRB(cx + u * cwF / 2, y(t1), cx + u * (cwF / 2 + 0.35), y(t2)), side);
-    if (mid) {
-      // motor kapağı: küçük arka cam + panjurlar
-      c.drawPath(trap(t2, ce, cwF, cwR - 0.4), glass);
-      final lv = Paint()..color = Color.lerp(v.body, Colors.black, 0.55)!;
-      for (var i = 0; i < 4; i++) {
-        final ty = y(ce + 0.04 + i * 0.035);
-        c.drawRect(Rect.fromLTRB(cx - u * 1.5, ty, cx + u * 1.5, ty + u * 0.22), lv);
-      }
-      // yan hava girişleri
-      final intake = Paint()..color = const Color(0xFF141417);
-      c.drawPath(trap(0.52, 0.66, 0.0, 0.0)..reset()..addPolygon([Offset(cx - u * wm / 2, y(0.52)), Offset(cx - u * (wm / 2 - 0.8), y(0.56)), Offset(cx - u * (wra / 2 - 0.2), y(0.66))], true), intake);
-      c.drawPath(Path()..addPolygon([Offset(cx + u * wm / 2, y(0.52)), Offset(cx + u * (wm / 2 - 0.8), y(0.56)), Offset(cx + u * (wra / 2 - 0.2), y(0.66))], true), intake);
-    } else {
-      c.drawPath(trap(t2, ce, cwF, cwR), glass); // arka cam
-    }
-  }
-  // kaput çizgileri
-  final crease = Paint()..color = Color.lerp(v.body, Colors.black, 0.22)!..strokeWidth = u * 0.12..style = PaintingStyle.stroke;
-  c.drawLine(Offset(cx - u * (wn / 2 - 0.9), y(0.05)), Offset(cx - u * (cwF / 2 - 0.3), y(cs - 0.01)), crease);
-  c.drawLine(Offset(cx + u * (wn / 2 - 0.9), y(0.05)), Offset(cx + u * (cwF / 2 - 0.3), y(cs - 0.01)), crease);
-  if (has('scoop')) c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, y(cs * 0.6)), width: u * 1.6, height: u * 1.0), Radius.circular(u * 0.3)), Paint()..color = const Color(0xFF141417));
-  if (v.stripe) {
-    final sp = Paint()..color = v.body.computeLuminance() > 0.5 ? const Color(0xFF1A1A20) : Colors.white;
-    c.save();
-    c.clipPath(bp);
-    c.drawRect(Rect.fromLTRB(cx - u * 1.2, top, cx - u * 0.45, bot), sp);
-    c.drawRect(Rect.fromLTRB(cx + u * 0.45, top, cx + u * 1.2, bot), sp);
-    c.restore();
-  }
-  // ön: farlar, ızgara
-  final lamp = Paint()..color = const Color(0xFFFFF6C8);
-  if (has('round')) {
-    final r = u * 0.6;
-    c.drawCircle(Offset(cx - u * (wn / 2 - 0.55), y(0.035) + r * 0.3), r, lamp);
-    c.drawCircle(Offset(cx + u * (wn / 2 - 0.55), y(0.035) + r * 0.3), r, lamp);
-  } else {
-    c.drawPath(Path()..addPolygon([Offset(cx - u * (wn / 2 - 0.1), y(0.03)), Offset(cx - u * (wn / 2 - 1.7), y(0.02)), Offset(cx - u * (wn / 2 - 1.5), y(0.055)), Offset(cx - u * (wn / 2 - 0.2), y(0.06))], true), lamp);
-    c.drawPath(Path()..addPolygon([Offset(cx + u * (wn / 2 - 0.1), y(0.03)), Offset(cx + u * (wn / 2 - 1.7), y(0.02)), Offset(cx + u * (wn / 2 - 1.5), y(0.055)), Offset(cx + u * (wn / 2 - 0.2), y(0.06))], true), lamp);
-  }
-  if (has('lightbar')) c.drawRect(Rect.fromLTRB(cx - u * (wn / 2 - 0.3), y(0.012), cx + u * (wn / 2 - 0.3), y(0.012) + u * 0.18), lamp);
-  if (has('kidney')) {
-    final k = Paint()..color = const Color(0xFF141417);
-    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * 0.95, y(0.005), u * 0.8, u * 0.45), Radius.circular(u * 0.2)), k);
-    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx + u * 0.15, y(0.005), u * 0.8, u * 0.45), Radius.circular(u * 0.2)), k);
-  }
-  if (has('grille')) c.drawRect(Rect.fromLTRB(cx - u * 1.1, y(0.0), cx + u * 1.1, y(0.0) + u * 0.5), Paint()..color = const Color(0xFFD8DCE2));
-  if (has('chrome')) {
-    final ch = Paint()..color = const Color(0xFFD8DCE2);
-    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTRB(cx - u * (wn / 2 + 0.1), top - u * 0.25, cx + u * (wn / 2 + 0.1), top + u * 0.15), Radius.circular(u * 0.2)), ch);
-    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTRB(cx - u * (wt / 2 + 0.1), bot - u * 0.15, cx + u * (wt / 2 + 0.1), bot + u * 0.25), Radius.circular(u * 0.2)), ch);
-  }
-  // arka: stoplar
-  final tail = Paint()..color = const Color(0xFFE0202A);
-  if (has('quad')) {
-    for (final dx in [-wt / 2 + 0.6, -wt / 2 + 1.5, wt / 2 - 1.5, wt / 2 - 0.6]) {
-      c.drawCircle(Offset(cx + u * dx, bot - u * 0.45), u * 0.38, tail);
-    }
-  } else if (has('lightbar') || v.shape == RoadShape.sport) {
-    c.drawRect(Rect.fromLTRB(cx - u * (wt / 2 - 0.5), bot - u * 0.55, cx + u * (wt / 2 - 0.5), bot - u * 0.3), tail);
-  } else {
-    c.drawRect(Rect.fromLTWH(cx - u * (wt / 2 - 0.3), bot - u * 0.7, u * 1.2, u * 0.45), tail);
-    c.drawRect(Rect.fromLTWH(cx + u * (wt / 2 - 1.5), bot - u * 0.7, u * 1.2, u * 0.45), tail);
-  }
-  if (has('wing')) {
-    final wg = Paint()..color = Color.lerp(v.body, Colors.black, 0.5)!;
-    c.drawRect(Rect.fromLTRB(cx - u * (wt / 2 - 0.2), bot - u * 1.9, cx + u * (wt / 2 - 0.2), bot - u * 1.3), wg);
-  }
-  if (has('spare')) {
-    c.drawCircle(Offset(cx, bot + u * 0.3), u * 1.3, Paint()..color = const Color(0xFF141417));
-    c.drawCircle(Offset(cx, bot + u * 0.3), u * 0.6, Paint()..color = const Color(0xFF55585E));
-  }
-  // aynalar
-  final mir = Paint()..color = Color.lerp(v.body, Colors.black, 0.3)!;
-  final my = y(cs + 0.02);
-  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - u * (wm / 2 + 0.6), my, u * 0.8, u * 0.5), Radius.circular(u * 0.2)), mir);
-  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx + u * (wm / 2 - 0.2), my, u * 0.8, u * 0.5), Radius.circular(u * 0.2)), mir);
-  // marka kaputta
-  _sponsorText(c, cx, y(cs * 0.5) + u * 0.2, u * 0.9, wn - 1.0, v.sponsor, v.sponsorColor, plate: v.stripe ? v.body : null);
-}
-
 /// Klasik 50-60'lar yarış arabası: puro gövde, açık tekerler, yuvarlak numara dairesi.
 void _paintTopClassic(Canvas c, double cx, double cy, double u, VehicleLook v) {
   c.drawOval(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * 7.5, height: u * 15), Paint()..color = const Color(0x40000000));
@@ -799,117 +484,3 @@ void _paintVehicleNumber(Canvas c, double cx, double cy, double size, VehicleLoo
 
 
 
-/// Tekne, yelkenli, helikopter, deniz uçağı, denizaltı, balon, hovercraft,
-/// kano: kuşbakışı, burnu yukarıda. [v.accent] takım rengi (şerit/işaret).
-void _paintTopCraft(Canvas c, double cx, double cy, double u, VehicleLook v) {
-  final kind = v.feats.first;
-  final body = Paint()..color = v.body;
-  final team = Paint()..color = v.accent;
-  final dark = Paint()..color = const Color(0xFF15161A);
-  final glass = Paint()..color = const Color(0xFF2A3A4C);
-  final shadow = Paint()..color = const Color(0x40000000);
-  Path hull(double w, double l) => Path()
-    ..moveTo(cx, cy - l / 2)
-    ..quadraticBezierTo(cx + w / 2, cy - l * 0.2, cx + w / 2, cy + l * 0.25)
-    ..lineTo(cx + w * 0.42, cy + l / 2)
-    ..lineTo(cx - w * 0.42, cy + l / 2)
-    ..lineTo(cx - w / 2, cy + l * 0.25)
-    ..quadraticBezierTo(cx - w / 2, cy - l * 0.2, cx, cy - l / 2)
-    ..close();
-  void wake(double w, double l) {
-    final p = Paint()
-      ..color = const Color(0x88FFFFFF)
-      ..strokeWidth = u * 0.5
-      ..strokeCap = StrokeCap.round;
-    c.drawLine(Offset(cx - w * 0.4, cy + l / 2), Offset(cx - w * 1.1, cy + l / 2 + u * 5), p);
-    c.drawLine(Offset(cx + w * 0.4, cy + l / 2), Offset(cx + w * 1.1, cy + l / 2 + u * 5), p);
-  }
-
-  switch (kind) {
-    case 'boat':
-      wake(u * 6, u * 15);
-      c.drawPath(hull(u * 6.6, u * 15).shift(Offset(u * 0.5, u * 0.6)), shadow);
-      c.drawPath(hull(u * 6.6, u * 15), body);
-      c.drawPath(hull(u * 6.6, u * 15), Paint()..color = v.accent..style = PaintingStyle.stroke..strokeWidth = u * 0.6);
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 1.2), width: u * 4.4, height: u * 1.4), Radius.circular(u * 0.6)), glass);
-      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 2.6), width: u * 4.6, height: u * 4), Paint()..color = const Color(0xFF8A6A48));
-      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 6.8), width: u * 2.4, height: u * 1.2), dark); // motor
-    case 'kano':
-      wake(u * 3, u * 15);
-      c.drawPath(hull(u * 3.2, u * 15), body);
-      c.drawOval(Rect.fromCenter(center: Offset(cx, cy + u * 1), width: u * 1.8, height: u * 3), dark);
-      c.drawCircle(Offset(cx, cy + u * 1), u * 0.9, team); // kürekçi
-      c.drawLine(Offset(cx - u * 4.5, cy - u * 0.5), Offset(cx + u * 4.5, cy + u * 2.5), Paint()..color = const Color(0xFF6A4A2A)..strokeWidth = u * 0.4);
-    case 'sail':
-      wake(u * 5, u * 15);
-      c.drawPath(hull(u * 5.6, u * 15), body);
-      c.drawPath(hull(u * 5.6, u * 15), Paint()..color = v.accent..style = PaintingStyle.stroke..strokeWidth = u * 0.5);
-      // yelken: direkten kıça doğru şişmiş üçgen
-      final sail = Path()
-        ..moveTo(cx, cy - u * 3)
-        ..quadraticBezierTo(cx + u * 6, cy + u * 1, cx + u * 1.5, cy + u * 6)
-        ..lineTo(cx, cy + u * 6)
-        ..close();
-      c.drawPath(sail.shift(Offset(u * 1.2, u * 1.2)), shadow);
-      c.drawPath(sail, Paint()..color = const Color(0xFFF7F3E8));
-      c.drawLine(Offset(cx, cy + u * 1.5), Offset(cx + u * 2.6, cy + u * 1.5), team..strokeWidth = u * 0.5);
-      c.drawCircle(Offset(cx, cy - u * 3), u * 0.6, dark); // direk
-    case 'heli':
-      c.drawOval(Rect.fromCenter(center: Offset(cx + u * 2.5, cy + u * 3.5), width: u * 6, height: u * 9), shadow); // yerde gölge
-      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 4.5), width: u * 1.2, height: u * 8), body); // kuyruk
-      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 8.2), width: u * 3.6, height: u * 0.9), team); // kuyruk pervanesi
-      c.drawOval(Rect.fromCenter(center: Offset(cx, cy - u * 1.5), width: u * 5.4, height: u * 8.4), body);
-      c.drawOval(Rect.fromCenter(center: Offset(cx, cy - u * 3.6), width: u * 4, height: u * 3.4), glass);
-      c.drawLine(Offset(cx - u * 3.3, cy - u * 3.5), Offset(cx - u * 3.3, cy + u * 1.5), dark..strokeWidth = u * 0.4); // kızaklar
-      c.drawLine(Offset(cx + u * 3.3, cy - u * 3.5), Offset(cx + u * 3.3, cy + u * 1.5), dark);
-      // dönen pervane: bulanık disk + iki pal
-      c.drawCircle(Offset(cx, cy - u * 1.5), u * 7.5, Paint()..color = const Color(0x22FFFFFF));
-      final blade = Paint()
-        ..color = const Color(0xCC1A1A1E)
-        ..strokeWidth = u * 0.6
-        ..strokeCap = StrokeCap.round;
-      c.drawLine(Offset(cx - u * 7, cy - u * 4), Offset(cx + u * 7, cy + u * 1), blade);
-      c.drawLine(Offset(cx - u * 2.5, cy + u * 5), Offset(cx + u * 2.5, cy - u * 8), blade);
-      c.drawCircle(Offset(cx, cy - u * 1.5), u * 0.8, dark);
-    case 'plane':
-      c.drawRect(Rect.fromCenter(center: Offset(cx + u * 2, cy + u * 3), width: u * 13, height: u * 2.2), shadow);
-      for (final sd in [-1.0, 1.0]) {
-        c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + sd * u * 2.6, cy + u * 0.5), width: u * 1.1, height: u * 9), Radius.circular(u * 0.5)), Paint()..color = const Color(0xFFE6E6E6)); // şamandıra
-      }
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 1.6), width: u * 15, height: u * 2.2), Radius.circular(u * 0.6)), body); // kanat
-      c.drawRect(Rect.fromCenter(center: Offset(cx, cy - u * 1.6), width: u * 1.2, height: u * 2.2), team);
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy + u * 1), width: u * 2.2, height: u * 12), Radius.circular(u * 1.1)), body); // gövde
-      c.drawRect(Rect.fromCenter(center: Offset(cx, cy + u * 6.4), width: u * 5.5, height: u * 1.2), body); // kuyruk
-      c.drawOval(Rect.fromCenter(center: Offset(cx, cy - u * 2.8), width: u * 1.6, height: u * 2), glass);
-      c.drawLine(Offset(cx - u * 2, cy - u * 5.3), Offset(cx + u * 2, cy - u * 5.3), dark..strokeWidth = u * 0.5); // pervane
-    case 'sub':
-      c.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: u * 5, height: u * 14), Paint()..color = const Color(0x4410305A)); // su altında gölge
-      c.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: u * 4.4, height: u * 13), body);
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 1), width: u * 2, height: u * 3.4), Radius.circular(u * 0.8)), team); // kule
-      c.drawCircle(Offset(cx, cy - u * 3.3), u * 0.4, dark); // periskop
-      for (final y in [-4.5, 2.5, 4.5]) {
-        c.drawCircle(Offset(cx, cy + u * y), u * 0.6, glass);
-      }
-      c.drawLine(Offset(cx - u * 2, cy + u * 6.4), Offset(cx + u * 2, cy + u * 6.4), dark..strokeWidth = u * 0.6);
-    case 'balloon':
-      c.drawOval(Rect.fromCenter(center: Offset(cx + u * 4, cy + u * 5), width: u * 10, height: u * 10), Paint()..color = const Color(0x33000000)); // uzakta gölge
-      final r = u * 6.5;
-      final o = Offset(cx, cy);
-      const cols = [Color(0xFFE24A2A), Color(0xFFF2C21C), Color(0xFF1F6FD1), Color(0xFFF4F4F4)];
-      for (var i = 0; i < 8; i++) {
-        c.drawArc(Rect.fromCircle(center: o, radius: r), i * pi / 4, pi / 4, true, Paint()..color = i.isEven ? v.body : cols[(i ~/ 2) % cols.length]);
-      }
-      c.drawCircle(o, r, Paint()..color = const Color(0x55000000)..style = PaintingStyle.stroke..strokeWidth = u * 0.4);
-      c.drawCircle(o + Offset(-r * 0.3, -r * 0.3), r * 0.3, Paint()..color = const Color(0x33FFFFFF));
-      c.drawRect(Rect.fromCenter(center: o, width: u * 2, height: u * 2), Paint()..color = const Color(0xFF8A6A48)); // sepet
-    case 'hover':
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + u * 0.5, cy + u * 0.6), width: u * 8, height: u * 13), Radius.circular(u * 3)), shadow);
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: u * 8, height: u * 13), Radius.circular(u * 3)), dark); // etek
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 0.5), width: u * 6.2, height: u * 10), Radius.circular(u * 2)), body);
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - u * 2.5), width: u * 4.4, height: u * 3), Radius.circular(u)), glass);
-      for (final sd in [-1.0, 1.0]) {
-        c.drawCircle(Offset(cx + sd * u * 1.8, cy + u * 4.6), u * 1.5, team); // pervane kafesleri
-        c.drawCircle(Offset(cx + sd * u * 1.8, cy + u * 4.6), u * 1.5, Paint()..color = const Color(0xFF15161A)..style = PaintingStyle.stroke..strokeWidth = u * 0.3);
-      }
-  }
-}

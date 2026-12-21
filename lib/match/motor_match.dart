@@ -17,6 +17,7 @@ import '../core/models.dart';
 import '../online/match_link.dart';
 import '../online/online_verdict.dart';
 import '../sports/motor_game.dart' show VehicleKind, VehicleLook, paintTopVehicle;
+import 'vehicles3d.dart';
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
