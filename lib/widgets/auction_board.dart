@@ -2,6 +2,7 @@ import '../app/fonts.dart';
 import 'game_tutorial.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
+import 'dart:ui' as ui show lerpDouble;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ import '../core/models.dart';
 import '../game/bid_table.dart';
 import '../game/lineup.dart';
 import 'auction_widgets.dart';
+import 'baked.dart';
 import 'bid_hourglass.dart';
 import 'emu_coin.dart';
 import 'sprites.dart';
@@ -323,7 +325,7 @@ class PlayerRegion extends StatelessWidget {
     this.hiddenPick,
     this.onTap,
     this.left = false,
-    this.pulse = 0,
+    this.pulse = kAlwaysDismissedAnimation,
     this.slotOrder,
     this.character,
     this.poolRadius = 0,
@@ -357,7 +359,7 @@ class PlayerRegion extends StatelessWidget {
   final bool left;
 
   /// Sıra bu oyuncudayken fosforlu parıltının nabzı (0..1).
-  final double pulse;
+  final Animation<double> pulse;
 
   /// Yuva → seçim sırası (kadro dizilişi); verilmezse alınış sırası.
   final List<int>? slotOrder;
@@ -374,7 +376,7 @@ class PlayerRegion extends StatelessWidget {
   final bool passed;
 
   /// Kazanma parlaması (0..1).
-  final double flash;
+  final Animation<double> flash;
   final GlobalKey Function(int index) slotKey;
 
   /// İçeriğin yaslandığı dış köşe (havuzdan uzak taraf).
@@ -392,59 +394,66 @@ class PlayerRegion extends StatelessWidget {
     // Ekip modunda renkler mat: doygunluğu ve parlaklığı düşük, neon yok.
     final accent = pitch != null ? _matte(Board.accentOf(color)) : Board.accentOf(color);
     final base = color.computeLuminance() < 0.03 ? const Color(0xFF26292C) : Color.lerp(color, Board.background, 0.52)!;
-    final glow = active ? 1.0 : 0.0;
     // Fosforlu sıra vurgusu: oyuncu renginin parlak, nabız atan hâli.
     final neon = pitch != null ? accent : Color.lerp(accent, Colors.white, 0.18)!;
     final order = slotOrder ?? [for (var i = 0; i < slots; i++) i < items.length ? i : -1];
     Item? at(int i) => order[i] >= 0 && order[i] < items.length ? items[order[i]] : null;
     int? priceAt(int i) => order[i] >= 0 && order[i] < prices.length ? prices[order[i]] : null;
     bool hidden(int i) => hiddenPick != null && order[i] == hiddenPick;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 260),
-        opacity: left ? 0.4 : (passed ? 0.55 : 1),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-          // Çerçeve kalınlığı sırayla değişir; bu pay onu dengeler, iç alan hep aynı
-          // boyutta kalır. Yoksa her sıra değişiminde tahta 300 ms boyunca her karede
-          // yeniden yerleşip baştan çizilir (takılma).
-          padding: EdgeInsets.all(3 - (active ? 3 : (pitch != null ? 2.4 : 1.2))),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: pitch != null
-                ? _standsGradient(pitch!.arena, accent, flash)
-                : LinearGradient(
+    // Kartın çerçevesi: [on] sıra geçişi (0..1), nabız ve kazanma parlaması.
+    // Yalnız bu kutu canlanır; içerik (tahta, yazılar) hiç yeniden kurulmaz.
+    BoxDecoration frame(double on, double pulse, double flash) => BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      gradient: pitch != null
+          ? _standsGradient(pitch!.arena, accent, flash)
+          : LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
                 Color.lerp(
-                  active ? Color.lerp(base, accent, 0.35)! : base,
+                  Color.lerp(base, accent, 0.35 * on)!,
                   Colors.white,
                   0.06 + 0.12 * flash,
                 )!.withValues(alpha: 0.88),
                 Color.lerp(base, Colors.black, 0.18 - 0.1 * flash)!.withValues(alpha: 0.88),
               ],
             ),
-            border: Border.all(
-              color: active
-                  ? Color.lerp(neon, Colors.white, (pitch != null ? 0.08 : 0.25) * pulse + flash * 0.6)!
-                  : Color.lerp(accent.withValues(alpha: pitch != null ? 0.95 : 0.35), Colors.white, flash * 0.6)!,
-              width: active ? 3 : (pitch != null ? 2.4 : 1.2),
-            ),
-            boxShadow: pitch != null
-                ? [const BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4))]
-                : [
+      border: Border.all(
+        color: Color.lerp(
+          Color.lerp(accent.withValues(alpha: pitch != null ? 0.95 : 0.35), Colors.white, flash * 0.6),
+          Color.lerp(neon, Colors.white, (pitch != null ? 0.08 : 0.25) * pulse + flash * 0.6),
+          on,
+        )!,
+        width: ui.lerpDouble(pitch != null ? 2.4 : 1.2, 3, on)!,
+      ),
+      boxShadow: pitch != null
+          ? const [BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4))]
+          : [
               BoxShadow(
-                color: neon.withValues(alpha: (0.55 + 0.35 * pulse) * glow + 0.7 * flash),
-                blurRadius: 16 + 16 * pulse * glow + 18 * flash,
-                spreadRadius: 1 + 3 * pulse * glow,
+                color: neon.withValues(alpha: ((0.55 + 0.35 * pulse) * on + 0.7 * flash).clamp(0.0, 1.0)),
+                blurRadius: 16 + 16 * pulse * on + 18 * flash,
+                spreadRadius: 1 + 3 * pulse * on,
               ),
-              if (active)
-                BoxShadow(color: neon.withValues(alpha: 0.35 + 0.25 * pulse), blurRadius: 4, spreadRadius: 0.5),
+              if (on > 0)
+                BoxShadow(color: neon.withValues(alpha: (0.35 + 0.25 * pulse) * on), blurRadius: 4, spreadRadius: 0.5),
             ],
+    );
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 260),
+        opacity: left ? 0.4 : (passed ? 0.55 : 1),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: active ? 1 : 0),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          builder: (_, on, content) => AnimatedBuilder(
+            animation: Listenable.merge([pulse, flash]),
+            builder: (_, content) => DecoratedBox(decoration: frame(on, pulse.value, flash.value), child: content),
+            child: content,
           ),
+          // Pay sabit 3: çerçeve kalınlığı sırayla değişse de iç alan hep aynı boyutta kalır.
+          child: RepaintBoundary(child: Padding(padding: const EdgeInsets.all(3),
           child: Padding(
             // Sahalı kartta yalnızca dikey pay bırakılır: saha kartın tüm genişliğini
             // kullanır, ortadaki teklif dairesine yaklaşan yuvalar kendisi kaçar.
@@ -482,6 +491,8 @@ class PlayerRegion extends StatelessWidget {
                           character!,
                           size: avatar,
                           aura: false,
+                          // Küçük rozet: nefes için yeter; her kare bütün ekranı yeniden çizdirir.
+                          fps: 15,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -732,6 +743,7 @@ class PlayerRegion extends StatelessWidget {
               },
             ),
           ),
+          )),
         ),
       ),
     );
@@ -1226,7 +1238,8 @@ class _PoolTimerState extends State<PoolTimer> with SingleTickerProviderStateMix
     final urgent = frac != null && secs < 1.0;
     final pulse = urgent ? 1 + 0.035 * sin(DateTime.now().millisecondsSinceEpoch / 55) : 1.0;
     final ring = widget.size + 16;
-    return SizedBox.square(
+    // Halka her karede çizilir: kendi katmanında, ekranın geri kalanı yeniden çizilmesin.
+    return RepaintBoundary(child: SizedBox.square(
       dimension: ring,
       child: Transform.scale(
         scale: pulse,
@@ -1249,7 +1262,7 @@ class _PoolTimerState extends State<PoolTimer> with SingleTickerProviderStateMix
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -1273,18 +1286,20 @@ class _TimerRingPainter extends CustomPainter {
     final f = frac;
     if (f == null || f <= 0) return;
     final rect = Rect.fromCircle(center: c, radius: r);
-    canvas.drawArc(
-      rect,
-      -pi / 2,
-      2 * pi * f,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 7
-        ..strokeCap = StrokeCap.round
-        ..color = color.withValues(alpha: 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-    );
+    // Parıltı: bulanıklık filtresi yerine iç içe saydam çizgiler (halka her karede çizilir).
+    for (final (w, a) in const [(18.0, 0.03), (15.5, 0.04), (13.0, 0.05), (10.5, 0.07), (8.0, 0.12)]) {
+      canvas.drawArc(
+        rect,
+        -pi / 2,
+        2 * pi * f,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w
+          ..strokeCap = StrokeCap.round
+          ..color = color.withValues(alpha: a),
+      );
+    }
     canvas.drawArc(
       rect,
       -pi / 2,
@@ -1503,7 +1518,7 @@ class SoldStamp extends StatelessWidget {
 class FeltBackdrop extends StatelessWidget {
   const FeltBackdrop({super.key});
   @override
-  Widget build(BuildContext context) => const RepaintBoundary(child: CustomPaint(painter: _FeltPainter()));
+  Widget build(BuildContext context) => const BakedPaint(painter: _FeltPainter());
 }
 
 class _FeltPainter extends CustomPainter {
@@ -1557,8 +1572,8 @@ class ThemedBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (arena) {
-    'pitch' || 'tournament' => RepaintBoundary(child: CustomPaint(painter: _PitchPainter(focus))),
-    'wild' => const RepaintBoundary(child: CustomPaint(painter: _SavannaPainter())),
+    'pitch' || 'tournament' => BakedPaint(painter: _PitchPainter(focus)),
+    'wild' => const BakedPaint(painter: _SavannaPainter()),
     'space' ||
     'ocean' ||
     'sky' ||
@@ -1570,7 +1585,7 @@ class ThemedBackdrop extends StatelessWidget {
     'stage' ||
     'map' ||
     'table' ||
-    'dessert' => RepaintBoundary(child: CustomPaint(painter: _ArenaPainter(arena))),
+    'dessert' => BakedPaint(painter: _ArenaPainter(arena)),
     _ => const FeltBackdrop(),
   };
 }
@@ -2358,7 +2373,8 @@ class _MiniPitch extends StatelessWidget {
         Positioned.fill(
           // Zemin (renk filtresi katmanı + örtü + tabaklar) en pahalı çizim: kendi katmanında
           // kalır, üstündeki yuvalar/kartlar oynasa da yeniden çizilmez.
-          child: RepaintBoundary(child: CustomPaint(
+          child: BakedPaint(
+            bleed: 12,
             painter: _MiniPitchPainter(
               box: b,
               arena: info.arena,
@@ -2369,7 +2385,7 @@ class _MiniPitch extends StatelessWidget {
               dishes: [for (var i = 0; i < centers.length; i++) _dishKind(i < items.length ? items[i] : null, i, info.arena == 'dessert')],
               line: Colors.white.withValues(alpha: 0.55),
             ),
-          )),
+          ),
         ),
         for (var i = 0; i < 5; i++)
           Positioned(

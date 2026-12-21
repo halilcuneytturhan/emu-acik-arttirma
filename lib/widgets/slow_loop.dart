@@ -11,11 +11,12 @@ import 'package:flutter/scheduler.dart';
 /// aradaki karelerde hiçbir şey yeniden çizilmez. Bildirimden sonra Ticker
 /// durur ve bir sonraki kareye kadar ekran yenilemesi İSTEMEZ (Ticker çalıştığı
 /// sürece motor her vsync'te kare üretir ve iPhone bütün ekranı yeniden çizer).
+/// Dinleyen yokken (hiçbir şey çizmiyorken) de durur, boşuna kare istemez.
 /// Ticker kullandığı için ekran görünmezken (başka sayfa açıkken) kendiliğinden durur.
 class SlowLoop extends Animation<double> with AnimationLocalListenersMixin, AnimationLocalStatusListenersMixin {
   SlowLoop({required TickerProvider vsync, required this.duration, this.reverse = false, this.fps = 30}) {
     _clock.start();
-    _ticker = vsync.createTicker(_tick)..start();
+    _ticker = vsync.createTicker(_tick);
   }
 
   final Duration duration;
@@ -25,6 +26,7 @@ class SlowLoop extends Animation<double> with AnimationLocalListenersMixin, Anim
   final _clock = Stopwatch();
   Timer? _wait;
   bool _disposed = false;
+  int _listeners = 0;
   double _value = 0;
 
   void _tick(Duration _) {
@@ -40,7 +42,8 @@ class SlowLoop extends Animation<double> with AnimationLocalListenersMixin, Anim
     // Bir sonraki kareye kadar kare isteme: Ticker durur, süre dolunca yeniden başlar.
     _ticker.stop();
     _wait = Timer(Duration(microseconds: 1000000 ~/ fps), () {
-      if (!_disposed) _ticker.start();
+      _wait = null;
+      if (!_disposed && _listeners > 0 && !_ticker.isActive) _ticker.start();
     });
   }
 
@@ -51,10 +54,16 @@ class SlowLoop extends Animation<double> with AnimationLocalListenersMixin, Anim
   AnimationStatus get status => AnimationStatus.forward;
 
   @override
-  void didRegisterListener() {}
+  void didRegisterListener() {
+    _listeners++;
+    if (!_disposed && !_ticker.isActive && _wait == null) _ticker.start();
+  }
 
   @override
-  void didUnregisterListener() {}
+  void didUnregisterListener() {
+    _listeners--;
+    if (!_disposed && _listeners == 0) _ticker.stop();
+  }
 
   void dispose() {
     _disposed = true;

@@ -378,7 +378,34 @@ class CoinSprites {
     return img;
   });
 
+  ui.Image? _shadow;
+
+  /// Masadaki paranın yumuşak gölgesi: bulanıklık her karede hesaplanmasın diye hazır.
+  /// Görüntü, gölge ovalinden her yanda [shadowPad] kadar büyüktür.
+  static const shadowPad = 9.0;
+  Size get shadowSize => Size(size * 0.9, size * 0.3);
+  ui.Image get shadow => _shadow ??= () {
+    final rec = ui.PictureRecorder();
+    Canvas(rec)
+      ..scale(pixelRatio)
+      ..drawOval(
+        const Offset(shadowPad, shadowPad) & shadowSize,
+        Paint()
+          ..color = const Color(0x55000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+    final pic = rec.endRecording();
+    final img = pic.toImageSync(
+      ((shadowSize.width + 2 * shadowPad) * pixelRatio).ceil(),
+      ((shadowSize.height + 2 * shadowPad) * pixelRatio).ceil(),
+    );
+    pic.dispose();
+    return img;
+  }();
+
   void dispose() {
+    _shadow?.dispose();
+    _shadow = null;
     for (final i in _cache.values) {
       i.dispose();
     }

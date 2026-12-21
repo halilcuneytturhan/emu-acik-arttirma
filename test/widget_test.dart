@@ -6,6 +6,8 @@ import 'package:emu_acik_artirma/core/catalog.dart';
 import 'package:emu_acik_artirma/app/game_setup.dart';
 import 'package:emu_acik_artirma/screens/categories_screen.dart';
 import 'package:emu_acik_artirma/screens/setup_screen.dart';
+import 'package:emu_acik_artirma/widgets/game_tutorial.dart';
+import 'package:emu_acik_artirma/widgets/pixel_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,6 +62,23 @@ void main() {
       expect(find.text(last.name.toUpperCase()), findsOneWidget);
     });
   }
+
+  testWidgets('Hemen Oyna penceresi dinamik adanın altında açılır, çarpıyla kapanır', (t) async {
+    t.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    t.view.viewPadding = const FakeViewPadding(top: 59, bottom: 34);
+    await pumpAt(t, const Size(393, 852), SetupScreen(catalog: catalog));
+    await t.tap(find.text('HEMEN OYNA').first, warnIfMissed: false);
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 60));
+    }
+    expect(t.takeException(), isNull);
+    expect(t.getTopLeft(find.byType(PixelSheetFrame)).dy, greaterThanOrEqualTo(59));
+    await t.tap(find.descendant(of: find.byType(PixelSheetFrame), matching: find.byType(PixelCloseButton)));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 60));
+    }
+    expect(find.byType(PixelSheetFrame), findsNothing);
+  });
 
   test('Her grubun öne çıkan dört kategorisi var ve katalog korunmuş', () {
     expect(catalog.categories.length, 105);

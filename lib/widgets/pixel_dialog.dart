@@ -153,6 +153,7 @@ Future<T?> showPixelSheet<T>({
   bool isScrollControlled = false,
   bool enableDrag = true,
   bool showDragHandle = false,
+  bool showClose = false,
   BoxConstraints? constraints,
   Color? backgroundColor,
   ShapeBorder? shape,
@@ -160,18 +161,23 @@ Future<T?> showPixelSheet<T>({
     showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
+      // Uzun sayfa dinamik adanın / çentiğin ve saatin altına girmesin.
+      useSafeArea: true,
       enableDrag: enableDrag,
       backgroundColor: Colors.transparent,
       elevation: 0,
       constraints: constraints,
       // İçerik kendi katmanında: sayfa kayarken her karede yeniden çizilmez.
-      builder: (ctx) => PixelSheetFrame(handle: showDragHandle, child: RepaintBoundary(child: Builder(builder: builder))),
+      builder: (ctx) => PixelSheetFrame(handle: showDragHandle, close: showClose, child: RepaintBoundary(child: Builder(builder: builder))),
     );
 
 class PixelSheetFrame extends StatelessWidget {
-  const PixelSheetFrame({super.key, required this.child, this.handle = true});
+  const PixelSheetFrame({super.key, required this.child, this.handle = true, this.close = false});
   final Widget child;
   final bool handle;
+
+  /// Sağ üstte çarpı (içerik kaysa da yerinde durur).
+  final bool close;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +190,7 @@ class PixelSheetFrame extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4 * 3, 4 * 3, 4 * 3, 4 * 3),
           child: Material(
             type: MaterialType.transparency,
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            child: Stack(children: [Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (handle) Center(
                 child: Container(
                   margin: const EdgeInsets.only(top: 2, bottom: 10),
@@ -194,6 +200,8 @@ class PixelSheetFrame extends StatelessWidget {
                 ),
               ),
               Flexible(child: child),
+            ]),
+              if (close) const Positioned(top: 0, right: 0, child: PixelCloseButton()),
             ]),
           ),
         ),

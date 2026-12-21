@@ -371,9 +371,10 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF14111C),
-      showDragHandle: true,
+      // Tutamaç yerine çarpı; pencere kaydırmadan sığsın diye aralar dar.
+      showClose: true,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
+        padding: EdgeInsets.fromLTRB(16, 2, 16, 8 + MediaQuery.viewInsetsOf(ctx).bottom),
         child: ListenableBuilder(
           listenable: Listenable.merge([g, online]),
           builder: (_, _) => SingleChildScrollView(
@@ -392,7 +393,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF)),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
                 _TypeTile(
                   sprite: 'world_tour',
                   title: L('ONLINE OYNA'),
@@ -434,7 +435,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 if (online.value) ...[
                   _SheetButton(
                     sprite: 'world_tour',
@@ -457,7 +458,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                   ),
                 ] else ...[
                   _players(),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
                   _SheetButton(
                     sprite: 'board',
                     title: L('KATEGORİ SEÇ'),
@@ -2131,8 +2132,8 @@ class _TypeTile extends StatelessWidget {
       depth: 4,
       onTap: onTap,
       child: big ? _bigBody(top, bottom) : Container(
-        height: 112,
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+        height: 102,
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [top, bottom]),
@@ -2142,10 +2143,10 @@ class _TypeTile extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x33FFFFFF))),
-              child: Center(child: Sprite(sprite, size: 30, cells: 16, shadow: false)),
+              child: Center(child: Sprite(sprite, size: 28, cells: 16, shadow: false)),
             ),
             const Spacer(),
             FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.4))),
@@ -2163,7 +2164,7 @@ class _TypeTile extends StatelessWidget {
 
 extension on _TypeTile {
   Widget _bigBody(Color top, Color bottom) => Container(
-    height: 96,
+    height: 84,
     padding: const EdgeInsets.symmetric(horizontal: 14),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(16),

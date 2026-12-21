@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import '../l10n/lang.dart';
 import '../game/recipes.dart';
 import 'recipe_view.dart';
@@ -7,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import 'auction_board.dart' show coins;
+import 'baked.dart';
 import 'panorama_view.dart';
 import 'sprites.dart';
 
@@ -159,10 +159,7 @@ class LotArt extends StatelessWidget {
           // Fotoğraf hiç kesilmez, ortada tam görünür; boş kalan kenarları
           // aynı fotoğrafın bulanık, karartılmış hâli doldurur.
           if (asset != null && !compact) ...[
-            ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Image.asset(asset, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
-            ),
+            BlurredPhoto(asset),
             const ColoredBox(color: Color(0x66000000)),
             Image.asset(asset, fit: BoxFit.contain, alignment: Alignment.center, errorBuilder: (_, _, _) => const SizedBox()),
           ] else if (asset != null)
