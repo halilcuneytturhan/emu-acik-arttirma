@@ -6,8 +6,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
 - Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.1 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
 - **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
-- **Sıradaki:** Codemagic iOS derlemesine bak → TestFlight'ta online maç, rapçi kategorisi, satın alma, reklam dene → App Store Connect'te 1.0.1'i incelemeye gönder.
-- **AdMob doğrulaması bekliyor:** "uygulamayı doğrulayamadık" diyor. Kontrol edildi (19 Aralık): app-ads.txt doğru, App Store'daki geliştirici sitesi doğru, engel yok. Dosyayı ve Marketing URL'yi değiştirme; "Güncellemeleri kontrol edin"e 24 saatte bir bas. Bir hafta sürerse AdMob desteği.
+- **Sıradaki (2026-12-21):** 2. İPUCU düğmesi düz GİZEMLİ ekranında (`_listBoard`) hiç yoktu, build 109 da eksik; düzeltildi. Yeni build TestFlight'a düşünce iPhone'da denenecek, sonra App Store Connect'te 1.0.1'e (hazırlanıyor, What's New yazıldı) o build seçilip gönderilecek. App Privacy'de takip işareti kaldırıldı, yayınlandı.
+- **AdMob onayladı** (2026-12-21): iOS uygulaması "Hazır, reklam sunma etkin", 2 reklam birimi etkin. app-ads.txt ve Marketing URL aynen kalsın.
 - **Android derlemesi düzeldi** (16 Aralık'tan beri düşüyordu): `compileSdk` en az 37, GitHub'da Java 21.
 - **Futbol maçı testi** ara sıra düşüyordu: berabere maç uzatma ve penaltıya gidince sabit süreye sığmıyordu. Artık bitiş ekranını bekliyor.
 - **Uygulama boyutu:** hedef en çok 70 MB (APK 140 MB'tı).
@@ -23,7 +23,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## Reklam geliri ve davet ödülü (2026-12-20)
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
-- **BEKLEYEN SQL:** `supabase/migrations/20270108000000_invite_rewards.sql` (davet kodu, iki tarafa 25 elmas, davet eden en çok 10 kişi). Çalıştırılana kadar davet kartı uygulamada görünmez. Yerelde PostgreSQL olmadığı için SQL denenmedi.
+- **SQL çalıştırıldı** (2026-12-21'de sunucuda doğrulandı): `20270107000000_room_build_style.sql` ve `20270108000000_invite_rewards.sql` (davet kodu, iki tarafa 25 elmas, davet eden en çok 10 kişi). Bilinen bekleyen SQL yok.
 - İngilizce mağaza metni ve video senaryoları: `docs/magaza/TANITIM.md`.
 - **Altı yeni ödüllü reklam yeri** (`AdSlot`, `Ads.watchFor`, ortak pencere `lib/widgets/ad_offer.dart`), parantezde günlük sınır: görev ödülü 2 katı (3), karakteri 1 maç deneme (2), elmas yetmeyince +10 (3), botlara karşı gizemli maçta 2. ipucu (maçta 1), kupada kaybedilen maçı tekrar oynama (kupada 1), görev değiştirme (1).
   - Pro'da reklam yok; deneme, ipucu, kupa ve görev değiştirme Pro'ya reklamsız verilir. Elmas veren yerler Pro'da çıkmaz.
@@ -34,7 +34,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   - Kullanıcı Apple'ın cevabını yazacak. **Reddedilirse:** mesajı oku, sebebi düzelt, yeni build + yeniden gönderim. App Store Connect arayüzü İngilizce; kullanıcıya çok ayrıntılı, adım adım, düğme adlarıyla anlat (bunu açıkça istedi).
   - Apple sadece build 106'yı inceliyor; main'e push incelemeyi etkilemez.
   - App Store hesabı Emrullah adına (bireysel). Paid Apps sözleşmesi, W-8BEN ve banka da onun adına olmalı.
-- **Yayın sonrası:** AdMob'da mağaza bilgisi eklendi, doğrulama bekliyor (en üstte). `app-ads.txt` zaten https://halilcuneytturhan.github.io/app-ads.txt adresinde, doğru yayıncı numarasıyla; App Store'da Marketing URL = https://halilcuneytturhan.github.io/ . Gerçek telefonda mağazadan indirip satın alma ve reklamı dene.
+- **Yayın sonrası:** AdMob'da mağaza bilgisi eklendi ve onaylandı. `app-ads.txt` zaten https://halilcuneytturhan.github.io/app-ads.txt adresinde, doğru yayıncı numarasıyla; App Store'da Marketing URL = https://halilcuneytturhan.github.io/ . Gerçek telefonda mağazadan indirip satın alma ve reklamı dene.
 - **Başka bir oturum aynı anda çalışıyor:** 2026-12-17/18'de main'e karakter yapma/dolap, giyim parçaları, yazı tipi değişikliği (Pixelify Sans → **Baloo 2**) ve "premium" ana menü geldi. Bunlar build 106'da YOK; bir sonraki build'e girer. Kendi yapmadığın değişikliklere dokunma, `git status`'ta beklenmedik bir şey görürsen kullanıcıya sor.
 - **Push'tan önce mutlaka `flutter test` (tüm testler) çalıştır.** Codemagic testlerde düşerse TestFlight'a bir şey gitmez. `flutter analyze` öncesi `flutter pub get` gerekebilir (yoksa `just_audio` bulunamadı hatası).
 - Sunucu tarafında bekleyen iş YOK. `supabase/migrations/20270105000000_new_categories.sql` (rapçiler, konsol ve mobil oyunlar) 2026-12-19'da kullanıcı tarafından çalıştırıldı.
@@ -165,7 +165,7 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - [ ] Kazanç ~10 $'ı geçince: profildeki adrese posta ile PIN gelir → AdMob > Ödemeler > Doğrulama. Aynı dönemde "Ödeme yöntemleri" açılır → IBAN (Emrullah adına; 20/B hesabı açıldıysa o) → küçük test parasıyla doğrula. Kazanç 0 iken bu bölüm görünmez.
 - [ ] **İLK ÖDEME GELMEDEN ÖNCE:** Mali müşavirle konuş; GVK 20/B (mobil uygulama geliştirici istisnası) için ayrı banka hesabı aç ve AdMob'daki IBAN'ı o hesap yap. Ödeme doğrudan IBAN'a yattığı için sonradan düzeltmek zor. Ödeme eşiği şu an 200 TL (düşük; ilk ödeme erken gelebilir).
 - [x] `app-ads.txt` sitede hazır (https://halilcuneytturhan.github.io/app-ads.txt), App Store Marketing URL kökü gösteriyor.
-- [ ] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla.
+- [x] Oyun yayına çıkınca: AdMob'da uygulamayı App Store'a bağla.
 - [ ] Apple tarafı (arkadaş kendi adına): Paid Apps sözleşmesi, W-8BEN, banka.
 - [ ] Android: AdMob'da Android uygulaması açılınca kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
 - Reklam yerleri (kodda): maç sonu geçiş (2 maçta 1), maç sonu elmas 2 katı (günde 5), jeton (mağaza/profil/jeton bitti penceresi, günde 3), sezon (günde 10), çarkta tekrar çevir (günde 1). iOS Info.plist'te Google'ın 50 SKAdNetwork kimliği var.

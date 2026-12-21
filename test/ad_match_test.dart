@@ -26,11 +26,13 @@ void main() {
   });
   tearDown(() => Ads.fakeWatch = null);
 
-  LocalSession start({required bool bots, required bool mystery}) => LocalSession.start(
+  LocalSession start({required bool bots, required bool mystery, bool list = false, int count = 2}) => LocalSession.start(
     catalog: catalog,
     category: catalog.category('pets')!,
-    players: [const LocalPlayer(name: 'Sen'), bots ? const LocalPlayer(name: 'Bot', bot: BotLevel.easy) : const LocalPlayer(name: 'B')],
+    players: [const LocalPlayer(name: 'Sen'), bots ? const LocalPlayer(name: 'Bot', bot: BotLevel.easy) : const LocalPlayer(name: 'B'),
+      for (var i = 2; i < count; i++) LocalPlayer(name: 'Bot $i', bot: BotLevel.easy)],
     mystery: mystery,
+    list: list,
   );
 
   test('ikinci ipucu yalnız botlara karşı gizemli maçta', () {
@@ -41,13 +43,15 @@ void main() {
     }
   });
 
-  testWidgets('ikinci ipucu: reklam boyunca oyun durur, maçta bir kez verilir', (t) async {
+  // GİZEMLİ (liste/tablo) ve GİZEMLİ KUR VE OYNA ayrı ekran düzeni kullanır.
+  for (final (list, count) in [(false, 2), (true, 2), (true, 3), (true, 4)])
+  testWidgets('ikinci ipucu: reklam boyunca oyun durur, maçta bir kez verilir (liste: $list, $count kişi)', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final ad = Completer<bool>();
     Ads.fakeWatch = () => ad.future;
-    final s = start(bots: true, mystery: true);
+    final s = start(bots: true, mystery: true, list: list, count: count);
     await t.pumpWidget(MaterialApp(theme: buildTheme(), home: AuctionScreen(session: s, isLocal: true)));
     Future<void> wait(int n) async {
       for (var i = 0; i < n; i++) {

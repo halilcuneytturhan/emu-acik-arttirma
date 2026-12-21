@@ -1109,23 +1109,22 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   Widget _topRow(Color accent) => Stack(
     children: [
       Positioned.fill(child: _lotCard(accent)),
-      if (_canBuyHint && _countdown == null && _zoomNav == null)
-        Positioned(
-          top: 4,
-          right: 18,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 40),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              backgroundColor: Board.gold,
-              foregroundColor: const Color(0xFF2A1C00),
-            ),
-            onPressed: _buyHint,
-            icon: Icon(Wallet.instance.pro ? Icons.lightbulb_rounded : Icons.play_circle_fill, size: 18),
-            label: Text(L('2. İPUCU'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
-          ),
-        ),
+      if (_hintVisible) Positioned(top: 4, right: 18, child: _hintButton()),
     ],
+  );
+
+  bool get _hintVisible => _canBuyHint && _countdown == null && _zoomNav == null;
+
+  Widget _hintButton() => FilledButton.icon(
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(0, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      backgroundColor: Board.gold,
+      foregroundColor: const Color(0xFF2A1C00),
+    ),
+    onPressed: _buyHint,
+    icon: Icon(Wallet.instance.pro ? Icons.lightbulb_rounded : Icons.play_circle_fill, size: 18),
+    label: Text(L('2. İPUCU'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
   );
 
   Widget _lotCard(Color accent) => Padding(
@@ -1342,6 +1341,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               ),
             ),
           ),
+          // İki kişide kartın köşesinde; kalabalıkta kart küçük, ipucunu
+          // örtmesin diye kartın üstündeki boşlukta.
+          if (_hintVisible)
+            two
+                ? Positioned(top: 4, right: 4, child: _hintButton())
+                : Positioned(top: top - 52, left: 0, right: 0, child: Center(child: _hintButton())),
           Positioned(
             left: center.dx - pool / 2 - 8,
             top: center.dy - pool / 2 - 8,
