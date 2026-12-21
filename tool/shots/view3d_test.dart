@@ -68,6 +68,13 @@ void main() {
         return CombatMatchScreen(me: p.$1, rival: p.$2);
       }),
     'motor': (230, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    'motor_start': (60, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    'motor_sollama': (185, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    'motor_viraj': (250, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 2)),
+    // Geç kalkınca kalabalık yanından geçer: sollama ve viraj yakından görünür.
+    for (final (i, n) in [175, 190, 205, 282, 300].indexed) 'motor_gec$i': (n, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    for (final (i, n) in [180, 200, 290].indexed) 'garaj_gec$i': (n, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 0)),
+    'garaj_start': (60, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 0)),
     'garaj': (150, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 2, dirt: true)),
     'yuzme': (260, () => SwimmingMatchScreen(me: many.$1, rival: many.$2)),
     'yuzme_start': (40, () => SwimmingMatchScreen(me: many.$1, rival: many.$2)),
@@ -92,18 +99,19 @@ void main() {
         // Motorda joystick ileri itilir, viraja göre sağa/sola yatırılır.
         TestGesture? g;
         for (var i = 0; i < frames; i++) {
-          if (i == 125 && find.byType(GameJoystick).evaluate().isNotEmpty && (name == 'motor' || name == 'garaj')) {
+          if (i == (name.contains('gec') ? 165 : 125) && find.byType(GameJoystick).evaluate().isNotEmpty && (name.startsWith('motor') || name.startsWith('garaj'))) {
             final c = t.getCenter(find.byType(GameJoystick));
             g = await t.startGesture(c);
             await g.moveBy(const Offset(0, -50));
           }
+          if (i == 258 && name.contains('gec')) await g?.moveBy(const Offset(42, 12)); // ilk viraj sağa
           await t.pump(const Duration(milliseconds: 33));
         }
         await g?.up();
         await t.runAsync(() async {
           final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 2);
           final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-          File('tool/shots/out/3d_${name}_${land ? 'yatay' : 'dikey'}.png')
+          File('tool/shots/out/${JoySettings.view3d ? '3d' : '2d'}_${name}_${land ? 'yatay' : 'dikey'}.png')
             ..createSync(recursive: true)
             ..writeAsBytesSync(bytes!.buffer.asUint8List());
         });

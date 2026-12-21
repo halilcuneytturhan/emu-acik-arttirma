@@ -66,9 +66,13 @@ bool isMotorCategory(Category c) => const {'motorsport_stars', 'dream_garage', '
 // Pist alanı (birim ≈ metre/2). Saha futboldaki gibi ekrana sabit sığar.
 const _fw = 100.0, _fh = 150.0;
 const _half = 4.6; // pist yarı genişliği
+const _offAt = _half + 0.6; // aracın ortası bunu geçerse pist dışı sayılır
+const _carU = 7.6 / 16; // araç çizim birimi (u) → pist birimi
+
+const _gridSide = 2.6; // ızgarada orta çizgiden uzaklık
 const _laps = 3;
 const _points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-const _matchSeconds = 75.0; // güvenlik sınırı; yarış normalde ~50 sn
+const _matchSeconds = 90.0; // güvenlik sınırı; yarış normalde 50-65 sn
 
 /// Parkurlar: orta çizginin Catmull-Rom kontrol noktaları. Hepsi sol
 /// düzlükte (x=12) yukarı doğru start alır; pit binası bu düzlüğün solunda.
@@ -87,8 +91,8 @@ const _layouts = <(String, List<Offset>)>[
     Offset(60, 143), Offset(30, 141), Offset(14, 130),
   ]),
   ('EGE SAHİL', [
-    Offset(12, 98), Offset(12, 30), Offset(30, 10), Offset(52, 24), Offset(70, 10), Offset(90, 24), Offset(84, 56), //
-    Offset(60, 64), Offset(84, 82), Offset(90, 114), Offset(70, 141), Offset(48, 124), Offset(28, 142), Offset(12, 128),
+    Offset(12, 98), Offset(12, 30), Offset(30, 10), Offset(52, 24), Offset(70, 10), Offset(90, 24), Offset(72, 50), //
+    Offset(58, 68), Offset(72, 86), Offset(90, 114), Offset(70, 141), Offset(48, 124), Offset(28, 142), Offset(12, 128),
   ]),
 ];
 
@@ -115,7 +119,9 @@ class _Track {
       tan.add(d / d.distance);
     }
     for (var i = 0; i < pts.length; i++) {
-      curve.add(_angle(tan[(i - 6 + pts.length) % pts.length], tan[(i + 6) % pts.length]).abs());
+      final a = (i - 6 + pts.length) % pts.length, b = (i + 6) % pts.length;
+      curve.add(_angle(tan[a], tan[b]).abs());
+      bend.add(_angle(tan[a], tan[b]) / max(1e-6, (cum[b] - cum[a] + length) % length));
     }
   }
 
@@ -124,6 +130,17 @@ class _Track {
   final cum = <double>[];
   final tan = <Offset>[];
   final curve = <double>[];
+
+  /// İşaretli eğrilik (1 / yarıçap); + ise viraj [normal] yönüne döner.
+  final bend = <double>[];
+
+  /// [lane] keskin virajın içinde kalıyorsa dönülebilecek kadar dışarı alınır.
+  double safeLane(int i, double lane) {
+    final k = bend[i];
+    if (k.abs() < 0.06 || lane * k <= 0) return lane;
+    final most = max(0.0, 1 / k.abs() - 5.5);
+    return lane.abs() > most ? most * lane.sign : lane;
+  }
   late final double length;
   int get n => pts.length;
 
@@ -163,12 +180,22 @@ class _Car {
     : hiz = _score(item, 0),
       zeka = _score(item, 1),
       samp = _score(item, 2),
-      look = VehicleLook.forName(item?.name ?? '', color);
+      look = VehicleLook.forName(item?.name ?? '', color) {
+    final f = vehicleFootprint(look);
+    hl = (f.front + f.back) / 2 * _carU;
+    hw = f.half * _carU;
+    mid = (f.front - f.back) / 2 * _carU;
+  }
   final int team;
   final Item? item;
   final Color color;
   final double hiz, zeka, samp;
   final VehicleLook look;
+
+  /// Çizilen aracın yarı boyu, yarı eni ve ortasının [pos]'tan öne kayması.
+  late final double hl, hw, mid;
+  Offset get fwd => Offset(cos(h), sin(h));
+  Offset get center => pos + fwd * mid;
   Offset pos = Offset.zero;
   double h = -pi / 2, v = 0, lane = 0, laneT = 0;
   int idx = 0, lap = -1;
@@ -214,19 +241,28 @@ class _MSim {
       order.addAll(i.isEven ? [theirs, mine] : [mine, theirs]);
     }
     cars = order;
+    var i = 0, back = 0.0;
     for (var g = 0; g < cars.length; g++) {
-      final c = cars[g];
-      final back = 5.0 + g * 5.2;
-      final i = _track.ahead(0, -back);
+      final c = cars[g], from = back + (g == 0 ? 5.0 : 5.2);
+      // Virajda iç taraf sıkışır: kimseye değmeyen ilk yere kadar geri git.
+      do {
+        i = (i - 1 + _track.n) % _track.n;
+        back = _track.length - _track.cum[i];
+        c.pos = _track.pts[i] + _track.normal(i) * (g.isEven ? _gridSide : -_gridSide);
+        c.h = atan2(_track.tan[i].dy, _track.tan[i].dx);
+      } while (back < from || cars.take(g).any((o) => _overlap(o, c, 0.5) != null));
       c.idx = i;
-      c.pos = _track.pts[i] + _track.normal(i) * (g.isEven ? 2.0 : -2.0);
-      c.h = atan2(_track.tan[i].dy, _track.tan[i].dx);
-      c.lane = g.isEven ? 1.6 : -1.6;
+      grid.add((c.pos, i));
+      c.lane = g.isEven ? _gridSide : -_gridSide;
+      c.laneT = 1.5 + g * 0.15; // önce düz kalkarlar
     }
     me = cars.firstWhere((c) => c.human);
   }
 
   late final int layoutIndex;
+
+  /// Başlangıç kutuları: yer ve pist noktası.
+  final grid = <(Offset, int)>[];
 
   final Random rng;
   late final List<_Car> cars;
@@ -322,7 +358,7 @@ class _MSim {
         _ai(c, dt);
       }
     }
-    _collide();
+    _collide(dt);
     for (final c in cars) {
       final prev = c.idx;
       c.idx = _track.nearest(c.pos, c.idx);
@@ -347,7 +383,7 @@ class _MSim {
       }
       final d = (c.pos - _track.pts[c.idx]).distance;
       final wasOff = c.off;
-      c.off = d > _half + 0.6;
+      c.off = d > _offAt;
       if (c.human && c.off && !wasOff) events.add('skid');
     }
     // Sen bitirince diğerleri 4 sn daha sürer, sonra sıra kesinleşir.
@@ -420,7 +456,14 @@ class _MSim {
     if (c.off) cap *= 0.45;
     if (c.v > cap) c.v = max(cap, c.v - 40 * dt);
     c.pos += Offset(cos(c.h), sin(c.h)) * c.v * dt;
-    c.pos = Offset(c.pos.dx.clamp(1.5, _fw - 1.5), c.pos.dy.clamp(1.5, _fh - 1.5));
+    _keepIn(c);
+  }
+
+  /// Aracın hiçbir köşesi haritadan taşmaz.
+  void _keepIn(_Car c) {
+    final f = c.fwd, m = c.center;
+    final ex = f.dx.abs() * c.hl + f.dy.abs() * c.hw, ey = f.dy.abs() * c.hl + f.dx.abs() * c.hw;
+    c.pos += Offset(m.dx.clamp(ex, _fw - ex) - m.dx, m.dy.clamp(ey, _fh - ey) - m.dy);
   }
 
   void _turn(_Car c, double target, double dt, double rate) {
@@ -452,68 +495,191 @@ class _MSim {
   }
 
   void _ai(_Car c, double dt) {
-    // Şerit: ara sıra hafifçe değişir (araçlar üst üste binmez).
+    // Şerit: ara sıra değişir. Pistin bir yanında kalınır ki geçene yer olsun.
     c.laneT -= dt;
     if (c.laneT <= 0) {
       c.laneT = 1.5 + rng.nextDouble() * 2.5;
-      c.lane = (rng.nextDouble() - 0.5) * 4.4;
+      c.lane = (rng.nextBool() ? 1 : -1) * (1.2 + rng.nextDouble() * 1.5);
     }
-    // Sollama: önde yakın ve daha yavaş araç varsa boş tarafa geç.
-    final fwd = Offset(cos(c.h), sin(c.h));
-    final nrm = _track.normal(c.idx);
+    final lat = _lat(c), nrm = _track.normal(c.idx);
+    var follow = double.infinity;
+    // Önde, yolumuzu kesen en yakın araç
+    _Car? block;
+    var blockGap = double.infinity;
     for (final o in cars) {
       if (o == c) continue;
-      final d = o.pos - c.pos;
-      final ahead = d.dx * fwd.dx + d.dy * fwd.dy;
-      if (ahead > 0 && ahead < 10 && (d.dx * nrm.dx + d.dy * nrm.dy).abs() < 3.2 && o.v < c.v + 2) {
-        final oLat = (o.pos - _track.pts[c.idx]).dx * nrm.dx + (o.pos - _track.pts[c.idx]).dy * nrm.dy;
-        c.lane = oLat > 0 ? -3.0 : 3.0;
-        c.laneT = 1.2;
-        break;
+      final gap = _along(c, o) - c.hl - o.hl;
+      if (gap < -1 || gap > 34) continue;
+      final side = (_lat(o) - lat).abs(), need = c.hw + o.hw;
+      final vo = max(0.0, _pace(c, o, o.v));
+      if (side < need + 0.25) {
+        // Arkasındayız: arayı koruyacak kadar hız
+        follow = min(follow, vo + sqrt(2 * 18 * max(0.0, gap - 0.8)) + min(0.0, gap - 0.8) * 3);
+      }
+      if (gap < 5 + max(0.0, c.v - vo) * 1.1 && vo < c.v + 2 && gap < blockGap && side < need + 0.4) {
+        block = o;
+        blockGap = gap;
       }
     }
+    // Sollama: yanında tam bir araç boşluğu kalan taraftan geç.
+    if (block != null) {
+      final o = block, slow = o.v < 8;
+      final need = c.hw + o.hw + 0.6, ol = _lat(o), limit = slow ? _offAt + 0.8 : _offAt - 0.8;
+      double? best;
+      for (final l in [ol - need, ol + need]) {
+        if (l.abs() > limit || !_sideFree(c, l, o)) continue;
+        if (best == null || (l - lat).abs() < (best - lat).abs()) best = l;
+      }
+      if (best != null) {
+        c.lane = best;
+        c.laneT = 0.9;
+        // Duran aracın dibinde kaldıysa yanına doğru kayarak kurtulur.
+        if (slow && blockGap < 4 && c.v < 8) c.pos += nrm * (best - lat).clamp(-5.0, 5.0) * dt;
+      }
+    }
+    // Yanımızda araç varken onun üstüne kırma.
+    var lo = -_offAt - 0.8, hi = _offAt + 0.8;
+    for (final o in cars) {
+      if (o == c || _along(c, o).abs() > c.hl + o.hl + 1.2) continue;
+      final ol = _lat(o), need = c.hw + o.hw + 0.4;
+      if ((ol - lat).abs() < need * 0.6) continue; // tam önde ya da arkada
+      if (ol > lat) {
+        hi = min(hi, ol - need);
+      } else {
+        lo = max(lo, ol + need);
+      }
+    }
+    final lane = lo > hi ? (lo + hi) / 2 : c.lane.clamp(lo, hi);
     final look = 6 + c.v * 0.3;
     final ti = _track.ahead(c.idx, look);
-    final target = _track.pts[ti] + _track.normal(ti) * c.lane;
+    final target = _track.pts[ti] + _track.normal(ti) * _track.safeLane(ti, lane);
     _turn(c, atan2(target.dy - c.pos.dy, target.dx - c.pos.dx), dt, 3.2);
     // Önümüzdeki virajın keskinliğine göre hız
     var curve = 0.0;
     for (var k = 1; k <= 6; k++) {
       curve = max(curve, _track.curve[_track.ahead(c.idx, k * 5.0)]);
     }
-    final corner = (curve * (0.95 - c.zeka * 0.04)).clamp(0.0, 0.55);
+    final corner = (curve * (0.76 - c.zeka * 0.032)).clamp(0.0, 0.55);
     // Hata: zayıf pilot ara sıra geniş açar
     c.wobble = max(0, c.wobble - dt);
     if (c.wobble <= 0 && rng.nextDouble() < dt * (0.08 - c.samp * 0.007)) c.wobble = 0.7;
-    final skill = 0.86 + c.hiz * 0.012;
-    final vt = c.vmax * skill * (1 - corner) * (c.wobble > 0 ? 0.7 : 1);
+    final skill = 0.93 + c.hiz * 0.012;
+    // Tamamen durmaz: takılırsa yavaşça yanından süzülür.
+    final vt = min(c.vmax * skill * (1 - corner) * (c.wobble > 0 ? 0.7 : 1), max(5.0, follow));
     c.v += (vt - c.v).clamp(-26 * dt, 13 * dt);
     _move(c, dt);
   }
 
-  void _collide() {
-    for (var i = 0; i < cars.length; i++) {
-      for (var j = i + 1; j < cars.length; j++) {
-        final a = cars[i], b = cars[j];
-        final d = b.pos - a.pos;
-        final dist = d.distance;
-        if (dist < 3.8 && dist > 0.001) {
-          final n = d / dist;
-          final push = (3.8 - dist) * 0.5;
-          a.pos -= n * push;
-          b.pos += n * push;
-          final rel = (a.v - b.v).abs();
-          // Arkadan vuran yavaşlar
-          final aBehind = Offset(cos(a.h), sin(a.h)).dx * n.dx + Offset(cos(a.h), sin(a.h)).dy * n.dy > 0;
-          if (aBehind) {
-            a.v *= 0.9;
-          } else {
-            b.v *= 0.9;
-          }
-          if ((a.human || b.human) && rel > 6) events.add('crash');
-        }
+  /// Aracın pist ortasından yana uzaklığı (sol +).
+  double _lat(_Car c) {
+    final d = c.center - _track.pts[c.idx], n = _track.normal(c.idx);
+    return d.dx * n.dx + d.dy * n.dy;
+  }
+
+  /// [o], [c]'nin pist boyunca ne kadar önünde (arkadaysa eksi).
+  double _along(_Car c, _Car o) {
+    final l = _track.length;
+    final d = (_track.cum[o.idx] - _track.cum[c.idx] + l * 1.5) % l - l / 2;
+    return d + o.mid - c.mid;
+  }
+
+  /// [o]'nun [c] yönündeki hızı; aynı yöne gidenlerde (virajda da) hızı aynen.
+  static double _pace(_Car c, _Car o, double v) {
+    final k = c.fwd.dx * o.fwd.dx + c.fwd.dy * o.fwd.dy;
+    return k > 0.75 ? v : v * k;
+  }
+
+  /// [c], [lane]'e geçerse [skip] dışındaki araçlardan birine değer mi?
+  bool _sideFree(_Car c, double lane, _Car skip) {
+    final lat = _lat(c);
+    for (final o in cars) {
+      if (o == c || o == skip) continue;
+      final gap = _along(c, o).abs() - c.hl - o.hl;
+      if (gap > 1.5) continue;
+      final ol = _lat(o), need = c.hw + o.hw + 0.3;
+      if (ol > min(lat, lane) - need && ol < max(lat, lane) + need) return false;
+    }
+    return true;
+  }
+
+  /// İki aracın (yönüyle dönen dikdörtgenler) iç içe geçme derinliği ve
+  /// [a]'dan [b]'ye en kısa ayrılma yönü. Değmiyorlarsa null.
+  static (Offset, double)? _overlap(_Car a, _Car b, [double skin = 0]) {
+    final d = b.center - a.center;
+    final reach = a.hl + a.hw + b.hl + b.hw + skin;
+    if (d.distanceSquared > reach * reach) return null;
+    final fa = a.fwd, fb = b.fwd;
+    var best = double.infinity;
+    var dir = Offset.zero;
+    for (final x in [fa, Offset(-fa.dy, fa.dx), fb, Offset(-fb.dy, fb.dx)]) {
+      double r(_Car c, Offset f) => (f.dx * x.dx + f.dy * x.dy).abs() * c.hl + (-f.dy * x.dx + f.dx * x.dy).abs() * c.hw;
+      final p = d.dx * x.dx + d.dy * x.dy;
+      final depth = r(a, fa) + r(b, fb) + skin - p.abs();
+      if (depth <= 0) return null;
+      if (depth < best) {
+        best = depth;
+        dir = p < 0 ? -x : x;
       }
     }
+    return (dir, best);
+  }
+
+  /// Araçlar arasında bırakılan ince pay: kalabalıkta kalan küçük hata görünmez.
+  static const _skin = 0.12;
+
+  void _collide(double dt) {
+    for (var pass = 0; pass < 6; pass++) {
+      var hit = false;
+      for (var i = 0; i < cars.length; i++) {
+        for (var j = i + 1; j < cars.length; j++) {
+          final a = cars[i], b = cars[j];
+          final o = _overlap(a, b, _skin);
+          if (o == null) continue;
+          hit = true;
+          final (n, depth) = o;
+          // Hız yalnız ilk turda değişir; sonraki turlar kalabalığı ayırır.
+          if (pass == 0) _bump(a, b, n, dt);
+          final before = a.pos;
+          a.pos -= n * (depth / 2);
+          _keepIn(a);
+          // Kenara dayanan aracın gidemediği yolu öbürü gider.
+          final went = before - a.pos;
+          final rest = depth - max(0.0, went.dx * n.dx + went.dy * n.dy);
+          final from = b.pos;
+          b.pos += n * rest;
+          _keepIn(b);
+          final gone = b.pos - from;
+          final left = rest - (gone.dx * n.dx + gone.dy * n.dy);
+          if (left > 1e-6) {
+            a.pos -= n * left;
+            _keepIn(a);
+          }
+        }
+      }
+      if (!hit) break;
+    }
+  }
+
+  /// Çarpışmanın hıza etkisi. Burnuyla vuran, öndekinin hızına iner; yandan
+  /// sürtünen çok az yavaşlar.
+  void _bump(_Car a, _Car b, Offset n, double dt) {
+    final va = a.v, vb = b.v;
+    void one(_Car c, double cv, _Car o, double ov, Offset to) {
+      final f = c.fwd;
+      final nose = f.dx * to.dx + f.dy * to.dy;
+      if (nose > 0.7) {
+        final along = _pace(c, o, ov);
+        // Ağır ağır itebilir: kilitlenen kalabalık çözülür.
+        if (cv > along) c.v = max(min(cv, 5.0), along * 0.97);
+      } else if (nose > -0.7) {
+        c.v *= 1 - 0.25 * dt;
+      }
+    }
+
+    one(a, va, b, vb, n);
+    one(b, vb, a, va, -n);
+    final rel = a.fwd * va - b.fwd * vb;
+    if ((a.human || b.human) && rel.dx * n.dx + rel.dy * n.dy > 6) events.add('crash');
   }
 }
 
@@ -1072,10 +1238,9 @@ class _CircuitPainter extends CustomPainter {
         m.poly([g(a), g(a + n0 * (_half / 4)), g(a + n0 * (_half / 4) + t0 * 0.9), g(a + t0 * 0.9)], (k + r).isEven ? Colors.white : const Color(0xFF111114));
       }
     }
-    for (var q = 0; q < 10; q++) {
-      final i = _track.ahead(0, -(5.0 + q * 5.2));
+    for (final (at, i) in sim.grid) {
       final tn = _track.tan[i], nr = _track.normal(i);
-      final c = _track.pts[i] + nr * (q.isEven ? 2.0 : -2.0) + tn * 4.2;
+      final c = at + tn * 4.9;
       m.poly([g(c - nr * 1.7), g(c + nr * 1.7), g(c + nr * 1.7 - tn * 0.4), g(c - nr * 1.7 - tn * 0.4)], const Color(0xAAFFFFFF));
     }
     // Pit yolu
@@ -1127,7 +1292,7 @@ class _CircuitPainter extends CustomPainter {
         }
       }
       list.add(p, () {
-        addVehicle3d(m, p, c.h, 7.6 / 16 * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time);
+        addVehicle3d(m, p, c.h, _carU * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time);
         if (!c.human) {
           // Takım renginde ok: kimin aracı olduğu uzaktan belli olsun
           final z = 2.0, a = cam.at(p, z), u = cam.scaleAt(p, z) * 0.28;
@@ -1290,9 +1455,8 @@ class _CircuitPainter extends CustomPainter {
         canvas.drawPath(quad, Paint()..color = (k + r).isEven ? Colors.white : const Color(0xFF111114));
       }
     }
-    for (var g = 0; g < 10; g++) {
-      final i = _track.ahead(0, -(5.0 + g * 5.2));
-      final c = w(_track.pts[i] + _track.normal(i) * (g.isEven ? 2.0 : -2.0));
+    for (final (at, i) in sim.grid) {
+      final c = w(at + _track.tan[i] * 3.3);
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(atan2(_track.tan[i].dy, _track.tan[i].dx) + pi / 2);
@@ -1317,7 +1481,7 @@ class _CircuitPainter extends CustomPainter {
       canvas.save();
       canvas.translate(p.dx, p.dy);
       canvas.rotate(c.h + pi / 2);
-      final u = s * 7.6 / 16; // araç ≈ 7.6 birim
+      final u = s * _carU;
       paintTopVehicle(canvas, 0, 0, u, c.look);
       if (c.human && sim.boost > 0) {
         final fl = Paint()..color = const Color(0xCCFFB13A);
@@ -1424,4 +1588,81 @@ class _CircuitPainter extends CustomPainter {
     guest.events.clear();
   }
   return (host.teamPoints(), guest.teamPoints(), hostGuestCar.finishTime);
+}
+
+/// Test: [cars] adlı araçlarla yarış. Dönen: en derin iç içe geçme (pist
+/// birimi), en uzun takılma (sn; yarış sürerken yerinde sayan araç), haritadan
+/// taşma, bitiren araç sayısı, süre, sollama sayısı, bir adımdaki en
+/// büyük kayma, bir saniyedeki en çok yana gidip gelme (titreme), botların
+/// ortalama turu ve oyuncunun sırası.
+@visibleForTesting
+({double overlap, double stuck, double outside, int finished, double time, int passes, double jump, int shake, double lap, int place}) debugMotorContact(MatchTeam a, MatchTeam b, {int seed = 1, int? layout, bool drive = true, bool guest = false}) {
+  final host = _MSim(a, b, seed: seed, layout: layout);
+  final seen = guest ? _MSim(a, b, seed: seed + 5, layout: layout) : host;
+  var deep = 0.0, stuck = 0.0, out = 0.0, passes = 0, jump = 0.0;
+  final still = List.filled(host.cars.length, 0.0);
+  final side = List.filled(host.cars.length, 0.0), flips = List.filled(host.cars.length, 0);
+  var shake = 0;
+  final mark = [for (final c in host.cars) c.pos];
+  var order = host.standings();
+  void check() {
+    for (var i = 0; i < seen.cars.length; i++) {
+      final c = seen.cars[i], f = c.fwd, m = c.center;
+      for (var j = i + 1; j < seen.cars.length; j++) {
+        deep = max(deep, _MSim._overlap(c, seen.cars[j])?.$2 ?? 0);
+      }
+      for (final (x, y) in [(1, 1), (1, -1), (-1, 1), (-1, -1)]) {
+        final q = m + f * (c.hl * x) + Offset(-f.dy, f.dx) * (c.hw * y);
+        out = max(out, max(max(-q.dx, q.dx - _fw), max(-q.dy, q.dy - _fh)));
+      }
+    }
+  }
+
+  check();
+  const dt = 1 / 120;
+  for (var k = 0; k < 120 * 120 && !host.over; k++) {
+    var joy = Offset.zero;
+    if (drive) {
+      final c = host.me, d = _track.pts[_track.ahead(c.idx, 8 + c.v * 0.3)] - c.pos;
+      var curve = 0.0;
+      for (var q = 1; q <= 5; q++) {
+        curve = max(curve, _track.curve[_track.ahead(c.idx, q * 5.0)]);
+      }
+      joy = d / d.distance * (1 - curve * 0.9).clamp(0.45, 1.0);
+    }
+    final was = [for (final c in host.cars) c.pos];
+    host.step(dt, joy);
+    host.events.clear();
+    if (guest) seen.apply(host.snapshot());
+    seen.events.clear();
+    check();
+    if (!host.racing) continue;
+    for (var i = 0; i < host.cars.length; i++) {
+      final c = host.cars[i];
+      final go = c.pos - was[i], sd = go.dx * -c.fwd.dy + go.dy * c.fwd.dx;
+      jump = max(jump, go.distance);
+      if (k % 120 == 0) flips[i] = 0;
+      if (sd.abs() > 0.04) {
+        if (sd * side[i] < 0) shake = max(shake, ++flips[i]);
+        side[i] = sd;
+      }
+      if (!drive && c.human) continue;
+      still[i] += dt;
+      if ((c.pos - mark[i]).distance > 4) {
+        mark[i] = c.pos;
+        still[i] = 0;
+      }
+      stuck = max(stuck, still[i]);
+    }
+    if (k % 60 == 0) {
+      final now = host.standings();
+      for (var i = 0; i < now.length; i++) {
+        if (now[i] != order[i]) passes++;
+      }
+      order = now;
+    }
+  }
+  // Botların ortalama kaçıncı turda olduğu ve benim sıram
+  final lap = host.cars.where((c) => !c.human).fold(0.0, (t, c) => t + c.progress / _track.length);
+  return (overlap: deep, stuck: stuck, outside: out, finished: host.finishedCount, time: host.time, passes: passes, jump: jump, shake: shake, lap: lap / 9, place: host.position(host.me));
 }

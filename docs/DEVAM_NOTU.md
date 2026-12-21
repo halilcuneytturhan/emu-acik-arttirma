@@ -21,6 +21,12 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Motor yarışında çarpışma (2026-12-21)
+- Araçlar artık daire değil, yönüyle dönen dikdörtgen (`_MSim._overlap`, `_collide`, `_bump`). Ölçü çizimden: `vehicleFootprint` (`vehicles3d.dart`). Araç çizimi değişirse orası da değişmeli; test çizimle karşılaştırır. Pervane, kanat ve balon sayılmaz (diğer araçların üstünden geçer).
+- Izgara kimse değmeyecek şekilde kurulur (`sim.grid`). Botlar yanında boşluk varsa sollar, yoksa takip eder; duran aracın yanından süzülür.
+- Botların hızı ve viraj ayarı eski tempoya göre yeniden ayarlandı. EGE SAHİL'in imkânsız dar virajı genişletildi. Yarış süre sınırı 75 → 90 sn.
+- Testler: `test/motor_match_test.dart` (4 kadro, 4 parkur; iç içe geçme, takılma, titreme). Ayrıntılı sayılar: `--dart-define=LOG=true`.
+
 ## Gerçeğe benzeyen araçlar, kategoriye uygun hakem, yeni paletler (2026-12-21)
 - **Araçlar:** 60 otomobil gerçek ölçülerinden kuruluyor (`lib/match/car_specs.dart` + `vehicles3d.dart`), 27 arazi/su/hava aracı `crafts3d.dart`. Marka, logo ve sponsor yazısı bilerek YOK (marka hakkı); plakada EMU yazar. 2B üstten görünüm aynı modelden, bir kez çizilip saklanır.
 - **Hayvan, yüz, olimpiyat:** yanlış çizilen hayvanlar düzeltildi, spor kategorilerindeki bütün sporcuların yüzü elle tanımlı, "Kano ve kayak" kürek oyununu açar. `test/catalog_looks_test.dart` yeni kart eklenince eksik görünümü yakalar.

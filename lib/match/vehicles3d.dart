@@ -45,6 +45,53 @@ void addVehicle3d(Mesh3D m, Offset p, double heading, double u, VehicleLook v, {
   s.flush();
 }
 
+/// Aracın yerdeki izi, [addVehicle3d] biriminde (u): burnu, kuyruğu ve yarı eni.
+/// Çarpışma bununla hesaplanır; çizim değişirse burası da değişmeli
+/// (`test/motor_match_test.dart` çizimle karşılaştırır). Pervane, kanat, balon
+/// ve paraşüt diğer araçların üstünden geçtiği için sayılmaz.
+({double front, double back, double half}) vehicleFootprint(VehicleLook v) {
+  final c = v.model == null ? null : carSpecs[v.model];
+  if (c != null) {
+    final spare = c.f.contains('spare') ? 0.8 : 0.0;
+    return (front: c.l * _m / 2 + 0.15, back: c.l * _m / 2 + 0.2 + spare, half: c.w * _m / 2 + 0.4);
+  }
+  final (f, b, h) = switch (v.type) {
+    VehicleKind.moto => (4.7, 4.7, 1.3),
+    VehicleKind.classic => (7.0, 7.7, 3.6),
+    VehicleKind.craft => switch (v.feats.first) {
+      'boat' => (7.8, 7.8, 2.7),
+      'kano' => (7.7, 7.8, 1.8),
+      'sail' => (7.7, 7.7, 2.2),
+      'catamaran' => (7.5, 7.5, 4.2),
+      'icebreaker' => (10.0, 8.7, 3.4),
+      'jetski' => (4.8, 7.0, 1.5),
+      'sub' => (7.0, 7.4, 2.6),
+      'heli' => (4.4, 9.4, 2.0),
+      'plane' => (5.5, 7.4, 3.0),
+      'gyro' => (4.6, 6.9, 2.0),
+      'paramotor' => (2.0, 2.0, 2.0),
+      'balloon' => (2.6, 2.6, 2.6),
+      'hover' => (6.6, 6.4, 3.6),
+      'unimog' => (7.4, 6.9, 3.3),
+      'monster' => (7.5, 7.3, 5.3),
+      'camper' => (7.7, 8.0, 3.3),
+      'amphib' => (7.7, 7.3, 3.1),
+      'snowcat' => (6.6, 6.8, 3.9),
+      'snowmobile' => (4.8, 4.8, 1.8),
+      'atv' => (4.0, 4.0, 2.5),
+      'trackatv' => (4.6, 4.6, 2.5),
+      'dirt' => (4.5, 4.2, 1.2),
+      'ebike' || 'fatbike' => (3.8, 3.8, 1.1),
+      'horse' => (6.5, 4.3, 1.5),
+      'camel' => (8.8, 7.3, 1.8),
+      'dogsled' => (8.6, 7.5, 1.3),
+      _ => (7.0, 7.0, 3.2),
+    },
+    _ => (9.0, 8.8, 4.5),
+  };
+  return (front: f, back: b, half: h);
+}
+
 /// Üstten çizimler hiç değişmez: her görünüm bir kez çizilip saklanır.
 final _tops = Expando<Picture>();
 const _topU = 10.0;
