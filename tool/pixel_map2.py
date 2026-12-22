@@ -104,3 +104,16 @@ ABSTRACT = {
     "mythic_creatures": {"tulpar": ("pegasus", "cyan"), "zumruduanka": ("phoenix", "red")},
     "inventions": {"penisilin": ("flask", "green")},
 }
+
+# Serbest lisanslı fotoğrafı bulunamayan kişiler: branş simgesi + baş harfler.
+# Fotoğraf eklenince (credits.json) bu kart kendiliğinden devreden çıkar.
+PEOPLE = {
+    "superlig_best": "football", "superlig_legends": "football", "future_stars": "football",
+    "top_scorers": "football", "goalkeepers": "football", "concert_lineup": "note",
+    "turkish_rappers": "mic", "foreign_rappers": "mic", "combat_stars": "medal", "boxing_stars": "glove",
+    "mma_stars": "glove", "wrestling_stars": "singlet", "judo_stars": "gi", "taekwondo_stars": "gi",
+    "athletics_stars": "shoe", "swimming_stars": "goggles", "volleyball_stars": "volley",
+    "fencing_stars": "foil", "weightlifting_stars": "dumbbell", "gymnastics_stars": "medal",
+    "handball_stars": "handball", "waterpolo_stars": "waterball", "archery_stars": "bow",
+    "cycling_stars": "bike", "rowing_stars": "kayak", "curling_stars": "curl_stone", "scientists": "flask",
+}

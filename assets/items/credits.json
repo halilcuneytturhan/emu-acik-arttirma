@@ -274,11 +274,11 @@
   "attribution": "Scarabaeus.gangeticus.jpg — Sarefo, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "strongest_animals.yaban_okuzu_gaur": {
-  "asset": "assets/items/yaban_okuzu_gaur.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Copenhagen_Aurochse.jpg",
-  "author": "Marcus Sümnick from Rostock, Germany",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Copenhagen_Aurochse.jpg — Marcus Sümnick from Rostock, Germany, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/yaban_okuzu_gaur_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Indian_Gaur_from_anaimalai_hills_JEG5290.jpg",
+  "author": "PJeganathan",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Indian Gaur from anaimalai hills JEG5290.jpg — PJeganathan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "strongest_animals.komodo_ejderi": {
   "asset": "assets/items/komodo_ejderi.jpg",
@@ -330,11 +330,11 @@
   "attribution": "Dendroaspis_polylepis_by_Bill_Love.jpg — Bill Love/Blue Chameleon Ventures, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "dangerous_animals.altin_ok_kurbagasi": {
-  "asset": "assets/items/altin_ok_kurbagasi.jpg",
-  "source": "https://www.flickr.com/photos/104442866@N05/14600539701",
-  "author": "Floyd Rose",
-  "license": "CC BY 2.0",
-  "attribution": "Grenouille Venimeuse — Floyd Rose, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Open Images) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/altin_ok_kurbagasi_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Schrecklicherpfeilgiftfrosch-01.jpg",
+  "author": "Wilfried Berns",
+  "license": "CC BY-SA 2.0 de",
+  "attribution": "Schrecklicherpfeilgiftfrosch-01.jpg — Wilfried Berns, CC BY-SA 2.0 de (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "dangerous_animals.sivrisinek": {
   "asset": "assets/items/sivrisinek.jpg",
@@ -771,11 +771,11 @@
   "attribution": "same male Ruby Throat — jeffreyw, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Open Images) üzerinden. Yeniden boyutlandırıldı."
  },
  "sky_rulers.yarasa": {
-  "asset": "assets/items/yarasa.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Wikipedia-Bats-001-v01.jpg",
-  "author": "MathKnight",
+  "asset": "assets/items/yarasa_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Greater_horseshoe_bat_(Rhinolophus_ferrumequinum)_Hrdovicka.jpg",
+  "author": "Charles J. Sharp",
   "license": "CC BY-SA 4.0",
-  "attribution": "Wikipedia-Bats-001-v01.jpg — MathKnight, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "attribution": "Greater horseshoe bat (Rhinolophus ferrumequinum) Hrdovicka.jpg — Charles J. Sharp, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "sky_rulers.leylek": {
   "asset": "assets/items/leylek.jpg",
@@ -4484,11 +4484,11 @@
   "attribution": "“子彈漁船速渡江 Bullet Fisherman boat speeds across the sea” / 寧之形 Serenity Forms / SML.20130223.7D.24625 — See-ming Lee (SML), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "olympic_sports.buz_hokeyi": {
-  "asset": "assets/items/buz_hokeyi.jpg",
-  "source": "https://www.flickr.com/photos/28179929@N08/3975244230",
-  "author": "sludgegulper",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Miercurea Ciuc, Romania. Ice Hockey players monument. June 1994 — sludgegulper, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/buz_hokeyi_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Ice_Hockey_sharks_ducks.jpg",
+  "author": "Elliot",
+  "license": "CC BY 2.0",
+  "attribution": "Ice Hockey sharks ducks.jpg — Elliot, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "pirate_crew.rotaci": {
   "asset": "assets/items/rotaci.jpg",
@@ -5009,11 +5009,11 @@
   "attribution": "Planet Mars — cosmobc, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "solar_system.jupiter": {
-  "asset": "assets/items/jupiter.jpg",
-  "source": "https://www.rawpixel.com/image/8786763/png-people-space",
-  "author": "bilinmiyor",
-  "license": "CC0",
-  "attribution": "PNG Jupiter planet clipart, transparent — bilinmiyor, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), rawpixel (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/jupiter_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Jupiter_OPAL_2024.png",
+  "author": "NASA/STSCI (S.T.A.R.S)",
+  "license": "Public domain",
+  "attribution": "Jupiter OPAL 2024.png — NASA/STSCI (S.T.A.R.S), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "solar_system.saturn": {
   "asset": "assets/items/saturn.jpg",
@@ -5023,11 +5023,11 @@
   "attribution": "Saturn's Closest Approach to Earth in 2018 — NASA Hubble, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "solar_system.merkur": {
-  "asset": "assets/items/merkur.jpg",
-  "source": "https://www.flickr.com/photos/24662369@N07/5576172563",
-  "author": "NASA Goddard Photo and Video",
-  "license": "CC BY 2.0",
-  "attribution": "Smooth Plains in Mercury's North — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/merkur_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Mercury_in_color_-_Prockter07_centered.jpg",
+  "author": "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington. Edited version of Image:Mer",
+  "license": "Public domain",
+  "attribution": "Mercury in color - Prockter07 centered.jpg — NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington. Edited version of Image:Mer, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "solar_system.uranus": {
   "asset": "assets/items/uranus.jpg",
@@ -5058,11 +5058,11 @@
   "attribution": "Enceladus: Ocean Moon — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "solar_system.halley_kuyruklu_yildizi": {
-  "asset": "assets/items/halley_kuyruklu_yildizi.jpg",
-  "source": "https://www.flickr.com/photos/23285839@N00/5555262628",
-  "author": "distar97",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Halley's comet 16 Min f/5.6 3M1000 film Apr28 1986 — distar97, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/halley_kuyruklu_yildizi_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Lspn_comet_halley.jpg",
+  "author": "NASA/W. Liller",
+  "license": "Public domain",
+  "attribution": "Lspn comet halley.jpg — NASA/W. Liller, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "zombie_team.acil_tip_doktoru": {
   "asset": "assets/items/acil_tip_doktoru.jpg",
@@ -5359,11 +5359,11 @@
   "attribution": "New Webb Images Capture Rare View of Neptune’s Rings (Labeled) — James Webb Space Telescope, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "solar_system.phobos": {
-  "asset": "assets/items/phobos.jpg",
-  "source": "https://www.flickr.com/photos/37472264@N04/11606120483",
-  "author": "europeanspaceagency",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Phobos, taken on 7 March 2010 — europeanspaceagency, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/phobos_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Phobos_colour_2008.jpg",
+  "author": "NASA / JPL-Caltech / University of Arizona",
+  "license": "Public domain",
+  "attribution": "Phobos colour 2008.jpg — NASA / JPL-Caltech / University of Arizona, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "solar_system.gunes": {
   "asset": "assets/items/gunes.jpg",
@@ -7608,13 +7608,6 @@
   "license": "CC BY 2.0",
   "attribution": "Mackenzie Brown 2015.jpg — US Embassy Canada, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "archery_stars.hubert_van_innis": {
-  "asset": "assets/items/hubert_van_innis.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Hubert_Van_Innis.JPG",
-  "author": "Bilinmiyor",
-  "license": "Public domain",
-  "attribution": "Hubert Van Innis.JPG — Bilinmiyor, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "archery_stars.simon_fairweather": {
   "asset": "assets/items/simon_fairweather.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Simon_fairweather.JPG",
@@ -8133,7 +8126,7 @@
   "attribution": "Jack Dempsey 3.jpg — Bain News Service, publisher, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "boxing_stars.jack_johnson": {
-  "asset": "assets/items/jack_johnson.jpg",
+  "asset": "assets/items/jack_johnson_v2.webp",
   "source": "https://commons.wikimedia.org/wiki/File:Jack_Johnson_boxer.jpg",
   "author": "Bain News Service",
   "license": "Public domain",
@@ -11067,13 +11060,6 @@
   "license": "CC BY 2.0",
   "attribution": "Heidi Løke 20110914.jpg — Csonka Tamás, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "waterpolo_stars.dezso_gyarmati": {
-  "asset": "assets/items/dezso_gyarmati.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Gyarmati_Dezs%C5%91.jpg",
-  "author": "Fmvh",
-  "license": "CC BY-SA 3.0",
-  "attribution": "Gyarmati Dezső.jpg — Fmvh, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "waterpolo_stars.manuel_estiarte": {
   "asset": "assets/items/manuel_estiarte.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Manel_Estiarte_(Diada_de_Sant_Jordi_2009).jpg",
@@ -11165,13 +11151,6 @@
   "license": "CC BY-SA 2.0",
   "attribution": "Viktor Nagy Rio2016.jpg — Jonas  de Carvalho from Rio de Janeiro, Brasil, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
- "waterpolo_stars.igor_milanovic": {
-  "asset": "assets/items/igor_milanovic.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:VK_Partizan_-_Eurolegue_Final_Four_Rome_2011.jpg",
-  "author": "Simone Pierotti from Italia",
-  "license": "CC BY 2.0",
-  "attribution": "VK Partizan - Eurolegue Final Four Rome 2011.jpg — Simone Pierotti from Italia, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
  "waterpolo_stars.alessandro_campagna": {
   "asset": "assets/items/alessandro_campagna.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Alessandro_Campagna.JPG",
@@ -11185,13 +11164,6 @@
   "author": "mediaportal.vojvodina.gov.rs",
   "license": "CC BY-SA 3.0",
   "attribution": "Vanja Udovičić Crop.jpg — mediaportal.vojvodina.gov.rs, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "waterpolo_stars.nikola_jaksic": {
-  "asset": "assets/items/nikola_jaksic.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Campe%C3%B5es!.jpg",
-  "author": "CARLOS ANTONIO AZEVEDO",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Campeões!.jpg — CARLOS ANTONIO AZEVEDO, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "waterpolo_stars.sandro_sukno": {
   "asset": "assets/items/sandro_sukno.jpg",
@@ -11887,13 +11859,6 @@
   "author": "Shev123",
   "license": "CC0",
   "attribution": "Aviron 2015 - World Championships - 34 (cropped).JPG — Shev123, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
- },
- "rowing_stars.ekaterina_karsten": {
-  "asset": "assets/items/ekaterina_karsten.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:W1x_final_(5177766737).jpg",
-  "author": "Joanne from London, UK",
-  "license": "CC BY-SA 2.0",
-  "attribution": "W1x final (5177766737).jpg — Joanne from London, UK, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "rowing_stars.oliver_zeidler": {
   "asset": "assets/items/oliver_zeidler.jpg",
@@ -13629,11 +13594,11 @@
   "attribution": "Kobe_Bryant_8 — alexwaltasss, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "basketball_stars.kevin_durant": {
-  "asset": "assets/items/kevin_durant.jpg",
-  "source": "https://www.flickr.com/photos/46705519@N07/6300980069",
-  "author": "ShuttrKing|KT",
-  "license": "CC BY 2.0",
-  "attribution": "Kevin Durant flag football at Oklahoma State — ShuttrKing|KT, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/kevin_durant_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Kevin_Durant,_Paris_2024_(cropped).jpg",
+  "author": "Clément Bardot",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Kevin Durant, Paris 2024 (cropped).jpg — Clément Bardot, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "tennis_stars.roger_federer": {
   "asset": "assets/items/roger_federer.jpg",
@@ -13643,11 +13608,12 @@
   "attribution": "Amazing Roger Federer — toga, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "motorsport_stars.max_verstappen": {
-  "asset": "assets/items/max_verstappen.jpg",
-  "source": "https://www.flickr.com/photos/66926737@N08/35800940571",
-  "author": "Falling Outside The Normal Moral Constraints",
-  "license": "CC BY 2.0",
-  "attribution": "Max Verstappen racing the Red Bull RB8 — Falling Outside The Normal Moral Constraints, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/max_verstappen_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_(portrait_cropped).jpg",
+  "author": "Steffen Prößdorf",
+  "license": "CC BY-SA 4.0",
+  "attribution": "2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3973 by Stepro (portrait cropped).jpg — Steffen Prößdorf, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
  },
  "motorsport_stars.valentino_rossi": {
   "asset": "assets/items/valentino_rossi.jpg",
@@ -14720,12 +14686,11 @@
   "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
  },
  "basketball_stars.tim_duncan": {
-  "asset": "assets/items/tim_duncan.webp",
+  "asset": "assets/items/tim_duncan_v2.webp",
   "source": "https://commons.wikimedia.org/wiki/File:Tim_Duncan.jpg",
-  "license": "CC BY-SA 2.0",
-  "attribution": "CC BY-SA 2.0, Wikimedia Commons",
   "author": "Keith Allison from Owings Mills, USA",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  "license": "CC BY-SA 2.0",
+  "attribution": "Tim Duncan.jpg — Keith Allison from Owings Mills, USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "basketball_stars.stephen_curry": {
   "asset": "assets/items/stephen_curry.webp",
@@ -14760,12 +14725,11 @@
   "restrictions": "personality"
  },
  "basketball_stars.kevin_garnett": {
-  "asset": "assets/items/kevin_garnett.webp",
+  "asset": "assets/items/kevin_garnett_v2.webp",
   "source": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg",
-  "license": "CC BY-SA 2.0",
-  "attribution": "CC BY-SA 2.0, Wikimedia Commons",
   "author": "Keith Allison from Baltimore, USA",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  "license": "CC BY-SA 2.0",
+  "attribution": "Kevin Garnett 2008-01-13.jpg — Keith Allison from Baltimore, USA, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "athletics_stars.carl_lewis": {
   "asset": "assets/items/carl_lewis.webp",
@@ -15397,20 +15361,18 @@
   "restrictions": "personality"
  },
  "superlig_best.dorgeles_nene": {
-  "asset": "assets/items/dorgeles_nene.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:FC_Red_Bull_Salzburg_gegen_Grazer_AK_(2025-08-09_Bundesliga_Zweite_Runde)_75.jpg",
+  "asset": "assets/items/dorgeles_nene_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:FC_Liefering_gegen_SKN_St._P%C3%B6lten_(30._Juli_2021)_38.jpg",
   "author": "Werner100359",
-  "license": "CC BY 4.0",
-  "attribution": "File:FC Red Bull Salzburg gegen Grazer AK (2025-08-09 Bundesliga Zweite Runde) 75.jpg — Werner100359, CC BY 4.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "license": "CC BY-SA 4.0",
+  "attribution": "FC Liefering gegen SKN St. Pölten (30. Juli 2021) 38.jpg — Werner100359, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "superlig_best.ridvan_yilmaz": {
-  "asset": "assets/items/ridvan_yilmaz.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Be%C5%9Fikta%C5%9F_vs_Antalyaspor_20220206_4.jpg",
-  "author": "Antalyaspor A.Ş.",
-  "license": "CC BY 2.0",
-  "attribution": "File:Be%C5%9Fikta%C5%9F vs Antalyaspor 20220206 4.jpg — Antalyaspor A.Ş., CC BY 2.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/ridvan_yilmaz_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:R%C4%B1dvan_Y%C4%B1lmaz_(2021-22_S%C3%BCper_Lig)_-_Resim1.png",
+  "author": "beIN SPORTS Türkiye",
+  "license": "CC BY 3.0",
+  "attribution": "Rıdvan Yılmaz (2021-22 Süper Lig) - Resim1.png — beIN SPORTS Türkiye, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "superlig_best.salih_ozcan": {
   "asset": "assets/items/salih_ozcan.webp",
@@ -15421,12 +15383,11 @@
   "restrictions": "personality"
  },
  "superlig_legends.hakan_sukur": {
-  "asset": "assets/items/hakan_sukur.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Football_against_poverty_2014_-_Fernando_Hierro.jpg",
-  "author": "Ludovic Péron",
+  "asset": "assets/items/hakan_sukur_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakan.jpg",
+  "author": "Vulkahn at German Wikipedia",
   "license": "CC BY-SA 3.0",
-  "attribution": "File:Football against poverty 2014 - Fernando Hierro.jpg — Ludovic Péron, CC BY-SA 3.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "attribution": "Hakan.jpg — Vulkahn at German Wikipedia, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "superlig_legends.harald_schumacher": {
   "asset": "assets/items/harald_schumacher.webp",
@@ -15525,12 +15486,11 @@
   "restrictions": "personality"
  },
  "football_legends.patrick_vieira": {
-  "asset": "assets/items/patrick_vieira.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Patrick_Vieira.jpg",
-  "author": "julien haler",
-  "license": "CC BY 2.0",
-  "attribution": "File:Patrick Vieira.jpg — julien haler, CC BY 2.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/patrick_vieira_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Patrick_Vieira_NYCFC.JPG",
+  "author": "Simon Heseltine",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Patrick Vieira NYCFC.JPG — Simon Heseltine, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "future_stars.lucas_chevalier": {
   "asset": "assets/items/lucas_chevalier.webp",
@@ -15573,12 +15533,11 @@
   "restrictions": "personality"
  },
  "top_scorers.samuel_eto_o": {
-  "asset": "assets/items/samuel_eto_o.webp",
-  "source": "https://www.flickr.com/photos/74711243@N06/51650043518",
-  "author": "Web Summit",
-  "license": "CC BY 2.0",
-  "attribution": "Samuel Eto'o — Web Summit, CC BY 2.0, Openverse (flickr) üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/samuel_eto_o_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Sammuel_Eto%27o_Fils_02.jpg",
+  "author": "BACHELOR45",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Sammuel Eto'o Fils 02.jpg — BACHELOR45, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "top_scorers.didier_drogba": {
   "asset": "assets/items/didier_drogba.webp",
@@ -15589,12 +15548,11 @@
   "restrictions": "personality"
  },
  "top_scorers.hakan_sukur": {
-  "asset": "assets/items/hakan_sukur.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Football_against_poverty_2014_-_Fernando_Hierro.jpg",
-  "author": "Ludovic Péron",
+  "asset": "assets/items/hakan_sukur_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakan.jpg",
+  "author": "Vulkahn at German Wikipedia",
   "license": "CC BY-SA 3.0",
-  "attribution": "File:Football against poverty 2014 - Fernando Hierro.jpg — Ludovic Péron, CC BY-SA 3.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "attribution": "Hakan.jpg — Vulkahn at German Wikipedia, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "goalkeepers.mike_maignan": {
   "asset": "assets/items/mike_maignan.webp",
@@ -15645,12 +15603,11 @@
   "restrictions": "personality"
  },
  "olympic_sports.triatlon": {
-  "asset": "assets/items/triatlon.webp",
-  "source": "https://www.flickr.com/photos/125167502@N02/52239839173",
-  "author": "markus spiske",
-  "license": "CC BY 2.0",
-  "attribution": "Triatlon — markus spiske, CC BY 2.0, Openverse (flickr) üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": ""
+  "asset": "assets/items/triatlon_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Tri_swim_bike_run.jpg",
+  "author": "JKrabbe at English Wikipedia",
+  "license": "Public domain",
+  "attribution": "Tri swim bike run.jpg — JKrabbe at English Wikipedia, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "olympic_sports.yelken": {
   "asset": "assets/items/yelken.webp",
@@ -16801,12 +16758,11 @@
   "restrictions": ""
  },
  "iconic_places.chichen_itza": {
-  "asset": "assets/items/chichen_itza.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:The_Market_-_Chichen_Itza_2024.jpg",
-  "author": "edenpictures",
-  "license": "CC BY 2.0",
-  "attribution": "File:The Market - Chichen Itza 2024.jpg — edenpictures, CC BY 2.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": ""
+  "asset": "assets/items/chichen_itza_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+  "author": "Daniel Schwen",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Chichen Itza 3.jpg — Daniel Schwen, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "iconic_places.uluru": {
   "asset": "assets/items/uluru.webp",
@@ -17381,12 +17337,11 @@
   "restrictions": ""
  },
  "cute_animals.lama": {
-  "asset": "assets/items/lama.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Llamas,_Vernagt-Stausee,_Italy.jpg",
-  "author": "Andrija12345678",
+  "asset": "assets/items/lama_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Lama_glama_Laguna_Colorada_2.jpg",
+  "author": "kallerna",
   "license": "CC BY-SA 4.0",
-  "attribution": "Llamas, Vernagt-Stausee, Italy.jpg — Andrija12345678, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": ""
+  "attribution": "Lama glama Laguna Colorada 2.jpg — kallerna, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "dinosaurs.pteranodon": {
   "asset": "assets/items/pteranodon.webp",
@@ -18275,12 +18230,11 @@
   "restrictions": "personality"
  },
  "olympic_sports.kano_ve_kayak": {
-  "asset": "assets/items/kano_ve_kayak.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Kanuslalom.jpg",
-  "author": "The original uploader was Spielkind at German Wikipedia. (Original text: de:Benutzer:Spielkind)",
-  "license": "Public domain",
-  "attribution": "Kanuslalom.jpg — The original uploader was Spielkind at German Wikipedia. (Original text: de:Benutzer:Spielkind), Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/kano_ve_kayak_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Rowing_(_olah_raga_dayung).jpg",
+  "author": "Irhanz",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Rowing ( olah raga dayung).jpg — Irhanz, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "pets.beagle": {
   "asset": "assets/items/beagle.webp",
@@ -20412,12 +20366,11 @@
   "restrictions": "personality"
  },
  "concert_lineup.pink_floyd": {
-  "asset": "assets/items/pink_floyd.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:DarkSideOfTheMoon1973_(cropped).jpg",
-  "author": "TimDuncan",
-  "license": "CC BY 3.0",
-  "attribution": "DarkSideOfTheMoon1973 (cropped).jpg — TimDuncan, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/pink_floyd_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Pink_Floyd,_1971_(HQ).jpg",
+  "author": "Capitol Records",
+  "license": "Public domain",
+  "attribution": "Pink Floyd, 1971 (HQ).jpg — Capitol Records, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "turkish_rappers.contra": {
   "asset": "assets/items/contra.webp",
@@ -22927,5 +22880,880 @@
   "author": "EMU",
   "license": "EMU özgün çizim",
   "attribution": "Shadow Fight 2 — EMU özgün piksel çizimi."
+ },
+ "superlig_best.vaclav_cerny": {
+  "asset": "assets/items/px_vaclav_cerny_superlig_best.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Václav Černý — EMU özgün piksel çizimi."
+ },
+ "superlig_legends.tanju_colak": {
+  "asset": "assets/items/px_tanju_colak_superlig_legends.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tanju Çolak — EMU özgün piksel çizimi."
+ },
+ "superlig_legends.engin_ipekoglu": {
+  "asset": "assets/items/px_engin_ipekoglu_superlig_legends.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Engin İpekoğlu — EMU özgün piksel çizimi."
+ },
+ "superlig_legends.fatih_akyel": {
+  "asset": "assets/items/fatih_akyel_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Fatih_akyel.jpg",
+  "author": "Ultraslansi",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Fatih akyel.jpg — Ultraslansi, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_legends.hakan_unsal": {
+  "asset": "assets/items/hakan_unsal_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakan_%C3%9Cnsal.jpg",
+  "author": "Ultraslansi",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Hakan Ünsal.jpg — Ultraslansi, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_legends.umit_karan": {
+  "asset": "assets/items/umit_karan_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:%C3%9Cmit_Karan_in_my_friend%27s_birthday.png",
+  "author": "Sabri76",
+  "license": "Public domain",
+  "attribution": "Ümit Karan in my friend's birthday.png — Sabri76, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "superlig_legends.recep_cetin": {
+  "asset": "assets/items/recep_cetin_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:RecepCetin_1998v2.jpg",
+  "author": "Xberger",
+  "license": "CC BY-SA 3.0",
+  "attribution": "RecepCetin 1998v2.jpg — Xberger, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "future_stars.can_uzun": {
+  "asset": "assets/items/px_can_uzun_future_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Can Uzun — EMU özgün piksel çizimi."
+ },
+ "future_stars.lennart_karl": {
+  "asset": "assets/items/px_lennart_karl_future_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lennart Karl — EMU özgün piksel çizimi."
+ },
+ "future_stars.bart_verbruggen": {
+  "asset": "assets/items/bart_verbruggen_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Bart_Verbruggen.png",
+  "author": "AFC Bournemouth",
+  "license": "CC BY 4.0",
+  "attribution": "Bart Verbruggen.png — AFC Bournemouth, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "top_scorers.tanju_colak": {
+  "asset": "assets/items/px_tanju_colak_top_scorers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tanju Çolak — EMU özgün piksel çizimi."
+ },
+ "goalkeepers.engin_ipekoglu": {
+  "asset": "assets/items/px_engin_ipekoglu_goalkeepers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Engin İpekoğlu — EMU özgün piksel çizimi."
+ },
+ "concert_lineup.muslum_gurses": {
+  "asset": "assets/items/px_muslum_gurses_concert_lineup.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Müslüm Gürses — EMU özgün piksel çizimi."
+ },
+ "concert_lineup.cem_karaca": {
+  "asset": "assets/items/px_cem_karaca_concert_lineup.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cem Karaca — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.ben_fero": {
+  "asset": "assets/items/px_ben_fero_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ben Fero — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.gazapizm": {
+  "asset": "assets/items/px_gazapizm_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gazapizm — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.uzi": {
+  "asset": "assets/items/px_uzi_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uzi — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.motive": {
+  "asset": "assets/items/px_motive_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Motive — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.murda": {
+  "asset": "assets/items/px_murda_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Murda — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.khontkar": {
+  "asset": "assets/items/px_khontkar_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Khontkar — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.hidra": {
+  "asset": "assets/items/px_hidra_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hidra — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.server_uraz": {
+  "asset": "assets/items/px_server_uraz_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Server Uraz — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.joker": {
+  "asset": "assets/items/px_joker_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Joker — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.kolera": {
+  "asset": "assets/items/px_kolera_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kolera — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.massaka": {
+  "asset": "assets/items/px_massaka_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Massaka — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.aspova": {
+  "asset": "assets/items/px_aspova_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Aspova — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.blok3": {
+  "asset": "assets/items/px_blok3_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Blok3 — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.reckol": {
+  "asset": "assets/items/px_reckol_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Reckol — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.batuflex": {
+  "asset": "assets/items/px_batuflex_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Batuflex — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.heijan": {
+  "asset": "assets/items/px_heijan_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Heijan — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.mavi": {
+  "asset": "assets/items/px_mavi_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mavi — EMU özgün piksel çizimi."
+ },
+ "turkish_rappers.patron": {
+  "asset": "assets/items/px_patron_turkish_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Patron — EMU özgün piksel çizimi."
+ },
+ "foreign_rappers.the_notorious_b_i_g": {
+  "asset": "assets/items/px_the_notorious_b_i_g_foreign_rappers.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "The Notorious B.I.G. — EMU özgün piksel çizimi."
+ },
+ "combat_stars.yasar_dogu": {
+  "asset": "assets/items/px_yasar_dogu_combat_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yaşar Doğu — EMU özgün piksel çizimi."
+ },
+ "combat_stars.hamit_kaplan": {
+  "asset": "assets/items/px_hamit_kaplan_combat_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hamit Kaplan — EMU özgün piksel çizimi."
+ },
+ "combat_stars.nur_tatar": {
+  "asset": "assets/items/px_nur_tatar_combat_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nur Tatar — EMU özgün piksel çizimi."
+ },
+ "boxing_stars.pernell_whitaker": {
+  "asset": "assets/items/px_pernell_whitaker_boxing_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pernell Whitaker — EMU özgün piksel çizimi."
+ },
+ "boxing_stars.sinan_samil_sam": {
+  "asset": "assets/items/px_sinan_samil_sam_boxing_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sinan Şamil Sam — EMU özgün piksel çizimi."
+ },
+ "mma_stars.tom_aspinall": {
+  "asset": "assets/items/px_tom_aspinall_mma_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tom Aspinall — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.yasar_dogu": {
+  "asset": "assets/items/px_yasar_dogu_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yaşar Doğu — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.hamit_kaplan": {
+  "asset": "assets/items/px_hamit_kaplan_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hamit Kaplan — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.ahmet_ayik": {
+  "asset": "assets/items/px_ahmet_ayik_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ahmet Ayık — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.mithat_bayrak": {
+  "asset": "assets/items/px_mithat_bayrak_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mithat Bayrak — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.gazanfer_bilge": {
+  "asset": "assets/items/px_gazanfer_bilge_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gazanfer Bilge — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.nasuh_akar": {
+  "asset": "assets/items/px_nasuh_akar_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nasuh Akar — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.hasan_gemici": {
+  "asset": "assets/items/px_hasan_gemici_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hasan Gemici — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.ismet_atli": {
+  "asset": "assets/items/px_ismet_atli_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İsmet Atlı — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.muzahir_sille": {
+  "asset": "assets/items/px_muzahir_sille_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Müzahir Sille — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.tevfik_kis": {
+  "asset": "assets/items/px_tevfik_kis_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tevfik Kış — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.mehmet_oktav": {
+  "asset": "assets/items/px_mehmet_oktav_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mehmet Oktav — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.ahmet_kirecci": {
+  "asset": "assets/items/px_ahmet_kirecci_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ahmet Kireççi — EMU özgün piksel çizimi."
+ },
+ "wrestling_stars.selcuk_cebi": {
+  "asset": "assets/items/px_selcuk_cebi_wrestling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Selçuk Çebi — EMU özgün piksel çizimi."
+ },
+ "judo_stars.naohisa_takato": {
+  "asset": "assets/items/px_naohisa_takato_judo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Naohisa Takato — EMU özgün piksel çizimi."
+ },
+ "judo_stars.nora_gjakova": {
+  "asset": "assets/items/px_nora_gjakova_judo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nora Gjakova — EMU özgün piksel çizimi."
+ },
+ "judo_stars.kaori_matsumoto": {
+  "asset": "assets/items/px_kaori_matsumoto_judo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kaori Matsumoto — EMU özgün piksel çizimi."
+ },
+ "judo_stars.akira_sone": {
+  "asset": "assets/items/px_akira_sone_judo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Akira Sone — EMU özgün piksel çizimi."
+ },
+ "judo_stars.chizuru_arai": {
+  "asset": "assets/items/px_chizuru_arai_judo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Chizuru Arai — EMU özgün piksel çizimi."
+ },
+ "judo_stars.driulis_gonzalez": {
+  "asset": "assets/items/px_driulis_gonzalez_judo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Driulis González — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.hwang_kyung_seon": {
+  "asset": "assets/items/px_hwang_kyung_seon_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hwang Kyung-seon — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.moon_dae_sung": {
+  "asset": "assets/items/px_moon_dae_sung_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Moon Dae-sung — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.nur_tatar": {
+  "asset": "assets/items/px_nur_tatar_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nur Tatar — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.bahri_tanrikulu": {
+  "asset": "assets/items/px_bahri_tanrikulu_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bahri Tanrıkulu — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.azize_tanrikulu": {
+  "asset": "assets/items/px_azize_tanrikulu_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Azize Tanrıkulu — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.zheng_shuyin": {
+  "asset": "assets/items/px_zheng_shuyin_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zheng Shuyin — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.cheick_sallah_cisse": {
+  "asset": "assets/items/px_cheick_sallah_cisse_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cheick Sallah Cissé — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.bianca_walkden": {
+  "asset": "assets/items/px_bianca_walkden_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bianca Walkden — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.matea_jelic": {
+  "asset": "assets/items/px_matea_jelic_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Matea Jelić — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.kim_kyong_hun": {
+  "asset": "assets/items/px_kim_kyong_hun_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kim Kyong-hun — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.sarah_stevenson": {
+  "asset": "assets/items/px_sarah_stevenson_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sarah Stevenson — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.angel_matos": {
+  "asset": "assets/items/px_angel_matos_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ángel Matos — EMU özgün piksel çizimi."
+ },
+ "taekwondo_stars.chen_zhong": {
+  "asset": "assets/items/px_chen_zhong_taekwondo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Chen Zhong — EMU özgün piksel çizimi."
+ },
+ "athletics_stars.sureyya_ayhan": {
+  "asset": "assets/items/px_sureyya_ayhan_athletics_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Süreyya Ayhan — EMU özgün piksel çizimi."
+ },
+ "swimming_stars.matt_biondi": {
+  "asset": "assets/items/px_matt_biondi_swimming_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Matt Biondi — EMU özgün piksel çizimi."
+ },
+ "swimming_stars.kyle_chalmers": {
+  "asset": "assets/items/px_kyle_chalmers_swimming_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kyle Chalmers — EMU özgün piksel çizimi."
+ },
+ "swimming_stars.ariarne_titmus": {
+  "asset": "assets/items/px_ariarne_titmus_swimming_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ariarne Titmus — EMU özgün piksel çizimi."
+ },
+ "swimming_stars.derya_buyukuncu": {
+  "asset": "assets/items/px_derya_buyukuncu_swimming_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Derya Büyükuncu — EMU özgün piksel çizimi."
+ },
+ "volleyball_stars.yuki_ishikawa": {
+  "asset": "assets/items/px_yuki_ishikawa_volleyball_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yuki Ishikawa — EMU özgün piksel çizimi."
+ },
+ "fencing_stars.sara_kun": {
+  "asset": "assets/items/px_sara_kun_fencing_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sára Kun — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.naim_suleymanoglu": {
+  "asset": "assets/items/px_naim_suleymanoglu_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Naim Süleymanoğlu — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.nurcan_taylan": {
+  "asset": "assets/items/px_nurcan_taylan_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nurcan Taylan — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.taner_sagir": {
+  "asset": "assets/items/px_taner_sagir_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Taner Sağır — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.shi_zhiyong": {
+  "asset": "assets/items/px_shi_zhiyong_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Shi Zhiyong — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.akakios_kakiasvili": {
+  "asset": "assets/items/px_akakios_kakiasvili_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Akakios Kakiasvili — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.mohamed_ehab": {
+  "asset": "assets/items/mohamed_ehab_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Mohamed_Ihab.png",
+  "author": "Ocaesara",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Mohamed Ihab.png — Ocaesara, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "weightlifting_stars.sevdalin_minchev": {
+  "asset": "assets/items/px_sevdalin_minchev_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sevdalin Minchev — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.andrei_chemerkin": {
+  "asset": "assets/items/px_andrei_chemerkin_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Andrei Chemerkin — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.chen_lijun": {
+  "asset": "assets/items/px_chen_lijun_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Chen Lijun — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.sukanya_srisurat": {
+  "asset": "assets/items/px_sukanya_srisurat_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sukanya Srisurat — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.sibel_ozkan": {
+  "asset": "assets/items/px_sibel_ozkan_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sibel Özkan — EMU özgün piksel çizimi."
+ },
+ "weightlifting_stars.daniyar_ismayilov": {
+  "asset": "assets/items/px_daniyar_ismayilov_weightlifting_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Daniyar İsmayilov — EMU özgün piksel çizimi."
+ },
+ "gymnastics_stars.vitaly_scherbo": {
+  "asset": "assets/items/px_vitaly_scherbo_gymnastics_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Vitaly Scherbo — EMU özgün piksel çizimi."
+ },
+ "handball_stars.remili_ludovic": {
+  "asset": "assets/items/px_remili_ludovic_handball_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Remili Ludovic — EMU özgün piksel çizimi."
+ },
+ "handball_stars.dogan_ali_kazdal": {
+  "asset": "assets/items/px_dogan_ali_kazdal_handball_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Doğan Ali Kazdal — EMU özgün piksel çizimi."
+ },
+ "handball_stars.yasemin_guler": {
+  "asset": "assets/items/px_yasemin_guler_handball_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yasemin Güler — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.tibor_benedek": {
+  "asset": "assets/items/px_tibor_benedek_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tibor Benedek — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.tamas_kasas": {
+  "asset": "assets/items/px_tamas_kasas_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tamás Kásás — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.maggie_steffens": {
+  "asset": "assets/items/px_maggie_steffens_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Maggie Steffens — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.tony_azevedo": {
+  "asset": "assets/items/px_tony_azevedo_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tony Azevedo — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.ashleigh_johnson": {
+  "asset": "assets/items/px_ashleigh_johnson_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ashleigh Johnson — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.bea_ortiz": {
+  "asset": "assets/items/px_bea_ortiz_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bea Ortiz — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.ferenc_szivos": {
+  "asset": "assets/items/px_ferenc_szivos_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ferenc Szívós — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.kaleigh_gilchrist": {
+  "asset": "assets/items/px_kaleigh_gilchrist_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kaleigh Gilchrist — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.rita_keszthelyi": {
+  "asset": "assets/items/px_rita_keszthelyi_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Rita Keszthelyi — EMU özgün piksel çizimi."
+ },
+ "archery_stars.kim_soo_nyung": {
+  "asset": "assets/items/px_kim_soo_nyung_archery_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kim Soo-nyung — EMU özgün piksel çizimi."
+ },
+ "archery_stars.darrell_pace": {
+  "asset": "assets/items/px_darrell_pace_archery_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Darrell Pace — EMU özgün piksel çizimi."
+ },
+ "archery_stars.park_sung_hyun": {
+  "asset": "assets/items/px_park_sung_hyun_archery_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Park Sung-hyun — EMU özgün piksel çizimi."
+ },
+ "archery_stars.fatih_bozlar": {
+  "asset": "assets/items/px_fatih_bozlar_archery_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Fatih Bozlar — EMU özgün piksel çizimi."
+ },
+ "archery_stars.ayse_bera_suzer": {
+  "asset": "assets/items/px_ayse_bera_suzer_archery_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ayşe Bera Süzer — EMU özgün piksel çizimi."
+ },
+ "archery_stars.mathias_fullerton": {
+  "asset": "assets/items/px_mathias_fullerton_archery_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mathias Fullerton — EMU özgün piksel çizimi."
+ },
+ "cycling_stars.ahmet_orken": {
+  "asset": "assets/items/px_ahmet_orken_cycling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ahmet Örken — EMU özgün piksel çizimi."
+ },
+ "rowing_stars.knut_holmann": {
+  "asset": "assets/items/px_knut_holmann_rowing_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Knut Holmann — EMU özgün piksel çizimi."
+ },
+ "curling_stars.rachel_homan": {
+  "asset": "assets/items/px_rachel_homan_curling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Rachel Homan — EMU özgün piksel çizimi."
+ },
+ "curling_stars.peja_lindholm": {
+  "asset": "assets/items/px_peja_lindholm_curling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Peja Lindholm — EMU özgün piksel çizimi."
+ },
+ "curling_stars.rhona_martin": {
+  "asset": "assets/items/px_rhona_martin_curling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Rhona Martin — EMU özgün piksel çizimi."
+ },
+ "curling_stars.ernie_richardson": {
+  "asset": "assets/items/px_ernie_richardson_curling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ernie Richardson — EMU özgün piksel çizimi."
+ },
+ "curling_stars.sandra_schmirler": {
+  "asset": "assets/items/px_sandra_schmirler_curling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sandra Schmirler — EMU özgün piksel çizimi."
+ },
+ "curling_stars.dilsat_yildiz": {
+  "asset": "assets/items/px_dilsat_yildiz_curling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dilşat Yıldız — EMU özgün piksel çizimi."
+ },
+ "curling_stars.ugurcan_karagoz": {
+  "asset": "assets/items/px_ugurcan_karagoz_curling_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uğurcan Karagöz — EMU özgün piksel çizimi."
+ },
+ "scientists.gazi_yasargil": {
+  "asset": "assets/items/px_gazi_yasargil_scientists.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gazi Yaşargil — EMU özgün piksel çizimi."
+ },
+ "scientists.ali_kuscu": {
+  "asset": "assets/items/ali_kuscu_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Fatih_Sultan_Mehmed_und_Ali_Ku%C5%9F%C3%A7u.jpg",
+  "author": "? Miniature painting",
+  "license": "Public domain",
+  "attribution": "Fatih Sultan Mehmed und Ali Kuşçu.jpg — ? Miniature painting, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "waterpolo_stars.dezso_gyarmati": {
+  "asset": "assets/items/px_dezso_gyarmati_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dezső Gyarmati — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.igor_milanovic": {
+  "asset": "assets/items/px_igor_milanovic_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Igor Milanović — EMU özgün piksel çizimi."
+ },
+ "waterpolo_stars.nikola_jaksic": {
+  "asset": "assets/items/px_nikola_jaksic_waterpolo_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nikola Jakšić — EMU özgün piksel çizimi."
+ },
+ "archery_stars.hubert_van_innis": {
+  "asset": "assets/items/px_hubert_van_innis_archery_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hubert Van Innis — EMU özgün piksel çizimi."
+ },
+ "rowing_stars.ekaterina_karsten": {
+  "asset": "assets/items/px_ekaterina_karsten_rowing_stars.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ekaterina Karsten — EMU özgün piksel çizimi."
  }
 }

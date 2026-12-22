@@ -11,12 +11,12 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).parent))
 from pixel_motifs import M  # noqa: E402
 from pixel_motifs2 import N as M2  # noqa: E402
-from pixel_map2 import ABSTRACT, MAP2  # noqa: E402
+from pixel_map2 import ABSTRACT, MAP2, PEOPLE  # noqa: E402
 
 M.update(M2)
 
@@ -270,6 +270,50 @@ def render(motif, accent, bg, flawed):
     return img
 
 
+def render_person(motif, accent, name):
+    """Branş simgesi üstte, kişinin baş harfleri altta (ikisi de pikselli)."""
+    size, cell = 384, 14
+    top, bot = (hexrgb(c) for c in tint(accent))
+    img = Image.new("RGB", (size, size))
+    d = ImageDraw.Draw(img)
+    for y in range(size):
+        t = (y // 24) / (size // 24)
+        d.line([(0, y), (size, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, bot)))
+    ray = shade(top, 1.12)
+    for i in range(-size, size, 96):  # çapraz forma şeridi
+        d.polygon([(i, size), (i + 40, size), (i + 40 + size, 0), (i + size, 0)], fill=ray)
+    a = hexrgb(ACC[accent])
+    pal = {k: hexrgb(v) for k, v in BASE.items()}
+    pal.update(A=a, B=shade(a, 0.7), L=shade(a, 1.45))
+    ox, oy = (size - 16 * cell) // 2, 6
+    for dx, col in ((5, shade(bot, 0.5)), (0, None)):
+        for y, row in enumerate(grid(motif)):
+            for x, ch in enumerate(row):
+                if ch != ".":
+                    X, Y = ox + x * cell + dx, oy + y * cell + dx
+                    d.rectangle([X, Y, X + cell - 1, Y + cell - 1], fill=col or pal[ch])
+    parts = [p for p in name.split("(")[0].replace("The ", "").split() if p]
+    ini = "".join(p[0] for p in ([parts[0], parts[-1]] if len(parts) > 1 else parts))
+    ini = ini.replace("i", "İ").upper()
+    if len(parts) == 1:
+        ini = parts[0][:2].replace("i", "İ").upper()
+    if ini == "SS":  # tarihî çağrışımı var
+        ini = "S"
+    font = ImageFont.truetype(str(ROOT / "assets/fonts/Inter-900.ttf"), 19)
+    box = font.getbbox(ini)
+    m = Image.new("L", (box[2] - box[0], box[3] - box[1]))
+    ImageDraw.Draw(m).text((-box[0], -box[1]), ini, fill=255, font=font)
+    pc = min(7, 120 // m.height)
+    ox, oy = (size - m.width * pc) // 2, 372 - m.height * pc
+    for dx, col in ((pc, (20, 20, 30)), (0, hexrgb("#ffe9a8"))):
+        for y in range(m.height):
+            for x in range(m.width):
+                if m.getpixel((x, y)) > 110:
+                    X, Y = ox + x * pc + dx, oy + y * pc + dx
+                    d.rectangle([X, Y, X + pc - 1, Y + pc - 1], fill=col)
+    return img
+
+
 def tint(accent):
     """Kategori zemini olmayanlarda zemin, vurgu renginin koyusundan üretilir."""
     hh, _, ss = colorsys.rgb_to_hls(*(c / 255 for c in hexrgb(ACC[accent])))
@@ -298,6 +342,19 @@ def main():
             credits[iid] = dict(asset=asset, source="", author="EMU", license=OWN,
                                 attribution=f"{names[iid]} — EMU özgün piksel çizimi.")
             n += 1
+    hues = ["red", "blue", "green", "orange", "purple", "teal", "gold", "pink", "cyan"]
+    for c in cat["categories"]:
+        motif, k = PEOPLE.get(c["id"]), 0
+        for it in c["items"] if motif else []:
+            iid = it["id"]
+            if iid in credits and credits[iid].get("license") != OWN:
+                continue
+            key = iid.split(".", 1)[1]
+            asset = f"assets/items/px_{key}_{c['id']}.webp"
+            render_person(motif, hues[k % len(hues)], it["name"]).save(ROOT / asset, quality=90)
+            credits[iid] = dict(asset=asset, source="", author="EMU", license=OWN,
+                                attribution=f"{it['name']} — EMU özgün piksel çizimi.")
+            n, k = n + 1, k + 1
     cp.write_text(json.dumps(credits, ensure_ascii=False, indent=1), encoding="utf-8")
     print(n, "simge üretildi")
 
