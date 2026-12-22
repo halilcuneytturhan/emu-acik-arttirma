@@ -1,3 +1,4 @@
+import '../widgets/joy_settings.dart';
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:math';
 import '../match/game_ticker.dart';
@@ -821,7 +822,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
   bool _attack = false, _special = false, _block = false;
-  Offset _joy = Offset.zero;
+  Offset _joy = Offset.zero, _walk = Offset.zero;
   double _time = 0;
 
   late final EmuCharacter? _myChar = () {
@@ -855,7 +856,9 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = now;
     _time += dt;
-    sim.step(dt, attack: _attack, special: _special, block: _block, dir: _joy.dx, dirZ: _joy.dy);
+    _walk = JoySettings.ease(_walk, _joy, dt);
+    // Düz yürürken parmağın hafif kayması derinliğe/yüksekliğe geçmez.
+    sim.step(dt, attack: _attack, special: _special, block: _block, dir: _walk.dx, dirZ: JoySettings.fine(_walk.dy));
     _attack = false;
     _special = false;
     for (final e in sim.events) {

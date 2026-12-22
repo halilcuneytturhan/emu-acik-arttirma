@@ -334,8 +334,20 @@ class _CSim {
     'sp': [for (final (o, t, h) in sparks) [o.dx, o.dy, t, h ? 1 : 0]],
   };
 
+  /// Misafir: iki durum arasında dövüşçüleri yerelde sürdürür.
+  void glide(double dt) {
+    _net += dt;
+    if (intro > 0 || pause > 0 || _done || _net > 0.25 || f.any((x) => x.down || x.ground > 0)) return;
+    for (final x in f) {
+      x.pos += x.vel * dt;
+    }
+  }
+
+  double _net = 0;
+
   /// Misafir: hostun durumunu ringi 180° çevirerek uygular (misafir hep altta).
   void apply(Map<String, dynamic> m) {
+    _net = 0;
     Offset flip(num x, num y) => Offset(_ring - x.toDouble(), _ring - y.toDouble());
     final fs = m['f'] as List;
     final landed = [f[0].landed, f[1].landed];
@@ -738,6 +750,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
       if (_heavy) _heavies++;
       if (_take) _takes++;
       _light = _heavy = _take = false;
+      sim.glide(dt);
     } else {
       var left = dt;
       while (left > 0) {

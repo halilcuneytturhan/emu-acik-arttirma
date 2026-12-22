@@ -166,6 +166,7 @@ class _P {
   double run = 0; // koşu animasyonu fazı
   double moved = 0; // bu karede ne kadar koştu
   double dive = 0; // kaleci atlayışı: -1 sola, 1 sağa (0: ayakta)
+  Offset mv = Offset.zero; // insanın yumuşatılmış joystick'i
   Offset? tpos; // çevrimiçi misafir: hosttan gelen hedef konum
 
   /// Bu maçtaki enerjisi (0..1): depar ve çalım harcar, güçlü oyuncu daha geç yorulur.
@@ -954,8 +955,11 @@ class _Sim {
   void _go(_P p, Offset dir, double step) {
     if (p.stun > 0) step *= 0.35;
     p.pos += dir * step;
-    final f = Offset.lerp(p.face, dir, 0.35)!;
-    if (f.distance > 0.01) p.face = f / f.distance;
+    // Yön açıyla döner: tam geriye dönüşte de yüzü (ve ayağındaki top) takılmaz.
+    final a = atan2(p.face.dy, p.face.dx);
+    final d = atan2(dir.dy, dir.dx) - a;
+    final to = a + atan2(sin(d), cos(d)) * 0.35;
+    p.face = Offset(cos(to), sin(to));
     p.run += step * 1.9;
     p.moved = step;
   }
@@ -1238,6 +1242,9 @@ class _Sim {
     return Offset(t.dx.clamp(2.0, kW - 2), t.dy.clamp(3.0, kH - 3));
   }
 
+  /// Takımların o an elle yönetilen oyuncuları.
+  final List<_P?> _hand = [null, null];
+
   void _human(
     int team,
     _P c,
@@ -1266,8 +1273,13 @@ class _Sim {
     if (tackleTap && owner == c) {
       dribbleMove(c, joy);
     }
-    if (!frozen && c.skill <= 0 && joy.distance > 0.08) {
-      final v = joy.distance > 1 ? joy / joy.distance : joy;
+    final push = joy.distance > 0.08;
+    // Kontrol yeni geçtiyse eski hızı taşımaz.
+    if (_hand[team] != c) c.mv = Offset.zero;
+    _hand[team] = c;
+    c.mv = frozen ? Offset.zero : JoySettings.ease(c.mv, !push ? Offset.zero : (joy.distance > 1 ? joy / joy.distance : joy), dt);
+    if (!frozen && c.skill <= 0 && c.mv.distance > 0.08 && (push || c != passTo)) {
+      final v = c.mv;
       final f = (run ? 1.32 : 1.0) * (owner == c ? 0.9 : 1.0);
       _go(c, v / v.distance, v.distance * c.speed * f * dt);
     } else if (c == passTo && owner == null) {
@@ -4543,4 +4555,24 @@ Map<String, double> debugBotMatches(MatchTeam a, MatchTeam b, {int n = 20}) {
     theirs += s.goals.where((g) => g.team == 1).length;
   }
   return (mine / n, theirs / n);
+}
+
+/// Test: oyuncu yukarı koşarken joystick tam geriye çevrilir. Dönen: 0,3 sn
+/// sonra yüzünün aşağı bakma oranı ve kaç birim geri koştuğu.
+@visibleForTesting
+(double, double) debugAboutFace(MatchTeam a, MatchTeam b) {
+  final s = _Sim(a, b);
+  final c = s.players.firstWhere((p) => p.team == 0 && !p.gk)
+    ..pos = const Offset(kW / 2, kH / 2)
+    ..face = const Offset(0, -1);
+  void run(Offset j, double t) {
+    for (var i = 0; i < t * 120; i++) {
+      s._human(0, c, j, passTap: false, shotPower: null, sprint: false, tackleTap: false, dt: 1 / 120);
+    }
+  }
+
+  run(const Offset(0, -1), 0.3);
+  final y = c.pos.dy;
+  run(const Offset(0, 1), 0.3);
+  return (c.face.dy, c.pos.dy - y);
 }

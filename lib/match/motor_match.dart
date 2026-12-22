@@ -210,6 +210,9 @@ class _Car {
   /// Oyuncunun aracının o anki dönüş hızı (rad/sn): direksiyon yumuşakça döner.
   double turn = 0;
 
+  /// Misafir: hosttan gelen son yön.
+  double netH = -pi / 2;
+
   static double _score(Item? it, int i) {
     if (it == null) return 5;
     final v = it.scores.values.toList();
@@ -419,13 +422,29 @@ class _MSim {
     ],
   };
 
+  /// Misafir: iki durum arasında araçları son hız ve dönüşleriyle sürdürür.
+  void glide(double dt) {
+    _net += dt;
+    if (!racing || _net > 0.25) return;
+    for (final c in cars) {
+      c.h += c.turn * dt;
+      c.pos += c.fwd * c.v * dt;
+      _keepIn(c);
+    }
+  }
+
+  double _net = 0, _netT = 0;
+
   /// Misafir: hostun durumunu uygular. Kendi aracının nitrosu benim göstergemdir.
   void apply(Map<String, dynamic> m) {
     _track = _tracks[(m['ly'] as num).toInt() % _tracks.length];
     final before = countdown;
     final myFinish = me.finishTime, myLap = me.lap;
     final wasOff = me.off;
+    _net = 0;
     time = (m['t'] as num).toDouble();
+    final gap = time - _netT;
+    _netT = time;
     countdown = (m['cd'] as num).toDouble();
     banner = (m['bn'] as num).toDouble();
     bannerText = m['bt'] as String?;
@@ -437,7 +456,9 @@ class _MSim {
     for (var i = 0; i < cars.length && i < cs.length; i++) {
       final c = cars[i], x = (cs[i] as List).cast<num>();
       c.pos = Offset(x[0].toDouble(), x[1].toDouble());
-      c.h = x[2].toDouble();
+      // Dönüş hızı iki durumun farkından bulunur (glide için).
+      c.turn = gap > 0.01 && gap < 0.5 ? (_wrap(x[2] - c.netH) / gap).clamp(-3.6, 3.6) : 0;
+      c.h = c.netH = x[2].toDouble();
       c.v = x[3].toDouble();
       c.idx = x[4].toInt();
       c.lap = x[5].toInt();
@@ -876,6 +897,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       // Misafir hesaplamaz: yarışı hosttan alır.
       if (_nitro) _nitros++;
       _nitro = false;
+      sim.glide(dt);
     } else {
       var left = dt;
       final joy = _joy, brake = _braking, steer = _steer;
@@ -1749,4 +1771,26 @@ class _CircuitPainter extends CustomPainter {
   // Botların ortalama kaçıncı turda olduğu ve benim sıram
   final lap = host.cars.where((c) => !c.human).fold(0.0, (t, c) => t + c.progress / _track.length);
   return (overlap: deep, stuck: stuck, outside: out, finished: host.finishedCount, time: host.time, passes: passes, jump: jump, shake: shake, lap: lap / 9, place: host.position(host.me));
+}
+
+/// Test: misafir saniyede 20 durum alırken 60 karede araçların bir karede en
+/// çok ne kadar sıçradığı (gerçek yola göre fazlası, pist birimi).
+@visibleForTesting
+double debugGuestJump(MatchTeam a, MatchTeam b, {bool glide = true}) {
+  final host = _MSim(a, b, seed: 2), guest = _MSim(a, b, seed: 2);
+  var worst = 0.0;
+  for (var i = 0; i < 60 * 25; i++) {
+    host.step(1 / 60, const Offset(0, -1), steer: 0);
+    final was = [for (final c in guest.cars) c.pos];
+    if (i % 3 == 0) {
+      guest.apply(host.snapshot());
+    } else if (glide) {
+      guest.glide(1 / 60);
+    }
+    if (!host.racing || host.time < 8) continue;
+    for (final (k, c) in guest.cars.indexed) {
+      worst = max(worst, (c.pos - was[k]).distance - c.v / 60);
+    }
+  }
+  return worst;
 }

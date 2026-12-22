@@ -27,6 +27,13 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - `JoySettings.fine` / `fine2`: ortadaki küçük titremeyi saymayan, az itince az tepki veren ince ayar. Yarış, snowboard, kayakla atlama ve okçuluk nişanında kullanılır; yelken dümeni de yumuşak döner.
 - Ölçüm: `flutter test --dart-define=LOG=true test/view3d_test.dart --name "Takip"` (saniyedeki savrulma: titrek elle eskiden ~4, şimdi ~0,4).
 
+## Bütün oyunların kontrolleri (2026-12-22)
+- `JoySettings.ease`: elle koşturulan oyuncunun hızı ~0,1 sn'de oturur, parmak titreyince oyuncu titremez (futbol, basketbol, tenis/voleybol/masa tenisi, düello, sörf). Yeni oyunda da joystick'i doğrudan hıza yazma, bunu kullan.
+- Futbol `_go`: yüz açıyla döner; eskiden tam geriye dönüşte takılıyordu.
+- Çevrimiçi misafir: basketbol, tenis, dövüş ve yarışta `glide(dt)` iki durum arasını doldurur (0,25 sn haber gelmezse durur). Basketbolda misafirin savunmacı seçimi de host gibi yapışkan (`switchT2`).
+- Koşu, yüzme, triatlon, pentatlon: aynı tuşa 0,09 sn içinde gelen ikinci dokunuş parmak sekmesidir, ceza yok.
+- Testler: `test/controls_test.dart`.
+
 ## Reytingler ve detaylı futbol (2026-12-22)
 - **Reyting:** `lib/match/ratings.dart`. Futbolcu, basketbolcu ve voleybolcular elle puanlandı (genel + HIZ/ŞUT/GÜÇ; kaleci REFLEKS/AYAK/GÜÇ; voleybol HIZ/SMAÇ/GÜÇ). `ratingSeason = '2026-27'`; yeni sezonda tablo ve bu sabit güncellenir. `*` ile biten satır zirve dönemi (bırakanlar). Puanlar EMU'nun değerlendirmesi, başka oyundan alınmadı. Diğer dallar katalogdaki 1-10 puandan hesaplanır. Yalnız uygulamada; hakem/jüri puanını ve sunucuyu etkilemez.
 - **Futbol:** saha 40×60 → 52×78 (`kW`, `kH`), stadyum `grow` ile büyür; maç 90 sn. Topa bir kişi çıkar, diğerleri adam/alan tutar; hücumda koşu, ara pası, kanattan orta ve kafa, şut bloğu, ÇALIM (top sendeyken KAP tuşu), faul ve serbest vuruş, oyuncu başına enerji. Aynı motor hentbol, hokey ve su topunda da var.

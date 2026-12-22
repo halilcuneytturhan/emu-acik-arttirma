@@ -171,12 +171,12 @@ class _ArcSim {
       aim += JoySettings.fine2(joy) * dt * 1.6;
       if (drawing) draw = min(1.0, draw + dt * 0.8);
       aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
-      _live = aim + sway;
+      _live = aim + sway * 0.7;
     } else if (remote) {
       // Rakip gerçek oyuncu: misafirin joystick'i ve yayı.
       aim += JoySettings.fine2(rJoy) * dt * 1.6;
       aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
-      _live = aim + sway;
+      _live = aim + sway * 0.7;
       if (rDrawing) {
         if (!drawing) events.add('draw');
         drawing = true;

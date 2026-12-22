@@ -183,7 +183,8 @@ class _WSim {
 
   void tap(int arm) {
     if (!started || me.finish != null) return;
-    if (arm == _lastArm) {
+    if (arm == _lastArm && _sinceTap < 0.09) return; // parmak sekmesi: ceza yok
+    if (arm == _lastArm && _sinceTap < 1.2) {
       me.factor *= 0.7; // ritim bozuldu
       events.add('miss');
     } else {

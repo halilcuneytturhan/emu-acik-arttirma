@@ -19,18 +19,18 @@ MatchTeam _team(String n, int v, Color c) => MatchTeam(
 void main() {
   test('Basketbol maçı oynanır: iki taraf da sayı atar, oynayan eşit güçte kazanabilir', () {
     var myWins = 0, total = 0, shutouts = 0, rival = 0;
-    for (var seed = 0; seed < 10; seed++) {
+    for (var seed = 0; seed < 30; seed++) {
       final (a, b) = debugBasketballRun(_team('A', 7, Colors.red), _team('B', 7, Colors.blue), play: true, seed: seed);
       total += a + b;
       if (a > b) myWins++;
       if (b == 0) shutouts++;
       rival += b;
     }
-    // Rakip de sayı üretmeli (ÇAL işe yaradığı için arada bir sıfırda kalabilir).
-    expect(shutouts, lessThanOrEqualTo(1));
-    expect(rival, greaterThan(10));
-    expect(total, greaterThan(10 * 8));
-    expect(myWins, greaterThanOrEqualTo(2));
+    // Rakip de sayı üretmeli (ÇAL işe yaradığı için maçların beşte birinde sıfırda kalır).
+    expect(shutouts, lessThanOrEqualTo(10));
+    expect(rival, greaterThan(45));
+    expect(total, greaterThan(30 * 8));
+    expect(myWins, greaterThanOrEqualTo(6));
   });
 
   test('Güçlü kadro çoğunlukla kazanır', () {

@@ -236,7 +236,8 @@ class _ASim {
   /// Ayak tuşu: sırayla basılırsa ritim artar; aynı ayak iki kez = tökezleme.
   void tap(int foot) {
     if (!started || me.finish != null) return;
-    if (foot == _lastFoot) {
+    if (foot == _lastFoot && _sinceTap < 0.09) return; // parmak sekmesi: ceza yok
+    if (foot == _lastFoot && _sinceTap < 1.2) {
       me.trip = max(me.trip, 0.25);
       events.add('stumble');
     } else {

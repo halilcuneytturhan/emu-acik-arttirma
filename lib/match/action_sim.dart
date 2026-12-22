@@ -66,6 +66,9 @@ class ActP {
   /// Bot kararı (gönderilmez).
   double aiT = 0, aiX = 0, bias = 0;
 
+  /// Sörfte oyuncunun yumuşatılmış joystick'i (gönderilmez).
+  Offset hand = Offset.zero;
+
   /// Teknenin dönüş hızı (gönderilmez).
   double turn = 0;
 
@@ -452,7 +455,7 @@ class ActSim {
   /// kez basmak tökezletir, fazla hızlı basmak yorar.
   void _rhythm(ActP p, Ctl c, double dt, double best, double top) {
     final hit = c.l > 0 ? 0 : (c.r > 0 ? 1 : -1);
-    if (hit >= 0) {
+    if (hit >= 0 && (hit != p.foot || p.since > 0.09)) { // sekme sayılmaz
       if (hit == p.foot && p.since < 1.2) {
         p.trip = max(p.trip, 0.25);
         _ev(p, 'stumble');
@@ -910,7 +913,9 @@ class ActSim {
       return;
     }
     p.z = 0;
-    final up = -c.joy.dy.clamp(-1.0, 1.0), ahead = c.joy.dx.clamp(-1.0, 1.0) * surfDir(p);
+    if (p.human || p.remote) p.hand = JoySettings.ease(p.hand, c.joy, dt);
+    final j = p.human || p.remote ? p.hand : c.joy;
+    final up = -j.dy.clamp(-1.0, 1.0), ahead = j.dx.clamp(-1.0, 1.0) * surfDir(p);
     final old = p.u;
     p.u = (p.u + up * 1.25 * dt).clamp(0.0, 1.0);
     p.v = (p.u - old) / dt;

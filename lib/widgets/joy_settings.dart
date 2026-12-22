@@ -98,6 +98,10 @@ class JoySettings {
     return m < 0.001 ? Offset.zero : j / m * fine(m);
   }
 
+  /// Koşan oyuncunun hızı: hemen tepki verir ama parmak titreyince titremez.
+  /// Yaklaşık 0,1 sn'de istenen hıza çıkar ve yön değiştirir.
+  static Offset ease(Offset now, Offset want, double dt) => Offset.lerp(now, want, 1 - exp(-20 * dt))!;
+
   static void reset() {
     sensitivity = 1.7;
     deadZone = 0.04;
