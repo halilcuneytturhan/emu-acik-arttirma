@@ -28,6 +28,7 @@ import 'character_creator_screen.dart';
 import '../core/catalog.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
+import '../widgets/turntable.dart';
 import 'pro_screen.dart';
 import 'profile_screen.dart';
 import 'season_screen.dart';
@@ -167,7 +168,7 @@ class _ShopScreenState extends State<ShopScreen> {
   static const _cyan = [Color(0xFF0B7FA6), Color(0xFF7EEBFF)];
 
   /// Giyim parçasının satırı: dokununca kartta önizlenir, oradan alınır, giyilir ya da çıkarılır.
-  _ShopRow _outfitRow(BuildContext context, Wallet w, OutfitItem it) {
+  _ShopRow _outfitRow(BuildContext context, Wallet w, OutfitItem it, Color accent) {
     final slot = it.slot;
     return _ShopRow(
       L(it.trName),
@@ -184,7 +185,7 @@ class _ShopScreenState extends State<ShopScreen> {
         useLabel: L('Giy'),
         offLabel: L('Çıkar'),
         // Parça, üstündeki kombinle birlikte karakterinde görünür.
-        art: (_) => _OutfitPreview(characterById(w.selected) ?? characters.first, it),
+        art: (_) => _OutfitPreview(characterById(w.selected) ?? characters.first, it, accent),
         onBuy: () {
           final ok = Wardrobe.instance.buy(it);
           if (ok) _snack(context, Lf('{0} artık senin!', {'0': L(it.trName)}));
@@ -272,7 +273,7 @@ class _ShopScreenState extends State<ShopScreen> {
               price: limitedGemPrice,
               owned: w.owns(lim.id),
               active: w.selected == lim.id,
-              art: (_) => CharacterAvatar(lim, size: 150),
+              art: (_) => Turntable(subject: TurnSubject.character(lim, const Outfit()), accent: _red[1]),
               onBuy: () {
                 if (!w.buyLimited()) return false;
                 w.selected = lim.id;
@@ -381,7 +382,7 @@ class _ShopScreenState extends State<ShopScreen> {
           glow: glow,
           rows: [
             for (final it in outfitShelf(slot))
-              _outfitRow(context, w, it),
+              _outfitRow(context, w, it, glow[1]),
           ],
         ),
       _ShopCard(
@@ -402,8 +403,10 @@ class _ShopScreenState extends State<ShopScreen> {
                 price: b.price,
                 owned: BallSkinStore.owns(b.id),
                 active: BallSkinStore.selected.id == b.id,
-                moving: true,
-                art: (t) => CustomPaint(size: Size.infinite, painter: _BallPreview(b, t * 2 * pi)),
+                art: (_) => Turntable(
+                  accent: _green[1],
+                  subject: TurnSubject(id: b, line: Color.lerp(b.dark, Colors.black, 0.5)!, paint: (canvas, _) => paintBallSkin(canvas, const Offset(200, 212), 140, 0, b)),
+                ),
                 onBuy: () {
                   final ok = BallSkinStore.buy(b);
                   if (ok) _snack(context, Lf('{0} topu artık senin!', {'0': L(b.name)}));
@@ -432,7 +435,21 @@ class _ShopScreenState extends State<ShopScreen> {
                 price: k.price,
                 owned: KitSetStore.owned.contains(k.id),
                 active: KitSetStore.selected?.id == k.id,
-                art: (_) => AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _ShirtPreview(k.kit))),
+                art: (_) => Turntable(
+                  accent: _red[1],
+                  subject: TurnSubject(
+                    id: k,
+                    depth: 0.5,
+                    paint: (canvas, layer) {
+                      // Sırtta da numara düz okunsun diye ayna çizim.
+                      if (layer == CharLayer.back) {
+                        canvas.translate(400, 0);
+                        canvas.scale(-1, 1);
+                      }
+                      k.kit.paintShirt(canvas, const Rect.fromLTWH(50, 40, 300, 310), numberText: '10');
+                    },
+                  ),
+                ),
                 onBuy: () {
                   final ok = KitSetStore.buy(k);
                   if (ok) _snack(context, Lf('{0} forması artık senin! Maçta bununla çıkacaksın.', {'0': L(k.name)}));
@@ -515,7 +532,7 @@ class _ShopScreenState extends State<ShopScreen> {
         rows: [
           _ShopRow(L('1 jeton'), right: gem(Wallet.gemsPerToken), preview: _Preview(
             price: Wallet.gemsPerToken,
-            art: (_) => const Sprite('coin', size: 120, cells: 16),
+            art: (_) => Turntable(accent: _blue[1], subject: const TurnSubject(id: 'coin', depth: 0.3, line: Color(0xFF6A4308), paint: paintTurnCoin)),
             onBuy: () {
               final ok = w.buyTokenWithGems();
               if (ok) _snack(context, L('+1 jeton!'));
@@ -549,7 +566,7 @@ class _ShopScreenState extends State<ShopScreen> {
         sub: Lf('{0} · {1} kaldı', {'0': L(DailyDeal.item.trName), '1': _fmtLeft(DailyDeal.left)}),
         glow: _red,
         openFirst: true,
-        rows: [_outfitRow(context, w, DailyDeal.item), _ShopRow(L('Kalan süre'), right: _fmtLeft(DailyDeal.left), rightSub: L('her gün yeni parça'))],
+        rows: [_outfitRow(context, w, DailyDeal.item, _red[1]), _ShopRow(L('Kalan süre'), right: _fmtLeft(DailyDeal.left), rightSub: L('her gün yeni parça'))],
       ),
       _ShopCard(
         icon: 'star',
@@ -560,7 +577,7 @@ class _ShopScreenState extends State<ShopScreen> {
         glow: _green,
         rows: [
           for (final slot in OutfitSlot.values)
-            for (final it in outfitItems.where((i) => i.isNew && i.slot == slot)) _outfitRow(context, w, it),
+            for (final it in outfitItems.where((i) => i.isNew && i.slot == slot)) _outfitRow(context, w, it, _green[1]),
         ],
       ),
     ];
@@ -1175,7 +1192,7 @@ class _ShopDetailState extends State<_ShopDetail> {
     ),
     body: LayoutBuilder(builder: (context, box) {
       final pinned = card.rows.any((r) => r.preview != null);
-      final top = _top((box.maxHeight * 0.5).clamp(200.0, 350.0));
+      final top = _top((box.maxHeight * 0.54).clamp(200.0, 420.0));
       final list = ListView(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 30),
       children: [
@@ -1285,9 +1302,8 @@ class _PreviewPaneState extends State<_PreviewPane> with SingleTickerProviderSta
           ),
           const SizedBox(height: 6),
           Expanded(
-            child: ClipRect(
-              child: Center(child: p.moving ? AnimatedBuilder(animation: _c, builder: (_, _) => p.art(_c.value)) : p.art(0)),
-            ),
+            // Vitrinin ışığı kartın tamamına yayılır; yalnız efektler kırpılır.
+            child: p.moving ? ClipRect(child: AnimatedBuilder(animation: _c, builder: (_, _) => p.art(_c.value))) : Center(child: p.art(0)),
           ),
           const SizedBox(height: 10),
           Row(
@@ -1321,7 +1337,8 @@ class _PreviewPaneState extends State<_PreviewPane> with SingleTickerProviderSta
 
 /// Parça karakterin üstünde; saat küçük olduğu için yanında bileğin yakın planı.
 class _OutfitPreview extends StatelessWidget {
-  const _OutfitPreview(this.me, this.item);
+  const _OutfitPreview(this.me, this.item, this.accent);
+  final Color accent;
   final EmuCharacter me;
   final OutfitItem item;
 
@@ -1343,18 +1360,12 @@ class _OutfitPreview extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-    child: Padding(
-      // Şapka karakterin çizim kutusundan yukarı taşar.
-      padding: const EdgeInsets.fromLTRB(10, 26, 10, 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CharacterAvatar(me, size: 180, aura: false, outfit: Outfit.mine.wear(item)),
-          if (item.slot == OutfitSlot.watch) ...[const SizedBox(width: 6), _wrist()],
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Turntable(subject: TurnSubject.character(me, Outfit.mine.wear(item)), accent: accent),
+      if (item.slot == OutfitSlot.watch) Align(alignment: const Alignment(1, -0.35), child: IgnorePointer(child: SizedBox.square(dimension: 84, child: FittedBox(child: _wrist())))),
+    ],
   );
 }
 

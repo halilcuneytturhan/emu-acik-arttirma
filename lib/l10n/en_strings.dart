@@ -2596,5 +2596,7 @@ const Map<String, String> enStrings = {
   'Reyting: hızlı oyuncu kaçar, şutu iyi olan bitirir, güçlü olan topu kaptırmaz.': 'Ratings: fast players break away, good shooters finish, strong ones keep the ball.',
   'Reytingler: {0} sezonu · bırakanlar zirve dönemi': 'Ratings: {0} season · retired players at their peak',
   'Giy': 'Wear',
+  'Döndür': 'Rotate',
+  'Döndürmek için kaydır': 'Swipe to rotate',
   'Çıkar': 'Take off',
 };

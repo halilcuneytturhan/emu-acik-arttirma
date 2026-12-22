@@ -66,7 +66,12 @@ void main() {
           await precacheImage((e.widget as Image).image, e);
         }
       });
-      for (var i = 0; i < 6; i++) {
+      // Dönen model ayrı iş parçacığında kurulur: gerçek zaman ve kare sırayla ilerler.
+      for (var i = 0; i < 12; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+        await t.pump();
+      }
+      for (var i = 0; i < 50; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
       expect(find.text('Vazgeç'), findsOneWidget);
