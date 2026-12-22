@@ -2563,7 +2563,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       child: FittedBox(fit: BoxFit.scaleDown, child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _scoreboard())),
                     ),
                   ),
-                Positioned(
+                // Giriş ve tekrarda kendi kapat tuşu üstte çizilir: iki tane binmesin.
+                if (!_replay.on && sim.intro <= 0) Positioned(
                   top: two ? null : 12,
                   left: two ? null : 12,
                   right: two ? 4 : null,
@@ -2785,8 +2786,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     onUp: () {},
                   ),
                 ),
+                // Yatayda çentik sağdaysa PAS onun altında kalmaz: içeri kayar.
                 Positioned(
-                  right: 4,
+                  right: land && _notchGap > 0 ? 30 : 4,
                   bottom: 100,
                   child: _HoldBtn(
                     label: L('PAS'),
@@ -2799,7 +2801,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   ),
                 ),
                 Positioned(
-                  right: 90,
+                  right: land && _notchGap > 0 ? 97 : 90,
                   bottom: 86,
                   child: _HoldBtn(
                     label: L('KOŞ'),
