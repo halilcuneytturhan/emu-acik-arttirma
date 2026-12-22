@@ -3,7 +3,7 @@ part of 'combat_match.dart';
 /// Ter damlası: darbede kafadan saçılır (yalnız görüntü).
 class _Drop {
   _Drop(this.p, this.v);
-  _V p, v;
+  V3 p, v;
   double age = 0;
 }
 
@@ -23,7 +23,7 @@ class _View {
   void tick(_CSim sim, double dt) {
     for (final d in drops) {
       d.age += dt;
-      d.p = _add(d.p, _mul(d.v, dt));
+      d.p = vAdd(d.p, vMul(d.v, dt));
       d.v = (d.v.$1, d.v.$2, d.v.$3 - 9.8 * dt);
     }
     drops.removeWhere((d) => d.age > 0.9 || d.p.$3 < 0);
@@ -368,7 +368,7 @@ extension _FightScene on _RingPainter {
     final last = body.last;
     final fast = x.atk > 0 || x.fly > 0;
     final e = CamRig.ease(fast ? 0.62 : (x.down || x.hurt > 0 ? 0.4 : 0.24));
-    final j = body.last = last == null ? want : [for (var i = 0; i < want.length; i++) _mix(last[i], want[i], e)];
+    final j = body.last = last == null ? want : [for (var i = 0; i < want.length; i++) vMix(last[i], want[i], e)];
     final k = _k * x.bodyScale;
     final b = _BodyPainter(canvas, cam, j, _lookOf(x), _f(x.pos), x.fwd, z, k)
       ..flash = (x.flash / 0.12).clamp(0.0, 1.0)
@@ -378,14 +378,14 @@ extension _FightScene on _RingPainter {
     if (sim.disc.sword) {
       final t = _f(o.pos);
       final party = sim.over || sim.koWinner != null;
-      final h = b.w[_J.ha + (x.lead < 0 ? 0 : 1)];
+      final h = b.w[Joint.ha + (x.lead < 0 ? 0 : 1)];
       b.paintArmed(x.lead < 0 ? 0 : 1, party ? (h.$1, h.$2, h.$3 + 5) : (x.block ? (t.dx, t.dy, z + 2.4 * _k) : (t.dx, t.dy, z + (x.atk > 0 ? 1.2 : 1.35) * _k)));
     } else {
       b.paint();
     }
     // Sayımda ve ağır sersemlikte başının üstünde dönen yıldızlar
     if ((x.down && !sim.ko) || x.rocked) {
-      final hd = b.s[_J.head];
+      final hd = b.s[Joint.head];
       for (var i = 0; i < 3; i++) {
         final a = sim.time * 5 + i * 2.1;
         canvas.drawCircle(hd + Offset(cos(a) * b.u * 0.26, -b.u * 0.2 + sin(a) * b.u * 0.07), max(1.6, b.u * 0.022), Paint()..color = const Color(0xFFFFE15A));
@@ -393,7 +393,7 @@ extension _FightScene on _RingPainter {
     }
   }
 
-  static List<_V> _stand({required _V left, required _V right, double lean = 0.04, double pz = 0.93, double sway = 0}) => _Body._std(
+  static List<V3> _stand({required V3 left, required V3 right, double lean = 0.04, double pz = 0.93, double sway = 0}) => standPose(
     0, 0, pz, lean, sway, 0, 0, 0.04, 0, 0.19, 0, //
     [(-0.13, 0.02, 0.07), (0.13, 0.02, 0.07)], [left, right], (0, 0, 0), (0, 0, 0), const [(-0.2, 1, 0), (0.2, 1, 0)], const [(-0.7, -0.6, -0.6), (0.7, -0.6, -0.6)], 0,
   );
@@ -448,7 +448,7 @@ extension _FightScene on _RingPainter {
       b.shadow(z);
       b.paint();
       // Elinde su şişesi
-      final h = b.s[_J.ha + 1];
+      final h = b.s[Joint.ha + 1];
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: h - Offset(0, b.u * 0.07), width: b.u * 0.07, height: b.u * 0.19), Radius.circular(b.u * 0.02)), Paint()..color = const Color(0xFFBFE4F7));
     });
   }

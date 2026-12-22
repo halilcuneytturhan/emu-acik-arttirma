@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:ui' show PointMode;
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
@@ -26,6 +25,7 @@ import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
 import 'combat_pick.dart';
 import 'match_audio.dart';
+import 'figure3d.dart';
 import 'player_look.dart';
 import 'tennis_match.dart' show bestOf;
 import 'venue3d.dart';
