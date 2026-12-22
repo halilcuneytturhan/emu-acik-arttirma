@@ -403,8 +403,9 @@ class _Sim {
   /// 3 boyutlu görünümün kamerası.
   final rig = CamRig();
 
-  /// Penaltı kamerasının yakınlığı (Normal = 1, 2x, 3x, 4x); oyuncu üstteki tuşla değiştirir.
-  static double penZoom = 2;
+  /// Penaltı kamerasının yakınlığı (Normal = 1, 2x, 3x); her maçta Normal başlar,
+  /// oyuncu üstteki tuşla değiştirir.
+  double penZoom = 1;
 
   /// Penaltı golünde ağın parlaması (1 → 0).
   double penNet = 0;
@@ -2574,13 +2575,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     ),
                   ),
                 if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-                // Kontrol ettiğin oyuncu: skor tablosunun hemen altında, tribün üstünde (kaleyi kapatmaz).
+                // Kontrol ettiğin oyuncu: sol üstte, kapat tuşunun altında küçük kart (sahayı kapatmaz).
                 if (!two)
                   Positioned(
-                    top: _land ? 70 : 74 + _scorerLine,
-                    left: _land ? 12 : 0,
-                    right: _land ? null : 0,
-                    child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _land ? _controlledChip() : Center(child: _controlledChip())),
+                    top: _land ? 50 : 74 + _scorerLine,
+                    left: 12,
+                    child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _controlledChip()),
                   ),
               ],
             ),
@@ -2601,7 +2601,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             Positioned(
               // Dikeyde skor tabelası ve oyuncu kartı üstte: düğmeler onların altına iner.
               // Yatayda duraklat tuşunun ve tabelanın altında.
-              top: topInset + (_land ? 60 : 136 + _scorerLine),
+              top: topInset + (_land ? 68 : 136 + _scorerLine),
               right: 12 + MediaQuery.paddingOf(context).right,
               child: _penZoomChip(),
             ),
@@ -2628,7 +2628,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 tween: Tween(begin: 0, end: 1),
                 duration: const Duration(milliseconds: 700),
                 builder: (context, v, child) => Opacity(opacity: v, child: child),
-                child: _endView(),
+                child: HidePause(child: _endView()),
               ),
             ),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
@@ -2826,27 +2826,28 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   bool _land = false;
 
+  /// Küçük kart: yüz, numara, ad, reyting; altında özellikler ve ince kondisyon çubuğu.
   Widget _controlledChip() {
     final c = sim.controlled();
     final hasBall = sim.owner == c;
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
+      padding: const EdgeInsets.fromLTRB(4, 3, 8, 3),
       decoration: BoxDecoration(
         color: const Color(0xD90D0D11),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: hasBall ? _goldLight : const Color(0x33FFFFFF), width: hasBall ? 1.6 : 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 34,
-            height: 34,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(color: widget.me.color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(9)),
-            child: PixelFaceIcon(c.item?.name, size: 30),
+            width: 22,
+            height: 22,
+            padding: const EdgeInsets.all(1),
+            decoration: BoxDecoration(color: widget.me.color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(6)),
+            child: PixelFaceIcon(c.item?.name, size: 20),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 5),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2855,39 +2856,39 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(5)),
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(3)),
                     child: Text(
                       '${c.number}',
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15110A)),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, color: Color(0xFF15110A)),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 150),
-                    child: Text(
+                    constraints: const BoxConstraints(maxWidth: 90),
+                    // Uzun ad kesilmez, küçülür.
+                    child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(
                       c.item?.name ?? '—',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
-                    ),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, height: 1.2, fontWeight: FontWeight.w900, color: Colors.white),
+                    )),
                   ),
-                  if (c.rating != null) ...[const SizedBox(width: 6), RatingBadge(c.item, size: 11)],
+                  if (c.rating != null) ...[const SizedBox(width: 4), RatingBadge(c.item, size: 9)],
                 ],
               ),
               if (c.rating != null)
                 Text(
                   c.rating!.line,
-                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xBFFFFFFF)),
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, height: 1.3, fontWeight: FontWeight.w800, color: Color(0xCCFFFFFF)),
                 ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               SizedBox(
-                width: 90,
+                width: 70,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(2),
                   child: LinearProgressIndicator(
                     value: sim.stamina,
-                    minHeight: 3,
+                    minHeight: 2,
                     color: const Color(0xFF2FBF86),
                     backgroundColor: const Color(0x22FFFFFF),
                   ),
@@ -3090,9 +3091,10 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final big = sim.bigBanner;
     final tint = sim.goals.isNotEmpty && sim.goals.last.team == 1 ? widget.rival.color : _gold;
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
-    // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
+    // Penaltıda küçük yazı, yatayda en altta: oyuncuları ve sahayı kapatmasın.
+    final small = sim.pens && !sim.pensDone && !big;
     return Align(
-      alignment: Alignment(0, _bannerSpot(sim.pens && !sim.pensDone ? (_land ? 0.9 : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6))), big)),
+      alignment: Alignment(0, _bannerSpot(sim.pens && !sim.pensDone ? (_land ? (small ? 1.0 : 0.9) : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6))), big)),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -3100,11 +3102,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             scale: 0.8 + 0.2 * appear,
             child: Container(
               width: big ? double.infinity : null,
-              padding: EdgeInsets.symmetric(horizontal: big ? 22 : 16, vertical: big ? 6 : 5),
+              padding: EdgeInsets.symmetric(horizontal: big ? 22 : (small ? 9 : 16), vertical: big ? 6 : (small ? 2 : 5)),
               decoration: BoxDecoration(
                 gradient: big ? LinearGradient(colors: [Colors.transparent, tint.withValues(alpha: 0.92), Colors.transparent]) : null,
                 color: big ? null : const Color(0xCC000000),
-                borderRadius: big ? null : BorderRadius.circular(14),
+                borderRadius: big ? null : BorderRadius.circular(small ? 8 : 14),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -3115,7 +3117,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     // İtalik ilk harf kesilmesin diye iki yanda boşluk.
                     big ? ' ${L(sim.banner!)} ' : L(sim.banner!),
                     style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                      fontSize: big ? (sim.pens ? 34 : 40) : 17,
+                      fontSize: big ? (sim.pens ? 34 : 40) : (small ? 11 : 17),
+                      height: small ? 1.25 : null,
                       fontWeight: FontWeight.w900,
                       fontStyle: big ? FontStyle.italic : null,
                       letterSpacing: big ? 3 : 1,
@@ -3126,7 +3129,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   if (sim.bannerSub != null)
                     Text(
                       Lb(sim.bannerSub!),
-                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 15 : 12, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
+                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 15 : (small ? 9 : 12), height: small ? 1.25 : null, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
                     ),
                 ],
               ),
@@ -3145,11 +3148,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           padding: const EdgeInsets.only(left: 6),
           child: PixelButton(
             label: z == 1 ? L('NORMAL') : '${z.toInt()}X',
-            onTap: () => setState(() => _Sim.penZoom = z),
-            ramp: _Sim.penZoom == z ? rampGold : rampSteel,
-            width: z == 1 ? 96 : 58,
-            height: 44,
-            fontSize: 15,
+            onTap: () => setState(() => sim.penZoom = z),
+            ramp: sim.penZoom == z ? rampGold : rampSteel,
+            // Yatayda küçük: duraklat tuşuna, tabelaya ve emoji tuşuna değmez.
+            width: _land ? (z == 1 ? 80 : 46) : (z == 1 ? 96 : 58),
+            height: _land ? 36 : 44,
+            fontSize: _land ? 13 : 15,
           ),
         ),
     ]);
@@ -3863,7 +3867,7 @@ class _PitchPainter extends CustomPainter {
 
   void _paint3d(Canvas canvas, Size size) {
     final pen = sim.pens && !sim.pensDone;
-    final close = pen && _Sim.penZoom > 1;
+    final close = pen && sim.penZoom > 1;
     final goalY = sim.attackGoal(sim.penTeam).dy;
     final goal = goalT >= 0;
     // Tanıtımda sahaya çıkanlara, gol sevincinde golcüye yaklaşır.
@@ -3876,7 +3880,7 @@ class _PitchPainter extends CustomPainter {
       middle: const Offset(kW / 2, kH / 2),
       span: 38,
       landSpan: 76,
-      zoom: close ? _Sim.penZoom * 0.85 : (goal ? 1.75 : (walk ? 1.3 : 1.0)),
+      zoom: close ? sim.penZoom * 0.85 : (goal ? 1.75 : (walk ? 1.3 : 1.0)),
       pitch: close ? (size.width > size.height ? 0.5 : 0.64) : (goal ? 0.56 : (walk ? 0.5 : 0.68)),
       speed: close ? 0.05 : 0.07,
     );
@@ -4016,7 +4020,7 @@ class _PitchPainter extends CustomPainter {
     Offset at(Offset p) => frame.at(o, scale, p);
 
     // Penaltıda kamera kaleye yaklaşır: top uçuşu ve kaleci atlayışı görünsün.
-    final camT = sim.pens && !sim.pensDone && _Sim.penZoom > 1 ? 1.0 : 0.0;
+    final camT = sim.pens && !sim.pensDone && sim.penZoom > 1 ? 1.0 : 0.0;
     sim.penCam += (camT - sim.penCam) * 0.08;
     if ((sim.penCam - camT).abs() < 0.002) sim.penCam = camT;
     final zoomed = sim.penCam > 0.001;
@@ -4026,7 +4030,7 @@ class _PitchPainter extends CustomPainter {
       final tw = gy < kH / 2 ? 1.0 : -1.0;
       final focus = at(Offset(kW / 2, gy + tw * 6));
       final e = Curves.easeInOut.transform(sim.penCam);
-      final z = 1 + (max(_Sim.penZoom, 2.0) - 1) * e;
+      final z = 1 + (max(sim.penZoom, 2.0) - 1) * e;
       final c = size.center(Offset.zero) + const Offset(0, -10);
       canvas.save();
       canvas.translate(c.dx, c.dy);

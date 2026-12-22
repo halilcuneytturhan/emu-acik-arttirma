@@ -993,7 +993,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             ),
             if (sim.phase == ArenaPhase.intro) _intro(),
-            if (sim.over) _endView(),
+            if (sim.over) HidePause(child: _endView()),
           ],
         ),
       ),

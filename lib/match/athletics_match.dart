@@ -708,7 +708,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           ),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
           if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
-          if (sim.over) Positioned.fill(child: _endView()),
+          if (sim.over) Positioned.fill(child: HidePause(child: _endView())),
           if (widget.link != null && (_cut != null || sim.over))
             Positioned.fill(
               child: Builder(builder: (_) {

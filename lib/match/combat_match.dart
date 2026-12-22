@@ -460,7 +460,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
               ),
             ),
           ],
-          if (_cardUp) Positioned.fill(child: _endView()),
+          if (_cardUp) Positioned.fill(child: HidePause(child: _endView())),
           if (widget.link != null && (_cut != null || _cardUp))
             Positioned.fill(
               child: Builder(builder: (_) {
