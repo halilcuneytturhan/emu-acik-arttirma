@@ -7,7 +7,6 @@ import 'dart:math' show max;
 import '../social/friend_net.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import '../app/music.dart';
 import '../app/sfx.dart';
 import 'package:flutter/services.dart';
@@ -194,7 +193,6 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
 
   @override
   void dispose() {
-    _barCompact.dispose();
     g.removeListener(_rebuild);
     Wallet.instance.removeListener(_rebuild);
     InviteLinks.pendingCode.removeListener(_onInvite);
@@ -625,21 +623,6 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
   String get _opponentLabel =>
       g.type == PlayType.sameDevice ? Lf('{0} kişi · aynı telefon', {'0': g.humans}) : Lf('{0} bot · {1}', {'0': g.bots, '1': g.level.label});
 
-  /// Sayfa aşağı kayarken alt bar küçülür; geri kaydırınca ya da başa
-  /// dönünce büyür (EmuFit'teki gibi).
-  final _barCompact = ValueNotifier(false);
-
-  bool _onScroll(ScrollNotification n) {
-    if (n.metrics.axis != Axis.vertical) return false;
-    if (n is UserScrollNotification) {
-      if (n.direction == ScrollDirection.reverse && n.metrics.maxScrollExtent > n.metrics.minScrollExtent) _barCompact.value = true;
-      if (n.direction == ScrollDirection.forward) _barCompact.value = false;
-    } else if (n is ScrollEndNotification && n.metrics.pixels <= n.metrics.minScrollExtent) {
-      _barCompact.value = false;
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     final saved = LocalSession.savedTitle(widget.catalog);
@@ -647,7 +630,6 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
       backgroundColor: _theme.bottom,
       extendBody: true,
       bottomNavigationBar: _BottomBar(
-        compact: _barCompact,
         onStats: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
         onRules: _rules,
         onShop: () => showShop(context),
@@ -676,7 +658,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
               // Ekran uzunsa içerik dikeyde ortalanır; kısaysa kaydırılır.
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, box) => NotificationListener<ScrollNotification>(onNotification: _onScroll, child: SingleChildScrollView(
+                  builder: (context, box) => SingleChildScrollView(
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
                     // Kaydırırken içerik yeniden çizilmesin: tek katman olarak kayar.
@@ -804,7 +786,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                         ],
                       ),
                     )),
-                  )),
+                  ),
                 ),
               ),
             ],
@@ -1847,11 +1829,10 @@ class _LinkText extends StatelessWidget {
 }
 
 /// EmuFit tarzı yüzen alt bar: yalnızca simgeler. Ortadaki ev hep büyük ve
-/// geniştir; dolgu dokunulan sekmeye kayar, sayfa kayınca bar küçülür.
+/// geniştir; dolgu dokunulan sekmeye kayar.
 class _BottomBar extends StatefulWidget {
-  const _BottomBar({required this.compact, required this.onStats, required this.onRules, required this.onShop, required this.onProfile});
+  const _BottomBar({required this.onStats, required this.onRules, required this.onShop, required this.onProfile});
   final Future<void> Function() onStats, onRules, onShop, onProfile;
-  final ValueNotifier<bool> compact;
 
   @override
   State<_BottomBar> createState() => _BottomBarState();
@@ -1866,7 +1847,6 @@ class _BottomBarState extends State<_BottomBar> {
   Future<void> _tap(int i, Future<void> Function() open) async {
     if (_on != _home) return; // sayfa açılırken ikinci dokunuş
     AppSettings.instance.tap();
-    widget.compact.value = false;
     setState(() => _on = i);
     // Dolgunun kayışı görünsün, sonra sayfa açılsın.
     await Future<void>.delayed(const Duration(milliseconds: 150));
@@ -1888,33 +1868,19 @@ class _BottomBarState extends State<_BottomBar> {
       ('chest', L('Mağaza'), widget.onShop),
       ('person', L('Profil'), widget.onProfile),
     ];
-    final width = MediaQuery.sizeOf(context).width;
-    // Yer hep aynı yükseklikte ayrılır: bar küçülürken sayfa oynamaz.
-    return SizedBox(
-      height: 80 + (bottom > 0 ? bottom : 12),
-      child: ValueListenableBuilder<bool>(
-        valueListenable: widget.compact,
-        builder: (context, compact, _) => TweenAnimationBuilder<double>(
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
-          tween: Tween(end: compact ? 1 : 0),
-          builder: (context, c, _) => Padding(
-            padding: EdgeInsets.fromLTRB(16 + width * 0.09 * c, 0, 16 + width * 0.09 * c, bottom > 0 ? bottom : 12),
-            child: Align(alignment: Alignment.bottomCenter, child: _bar(items, c)),
-          ),
-        ),
-      ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
+      child: _bar(items),
     );
   }
 
-  /// [c] 0 büyük, 1 küçük hâl.
-  Widget _bar(List<(String, String, Future<void> Function()?)> items, double c) {
+  Widget _bar(List<(String, String, Future<void> Function()?)> items) {
     // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
     // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
     // ve ısınmaya yol açıyordu. Yerine neredeyse opak, koyu bir zemin.
     return Container(
-      height: 80 - 24 * c,
-      padding: EdgeInsets.all(8 - 2 * c),
+      height: 80,
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
         borderRadius: BorderRadius.circular(40),
@@ -1926,7 +1892,6 @@ class _BottomBarState extends State<_BottomBar> {
           final unit = box.maxWidth / (items.length + 1);
           return Stack(
             children: [
-              // Yer ve en sekme birimiyle canlanır: bar küçülürken simgeden ayrılmaz.
               TweenAnimationBuilder<Offset>(
                 duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
@@ -1965,7 +1930,7 @@ class _BottomBarState extends State<_BottomBar> {
                                 duration: const Duration(milliseconds: 220),
                                 curve: Curves.easeOutBack,
                                 scale: i == _on && i != _home ? 1.18 : 1,
-                                child: Transform.scale(scale: 1 - 0.2 * c, child: Sprite(sprite, size: i == _home ? 40 : 30, cells: 16)),
+                                child: Sprite(sprite, size: i == _home ? 40 : 30, cells: 16),
                               ),
                             ),
                           ),

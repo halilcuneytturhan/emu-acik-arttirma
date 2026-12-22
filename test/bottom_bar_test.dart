@@ -39,20 +39,12 @@ void main() {
       await t.pump(const Duration(milliseconds: 800));
       on('Ana sayfa', '$tip dönüş');
     }
-    // Aşağı kayınca küçülür, geri kaydırınca büyür; ev hep en büyük simge.
-    final page = find.byType(SingleChildScrollView).first;
-    final full = t.getSize(fill);
-    await t.drag(page, const Offset(0, -200));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 120));
-    on('Ana sayfa', 'küçülürken');
-    await t.pump(const Duration(milliseconds: 400));
-    on('Ana sayfa', 'küçükken');
-    expect(t.getSize(fill).height, lessThan(full.height - 15));
-    await t.drag(page, const Offset(0, 100));
+    // Sayfa kayınca bar küçülmez.
+    final full = t.getRect(fill);
+    await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -200));
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
-    expect(t.getSize(fill).height, closeTo(full.height, 1));
+    expect(t.getRect(fill), full);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 12));
   });
