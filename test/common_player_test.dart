@@ -175,10 +175,12 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(home: CommonPlayerSetup(data: data)));
-    await t.drag(find.byType(ListView), const Offset(0, -400));
+    await t.tap(find.byKey(const Key('sportRow')));
     await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.text('Tenis'));
     await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.text('BİP İLE KAPIŞ'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
@@ -198,7 +200,7 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await t.pumpWidget(MaterialApp(home: CommonPlayerSetup(data: data)));
-      for (final x in ['ONLINE OYNA', 'Oda kur', 'Kodla gir', 'AYNI TELEFON', 'BOTLA OYNA', 'Yazarak']) {
+      for (final x in ['ONLINE', 'Oda kur', 'Kodla gir', 'AYNI TELEFON', 'BOT', 'Yazarak']) {
         await t.tap(find.text(x));
         await t.pump(const Duration(milliseconds: 300));
         expect(t.takeException(), isNull, reason: x);
@@ -206,4 +208,19 @@ void main() {
       await t.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('kurulum küçük telefonda da kaydırmadan tek ekrana sığar', (t) async {
+    t.view.physicalSize = const Size(375, 667);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(home: CommonPlayerSetup(data: data)));
+    for (final x in ['ONLINE', 'AYNI TELEFON', 'BOT']) {
+      await t.tap(find.text(x));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      final s = t.state<ScrollableState>(find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
+      expect(s.position.maxScrollExtent, 0, reason: x);
+    }
+    await t.pumpWidget(const SizedBox());
+  });
 }

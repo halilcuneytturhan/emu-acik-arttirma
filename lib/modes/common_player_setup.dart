@@ -136,33 +136,27 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
             ModeHeader(title: L('Ortak Oyuncu'), subtitle: L('İkiniz birer takım seçin, ortak ismi ilk bulan kazanır')),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 children: [
-                  _title(L('RAKİBİN KİM?')),
-                  _tile(
-                    'globe',
-                    L('ONLINE OYNA'),
-                    L('Gerçek rakiple ya da arkadaşınla, herkes kendi telefonunda'),
-                    const [Color(0xFF3F52D9), Color(0xFF0B1040)],
-                    _rival == _Rival.online,
-                    () => _rival = _Rival.online,
-                    wide: true,
-                  ),
-                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
-                        child: _tile('robot', L('BOTLA OYNA'), L('Üç farklı rakip'), const [Color(0xFF7A3FB8), Color(0xFF260F45)],
+                        child: _tile('globe', 'ONLINE', L('Gerçek rakip'), const [Color(0xFF3F52D9), Color(0xFF0B1040)],
+                            _rival == _Rival.online, () => _rival = _Rival.online),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _tile('robot', 'BOT', L('Üç farklı rakip'), const [Color(0xFF7A3FB8), Color(0xFF260F45)],
                             _rival == _Rival.bot, () => _rival = _Rival.bot),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: _tile('phone', L('AYNI TELEFON'), L('Karşılıklı iki kişi'), const [Color(0xFFB8582A), Color(0xFF3D1808)],
                             _rival == _Rival.local, () => _rival = _Rival.local),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   AnimatedSize(
                     duration: const Duration(milliseconds: 200),
                     alignment: Alignment.topCenter,
@@ -173,28 +167,9 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
                     },
                   ),
                   if (!_guest) ...[
-                    const SizedBox(height: 18),
-                    _title(L('SPOR')),
-                    LayoutBuilder(
-                      builder: (_, b) {
-                        final cols = b.maxWidth >= 560 ? 5 : 3;
-                        final w = (b.maxWidth - 10 * (cols - 1)) / cols - 0.01;
-                        return Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            for (final s in commonSports)
-                              SizedBox(
-                                width: w,
-                                child: _tile(s.icon, L(s.name), _count(s), [s.colors.$1, s.colors.$2], _sport == s.id, () => _sport = s.id),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                    if (CommonSportInfo.of(_sport).note case final note?) _note(L(note)),
-                    const SizedBox(height: 18),
-                    _title(L('KURALLAR')),
+                    const SizedBox(height: 10),
+                    _sportRow(),
+                    const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: cardDecoration(),
@@ -208,7 +183,6 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
                           _segments(L('Hedef puan'), [
                             for (final n in const [3, 5, 7]) ('$n', _target == n, () => _target = n),
                           ]),
-                          _note(_typed ? L('Klavyendeki mikrofonla söyleyerek de cevap verebilirsin.') : L('Şıklar butona basınca açılır.')),
                         ],
                       ),
                     ),
@@ -234,10 +208,93 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
     return n == null ? '' : Lf(s.count, {'0': n});
   }
 
-  Widget _title(String t) => Padding(
-    padding: const EdgeInsets.only(bottom: 8, left: 2),
-    child: Text(t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.6, color: EmuColors.gold)),
-  );
+  /// Seçili spor tek satırda durur; 15 spor ayrı pencerede açılır.
+  Widget _sportRow() {
+    final s = CommonSportInfo.of(_sport);
+    return _pressable(
+      key: const Key('sportRow'),
+      on: false,
+      colors: [s.colors.$1, s.colors.$2],
+      onTap: _pickSport,
+      child: SizedBox(
+        height: 70,
+        child: Row(
+          children: [
+            _icon(s.icon),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(L(s.name), maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 19, height: 1.15, fontWeight: FontWeight.w900, color: Colors.white)),
+                  Text(s.note == null ? _count(s) : L(s.note!), maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, height: 1.15, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF))),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(L('DEĞİŞTİR'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+            Icon(Icons.expand_more_rounded, color: EmuColors.gold),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickSport() async {
+    final id = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF17150F),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheet) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.86),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: LayoutBuilder(
+              builder: (_, b) {
+                final cols = b.maxWidth >= 560 ? 5 : 3;
+                final w = (b.maxWidth - 8 * (cols - 1)) / cols - 0.01;
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 10,
+                  children: [
+                    for (final s in commonSports)
+                      SizedBox(
+                        width: w,
+                        child: _pressable(
+                          on: _sport == s.id,
+                          colors: [s.colors.$1, s.colors.$2],
+                          onTap: () => Navigator.pop(sheet, s.id),
+                          child: SizedBox(
+                            height: 78,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Sprite(s.icon, size: 34, cells: 16, shadow: false),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(L(s.name), style: const TextStyle(fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w900, color: Colors.white)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    if (id != null && mounted) setState(() => _sport = id);
+  }
 
   Widget _note(String t) => Padding(
     padding: const EdgeInsets.only(top: 10),
@@ -245,45 +302,39 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
   );
 
   /// Renkli, parlak yüzeyli seçim kutusu; seçiliyken altın çerçeve ve ışık.
-  Widget _tile(String sprite, String title, String sub, List<Color> colors, bool on, VoidCallback set, {bool wide = false}) {
-    final icon = Container(
-      width: wide ? 58 : 48,
-      height: wide ? 58 : 48,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x40FFFFFF), width: 1.4)),
-      child: Center(child: Sprite(sprite, size: wide ? 40 : 32, cells: 16, shadow: false)),
-    );
-    final texts = [
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(title, style: TextStyle(fontSize: wide ? 22 : 15, height: 1.2, fontWeight: FontWeight.w900, color: Colors.white)),
+  Widget _tile(String sprite, String title, String sub, List<Color> colors, bool on, VoidCallback set) => _pressable(
+    on: on,
+    colors: colors,
+    onTap: () => setState(set),
+    child: SizedBox(
+      height: 104,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _icon(sprite),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(title, style: const TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w900, color: Colors.white)),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(sub, style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF))),
+          ),
+        ],
       ),
-      if (wide)
-        Text(sub, maxLines: 2, style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF)))
-      else
-        FittedBox(fit: BoxFit.scaleDown, child: Text(sub, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF)))),
-    ];
-    return _pressable(
-      on: on,
-      colors: colors,
-      onTap: () => setState(set),
-      child: SizedBox(
-        height: wide ? 84 : 112,
-        child: wide
-            ? Row(
-                children: [
-                  icon,
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: texts),
-                  ),
-                ],
-              )
-            : Column(mainAxisAlignment: MainAxisAlignment.center, children: [icon, const SizedBox(height: 6), ...texts]),
-      ),
-    );
-  }
+    ),
+  );
 
-  Widget _pressable({required bool on, required List<Color> colors, required VoidCallback onTap, required Widget child}) => Semantics(
+  Widget _icon(String sprite) => Container(
+    width: 46,
+    height: 46,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x40FFFFFF), width: 1.4)),
+    child: Center(child: Sprite(sprite, size: 32, cells: 16, shadow: false)),
+  );
+
+  Widget _pressable({Key? key, required bool on, required List<Color> colors, required VoidCallback onTap, required Widget child}) => Semantics(
+    key: key,
     button: true,
     selected: on,
     child: GestureDetector(
@@ -339,18 +390,18 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
       colors: c,
       onTap: () => setState(() => _level = l),
       child: SizedBox(
-        height: 178,
+        height: 150,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(height: 74, child: FittedBox(child: CharacterAvatar(characterById(id)!, size: 68, aura: false, animate: on))),
+            SizedBox(height: 54, child: FittedBox(child: CharacterAvatar(characterById(id)!, size: 68, aura: false, animate: on))),
             const SizedBox(height: 2),
             FittedBox(fit: BoxFit.scaleDown, child: Text(name, style: const TextStyle(fontSize: 17, height: 1.15, fontWeight: FontWeight.w900, color: Colors.white))),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (var k = 0; k < 3; k++)
-                  Icon(Icons.star_rounded, size: 18, color: k <= l.index ? EmuColors.gold : const Color(0x33FFFFFF)),
+                  Icon(Icons.star_rounded, size: 16, color: k <= l.index ? EmuColors.gold : const Color(0x33FFFFFF)),
               ],
             ),
             SizedBox(
@@ -635,7 +686,7 @@ class _CommonLobbyScreenState extends State<CommonLobbyScreen> with SingleTicker
                             ),
                             child: FittedBox(child: SelectableText('$_code', style: const TextStyle(fontSize: 42, letterSpacing: 8, fontWeight: FontWeight.w900, color: Colors.white))),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 10),
                           PixelButton(
                             width: 260,
                             label: L('KODU GÖNDER'),

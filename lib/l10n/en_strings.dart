@@ -2785,4 +2785,5 @@ const Map<String, String> enStrings = {
   'Flandre Turu': 'Tour of Flanders',
   'Lombardiya Turu': 'Il Lombardia',
   'Koşu ve atlama': 'Track & field',
+  'Gerçek rakip': 'Real opponent',
 };
