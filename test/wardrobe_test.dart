@@ -19,7 +19,7 @@ void main() {
     Wallet.instance.addGems(500);
     await t.pumpWidget(MaterialApp(theme: buildTheme(), home: const WardrobeScreen()));
     await t.pump();
-    final item = outfitItems.firstWhere((i) => i.slot == OutfitSlot.hat && !Wardrobe.instance.owns(i));
+    final item = outfitShelf(OutfitSlot.hat).firstWhere((i) => !Wardrobe.instance.owns(i));
     await t.tap(find.text(item.trName).first);
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.textContaining('${item.trName} al'));

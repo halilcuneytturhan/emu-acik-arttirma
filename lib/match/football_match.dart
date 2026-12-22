@@ -2486,7 +2486,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           ],
           if (sim.pens && !sim.pensDone)
             Positioned(
-              top: topInset + 12,
+              // Dikeyde skor tabelası ve oyuncu kartı üstte: düğmeler onların altına iner.
+              top: topInset + (_land ? 12 : 136),
               right: 12 + MediaQuery.paddingOf(context).right,
               child: _penZoomChip(),
             ),

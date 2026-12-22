@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import '../app/config.dart';
 import '../online/backend.dart';
 import 'cup.dart';
+import 'history.dart';
+import 'outfit.dart';
 import 'season.dart';
 import 'wallet.dart';
 
@@ -249,6 +251,9 @@ class Missions extends ChangeNotifier {
         () => characters.where((c) => Wallet.instance.owns(c.id)).length, 10),
     Achievement('a_cup', L('Kupa Avcısı'), L('Haftalık kupayı kazan'), 80, 'trophy', () => WeeklyCup.wins, 1),
     Achievement('a_sea', L('Sezon Yıldızı'), L('Sezonda 10. seviyeye ulaş'), 80, 'flame', () => Season.level(), 10),
+    Achievement('a_style', L('Tarz Sahibi'), L('Tepeden tırnağa giyin: 5 parça birden'), 25, 'smile', () => Outfit.mine.items.length, 5),
+    Achievement('a_ward', L('Dolu Dolap'), L('Mağazadan 12 giysi al'), 70, 'c_shoe', () => Wardrobe.instance.bought, 12),
+    Achievement('a_str5', L('Durdurulamaz'), L('Üst üste 5 maç kazan'), 60, 'flame', () => MatchHistory.bestStreak(MatchHistory.all()), 5),
   ];
 
   static bool achClaimed(Achievement a) => AppSettings.instance.prefs.getBool('ach_${a.id}') ?? false;

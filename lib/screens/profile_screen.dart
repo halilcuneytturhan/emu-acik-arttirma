@@ -1089,7 +1089,7 @@ class PackTile extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Align(alignment: Alignment.center, child: price),
+            Align(alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: price)),
           ],
         ),
       ),

@@ -117,6 +117,8 @@ class _StatsScreenState extends State<StatsScreen> {
                   _metric('$wins', L('Galibiyet')),
                   _divider(),
                   _metric('${MatchHistory.currentStreak(_list)}', L('Seri')),
+                  _divider(),
+                  _metric('${MatchHistory.bestStreak(_list)}', L('En iyi seri')),
                 ],
               ),
               const SizedBox(height: 16),
@@ -132,6 +134,29 @@ class _StatsScreenState extends State<StatsScreen> {
               ),
               const SizedBox(height: 6),
               _bar(rate, 8),
+              if (counted.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Text(L('Son maçlar'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    // Soldan sağa eskiden yeniye; en yenisi çerçeveli.
+                    for (final (i, r) in counted.take(10).toList().reversed.indexed)
+                      Container(
+                        width: 15,
+                        height: 15,
+                        margin: const EdgeInsets.only(left: 3),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: r.won ? const Color(0xFF2FA96B) : const Color(0xFFB23A48),
+                          borderRadius: BorderRadius.circular(5),
+                          border: i == counted.take(10).length - 1 ? Border.all(color: Colors.white, width: 1.5) : null,
+                        ),
+                        child: Icon(r.won ? Icons.check_rounded : Icons.close_rounded, size: 11, color: Colors.white),
+                      ),
+                  ],
+                ),
+              ],
               if (counted.length < _list.length)
                 Padding(
                   padding: EdgeInsets.only(top: 8),

@@ -67,6 +67,10 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   2026-12-22: bu 10 palet elle yeniden yazıldı (kimlikler aynı). Kural: iki büyük düğme ayrı renk ailesinden,
   HEMEN OYNA zemine karşıt; `test/palette_test.dart` benzer palet eklenirse kırılır.
 - Dolapta satın alma mesajı AL düğmesinin yerinde durur, kartların üstüne binmez (`test/wardrobe_test.dart`).
+- 40 yeni giyim (`OutfitItem.isNew`; mağazada "Yeni gelenler", dolapta YENİ etiketi), 6 top, 5 gol efekti, 5 forma,
+  4 çerçeve, 5 unvan. Yeni parça eklerken İngilizce adı `en_strings.dart`'a yaz (`test/outfit_test.dart` denetler).
+- Dövüş 3B: hakem hep arkada durur; art arda dizilen dövüşçüler yalnız çizimde iki yana açılır (`_CSim.spread`).
+- Penaltı yakınlaştırma düğmeleri dikeyde skor tabelasının altında.
 - Futbol santrasında oyuncular ve top iç içe görünmez (`kickoff()`, `_Sim.ballView`).
 - Kendi oyunu olmayan olimpik dallar: sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış (düello). Triatlon bisiklet, snowboard kayak oyununu açar.
 

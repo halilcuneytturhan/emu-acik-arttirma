@@ -56,20 +56,66 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   void _buy(OutfitItem i) {
     if (Wardrobe.instance.buy(i)) {
-      setState(() => _bought = Lf('{0} giyildi', {'0': L(i.trName)}));
-      _hide?.cancel();
-      _hide = Timer(const Duration(milliseconds: 2200), () {
-        if (mounted) setState(() => _bought = null);
-      });
+      _say(Lf('{0} giyildi', {'0': L(i.trName)}));
     } else {
-      showGemShort(context, i.price);
+      showGemShort(context, Wardrobe.instance.priceOf(i));
     }
   }
+
+  void _say(String t) {
+    setState(() => _bought = t);
+    _hide?.cancel();
+    _hide = Timer(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _bought = null);
+    });
+  }
+
+  void _wearAll(Outfit o) {
+    AppSettings.instance.tap();
+    Wardrobe.instance.wearAll(o);
+    setState(() => _try = Outfit.mine);
+  }
+
+  /// Boş kombin düğmesi giyileni kaydeder, dolu olan giydirir; uzun basınca üstüne yazar.
+  void _combo(int k, {bool save = false}) {
+    final w = Wardrobe.instance;
+    final c = w.combo(k);
+    if (c != null && !save) return _wearAll(c);
+    AppSettings.instance.tap();
+    if (Outfit.mine.isEmpty) return _say(L('Önce karakterine bir şey giydir.'));
+    w.saveCombo(k, Outfit.mine);
+    setState(() => _try = Outfit.mine);
+    _say(Lf('Kombin {0} kaydedildi. Dokununca giyilir.', {'0': k + 1}));
+  }
+
+  Widget _round(Widget child, String tip, VoidCallback onTap, {VoidCallback? onHold, bool on = false}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Semantics(
+      button: true,
+      label: tip,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        onLongPress: onHold,
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0x66100C18),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: on ? EmuColors.gold : const Color(0x44FFFFFF), width: on ? 2 : 1.2),
+          ),
+          child: ExcludeSemantics(child: child),
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final me = characterById(Wallet.instance.selected) ?? characters.first;
-    final items = outfitItems.where((i) => i.slot == _slot).toList();
+    final items = outfitShelf(_slot);
     final cur = _try[_slot];
     final w = Wardrobe.instance;
     return ListenableBuilder(
@@ -96,7 +142,40 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             top: false,
             child: Column(
               children: [
-                CharacterStage(height: 230, child: CharacterAvatar(me, size: 185, fps: 60, outfit: _try)),
+                Stack(
+                  children: [
+                    CharacterStage(height: 230, bump: _try, child: CharacterAvatar(me, size: 185, fps: 60, outfit: _try)),
+                    // Solda rastgele giydir ve hepsini çıkar, sağda üç kombin.
+                    Positioned(
+                      left: 14,
+                      bottom: 34,
+                      child: Column(
+                        children: [
+                          _round(const Icon(Icons.casino_rounded, color: EmuColors.gold, size: 24), L('Rastgele giydir'), () => _wearAll(w.randomOutfit())),
+                          _round(const Icon(Icons.checkroom_rounded, color: Colors.white70, size: 24), L('Hepsini çıkar'), () => _wearAll(const Outfit())),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      right: 14,
+                      bottom: 12,
+                      child: Column(
+                        children: [
+                          for (var k = 0; k < Wardrobe.comboCount; k++)
+                            _round(
+                              w.combo(k) == null
+                                  ? const Icon(Icons.add_rounded, color: Colors.white54, size: 22)
+                                  : CharacterAvatar(me, size: 38, animate: false, aura: false, outfit: w.combo(k)),
+                              Lf('Kombin {0}', {'0': k + 1}),
+                              () => _combo(k),
+                              onHold: () => _combo(k, save: true),
+                              on: w.combo(k) != null && w.combo(k) == Outfit.mine,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 6),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -144,8 +223,24 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             child: Column(
                               children: [
                                 Expanded(
-                                  child: FittedBox(
-                                    child: CharacterAvatar(me, size: 90, animate: false, aura: false, outfit: Outfit({i.slot: i})),
+                                  child: Stack(
+                                    children: [
+                                      Positioned.fill(
+                                        child: FittedBox(
+                                          child: CharacterAvatar(me, size: 90, animate: false, aura: false, outfit: Outfit({i.slot: i})),
+                                        ),
+                                      ),
+                                      if (!own && (i.isNew || w.priceOf(i) < i.price))
+                                        Positioned(
+                                          top: 0,
+                                          left: 0,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                            decoration: BoxDecoration(color: w.priceOf(i) < i.price ? const Color(0xFF1F9D57) : const Color(0xFFE8345E), borderRadius: BorderRadius.circular(5)),
+                                            child: Text(w.priceOf(i) < i.price ? '-%${DailyDeal.percent}' : L('YENİ'), style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white)),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                                 Text(
@@ -156,12 +251,20 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                   style: const TextStyle(fontSize: 11, height: 1.1),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
-                                  on && own
-                                      ? L('Giyili')
-                                      : own
-                                      ? L('Sende')
-                                      : '💎 ${i.price}',
+                                Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      if (!own && w.priceOf(i) < i.price)
+                                        TextSpan(text: '${i.price} ', style: const TextStyle(color: Colors.white54, decoration: TextDecoration.lineThrough)),
+                                      TextSpan(
+                                        text: on && own
+                                            ? L('Giyili')
+                                            : own
+                                            ? L('Sende')
+                                            : '💎 ${w.priceOf(i)}',
+                                      ),
+                                    ],
+                                  ),
                                   style: TextStyle(fontSize: 12, color: own ? const Color(0xFF8BE08B) : EmuColors.gold),
                                 ),
                               ],
@@ -178,8 +281,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     child: SizedBox(
                       width: double.infinity,
                       child: PxFilledButton(
-                        onPressed: Wallet.instance.gems >= cur.price ? () => _buy(cur) : null,
-                        child: Text(Lf('{0} al · 💎 {1}', {'0': L(cur.trName), '1': '${cur.price}'})),
+                        onPressed: Wallet.instance.gems >= w.priceOf(cur) ? () => _buy(cur) : null,
+                        child: Text(Lf('{0} al · 💎 {1}', {'0': L(cur.trName), '1': '${w.priceOf(cur)}'})),
                       ),
                     ),
                   )

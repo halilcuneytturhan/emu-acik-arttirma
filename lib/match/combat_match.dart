@@ -159,6 +159,9 @@ class _CSim {
   int? koWinner;
   final events = <String>[];
   Offset? refPos;
+
+  /// Yalnız çizim: üst üste binen dövüşçüleri ekranda iki yana açan pay.
+  double spread = 0, spreadSide = 1;
   final sparks = <(Offset, double, bool)>[]; // yer, kalan süre, ağır mı
 
   bool get over => _done;
@@ -1144,18 +1147,32 @@ class _RingPainter extends CustomPainter {
     final axis = foe - me;
     final n = axis.distance > 0 ? Offset(-axis.dy, axis.dx) / axis.distance : const Offset(1, 0);
     var ref = mid + n * 2.6;
-    if (ref.dx < 0.5 || ref.dx > _ring - 0.5 || ref.dy < 0.5 || ref.dy > _ring - 0.5) ref = mid - n * 2.6;
+    // Kameraya yakın durup dövüşçülerin önünü kapatmasın: hep arka tarafta.
+    final back = mid - n * 2.6;
+    final farther = cam.depth(_f(back)) - cam.depth(_f(ref));
+    if (farther > 4) ref = back;
+    if (farther.abs() <= 4 && (ref.dx < 0.5 || ref.dx > _ring - 0.5 || ref.dy < 0.5 || ref.dy > _ring - 0.5)) ref = mid - n * 2.6;
     ref = Offset(ref.dx.clamp(0.5, _ring - 0.5), ref.dy.clamp(0.6, _ring - 0.5));
     ref = sim.refPos = Offset.lerp(sim.refPos ?? ref, ref, 0.06)!;
 
     if (sim.disc == Discipline.boxing || sim.disc == Discipline.mma) _fence3d(canvas, cam, z, near: false);
     // Figürlerin çizim noktası gövde ortasıdır; ayaklar yere değecek kadar kaldırılır.
     Offset stand(Offset p, double scale) => cam.at(_f(p), z) - Offset(0, cam.scaleAt(_f(p), z) * _k * 0.55 * 1.45 * scale);
+    // Ekranda art arda dizilen dövüşçüler (biri ötekini kapatır) çizimde iki yana açılır.
+    final sMid = cam.scaleAt(_f(mid), z) * _k;
+    final pMe = stand(me, sim.me.bodyScale), pFoe = stand(foe, sim.foe.bodyScale);
+    final apart = pFoe - pMe;
+    if (apart.dx.abs() > sMid * 0.25) sim.spreadSide = apart.dx.sign;
+    final close = 1 - ((apart.distance / sMid - 1.4) / 1.2).clamp(0.0, 1.0);
+    final grounded = sim.me.ground > 0 || sim.foe.ground > 0 || sim.me.down || sim.foe.down;
+    final need = grounded ? 0.0 : max(0.0, 1.3 - apart.dx * sim.spreadSide / sMid) / 2 * close;
+    sim.spread += (need * sim.spreadSide - sim.spread) * 0.15;
+    Offset shown(_F x) => stand(x.pos, x.bodyScale) + Offset((x.side == 0 ? -1 : 1) * sim.spread * sMid, 0);
     final list = DepthList(cam);
     list.add(_f(ref), () => _refereeRaw(canvas, stand(ref, 0.9), cam.scaleAt(_f(ref), z) * _k));
     for (final x in sim.f) {
       final o = sim.f[1 - x.side];
-      list.add(_f(x.pos), () => _fighterRaw(canvas, x, stand(x.pos, x.bodyScale), stand(o.pos, o.bodyScale), cam.scaleAt(_f(x.pos), z) * _k));
+      list.add(_f(x.pos), () => _fighterRaw(canvas, x, shown(x), shown(o), cam.scaleAt(_f(x.pos), z) * _k));
     }
     list.paint();
     for (final (p, t, heavy) in sim.sparks) {

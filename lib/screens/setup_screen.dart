@@ -16,6 +16,7 @@ import '../modes/play_mode.dart';
 import 'rules_screen.dart';
 import '../modes/rank_screen.dart';
 import '../modes/solo_modes_screen.dart';
+import '../core/history.dart';
 import '../core/season.dart';
 import '../screens/season_screen.dart' show showSeason;
 import '../core/catalog.dart';
@@ -35,6 +36,7 @@ import 'stats_screen.dart';
 import '../game/bot.dart';
 import '../game/local_session.dart';
 import '../widgets/common.dart';
+import '../widgets/snowfall.dart';
 import '../widgets/sprites.dart';
 import '../widgets/white_flag.dart';
 import '../widgets/name_sheet.dart';
@@ -112,6 +114,12 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
         unawaited(startWithCategory(context, widget.catalog, first));
       }
     }
+  }
+
+  /// İki ve üstü galibiyet serisi HEMEN OYNA'nın altında görünür.
+  String get _streak {
+    final n = MatchHistory.currentStreak(MatchHistory.all());
+    return n < 2 ? '' : ' · ${Lf('{0} maçlık seri!', {'0': n})}';
   }
 
   /// Ayarlardan öğreticiyi yeniden aç: adımları anlatır, kategori seçtirir, oynatır.
@@ -631,6 +639,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
         child: Stack(
           children: [
             const Positioned.fill(child: IgnorePointer(child: _PremiumBackdrop())),
+            const Positioned.fill(child: Snowfall()),
             SafeArea(
           bottom: false,
           child: Column(
@@ -719,7 +728,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                           const SizedBox(height: 12),
                           _PlayButton(
                             busy: _busy,
-                            subtitle: _mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel}),
+                            subtitle: '${_mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel})}$_streak',
                             onTap: _quickPlay,
                           ),
                           const SizedBox(height: 12),
@@ -1908,7 +1917,8 @@ class _TopBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: const Color(0x22FFFFFF)),
         ),
-        child: Row(
+        // Dar ekranda artı gizlenir ki sayı görünsün (kutunun tamamı zaten düğme).
+        child: LayoutBuilder(builder: (_, box) => Row(
           children: [
             Padding(padding: const EdgeInsets.only(left: 3), child: Sprite(sprite, size: 26, cells: 16)),
             Expanded(
@@ -1917,9 +1927,9 @@ class _TopBar extends StatelessWidget {
                 child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
-            const Padding(padding: EdgeInsets.only(right: 4), child: Sprite('plus', size: 20, cells: 16)),
+            if (box.maxWidth >= 84) const Padding(padding: EdgeInsets.only(right: 4), child: Sprite('plus', size: 20, cells: 16)) else const SizedBox(width: 6),
           ],
-        ),
+        )),
       ),
     ),
   );

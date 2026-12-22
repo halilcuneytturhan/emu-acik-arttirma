@@ -380,11 +380,19 @@ class PillChoice<T> extends StatelessWidget {
                     color: v == selected ? const Color(0x38FFFFFF) : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(
-                    labelOf(v),
-                    style: TextStyle(
-                      fontWeight: v == selected ? FontWeight.w800 : FontWeight.w600,
-                      color: v == selected ? EmuColors.ink : const Color(0xFFBDB8C6),
+                  // Dar ekranda sözcük bölünmesin, küçülsün.
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        labelOf(v),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontWeight: v == selected ? FontWeight.w800 : FontWeight.w600,
+                          color: v == selected ? EmuColors.ink : const Color(0xFFBDB8C6),
+                        ),
+                      ),
                     ),
                   ),
                 ),

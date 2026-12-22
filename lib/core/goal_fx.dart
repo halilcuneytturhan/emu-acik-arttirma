@@ -13,7 +13,7 @@ class GoalFx {
   final int price;
   final List<Color> colors;
 
-  /// confetti, fireworks, lightning, fire, hearts, gold
+  /// confetti, fireworks, lightning, fire, hearts, gold, stars, snow, bubbles, balloons
   final String kind;
 }
 
@@ -24,6 +24,10 @@ const goalEffects = <GoalFx>[
   GoalFx('fire', 'Alev', 80, [Color(0xFFFF5A36), Color(0xFFFFB300), Color(0xFFFFE082)], 'fire'),
   GoalFx('hearts', 'Kalpler', 60, [Color(0xFFFF4F8B), Color(0xFFFF8AB3), Color(0xFFFFC1D6)], 'hearts'),
   GoalFx('gold', 'Altın Yağmuru', 120, [Color(0xFFE6B53A), Color(0xFFFFF0C2), Color(0xFFB8860B)], 'gold'),
+  GoalFx('stars', 'Yıldız Yağmuru', 70, [Color(0xFFFFE27A), Color(0xFFFFFFFF), Color(0xFF8FD8FF)], 'stars'),
+  GoalFx('snow', 'Kar Fırtınası', 60, [Color(0xFFFFFFFF), Color(0xFFCFEFFF), Color(0xFF9FD4FF)], 'snow'),
+  GoalFx('bubbles', 'Baloncuklar', 50, [Color(0xFF8FE8FF), Color(0xFFC9B8FF), Color(0xFFFFB8DC)], 'bubbles'),
+  GoalFx('balloons', 'Balon Şöleni', 90, [Color(0xFFFF4F5E), Color(0xFFFFD447), Color(0xFF3FA9F5), Color(0xFF4AD66D), Color(0xFF8A5CF0)], 'balloons'),
 ];
 
 abstract final class GoalFxStore {
@@ -117,6 +121,58 @@ class GoalFxPainter extends CustomPainter {
           final lt = (t * (0.8 + r.nextDouble()) + r.nextDouble()) % 1;
           final p = Offset(x + sin(lt * 6 + i) * 14, h * (1 - lt));
           _heart(canvas, p, 9 + r.nextDouble() * 8, col(i).withValues(alpha: (1 - lt) * fade));
+        }
+      case 'stars': // çapraz kayan, kuyruklu yıldızlar
+        for (var i = 0; i < 34; i++) {
+          final x0 = r.nextDouble() * w * 1.4 - w * 0.1, ph = r.nextDouble(), sp = 0.9 + r.nextDouble() * 0.8, s = 5 + r.nextDouble() * 7;
+          final lt = (t * sp * 1.5 + ph) % 1;
+          final p = Offset(x0 - lt * w * 0.35, lt * h * 1.1 - h * 0.05);
+          final a = (1 - lt) * fade;
+          canvas.drawLine(p, p + Offset(w * 0.06, -h * 0.05), Paint()..color = col(i).withValues(alpha: a * 0.45)..strokeWidth = s * 0.35..strokeCap = StrokeCap.round);
+          final star = Path();
+          for (var k = 0; k < 10; k++) {
+            final an = -pi / 2 + k * pi / 5 + lt * 4, rr = k.isEven ? s : s * 0.45;
+            final q = p + Offset(cos(an), sin(an)) * rr;
+            k == 0 ? star.moveTo(q.dx, q.dy) : star.lineTo(q.dx, q.dy);
+          }
+          canvas.drawPath(star..close(), Paint()..color = col(i).withValues(alpha: a));
+        }
+      case 'snow': // savrulan kar taneleri
+        for (var i = 0; i < 90; i++) {
+          final x0 = r.nextDouble() * w, ph = r.nextDouble(), sp = 0.5 + r.nextDouble() * 0.6, s = 2.0 + r.nextDouble() * 5;
+          final lt = (t * sp * 1.6 + ph) % 1;
+          final p = Offset((x0 + lt * w * 0.4 + sin(lt * 8 + i) * 16) % w, lt * h);
+          final paint = Paint()..color = col(i).withValues(alpha: 0.9 * fade)..strokeWidth = 1.4..strokeCap = StrokeCap.round;
+          if (s < 4.5) {
+            canvas.drawCircle(p, s * 0.6, paint);
+          } else {
+            for (var k = 0; k < 3; k++) {
+              final d = Offset(cos(k * pi / 3 + lt * 3), sin(k * pi / 3 + lt * 3)) * s * 1.2;
+              canvas.drawLine(p - d, p + d, paint);
+            }
+          }
+        }
+      case 'bubbles':
+        for (var i = 0; i < 34; i++) {
+          final x0 = r.nextDouble() * w, ph = r.nextDouble(), sp = 0.6 + r.nextDouble() * 0.7, s = 7 + r.nextDouble() * 16;
+          final lt = (t * sp * 1.4 + ph) % 1;
+          final p = Offset(x0 + sin(lt * 7 + i) * 16, h * (1.05 - lt * 1.1));
+          final a = min(1.0, (1 - lt) * 3) * fade;
+          canvas.drawCircle(p, s, Paint()..color = col(i).withValues(alpha: 0.22 * a));
+          canvas.drawCircle(p, s, Paint()..color = col(i).withValues(alpha: 0.9 * a)..style = PaintingStyle.stroke..strokeWidth = 1.6);
+          canvas.drawCircle(p + Offset(-s * 0.35, -s * 0.38), s * 0.18, Paint()..color = Colors.white.withValues(alpha: 0.9 * a));
+        }
+      case 'balloons':
+        for (var i = 0; i < 18; i++) {
+          final x0 = r.nextDouble() * w, ph = r.nextDouble() * 0.5, sp = 1.0 + r.nextDouble() * 0.5, s = 15 + r.nextDouble() * 9;
+          final p = Offset(x0 + sin(t * 6 + i) * 12, h * (1.15 + ph - t * sp * 1.5));
+          final string = Path()
+            ..moveTo(p.dx, p.dy + s * 1.2)
+            ..quadraticBezierTo(p.dx + s * 0.4 * sin(t * 9 + i), p.dy + s * 1.9, p.dx, p.dy + s * 2.6);
+          canvas.drawPath(string, Paint()..color = Colors.white.withValues(alpha: 0.6 * fade)..style = PaintingStyle.stroke..strokeWidth = 1.2);
+          canvas.drawOval(Rect.fromCenter(center: p, width: s * 1.9, height: s * 2.3), Paint()..color = col(i));
+          canvas.drawPath(Path()..addPolygon([p + Offset(0, s * 1.08), p + Offset(-s * 0.2, s * 1.35), p + Offset(s * 0.2, s * 1.35)], true), Paint()..color = col(i));
+          canvas.drawOval(Rect.fromCenter(center: p + Offset(-s * 0.35, -s * 0.45), width: s * 0.4, height: s * 0.65), Paint()..color = Colors.white.withValues(alpha: 0.45 * fade));
         }
       default: // confetti, gold
         final gold = fx.kind == 'gold';

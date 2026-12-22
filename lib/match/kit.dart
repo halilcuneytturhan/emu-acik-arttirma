@@ -302,6 +302,11 @@ const kitSets = <KitSet>[
   KitSet('gunbatimi', 'Gün Batımı', 80, Kit(primary: Color(0xFFF08A24), secondary: Color(0xFF8E1B2B), pattern: KitPattern.checker, number: Colors.white)),
   KitSet('buz', 'Buz', 100, Kit(primary: Color(0xFF3FA9F5), secondary: Color(0xFFF4F4F6), pattern: KitPattern.sash, number: Colors.white)),
   KitSet('efsane', 'Efsane', 150, Kit(primary: Color(0xFF7B3FD0), secondary: Color(0xFFE6B53A), pattern: KitPattern.stripes, number: Color(0xFFE6B53A))),
+  KitSet('kiraz', 'Kiraz Çiçeği', 60, Kit(primary: Color(0xFFF7A8C8), secondary: Color(0xFFF4F4F6), pattern: KitPattern.checker, number: Color(0xFF8E1B4B))),
+  KitSet('nane', 'Nane', 60, Kit(primary: Color(0xFF8FE8C8), secondary: Color(0xFF0F5E4C), pattern: KitPattern.halves, number: Color(0xFFFFFFFF))),
+  KitSet('karbon', 'Karbon', 80, Kit(primary: Color(0xFF23262E), secondary: Color(0xFF35E0D0), pattern: KitPattern.pinstripe, number: Color(0xFF35E0D0))),
+  KitSet('kuzey', 'Kuzey Işığı', 100, Kit(primary: Color(0xFF2E1B66), secondary: Color(0xFF38EDB0), pattern: KitPattern.sash, number: Color(0xFFFFFFFF))),
+  KitSet('karpuz', 'Karpuz', 80, Kit(primary: Color(0xFF1F8A45), secondary: Color(0xFFFF6F86), pattern: KitPattern.hoops, number: Color(0xFFFFFFFF))),
 ];
 
 class KitSetStore {
