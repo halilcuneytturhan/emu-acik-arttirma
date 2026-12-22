@@ -6,7 +6,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
 - Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.2 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
 - **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
-- **1.0.1 App Store'da yayında** (2026-12-22 gecesi, mağaza kaydından doğrulandı). Yeni build artık 1.0.1 ile yüklenmez (Codemagic 90062/90186 hatası verdi), 1.0.2 gerekir. **BEKLİYOR (kullanıcı):** Supabase SQL Editor'de `update emu_aa.app_release set latest_level = 2;`
+- **1.0.1 App Store'da yayında** (2026-12-22 gecesi, mağaza kaydından doğrulandı). Yeni build artık 1.0.1 ile yüklenmez (Codemagic 90062/90186 hatası verdi), 1.0.2 gerekir. SQL çalıştırıldı (kullanıcı, 2026-12-22): `update emu_aa.app_release set latest_level = 2;`
+- **1.0.2 (build 102) incelemeye gönderildi** (2026-12-22, durum "Waiting for Review"). Onaylanınca otomatik yayına girer; o gün aşağıdaki iki SQL verilecek.
 - **AdMob onayladı** (2026-12-21): iOS uygulaması "Hazır, reklam sunma etkin", 2 reklam birimi etkin. app-ads.txt ve Marketing URL aynen kalsın.
 - **Android derlemesi düzeldi** (16 Aralık'tan beri düşüyordu): `compileSdk` en az 37, GitHub'da Java 21.
 - **Futbol maçı testi** ara sıra düşüyordu: berabere maç uzatma ve penaltıya gidince sabit süreye sığmıyordu. Artık bitiş ekranını bekliyor.
@@ -62,7 +63,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **Araçlar:** 60 otomobil gerçek ölçülerinden kuruluyor (`lib/match/car_specs.dart` + `vehicles3d.dart`), 27 arazi/su/hava aracı `crafts3d.dart`. Marka, logo ve sponsor yazısı bilerek YOK (marka hakkı); plakada EMU yazar. 2B üstten görünüm aynı modelden, bir kez çizilip saklanır.
 - **Hayvan, yüz, olimpiyat:** yanlış çizilen hayvanlar düzeltildi, spor kategorilerindeki bütün sporcuların yüzü elle tanımlı, "Kano ve kayak" kürek oyununu açar. `test/catalog_looks_test.dart` yeni kart eklenince eksik görünümü yakalar.
 - **Hakem:** her kategorinin konusu, üslubu ve iki senaryosu var: `lib/game/judge_voice.dart` (cihaz) ve `supabase/functions/judge/voice.ts` (sunucu); ikisi aynı olmalı (`test/judge_voice_test.dart`). Yeni kategori eklenince ikisine de yazılır. Sunucu, konu dışına kayan ya da seçim adı anmayan yorumu bir kez yeniden ister. `PROMPT_VERSION = 6`.
-- **BEKLİYOR:** sunucudaki hakem ancak `npx --yes supabase functions deploy judge --project-ref nhbaodkiztfgclwmetsu --use-api` ile güncellenir (kullanıcı kendi Supabase girişiyle).
+- **Yeni hakem sunucuya yüklendi** (kullanıcı, 2026-12-22). Hakem kodu değişince proje klasöründe yeniden: `npx --yes supabase functions deploy judge --project-ref nhbaodkiztfgclwmetsu --use-api`
 - 10 yeni palet eklendi (toplam 25).
   2026-12-22: bu 10 palet elle yeniden yazıldı (kimlikler aynı). Kural: iki büyük düğme ayrı renk ailesinden,
   HEMEN OYNA zemine karşıt; `test/palette_test.dart` benzer palet eklenirse kırılır.
@@ -72,7 +73,6 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Dövüş 3B: hakem hep arkada durur; art arda dizilen dövüşçüler yalnız çizimde iki yana açılır (`_CSim.spread`).
 - Penaltı yakınlaştırma düğmeleri dikeyde skor tabelasının altında.
 - Futbol santrasında oyuncular ve top iç içe görünmez (`kickoff()`, `_Sim.ballView`).
-- Kendi oyunu olmayan olimpik dallar: sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış (düello). Triatlon bisiklet, snowboard kayak oyununu açar.
 
 ## 3 boyutlu Kur ve Oyna maçları (2026-12-21)
 - Kullanıcı istedi: bütün Kur ve Oyna sporları perspektif 3 boyutlu. Oyun mantığı (sim) değişmedi, yalnız çizim. Tam 3B motor (Unity vb.) bilerek kullanılmadı: boyut, ısınma ve piksel tarz.
@@ -85,10 +85,10 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **Bekleyen:** gerçek telefonda akıcılık/ısınma ve motor hassasiyeti denenmedi.
 
 ## 1.0.2 yapılacakları (2026-12-21, kullanıcı onayladı)
-1. **2. ipucu: YAPILDI (2026-12-22).** Reklam yerine 5 elmas (`Wallet.hintGemPrice`, fiyatı kullanıcı seçti), Pro'da ücretsiz, elması yetmeyene düğme görünmez, maçta bir kez. Gerçek telefonda denenmedi. Kullanıcı 1.0.2'ye çok şey eklediğini söyledi: yeni özellik önermeden önce sor.
-2. **Eksik fotoğraflar:** aranabilir yaklaşık 120 seçenek (Türk rapçiler 18, güreş 13, tekvando 13, halter 12 …). Araç ve kurallar "Sonra yapılacaklar"da.
+1. **2. ipucu: YAPILDI (2026-12-22).** Reklam yerine 5 elmas (`Wallet.hintGemPrice`, fiyatı kullanıcı seçti), Pro'da ücretsiz, elması yetmeyene düğme görünmez, maçta bir kez. Kullanıcı 1.0.2'yi telefonda denedi, sorun yok dedi. Kullanıcı 1.0.2'ye çok şey eklediğini söyledi: yeni özellik önermeden önce sor.
+2. **Eksik fotoğraflar:** ~110 kişi baş harfli branş kartıyla duruyor (Türk rapçiler 18, güreş 13, tekvando 13, halter 11 …), uygun lisanslı fotoğraf bulunursa değiştir. Araç ve kurallar "Sonra yapılacaklar"da.
 3. **Android AdMob:** kimlikler hâlâ test kimliği, kazanç yok. Kullanıcı AdMob'da Android uygulamasını ve reklam birimlerini açacak; kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
-4. **Sürüm 1.0.2 yapıldı** (2026-12-22, `pubspec.yaml` ve `AppConfig.version`), `AppConfig.level` 3 oldu. 1.0.2 YAYINA GİRİNCE: `update emu_aa.app_release set latest_level = 3;`
+4. **Sürüm 1.0.2 yapıldı** (2026-12-22, `pubspec.yaml` ve `AppConfig.version`), `AppConfig.level` 3 oldu. **1.0.2 YAYINA GİRİNCE (önce değil)** kullanıcıya şu iki SQL verilecek: `update emu_aa.app_release set latest_level = 3;` ve `update emu_aa.catalog_categories set min_level = 3 where id = 'olympic_sports';` İkincisi şart: aynı dal 1.0.1'de düello/kayak/bisiklet, 1.0.2'de yeni oyun açar; iki sürüm çevrimiçi eşleşirse maç bozulur ya da rakip hiç gelmez
 
 ## Reklam geliri ve davet ödülü (2026-12-20)
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
@@ -250,7 +250,12 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
    - Yapay zekâ portreleri ve eksik lisanslar: BİTTİ (`a244247`, `375cd7c`). Katalogda `ai_generated` yok, lisanssız kayıt yok.
    - Tanju Çolak, Can Uzun, Lennart Karl, Pernell Whitaker, Sinan Şamil Sam, Tom Aspinall: Wikidata'da da Commons'ta da uygun fotoğraf bulunamadı, fotoğrafsız (yedek kart).
    - Başka oturum 2026-12-17'de 207 yeni öğe fotoğrafı ekledi (`3fdc884`, `tool/add_generated_photos.py`, lisanslar `credits.json`'da); kalan eksikler için önce `tool/find_missing_photos.py` çalıştır.
-   - **Sayım (2026-12-19):** 3245 seçeneğin 460'ı görselsiz. 340'ı kurgu/oyun/dizi kategorileri (telif, bilerek kartlı). Kalan 120 aranabilir: Türk rapçiler 18, güreş 13, tekvando 13, halter 12, su topu 9, körling 7, okçuluk 6, judo 6, Süper Lig efsaneleri 6, diğer 30. Araç: `tool/find_athlete_photos.py`.
+   - **Sayım (2026-12-22):** 3245 seçeneğin hepsinde resim var.
+   - Dizi/film/oyun/kahraman kartları (340) ve fotoğrafı konuyu anlatmayan soyut öğeler: `tool/pixel_map2.py` (öğe → motif), motifler `tool/pixel_motifs2.py`. Karakterin kendisi ya da logosu çizilmez.
+   - Serbest lisanslı fotoğrafı bulunmayan kişiler (~110): branş simgesi + baş harfler (`PEOPLE`, `render_person`). Kişiye fotoğraf eklenip `credits.json`'a yazılınca çizim devreden çıkar. Üretim: `python tool/make_pixel_icons.py` → `python tool/build_catalog.py`. Kayıpsız WebP, tanesi ~0,5 KB.
+   - Kişi fotoğrafında mezar, heykel, imza, duvar resmi, uzaktan ya da kalabalık kare KULLANILMAZ (kullanıcı özellikle istedi); uygun fotoğraf yoksa branş kartı kalsın.
+   - Commons araması yoğunken boş sonuç gibi görünen hata döner (`cirrussearch-too-busy-error`); hata alanını kontrol et. Wikidata `wbgetentities` (50 başlık, P18) toplu ve hızlı.
+   - Kart görünümü denemesi: `flutter test tool/shots/card_test.dart --update-goldens --dart-define=IDS=...`
    - Kullanıcının isteği: fotoğraflar güncel ve düzgün seçilsin (eski kulüp forması, kötü kırpma). Her bulunanı gözle kontrol et.
    - Dizi/film/oyun karakterlerine fotoğraf konmaz (telif).
 - Reklam: ayrıntı yukarıda "AdMob ve ödeme" ve "Bu oturumda yapılanlar"da. Android kimlikleri eksik.
