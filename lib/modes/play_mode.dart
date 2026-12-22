@@ -11,7 +11,8 @@ enum PlayMode {
   table('NORMAL', 'Açık artırma · uyum aranmaz, seçenekler açık', Icons.visibility_rounded),
   tableMystery('GİZEMLİ', 'Açık artırma · uyum aranmaz, yalnızca ipucu', Icons.help_outline_rounded),
   rank('1\'DEN 10\'A', 'Tek kişilik · 10 seçeneği sırala', Icons.format_list_numbered_rounded),
-  versus('O MU BU MU', 'Tek kişilik · eleme turnuvası', Icons.compare_arrows_rounded);
+  versus('O MU BU MU', 'Tek kişilik · eleme turnuvası', Icons.compare_arrows_rounded),
+  common('ORTAK OYUNCU', 'Online, bot ya da aynı telefon · iki takımda da oynayanı ilk bul', Icons.sports_soccer_rounded);
 
   const PlayMode(this._label, this._desc, this.icon);
   final String _label, _desc;
@@ -19,7 +20,8 @@ enum PlayMode {
   String get desc => L(_desc);
   final IconData icon;
 
-  bool get solo => this == rank || this == versus;
+  /// Açık artırma olmayan modlar (ORTAK OYUNCU iki kişiyle de oynanır).
+  bool get solo => this == rank || this == versus || this == common;
   bool get isMystery => this == mystery || this == tableMystery;
   bool get isTable => this == table || this == tableMystery;
   /// Uyum ve maç yok, sonuç doğrudan yapay zekâdan (NORMAL / GİZEMLİ).
@@ -34,6 +36,7 @@ class SoloModeSetting {
   static PlayMode? get value => switch (AppSettings.instance.prefs.getString(_key)) {
     'rank' => PlayMode.rank,
     'versus' => PlayMode.versus,
+    'common' => PlayMode.common,
     _ => null,
   };
   static set value(PlayMode? m) {
