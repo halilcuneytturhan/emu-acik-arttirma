@@ -72,4 +72,15 @@ void main() {
       expect(same, isTrue);
     }
   });
+
+  test('Düşünmeden tuşa abanmak her maçı kazandırmaz', () {
+    for (final role in ['Boks', 'MMA', 'Güreş', 'Judo', 'Taekwondo', 'Eskrim']) {
+      var wins = 0;
+      for (var seed = 0; seed < 40; seed++) {
+        final (a, b) = debugCombatMash(_team('A', 7, Colors.red, role), _team('B', 7, Colors.blue, role), seed: seed);
+        if (a > b) wins++;
+      }
+      expect(wins, lessThanOrEqualTo(34), reason: role);
+    }
+  });
 }

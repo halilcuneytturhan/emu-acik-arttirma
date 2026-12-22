@@ -530,7 +530,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
 
   Widget _replayView() => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTap: () => setState(_replay.stop),
+    onTap: () => setState(_replay.skip),
     child: Align(
       alignment: Alignment.bottomCenter,
       child: Padding(
@@ -920,6 +920,22 @@ class _RingPainter extends CustomPainter {
   }
   final (x, y) = sim.result();
   return (x, y, sim.koWinner == null ? '' : sim.koHow, sim.time);
+}
+
+/// Test: düşünmeden tuşlara abanan oyuncu (saniyede ~9 basış, rastgele yön).
+@visibleForTesting
+(int, int) debugCombatMash(MatchTeam a, MatchTeam b, {int seed = 1}) {
+  final sim = _CSim(a, b, seed: seed);
+  final r = Random(seed * 31 + 7);
+  var joy = Offset.zero, block = false;
+  for (var i = 0; i < 120 * 300 && !sim.over; i++) {
+    if (i % 100 == 0) joy = Offset.fromDirection(r.nextDouble() * 2 * pi);
+    final tap = i % 14 == 0 ? r.nextInt(sim.disc.takedown ? 4 : 3) : -1;
+    if (i % 14 == 0) block = tap == 2;
+    sim.step(1 / 120, joy, light: tap == 0, heavy: tap == 1, block: block && i % 14 < 3, take: tap == 3);
+    sim.events.clear();
+  }
+  return sim.result();
 }
 
 /// Test: kaçış karşı vuruş açar mı? Rakip vururken BLOK + joystick yana.

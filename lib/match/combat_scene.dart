@@ -125,6 +125,12 @@ class _FightReplay {
     _played = true;
   }
 
+  /// Dokununca geçer; ilk anda sayılmaz: nakavt anında hâlâ tuşlara basan
+  /// oyuncu tekrarı istemeden kaçırmasın.
+  void skip() {
+    if (_since > 2.3) stop();
+  }
+
   void tick(_CSim s, double dt) {
     if (s.koWinner == null) {
       if (s.pause <= 0 && s.intro <= 0) _record(s, dt);

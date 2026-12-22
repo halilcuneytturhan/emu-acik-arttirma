@@ -30,6 +30,9 @@ class _F {
   int chain = 0; // art arda hızlı vuruş
   double chainT = 0;
 
+  /// Son sayılan boğuşma basışı ve yakın zamandaki dalış denemeleri.
+  double tapAt = -1, shots = 0;
+
   /// Vuruş bitmeden basılan tuş kısa süre bekletilir (tepki kaçmasın).
   int qBtn = -1;
   Offset qJoy = Offset.zero;
@@ -456,6 +459,11 @@ class _CSim {
   void _press(_F x, int btn, Offset joy) {
     final o = f[1 - x.side];
     if (x.down || x.fly > 0 || o.down) return;
+    // Boğuşmada saniyede en çok ~5 basış sayılır: hız yarışı değil, tempo
+    if (x.lock > 0 || o.lock > 0 || x.ground > 0 || (o.grip > 0 && btn == 0)) {
+      if (time - x.tapAt < 0.19 && time >= x.tapAt) return;
+      x.tapAt = time;
+    }
     if (x.lock > 0) {
       x.lock += 0.026 + x.guc * 0.0012;
       return;
@@ -586,6 +594,7 @@ class _CSim {
     x.evade = max(0, x.evade - dt);
     x.counter = max(0, x.counter - dt);
     x.chainT = max(0, x.chainT - dt);
+    x.shots = max(0, x.shots - dt / 9);
     x.blockT += dt;
     if (x.stun > 0 || x.lying) x.grip = 0;
     if (x.grip > 0) x.grip = max(0, x.grip - dt);
@@ -912,8 +921,12 @@ class _CSim {
   }
 
   /// Yere alma: rakip BLOK'taysa sprawl ile savunabilir (dalan yorulur).
+  /// Üst üste dalan okunur: her deneme bir sonrakini zorlaştırır.
   void _takedown(_F a, _F b, Offset at, double edge) {
-    if (b.block && rng.nextDouble() < 0.45 + b.cev * 0.03) {
+    final read = 0.06 + 0.26 * a.shots;
+    a.shots = min(3, a.shots + 1);
+    if (rng.nextDouble() < read + (b.block ? 0.45 + b.cev * 0.03 : 0)) {
+      a.stamina = max(0, a.stamina - 0.08);
       a.stun = 0.7;
       a.vel = Offset.zero;
       events.add('block');
