@@ -29,7 +29,7 @@ Leopar|Ağacına avını taşıyan benekli kedi.|Kendinden ağır avı ağaca ç
 Gergedan böceği|Ağırlığının yüzlerce katını kaldırabilen böcek.|Boynuzlu, ağırlığına göre en güçlü canlılardan biri.|Kara|3,2,7
 Yaban mandası (Afrika)|Aslanlara bile karşı koyan sürü hayvanı.|Kalın boynuzlu, öfkeli bir Afrika otoburu.|Kara|8,6,8
 Amerikan timsahı (Aligator)|Güçlü çeneli bataklık sürüngeni.|Florida bataklıklarının zırhlı avcısı.|Su|8,4,9
-Ayı balığı (Mors)|Dişleriyle buz üstüne tırmanan dev.|Uzun fildişi dişli, kutup denizi memelisi.|Deniz|8,3,8
+~Ayı balığı (Mors)|Dişleriyle buz üstüne tırmanan dev.|Uzun fildişi dişli, kutup denizi memelisi.|Deniz|8,3,8
 Dev Pasifik ahtapotu|Kollarıyla tonlarca çekiş gücü üretir.|Sekiz kollu, zeki ve kuvvetli bir deniz canlısı.|Deniz|6,5,6
 Harpi kartalı|Pençesi bir ayınınkine yakın kuvvette.|Yağmur ormanında maymun avlayan dev yırtıcı kuş.|Hava|6,8,6
 Yak|Dağların dayanıklı yük hayvanı.|Himalayalarda yaşayan, uzun tüylü dev sığır.|Kara|8,4,10
@@ -75,14 +75,14 @@ Koni salyangozu|Zıpkın gibi zehir diş fırlatan salyangoz.|Renkli kabuklu, do
 !accel|Hızlanma|0.2|Kısa mesafede ivmelenme.
 !stamina|Dayanıklılık|0.15|Hızı koruma süresi.
 !*balance|Etap çeşitliliği|0.25|Kara, su ve hava dengesi.
-Alaca doğan|Dalışta en hızlı canlı.|Avına dalış yaparken inanılmaz hızlara ulaşan bir yırtıcı kuş.|Hava|10,10,6
+Gezgin doğan|Dalışta en hızlı canlı.|Avına dalış yaparken inanılmaz hızlara ulaşan bir yırtıcı kuş.|Hava|10,10,6
 Çita|Karadaki en hızlı hayvan.|Kısa mesafede karada en hızlı koşan benekli bir kedi.|Kara|10,10,3
 Yelken balığı|En hızlı balıklardan.|Sırtında yelken gibi büyük bir yüzgeci olan hızlı bir balık.|Su|9,9,6
 Kılıç balığı|Çok hızlı okyanus balığı.|Burnu uzun ve sivri olan hızlı bir okyanus balığı.|Su|9,8,7
 Pronghorn antilobu|Dayanıklı ve hızlı koşucu.|Kuzey Amerika ovalarında uzun mesafeyi hızla koşabilen bir otobur.|Kara|9,8,9
 Altın kartal|Hızlı dalış yapan kartal.|Dağlık bölgelerde avlanan, dalışta çok hızlanan büyük bir yırtıcı.|Hava|9,8,7
 Kutup sumrusu|Uzun göçleriyle bilinen kuş.|Her yıl çok uzun göç yolculukları yapan küçük bir deniz kuşu.|Hava|6,6,10
-Kara sürmeli (ebabil)|Havada çok hızlı uçan kuş.|Hayatının büyük kısmını havada geçiren hızlı küçük bir kuş.|Hava|8,8,9
+Ebabil|Havada çok hızlı uçan kuş.|Hayatının büyük kısmını havada geçiren hızlı küçük bir kuş.|Hava|8,8,9
 Marlin|Büyük ve hızlı okyanus balığı.|Sportif balıkçılıkta ünlü, sivri burunlu büyük bir balık.|Su|9,8,7
 Mako köpek balığı|En hızlı köpek balığı.|Sudan sıçrayabilen, çok hızlı bir köpek balığı.|Su|9,9,7
 Orka|Hızlı deniz memelisi.|Siyah-beyaz renkli, sürüyle avlanan bir deniz memelisi.|Su|7,7,9
@@ -149,7 +149,7 @@ Deniz kaplumbağası (Deri sırtlı)|En büyük deniz kaplumbağası.|Okyanuslar
 !*balance|Filo dengesi|0.2|Gece/gündüz ve ortam çeşitliliği.
 Harpi kartalı|Pençeleri dev bir yağmur ormanı kartalı.|Ağaçlardaki maymunları avlayan dev pençeli bir kartal.|Avcı|10,7,9
 Altın kartal|Güçlü dağ kartalı.|Dağlık bölgelerde yaşayan, ense tüyleri altın rengi büyük bir kartal.|Avcı|9,9,10
-Alaca doğan|Dalış rekortmeni.|Dalış sırasında dünyanın en hızlı hayvanı olan yırtıcı.|Avcı|8,10,9
+Gezgin doğan|Dalış rekortmeni.|Dalış sırasında dünyanın en hızlı hayvanı olan yırtıcı.|Avcı|8,10,9
 Puhu|Büyük gece avcısı baykuş.|Turuncu gözleri ve kulak tüyleriyle bilinen büyük bir gece kuşu.|Gece|8,7,10
 Peçeli baykuş|Sessiz gece avcısı.|Kalp biçimli beyaz yüzüyle tanınan sessiz bir gece avcısı.|Gece|6,7,10
 And kondoru|Dev kanatlı leş kuşu.|Kanat açıklığı en büyük kara kuşlarından olan bir Güney Amerika kuşu.|Süzülme|6,9,8
@@ -164,15 +164,15 @@ Leylek|Uzun göç yolcusu.|Uzun bacakları ve gagasıyla bilinen, kıtalar aras�
 Pelikan|Gagası keseli deniz kuşu.|Gagasının altındaki keseyle balık avlayan büyük bir kuş.|Avcı|5,7,7
 Karga|Zeki siyah kuş.|Alet kullanabilen, çok zeki siyah bir kuş.|Çeviklik|3,7,9
 Martı|Kıyıların cesur kuşu.|Kıyılarda yaşayan, çığlıklarıyla bilinen bir deniz kuşu.|Çeviklik|3,8,7
-Kara sürmeli|Havada yaşayan kuş.|Aylarca hiç konmadan uçabildiği bilinen küçük bir kuş.|Çeviklik|2,10,7
+Ebabil|Havada yaşayan kuş.|Aylarca hiç konmadan uçabildiği bilinen küçük bir kuş.|Çeviklik|2,10,7
 Kartal baykuşu (Blakiston)|Dev balık avcısı baykuş.|Uzak Doğu'nun nehirlerinde balık avlayan en büyük baykuşlardan biri.|Gece|8,6,9
-Balaban (Kızıl şahin)|Hızlı av şahini.|Avcılıkta eğitilen, açık arazide hızlı bir şahin.|Avcı|7,9,9
+Balaban|Hızlı av doğanı.|Avcılıkta eğitilen, açık arazide hızlı bir doğan.|Avcı|7,9,9
 Arı kuşu|Rengârenk böcek avcısı.|Uçarken arı ve böcek yakalayan rengârenk bir kuş.|Çeviklik|2,9,8
 Flamingo|Pembe renkli göçmen kuş.|Tek ayak üstünde durmasıyla bilinen pembe bir kuş.|Süzülme|2,7,6
 Kral akbaba|Rengârenk başlı leş kuşu.|Güney Amerika'nın renkli başlı akbabası.|Süzülme|5,8,8
 Ak kuyruklu kartal|Avrupa'nın en büyük kartalı.|Kıyılarda balık avlayan dev kartal.|Avcı|8,8,8
-Bayağı şahin (Kerkenez)|Havada asılı kalarak avlanır.|Tarlaların üstünde "çırpınarak" duran küçük doğan.|Avcı|5,8,9
-Doğu baykuşu (Kar baykuşu)|Beyaz tüylü kutup baykuşu.|Tundrada gündüz de avlanan beyaz baykuş.|Gece|6,7,9
+Kerkenez|Havada asılı kalarak avlanır.|Tarlaların üstünde "çırpınarak" duran küçük doğan.|Avcı|5,8,9
+Kar baykuşu|Beyaz tüylü kutup baykuşu.|Tundrada gündüz de avlanan beyaz baykuş.|Gece|6,7,9
 Turna|Uzun yolları birlikte uçar.|Uzun boyunlu, dans eden göçmen kuş.|Süzülme|4,8,7
 Kırlangıç|Havada böcek yakalayan göçmen.|Çatal kuyruklu, baharın habercisi kuş.|Çeviklik|2,9,7
 Papağan (Ara)|Rengârenk ve zeki kuş.|Güçlü gagalı, konuşkan tropik kuş.|Çeviklik|4,7,8

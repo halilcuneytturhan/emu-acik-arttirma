@@ -87,9 +87,13 @@ class Item {
     this.tags = const [],
     this.image,
     this.nation,
+    this.hidden = false,
   }) : _name = name,
        _description = description,
        _hint = hint;
+
+  /// Oyuna artık gelmeyen seçenek; eski odalar ve geçmiş tanısın diye durur.
+  final bool hidden;
 
   /// Futbolcunun milli takım ülkesi (Wikidata; doğrulanmadıysa null).
   final String? nation;
@@ -124,6 +128,7 @@ class Item {
     hint: j['hint'] as String,
     role: j['role'] as String?,
     nation: j['nation'] as String?,
+    hidden: j['hidden'] as bool? ?? false,
     tags: (j['tags'] as List?)?.cast<String>() ?? const [],
     scores: (j['s'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as num).toInt())),
     image: j['image'] == null ? null : ImageCredit.fromJson(j['image'] as Map<String, dynamic>),
@@ -162,6 +167,7 @@ class Category {
     this.season,
     this.dataUpdated,
     this.cover,
+    this.retired = const [],
     String? short,
   }) : _title = title,
        _goal = goal,
@@ -198,10 +204,14 @@ class Category {
   final ImageCredit? cover;
   final List<Item> items;
 
+  /// Kaldırılmış seçenekler ([Item.hidden]): dağıtılmaz, yalnız kimlikle bulunur.
+  final List<Item> retired;
+
   Criterion criterion(String key) => criteria.firstWhere((c) => c.key == key);
 
   factory Category.fromJson(Map<String, dynamic> j) {
     final id = j['id'] as String;
+    final all = (j['items'] as List).map((e) => Item.fromJson(id, e as Map<String, dynamic>)).toList();
     return Category(
       id: id,
       title: j['title'] as String,
@@ -217,7 +227,8 @@ class Category {
       season: j['season'] as String?,
       dataUpdated: j['dataUpdated'] as String?,
       cover: j['cover'] == null ? null : ImageCredit.fromJson(j['cover'] as Map<String, dynamic>),
-      items: (j['items'] as List).map((e) => Item.fromJson(id, e as Map<String, dynamic>)).toList(),
+      items: [for (final i in all) if (!i.hidden) i],
+      retired: [for (final i in all) if (i.hidden) i],
     );
   }
 }

@@ -25,6 +25,14 @@ String initialLang(String? saved) {
 /// Türkçe metnin seçili dildeki karşılığı.
 String L(String tr) => isEnglish ? (enStrings[tr] ?? tr) : tr;
 
+/// Maç afişi: metin (çevrimiçi eşe de) Türkçe gider, herkes kendi dilinde okur.
+/// Sonunda sayı olanlar ('RAUNT 2', 'TUR 2/3', "Kendi kalesine 23'") kalıpla çevrilir.
+String Lb(String tr) {
+  if (!isEnglish || enStrings.containsKey(tr)) return L(tr);
+  final m = RegExp(r"^(.*\S) (\d[\d/]*'?)$").firstMatch(tr);
+  return m == null ? tr : '${L(m[1]!)} ${m[2]}';
+}
+
 /// Değişkenli metin: `Lf('{n} elmas', {'n': 5})`. Anahtar Türkçe kalıptır.
 String Lf(String tr, Map<String, Object?> args) {
   var s = L(tr);

@@ -73,7 +73,7 @@ class _OnlineVerdictState extends State<OnlineVerdict> {
                 ),
                 const SizedBox(height: 22),
                 if (_failed) ...[
-                  OutlinedButton(onPressed: _send, child: const Text('Tekrar dene')),
+                  OutlinedButton(onPressed: _send, child: Text(L('Tekrar dene'))),
                   const SizedBox(height: 10),
                 ],
                 FilledButton(

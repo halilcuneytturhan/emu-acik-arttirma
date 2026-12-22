@@ -12,7 +12,7 @@ class Catalog {
       _byId = {for (final c in categories) c.id: c},
       _items = {
         for (final c in categories)
-          for (final i in c.items) i.id: i,
+          for (final i in [...c.items, ...c.retired]) i.id: i,
       };
 
   final List<Category> categories;

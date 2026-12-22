@@ -801,7 +801,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    L(sim.bannerText!),
+                    Lb(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 27,
                       color: const Color(0xFFFFE15A),
@@ -850,13 +850,13 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                           Positioned(
                             right: 96,
                             bottom: 80,
-                            child: GameOrb(label: 'YERE AL', sprite: 'up', size: 54, ramp: rampGold, onDown: () => _take = true),
+                            child: GameOrb(label: L('YERE AL'), sprite: 'up', size: 54, ramp: rampGold, onDown: () => _take = true),
                           ),
                         Positioned(
                           right: 24,
                           bottom: 90,
                           child: GameOrb(
-                            label: 'BLOK',
+                            label: L('BLOK'),
                             sprite: 'shield',
                             size: 54,
                             ramp: rampBlue,
@@ -966,7 +966,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('${sim.clock.ceil()}', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
-                Text('RAUNT ${sim.round}/$_rounds', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
+                Text(Lf('RAUNT {n}', {'n': '${sim.round}/$_rounds'}), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
               ],
             ),
           ),

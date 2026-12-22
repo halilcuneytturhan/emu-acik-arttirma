@@ -896,7 +896,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                 child: Opacity(
                   opacity: sim.banner.clamp(0.0, 1.0),
                   child: Text(
-                    L(sim.bannerText!),
+                    Lb(sim.bannerText!),
                     style: TextStyle(fontFamily: pixelFont, 
                       fontSize: 23,
                       color: const Color(0xFFFFE15A),
@@ -940,7 +940,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                           right: 106,
                           bottom: 0,
                           child: GameOrb(
-                            label: 'FREN',
+                            label: L('FREN'),
                             sprite: 'shield',
                             size: 84,
                             ramp: rampRed,
@@ -1061,7 +1061,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('P${sim.position(sim.me)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFFFB13A))),
-                Text('TUR $lap/$_laps', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
+                Text(Lf('TUR {n}', {'n': '$lap/$_laps'}), style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
               ],
             ),
           ),

@@ -78,6 +78,7 @@ Future<void> showPaletteSheet(BuildContext context) => showPixelSheet<void>(
                     onTap: () {
                       AppSettings.instance.tap();
                       AppSettings.instance.setPalette(p);
+                      Navigator.of(ctx).pop(); // seçilen palet görünsün diye pencere hemen kapanır
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),

@@ -872,7 +872,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
                               Positioned(
                                 right: 0,
                                 bottom: 0,
-                                child: GameOrb(label: 'BLOK', sprite: 'palm', size: 100, ramp: rampIndigo, onDown: () => _block = true),
+                                child: GameOrb(label: L('BLOK'), sprite: 'palm', size: 100, ramp: rampIndigo, onDown: () => _block = true),
                               ),
                               Positioned(
                                 right: 106,

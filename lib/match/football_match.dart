@@ -1820,7 +1820,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     );
   }
 
-  Widget _reconnectView() => _overlay('Yeniden bağlanılıyor…', 'Bağlantı bir anlığına koptu. Maç kaldığı yerden sürecek.', spinner: true);
+  Widget _reconnectView() => _overlay(L('Yeniden bağlanılıyor…'), L('Bağlantı bir anlığına koptu. Maç kaldığı yerden sürecek.'), spinner: true);
 
   void _restart() => setState(() {
     sim = _Sim(widget.me, widget.rival);
@@ -1913,7 +1913,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         : (ms == null
               ? Colors.white54
               : (ms < 150 ? const Color(0xFF3DD68C) : (ms < 300 ? const Color(0xFFF5C542) : const Color(0xFFE5484D))));
-    final text = lost ? 'koptu' : (ms == null ? '…' : '$ms ms');
+    final text = lost ? L('koptu') : (ms == null ? '…' : '$ms ms');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(12)),
@@ -2205,7 +2205,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: 108,
                   bottom: 0,
                   child: _HoldBtn(
-                    label: keeperPen ? 'ATLA' : L('KAP'),
+                    label: keeperPen ? L('ATLA') : L('KAP'),
                     sprite: 'shield',
                     size: 88,
                     ramp: rampRed,
@@ -2539,7 +2539,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   ),
                   if (sim.bannerSub != null)
                     Text(
-                      L(sim.bannerSub!),
+                      Lb(sim.bannerSub!),
                       style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
                     ),
                 ],
@@ -2558,7 +2558,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         Padding(
           padding: const EdgeInsets.only(left: 6),
           child: PixelButton(
-            label: z == 1 ? 'NORMAL' : '${z.toInt()}X',
+            label: z == 1 ? L('NORMAL') : '${z.toInt()}X',
             onTap: () => setState(() => _Sim.penZoom = z),
             ramp: _Sim.penZoom == z ? rampGold : rampSteel,
             width: z == 1 ? 96 : 58,
@@ -2687,7 +2687,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 ),
                 Expanded(
                   child: Text(
-                    label,
+                    L(label),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xAAFFFFFF)),
                   ),
@@ -2768,7 +2768,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white70),
                 )
               else if (sim.extra)
-                const Text('Uzatmalar sonunda', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white54)),
+                Text(L('Uzatmalar sonunda'), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white54)),
               Text(
                 r,
                 style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight),

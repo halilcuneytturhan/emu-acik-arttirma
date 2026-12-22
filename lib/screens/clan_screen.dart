@@ -245,7 +245,7 @@ class _ClanScreenState extends State<ClanScreen> {
                       Text('[${c.tag}]', style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: c.color)),
                       Text(c.name.toUpperCase(), style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
                       const SizedBox(height: 4),
-                      Text('Klan kodu: ${c.code}', style: const TextStyle(fontSize: 12.5, color: Color(0xAAFFFFFF), fontWeight: FontWeight.w700)),
+                      Text(Lf('Klan kodu: {n}', {'n': c.code}), style: const TextStyle(fontSize: 12.5, color: Color(0xAAFFFFFF), fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
