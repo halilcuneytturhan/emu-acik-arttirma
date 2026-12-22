@@ -2826,27 +2826,28 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   bool _land = false;
 
+  /// Küçük tek satır: yüz, numara, ad, reyting; altında ince kondisyon çubuğu.
   Widget _controlledChip() {
     final c = sim.controlled();
     final hasBall = sim.owner == c;
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
+      padding: const EdgeInsets.fromLTRB(4, 3, 8, 3),
       decoration: BoxDecoration(
         color: const Color(0xD90D0D11),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: hasBall ? _goldLight : const Color(0x33FFFFFF), width: hasBall ? 1.6 : 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 34,
-            height: 34,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(color: widget.me.color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(9)),
-            child: PixelFaceIcon(c.item?.name, size: 30),
+            width: 22,
+            height: 22,
+            padding: const EdgeInsets.all(1),
+            decoration: BoxDecoration(color: widget.me.color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(6)),
+            child: PixelFaceIcon(c.item?.name, size: 20),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 5),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2855,39 +2856,34 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(5)),
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(3)),
                     child: Text(
                       '${c.number}',
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15110A)),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, color: Color(0xFF15110A)),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 150),
+                    constraints: const BoxConstraints(maxWidth: 110),
                     child: Text(
                       c.item?.name ?? '—',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white),
                     ),
                   ),
-                  if (c.rating != null) ...[const SizedBox(width: 6), RatingBadge(c.item, size: 11)],
+                  if (c.rating != null) ...[const SizedBox(width: 4), RatingBadge(c.item, size: 9)],
                 ],
               ),
-              if (c.rating != null)
-                Text(
-                  c.rating!.line,
-                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xBFFFFFFF)),
-                ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               SizedBox(
-                width: 90,
+                width: 70,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(2),
                   child: LinearProgressIndicator(
                     value: sim.stamina,
-                    minHeight: 3,
+                    minHeight: 2,
                     color: const Color(0xFF2FBF86),
                     backgroundColor: const Color(0x22FFFFFF),
                   ),
