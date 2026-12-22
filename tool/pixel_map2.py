@@ -155,7 +155,8 @@ RECENT_SCIENTISTS = {"albert_einstein", "cahit_arf", "aziz_sancar", "gazi_yasarg
 
 
 # PEOPLE_PHOTOS açıkken de kart kalanlar (kullanıcının kararı, 2026-12-22): küçük spor
-# dalları (dünyaca ünlüler hariç) ve bütün Türk ünlüler.
+# dalları (dünyaca ünlüler hariç) ve Türk ünlüler (kullanıcının
+# fotoğrafı kalsın dedikleri hariç: Arda Güler, Kenan Yıldız, Fatih Terim, Okan Buruk).
 SMALL_SPORTS = {"judo_stars", "taekwondo_stars", "wrestling_stars", "fencing_stars", "weightlifting_stars", "gymnastics_stars",
                 "handball_stars", "waterpolo_stars", "ski_stars", "skating_stars", "archery_stars", "cycling_stars",
                 "rowing_stars", "curling_stars", "hockey_stars", "volleyball_stars"}
@@ -163,11 +164,11 @@ FAMOUS = set("""simone_biles nadia_comaneci wayne_gretzky sidney_crosby alexande
 tadej_pogacar teddy_riner aleksandr_karelin yuzuru_hanyu lindsey_vonn""".split())
 # Karma dövüş kategorisindeki küçük dal sporcuları
 SMALL_KEYS = set("mijain_lopez kaori_icho yasuhiro_yamashita ryoko_tani tadahiro_nomura steven_lopez".split())
-TURKISH = set("""alpay_ozalan arda_guler arif_erdem baris_alper_yilmaz bulent_korkmaz emre_belozoglu feyyaz_ucar hami_mandirali
-kenan_yildiz kerem_akturkoglu lefter_kucukandonyadis mert_gunok metin_oktay ogun_temizkanoglu oguz_cetin ridvan_dilmen
+TURKISH = set("""alpay_ozalan arif_erdem baris_alper_yilmaz bulent_korkmaz emre_belozoglu feyyaz_ucar hami_mandirali
+kerem_akturkoglu lefter_kucukandonyadis mert_gunok metin_oktay ogun_temizkanoglu oguz_cetin ridvan_dilmen
 rustu_recber semih_kilicsoy senol_gunes sergen_yalcin tugay_kerimoglu ugurcan_cakir volkan_demirel ilkay_gundogan
 caglar_soyuncu eren_elmali ismail_yuksek mert_muldur orkun_kokcu salih_ozcan yunus_akgun fatih_akyel hakan_sukur hakan_unsal
-okan_buruk recep_cetin riza_calimbay selcuk_inan servet_cetin umit_karan burak_yilmaz omer_catkic fatih_terim mustafa_denizli
+recep_cetin riza_calimbay selcuk_inan servet_cetin umit_karan burak_yilmaz omer_catkic mustafa_denizli
 ramil_guliyev yasemin_can elvan_abeylegesse alperen_sengun cedi_osman hidayet_turkoglu ibrahim_kutluay mehmet_okur
 buse_naz_cakiroglu busenaz_surmeneli hamza_yerlikaya taha_akgul riza_kayaalp yasemin_adar_yigit servet_tazegul
 cem_bolukbasi kenan_sofuoglu toprak_razgatlioglu emre_sakci kuzey_tuncelli merve_tuncel cagla_buyukakcay marsel_ilhan
