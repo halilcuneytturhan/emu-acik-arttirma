@@ -16,6 +16,7 @@ import '../app/theme.dart';
 import '../modes/play_mode.dart';
 import 'rules_screen.dart';
 import '../modes/rank_screen.dart';
+import '../modes/common_player_screen.dart';
 import '../modes/solo_modes_screen.dart';
 import '../core/history.dart';
 import '../core/season.dart';
@@ -304,6 +305,10 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
               _ModeSection(icon: Icons.person_outline_rounded, title: L('TEK KİŞİLİK'), note: L('Tek başına, kendi sıralaman')),
               const SizedBox(height: 10),
               grid([PlayMode.rank, PlayMode.versus]),
+              const SizedBox(height: 20),
+              _ModeSection(icon: Icons.sports_soccer_rounded, title: L('DÜELLO'), note: L('Butona ilk basan cevaplar')),
+              const SizedBox(height: 10),
+              _ModeTile(mode: PlayMode.common, selected: _mode == PlayMode.common, onTap: () => pick(PlayMode.common)),
             ],
           ),
         ),
@@ -324,6 +329,9 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
             builder: (_) => VersusSetupScreen(catalog: widget.catalog, initialGroup: c?.group),
           ),
         );
+        return true;
+      case PlayMode.common:
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CommonPlayerSetup()));
         return true;
       default:
         return false;
@@ -349,7 +357,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
   }
 
   Future<void> _openCategories() async {
-    if (_mode == PlayMode.versus) {
+    if (_mode == PlayMode.versus || _mode == PlayMode.common) {
       _openSolo(null);
       return;
     }
@@ -729,7 +737,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                           const SizedBox(height: 12),
                           _PlayButton(
                             busy: _busy,
-                            subtitle: '${_mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel})}$_streak',
+                            subtitle: '${_mode == PlayMode.common ? _mode.label : _mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel})}$_streak',
                             onTap: _quickPlay,
                           ),
                           const SizedBox(height: 12),
@@ -1383,6 +1391,7 @@ Widget modeSprite(PlayMode m, double size) => Sprite(
   switch (m) {
     PlayMode.rank => 'chart',
     PlayMode.versus => 'trophy',
+    PlayMode.common => 'medal',
     _ => m.isMystery ? 'mystery' : (m.isTable ? 'eye' : 'grid'),
   },
   size: size,
