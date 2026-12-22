@@ -3,9 +3,11 @@ import '../l10n/lang.dart';
 import '../app/config.dart';
 import '../onboarding/onboarding.dart';
 import 'dart:async';
+import 'dart:math' show max;
 import '../social/friend_net.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import '../app/music.dart';
 import '../app/sfx.dart';
 import 'package:flutter/services.dart';
@@ -192,6 +194,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
 
   @override
   void dispose() {
+    _barCompact.dispose();
     g.removeListener(_rebuild);
     Wallet.instance.removeListener(_rebuild);
     InviteLinks.pendingCode.removeListener(_onInvite);
@@ -622,6 +625,21 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
   String get _opponentLabel =>
       g.type == PlayType.sameDevice ? Lf('{0} kişi · aynı telefon', {'0': g.humans}) : Lf('{0} bot · {1}', {'0': g.bots, '1': g.level.label});
 
+  /// Sayfa aşağı kayarken alt bar küçülür; geri kaydırınca ya da başa
+  /// dönünce büyür (EmuFit'teki gibi).
+  final _barCompact = ValueNotifier(false);
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is UserScrollNotification) {
+      if (n.direction == ScrollDirection.reverse && n.metrics.maxScrollExtent > n.metrics.minScrollExtent) _barCompact.value = true;
+      if (n.direction == ScrollDirection.forward) _barCompact.value = false;
+    } else if (n is ScrollEndNotification && n.metrics.pixels <= n.metrics.minScrollExtent) {
+      _barCompact.value = false;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final saved = LocalSession.savedTitle(widget.catalog);
@@ -629,6 +647,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
       backgroundColor: _theme.bottom,
       extendBody: true,
       bottomNavigationBar: _BottomBar(
+        compact: _barCompact,
         onStats: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
         onRules: _rules,
         onShop: () => showShop(context),
@@ -657,7 +676,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
               // Ekran uzunsa içerik dikeyde ortalanır; kısaysa kaydırılır.
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, box) => SingleChildScrollView(
+                  builder: (context, box) => NotificationListener<ScrollNotification>(onNotification: _onScroll, child: SingleChildScrollView(
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
                     // Kaydırırken içerik yeniden çizilmesin: tek katman olarak kayar.
@@ -785,7 +804,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                         ],
                       ),
                     )),
-                  ),
+                  )),
                 ),
               ),
             ],
@@ -1827,12 +1846,12 @@ class _LinkText extends StatelessWidget {
   );
 }
 
-/// Alt menü: ortadaki "Oyna" bu ekran.
-/// EmuFit tarzı yüzen alt bar: buzlu cam hap, yalnızca simgeler. Ortadaki
-/// Ana sayfa (bu ekran) vurgulu.
+/// EmuFit tarzı yüzen alt bar: yalnızca simgeler. Ortadaki ev hep büyük ve
+/// geniştir; dolgu dokunulan sekmeye kayar, sayfa kayınca bar küçülür.
 class _BottomBar extends StatefulWidget {
-  const _BottomBar({required this.onStats, required this.onRules, required this.onShop, required this.onProfile});
+  const _BottomBar({required this.compact, required this.onStats, required this.onRules, required this.onShop, required this.onProfile});
   final Future<void> Function() onStats, onRules, onShop, onProfile;
+  final ValueNotifier<bool> compact;
 
   @override
   State<_BottomBar> createState() => _BottomBarState();
@@ -1847,6 +1866,7 @@ class _BottomBarState extends State<_BottomBar> {
   Future<void> _tap(int i, Future<void> Function() open) async {
     if (_on != _home) return; // sayfa açılırken ikinci dokunuş
     AppSettings.instance.tap();
+    widget.compact.value = false;
     setState(() => _on = i);
     // Dolgunun kayışı görünsün, sonra sayfa açılsın.
     await Future<void>.delayed(const Duration(milliseconds: 150));
@@ -1868,43 +1888,68 @@ class _BottomBarState extends State<_BottomBar> {
       ('chest', L('Mağaza'), widget.onShop),
       ('person', L('Profil'), widget.onProfile),
     ];
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(40),
-        // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
-        // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
-        // ve ısınmaya yol açıyordu. Yerine neredeyse opak, koyu bir zemin.
-        child: Container(
-          height: 80,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
-            borderRadius: BorderRadius.circular(40),
-            border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
+    final width = MediaQuery.sizeOf(context).width;
+    // Yer hep aynı yükseklikte ayrılır: bar küçülürken sayfa oynamaz.
+    return SizedBox(
+      height: 80 + (bottom > 0 ? bottom : 12),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: widget.compact,
+        builder: (context, compact, _) => TweenAnimationBuilder<double>(
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          tween: Tween(end: compact ? 1 : 0),
+          builder: (context, c, _) => Padding(
+            padding: EdgeInsets.fromLTRB(16 + width * 0.09 * c, 0, 16 + width * 0.09 * c, bottom > 0 ? bottom : 12),
+            child: Align(alignment: Alignment.bottomCenter, child: _bar(items, c)),
           ),
-          child: Stack(
+        ),
+      ),
+    );
+  }
+
+  /// [c] 0 büyük, 1 küçük hâl.
+  Widget _bar(List<(String, String, Future<void> Function()?)> items, double c) {
+    // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
+    // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
+    // ve ısınmaya yol açıyordu. Yerine neredeyse opak, koyu bir zemin.
+    return Container(
+      height: 80 - 24 * c,
+      padding: EdgeInsets.all(8 - 2 * c),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Ev iki sekme genişliğinde
+          final unit = box.maxWidth / (items.length + 1);
+          return Stack(
             children: [
-              // Beş sekme eşit genişlikte; dolgu dokunulan sekmeye kayar.
-              AnimatedAlign(
-                duration: const Duration(milliseconds: 220),
+              // Yer ve en sekme birimiyle canlanır: bar küçülürken simgeden ayrılmaz.
+              TweenAnimationBuilder<Offset>(
+                duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
-                alignment: Alignment(-1 + _on * 2 / (items.length - 1), 0),
-                child: FractionallySizedBox(
-                  widthFactor: 1 / items.length,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0x2EFFFFFF),
-                      borderRadius: BorderRadius.circular(32),
-                      border: Border.all(color: const Color(0x33FFFFFF)),
-                    ),
+                tween: Tween(end: Offset(_on > _home ? _on + 1 : _on * 1.0, _on == _home ? 2 : 1)),
+                builder: (context, v, child) => Padding(
+                  padding: EdgeInsets.only(left: max(0, unit * v.dx)),
+                  child: SizedBox(width: unit * v.dy, height: double.infinity, child: child),
+                ),
+                child: Container(
+                  key: const ValueKey('altbar_dolgu'),
+                  decoration: BoxDecoration(
+                    color: const Color(0x2EFFFFFF),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                 ),
               ),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (i, (sprite, tip, open)) in items.indexed)
                     Expanded(
+                      flex: i == _home ? 2 : 1,
                       child: Semantics(
                         selected: i == _on,
                         button: true,
@@ -1915,15 +1960,12 @@ class _BottomBarState extends State<_BottomBar> {
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: open == null ? null : () => _tap(i, open),
-                            child: SizedBox(
-                              height: 64,
-                              child: Center(
-                                child: AnimatedScale(
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutBack,
-                                  scale: i == _on ? 1.18 : 1,
-                                  child: Sprite(sprite, size: 32, cells: 16),
-                                ),
+                            child: Center(
+                              child: AnimatedScale(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutBack,
+                                scale: i == _on && i != _home ? 1.18 : 1,
+                                child: Transform.scale(scale: 1 - 0.2 * c, child: Sprite(sprite, size: i == _home ? 40 : 30, cells: 16)),
                               ),
                             ),
                           ),
@@ -1933,8 +1975,8 @@ class _BottomBarState extends State<_BottomBar> {
                 ],
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

@@ -23,20 +23,36 @@ void main() {
     final catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
     await t.pumpWidget(MaterialApp(theme: buildTheme(), home: SetupScreen(catalog: catalog)));
     await t.pump(const Duration(milliseconds: 500));
-    double pill() => t.widget<AnimatedAlign>(find.byType(AnimatedAlign)).alignment.resolve(TextDirection.ltr).x;
-    expect(pill(), 0);
-    for (final (tip, x) in [('İstatistik', -1.0), ('Kurallar', -0.5), ('Profil', 1.0)]) {
+    final fill = find.byKey(const ValueKey('altbar_dolgu'));
+    void on(String tip, String why) => expect(t.getCenter(fill).dx, closeTo(t.getCenter(find.byTooltip(tip)).dx, 1), reason: why);
+    on('Ana sayfa', 'açılış');
+    for (final tip in ['İstatistik', 'Kurallar', 'Profil']) {
       await t.tap(find.byTooltip(tip));
       await t.pump();
-      expect(pill(), x, reason: tip);
-      await t.pump(const Duration(milliseconds: 200));
+      await t.pump(const Duration(milliseconds: 140));
+      expect((t.getCenter(fill).dx - t.getCenter(find.byTooltip(tip)).dx).abs(), lessThan(40), reason: tip);
+      await t.pump(const Duration(milliseconds: 60));
       await t.pump(const Duration(milliseconds: 600));
       if (tip == 'İstatistik') expect(find.byType(StatsScreen), findsOneWidget);
       t.state<NavigatorState>(find.byType(Navigator).first).pop();
       await t.pump();
       await t.pump(const Duration(milliseconds: 800));
-      expect(pill(), 0, reason: '$tip dönüş');
+      on('Ana sayfa', '$tip dönüş');
     }
+    // Aşağı kayınca küçülür, geri kaydırınca büyür; ev hep en büyük simge.
+    final page = find.byType(SingleChildScrollView).first;
+    final full = t.getSize(fill);
+    await t.drag(page, const Offset(0, -200));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 120));
+    on('Ana sayfa', 'küçülürken');
+    await t.pump(const Duration(milliseconds: 400));
+    on('Ana sayfa', 'küçükken');
+    expect(t.getSize(fill).height, lessThan(full.height - 15));
+    await t.drag(page, const Offset(0, 100));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(t.getSize(fill).height, closeTo(full.height, 1));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 12));
   });

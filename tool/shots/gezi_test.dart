@@ -82,9 +82,16 @@ void main() {
           await t.pump();
         }
         if (name == 'altbar') {
+          await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -200));
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 500));
+          await t.runAsync(() async {
+            final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1);
+            File('tool/shots/out/gezi_altbar_kucuk.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+          });
           await t.tap(find.byTooltip('Mağaza'));
           await t.pump();
-          await t.pump(const Duration(milliseconds: 140));
+          await t.pump(const Duration(milliseconds: 145));
           await t.runAsync(() async {
             final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1);
             File('tool/shots/out/gezi_altbar.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
