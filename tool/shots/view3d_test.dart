@@ -118,7 +118,7 @@ void main() {
       return QuizMatchScreen(category: cat.categories.last, me: team('Sen', Colors.amber, 0), rival: team('Bot', Colors.red, 5));
     }),
     'motor': (230, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
-    for (final (i, n) in [264, 275, 290].indexed) 'motor_bikegec$i': (n, () => MotorMatchScreen(me: bikes.$1, rival: bikes.$2, layout: 0)),
+    for (final (i, n) in [200, 264, 275, 290].indexed) 'motor_bikegec$i': (n, () => MotorMatchScreen(me: bikes.$1, rival: bikes.$2, layout: 0)),
     'motor_start': (60, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_sollama': (185, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_viraj': (250, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 2)),

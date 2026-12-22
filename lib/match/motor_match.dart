@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui show PointMode;
 import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../app/fonts.dart';
 import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
@@ -30,6 +32,8 @@ import 'venue3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+
+part 'motor_scene.dart';
 
 /// Motor sporları: futbol gibi tam ekran pist. Sen ve rakibin teke tek
 /// 3 tur yarışırsınız; seçtiğin pilotu joystick ile sürersin. Ayarlardan
@@ -213,13 +217,30 @@ class _Car {
   /// Motosiklet mi (yarış motoru)? Virajda içeri yatar.
   bool get bike => look.type == VehicleKind.moto;
 
-  /// Yalnız görüntü: motosikletin o anki yatışı (rad, + sağa).
-  double lean = 0, _leanH = -pi / 2;
+  /// Yalnız görüntü: aracın yatışı (rad, + sağa). Motosiklet virajın içine
+  /// yatar, arabanın gövdesi dışa yaslanır. Dönüş hızı, yavaşlama (birim/sn²)
+  /// ve tekerin dönüşü de buradan gelir.
+  double lean = 0, yawRate = 0, slow = 0, spin = 0, _leanH = -pi / 2, _leanV = 0;
   void tickLean(double dt) {
     final rate = atan2(sin(h - _leanH), cos(h - _leanH)) / dt;
     _leanH = h;
-    lean += ((rate * v * 0.012).clamp(-0.6, 0.6) - lean) * min(1.0, dt * 6);
+    yawRate += (rate - yawRate) * min(1.0, dt * 10);
+    slow += ((_leanV - v) / dt - slow) * min(1.0, dt * 10);
+    _leanV = v;
+    spin += v * dt * 0.9;
+    if (look.type == VehicleKind.craft) return;
+    final to = bike ? (rate * v * 0.012).clamp(-0.6, 0.6) : (rate * v * -0.0011).clamp(-0.06, 0.06);
+    lean += (to - lean) * min(1.0, dt * 6);
   }
+
+  /// Göstergedeki hız: aracın türüne göre gerçeğe yakın.
+  int get kmh => (v / 33 * switch (look.type) {
+    VehicleKind.f1 => 315,
+    VehicleKind.moto => 300,
+    VehicleKind.classic => 210,
+    VehicleKind.craft => 90,
+    _ => _dirt ? 150 : 230,
+  }).round();
 
   /// Misafir: hosttan gelen son yön.
   double netH = -pi / 2;
@@ -238,6 +259,7 @@ class _Car {
 class _MSim {
   /// 3 boyutlu görünümün kamerası.
   final rig = CamRig();
+  final fx = _RaceFx();
   _MSim(MatchTeam a, MatchTeam b, {int seed = 7, int? layout, bool duel = false}) : rng = Random(seed) {
     layoutIndex = (layout ?? seed) % _tracks.length;
     _track = _tracks[layoutIndex];
@@ -952,8 +974,9 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       }
     }
     for (final c in sim.cars) {
-      if (c.bike) c.tickLean(dt);
+      c.tickLean(dt);
     }
+    sim.fx.tick(sim, dt);
     for (final e in sim.events) {
       switch (e) {
         case 'beep':
@@ -965,6 +988,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
           _audio.play('rev', volume: 0.8);
           HapticFeedback.mediumImpact();
         case 'crash':
+          sim.fx.sparks(sim.me);
           _audio.play('crash', volume: 0.7);
           HapticFeedback.heavyImpact();
         case 'skid':
@@ -1304,10 +1328,10 @@ class _CircuitPainter extends CustomPainter {
     final me = sim.me;
     final cam = sim.rig.chase(
       size,
-      target: me.pos * _k,
+      target: me.pos * _k + Offset(sin(sim.time * 47), cos(sim.time * 39)) * 0.035 * sim.fx.shake,
       heading: me.h,
       dist: 11,
-      focal: (land ? size.width * 0.5 : size.width * 1.12) * (sim.boost > 0 ? 0.94 : 1),
+      focal: (land ? size.width * 0.5 : size.width * 1.12) * (1.05 - 0.12 * sim.fx.rush),
       bounds: field3d.inflate(1.2),
       pitch: land ? 0.36 : 0.42,
     );
@@ -1316,26 +1340,34 @@ class _CircuitPainter extends CustomPainter {
     final m = Mesh3D(cam);
     (double, double, double) g(Offset p, [double z = 0]) => (p.dx * _k, p.dy * _k, z);
     for (var y = 0.0; y < _fh; y += 10) {
-      m.ground(Rect.fromLTWH(0, y * _k, 40, 5 * _k), _dirt ? const Color(0xFF7A9443) : const Color(0xFF357A41));
+      m.ground(Rect.fromLTWH(0, y * _k, 40, 5 * _k), _dirt ? const Color(0xFF75903F) : const Color(0xFF32753D));
     }
+    grass(m, cam, size);
     final n = _track.n;
     // Yalnız kameranın önündeki parçalar
-    final seen = [for (final p in _track.pts) cam.depth(p * _k) > -4];
+    final seen = [for (final p in _track.pts) onView(cam, size, p * _k, 3.5)];
     void band(double a, double b, Color Function(int i) col, {bool Function(int i)? when, int step = 1}) {
       for (var i = 0; i < n; i += step) {
         final j = (i + step) % n;
         if (!seen[i] && !seen[j]) continue;
         if (when != null && !when(i)) continue;
         final p = _track.pts[i], q = _track.pts[j], np = _track.normal(i), nq = _track.normal(j);
-        m.poly([g(p + np * a), g(p + np * b), g(q + nq * b), g(q + nq * a)], col(i));
+        m.poly([g(p + np * a), g(p + np * b), g(q + nq * b), g(q + nq * a)], _hazed(col(i), cam.depth(p * _k)));
       }
     }
 
     final side = _dirt ? const Color(0xFF8A6A3E) : const Color(0xFFCDBB8A);
-    band(-_half - 1.6, _half + 1.6, (_) => side);
-    final road = _dirt ? const Color(0xFFA9784A) : const Color(0xFF4A4D53);
-    final road2 = Mesh3D.shade(road, 0.94);
-    band(-_half, _half, (i) => (i ~/ 4).isEven ? road : road2);
+    if (!_dirt) {
+      // Sert virajın dışında çakıl havuzu
+      for (final sd in [-1.0, 1.0]) {
+        band(sd * _half, sd * (_half + 3.4), (i) => (i ~/ 2).isEven ? const Color(0xFFBCA673) : const Color(0xFFB39C69), when: (i) => _track.bend[i] * sd < -0.05);
+      }
+    }
+    band(-_half - 1.6, _half + 1.6, (_) => side, step: 2);
+    final road = _dirt ? const Color(0xFFA9784A) : const Color(0xFF54575D);
+    final road2 = Mesh3D.shade(road, 0.975);
+    band(-_half, _half, (i) => (i ~/ 14).isEven ? road : road2, step: 2);
+    roadWear(m, cam, size, seen);
     if (_dirt) {
       for (final off in [-2.6, -0.9, 0.9, 2.6]) {
         band(off - 0.2, off + 0.2, (_) => const Color(0x30402010));
@@ -1371,7 +1403,7 @@ class _CircuitPainter extends CustomPainter {
     }
     for (final t in _trees) {
       final p = t * _k;
-      if (cam.depth(p) > 5) list.add(p, () => addTree3d(m, p, 0.85));
+      if (cam.depth(p) > 5 && onView(cam, size, p, 1.6)) list.add(p, () => addTree3d(m, p, 0.85));
     }
     // Start kapısı
     final ga = (p0 + n0 * (_half + 2)) * _k, gb = (p0 - n0 * (_half + 2)) * _k;
@@ -1395,13 +1427,14 @@ class _CircuitPainter extends CustomPainter {
         }
       }
     }
+    barriers(m, cam, size, list);
     // Araçlar: ≈ 7.6 pist birimi boyunda
     for (final c in sim.cars) {
       final p = c.pos * _k;
       // Kamerayla aracın arasına giren araç görüşü kapatmasın.
       if (!c.human && cam.depth(p) < 6.2) continue;
       list.add(p, () {
-        addVehicle3d(m, p, c.h, _carU * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time, lean: c.lean);
+        addVehicle3d(m, p, c.h, _carU * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time, lean: c.lean, spin: c.spin);
         if (!c.human) {
           // Takım renginde ok: kimin aracı olduğu uzaktan belli olsun
           final z = 2.0, a = cam.at(p, z), u = cam.scaleAt(p, z) * 0.28;
@@ -1411,8 +1444,12 @@ class _CircuitPainter extends CustomPainter {
     }
     list.paint();
     m.flush(canvas);
+    puffs(canvas, cam);
     paintVignette3d(canvas, size);
-    _minimap(canvas, land ? Rect.fromLTWH(size.width - 100, 76, 72, 108) : Rect.fromLTWH(12, top + 74, 64, 96));
+    rushLines(canvas, size);
+    final map = land ? Rect.fromLTWH(size.width - 100, 76, 72, 108) : Rect.fromLTWH(12, top + 74, 64, 96);
+    _minimap(canvas, map);
+    speedo(canvas, map);
   }
 
   /// Kuş bakışı küçük harita: takip kamerasında kimin nerede olduğu görünsün.

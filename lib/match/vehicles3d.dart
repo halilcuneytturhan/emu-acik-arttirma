@@ -17,10 +17,10 @@ const _m = 3.0;
 
 /// Aracın 3 boyutlu modeli: gerçek ölçülerden kurulan gövde. [u] birimi üstten
 /// görünüşle aynıdır (F1 boyu ≈ 16u); burun [heading] yönündedir.
-void addVehicle3d(Mesh3D m, Offset p, double heading, double u, VehicleLook v, {double boost = 0, double time = 0, double speed = 1, double z = 0, double lean = 0}) {
+void addVehicle3d(Mesh3D m, Offset p, double heading, double u, VehicleLook v, {double boost = 0, double time = 0, double speed = 1, double z = 0, double lean = 0, double? spin}) {
   final s = Solid3D(m, p, heading, u, z0: z, roll: lean);
   final spec = v.model == null ? null : carSpecs[v.model];
-  final spin = time * 9 * speed;
+  spin ??= time * 9 * speed;
   if (spec != null) {
     _car(s, spec, v, spin);
   } else {
@@ -125,9 +125,14 @@ double _lerp(List<(double, double)> p, double t) {
   return p.last.$2;
 }
 
-void _shadow(Solid3D s, double hw, double hl) => s.m.poly([
-  for (final (x, y) in [(-.75, -1.0), (.75, -1.0), (1.0, -.8), (1.0, .85), (.8, 1.0), (-.8, 1.0), (-1.0, .85), (-1.0, -.8)]) s.world((x * hw * 1.05 + 0.25, y * hl * 1.02 + 0.25, 0.04)),
-], const Color(0x66000000));
+void _shadow(Solid3D s, double hw, double hl) {
+  // Kenarı yumuşak dursun diye içten dışa üç kat
+  for (final (k, c) in const [(1.16, Color(0x26000000)), (1.0, Color(0x33000000)), (.84, Color(0x40000000))]) {
+    s.m.poly([
+  for (final (x, y) in [(-.75, -1.0), (.75, -1.0), (1.0, -.8), (1.0, .85), (.8, 1.0), (-.8, 1.0), (-1.0, .85), (-1.0, -.8)]) s.world((x * hw * 1.05 * k + 0.25, y * (hl + (k - 1) * hw * 1.6) + 0.25, 0.04)),
+    ], c);
+  }
+}
 
 void _helmet(Solid3D s, VehicleLook v, P3 o, [double r = 0.62]) {
   s.revolve(2, o, [(-r * .9, r * .7), (-r * .2, r), (r * .4, r * .92), (r, 0)], v.helmet, n: 8, color: (seg, ring) => ring == 1 ? v.helmetStripe : v.helmet);

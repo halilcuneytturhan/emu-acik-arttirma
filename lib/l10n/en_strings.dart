@@ -2294,6 +2294,7 @@ const Map<String, String> enStrings = {
   'Takım yarışı (10 araç)': 'Team race (10 vehicles)',
   'Kapalıyken yarışta yalnız sen ve rakibin olursunuz': 'When off, only you and your rival race',
   '{0} - {1} puan': '{0} - {1} points',
+  'km/sa': 'km/h',
   'Kahve Bot': 'Brown Boot',
   'Rastgele': 'Random',
   'Emu Açık Artırma\'nın yeni sürümü çıktı.': 'A new version of EMU Auction is out.',

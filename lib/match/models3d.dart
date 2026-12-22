@@ -19,9 +19,31 @@ void addTree3d(Mesh3D m, Offset p, double s, {bool pine = false, bool snow = fal
       cone(s * (0.95 - i * 0.22), s * (0.7 + i * 0.85), s * (2.0 + i * 0.85), s * 0.1, i == 2 && snow ? const Color(0xFFF2F6FA) : const Color(0xFF2E7D4F));
     }
   } else {
-    cone(s * 0.7, s * 0.8, s * 1.4, s * 0.95, const Color(0xFF2A6E38));
-    cone(s * 0.95, s * 1.4, s * 2.0, s * 0.85, const Color(0xFF348246));
-    cone(s * 0.85, s * 2.0, s * 2.6, s * 0.4, const Color(0xFF3F9552));
+    // Yuvarlak yaprak kümeleri: ışık sol üstten, altı gölgeli
+    final far = m.cam.depth(p) > 32, seg = far ? 6 : 8;
+    void ball(double x, double y, double z, double r, double tone) {
+      const rings = [(0.35, -0.9), (0.92, -0.4), (1.0, 0.1), (0.72, 0.65), (0.12, 0.98)];
+      List<(double, double, double)> ring((double, double) q) => [
+        for (var i = 0; i < seg; i++) (p.dx + x + cos(i * 2 * pi / seg + x) * r * q.$1, p.dy + y + sin(i * 2 * pi / seg + x) * r * q.$1, z + r * q.$2),
+      ];
+      var low = ring(rings.first);
+      for (var k = 1; k < rings.length; k++) {
+        final up = ring(rings[k]), h = (rings[k].$2 + rings[k - 1].$2) / 2;
+        for (var i = 0; i < seg; i++) {
+          final j = (i + 1) % seg, a = (i + 0.5) * 2 * pi / seg + x;
+          final lit = 0.8 + h * 0.22 - cos(a) * 0.1 - sin(a) * 0.05;
+          m.poly([low[i], low[j], up[j], up[i]], Mesh3D.shade(const Color(0xFF3B8A48), (lit * tone).clamp(0.45, 1.25)), cull: true);
+        }
+        low = up;
+      }
+    }
+
+    ball(0, 0, s * 1.75, s * 0.95, 1);
+    if (!far) {
+      ball(s * 0.55, s * 0.2, s * 1.45, s * 0.6, 0.92);
+      ball(-s * 0.5, s * 0.3, s * 1.5, s * 0.62, 1.02);
+      ball(-s * 0.1, -s * 0.2, s * 2.35, s * 0.62, 1.08);
+    }
   }
 }
 
