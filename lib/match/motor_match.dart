@@ -1117,7 +1117,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                 ),
               ),
             ),
-          if (sim.over) Positioned.fill(child: _endView()),
+          if (sim.over) Positioned.fill(child: HidePause(child: _endView())),
           if (widget.link != null && (_cut != null || sim.over))
             Positioned.fill(
               child: Builder(builder: (_) {

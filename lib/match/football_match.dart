@@ -402,8 +402,9 @@ class _Sim {
   /// 3 boyutlu görünümün kamerası.
   final rig = CamRig();
 
-  /// Penaltı kamerasının yakınlığı (Normal = 1, 2x, 3x, 4x); oyuncu üstteki tuşla değiştirir.
-  static double penZoom = 2;
+  /// Penaltı kamerasının yakınlığı (Normal = 1, 2x, 3x); her maçta Normal başlar,
+  /// oyuncu üstteki tuşla değiştirir.
+  double penZoom = 1;
 
   /// Penaltı golünde ağın parlaması (1 → 0).
   double penNet = 0;
@@ -2600,7 +2601,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             Positioned(
               // Dikeyde skor tabelası ve oyuncu kartı üstte: düğmeler onların altına iner.
               // Yatayda duraklat tuşunun ve tabelanın altında.
-              top: topInset + (_land ? 60 : 136 + _scorerLine),
+              top: topInset + (_land ? 68 : 136 + _scorerLine),
               right: 12 + MediaQuery.paddingOf(context).right,
               child: _penZoomChip(),
             ),
@@ -2627,7 +2628,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 tween: Tween(begin: 0, end: 1),
                 duration: const Duration(milliseconds: 700),
                 builder: (context, v, child) => Opacity(opacity: v, child: child),
-                child: _endView(),
+                child: HidePause(child: _endView()),
               ),
             ),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
@@ -3144,11 +3145,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           padding: const EdgeInsets.only(left: 6),
           child: PixelButton(
             label: z == 1 ? L('NORMAL') : '${z.toInt()}X',
-            onTap: () => setState(() => _Sim.penZoom = z),
-            ramp: _Sim.penZoom == z ? rampGold : rampSteel,
-            width: z == 1 ? 96 : 58,
-            height: 44,
-            fontSize: 15,
+            onTap: () => setState(() => sim.penZoom = z),
+            ramp: sim.penZoom == z ? rampGold : rampSteel,
+            // Yatayda küçük: duraklat tuşuna, tabelaya ve emoji tuşuna değmez.
+            width: _land ? (z == 1 ? 80 : 46) : (z == 1 ? 96 : 58),
+            height: _land ? 36 : 44,
+            fontSize: _land ? 13 : 15,
           ),
         ),
     ]);
@@ -3853,7 +3855,7 @@ class _PitchPainter extends CustomPainter {
 
   void _paint3d(Canvas canvas, Size size) {
     final pen = sim.pens && !sim.pensDone;
-    final close = pen && _Sim.penZoom > 1;
+    final close = pen && sim.penZoom > 1;
     final goalY = sim.attackGoal(sim.penTeam).dy;
     final goal = goalT >= 0;
     // Tanıtımda sahaya çıkanlara, gol sevincinde golcüye yaklaşır.
@@ -3866,7 +3868,7 @@ class _PitchPainter extends CustomPainter {
       middle: const Offset(kW / 2, kH / 2),
       span: 38,
       landSpan: 76,
-      zoom: close ? _Sim.penZoom * 0.85 : (goal ? 1.75 : (walk ? 1.3 : 1.0)),
+      zoom: close ? sim.penZoom * 0.85 : (goal ? 1.75 : (walk ? 1.3 : 1.0)),
       pitch: close ? (size.width > size.height ? 0.5 : 0.64) : (goal ? 0.56 : (walk ? 0.5 : 0.68)),
       speed: close ? 0.05 : 0.07,
     );
@@ -4006,7 +4008,7 @@ class _PitchPainter extends CustomPainter {
     Offset at(Offset p) => frame.at(o, scale, p);
 
     // Penaltıda kamera kaleye yaklaşır: top uçuşu ve kaleci atlayışı görünsün.
-    final camT = sim.pens && !sim.pensDone && _Sim.penZoom > 1 ? 1.0 : 0.0;
+    final camT = sim.pens && !sim.pensDone && sim.penZoom > 1 ? 1.0 : 0.0;
     sim.penCam += (camT - sim.penCam) * 0.08;
     if ((sim.penCam - camT).abs() < 0.002) sim.penCam = camT;
     final zoomed = sim.penCam > 0.001;
@@ -4016,7 +4018,7 @@ class _PitchPainter extends CustomPainter {
       final tw = gy < kH / 2 ? 1.0 : -1.0;
       final focus = at(Offset(kW / 2, gy + tw * 6));
       final e = Curves.easeInOut.transform(sim.penCam);
-      final z = 1 + (max(_Sim.penZoom, 2.0) - 1) * e;
+      final z = 1 + (max(sim.penZoom, 2.0) - 1) * e;
       final c = size.center(Offset.zero) + const Offset(0, -10);
       canvas.save();
       canvas.translate(c.dx, c.dy);

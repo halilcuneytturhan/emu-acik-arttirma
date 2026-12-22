@@ -427,7 +427,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             ),
           if (_replay.ghost != null) Positioned.fill(child: _replayView()),
           if (sim.intro > 0 && (_link == null || _link!.started)) introCard(context),
-          if (sim.over && _shownOver > 1.6) Positioned.fill(child: _endView()),
+          if (sim.over && _shownOver > 1.6) Positioned.fill(child: HidePause(child: _endView())),
           if (widget.link != null && (_cut != null || (sim.over && _shownOver > 1.6)))
             Positioned.fill(
               child: Builder(builder: (_) {

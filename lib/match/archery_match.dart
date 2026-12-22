@@ -503,7 +503,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           ),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
           if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
-          if (sim.over) Positioned.fill(child: _endView(a, b)),
+          if (sim.over) Positioned.fill(child: HidePause(child: _endView(a, b))),
           if (widget.link != null && (_cut != null || sim.over))
             Positioned.fill(
               child: Builder(builder: (_) {
