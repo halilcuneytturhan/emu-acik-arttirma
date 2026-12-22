@@ -284,3 +284,10 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - Motor sesi üç devir döngüsüdür (`engine_low/mid/high`), yalnız ses seviyeleri karışır. `setPlaybackRate` KULLANMA: iOS'ta patlama/çıtırtı yapar. Çarpma sesi en çok 0,8 sn'de bir çalar.
 - Maçlarda çarpı, duraklat tuşuyla aynı hizada durur ve yatayda çentik payını (`pad.left`) hesaba katar.
 - Yarışın görüntü katmanı `lib/match/motor_scene.dart` (part of motor_match): lastik karası, fren izi, toz/duman/kıvılcım, çakıl, lastik bariyer, 3-2-1 levhaları, hız göstergesi, hız hissi. Yarışın kurallarını etkilemez. Ekran dışı parçalar `onView` ile elenir; süs eklerken `test/motor_scene_test.dart`'ı `LOG=true` ile çalıştırıp süreye bak (yatayda ≈ 6 ms).
+
+## Dövüş yenilemesi (22 Aralık 2026)
+- `combat_moves.dart` hamleler ve ünlü dövüşçü stilleri, `combat_sim.dart` kurallar + bot + çevrimiçi durum, `combat_body.dart` eklemli gövde pozları, `combat_scene.dart` kamera, tekrar, köşe, yazılar.
+- Aynı tuş joystick'e göre farklı vurur: ekranda yukarı kafa, aşağı gövde/bacak. BLOK + joystick = kaçış, ardından kontra.
+- Çevrimiçi durumun ilk 19 alanı eski sürümle aynıdır; yeni alanlar yalnız sona eklenir. `_A` sırası da değişmez.
+- Sertlik `Discipline.power`, bot hızı `Discipline.pace`. Ayar sonrası `test/combat_match_test.dart` denge çıktısına bak.
+- Kan yok (yaş sınırı). Kendi dövüşçünün altında sarı halka yok.

@@ -98,6 +98,20 @@ void main() {
     'tenis': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2)),
     for (final (i, n) in [100, 150, 175, 200].indexed) 'masa$i': (n, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, table: true)),
     'voleybol': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, volley: true)),
+    // Dövüş: maçın farklı anları (giriş, dövüş, raunt arası…)
+    // Yazı ekrana gelene kadar oynar, 12 kare sonra çeker (bkz. _until)
+    for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('tkd', 'taekwondo')])
+      for (final w in ['tekrar', 'kose', 'son'])
+        'dvan_${k}_$w': (4200, () {
+          final p = pair(['Joe Frazier'], ['George Foreman'], role);
+          return CombatMatchScreen(me: p.$1, rival: p.$2);
+        }),
+    for (final (k, role, n1, n2) in [('boks', '', 'Muhammad Ali', 'Mike Tyson'), ('mma', 'mma', 'Khabib Nurmagomedov', 'Conor McGregor'), ('gures', 'güreş', 'Rıza Kayaalp', 'Aleksandr Karelin'), ('judo', 'judo', 'Teddy Riner', 'Shohei Ono'), ('tkd', 'taekwondo', 'Servet Tazegül', 'Hadi Saei'), ('eskrim', 'eskrim', 'Valentina Vezzali', 'Oh Sang-uk')])
+      for (final (i, n) in [30, 150, 190, 230, 270, 310, 350, 400, 460, 1040].indexed)
+        'dvs_$k$i': (n, () {
+          final p = pair([n1], [n2], role);
+          return CombatMatchScreen(me: p.$1, rival: p.$2);
+        }),
     for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('judo', 'judo'), ('eskrim', 'eskrim')])
       k: (190, () {
         final p = pair(['Muhammad Ali'], ['Mike Tyson'], role);
@@ -156,7 +170,11 @@ void main() {
         await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: make()))));
         // Motorda joystick ileri itilir, viraja göre sağa/sola yatırılır.
         TestGesture? g;
+        final until = name.startsWith('dvan_') ? {'tekrar': 'TEKRAR', 'kose': 'Antrenör', 'son': 'BİTİR'}[name.split('_').last] : null;
+        var after = -1;
         for (var i = 0; i < frames; i++) {
+          if (until != null && after < 0 && i % 4 == 0 && find.textContaining(until).evaluate().isNotEmpty) after = i;
+          if (after >= 0 && i > after + 34) break;
           if (i == (name.contains('gec') ? 165 : 125) && find.byType(GameJoystick).evaluate().isNotEmpty && (name.startsWith('motor') || name.startsWith('garaj'))) {
             final c = t.getCenter(find.byType(GameJoystick));
             g = await t.startGesture(c);

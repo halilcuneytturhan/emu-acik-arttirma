@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' show PointMode;
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ import '../core/models.dart';
 import '../online/match_link.dart';
 import '../online/online_verdict.dart';
 import '../widgets/game_joystick.dart';
+import '../widgets/joy_settings.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
@@ -30,6 +32,11 @@ import 'venue3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+
+part 'combat_moves.dart';
+part 'combat_sim.dart';
+part 'combat_body.dart';
+part 'combat_scene.dart';
 
 /// Dövüş maçı: futbol gibi tam stat, ortada ring (boks), kafes (MMA), minder
 /// (güreş) ya da tatami (judo, taekwondo). Takımların en güçlü dövüşçüleri
@@ -82,6 +89,15 @@ enum Discipline {
     return boxing;
   }
 
+  /// Rahat vuruş mesafesi (m).
+  double get apart => this == fencing ? 1.7 : (this == taekwondo ? 1.2 : 1.0);
+
+  /// Vuruşların genel sertliği: maç ortalama iki raunt sürsün.
+  double get power => switch (this) { boxing => 0.27, mma => 0.38, taekwondo => 0.4, _ => 0.8 };
+
+  /// Botun hızı: ekranda tuşa basan bir insana denk gelsin.
+  double get pace => switch (this) { boxing => 0.82, mma => 0.7, judo => 0.66, wrestling => 1.1, taekwondo => 1.1, fencing => 1.8 };
+
   bool get grapple => this == wrestling || this == judo;
 
   /// Yere alma (bacaklara dalış): MMA ve güreşte üçüncü hamle.
@@ -95,536 +111,11 @@ enum Discipline {
 
 const _ring = 7.0; // ring içi (metre)
 const _rounds = 3;
-const _roundSec = 25.0;
-const _breakSec = 2.6;
+const _roundSec = 30.0;
+const _breakSec = 4.2;
 
-class _F {
-  _F(this.side, this.item)
-    : guc = _score(item, 0),
-      cev = _score(item, 1),
-      day = _score(item, 2),
-      disc = Discipline.of(item) {
-    hp = maxHp;
-  }
-  final int side; // 0 ben (altta başlar), 1 rakip
-  final Item? item;
-  final double guc, cev, day;
-  final Discipline disc;
-
-  /// Siklete göre boy: güçlü/ağır dövüşçüler tam boy kalır, çevik/hafif
-  /// sikletler biraz (en çok %8) küçük çizilir.
-  double get bodyScale => 1 - 0.08 * ((cev - guc) / 3).clamp(0.0, 1.0);
-  Offset pos = Offset.zero, vel = Offset.zero;
-  double hp = 100, stamina = 1;
-  double atk = 0; // saldırı animasyonu kalan süre
-  int atkKind = 0; // 0 hafif, 1 ağır, 2 yere alma
-  double ground = 0; // yere alındı: yerde kalan süre (üstteki rakip serbest vurur)
-  bool atkHit = false; // bu saldırı darbe anını geçti mi
-  double cd = 0, stun = 0, flash = 0;
-  bool block = false;
-  bool down = false;
-  int knockdowns = 0, points = 0, landed = 0;
-  double downT = 0;
-
-  static double _score(Item? it, int i) {
-    if (it == null) return 5;
-    final v = it.scores.values.toList();
-    return (i < v.length ? v[i] : 5).toDouble();
-  }
-
-  double get maxHp => 160 + day * 8;
-  double get speed => 2.0 + cev * 0.12;
-  double get reach => disc.sword ? 1.9 : (atkKind == 2 ? 1.55 : (atkKind == 1 && disc.kicksHeavy ? 1.45 : 1.2));
-  double windup(int k) => (k == 0 ? 0.16 : (k == 1 ? 0.34 : 0.3)) - cev * 0.006;
-  double total(int k) => windup(k) + (k == 0 ? 0.14 : (k == 1 ? 0.22 : 0.32));
-  String get name => item?.name ?? '';
-}
-
-class _CSim {
-  /// 3 boyutlu görünümün kamerası.
-  final rig = CamRig();
-  _CSim(MatchTeam a, MatchTeam b, {int seed = 7, Discipline? discipline}) : rng = Random(seed) {
-    f = [_F(0, bestOf(a)), _F(1, bestOf(b))];
-    disc = discipline ?? f[0].disc;
-    _reset();
-  }
-
-  final Random rng;
-  late final List<_F> f;
-  late final Discipline disc;
-  int round = 1;
-  double time = 0, clock = _roundSec, pause = 0, intro = 2.6, banner = 0, shake = 0;
-  String? bannerText;
-  bool _done = false, ko = false;
-  int? koWinner;
-  final events = <String>[];
-  Offset? refPos;
-
-  /// Yalnız çizim: üst üste binen dövüşçüleri ekranda iki yana açan pay.
-  double spread = 0, spreadSide = 1;
-  final sparks = <(Offset, double, bool)>[]; // yer, kalan süre, ağır mı
-
-  bool get over => _done;
-  _F get me => f[0];
-  _F get foe => f[1];
-
-  /// Botun bu maçtaki tarzı: her maçta farklı (hep aynı dövüşmesin).
-  late final _BotPlan plan = _BotPlan.all[rng.nextInt(_BotPlan.all.length)];
-
-  /// Çevrimiçi host: rakip dövüşçüyü misafir yönetir (bot değil).
-  bool remote = false;
-  Offset rJoy = Offset.zero;
-  bool rLight = false, rHeavy = false, rBlock = false, rTake = false;
-
-  /// Rakip çok gerideyse toparlanır, çok öndeyse biraz geri çekilir (maç kopmasın).
-  double get botEdge {
-    if (remote) return 1;
-    final d = me.points - foe.points;
-    return d >= 8 ? 1.35 : (d <= -10 ? 0.8 : 1.0);
-  }
-
-  void _say(String s, [double t = 1.4]) {
-    bannerText = s;
-    banner = t;
-  }
-
-  void _reset() {
-    if (disc.sword) {
-      // Eskrim: pistin iki ucunda, karşılıklı
-      me.pos = const Offset(_ring / 2, _ring * 0.7);
-      foe.pos = const Offset(_ring / 2, _ring * 0.3);
-    } else {
-      me.pos = const Offset(_ring / 2, _ring * 0.72);
-      foe.pos = const Offset(_ring / 2, _ring * 0.28);
-    }
-    for (final x in f) {
-      x.vel = Offset.zero;
-      x.atk = 0;
-      x.stun = 0;
-      x.block = false;
-    }
-  }
-
-  void step(double dt, Offset joy, {bool light = false, bool heavy = false, bool block = false, bool take = false}) {
-    time += dt;
-    for (final x in f) {
-      x.flash = max(0, x.flash - dt);
-    }
-    banner = max(0, banner - dt);
-    shake = max(0, shake - dt);
-    for (var i = sparks.length - 1; i >= 0; i--) {
-      final s = sparks[i];
-      sparks[i] = (s.$1, s.$2 - dt, s.$3);
-      if (sparks[i].$2 <= 0) sparks.removeAt(i);
-    }
-    if (_done) return;
-    if (intro > 0) {
-      intro -= dt;
-      if (intro <= 0) {
-        events.add('bell');
-        _say('RAUNT 1');
-      }
-      return;
-    }
-    if (pause > 0) {
-      pause -= dt;
-      for (final x in f) {
-        x.stamina = min(1, x.stamina + dt * 0.35);
-        x.hp = min(x.maxHp, x.hp + dt * (1.5 + x.day * 0.25));
-      }
-      if (pause <= 0) {
-        if (ko || round >= _rounds) {
-          _finish();
-        } else {
-          round++;
-          clock = _roundSec;
-          _reset();
-          events.add('bell');
-          _say('RAUNT $round');
-        }
-      }
-      return;
-    }
-    // Yere düşen: hakem sayar
-    for (final x in f) {
-      if (!x.down) continue;
-      x.downT += dt;
-      final count = (x.downT / 0.45).floor() + 1;
-      if (count != _lastCount) {
-        _lastCount = count;
-        if (count <= 10) _say('$count', 0.42);
-        events.add('count');
-      }
-      final getUp = x.knockdowns < 2 ? 4 + (10 - x.day).clamp(0, 4).toInt() : 99;
-      if (count >= getUp) {
-        x.down = false;
-        x.hp = x.maxHp * (0.25 + x.day * 0.015);
-        x.stun = 0.6;
-        _lastCount = 0;
-        _say('DEVAM!');
-      } else if (count > 10) {
-        ko = true;
-        koWinner = 1 - x.side;
-        _say(x.side == 0 ? 'NAKAVT OLDUN' : 'NAKAVT!', 2.4);
-        events.add(x.side == 0 ? 'concede' : 'ko');
-        pause = 2.4;
-        return;
-      }
-      return;
-    }
-
-    clock -= dt;
-    if (clock <= 0) {
-      clock = 0;
-      events.add('bell');
-      pause = round >= _rounds ? 2.0 : _breakSec;
-      _say(round >= _rounds ? L('MAÇ BİTTİ') : 'RAUNT SONU');
-      return;
-    }
-
-    // İnsan
-    me.block = block && me.stun <= 0 && me.atk <= 0;
-    _move(me, joy, dt);
-    if (light) _attack(me, 0);
-    if (heavy) _attack(me, 1);
-    if (take && disc.takedown) _attack(me, 2);
-    if (remote) {
-      foe.block = rBlock && foe.stun <= 0 && foe.atk <= 0;
-      _move(foe, rJoy, dt);
-      if (rLight) _attack(foe, 0);
-      if (rHeavy) _attack(foe, 1);
-      if (rTake && disc.takedown) _attack(foe, 2);
-      rLight = rHeavy = rTake = false;
-    } else {
-      _bot(dt);
-    }
-    for (final x in f) {
-      _update(x, dt);
-    }
-    // Yere alınan rakibin üstünde kal (yerde vuruş / tuş denemesi)
-    for (final x in f) {
-      if (x.ground <= 0) continue;
-      final top = f[1 - x.side];
-      final want = x.pos + Offset(0, x.side == 0 ? -0.55 : 0.55);
-      top.pos = Offset.lerp(top.pos, want, min(1, dt * 8))!;
-    }
-    // Ayrılma
-    final d = foe.pos - me.pos;
-    final dist = d.distance;
-    if (dist < 0.75 && dist > 0 && me.ground <= 0 && foe.ground <= 0) {
-      final push = d / dist * (0.75 - dist) / 2;
-      me.pos -= push;
-      foe.pos += push;
-    }
-    for (final x in f) {
-      // Eskrimde dövüş dar pistte, ileri-geri olur.
-      x.pos = disc.sword
-          ? Offset(x.pos.dx.clamp(_ring / 2 - 0.45, _ring / 2 + 0.45), x.pos.dy.clamp(0.4, _ring - 0.4))
-          : Offset(x.pos.dx.clamp(0.4, _ring - 0.4), x.pos.dy.clamp(0.4, _ring - 0.4));
-    }
-  }
-
-  int _lastCount = 0;
-
-  /// Host → misafir: maçın durumu (hostun bakışıyla).
-  Map<String, dynamic> snapshot() => {
-    'f': [
-      for (final x in f)
-        [x.pos.dx, x.pos.dy, x.vel.dx, x.vel.dy, x.hp, x.stamina, x.atk, x.atkKind, x.atkHit ? 1 : 0, x.cd, x.stun, x.flash, x.block ? 1 : 0, x.down ? 1 : 0, x.knockdowns, x.points, x.landed, x.downT, x.ground],
-    ],
-    'g': [round, time, clock, pause, intro, banner, shake, _done ? 1 : 0, ko ? 1 : 0, koWinner ?? -1],
-    'bt': bannerText,
-    'sp': [for (final (o, t, h) in sparks) [o.dx, o.dy, t, h ? 1 : 0]],
-  };
-
-  /// Misafir: iki durum arasında dövüşçüleri yerelde sürdürür.
-  void glide(double dt) {
-    _net += dt;
-    if (intro > 0 || pause > 0 || _done || _net > 0.25 || f.any((x) => x.down || x.ground > 0)) return;
-    for (final x in f) {
-      x.pos += x.vel * dt;
-    }
-  }
-
-  double _net = 0;
-
-  /// Misafir: hostun durumunu ringi 180° çevirerek uygular (misafir hep altta).
-  void apply(Map<String, dynamic> m) {
-    _net = 0;
-    Offset flip(num x, num y) => Offset(_ring - x.toDouble(), _ring - y.toDouble());
-    final fs = m['f'] as List;
-    final landed = [f[0].landed, f[1].landed];
-    final g = (m['g'] as List).cast<num>();
-    final wasRound = round, wasIntro = intro, wasDone = _done;
-    for (var i = 0; i < 2; i++) {
-      final x = f[i], v = (fs[1 - i] as List).cast<num>();
-      x.pos = flip(v[0], v[1]);
-      x.vel = Offset(-v[2].toDouble(), -v[3].toDouble());
-      x.hp = v[4].toDouble();
-      x.stamina = v[5].toDouble();
-      x.atk = v[6].toDouble();
-      x.atkKind = v[7].toInt();
-      x.atkHit = v[8] == 1;
-      x.cd = v[9].toDouble();
-      x.stun = v[10].toDouble();
-      x.flash = v[11].toDouble();
-      x.block = v[12] == 1;
-      x.down = v[13] == 1;
-      x.knockdowns = v[14].toInt();
-      x.points = v[15].toInt();
-      x.landed = v[16].toInt();
-      x.downT = v[17].toDouble();
-      x.ground = v.length > 18 ? v[18].toDouble() : 0;
-    }
-    round = g[0].toInt();
-    time = g[1].toDouble();
-    clock = g[2].toDouble();
-    pause = g[3].toDouble();
-    intro = g[4].toDouble();
-    banner = g[5].toDouble();
-    shake = g[6].toDouble();
-    _done = g[7] == 1;
-    ko = g[8] == 1;
-    koWinner = g[9] < 0 ? null : 1 - g[9].toInt();
-    bannerText = switch (m['bt'] as String?) {
-      'NAKAVT OLDUN' => 'NAKAVT!',
-      'NAKAVT!' => 'NAKAVT OLDUN',
-      'TUŞ! KAZANDIN' => 'TUŞ OLDUN',
-      'TUŞ OLDUN' => 'TUŞ! KAZANDIN',
-      final t => t,
-    };
-    sparks
-      ..clear()
-      ..addAll([
-        for (final s in (m['sp'] as List))
-          (flip((s as List)[0] as num, s[1] as num), (s[2] as num).toDouble(), s[3] == 1),
-      ]);
-    for (var i = 0; i < 2; i++) {
-      if (f[i].landed > landed[i]) events.add(f[i].atkKind == 1 ? 'hit_heavy' : 'hit');
-    }
-    if (round != wasRound || (wasIntro > 0 && intro <= 0)) events.add('bell');
-    if (_done && !wasDone) events.add('end');
-  }
-
-  void _move(_F x, Offset joy, double dt) {
-    if (x.stun > 0 || x.down) {
-      x.vel *= 0.85;
-    } else {
-      final slow = x.block ? 0.45 : (x.atk > 0 ? 0.35 : 1.0);
-      final want = (joy.distance > 1 ? joy / joy.distance : joy) * x.speed * slow;
-      x.vel = Offset.lerp(x.vel, want, min(1, dt * 12))!;
-    }
-    x.pos += x.vel * dt;
-  }
-
-  void _attack(_F x, int k) {
-    if (x.cd > 0 || x.stun > 0 || x.down || x.atk > 0 || x.ground > 0) return;
-    final cost = k == 0 ? 0.07 : (k == 1 ? 0.22 : 0.2);
-    if (x.stamina < cost * 0.6) return;
-    x.stamina = max(0, x.stamina - cost);
-    x.atk = x.total(k);
-    x.atkKind = k;
-    x.atkHit = false;
-    x.block = false;
-    x.cd = x.total(k) + (k == 0 ? 0.12 : (k == 1 ? 0.35 : 1.1));
-    events.add('swing');
-  }
-
-  void _update(_F x, double dt) {
-    x.cd = max(0, x.cd - dt);
-    x.stun = max(0, x.stun - dt);
-    x.ground = max(0, x.ground - dt);
-    x.stamina = min(1, x.stamina + dt * (0.1 + x.day * 0.012) * (x.block ? 0.5 : 1));
-    if (x.atk > 0) {
-      x.atk -= dt;
-      final elapsed = x.total(x.atkKind) - x.atk;
-      // Yere almada bacaklara dalış: rakibe doğru hızla atılır.
-      if (x.atkKind == 2 && !x.atkHit) {
-        final o = f[1 - x.side];
-        final to = o.pos - x.pos;
-        if (to.distance > 0.6) x.vel = to / to.distance * (4.2 + x.cev * 0.15);
-      }
-      if (!x.atkHit && elapsed >= x.windup(x.atkKind)) {
-        x.atkHit = true;
-        _resolve(x, f[1 - x.side]);
-      }
-      if (x.atk < 0) x.atk = 0;
-    }
-  }
-
-  void _resolve(_F a, _F b) {
-    final d = (b.pos - a.pos).distance;
-    final heavy = a.atkKind == 1;
-    if (d > a.reach + 0.15 || b.down) return; // boşa
-    final at = Offset.lerp(a.pos, b.pos, 0.7)!;
-    final edge = a.side == 1 ? botEdge : 1.0;
-    if (a.atkKind == 2) {
-      _takedown(a, b, at, edge);
-      return;
-    }
-    var dmg = (heavy ? 8 + a.guc * 1.1 : 3.5 + a.guc * 0.45) * edge;
-    // Yerdeki rakibe vuruş: MMA'da yerde yumruk daha sert iner.
-    final onGround = b.ground > 0;
-    if (onGround) dmg *= disc == Discipline.mma ? 1.3 : 1.1;
-    dmg *= 1.15 - b.day * 0.025;
-    if (b.block) {
-      dmg *= heavy ? 0.3 : 0.12;
-      events.add('block');
-      if (heavy) b.stun = 0.25;
-      b.stamina = max(0, b.stamina - (heavy ? 0.15 : 0.05));
-      sparks.add((at, 0.2, false));
-      b.hp -= dmg;
-      return;
-    }
-    b.hp -= dmg;
-    b.flash = 0.18;
-    b.stun = heavy ? 0.45 : 0.18;
-    final dir = (b.pos - a.pos) / max(0.01, d);
-    b.vel = dir * (heavy ? 3.2 : 1.4);
-    a.points += (heavy ? 2 : 1) + (onGround && disc == Discipline.wrestling && heavy ? 2 : 0);
-    a.landed++;
-    sparks.add((at, heavy ? 0.35 : 0.22, heavy));
-    events.add(heavy ? 'hit_heavy' : 'hit');
-    if (heavy) shake = 0.18;
-    if (b.hp <= 0) {
-      b.hp = 0;
-      b.down = true;
-      b.downT = 0;
-      b.knockdowns++;
-      a.points += 5;
-      _lastCount = 0;
-      events.add(b.side == 1 ? 'knockdown' : 'knocked');
-      _say(disc.grapple ? L('TUŞ!') : 'YERDE!', 0.9);
-      if (disc.grapple && b.knockdowns >= 2) {
-        // güreş/judoda ikinci düşüş: tuş, maç biter
-        ko = true;
-        koWinner = a.side;
-        _say(a.side == 0 ? L('TUŞ! KAZANDIN') : L('TUŞ OLDUN'), 2.4);
-        events.add(a.side == 0 ? 'ko' : 'concede');
-        pause = 2.4;
-      }
-    }
-  }
-
-  /// Yere alma: rakip BLOK'taysa sprawl ile savunabilir (dalan yorulur).
-  void _takedown(_F a, _F b, Offset at, double edge) {
-    if (b.block && rng.nextDouble() < 0.45 + b.cev * 0.03) {
-      a.stun = 0.7;
-      a.vel = Offset.zero;
-      events.add('block');
-      sparks.add((at, 0.2, false));
-      if (a.side == 0 || b.side == 0) _say(b.side == 0 ? 'SAVUNDUN!' : 'SAVUNDU', 0.8);
-      return;
-    }
-    b.ground = 1.6 + a.guc * 0.05;
-    b.stun = b.ground;
-    b.block = false;
-    b.atk = 0;
-    b.vel = Offset.zero;
-    a.vel = Offset.zero;
-    b.hp -= (6 + a.guc * 0.6) * edge;
-    b.stamina = max(0, b.stamina - 0.15);
-    b.flash = 0.2;
-    a.points += disc == Discipline.wrestling ? 3 : 2;
-    a.landed++;
-    shake = 0.22;
-    sparks.add((at, 0.35, true));
-    events.add('hit_heavy');
-    _say(a.side == 0 ? 'YERE ALDIN!' : 'YERE ALINDIN', 0.9);
-    if (b.hp <= 0) {
-      b.hp = 1; // yere alma tek başına nakavt etmez
-    }
-  }
-
-  // ------------------------------------------------------------- bot
-  double _think = 0, _strafe = 1;
-  bool _sawThreat = false;
-
-  void _bot(double dt) {
-    final b = foe, m = me;
-    final d = m.pos - b.pos;
-    final dist = d.distance;
-    final dir = dist > 0 ? d / dist : const Offset(0, 1);
-    _think -= dt;
-    if (_think <= 0) {
-      _think = 0.5 + rng.nextDouble() * 0.8;
-      if (rng.nextDouble() < 0.35) _strafe = -_strafe;
-    }
-    // Savunma: oyuncu saldırıya kalkınca blok
-    final threat = m.atk > 0 && !m.atkHit && dist < m.reach + 0.5;
-    // Her saldırıya bir kez karar verir (refleks: çeviklik)
-    if (threat && !_sawThreat) {
-      _sawThreat = true;
-      final p = (0.12 + b.cev * 0.025) * plan.guard * (botEdge > 1 ? 1.25 : (botEdge < 1 ? 0.7 : 1));
-      if (b.atk <= 0 && rng.nextDouble() < p) b.block = true;
-    } else if (!threat) {
-      _sawThreat = false;
-      if (b.block && rng.nextDouble() < dt * 6) b.block = false;
-    }
-    if (b.stun > 0 || b.down) {
-      b.block = false;
-      _move(b, Offset.zero, dt);
-      return;
-    }
-    final tired = b.stamina < 0.25;
-    final ideal = tired ? 2.4 : plan.range;
-    var joy = Offset.zero;
-    if (dist > ideal + 0.25) {
-      joy = dir;
-    } else if (dist < ideal - 0.3) {
-      joy = -dir;
-    }
-    joy += Offset(-dir.dy, dir.dx) * _strafe * 0.55 * plan.circle;
-    // Köşeye sıkışmasın: merkeze çekil
-    const c = Offset(_ring / 2, _ring / 2);
-    if ((b.pos - c).distance > _ring * 0.36) joy += (c - b.pos) / _ring;
-    _move(b, joy, dt);
-    // Yerdeki oyuncuya üstten vur
-    if (m.ground > 0 && b.cd <= 0 && rng.nextDouble() < dt * 4) _attack(b, rng.nextDouble() < 0.4 ? 1 : 0);
-    // Yere alma denemesi (MMA/güreş): orta mesafeden dalar
-    if (disc.takedown && !b.block && b.cd <= 0 && m.ground <= 0 && dist > 0.9 && dist < 1.7 && b.stamina > 0.3) {
-      if (rng.nextDouble() < plan.shoot * botEdge * dt * 0.9) _attack(b, 2);
-    }
-    if (!b.block && dist < b.reach + 0.05 && b.cd <= 0) {
-      final aggro = (0.9 + b.guc * 0.06) * botEdge * plan.aggro * (tired ? 0.4 : 1);
-      if (rng.nextDouble() < aggro * dt * 2.2) _attack(b, rng.nextDouble() < plan.heavy ? 1 : 0);
-    }
-  }
-
-  void _finish() {
-    _done = true;
-    events.add('end');
-  }
-
-  /// Sonuç: nakavtta kazanana +10; puanlar eşitse canı fazla olan +1.
-  (int, int) result() {
-    var a = me.points, b = foe.points;
-    if (koWinner == 0) a += 10;
-    if (koWinner == 1) b += 10;
-    if (a == b) {
-      if (me.hp / me.maxHp >= foe.hp / foe.maxHp) {
-        a++;
-      } else {
-        b++;
-      }
-    }
-    return (a, b);
-  }
-}
-
-/// Dövüş botunun maçlık tarzı.
-class _BotPlan {
-  const _BotPlan({this.aggro = 1, this.guard = 1, this.range = 1.05, this.circle = 1, this.heavy = 0.28, this.shoot = 1});
-  final double aggro, guard, range, circle, heavy, shoot;
-  static const all = [
-    _BotPlan(), // dengeli
-    _BotPlan(aggro: 1.35, guard: 0.7, range: 0.95, circle: 0.6, heavy: 0.22), // saldırgan
-    _BotPlan(aggro: 0.8, guard: 1.5, range: 1.35, circle: 1.3, heavy: 0.4), // kontracı
-    _BotPlan(aggro: 0.9, guard: 1.1, range: 1.15, circle: 1.6, heavy: 0.3, shoot: 0.6), // hareketli
-    _BotPlan(aggro: 1.05, guard: 0.9, range: 1.2, circle: 0.8, heavy: 0.35, shoot: 2.2), // güreşçi
-    _BotPlan(aggro: 1.15, guard: 1.0, range: 1.0, circle: 0.9, heavy: 0.5), // sert vurucu
-  ];
-}
+/// Nakavttan sonra: önce olduğu gibi, sonra ağır çekim tekrar.
+const _koSec = 5.6;
 
 // ======================================================================= ekran
 
@@ -649,7 +140,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
-  Offset _joy = Offset.zero;
+  Offset _stick = Offset.zero, _joy = Offset.zero;
+  final _replay = _FightReplay();
+  double _aimT = 0;
+  double _shownOver = 0; // maç biteli kaç saniye oldu: önce sevinç, sonra kart
   bool _light = false, _heavy = false, _block = false, _take = false;
 
   // ------------------------------------------------------------ çevrimiçi
@@ -722,6 +216,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
+    if (sim.over) _shownOver += dt;
     final l = _link;
     if (l != null && !l.started) {
       setState(() {});
@@ -747,6 +242,17 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         sim.rTake = true;
       }
     }
+    // Kamera dövüşün etrafında döner: joystick hep ekrandaki yöne göre
+    final cam = sim.view.cam;
+    _joy = JoySettings.view3d && cam != null ? Offset(-cam.fy, cam.fx) * _stick.dx - Offset(cam.fx, cam.fy) * _stick.dy : landJoy(context, _stick);
+    // Kısa süre tutulur: misafirin yönü hosta saniyede 20 kez gider.
+    _aimT = _light || _heavy ? 0.07 : max(0, _aimT - dt);
+    if (JoySettings.view3d && cam != null && _aimT > 0) {
+      // Vururken ekranda yukarı hep kafa, aşağı hep gövde/bacak demektir;
+      // dövüşçün ekranın hangi yanında olursa olsun.
+      final d = sim.foe.pos - sim.me.pos, u = d / max(0.01, d.distance);
+      _joy = u * (_joy.dx * u.dx + _joy.dy * u.dy) - Offset(u.dy, -u.dx) * _stick.dy;
+    }
     if (_guest) {
       // Misafir hesaplamaz: maçı hosttan alır, basışlarını sayar.
       if (_light) _lights++;
@@ -763,6 +269,9 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         left -= s;
       }
     }
+    if (l != null && l.host) sim.share();
+    _replay.tick(sim, dt);
+    sim.view.tick(sim, dt);
     for (final e in sim.events) {
       switch (e) {
         case 'bell':
@@ -776,6 +285,12 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           HapticFeedback.mediumImpact();
         case 'block':
           _audio.play('block', volume: 0.6);
+        case 'dodge':
+          _audio.play('step', volume: 0.5);
+        case 'slam':
+          _audio.play('punch_heavy', volume: 0.9);
+          _audio.play('ooh', volume: 0.6);
+          HapticFeedback.mediumImpact();
         case 'knockdown' || 'ko':
           _audio.play('goal', volume: 0.9);
           HapticFeedback.heavyImpact();
@@ -788,29 +303,30 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
       }
     }
     sim.events.clear();
-    final close = (sim.me.pos - sim.foe.pos).distance < 1.6;
-    _audio.intensity(close ? 0.7 : 0.35);
+    final close = (sim.me.pos - sim.foe.pos).distance < 1.6, hot = sim.f.any((x) => x.lock > 0 || x.rocked || x.down);
+    _audio.intensity(hot ? 1 : (close ? 0.7 : 0.35));
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
-    final d = sim.disc;
+    final d = sim.disc, lb = _labels();
     return Scaffold(
       backgroundColor: const Color(0xFF0E0E12),
       body: Stack(
         children: [
-          Positioned.fill(child: sportCanvas(context, (_) => _RingPainter(sim, widget.me.color, widget.rival.color), 0)),
+          Positioned.fill(child: sportCanvas(context, (_) => _RingPainter(_replay.ghost ?? sim, widget.me.color, widget.rival.color, ghost: _replay.ghost != null), 0)),
           scoreboardAt(context, _scoreboard()),
           Positioned(
             top: pad.top + 12,
             left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
-          if (sim.banner > 0 && sim.bannerText != null)
+          if (_replay.ghost == null) ...hints(context),
+          if (sim.banner > 0 && sim.bannerText != null && _replay.ghost == null)
             Positioned(
-              top: pad.top + (isLand(context) ? 74 : 150),
+              top: pad.top + (isLand(context) ? 66 : 76),
               left: 0,
               right: 0,
               child: Center(
@@ -833,12 +349,13 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             left: 0,
             right: 0,
             bottom: 0,
-            child: Container(
+            // Tekrarda ve maç bitince tuşlar gizlenir (kaldırılmaz: basılı parmak kopmasın)
+            child: Opacity(opacity: _replay.ghost != null || sim.over || sim.koWinner != null ? 0 : 1, child: Container(
               height: 180 + pad.bottom,
               padding: EdgeInsets.fromLTRB(14, 10, 14, 8 + pad.bottom),
               child: sideRow(
                 context,
-                GameJoystick(size: 128, onChanged: (v) => _joy = landJoy(context, v)),
+                GameJoystick(size: 128, onChanged: (v) => _stick = v),
                 SizedBox(
                     width: 176,
                     height: 158,
@@ -848,13 +365,13 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                         Positioned(
                           right: 0,
                           bottom: 0,
-                          child: GameOrb(label: d.light, sprite: 'glove', size: 82, ramp: rampRed, onDown: () => _light = true),
+                          child: GameOrb(label: lb.$1, sprite: 'glove', size: 82, ramp: rampRed, onDown: () => _light = true),
                         ),
                         Positioned(
                           right: 88,
                           bottom: 0,
                           child: GameOrb(
-                            label: d.heavy,
+                            label: lb.$2,
                             sprite: 'flame',
                             size: 70,
                             ramp: rampOrange,
@@ -866,7 +383,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                           Positioned(
                             right: 96,
                             bottom: 80,
-                            child: GameOrb(label: L('YERE AL'), sprite: 'up', size: 54, ramp: rampGold, onDown: () => _take = true),
+                            child: GameOrb(label: lb.$3, sprite: 'up', size: 54, ramp: rampGold, onDown: () => _take = true),
                           ),
                         Positioned(
                           right: 24,
@@ -885,7 +402,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                   ),
                 inset: 14,
               ),
-            ),
+            )),
           ),
           if (_link != null && !_link!.started)
             Positioned.fill(
@@ -908,9 +425,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                 ),
               ),
             ),
-          if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
-          if (sim.over) Positioned.fill(child: _endView()),
-          if (widget.link != null && (_cut != null || sim.over))
+          if (_replay.ghost != null) Positioned.fill(child: _replayView()),
+          if (sim.intro > 0 && (_link == null || _link!.started)) introCard(context),
+          if (sim.over && _shownOver > 1.6) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || (sim.over && _shownOver > 1.6)))
             Positioned.fill(
               child: Builder(builder: (_) {
                 final (a, b) = sim.result();
@@ -981,7 +499,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${sim.clock.ceil()}', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
+                Text('${sim.resting ? max(1, sim.pause.ceil()) : sim.clock.ceil()}', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
                 Text(Lf('RAUNT {n}', {'n': '${sim.round}/$_rounds'}), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
               ],
             ),
@@ -993,24 +511,32 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     );
   }
 
-  Widget _introView() => Container(
-    color: const Color(0xAA000000),
-    alignment: Alignment.center,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(sim.disc.title, style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFFFB13A))),
-        const SizedBox(height: 8),
-        Text('${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 4),
-        Text(L('Takımların en güçlü dövüşçüleri karşı karşıya'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 18),
-        Text(
-          'Joystick: hareket et\n${sim.disc.light} hızlı, ${sim.disc.heavy} sert ama yorar\n${sim.disc.takedown ? L('YERE AL: bacaklara dal, yerdeki rakibe serbest vur\n') : ''}BLOK basılı tut, darbeyi azalt (yere almayı da savuşturur)\n3 raunt: nakavt eden ya da puanı çok olan kazanır',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
-        ),
-      ],
+  /// Ne yapabileceğine göre tuş adları: yerde, kavramada ve ayakta farklı.
+  (String, String, String) _labels() {
+    final d = sim.disc, me = sim.me, foe = sim.foe;
+    if (me.lock > 0) return (L('SIK!'), L('SIK!'), L('SIK!'));
+    if (me.ground > 0 || foe.lock > 0) return (L('KURTUL'), L('KURTUL'), L('KURTUL'));
+    if (foe.grip > 0) return (L('KURTUL'), L('ÇEVİR'), L('KURTUL'));
+    if (foe.ground > 0) {
+      return switch (d) {
+        Discipline.mma => (L('YUMRUK'), L('DİRSEK'), L('KİLİT')),
+        Discipline.wrestling => (L('ÇEVİR'), L('TUŞLA'), L('TUŞLA')),
+        _ => (L('TUTUŞ'), L('TUTUŞ'), L('KİLİT')),
+      };
+    }
+    if (me.grip > 0) return (L('ÇEK'), L('FIRLAT'), L('YERE AL'));
+    return (L(d.light), L(d.heavy), L('YERE AL'));
+  }
+
+  Widget _replayView() => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => setState(_replay.stop),
+    child: Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: 26 + MediaQuery.paddingOf(context).bottom),
+        child: Text(L('TEKRAR · geçmek için dokun'), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Colors.black, blurRadius: 4)])),
+      ),
     ),
   );
 
@@ -1020,7 +546,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     return Container(
       color: const Color(0xCC000000),
       alignment: Alignment.center,
-      child: PixelCard(child: Column(
+      child: FittedBox(fit: BoxFit.scaleDown, child: PixelCard(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -1029,19 +555,17 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           ),
           const SizedBox(height: 6),
           Text(
-            sim.koWinner != null ? (sim.disc.grapple ? L('TUŞ') : 'NAKAVT') : 'PUANLA',
+            sim.koWinner != null ? L(sim.koHow) : L('PUANLA'),
             style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
           ),
           const SizedBox(height: 8),
           Text('$a - $b', style: TextStyle(fontFamily: pixelFont, fontSize: 37, )),
-          Text(
-            Lf('İsabet: {0} - {1}', {'0': sim.me.landed, '1': sim.foe.landed}),
-            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white70),
-          ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 6),
+          fightCard(),
+          const SizedBox(height: 16),
           PixelButton(width: 240, label: trUpper(widget.tournament != null ? L('Devam') : L('Bitir')), onTap: () => Navigator.pop(context, (a, b))),
         ],
-      )),
+      ))),
     );
   }
 }
@@ -1049,7 +573,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
 // ======================================================================= ring
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.sim, this.c0, this.c1);
+  _RingPainter(this.sim, this.c0, this.c1, {this.ghost = false});
+
+  /// Ağır çekim tekrar mı? (yakın ve alçak kamera)
+  final bool ghost;
   final _CSim sim;
   final Color c0, c1;
 
@@ -1063,141 +590,6 @@ class _RingPainter extends CustomPainter {
     Discipline.mma => 1.8,
     _ => 0.4,
   };
-
-  void _paint3d(Canvas canvas, Size size) {
-    final land = size.width > size.height;
-    final me = sim.me.pos, foe = sim.foe.pos;
-    final gap = (me - foe).distance;
-    final cam = sim.rig.broadcast(
-      size,
-      target: _f(Offset.lerp(me, foe, 0.5)!),
-      span: 31,
-      landSpan: 58,
-      follow: const Offset(0.5, 0.45),
-      pitch: 0.5,
-      zoom: 1.0 + 0.16 * (1 - (gap / 4).clamp(0.0, 1.0)), // yaklaşınca kamera sokulur
-      lift: land ? 24 : 56,
-    );
-    paintStadium3d(
-      canvas,
-      size,
-      cam,
-      c0: c0,
-      c1: c1,
-      time: sim.time,
-      surface: const Color(0xFF1C1C24),
-      excite: sim.banner > 0 || sim.shake > 0 ? 0.8 : (gap < 1.5 ? 0.25 : 0.0),
-      crowd: CrowdStyle.fight,
-      stand: const Color(0xFF24242E),
-      indoor: true,
-    );
-    final z = _floor;
-    // Spot ışığının yerdeki halesi ve ring kenarı seyircileri
-    cam.onGround(canvas, () {
-      const c = Offset(20 * groundRes, 30 * groundRes), r = 24 * groundRes;
-      canvas.drawCircle(c, r, Paint()..shader = const RadialGradient(colors: [Color(0x55FFF4D0), Color(0x00FFF4D0)]).createShader(Rect.fromCircle(center: c, radius: r)));
-    });
-    _ringside3d(canvas, cam, land);
-
-    // Platform ve minder
-    final half = switch (sim.disc) {
-      Discipline.boxing => _ring / 2 + 0.55,
-      Discipline.mma => _ring / 2 + 0.75,
-      _ => _ring / 2 + 0.6,
-    } * _k;
-    final skirt = switch (sim.disc) {
-      Discipline.boxing => const Color(0xFF1B2A6B),
-      Discipline.mma => const Color(0xFF1A1A20),
-      Discipline.wrestling => const Color(0xFF1F4FD1),
-      Discipline.judo => const Color(0xFFE8C21C),
-      Discipline.taekwondo => const Color(0xFFD7262E),
-      Discipline.fencing => const Color(0xFF23232B),
-    };
-    final m = Mesh3D(cam);
-    if (sim.disc == Discipline.mma) {
-      final o = _oct(half);
-      for (var i = 0; i < 8; i++) {
-        final a = o[i], b = o[(i + 1) % 8];
-        m.poly([(b.dx, b.dy, 0), (a.dx, a.dy, 0), (a.dx, a.dy, z), (b.dx, b.dy, z)], Mesh3D.shade(skirt, i.isEven ? 1.1 : 1.2), cull: true);
-      }
-    } else {
-      m.box(Rect.fromCenter(center: const Offset(20, 30), width: half * 2, height: half * 2), 0, z, skirt);
-    }
-    m.flush(canvas);
-    final ring = Rect.fromCenter(center: const Offset(20, 30) * groundRes, width: _ring * _k * groundRes, height: _ring * _k * groundRes);
-    const s0 = _k * groundRes;
-    cam.onGround(canvas, () {
-      switch (sim.disc) {
-        case Discipline.boxing:
-          canvas.drawRect(ring, Paint()..color = const Color(0xFFD9DEE6));
-          _logo(canvas, ring.center, s0 * 1.3, const Color(0x441B2A6B));
-        case Discipline.mma:
-          _cage(canvas, ring, s0, under: true);
-        case Discipline.wrestling:
-          _wrestlingMat(canvas, ring, s0);
-        case Discipline.judo || Discipline.taekwondo:
-          _tatami(canvas, ring, s0);
-        case Discipline.fencing:
-          _piste(canvas, ring, s0);
-      }
-    }, z: z);
-
-    // Hakem: dövüşçülerin yanında, iplere yakın
-    final mid = Offset.lerp(me, foe, 0.5)!;
-    final axis = foe - me;
-    final n = axis.distance > 0 ? Offset(-axis.dy, axis.dx) / axis.distance : const Offset(1, 0);
-    var ref = mid + n * 2.6;
-    // Kameraya yakın durup dövüşçülerin önünü kapatmasın: hep arka tarafta.
-    final back = mid - n * 2.6;
-    final farther = cam.depth(_f(back)) - cam.depth(_f(ref));
-    if (farther > 4) ref = back;
-    if (farther.abs() <= 4 && (ref.dx < 0.5 || ref.dx > _ring - 0.5 || ref.dy < 0.5 || ref.dy > _ring - 0.5)) ref = mid - n * 2.6;
-    ref = Offset(ref.dx.clamp(0.5, _ring - 0.5), ref.dy.clamp(0.6, _ring - 0.5));
-    ref = sim.refPos = Offset.lerp(sim.refPos ?? ref, ref, 0.06)!;
-
-    if (sim.disc == Discipline.boxing || sim.disc == Discipline.mma) _fence3d(canvas, cam, z, near: false);
-    // Figürlerin çizim noktası gövde ortasıdır; ayaklar yere değecek kadar kaldırılır.
-    Offset stand(Offset p, double scale) => cam.at(_f(p), z) - Offset(0, cam.scaleAt(_f(p), z) * _k * 0.55 * 1.45 * scale);
-    // Ekranda art arda dizilen dövüşçüler (biri ötekini kapatır) çizimde iki yana açılır.
-    final sMid = cam.scaleAt(_f(mid), z) * _k;
-    final pMe = stand(me, sim.me.bodyScale), pFoe = stand(foe, sim.foe.bodyScale);
-    final apart = pFoe - pMe;
-    if (apart.dx.abs() > sMid * 0.25) sim.spreadSide = apart.dx.sign;
-    final close = 1 - ((apart.distance / sMid - 1.4) / 1.2).clamp(0.0, 1.0);
-    final grounded = sim.me.ground > 0 || sim.foe.ground > 0 || sim.me.down || sim.foe.down;
-    final need = grounded ? 0.0 : max(0.0, 1.3 - apart.dx * sim.spreadSide / sMid) / 2 * close;
-    sim.spread += (need * sim.spreadSide - sim.spread) * 0.15;
-    Offset shown(_F x) => stand(x.pos, x.bodyScale) + Offset((x.side == 0 ? -1 : 1) * sim.spread * sMid, 0);
-    final list = DepthList(cam);
-    list.add(_f(ref), () => _refereeRaw(canvas, stand(ref, 0.9), cam.scaleAt(_f(ref), z) * _k));
-    for (final x in sim.f) {
-      final o = sim.f[1 - x.side];
-      list.add(_f(x.pos), () => _fighterRaw(canvas, x, shown(x), shown(o), cam.scaleAt(_f(x.pos), z) * _k));
-    }
-    list.paint();
-    for (final (p, t, heavy) in sim.sparks) {
-      final s = cam.scaleAt(_f(p), z) * _k;
-      _spark(canvas, cam.at(_f(p), z) - Offset(0, s * 1.6), t, heavy, s);
-    }
-    if (sim.disc == Discipline.boxing || sim.disc == Discipline.mma) _fence3d(canvas, cam, z, near: true);
-
-    // Tavandan inen spot huzmeleri
-    final top = cam.at(const Offset(20, 30), z);
-    for (final dx in [-0.32, 0.32]) {
-      final from = Offset(size.width * (0.5 + dx), 0);
-      final w = cam.scaleAt(const Offset(20, 30)) * 11;
-      canvas.drawPath(
-        Path()
-          ..moveTo(from.dx - 6, 0)
-          ..lineTo(from.dx + 6, 0)
-          ..lineTo(top.dx + w, top.dy)
-          ..lineTo(top.dx - w, top.dy)
-          ..close(),
-        Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x30FFF4D0), Color(0x00FFF4D0)]).createShader(Rect.fromLTRB(0, 0, size.width, max(1, top.dy))),
-      );
-    }
-    paintVignette3d(canvas, size);
-  }
 
   static List<Offset> _oct(double h) {
     final k = h * 0.42;
@@ -1217,12 +609,14 @@ class _RingPainter extends CustomPainter {
       final a = pts[i], b = pts[(i + 1) % pts.length];
       // Köşe direği
       if ((cam.depth(a) < mid) == near) {
-        line3d(canvas, cam, a, z, a, z + hi + 0.2, box ? 0.55 : 0.4, box ? const Color(0xFF26262E) : const Color(0xFF111114));
-        if (box) line3d(canvas, cam, a, z + 0.6, a, z + hi - 0.2, 0.85, corner[i], cap: StrokeCap.butt);
+        // Kameraya yakın direk saydam: dövüşün önünü kapatmasın
+        final see = near ? 0.35 : 1.0;
+        line3d(canvas, cam, a, z, a, z + hi + 0.2, box ? 0.55 : 0.4, (box ? const Color(0xFF26262E) : const Color(0xFF111114)).withValues(alpha: see), cap: near ? StrokeCap.butt : StrokeCap.round);
+        if (box) line3d(canvas, cam, a, z + 0.6, a, z + hi - 0.2, 0.85, corner[i].withValues(alpha: see), cap: StrokeCap.butt);
       }
       final isNear = cam.depth(Offset.lerp(a, b, 0.5)!) < mid - 0.5;
       if (isNear != near) continue;
-      final alpha = near ? 0.6 : 1.0;
+      final alpha = near ? 0.4 : 1.0;
       if (box) {
         for (final (zz, col) in [(1.1, const Color(0xFFD7262E)), (2.1, Colors.white), (3.1, const Color(0xFF1F4FD1))]) {
           line3d(canvas, cam, a, z + zz, b, z + zz, 0.2, col.withValues(alpha: alpha));
@@ -1230,7 +624,7 @@ class _RingPainter extends CustomPainter {
         continue;
       }
       final mesh = Paint()
-        ..color = Color.fromRGBO(20, 20, 26, near ? 0.28 : 0.6)
+        ..color = Color.fromRGBO(20, 20, 26, near ? 0.13 : 0.6)
         ..strokeWidth = 1;
       const n = 14;
       for (var k = -5; k <= n; k++) {
@@ -1244,49 +638,8 @@ class _RingPainter extends CustomPainter {
           canvas.drawLine(cam.at(Offset.lerp(a, b, s0)!, z + z0), cam.at(Offset.lerp(a, b, s1)!, z + z1), mesh);
         }
       }
-      line3d(canvas, cam, a, z + hi, b, z + hi, 0.4, const Color(0xFFD7262E).withValues(alpha: alpha));
+      line3d(canvas, cam, a, z + hi, b, z + hi, 0.4, const Color(0xFFD7262E).withValues(alpha: near ? 0.22 : 1));
     }
-  }
-
-  /// Ring kenarı: karşıda ve yanlarda katlanır koltuklarda oturan seyirci.
-  void _ringside3d(Canvas canvas, Cam3D cam, bool land) {
-    final m = Mesh3D(cam);
-    final r = Random(5);
-    const skins = [0xFFE8C39E, 0xFFC68E5E, 0xFF8D5A3B];
-    const suits = [0xFF2A2C38, 0xFF5A1E24, 0xFF23406B, 0xFF6B6F7A, 0xFFE8E2D6];
-    final seats = <Offset>[
-      for (var row = 0; row < 3; row++)
-        for (var i = 0; i < 20; i++) land ? Offset(1.0 + (2 - row) * 1.9 - 2, 11 + i * 2.0) : Offset(1.0 + i * 2.0, 12.0 - (2 - row) * 2.2 - 2.0 * row + row * 2.2),
-      for (final x in [2.0, 38.0])
-        for (var i = 0; i < 10; i++) land ? Offset(8.0 + i * 2.4, x < 20 ? 9.0 : 51.0) : Offset(x, 18.0 + i * 2.4),
-    ]..sort((a, b) => cam.depth(b).compareTo(cam.depth(a)));
-    for (final p in seats) {
-      final empty = r.nextDouble() < 0.12, sk = r.nextInt(3), su = r.nextInt(5);
-      if (!cam.inFront(p)) continue;
-      final u = cam.scaleAt(p), a = cam.at(p);
-      m.rect(a.dx - u * 0.75, a.dy - u * 1.9, a.dx + u * 0.75, a.dy - u * 0.2, 0xFF8A1E24);
-      if (empty) continue;
-      final y = a.dy - max(0.0, sin(sim.time * 5 + p.dx + p.dy)) * u * (sim.shake > 0 ? 0.5 : 0.06);
-      m.rect(a.dx - u * 0.6, y - u * 1.8, a.dx + u * 0.6, y - u * 0.4, suits[su]);
-      m.rect(a.dx - u * 0.4, y - u * 2.6, a.dx + u * 0.4, y - u * 1.8, skins[sk]);
-      m.rect(a.dx - u * 0.43, y - u * 2.75, a.dx + u * 0.43, y - u * 2.4, 0xFF2A1D16);
-    }
-    m.flush(canvas);
-  }
-
-  void _spark(Canvas canvas, Offset at, double t, bool heavy, double s) {
-    final k = (heavy ? 0.35 : 0.22) - t;
-    final rad = s * (heavy ? 0.5 : 0.3) * (0.6 + k * 4);
-    final pts = Path();
-    for (var i = 0; i < 16; i++) {
-      final a = i * pi / 8;
-      final rr = i.isEven ? rad : rad * 0.45;
-      final pt = at + Offset(cos(a), sin(a)) * rr;
-      i == 0 ? pts.moveTo(pt.dx, pt.dy) : pts.lineTo(pt.dx, pt.dy);
-    }
-    pts.close();
-    canvas.drawPath(pts, Paint()..color = heavy ? const Color(0xEEFFB13A) : const Color(0xDDFFF4B0));
-    if (heavy) canvas.drawPath(pts, Paint()..color = const Color(0xFFFFF4B0)..style = PaintingStyle.stroke..strokeWidth = 1.5);
   }
 
   @override
@@ -1295,7 +648,7 @@ class _RingPainter extends CustomPainter {
       final k = sim.shake * 18;
       canvas.translate(sin(sim.time * 90) * k, cos(sim.time * 70) * k);
     }
-    if (view3dOn) return _paint3d(canvas, size);
+    if (view3dOn) return paint3d(canvas, size);
     final excite = sim.banner > 0 || sim.shake > 0 ? 0.8 : ((sim.me.pos - sim.foe.pos).distance < 1.5 ? 0.25 : 0);
     final (field, _) = paintFootballStadium(
       canvas,
@@ -1342,8 +695,8 @@ class _RingPainter extends CustomPainter {
     ref = Offset(ref.dx.clamp(0.5, _ring - 0.5), ref.dy.clamp(0.6, _ring - 0.5));
     ref = sim.refPos = Offset.lerp(sim.refPos ?? ref, ref, 0.06)!; // yavaşça yürür
     final draw = <(double, VoidCallback)>[
-      (ref.dy, () => _referee(canvas, w(ref), s)),
-      for (final x in sim.f) (x.pos.dy, () => _fighter(canvas, x, w(x.pos), w(sim.f[1 - x.side].pos), s)),
+      if (!sim.resting) (ref.dy, () => upright(canvas, w(ref), () => referee(canvas, flatCam(ref, w(ref), s), ref, 0))),
+      for (final x in sim.f) (x.pos.dy, () => upright(canvas, w(x.pos), () => fighter(canvas, flatCam(x.pos, w(x.pos), s), x, 0))),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     for (final d in draw) {
       d.$2();
@@ -1352,7 +705,7 @@ class _RingPainter extends CustomPainter {
     if (sim.disc == Discipline.boxing) _ropes(canvas, ring, s, front: true);
     // Darbe kıvılcımları
     for (final (p, t, heavy) in sim.sparks) {
-      _spark(canvas, w(p) - Offset(0, s * 0.9), t, heavy, s);
+      burst(canvas, w(p) - uprightDir(Offset(0, s * 1.1)), t, heavy, s);
     }
   }
 
@@ -1513,235 +866,102 @@ class _RingPainter extends CustomPainter {
     tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
   }
 
-  void _referee(Canvas c, Offset at, double s) => upright(c, at, () => _refereeRaw(c, at, s));
-
-  void _refereeRaw(Canvas c, Offset at, double s) {
-    final r = s * 0.55; // dövüşçülerle aynı boy
-    c.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.9), width: r * 2, height: r * 0.8), Paint()..color = const Color(0x55000000));
-    final limb = Paint()
-      ..color = const Color(0xFF15151A)
-      ..strokeWidth = r * 0.32
-      ..strokeCap = StrokeCap.round;
-    c.drawLine(at + Offset(-r * 0.3, r * 0.5), at + Offset(-r * 0.35, r * 1.3), limb);
-    c.drawLine(at + Offset(r * 0.3, r * 0.5), at + Offset(r * 0.35, r * 1.3), limb);
-    final shirt = RRect.fromRectAndRadius(Rect.fromCenter(center: at, width: r * 1.5, height: r * 1.4), Radius.circular(r * 0.3));
-    c.drawRRect(shirt.inflate(1), Paint()..color = const Color(0xFF0B0A0E));
-    c.drawRRect(shirt, Paint()..color = const Color(0xFFF2F2F2));
-    c.drawRect(Rect.fromCenter(center: at - Offset(0, r * 0.55), width: r * 0.5, height: r * 0.18), Paint()..color = const Color(0xFF111114));
-    // sayarken kol iner kalkar
-    final counting = sim.f.any((x) => x.down);
-    final armY = counting ? (sin(sim.time * 14) > 0 ? -r * 1.2 : r * 0.2) : r * 0.4;
-    c.drawLine(at + Offset(r * 0.7, -r * 0.4), at + Offset(r * 1.0, armY), Paint()..color = const Color(0xFFE8C39E)..strokeWidth = r * 0.26..strokeCap = StrokeCap.round);
-    c.drawCircle(at - Offset(0, r * 1.15), r * 0.55, Paint()..color = const Color(0xFFE8C39E));
-    c.drawArc(Rect.fromCircle(center: at - Offset(0, r * 1.25), radius: r * 0.55), pi, pi, true, Paint()..color = const Color(0xFF3A2A20));
-  }
-
-  void _fighter(Canvas canvas, _F x, Offset at, Offset target, double s) =>
-      upright(canvas, at, () => _fighterRaw(canvas, x, at, uprightPt(at, target), s));
-
-  void _fighterRaw(Canvas canvas, _F x, Offset at, Offset target, double s) {
-    final r = s * 0.55 * x.bodyScale;
-    final kit = x.side == 0 ? c0 : c1;
-    final face = faceFor(x.item?.name ?? 'dovus${x.side}');
-    final skin = face.look.skinColor;
-    final d = x.disc;
-    canvas.drawOval(Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 2.4, height: r * 0.9), Paint()..color = const Color(0x66000000));
-    if (x.side == 0) {
-      canvas.drawOval(
-        Rect.fromCenter(center: at + Offset(0, r * 0.95), width: r * 3, height: r * 1.2),
-        Paint()
-          ..color = const Color(0xFFFFE15A)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-    if (x.down || x.ground > 0) {
-      // Yerde yatıyor (nakavt ya da yere alındı)
-      final body = RRect.fromRectAndRadius(Rect.fromCenter(center: at + Offset(0, r * 0.4), width: r * 3.2, height: r * 1.1), Radius.circular(r * 0.4));
-      canvas.drawRRect(body.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
-      canvas.drawRRect(body, Paint()..color = d.whiteSuit ? Colors.white : skin);
-      canvas.drawRect(Rect.fromCenter(center: at + Offset(r * 0.5, r * 0.4), width: r * 1.0, height: r * 1.1), Paint()..color = kit);
-      canvas.save();
-      canvas.translate(at.dx - r * 2.5, at.dy - r * 0.35);
-      canvas.scale(r * 1.4 / 13);
-      canvas.drawPicture(face.picture);
-      canvas.restore();
-      // dönen yıldızlar (yalnız nakavtta)
-      for (var i = 0; i < (x.down ? 3 : 0); i++) {
-        final a = sim.time * 5 + i * 2.1;
-        canvas.drawCircle(at + Offset(-r * 1.8 + cos(a) * r * 0.7, -r * 0.6 + sin(a) * r * 0.3), r * 0.14, Paint()..color = const Color(0xFFFFE15A));
-      }
-      return;
-    }
-    final toT = target - at;
-    final dir = toT.distance > 0 ? toT / toT.distance : const Offset(0, -1);
-    final facingRight = dir.dx >= 0;
-    final sd = facingRight ? 1.0 : -1.0;
-    final bob = sin(sim.time * 7 + x.side * 2) * r * 0.06;
-    final body = at - Offset(0, bob);
-    final moving = x.vel.distance > 0.3;
-    final step = moving ? sin(sim.time * 12 + x.side) : 0.0;
-    final limb = Paint()
-      ..color = skin
-      ..strokeWidth = r * 0.36
-      ..strokeCap = StrokeCap.round;
-    final outline = Paint()
-      ..color = const Color(0xFF0B0A0E)
-      ..strokeWidth = r * 0.36 + 2.4
-      ..strokeCap = StrokeCap.round;
-    final gi = d.whiteSuit;
-    final legPaint = Paint()
-      ..color = gi ? Colors.white : skin
-      ..strokeWidth = r * 0.4
-      ..strokeCap = StrokeCap.round;
-    // Saldırı ilerlemesi (0..1..0): darbe anında tam uzanır
-    var ext = 0.0;
-    if (x.atk > 0) {
-      final tot = x.total(x.atkKind), wu = x.windup(x.atkKind);
-      final el = tot - x.atk;
-      ext = el < wu ? el / wu : max(0, 1 - (el - wu) / (tot - wu));
-    }
-    final kick = x.atk > 0 && ((x.atkKind == 1 && d.kicksHeavy) || (x.atkKind == 0 && d.kicksLight));
-    final hip = body + Offset(0, r * 0.65);
-    // Bacaklar (tekmede biri rakibe uzanır)
-    for (final k in [-1.0, 1.0]) {
-      final a = hip + Offset(k * r * 0.35, 0);
-      var b = hip + Offset(k * r * 0.5 + step * k * r * 0.25, r * 0.9);
-      if (kick && k == sd) b = a + Offset(dir.dx * r * (0.9 + ext * 1.9), dir.dy * r * (0.9 + ext * 1.4) - ext * r * 0.4);
-      canvas.drawLine(a, b, outline);
-      canvas.drawLine(a, b, legPaint);
-      if (!gi) canvas.drawCircle(b, r * 0.2, Paint()..color = const Color(0xFF1A1A20)); // ayakkabı
-    }
-    // Şort / alt
-    if (!gi) {
-      canvas.drawRect(Rect.fromCenter(center: hip + Offset(0, r * 0.05), width: r * 1.6, height: r * 0.6), Paint()..color = kit);
-      canvas.drawRect(Rect.fromCenter(center: hip - Offset(0, r * 0.22), width: r * 1.6, height: r * 0.14), Paint()..color = Colors.white);
-    }
-    // Gövde
-    final torso = RRect.fromRectAndRadius(Rect.fromCenter(center: body + Offset(0, -r * 0.1), width: r * 1.7, height: r * 1.5), Radius.circular(r * 0.4));
-    canvas.drawRRect(torso.inflate(1.2), Paint()..color = const Color(0xFF0B0A0E));
-    if (d == Discipline.wrestling) {
-      canvas.drawRRect(torso, Paint()..color = kit); // mayo
-      canvas.drawRect(Rect.fromLTWH(torso.left + r * 0.35, torso.top, r * 1.0, r * 0.3), Paint()..color = skin);
-    } else if (gi) {
-      canvas.drawRRect(torso, Paint()..color = Colors.white); // judogi / dobok
-      canvas.drawPath(
-        Path()
-          ..moveTo(torso.left + r * 0.45, torso.top)
-          ..lineTo(body.dx, body.dy + r * 0.2)
-          ..lineTo(torso.right - r * 0.45, torso.top),
-        Paint()
-          ..color = kit
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.16,
-      );
-      if (!d.sword) {
-        canvas.drawRect(Rect.fromCenter(center: body + Offset(0, r * 0.45), width: r * 1.7, height: r * 0.2), Paint()..color = const Color(0xFF111114)); // kuşak
-      }
-    } else {
-      canvas.drawRRect(torso, Paint()..color = skin); // çıplak gövde
-      canvas.drawLine(body + Offset(0, -r * 0.5), body + Offset(0, r * 0.3), Paint()..color = Color.lerp(skin, Colors.black, 0.18)!..strokeWidth = 1);
-    }
-    if (x.flash > 0) canvas.drawRRect(torso, Paint()..color = const Color(0x88FFFFFF));
-    // Kollar: gardda yüze yakın, saldırıda rakibe uzanır, blokta yüz önünde
-    for (final k in [sd, -sd]) {
-      final front = k == sd;
-      final sh = body + Offset(k * r * 0.75, -r * 0.55);
-      Offset hand;
-      if (x.block) {
-        hand = body + Offset(k * r * 0.3, -r * 1.25);
-      } else {
-        // Güreş/judoda yumruk yok: iki el birden rakibi kavramaya uzanır.
-        final lead = d.grapple || x.atkKind == 2 ? 1.0 : (front ? (x.atkKind == 0 ? 1.0 : 0.0) : (x.atkKind == 1 ? 1.0 : 0.0));
-        final e = kick ? 0.0 : ext * lead;
-        final guard = sh + Offset(dir.dx * r * 0.55 - k * r * 0.25, -r * 0.35 + dir.dy * r * 0.3);
-        final grab = d.grapple ? r * 0.3 : 0.0;
-        hand = Offset.lerp(guard, sh + dir * (r * 2.6 + grab), e)!;
-      }
-      canvas.drawLine(sh, hand, outline);
-      canvas.drawLine(sh, hand, limb);
-      if (d.gloves) {
-        final gc = d == Discipline.mma ? const Color(0xFF1A1A20) : (x.side == 0 ? const Color(0xFFD7262E) : const Color(0xFF1F4FD1));
-        canvas.drawCircle(hand, r * (d == Discipline.mma ? 0.3 : 0.42) + 1.2, Paint()..color = const Color(0xFF0B0A0E));
-        canvas.drawCircle(hand, r * (d == Discipline.mma ? 0.3 : 0.42), Paint()..color = gc);
-        canvas.drawCircle(hand - Offset(r * 0.1, r * 0.12), r * 0.12, Paint()..color = const Color(0x55FFFFFF));
-      } else if (d.sword) {
-        if (front) {
-          // Kılıç: öndeki elden rakibe doğru ince çelik
-          final tip = hand + dir * (r * 2.4);
-          canvas.drawLine(hand, tip, Paint()..color = const Color(0xFF0B0A0E)..strokeWidth = 3.2..strokeCap = StrokeCap.round);
-          canvas.drawLine(hand, tip, Paint()..color = const Color(0xFFE4E8EE)..strokeWidth = 1.6..strokeCap = StrokeCap.round);
-          canvas.drawCircle(hand + dir * (r * 0.25), r * 0.28, Paint()..color = const Color(0xFFB8BEC8)); // kabza siperi
-        }
-        canvas.drawCircle(hand, r * 0.22, Paint()..color = Colors.white);
-      } else {
-        canvas.drawCircle(hand, r * 0.22, Paint()..color = skin);
-      }
-    }
-    // Kafa: kartın piksel yüzü
-    final hs = r * 1.5;
-    canvas.save();
-    canvas.translate(body.dx - hs / 2, body.dy - r * 0.85 - hs);
-    canvas.scale(hs / 13);
-    canvas.drawPicture(face.picture);
-    canvas.restore();
-    if (d.sword) {
-      // Eskrim maskesi: yüzün önünde koyu tel örgü
-      final m = Rect.fromCenter(center: body - Offset(0, r * 0.85 + hs * 0.45), width: hs * 0.86, height: hs * 0.82);
-      canvas.drawOval(m, Paint()..color = const Color(0x99101014));
-      final mesh = Paint()
-        ..color = const Color(0x55FFFFFF)
-        ..strokeWidth = 0.6;
-      for (var i = 1; i < 6; i++) {
-        final xx = m.left + m.width * i / 6, yy = m.top + m.height * i / 6;
-        canvas.drawLine(Offset(xx, m.top + 2), Offset(xx, m.bottom - 2), mesh);
-        canvas.drawLine(Offset(m.left + 2, yy), Offset(m.right - 2, yy), mesh);
-      }
-      canvas.drawOval(m, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 1.4);
-    }
-    if (x.stun > 0.2) {
-      for (var i = 0; i < 2; i++) {
-        final a = sim.time * 9 + i * pi;
-        canvas.drawCircle(body + Offset(cos(a) * r * 0.7, -r * 2.5 + sin(a) * r * 0.2), r * 0.12, Paint()..color = const Color(0xFFFFE15A));
-      }
-    }
-  }
-
   @override
   bool shouldRepaint(covariant CustomPainter old) => true;
 }
 
 /// Testler için: maçı ekransız oynatır. [play] ise "insan" rakibe yürür,
-/// menzildeyken vurur, bazen blok yapar (gerçek bir oyuncu gibi).
+/// menzildeyken vurur, bazen blok yapar ya da kaçar, yerde tuşlara basar.
 (int, int, bool) debugCombatRun(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
+  final (x, y, how, _) = debugCombatInfo(a, b, play: play, seed: seed);
+  return (x, y, how != '');
+}
+
+/// [debugCombatRun] gibi; ayrıca nasıl bittiği ('' puanla) ve kaç saniye sürdüğü.
+@visibleForTesting
+(int, int, String, double) debugCombatInfo(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
   final sim = _CSim(a, b, seed: seed);
   final rng = Random(seed * 17 + 3);
   const dt = 1 / 120;
   var react = 0.0;
-  var blocking = false;
-  for (var i = 0; i < 120 * 200 && !sim.over; i++) {
+  var blocking = false, aim = 0.0;
+  for (var i = 0; i < 120 * 300 && !sim.over; i++) {
     var joy = Offset.zero;
-    var light = false, heavy = false;
+    var light = false, heavy = false, take = false;
     if (play) {
       final d = sim.foe.pos - sim.me.pos;
-      final dist = d.distance;
-      if (dist > 1.0) joy = d / dist;
+      final dist = d.distance, u = dist > 0 ? d / dist : Offset.zero;
+      if (dist > sim.disc.apart) joy = u;
       react -= dt;
+      final scramble = sim.me.ground > 0 || sim.me.lock > 0 || sim.foe.lock > 0 || sim.foe.grip > 0;
       if (react <= 0) {
-        react = 0.12 + rng.nextDouble() * 0.25;
-        blocking = sim.foe.atk > 0 && rng.nextDouble() < 0.4;
-        if (dist < 1.25 && !blocking) {
+        react = 0.12 + rng.nextDouble() * 0.22;
+        if (scramble) {
+          blocking = false;
+          light = true;
+        } else if (sim.me.lock <= 0) {
+          blocking = sim.foe.atk > 0 && rng.nextDouble() < 0.4;
           final k = rng.nextDouble();
-          light = k < 0.55;
-          heavy = k > 0.85 && sim.me.stamina > 0.4;
+          aim = k < 0.2 ? 1 : (k < 0.4 ? -1 : 0);
+          if (dist < sim.disc.apart + 0.25 && !blocking) {
+            final k = rng.nextDouble();
+            light = k < 0.55;
+            heavy = k > 0.82 && sim.me.stamina > 0.4;
+            take = sim.disc.takedown && k > 0.6 && k < (sim.foe.ground > 0 ? 0.8 : 0.66);
+            // Önü boş savunmada eğilip kaçar
+            if (sim.foe.atk > 0 && k > 0.95) blocking = true;
+          }
         }
       }
+      if (light || heavy) joy = Offset(u.dy, -u.dx) * aim;
     }
-    sim.step(dt, joy, light: light, heavy: heavy, block: blocking);
+    sim.step(dt, joy, light: light, heavy: heavy, block: blocking, take: take);
     sim.events.clear();
   }
   final (x, y) = sim.result();
-  return (x, y, sim.koWinner != null);
+  return (x, y, sim.koWinner == null ? '' : sim.koHow, sim.time);
+}
+
+/// Test: kaçış karşı vuruş açar mı? Rakip vururken BLOK + joystick yana.
+/// (kaçtı mı, kontra süresi, yediği hasar)
+@visibleForTesting
+(bool, double, double) debugCombatDodge(MatchTeam a, MatchTeam b, {bool dodge = true}) {
+  final sim = _CSim(a, b, seed: 4)..remote = true;
+  var dodged = false, counter = 0.0;
+  const dt = 1 / 120;
+  for (var i = 0; i < 120 * 12; i++) {
+    final d = sim.foe.pos - sim.me.pos, dist = d.distance, u = d / dist;
+    sim.rJoy = dist > 0.95 ? -u : Offset.zero;
+    sim.rLight = i % 90 == 0 && dist < 1.15;
+    final go = dodge && sim.foe.atk > 0;
+    sim.step(dt, go ? Offset(-u.dy, u.dx) : Offset.zero, block: go);
+    if (sim.events.contains('dodge')) dodged = true;
+    counter = max(counter, sim.me.counter);
+    sim.events.clear();
+  }
+  return (dodged, counter, 1 - sim.me.hp);
+}
+
+/// Test: joystick yönü ve tuş hangi hamleyi seçer (hamle adı).
+@visibleForTesting
+String debugCombatMove(MatchTeam a, int button, double aim, {bool back = false, double dist = 1.1, int chain = 0}) =>
+    _Move.pick(Discipline.of(a.items.first), button, aim.round(), back, dist, chain).label;
+
+/// Test: eski sürümlü telefondan gelen (kısa) durum da okunur.
+@visibleForTesting
+(double, int, bool) debugCombatOldHost(MatchTeam a, MatchTeam b) {
+  final host = _CSim(a, b, seed: 2), guest = _CSim(b, a, discipline: host.disc);
+  for (var i = 0; i < 120 * 12; i++) {
+    host.step(1 / 120, Offset.zero);
+    final m = host.snapshot();
+    m['f'] = [for (final x in m['f'] as List) (x as List).sublist(0, 19)];
+    for (final k in ['kh', 'c', 'tp', 'ev']) {
+      m.remove(k);
+    }
+    guest.apply(m);
+    guest.glide(1 / 120);
+  }
+  return ((guest.me.pos - (const Offset(_ring, _ring) - host.foe.pos)).distance, guest.me.landed, guest.me.landed == host.foe.landed);
 }
 
 /// Test: çevrimiçi dövüş. İki taraf da rakibine yürüyüp vurur; misafirin
