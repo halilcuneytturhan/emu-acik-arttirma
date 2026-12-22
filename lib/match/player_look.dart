@@ -1184,6 +1184,168 @@ class PixelFace {
     return rec.endRecording();
   }();
 
+  ui.Picture? _backPic, _sidePic;
+
+  /// Arkadan görünüş: ense ve saç, yüz yok.
+  ui.Picture get back => _backPic ??= _rec(_drawBack);
+
+  /// Yandan görünüş, sağa bakar (sola bakan için yatay çevrilir).
+  ui.Picture get side => _sidePic ??= _rec(_drawSide);
+
+  static ui.Picture _rec(void Function(Canvas) f) {
+    final rec = ui.PictureRecorder();
+    f(Canvas(rec));
+    return rec.endRecording();
+  }
+
+  /// Pikseller: kenar yumuşatma kapalı, araları çizgi çizgi görünmez.
+  static void _flushPx(Canvas c, List<(int, int, Color)> px) {
+    final p = Paint()..isAntiAlias = false;
+    for (final (x, y, col) in px) {
+      p.color = col;
+      c.drawRect(Rect.fromLTWH(x.toDouble(), y.toDouble() + 1, 1.02, 1.02), p);
+    }
+  }
+
+  static const _outline = Color(0xFF120D0A);
+
+  /// Saçın ensede indiği son satır (-1: saç yok).
+  int get _nape => switch (look.hair) {
+    Hair.bald => -1,
+    Hair.buzz => 6,
+    Hair.receding || Hair.short => 7,
+    Hair.slick || Hair.bun => 8,
+    Hair.curly || Hair.afro => 8,
+    Hair.long => 10,
+  };
+
+  void _drawBack(Canvas c) {
+    final px = <(int, int, Color)>[];
+    void row(int y, int x0, int x1, Color col) {
+      for (var x = x0; x <= x1; x++) {
+        px.add((x, y, col));
+      }
+    }
+
+    final skin = look.skinColor, shade = Color.lerp(skin, Colors.black, 0.22)!;
+    final hair = look.hairPaint, hi = Color.lerp(hair, Colors.white, 0.22)!, lo = Color.lerp(hair, Colors.black, 0.3)!;
+    const shape = [(2, 4, 7), (3, 3, 8), (4, 2, 9), (5, 2, 9), (6, 2, 9), (7, 2, 9), (8, 2, 9), (9, 3, 8), (10, 4, 7)];
+    row(1, 4, 7, _outline);
+    row(11, 4, 7, _outline);
+    for (final (y, a, b) in shape) {
+      row(y, a - 1, a - 1, _outline);
+      row(y, b + 1, b + 1, _outline);
+      row(y, a, b, y <= _nape ? hair : (y >= 9 ? shade : skin));
+      if (y <= _nape && y == _nape) row(y, a + 1, b - 1, lo);
+    }
+    // Kulaklar
+    if (look.hair != Hair.long && look.hair != Hair.afro) {
+      for (final x in [1, 10]) {
+        row(6, x, x, skin);
+        row(7, x, x, shade);
+      }
+    }
+    switch (look.hair) {
+      case Hair.bald:
+        row(3, 4, 5, Color.lerp(skin, Colors.white, 0.35)!);
+      case Hair.buzz:
+        row(1, 4, 7, hair);
+      case Hair.receding:
+        row(2, 4, 7, skin);
+        row(3, 4, 7, Color.lerp(skin, hair, 0.4)!);
+      case Hair.short || Hair.slick:
+        row(1, 4, 7, hair);
+        row(2, 3, 8, hair);
+        row(3, 2, 9, hair);
+        row(2, 5, 6, hi);
+        row(4, 4, 4, hi);
+      case Hair.curly || Hair.afro:
+        final w = look.hair == Hair.afro ? 0 : 1;
+        row(0, 3, 8, hair);
+        row(1, 2, 9, hair);
+        for (var y = 2; y <= 7; y++) {
+          row(y, w, 11 - w, hair);
+        }
+        for (final (x, y) in const [(4, 1), (7, 2), (3, 4), (8, 5), (5, 6)]) {
+          row(y, x, x, hi);
+        }
+      case Hair.long:
+        row(1, 3, 8, hair);
+        for (var y = 2; y <= 10; y++) {
+          row(y, 1, 10, hair);
+        }
+        row(11, 2, 9, lo);
+        for (var y = 3; y <= 9; y++) {
+          row(y, y.isEven ? 4 : 7, y.isEven ? 4 : 7, hi);
+        }
+      case Hair.bun:
+        row(1, 3, 8, hair);
+        row(0, 4, 7, hair);
+        row(-1, 5, 6, hair);
+        row(3, 4, 7, lo); // topuzun gölgesi
+        row(1, 5, 5, hi);
+    }
+    if (look.acc == Acc.headband) row(4, 1, 10, Colors.white);
+    if (look.acc == Acc.mask) row(5, 1, 10, const Color(0xFF0B0B0D)); // maskenin lastiği
+    _flushPx(c, px);
+  }
+
+  void _drawSide(Canvas c) {
+    final px = <(int, int, Color)>[];
+    void row(int y, int x0, int x1, Color col) {
+      for (var x = x0; x <= x1; x++) {
+        px.add((x, y, col));
+      }
+    }
+
+    final skin = look.skinColor, shade = Color.lerp(skin, Colors.black, 0.22)!;
+    final hair = look.hairPaint, hi = Color.lerp(hair, Colors.white, 0.22)!;
+    const shape = [(2, 4, 7), (3, 3, 8), (4, 2, 9), (5, 2, 9), (6, 2, 9), (7, 2, 9), (8, 2, 9), (9, 3, 9), (10, 4, 8)];
+    row(1, 4, 7, _outline);
+    row(11, 4, 8, _outline);
+    for (final (y, a, b) in shape) {
+      row(y, a - 1, a - 1, _outline);
+      row(y, b + 1, b + 1, _outline);
+      row(y, a, b, skin);
+    }
+    // Burun, göz, kaş, ağız, kulak
+    row(7, 10, 10, skin);
+    row(7, 11, 11, _outline);
+    row(6, 8, 8, const Color(0xFF1A1A1A));
+    row(6, 7, 7, Colors.white);
+    row(5, 7, 8, Color.lerp(hair, Colors.black, 0.2)!);
+    row(9, 8, 9, const Color(0xFF8A3B32));
+    if (look.beard == Beard.full || look.beard == Beard.goatee) {
+      row(10, 6, 8, hair);
+      if (look.beard == Beard.full) row(9, 5, 7, hair);
+    }
+    if (look.beard == Beard.full || look.beard == Beard.mustache) row(8, 8, 9, hair);
+    if (look.beard == Beard.stubble) row(10, 5, 8, Color.lerp(skin, hair, 0.35)!);
+    if (look.hair != Hair.bald) {
+      for (final (y, a, b) in shape) {
+        if (y <= _nape) row(y, a, y <= 3 ? (look.hair == Hair.receding ? 5 : b) : (y == 4 ? 5 : 4), hair);
+      }
+      if (look.hair != Hair.receding && look.hair != Hair.buzz) {
+        row(1, 4, 7, hair);
+        row(1, 5, 5, hi);
+      }
+      if (look.hair == Hair.afro || look.hair == Hair.curly) {
+        row(0, 3, 7, hair);
+        row(1, 2, 9, hair);
+        for (var y = 2; y <= 7; y++) {
+          row(y, 1, 1, hair);
+        }
+      }
+      if (look.hair == Hair.bun) row(3, 0, 1, hair);
+      if (look.hair == Hair.long) row(10, 2, 4, hair);
+    }
+    row(6, 5, 5, shade);
+    row(7, 5, 5, shade);
+    if (look.acc == Acc.headband) row(3, 2, 9, Colors.white);
+    if (look.acc == Acc.mask) row(5, 6, 9, const Color(0xFF0B0B0D));
+    _flushPx(c, px);
+  }
+
   void _draw(Canvas c) {
     final px = <(int, int, Color)>[];
     void put(int x, int y, Color col) => px.add((x, y, col));
@@ -1358,12 +1520,37 @@ class PixelFace {
         break;
     }
 
-    final p = Paint();
-    for (final (x, y, col) in px) {
-      p.color = col;
-      c.drawRect(Rect.fromLTWH(x.toDouble(), y.toDouble() + 1, 1.02, 1.02), p);
-    }
+    _flushPx(c, px);
   }
+}
+
+/// Kafanın kameraya göre duruşu: [away] 1 sırtı dönük, -1 yüzü dönük;
+/// [right] ekranda sağa (+) ya da sola (-) bakış.
+void paintHead(Canvas canvas, Offset center, double size, String? name, {double away = -1, double right = 0, Color? helmet}) {
+  final f = faceFor(name);
+  final sideOn = away.abs() < 0.55 && right.abs() > 0.3;
+  canvas.save();
+  canvas.translate(center.dx, center.dy);
+  if (sideOn && right < 0) canvas.scale(-1, 1);
+  canvas.translate(-size / 2, -size / 2);
+  canvas.scale(size / 13);
+  canvas.drawPicture(sideOn ? f.side : (away > 0 ? f.back : f.picture));
+  if (helmet != null) {
+    // Binici tokası: alnı ve tepeyi örter, önde siperliği var.
+    final p = Paint()..isAntiAlias = false;
+    void r(double x, double y, double w, double h, Color c) => canvas.drawRect(Rect.fromLTWH(x, y, w, h), p..color = c);
+    const o = Color(0xFF120D0A);
+    r(3, 0, 6, 1, o);
+    r(1, 1, 10, 4, o);
+    r(0, 3, 12, 3, o);
+    r(3, 1, 6, 1, helmet);
+    r(2, 2, 8, 1, helmet);
+    r(1, 3, 10, 2, helmet);
+    r(4, 1, 2, 2, Color.lerp(helmet, Colors.white, 0.4)!);
+    r(1, 5, 10, 1, Color.lerp(helmet, Colors.black, 0.4)!);
+    if (sideOn) r(10, 5, 3, 1, o);
+  }
+  canvas.restore();
 }
 
 final _faces = <String, PixelFace>{};

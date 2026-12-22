@@ -256,8 +256,12 @@ class ActionPainter extends CustomPainter {
     );
   }
 
+  /// Yerde [look] yönüne bakan kafanın kameraya göre duruşu (uzağa, sağa).
+  static (double, double) _view(Cam3D cam, Offset? look) =>
+      look == null ? (-1.0, 0.0) : (look.dx * cam.fx + look.dy * cam.fy, look.dy * cam.fx - look.dx * cam.fy);
+
   /// Eklemli gövde. [limbs]: (başlangıç, dirsek/diz, uç, kol mu).
-  void _body(Canvas canvas, Cam3D cam, ActP p, _P3 hip, _P3 neck, _P3 head, List<(_P3, _P3, _P3, bool)> limbs, {double faceK = 1.75, double k = 1}) {
+  void _body(Canvas canvas, Cam3D cam, ActP p, _P3 hip, _P3 neck, _P3 head, List<(_P3, _P3, _P3, bool)> limbs, {double faceK = 1.75, double k = 1, Offset? look}) {
     final skin = faceFor(_face(p)).look.skinColor, c = _kit(p);
     double depth(_P3 q) => cam.depthXY(q.$1, q.$2, q.$3);
     void line(_P3 a, _P3 b, double w, Color col) => line3d(canvas, cam, Offset(a.$1, a.$2), a.$3, Offset(b.$1, b.$2), b.$3, w * k, col);
@@ -290,9 +294,8 @@ class ActionPainter extends CustomPainter {
           canvas.translate(h.dx, h.dy);
           // Yüz gövdeyle birlikte yatar ama baş aşağı dönmez.
           if (d.distance > 0.5) canvas.rotate(atan2(d.dx, -d.dy).clamp(-0.9, 0.9));
-          canvas.translate(-fk / 2, -fk / 2);
-          canvas.scale(fk / 13);
-          canvas.drawPicture(faceFor(_face(p)).picture);
+          final (away, right) = _view(cam, look);
+          paintHead(canvas, Offset.zero, fk, _face(p), away: away, right: right);
           canvas.restore();
         },
       ),
@@ -490,7 +493,7 @@ class ActionPainter extends CustomPainter {
       (g.at(-0.2, 0, 1.6), g.at(-0.8, 0.1, 1.0), g.at(-1.1, 0, 0.15), false),
       (g.at(0.1, 0, 2.7), g.at(0.7, 0.2, 2.3), hand, true),
       (g.at(0.1, 0, 2.7), g.at(-0.8, 0.1, 2.9), g.at(-1.1, 0.1, 3.5), true),
-    ]);
+    ], look: _pisteDir * side);
   }
 
   void _swimmer(Canvas canvas, Cam3D cam, ActP p, Offset dir) {
@@ -508,7 +511,7 @@ class ActionPainter extends CustomPainter {
     _body(canvas, cam, p, g.at(-0.7, 0, 0.1), g.at(0.7, 0, 0.2), g.at(1.35, 0, 0.55), [
       (g.at(0.7, -0.4, 0.2), elbow(-1, a), hand(-1, a), true),
       (g.at(0.7, 0.4, 0.2), elbow(1, a + pi), hand(1, a + pi), true),
-    ], faceK: 1.6, k: g.k);
+    ], faceK: 1.6, k: g.k, look: dir);
   }
 
   /// Bisikletçi: iki teker, kadro, öne eğilmiş sürücü.
@@ -537,7 +540,7 @@ class ActionPainter extends CustomPainter {
       leg(1),
       (g.at(0.4, -0.35, 2.55), g.at(0.75, -0.45, 2.1), g.at(0.75, -0.3, 1.75), true),
       (g.at(0.4, 0.35, 2.55), g.at(0.75, 0.45, 2.1), g.at(0.75, 0.3, 1.75), true),
-    ]);
+    ], look: dir);
     if (p.boost > 0) _speed(canvas, cam, p.p, dir);
   }
 
@@ -558,15 +561,11 @@ class ActionPainter extends CustomPainter {
     const coats = [Color(0xFF7A4A2A), Color(0xFF3A2A22), Color(0xFFB98A5A), Color(0xFFD9D3C8), Color(0xFF5A3522), Color(0xFF8E8A86), Color(0xFFA5673A), Color(0xFF2A2220)];
     addVehicle3d(m, p.p, p.h, u, VehicleLook(body: coats[p.lane % 8], accent: _kit(p), kind: VehicleKind.craft, feats: const {'horse'}), time: p.stride * 0.55, z: p.z);
     m.flush(canvas);
-    // Binicinin yüzü
-    final h = p.p - Offset(cos(p.h), sin(p.h)) * u * 0.2, z = p.z + u * 8.9;
+    // Binicinin başı: gittiği yöne bakar, kaskı forma renginde
+    final h = p.p + Offset(cos(p.h), sin(p.h)) * u * 0.2, z = p.z + u * 7.55;
     if (cam.inFront(h, z)) {
-      final k = cam.scaleAt(h, z) * u * 3.4, at = cam.at(h, z);
-      canvas.save();
-      canvas.translate(at.dx - k / 2, at.dy - k / 2);
-      canvas.scale(k / 13);
-      canvas.drawPicture(faceFor(_face(p)).picture);
-      canvas.restore();
+      final (away, right) = _view(cam, Offset(cos(p.h), sin(p.h)));
+      paintHead(canvas, cam.at(h, z), cam.scaleAt(h, z) * u * 2.1, _face(p), away: away, right: right, helmet: Color.lerp(_kit(p), Colors.black, 0.25));
     }
     if (p.human) _arrow(canvas, cam, h, z + 1.3);
   }
@@ -796,7 +795,7 @@ class ActionPainter extends CustomPainter {
           (g.at(0, 0.25, 1.8), g.at(0.1, 0.95, 1.9 - step), g.at(0.4, 0.75, 0.8 - step), false),
           (g.at(0.1, -0.4, 3), g.at(0, -1.05, 3.4 - slack), left ? hi : (p.trip > 0 ? g.at(0, -1.5, 2.2) : lo), true),
           (g.at(0.1, 0.4, 3), g.at(0, 1.05, 3.4 - slack), left ? (p.trip > 0 ? g.at(0, 1.5, 2.2) : lo) : hi, true),
-        ]);
+        ], look: const Offset(0, -1));
       });
     }
   }

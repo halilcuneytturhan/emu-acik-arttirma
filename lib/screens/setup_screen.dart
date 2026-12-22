@@ -943,7 +943,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
     }
   }
 
-  void _rules() =>
+  Future<void> _rules() =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RulesScreen(playerCount: g.playerCount)));
 }
 
@@ -1830,24 +1830,44 @@ class _LinkText extends StatelessWidget {
 /// Alt menü: ortadaki "Oyna" bu ekran.
 /// EmuFit tarzı yüzen alt bar: buzlu cam hap, yalnızca simgeler. Ortadaki
 /// Ana sayfa (bu ekran) vurgulu.
-class _BottomBar extends StatelessWidget {
+class _BottomBar extends StatefulWidget {
   const _BottomBar({required this.onStats, required this.onRules, required this.onShop, required this.onProfile});
-  final VoidCallback onStats, onRules, onShop, onProfile;
+  final Future<void> Function() onStats, onRules, onShop, onProfile;
 
-  Widget _item(String sprite, String tip, VoidCallback onTap) => Expanded(
-    child: Tooltip(
-      message: tip,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 30,
-        child: SizedBox(height: 64, child: Center(child: Sprite(sprite, size: 30, cells: 16))),
-      ),
-    ),
-  );
+  @override
+  State<_BottomBar> createState() => _BottomBarState();
+}
+
+class _BottomBarState extends State<_BottomBar> {
+  static const _home = 2;
+
+  /// Dolu sekme: dokununca dolgu oraya kayar, sayfadan dönünce ana sayfaya gelir.
+  int _on = _home;
+
+  Future<void> _tap(int i, Future<void> Function() open) async {
+    if (_on != _home) return; // sayfa açılırken ikinci dokunuş
+    AppSettings.instance.tap();
+    setState(() => _on = i);
+    // Dolgunun kayışı görünsün, sonra sayfa açılsın.
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (!mounted) return;
+    try {
+      await open();
+    } finally {
+      if (mounted) setState(() => _on = _home);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final items = <(String, String, Future<void> Function()?)>[
+      ('chart', L('İstatistik'), widget.onStats),
+      ('book', L('Kurallar'), widget.onRules),
+      ('house', L('Ana sayfa'), null),
+      ('chest', L('Mağaza'), widget.onShop),
+      ('person', L('Profil'), widget.onProfile),
+    ];
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
       child: ClipRRect(
@@ -1856,40 +1876,65 @@ class _BottomBar extends StatelessWidget {
         // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
         // ve ısınmaya yol açıyordu. Yerine neredeyse opak, koyu bir zemin.
         child: Container(
-            height: 80,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
-              borderRadius: BorderRadius.circular(40),
-              border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
-            ),
-            child: Row(
-              children: [
-                _item('chart', L('İstatistik'), onStats),
-                _item('book', L('Kurallar'), onRules),
-                // Etkin sekme (bu ekran): EmuFit'teki gibi açık renkli yuvarlak hap.
-                Expanded(
-                  flex: 2,
-                  child: Semantics(
-                    selected: true,
-                    label: L('Ana sayfa'),
-                    child: Container(
-                      height: 64,
-                      margin: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0x2EFFFFFF),
-                        borderRadius: BorderRadius.circular(32),
-                        border: Border.all(color: const Color(0x33FFFFFF)),
-                      ),
-                      child: const Center(child: Sprite('house', size: 40, cells: 16)),
+          height: 80,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
+          ),
+          child: Stack(
+            children: [
+              // Beş sekme eşit genişlikte; dolgu dokunulan sekmeye kayar.
+              AnimatedAlign(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment(-1 + _on * 2 / (items.length - 1), 0),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / items.length,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0x2EFFFFFF),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(color: const Color(0x33FFFFFF)),
                     ),
                   ),
                 ),
-                _item('chest', L('Mağaza'), onShop),
-                _item('person', L('Profil'), onProfile),
-              ],
-            ),
+              ),
+              Row(
+                children: [
+                  for (final (i, (sprite, tip, open)) in items.indexed)
+                    Expanded(
+                      child: Semantics(
+                        selected: i == _on,
+                        button: true,
+                        label: tip,
+                        child: Tooltip(
+                          message: tip,
+                          excludeFromSemantics: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: open == null ? null : () => _tap(i, open),
+                            child: SizedBox(
+                              height: 64,
+                              child: Center(
+                                child: AnimatedScale(
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOutBack,
+                                  scale: i == _on ? 1.18 : 1,
+                                  child: Sprite(sprite, size: 32, cells: 16),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
+        ),
       ),
     );
   }

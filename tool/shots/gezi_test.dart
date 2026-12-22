@@ -45,6 +45,7 @@ void main() {
   final catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
   final screens = <String, (Widget Function(), int)>{
     'ana': (() => SetupScreen(catalog: catalog), 2),
+    'altbar': (() => SetupScreen(catalog: catalog), 1),
     'magaza': (() => const ShopScreen(), 5),
     'dolap': (() => const WardrobeScreen(), 1),
     'profil': (() => ProfileScreen(catalog: catalog), 4),
@@ -79,6 +80,15 @@ void main() {
         if (name == 'cark') {
           await t.tap(find.text('aç'));
           await t.pump();
+        }
+        if (name == 'altbar') {
+          await t.tap(find.byTooltip('Mağaza'));
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 140));
+          await t.runAsync(() async {
+            final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1);
+            File('tool/shots/out/gezi_altbar.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+          });
         }
         for (var p = 0; p < pages; p++) {
           for (var i = 0; i < 6; i++) {
