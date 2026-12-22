@@ -20,6 +20,6 @@ void main() {
     print('güçlü  ${f(debugBotMatches(strong, weak, n: 60))}');
     print('uzaktan ${debugHumanStyle(strong, equal, far: true, n: 40)}');
     print('kurarak ${debugHumanStyle(strong, equal, far: false, n: 40)}');
-    print('şut: ${[6.0, 8.0, 12.0, 16.0, 20.0, 26.0, 32.0].map((d) => '$d=${debugShotGoalRate(strong, equal, d, n: 150).toStringAsFixed(2)}').join('  ')}');
+    print('şut: ${[6.0, 8.0, 12.0, 16.0, 20.0, 26.0, 32.0].map((d) => '$d=${debugShotGoalRate(strong, equal, d, n: 1500).toStringAsFixed(2)}').join('  ')}');
   });
 }

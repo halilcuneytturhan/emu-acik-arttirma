@@ -1371,7 +1371,7 @@ class _Sim {
       // Uzaktan gelen şutu kaleci çok daha kolay görür ve çıkarır.
       final far = shotLive ? max(0.0, shotDist - 13) * 0.028 : 0.0;
       // Yakından vurulan şuta tepki vermek zordur.
-      final close = shotLive ? max(0.0, 15 - shotDist) * 0.034 : 0.0;
+      final close = shotLive ? max(0.0, 15 - shotDist) * 0.058 : 0.0;
       final save = (0.4 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ - power + far - close).clamp(0.15, 0.93);
       if (rng.nextDouble() < save) {
         saves[best.team]++;
@@ -4285,7 +4285,12 @@ List<String> debugBackPass(MatchTeam a, MatchTeam b) {
   foe.pos = gk.pos + const Offset(0, -1);
   var stolen = false;
   for (var i = 0; i < 40 && !stolen; i++) {
-    foe.tackleCd = 0;
+    // Önceki deneme faul olduysa duran top ve sersemleme temizlenir.
+    foe.tackleCd = foe.stun = 0;
+    s.setPiece = null;
+    gk.pos = const Offset(kW / 2, kH / 2);
+    foe.pos = gk.pos + const Offset(0, -1);
+    s.owner = gk;
     s.tryTackle(foe, human: true);
     stolen = s.owner != gk;
     if (!stolen) s.owner = gk;
