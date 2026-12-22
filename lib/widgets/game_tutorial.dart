@@ -14,8 +14,11 @@ class GameHelp {
 final gameHelps = <String, GameHelp>{
   'football': GameHelp(L('Futbol'), 'ball', [
     L('Sol alttaki joystick ile oyuncunu yönet.'),
-    L('ŞUT: kaleye vur. PAS: arkadaşına ver. KOŞ: basılı tutunca hızlanırsın.'),
-    L('KAP: rakipten topu al. İki kez hızlı basarsan topa en yakın oyuncuna geçersin.'),
+    L('ŞUT: basılı tut, güç dolsun. Çok abanırsan ve uzaktan vurursan top dışarı gider; ceza sahasına yaklaş.'),
+    L('PAS: arkadaşına ver, koşanın önüne atar. Kanattan verirsen orta olur, arkadaşın kafa vurur.'),
+    L('Top sendeyken ÇALIM: rakibin yanından sıyrıl. KOŞ ve ÇALIM enerji harcar.'),
+    L('KAP: rakipten topu al; arkadan girersen faul olabilir. İki kez hızlı basarsan topa en yakın oyuncuna geçersin.'),
+    L('Reyting: hızlı oyuncu kaçar, şutu iyi olan bitirir, güçlü olan topu kaptırmaz.'),
     L('Berabere biterse uzatma, o da biterse penaltılar.'),
   ]),
   'basket': GameHelp(L('Basketbol'), 'basket', [

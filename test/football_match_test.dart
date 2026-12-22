@@ -28,7 +28,7 @@ void main() {
     await AppSettings.init();
   });
 
-  testWidgets('Maç ekranı çalışır ve 60 sn sonra biter', (t) async {
+  testWidgets('Maç ekranı çalışır, top sendeyken ÇALIM çıkar ve maç biter', (t) async {
     if (Platform.environment['MATCH_SHOT'] != null) {
       await t.runAsync(() async {
         final l = FontLoader('Roboto');
@@ -132,7 +132,7 @@ void main() {
     for (var i = 0; i < 18000 && end.evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 33));
       if (i % 5 == 0) {
-        for (final s in ['TAÇ', 'KORNER', 'AUT ATIŞI']) {
+        for (final s in ['TAÇ', 'KORNER', 'AUT ATIŞI', 'FAUL', 'ÇALIM']) {
           if (find.text(s).evaluate().isNotEmpty) {
             seen.add(s);
             if (!snapped && shotDir != null) {
@@ -146,6 +146,7 @@ void main() {
     // ignore: avoid_print
     print('Duran toplar: $seen');
     expect(end, findsOneWidget);
+    expect(seen, contains('ÇALIM'));
   });
 
   test('Taç, aut atışı ve korner doğru takıma verilir', () {

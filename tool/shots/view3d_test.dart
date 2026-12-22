@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
+import 'package:emu_acik_artirma/core/catalog.dart';
 import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/action_match.dart';
@@ -13,10 +14,12 @@ import 'package:emu_acik_artirma/match/archery_match.dart';
 import 'package:emu_acik_artirma/match/athletics_match.dart';
 import 'package:emu_acik_artirma/match/basketball_match.dart';
 import 'package:emu_acik_artirma/match/combat_match.dart';
+import 'package:emu_acik_artirma/match/combat_pick.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
 import 'package:emu_acik_artirma/match/motor_match.dart';
 import 'package:emu_acik_artirma/match/swimming_match.dart';
 import 'package:emu_acik_artirma/match/tennis_match.dart';
+import 'package:emu_acik_artirma/widgets/auction_board.dart';
 import 'package:emu_acik_artirma/widgets/game_joystick.dart';
 import 'package:emu_acik_artirma/widgets/joy_settings.dart';
 import 'package:flutter/material.dart';
@@ -50,7 +53,24 @@ void main() {
   (MatchTeam, MatchTeam) pair(List<String> a, List<String> b, [String role = '']) =>
       (_team('Sen', const Color(0xFFE6B53A), a, role), _team('Bot', const Color(0xFFD7262E), b, role));
 
-  final foot = pair(['Victor Osimhen', 'Ronaldinho', 'Erling Haaland', 'Virgil van Dijk', 'Rüştü Reçber'], ['Mohamed Salah', 'Lucas Torreira', 'Kevin De Bruyne', 'Zinedine Zidane', 'Ederson']);
+  // Reytingler görünsün diye futbolcular gerçek katalogdan gelir.
+  final cat = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
+  MatchTeam real(String name, Color c, List<String> ids) => MatchTeam(name: name, color: c, formation: Formation.all.first, items: [for (final i in ids) cat.item(i)!]);
+  final foot = (
+    real('Sen', const Color(0xFFE6B53A), ['superlig_best.victor_osimhen', 'football_legends.ronaldinho', 'world_best.erling_haaland', 'world_best.virgil_van_dijk', 'superlig_legends.rustu_recber']),
+    real('Bot', const Color(0xFFD7262E), ['world_best.mohamed_salah', 'superlig_best.lucas_torreira', 'world_best.kevin_de_bruyne', 'football_legends.zinedine_zidane', 'superlig_best.ederson']),
+  );
+  final boxers = [for (final i in cat.category('boxing_stars')!.items.take(4)) i];
+  Widget cards() => Center(
+    child: Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        for (final id in ['superlig_best.victor_osimhen', 'superlig_best.ederson', 'football_legends.pele', 'basketball_stars.victor_wembanyama', 'volleyball_stars.melissa_vargas', 'boxing_stars.${boxers.first.id.split('.').last}'])
+          SizedBox(width: 120, height: 150, child: ProductCard(item: cat.item(id), category: cat.category(id.split('.').first)!, mystery: false)),
+      ],
+    ),
+  );
   final many = pair(['Usain Bolt', 'Carl Lewis', 'Michael Phelps', 'Mo Farah', 'Jesse Owens'], ['Yohan Blake', 'Ian Thorpe', 'Justin Gatlin', 'Tyson Gay', 'Mark Spitz']);
   final cars = pair(['Lewis Hamilton', 'Valentino Rossi', 'Sébastien Loeb', 'Jim Clark', 'Lando Norris'], ['Ayrton Senna', 'Marc Márquez', 'Max Verstappen', 'Bugatti Chiron', 'Charles Leclerc']);
   final garage = pair(['Ford Mustang GT', 'Range Rover', 'Volkswagen Beetle', 'BMW M3', 'Mazda MX-5'], ['Bugatti Chiron', 'Jeep Wrangler Rubicon', 'Tesla Model S Plaid', 'Cadillac Eldorado (1959)', 'Audi R8']);
@@ -59,6 +79,9 @@ void main() {
   final sky = pair(['Kartal', 'Albatros', 'Leylek', 'Ejderha'], ['Atmaca', 'Baykuş', 'Yusufçuk', 'Flamingo']);
 
   final screens = <String, (int, Widget Function())>{
+    'kadro': (45, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'kartlar': (20, cards),
+    'sporcusec': (20, () => AthletePickScreen(me: MatchTeam(name: 'Sen', color: Colors.amber, formation: Formation.all.first, items: boxers), rival: foot.$2, play: (a, b) => const SizedBox())),
     'futbol': (170, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'penalti': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'basket': (200, () => BasketballMatchScreen(me: foot.$1, rival: foot.$2)),

@@ -6,6 +6,7 @@ import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
 import '../l10n/lang.dart';
+import 'ratings.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -79,6 +80,12 @@ class _P {
 
   static double _score(Item? it, int i) {
     if (it == null) return 5;
+    // Yıldız kadroda sezon reytingi: hücum = şut, atletizm = hız, savunma = savunma + güç.
+    final r = it.categoryId == 'basketball_stars' ? Rating.of(it) : null;
+    if (r != null) {
+      final def = (it.scores['savunma'] ?? 6).toDouble();
+      return [Rating.to10(r.value('ŞUT')), Rating.to10(r.value('HIZ')), def * 0.6 + Rating.to10(r.value('GÜÇ')) * 0.4][i];
+    }
     final v = it.scores.values.toList();
     return (i < v.length ? v[i] : 5).toDouble();
   }

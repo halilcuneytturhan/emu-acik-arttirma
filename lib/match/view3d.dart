@@ -14,7 +14,9 @@ import '../widgets/joy_settings.dart';
 /// her şey [Cam3D.at] ile yerleştirilip [Cam3D.scaleAt] kadar ölçeklenir.
 bool get view3dOn => JoySettings.view3d;
 
-/// Saha: futbol ölçüsü.
+const field3dWidth = 40.0;
+
+/// Saha: ortak ölçü (futbol kendi büyük sahasını kullanır, bkz. `kW`).
 const field3d = Rect.fromLTWH(0, 0, 40, 60);
 
 /// Zemin çizimlerinin iç çözünürlüğü (birim başına piksel).
@@ -42,6 +44,11 @@ class Cam3D {
 
   /// Kameranın bakılan noktaya uzaklığı ve odak uzaklığı (piksel).
   final double dist, focal;
+
+  Cam3D._(this.focus, this.fx, this.fy, this.sinP, this.cosP, this.dist, this.focal, this.center);
+
+  /// Dünyanın [k] kat küçültülmüş hâline aynı görüntüyü veren kamera.
+  Cam3D scaled(double k) => Cam3D._(focus * k, fx, fy, sinP, cosP, dist * k, focal, center);
 
   /// Bundan yakın noktalar çizilmez (kameranın arkası).
   static const near = 1.5;

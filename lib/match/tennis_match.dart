@@ -7,6 +7,7 @@ import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
 import '../l10n/lang.dart';
+import 'ratings.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
@@ -79,6 +80,11 @@ class _TP {
 
   static double _score(Item? it, int i) {
     if (it == null) return 5;
+    // Voleybolda sezon reytingi: vuruş = smaç + güç, hareket = hız, mental = genel seviye.
+    final r = it.categoryId == 'volleyball_stars' ? Rating.of(it) : null;
+    if (r != null) {
+      return [(Rating.to10(r.value('SMAÇ')) * 2 + Rating.to10(r.value('GÜÇ'))) / 3, Rating.to10(r.value('HIZ')), Rating.to10(r.overall)][i];
+    }
     final v = it.scores.values.toList();
     return (i < v.length ? v[i] : 5).toDouble();
   }

@@ -8,6 +8,8 @@ import '../core/models.dart';
 import 'combat_match.dart';
 import 'football_match.dart';
 import 'player_look.dart';
+import '../widgets/rating_badge.dart';
+import 'ratings.dart';
 import 'tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
 import 'match_pause.dart';
 
@@ -79,7 +81,7 @@ class CombatPickScreen extends StatelessWidget {
     hint: Lf('{0} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.', {'0': rival.name}),
     info: (f) {
       final d = Discipline.of(f);
-      return '${L(d.title)} • ${L(_arenaName(d))}   ${L('GÜÇ')} ${fighterPower(f).toStringAsFixed(1)}\n${L('Tuşlar')}: ${L(d.light)} / ${L(d.heavy)}${d.takedown ? ' / ${L('YERE AL')}' : ''}';
+      return '${L(d.title)} • ${L(_arenaName(d))}${Rating.of(f) != null ? '' : '   ${L('GÜÇ')} ${fighterPower(f).toStringAsFixed(1)}'}\n${L('Tuşlar')}: ${L(d.light)} / ${L(d.heavy)}${d.takedown ? ' / ${L('YERE AL')}' : ''}';
     },
     footer: (f) => '${Discipline.of(f).title} • ${_arenaName(Discipline.of(f))}',
     play: (a, b) => PausableMatch(
@@ -167,7 +169,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
           _FighterCard(
             fighter: f,
             color: widget.me.color,
-            info: widget.info?.call(f) ?? Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)}),
+            info: widget.info?.call(f) ?? (Rating.of(f) != null ? '' : Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)})),
             onTap: () => _choose(f),
           ),
       ],
@@ -278,7 +280,8 @@ class _FighterCard extends StatelessWidget {
                     children: [
                       Text(fighter.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 2),
-                      Text(
+                      if (Rating.of(fighter) != null) Padding(padding: const EdgeInsets.only(bottom: 2), child: FittedBox(fit: BoxFit.scaleDown, child: RatingLine(fighter))),
+                      if (lines.first.isNotEmpty) Text(
                         lines.first,
                         style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFFE6B53A)),
                       ),

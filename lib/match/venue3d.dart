@@ -74,7 +74,11 @@ void paintStadium3d(
   CrowdStyle crowd = CrowdStyle.dots,
   Color stand = const Color(0xFF232833),
   bool indoor = false,
+  double grow = 1,
 }) {
+  // Büyük saha: stadyum kendi ölçüsünde kalır, kamera o ölçüye çevrilir
+  // (görüntü, stadyumu [grow] kat büyütmekle aynıdır).
+  if (grow != 1) cam = cam.scaled(1 / grow);
   _backdrop(canvas, size, cam, time, indoor);
   final m = Mesh3D(cam);
   // Beton zemin ve saha yüzeyi
