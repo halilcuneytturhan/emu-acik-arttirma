@@ -73,6 +73,10 @@ class JoySettings {
   /// Maçlar 3 boyutlu mu görünür (kapalıyken üstten 2 boyutlu).
   static bool get view3d => _b('view3d', true);
   static set view3d(bool v) => _set('view3d', v);
+  /// Büyük stat ve efektler (ikinci kat, hava, duman, konfeti). Eski
+  /// telefonda kapatılınca stat tek katlı ve sade çizilir.
+  static bool get effects => _b('stad_fx', true);
+  static set effects(bool v) => _set('stad_fx', v);
   static int get fps => smooth ? 60 : 30;
 
   /// Hareketli joystick'te merkez, parmak menzilden çıkınca onu izler: ters
@@ -110,6 +114,7 @@ class JoySettings {
     curve = 0.7;
     buttons = 1.0;
     view3d = true;
+    effects = true;
   }
 
   /// Parmağın merkezden farkını (piksel) -1..1 yöne çevirir: ölü bölge ve
@@ -275,6 +280,7 @@ class _JoySheetState extends State<_JoySheet> {
               _toggle(L('Hareketli joystick'), L('Dokunduğun yer merkez sayılır; joystick yerinde kalır'), JoySettings.floating, (v) => JoySettings.floating = v),
               _toggle(L('Akıcı oynanış (60 FPS)'), L('Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar'), JoySettings.smooth, (v) => JoySettings.smooth = v),
               _toggle(L('3 boyutlu maç'), L('Kapatırsan saha üstten, 2 boyutlu görünür; eski telefonda daha hafif'), JoySettings.view3d, (v) => JoySettings.view3d = v),
+              _toggle(L('Büyük stat ve efektler'), L('Kapatırsan stat sadeleşir; eski telefonda daha akıcı'), JoySettings.effects, (v) => JoySettings.effects = v),
               const SizedBox(height: 18),
               PixelButton(label: L('TAMAM'), onTap: () => Navigator.pop(context), height: 48, fontSize: 17),
               const SizedBox(height: 8),

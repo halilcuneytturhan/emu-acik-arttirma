@@ -86,6 +86,10 @@ void main() {
     'sporcusec': (20, () => AthletePickScreen(me: MatchTeam(name: 'Sen', color: Colors.amber, formation: Formation.all.first, items: boxers), rival: foot.$2, play: (a, b) => const SizedBox())),
     'futbol': (170, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'futbol_baslangic': (25, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final (i, n) in [14, 45, 90, 130].indexed) 'fifa_cikis$i': (n, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final (i, n) in [44, 62, 85, 130, 165, 190].indexed) 'fifa_gol$i': (n, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'fifa_son': (3400, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final w in ['yagmur', 'kar', 'sade']) 'fifa_$w': (270, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'futbol_santra': (104, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'futbol_kosu': (121, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'penalti': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
@@ -142,6 +146,9 @@ void main() {
         addTearDown(t.view.reset);
         final key = GlobalKey();
         FootballMatchScreen.debugStartPenalties = name == 'penalti';
+        FootballMatchScreen.debugGoal = name.startsWith('fifa_gol') || name == 'fifa_son';
+        FootballMatchScreen.debugWeather = name == 'fifa_yagmur' ? MatchWeather.rain : (name == 'fifa_kar' ? MatchWeather.snow : MatchWeather.clear);
+        JoySettings.effects = name != 'fifa_sade';
         await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: make()))));
         // Motorda joystick ileri itilir, viraja göre sağa/sola yatırılır.
         TestGesture? g;

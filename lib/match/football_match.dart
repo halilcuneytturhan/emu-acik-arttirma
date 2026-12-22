@@ -36,6 +36,8 @@ import 'view3d.dart';
 import 'match_pause.dart';
 import '../widgets/joy_settings.dart';
 
+part 'football_show.dart';
+
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
 /// Sen alttaki takımı yönetirsin (yukarı hücum edersin); rakip bilgisayardır.
@@ -107,7 +109,7 @@ const _pace = 0.72;
 
 /// Maç gerçek zamanda 90 sn sürer (oyun saatinde 90 × [_pace]).
 const _matchSeconds = 90.0 * _pace;
-const _introSeconds = 3.2 * _pace;
+const _introSeconds = 3.2 * _pace + _walkSeconds;
 const _gold = Color(0xFFE6B53A);
 const _goldLight = Color(0xFFFFE9A8);
 const _numbers = [9, 10, 7, 4, 1];
@@ -329,6 +331,21 @@ class _Sim {
 
   /// Gerçek zaman (duraklamalarda da akar): panolar, animasyonlar.
   double clock = 0;
+
+  /// Yalnız görüntü: akan zaman (tribün, hava), çimdeki izler (yer, yön, an),
+  /// hava durumu; [ghost] ağır çekim tekrarda oynatılan kopyadır.
+  double fx = 0;
+  final marks = <(Offset, Offset, double)>[];
+  MatchWeather weather = MatchWeather.clear;
+  bool ghost = false;
+
+  /// Gol sevincinden sonra başlama vuruşunu yapacak takım (-1: sevinç yok).
+  int _after = -1;
+  bool _walked = false;
+
+  /// Pas sayıları (denenen, bulan) ve havadaki pasın takımı.
+  final passes = [0, 0], passOk = [0, 0];
+  int _passBy = -1;
   double stamina = 1;
   bool sprinting = false;
 
@@ -800,6 +817,7 @@ class _Sim {
     setPiece = null;
     setTaker = null;
     events.add('kick');
+    _passBy = -1;
   }
 
   void pass(_P p, {Offset? hint}) {
@@ -811,6 +829,7 @@ class _Sim {
     // Kaleci de pas seçeneği: joystick geriye (kaleye) bakıyorsa geri pas ona gider.
     final mates = players.where((q) => q.team == p.team && q != p).toList();
     if (mates.isEmpty) return;
+    passes[p.team]++;
     final toGoal = attackGoal(p.team) - p.pos;
     final fwd = hint != null && hint.distance > 0.2 ? hint / hint.distance : toGoal / toGoal.distance;
     _P best = mates.first;
@@ -838,6 +857,7 @@ class _Sim {
     final wide = (p.pos.dx - kW / 2).abs() > kGoal && (p.pos.dy - g.dy).abs() < 24;
     if (wide && !best.gk && (best.pos - g).distance < 16 && (best.pos - p.pos).distance > 12) {
       cross(p, best.pos + best.face * 1.2, to: best);
+      _passBy = p.team;
       return;
     }
     final dist = (best.pos - p.pos).distance;
@@ -853,6 +873,7 @@ class _Sim {
       spread: max(0.01, 0.085 - p.level * 0.007),
       lift: lofted ? 6 + dist * 0.12 : 0,
     );
+    _passBy = p.team;
   }
 
   /// Orta: top [spot] noktasına kafa vurulacak yükseklikte iner.
@@ -1025,6 +1046,13 @@ class _Sim {
     if (bannerT > 0) bannerT -= dt;
     if (intro > 0) {
       intro -= dt;
+      if (intro > _introSeconds - _walkSeconds) {
+        _walked = true;
+        walkOut(dt);
+      } else if (_walked) {
+        _walked = false;
+        kickoff(1);
+      }
       if (intro <= 0) events.add('whistle');
       return;
     }
@@ -1035,9 +1063,12 @@ class _Sim {
     }
     if (pause > 0) {
       pause -= dt;
+      if (_after >= 0 && pause > 0) celebrate(dt);
       if (pause <= 0) {
         banner = null;
         bigBanner = false;
+        if (_after >= 0) kickoff(_after);
+        _after = -1;
       }
       return;
     }
@@ -1084,7 +1115,13 @@ class _Sim {
         if (p == owner) _go(p, p.skillDir, p.speed * 1.45 * dt);
       }
     }
-    if (owner != null) poss[owner!.team] += dt;
+    if (owner != null) {
+      poss[owner!.team] += dt;
+      if (_passBy >= 0) {
+        if (owner!.team == _passBy) passOk[_passBy]++;
+        _passBy = -1;
+      }
+    }
 
     // ---- senin oyuncun (ve çevrimiçide rakibin oyuncusu) ----
     final c = allBots ? null : controlled();
@@ -1677,11 +1714,17 @@ class _Sim {
     goals.add(Goal(scorer, m, name));
     banner = 'GOOOL!';
     bannerSub = "$name $m'";
-    bannerT = bannerMax = 2.4;
+    bannerT = bannerMax = _cheerSeconds;
     bigBanner = true;
-    pause = 2.2;
+    // Sevinç, ardından ağır çekim tekrar; başlama vuruşu ondan sonra.
+    pause = _cheerSeconds + _replaySeconds;
     events.add(scorer == 0 ? 'goal' : 'conceded');
-    kickoff(1 - scorer);
+    owner = passTo = setTaker = null;
+    setPiece = null;
+    shotLive = false;
+    _passBy = -1;
+    trail.clear();
+    _after = 1 - scorer;
   }
 
   void _flash(String t, String? sub) {
@@ -1751,6 +1794,7 @@ class _Sim {
     // Penaltı: nişan alınıyor mu, atan takım, nişan, kaleci tarafı, kaleci atlayışları.
     'pn': [penAiming ? 1 : 0, penTeam, penAimX, penDiveX, for (final p in players) if (p.gk) p.dive].map((v) => _r3(v.toDouble())).toList(),
     'S': [...poss.map(_r3), ...shots, ...onTarget, ...saves],
+    'X': [...passes, ...passOk, ...fouls],
     'G': [
       for (final g in goals) [g.team, g.minute, g.name],
     ],
@@ -1848,6 +1892,13 @@ class _Sim {
       saves[0] = st[7].toInt();
       saves[1] = st[6].toInt();
     }
+    final x = [for (final v in (m['X'] as List? ?? const [])) (v as num).toInt()];
+    if (x.length >= 6) {
+      for (final (i, l) in [passes, passOk, fouls].indexed) {
+        l[0] = x[i * 2 + 1];
+        l[1] = x[i * 2];
+      }
+    }
     goals
       ..clear()
       ..addAll([for (final g in m['G'] as List) Goal(1 - ((g as List)[0] as num).toInt(), (g[1] as num).toInt(), g[2] as String)]);
@@ -1884,17 +1935,15 @@ class _Sim {
   }
 
   /// Maçın yıldızı: en çok gol atan; gol yoksa kazanan (berabere: senin) kalecin.
-  String mvp() {
-    final count = <String, int>{};
-    for (final g in goals) {
-      if (g.name != 'Kendi kalesine') count[g.name] = (count[g.name] ?? 0) + 1;
+  _P mvpPlayer() {
+    _P? best;
+    for (final p in players) {
+      if (goalsOf(p) > 0 && (best == null || goalsOf(p) > goalsOf(best) || (goalsOf(p) == goalsOf(best) && p.team == (score0 >= score1 ? 0 : 1) && best.team != p.team))) best = p;
     }
-    if (count.isNotEmpty) {
-      return (count.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key;
-    }
-    final w = score0 >= score1 ? 0 : 1;
-    return players.firstWhere((p) => p.team == w && p.gk).label;
+    return best ?? players.firstWhere((p) => p.team == (result.$1 >= result.$2 ? 0 : 1) && p.gk);
   }
+
+  int goalsOf(_P p) => goals.where((g) => g.team == p.team && g.name == p.label).length;
 }
 
 class FootballMatchScreen extends StatefulWidget {
@@ -1918,6 +1967,14 @@ class FootballMatchScreen extends StatefulWidget {
   @visibleForTesting
   static bool debugStartPenalties = false;
 
+  /// Ekran görüntüsü için hava durumu (null: rastgele).
+  @visibleForTesting
+  static MatchWeather? debugWeather;
+
+  /// Ekran görüntüsü ve test için: maç, kaleye giden bir şutla başlar.
+  @visibleForTesting
+  static bool debugGoal = false;
+
   @override
   State<FootballMatchScreen> createState() => _FootballMatchScreenState();
 }
@@ -1927,7 +1984,43 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   @visibleForTesting
   Offset get debugJoy => _p1.joy;
 
-  late _Sim sim = _Sim(widget.me, widget.rival);
+  late _Sim sim = _newSim();
+  final _replay = _Replay();
+
+  /// Hava: çoğu maç açık, bazıları yağmurlu; kar yalnız kışın. Çevrimiçinde
+  /// iki telefonda da aynı olsun diye maç kimliğinden seçilir.
+  _Sim _newSim() {
+    final id = widget.link?.matchId;
+    final n = id == null ? Random().nextInt(100) : id.codeUnits.fold(7, (a, c) => (a * 31 + c) % 9973) % 100;
+    final month = DateTime.now().month, winter = month == 12 || month < 3;
+    return _Sim(widget.me, widget.rival)
+      ..weather = FootballMatchScreen.debugWeather ?? (n < 20 ? MatchWeather.rain : (winter && n < 42 ? MatchWeather.snow : MatchWeather.clear));
+  }
+
+  /// Dokunarak geçme: tanıtımın çıkış töreni, kadro ekranı ve gol tekrarı.
+  /// Çevrimiçinde iki telefon aynı anda ilerlesin diye geçilmez.
+  bool get _canSkip => _link == null;
+
+  /// Çıkış töreni ya da tekrar oynuyor: tuşlar ve skorbord gizlenir.
+  bool get _show => _replay.on || sim.intro > _introSeconds - _walkSeconds;
+  void _skip() {
+    if (!_canSkip) return;
+    const lineup = _introSeconds - _walkSeconds;
+    if (sim.intro > lineup) {
+      sim.intro = lineup;
+    } else if (sim.intro > 0.3) {
+      sim.intro = 0.3;
+    } else if (_replay.on) {
+      sim.pause = min(sim.pause, 0.01);
+    }
+  }
+
+  /// Görüntü katmanı: tekrar kaydı, çim izleri, akan zaman.
+  void _tickShow(double dt) {
+    sim.fx += dt;
+    _replay.tick(sim, dt);
+    if (sim.marks.isNotEmpty && sim.fx - sim.marks.first.$3 > 14) sim.marks.removeAt(0);
+  }
   final GoalFx _goalFx = GoalFxStore.selected;
 
   late final GameTicker _ticker = GameTicker(_tick);
@@ -1978,6 +2071,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         ..penT = 0.3;
       sim.time = sim.endTime;
     }
+    if (FootballMatchScreen.debugGoal) sim.debugShotOnGoal();
     activeBallSkin = BallSkinStore.selected;
     activePitch = widget.pitch;
     if (widget.twoPlayer) sim.human1 = true;
@@ -2049,6 +2143,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     _inState = null;
     if (m != null) _play(sim.applySnapshot(m));
     sim.smooth(dt);
+    _tickShow(dt);
     _sendAcc += dt;
     if (_inputDirty || _sendAcc >= 0.05) {
       _sendAcc = 0;
@@ -2141,6 +2236,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     }
     _play(sim.events);
     sim.events.clear();
+    _tickShow(dt);
     setState(() {});
   }
 
@@ -2166,6 +2262,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   /// Maç olaylarının sesi ve titreşimi.
   void _play(List<String> events) {
     for (final e in events) {
+      if (e == 'goal' || e == 'conceded') _replay.goal();
+      if (e == 'tackle' || e == 'miss') {
+        // Kayan savunmacının çimde bıraktığı iz
+        final p = sim.players.reduce((a, b) => (a.pos - sim.ball).distance < (b.pos - sim.ball).distance ? a : b);
+        sim.marks.add((p.pos, p.face, sim.fx));
+        if (sim.marks.length > 14) sim.marks.removeAt(0);
+      }
       switch (e) {
         case 'goal':
           HapticFeedback.heavyImpact();
@@ -2241,7 +2344,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   Widget _reconnectView() => _overlay(L('Yeniden bağlanılıyor…'), L('Bağlantı bir anlığına koptu. Maç kaldığı yerden sürecek.'), spinner: true);
 
   void _restart() => setState(() {
-    sim = _Sim(widget.me, widget.rival);
+    sim = _newSim();
+    _replay.clear();
   });
 
   /// Kopukluğu bilgisayarın üstlendiği an (geri dönünce insan devralır).
@@ -2260,7 +2364,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   /// Çevrimiçi rövanş: iki taraf da sıfırdan, aynı kimliklerle yeni maça başlar.
   void _restartOnline() {
     final l = _link!;
-    sim = _Sim(widget.me, widget.rival)..human1 = l.host;
+    sim = _newSim()..human1 = l.host;
+    _replay.clear();
     _aiCover = false;
     _rP = _rK = _rH = _rPk = 0;
     _cP = _cK = _cH = _cPk = 0;
@@ -2418,7 +2523,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 },
                 child: CustomPaint(
                   size: box.biggest,
-                  painter: _PitchPainter(sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit], frame, three: view3dOn && !two),
+                  painter: _PitchPainter(_replay.ghost ?? sim, widget.me.color, widget.rival.color, [widget.me.kit, widget.rival.kit], frame, three: view3dOn && !two, replay: _replay.on ? _replay : null, goalT: _replay.sinceGoal),
                 ),
               ),
             ),
@@ -2443,7 +2548,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     ),
                   )
                 else
-                  Align(alignment: Alignment.topCenter, child: _scoreboard()),
+                  Align(alignment: Alignment.topCenter, child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _scoreboard())),
                 Positioned(
                   top: two ? null : 4,
                   left: two ? null : 4,
@@ -2467,21 +2572,21 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     top: _land ? 70 : 74,
                     left: _land ? 12 : 0,
                     right: _land ? null : 0,
-                    child: _land ? _controlledChip() : Center(child: _controlledChip()),
+                    child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _land ? _controlledChip() : Center(child: _controlledChip())),
                   ),
               ],
             ),
           ),
           if (_land)
-            Positioned(left: 0, right: 0, bottom: 0, child: _controls(_p1, 0, height: 280, inset: bottomInset))
+            Positioned(left: 0, right: 0, bottom: 0, child: Opacity(opacity: _show ? 0 : 1, child: _controls(_p1, 0, height: 280, inset: bottomInset)))
           else ...[
-            Positioned(left: 0, right: 0, bottom: 0, child: _controls(_p1, 0, height: 212, inset: bottomInset)),
+            Positioned(left: 0, right: 0, bottom: 0, child: Opacity(opacity: _show ? 0 : 1, child: _controls(_p1, 0, height: 212, inset: bottomInset))),
             if (widget.twoPlayer)
               Positioned(
                 left: 0,
                 right: 0,
                 top: 0,
-                child: RotatedBox(quarterTurns: 2, child: _controls(_p2, 1, height: 212, inset: topInset)),
+                child: Opacity(opacity: _show ? 0 : 1, child: RotatedBox(quarterTurns: 2, child: _controls(_p2, 1, height: 212, inset: topInset))),
               ),
           ],
           if (sim.pens && !sim.pensDone)
@@ -2491,8 +2596,32 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               right: 12 + MediaQuery.paddingOf(context).right,
               child: _penZoomChip(),
             ),
-          if (sim.intro > 0) Positioned.fill(child: _introView()),
-          if (sim.over) Positioned.fill(child: _endView()),
+          if (_replay.on) Positioned.fill(child: _replayView()),
+          if (sim.intro > 0)
+            Positioned.fill(
+              // Çevrimiçinde geçilmez: dokunuşlar alttaki tuşlara iner.
+              child: IgnorePointer(ignoring: !_canSkip, child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _skip,
+                child: sim.intro > _introSeconds - _walkSeconds ? _walkView() : _introView(),
+              )),
+            ),
+          if (_replay.on || sim.intro > 0)
+            Positioned(
+              top: topInset + 4,
+              left: MediaQuery.paddingOf(context).left + 4,
+              child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+            ),
+          if (sim.over)
+            Positioned.fill(
+              // Son düdükten sonra sonuç yumuşakça gelir.
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 700),
+                builder: (context, v, child) => Opacity(opacity: v, child: child),
+                child: _endView(),
+              ),
+            ),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
           if (_link != null && _link!.started) ...[
             ..._floaterViews(screen),
@@ -2931,7 +3060,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
     // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
     return Align(
-      alignment: Alignment(0, sim.pens && !sim.pensDone ? (_land ? 0.9 : 0.36) : -0.15),
+      alignment: Alignment(0, sim.pens && !sim.pensDone ? (_land ? 0.9 : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6)))),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -2939,7 +3068,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             scale: 0.8 + 0.2 * appear,
             child: Container(
               width: big ? double.infinity : null,
-              padding: EdgeInsets.symmetric(horizontal: 22, vertical: big ? 18 : 10),
+              padding: EdgeInsets.symmetric(horizontal: big ? 22 : 16, vertical: big ? 6 : 5),
               decoration: BoxDecoration(
                 gradient: big ? LinearGradient(colors: [Colors.transparent, tint.withValues(alpha: 0.92), Colors.transparent]) : null,
                 color: big ? null : const Color(0xCC000000),
@@ -2954,7 +3083,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     // İtalik ilk harf kesilmesin diye iki yanda boşluk.
                     big ? ' ${L(sim.banner!)} ' : L(sim.banner!),
                     style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                      fontSize: big ? (sim.pens ? 34 : 46) : 22,
+                      fontSize: big ? (sim.pens ? 34 : 40) : 17,
                       fontWeight: FontWeight.w900,
                       fontStyle: big ? FontStyle.italic : null,
                       letterSpacing: big ? 3 : 1,
@@ -2965,7 +3094,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   if (sim.bannerSub != null)
                     Text(
                       Lb(sim.bannerSub!),
-                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 16 : 13, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
+                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 15 : 12, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
                     ),
                 ],
               ),
@@ -2994,117 +3123,110 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     ]);
   }
 
-  Widget _introView() {
-    final t = _introSeconds - sim.intro;
-    final count = sim.intro.ceil().clamp(1, 3);
-    Widget col(MatchTeam team, bool left) => Expanded(
-      child: Column(
-        crossAxisAlignment: left ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: [
-          Container(width: 40, height: 4, color: team.color),
-          const SizedBox(height: 8),
-          Text(
-            team.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
-          ),
-          Text(
-            team.formation.id,
-            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: _gold, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 10),
-          for (var i = 0; i < 5; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                mainAxisAlignment: left ? MainAxisAlignment.end : MainAxisAlignment.start,
-                children: [
-                  if (!left) ...[RatingBadge(team.items[i]), const SizedBox(width: 6), PixelFaceIcon(team.items[i]?.name, size: 26), const SizedBox(width: 6)],
-                  Flexible(
-                    child: Text(
-                      left ? '${shortName(team.items[i]?.name)}  ${_numbers[i]}' : '${_numbers[i]}  ${shortName(team.items[i]?.name)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xDDFFFFFF)),
-                    ),
-                  ),
-                  if (left) ...[const SizedBox(width: 6), PixelFaceIcon(team.items[i]?.name, size: 26), const SizedBox(width: 6), RatingBadge(team.items[i])],
-                ],
-              ),
+  static TextStyle _tv(double size, Color c, [FontWeight w = FontWeight.w900]) =>
+      TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: size, fontWeight: w, color: c);
+
+  /// Skorbordun yerinde ince şerit: takımlar, altında küçük bilgi satırı.
+  /// Sahayı ve oyuncuları kapatmaz.
+  Widget _topStrip(String line, {String mid = 'VS'}) => SafeArea(
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(56, 6, 56, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        constraints: const BoxConstraints(maxWidth: 340),
+        decoration: BoxDecoration(color: const Color(0xCC101318), borderRadius: BorderRadius.circular(12)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Container(width: 5, height: 18, color: widget.me.color),
+                const SizedBox(width: 8),
+                Expanded(child: Text(widget.me.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(15, Colors.white))),
+                Text(mid, style: TextStyle(fontFamily: pixelFont, fontSize: mid == 'VS' ? 14 : 22, height: 1, fontWeight: FontWeight.w900, color: _goldLight)),
+                Expanded(child: Text(widget.rival.name, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(15, Colors.white))),
+                const SizedBox(width: 8),
+                Container(width: 5, height: 18, color: widget.rival.color),
+              ],
             ),
+            Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(11, const Color(0xBBFFFFFF), FontWeight.w700)),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  /// Takımlar sahaya çıkarken: maçın adı ve hava durumu.
+  Widget _walkView() {
+    final weather = widget.pitch != PitchStyle.grass || !JoySettings.effects ? null : switch (sim.weather) {
+      MatchWeather.clear => L('Hava açık'),
+      MatchWeather.rain => L('Yağmurlu'),
+      MatchWeather.snow => L('Karlı'),
+    };
+    return _topStrip([(widget.tournament == null ? null : trUpper(widget.tournament!)) ?? L('HALISAHA DERBİSİ'), ?weather].join('  •  '));
+  }
+
+  /// Ağır çekim tekrar: sinema bantları, "TEKRAR" etiketi ve golcü.
+  Widget _replayView() {
+    final g = sim.goals.isEmpty ? null : sim.goals.last;
+    final pad = MediaQuery.paddingOf(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _skip,
+      child: Column(
+        children: [
+          Container(
+            height: (_land ? 34 : 52) + pad.top,
+            color: const Color(0xFF07080A),
+            padding: EdgeInsets.only(top: pad.top),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Opacity(opacity: (sim.fx * 2).floor().isEven ? 1 : 0.25, child: Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFFE5342E), shape: BoxShape.circle))),
+                const SizedBox(width: 8),
+                Text(L('TEKRAR'), style: _tv(15, Colors.white).copyWith(letterSpacing: 3)),
+              ],
+            ),
+          ),
+          const Spacer(),
+          // Golcü alt bandın içinde yazar: görüntünün üstüne binmez.
+          Container(
+            height: (_land ? 40 : 64) + pad.bottom,
+            color: const Color(0xFF07080A),
+            padding: EdgeInsets.fromLTRB(16 + pad.left, 0, 16 + pad.right, pad.bottom),
+            child: Row(
+              children: [
+                if (g != null) ...[
+                  Container(width: 5, height: 26, color: g.team == 0 ? widget.me.color : widget.rival.color),
+                  const SizedBox(width: 8),
+                  if (sim.star != null) ...[PixelFaceIcon(sim.star!.item?.name, size: 30), const SizedBox(width: 8)],
+                  Flexible(child: Text("${Lb(g.name)}  ${g.minute}'", maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(15, Colors.white))),
+                ],
+                const Spacer(),
+                if (_canSkip) Text(L('Geçmek için dokun'), style: _tv(12, const Color(0xAAFFFFFF), FontWeight.w700)),
+              ],
+            ),
+          ),
         ],
       ),
     );
-    return IgnorePointer(
-      child: Opacity(
-        opacity: sim.intro < 0.4 ? (sim.intro / 0.4).clamp(0.0, 1.0) : 1,
-        child: Container(
-          color: const Color(0xE6050608),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          alignment: Alignment.center,
-          // Yan ekranda yükseklik az: tanıtım sığacak kadar küçülür.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: min(MediaQuery.sizeOf(context).width - 48, 440),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    (widget.tournament == null ? null : trUpper(widget.tournament!)) ?? L('HALISAHA DERBİSİ'),
-                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold, fontSize: 13),
-                  ),
-                  const SizedBox(height: 22),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      col(widget.me, true),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Transform.scale(
-                          scale: 1 + 0.15 * sin(t * 6).abs(),
-                          child: Text(
-                            'VS',
-                            style: TextStyle(fontFamily: pixelFont, fontSize: 23, color: _goldLight),
-                          ),
-                        ),
-                      ),
-                      col(widget.rival, false),
-                    ],
-                  ),
-                  if (widget.me.items.any((i) => Rating.of(i)?.season ?? false)) ...[
-                    const SizedBox(height: 14),
-                    Text(
-                      Lf('Reytingler: {0} sezonu · bırakanlar zirve dönemi', {'0': ratingSeason}),
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0x99FFFFFF), fontSize: 12, fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                  const SizedBox(height: 22),
-                  Text(
-                    '$count',
-                    style: TextStyle(fontFamily: pixelFont, fontSize: 50, color: Colors.white, height: 1),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    L('Sol: hareket · ŞUT basılı tut: güç · KOŞ: depar · top sendeyken ÇALIM'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Color(0x99FFFFFF), fontSize: 12.5, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
+
+  /// Başlamadan önce: oyuncuların adları sahada yazar (bkz. [_ShowPaint.names]),
+  /// geri sayım üstteki şeridin ortasındadır.
+  Widget _introView() => _topStrip(
+    Lf('Diziliş {0} / {1}', {'0': widget.me.formation.id, '1': widget.rival.formation.id}),
+    mid: '${(sim.intro / (_introSeconds - _walkSeconds) * 3).ceil().clamp(1, 3)}',
+  );
 
   Widget _endView() {
     final (w0, w1) = sim.result;
     final r = w0 > w1 ? L('GALİBİYET') : (w0 < w1 ? L('MAĞLUBİYET') : L('BERABERLİK'));
     final total = sim.poss[0] + sim.poss[1];
     final p0 = total == 0 ? 50 : (sim.poss[0] / total * 100).round();
+    int passPct(int t) => sim.passes[t] == 0 ? 0 : (sim.passOk[t] / sim.passes[t] * 100).round();
+    final best = sim.mvpPlayer();
     Widget stat(String label, num a, num b, {String suffix = ''}) {
       final sum = (a + b) == 0 ? 1 : (a + b);
       return Padding(
@@ -3226,6 +3348,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                       stat('Şut', sim.shots[0], sim.shots[1]),
                       stat('İsabetli şut', sim.onTarget[0], sim.onTarget[1]),
                       stat('Kurtarış', sim.saves[0], sim.saves[1]),
+                      stat('Pas', sim.passes[0], sim.passes[1]),
+                      stat('İsabetli pas', passPct(0), passPct(1), suffix: '%'),
+                      stat('Faul', sim.fouls[0], sim.fouls[1]),
                     ],
                   ),
                 ),
@@ -3238,19 +3363,46 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   border: Border.all(color: _gold.withValues(alpha: 0.6)),
                 ),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded, color: _gold),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        Lf('Maçın yıldızı: {0}', {'0': sim.mvp()}),
-                        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, color: Colors.white),
+                    Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: Color.lerp(best.team == 0 ? widget.me.color : widget.rival.color, Colors.black, 0.45), borderRadius: BorderRadius.circular(12)),
+                      child: PixelFaceIcon(best.item?.name, size: 52),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            const Icon(Icons.star_rounded, color: _gold, size: 18),
+                            const SizedBox(width: 4),
+                            Flexible(child: Text(L('MAÇIN ADAMI'), style: _tv(12, _gold).copyWith(letterSpacing: 2))),
+                          ]),
+                          Text(best.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(19, Colors.white)),
+                          Text(
+                            '${best.team == 0 ? widget.me.name : widget.rival.name}${sim.goalsOf(best) > 0 ? '  •  ⚽ ${sim.goalsOf(best)}' : ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _tv(13, Colors.white70, FontWeight.w700),
+                          ),
+                        ],
                       ),
                     ),
+                    RatingBadge(best.item),
                   ],
                 ),
               ),
+              if (widget.me.items.any((i) => Rating.of(i)?.season ?? false)) ...[
+                const SizedBox(height: 12),
+                Text(
+                  Lf('Reytingler: {0} sezonu · bırakanlar zirve dönemi', {'0': ratingSeason}),
+                  textAlign: TextAlign.center,
+                  style: _tv(12, const Color(0x99FFFFFF), FontWeight.w700),
+                ),
+              ],
               const SizedBox(height: 24),
               if (widget.tournament != null)
                 PixelButton(label: L('DEVAM'), onTap: () => Navigator.pop(context, sim.result))
@@ -3500,7 +3652,11 @@ enum PitchStyle { grass, ice, court, water }
 PitchStyle activePitch = PitchStyle.grass;
 
 class _PitchPainter extends CustomPainter {
-  _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame, {this.three = false});
+  _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame, {this.three = false, this.replay, this.goalT = -1});
+
+  /// Oynayan ağır çekim tekrar ve golden bu yana geçen süre (-1: gol yok).
+  final _Replay? replay;
+  final double goalT;
 
   /// 3 boyutlu görünüm (iki kişilik maçta kapalı: karşıda oturana ters gelir).
   final bool three;
@@ -3668,27 +3824,39 @@ class _PitchPainter extends CustomPainter {
     final pen = sim.pens && !sim.pensDone;
     final close = pen && _Sim.penZoom > 1;
     final goalY = sim.attackGoal(sim.penTeam).dy;
-    final cam = sim.rig.broadcast(
+    final goal = goalT >= 0;
+    // Tanıtımda sahaya çıkanlara, gol sevincinde golcüye yaklaşır.
+    final walk = sim.intro > _introSeconds - _walkSeconds;
+    final hero = goal && !pen ? sim.star?.pos ?? sim.ball : (walk ? Offset(kW / 2 - 4, kH / 2) : null);
+    final cam = replay != null ? replayCam(size) : sim.rig.broadcast(
       size,
-      target: close ? Offset(kW / 2, goalY < kH / 2 ? 5.5 : kH - 7) : sim.ball,
-      follow: close ? const Offset(1, 1) : const Offset(0.66, 0.72),
+      target: hero ?? (close ? Offset(kW / 2, goalY < kH / 2 ? 5.5 : kH - 7) : sim.ball),
+      follow: close || hero != null ? const Offset(1, 1) : const Offset(0.66, 0.72),
       middle: const Offset(kW / 2, kH / 2),
       span: 38,
       landSpan: 76,
-      zoom: close ? _Sim.penZoom * 0.85 : (sim.banner == 'GOOOL!' && sim.bannerT > 0 ? 1.18 : 1.0),
-      pitch: close ? (size.width > size.height ? 0.5 : 0.64) : 0.68,
+      zoom: close ? _Sim.penZoom * 0.85 : (goal ? 1.75 : (walk ? 1.3 : 1.0)),
+      pitch: close ? (size.width > size.height ? 0.5 : 0.64) : (goal ? 0.56 : (walk ? 0.5 : 0.68)),
       speed: close ? 0.05 : 0.07,
     );
-    final goal = sim.banner == 'GOOOL!' && sim.bannerT > 0;
+    final dGoal = min((sim.ball - const Offset(kW / 2, 0)).distance, (sim.ball - const Offset(kW / 2, kH)).distance);
     paintStadium3d(
       canvas,
       size,
       cam,
       c0: c0,
       c1: c1,
-      time: sim.time,
+      time: sim.fx,
       surface: const Color(0xFF2B7A3B),
       excite: goal ? 1 : 0,
+      show: StadiumShow(
+        names: [trUpper(sim.me.name), trUpper(sim.rival.name)],
+        score: '${sim.score0} - ${sim.score1}',
+        clock: "${sim.minute}'",
+        goalT: goalT,
+        scorer: sim.goals.isEmpty ? 0 : sim.goals.last.team,
+        tension: (1 - dGoal / 24).clamp(0.0, 1.0),
+      ),
       grow: kStadium,
       indoor: activePitch != PitchStyle.grass,
     );
@@ -3699,6 +3867,7 @@ class _PitchPainter extends CustomPainter {
       _groundKey = activePitch;
     }
     cam.onGround(canvas, () => canvas.drawPicture(_groundPic!));
+    if (activePitch == PitchStyle.grass) skids(canvas, cam);
 
     // Topun izi: havadaki yüksekliğiyle birlikte yerde kalır
     for (var i = 1; i < sim.trail.length; i++) {
@@ -3713,8 +3882,9 @@ class _PitchPainter extends CustomPainter {
       }
     }
 
-    final ctrl = sim.controlled();
+    final ctrl = sim.ghost || goalT >= 0 || sim.intro > 0 ? null : sim.controlled();
     final list = DepthList(cam);
+    sideline(canvas, cam, list);
     for (final p in sim.players) {
       list.add(p.pos, () {
         final u = cam.scaleAt(p.pos);
@@ -3751,12 +3921,15 @@ class _PitchPainter extends CustomPainter {
     // Yerdeki top oyuncularla derinlik sırasına girer: arkadaki top öndeki
     // oyuncunun üstüne binmez. Havadaki ve penaltıdaki top hep görünür.
     final sorted = !pen && sim.ballZ < 1;
-    if (sorted) list.add(bp, ball);
+    if (sorted && !walk) list.add(bp, ball);
     list.paint();
+    if (sim.intro > 0 && !walk) names(canvas, size, cam.at, cam.scaleAt);
     if (sim.penNet > 0) sim.penNet = max(0.0, sim.penNet - 0.02);
     _penaltyAim(canvas, (p) => cam.at(p, 0.6), cam.scaleAt(sim.attackGoal(sim.penTeam)));
 
-    if (!sorted) ball();
+    if (!sorted && !walk) ball();
+    if (JoySettings.effects && replay == null) confetti(canvas, cam);
+    sky(canvas, size);
     paintVignette3d(canvas, size);
   }
 
@@ -3843,7 +4016,7 @@ class _PitchPainter extends CustomPainter {
     _adBoards(canvas, at, scale);
 
     // Oyuncular: yukarıdakiler önce (derinlik)
-    final ctrl = sim.controlled();
+    final ctrl = sim.ghost || goalT >= 0 || sim.intro > 0 ? null : sim.controlled();
     double row(Offset p) => frame.land ? p.dx : p.dy; // ekranda aşağısı öndedir
     final bp = sim.ballView(frame.land);
     var ballDrawn = false;
@@ -3900,6 +4073,7 @@ class _PitchPainter extends CustomPainter {
     }
     _penaltyAim(canvas, at, scale);
     if (!ballDrawn) _ball(canvas, at, scale, bp);
+    if (sim.intro > 0 && sim.intro <= _introSeconds - _walkSeconds) names(canvas, size, at, (_) => scale * 1.2);
     if (zoomed) canvas.restore();
 
     // Vinyet
@@ -4177,6 +4351,7 @@ class _PitchPainter extends CustomPainter {
     final u = scale;
 
     // Gölge ve seçim halkası (yerde)
+    if (three && JoySettings.effects && activePitch == PitchStyle.grass) shadows(canvas, g, u);
     canvas.drawOval(
       Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.0, height: u * 0.8),
       Paint()..color = const Color(0x55000000),
@@ -4289,6 +4464,44 @@ class _PitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PitchPainter o) => true;
+}
+
+/// Testler için: şutla gelen golün akışı. Sevinçte golcünün aldığı yol, tekrarın
+/// başladığı ve bittiği an (gerçek saniye), tekrarda topun kaleye en yakın yeri
+/// ve sonunda başlama vuruşunu yapan takım. [guest]: çevrimiçi misafir gözünden.
+@visibleForTesting
+({double run, double start, double end, double nearGoal, int kickoff, int goals}) debugGoalFlow(MatchTeam a, MatchTeam b, {bool guest = false}) {
+  final h = _Sim(a, b)..allBots = true..debugShotOnGoal();
+  final view = guest ? _Sim(b, a) : h;
+  final rep = _Replay();
+  var t = 0.0, acc = 0.0, run = 0.0, start = -1.0, end = -1.0, near = 99.0, goalAt = -1.0;
+  Offset? from;
+  for (var i = 0; i < 60 * 14 && end < 0; i++) {
+    const dt = 1 / 60;
+    t += dt;
+    acc += dt * _pace;
+    while (acc >= 1 / 120) {
+      h.step(1 / 120, Offset.zero, passTap: false, shotPower: null, sprint: false);
+      acc -= 1 / 120;
+    }
+    final ev = guest ? view.applySnapshot(h.snapshot(List.of(h.events))) : List.of(h.events);
+    h.events.clear();
+    if (guest) view.smooth(dt);
+    if (ev.contains('goal') || ev.contains('conceded')) {
+      rep.goal();
+      goalAt = t;
+      from = view.star?.pos;
+    }
+    rep.tick(view, dt);
+    if (goalAt >= 0 && !rep.on && from != null && view.star != null && start < 0) run = max(run, (view.star!.pos - from).distance);
+    if (rep.on) {
+      if (start < 0) start = t - goalAt;
+      near = min(near, (rep.ghost!.ball - Offset(kW / 2, guest ? kH : 0)).distance);
+    } else if (start >= 0) {
+      end = t - goalAt;
+    }
+  }
+  return (run: run, start: start, end: end, nearGoal: near, kickoff: view.owner?.team ?? -1, goals: view.goals.length);
 }
 
 /// Testler için: topu üç farklı şekilde dışarı gönderir ve hangi duran topun
