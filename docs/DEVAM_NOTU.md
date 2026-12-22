@@ -86,7 +86,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## 1.0.2 yapılacakları (2026-12-21, kullanıcı onayladı)
 1. **2. ipucu: YAPILDI (2026-12-22).** Reklam yerine 5 elmas (`Wallet.hintGemPrice`, fiyatı kullanıcı seçti), Pro'da ücretsiz, elması yetmeyene düğme görünmez, maçta bir kez. Kullanıcı 1.0.2'yi telefonda denedi, sorun yok dedi. Kullanıcı 1.0.2'ye çok şey eklediğini söyledi: yeni özellik önermeden önce sor.
-2. **Eksik fotoğraflar:** aranabilir yaklaşık 120 seçenek (Türk rapçiler 18, güreş 13, tekvando 13, halter 12 …). Araç ve kurallar "Sonra yapılacaklar"da.
+2. **Eksik fotoğraflar:** ~110 kişi baş harfli branş kartıyla duruyor (Türk rapçiler 18, güreş 13, tekvando 13, halter 11 …), uygun lisanslı fotoğraf bulunursa değiştir. Araç ve kurallar "Sonra yapılacaklar"da.
 3. **Android AdMob:** kimlikler hâlâ test kimliği, kazanç yok. Kullanıcı AdMob'da Android uygulamasını ve reklam birimlerini açacak; kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
 4. **Sürüm 1.0.2 yapıldı** (2026-12-22, `pubspec.yaml` ve `AppConfig.version`), `AppConfig.level` 3 oldu. **1.0.2 YAYINA GİRİNCE (önce değil)** kullanıcıya şu iki SQL verilecek: `update emu_aa.app_release set latest_level = 3;` ve `update emu_aa.catalog_categories set min_level = 3 where id = 'olympic_sports';` İkincisi şart: aynı dal 1.0.1'de düello/kayak/bisiklet, 1.0.2'de yeni oyun açar; iki sürüm çevrimiçi eşleşirse maç bozulur ya da rakip hiç gelmez
 
@@ -250,7 +250,12 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
    - Yapay zekâ portreleri ve eksik lisanslar: BİTTİ (`a244247`, `375cd7c`). Katalogda `ai_generated` yok, lisanssız kayıt yok.
    - Tanju Çolak, Can Uzun, Lennart Karl, Pernell Whitaker, Sinan Şamil Sam, Tom Aspinall: Wikidata'da da Commons'ta da uygun fotoğraf bulunamadı, fotoğrafsız (yedek kart).
    - Başka oturum 2026-12-17'de 207 yeni öğe fotoğrafı ekledi (`3fdc884`, `tool/add_generated_photos.py`, lisanslar `credits.json`'da); kalan eksikler için önce `tool/find_missing_photos.py` çalıştır.
-   - **Sayım (2026-12-19):** 3245 seçeneğin 460'ı görselsiz. 340'ı kurgu/oyun/dizi kategorileri (telif, bilerek kartlı). Kalan 120 aranabilir: Türk rapçiler 18, güreş 13, tekvando 13, halter 12, su topu 9, körling 7, okçuluk 6, judo 6, Süper Lig efsaneleri 6, diğer 30. Araç: `tool/find_athlete_photos.py`.
+   - **Sayım (2026-12-22):** 3245 seçeneğin hepsinde resim var.
+   - Dizi/film/oyun/kahraman kartları (340) ve fotoğrafı konuyu anlatmayan soyut öğeler: `tool/pixel_map2.py` (öğe → motif), motifler `tool/pixel_motifs2.py`. Karakterin kendisi ya da logosu çizilmez.
+   - Serbest lisanslı fotoğrafı bulunmayan kişiler (~110): branş simgesi + baş harfler (`PEOPLE`, `render_person`). Kişiye fotoğraf eklenip `credits.json`'a yazılınca çizim devreden çıkar. Üretim: `python tool/make_pixel_icons.py` → `python tool/build_catalog.py`. Kayıpsız WebP, tanesi ~0,5 KB.
+   - Kişi fotoğrafında mezar, heykel, imza, duvar resmi, uzaktan ya da kalabalık kare KULLANILMAZ (kullanıcı özellikle istedi); uygun fotoğraf yoksa branş kartı kalsın.
+   - Commons araması yoğunken boş sonuç gibi görünen hata döner (`cirrussearch-too-busy-error`); hata alanını kontrol et. Wikidata `wbgetentities` (50 başlık, P18) toplu ve hızlı.
+   - Kart görünümü denemesi: `flutter test tool/shots/card_test.dart --update-goldens --dart-define=IDS=...`
    - Kullanıcının isteği: fotoğraflar güncel ve düzgün seçilsin (eski kulüp forması, kötü kırpma). Her bulunanı gözle kontrol et.
    - Dizi/film/oyun karakterlerine fotoğraf konmaz (telif).
 - Reklam: ayrıntı yukarıda "AdMob ve ödeme" ve "Bu oturumda yapılanlar"da. Android kimlikleri eksik.

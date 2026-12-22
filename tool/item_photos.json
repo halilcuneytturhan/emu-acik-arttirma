@@ -156,10 +156,6 @@
   "file": "File:Scarabaeus.gangeticus.jpg"
  },
  {
-  "item": "strongest_animals.yaban_okuzu_gaur",
-  "file": "File:Copenhagen_Aurochse.jpg"
- },
- {
   "item": "strongest_animals.komodo_ejderi",
   "file": "File:202306_Varanus_komodoensis.jpg"
  },
@@ -186,10 +182,6 @@
  {
   "item": "dangerous_animals.kara_mamba",
   "file": "File:Dendroaspis_polylepis_by_Bill_Love.jpg"
- },
- {
-  "item": "dangerous_animals.altin_ok_kurbagasi",
-  "file": "File:Blue-poison.dart.frog.and.Yellow-banded.dart.frog.arp.jpg"
  },
  {
   "item": "dangerous_animals.sivrisinek",
@@ -438,10 +430,6 @@
  {
   "item": "sky_rulers.sinek_kusu",
   "file": "File:Trinidad_and_Tobago_hummingbirds_composite.jpg"
- },
- {
-  "item": "sky_rulers.yarasa",
-  "file": "File:Wikipedia-Bats-001-v01.jpg"
  },
  {
   "item": "sky_rulers.leylek",
@@ -2916,10 +2904,6 @@
   "file": "File:Charcoal iron open.jpg"
  },
  {
-  "item": "home_appliances.klima",
-  "file": "File:Aire acondicionado en México (Dominio Público).jpg"
- },
- {
   "item": "home_appliances.tost_makinesi",
   "file": "File:Tosti-ijzer.jpg"
  },
@@ -2968,28 +2952,12 @@
   "file": "File:Mars - August 30 2021 - Flickr - Kevin M. Gill.png"
  },
  {
-  "item": "solar_system.jupiter",
-  "file": "File:Jupiter OPAL 2024.png"
- },
- {
   "item": "solar_system.saturn",
   "file": "File:8423 20181 1saturn2016.jpg"
  },
  {
-  "item": "solar_system.merkur",
-  "file": "File:Mercury in color - Prockter07 centered.jpg"
- },
- {
   "item": "solar_system.uranus",
   "file": "File:Uranus Voyager2 color calibrated.png"
- },
- {
-  "item": "solar_system.neptun",
-  "file": "File:Neptune Voyager2 color calibrated.png"
- },
- {
-  "item": "solar_system.europa",
-  "file": "File:Europa-moon.jpg"
  },
  {
   "item": "solar_system.titan",
@@ -3006,14 +2974,6 @@
  {
   "item": "solar_system.triton",
   "file": "File:Neptune’s Moon Triton Fosters Rare Icy Union (gemini1903a) square.jpg"
- },
- {
-  "item": "solar_system.halley_kuyruklu_yildizi",
-  "file": "File:Lspn comet halley.jpg"
- },
- {
-  "item": "solar_system.phobos",
-  "file": "File:Phobos colour 2008.jpg"
  },
  {
   "item": "solar_system.gunes",
@@ -3170,10 +3130,6 @@
  {
   "item": "profession_team.yapay_zeka_muhendisi",
   "file": "File:Humanoider-Roboter-DASA.JPG"
- },
- {
-  "item": "olympic_sports.masa_tenisi",
-  "file": "File:Mondial Ping - Men's Singles - Round 4 - Kenta Matsudaira-Vladimir Samsonov - 57.jpg"
  },
  {
   "item": "tale_heroes.koroglu",
@@ -4096,10 +4052,6 @@
   "file": "File:Jack Dempsey 3.jpg"
  },
  {
-  "item": "boxing_stars.jack_johnson",
-  "file": "File:Jack Johnson boxer.jpg"
- },
- {
   "item": "boxing_stars.larry_holmes",
   "file": "File:Larry Holmes 1979.jpg"
  },
@@ -4414,10 +4366,6 @@
  {
   "item": "wrestling_stars.mustafa_dagistanli",
   "file": "File:Mehdi Yaghoubi, Mustafa Dağıstanlı, Mikhail Shakhov 1956 (Dağıstanlı).jpg"
- },
- {
-  "item": "wrestling_stars.bayram_sit",
-  "file": "File:Nasser Givehchi, Bayram Şit, Josiah Henson 1952.jpg"
  },
  {
   "item": "wrestling_stars.ahmet_bilek",
@@ -6568,10 +6516,6 @@
   "file": "File:Wilfried Singo Cote D'Ivoire v Ecuador 14 June 2026-18.jpg"
  },
  {
-  "item": "superlig_best.ismail_jakobs",
-  "file": "File:Ismail Jakobs France v Senegal 16 June 2026-237 (cropped).jpg"
- },
- {
   "item": "superlig_best.eren_elmali",
   "file": "File:Eren Elmalı Galatasaray 20261123 (3) (cropped).JPG"
  },
@@ -6600,14 +6544,6 @@
   "file": "File:Amir Murillo England v Panama 27 June 26-002 (cropped).jpg"
  },
  {
-  "item": "superlig_best.ridvan_yilmaz",
-  "file": "File:Rıdvan Yılmaz (2021-22 Süper Lig) - Resim1.png"
- },
- {
-  "item": "superlig_best.dorgeles_nene",
-  "file": "File:FC Liefering gegen SKN St. Pölten (30. Juli 2021) 38.jpg"
- },
- {
   "item": "superlig_best.salih_ozcan",
   "file": "File:2018-08-19 BFC Dynamo vs. 1. FC Köln (DFB-Pokal) by Sandro Halank–013.jpg"
  },
@@ -6624,10 +6560,6 @@
   "file": "File:오현규 2022년 카타르 월드컵.jpg"
  },
  {
-  "item": "superlig_legends.hakan_sukur",
-  "file": "File:Hakan.jpg"
- },
- {
   "item": "superlig_legends.claudio_taffarel",
   "file": "File:Taffarel 2018.png"
  },
@@ -6638,14 +6570,6 @@
  {
   "item": "superlig_legends.engin_ipekoglu",
   "file": "File:Engin İpekoğlu.JPG"
- },
- {
-  "item": "superlig_legends.fatih_akyel",
-  "file": "File:Fatih akyel.jpg"
- },
- {
-  "item": "superlig_legends.hakan_unsal",
-  "file": "File:Hakan Ünsal.jpg"
  },
  {
   "item": "superlig_legends.servet_cetin",
@@ -6666,14 +6590,6 @@
  {
   "item": "superlig_legends.wesley_sneijder",
   "file": "File:Wesley2012.JPG"
- },
- {
-  "item": "superlig_legends.umit_karan",
-  "file": "File:Ümit Karan in my friend's birthday.png"
- },
- {
-  "item": "superlig_legends.recep_cetin",
-  "file": "File:RecepCetin 1998v2.jpg"
  },
  {
   "item": "world_best.mike_maignan",
@@ -6748,10 +6664,6 @@
   "file": "File:20150616 - Portugal - Italie - Genève - Andrea Pirlo (cropped).jpg"
  },
  {
-  "item": "football_legends.patrick_vieira",
-  "file": "File:Patrick Vieira NYCFC.JPG"
- },
- {
   "item": "football_legends.steven_gerrard",
   "file": "File:Steven Gerrard 2018.jpg"
  },
@@ -6766,10 +6678,6 @@
  {
   "item": "football_legends.bobby_charlton",
   "file": "File:Bobby Charlton en 1966 160.jpg"
- },
- {
-  "item": "future_stars.bart_verbruggen",
-  "file": "File:Bart Verbruggen.png"
  },
  {
   "item": "future_stars.guillaume_restes",
@@ -6828,20 +6736,12 @@
   "file": "File:Ruud van Nistelrooy 2017.jpg"
  },
  {
-  "item": "top_scorers.samuel_eto_o",
-  "file": "File:Sammuel Eto'o Fils 02.jpg"
- },
- {
   "item": "top_scorers.didier_drogba",
   "file": "File:Didier Drogba (2019) (cropped).jpg"
  },
  {
   "item": "top_scorers.edin_dzeko",
   "file": "File:20150331 2026 AUT BIH 2177 Edin Džeko (cropped).jpg"
- },
- {
-  "item": "top_scorers.hakan_sukur",
-  "file": "File:Hakan.jpg"
  },
  {
   "item": "top_scorers.burak_yilmaz",
@@ -7066,10 +6966,6 @@
  {
   "item": "cute_animals.corgi",
   "file": "File:Pembroke and Cardigan Welsh Corgi.jpg"
- },
- {
-  "item": "cute_animals.lama",
-  "file": "File:18-08-25-Åland RRK6596a.jpg"
  },
  {
   "item": "cute_animals.kuzu",
@@ -7396,10 +7292,6 @@
   "file": "File:Macrolepidoptera01seitz 0065.jpg"
  },
  {
-  "item": "iconic_places.chichen_itza",
-  "file": "File:Chichen Itza 3.jpg"
- },
- {
   "item": "iconic_places.uluru",
   "file": "File:Sunset at Uluru on July 30, 2005.jpg"
  },
@@ -7470,10 +7362,6 @@
  {
   "item": "inventions.dna_dizileme",
   "file": "File:DNA-Sequencers from Flickr 57080968.jpg"
- },
- {
-  "item": "olympic_sports.triatlon",
-  "file": "File:Tri swim bike run.jpg"
  },
  {
   "item": "olympic_sports.modern_pentatlon",
@@ -7648,10 +7536,6 @@
   "file": "File:Dwyane Wade e1.jpg"
  },
  {
-  "item": "basketball_stars.kawhi_leonard",
-  "file": "File:1 kawhi leonard 2019 nba finals (cropped).jpg"
- },
- {
   "item": "basketball_stars.jayson_tatum",
   "file": "File:Jayson Tatum (51687926198) (cropped).jpg"
  },
@@ -7712,10 +7596,6 @@
   "file": "File:2018 British Grand Prix - Jenson Button (08).jpg"
  },
  {
-  "item": "motorsport_stars.nico_rosberg",
-  "file": "File:Nico Rosberg 2016.jpg"
- },
- {
   "item": "motorsport_stars.damon_hill",
   "file": "File:Damon Hill in the paddock before the 1993 British Grand Prix (32873541593) (cropped).jpg"
  },
@@ -7726,10 +7606,6 @@
  {
   "item": "motorsport_stars.colin_mcrae",
   "file": "File:Colin Mcrae square.jpg"
- },
- {
-  "item": "motorsport_stars.casey_stoner",
-  "file": "File:2012, Casey Stoner.JPG"
  },
  {
   "item": "motorsport_stars.francesco_bagnaia",
@@ -7832,10 +7708,6 @@
   "file": "File:Naim Süleymanoğlu mezar.jpg"
  },
  {
-  "item": "weightlifting_stars.mohamed_ehab",
-  "file": "File:Mohamed Ihab.png"
- },
- {
   "item": "weightlifting_stars.ilya_ilyin",
   "file": "File:Ильин Илья Иванович.jpg"
  },
@@ -7934,5 +7806,177 @@
  {
   "item": "insect_army.geyik_bocegi",
   "file": "File:Golden stag beetle.jpg"
+ },
+ {
+  "item": "scientists.ali_kuscu",
+  "file": "File:Fatih Sultan Mehmed und Ali Kuşçu.jpg"
+ },
+ {
+  "item": "dangerous_animals.altin_ok_kurbagasi",
+  "file": "File:Schrecklicherpfeilgiftfrosch-01.jpg"
+ },
+ {
+  "item": "future_stars.bart_verbruggen",
+  "file": "File:Bart Verbruggen.png"
+ },
+ {
+  "item": "olympic_sports.buz_hokeyi",
+  "file": "File:Ice Hockey sharks ducks.jpg"
+ },
+ {
+  "item": "iconic_places.chichen_itza",
+  "file": "File:Chichen Itza 3.jpg"
+ },
+ {
+  "item": "superlig_best.dorgeles_nene",
+  "file": "File:FC Liefering gegen SKN St. Pölten (30. Juli 2021) 38.jpg"
+ },
+ {
+  "item": "superlig_legends.fatih_akyel",
+  "file": "File:Fatih akyel.jpg"
+ },
+ {
+  "item": "superlig_legends.hakan_unsal",
+  "file": "File:Hakan Ünsal.jpg"
+ },
+ {
+  "item": "superlig_legends.hakan_sukur",
+  "file": "File:Hakan.jpg"
+ },
+ {
+  "item": "top_scorers.hakan_sukur",
+  "file": "File:Hakan.jpg"
+ },
+ {
+  "item": "solar_system.halley_kuyruklu_yildizi",
+  "file": "File:Lspn comet halley.jpg"
+ },
+ {
+  "item": "boxing_stars.jack_johnson",
+  "file": "File:Jack Johnson boxer.jpg"
+ },
+ {
+  "item": "solar_system.jupiter",
+  "file": "File:Jupiter OPAL 2024.png"
+ },
+ {
+  "item": "olympic_sports.kano_ve_kayak",
+  "file": "File:Rowing ( olah raga dayung).jpg"
+ },
+ {
+  "item": "basketball_stars.kevin_durant",
+  "file": "File:Kevin Durant, Paris 2024 (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.kevin_garnett",
+  "file": "File:Kevin Garnett 2008-01-13.jpg"
+ },
+ {
+  "item": "cute_animals.lama",
+  "file": "File:Lama glama Laguna Colorada 2.jpg"
+ },
+ {
+  "item": "motorsport_stars.max_verstappen",
+  "file": "File:2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3973 by Stepro (portrait cropped).jpg"
+ },
+ {
+  "item": "solar_system.merkur",
+  "file": "File:Mercury in color - Prockter07 centered.jpg"
+ },
+ {
+  "item": "weightlifting_stars.mohamed_ehab",
+  "file": "File:Mohamed Ihab.png"
+ },
+ {
+  "item": "football_legends.patrick_vieira",
+  "file": "File:Patrick Vieira NYCFC.JPG"
+ },
+ {
+  "item": "solar_system.phobos",
+  "file": "File:Phobos colour 2008.jpg"
+ },
+ {
+  "item": "concert_lineup.pink_floyd",
+  "file": "File:Pink Floyd, 1971 (HQ).jpg"
+ },
+ {
+  "item": "superlig_legends.recep_cetin",
+  "file": "File:RecepCetin 1998v2.jpg"
+ },
+ {
+  "item": "superlig_best.ridvan_yilmaz",
+  "file": "File:Rıdvan Yılmaz (2021-22 Süper Lig) - Resim1.png"
+ },
+ {
+  "item": "top_scorers.samuel_eto_o",
+  "file": "File:Sammuel Eto'o Fils 02.jpg"
+ },
+ {
+  "item": "basketball_stars.tim_duncan",
+  "file": "File:Tim Duncan.jpg"
+ },
+ {
+  "item": "olympic_sports.triatlon",
+  "file": "File:Tri swim bike run.jpg"
+ },
+ {
+  "item": "strongest_animals.yaban_okuzu_gaur",
+  "file": "File:Indian Gaur from anaimalai hills JEG5290.jpg"
+ },
+ {
+  "item": "sky_rulers.yarasa",
+  "file": "File:Greater horseshoe bat (Rhinolophus ferrumequinum) Hrdovicka.jpg"
+ },
+ {
+  "item": "superlig_legends.umit_karan",
+  "file": "File:Ümit Karan in my friend's birthday.png"
+ },
+ {
+  "item": "motorsport_stars.charles_leclerc",
+  "file": "File:2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3978 by Stepro (cropped2).jpg"
+ },
+ {
+  "item": "motorsport_stars.nico_rosberg",
+  "file": "File:Nico Rosberg 2016.jpg"
+ },
+ {
+  "item": "wrestling_stars.bayram_sit",
+  "file": "File:Nasser Givehchi, Bayram Şit, Josiah Henson 1952.jpg"
+ },
+ {
+  "item": "motorsport_stars.casey_stoner",
+  "file": "File:2012, Casey Stoner.JPG"
+ },
+ {
+  "item": "solar_system.europa",
+  "file": "File:Europa-moon.jpg"
+ },
+ {
+  "item": "olympic_sports.futbol",
+  "file": "File:Football in Bloomington, Indiana, 1995.jpg"
+ },
+ {
+  "item": "superlig_best.ismail_jakobs",
+  "file": "File:Ismail Jakobs France v Senegal 16 June 2026-237 (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.kawhi_leonard",
+  "file": "File:1 kawhi leonard 2019 nba finals (cropped).jpg"
+ },
+ {
+  "item": "home_appliances.klima",
+  "file": "File:TECO MA-750B in Nangang 20110217.jpg"
+ },
+ {
+  "item": "basketball_stars.larry_bird",
+  "file": "File:Larrybird.jpg"
+ },
+ {
+  "item": "olympic_sports.masa_tenisi",
+  "file": "File:Mondial Ping - Men's Singles - Round 4 - Kenta Matsudaira-Vladimir Samsonov - 57.jpg"
+ },
+ {
+  "item": "solar_system.neptun",
+  "file": "File:Neptune Voyager2 color calibrated.png"
  }
 ]
