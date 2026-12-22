@@ -97,6 +97,8 @@ const double kStadium = kW / field3dWidth;
 const double _net = 40 / kW;
 
 /// Ceza sahası (yarı genişlik, derinlik) ve penaltı noktası (kaleden uzaklık).
+/// Orta yuvarlağın yarıçapı.
+const double kCircle = 6;
 const double kBoxHalf = 15, kBoxDepth = 14, kPenSpot = 9.5;
 
 /// Maçın akış hızı: fizik sabit adımlı kalır, gerçek zamana göre %72 hızda
@@ -619,6 +621,25 @@ class _Sim {
   /// Senin kontrolündeki kalecinin topu tuttuğu süre (çok uzarsa kendiliğinden pas).
   double gkHold = 0;
 
+  double _ballSide = 1, _ballOff = 0;
+
+  /// Topun çizileceği yer. Top süren oyuncu ekranda yukarı (arkasını dönüp)
+  /// bakıyorsa top gövdesinin üstüne binmesin diye ayağının yanına kayar.
+  /// Yalnız görüntüdür, oyunu etkilemez.
+  Offset ballView(bool land) {
+    final up = land ? const Offset(-1, 0) : const Offset(0, -1), right = land ? const Offset(0, -1) : const Offset(1, 0);
+    final o = owner;
+    var want = 0.0;
+    if (o != null) {
+      final d = ball - o.pos;
+      final away = d.dx * up.dx + d.dy * up.dy, lat = d.dx * right.dx + d.dy * right.dy;
+      if (lat.abs() > 0.35) _ballSide = lat.sign;
+      if (away > 0) want = _ballSide * max(0.0, 1.35 - lat * _ballSide) * min(1.0, away / 0.5);
+    }
+    _ballOff += (want - _ballOff) * CamRig.ease(0.25);
+    return ball + right * _ballOff;
+  }
+
   void kickoff(int conceded) {
     for (final p in players) {
       p.pos = p.home;
@@ -633,6 +654,18 @@ class _Sim {
     trail.clear();
     final starter = players.firstWhere((p) => p.team == conceded && p.slot == 0);
     starter.pos = Offset(kW / 2, kH / 2 + (conceded == 0 ? 1.2 : -1.2));
+    // Santra yapmayan takım, gerçekteki gibi orta yuvarlağın dışında ve kendi
+    // sahasında bekler (oyuncular ve top iç içe görünmez).
+    const mid = Offset(kW / 2, kH / 2);
+    for (final p in players.where((p) => p.team != conceded && !p.gk)) {
+      final own = p.team == 0 ? 1.0 : -1.0;
+      var dx = p.pos.dx - mid.dx;
+      const need = kCircle + 1.2;
+      if ((p.pos - mid).distance >= need) continue;
+      // Tam ortadaysa biraz yanda durur: kafası topu kapatmaz.
+      if (dx.abs() < 4.5) dx = dx < 0 ? -4.5 : 4.5;
+      p.pos = Offset(mid.dx + dx, mid.dy + own * sqrt(need * need - dx * dx));
+    }
     owner = starter;
     noPickup = 0;
     aiThink = 0.6;
@@ -3600,7 +3633,7 @@ class _PitchPainter extends CustomPainter {
     }
     canvas.drawRect(field, line);
     canvas.drawLine(at(const Offset(0, kH / 2)), at(const Offset(kW, kH / 2)), line);
-    canvas.drawCircle(at(const Offset(kW / 2, kH / 2)), 6 * scale, line);
+    canvas.drawCircle(at(const Offset(kW / 2, kH / 2)), kCircle * scale, line);
     canvas.drawCircle(at(const Offset(kW / 2, kH / 2)), scale * 0.3, dot);
     for (final top in [true, false]) {
       final y = top ? 0.0 : kH;
@@ -3702,18 +3735,27 @@ class _PitchPainter extends CustomPainter {
         list.add(Offset(kW / 2, y), () => _goal3d(canvas, cam, top, shake), bias: top ? 0.6 : -0.6);
       }
     }
+    // Top: gölge yerde kalır, top yükseldikçe ayrılır
+    final bp = sim.ballView(size.width > size.height);
+    void ball() {
+      final g = cam.at(bp), u = cam.scaleAt(bp), z = sim.ballZ;
+      canvas.drawOval(
+        Rect.fromCenter(center: g, width: u * (1.2 + z * 0.1), height: u * 0.7),
+        Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
+      );
+      final up = 0.45 + z * _zGain;
+      _ballAt(canvas, cam.at(bp, up), cam.scaleAt(bp, up) * 0.58);
+    }
+
+    // Yerdeki top oyuncularla derinlik sırasına girer: arkadaki top öndeki
+    // oyuncunun üstüne binmez. Havadaki ve penaltıdaki top hep görünür.
+    final sorted = !pen && sim.ballZ < 1;
+    if (sorted) list.add(bp, ball);
     list.paint();
     if (sim.penNet > 0) sim.penNet = max(0.0, sim.penNet - 0.02);
     _penaltyAim(canvas, (p) => cam.at(p, 0.6), cam.scaleAt(sim.attackGoal(sim.penTeam)));
 
-    // Top: gölge yerde kalır, top yükseldikçe ayrılır
-    final g = cam.at(sim.ball), u = cam.scaleAt(sim.ball), z = sim.ballZ;
-    canvas.drawOval(
-      Rect.fromCenter(center: g, width: u * (1.2 + z * 0.1), height: u * 0.7),
-      Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
-    );
-    final up = 0.45 + z * _zGain;
-    _ballAt(canvas, cam.at(sim.ball, up), cam.scaleAt(sim.ball, up) * 0.58);
+    if (!sorted) ball();
     paintVignette3d(canvas, size);
   }
 
@@ -3801,8 +3843,17 @@ class _PitchPainter extends CustomPainter {
 
     // Oyuncular: yukarıdakiler önce (derinlik)
     final ctrl = sim.controlled();
-    final ordered = [...sim.players]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
+    double row(Offset p) => frame.land ? p.dx : p.dy; // ekranda aşağısı öndedir
+    final bp = sim.ballView(frame.land);
+    var ballDrawn = false;
+    var ballDue = !(sim.pens && !sim.pensDone) && sim.ballZ < 1;
+    final ordered = [...sim.players]..sort((a, b) => row(a.pos).compareTo(row(b.pos)));
     for (final p in ordered) {
+      if (ballDue && row(p.pos) > row(bp)) {
+        ballDue = false;
+        ballDrawn = true;
+        _ball(canvas, at, scale, bp);
+      }
       if (activePitch == PitchStyle.water) {
         _swimmer(canvas, at, scale * 1.2, p, p == ctrl);
       } else {
@@ -3847,7 +3898,7 @@ class _PitchPainter extends CustomPainter {
       sim.penNet = max(0.0, sim.penNet - 0.02);
     }
     _penaltyAim(canvas, at, scale);
-    _ball(canvas, at, scale);
+    if (!ballDrawn) _ball(canvas, at, scale, bp);
     if (zoomed) canvas.restore();
 
     // Vinyet
@@ -4208,8 +4259,8 @@ class _PitchPainter extends CustomPainter {
     }
   }
 
-  void _ball(Canvas canvas, Offset Function(Offset) at, double scale) {
-    final g = at(sim.ball);
+  void _ball(Canvas canvas, Offset Function(Offset) at, double scale, Offset pos) {
+    final g = at(pos);
     final z = sim.ballZ;
     final r = scale * (0.55 + z * 0.06);
     // Gölge yerde kalır, top yükseldikçe ayrılır.
@@ -4575,4 +4626,18 @@ Map<String, double> debugBotMatches(MatchTeam a, MatchTeam b, {int n = 20}) {
   final y = c.pos.dy;
   run(const Offset(0, 1), 0.3);
   return (c.face.dy, c.pos.dy - y);
+}
+
+/// Test: santrada ([conceded] başlar) iki takımın birbirine en yakın iki
+/// oyuncusunun arası ve orta yuvarlağın içindeki rakip sayısı.
+@visibleForTesting
+(double, int) debugKickoff(MatchTeam a, MatchTeam b, int conceded) {
+  final s = _Sim(a, b)..kickoff(conceded);
+  var near = double.infinity;
+  for (final p in s.players.where((p) => p.team == 0)) {
+    for (final q in s.players.where((q) => q.team == 1)) {
+      near = min(near, (p.pos - q.pos).distance);
+    }
+  }
+  return (near, s.players.where((p) => p.team != conceded && (p.pos - const Offset(kW / 2, kH / 2)).distance < kCircle).length);
 }

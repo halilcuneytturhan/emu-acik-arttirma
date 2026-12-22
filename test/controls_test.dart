@@ -1,3 +1,4 @@
+import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/basketball_match.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
 import 'package:emu_acik_artirma/match/motor_match.dart';
@@ -37,5 +38,16 @@ void main() {
     final now = debugGuestJump(a, b), before = debugGuestJump(a, b, glide: false);
     if (const bool.fromEnvironment('LOG')) debugPrint('sıçrama $now, eskiden $before');
     expect(now, lessThan(before / 2));
+  });
+
+  test('Futbol santrası: rakip yuvarlağın dışında, kimse iç içe değil', () {
+    for (final f in Formation.all) {
+      MatchTeam t(MatchTeam x) => MatchTeam(name: x.name, color: x.color, formation: f, items: x.items);
+      for (final side in [0, 1]) {
+        final (near, inside) = debugKickoff(t(a), t(b), side);
+        expect(near, greaterThan(4), reason: '${f.name} $side');
+        expect(inside, 0, reason: '${f.name} $side');
+      }
+    }
   });
 }
