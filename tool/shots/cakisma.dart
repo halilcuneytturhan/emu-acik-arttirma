@@ -60,7 +60,7 @@ class Cakisma {
               if (v.width > 2 && v.height > 2) {
                 items.add(_It(s, Rect.fromLTRB(v.left, v.top + v.height * 0.18, v.right, v.bottom - v.height * 0.18), n, 'yazı'));
                 if (o.didExceedMaxLines) _add('KESİK "$s"', frame);
-                if (clip == screen && (full.left < safe.left - 1 || full.right > safe.right + 1 || full.top < safe.top - 1 || full.bottom > safe.bottom + 1)) _add('TAŞAN "$s" ${_r(full)}', frame);
+                if (clip == screen && !_scrolls(o) && (full.left < safe.left - 1 || full.right > safe.right + 1 || full.top < safe.top - 1 || full.bottom > safe.bottom + 1)) _add('TAŞAN "$s" ${_r(full)}', frame);
               }
             }
           }
@@ -124,6 +124,14 @@ class Cakisma {
         _add('KAPANAN "${a.name}" ← ${p.name} ${_r(x)}', frame);
       }
     }
+  }
+
+  /// Kaydırılan sayfadaki yazı ekranın altında kalabilir: taşma sayılmaz.
+  static bool _scrolls(RenderObject o) {
+    for (var p = o.parent; p != null; p = p.parent) {
+      if (p is RenderAbstractViewport) return true;
+    }
+    return false;
   }
 
   static String _r(Rect r) => '[${r.left.round()},${r.top.round()} ${r.width.round()}x${r.height.round()}]';

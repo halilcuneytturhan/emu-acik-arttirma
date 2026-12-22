@@ -32,7 +32,7 @@ import 'player_look.dart';
 import '../widgets/rating_badge.dart';
 import 'ratings.dart';
 import 'tournament_screen.dart' show trUpper;
-import 'sideline3d.dart' show turf;
+import 'sideline3d.dart' show Sideline3d, turf;
 import 'venue.dart' show paintOutside, paintStadiumShell;
 import 'venue3d.dart';
 import 'view3d.dart';
@@ -3088,7 +3088,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final h = MediaQuery.sizeOf(context).height - pad.vertical, own = big ? 72.0 : 46.0;
     if (widget.twoPlayer || h < own + 100) return a;
     double at(double top) => 2 * top / (h - own) - 1;
-    final lo = at(_land ? 98 : 142 + _scorerLine), hi = _land ? 1.0 : at(h - 218 * min(1.0, (MediaQuery.sizeOf(context).width - 24) / 336) - own);
+    final lo = at(_land ? 98 : 142 + _scorerLine), hi = _land ? 1.0 : at(h - 218 - own);
     return hi <= lo ? lo : a.clamp(lo, hi);
   }
 
@@ -3220,7 +3220,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       child: Column(
         children: [
           Container(
-            height: (_land ? 34 : 52) + pad.top,
+            height: 52 + pad.top, // kapat ve duraklat tuşları bandın içinde kalır
             color: const Color(0xFF07080A),
             padding: EdgeInsets.only(top: pad.top),
             child: Row(

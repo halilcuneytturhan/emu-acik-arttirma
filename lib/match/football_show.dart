@@ -206,8 +206,6 @@ final _coachKeys = [Object(), Object()];
 
 /// Saha kenarı ve hava efektlerinin çizimi.
 extension _ShowPaint on _PitchPainter {
-  static const _dark = Color(0xFF14161C);
-
   /// Ağır çekim kamerası: kaleye çapraz ve alçaktan bakar.
   Cam3D replayCam(Size size) {
     final land = size.width > size.height;
@@ -241,19 +239,8 @@ extension _ShowPaint on _PitchPainter {
       }
     }
     if (!JoySettings.effects) return;
-    void person(Offset p, Color shirt, {double h = 1, bool arms = false, Color legs = _dark}) {
-      final u = cam.scaleAt(p) * h, g = cam.at(p);
-      void r(double x, double y, double w, double hh, Color c) => canvas.drawRect(Rect.fromLTWH(g.dx + x * u, g.dy - y * u, w * u, hh * u), Paint()..color = c);
-      canvas.drawOval(Rect.fromCenter(center: g, width: u * 1.6, height: u * 0.6), Paint()..color = const Color(0x44000000));
-      r(-0.45, 1.1, 0.9, 1.1, legs);
-      r(-0.65, 2.5, 1.3, 1.5, shirt);
-      if (arms) {
-        r(-1.05, 3.4, 0.35, 1.2, shirt);
-        r(0.7, 3.4, 0.35, 1.2, shirt);
-      }
-      r(-0.5, 3.7, 1.0, 1.2, const Color(0xFFE0B08A));
-      r(-0.55, 3.85, 1.1, 0.45, const Color(0xFF2A1D16));
-    }
+    // Kenardakiler de sporcularla aynı gövdeyle çizilir, sahaya bakar.
+    final side = Sideline3d(canvas, cam, list, time: t, c0: c0, c1: c1);
 
     final won = sim.goals.isEmpty || goalT < 0 ? -1 : sim.goals.last.team;
     // Yatayda karşı kenar, dikeyde sol kenar: iki kulübe orta çizginin iki yanında.
@@ -280,9 +267,12 @@ extension _ShowPaint on _PitchPainter {
       final q = Offset(-4.1, y);
       list.add(q, () {
         final m = Mesh3D(cam)..box(Rect.fromLTRB(-4.9, y - 4.4, -4.5, y + 4.4), 0, 3.6, kit);
-        m.flush(canvas);
+        m
+          ..box(Rect.fromLTRB(-4.5, y - 4.2, -3.8, y + 4.2), 0.5, 0.7, const Color(0xFFB9C0CA))
+          ..flush(canvas);
         for (var i = 0; i < 4; i++) {
-          person(Offset(-4.2, y - 3.1 + i * 2.05), Color.lerp(kit, Colors.black, 0.15)!, h: 0.8, arms: won == team && (t * 4 + i).floor().isEven);
+          final p = Offset(-4.1, y - 3.1 + i * 2.05);
+          side.body(p, Color.lerp(kit, Colors.black, 0.15)!, sit: true, legs: Color.lerp(kit, Colors.black, 0.6)!, look: i + team * 4, arm: won == team && (t * 4 + i).floor().isEven ? 1 : 0, face: Offset(kW / 2, p.dy));
         }
         m
           ..poly([(-4.9, y - 4.4, 3.6), (-4.9, y + 4.4, 3.6), (-3.5, y + 4.4, 3.9), (-3.5, y - 4.4, 3.9)], const Color(0x88CFE4F5))
@@ -293,7 +283,14 @@ extension _ShowPaint on _PitchPainter {
       for (final top in [true, false]) {
         final p = Offset(x, top ? -1.6 : kH + 1.6);
         list.add(p, () {
-          person(p, i.isEven ? const Color(0xFFE07B1A) : const Color(0xFF3D8B4B), h: 0.72);
+          // Fotoğrafçı yere oturur, makinesi kaleye dönük
+          final face = Offset(kW / 2, top ? 10 : kH - 10), d = (face - p) / (face - p).distance;
+          side.body(p, i.isEven ? const Color(0xFFE07B1A) : const Color(0xFF3D8B4B), sit: true, seat: 0.3, arm: 2, look: i + (top ? 0 : 7), face: face);
+          if (d.dx * cam.fx + d.dy * cam.fy < 0.3) {
+            final q = p + d * 0.95, at = cam.at(q, 1.6), u = cam.scaleAt(q, 1.6);
+            canvas.drawRect(Rect.fromCenter(center: at, width: u * 0.6, height: u * 0.4), Paint()..color = const Color(0xFF14151A));
+            canvas.drawCircle(at, u * 0.14, Paint()..color = const Color(0xFF7FD3FF));
+          }
           // Golde ve tanıtımda flaşlar patlar
           if ((goalT >= 0 || sim.intro > 0) && sin(t * 9 + i * 2.3 + (top ? 0 : 1)) > 0.86) {
             final at = cam.at(p, 2.4), u = cam.scaleAt(p, 2.4);

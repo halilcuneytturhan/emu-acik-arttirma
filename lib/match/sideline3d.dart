@@ -70,12 +70,12 @@ class Sideline3d {
 
   // ----------------------------------------------------------------- insanlar
   /// Ayakta (ya da [sit] ile oturan) kişi, sporcularla aynı gövdeyle; sahaya
-  /// bakar. [arm]: 0 yanda, 1 yukarıda, 2 önde. [seat] oturulan yer.
-  void _body(Offset p, Color shirt, {double h = 0.8, double z = 0, int arm = 0, bool sit = false, double seat = 0.7, Color legs = _dark, int look = 0, Color? cap}) {
+  /// ([face]) bakar. [arm]: 0 yanda, 1 yukarıda, 2 önde. [seat] oturulan yer.
+  void body(Offset p, Color shirt, {double h = 0.8, double z = 0, int arm = 0, bool sit = false, double seat = 0.7, Color legs = _dark, int look = 0, Color? cap, Offset face = const Offset(20, 30)}) {
     // Ekran dışındaki kişi kurulmaz
     final view = _view ??= canvas.getLocalClipBounds(), mid = cam.at(p, z + 2);
     if (!view.inflate(cam.scaleAt(p, z) * 3.5).contains(mid)) return;
-    final k = 2.95 * h, t = time + look * 1.9 + p.dx, to = const Offset(20, 30) - p;
+    final k = 2.95 * h, t = time + look * 1.9 + p.dx, to = face - p;
     final q = sit ? seated(t, max(0.12, seat / k)) : Pose.idle(t);
     if (sit) q.feet = [for (final f in q.feet) (f.$1, f.$2, z > 0 ? f.$3 : max(0.07, f.$3))];
     switch (arm) {
@@ -101,7 +101,7 @@ class Sideline3d {
   static final _kits = <int, Kit>{};
 
   void person(Offset p, Color shirt, {double h = 0.8, int arm = 0, bool sit = false, Color legs = _dark, int look = 0, Color? cap, bool cheers = false}) =>
-      _add(p, () => _body(p, shirt, h: h, arm: cheers && excite && (time * 4 + look).floor().isEven ? 1 : arm, sit: sit, legs: legs, look: look, cap: cap));
+      _add(p, () => body(p, shirt, h: h, arm: cheers && excite && (time * 4 + look).floor().isEven ? 1 : arm, sit: sit, legs: legs, look: look, cap: cap));
 
   /// Sıra: arkalıklı bank, üstünde oturan [n] yedek ve başında antrenör.
   void bench(Offset c, Color kit, {int n = 4, bool coach = true, bool roof = false}) {
@@ -113,7 +113,7 @@ class Sideline3d {
         ..box(_r(c + Offset(side * 0.55, 0), 0.16, l), 0.5, roof ? 3.3 : 1.7, kit)
         ..flush(canvas);
       for (var i = 0; i < n; i++) {
-        _body(c + Offset(0, -l / 2 + 1.0 + i * 1.55), Mesh3D.shade(kit, i.isEven ? 0.9 : 1.05), h: 0.72, sit: true, legs: Mesh3D.shade(kit, 0.45), look: i + (side > 0 ? 2 : 0), arm: excite && (time * 4 + i).floor().isEven ? 1 : 0);
+        body(c + Offset(0, -l / 2 + 1.0 + i * 1.55), Mesh3D.shade(kit, i.isEven ? 0.9 : 1.05), h: 0.72, sit: true, legs: Mesh3D.shade(kit, 0.45), look: i + (side > 0 ? 2 : 0), arm: excite && (time * 4 + i).floor().isEven ? 1 : 0);
       }
       if (roof) {
         _m
@@ -133,7 +133,7 @@ class Sideline3d {
     final w = flat ? len : 1.2, h = flat ? 1.2 : len, away = flat ? Offset(0, c.dy > 40 ? 1.0 : -1.0) : Offset(c.dx < 20 ? -1.0 : 1.0, 0);
     for (var i = 0; i < 3; i++) {
       final a = (i - 1) * len * 0.3;
-      _body(c + away + (flat ? Offset(a, 0) : Offset(0, a)), const [_white, Color(0xFF2E4A7A), Color(0xFF6E2A3A)][i], h: 0.75, sit: true, look: i + 1);
+      body(c + away + (flat ? Offset(a, 0) : Offset(0, a)), const [_white, Color(0xFF2E4A7A), Color(0xFF6E2A3A)][i], h: 0.75, sit: true, look: i + 1);
     }
     _shade(c, w, h);
     _m.box(_r(c, w, h), 0, 1.25, cloth, top: Mesh3D.shade(cloth, 1.25));
@@ -164,7 +164,7 @@ class Sideline3d {
 
   /// Yere oturmuş fotoğrafçı; sayı anında flaş patlar.
   void photographer(Offset p, int i) => _add(p, () {
-    _body(p, i.isEven ? const Color(0xFFE07B1A) : const Color(0xFF3D8B4B), h: 0.7, sit: true, seat: 0.3, arm: 2, look: i);
+    body(p, i.isEven ? const Color(0xFFE07B1A) : const Color(0xFF3D8B4B), h: 0.7, sit: true, seat: 0.3, arm: 2, look: i);
     final at = cam.at(p, 1.15), u = cam.scaleAt(p, 1.15);
     canvas.drawRect(Rect.fromCenter(center: at, width: u * 0.55, height: u * 0.36), Paint()..color = _dark);
     canvas.drawCircle(at, u * 0.13, Paint()..color = const Color(0xFF7FD3FF));
@@ -270,7 +270,7 @@ class Sideline3d {
       line3d(canvas, cam, p + Offset(x * r, y * r), 0, p + Offset(x * r, y * r), 2.5, 0.14, _steel);
     }
     if (staff) {
-      _body(p + Offset(0, -r * 0.3), _white, h: 0.75, look: p.dx.round(), cap: c);
+      body(p + Offset(0, -r * 0.3), _white, h: 0.75, look: p.dx.round(), cap: c);
       _m
         ..box(_r(p + Offset(0, r * 0.4), r * 1.5, 0.7), 0, 1.0, c, top: _white)
         ..flush(canvas);
@@ -331,7 +331,7 @@ class Sideline3d {
       ..box(_r(p, 1.4, 1.4), 2.6, 2.8, _red)
       ..box(_r(p + const Offset(0, -0.6), 1.4, 0.15), 2.8, 4.0, _red)
       ..flush(canvas);
-    _body(p, _gold, h: 0.78, z: 2.8, sit: true, seat: 0.1, legs: _red, look: 1, cap: _red);
+    body(p, _gold, h: 0.78, z: 2.8, sit: true, seat: 0.1, legs: _red, look: 1, cap: _red);
     final at = cam.at(p + const Offset(0.7, 0.8), 1.5), u = cam.scaleAt(p, 1.5);
     canvas.drawCircle(at, u * 0.42, Paint()..color = _red..style = PaintingStyle.stroke..strokeWidth = u * 0.24);
     canvas.drawArc(Rect.fromCircle(center: at, radius: u * 0.42), 0.4, 0.7, false, Paint()..color = _white..style = PaintingStyle.stroke..strokeWidth = u * 0.24);
@@ -433,7 +433,7 @@ class Sideline3d {
         m.box(_r(p + o, 0.35, 0.8), 0, 0.8, _dark);
       }
     });
-    _add(p + const Offset(0, 0.9), () => _body(p + const Offset(0, 0.9), _red, h: 0.75, z: 1.7, sit: true, seat: 0.1, cap: _white), bias: -0.3);
+    _add(p + const Offset(0, 0.9), () => body(p + const Offset(0, 0.9), _red, h: 0.75, z: 1.7, sit: true, seat: 0.1, cap: _white), bias: -0.3);
   }
 
   void _pile(Offset p, Color c, {int n = 4, double w = 2.2, double d = 1.2, double h = 0.22}) => _solid(p, (m) {
@@ -653,7 +653,7 @@ class Sideline3d {
   void marshal(Offset p, int i, {double h = 0.34}) {
     _all = true;
     _add(p, () {
-      _body(p, const Color(0xFFFF8A1F), h: h, look: i, arm: 1, cap: _white);
+      body(p, const Color(0xFFFF8A1F), h: h, look: i, arm: 1, cap: _white);
       final u = cam.scaleAt(p) * h, at = cam.at(p, h * 4.2) + Offset(u * 0.8, 0), a = sin(time * 5 + i) * 0.5;
       final top = at + Offset(sin(a), -cos(a)) * u * 2.4, d = Offset(cos(a), sin(a)) * u * 1.7;
       canvas.drawLine(at, top, Paint()..color = _steel..strokeWidth = max(1, u * 0.14));
@@ -886,7 +886,7 @@ class Sideline3d {
       ..box(_r(p + const Offset(-0.4, 0.62), 2.0, 0.06), z + 1.5, z + 2.1, const Color(0xFF2C4256))
       ..box(_r(p + const Offset(-0.4, -0.1), 2.6, 1.6), z + 2.3, z + 2.45, trim)
       ..flush(canvas);
-    _body(p + const Offset(1.9, 0.2), trim, h: 0.62, z: z + 1.1, cap: _white, look: 1, arm: 2);
+    body(p + const Offset(1.9, 0.2), trim, h: 0.62, z: z + 1.1, cap: _white, look: 1, arm: 2);
   });
 
   void _lighthouse(Offset p) => _add(p, () {
