@@ -208,6 +208,9 @@ void paintAdBoards(Canvas canvas, List<(Offset, double, double)> segs, double un
 
 final _adText = <String, TextPainter>{};
 
+/// Panonun yüzü (3 boyutlu stadyum da kullanır).
+void paintAdFace(Canvas canvas, Rect r, MatchAd ad, double unit) => _adFace(canvas, r, ad, unit);
+
 void _board(Canvas canvas, Offset q, double length, double rot, double unit, MatchAd cur, MatchAd next, double into) {
   const flipStart = 3.4, flipDur = 0.22, stagger = 0.025;
   canvas.save();

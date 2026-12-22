@@ -50,4 +50,28 @@ void main() {
     final (h, _, _) = debugTennisOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), play: false);
     expect(h.$1, greaterThan(h.$2));
   });
+
+  test('Masa tenisi: iki taraf sayı alır, ralli olur, güçlü kadro kazanır, çevrimiçi skor aynı', () {
+    debugTennisTally.clear();
+    var wins = 0, strong = 0, scored = 0, total = 0;
+    for (var seed = 0; seed < 10; seed++) {
+      final (a, b) = debugTennisRun(_team('A', 7, Colors.red), _team('B', 7, Colors.blue), seed: seed, table: true);
+      total += a + b;
+      if (a > b) wins++;
+      if (b > 0) scored++;
+      final (x, y) = debugTennisRun(_team('A', 9, Colors.red), _team('B', 4, Colors.blue), seed: seed, table: true);
+      if (x > y) strong++;
+    }
+    if (const bool.fromEnvironment('LOG')) debugPrint('masa $wins/$strong toplam $total $debugTennisTally');
+    expect(scored, greaterThanOrEqualTo(8));
+    expect(wins, inInclusiveRange(2, 9));
+    expect(strong, greaterThanOrEqualTo(7));
+    // Sayı başına ortalama en az iki vuruş: servisle bitmiyor.
+    expect(debugTennisTally['hit']!, greaterThan(debugTennisTally['serve']! * 2));
+    for (var seed = 1; seed <= 3; seed++) {
+      final (h, g, hits) = debugTennisOnline(_team('H', 7, Colors.red), _team('G', 7, Colors.blue), seed: seed, table: true);
+      expect(g, (h.$2, h.$1));
+      expect(hits, greaterThan(0));
+    }
+  });
 }

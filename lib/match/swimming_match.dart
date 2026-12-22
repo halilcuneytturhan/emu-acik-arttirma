@@ -24,6 +24,11 @@ import 'landscape.dart';
 import 'match_audio.dart';
 import 'player_look.dart';
 import 'creatures.dart';
+import 'footballer_figure.dart';
+import 'kit.dart';
+import 'models3d.dart';
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -110,6 +115,8 @@ class _S {
 }
 
 class _WSim {
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
   _WSim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
@@ -597,7 +604,9 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
                 ),
               ),
             ),
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -818,20 +827,8 @@ class _PoolPainter extends CustomPainter {
   final _WSim sim;
   final Color c0, c1;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final (field, s) = paintFootballStadium(
-      canvas,
-      size,
-      c0: c0,
-      c1: c1,
-      time: sim.time,
-      surface: const Color(0xFFDCD6C8), // havuz başı karo
-      excite: sim.banner > 0 && sim.started ? 0.6 : 0.0,
-      crowd: CrowdStyle.pool,
-      stand: const Color(0xFF16202A),
-    );
-    Offset w(Offset p) => field.topLeft + p * s;
+  /// Havuz başı, su, dip çizgileri ve kulvar halatları (3 boyutta yere serilir).
+  void _ground(Canvas canvas, double s, Offset Function(Offset) w) {
     // Havuz başı karo deseni
     final tile = Paint()
       ..color = const Color(0x18000000)
@@ -905,6 +902,153 @@ class _PoolPainter extends CustomPainter {
         canvas.drawCircle(w(Offset(x, y)), s * 0.2, Paint()..color = col);
       }
     }
+  }
+
+  // ---------------------------------------------------------------- 3 boyut
+  void _paint3d(Canvas canvas, Size size) {
+    final land = size.width > size.height;
+    Offset pos(_S x) => Offset(_px + (x.lane + 0.5) * _lw, _py + (sim.started ? x.y : _poolL + 1.0));
+    final mine = pos(sim.me);
+    final cam = sim.rig.broadcast(size, target: mine, span: 33, landSpan: 66, follow: const Offset(0.4, 0.62), pitch: 0.56, lift: land ? 0 : 20);
+    paintStadium3d(canvas, size, cam, c0: c0, c1: c1, time: sim.time, surface: const Color(0xFFDCD6C8), excite: sim.banner > 0 && sim.started ? 0.6 : 0.0, crowd: CrowdStyle.pool, stand: const Color(0xFF25384A), indoor: !_sea);
+    cam.onGround(canvas, () => _ground(canvas, groundRes, (p) => p * groundRes));
+    // Start blokları
+    final m = Mesh3D(cam);
+    for (var l = 0; l < _lanes; l++) {
+      final c = Offset(_px + (l + 0.5) * _lw, _py + _poolL + 1.4);
+      m.box(Rect.fromCenter(center: c, width: 2.0, height: 1.6), 0, 1.5, const Color(0xFF2A2F38), top: Colors.white);
+    }
+    final list = DepthList(cam);
+    if (land) m.flush(canvas);
+    for (final x in sim.swimmers) {
+      final p = pos(x);
+      list.add(p, () => _racer3d(canvas, cam, x, p));
+    }
+    // Sırtüstü bayrakları: havuzun üstünde gerili ip
+    for (final y in _sea ? const <double>[] : [_py + 5.0, _py + _poolL - 5.0]) {
+      const x0 = _px - 0.8, x1 = _px + _lanes * _lw + 0.8, z = 5.4;
+      list.add(Offset(20, y), () {
+        for (final x in [x0, x1]) {
+          line3d(canvas, cam, Offset(x, y), 0, Offset(x, y), z + 0.3, 0.25, const Color(0xFFC9CED6));
+        }
+        line3d(canvas, cam, Offset(x0, y), z, Offset(x1, y), z, 0.08, Colors.white);
+        for (var i = 0; i < 18; i++) {
+          final a = x0 + (x1 - x0) * (i + 0.15) / 18, b = x0 + (x1 - x0) * (i + 0.85) / 18;
+          canvas.drawPath(
+            Path()..addPolygon([cam.at(Offset(a, y), z), cam.at(Offset(b, y), z), cam.at(Offset((a + b) / 2, y), z - 1.1 + sin(sim.time * 3 + i) * 0.15)], true),
+            Paint()..color = i.isEven ? const Color(0xFFD7262E) : Colors.white,
+          );
+        }
+      });
+    }
+    if (!land) {
+      // Bloklar yüzücülerin arkasında kalır (kamera start tarafında)
+      m.flush(canvas);
+    }
+    list.paint();
+    for (var l = 0; l < _lanes && !land; l++) {
+      final c = Offset(_px + (l + 0.5) * _lw, _py + _poolL + 2.25);
+      if (cam.inFront(c)) _text(canvas, '${l + 1}', cam.at(c, 0.75), cam.scaleAt(c) * 1.1, Colors.white);
+    }
+    paintVignette3d(canvas, size);
+  }
+
+  void _racer3d(Canvas canvas, Cam3D cam, _S x, Offset p) {
+    final u = cam.scaleAt(p);
+    final kit = x.team == 0 ? c0 : c1;
+    final dir = Offset(0, !sim.started || x.goingUp ? -1.0 : 1.0);
+    final moving = sim.started && x.v > 0.2 && x.finish == null;
+    if (_sea) {
+      final look = CreatureLook.of(x.item?.name ?? 'yunus');
+      cam.decal(canvas, p, () => _wake(canvas, x, dir, moving, kit), z: 0.02);
+      paintCreature3d(canvas, cam, p, dir, 0.62 / look.size.clamp(0.7, 1.8), look, x.stroke * 1.6 + x.lane, z: 0.05 + max(0.0, sin(sim.time * 1.4 + x.lane)) * 0.3, shadow: false);
+      if (x.human) _marker(canvas, cam.at(p, 3.2), u);
+      return;
+    }
+    if (_row) {
+      cam.decal(canvas, p, () => _wake(canvas, x, dir, moving, kit), z: 0.02);
+      // Tekne: üst üste katmanlarla hacimli gövde
+      for (var i = 0; i < 4; i++) {
+        cam.decal(canvas, p, () => _hull(canvas, dir, i == 3 ? kit : Color.lerp(kit, Colors.black, 0.45 - i * 0.1)!, i == 3), z: 0.1 + i * 0.22);
+      }
+      final sweep = sin(x.stroke * 1.6) * 0.6;
+      for (final sd in [-1.0, 1.0]) {
+        final lock = p + Offset(sd * 0.5, 0);
+        final blade = lock + Offset(sd * 2.0 * cos(sweep), -dir.dy * 2.0 * sin(sweep));
+        final lift = max(0.0, cos(x.stroke * 1.6)) * 0.5;
+        line3d(canvas, cam, lock, 1.0, blade, 0.1 + lift, 0.16, const Color(0xFFE8E2D0));
+        line3d(canvas, cam, Offset.lerp(lock, blade, 0.8)!, 0.2 + lift, blade, 0.1 + lift, 0.45, kit);
+      }
+      final g = cam.at(p, 0.8);
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(g.dx - u * 3, g.dy - u * 6, g.dx + u * 3, g.dy));
+      final (ls, rs) = footballerShoulders(g + Offset(0, u * 1.3), u);
+      final pull = sin(x.stroke * 1.6) * u * 0.3;
+      paintFootballer(canvas, g + Offset(0, u * 1.3), u, kit: Kit.plain(kit), name: x.item?.name ?? 'kurek${x.lane}', hands: (ls + Offset(-u * 0.5, u * 0.7 + pull), rs + Offset(u * 0.5, u * 0.7 + pull)));
+      canvas.restore();
+      if (x.human) _marker(canvas, g - Offset(0, u * 3.4), u);
+      return;
+    }
+    if (!sim.started) {
+      // Blokta ayakta, atlamaya hazır
+      final at = cam.at(p + const Offset(0, 0.4), 1.5);
+      final skin = faceFor(x.item?.name ?? 'yuzucu${x.lane}').look.skinColor;
+      final (ls, rs) = footballerShoulders(at, u);
+      paintFootballer(canvas, at, u, kit: Kit.plain(skin), name: x.item?.name ?? 'yuzucu${x.lane}', ctrl: x.human, shorts: kit, socks: skin, shoes: skin, hands: (ls + Offset(-u * 0.1, u * 0.9), rs + Offset(u * 0.1, u * 0.9)));
+      return;
+    }
+    cam.decal(canvas, p, () {
+      canvas.save();
+      if (dir.dy > 0) canvas.rotate(pi); // gövde çizimi yukarı bakar
+      _swimBody(canvas, x, Offset.zero, groundRes * 1.25, -1, moving);
+      canvas.restore();
+    }, z: 0.08);
+    final h = p + dir * 0.5;
+    _swimHead(canvas, x, cam.at(h, 0.75), u * 1.25);
+    if (x.human) _marker(canvas, cam.at(h, 2.2), u);
+  }
+
+  /// Senin yüzücünün üstündeki altın ok.
+  void _marker(Canvas canvas, Offset at, double u) => canvas.drawPath(
+    Path()..addPolygon([at, at + Offset(-u * 0.5, -u * 0.7), at + Offset(u * 0.5, -u * 0.7)], true),
+    Paint()..color = const Color(0xFFFFE15A),
+  );
+
+  void _wake(Canvas canvas, _S x, Offset dir, bool moving, Color kit) {
+    const s = groundRes;
+    for (var i = 1; i <= 7 && moving; i++) {
+      canvas.drawCircle(-dir * s * (1.2 + i * 0.6) + Offset(sin(sim.time * 6 + i) * s * 0.3, 0), s * (0.42 - i * 0.04), Paint()..color = Color.fromRGBO(255, 255, 255, 0.5 - i * 0.06));
+    }
+    canvas.drawCircle(Offset.zero, s * 1.7, Paint()..color = (x.human ? const Color(0xFFFFE15A) : kit).withValues(alpha: 0.6)..style = PaintingStyle.stroke..strokeWidth = 3);
+  }
+
+  void _hull(Canvas canvas, Offset dir, Color c, bool top) {
+    const s = groundRes, l = s * 3.0;
+    Path shape(double w) => Path()
+      ..moveTo(0, -l)
+      ..quadraticBezierTo(s * w, 0, 0, l)
+      ..quadraticBezierTo(-s * w, 0, 0, -l)
+      ..close();
+    canvas.drawPath(shape(1.5), Paint()..color = c);
+    if (top) canvas.drawPath(shape(0.95), Paint()..color = const Color(0xFF3A2A1C));
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (view3dOn) return _paint3d(canvas, size);
+    final (field, s) = paintFootballStadium(
+      canvas,
+      size,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: const Color(0xFFDCD6C8), // havuz başı karo
+      excite: sim.banner > 0 && sim.started ? 0.6 : 0.0,
+      crowd: CrowdStyle.pool,
+      stand: const Color(0xFF16202A),
+    );
+    Offset w(Offset p) => field.topLeft + p * s;
+    _ground(canvas, s, w);
     // Sırtüstü bayrakları (5 m) ve 15 m çizgisi
     for (final y in _sea ? const <double>[] : [_py + 5.0, _py + _poolL - 5.0]) {
       final a = w(Offset(_px - 0.5, y)), b = w(Offset(_px + _lanes * _lw + 0.5, y));
@@ -1001,7 +1145,6 @@ class _PoolPainter extends CustomPainter {
     final r = s * 1.0;
     final kit = x.team == 0 ? c0 : c1;
     final face = faceFor(x.item?.name ?? 'yuzucu${x.lane}');
-    final skin = face.look.skinColor;
     if (!sim.started) {
       // Blok üstünde bekliyor
       if (x.human) {
@@ -1028,6 +1171,21 @@ class _PoolPainter extends CustomPainter {
     }
     if (x.human) {
       canvas.drawOval(Rect.fromCenter(center: at, width: r * 2.6, height: r * 3.6), Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 2);
+    }
+    _swimBody(canvas, x, at, s, dir, moving, foam: false);
+    _swimHead(canvas, x, at + Offset(0, dir * r * 0.15), s);
+  }
+
+  /// Sudaki gövde ve kulaç atan kollar.
+  void _swimBody(Canvas canvas, _S x, Offset at, double s, double dir, bool moving, {bool foam = true}) {
+    final r = s * 1.0;
+    final kit = x.team == 0 ? c0 : c1;
+    final skin = faceFor(x.item?.name ?? 'yuzucu${x.lane}').look.skinColor;
+    final ph = x.stroke * 1.6;
+    if (foam) {
+      for (var i = 1; i <= 7 && moving; i++) {
+        canvas.drawCircle(at + Offset(sin(ph * 2 + i) * r * 0.35, -dir * r * (1.4 + i * 0.5)), r * (0.42 - i * 0.045), Paint()..color = Color.fromRGBO(255, 255, 255, 0.6 - i * 0.07));
+      }
     }
     // Gövde: suyun içinde (yarı saydam)
     final body = RRect.fromRectAndRadius(Rect.fromCenter(center: at - Offset(0, dir * r * 0.55), width: r * 1.1, height: r * 2.2), Radius.circular(r * 0.5));
@@ -1058,9 +1216,14 @@ class _PoolPainter extends CustomPainter {
         canvas.drawCircle(hand + Offset(0, dir * r * 0.2), r * 0.35, Paint()..color = const Color(0x99FFFFFF)); // şıpırtı
       }
     }
+  }
+
+  void _swimHead(Canvas canvas, _S x, Offset head, double s) {
+    final r = s * 1.0;
+    final kit = x.team == 0 ? c0 : c1;
+    final face = faceFor(x.item?.name ?? 'yuzucu${x.lane}');
     // Kafa: yüz + bone + gözlük
     final hs = r * 1.25;
-    final head = at + Offset(0, dir * r * 0.15);
     canvas.save();
     canvas.translate(head.dx - hs / 2, head.dy - hs / 2);
     canvas.scale(hs / 13);

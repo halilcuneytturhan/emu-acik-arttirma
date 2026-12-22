@@ -97,7 +97,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   int _lastLeader = -1;
   int _shownLot = 0, _introLot = 0;
   Offset? _poolFocus;
-  late final _pulseC = SlowLoop(vsync: this, duration: const Duration(milliseconds: 900), reverse: true);
+  late final _pulseC = SlowLoop(vsync: this, duration: const Duration(milliseconds: 900), reverse: true, fps: 15);
+  late final Animation<double> _pulseA = _pulseC.drive(CurveTween(curve: Curves.easeInOut));
+  late final Animation<double> _flashA = _winC.drive(Animatable<double>.fromCallback((v) => sin(v * pi)));
 
   /// Maç başı geri sayımı: 3, 2, 1, 0 (= BAŞLA); null ise yok.
   int? _countdown;
@@ -828,8 +830,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                     ),
                   ),
                   Positioned.fill(child: CoinLayer(fx: fx)),
-                  if (_flight != null) Positioned.fill(child: IgnorePointer(child: _flightView())),
-                  if (_introActive) Positioned.fill(child: _introView()),
+                  if (_flight != null) Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: _flightView()))),
+                  if (_introActive) Positioned.fill(child: RepaintBoundary(child: _introView())),
                   if (_toast != null) _toastView(),
                   if (_countdown != null) Positioned.fill(child: StartCountdown(value: _countdown!)),
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
@@ -1108,7 +1110,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   Widget _topRow(Color accent) => Stack(
     children: [
-      Positioned.fill(child: _lotCard(accent)),
+      Positioned.fill(child: RepaintBoundary(child: _lotCard(accent))),
       if (_hintVisible) Positioned(top: 4, right: 18, child: _hintButton()),
     ],
   );
@@ -1274,9 +1276,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                       : rects[i].top == 0
                       ? (rects[i].left == 0 ? Alignment.topLeft : Alignment.topRight)
                       : (rects[i].left == 0 ? Alignment.bottomLeft : Alignment.bottomRight),
-                  child: AnimatedBuilder(
-                    animation: _winC,
-                    builder: (_, _) {
+                  child: Builder(
+                    builder: (_) {
                       final picks = s.picks(i);
                       final prices = s.pickPrices(i);
                       // Listede satırlar alış sırasıyla yukarıdan aşağı dolar.
@@ -1385,9 +1386,8 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               left: center.dx - pool / 2 - 4,
               width: pool + 8,
               top: center.dy + pool / 2 + 14,
-              child: AnimatedBuilder(
-                animation: _winC,
-                builder: (_, _) {
+              child: Builder(
+                builder: (_) {
                   final amount = _winSeat != null ? (s.lastSold?.price ?? 0) : (_introActive ? 0 : table.poolHigh);
                   // Sıfır teklif yoktur: henüz teklif yokken en düşük açılış yazar.
                   return Center(
@@ -1433,9 +1433,10 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               rect: rects[i],
               child: KeyedSubtree(
                 key: _regionKey(i),
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_winC, _pulseC]),
-                  builder: (_, _) => AnimatedOpacity(
+                // Nabız ve kazanma parlaması yalnız kart çerçevesini canlandırır;
+                // kartın kendisi (diziliş, uyum hesabı, tahta) yalnız oyun değişince kurulur.
+                child: RepaintBoundary(
+                  child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 260),
                     // Sırası olmayan oyuncular soluk; kimde sıra olduğu tek bakışta belli.
                     opacity: s.turn == null || s.turn == i || _busyAnim || _winSeat == i ? 1 : 0.5,
@@ -1451,7 +1452,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                       slots: 5,
                       active: s.turn == i && !_busyAnim,
                       passed: s.passedSeats.contains(i) && !_busyAnim,
-                      flash: _winSeat == i ? sin(_winC.value * pi) : 0,
+                      flash: _winSeat == i ? _flashA : kAlwaysDismissedAnimation,
                       slotKey: (k) => _slotKey(i, k),
                       contentAlign: regionAlign(n, i),
                       reserve: _reserve(n, i, r, rects[i].size),
@@ -1470,7 +1471,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                       hiddenPick: _hiddenSeat == i ? _hiddenIndex : null,
                       onTap: () => _showCollection(i),
                       left: left.contains(i),
-                      pulse: Curves.easeInOut.transform(_pulseC.value),
+                      pulse: s.turn == i && !_busyAnim ? _pulseA : kAlwaysDismissedAnimation,
                     ),
                   ),
                 ),

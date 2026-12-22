@@ -210,9 +210,6 @@ class _CoinPainter extends CustomPainter {
     final now = fx.now;
     final logical = sprites.logicalSize;
     final paint = Paint()..filterQuality = FilterQuality.medium;
-    final shadow = Paint()
-      ..color = const Color(0x55000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
     // Önce masadakiler, sonra uçanlar (üstte).
     final resting = fx.coins.where((c) => c.arrived || c.progress(now) <= 0).toList();
     final flying = fx.coins.where((c) => !c.arrived && c.progress(now) > 0).toList();
@@ -224,13 +221,16 @@ class _CoinPainter extends CustomPainter {
         // İki küçük sekme, sönümlü.
         p = p.translate(0, -(sin(u * pi * 2).abs()) * 9 * (1 - u));
       }
-      canvas.drawOval(
+      final sh = sprites.shadow;
+      canvas.drawImageRect(
+        sh,
+        Rect.fromLTWH(0, 0, sh.width.toDouble(), sh.height.toDouble()),
         Rect.fromCenter(
           center: c.to.translate(0, logical.width * 0.5),
-          width: logical.width * 0.9,
-          height: logical.width * 0.3,
+          width: sprites.shadowSize.width + 2 * CoinSprites.shadowPad,
+          height: sprites.shadowSize.height + 2 * CoinSprites.shadowPad,
         ),
-        shadow,
+        paint,
       );
       _drawCoin(canvas, sprites.of(c.color), p, logical, angle: c.restAngle, flip: 1, scale: 1, paint: paint);
     }

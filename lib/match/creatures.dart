@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 /// Üstten (sırtından) görülen hayvanların gövde tipi.
-enum CreatureKind { feline, canine, horse, antelope, ostrich, rabbit, turtle, bird, insect, fish, shark, whale, octopus, jelly, ray, croc, seal, bear, elephant, reptile, dragon }
+enum CreatureKind { feline, canine, horse, antelope, ostrich, rabbit, turtle, bird, insect, fish, shark, whale, octopus, jelly, ray, croc, seal, bear, elephant, reptile, dragon, penguin, kangaroo }
 
 /// Bir hayvanın çizim tarifi: tip, ana/ikincil renk ve desen.
 class CreatureLook {
@@ -11,7 +11,7 @@ class CreatureLook {
   final CreatureKind kind;
   final Color body, accent;
 
-  /// 0 düz, 1 benekli, 2 çizgili, 3 alt/üst iki renk
+  /// 0 düz, 1 benekli, 2 çizgili, 3 alt/üst iki renk, 4 kanat ucu ikinci renk
   final int pattern;
 
   /// Görece boy (1 = normal).
@@ -39,6 +39,23 @@ class CreatureLook {
   static const _gold = Color(0xFFD9A441), _brown = Color(0xFF7A5230), _dark = Color(0xFF2A2420), _grey = Color(0xFF8A9099), _white = Color(0xFFF2F0EA);
 
   static const _table = <(List<String>, CreatureLook)>[
+    // Özel adlar genel kelimelerden önce: "deniz aslanı" aslan değildir.
+    (['deniz aslanı'], CreatureLook(CreatureKind.seal, Color(0xFF6A4A34), Color(0xFF8A6A50), size: 1.25)),
+    (['deniz kaplumbağası'], CreatureLook(CreatureKind.turtle, Color(0xFF2E4A52), Color(0xFF5A7A80), size: 1.2)),
+    (['penguen'], CreatureLook(CreatureKind.penguin, Color(0xFF1C2028), _white, size: 0.8)),
+    (['kanguru'], CreatureLook(CreatureKind.kangaroo, Color(0xFFB07A4E), Color(0xFFE2C4A0), size: 1.1)),
+    (['zebra'], CreatureLook(CreatureKind.horse, _white, _dark, pattern: 2, size: 1.2)),
+    (['narval'], CreatureLook(CreatureKind.whale, Color(0xFF8A98A6), Color(0xFF3E4A56), pattern: 1, size: 1.2, bill: true)),
+    (['beluga'], CreatureLook(CreatureKind.whale, Color(0xFFEFF3F5), Color(0xFFC8D4DC), size: 1.2)),
+    (['fener bal'], CreatureLook(CreatureKind.fish, Color(0xFF4A3226), Color(0xFF8CF0E0), pattern: 1, size: 0.9)),
+    (['yarasa'], CreatureLook(CreatureKind.bird, Color(0xFF4A3A30), Color(0xFF2A2018), size: 0.7, wings: 1.3)),
+    (['kel kartal'], CreatureLook(CreatureKind.bird, Color(0xFF4A3020), Color(0xFFF2E8D0), wings: 1.35, size: 1.1)),
+    (['kar baykuşu'], CreatureLook(CreatureKind.bird, Color(0xFFF4F3EE), Color(0xFF8A8A88), pattern: 1)),
+    (['turna'], CreatureLook(CreatureKind.bird, Color(0xFFA9B2BC), Color(0xFF2A2420), wings: 1.35, bill: true, size: 1.1, pattern: 4)),
+    (['kırlangıç'], CreatureLook(CreatureKind.bird, Color(0xFF1F3F7A), Color(0xFFC0502E), size: 0.6, wings: 1.25)),
+    (['papağan'], CreatureLook(CreatureKind.bird, Color(0xFFD7262E), Color(0xFF1F6FD1), size: 0.85, pattern: 4)),
+    (['sekreter'], CreatureLook(CreatureKind.bird, Color(0xFFB8BEC6), Color(0xFF17171B), wings: 1.2, size: 1.15, pattern: 4)),
+    (['harpi', 'altın kartal', 'ak kuyruklu', 'blakiston', 'atmaca', 'kerkenez', 'balaban'], CreatureLook(CreatureKind.bird, _brown, Color(0xFF4A2E1A), wings: 1.2, pattern: 1)),
     (['çita'], CreatureLook(CreatureKind.feline, _gold, _dark, pattern: 1)),
     (['leopar fok'], CreatureLook(CreatureKind.seal, Color(0xFF9AA0A6), _dark, pattern: 1, size: 1.2)),
     (['leopar', 'jaguar'], CreatureLook(CreatureKind.feline, _gold, _dark, pattern: 1, size: 1.1)),
@@ -184,6 +201,41 @@ void paintCreature(Canvas c, Offset at, Offset dir, double u, CreatureLook l, do
         c.drawCircle(hc + Offset(head * 0.75 * k, head * 0.2 * k), head * 0.35 * k, body);
       }
       eyes(hc.dy / k - head * 0.2, head * 0.45, 0.22);
+    case CreatureKind.penguin:
+      // Paytak yürüyüş: siyah sırt, yanda kanatçık, turuncu ayak ve gaga
+      final orange = Paint()..color = const Color(0xFFF28A2A);
+      for (final s in [-1.0, 1.0]) {
+        c.drawOval(Rect.fromCenter(center: Offset(s * 0.8 * k, (1.6 - s * sw * 0.7) * k), width: 1.0 * k, height: 1.5 * k), orange);
+        c.save();
+        c.translate(s * 1.5 * k, -0.6 * k);
+        c.rotate(-s * (0.35 + sw.abs() * 0.3));
+        c.drawOval(Rect.fromCenter(center: Offset(0, 1.1 * k), width: 0.8 * k, height: 2.8 * k), body);
+        c.restore();
+      }
+      c.drawOval(Rect.fromCenter(center: Offset(0, 0.2 * k), width: 3.4 * k, height: 4.4 * k), acc);
+      c.drawOval(Rect.fromCenter(center: Offset(0, 0.4 * k), width: 2.9 * k, height: 4.3 * k), body);
+      c.drawPath(Path()..addPolygon([Offset(-0.35 * k, -3.0 * k), Offset(0.35 * k, -3.0 * k), Offset(0, -4.1 * k)], true), orange);
+      c.drawCircle(Offset(0, -2.3 * k), 1.05 * k, body);
+      c.drawRect(Rect.fromCenter(center: Offset(0, -2.4 * k), width: 1.7 * k, height: 0.35 * k), acc); // Gentoo'nun beyaz bandı
+      eyes(-2.7, 0.55, 0.18);
+    case CreatureKind.kangaroo:
+      // Sıçrarken iki arka ayak birlikte; kalın kuyruk dengede tutar
+      final hop = sw * 0.9;
+      final lp = Paint()
+        ..color = Color.lerp(l.body, Colors.black, 0.2)!
+        ..strokeCap = StrokeCap.round;
+      c.drawLine(Offset(0, 1.6 * k), Offset(sw * 0.4 * k, 5.6 * k), lp..strokeWidth = 0.9 * k);
+      for (final s in [-1.0, 1.0]) {
+        c.drawOval(Rect.fromCenter(center: Offset(s * 1.2 * k, 1.0 * k), width: 1.4 * k, height: 2.4 * k), body);
+        c.drawLine(Offset(s * 1.4 * k, 1.4 * k), Offset(s * 1.5 * k, (-0.4 - hop * 1.4) * k), lp..strokeWidth = 0.6 * k);
+        c.drawLine(Offset(s * 0.7 * k, -1.5 * k), Offset(s * 0.9 * k, -2.6 * k), lp..strokeWidth = 0.4 * k);
+      }
+      c.drawOval(Rect.fromCenter(center: Offset(0, 0.2 * k), width: 2.5 * k, height: 4.8 * k), body);
+      c.drawOval(Rect.fromCenter(center: Offset(0, -2.9 * k), width: 1.4 * k, height: 2.2 * k), body);
+      for (final s in [-1.0, 1.0]) {
+        c.drawOval(Rect.fromCenter(center: Offset(s * 0.6 * k, -2.2 * k), width: 0.6 * k, height: 1.5 * k), acc);
+      }
+      eyes(-3.2, 0.5, 0.18);
     case CreatureKind.ostrich:
       legs(0, 0, 0.5, 1.6);
       c.drawOval(Rect.fromCenter(center: Offset.zero, width: k * 4, height: k * 4.6), body);
@@ -214,11 +266,12 @@ void paintCreature(Canvas c, Offset at, Offset dir, double u, CreatureLook l, do
         c.drawPath(wp, l.kind == CreatureKind.dragon ? acc : body);
         c.drawPath(
           Path()
-            ..moveTo(s * span * 0.7 * k, 1.2 * k)
+            ..moveTo(s * span * (l.pattern == 4 ? 0.45 : 0.7) * k, (l.pattern == 4 ? 0.75 : 1.2) * k)
+            ..lineTo(s * span * (l.pattern == 4 ? 0.62 : 1) * k, (l.pattern == 4 ? -0.6 : 0.4 + flap * 0.3) * k)
             ..lineTo(s * span * k, (0.4 + flap * 0.3) * k)
-            ..lineTo(s * span * 0.85 * k, 1.0 * k)
+            ..lineTo(s * span * (l.pattern == 4 ? 0.7 : 0.85) * k, (l.pattern == 4 ? 1.2 : 1.0) * k)
             ..close(),
-          Paint()..color = Color.lerp(l.body, Colors.black, 0.35)!,
+          Paint()..color = l.pattern == 4 ? l.accent : Color.lerp(l.body, Colors.black, 0.35)!,
         );
       }
       // kuyruk
@@ -289,6 +342,12 @@ void paintCreature(Canvas c, Offset at, Offset dir, double u, CreatureLook l, do
           Paint()..color = Color.lerp(l.body, Colors.black, 0.35)!,
         ); // sırt yüzgeci
       }
+      if (l.accent == const Color(0xFF8CF0E0)) {
+        // fener balığının ışığı
+        c.drawLine(Offset(0, -len * 0.42 * k), Offset(wag * 0.5 * k, -len * 0.68 * k), Paint()..color = l.body..strokeWidth = 0.25 * k);
+        c.drawCircle(Offset(wag * 0.5 * k, -len * 0.7 * k), 1.1 * k, Paint()..color = const Color(0x558CF0E0));
+        c.drawCircle(Offset(wag * 0.5 * k, -len * 0.7 * k), 0.5 * k, acc);
+      }
       if (l.bill && l.kind == CreatureKind.fish) {
         c.drawLine(Offset(0, -len * 0.48 * k), Offset(0, -len * 0.8 * k), Paint()..color = l.body..strokeWidth = 0.35 * k);
         // yelken
@@ -342,6 +401,10 @@ void paintCreature(Canvas c, Offset at, Offset dir, double u, CreatureLook l, do
         // mors dişleri
         c.drawLine(Offset(-0.3 * k, -len * 0.48 * k), Offset(-0.3 * k, -len * 0.62 * k), Paint()..color = const Color(0xFFF2F0EA)..strokeWidth = 0.25 * k);
         c.drawLine(Offset(0.3 * k, -len * 0.48 * k), Offset(0.3 * k, -len * 0.62 * k), Paint()..color = const Color(0xFFF2F0EA)..strokeWidth = 0.25 * k);
+      }
+      if (l.bill) {
+        // narvalın burgulu dişi
+        c.drawLine(Offset(0.2 * k, -len * 0.46 * k), Offset(0.2 * k, -len * 0.98 * k), Paint()..color = const Color(0xFFF2E8D0)..strokeWidth = 0.34 * k..strokeCap = StrokeCap.round);
       }
       eyes(-len * 0.38, 0.7, 0.2);
     case CreatureKind.octopus:

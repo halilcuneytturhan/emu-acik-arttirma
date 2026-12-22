@@ -21,6 +21,41 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Kendi oyunu olan olimpik dallar (2026-12-21)
+- **Dokuz yeni oyun:** sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış, triatlon, snowboard, kayakla atlama. Artık düelloya ya da başka dalın oyununa gitmezler.
+  - `lib/match/action_sim.dart`: kurallar, botlar, çevrimiçi durum (`ActSport`, `ActSim`). Bot oyuncuyla aynı tuşlara basar (`ai`).
+  - `lib/match/action_paint.dart`: 3B çizim (`_Rig` + `_body`: eklemli sporcu). 2 boyut ayarında aynı çizim, daha tepeden kamera.
+  - `lib/match/action_match.dart`: ekran, kontroller, göstergeler. `ActionMatchScreen.debugAuto` yalnız görüntü almak için.
+- **Masa tenisi:** `tennis_match.dart` içinde `table: true`. Vole yok, servis önce kendi yarıda seker, servis iki sayıda bir değişir.
+- Yönlendirme `result_screen.dart` → `olympicGame` (yeni anahtarlar: surf, skate, horse, sail, pentathlon, climb, triathlon, snowboard, skijump, pingpong).
+- Puan: 8 sporcuda 10-8-6-5-4-3-2-1; 4 sporcuda (sörf, kaykay, binicilik, kayakla atlama) 10-7-4-2.
+- Denge ölçümü: `flutter test --dart-define=LOG=true test/action_match_test.dart`. Görüntü: `flutter test tool/shots/view3d_test.dart --name "dal_|masa"`.
+- Gerçek telefonda ve iki telefonla çevrimiçi henüz denenmedi (çevrimiçi yalnız simülasyonla sınandı).
+
+## Motor yarışında çarpışma (2026-12-21)
+- Araçlar artık daire değil, yönüyle dönen dikdörtgen (`_MSim._overlap`, `_collide`, `_bump`). Ölçü çizimden: `vehicleFootprint` (`vehicles3d.dart`). Araç çizimi değişirse orası da değişmeli; test çizimle karşılaştırır. Pervane, kanat ve balon sayılmaz (diğer araçların üstünden geçer).
+- Izgara kimse değmeyecek şekilde kurulur (`sim.grid`). Botlar yanında boşluk varsa sollar, yoksa takip eder; duran aracın yanından süzülür.
+- Botların hızı ve viraj ayarı eski tempoya göre yeniden ayarlandı. EGE SAHİL'in imkânsız dar virajı genişletildi. Yarış süre sınırı 75 → 90 sn.
+- Testler: `test/motor_match_test.dart` (4 kadro, 4 parkur; iç içe geçme, takılma, titreme). Ayrıntılı sayılar: `--dart-define=LOG=true`.
+
+## Gerçeğe benzeyen araçlar, kategoriye uygun hakem, yeni paletler (2026-12-21)
+- **Araçlar:** 60 otomobil gerçek ölçülerinden kuruluyor (`lib/match/car_specs.dart` + `vehicles3d.dart`), 27 arazi/su/hava aracı `crafts3d.dart`. Marka, logo ve sponsor yazısı bilerek YOK (marka hakkı); plakada EMU yazar. 2B üstten görünüm aynı modelden, bir kez çizilip saklanır.
+- **Hayvan, yüz, olimpiyat:** yanlış çizilen hayvanlar düzeltildi, spor kategorilerindeki bütün sporcuların yüzü elle tanımlı, "Kano ve kayak" kürek oyununu açar. `test/catalog_looks_test.dart` yeni kart eklenince eksik görünümü yakalar.
+- **Hakem:** her kategorinin konusu, üslubu ve iki senaryosu var: `lib/game/judge_voice.dart` (cihaz) ve `supabase/functions/judge/voice.ts` (sunucu); ikisi aynı olmalı (`test/judge_voice_test.dart`). Yeni kategori eklenince ikisine de yazılır. Sunucu, konu dışına kayan ya da seçim adı anmayan yorumu bir kez yeniden ister. `PROMPT_VERSION = 6`.
+- **BEKLİYOR:** sunucudaki hakem ancak `npx --yes supabase functions deploy judge --project-ref nhbaodkiztfgclwmetsu --use-api` ile güncellenir (kullanıcı kendi Supabase girişiyle).
+- 10 yeni palet eklendi (toplam 25).
+- Kendi oyunu olmayan olimpik dallar: sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış (düello). Triatlon bisiklet, snowboard kayak oyununu açar.
+
+## 3 boyutlu Kur ve Oyna maçları (2026-12-21)
+- Kullanıcı istedi: bütün Kur ve Oyna sporları perspektif 3 boyutlu. Oyun mantığı (sim) değişmedi, yalnız çizim. Tam 3B motor (Unity vb.) bilerek kullanılmadı: boyut, ısınma ve piksel tarz.
+- Ortak katman: `lib/match/view3d.dart` (kamera, `CamRig`, `Mesh3D`, derinlik sırası), `venue3d.dart` (stadyum/salon, seyirci, dönen EMU panoları), `models3d.dart` (araçlar, ağaç, hacimli hayvan). Her sporun çizicisinde `_paint3d`; düz zemin çizimi iki görünümde ortaktır.
+- Ayar: joystick ayarlarında "3 boyutlu maç" (varsayılan açık). Kapalıyken eski 2B görünüm. Aynı telefonda iki kişilik futbol hep 2B.
+- Yatayda 3B tuval dönmez, kamera kenardan bakar (kendi kalen solda). Okçuluk ailesinde kamera her iki yönde atıcının arkasındadır.
+- Motorda kamera aracın arkasında: joystick yukarı = ileri, yana = dönüş, aşağı = fren (`chaseSteer`). Küçük harita eklendi. Kontrol hassasiyeti `chaseSteer` içindeki 0.6 çarpanı.
+- Düzeltilen eski hata: maç yazısı ("BAŞLA!" vb.) kaybolurken basılı joystick kopuyordu (`ValueKey('controls')`, silme).
+- Görüntü almak: `flutter test tool/shots/view3d_test.dart` (`SHOT_2D=1` ile 2B).
+- **Bekleyen:** gerçek telefonda akıcılık/ısınma ve motor hassasiyeti denenmedi.
+
 ## Reklam geliri ve davet ödülü (2026-12-20)
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
 - **SQL çalıştırıldı** (2026-12-21'de sunucuda doğrulandı): `20270107000000_room_build_style.sql` ve `20270108000000_invite_rewards.sql` (davet kodu, iki tarafa 25 elmas, davet eden en çok 10 kişi). Bilinen bekleyen SQL yok.

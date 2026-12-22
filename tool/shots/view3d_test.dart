@@ -1,0 +1,129 @@
+// 3 boyutlu maç görüntüleri (dikey ve yatay):
+//   flutter test tool/shots/view3d_test.dart [--plain-name futbol]
+// Çıktı: tool/shots/out/3d_<spor>_<dikey|yatay>.png. SHOT_2D=1 ile 2 boyutlusu.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:emu_acik_artirma/app/config.dart';
+import 'package:emu_acik_artirma/app/sfx.dart';
+import 'package:emu_acik_artirma/core/models.dart';
+import 'package:emu_acik_artirma/game/lineup.dart';
+import 'package:emu_acik_artirma/match/action_match.dart';
+import 'package:emu_acik_artirma/match/archery_match.dart';
+import 'package:emu_acik_artirma/match/athletics_match.dart';
+import 'package:emu_acik_artirma/match/basketball_match.dart';
+import 'package:emu_acik_artirma/match/combat_match.dart';
+import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:emu_acik_artirma/match/motor_match.dart';
+import 'package:emu_acik_artirma/match/swimming_match.dart';
+import 'package:emu_acik_artirma/match/tennis_match.dart';
+import 'package:emu_acik_artirma/widgets/game_joystick.dart';
+import 'package:emu_acik_artirma/widgets/joy_settings.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Item _i(String n, [String role = '']) =>
+    Item(id: n, categoryId: 'x', name: n, description: role, hint: '', role: role, scores: const {'a': 8, 'b': 7, 'c': 7, 'd': 7});
+
+MatchTeam _team(String name, Color c, List<String> ns, [String role = '']) =>
+    MatchTeam(name: name, color: c, formation: Formation.all.first, items: [for (final n in ns) _i(n, role)]);
+
+void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await AppSettings.init();
+    Sfx.disabled = true;
+    ActionMatchScreen.debugAuto = true;
+    JoySettings.view3d = Platform.environment['SHOT_2D'] == null;
+    for (final (fam, ws) in [('Inter', [400, 500, 600, 700, 800, 900]), ('Baloo2', [400, 500, 600, 700, 800])]) {
+      final l = FontLoader(fam);
+      for (final w in ws) {
+        l.addFont(Future.value(ByteData.sublistView(File('assets/fonts/$fam-$w.ttf').readAsBytesSync())));
+      }
+      await l.load();
+    }
+  });
+
+  (MatchTeam, MatchTeam) pair(List<String> a, List<String> b, [String role = '']) =>
+      (_team('Sen', const Color(0xFFE6B53A), a, role), _team('Bot', const Color(0xFFD7262E), b, role));
+
+  final foot = pair(['Victor Osimhen', 'Ronaldinho', 'Erling Haaland', 'Virgil van Dijk', 'Rüştü Reçber'], ['Mohamed Salah', 'Lucas Torreira', 'Kevin De Bruyne', 'Zinedine Zidane', 'Ederson']);
+  final many = pair(['Usain Bolt', 'Carl Lewis', 'Michael Phelps', 'Mo Farah', 'Jesse Owens'], ['Yohan Blake', 'Ian Thorpe', 'Justin Gatlin', 'Tyson Gay', 'Mark Spitz']);
+  final cars = pair(['Lewis Hamilton', 'Valentino Rossi', 'Sébastien Loeb', 'Jim Clark', 'Lando Norris'], ['Ayrton Senna', 'Marc Márquez', 'Max Verstappen', 'Bugatti Chiron', 'Charles Leclerc']);
+  final garage = pair(['Ford Mustang GT', 'Range Rover', 'Volkswagen Beetle', 'BMW M3', 'Mazda MX-5'], ['Bugatti Chiron', 'Jeep Wrangler Rubicon', 'Tesla Model S Plaid', 'Cadillac Eldorado (1959)', 'Audi R8']);
+  final beasts = pair(['Çita', 'Aslan', 'Yarış atı', 'Tavşan', 'Fil'], ['Kaplan', 'Tazı', 'Devekuşu', 'Ceylan', 'Ayı']);
+  final sea = pair(['Yunus', 'Orka', 'Kılıç balığı', 'Ahtapot'], ['Çekiç başlı köpek balığı', 'Manta vatozu', 'Mavi balina', 'Fok']);
+  final sky = pair(['Kartal', 'Albatros', 'Leylek', 'Ejderha'], ['Atmaca', 'Baykuş', 'Yusufçuk', 'Flamingo']);
+
+  final screens = <String, (int, Widget Function())>{
+    'futbol': (170, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'penalti': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'basket': (200, () => BasketballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'tenis': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final (i, n) in [100, 150, 175, 200].indexed) 'masa$i': (n, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, table: true)),
+    'voleybol': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, volley: true)),
+    for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('judo', 'judo'), ('eskrim', 'eskrim')])
+      k: (190, () {
+        final p = pair(['Muhammad Ali'], ['Mike Tyson'], role);
+        return CombatMatchScreen(me: p.$1, rival: p.$2);
+      }),
+    for (final s in ActSport.values)
+      for (final (i, n) in [215, 470, 640].indexed) 'dal_${s.name}$i': (n, () => ActionMatchScreen(sport: s, me: many.$1, rival: many.$2, seed: 3)),
+    'motor': (230, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    'motor_start': (60, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    'motor_sollama': (185, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    'motor_viraj': (250, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 2)),
+    // Geç kalkınca kalabalık yanından geçer: sollama ve viraj yakından görünür.
+    for (final (i, n) in [175, 190, 205, 282, 300].indexed) 'motor_gec$i': (n, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    for (final (i, n) in [180, 200, 290].indexed) 'garaj_gec$i': (n, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 0)),
+    'garaj_start': (60, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 0)),
+    'garaj': (150, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 2, dirt: true)),
+    'yuzme': (260, () => SwimmingMatchScreen(me: many.$1, rival: many.$2)),
+    'yuzme_start': (40, () => SwimmingMatchScreen(me: many.$1, rival: many.$2)),
+    'deniz': (260, () => SwimmingMatchScreen(me: sea.$1, rival: sea.$2, sea: true)),
+    'kurek': (260, () => SwimmingMatchScreen(me: many.$1, rival: many.$2, rowing: true)),
+    for (final (k, t) in [('atletizm', RaceTheme.humans), ('bisiklet', RaceTheme.cycling), ('kayak', RaceTheme.ski), ('paten', RaceTheme.skating)])
+      k: (240, () => AthleticsMatchScreen(me: many.$1, rival: many.$2, theme: t)),
+    'hayvan': (240, () => AthleticsMatchScreen(me: beasts.$1, rival: beasts.$2, theme: RaceTheme.animals)),
+    'gokyuzu': (240, () => AthleticsMatchScreen(me: sky.$1, rival: sky.$2, theme: RaceTheme.sky)),
+    for (final s in AimSport.values) 'atis_${s.name}': (420, () => ArcheryMatchScreen(me: many.$1, rival: many.$2, sport: s)),
+  };
+
+  for (final MapEntry(key: name, value: (frames, make)) in screens.entries) {
+    for (final land in [false, true]) {
+      testWidgets('$name ${land ? 'yatay' : 'dikey'}', (t) async {
+        t.view.physicalSize = land ? const Size(844 * 2, 390 * 2) : const Size(390 * 2, 844 * 2);
+        t.view.devicePixelRatio = 2;
+        addTearDown(t.view.reset);
+        final key = GlobalKey();
+        FootballMatchScreen.debugStartPenalties = name == 'penalti';
+        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: make()))));
+        // Motorda joystick ileri itilir, viraja göre sağa/sola yatırılır.
+        TestGesture? g;
+        for (var i = 0; i < frames; i++) {
+          if (i == (name.contains('gec') ? 165 : 125) && find.byType(GameJoystick).evaluate().isNotEmpty && (name.startsWith('motor') || name.startsWith('garaj'))) {
+            final c = t.getCenter(find.byType(GameJoystick));
+            g = await t.startGesture(c);
+            await g.moveBy(const Offset(0, -50));
+          }
+          if (i == 258 && name.contains('gec')) await g?.moveBy(const Offset(42, 12)); // ilk viraj sağa
+          await t.pump(const Duration(milliseconds: 33));
+        }
+        await g?.up();
+        await t.runAsync(() async {
+          final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 2);
+          final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+          File('tool/shots/out/${JoySettings.view3d ? '3d' : '2d'}_${name}_${land ? 'yatay' : 'dikey'}.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 3));
+      });
+    }
+  }
+}

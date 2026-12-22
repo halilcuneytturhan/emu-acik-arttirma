@@ -1,4 +1,5 @@
 import 'package:emu_acik_artirma/core/models.dart';
+import 'package:emu_acik_artirma/match/action_match.dart';
 import 'package:emu_acik_artirma/screens/result_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,7 +12,16 @@ void main() {
     expect(olympicGame([_c('Bisiklet', 9)]), 'cycling');
     expect(olympicGame([_c('Kürek', 9)]), 'rowing');
     expect(olympicGame([_c('Atletizm 100 metre', 8), _c('Boks', 9)]), 'combat');
-    expect(olympicGame([_c('Masa tenisi', 5)]), 'tennis');
+    expect(olympicGame([_c('Masa tenisi', 5)]), 'pingpong');
+    expect(olympicGame([_c('Tenis', 5)]), 'tennis');
+    expect(olympicGame([_c('Kano ve kayak', 5)]), 'rowing');
+    for (final (n, g) in [
+      ('Sörf', 'surf'), ('Kaykay', 'skate'), ('Binicilik', 'horse'), ('Yelken', 'sail'), ('Modern pentatlon', 'pentathlon'), //
+      ('Spor tırmanış', 'climb'), ('Triatlon', 'triathlon'), ('Snowboard', 'snowboard'), ('Kayak atlama', 'skijump'),
+    ]) {
+      expect(olympicGame([_c(n, 5)]), g);
+      expect(ActSport.of(g), isNotNull);
+    }
     expect(olympicGame([_c('Basketbol', 9), _c('Curling', 5)]), 'basket');
     expect(olympicGame([_c('Atletizm 100 metre', 9)]), 'athletics');
     expect(olympicGame([_c('Voleybol', 9)]), 'volley');

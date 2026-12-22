@@ -25,6 +25,10 @@ import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'creatures.dart';
+import 'models3d.dart';
+import 'player_look.dart';
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -153,6 +157,8 @@ class _R {
 }
 
 class _ASim {
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
   _ASim(MatchTeam a, MatchTeam b, {int seed = 7, bool sprintOnly = false, RaceKind? force}) : rng = Random(seed) {
     List<Item?> top4(MatchTeam t) {
       final list = t.items.whereType<Item>().toList()
@@ -671,7 +677,9 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
                 ),
               ),
             ),
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -894,25 +902,8 @@ class _TrackPainter extends CustomPainter {
   final Color c0, c1;
   final RaceTheme theme;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final excite = sim.banner > 0 && sim.started ? 0.6 : 0.0;
-    final (field, s) = paintFootballStadium(
-      canvas,
-      size,
-      c0: c0,
-      c1: c1,
-      time: sim.time,
-      surface: theme == RaceTheme.sky ? const Color(0xFF6EB6E8) : (theme.winter ? const Color(0xFFDCE8F2) : const Color(0xFFB5482F)),
-      excite: excite,
-      crowd: CrowdStyle.track,
-      stand: const Color(0xFF1A1F26),
-    );
-    Offset w(Offset p) => field.topLeft + p * s;
-    if (theme == RaceTheme.sky) {
-      _skyCourse(canvas, field, s, w);
-      return;
-    }
+  /// Pist, iç saha, kulvar çizgileri (3 boyutta yere serilir).
+  void _ground(Canvas canvas, double s, Offset Function(Offset) w) {
     // Pist (tartan) ve iç saha
     final outerR = _r0 + _lanes * _lw;
     RRect oval(double r) => RRect.fromRectAndRadius(
@@ -948,7 +939,7 @@ class _TrackPainter extends CustomPainter {
     // iç saha çim şeritleri
     canvas.save();
     canvas.clipRRect(oval(_r0 - 0.2));
-    if (ski) {
+    if (ski && !view3dOn) {
       // İç sahada çam ağaçları
       final r = Random(4);
       for (var i = 0; i < 9; i++) {
@@ -1005,6 +996,201 @@ class _TrackPainter extends CustomPainter {
       final n = Offset(-dir.dy, dir.dx) * _lw * 0.5;
       canvas.drawLine(w(sp - n), w(sp + n), Paint()..color = Colors.white..strokeWidth = max(1.5, s * 0.1));
     }
+  }
+
+  // ---------------------------------------------------------------- 3 boyut
+  static final _pines = () {
+    final r = Random(4);
+    return [for (var i = 0; i < 9; i++) Offset(_cx + (r.nextDouble() - 0.5) * _r0 * 1.3, _cy + (r.nextDouble() - 0.5) * (_ls + _r0))];
+  }();
+
+  void _paint3d(Canvas canvas, Size size) {
+    final sky = theme == RaceTheme.sky, velo = theme == RaceTheme.cycling;
+    final (mine, _) = _lanePos(sim.me.lane, -sim.race + sim.me.d);
+    final cam = sim.rig.broadcast(size, target: mine, span: 27, landSpan: 60, follow: const Offset(0.7, 0.72), pitch: 0.56, zoom: sim.started ? 1 : 0.92);
+    paintStadium3d(
+      canvas,
+      size,
+      cam,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: sky ? const Color(0xFF6EB6E8) : (theme.winter ? const Color(0xFFDCE8F2) : const Color(0xFFB5482F)),
+      excite: sim.banner > 0 && sim.started ? 0.6 : 0.0,
+      crowd: CrowdStyle.track,
+      stand: const Color(0xFF2A303A),
+      indoor: velo || theme == RaceTheme.skating,
+    );
+    cam.onGround(canvas, () => (sky ? _skyGround : _ground)(canvas, groundRes, (p) => p * groundRes));
+
+    final list = DepthList(cam);
+    // Bitiş kapısı
+    const fy = _cy - _ls / 2;
+    for (final (x, over) in [(_cx + _r0 - 0.4, false), (_cx + _r0 + _lanes * _lw + 0.4, true)]) {
+      final g = Offset(x, fy);
+      list.add(g, () {
+        line3d(canvas, cam, g, 0, g, 5.6, 0.4, sky ? const Color(0xFFFFD54A) : const Color(0xFFE6E9EE));
+        if (over) return;
+        const x0 = _cx + _r0 - 0.4, x1 = _cx + _r0 + _lanes * _lw + 0.4;
+        for (var i = 0; i < 14; i++) {
+          for (var j = 0; j < 2; j++) {
+            final a = x0 + (x1 - x0) * i / 14, b = x0 + (x1 - x0) * (i + 1) / 14, z = 4.4 + j * 0.6;
+            canvas.drawPath(
+              Path()..addPolygon([cam.at(Offset(a, fy), z), cam.at(Offset(b, fy), z), cam.at(Offset(b, fy), z + 0.62), cam.at(Offset(a, fy), z + 0.62)], true),
+              Paint()..color = (i + j).isEven ? (sky ? const Color(0xFFFFD54A) : Colors.white) : const Color(0xFF15161A),
+            );
+          }
+        }
+      }, bias: 0.6);
+    }
+    if (theme == RaceTheme.ski) {
+      final m = Mesh3D(cam);
+      for (final t in _pines) {
+        list.add(t, () {
+          addTree3d(m, t, 1.3, pine: true, snow: true);
+          m.flush(canvas);
+        });
+      }
+    }
+    for (var h = 0; h < sim.hurdles.length; h++) {
+      for (var l = 0; l < _lanes; l++) {
+        final (p, dir) = _lanePos(l, -sim.race + sim.hurdles[h]);
+        final n = Offset(-dir.dy, dir.dx) * _lw * 0.42;
+        final down = sim.knocked.contains((l, h));
+        list.add(p, () => _hurdle3d(canvas, cam, p - n, p + n, dir, down), bias: 0.2);
+      }
+    }
+    for (final r in sim.runners) {
+      final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
+      list.add(p, () {
+        final u = cam.scaleAt(p);
+        if (theme.creatures) {
+          _creature3d(canvas, cam, r, p, dir, sky);
+        } else if (velo) {
+          _cyclist3d(canvas, cam, r, p, dir);
+        } else {
+          if (theme.winter) cam.decal(canvas, p, () => _winterGear(canvas, r, Offset.zero, dir, groundRes * 1.2), z: 0.03);
+          _runnerRaw(canvas, r, cam.at(p), cam.dirAt(p, dir), u);
+        }
+      });
+    }
+    list.paint();
+    paintVignette3d(canvas, size);
+  }
+
+  void _hurdle3d(Canvas canvas, Cam3D cam, Offset a, Offset b, Offset dir, bool down) {
+    const z = 1.35;
+    if (down) {
+      // Devrilmiş: koşu yönünde yere yatık
+      line3d(canvas, cam, a + dir * z, 0.1, b + dir * z, 0.1, 0.32, const Color(0xCCFFFFFF), cap: StrokeCap.butt);
+      for (final p in [a, b]) {
+        line3d(canvas, cam, p, 0.1, p + dir * z, 0.1, 0.1, const Color(0xFF3A3E48));
+      }
+      return;
+    }
+    for (final p in [a, b]) {
+      line3d(canvas, cam, p, 0, p - dir * 0.6, 0, 0.1, const Color(0xFF3A3E48));
+      line3d(canvas, cam, p, 0, p, z, 0.1, const Color(0xFF3A3E48));
+    }
+    line3d(canvas, cam, a, z, b, z, 0.36, Colors.white, cap: StrokeCap.butt);
+    line3d(canvas, cam, Offset.lerp(a, b, 0.33)!, z, Offset.lerp(a, b, 0.67)!, z, 0.36, const Color(0xFFD7262E), cap: StrokeCap.butt);
+  }
+
+  void _creature3d(Canvas canvas, Cam3D cam, _R x, Offset p, Offset dir, bool sky) {
+    final look = CreatureLook.of(x.name);
+    final kit = x.team == 0 ? c0 : c1;
+    final u = (sky ? 0.42 : 0.37) / look.size.clamp(0.7, 1.6);
+    final z = sky ? 2.4 + sin(sim.time * 2 + x.lane) * 0.3 : null;
+    cam.decal(canvas, p, () {
+      canvas.drawCircle(Offset.zero, groundRes * 0.8, Paint()..color = (x.human ? const Color(0xFFFFE15A) : kit).withValues(alpha: x.human ? 1 : 0.6)..style = PaintingStyle.stroke..strokeWidth = x.human ? 4 : 3);
+    }, z: 0.02);
+    paintCreature3d(canvas, cam, p, dir, u, look, x.stride * 3.2 + x.lane, z: z);
+    if (x.boost > 0) {
+      final zz = z ?? 1.0;
+      for (final k in [-0.35, 0.35]) {
+        final o = p - dir * 1.4 + Offset(-dir.dy, dir.dx) * k;
+        line3d(canvas, cam, o, zz, o - dir * 1.4, zz, 0.12, const Color(0xAAFFB13A));
+      }
+    }
+    if (x.human) {
+      final s = cam.scaleAt(p), at = cam.at(p, (z ?? 1.4) + 1.8);
+      canvas.drawPath(Path()..addPolygon([at, at + Offset(-s * 0.45, -s * 0.65), at + Offset(s * 0.45, -s * 0.65)], true), Paint()..color = const Color(0xFFFFE15A));
+    }
+  }
+
+  /// Bisikletçi: dönen iki teker, kadro, öne eğilmiş sürücü.
+  void _cyclist3d(Canvas canvas, Cam3D cam, _R x, Offset p, Offset dir) {
+    final kit = x.team == 0 ? c0 : c1;
+    final n = Offset(-dir.dy, dir.dx);
+    const l = 0.85, r = 0.62;
+    Offset at(double f, double z, [double side = 0]) => p + dir * f + n * side;
+    void bar(double f0, double z0, double f1, double z1, double w, Color c, [double s0 = 0, double? s1]) => line3d(canvas, cam, at(f0, z0, s0), z0, at(f1, z1, s1 ?? s0), z1, w, c);
+    cam.decal(canvas, p, () {
+      canvas.drawLine(-dir * l * 1.6 * groundRes, dir * l * 1.6 * groundRes, Paint()..color = const Color(0x55000000)..strokeWidth = groundRes * 0.7..strokeCap = StrokeCap.round);
+      if (x.human) canvas.drawCircle(Offset.zero, groundRes * 1.3, Paint()..color = const Color(0xFFFFE15A)..style = PaintingStyle.stroke..strokeWidth = 4);
+    }, z: 0.02);
+    final u = cam.scaleAt(p);
+    for (final f in [-l, l]) {
+      final wheel = Path()..addPolygon([for (var i = 0; i < 16; i++) cam.at(at(f + cos(i * pi / 8) * r, 0), r + sin(i * pi / 8) * r)], true);
+      canvas.drawPath(wheel, Paint()..color = const Color(0x55C9D0DA));
+      canvas.drawPath(wheel, Paint()..color = const Color(0xFF15161A)..style = PaintingStyle.stroke..strokeWidth = max(1.5, u * 0.16));
+      final sp = x.stride * 4;
+      bar(f - cos(sp) * r, r - sin(sp) * r, f + cos(sp) * r, r + sin(sp) * r, 0.05, const Color(0xAAFFFFFF));
+    }
+    bar(-l, r, -0.3, 1.45, 0.12, Colors.white);
+    bar(-0.3, 1.45, 0.6, 1.4, 0.12, Colors.white);
+    bar(-0.1, 0.6, 0.6, 1.4, 0.12, Colors.white);
+    bar(0.6, 1.5, l, r, 0.12, Colors.white);
+    final face = faceFor(x.item?.name ?? 'bisiklet${x.lane}');
+    // Yandan bakışta hangi bacağın yakın olduğu kameraya göre
+    final near = cam.depth(p + n) < cam.depth(p) ? 1.0 : -1.0;
+    void leg(double sd) {
+      final a = x.stride * 3.2 + (sd > 0 ? 0 : pi);
+      final ff = -0.1 + cos(a) * 0.28, fz = 0.6 + sin(a) * 0.28;
+      bar(-0.3, 1.6, (ff - 0.3) / 2 + 0.35, (fz + 1.6) / 2 + 0.12, 0.34, const Color(0xFF15161A), sd * 0.2);
+      bar((ff - 0.3) / 2 + 0.35, (fz + 1.6) / 2 + 0.12, ff, fz, 0.24, face.look.skinColor, sd * 0.2);
+      bar(ff - 0.1, fz, ff + 0.18, fz, 0.22, Colors.white, sd * 0.2);
+    }
+
+    leg(-near);
+    bar(0.45, 2.35, 0.75, 1.55, 0.2, face.look.skinColor, -near * 0.32);
+    bar(-0.3, 1.75, 0.4, 2.4, 0.95, kit);
+    leg(near);
+    bar(0.45, 2.35, 0.75, 1.55, 0.2, face.look.skinColor, near * 0.32);
+    final h = cam.at(at(0.62, 0), 2.95), hr = u * 0.55;
+    canvas.drawCircle(h, hr * 1.1, Paint()..color = const Color(0xFF0B0A0E));
+    canvas.drawCircle(h, hr, Paint()..color = face.look.skinColor);
+    canvas.drawArc(Rect.fromCircle(center: h - Offset(0, hr * 0.1), radius: hr * 1.08), pi, pi, true, Paint()..color = kit);
+    canvas.drawLine(h - Offset(0, hr * 1.15), h - Offset(0, hr * 0.2), Paint()..color = Colors.white..strokeWidth = hr * 0.3);
+    if (x.human) canvas.drawPath(Path()..addPolygon([h - Offset(0, hr * 2), h + Offset(-u * 0.45, -hr * 2 - u * 0.6), h + Offset(u * 0.45, -hr * 2 - u * 0.6)], true), Paint()..color = const Color(0xFFFFE15A));
+    if (x.boost > 0) {
+      for (final z in [0.9, 1.6]) {
+        bar(-1.8, z, -3.0, z, 0.12, const Color(0xAAFFB13A));
+      }
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (view3dOn) return _paint3d(canvas, size);
+    final excite = sim.banner > 0 && sim.started ? 0.6 : 0.0;
+    final (field, s) = paintFootballStadium(
+      canvas,
+      size,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: theme == RaceTheme.sky ? const Color(0xFF6EB6E8) : (theme.winter ? const Color(0xFFDCE8F2) : const Color(0xFFB5482F)),
+      excite: excite,
+      crowd: CrowdStyle.track,
+      stand: const Color(0xFF1A1F26),
+    );
+    Offset w(Offset p) => field.topLeft + p * s;
+    if (theme == RaceTheme.sky) {
+      _skyCourse(canvas, s, w);
+      return;
+    }
+    _ground(canvas, s, w);
     // Engeller
     for (var h = 0; h < sim.hurdles.length; h++) {
       for (var l = 0; l < _lanes; l++) {
@@ -1028,7 +1214,7 @@ class _TrackPainter extends CustomPainter {
       final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
       if (theme.creatures) {
         _creature(canvas, r, w(p), dir, s);
-      } else if (velo) {
+      } else if (theme == RaceTheme.cycling) {
         _cyclist(canvas, r, w(p), dir, s);
       } else if (theme.winter) {
         _winterGear(canvas, r, w(p), dir, s);
@@ -1056,7 +1242,18 @@ class _TrackPainter extends CustomPainter {
   }
 
   /// Gökyüzü parkuru: bulutlar arasında halka kapılarla işaretli 8 hava kulvarı.
-  void _skyCourse(Canvas canvas, Rect field, double s, Offset Function(Offset) w) {
+  void _skyCourse(Canvas canvas, double s, Offset Function(Offset) w) {
+    _skyGround(canvas, s, w);
+    for (final r in sim.runners) {
+      final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
+      // yerdeki gölge (aşağıda)
+      canvas.drawOval(Rect.fromCenter(center: w(p) + Offset(s * 1.5, s * 2.5), width: s * 1.2, height: s * 0.6), Paint()..color = const Color(0x22000000));
+      _creature(canvas, r, w(p), dir, s * 1.2, sky: true);
+    }
+  }
+
+  void _skyGround(Canvas canvas, double s, Offset Function(Offset) w) {
+    final field = Rect.fromPoints(w(Offset.zero), w(const Offset(40, 60)));
     canvas.save();
     canvas.clipRect(field);
     canvas.drawRect(field, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4F9EDB), Color(0xFFA8D8F2)]).createShader(field));
@@ -1095,13 +1292,6 @@ class _TrackPainter extends CustomPainter {
     canvas.drawCircle(x0, s * 0.6, Paint()..color = const Color(0xFFFF8A1E));
     canvas.drawCircle(x1, s * 0.6, Paint()..color = const Color(0xFFFF8A1E));
     _text(canvas, 'EMU', w(const Offset(_cx, _cy)), s * 4, const Color(0x44FFFFFF));
-    final order = [...sim.runners];
-    for (final r in order) {
-      final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
-      // yerdeki gölge (aşağıda)
-      canvas.drawOval(Rect.fromCenter(center: w(p) + Offset(s * 1.5, s * 2.5), width: s * 1.2, height: s * 0.6), Paint()..color = const Color(0x22000000));
-      _creature(canvas, r, w(p), dir, s * 1.2, sky: true);
-    }
   }
 
   void _text(Canvas c, String t, Offset at, double size, Color col) {

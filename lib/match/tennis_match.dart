@@ -26,6 +26,8 @@ import 'footballer_figure.dart';
 import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -39,9 +41,10 @@ Future<(int, int)?> showTennisMatch(
   required MatchTeam rival,
   String? tournament,
   bool volley = false,
+  bool table = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: volley ? L('OYUNCUNU SEÇ') : L('TENİSÇİNİ SEÇ'), question: volley ? L('Bu maça hangi oyuncunla çıkıyorsun?') : L('Bu maça hangi tenisçinle çıkıyorsun?'), play: (a, b) => PausableMatch(child: TennisMatchScreen(me: a, rival: b, tournament: tournament, volley: volley)))),
+  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, table: table, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: volley ? L('OYUNCUNU SEÇ') : L('TENİSÇİNİ SEÇ'), question: volley ? L('Bu maça hangi oyuncunla çıkıyorsun?') : L('Bu maça hangi tenisçinle çıkıyorsun?'), play: (a, b) => PausableMatch(child: TennisMatchScreen(me: a, rival: b, tournament: tournament, volley: volley, table: table)))),
 );
 
 bool isTennisCategory(Category c) => c.id == 'tennis_stars';
@@ -52,6 +55,10 @@ const _sx0 = 1.37, _sx1 = _cw - 1.37; // tekler çizgileri
 const _net = _cl / 2;
 const _svc = 6.40; // servis çizgisinin fileye uzaklığı
 const _netH = 0.914;
+
+/// Masa tenisi: masa, tekler çizgileri arasında ve dip çizgilerden bu kadar
+/// içeridedir; oyuncular masanın gerisinde durur. Yer, masadan bu kadar aşağıda.
+const _tableIn = 3.0, _tableDrop = -1.9;
 const _g = 9.8;
 const _target = 7;
 
@@ -98,13 +105,20 @@ Item? bestOf(MatchTeam t) {
 }
 
 class _TSim {
-  _TSim(MatchTeam a, MatchTeam b, {int seed = 7}) : rng = Random(seed) {
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
+  _TSim(MatchTeam a, MatchTeam b, {int seed = 7, this.table = false}) : rng = Random(seed) {
     p = [_TP(0, bestOf(a)), _TP(1, bestOf(b))];
     firstServer = rng.nextInt(2);
     _setupServe();
   }
 
   final Random rng;
+
+  /// Masa tenisi kuralları: vole yok, servis önce kendi yarında seker, servis iki sayıda bir değişir.
+  final bool table;
+  double get _in => table ? _tableIn : 0;
+  Offset? _serveTo;
   late final List<_TP> p;
   final score = [0, 0];
   late int firstServer;
@@ -137,7 +151,7 @@ class _TSim {
   int get server {
     final n = score[0] + score[1];
     // Tie-break düzeni: ilk sayı A, sonra her iki sayıda bir değişir.
-    final k = n == 0 ? 0 : ((n + 1) ~/ 2);
+    final k = table ? n ~/ 2 : (n == 0 ? 0 : ((n + 1) ~/ 2));
     return k.isEven ? firstServer : 1 - firstServer;
   }
 
@@ -175,8 +189,10 @@ class _TSim {
         final rx = pl.side == 0 ? (right ? _cw / 2 + 2.6 : _cw / 2 - 2.6) : (right ? _cw / 2 - 2.6 : _cw / 2 + 2.6);
         pl.pos = Offset(rx, bottom ? _cl + 0.4 : 0.3);
       }
+      if (table) pl.pos = Offset(_cw / 2 + (bottom ? 1.4 : -1.4), bottom ? _cl - _tableIn + 1.3 : _tableIn - 1.3);
       pl.vel = Offset.zero;
     }
+    _serveTo = null;
     final sp = p[s].pos;
     ball = sp + Offset(s == 0 ? 0.35 : -0.35, 0);
     z = 1.0;
@@ -209,7 +225,10 @@ class _TSim {
       b += v * dt;
       vzz -= _g * dt;
       zz += vzz * dt;
-      if (zz <= 0) {
+      if (table && bn == 1 && _offTable(b)) {
+        // Masadan çıkan top yere kadar iner
+        if (zz <= _tableDrop) break;
+      } else if (zz <= 0) {
         zz = 0;
         vzz = -vzz * 0.62;
         v *= 0.8;
@@ -218,11 +237,14 @@ class _TSim {
       }
       final mine = pl.side == 0 ? b.dy > _net + 1 : b.dy < _net - 1;
       if (!mine) continue;
+      if (table && (pl.side == 0 ? b.dy < _cl - _tableIn - 0.4 : b.dy > _tableIn + 0.4)) continue;
       if (bn == 1 && vzz < 0 && zz < 1.2) return b;
       best ??= bn == 1 ? b : null;
     }
     return best ?? b;
   }
+
+  bool _offTable(Offset b) => b.dx < _sx0 || b.dx > _sx1 || b.dy < _tableIn || b.dy > _cl - _tableIn;
 
   /// Topun ilk yere değeceği nokta (sekmeden önceyse).
   Offset landing() {
@@ -260,10 +282,10 @@ class _TSim {
     rally++;
     events.add(lob ? 'lob' : 'hit');
     // Hedef: rakip yarı saha
-    final cx = _cw / 2 + aim * 3.3;
+    final cx = _cw / 2 + aim * (table ? 2.7 : 3.3);
     final depth = lob ? 1.6 + rng.nextDouble() * 1.4 : 2.2 + rng.nextDouble() * 3.4;
-    final ty = bottom ? depth : _cl - depth;
-    final err = (1 - q) * 1.9 + (10 - pl.vurus) * 0.16 + (10 - pl.mental) * 0.05;
+    final ty = bottom ? _in + depth * (table ? 0.8 : 1) : _cl - _in - depth * (table ? 0.8 : 1);
+    final err = (1 - q) * (table ? 1.3 : 1.9) + (10 - pl.vurus) * 0.16 + (10 - pl.mental) * 0.05;
     final ang = rng.nextDouble() * pi * 2;
     final rad = err * sqrt(rng.nextDouble());
     final tgt = Offset(cx + cos(ang) * rad, ty + sin(ang) * rad * 1.2);
@@ -281,6 +303,20 @@ class _TSim {
 
   void _serve(_TP pl, {required bool human, double quality = 0.8}) {
     final bottom = pl.side == 0;
+    if (table) {
+      // Önce kendi yarısında sektirir, sonra rakip yarıya gönderir.
+      final out = rng.nextDouble() < (pl.side == 1 && botBoost ? 0.02 : 0.1 - pl.vurus * 0.008) + (1 - quality) * 0.08;
+      final deep = 1.4 + rng.nextDouble() * 3.4;
+      _serveTo = Offset(out ? (rng.nextBool() ? _sx0 - 0.9 : _sx1 + 0.9) : _sx0 + 1 + rng.nextDouble() * (_sx1 - _sx0 - 2), bottom ? _in + deep : _cl - _in - deep);
+      pl.swing = 0.3;
+      events.add('serve');
+      _launch(ball, Offset(ball.dx + (_serveTo!.dx - ball.dx) * 0.15, bottom ? _cl - _in - 1.6 : _in + 1.6), 0.4, 1.3);
+      serving = false;
+      serveBall = true;
+      lastHitter = pl.side;
+      rally = 0;
+      return;
+    }
     final right = deuceSide;
     // Çapraz servis kutusu (karşı yarıda)
     final boxX0 = (bottom == right) ? _sx0 : _cw / 2;
@@ -316,7 +352,7 @@ class _TSim {
   }
 
   bool _inSingles(Offset b, int hitter) {
-    final half = hitter == 0 ? (b.dy >= -0.05 && b.dy <= _net) : (b.dy >= _net && b.dy <= _cl + 0.05);
+    final half = hitter == 0 ? (b.dy >= _in - 0.05 && b.dy <= _net) : (b.dy >= _net && b.dy <= _cl - _in + 0.05);
     return half && b.dx >= _sx0 - 0.05 && b.dx <= _sx1 + 0.05;
   }
 
@@ -356,7 +392,7 @@ class _TSim {
       me.vel = mv * me.speed * (run ? 1.35 : 1);
       me.pos += me.vel * dt;
     }
-    me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(_net + 0.6, _cl + 1.4));
+    me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(table ? _cl - _tableIn + 0.5 : _net + 0.6, _cl + 1.4));
 
     // Rakip
     if (remote) {
@@ -384,7 +420,7 @@ class _TSim {
     if (hit || lob) {
       final d = (ball - me.pos).distance;
       final coming = lastHitter == 1;
-      if (coming && d < me.reach && z < 3.0 && ball.dy > _net) {
+      if (coming && d < me.reach && z < 3.0 && ball.dy > _net && (!table || bounces == 1)) {
         final aim = joy.dx.abs() > 0.2 ? joy.dx.clamp(-1.0, 1.0) : (foe.pos.dx < _cw / 2 ? 0.75 : -0.75) * (rng.nextDouble() * 0.6 + 0.4);
         _hit(me, aim, lob: lob);
       } else {
@@ -406,13 +442,13 @@ class _TSim {
     } else {
       b.vel = Offset.zero;
     }
-    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-1.4, _net - 0.6));
+    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-1.4, table ? _tableIn - 0.5 : _net - 0.6));
     if (!live || serving || !(rHit || rLob)) {
       rHit = rLob = false;
       return;
     }
     final d = (ball - b.pos).distance;
-    if (lastHitter == 0 && d < b.reach && z < 3.0 && ball.dy < _net) {
+    if (lastHitter == 0 && d < b.reach && z < 3.0 && ball.dy < _net && (!table || bounces == 1)) {
       final aim = rMove.dx.abs() > 0.2 ? rMove.dx.clamp(-1.0, 1.0) : (me.pos.dx < _cw / 2 ? 0.75 : -0.75) * (rng.nextDouble() * 0.6 + 0.4);
       _hit(b, aim, lob: rLob);
     } else {
@@ -506,19 +542,19 @@ class _TSim {
       target = spot;
     } else {
       // Ortaya, dip çizginin biraz arkasına dön
-      target = Offset(_cw / 2 + (ball.dx - _cw / 2) * 0.3, -0.8);
+      target = Offset(_cw / 2 + (ball.dx - _cw / 2) * 0.3, table ? _tableIn - 1.3 : -0.8);
     }
     final d = target - b.pos;
     final sp = b.speed * (botBoost ? 1.15 : 0.92);
     b.vel = d.distance > 0.15 ? d / d.distance * min(sp, d.distance * 6) : Offset.zero;
     b.pos += b.vel * dt;
-    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-0.9, _net - 0.6));
+    b.pos = Offset(b.pos.dx.clamp(-1.5, _cw + 1.5), b.pos.dy.clamp(-0.9, table ? _tableIn - 0.5 : _net - 0.6));
 
     // Auta gidecek topa vurmaz, bırakır.
-    final goingOut = live && bounces == 0 && !(serveBall ? _inServiceBox(landing(), 0) : _inSingles(landing(), 0));
+    final goingOut = live && bounces == 0 && !(serveBall && !table ? _inServiceBox(landing(), 0) : _inSingles(landing(), 0));
     if (live && lastHitter == 0 && ball.dy < _net && !goingOut) {
       final dd = (ball - b.pos).distance;
-      final ok = bounces == 1 ? (vz < 0 && z < 1.3) || z < 0.35 : (z < 1.8 && ball.dy < _net - 3.5);
+      final ok = bounces == 1 ? (vz < 0 && z < 1.3) || z < 0.35 : (!table && z < 1.8 && ball.dy < _net - 3.5);
       if (dd < b.reach + (botBoost ? 0.4 : 0) && ok) {
         // Hata: zayıf mental, uzaktan uzanma, sert top
         final speed = bv.distance;
@@ -537,7 +573,7 @@ class _TSim {
           return;
         }
         final aim = me.pos.dx > _cw / 2 ? -0.55 - rng.nextDouble() * 0.4 : 0.55 + rng.nextDouble() * 0.4;
-        final lob = me.pos.dy < _net + 4 && rng.nextDouble() < 0.5;
+        final lob = !table && me.pos.dy < _net + 4 && rng.nextDouble() < 0.5;
         _hit(b, aim, lob: lob, quality: botBoost ? 1.0 : 0.55 + b.mental * 0.04);
       }
     }
@@ -558,12 +594,21 @@ class _TSim {
       }
       return;
     }
-    if (z <= 0) {
-      z = 0;
+    if (z <= 0 && !(table && bounces == 1 && _offTable(ball) && z > _tableDrop)) {
+      z = table && bounces == 1 && _offTable(ball) ? _tableDrop : 0;
+      if (_serveTo case final to?) {
+        // Masa tenisi servisi: kendi yarıda sekti, rakip yarıya geçer.
+        events.add('bounce');
+        _serveTo = null;
+        final t = 1.0 - p[lastHitter].vurus * 0.012;
+        bv = (to - ball) / t;
+        vz = 0.5 * _g * t;
+        return;
+      }
       bounces++;
       events.add('bounce');
       if (bounces == 1) {
-        final valid = serveBall ? _inServiceBox(ball, lastHitter) : _inSingles(ball, lastHitter);
+        final valid = serveBall && !table ? _inServiceBox(ball, lastHitter) : _inSingles(ball, lastHitter);
         if (!valid) {
           if (serveBall && !secondServe) {
             _fault('SERVİS HATASI');
@@ -594,6 +639,7 @@ class _TSim {
     live = false;
     secondServe = true;
     serving = true;
+    _serveTo = null;
     final s = p[server];
     ball = s.pos;
     z = 1;
@@ -607,7 +653,7 @@ class _TSim {
 // ======================================================================= ekran
 
 class TennisMatchScreen extends StatefulWidget {
-  const TennisMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.volley = false, this.link});
+  const TennisMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.volley = false, this.table = false, this.link});
   final MatchTeam me, rival;
   final String? tournament;
 
@@ -616,14 +662,14 @@ class TennisMatchScreen extends StatefulWidget {
   final MatchLink? link;
 
   /// Voleybol: aynı oyun, salon sahası, yüksek file, voleybol topu, raketsiz.
-  final bool volley;
+  final bool volley, table;
 
   @override
   State<TennisMatchScreen> createState() => _TennisMatchScreenState();
 }
 
 class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTickerProviderStateMixin {
-  late final _TSim sim = _TSim(widget.me, widget.rival);
+  late final _TSim sim = _TSim(widget.me, widget.rival, table: widget.table);
   late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
@@ -770,7 +816,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
       body: Stack(
         children: [
           Positioned.fill(
-            child: sportCanvas(context, (t) => _CourtPainter(sim, widget.me.color, widget.rival.color, t, volley: widget.volley), pad.top + 84),
+            child: sportCanvas(context, (t) => _CourtPainter(sim, widget.me.color, widget.rival.color, t, volley: widget.volley, table: widget.table), pad.top + 84),
           ),
           scoreboardAt(context, _scoreboard()),
           Positioned(
@@ -797,7 +843,9 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                 ),
               ),
             ),
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -961,17 +1009,17 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.volley ? 'VOLEYBOL' : L('TENİS'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFD7F03A))),
+        Text(widget.table ? L('MASA TENİSİ') : widget.volley ? 'VOLEYBOL' : L('TENİS'), style: TextStyle(fontFamily: pixelFont, fontSize: 27, letterSpacing: 4, color: Color(0xFFD7F03A))),
         const SizedBox(height: 8),
         Text(
           '${shortName(sim.me.name)}  vs  ${shortName(sim.foe.name)}',
           style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 4),
-        Text(L('Takımların en güçlü tenisçileri kortta'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
+        Text(widget.table ? L('Takımların en güçlü oyuncuları masada') : L('Takımların en güçlü tenisçileri kortta'), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)),
         const SizedBox(height: 18),
         Text(
-          L('Joystick: koş ve vuruş yönünü seç\nTop yanına gelince VUR, rakip fileye gelirse LOB\n7 sayıyı alan kazanır'),
+          widget.table ? L('Joystick: yana kay ve vuruş yönünü seç\nTop masada sekince VUR, yüksek dönüş için LOB\n7 sayıyı alan kazanır') : L('Joystick: koş ve vuruş yönünü seç\nTop yanına gelince VUR, rakip fileye gelirse LOB\n7 sayıyı alan kazanır'),
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13.5, height: 1.5, color: Colors.white70, fontWeight: FontWeight.w600),
         ),
@@ -1005,9 +1053,9 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
 // ======================================================================= kort
 
 class _CourtPainter extends CustomPainter {
-  _CourtPainter(this.sim, this.c0, this.c1, this.top, {this.volley = false});
+  _CourtPainter(this.sim, this.c0, this.c1, this.top, {this.volley = false, this.table = false});
   final double top;
-  final bool volley;
+  final bool volley, table;
   final _TSim sim;
   final Color c0, c1;
 
@@ -1015,26 +1063,14 @@ class _CourtPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) =>
       paintMatte(canvas, size, () => _paintRaw(canvas, size));
 
-  void _paintRaw(Canvas canvas, Size size) {
-    // Stadyum futboldakinin birebir aynısı; kort (kaçış alanıyla) onun içine sığar.
-    final (field, fu) = paintFootballStadium(
-      canvas,
-      size,
-      c0: c0,
-      c1: c1,
-      time: sim.time,
-      surface: volley ? const Color(0xFF1F5FA8) : const Color(0xFF3E8E5E),
-      excite: sim.banner > 0 ? 0.8 : 0.0,
-      crowd: volley ? CrowdStyle.arena : CrowdStyle.tennis,
-      stand: volley ? const Color(0xFF141A26) : const Color(0xFF15241A),
-    );
-    _u = fu;
-    final s = min(field.width / (_cw + 3.4), field.height / (_cl + 5.4));
-    final o = Offset(field.center.dx - _cw * s / 2, field.center.dy - _cl * s / 2);
-    Offset w(Offset p) => o + p * s;
+  /// Kort zemini, çizgiler ve servis kutusu (3 boyutta yere serilir).
+  void _ground(Canvas canvas, double s, Offset Function(Offset) w) {
+    final o = w(Offset.zero);
     final courtRect = Rect.fromLTWH(o.dx, o.dy, _cw * s, _cl * s);
 
-    if (volley) {
+    if (table) {
+      if (!view3dOn) _tableTop(canvas, w, s);
+    } else if (volley) {
       _volleyCourt(canvas, w, s, courtRect);
     } else {
     // Sert kort: dış yeşil, iç mavi
@@ -1054,7 +1090,7 @@ class _CourtPainter extends CustomPainter {
 
     }
     // Servis kutusu vurgusu (servis sırasında)
-    if (sim.serving && !volley) {
+    if (sim.serving && !volley && !table) {
       final bottom = sim.server == 0;
       final right = sim.deuceSide;
       final x0 = (bottom == right) ? _sx0 : _cw / 2;
@@ -1064,6 +1100,175 @@ class _CourtPainter extends CustomPainter {
         Paint()..color = const Color(0x33D7F03A),
       );
     }
+  }
+
+  // ---------------------------------------------------------------- 3 boyut
+  double get _k => table ? 0.8 : 60 / (_cl + 5.4);
+
+  /// Masanın yerden yüksekliği (dünya birimi).
+  double get _lift => table ? 1.9 : 0;
+  Offset _f(Offset p) => const Offset(20, 30) + (p - const Offset(_cw / 2, _cl / 2)) * _k;
+
+  void _paint3d(Canvas canvas, Size size) {
+    final cam = sim.rig.broadcast(size, target: Offset.lerp(_f(sim.ball), _f(sim.me.pos), 0.4)!, span: table ? 15 : 31, landSpan: table ? 34 : 72, follow: const Offset(0.4, 0.35), pitch: volley || table ? 0.52 : 0.6, lift: size.width > size.height ? 0 : 34);
+    paintStadium3d(
+      canvas,
+      size,
+      cam,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: table ? const Color(0xFF9C3A34) : volley ? const Color(0xFF1F5FA8) : const Color(0xFF3E8E5E),
+      excite: sim.banner > 0 ? 0.8 : 0.0,
+      crowd: volley || table ? CrowdStyle.arena : CrowdStyle.tennis,
+      stand: volley || table ? const Color(0xFF242C3E) : const Color(0xFF24402F),
+      indoor: volley || table,
+    );
+    cam.onGround(canvas, () => _ground(canvas, _k * groundRes, (p) => _f(p) * groundRes));
+
+    // Vuruş menzili halkası yerde, oyuncunun altında
+    final me = sim.me;
+    final d = (sim.ball - me.pos).distance;
+    if (sim.live && sim.lastHitter == 1 && sim.ball.dy > _net && d < me.reach * 1.6) {
+      final ok = d < me.reach && sim.z < 3;
+      cam.onGround(
+        canvas,
+        () => canvas.drawCircle(
+          _f(me.pos) * groundRes,
+          me.reach * _k * groundRes,
+          Paint()
+            ..color = ok ? const Color(0xCCD7F03A) : const Color(0x55FFFFFF)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = ok ? 4 : 2,
+        ),
+      );
+    }
+
+    final list = DepthList(cam);
+    for (final pl in sim.p) {
+      final g = _f(pl.pos);
+      list.add(g, () {
+        _u = cam.scaleAt(g);
+        _playerRaw(canvas, pl, cam.at(g), _u);
+      });
+    }
+    // Hakem, yandan bakışta kortun karşı kenarında oturur (oyunu kapatmaz).
+    final chair = _f(Offset(size.width > size.height ? -1.6 : _cw + 1.5, _net));
+    list.add(chair, () => _umpire3d(canvas, cam, chair));
+    final mid = _f(const Offset(_cw / 2, _net));
+    if (table) list.add(mid, () => _table3d(canvas, cam), bias: (size.width > size.height ? 4.4 : 7.6) * _k);
+    list.add(mid, () => _net3d(canvas, cam));
+    final b = _f(sim.ball);
+    list.add(b, () {
+      final u = cam.scaleAt(b), under = table && !sim._offTable(sim.ball) ? _lift : 0.0;
+      final z = (table ? 0.15 : 0.35) + _lift + (table ? sim.z : max(0.0, sim.z)) * _k * 1.05;
+      canvas.drawOval(Rect.fromCenter(center: cam.at(b, under), width: u * (1.0 + z * 0.04) * (table ? 0.6 : 1), height: u * (table ? 0.28 : 0.5)), Paint()..color = const Color(0x66000000));
+      _ballAt(canvas, cam.at(b, z), cam.scaleAt(b, z) * (table ? 0.24 : 0.36));
+    }, bias: -0.3);
+    list.paint();
+    paintVignette3d(canvas, size);
+  }
+
+  /// Hakem kulesi: merdivenli yüksek sandalye, üstünde hakem.
+  void _umpire3d(Canvas canvas, Cam3D cam, Offset c) {
+    final m = Mesh3D(cam);
+    for (final (dx, dy) in [(-0.8, -0.8), (0.8, -0.8), (-0.8, 0.8), (0.8, 0.8)]) {
+      m.box(Rect.fromCenter(center: c + Offset(dx, dy), width: 0.25, height: 0.25), 0, 3.2, const Color(0xFF1F5E3A));
+    }
+    m.box(Rect.fromCenter(center: c, width: 2.0, height: 2.0), 3.2, 3.6, const Color(0xFF2E7D4F));
+    m.flush(canvas);
+    final u = cam.scaleAt(c, 3.6), at = cam.at(c, 3.6);
+    paintFootballer(canvas, at, u, kit: Kit.plain(const Color(0xFF1A2A4A)), name: 'hakem', hands: (at + Offset(-u * 0.5, -u * 1.3), at + Offset(u * 0.5, -u * 1.3)), shorts: const Color(0xFF1A2A4A));
+  }
+
+  static const _tableRect = Rect.fromLTRB(_sx0, _tableIn, _sx1, _cl - _tableIn);
+
+  /// Masa tenisi masası: ayaklar, kalın tabla, beyaz çizgiler.
+  void _table3d(Canvas canvas, Cam3D cam) {
+    final m = Mesh3D(cam), r = Rect.fromPoints(_f(_tableRect.topLeft), _f(_tableRect.bottomRight)), z = _lift;
+    m.ground(r.shift(const Offset(0.4, 0.4)), const Color(0x44000000), 0.03);
+    for (final x in [r.left + 0.6, r.right - 0.6]) {
+      for (final y in [r.top + 1.2, r.center.dy - 0.7, r.center.dy + 0.7, r.bottom - 1.2]) {
+        m.box(Rect.fromCenter(center: Offset(x, y), width: 0.24, height: 0.24), 0, z - 0.2, const Color(0xFF2A2C33));
+      }
+    }
+    m.box(r, z - 0.22, z, const Color(0xFF174A86), top: const Color(0xFF1F6BBF));
+    const w = 0.13;
+    for (final l in [
+      Rect.fromLTRB(r.left, r.top, r.right, r.top + w), Rect.fromLTRB(r.left, r.bottom - w, r.right, r.bottom), //
+      Rect.fromLTRB(r.left, r.top, r.left + w, r.bottom), Rect.fromLTRB(r.right - w, r.top, r.right, r.bottom),
+      Rect.fromCenter(center: r.center, width: w * 0.6, height: r.height),
+    ]) {
+      m.ground(l, Colors.white, z + 0.01);
+    }
+    m.flush(canvas);
+  }
+
+  /// 2 boyutta masa (üstten).
+  void _tableTop(Canvas canvas, Offset Function(Offset) w, double s) {
+    final r = Rect.fromPoints(w(_tableRect.topLeft), w(_tableRect.bottomRight));
+    canvas.drawRect(r.shift(Offset(s * 0.4, s * 0.5)), Paint()..color = const Color(0x55000000));
+    canvas.drawRect(r, Paint()..color = const Color(0xFF1F6BBF));
+    final line = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(1.4, s * 0.1);
+    canvas.drawRect(r, line);
+    canvas.drawLine(r.topCenter, r.bottomCenter, line..strokeWidth = 1.2);
+  }
+
+  void _net3d(Canvas canvas, Cam3D cam) {
+    final a = _f(Offset(table ? _sx0 - 0.3 : -0.9, _net)), b = _f(Offset(table ? _sx1 + 0.3 : _cw + 0.9, _net));
+    final hi = volley ? 5.0 : _lift + _netH * _k * 1.05, lo = volley ? 2.7 : _lift;
+    Offset pt(double t, double z) => cam.at(Offset.lerp(a, b, t)!, z);
+    canvas.drawPath(Path()..addPolygon([pt(0, lo), pt(1, lo), pt(1, hi), pt(0, hi)], true), Paint()..color = const Color(0x44101010));
+    final mesh = Paint()
+      ..color = const Color(0x77FFFFFF)
+      ..strokeWidth = 0.8;
+    for (var i = 0; i <= 44; i++) {
+      canvas.drawLine(pt(i / 44, lo), pt(i / 44, hi), mesh);
+    }
+    for (var i = 0; i <= 4; i++) {
+      final z = lo + (hi - lo) * i / 4;
+      canvas.drawLine(pt(0, z), pt(1, z), mesh);
+    }
+    line3d(canvas, cam, a, hi, b, hi, table ? 0.14 : 0.28, Colors.white);
+    if (!volley && !table) {
+      // Orta bant
+      final c = Offset.lerp(a, b, 0.5)!;
+      line3d(canvas, cam, c, 0, c, hi, 0.2, Colors.white);
+    }
+    for (final p in [a, b]) {
+      line3d(canvas, cam, p, _lift, p, hi + 0.15, table ? 0.16 : 0.32, const Color(0xFF2A2C33));
+    }
+    if (volley) {
+      for (final p in [_f(const Offset(0, _net)), _f(const Offset(_cw, _net))]) {
+        for (var i = 0; i < 6; i++) {
+          line3d(canvas, cam, p, hi - 0.6 + i * 0.4, p, hi - 0.2 + i * 0.4, 0.16, i.isEven ? const Color(0xFFD7262E) : Colors.white, cap: StrokeCap.butt);
+        }
+      }
+    }
+  }
+
+  void _paintRaw(Canvas canvas, Size size) {
+    if (view3dOn) return _paint3d(canvas, size);
+    // Stadyum futboldakinin birebir aynısı; kort (kaçış alanıyla) onun içine sığar.
+    final (field, fu) = paintFootballStadium(
+      canvas,
+      size,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: table ? const Color(0xFF9C3A34) : volley ? const Color(0xFF1F5FA8) : const Color(0xFF3E8E5E),
+      excite: sim.banner > 0 ? 0.8 : 0.0,
+      crowd: volley || table ? CrowdStyle.arena : CrowdStyle.tennis,
+      stand: volley || table ? const Color(0xFF141A26) : const Color(0xFF15241A),
+    );
+    _u = fu * (table ? 1.4 : 1);
+    final s = min(field.width / (_cw + 3.4), field.height / (_cl + 5.4)) * (table ? 0.95 : 1);
+    final o = Offset(field.center.dx - _cw * s / 2, field.center.dy - _cl * s / 2);
+    Offset w(Offset p) => o + p * s;
+    _ground(canvas, s, w);
 
     final players = [...sim.p]..sort((a, b) => a.pos.dy.compareTo(b.pos.dy));
     // Üstteki oyuncu fileden önce, alttaki sonra çizilir.
@@ -1121,7 +1326,7 @@ class _CourtPainter extends CustomPainter {
   }
 
   void _netPaint(Canvas c, Offset Function(Offset) w, double s) {
-    final a = w(const Offset(-0.9, _net)), b = w(const Offset(_cw + 0.9, _net));
+    final a = w(Offset(table ? _sx0 - 0.3 : -0.9, _net)), b = w(Offset(table ? _sx1 + 0.3 : _cw + 0.9, _net));
     final h = s * (volley ? 1.7 : 0.75);
     c.drawRect(Rect.fromLTRB(a.dx, a.dy - h, b.dx, a.dy), Paint()..color = const Color(0x55101010));
     final mesh = Paint()
@@ -1150,7 +1355,10 @@ class _CourtPainter extends CustomPainter {
     final g = w(sim.ball);
     final r = s * 0.16 + 1.2;
     c.drawOval(Rect.fromCenter(center: g, width: r * 2.4, height: r * 1.0), Paint()..color = const Color(0x55000000));
-    final at = g - Offset(0, sim.z * s * 1.1);
+    _ballAt(c, g - Offset(0, sim.z * s * 1.1), r);
+  }
+
+  void _ballAt(Canvas c, Offset at, double r) {
     if (volley) {
       // Voleybol topu: büyük, sarı-mavi-beyaz paneller
       final vr = r * 1.7;
@@ -1163,8 +1371,8 @@ class _CourtPainter extends CustomPainter {
       }
       return;
     }
-    c.drawCircle(at, r + 1, Paint()..color = const Color(0xFF3B4A10));
-    c.drawCircle(at, r, Paint()..color = const Color(0xFFD7F03A));
+    c.drawCircle(at, r + 1, Paint()..color = table ? const Color(0xFF7A4A10) : const Color(0xFF3B4A10));
+    c.drawCircle(at, r, Paint()..color = table ? const Color(0xFFFFF3E0) : const Color(0xFFD7F03A));
   }
 
   void _player(Canvas canvas, _TP p, Offset at, double s) => upright(canvas, at, () => _playerRaw(canvas, p, at, s));
@@ -1196,11 +1404,19 @@ class _CourtPainter extends CustomPainter {
       hands: volley
           ? (p.swing > 0 ? (ls + Offset(-u * 0.15, -u * 1.1), rs + Offset(u * 0.15, -u * 1.1)) : (ls + Offset(u * 0.3, u * 0.55), rs + Offset(-u * 0.3, u * 0.55)))
           : (racketSide > 0 ? (off, hand) : (hand, off)),
-      shorts: volley ? const Color(0xFF15141A) : Colors.white,
+      shorts: volley ? const Color(0xFF15141A) : table ? const Color(0xFF15141A) : Colors.white,
     );
     if (volley) return;
     // Raket
     final dir = (hand - sh) / max(0.001, (hand - sh).distance);
+    if (table) {
+      // Küçük, kırmızı lastikli raket
+      final c = hand + dir * u * 0.55;
+      canvas.drawLine(hand, c, Paint()..color = const Color(0xFF8A5A2A)..strokeWidth = max(2.0, u * 0.18));
+      canvas.drawCircle(c, u * 0.42, Paint()..color = const Color(0xFF15141A));
+      canvas.drawCircle(c, u * 0.36, Paint()..color = const Color(0xFFD7262E));
+      return;
+    }
     final head = hand + dir * u * 1.0;
     canvas.drawLine(hand, hand + dir * u * 0.45, Paint()..color = const Color(0xFF222222)..strokeWidth = max(2.0, u * 0.18));
     canvas.drawOval(
@@ -1221,8 +1437,8 @@ class _CourtPainter extends CustomPainter {
 /// menzildeyken VUR'a basar (gerçek bir oyuncu gibi bazen geç kalır).
 final debugTennisTally = <String, int>{};
 
-(int, int) debugTennisRun(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
-  final sim = _TSim(a, b, seed: seed);
+(int, int) debugTennisRun(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1, bool table = false}) {
+  final sim = _TSim(a, b, seed: seed, table: table);
   final rng = Random(seed * 31 + 5);
   const dt = 1 / 120;
   var reactLeft = 0.0;
@@ -1258,9 +1474,9 @@ final debugTennisTally = <String, int>{};
 /// Test: çevrimiçi tenis. Misafir kendi (çevrilmiş) kortunda topa koşar ve
 /// vurur; host maçı yönetir. (hostun skoru, misafirin gördüğü skor, misafirin vuruş sayısı)
 @visibleForTesting
-((int, int), (int, int), int) debugTennisOnline(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1}) {
-  final host = _TSim(a, b, seed: seed)..remote = true;
-  final guest = _TSim(b, a, seed: seed + 3);
+((int, int), (int, int), int) debugTennisOnline(MatchTeam a, MatchTeam b, {bool play = true, int seed = 1, bool table = false}) {
+  final host = _TSim(a, b, seed: seed, table: table)..remote = true;
+  final guest = _TSim(b, a, seed: seed + 3, table: table);
   guest.apply(host.snapshot());
   const dt = 1 / 120;
   var guestHits = 0;

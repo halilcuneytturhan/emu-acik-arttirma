@@ -14,7 +14,9 @@ import {
   cacheKey,
   type CategoryRow,
   type ItemRow,
+  canonicalOrder,
   remap,
+  textIssue,
   validateVerdict,
   verdictTool,
 } from "./judge_core.ts";
@@ -88,7 +90,7 @@ async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][], d
   let last: unknown;
   for (const model of await pickModels(p)) {
     try {
-      return await callModel(p, model, system, user, tool, cat, teams.length, detailed);
+      return await callModel(p, model, system, user, tool, cat, teams, detailed);
     } catch (e) {
       last = e;
     }
@@ -98,15 +100,20 @@ async function callProvider(p: Provider, cat: CategoryRow, teams: ItemRow[][], d
 
 async function callModel(
   p: Provider, model: string, system: string, user: string,
-  tool: ReturnType<typeof verdictTool>, cat: CategoryRow, teamCount: number, detailed = false,
+  tool: ReturnType<typeof verdictTool>, cat: CategoryRow, teams: ItemRow[][], detailed = false,
 ) {
+  const sizes = canonicalOrder(teams.map((t) => t.map((i) => i.id))).map((i) => teams[i].length);
+  let fix = "her takım için tüm ölçütleri 0-10 arası ver.";
+  let good: ReturnType<typeof validateVerdict> | null = null; // puanı geçerli, metni zayıf ilk yanıt
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(p.url, {
+    let res: Response;
+    try {
+      res = await fetch(p.url, {
       method: "POST",
       headers: { Authorization: `Bearer ${p.key}`, "content-type": "application/json" },
       body: JSON.stringify({
         model,
-        max_tokens: 2000,
+        max_tokens: 4000, // dört takımlı ayrıntılı yorum yarıda kesilmesin
         temperature: 0.2,
         reasoning_effort: "low", // hakem kararı uzun düşünme istemez; yanıt hızlı gelsin
         messages: [
@@ -115,22 +122,32 @@ async function callModel(
             role: "user",
             content: attempt === 0 ? user : `${user}
 
-Önceki yanıt geçersizdi: her takım için tüm ölçütleri 0-10 arası ver.`,
+Önceki yanıt düzeltilmeli: ${fix}`,
           },
         ],
         tools: [{ type: "function", function: { name: tool.name, description: tool.description, parameters: tool.input_schema } }],
         tool_choice: { type: "function", function: { name: tool.name } },
       }),
       signal: AbortSignal.timeout(12000),
-    });
+      });
+    } catch (e) {
+      if (good) return good; // düzeltme isteği zaman aşımına uğradı: ilk karar geçerli
+      throw e;
+    }
     if (res.status === 404) modelCache.delete(p.name); // model kalktıysa bir dahakinde yeniden seç
+    if (!res.ok && good) return good;
     if (!res.ok) throw new Error(`${p.name} ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const body = await res.json();
     const call = body.choices?.[0]?.message?.tool_calls?.[0];
     try {
       const input = typeof call?.function?.arguments === "string" ? JSON.parse(call.function.arguments) : call?.function?.arguments;
-      return validateVerdict(cat, teamCount, input, `${p.name}:${model}`, detailed);
+      const v = validateVerdict(cat, teams.length, input, `${p.name}:${model}`, detailed, sizes);
+      const issue = textIssue(cat, teams, v);
+      if (!issue || attempt === 1) return v;
+      good = v;
+      fix = issue;
     } catch (e) {
+      if (attempt === 1 && good) return good;
       if (attempt === 1) throw e; // toplam/ölçüt çelişkisi: bir kez yeniden değerlendirme
     }
   }
@@ -206,7 +223,8 @@ Deno.serve(async (req) => {
         formation: typeof fs[i] === "string" ? fs[i] : null,
       }));
       if (!Array.isArray(teamIds) || teamIds.length < 2 || teamIds.length > 4 ||
-        teamIds.some((t) => !Array.isArray(t) || t.length !== 5)) {
+        // Satılmayan seçenekler yüzünden takım eksik kalabilir; hepsi boşsa hakemlik yapılmaz.
+        teamIds.some((t) => !Array.isArray(t) || t.length > 5) || teamIds.every((t) => !t.length)) {
         return json({ error: "Geçersiz takımlar" }, 400);
       }
     }

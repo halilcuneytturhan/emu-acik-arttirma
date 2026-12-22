@@ -8,7 +8,7 @@ tool/openverse_alts.json'a yazılır (yanlış görsel elle reddedilince sırada
 """
 import io, json, sys, time, urllib.parse, urllib.request
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = "EmuAcikArtirmaPhotoFetcher/1.0 (educational game asset pipeline)"
@@ -35,12 +35,11 @@ def get(url, raw=False):
     return None
 
 
-def square(data):
-    im = Image.open(io.BytesIO(data)).convert("RGB")
-    w, h = im.size
-    s = min(w, h)
-    im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
-    return im.resize((384, 384), Image.LANCZOS)
+def whole(data):
+    """Fotoğrafın tamamı (kırpılmaz): oyunda eşya ekrana tam sığsın."""
+    im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    im.thumbnail((384, 384), Image.LANCZOS)
+    return im
 
 
 def main():
@@ -76,7 +75,7 @@ def main():
                 alts[iid].remove(r)
                 continue
             try:
-                img = square(data)
+                img = whole(data)
             except Exception:  # noqa: BLE001
                 alts[iid].remove(r)
                 continue
@@ -89,7 +88,7 @@ def main():
             credits[iid] = dict(asset=out, source=r.get("foreign_landing_url", ""), author=author, license=lic,
                                 attribution=f"{r.get('title') or 'Fotoğraf'} — {author}, {lic}"
                                             f"{' (' + r['license_url'] + ')' if r.get('license_url') else ''}, "
-                                            f"{r.get('provider', '')} (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı.")
+                                            f"{r.get('provider', '')} (Openverse) üzerinden. Yeniden boyutlandırıldı.")
             print(f"[{iid}] {lic} · {r.get('title', '')[:40]}")
             break
         cpath.write_text(json.dumps(credits, ensure_ascii=False, indent=1), encoding="utf-8")

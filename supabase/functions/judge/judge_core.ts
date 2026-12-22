@@ -2,7 +2,9 @@
 // anonim takım kimlikleri, önbellek anahtarı ve modelin yanıtını doğrulama.
 // Deno (Edge Function) ve Node testleri tarafından ortak kullanılır.
 
-export const PROMPT_VERSION = 5;
+import { voiceFor } from "./voice.ts";
+
+export const PROMPT_VERSION = 6;
 
 export interface Criterion {
   key: string;
@@ -77,7 +79,7 @@ export function buildPrompt(cat: CategoryRow, teams: ItemRow[][], detailed = fal
     const lines = teams[ti].map((it) =>
       `  * ${clean(it.name, 80)}${it.role ? ` [${clean(it.role, 30)}]` : ""}: ${clean(it.description)} | yapılandırılmış değerler: ${JSON.stringify(it.scores)}`
     );
-    return `T${k + 1}:\n${lines.join("\n")}`;
+    return `T${k + 1}:\n${lines.length ? lines.join("\n") : "  (boş: hiç seçenek alamadı; bütün ölçütleri 0 ver)"}`;
   });
   const system = [
     "Sen EMU Açık Artırma oyununun tarafsız hakemisin.",
@@ -91,8 +93,10 @@ export function buildPrompt(cat: CategoryRow, teams: ItemRow[][], detailed = fal
     detailed && cat.id.startsWith("recipe_")
       ? "strength ve weakness en fazla 220 karakter, somut ve malzeme adlarıyla olsun. summary 3-5 cümle olsun (en fazla 700 karakter): her tarifi öne çıkan malzemeleriyle anarak karşılaştır, kazanan tarifin neden daha lezzetli ve uyumlu olduğunu, diğerlerinin neyi eksik bıraktığını açıkla."
       : detailed
-      ? "Bu bir LİSTE modu değerlendirmesi: kadro dizilişi, mevki ve uyum YOKTUR, oyun da oynanmaz; yalnızca seçilen seçeneklerin kendi gücü değerlendirilir. strength ve weakness en fazla 220 karakter, somut ve seçenek adlarıyla olsun. summary 3-5 cümle olsun (en fazla 700 karakter): her kadroyu öne çıkan seçenekleriyle anarak karşılaştır, kazananın neden kazandığını ve diğerlerinin neyi eksik bıraktığını açıkla. Ardından summary'nin sonuna, kategoriye en uygun 2 somut karşılaşma senaryosu ekle ('Senaryo adı: …' biçiminde, her biri 1-2 cümle, en güçlü isimleriyle ve nedeniyle). Senaryolar kategorinin doğasına uygun olmalı, saçma eşleştirme YAPMA: futbolcular için 'Maç yapsalar' ve 'Kritik bir finalde' gibi saha senaryoları (asla dövüş değil); dövüşçüler/boksörler için 'Ringde karşılaşsalar'; diğer sporcular için kendi branşlarında yarışma; hayvanlar, kahramanlar ve karakterler için 'Karşı karşıya gelseler' ve 'Hayatta kalma mücadelesinde'; arabalar için 'Pistte' ve 'Günlük kullanımda'; yemekler için 'Lezzet yarışmasında' ve 'Doyuruculukta'; yerler için 'Tatil için' ve 'Yaşamak için'; diğer konularda o konunun gerçek kullanım/rekabet alanı. Bu senaryolar 700 karakterin dışındadır (toplam en fazla 1100 karakter)."
-      : "Gerekçeler Türkçe, kısa ve somut olsun (her alan en fazla 140 karakter).",
+      ? "Bu bir LİSTE modu değerlendirmesi: kadro dizilişi, mevki ve uyum YOKTUR, oyun da oynanmaz; yalnızca seçilen seçeneklerin kendi gücü değerlendirilir. strength ve weakness en fazla 220 karakter, somut ve seçenek adlarıyla olsun. summary 3-5 cümle olsun (en fazla 700 karakter): her kadroyu öne çıkan seçenekleriyle anarak karşılaştır, kazananın neden kazandığını ve diğerlerinin neyi eksik bıraktığını açıkla. Ardından summary'nin sonuna, KATEGORİ DİLİ'nde verilen 2 senaryoyu ekle ('Senaryo adı: …' biçiminde, her biri 1-2 cümle, en güçlü seçeneğin adıyla ve nedeniyle). Bu senaryolar 700 karakterin dışındadır (toplam en fazla 1100 karakter)."
+      : "Gerekçeler Türkçe, kısa ve somut olsun (her alan en fazla 140 karakter); senaryolardan yalnız en uygun olanı summary'de kısaca kullan.",
+    `KATEGORİ DİLİ (${clean(cat.meta.title, 80)}): ${voiceFor(cat.id, (cat.meta as any).group).guide} Bu konunun dışına çıkma.`,
+    "strength ve weakness her takım için FARKLI ve somut olsun: takımdaki en az bir seçeneği adıyla an ve nedenini o seçeneğin bilinen bir özelliğiyle söyle. 'İyi bir takım', 'dengeli kadro' gibi her yere uyan boş laf yazma. Verilen bilgilerle çelişme, emin olmadığın bilgi uydurma.",
     "Tüm metinler (strength, weakness, summary) yalnızca Türkçe olsun; İngilizce kelime kullanma.",
     "Metinlerde T1, T2 gibi takım kodları ve quality, power gibi ölçüt anahtarları geçmesin; ölçütlerden Türkçe adlarıyla söz et.",
     "Takımlardan ASLA sıra numarasıyla (birinci, ikinci, ilk, son, T1) söz etme; oyuncular bu sırayı görmez. Her takımı en güçlü seçeneğinin adıyla an (örn. 'Osimhen'li kadro', 'Baklavalı menü').",
@@ -152,6 +156,7 @@ export function validateVerdict(
   input: any,
   model: string,
   detailed = false,
+  sizes?: number[], // kanonik sırada seçenek sayısı; boş takım puan alamaz
 ): Verdict {
   const noteMax = detailed ? 240 : 160;
   if (!input || !Array.isArray(input.teams) || input.teams.length !== teamCount) {
@@ -171,7 +176,7 @@ export function validateVerdict(
     for (const c of cat.criteria) {
       const v = Number(t.criteria?.[c.key]);
       if (!Number.isFinite(v) || v < 0 || v > 10) throw new Error(`${c.key} puanı geçersiz`);
-      crit[c.key] = r1(v);
+      crit[c.key] = sizes?.[k] === 0 ? 0 : r1(v);
       total += crit[c.key] * c.weight * 10;
     }
     scored.push({
@@ -203,6 +208,31 @@ export function validateVerdict(
     tieBrokenBy,
     corrected,
   };
+}
+
+const fold = (t: string) => t.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+
+/** Yorum kategoriye uygun mu? Sorun varsa hakeme geri söylenecek cümle,
+ *  yoksa null. Puanlar geçerlidir; yalnız metin yeniden istenir. */
+export function textIssue(cat: CategoryRow, teams: ItemRow[][], v: Verdict): string | null {
+  const order = canonicalOrder(teams.map((t) => t.map((i) => i.id)));
+  const names = teams.flat().map((i) => fold(i.name));
+  const off = voiceFor(cat.id, (cat.meta as any).group).off;
+  // Seçenek adında geçen söz (örn. "Kaleci eldiveni") konu dışı sayılmaz.
+  const strip = (t: string) => names.reduce((s, n) => s.split(n).join(" "), fold(t));
+  const offSrc = new RegExp(fold(off.source), "i");
+  for (const t of v.teams) {
+    const items = teams[order[t.team]] ?? [];
+    if (!items.length) continue;
+    if (t.strength.trim().length < 12 || t.weakness.trim().length < 12) return "strength ve weakness alanlarını boş bırakma.";
+    const text = fold(`${t.strength} ${t.weakness}`);
+    const named = items.some((i) => fold(i.name).split(/[\s(),"']+/).some((w) => w.length > 2 && text.includes(w)));
+    if (!named) return "Her takımın yorumunda o takımdaki en az bir seçeneği adıyla an.";
+  }
+  const hit = offSrc.exec(strip([v.summary, ...v.teams.flatMap((t) => [t.strength, t.weakness])].join(" ")));
+  if (hit) return `'${hit[0]}' bu kategoriye uygun değil; yalnızca kategorinin kendi diliyle yaz.`;
+  if (v.summary.trim().length < 30) return "summary alanında takımları karşılaştır.";
+  return null;
 }
 
 /** Kanonik (T1..Tn) sıradaki kararı istemcinin takım sırasına çevirir. */

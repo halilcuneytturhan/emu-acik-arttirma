@@ -60,6 +60,56 @@ final gameHelps = <String, GameHelp>{
     L('Tuşu basılı tut, çubuk yeşildeyken bırak.'),
     L('Rüzgâra dikkat: hedefi biraz kaydırarak dengele.'),
   ]),
+  'pingpong': GameHelp(L('Masa tenisi'), 'tennis', [
+    L('Joystick ile masanın arkasında sağa sola kay.'),
+    L('Top senin tarafında sekince VUR; joystick yönü topun gideceği yeri seçer.'),
+    L('LOB topu yüksekten aşırır. 7 sayıyı alan kazanır.'),
+  ]),
+  'surf': GameHelp(L('Sörf'), 'fish', [
+    L('Joystick ile dalgada yukarı aşağı kay: her iniş çıkış hız kazandırır.'),
+    L('Tepeye çıkınca FİGÜR yeşile döner: o an bas, puanı al.'),
+    L('Beyaz köpüğe yakın durmak çok puan getirir ama seni yutarsa düşersin.'),
+  ]),
+  'skate': GameHelp(L('Kaykay'), 'star', [
+    L('Rampanın dibindeki yeşil bölgede POMPA: daha yükseğe çıkarsın.'),
+    L('Havadayken DÖN\'e basılı tut; tahta düz gelince (180, 360, 540) bırak.'),
+    L('Yan inersen düşersin. Aynı figürü tekrarlamak az puan getirir.'),
+  ]),
+  'horse': GameHelp(L('Binicilik'), 'flag', [
+    L('Atın kendiliğinden koşar. Joystick yukarı hızlandırır, aşağı yavaşlatır.'),
+    L('Engele yaklaşınca ZIPLA tuşu yanıp söner: o an bas.'),
+    L('Devirdiğin her engel süreye 4 saniye ekler.'),
+  ]),
+  'sail': GameHelp(L('Yelken'), 'fish', [
+    L('Joystick ile gitmek istediğin yönü göster. Sarı ok sıradaki şamandırayı gösterir.'),
+    L('Rüzgâra karşı düz gidilmez: bir sağa bir sola çapraz git.'),
+    L('Kenar noktaları dolunca ASIL: kısa süre hızlanırsın.'),
+  ]),
+  'pentathlon': GameHelp(L('Modern pentatlon'), 'medal', [
+    L('Eskrim: ŞİMDİ yazısını bekle, hemen bas. Erken basarsan ceza alırsın.'),
+    L('Yüzme ve koşu: iki yandaki tuşlara sırayla bas.'),
+    L('Binicilik: engelden hemen önce ZIPLA. Atış: ibre yeşildeyken ATIŞ, beş hedef vur.'),
+  ]),
+  'climb': GameHelp(L('Spor tırmanış'), 'flag', [
+    L('Sıradaki tutamak sarı parlar: soldaysa SOL, sağdaysa SAĞ.'),
+    L('Ortadaki sarı tutamakta SIÇRA.'),
+    L('Yanlış tuşa basarsan kayar ve zaman kaybedersin.'),
+  ]),
+  'triathlon': GameHelp(L('Triatlon'), 'flame', [
+    L('İki yandaki tuşlara sırayla bas. Yüzmede sakin, bisiklette ve koşuda daha hızlı.'),
+    L('Yeni bölüme gelince DEĞİŞTİR\'e bas, yoksa bekler durursun.'),
+    L('ATAK kısa süre hız verir ama gücünü yer; sona sakla.'),
+  ]),
+  'snowboard': GameHelp(L('Snowboard'), 'star', [
+    L('Joystick ile sağa sola kay, bayrakların arasından geç.'),
+    L('Kapıyı kaçırırsan yavaşlarsın.'),
+    L('Rampaya gelirken FİGÜR\'e bas: temiz inince hızlanırsın.'),
+  ]),
+  'skijump': GameHelp(L('Kayakla atlama'), 'flag', [
+    L('Rampanın ucunda SIÇRA: ne kadar uca yakın, o kadar iyi.'),
+    L('Havada joystick\'i yukarı aşağı oynat, denge ibresini ortada tut.'),
+    L('Yere yaklaşınca İNİŞ yeşile döner: basarsan stil puanı alırsın.'),
+  ]),
   'arena': GameHelp(L('Arena Düellosu'), 'sword', [
     L('Her raundda bir kartını seç.'),
     L('SALDIR, SAVUN ya da karakterine özel hamle: zamanlama barında ibre yeşildeyken bas.'),

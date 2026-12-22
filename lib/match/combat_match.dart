@@ -26,6 +26,8 @@ import 'combat_pick.dart';
 import 'match_audio.dart';
 import 'player_look.dart';
 import 'tennis_match.dart' show bestOf;
+import 'venue3d.dart';
+import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
@@ -139,6 +141,8 @@ class _F {
 }
 
 class _CSim {
+  /// 3 boyutlu görünümün kamerası.
+  final rig = CamRig();
   _CSim(MatchTeam a, MatchTeam b, {int seed = 7, Discipline? discipline}) : rng = Random(seed) {
     f = [_F(0, bestOf(a)), _F(1, bestOf(b))];
     disc = discipline ?? f[0].disc;
@@ -807,7 +811,9 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
                 ),
               ),
             ),
+          // Anahtar şart: yazı çıkıp kaybolunca kontroller yeniden kurulup basılı parmak kopmasın.
           Positioned(
+            key: const ValueKey('controls'),
             left: 0,
             right: 0,
             bottom: 0,
@@ -1031,12 +1037,235 @@ class _RingPainter extends CustomPainter {
   final _CSim sim;
   final Color c0, c1;
 
+  // ---------------------------------------------------------------- 3 boyut
+  static const _k = 3.7;
+  static Offset _f(Offset p) => const Offset(20, 30) + (p - const Offset(_ring / 2, _ring / 2)) * _k;
+
+  /// Ring zemininin yerden yüksekliği.
+  double get _floor => switch (sim.disc) {
+    Discipline.boxing => 2.2,
+    Discipline.mma => 1.8,
+    _ => 0.4,
+  };
+
+  void _paint3d(Canvas canvas, Size size) {
+    final land = size.width > size.height;
+    final me = sim.me.pos, foe = sim.foe.pos;
+    final gap = (me - foe).distance;
+    final cam = sim.rig.broadcast(
+      size,
+      target: _f(Offset.lerp(me, foe, 0.5)!),
+      span: 31,
+      landSpan: 58,
+      follow: const Offset(0.5, 0.45),
+      pitch: 0.5,
+      zoom: 1.0 + 0.16 * (1 - (gap / 4).clamp(0.0, 1.0)), // yaklaşınca kamera sokulur
+      lift: land ? 24 : 56,
+    );
+    paintStadium3d(
+      canvas,
+      size,
+      cam,
+      c0: c0,
+      c1: c1,
+      time: sim.time,
+      surface: const Color(0xFF1C1C24),
+      excite: sim.banner > 0 || sim.shake > 0 ? 0.8 : (gap < 1.5 ? 0.25 : 0.0),
+      crowd: CrowdStyle.fight,
+      stand: const Color(0xFF24242E),
+      indoor: true,
+    );
+    final z = _floor;
+    // Spot ışığının yerdeki halesi ve ring kenarı seyircileri
+    cam.onGround(canvas, () {
+      const c = Offset(20 * groundRes, 30 * groundRes), r = 24 * groundRes;
+      canvas.drawCircle(c, r, Paint()..shader = const RadialGradient(colors: [Color(0x55FFF4D0), Color(0x00FFF4D0)]).createShader(Rect.fromCircle(center: c, radius: r)));
+    });
+    _ringside3d(canvas, cam, land);
+
+    // Platform ve minder
+    final half = switch (sim.disc) {
+      Discipline.boxing => _ring / 2 + 0.55,
+      Discipline.mma => _ring / 2 + 0.75,
+      _ => _ring / 2 + 0.6,
+    } * _k;
+    final skirt = switch (sim.disc) {
+      Discipline.boxing => const Color(0xFF1B2A6B),
+      Discipline.mma => const Color(0xFF1A1A20),
+      Discipline.wrestling => const Color(0xFF1F4FD1),
+      Discipline.judo => const Color(0xFFE8C21C),
+      Discipline.taekwondo => const Color(0xFFD7262E),
+      Discipline.fencing => const Color(0xFF23232B),
+    };
+    final m = Mesh3D(cam);
+    if (sim.disc == Discipline.mma) {
+      final o = _oct(half);
+      for (var i = 0; i < 8; i++) {
+        final a = o[i], b = o[(i + 1) % 8];
+        m.poly([(b.dx, b.dy, 0), (a.dx, a.dy, 0), (a.dx, a.dy, z), (b.dx, b.dy, z)], Mesh3D.shade(skirt, i.isEven ? 1.1 : 1.2), cull: true);
+      }
+    } else {
+      m.box(Rect.fromCenter(center: const Offset(20, 30), width: half * 2, height: half * 2), 0, z, skirt);
+    }
+    m.flush(canvas);
+    final ring = Rect.fromCenter(center: const Offset(20, 30) * groundRes, width: _ring * _k * groundRes, height: _ring * _k * groundRes);
+    const s0 = _k * groundRes;
+    cam.onGround(canvas, () {
+      switch (sim.disc) {
+        case Discipline.boxing:
+          canvas.drawRect(ring, Paint()..color = const Color(0xFFD9DEE6));
+          _logo(canvas, ring.center, s0 * 1.3, const Color(0x441B2A6B));
+        case Discipline.mma:
+          _cage(canvas, ring, s0, under: true);
+        case Discipline.wrestling:
+          _wrestlingMat(canvas, ring, s0);
+        case Discipline.judo || Discipline.taekwondo:
+          _tatami(canvas, ring, s0);
+        case Discipline.fencing:
+          _piste(canvas, ring, s0);
+      }
+    }, z: z);
+
+    // Hakem: dövüşçülerin yanında, iplere yakın
+    final mid = Offset.lerp(me, foe, 0.5)!;
+    final axis = foe - me;
+    final n = axis.distance > 0 ? Offset(-axis.dy, axis.dx) / axis.distance : const Offset(1, 0);
+    var ref = mid + n * 2.6;
+    if (ref.dx < 0.5 || ref.dx > _ring - 0.5 || ref.dy < 0.5 || ref.dy > _ring - 0.5) ref = mid - n * 2.6;
+    ref = Offset(ref.dx.clamp(0.5, _ring - 0.5), ref.dy.clamp(0.6, _ring - 0.5));
+    ref = sim.refPos = Offset.lerp(sim.refPos ?? ref, ref, 0.06)!;
+
+    if (sim.disc == Discipline.boxing || sim.disc == Discipline.mma) _fence3d(canvas, cam, z, near: false);
+    // Figürlerin çizim noktası gövde ortasıdır; ayaklar yere değecek kadar kaldırılır.
+    Offset stand(Offset p, double scale) => cam.at(_f(p), z) - Offset(0, cam.scaleAt(_f(p), z) * _k * 0.55 * 1.45 * scale);
+    final list = DepthList(cam);
+    list.add(_f(ref), () => _refereeRaw(canvas, stand(ref, 0.9), cam.scaleAt(_f(ref), z) * _k));
+    for (final x in sim.f) {
+      final o = sim.f[1 - x.side];
+      list.add(_f(x.pos), () => _fighterRaw(canvas, x, stand(x.pos, x.bodyScale), stand(o.pos, o.bodyScale), cam.scaleAt(_f(x.pos), z) * _k));
+    }
+    list.paint();
+    for (final (p, t, heavy) in sim.sparks) {
+      final s = cam.scaleAt(_f(p), z) * _k;
+      _spark(canvas, cam.at(_f(p), z) - Offset(0, s * 1.6), t, heavy, s);
+    }
+    if (sim.disc == Discipline.boxing || sim.disc == Discipline.mma) _fence3d(canvas, cam, z, near: true);
+
+    // Tavandan inen spot huzmeleri
+    final top = cam.at(const Offset(20, 30), z);
+    for (final dx in [-0.32, 0.32]) {
+      final from = Offset(size.width * (0.5 + dx), 0);
+      final w = cam.scaleAt(const Offset(20, 30)) * 11;
+      canvas.drawPath(
+        Path()
+          ..moveTo(from.dx - 6, 0)
+          ..lineTo(from.dx + 6, 0)
+          ..lineTo(top.dx + w, top.dy)
+          ..lineTo(top.dx - w, top.dy)
+          ..close(),
+        Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x30FFF4D0), Color(0x00FFF4D0)]).createShader(Rect.fromLTRB(0, 0, size.width, max(1, top.dy))),
+      );
+    }
+    paintVignette3d(canvas, size);
+  }
+
+  static List<Offset> _oct(double h) {
+    final k = h * 0.42;
+    return [for (final (x, y) in [(-k, -h), (k, -h), (h, -k), (h, k), (k, h), (-k, h), (-h, k), (-h, -k)]) const Offset(20, 30) + Offset(x, y)];
+  }
+
+  /// Ringin ipleri ve köşe direkleri ya da kafes teli. [near]: kameraya yakın
+  /// kenarlar (dövüşçülerin önünde, daha saydam).
+  void _fence3d(Canvas canvas, Cam3D cam, double z, {required bool near}) {
+    final box = sim.disc == Discipline.boxing;
+    final h = _ring / 2 * _k + (box ? 0.3 : 1.2);
+    final pts = box ? [for (final (x, y) in [(-h, -h), (h, -h), (h, h), (-h, h)]) const Offset(20, 30) + Offset(x, y)] : _oct(h);
+    final mid = cam.depth(const Offset(20, 30));
+    const corner = [Color(0xFFD7262E), Colors.white, Color(0xFF1F4FD1), Colors.white];
+    final hi = box ? 3.6 : 5.0;
+    for (var i = 0; i < pts.length; i++) {
+      final a = pts[i], b = pts[(i + 1) % pts.length];
+      // Köşe direği
+      if ((cam.depth(a) < mid) == near) {
+        line3d(canvas, cam, a, z, a, z + hi + 0.2, box ? 0.55 : 0.4, box ? const Color(0xFF26262E) : const Color(0xFF111114));
+        if (box) line3d(canvas, cam, a, z + 0.6, a, z + hi - 0.2, 0.85, corner[i], cap: StrokeCap.butt);
+      }
+      final isNear = cam.depth(Offset.lerp(a, b, 0.5)!) < mid - 0.5;
+      if (isNear != near) continue;
+      final alpha = near ? 0.6 : 1.0;
+      if (box) {
+        for (final (zz, col) in [(1.1, const Color(0xFFD7262E)), (2.1, Colors.white), (3.1, const Color(0xFF1F4FD1))]) {
+          line3d(canvas, cam, a, z + zz, b, z + zz, 0.2, col.withValues(alpha: alpha));
+        }
+        continue;
+      }
+      final mesh = Paint()
+        ..color = Color.fromRGBO(20, 20, 26, near ? 0.28 : 0.6)
+        ..strokeWidth = 1;
+      const n = 14;
+      for (var k = -5; k <= n; k++) {
+        final t0 = k / n, t1 = (k + 5) / n;
+        for (final flip in [false, true]) {
+          // Baklava örgüsü: kenara taşan uçlar kırpılır
+          final s0 = max(0.0, t0), s1 = min(1.0, t1);
+          if (s0 >= s1) continue;
+          double zz(double t) => (t - t0) / (t1 - t0) * hi;
+          final z0 = flip ? hi - zz(s0) : zz(s0), z1 = flip ? hi - zz(s1) : zz(s1);
+          canvas.drawLine(cam.at(Offset.lerp(a, b, s0)!, z + z0), cam.at(Offset.lerp(a, b, s1)!, z + z1), mesh);
+        }
+      }
+      line3d(canvas, cam, a, z + hi, b, z + hi, 0.4, const Color(0xFFD7262E).withValues(alpha: alpha));
+    }
+  }
+
+  /// Ring kenarı: karşıda ve yanlarda katlanır koltuklarda oturan seyirci.
+  void _ringside3d(Canvas canvas, Cam3D cam, bool land) {
+    final m = Mesh3D(cam);
+    final r = Random(5);
+    const skins = [0xFFE8C39E, 0xFFC68E5E, 0xFF8D5A3B];
+    const suits = [0xFF2A2C38, 0xFF5A1E24, 0xFF23406B, 0xFF6B6F7A, 0xFFE8E2D6];
+    final seats = <Offset>[
+      for (var row = 0; row < 3; row++)
+        for (var i = 0; i < 20; i++) land ? Offset(1.0 + (2 - row) * 1.9 - 2, 11 + i * 2.0) : Offset(1.0 + i * 2.0, 12.0 - (2 - row) * 2.2 - 2.0 * row + row * 2.2),
+      for (final x in [2.0, 38.0])
+        for (var i = 0; i < 10; i++) land ? Offset(8.0 + i * 2.4, x < 20 ? 9.0 : 51.0) : Offset(x, 18.0 + i * 2.4),
+    ]..sort((a, b) => cam.depth(b).compareTo(cam.depth(a)));
+    for (final p in seats) {
+      final empty = r.nextDouble() < 0.12, sk = r.nextInt(3), su = r.nextInt(5);
+      if (!cam.inFront(p)) continue;
+      final u = cam.scaleAt(p), a = cam.at(p);
+      m.rect(a.dx - u * 0.75, a.dy - u * 1.9, a.dx + u * 0.75, a.dy - u * 0.2, 0xFF8A1E24);
+      if (empty) continue;
+      final y = a.dy - max(0.0, sin(sim.time * 5 + p.dx + p.dy)) * u * (sim.shake > 0 ? 0.5 : 0.06);
+      m.rect(a.dx - u * 0.6, y - u * 1.8, a.dx + u * 0.6, y - u * 0.4, suits[su]);
+      m.rect(a.dx - u * 0.4, y - u * 2.6, a.dx + u * 0.4, y - u * 1.8, skins[sk]);
+      m.rect(a.dx - u * 0.43, y - u * 2.75, a.dx + u * 0.43, y - u * 2.4, 0xFF2A1D16);
+    }
+    m.flush(canvas);
+  }
+
+  void _spark(Canvas canvas, Offset at, double t, bool heavy, double s) {
+    final k = (heavy ? 0.35 : 0.22) - t;
+    final rad = s * (heavy ? 0.5 : 0.3) * (0.6 + k * 4);
+    final pts = Path();
+    for (var i = 0; i < 16; i++) {
+      final a = i * pi / 8;
+      final rr = i.isEven ? rad : rad * 0.45;
+      final pt = at + Offset(cos(a), sin(a)) * rr;
+      i == 0 ? pts.moveTo(pt.dx, pt.dy) : pts.lineTo(pt.dx, pt.dy);
+    }
+    pts.close();
+    canvas.drawPath(pts, Paint()..color = heavy ? const Color(0xEEFFB13A) : const Color(0xDDFFF4B0));
+    if (heavy) canvas.drawPath(pts, Paint()..color = const Color(0xFFFFF4B0)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (sim.shake > 0) {
       final k = sim.shake * 18;
       canvas.translate(sin(sim.time * 90) * k, cos(sim.time * 70) * k);
     }
+    if (view3dOn) return _paint3d(canvas, size);
     final excite = sim.banner > 0 || sim.shake > 0 ? 0.8 : ((sim.me.pos - sim.foe.pos).distance < 1.5 ? 0.25 : 0);
     final (field, _) = paintFootballStadium(
       canvas,
@@ -1093,19 +1322,7 @@ class _RingPainter extends CustomPainter {
     if (sim.disc == Discipline.boxing) _ropes(canvas, ring, s, front: true);
     // Darbe kıvılcımları
     for (final (p, t, heavy) in sim.sparks) {
-      final at = w(p) - Offset(0, s * 0.9);
-      final k = (heavy ? 0.35 : 0.22) - t;
-      final rad = s * (heavy ? 0.5 : 0.3) * (0.6 + k * 4);
-      final pts = Path();
-      for (var i = 0; i < 16; i++) {
-        final a = i * pi / 8;
-        final rr = i.isEven ? rad : rad * 0.45;
-        final pt = at + Offset(cos(a), sin(a)) * rr;
-        i == 0 ? pts.moveTo(pt.dx, pt.dy) : pts.lineTo(pt.dx, pt.dy);
-      }
-      pts.close();
-      canvas.drawPath(pts, Paint()..color = heavy ? const Color(0xEEFFB13A) : const Color(0xDDFFF4B0));
-      if (heavy) canvas.drawPath(pts, Paint()..color = const Color(0xFFFFF4B0)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+      _spark(canvas, w(p) - Offset(0, s * 0.9), t, heavy, s);
     }
   }
 
