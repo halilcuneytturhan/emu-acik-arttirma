@@ -280,3 +280,6 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - Stat bütün sporlarda iki katlı ve çatılı (`venue3d.dart`); dev ekran futbolda skoru, diğerlerinde EMU reklamı gösterir. `JoySettings.effects` kapalıysa eski sade stat çizilir.
 - Kullanıcı isteği: maç yazıları ekranı/oyuncuları KAPATMASIN. Tanıtım ince üst şeritte, kadro isimleri sahada, tekrar bilgisi siyah bantta durur.
 - Açılış melodisi: `assets/sfx/acilis.m4a`, `tool/make_splash_sound.py` üretir (özgün beste, MuseScore General ses bankası, MIT). Notalar `intro_screen.dart` animasyonunun zamanlarına bağlıdır; animasyon süresi değişirse betikteki `T` de değişmeli. Ses kapalıysa çalmaz.
+- Motor yarışı varsayılan olarak teke tektir (`_MSim.duel`, skor 1-0); `JoySettings.teamRace` açılırsa 10 araçlık takım yarışı. Çevrimiçinde misafir girdisindeki `d` alanı yoksa (eski sürüm) ev sahibi 10 araca döner; misafir araç sayısını `cs` uzunluğundan anlar.
+- Motor sesi üç devir döngüsüdür (`engine_low/mid/high`), yalnız ses seviyeleri karışır. `setPlaybackRate` KULLANMA: iOS'ta patlama/çıtırtı yapar. Çarpma sesi en çok 0,8 sn'de bir çalar.
+- Maçlarda çarpı, duraklat tuşuyla aynı hizada durur ve yatayda çentik payını (`pad.left`) hesaba katar.

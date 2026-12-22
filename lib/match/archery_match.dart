@@ -454,8 +454,8 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           Positioned.fill(child: sportCanvas(context, (_) => _RangePainter(sim, widget.me.color, widget.rival.color, widget.sport), 0)),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard(a, b))),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           // Dürbün: hedefin yakın görünümü (nişangâh ve oklar)

@@ -2550,8 +2550,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 else
                   Align(alignment: Alignment.topCenter, child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _scoreboard())),
                 Positioned(
-                  top: two ? null : 4,
-                  left: two ? null : 4,
+                  top: two ? null : 12,
+                  left: two ? null : 12,
                   right: two ? 4 : null,
                   bottom: two ? (screen.height - topInset - bottomInset) / 2 - 24 : null,
                   child: PixelCloseButton(onTap: () => Navigator.pop(context)),
@@ -2608,8 +2608,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             ),
           if (_replay.on || sim.intro > 0)
             Positioned(
-              top: topInset + 4,
-              left: MediaQuery.paddingOf(context).left + 4,
+              top: topInset + 12,
+              left: MediaQuery.paddingOf(context).left + 12,
               child: PixelCloseButton(onTap: () => Navigator.pop(context)),
             ),
           if (sim.over)

@@ -75,6 +75,7 @@ void main() {
   );
   final many = pair(['Usain Bolt', 'Carl Lewis', 'Michael Phelps', 'Mo Farah', 'Jesse Owens'], ['Yohan Blake', 'Ian Thorpe', 'Justin Gatlin', 'Tyson Gay', 'Mark Spitz']);
   final cars = pair(['Lewis Hamilton', 'Valentino Rossi', 'Sébastien Loeb', 'Jim Clark', 'Lando Norris'], ['Ayrton Senna', 'Marc Márquez', 'Max Verstappen', 'Bugatti Chiron', 'Charles Leclerc']);
+  final bikes = pair(['Toprak Razgatlıoğlu', 'Lando Norris'], ['Valentino Rossi', 'Nico Rosberg']);
   final garage = pair(['Ford Mustang GT', 'Range Rover', 'Volkswagen Beetle', 'BMW M3', 'Mazda MX-5'], ['Bugatti Chiron', 'Jeep Wrangler Rubicon', 'Tesla Model S Plaid', 'Cadillac Eldorado (1959)', 'Audi R8']);
   final beasts = pair(['Çita', 'Aslan', 'Yarış atı', 'Tavşan', 'Fil'], ['Kaplan', 'Tazı', 'Devekuşu', 'Ceylan', 'Ayı']);
   final sea = pair(['Yunus', 'Orka', 'Kılıç balığı', 'Ahtapot'], ['Çekiç başlı köpek balığı', 'Manta vatozu', 'Mavi balina', 'Fok']);
@@ -117,6 +118,7 @@ void main() {
       return QuizMatchScreen(category: cat.categories.last, me: team('Sen', Colors.amber, 0), rival: team('Bot', Colors.red, 5));
     }),
     'motor': (230, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    for (final (i, n) in [264, 275, 290].indexed) 'motor_bikegec$i': (n, () => MotorMatchScreen(me: bikes.$1, rival: bikes.$2, layout: 0)),
     'motor_start': (60, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_sollama': (185, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_viraj': (250, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 2)),
@@ -142,6 +144,8 @@ void main() {
         // KUCUK=1: küçük telefon (375x667)
         final (sw, sh) = Platform.environment['KUCUK'] == null ? (390.0, 844.0) : (375.0, 667.0);
         t.view.physicalSize = land ? Size(sh * 2, sw * 2) : Size(sw * 2, sh * 2);
+        // Çentik payı (iPhone): CENTIK=1
+        if (Platform.environment['CENTIK'] == '1') t.view.padding = land ? const FakeViewPadding(left: 118, right: 118, bottom: 42) : const FakeViewPadding(top: 118, bottom: 68);
         t.view.devicePixelRatio = 2;
         addTearDown(t.view.reset);
         final key = GlobalKey();

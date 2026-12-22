@@ -804,8 +804,8 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           Positioned.fill(child: sportCanvas(context, (_) => _RingPainter(sim, widget.me.color, widget.rival.color), 0)),
           scoreboardAt(context, _scoreboard()),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)

@@ -77,6 +77,9 @@ class JoySettings {
   /// telefonda kapatılınca stat tek katlı ve sade çizilir.
   static bool get effects => _b('stad_fx', true);
   static set effects(bool v) => _set('stad_fx', v);
+  /// Motor yarışında iki takımın bütün araçları (10) yarışsın; kapalıyken teke tek.
+  static bool get teamRace => _b('team_race', false);
+  static set teamRace(bool v) => _set('team_race', v);
   static int get fps => smooth ? 60 : 30;
 
   /// Hareketli joystick'te merkez, parmak menzilden çıkınca onu izler: ters
@@ -115,6 +118,7 @@ class JoySettings {
     buttons = 1.0;
     view3d = true;
     effects = true;
+    teamRace = false;
   }
 
   /// Parmağın merkezden farkını (piksel) -1..1 yöne çevirir: ölü bölge ve
@@ -281,6 +285,7 @@ class _JoySheetState extends State<_JoySheet> {
               _toggle(L('Akıcı oynanış (60 FPS)'), L('Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar'), JoySettings.smooth, (v) => JoySettings.smooth = v),
               _toggle(L('3 boyutlu maç'), L('Kapatırsan saha üstten, 2 boyutlu görünür; eski telefonda daha hafif'), JoySettings.view3d, (v) => JoySettings.view3d = v),
               _toggle(L('Büyük stat ve efektler'), L('Kapatırsan stat sadeleşir; eski telefonda daha akıcı'), JoySettings.effects, (v) => JoySettings.effects = v),
+              _toggle(L('Takım yarışı (10 araç)'), L('Kapalıyken yarışta yalnız sen ve rakibin olursunuz'), JoySettings.teamRace, (v) => JoySettings.teamRace = v),
               const SizedBox(height: 18),
               PixelButton(label: L('TAMAM'), onTap: () => Navigator.pop(context), height: 48, fontSize: 17),
               const SizedBox(height: 8),

@@ -31,10 +31,10 @@ import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
 
-/// Motor sporları: futbol gibi tam ekran pist. İki takımın beşer pilotu
-/// (10 araç) 3 tur yarışır; sen takımının en güçlü pilotunu joystick ile
-/// sürersin (joystick'i gitmek istediğin yöne it, ne kadar itersen o kadar
-/// hızlı). Bitiş sırasına göre F1 puanları takım skorunu verir.
+/// Motor sporları: futbol gibi tam ekran pist. Sen ve rakibin teke tek
+/// 3 tur yarışırsınız; seçtiğin pilotu joystick ile sürersin. Ayarlardan
+/// "Takım yarışı" açılırsa iki takımın beşer pilotu (10 araç) piste çıkar ve
+/// bitiş sırasına göre F1 puanları takım skorunu verir.
 Future<(int, int)?> showMotorMatch(
   BuildContext context, {
   required Category category,
@@ -210,6 +210,17 @@ class _Car {
   /// Oyuncunun aracının o anki dönüş hızı (rad/sn): direksiyon yumuşakça döner.
   double turn = 0;
 
+  /// Motosiklet mi (yarış motoru)? Virajda içeri yatar.
+  bool get bike => look.type == VehicleKind.moto;
+
+  /// Yalnız görüntü: motosikletin o anki yatışı (rad, + sağa).
+  double lean = 0, _leanH = -pi / 2;
+  void tickLean(double dt) {
+    final rate = atan2(sin(h - _leanH), cos(h - _leanH)) / dt;
+    _leanH = h;
+    lean += ((rate * v * 0.012).clamp(-0.6, 0.6) - lean) * min(1.0, dt * 6);
+  }
+
   /// Misafir: hosttan gelen son yön.
   double netH = -pi / 2;
 
@@ -227,7 +238,7 @@ class _Car {
 class _MSim {
   /// 3 boyutlu görünümün kamerası.
   final rig = CamRig();
-  _MSim(MatchTeam a, MatchTeam b, {int seed = 7, int? layout}) : rng = Random(seed) {
+  _MSim(MatchTeam a, MatchTeam b, {int seed = 7, int? layout, bool duel = false}) : rng = Random(seed) {
     layoutIndex = (layout ?? seed) % _tracks.length;
     _track = _tracks[layoutIndex];
     List<Item?> five(MatchTeam t) {
@@ -247,7 +258,7 @@ class _MSim {
       // Sen ilk sırada değil, ikinci sıradan başlarsın (yarışın tadı).
       order.addAll(i.isEven ? [theirs, mine] : [mine, theirs]);
     }
-    cars = order;
+    all = cars = order;
     var i = 0, back = 0.0;
     for (var g = 0; g < cars.length; g++) {
       final c = cars[g], from = back + (g == 0 ? 5.0 : 5.2);
@@ -264,7 +275,13 @@ class _MSim {
       c.laneT = 1.5 + g * 0.15; // önce düz kalkarlar
     }
     me = cars.firstWhere((c) => c.human);
+    this.duel = duel;
   }
+
+  /// Teke tek yarış: yalnız iki takımın baş pilotları (ızgaranın ilk iki aracı).
+  /// Kapatılınca kalan sekiz araç da ızgaradaki yerlerinden katılır.
+  bool get duel => cars.length == 2;
+  set duel(bool v) => cars = v ? all.sublist(0, 2) : all;
 
   late final int layoutIndex;
 
@@ -272,7 +289,8 @@ class _MSim {
   final grid = <(Offset, int)>[];
 
   final Random rng;
-  late final List<_Car> cars;
+  late List<_Car> cars;
+  late final List<_Car> all;
   late _Car me;
   double time = 0, countdown = 4.2, banner = 0, nitro = 1, boost = 0;
 
@@ -316,6 +334,8 @@ class _MSim {
 
   (int, int) teamPoints() {
     final s = standings();
+    // Teke tekte öndeki 1-0 öndedir.
+    if (duel) return s.first.team == 0 ? (1, 0) : (0, 1);
     var a = 0, b = 0;
     for (var i = 0; i < s.length; i++) {
       if (s[i].team == 0) {
@@ -325,6 +345,13 @@ class _MSim {
       }
     }
     return (a, b);
+  }
+
+  /// Teke tekte öndekiyle arkadakinin arası (saniye).
+  double get gap {
+    final s = standings();
+    if (s[1].finishTime != null) return s[1].finishTime! - s[0].finishTime!;
+    return max(0.0, (s[0].progress - s[1].progress) / max(12.0, s[1].v));
   }
 
   int position(_Car c) => standings().indexOf(c) + 1;
@@ -396,7 +423,10 @@ class _MSim {
       final d = (c.pos - _track.pts[c.idx]).distance;
       final wasOff = c.off;
       c.off = d > _offAt;
-      if (c.human && c.off && !wasOff) events.add('skid');
+      if (c.human && c.off && !wasOff && time - _skidAt > 1.5) {
+        _skidAt = time;
+        events.add('skid');
+      }
     }
     // Sen bitirince diğerleri 4 sn daha sürer, sonra sıra kesinleşir.
     // Çevrimiçide iki gerçek pilotun da bitirmesi beklenir.
@@ -453,9 +483,13 @@ class _MSim {
     _done = m['dn'] == true;
     finishedCount = (m['fc'] as num).toInt();
     final cs = m['cs'] as List;
+    // Eski sürümdeki ev sahibi 10 araçla yarıştırır.
+    if ((cs.length == 2) != duel) duel = cs.length == 2;
     for (var i = 0; i < cars.length && i < cs.length; i++) {
       final c = cars[i], x = (cs[i] as List).cast<num>();
-      c.pos = Offset(x[0].toDouble(), x[1].toDouble());
+      // Çarpışma gibi ani kaymalar iki duruma yayılır: araç sıçramadan yerine oturur.
+      final to = Offset(x[0].toDouble(), x[1].toDouble()), miss = c.pos - to;
+      c.pos = gap > 0.03 && gap < 0.5 && miss.distance < 3 ? to + miss * 0.5 : to;
       // Dönüş hızı iki durumun farkından bulunur (glide için).
       c.turn = gap > 0.01 && gap < 0.5 ? (_wrap(x[2] - c.netH) / gap).clamp(-3.6, 3.6) : 0;
       c.h = c.netH = x[2].toDouble();
@@ -538,8 +572,9 @@ class _MSim {
       // Direksiyon dönüş hızını verir: bırakınca araç olduğu yöne düz gider,
       // geri savrulmaz. Direksiyon ortadayken yolu hafifçe kendisi tutar.
       final hold = 1 - steer.abs();
-      if (c.v > 1) turn = (_wrap(_roadDir(c) - c.h) * 3.2).clamp(-1.7, 1.7) * hold;
-      turn = (turn + steer * 2.9) * (0.35 + 0.65 * min(1.0, c.v / 10));
+      // Motosiklet ince ve çeviktir: direksiyonu daha yumuşak, yolu daha sıkı tutar.
+      if (c.v > 1) turn = (_wrap(_roadDir(c) - c.h) * (c.bike ? 3.8 : 3.2)).clamp(-1.8, 1.8) * hold;
+      turn = (turn + steer * (c.bike ? 2.4 : 2.7)) * (0.35 + 0.65 * min(1.0, c.v / 10));
     } else if (gas) {
       var to = atan2(joy.dy, joy.dx);
       // Joystick aşağı yukarı yolu gösteriyorsa yola doğru yumuşar.
@@ -547,7 +582,7 @@ class _MSim {
       if (road.abs() < 0.5) to += road * 0.6;
       turn = (_wrap(to - c.h) * 7).clamp(-3.6, 3.6);
     }
-    c.turn += (turn - c.turn) * min(1.0, dt * (steer != null ? 10 : 18));
+    c.turn += (turn - c.turn) * min(1.0, dt * (steer != null ? (c.bike ? 6 : 8) : 18));
     c.h += c.turn * dt;
     if (gas) {
       // Direksiyonla sürerken gaz tamdır; sert dönüşte araç biraz yavaşlar.
@@ -730,6 +765,8 @@ class _MSim {
 
   /// Çarpışmanın hıza etkisi. Burnuyla vuran, öndekinin hızına iner; yandan
   /// sürtünen çok az yavaşlar.
+  double _crashAt = -9, _skidAt = -9;
+
   void _bump(_Car a, _Car b, Offset n, double dt) {
     final va = a.v, vb = b.v;
     void one(_Car c, double cv, _Car o, double ov, Offset to) {
@@ -747,7 +784,11 @@ class _MSim {
     one(a, va, b, vb, n);
     one(b, vb, a, va, -n);
     final rel = a.fwd * va - b.fwd * vb;
-    if ((a.human || b.human) && rel.dx * n.dx + rel.dy * n.dy > 6) events.add('crash');
+    if ((a.human || b.human) && rel.dx * n.dx + rel.dy * n.dy > 6 && time - _crashAt > 0.8) {
+      // Temas sürdükçe her adımda değil, bir kez ses çıkar.
+      _crashAt = time;
+      events.add('crash');
+    }
   }
 }
 
@@ -774,7 +815,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   late final _MSim sim = (() {
     _dirt = widget.dirt;
     // Misafir: yarış hostun sırasıyla kurulur (0 = host); parkur hosttan gelir.
-    return _MSim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout);
+    return _MSim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout, duel: !JoySettings.teamRace);
   })();
 
   bool get _guestView => widget.link != null && !widget.link!.host;
@@ -836,7 +877,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         l.sendState(sim.snapshot());
       } else {
         final joy = _joy;
-        l.sendInput({'j': [joy.dx, joy.dy], 's': _steer, 'b': _braking, 'n': _nitros});
+        l.sendInput({'j': [joy.dx, joy.dy], 's': _steer, 'b': _braking, 'n': _nitros, 'd': 1});
       }
     });
   }
@@ -884,6 +925,8 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
     if (l != null && l.host) {
       final inp = l.input;
       final j = inp['j'] as List?;
+      // Eski sürümdeki misafir teke teki bilmez: onunla 10 araç yarışır.
+      if (sim.duel && sim.countdown > 0 && j != null && inp['d'] == null) sim.duel = false;
       sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
       sim.rBrake = inp['b'] == true;
       sim.rSteer = (inp['s'] as num?)?.toDouble().clamp(-1.0, 1.0);
@@ -907,6 +950,9 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         _nitro = false;
         left -= s;
       }
+    }
+    for (final c in sim.cars) {
+      if (c.bike) c.tickLean(dt);
     }
     for (final e in sim.events) {
       switch (e) {
@@ -953,8 +999,8 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           if (sim.countdown > 0) Positioned(top: pad.top + (isLand(context) ? 74 : 150), left: 0, right: 0, child: Center(child: _lights())),
@@ -1098,8 +1144,8 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
     Widget side(MatchTeam team, int s, bool left) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
-        if (!left) const SizedBox(width: 8),
+        if (!left && !sim.duel) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
+        if (!left && !sim.duel) const SizedBox(width: 8),
         Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
         ConstrainedBox(
@@ -1111,8 +1157,8 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
           ),
         ),
-        if (left) const SizedBox(width: 8),
-        if (left) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
+        if (left && !sim.duel) const SizedBox(width: 8),
+        if (left && !sim.duel) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
       ],
     );
     return Container(
@@ -1163,7 +1209,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             Container(width: 3, height: 9, color: c.color),
             const SizedBox(width: 3),
             Text(
-              _label(c),
+              i == 1 && sim.duel && sim.racing ? '${_label(c)}  +${sim.gap.toStringAsFixed(1)} ${L('sn')}' : _label(c),
               style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: c.human ? const Color(0xFFFFE15A) : Colors.white),
             ),
           ],
@@ -1188,7 +1234,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             win ? L('KAZANDIN!') : (a == b ? L('BERABERE') : L('KAYBETTİN')),
             style: TextStyle(fontFamily: pixelFont, fontSize: 27, color: win ? const Color(0xFFFFE15A) : Colors.white),
           ),
-          Text('$a - $b puan', style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
+          if (!sim.duel) Text(Lf('{0} - {1} puan', {'0': '$a', '1': '$b'}), style: TextStyle(fontFamily: pixelFont, fontSize: 22, )),
           const SizedBox(height: 12),
           for (var i = 0; i < st.length; i++)
             Padding(
@@ -1206,7 +1252,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
                         style: TextStyle(fontWeight: FontWeight.w800, color: st[i].human ? const Color(0xFFFFE15A) : Colors.white),
                       ),
                     ),
-                    Text('+${_points[i]}', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70)),
+                    Text(sim.duel ? (st[i].finishTime == null ? '-' : '${(st[i].finishTime! - 4.2).toStringAsFixed(1)} ${L('sn')}') : '+${_points[i]}', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70)),
                   ],
                 ),
               ),
@@ -1309,7 +1355,7 @@ class _CircuitPainter extends CustomPainter {
         m.poly([g(a), g(a + n0 * (_half / 4)), g(a + n0 * (_half / 4) + t0 * 0.9), g(a + t0 * 0.9)], (k + r).isEven ? Colors.white : const Color(0xFF111114));
       }
     }
-    for (final (at, i) in sim.grid) {
+    for (final (at, i) in sim.grid.take(sim.cars.length)) {
       final tn = _track.tan[i], nr = _track.normal(i);
       final c = at + tn * 4.9;
       m.poly([g(c - nr * 1.7), g(c + nr * 1.7), g(c + nr * 1.7 - tn * 0.4), g(c - nr * 1.7 - tn * 0.4)], const Color(0xAAFFFFFF));
@@ -1355,15 +1401,16 @@ class _CircuitPainter extends CustomPainter {
       // Kamerayla aracın arasına giren araç görüşü kapatmasın.
       if (!c.human && cam.depth(p) < 6.2) continue;
       if (c.human) {
-        // Senin aracın: yerde sarı halka
+        // Senin aracın: yerde, aracın boyuna göre ince sarı halka
+        final ring = (c.hl * _k + 0.15).clamp(0.9, 1.9);
         for (var i = 0; i < 20; i++) {
           final a = Offset(cos(i * pi / 10), sin(i * pi / 10)), b = Offset(cos((i + 1) * pi / 10), sin((i + 1) * pi / 10));
-          final p0 = p + a * 1.95, p1 = p + b * 1.95, p2 = p + b * 2.1, p3 = p + a * 2.1;
-          m.poly([(p0.dx, p0.dy, 0.03), (p1.dx, p1.dy, 0.03), (p2.dx, p2.dy, 0.03), (p3.dx, p3.dy, 0.03)], const Color(0xFFFFE15A));
+          final p0 = p + a * ring, p1 = p + b * ring, p2 = p + b * (ring + 0.1), p3 = p + a * (ring + 0.1);
+          m.poly([(p0.dx, p0.dy, 0.03), (p1.dx, p1.dy, 0.03), (p2.dx, p2.dy, 0.03), (p3.dx, p3.dy, 0.03)], const Color(0xB3FFE15A));
         }
       }
       list.add(p, () {
-        addVehicle3d(m, p, c.h, _carU * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time);
+        addVehicle3d(m, p, c.h, _carU * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time, lean: c.lean);
         if (!c.human) {
           // Takım renginde ok: kimin aracı olduğu uzaktan belli olsun
           final z = 2.0, a = cam.at(p, z), u = cam.scaleAt(p, z) * 0.28;
@@ -1526,7 +1573,7 @@ class _CircuitPainter extends CustomPainter {
         canvas.drawPath(quad, Paint()..color = (k + r).isEven ? Colors.white : const Color(0xFF111114));
       }
     }
-    for (final (at, i) in sim.grid) {
+    for (final (at, i) in sim.grid.take(sim.cars.length)) {
       final c = w(at + _track.tan[i] * 3.3);
       canvas.save();
       canvas.translate(c.dx, c.dy);
@@ -1605,8 +1652,8 @@ class _CircuitPainter extends CustomPainter {
 /// titrer). (sıra puanları, pist dışında geçen süre oranı, saniyedeki sağ-sol
 /// savrulma sayısı)
 @visibleForTesting
-((int, int), double, double) debugMotorChase(MatchTeam a, MatchTeam b, {int seed = 1, double gain = 1.0, double shaky = 0}) {
-  final sim = _MSim(a, b, seed: seed);
+((int, int), double, double) debugMotorChase(MatchTeam a, MatchTeam b, {int seed = 1, double gain = 1.0, double shaky = 0, bool duel = false, int? layout}) {
+  final sim = _MSim(a, b, seed: seed, layout: layout, duel: duel);
   final hand = Random(seed + 99);
   var yaw = sim.me.h, off = 0, n = 0, swings = 0, shake = 0.0, side = 0.0;
   final lag = <Offset>[];
@@ -1644,7 +1691,7 @@ class _CircuitPainter extends CustomPainter {
 (double, double) debugMotorFlick(MatchTeam a, MatchTeam b) {
   final sim = _MSim(a, b, layout: 1);
   final c = sim.me;
-  sim.cars.removeWhere((x) => x != c);
+  sim.cars = [c];
   void run(double t, Offset j) {
     for (var i = 0; i < t * 120; i++) {
       sim.step(1 / 120, chaseSteer(j, c.h), steer: JoySettings.fine(j.dx));
@@ -1793,4 +1840,25 @@ double debugGuestJump(MatchTeam a, MatchTeam b, {bool glide = true}) {
     }
   }
   return worst;
+}
+
+/// Test: teke tek yarış. (pistteki araç, puanlar, en sık çarpma sesi: bir
+/// saniyedeki sayı, eski sürüm misafirin gördüğü araç, yeni misafirin gördüğü)
+@visibleForTesting
+({int cars, (int, int) score, int crash, int oldHost, int newHost}) debugMotorDuel(MatchTeam a, MatchTeam b) {
+  final sim = _MSim(a, b, seed: 3, duel: true);
+  // Yeni misafir, ev sahibi kaç araçla yarıştırıyorsa ona uyar.
+  final guest = _MSim(a, b, seed: 3, duel: true)..apply(_MSim(a, b, seed: 3).snapshot());
+  final old = guest.cars.length;
+  guest.apply(sim.snapshot());
+  var crash = 0, most = 0;
+  for (var i = 0; i < 120 * 120 && !sim.over; i++) {
+    if (i % 120 == 0) crash = 0;
+    final c = sim.me, d = _track.pts[_track.ahead(c.idx, 8 + c.v * 0.3)] - c.pos;
+    sim.step(1 / 120, d / d.distance);
+    crash += sim.events.where((e) => e == 'crash').length;
+    most = max(most, crash);
+    sim.events.clear();
+  }
+  return (cars: sim.cars.length, score: sim.teamPoints(), crash: most, oldHost: old, newHost: guest.cars.length);
 }
