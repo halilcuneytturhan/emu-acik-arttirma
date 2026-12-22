@@ -112,7 +112,7 @@ abstract class AuctionSession extends ChangeNotifier {
   bool canArrange(int seat) => false;
   Future<void> setLineup(int seat, List<int> lineup) async {}
 
-  /// Gizemli üründe reklamla açılan ikinci ipucu; yalnız botlara karşı tek
+  /// Gizemli üründe elmasla açılan ikinci ipucu; yalnız botlara karşı tek
   /// oyunculu maçta vardır (online ve aynı telefonda haksızlık olmasın).
   String? get secondHint => null;
 

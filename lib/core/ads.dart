@@ -72,9 +72,6 @@ enum AdSlot {
   /// Elmas yetmeyince küçük elmas.
   gems(3),
 
-  /// Botlara karşı gizemli maçta ikinci ipucu (maçta bir).
-  hint(10, proFree: true),
-
   /// Haftalık kupada kaybedilen maçı tekrar oynama (kupada bir).
   cup(5, proFree: true),
 

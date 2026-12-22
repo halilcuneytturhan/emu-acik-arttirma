@@ -145,6 +145,11 @@ class Wallet extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Gizemli maçta ikinci ipucunun elmas fiyatı (Pro'da ücretsiz).
+  static const hintGemPrice = 5;
+  bool get canPayHint => pro || gems >= hintGemPrice;
+  bool payHint() => pro || spendGems(hintGemPrice);
+
   /// 10 elmas = 1 jeton.
   static const gemsPerToken = 10;
   bool buyTokenWithGems() {

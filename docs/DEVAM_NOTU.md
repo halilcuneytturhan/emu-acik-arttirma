@@ -56,8 +56,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Görüntü almak: `flutter test tool/shots/view3d_test.dart` (`SHOT_2D=1` ile 2B).
 - **Bekleyen:** gerçek telefonda akıcılık/ısınma ve motor hassasiyeti denenmedi.
 
-## 1.0.2 yapılacakları (2026-12-21, kullanıcı onayladı, henüz başlanmadı)
-1. **2. ipucu:** maç ortasında uzun ödüllü reklam yerine elmasla verilsin (öneri: 3 elmas, Pro'da ücretsiz, elması yetmeyene düğme görünmez). Fiyatı kullanıcıya sor. Kod: `auction_screen.dart` `_buyHint`, `_hintButton`; test: `test/ad_match_test.dart`.
+## 1.0.2 yapılacakları (2026-12-21, kullanıcı onayladı)
+1. **2. ipucu: YAPILDI (2026-12-22).** Reklam yerine 5 elmas (`Wallet.hintGemPrice`, fiyatı kullanıcı seçti), Pro'da ücretsiz, elması yetmeyene düğme görünmez, maçta bir kez. Gerçek telefonda denenmedi. Kullanıcı 1.0.2'ye çok şey eklediğini söyledi: yeni özellik önermeden önce sor.
 2. **Eksik fotoğraflar:** aranabilir yaklaşık 120 seçenek (Türk rapçiler 18, güreş 13, tekvando 13, halter 12 …). Araç ve kurallar "Sonra yapılacaklar"da.
 3. **Android AdMob:** kimlikler hâlâ test kimliği, kazanç yok. Kullanıcı AdMob'da Android uygulamasını ve reklam birimlerini açacak; kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
 4. Yeni build'den önce sürümü 1.0.2 yap (`pubspec.yaml` ve `AppConfig.version`).
@@ -66,8 +66,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
 - **SQL çalıştırıldı** (2026-12-21'de sunucuda doğrulandı): `20270107000000_room_build_style.sql` ve `20270108000000_invite_rewards.sql` (davet kodu, iki tarafa 25 elmas, davet eden en çok 10 kişi). Bilinen bekleyen SQL yok.
 - İngilizce mağaza metni ve video senaryoları: `docs/magaza/TANITIM.md`.
-- **Altı yeni ödüllü reklam yeri** (`AdSlot`, `Ads.watchFor`, ortak pencere `lib/widgets/ad_offer.dart`), parantezde günlük sınır: görev ödülü 2 katı (3), karakteri 1 maç deneme (2), elmas yetmeyince +10 (3), botlara karşı gizemli maçta 2. ipucu (maçta 1), kupada kaybedilen maçı tekrar oynama (kupada 1), görev değiştirme (1).
-  - Pro'da reklam yok; deneme, ipucu, kupa ve görev değiştirme Pro'ya reklamsız verilir. Elmas veren yerler Pro'da çıkmaz.
+- **Beş ödüllü reklam yeri** (`AdSlot`, `Ads.watchFor`, ortak pencere `lib/widgets/ad_offer.dart`), parantezde günlük sınır: görev ödülü 2 katı (3), karakteri 1 maç deneme (2), elmas yetmeyince +10 (3), kupada kaybedilen maçı tekrar oynama (kupada 1), görev değiştirme (1).
+  - Pro'da reklam yok; deneme, kupa ve görev değiştirme Pro'ya reklamsız verilir. Elmas veren yerler Pro'da çıkmaz.
   - Görev değiştirme yalnız cihazdadır (`mis_swap`), sunucunun listesinin üstüne uygulanır; SQL gerekmez.
 
 ## Yeni uygulama ikonu (2026-12-22)

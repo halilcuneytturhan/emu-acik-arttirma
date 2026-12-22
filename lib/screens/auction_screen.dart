@@ -10,9 +10,7 @@ import '../widgets/slow_loop.dart';
 import '../widgets/game_tutorial.dart' show PixelCloseButton, PixelPanelPainter;
 import '../app/music.dart';
 
-import '../core/ads.dart';
 import '../core/currency.dart';
-import '../widgets/ad_offer.dart';
 
 import '../app/fonts.dart';
 import '../app/sfx.dart';
@@ -601,14 +599,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
     });
   }
 
-  /// Reklamla açılan ikinci ipucu: maçta bir kez, yalnız botlara karşı.
+  /// Elmasla açılan ikinci ipucu: maçta bir kez, yalnız botlara karşı.
   String? _extraHint;
   int _extraHintLot = -1;
-  bool _hintBusy = false;
 
   bool get _canBuyHint =>
       _extraHint == null &&
-      !_hintBusy &&
       !_introActive &&
       !_busyAnim &&
       !Onboarding.guiding &&
@@ -616,24 +612,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       _shownHint != null &&
       _shownLot == s.lotIndex &&
       s.secondHint != null &&
-      Ads.instance.canOffer(AdSlot.hint);
+      Wallet.instance.canPayHint;
 
-  /// Reklam boyunca oyun durur; izlenince o anki ürünün ikinci ipucu açılır.
+  /// Elması düşer, o anki ürünün ikinci ipucu açılır; okunurken oyun durur.
   Future<void> _buyHint() async {
-    if (!_canBuyHint) return;
-    _hintBusy = true;
+    if (!_canBuyHint || !Wallet.instance.payHint()) return;
+    _extraHint = s.secondHint;
+    _extraHintLot = s.lotIndex;
     _setUserPaused(true);
-    final ok = await Ads.instance.watchFor(AdSlot.hint, () {
-      _extraHint = s.secondHint;
-      _extraHintLot = s.lotIndex;
-    });
-    if (!mounted) return;
-    _hintBusy = false;
-    if (ok) {
-      await _showHint();
-    } else {
-      showNoAd(context);
-    }
+    await _showHint();
     if (mounted) _setUserPaused(false);
   }
 
@@ -1120,13 +1107,24 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   Widget _hintButton() => FilledButton.icon(
     style: FilledButton.styleFrom(
       minimumSize: const Size(0, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       backgroundColor: Board.gold,
       foregroundColor: const Color(0xFF2A1C00),
     ),
     onPressed: _buyHint,
-    icon: Icon(Wallet.instance.pro ? Icons.lightbulb_rounded : Icons.play_circle_fill, size: 18),
-    label: Text(L('2. İPUCU'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
+    icon: const Icon(Icons.lightbulb_rounded, size: 18),
+    label: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(L('2. İPUCU'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
+        if (!Wallet.instance.pro) ...const [
+          SizedBox(width: 8),
+          Sprite('gem', size: 16, cells: 16, shadow: false),
+          SizedBox(width: 3),
+          Text('${Wallet.hintGemPrice}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+        ],
+      ],
+    ),
   );
 
   Widget _lotCard(Color accent) => Padding(
