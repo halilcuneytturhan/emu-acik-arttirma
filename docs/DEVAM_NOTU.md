@@ -23,7 +23,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
 ## Kişi fotoğrafları kararı, sahalara ayrıntı eklendi (2026-12-22)
-- **Kişi fotoğrafları duruyor (kullanıcının kararı).** Uygulama 20-30 bin kullanıcıya ulaşınca kaldırılacak: `tool/pixel_map2.py` `PEOPLE_PHOTOS = False`, sonra `make_pixel_icons.py` ve `build_catalog.py`, artık kullanılmayan fotoğraf dosyaları silinir, yeni sürüm çıkar. Fotoğrafsız hâlin tamamı `claude/unlu-fotografsiz-yedek` dalında (commit 5364f7b); o dalı silme. Sebep: kişinin görüntü hakkı, fotoğrafın lisansı bunu kapsamaz.
+- **Kişi fotoğrafları (kullanıcının kararı):** dünyaca ünlü yabancıların fotoğrafı durur. Bütün Türk ünlüler ve küçük spor dalları (birkaç dünya yıldızı hariç) baş harfli kart; listeler `tool/pixel_map2.py` içinde `TURKISH`, `SMALL_SPORTS`, `FAMOUS`. Bunlara yeni fotoğraf ekleme. Uygulama 20-30 bin kullanıcıya ulaşınca yabancılar da kaldırılacak: `tool/pixel_map2.py` `PEOPLE_PHOTOS = False`, sonra `make_pixel_icons.py` ve `build_catalog.py`, artık kullanılmayan fotoğraf dosyaları silinir, yeni sürüm çıkar. Fotoğrafsız hâlin tamamı `claude/unlu-fotografsiz-yedek` dalında (commit 5364f7b); o dalı silme. Sebep: kişinin görüntü hakkı, fotoğrafın lisansı bunu kapsamaz.
 - Lisansı onaylanmamış 11 kişi (`UNCLEAR`) kart olarak kalır. Hakkı şüpheli ya da yanlış model 5 araba ve Miranda çizimle değişti.
 - Kalan fotoğraflar Commons/Flickr açık lisanslı; Flickr kaynaklıların lisansı bu ortamdan doğrulanamadı. `assets/music` dosyalarının kaynağı kayıtlı değil.
 - **Saha kenarı:** `lib/match/sideline3d.dart`. Dal başına `SideScene` (yedekler, hakem masası, kameraman, çadır, kulübe, tekne…). Yalnız görüntü; `JoySettings.effects` kapalıysa çizilmez. Yeni dal eklerken buraya sahnesini ekle.
@@ -93,7 +93,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## 1.0.2 yapılacakları (2026-12-21, kullanıcı onayladı)
 1. **2. ipucu: YAPILDI (2026-12-22).** Reklam yerine 5 elmas (`Wallet.hintGemPrice`, fiyatı kullanıcı seçti), Pro'da ücretsiz, elması yetmeyene düğme görünmez, maçta bir kez. Kullanıcı 1.0.2'yi telefonda denedi, sorun yok dedi. Kullanıcı 1.0.2'ye çok şey eklediğini söyledi: yeni özellik önermeden önce sor.
-2. **Eksik fotoğraflar:** ~110 kişi baş harfli branş kartıyla duruyor (Türk rapçiler 18, güreş 13, tekvando 13, halter 11 …), uygun lisanslı fotoğraf bulunursa değiştir. Araç ve kurallar "Sonra yapılacaklar"da.
+2. **Eksik fotoğraflar (yalnız dünyaca ünlü yabancılar için aranır):** ~110 kişi baş harfli branş kartıyla duruyor (Türk rapçiler 18, güreş 13, tekvando 13, halter 11 …), uygun lisanslı fotoğraf bulunursa değiştir. Araç ve kurallar "Sonra yapılacaklar"da.
 3. **Android AdMob:** kimlikler hâlâ test kimliği, kazanç yok. Kullanıcı AdMob'da Android uygulamasını ve reklam birimlerini açacak; kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
 4. **Sürüm 1.0.2 yapıldı** (2026-12-22, `pubspec.yaml` ve `AppConfig.version`), `AppConfig.level` 3 oldu. **1.0.2 YAYINA GİRİNCE (önce değil)** kullanıcıya şu iki SQL verilecek: `update emu_aa.app_release set latest_level = 3;` ve `update emu_aa.catalog_categories set min_level = 3 where id = 'olympic_sports';` İkincisi şart: aynı dal 1.0.1'de düello/kayak/bisiklet, 1.0.2'de yeni oyun açar; iki sürüm çevrimiçi eşleşirse maç bozulur ya da rakip hiç gelmez
 

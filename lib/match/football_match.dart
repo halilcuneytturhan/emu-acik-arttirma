@@ -4717,7 +4717,7 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
   final ex = s.extra;
   tick(_Sim.extraSeconds + 6);
   final pn = s.pens;
-  for (var i = 0; i < 2000 && !s.over; i++) {
+  for (var i = 0; i < 20000 && !s.over; i++) { // seri uzayabilir
     s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
   }
   return (ex, pn, [...s.penGoals], s.result);
