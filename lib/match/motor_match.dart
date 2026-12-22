@@ -1400,15 +1400,6 @@ class _CircuitPainter extends CustomPainter {
       final p = c.pos * _k;
       // Kamerayla aracın arasına giren araç görüşü kapatmasın.
       if (!c.human && cam.depth(p) < 6.2) continue;
-      if (c.human) {
-        // Senin aracın: yerde, aracın boyuna göre ince sarı halka
-        final ring = (c.hl * _k + 0.15).clamp(0.9, 1.9);
-        for (var i = 0; i < 20; i++) {
-          final a = Offset(cos(i * pi / 10), sin(i * pi / 10)), b = Offset(cos((i + 1) * pi / 10), sin((i + 1) * pi / 10));
-          final p0 = p + a * ring, p1 = p + b * ring, p2 = p + b * (ring + 0.1), p3 = p + a * (ring + 0.1);
-          m.poly([(p0.dx, p0.dy, 0.03), (p1.dx, p1.dy, 0.03), (p2.dx, p2.dy, 0.03), (p3.dx, p3.dy, 0.03)], const Color(0xB3FFE15A));
-        }
-      }
       list.add(p, () {
         addVehicle3d(m, p, c.h, _carU * _k, c.look, boost: c.human ? sim.boost : 0, time: sim.time, lean: c.lean);
         if (!c.human) {
