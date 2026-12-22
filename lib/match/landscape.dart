@@ -173,3 +173,19 @@ Widget sideRow(BuildContext context, Widget left, Widget right, {double inset = 
     ],
   );
 }
+
+/// Maç öncesi seçim kartları: dikeyde alt alta, yatayda iki sütun.
+List<Widget> pickCards(BuildContext context, List<Widget> cards) {
+  if (!isLand(context)) return cards;
+  return [
+    for (var i = 0; i < cards.length; i += 2)
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: cards[i]),
+          const SizedBox(width: 12),
+          Expanded(child: i + 1 < cards.length ? cards[i + 1] : const SizedBox()),
+        ],
+      ),
+  ];
+}

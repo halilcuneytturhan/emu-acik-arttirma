@@ -129,6 +129,10 @@ class CombatMatchScreen extends StatefulWidget {
   /// yönetir; misafir yalnız hareketini ve tuşlarını yollar.
   final MatchLink? link;
 
+  /// Ekran görüntüsü testleri: belirli bir anı sabitler (bkz. [_CSim._pose]).
+  @visibleForTesting
+  static String? debugScene;
+
   @override
   State<CombatMatchScreen> createState() => _CombatMatchScreenState();
 }
@@ -144,7 +148,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   Offset _stick = Offset.zero, _joy = Offset.zero;
   final _replay = _FightReplay();
   double _aimT = 0;
-  double _shownOver = 0; // maç biteli kaç saniye oldu: önce sevinç, sonra kart
+
+  /// Maç biteli kaç saniye oldu: önce hakem töreni, sonra kart.
+  double _shownOver = 0;
+  bool get _cardUp => sim.over && _shownOver > _View.cerCard;
   bool _light = false, _heavy = false, _block = false, _take = false;
 
   // ------------------------------------------------------------ çevrimiçi
@@ -217,7 +224,15 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
-    if (sim.over) _shownOver += dt;
+    if (sim.over) {
+      final was = _shownOver;
+      _shownOver += dt;
+      if (was < _View.cerRaise && _shownOver >= _View.cerRaise) {
+        // Hakem kolu kaldırdı
+        _audio.play(winner == 0 ? 'goal' : 'applause', volume: 0.8);
+        HapticFeedback.mediumImpact();
+      }
+    }
     final l = _link;
     if (l != null && !l.started) {
       setState(() {});
@@ -245,14 +260,18 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     }
     // Kamera dövüşün etrafında döner: joystick hep ekrandaki yöne göre
     final cam = sim.view.cam;
+    if (CombatMatchScreen.debugScene != null) sim._pose(CombatMatchScreen.debugScene!);
     _joy = JoySettings.view3d && cam != null ? Offset(-cam.fy, cam.fx) * _stick.dx - Offset(cam.fx, cam.fy) * _stick.dy : landJoy(context, _stick);
     // Kısa süre tutulur: misafirin yönü hosta saniyede 20 kez gider.
-    _aimT = _light || _heavy ? 0.07 : max(0, _aimT - dt);
-    if (JoySettings.view3d && cam != null && _aimT > 0) {
+    _aimT = _light || _heavy || _take ? 0.07 : max(0, _aimT - dt);
+    if (_aimT > 0) {
       // Vururken ekranda yukarı hep kafa, aşağı hep gövde/bacak demektir;
       // dövüşçün ekranın hangi yanında olursa olsun.
-      final d = sim.foe.pos - sim.me.pos, u = d / max(0.01, d.distance);
-      _joy = u * (_joy.dx * u.dx + _joy.dy * u.dy) - Offset(u.dy, -u.dx) * _stick.dy;
+      final d = sim.axisOf(sim.me), u = d / max(0.01, d.distance);
+      var fw = _joy.dx * u.dx + _joy.dy * u.dy;
+      // Yerde yana itmek hangi açıdan bakılırsa bakılsın yana sayılır (Kimura)
+      if (sim.foe.ground > 0) fw = _stick.dx.abs() * (fw < 0 ? -1 : 1);
+      _joy = u * fw - Offset(u.dy, -u.dx) * _stick.dy;
     }
     if (_guest) {
       // Misafir hesaplamaz: maçı hosttan alır, basışlarını sayar.
@@ -428,8 +447,21 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
             ),
           if (_replay.ghost != null) Positioned.fill(child: _replayView()),
           if (sim.intro > 0 && (_link == null || _link!.started)) introCard(context),
-          if (sim.over && _shownOver > 1.6) Positioned.fill(child: _endView()),
-          if (widget.link != null && (_cut != null || (sim.over && _shownOver > 1.6)))
+          if (sim.over && !_cardUp && _cut == null) ...[
+            verdictBanner(context),
+            // Dokununca tören geçilir; ilk anda sayılmaz (hâlâ tuşa basan parmak)
+            Positioned.fill(
+              top: MediaQuery.paddingOf(context).top + 64,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  if (_shownOver > 1) setState(() => _shownOver = _View.cerCard + 0.1);
+                },
+              ),
+            ),
+          ],
+          if (_cardUp) Positioned.fill(child: _endView()),
+          if (widget.link != null && (_cut != null || _cardUp))
             Positioned.fill(
               child: Builder(builder: (_) {
                 final (a, b) = sim.result();
@@ -515,17 +547,27 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   /// Ne yapabileceğine göre tuş adları: yerde, kavramada ve ayakta farklı.
   (String, String, String) _labels() {
     final d = sim.disc, me = sim.me, foe = sim.foe;
+    // Joystick yukarı/aşağı iken tuş nereye vuracağını söyler
+    final dy = _stick.dy, aim = dy.abs() < 0.45 || dy.abs() < _stick.dx.abs() * 0.8 ? 0 : (dy < 0 ? 1 : -1);
     if (me.lock > 0) return (L('SIK!'), L('SIK!'), L('SIK!'));
-    if (me.ground > 0 || foe.lock > 0) return (L('KURTUL'), L('KURTUL'), L('KURTUL'));
+    if (me.ground > 0 || foe.lock > 0) return (L('KURTUL'), L('KURTUL'), foe.lock <= 0 && d == Discipline.mma ? L('TERS DÖN') : L('KURTUL'));
     if (foe.grip > 0) return (L('KURTUL'), L('ÇEVİR'), L('KURTUL'));
     if (foe.ground > 0) {
       return switch (d) {
-        Discipline.mma => (L('YUMRUK'), L('DİRSEK'), L('KİLİT')),
+        Discipline.mma => (L(aim < 0 ? 'CİĞER' : 'KAFA'), L(aim < 0 ? 'KABURGA' : 'DİRSEK'), L(aim == 0 && _stick.distance <= 0.5 ? 'BOĞMA' : _CSim.lockFor(aim, true).label)),
         Discipline.wrestling => (L('ÇEVİR'), L('TUŞLA'), L('TUŞLA')),
         _ => (L('TUTUŞ'), L('TUTUŞ'), L('KİLİT')),
       };
     }
     if (me.grip > 0) return (L('ÇEK'), L('FIRLAT'), L('YERE AL'));
+    if (aim != 0 && (d == Discipline.boxing || d == Discipline.mma || d == Discipline.taekwondo)) {
+      return switch ((d, aim > 0)) {
+        (_, true) => (L('KAFA'), L('KAFA'), L('YERE AL')),
+        (Discipline.mma, _) => (L('CİĞER'), L('BACAK'), L('YERE AL')),
+        (Discipline.boxing, _) => (L('GÖVDE'), L('CİĞER'), L('YERE AL')),
+        _ => (L('GÖVDE'), L('BALTA TEKME'), L('YERE AL')),
+      };
+    }
     return (L(d.light), L(d.heavy), L('YERE AL'));
   }
 
@@ -556,7 +598,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           ),
           const SizedBox(height: 6),
           Text(
-            sim.koWinner != null ? L(sim.koHow) : L('PUANLA'),
+            verdictText(),
             style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white54, letterSpacing: 2),
           ),
           const SizedBox(height: 8),
@@ -694,10 +736,13 @@ class _RingPainter extends CustomPainter {
     var ref = mid + n * 2.6;
     if (ref.dx < 0.5 || ref.dx > _ring - 0.5 || ref.dy < 0.5 || ref.dy > _ring - 0.5) ref = mid - n * 2.6;
     ref = Offset(ref.dx.clamp(0.5, _ring - 0.5), ref.dy.clamp(0.6, _ring - 0.5));
+    final v = sim.view;
+    if (v.ceremony) ref = const Offset(_ring / 2, _ring / 2) + v.camF * 0.06;
+    Offset spot(_F x) => v.ceremony ? v.cerSpot(x).$1 : x.pos;
     ref = sim.refPos = Offset.lerp(sim.refPos ?? ref, ref, 0.06)!; // yavaşça yürür
     final draw = <(double, VoidCallback)>[
       if (!sim.resting) (ref.dy, () => upright(canvas, w(ref), () => referee(canvas, flatCam(ref, w(ref), s), ref, 0))),
-      for (final x in sim.f) (x.pos.dy, () => upright(canvas, w(x.pos), () => fighter(canvas, flatCam(x.pos, w(x.pos), s), x, 0))),
+      for (final x in sim.f) (spot(x).dy, () => upright(canvas, w(spot(x)), () => fighter(canvas, flatCam(spot(x), w(spot(x)), s), x, 0))),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     for (final d in draw) {
       d.$2();
@@ -963,6 +1008,54 @@ class _RingPainter extends CustomPainter {
 @visibleForTesting
 String debugCombatMove(MatchTeam a, int button, double aim, {bool back = false, double dist = 1.1, int chain = 0}) =>
     _Move.pick(Discipline.of(a.items.first), button, aim.round(), back, dist, chain).label;
+
+/// Test için yerdeki durum: rakip yatıyor, ben üstündeyim. [dir] 1 yukarı, -1 aşağı, 2 yana.
+_CSim _topSim(MatchTeam a, MatchTeam b, {int seed = 1}) {
+  final sim = _CSim(a, b, seed: seed)
+    ..intro = 0
+    ..remote = true;
+  sim.foe.ground = 3;
+  sim.me.pos = sim.foe.pos + sim.foe.fwd * 0.12;
+  sim.step(1 / 120, Offset.zero);
+  return sim;
+}
+
+Offset _stickOf(_CSim sim, int dir) {
+  final u = sim.axisOf(sim.me);
+  return dir == 0 ? Offset.zero : (dir == 2 ? u : Offset(u.dy, -u.dx) * dir.toDouble());
+}
+
+/// Test: üstteyken tuş ve yön hangi hamleyi ya da kilidi başlatır.
+@visibleForTesting
+String debugCombatTop(MatchTeam a, MatchTeam b, int btn, int dir) {
+  final sim = _topSim(a, b);
+  sim.step(1 / 120, _stickOf(sim, dir), light: btn == 0, heavy: btn == 1, take: btn == 2);
+  return btn == 2 ? sim.me.lockKind.label : sim.me.mv.label;
+}
+
+/// Test: kilit başlar; ya üstteki sıkar ya alttaki çırpınır. Pes ettirdi mi?
+@visibleForTesting
+bool debugCombatLock(MatchTeam a, MatchTeam b, int dir, {required bool squeeze}) {
+  final sim = _topSim(a, b);
+  sim.step(1 / 120, _stickOf(sim, dir), take: true);
+  for (var i = 1; i < 120 * 6 && sim.me.lock > 0 && !sim.ko; i++) {
+    if (!squeeze) sim.rLight = i % 25 == 0;
+    sim.step(1 / 120, Offset.zero, light: squeeze && i % 25 == 0);
+  }
+  return sim.ko;
+}
+
+/// Test: altta kalan TERS DÖN'e basar; üste geçti mi?
+@visibleForTesting
+bool debugCombatSweep(MatchTeam a, MatchTeam b, int seed) {
+  final sim = _topSim(a, b, seed: seed);
+  for (var i = 0; i < 300 && sim.foe.ground > 0; i++) {
+    sim.rTake = i % 40 == 0;
+    sim.step(1 / 120, Offset.zero);
+    if (sim.me.ground > 0) return true;
+  }
+  return false;
+}
 
 /// Test: eski sürümlü telefondan gelen (kısa) durum da okunur.
 @visibleForTesting

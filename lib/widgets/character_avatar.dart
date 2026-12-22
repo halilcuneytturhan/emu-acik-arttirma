@@ -66,8 +66,16 @@ class _CharacterAvatarState extends State<CharacterAvatar> with SingleTickerProv
   );
 }
 
+/// Dönen vitrin modeli için çizim katmanı: ön yüz, gözleri kapalı ön yüz, sırt.
+/// Gölge, parıltı ve nefes bu katmanlarda çizilmez.
+enum CharLayer { front, blink, back }
+
+void paintCharacterLayer(Canvas canvas, Size size, EmuCharacter c, Outfit? outfit, CharLayer layer) =>
+    _CharPainter(c, 0, false, false, outfit, true, layer).paint(canvas, size);
+
 class _CharPainter extends CustomPainter {
-  _CharPainter(this.c, this.t, this.aura, [this.fly = false, this.outfit, this.arms = true]);
+  _CharPainter(this.c, this.t, this.aura, [this.fly = false, this.outfit, this.arms = true, this.layer]);
+  final CharLayer? layer;
   final Outfit? outfit;
   final bool arms;
   final EmuCharacter c;
@@ -96,7 +104,7 @@ class _CharPainter extends CustomPainter {
     final breath = sin(t * 2 * pi);
     final sy = 1 + breath * 0.035, sx = 1 - breath * 0.025;
     // Göz kırpma: döngünün kısa bir anında.
-    final blink = (t > 0.62 && t < 0.68) ? (1 - sin((t - 0.62) / 0.06 * pi)).clamp(0.08, 1.0) : 1.0;
+    final blink = layer == CharLayer.blink ? 0.08 : (t > 0.62 && t < 0.68) ? (1 - sin((t - 0.62) / 0.06 * pi)).clamp(0.08, 1.0) : 1.0;
 
     final r = w * (arms ? 0.27 : 0.33);
     final ground = w * 0.9;
@@ -196,10 +204,12 @@ class _CharPainter extends CustomPainter {
     }
 
     // Gölge
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(w / 2, ground + w * 0.02), width: r * 1.7 * sx, height: w * 0.07),
-      _fill(const Color(0x47000000)),
-    );
+    if (layer == null) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(w / 2, ground + w * 0.02), width: r * 1.7 * sx, height: w * 0.07),
+        _fill(const Color(0x47000000)),
+      );
+    }
 
     canvas.save();
     canvas.translate(w / 2, ground);
@@ -247,13 +257,16 @@ class _CharPainter extends CustomPainter {
           stops: const [0, 0.55, 1],
         ).createShader(bodyRect),
     );
+    final back = layer == CharLayer.back;
     // Karın
     canvas.save();
     canvas.clipPath(bodyPath);
-    canvas.drawOval(
-      Rect.fromCenter(center: center + Offset(0, r * (arms ? 0.85 : 0.55)), width: r * (arms ? 1.45 : 1.35), height: r * (arms ? 1.25 : 1.05)),
-      _fill(belly),
-    );
+    if (!back) {
+      canvas.drawOval(
+        Rect.fromCenter(center: center + Offset(0, r * (arms ? 0.85 : 0.55)), width: r * (arms ? 1.45 : 1.35), height: r * (arms ? 1.25 : 1.05)),
+        _fill(belly),
+      );
+    }
     // Kenar ışığı (sağ alt) ve parlama (sol üst)
     canvas.drawOval(
       Rect.fromCenter(center: center + Offset(-r * 0.45, -r * 0.55), width: r * 0.55, height: r * 0.32),
@@ -288,16 +301,19 @@ class _CharPainter extends CustomPainter {
       }
     }
     if (arms) op.handDetail(body);
-    _face(canvas, w, center, r, blink);
-    _front(canvas, w, center, r, body, belly, outline);
-    if (outfit?[OutfitSlot.glasses] case final g?) op.glasses(g);
-    if (outfit?[OutfitSlot.neck] case final n?) op.necklace(n);
+    if (!back) {
+      _face(canvas, w, center, r, blink);
+      _front(canvas, w, center, r, body, belly, outline);
+      if (outfit?[OutfitSlot.glasses] case final g?) op.glasses(g);
+      if (outfit?[OutfitSlot.neck] case final n?) op.necklace(n);
+    }
     if (outfit?[OutfitSlot.hat] case final h?) op.hat(h);
     if (arms) {
       if (outfit?[OutfitSlot.watch] case final wt?) op.watch(wt);
     }
 
     canvas.restore();
+    if (layer != null) return;
 
     // Efsane: dönen parıltılar
     if (c.pack.pro) {
@@ -393,7 +409,7 @@ class _CharPainter extends CustomPainter {
   void _ears(Canvas canvas, double w, Offset c0, double r, Color body, Color belly, Paint outline) {
     void shape(Path p, [Color? inner, Path? innerPath]) {
       canvas.drawPath(p, _fill(body));
-      if (inner != null && innerPath != null) canvas.drawPath(innerPath, _fill(inner));
+      if (inner != null && innerPath != null && layer != CharLayer.back) canvas.drawPath(innerPath, _fill(inner));
       canvas.drawPath(p, outline);
     }
 
@@ -412,7 +428,7 @@ class _CharPainter extends CustomPainter {
         for (final k in [-1.0, 1.0]) {
           final o = Offset(c0.dx + k * r * 0.7, c0.dy - r * 0.78);
           canvas.drawCircle(o, r * 0.33, _fill(body));
-          canvas.drawCircle(o, r * 0.18, _fill(belly));
+          if (layer != CharLayer.back) canvas.drawCircle(o, r * 0.18, _fill(belly));
           canvas.drawCircle(o, r * 0.33, outline);
         }
       case 'bunny':
@@ -423,7 +439,7 @@ class _CharPainter extends CustomPainter {
           canvas.rotate(tilt);
           final ear = Rect.fromCenter(center: Offset(0, -r * 0.5), width: r * 0.44, height: r * 1.15);
           canvas.drawOval(ear, _fill(body));
-          canvas.drawOval(ear.deflate(r * 0.1), _fill(pink));
+          if (layer != CharLayer.back) canvas.drawOval(ear.deflate(r * 0.1), _fill(pink));
           canvas.drawOval(ear, outline);
           canvas.restore();
         }

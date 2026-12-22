@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../core/models.dart';
 import 'combat_match.dart';
 import 'football_match.dart';
+import 'landscape.dart';
 import 'player_look.dart';
 import '../widgets/rating_badge.dart';
 import 'ratings.dart';
@@ -100,7 +101,15 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
   final _rng = Random();
 
   @override
+  void initState() {
+    super.initState();
+    // Maç gibi seçim ekranı da isteğe bağlı yan çevrilir.
+    allowLandscape();
+  }
+
+  @override
   void dispose() {
+    portraitOnly();
     _reveal.dispose();
     super.dispose();
   }
@@ -140,6 +149,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
     appBar: AppBar(
       backgroundColor: const Color(0xFF0B0A0E),
       centerTitle: true,
+      toolbarHeight: isLand(context) ? 44 : null,
       title: Text(
         widget.tournament == null ? widget.title : trUpper(widget.tournament!),
         style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3),
@@ -165,13 +175,15 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
           style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
         ),
         const SizedBox(height: 16),
-        for (final f in _mine)
-          _FighterCard(
-            fighter: f,
-            color: widget.me.color,
-            info: widget.info?.call(f) ?? (Rating.of(f) != null ? '' : Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)})),
-            onTap: () => _choose(f),
-          ),
+        ...pickCards(context, [
+          for (final f in _mine)
+            _FighterCard(
+              fighter: f,
+              color: widget.me.color,
+              info: widget.info?.call(f) ?? (Rating.of(f) != null ? '' : Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)})),
+              onTap: () => _choose(f),
+            ),
+        ]),
       ],
     );
   }
@@ -182,6 +194,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
       final k = _reveal.value;
       final vs = ((k - 0.45) / 0.35).clamp(0.0, 1.0);
       final shown = k > 0.4;
+      final land = isLand(context);
       // Gizli seçim dönerken rakibin dövüşçüleri sırayla yanıp söner.
       final spin = _theirs[(k * 14).floor() % _theirs.length];
       return Column(
@@ -191,7 +204,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(child: _Big(fighter: _myPick!, color: widget.me.color, team: widget.me.name, you: true, sub: _sub(_myPick!))),
+                  Expanded(child: _fit(land, _Big(fighter: _myPick!, color: widget.me.color, team: widget.me.name, you: true, sub: _sub(_myPick!)))),
                   SizedBox(
                     width: 70,
                     child: Transform.scale(
@@ -202,7 +215,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
                   Expanded(
                     child: Opacity(
                       opacity: shown ? 1 : 0.45,
-                      child: _Big(fighter: shown ? _theirPick! : spin, color: widget.rival.color, team: widget.rival.name, you: false, sub: _sub(shown ? _theirPick! : spin)),
+                      child: _fit(land, _Big(fighter: shown ? _theirPick! : spin, color: widget.rival.color, team: widget.rival.name, you: false, sub: _sub(shown ? _theirPick! : spin))),
                     ),
                   ),
                 ],
@@ -218,19 +231,22 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-            child: AnimatedOpacity(
-              opacity: _reveal.isCompleted ? 1 : 0,
-              duration: const Duration(milliseconds: 250),
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  backgroundColor: const Color(0xFFE6B53A),
-                  foregroundColor: const Color(0xFF15110A),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            padding: EdgeInsets.fromLTRB(18, 0, 18, land ? 8 : 14),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: land ? 340 : double.infinity),
+              child: AnimatedOpacity(
+                opacity: _reveal.isCompleted ? 1 : 0,
+                duration: const Duration(milliseconds: 250),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size.fromHeight(land ? 46 : 54),
+                    backgroundColor: const Color(0xFFE6B53A),
+                    foregroundColor: const Color(0xFF15110A),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  onPressed: _reveal.isCompleted ? _play : null,
+                  child: Text(L('Maça çık'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 ),
-                onPressed: _reveal.isCompleted ? _play : null,
-                child: Text(L('Maça çık'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ),
@@ -241,6 +257,9 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
 }
 
 extension on _CombatPickScreenState {
+  /// Yatayda ekran alçak: sporcu bloğu taşmak yerine sığacak kadar küçülür.
+  Widget _fit(bool land, Widget big) => land ? FittedBox(fit: BoxFit.scaleDown, child: big) : big;
+
   String _sub(Item f) => widget.footer?.call(f).split(' • ').first ?? Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)});
 }
 
