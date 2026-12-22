@@ -29,6 +29,12 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   - Pro'da reklam yok; deneme, ipucu, kupa ve görev değiştirme Pro'ya reklamsız verilir. Elmas veren yerler Pro'da çıkmaz.
   - Görev değiştirme yalnız cihazdadır (`mis_swap`), sunucunun listesinin üstüne uygulanır; SQL gerekmez.
 
+## Yeni uygulama ikonu (2026-12-22)
+- Kullanıcı seçti: üstte perdeli sahne (taçlı civciv, ayı, siyah kedi, tokmak, "50" levhası, köşelerde birer jeton), altta siyah şeritte kalpli EMU logosu ve "Açık Artırma". Kaynak: `assets/branding/app_icon.png` (1024 px); iOS, Android ve web boyları bundan küçültüldü.
+- Karakterler `CharacterAvatar` çiziminden, yazı Amiri Bold (OFL). Kullanıcı kalabalık istemedi: kupa ve elmas bilerek kaldırıldı.
+- Açılış ekranı ve uygulama içi logo eski piksel logo, değişmedi.
+- **Bekleyen:** gerçek telefonda denenmedi, sonraki build ile görünür. Android'de uyarlanabilir (adaptive) ikon yok; bazı telefonlar ikonu küçültüp çerçeveler.
+
 ## Kaldığımız yer (2026-12-18)
 - **Onaylandı ve 18 Aralık'ta yayına girdi** (aşağısı gönderim geçmişi). 2026-12-17 18:04'te gönderildi: iOS 1.0 (build 106) + 9 satın alma + 3 abonelik + EMU Pro grubu.
   - Kullanıcı Apple'ın cevabını yazacak. **Reddedilirse:** mesajı oku, sebebi düzelt, yeni build + yeniden gönderim. App Store Connect arayüzü İngilizce; kullanıcıya çok ayrıntılı, adım adım, düğme adlarıyla anlat (bunu açıkça istedi).
