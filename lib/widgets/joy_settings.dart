@@ -85,6 +85,19 @@ class JoySettings {
     return finger - d / d.distance * r;
   }
 
+  /// Direksiyon ve nişan için ince ayar: ortadaki küçük kaymalar sayılmaz, az
+  /// itince az, sonuna kadar itince tam etki eder (-1..1 → -1..1).
+  static double fine(double x) {
+    final t = ((x.abs() - 0.08) / 0.92).clamp(0.0, 1.0);
+    return pow(t, 1.5) * x.sign;
+  }
+
+  /// [fine]'ın iki eksenli hâli: yön korunur, yalnız şiddeti ayarlanır.
+  static Offset fine2(Offset j) {
+    final m = j.distance;
+    return m < 0.001 ? Offset.zero : j / m * fine(m);
+  }
+
   static void reset() {
     sensitivity = 1.7;
     deadZone = 0.04;

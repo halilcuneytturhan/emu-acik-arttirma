@@ -8,6 +8,7 @@ import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
+import '../widgets/joy_settings.dart';
 import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelCloseButton;
 
 import '../widgets/pixel_text.dart';
@@ -206,6 +207,9 @@ class _Car {
   double? finishTime;
   double wobble = 0;
 
+  /// Oyuncunun aracının o anki dönüş hızı (rad/sn): direksiyon yumuşakça döner.
+  double turn = 0;
+
   static double _score(Item? it, int i) {
     if (it == null) return 5;
     final v = it.scores.values.toList();
@@ -272,6 +276,9 @@ class _MSim {
   /// Çevrimiçi host: misafirin aracı için girdiler ve nitrosu.
   Offset rJoy = Offset.zero;
   bool rBrake = false;
+
+  /// Misafirin direksiyonu; null ise eski sürüm ya da 2 boyutlu görünüm (yön yollar).
+  double? rSteer;
   double nitro2 = 1, boost2 = 0;
 
   double _boostOf(_Car c) => c.remote ? boost2 : (c.human ? boost : 0);
@@ -324,7 +331,9 @@ class _MSim {
     banner = 1.5;
   }
 
-  void step(double dt, Offset joy, {bool brake = false, bool useNitro = false}) {
+  /// [steer] verilirse direksiyondur (-1 sol, 1 sağ) ve [joy] yalnız gazdır;
+  /// verilmezse araç [joy]'un sahadaki yönüne döner.
+  void step(double dt, Offset joy, {bool brake = false, bool useNitro = false, double? steer}) {
     if (_done) return;
     time += dt;
     banner = max(0, banner - dt);
@@ -351,9 +360,9 @@ class _MSim {
     }
     for (final c in cars) {
       if (c.human) {
-        _drive(c, dt, joy, brake);
+        _drive(c, dt, joy, brake, steer);
       } else if (c.remote) {
-        _drive(c, dt, rJoy, rBrake);
+        _drive(c, dt, rJoy, rBrake, rSteer);
       } else {
         _ai(c, dt);
       }
@@ -477,15 +486,53 @@ class _MSim {
     c.h += d.clamp(-rate * dt, rate * dt);
   }
 
-  void _drive(_Car c, double dt, Offset joy, bool brake) {
+  static double _wrap(double a) => atan2(sin(a), cos(a));
+
+  /// Aracın bulunduğu şeritte yolun ilerisine bakan yön (yol tutma yardımı).
+  double _roadDir(_Car c) {
+    final ti = _track.ahead(c.idx, 7 + c.v * 0.3);
+    final lane = _track.safeLane(ti, _lat(c).clamp(-_half + 1.2, _half - 1.2));
+    final d = _track.pts[ti] + _track.normal(ti) * lane - c.pos;
+    return atan2(d.dy, d.dx);
+  }
+
+  /// Direksiyonun yetişebileceği hız: dar viraj yaklaşınca araç biraz yavaşlar.
+  double _cornerSpeed(_Car c) {
+    var k = 0.01;
+    for (var d = 0.0; d <= 16; d += 2) {
+      k = max(k, _track.bend[_track.ahead(c.idx, d)].abs());
+    }
+    return 2.6 / k;
+  }
+
+  void _drive(_Car c, double dt, Offset joy, bool brake, double? steer) {
     final m = joy.distance.clamp(0.0, 1.0);
     if (c.finishTime != null) {
       _ai(c, dt);
       return;
     }
-    if (m > 0.2) {
-      _turn(c, atan2(joy.dy, joy.dx), dt, 3.6);
-      final target = c.vmax * (0.35 + 0.65 * m) * (_boostOf(c) > 0 ? 1.3 : 1);
+    final gas = m > 0.2;
+    var turn = 0.0;
+    if (steer != null) {
+      // Direksiyon dönüş hızını verir: bırakınca araç olduğu yöne düz gider,
+      // geri savrulmaz. Direksiyon ortadayken yolu hafifçe kendisi tutar.
+      final hold = 1 - steer.abs();
+      if (c.v > 1) turn = (_wrap(_roadDir(c) - c.h) * 3.2).clamp(-1.7, 1.7) * hold;
+      turn = (turn + steer * 2.9) * (0.35 + 0.65 * min(1.0, c.v / 10));
+    } else if (gas) {
+      var to = atan2(joy.dy, joy.dx);
+      // Joystick aşağı yukarı yolu gösteriyorsa yola doğru yumuşar.
+      final road = _wrap(_roadDir(c) - to);
+      if (road.abs() < 0.5) to += road * 0.6;
+      turn = (_wrap(to - c.h) * 7).clamp(-3.6, 3.6);
+    }
+    c.turn += (turn - c.turn) * min(1.0, dt * (steer != null ? 10 : 18));
+    c.h += c.turn * dt;
+    if (gas) {
+      // Direksiyonla sürerken gaz tamdır; sert dönüşte araç biraz yavaşlar.
+      final power = steer != null ? 1 - 0.3 * steer.abs() : 0.35 + 0.65 * m;
+      var target = c.vmax * power * (_boostOf(c) > 0 ? 1.3 : 1);
+      if (steer != null) target = min(target, max(c.vmax * 0.5, _cornerSpeed(c)));
       c.v += (target - c.v).clamp(-20 * dt, 16 * dt);
     } else {
       c.v = max(0, c.v - 7 * dt);
@@ -768,7 +815,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         l.sendState(sim.snapshot());
       } else {
         final joy = _joy;
-        l.sendInput({'j': [joy.dx, joy.dy], 'b': _braking, 'n': _nitros});
+        l.sendInput({'j': [joy.dx, joy.dy], 's': _steer, 'b': _braking, 'n': _nitros});
       }
     });
   }
@@ -778,7 +825,8 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   /// Joystick'in ekrandaki hâli. 3 boyutta kamera aracın arkasındadır: yukarı
   /// itmek ileri, yana itmek dönüş, aşağı çekmek frendir.
   Offset _raw = Offset.zero;
-  Offset get _joy => view3dOn ? chaseSteer(_raw, sim.rig.yaw ?? sim.me.h) : landJoy(context, _raw);
+  Offset get _joy => view3dOn ? chaseSteer(_raw, sim.me.h) : landJoy(context, _raw);
+  double? get _steer => view3dOn ? JoySettings.fine(_raw.dx) : null;
   bool get _braking => _brake || (view3dOn && chaseBrake(_raw));
   bool _brake = false, _nitro = false, _ended = false;
 
@@ -817,6 +865,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       final j = inp['j'] as List?;
       sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
       sim.rBrake = inp['b'] == true;
+      sim.rSteer = (inp['s'] as num?)?.toDouble().clamp(-1.0, 1.0);
       final n = (inp['n'] as num?)?.toInt() ?? 0;
       while (_seenNitros < n) {
         _seenNitros++;
@@ -829,10 +878,10 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       _nitro = false;
     } else {
       var left = dt;
-      final joy = _joy, brake = _braking;
+      final joy = _joy, brake = _braking, steer = _steer;
       while (left > 0) {
         final s = min(1 / 120, left);
-        sim.step(s, joy, brake: brake, useNitro: _nitro);
+        sim.step(s, joy, brake: brake, useNitro: _nitro, steer: steer);
         _nitro = false;
         left -= s;
       }
@@ -1150,13 +1199,13 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
 
 // ======================================================================= pist
 
-/// Takip kamerasında joystick → saha yönü. [yaw]: kameranın baktığı yön.
-/// Kamera araçla döndüğü için yana itiş sürekli dönüş demektir; açı bu yüzden
-/// kısılır (hafif itince hafif döner).
+/// Takip kamerasında joystick → gaz ve saha yönü. [yaw]: aracın yönü.
+/// Dönüşü asıl direksiyon (`steer`) belirler; yön yalnız direksiyonu bilmeyen
+/// eski sürümdeki rakip içindir, o yüzden aracın az yanını gösterir.
 Offset chaseSteer(Offset j, double yaw) {
   final m = j.distance;
   if (m < 0.01 || chaseBrake(j)) return Offset.zero;
-  final a = atan2(j.dx, -j.dy).clamp(-1.75, 1.75) * 0.6 * min(1.0, m * 1.2);
+  final a = JoySettings.fine(j.dx) * 0.35;
   return Offset(cos(yaw + a), sin(yaw + a)) * m;
 }
 
@@ -1530,22 +1579,32 @@ class _CircuitPainter extends CustomPainter {
 }
 
 /// Test: takip kamerasıyla sürüş. Sürücü, kameranın baktığı yöne göre hedefi
-/// görür ve joystick'i o tarafa yatırır (120 ms gecikmeli tepki). (sıra puanları,
-/// pist dışında geçen süre oranı)
+/// görür ve joystick'i o tarafa yatırır (120 ms gecikmeli tepki; [shaky]: eli
+/// titrer). (sıra puanları, pist dışında geçen süre oranı, saniyedeki sağ-sol
+/// savrulma sayısı)
 @visibleForTesting
-((int, int), double) debugMotorChase(MatchTeam a, MatchTeam b, {int seed = 1, double gain = 1.0}) {
+((int, int), double, double) debugMotorChase(MatchTeam a, MatchTeam b, {int seed = 1, double gain = 1.0, double shaky = 0}) {
   final sim = _MSim(a, b, seed: seed);
-  var yaw = sim.me.h, off = 0, n = 0;
+  final hand = Random(seed + 99);
+  var yaw = sim.me.h, off = 0, n = 0, swings = 0, shake = 0.0, side = 0.0;
   final lag = <Offset>[];
   for (var f = 0; f < 60 * 120 && !sim.over; f++) {
     final c = sim.me;
     final d = _track.pts[_track.ahead(c.idx, 9 + c.v * 0.3)] - c.pos;
     final e = atan2(d.dy, d.dx) - yaw;
-    final a = (atan2(sin(e), cos(e)) * gain).clamp(-1.4, 1.4);
+    if (f % 12 == 0) shake = (hand.nextDouble() - 0.5) * 2 * shaky;
+    final a = (atan2(sin(e), cos(e)) * gain + shake).clamp(-1.4, 1.4);
     lag.add(Offset(sin(a), -cos(a)) * (a.abs() > 0.7 ? 0.7 : 1.0));
     final joy = lag.length > 7 ? lag[lag.length - 8] : Offset.zero;
+    final was = c.h;
     for (var k = 0; k < 2; k++) {
-      sim.step(1 / 120, chaseSteer(joy, yaw));
+      sim.step(1 / 120, chaseSteer(joy, c.h), steer: JoySettings.fine(joy.dx));
+    }
+    // Belirgin dönüşün yön değiştirmesi savrulmadır.
+    final rate = atan2(sin(c.h - was), cos(c.h - was)) * 60;
+    if (rate.abs() > 0.6) {
+      if (rate * side < 0) swings++;
+      side = rate;
     }
     final t = c.h - yaw;
     yaw += atan2(sin(t), cos(t)) * 0.07;
@@ -1554,7 +1613,32 @@ class _CircuitPainter extends CustomPainter {
       if (c.off) off++;
     }
   }
-  return (sim.teamPoints(), off / max(1, n));
+  return (sim.teamPoints(), off / max(1, n), swings / max(1, n / 60));
+}
+
+/// Test: düzlükte yana kısa bir itiş, sonra bırakma. Dönen: itişle dönülen açı
+/// ve bıraktıktan sonra aracın yolun öbür yanına savrulduğu en büyük açı.
+@visibleForTesting
+(double, double) debugMotorFlick(MatchTeam a, MatchTeam b) {
+  final sim = _MSim(a, b, layout: 1);
+  final c = sim.me;
+  sim.cars.removeWhere((x) => x != c);
+  void run(double t, Offset j) {
+    for (var i = 0; i < t * 120; i++) {
+      sim.step(1 / 120, chaseSteer(j, c.h), steer: JoySettings.fine(j.dx));
+    }
+  }
+
+  run(5.0, const Offset(0, -1));
+  final h0 = c.h;
+  run(0.2, const Offset(0.8, -0.6));
+  final turned = c.h - h0;
+  var back = 0.0;
+  for (var i = 0; i < 10; i++) {
+    run(0.05, const Offset(0, -1));
+    back = max(back, h0 - c.h);
+  }
+  return (turned, back);
 }
 
 /// Test: çevrimiçi yarış. Misafir aracını hostun simülasyonunda sürer; misafir

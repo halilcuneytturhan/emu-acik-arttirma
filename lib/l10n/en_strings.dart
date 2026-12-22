@@ -89,7 +89,7 @@ const Map<String, String> enStrings = {
   'Ara': 'Search',
   'Aralık': 'December',
   'Aranıyor…': 'Searching…',
-  'Araç kendiliğinden hızlanır; virajda FREN, düzlükte NİTRO kullan.': 'The car speeds up on its own; use BRAKE in corners and NITRO on straights.',
+  'Joystick\'i ileri tut, araç yolu hafifçe kendisi izler. Keskin virajda FREN, düzlükte NİTRO kullan.': 'Hold the joystick forward and the car gently follows the road. BRAKE in sharp corners, NITRO on straights.',
   'Arena Düellosu': 'Arena Duel',
   'Arenaya çık': 'Enter the arena',
   'Arka hat': 'Back line',

@@ -38,7 +38,7 @@ final gameHelps = <String, GameHelp>{
   ]),
   'motor': GameHelp(L('Yarış'), 'car', [
     L('Joystick ile direksiyonu çevir.'),
-    L('Araç kendiliğinden hızlanır; virajda FREN, düzlükte NİTRO kullan.'),
+    L('Joystick\'i ileri tut, araç yolu hafifçe kendisi izler. Keskin virajda FREN, düzlükte NİTRO kullan.'),
     L('Pist dışına çıkarsan yavaşlarsın.'),
   ]),
   'combat': GameHelp(L('Dövüş'), 'glove', [

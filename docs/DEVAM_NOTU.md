@@ -21,6 +21,12 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Yarış direksiyonu ve hassas kontroller (2026-12-22)
+- **Yarış (3B):** joystick artık direksiyon: yana itiş dönüş hızını verir (`_MSim.step(steer:)`), bırakınca araç geri savrulmaz. Ortadayken yolu hafifçe tutar (`_roadDir`), dar virajdan önce biraz yavaşlar (`_cornerSpeed`). Eskiden hedef yön geriden gelen kameraya göre hesaplanıyordu, sağa sola savrulmanın sebebi buydu; kamera yönünü kontrole bir daha bağlama. 2B'de yön sahaya göre, yumuşatılmış.
+- Çevrimiçi: misafir direksiyonu `s` alanıyla yollar; `s` yoksa (eski sürüm ya da 2B) host eski gibi `j` yönünü kullanır.
+- `JoySettings.fine` / `fine2`: ortadaki küçük titremeyi saymayan, az itince az tepki veren ince ayar. Yarış, snowboard, kayakla atlama ve okçuluk nişanında kullanılır; yelken dümeni de yumuşak döner.
+- Ölçüm: `flutter test --dart-define=LOG=true test/view3d_test.dart --name "Takip"` (saniyedeki savrulma: titrek elle eskiden ~4, şimdi ~0,4).
+
 ## Reytingler ve detaylı futbol (2026-12-22)
 - **Reyting:** `lib/match/ratings.dart`. Futbolcu, basketbolcu ve voleybolcular elle puanlandı (genel + HIZ/ŞUT/GÜÇ; kaleci REFLEKS/AYAK/GÜÇ; voleybol HIZ/SMAÇ/GÜÇ). `ratingSeason = '2026-27'`; yeni sezonda tablo ve bu sabit güncellenir. `*` ile biten satır zirve dönemi (bırakanlar). Puanlar EMU'nun değerlendirmesi, başka oyundan alınmadı. Diğer dallar katalogdaki 1-10 puandan hesaplanır. Yalnız uygulamada; hakem/jüri puanını ve sunucuyu etkilemez.
 - **Futbol:** saha 40×60 → 52×78 (`kW`, `kH`), stadyum `grow` ile büyür; maç 90 sn. Topa bir kişi çıkar, diğerleri adam/alan tutar; hücumda koşu, ara pası, kanattan orta ve kafa, şut bloğu, ÇALIM (top sendeyken KAP tuşu), faul ve serbest vuruş, oyuncu başına enerji. Aynı motor hentbol, hokey ve su topunda da var.

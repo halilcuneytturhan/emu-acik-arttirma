@@ -4,6 +4,7 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../widgets/joy_settings.dart';
 import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
@@ -167,13 +168,13 @@ class _ArcSim {
     final shake = (0.55 - sk * 0.04).clamp(0.12, 0.6) * (1 + max(0.0, draw - 0.9) * 3);
     final sway = Offset(sin(time * 1.7 + shot) + 0.5 * sin(time * 4.3), cos(time * 1.3 + shot * 2) + 0.4 * sin(time * 3.7)) * shake;
     if (turn == 0) {
-      aim += joy * dt * 1.6;
+      aim += JoySettings.fine2(joy) * dt * 1.6;
       if (drawing) draw = min(1.0, draw + dt * 0.8);
       aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
       _live = aim + sway;
     } else if (remote) {
       // Rakip gerçek oyuncu: misafirin joystick'i ve yayı.
-      aim += rJoy * dt * 1.6;
+      aim += JoySettings.fine2(rJoy) * dt * 1.6;
       aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
       _live = aim + sway;
       if (rDrawing) {
