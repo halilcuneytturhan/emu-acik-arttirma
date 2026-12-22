@@ -262,9 +262,12 @@ class _StatsScreenState extends State<StatsScreen> {
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: EmuColors.gold),
           ),
         ),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF)),
+          ),
         ),
       ],
     ),

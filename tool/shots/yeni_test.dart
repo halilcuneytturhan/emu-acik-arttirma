@@ -176,7 +176,7 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
   testWidgets('kadro sonuc', (t) async {
-    final catalog = await _setup(t, const {'list_style': false, 'table_style': false});
+    final catalog = await _setup(t, {'list_style': false, 'table_style': false, if (Platform.environment['FX'] case final f?) ...{'fx_sel': f, 'fx_owned': '["$f"]'}});
     final s = await _session(t, catalog, 'superlig_best', list: false, picks: 5, finish: true);
     s.useLocalEvaluation();
     await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: ResultScreen(session: s, isLocal: true)));

@@ -4,6 +4,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:emu_acik_artirma/arena/arena_duel.dart';
+import 'package:emu_acik_artirma/match/quiz_match.dart';
 import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/core/catalog.dart';
@@ -98,6 +100,18 @@ void main() {
       }),
     for (final s in ActSport.values)
       for (final (i, n) in [215, 470, 640].indexed) 'dal_${s.name}$i': (n, () => ActionMatchScreen(sport: s, me: many.$1, rival: many.$2, seed: 3)),
+    // Düello (hayvan, kahraman, dünya) ve bilgi yarışı ekranları.
+    for (final (k, c) in [('duello_hayvan', 'fastest_animals'), ('duello_ilk', cat.categories.last.id)])
+      k: (120, () {
+        final items = cat.category(c)!.items;
+        MatchTeam team(String n, Color col, int from) => MatchTeam(name: n, color: col, formation: Formation.all.first, items: [for (var i = 0; i < 5; i++) items[from + i]], arena: true);
+        return ArenaDuelScreen(category: cat.category(c)!, me: team('Sen', Colors.amber, 0), rival: team('Bot', Colors.red, 5));
+      }),
+    'bilgi': (120, () {
+      final items = cat.categories.last.items;
+      MatchTeam team(String n, Color col, int from) => MatchTeam(name: n, color: col, formation: Formation.all.first, items: [for (var i = 0; i < 5; i++) items[from + i]], arena: true);
+      return QuizMatchScreen(category: cat.categories.last, me: team('Sen', Colors.amber, 0), rival: team('Bot', Colors.red, 5));
+    }),
     'motor': (230, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_start': (60, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_sollama': (185, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),

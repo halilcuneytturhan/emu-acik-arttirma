@@ -273,5 +273,5 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - `tool/shots/gezi_test.dart` bütün ana ekranları büyük ve küçük telefonda çeker, taşma olursa düşer (`DIL=en` ile İngilizce). `KUCUK=1` ile `view3d_test` ve `yeni_test` de küçük telefonda çalışır.
 - Dar telefonda (375 ve altı) basketbol, tenis, voleybol ve yarışta sağdaki tuş ekrandan taşıyordu: `sideRow` (landscape.dart) artık çubuk ve tuşları birlikte küçültür.
 - Dolap: rastgele giydir, hepsini çıkar, 3 kombin (uzun basınca üstüne yazar). Günün fırsatı: `DailyDeal` (her gün bir parça %40 indirimli; fiyat hep `Wardrobe.priceOf`).
-- Sonuç: kazananın karakteri, konfeti, seri, "Maçın en pahalısı / kelepiri". Botlar satışlara emoji atar (yalnız yerel, `LocalSession._botReact`).
+- Sonuç: kazananın karakteri, seçili gol efektiyle kutlama (`ConfettiRain`), seri, "Maçın en pahalısı / kelepiri". Botlar satışlara emoji atar (yalnız yerel, `LocalSession._botReact`).
 - Yılbaşı karı: `Snowfall`, 15 Aralık - 10 Ocak arası ana ekranda.

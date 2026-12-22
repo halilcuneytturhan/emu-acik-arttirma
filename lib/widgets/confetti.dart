@@ -2,7 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-/// Kazanınca bir kez yağan konfeti (yaklaşık 3,5 sn), sonra kendini kaldırır.
+import '../core/goal_fx.dart';
+
+/// Kazanınca bir kez oynayan kutlama: mağazadan seçili gol efekti, yoksa konfeti (yaklaşık 3,5 sn), sonra kendini kaldırır.
 /// Dokunmayı engellemez; "hareketi azalt" açıksa çizilmez.
 class ConfettiRain extends StatefulWidget {
   const ConfettiRain({super.key, this.colors = const [Color(0xFFFFD54A), Color(0xFFE8345E), Color(0xFF38C6F4), Color(0xFF4CD483), Color(0xFFB07CFF), Colors.white]});
@@ -13,6 +15,7 @@ class ConfettiRain extends StatefulWidget {
 }
 
 class _ConfettiRainState extends State<ConfettiRain> with SingleTickerProviderStateMixin {
+  late final GoalFx _fx = GoalFxStore.selected;
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3500))..forward();
 
   @override
@@ -28,7 +31,7 @@ class _ConfettiRainState extends State<ConfettiRain> with SingleTickerProviderSt
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _c,
-          builder: (_, _) => _c.isCompleted ? const SizedBox() : CustomPaint(size: Size.infinite, painter: _ConfettiPainter(_c.value, widget.colors)),
+          builder: (_, _) => _c.isCompleted ? const SizedBox() : CustomPaint(size: Size.infinite, painter: _fx.kind == 'confetti' ? _ConfettiPainter(_c.value, widget.colors) : GoalFxPainter(_fx, _c.value)),
         ),
       ),
     );
