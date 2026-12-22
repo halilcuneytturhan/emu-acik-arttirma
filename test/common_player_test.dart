@@ -6,6 +6,7 @@ import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/modes/common_player.dart';
 import 'package:emu_acik_artirma/modes/common_player_screen.dart';
+import 'package:emu_acik_artirma/modes/common_player_setup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,7 +123,7 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await t.pumpWidget(MaterialApp(
-        home: CommonPlayerScreen(sport: data.sports['football']!, local: local, typed: typed, seed: 3),
+        home: CommonPlayerScreen(sport: data.sports['football']!, local: local, typed: typed, seed: 3, intro: false),
       ));
       await t.tap(find.text('HEPSİ'));
       await t.pump();
@@ -171,13 +172,35 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(home: CommonPlayerSetup(data: data)));
+    await t.drag(find.byType(ListView), const Offset(0, -400));
+    await t.pump();
     await t.tap(find.text('Tenis'));
     await t.pump();
-    await t.tap(find.text('BAŞLAT'));
+    await t.tap(find.text('BİP İLE KAPIŞ'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('VS'), findsOneWidget);
+    for (var i = 0; i < 60; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('VS'), findsNothing);
     expect(find.text('SEN: TURNUVANI SEÇ'), findsOneWidget);
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
   });
+
+  for (final w in [320.0, 390.0]) {
+    testWidgets('kurulumun her seçeneği $w genişlikte sığar', (t) async {
+      t.view.physicalSize = Size(w, 1500);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(MaterialApp(home: CommonPlayerSetup(data: data)));
+      for (final x in ['ONLINE OYNA', 'Oda kur', 'Kodla gir', 'AYNI TELEFON', 'BOTLA OYNA', 'Yazarak']) {
+        await t.tap(find.text(x));
+        await t.pump(const Duration(milliseconds: 300));
+        expect(t.takeException(), isNull, reason: x);
+      }
+      await t.pumpWidget(const SizedBox());
+    });
+  }
 }

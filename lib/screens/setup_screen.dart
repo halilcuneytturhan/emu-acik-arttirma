@@ -16,7 +16,7 @@ import '../app/theme.dart';
 import '../modes/play_mode.dart';
 import 'rules_screen.dart';
 import '../modes/rank_screen.dart';
-import '../modes/common_player_screen.dart';
+import '../modes/common_player_setup.dart';
 import '../modes/solo_modes_screen.dart';
 import '../core/history.dart';
 import '../core/season.dart';

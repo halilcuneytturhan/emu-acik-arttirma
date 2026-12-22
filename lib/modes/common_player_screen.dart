@@ -4,151 +4,39 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app/config.dart';
 import '../app/theme.dart';
-import '../game/bot.dart' show BotLevel, BotLevelTr;
+import '../core/wallet.dart';
+import '../game/bot.dart' show BotLevel;
 import '../l10n/lang.dart';
 import '../match/landscape.dart';
 import '../match/match_audio.dart';
+import '../online/moderation.dart';
+import '../widgets/character_avatar.dart';
 import '../widgets/common.dart';
+import '../widgets/confetti.dart';
 import '../widgets/game_tutorial.dart' show PixelButton, PixelCard;
+import '../widgets/name_sheet.dart' show playerDisplayName;
+import '../widgets/pixel_dialog.dart';
 import '../widgets/sprites.dart';
 import 'common_player.dart';
+import 'common_player_online.dart';
 import 'mode_scaffold.dart';
 
-const _sideColors = [Color(0xFF2F6FD6), Color(0xFFC8323C)];
+const commonSideColors = [Color(0xFF2F6FD6), Color(0xFFC8323C)];
 
-/// Ortak Oyuncu kurulumu: spor, rakip, cevap biçimi ve hedef puan.
-class CommonPlayerSetup extends StatefulWidget {
-  const CommonPlayerSetup({super.key, this.data});
+/// Bot rakipler: karakter, ad ve huyu.
+const commonBots = <BotLevel, (String, String, String)>{
+  BotLevel.easy: ('vrak', 'Vrak', 'Yavaş basar, sık yanılır'),
+  BotLevel.normal: ('bip', 'Bip', 'Çoğunu bilir, eli hızlı'),
+  BotLevel.hard: ('kral', 'Kral Emu', 'Anında basar, zor yanılır'),
+};
 
-  /// Testler için hazır veri; yoksa uygulama paketinden okunur.
-  final CommonData? data;
-
-  @override
-  State<CommonPlayerSetup> createState() => _CommonPlayerSetupState();
-}
-
-class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
-  CommonData? _data;
-  String _sport = 'football';
-  bool _local = false, _typed = false;
-  BotLevel _level = BotLevel.normal;
-  int _target = 3;
-
-  @override
-  void initState() {
-    super.initState();
-    _data = widget.data;
-    if (_data == null) {
-      CommonData.load().then((d) {
-        if (mounted) setState(() => _data = d);
-      });
-    }
-  }
-
-  void _start() {
-    final sport = _data?.sports[_sport];
-    if (sport == null) return;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CommonPlayerScreen(sport: sport, local: _local, typed: _typed, level: _level, target: _target),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
-    return Scaffold(
-      backgroundColor: homeTheme.bottom,
-      body: TexturedSurface(
-        theme: homeTheme,
-        child: Column(
-          children: [
-            SizedBox(height: pad.top + 4),
-            ModeHeader(title: L('Ortak Oyuncu'), subtitle: L('İkiniz birer takım seçin, ortak ismi ilk bulan kazanır')),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: [
-                  _row(L('SPOR'), [
-                    _chip(L('Futbol'), _sport == 'football', () => _sport = 'football'),
-                    _chip(L('Basketbol'), _sport == 'basketball', () => _sport = 'basketball'),
-                    _chip(L('Tenis'), _sport == 'tennis', () => _sport = 'tennis'),
-                  ], note: _sport == 'tennis' ? L('Teniste takım yerine turnuva seçilir: ikisini de kazanan kim?') : null),
-                  _row(L('RAKİP'), [
-                    _chip(L('Bot'), !_local, () => _local = false),
-                    _chip(L('Aynı telefon'), _local, () => _local = true),
-                  ], note: _local ? L('Telefonu aranıza koyun: üstteki buton rakibin, alttaki senin.') : null),
-                  if (!_local)
-                    _row(L('ZORLUK'), [for (final l in BotLevel.values) _chip(l.label, _level == l, () => _level = l)]),
-                  _row(L('CEVAP'), [
-                    _chip(L('4 şıklı'), !_typed, () => _typed = false),
-                    _chip(L('Yazarak'), _typed, () => _typed = true),
-                  ], note: _typed ? L('Klavyendeki mikrofonla söyleyerek de cevap verebilirsin.') : L('Şıklar butona basınca açılır.')),
-                  _row(L('KAÇ PUANDA BİTSİN'), [
-                    for (final n in const [3, 5, 7]) _chip('$n', _target == n, () => _target = n),
-                  ]),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 14 + pad.bottom),
-              child: SizedBox(
-                width: double.infinity,
-                child: ModeButton(
-                  primary: true,
-                  icon: Icons.play_arrow_rounded,
-                  label: L('BAŞLAT'),
-                  onTap: _data == null ? null : _start,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(String title, List<Widget> chips, {String? note}) => Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-    decoration: cardDecoration(),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: EmuColors.gold)),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            for (final (i, c) in chips.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: c)],
-          ],
-        ),
-        if (note != null) ...[
-          const SizedBox(height: 8),
-          Text(note, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF))),
-        ],
-      ],
-    ),
-  );
-
-  Widget _chip(String label, bool on, VoidCallback set) => GestureDetector(
-    onTap: () => setState(set),
-    child: Container(
-      height: 48,
-      alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        color: on ? EmuColors.gold.withValues(alpha: 0.22) : const Color(0x40000000),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: on ? EmuColors.gold : const Color(0x22FFFFFF), width: on ? 2 : 1),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: on ? Colors.white : Colors.white70)),
-      ),
-    ),
-  );
+/// Bot başına galibiyet sayısı (bu telefonda).
+abstract final class CommonWins {
+  static String _key(BotLevel l) => 'common_wins_${l.name}';
+  static int of(BotLevel l) => AppSettings.instance.prefs.getInt(_key(l)) ?? 0;
+  static void add(BotLevel l) => AppSettings.instance.prefs.setInt(_key(l), of(l) + 1);
 }
 
 class CommonPlayerScreen extends StatefulWidget {
@@ -160,6 +48,8 @@ class CommonPlayerScreen extends StatefulWidget {
     this.level = BotLevel.normal,
     this.target = 3,
     this.seed,
+    this.duel,
+    this.intro = true,
   });
   final CommonSport sport;
 
@@ -170,18 +60,32 @@ class CommonPlayerScreen extends StatefulWidget {
   final int target;
   final int? seed;
 
+  /// Çevrimiçi maç; bağlantıyı bu ekran kapatır.
+  final CommonDuel? duel;
+
+  /// Karşılaşma sahnesi gösterilsin mi.
+  final bool intro;
+
   @override
   State<CommonPlayerScreen> createState() => _CommonPlayerScreenState();
 }
 
 class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBindingObserver {
   late final Random _rng = Random(widget.seed);
-  late CommonMatch m = _fresh();
+  late CommonMatch _own = _fresh();
+  CommonDuel? get _duel => widget.duel;
+  bool get _bot => _duel == null && !widget.local;
+  CommonMatch get m => _duel?.m ?? _own;
+  late double _introLeft = widget.intro ? 2.6 : 0;
+  late final _me = characterById(Wallet.instance.selected) ?? characters.first;
   final _audio = MatchAudio();
   final _text = TextEditingController();
   final _scroll = ScrollController();
   Timer? _timer;
   bool _showAll = false, _active = true;
+
+  /// Çevrimiçi: hamle yollandı, karşılığı bekleniyor.
+  bool _sent = false;
 
   /// Botun sıradaki işine kalan süre (seçim, basma, cevap).
   double _botIn = 0;
@@ -198,6 +102,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     WidgetsBinding.instance.addObserver(this);
     // İki kişi telefonu karşılıklı kullanır: yön sabit kalır.
     if (!widget.local) allowLandscape();
+    _duel?.onRestart = () => _seen = null;
     _audio.start();
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) => _tick());
     _sync();
@@ -207,6 +112,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _duel?.close();
     portraitOnly();
     _audio.dispose();
     _text.dispose();
@@ -218,9 +124,22 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   void didChangeAppLifecycleState(AppLifecycleState state) => _active = state == AppLifecycleState.resumed;
 
   void _tick() {
-    if (!_active || !mounted) return;
+    if (!mounted) return;
+    final d = _duel;
+    if (d == null && !_active) return;
+    if (_introLeft > 0) {
+      _introLeft -= 0.05;
+      if (_introLeft <= 0) setState(() {});
+      // Çevrimiçide sahne sürerken de mesajlar akar; ilk seçim süresi uzundur.
+      if (d == null) return;
+    }
+    if (d != null) {
+      d.tick(0.05);
+      _sync();
+      return setState(() {});
+    }
     m.tick(0.05);
-    if (!widget.local && _botIn > 0) {
+    if (_bot && _botIn > 0) {
       _botIn -= 0.05;
       if (_botIn <= 0) _botAct();
     }
@@ -238,6 +157,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     _seen = m.phase;
     _seenTurn = m.turn;
     _text.clear();
+    _sent = false;
     _showAll = false;
     _botIn = 0;
     switch (m.phase) {
@@ -262,6 +182,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
         if (m.winner == 0) HapticFeedback.mediumImpact();
       case CommonPhase.over:
         _audio.play('whistle_end');
+        if (_bot && m.score[0] > m.score[1]) CommonWins.add(widget.level);
       case CommonPhase.ready:
         break;
     }
@@ -291,6 +212,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
 
   void _do(VoidCallback f) {
     f();
+    if (!mounted) return;
     _sync();
     setState(() {});
   }
@@ -298,10 +220,57 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   void _press(int side) {
     if (m.phase != CommonPhase.buzz) return;
     HapticFeedback.heavyImpact();
-    _do(() => m.buzz(side));
+    if (_sent) return;
+    _do(() {
+      if (_duel == null) {
+        m.buzz(side);
+      } else {
+        _sent = true;
+        _duel!.buzz();
+      }
+    });
   }
 
-  String _name(int side) => side == 0 ? (widget.local ? L('1. OYUNCU') : L('SEN')) : (widget.local ? L('2. OYUNCU') : L('BOT'));
+  void _choose(CommonPlayer p) {
+    if (_sent) return;
+    _do(() {
+      _sent = _duel != null;
+      _duel != null ? _duel!.choose(p) : m.choose(p);
+    });
+  }
+
+  String _name(int side) {
+    if (widget.local) return L(side == 0 ? '1. OYUNCU' : '2. OYUNCU');
+    if (side == 0) return L('SEN');
+    return _duel?.rival.name ?? commonBots[widget.level]!.$2;
+  }
+
+  EmuCharacter? _char(int side) {
+    if (side == 0) return _me;
+    if (widget.local) return null;
+    return _duel?.rival.character ?? characterById(commonBots[widget.level]!.$1);
+  }
+
+  /// Karşı tarafın takma adını gizleme (yalnız çevrimiçi).
+  Future<void> _blockSheet() async {
+    final user = _duel?.rival.user ?? '';
+    if (user.isEmpty) return;
+    final off = Blocklist.isBlocked(user);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => PixelAlertDialog(
+        title: Text(_duel!.rival.name),
+        content: Text(off ? L('Engeli kaldırmak ister misin?') : L('Bu oyuncuyu engellemek ister misin? Adı gizlenir ve rastgele eşleşmede karşına çıkmaz.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Hayır'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(off ? L('Engeli kaldır') : L('Engelle'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    off ? await Blocklist.unblock(user) : await Blocklist.block(user);
+    if (mounted) setState(() {});
+  }
 
   /// Bu taraf bu telefonda dokunabilir mi?
   bool _human(int side) => side == 0 || widget.local;
@@ -313,7 +282,79 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: homeTheme.bottom,
-    body: TexturedSurface(
+    body: Stack(
+      children: [
+        Positioned.fill(child: _body()),
+        if (m.phase == CommonPhase.over && (widget.local || m.score[0] > m.score[1]))
+          const Positioned.fill(child: IgnorePointer(child: ConfettiRain())),
+        if (_introLeft > 0)
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _introLeft = 0),
+              child: _VsScene(
+                names: [widget.local ? _name(0) : playerDisplayName(), _name(1)],
+                chars: [_char(0), _char(1)],
+                note: '${L(widget.typed ? 'Yazarak' : '4 şıklı')} · ${Lf('{0} puanda biter', {'0': widget.target})}',
+              ),
+            ),
+          ),
+        ..._netLayer(),
+      ],
+    ),
+  );
+
+  /// Çevrimiçi durum: kopukluk şeridi ya da rakibin ayrılması.
+  List<Widget> _netLayer() {
+    final d = _duel;
+    if (d == null) return const [];
+    final gone = d.peerLeft || d.link.peerGone;
+    if (gone && m.phase != CommonPhase.over) {
+      return [
+        Positioned.fill(
+          child: ColoredBox(
+            color: const Color(0xCC000000),
+            child: Center(
+              child: PixelCard(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Sprite('trophy', size: 64, shadow: false),
+                    const SizedBox(height: 8),
+                    _title(L('KAZANDIN!'), size: 25, color: EmuColors.gold),
+                    Text(L('Rakip maçtan ayrıldı.'), style: const TextStyle(fontSize: 16)),
+                    const SizedBox(height: 14),
+                    PixelButton(width: 220, label: L('ÇIK'), onTap: () => Navigator.of(context).pop()),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (!gone && (d.link.peerLost || !d.link.connected || !d.synced)) {
+      return [
+        Positioned(
+          left: 40,
+          right: 40,
+          bottom: MediaQuery.paddingOf(context).bottom + 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(color: const Color(0xF0301018), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFE5484D))),
+            child: Text(
+              !d.link.connected ? L('Bağlantın koptu, yeniden bağlanılıyor…') : (d.synced ? L('Rakip bekleniyor…') : L('Bağlanılıyor…')),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ),
+      ];
+    }
+    return const [];
+  }
+
+  Widget _body() => TexturedSurface(
       theme: homeTheme,
       child: SafeArea(
         child: LayoutBuilder(
@@ -340,29 +381,70 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
           },
         ),
       ),
-    ),
   );
 
   Widget _scoreBar() {
-    Widget side(int s) => Expanded(
-      child: Container(
-        height: 42,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(color: _sideColors[s].withValues(alpha: 0.75), borderRadius: BorderRadius.circular(12)),
-        child: Row(
+    Widget side(int s) {
+      final c = commonSideColors[s];
+      final ch = _char(s);
+      final active = switch (m.phase) {
+        CommonPhase.pickFirst || CommonPhase.pickSecond => m.picker == s,
+        CommonPhase.answer => m.turn == s,
+        CommonPhase.reveal => m.winner == s,
+        _ => false,
+      };
+      final info = Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
           children: [
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(_name(s), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(_name(s), style: const TextStyle(fontSize: 14, height: 1.1, fontWeight: FontWeight.w900, color: Colors.white)),
+            ),
+            const SizedBox(height: 4),
+            // Hedefe kalan yol: dolan noktalar.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: [
+                  for (var k = 0; k < widget.target; k++)
+                    Container(
+                      width: 10,
+                      height: 10,
+                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: k < m.score[s] ? EmuColors.gold : const Color(0x40000000),
+                        border: Border.all(color: Colors.white70),
+                      ),
+                    ),
+                ],
               ),
             ),
-            Text('${m.score[s]}', key: Key('score$s'), style: const TextStyle(fontSize: 24, height: 1.1, fontWeight: FontWeight.w900, color: Colors.white)),
           ],
         ),
-      ),
-    );
+      );
+      final face = ch == null ? null : SizedBox(width: 38, height: 44, child: FittedBox(child: CharacterAvatar(ch, size: 44, aura: false, animate: false, arms: false)));
+      return Expanded(
+        child: GestureDetector(
+          onTap: s == 1 && _duel != null ? _blockSheet : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: s == 0 ? [c, Color.lerp(c, Colors.black, 0.55)!] : [Color.lerp(c, Colors.black, 0.55)!, c]),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: active ? EmuColors.gold : const Color(0x33FFFFFF), width: active ? 2.4 : 1),
+              boxShadow: active ? [BoxShadow(color: EmuColors.gold.withValues(alpha: 0.4), blurRadius: 12)] : null,
+            ),
+            child: Row(children: s == 0 ? [?face, const SizedBox(width: 5), info] : [info, const SizedBox(width: 5), ?face]),
+          ),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 6, 14, 2),
       child: Row(
@@ -374,8 +456,14 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
           ),
           side(0),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(Lf('TUR {0}', {'0': m.round}), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${m.score[0]}–${m.score[1]}', style: const TextStyle(fontSize: 22, height: 1.05, fontWeight: FontWeight.w900, color: Colors.white)),
+                Text(Lf('TUR {0}', {'0': m.round}), style: TextStyle(fontSize: 11, height: 1.1, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+              ],
+            ),
           ),
           side(1),
         ],
@@ -416,6 +504,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
             ],
           ),
         ],
+        if (_duel != null) ...[const SizedBox(height: 6), _bar(CommonMatch.pickSeconds)],
         const SizedBox(height: 10),
         Expanded(
           child: LayoutBuilder(
@@ -450,7 +539,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
                   ramp: rampViolet,
                   onTap: () => _do(() {
                     _showAll = false;
-                    m.redeal();
+                    _duel != null ? _duel!.redeal() : m.redeal();
                   }),
                 ),
               ),
@@ -476,7 +565,11 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     onTap: mine
         ? () {
             HapticFeedback.selectionClick();
-            _do(() => m.pick(t));
+            if (_sent) return;
+            _do(() {
+              _sent = _duel != null;
+              _duel != null ? _duel!.pick(t) : m.pick(t);
+            });
           }
         : null,
     child: Container(
@@ -556,9 +649,9 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
 
   Widget _buzzer(int side) => _BuzzButton(
     key: Key('buzz$side'),
-    color: _sideColors[side],
+    color: commonSideColors[side],
     live: m.phase == CommonPhase.buzz,
-    label: m.phase == CommonPhase.buzz ? L('BAS!') : L('HAZIR OL'),
+    label: m.phase == CommonPhase.buzz ? (_sent ? L('BASTIN!') : L('BAS!')) : L('HAZIR OL'),
     onPress: () => _press(side),
   );
 
@@ -583,9 +676,43 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     }
     return Column(
       children: [
-        Expanded(flex: 4, child: Center(child: _questionCard())),
-        Expanded(flex: 5, child: _buzzer(0)),
+        Expanded(flex: 3, child: _rivalThinking()),
+        Expanded(flex: 5, child: Center(child: _questionCard())),
+        Expanded(flex: 6, child: _buzzer(0)),
       ],
+    );
+  }
+
+  /// Rakip, sahnenin üstünde canlı durur ve düşünür.
+  Widget _rivalThinking() {
+    final c = _char(1)!;
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CharacterAvatar(c, size: 78, aura: false),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  topRight: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                  bottomLeft: Radius.circular(3),
+                ),
+              ),
+              child: Text(
+                m.phase == CommonPhase.ready ? L('Hazırım!') : L('Düşünüyorum…'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1A1522)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -617,7 +744,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
               padding: const EdgeInsets.symmetric(vertical: 5),
               child: GestureDetector(
                 key: Key('option$i'),
-                onTap: _human(m.turn) && !m.crossed.contains(o) ? () => _do(() => m.choose(o)) : null,
+                onTap: _human(m.turn) && !m.crossed.contains(o) ? () => _choose(o) : null,
                 child: Opacity(
                   opacity: m.crossed.contains(o) ? 0.35 : 1,
                   child: Container(
@@ -627,7 +754,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
                     decoration: BoxDecoration(
                       color: m.crossed.contains(o) ? const Color(0xFF6E2229) : const Color(0x99000000),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _sideColors[m.turn], width: 2),
+                      border: Border.all(color: commonSideColors[m.turn], width: 2),
                     ),
                     child: _title(o.name, size: 20),
                   ),
@@ -646,7 +773,11 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     final sug = m.sport.suggest(_text.text);
     void send(String s) {
       if (foldName(s).length < 3) return;
-      _do(() => m.type(s));
+      if (_sent) return;
+      _do(() {
+        _sent = _duel != null;
+        _duel != null ? _duel!.type(s) : m.type(s);
+      });
     }
 
     // Klavye açıkken kısa ekrana sığsın diye kayar.
@@ -710,7 +841,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   // ------------------------------------------------------------ sonuç
   Widget _revealView(bool land) {
     final all = m.sport.common(m.teamA!, m.teamB!);
-    final others = all.where((p) => p != m.found).take(8).toList();
+    final others = all.where((p) => p.key != m.found?.key).take(8).toList();
     final w = m.winner;
     final last = m.score.any((s) => s >= m.target);
     return Column(
@@ -755,7 +886,13 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
           ),
         ),
         const SizedBox(height: 8),
-        PixelButton(width: 260, label: last ? L('SONUÇ') : L('SONRAKİ TUR'), onTap: () => _do(m.next)),
+        if (_duel == null)
+          PixelButton(width: 260, label: last ? L('SONUÇ') : L('SONRAKİ TUR'), onTap: () => _do(m.next))
+        else
+          Text(
+            Lf(last ? 'Sonuç: {0}' : 'Sonraki tur: {0}', {'0': m.left.ceil()}),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: EmuColors.gold),
+          ),
       ],
     );
   }
@@ -778,7 +915,17 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
               ),
               Text('${m.score[0]} – ${m.score[1]}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              PixelButton(width: 240, label: L('TEKRAR OYNA'), onTap: () => _do(() => m = _fresh())),
+              if (_duel == null)
+                PixelButton(width: 240, label: L('TEKRAR OYNA'), onTap: () => _do(() => _own = _fresh()))
+              else if (_duel!.peerLeft || _duel!.link.peerGone)
+                Text(L('Rakip ayrıldı.'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))
+              else if (_duel!.link.myRematch)
+                Text(L('Rakibin cevabı bekleniyor…'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))
+              else ...[
+                if (_duel!.link.peerRematch)
+                  Text(L('Rakip rövanş istiyor!'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+                PixelButton(width: 240, label: L('RÖVANŞ'), onTap: () => _do(_duel!.link.requestRematch)),
+              ],
               const SizedBox(height: 8),
               PixelButton(width: 240, label: L('ÇIK'), ramp: rampViolet, onTap: () => Navigator.of(context).pop()),
             ],
@@ -790,7 +937,8 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
 }
 
 /// Yarışma butonu. Parmak değdiği an basılmış sayılır (kaldırmayı beklemez).
-class _BuzzButton extends StatelessWidget {
+/// Açılınca çevresinden halkalar yayılır; basınca kaidesine gömülür.
+class _BuzzButton extends StatefulWidget {
   const _BuzzButton({super.key, required this.color, required this.live, required this.label, required this.onPress});
   final Color color;
   final bool live;
@@ -798,44 +946,218 @@ class _BuzzButton extends StatelessWidget {
   final VoidCallback onPress;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: Center(
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (_) => onPress(),
-          child: Opacity(
-            opacity: live ? 1 : 0.45,
-            child: Container(
-              margin: const EdgeInsets.all(6),
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 18),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFF1A1522),
-                boxShadow: [BoxShadow(color: Color(0x88000000), blurRadius: 14, offset: Offset(0, 6))],
-              ),
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 4),
-                  gradient: RadialGradient(
-                    center: const Alignment(-0.3, -0.5),
-                    colors: [Color.lerp(color, Colors.white, 0.35)!, color, Color.lerp(color, Colors.black, 0.35)!],
-                  ),
-                ),
-                child: FittedBox(child: Text(label, style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w900, color: Colors.white))),
-              ),
+  State<_BuzzButton> createState() => _BuzzButtonState();
+}
+
+class _BuzzButtonState extends State<_BuzzButton> with SingleTickerProviderStateMixin {
+  late final _wave = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
+  bool _down = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.live) _wave.repeat();
+  }
+
+  @override
+  void didUpdateWidget(_BuzzButton old) {
+    super.didUpdateWidget(old);
+    if (widget.live && !_wave.isAnimating) _wave.repeat();
+    if (!widget.live) _wave.stop();
+  }
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.live ? widget.color : Color.lerp(widget.color, const Color(0xFF4A4654), 0.6)!;
+    return Semantics(
+      button: true,
+      label: widget.label,
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (_) {
+              setState(() => _down = true);
+              widget.onPress();
+            },
+            onPointerUp: (_) => setState(() => _down = false),
+            onPointerCancel: (_) => setState(() => _down = false),
+            child: LayoutBuilder(
+              builder: (_, b) {
+                final d = b.maxWidth, lift = d * (_down ? 0.015 : 0.06);
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (widget.live) Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _WavePainter(_wave, widget.color)))),
+                    // Altın çerçeveli kaide.
+                    Container(
+                      width: d * 0.86,
+                      height: d * 0.86,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A3346), Color(0xFF100C17)]),
+                        border: Border.all(color: EmuColors.gold, width: 3),
+                        boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 8))],
+                      ),
+                    ),
+                    Container(
+                      width: d * 0.68,
+                      height: d * 0.68,
+                      margin: EdgeInsets.only(top: d * 0.05),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Color.lerp(c, Colors.black, 0.6)),
+                    ),
+                    Container(
+                      width: d * 0.68,
+                      height: d * 0.68,
+                      margin: EdgeInsets.only(bottom: lift),
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.all(d * 0.09),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          center: const Alignment(-0.25, -0.55),
+                          radius: 0.95,
+                          colors: [Color.lerp(c, Colors.white, 0.6)!, c, Color.lerp(c, Colors.black, 0.3)!],
+                          stops: const [0, 0.45, 1],
+                        ),
+                      ),
+                      child: FittedBox(
+                        child: Text(
+                          widget.label,
+                          style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Color(0x99000000), offset: Offset(0, 2), blurRadius: 3)]),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _WavePainter extends CustomPainter {
+  _WavePainter(this.t, this.color) : super(repaint: t);
+  final Animation<double> t;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final c = s.center(Offset.zero);
+    for (final o in const [0.0, 0.5]) {
+      final k = (t.value + o) % 1;
+      canvas.drawCircle(
+        c,
+        s.width * (0.42 + 0.14 * k),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5 * (1 - k)
+          ..color = Color.lerp(color, Colors.white, 0.35)!.withValues(alpha: 0.7 * (1 - k)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) => old.color != color;
+}
+
+/// Maç öncesi karşılaşma sahnesi: iki renk çapraz bölünür, oyuncular yanlardan girer.
+class _VsScene extends StatelessWidget {
+  const _VsScene({required this.names, required this.chars, required this.note});
+  final List<String> names;
+  final List<EmuCharacter?> chars;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 700),
+    curve: Curves.easeOutBack,
+    builder: (_, t, _) => LayoutBuilder(
+      builder: (_, b) {
+        final land = b.maxWidth > b.maxHeight;
+        final size = (b.biggest.shortestSide * 0.38).clamp(90.0, 190.0);
+        Widget one(int s) => Transform.translate(
+          offset: Offset((s == 0 ? -1 : 1) * (1 - t) * b.maxWidth, 0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (chars[s] != null) CharacterAvatar(chars[s]!, size: size, aura: false) else Sprite('person', size: size * 0.8),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: size * 1.35,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(names[s].isEmpty ? L('SEN') : names[s], style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)),
+                ),
+              ),
+            ],
+          ),
+        );
+        return CustomPaint(
+          painter: const _SplitPainter(),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Stack(
+              children: [
+                Align(alignment: land ? const Alignment(-0.7, 0) : const Alignment(-0.75, -0.55), child: one(0)),
+                Align(alignment: land ? const Alignment(0.7, 0) : const Alignment(0.75, 0.55), child: one(1)),
+                Center(
+                  child: Transform.scale(
+                    scale: t.clamp(0.0, 1.2),
+                    child: const Text(
+                      'VS',
+                      style: TextStyle(fontSize: 84, height: 1, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Colors.black, offset: Offset(0, 5), blurRadius: 10)]),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: const Alignment(0, 0.94),
+                  child: Text(note, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     ),
   );
+}
+
+class _SplitPainter extends CustomPainter {
+  const _SplitPainter();
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final land = s.width > s.height;
+    final a = land ? Offset(s.width * 0.58, 0) : Offset(s.width, s.height * 0.4);
+    final b = land ? Offset(s.width * 0.42, s.height) : Offset(0, s.height * 0.6);
+    Paint fill(Color c, Alignment from) => Paint()
+      ..shader = LinearGradient(begin: from, end: -from, colors: [Color.lerp(c, Colors.black, 0.55)!, c]).createShader(Offset.zero & s);
+    canvas.drawRect(Offset.zero & s, fill(commonSideColors[1], Alignment.bottomRight));
+    final p = Path()..moveTo(0, 0);
+    if (!land) p.lineTo(s.width, 0);
+    p
+      ..lineTo(a.dx, a.dy)
+      ..lineTo(b.dx, b.dy);
+    if (land) p.lineTo(0, s.height);
+    p.close();
+    canvas.drawPath(p, fill(commonSideColors[0], Alignment.topLeft));
+    canvas.drawLine(a, b, Paint()..color = EmuColors.gold..strokeWidth = 7);
+  }
+
+  @override
+  bool shouldRepaint(_SplitPainter old) => false;
 }
 
 /// Özgün piksel arma: yalnız takımın renkleri ve kısaltması (gerçek logo değil).

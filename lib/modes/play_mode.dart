@@ -12,7 +12,7 @@ enum PlayMode {
   tableMystery('GİZEMLİ', 'Açık artırma · uyum aranmaz, yalnızca ipucu', Icons.help_outline_rounded),
   rank('1\'DEN 10\'A', 'Tek kişilik · 10 seçeneği sırala', Icons.format_list_numbered_rounded),
   versus('O MU BU MU', 'Tek kişilik · eleme turnuvası', Icons.compare_arrows_rounded),
-  common('ORTAK OYUNCU', 'Bot ya da aynı telefon · iki takımda da oynayanı ilk bul', Icons.sports_soccer_rounded);
+  common('ORTAK OYUNCU', 'Online, bot ya da aynı telefon · iki takımda da oynayanı ilk bul', Icons.sports_soccer_rounded);
 
   const PlayMode(this._label, this._desc, this.icon);
   final String _label, _desc;

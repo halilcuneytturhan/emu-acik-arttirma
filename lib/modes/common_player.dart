@@ -199,26 +199,40 @@ enum CommonPhase { pickFirst, pickSecond, ready, buzz, answer, reveal, over }
 
 /// Maçın akışı. Zaman [tick] ile ilerler; 0 = ben, 1 = rakip.
 class CommonMatch {
-  CommonMatch({required this.sport, required this.typed, required this.target, Random? rng}) : rng = rng ?? Random() {
+  CommonMatch({required this.sport, required this.typed, required this.target, this.timed = false, Random? rng}) : rng = rng ?? Random() {
+    left = pickSeconds;
     _deal();
   }
 
   static const readySeconds = 3.0, buzzSeconds = 25.0, choiceSeconds = 8.0, typeSeconds = 20.0;
+  static const pickSeconds = 15.0, revealSeconds = 7.0;
 
   final CommonSport sport;
 
   /// Cevap yazılarak mı veriliyor (yoksa dört şık).
   final bool typed;
   final int target;
+
+  /// Çevrimiçi: seçim ve sonuç ekranı da sürelidir, kimse rakibini bekletemez.
+  final bool timed;
   final Random rng;
 
-  CommonPhase phase = CommonPhase.pickFirst;
+  /// Her aşama değişiminde artar; geciken eski hamleler böyle elenir.
+  int step = 0;
+
+  CommonPhase _phase = CommonPhase.pickFirst;
+  CommonPhase get phase => _phase;
+  set phase(CommonPhase p) {
+    _phase = p;
+    step++;
+  }
+
   int round = 1;
   final List<int> score = [0, 0];
   final Set<int> used = {};
 
   /// İlk seçen taraf her tur değişir.
-  int get firstPicker => (round - 1) % 2;
+  int get firstPicker => _flipped ? round % 2 : (round - 1) % 2;
   int get picker => phase == CommonPhase.pickSecond ? 1 - firstPicker : firstPicker;
 
   int? teamA, teamB;
@@ -244,6 +258,7 @@ class CommonMatch {
     if (phase == CommonPhase.pickFirst) {
       teamA = t.index;
       phase = CommonPhase.pickSecond;
+      left = pickSeconds;
       _deal();
     } else if (phase == CommonPhase.pickSecond && all.contains(t)) {
       teamB = t.index;
@@ -287,13 +302,18 @@ class CommonMatch {
     winner = turn;
     found = p;
     score[turn]++;
+    _reveal();
+  }
+
+  void _reveal() {
     phase = CommonPhase.reveal;
+    left = revealSeconds;
   }
 
   /// Yanlış ya da süre bitti: hak bir kez rakibe geçer.
   void _miss() {
     if (missed != null) {
-      phase = CommonPhase.reveal;
+      _reveal();
       return;
     }
     missed = turn;
@@ -301,7 +321,8 @@ class CommonMatch {
   }
 
   void tick(double dt) {
-    if (phase != CommonPhase.ready && phase != CommonPhase.buzz && phase != CommonPhase.answer) return;
+    if (phase == CommonPhase.over) return;
+    if (!timed && phase != CommonPhase.ready && phase != CommonPhase.buzz && phase != CommonPhase.answer) return;
     left = max(0, left - dt);
     if (left > 0) return;
     switch (phase) {
@@ -309,7 +330,11 @@ class CommonMatch {
         phase = CommonPhase.buzz;
         left = buzzSeconds;
       case CommonPhase.buzz:
-        phase = CommonPhase.reveal;
+        _reveal();
+      case CommonPhase.pickFirst || CommonPhase.pickSecond:
+        pick(offer[rng.nextInt(offer.length)]);
+      case CommonPhase.reveal:
+        next();
       default:
         _miss();
     }
@@ -327,6 +352,55 @@ class CommonMatch {
     options = const [];
     crossed.clear();
     phase = CommonPhase.pickFirst;
+    left = pickSeconds;
     _deal();
   }
+
+  // ---- çevrimiçi: host durumu yollar, misafir kendi bakışına çevirir ----
+  static List<Object> _pack(CommonPlayer p) => [p.name, [...p.teams], p.fame];
+  static CommonPlayer _unpack(Object? o) {
+    final l = o as List;
+    return CommonPlayer(l[0] as String, (l[1] as List).cast<num>().map((n) => n.toInt()).toSet(), (l[2] as num).toInt());
+  }
+
+  Map<String, dynamic> toState() => {
+    'st': step, 'ph': phase.index, 'rd': round, 'sc': [...score], 'us': [...used],
+    'a': teamA, 'b': teamB, 'of': [for (final t in offer) t.index], 'lf': left,
+    'tn': turn, 'ms': missed, 'wn': winner, 'fd': found == null ? null : _pack(found!),
+    // Şıklar yalnız cevap anında gider; önceden görülemez.
+    'op': [if (phase == CommonPhase.answer) for (final p in options) _pack(p)],
+    'cr': [for (final (i, p) in options.indexed) if (crossed.contains(p)) i],
+  };
+
+  /// Misafir: hostun durumu (0 = host) ters çevrilip yazılır (0 = ben).
+  void applyFlipped(Map<String, dynamic> s) {
+    int? flip(Object? v) => v == null ? null : 1 - (v as num).toInt();
+    int? n(Object? v) => (v as num?)?.toInt();
+    final fresh = n(s['st'])! != step;
+    _phase = CommonPhase.values[n(s['ph'])!];
+    step = n(s['st'])!;
+    round = n(s['rd'])!;
+    final sc = (s['sc'] as List).cast<num>();
+    score[0] = sc[1].toInt();
+    score[1] = sc[0].toInt();
+    used
+      ..clear()
+      ..addAll((s['us'] as List).cast<num>().map((v) => v.toInt()));
+    teamA = n(s['a']);
+    teamB = n(s['b']);
+    offer = [for (final i in s['of'] as List) sport.teams[n(i)!]];
+    left = (s['lf'] as num).toDouble();
+    turn = flip(s['tn'])!;
+    missed = flip(s['ms']);
+    winner = flip(s['wn']);
+    found = s['fd'] == null ? null : _unpack(s['fd']);
+    if (fresh) options = [for (final p in s['op'] as List) _unpack(p)];
+    crossed.clear();
+    for (final i in s['cr'] as List) {
+      if (n(i)! < options.length) crossed.add(options[n(i)!]);
+    }
+    _flipped = true;
+  }
+
+  bool _flipped = false;
 }
