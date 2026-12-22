@@ -7,8 +7,8 @@ import 'package:flutter/services.dart' show rootBundle;
 /// Ortak Oyuncu modunun verisi ve kuralları (ekrandan bağımsız).
 ///
 /// Veri `tool/build_common_players.py` ile üretilir: her sporcu, listedeki
-/// takımlardan hangilerinde oynadığıyla birlikte tutulur. Teniste "takım"
-/// yerine kazanılan büyük turnuvalar vardır.
+/// takımlardan hangilerinde oynadığıyla birlikte tutulur. Takımı olmayan
+/// sporlarda yerini turnuva, sıklet ya da branş alır ([CommonSportInfo]).
 class CommonTeam {
   const CommonTeam(this.index, this.name, this.short, this.a, this.b, this.pattern);
   final int index;
@@ -85,6 +85,42 @@ bool nameMatches(String typed, CommonPlayer p) {
   }
   return false;
 }
+
+/// Bir sporun ekranda görünen yüzü. Metinler Türkçedir, gösterirken `L()`den geçer.
+class CommonSportInfo {
+  const CommonSportInfo(this.id, this.icon, this.name, this.count, this.pick, this.question, this.colors, [this.note]);
+  final String id, icon, name;
+
+  /// '{0} takım' gibi sayı metni ve '{0}: TAKIMINI SEÇ' gibi seçim çağrısı.
+  final String count, pick, question;
+  final (Color, Color) colors;
+
+  /// Takım yerine başka bir şey seçiliyorsa kısa açıklama.
+  final String? note;
+
+  static CommonSportInfo of(String id) => commonSports.firstWhere((s) => s.id == id, orElse: () => commonSports.first);
+}
+
+const _team = '{0} takım', _pickTeam = '{0}: TAKIMINI SEÇ';
+const _cup = '{0} turnuva', _pickCup = '{0}: TURNUVANI SEÇ';
+
+const commonSports = [
+  CommonSportInfo('football', 'ball', 'Futbol', _team, _pickTeam, 'İki takımda da oynayan futbolcu kim?', (Color(0xFF2E8B4A), Color(0xFF0D2E18))),
+  CommonSportInfo('basketball', 'basket', 'Basketbol', _team, _pickTeam, 'İki takımda da oynayan basketbolcu kim?', (Color(0xFFD9742B), Color(0xFF45200A))),
+  CommonSportInfo('volleyball', 'volley', 'Voleybol', _team, _pickTeam, 'İki takımda da oynayan voleybolcu kim?', (Color(0xFF3B7DD8), Color(0xFF0D2447)), 'Kadın ve erkek voleybolu bir arada.'),
+  CommonSportInfo('tennis', 'tennis', 'Tenis', _cup, _pickCup, 'İkisini de teklerde kazanan tenisçi kim?', (Color(0xFF7F9E2B), Color(0xFF27330A)), 'Teniste takım yerine turnuva seçilir: ikisini de kazanan kim?'),
+  CommonSportInfo('f1', 'c_helmet', 'Formula 1', _team, _pickTeam, 'İki takımda da yarışan pilot kim?', (Color(0xFFC62828), Color(0xFF3A0A0A))),
+  CommonSportInfo('motogp', 'c_speed', 'MotoGP', '{0} marka', '{0}: MARKANI SEÇ', 'İki markayla da yarışan motosikletçi kim?', (Color(0xFF7A3FB8), Color(0xFF230F3B)), 'Takım yerine motosiklet markası seçilir.'),
+  CommonSportInfo('boxing', 'c_bglove', 'Boks', '{0} sıklet', '{0}: SIKLETİNİ SEÇ', 'İki sıklette de dünya şampiyonu olan boksör kim?', (Color(0xFFB23A48), Color(0xFF330C14)), 'Takım yerine sıklet seçilir: ikisinde de dünya şampiyonu olan kim?'),
+  CommonSportInfo('handball', 'c_hand', 'Hentbol', _team, _pickTeam, 'İki takımda da oynayan hentbolcu kim?', (Color(0xFF2A8F8A), Color(0xFF082E2C)), 'Kadın ve erkek hentbolu bir arada.'),
+  CommonSportInfo('athletics', 'c_shoe', 'Koşu ve atlama', '{0} branş', '{0}: BRANŞINI SEÇ', 'İki branşta da olimpiyat altını olan atlet kim?', (Color(0xFFC9862B), Color(0xFF3D2608)), 'Takım yerine branş seçilir: ikisinde de olimpiyat altını olan kim?'),
+  CommonSportInfo('swimming', 'c_goggles', 'Yüzme', '{0} stil', '{0}: STİLİNİ SEÇ', 'İki stilde de olimpiyat altını olan yüzücü kim?', (Color(0xFF2196B8), Color(0xFF07303D)), 'Takım yerine stil seçilir: ikisinde de olimpiyat altını olan kim?'),
+  CommonSportInfo('cycling', 'c_bike', 'Bisiklet', '{0} yarış', '{0}: YARIŞINI SEÇ', 'İki yarışı da kazanan bisikletçi kim?', (Color(0xFFB9A02A), Color(0xFF383008)), 'Takım yerine yarış seçilir: ikisini de kazanan kim?'),
+  CommonSportInfo('nfl', 'trophy', 'NFL', _team, _pickTeam, 'İki takımda da oynayan Amerikan futbolcusu kim?', (Color(0xFF35539B), Color(0xFF0D1836))),
+  CommonSportInfo('hockey', 'c_puck', 'Buz hokeyi', _team, _pickTeam, 'İki takımda da oynayan hokeyci kim?', (Color(0xFF5B7C99), Color(0xFF15222E))),
+  CommonSportInfo('baseball', 'glove', 'Beyzbol', _team, _pickTeam, 'İki takımda da oynayan beyzbolcu kim?', (Color(0xFF9C5A33), Color(0xFF301809))),
+  CommonSportInfo('golf', 'flag', 'Golf', _cup, _pickCup, 'İkisini de kazanan golfçü kim?', (Color(0xFF3F8F5B), Color(0xFF0E2F1B)), 'Takım yerine turnuva seçilir: ikisini de kazanan kim?'),
+];
 
 class CommonSport {
   CommonSport(this.id, this.teams, this.players, this.floor);

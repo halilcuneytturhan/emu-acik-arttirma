@@ -34,11 +34,14 @@ void main() {
   CommonPlayer wrong(CommonMatch m) =>
       m.options.firstWhere((o) => !o.teams.containsAll([m.teamA, m.teamB]) && !m.crossed.contains(o));
 
-  test('her spor için takımlar en az dört rakiple sorulabilir', () {
-    expect(data.sports.keys, containsAll(['football', 'basketball', 'tennis']));
+  test('her spor için her takım sorulabilir', () {
+    expect(data.sports.keys.toSet(), commonSports.map((s) => s.id).toSet());
+    expect(commonSports.length, 15);
     for (final s in data.sports.values) {
+      // Takım yerine branş/turnuva seçilen sporlarda seçenek doğal olarak azdır.
+      final least = CommonSportInfo.of(s.id).note == null ? 4 : 2;
       for (final t in s.teams) {
-        expect(s.choices(t.index, {}).length, greaterThanOrEqualTo(4), reason: '${s.id} ${t.name}');
+        expect(s.choices(t.index, {}).length, greaterThanOrEqualTo(least), reason: '${s.id} ${t.name}');
       }
     }
   });

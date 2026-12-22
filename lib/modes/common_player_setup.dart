@@ -175,19 +175,24 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
                   if (!_guest) ...[
                     const SizedBox(height: 18),
                     _title(L('SPOR')),
-                    Row(
-                      children: [
-                        for (final (i, x) in [
-                          ('football', 'ball', L('Futbol'), const [Color(0xFF2E8B4A), Color(0xFF0D2E18)]),
-                          ('basketball', 'basket', L('Basketbol'), const [Color(0xFFD9742B), Color(0xFF45200A)]),
-                          ('tennis', 'tennis', L('Tenis'), const [Color(0xFF7F9E2B), Color(0xFF27330A)]),
-                        ].indexed) ...[
-                          if (i > 0) const SizedBox(width: 10),
-                          Expanded(child: _tile(x.$2, x.$3, _count(x.$1), x.$4, _sport == x.$1, () => _sport = x.$1)),
-                        ],
-                      ],
+                    LayoutBuilder(
+                      builder: (_, b) {
+                        final cols = b.maxWidth >= 560 ? 5 : 3;
+                        final w = (b.maxWidth - 10 * (cols - 1)) / cols - 0.01;
+                        return Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            for (final s in commonSports)
+                              SizedBox(
+                                width: w,
+                                child: _tile(s.icon, L(s.name), _count(s), [s.colors.$1, s.colors.$2], _sport == s.id, () => _sport = s.id),
+                              ),
+                          ],
+                        );
+                      },
                     ),
-                    if (_sport == 'tennis') _note(L('Teniste takım yerine turnuva seçilir: ikisini de kazanan kim?')),
+                    if (CommonSportInfo.of(_sport).note case final note?) _note(L(note)),
                     const SizedBox(height: 18),
                     _title(L('KURALLAR')),
                     Container(
@@ -224,9 +229,9 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
     );
   }
 
-  String _count(String id) {
-    final n = _data?.sports[id]?.teams.length;
-    return n == null ? '' : Lf(id == 'tennis' ? '{0} turnuva' : '{0} takım', {'0': n});
+  String _count(CommonSportInfo s) {
+    final n = _data?.sports[s.id]?.teams.length;
+    return n == null ? '' : Lf(s.count, {'0': n});
   }
 
   Widget _title(String t) => Padding(
@@ -682,4 +687,4 @@ class _CommonLobbyScreenState extends State<CommonLobbyScreen> with SingleTicker
   );
 }
 
-String _sportName(String id) => switch (id) { 'basketball' => 'Basketbol', 'tennis' => 'Tenis', _ => 'Futbol' };
+String _sportName(String id) => CommonSportInfo.of(id).name;

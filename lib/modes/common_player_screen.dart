@@ -92,7 +92,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   CommonPhase? _seen;
   int _seenTurn = -1, _seenSecond = 0;
 
-  bool get _tennis => widget.sport.id == 'tennis';
+  late final _info = CommonSportInfo.of(widget.sport.id);
 
   CommonMatch _fresh() => CommonMatch(sport: widget.sport, typed: widget.typed, target: widget.target, rng: _rng);
 
@@ -485,7 +485,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
       children: [
         _title(
           mine
-              ? Lf(_tennis ? '{0}: TURNUVANI SEÇ' : '{0}: TAKIMINI SEÇ', {'0': _name(m.picker)})
+              ? Lf(_info.pick, {'0': _name(m.picker)})
               : Lf('{0} seçiyor…', {'0': _name(m.picker)}),
           color: EmuColors.gold,
         ),
@@ -610,9 +610,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     );
   }
 
-  String get _question => _tennis
-      ? L('İkisini de teklerde kazanan tenisçi kim?')
-      : L(widget.sport.id == 'basketball' ? 'İki takımda da oynayan basketbolcu kim?' : 'İki takımda da oynayan futbolcu kim?');
+  String get _question => L(_info.question);
 
   Widget _bar(double total) => ClipRRect(
     borderRadius: BorderRadius.circular(6),
