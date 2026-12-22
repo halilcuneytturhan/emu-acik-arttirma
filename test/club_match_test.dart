@@ -51,7 +51,9 @@ void main() {
       arena: true,
       items: [for (var i = 0; i < 5; i++) c.items[off + i]],
     );
-    await t.binding.setSurfaceSize(const Size(390, 844));
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    addTearDown(t.view.reset);
     final key = GlobalKey();
     await t.pumpWidget(
       MaterialApp(

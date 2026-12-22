@@ -10,6 +10,7 @@ import '../core/models.dart';
 import '../game/lineup.dart';
 import 'club_rosters.dart';
 import 'football_match.dart';
+import 'landscape.dart';
 import 'player_look.dart';
 import 'tournament_screen.dart' show trUpper, PixelFramePainter, PixelShirtPainter, PixelVs;
 
@@ -55,7 +56,15 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
   final _rng = Random();
 
   @override
+  void initState() {
+    super.initState();
+    // Maç gibi seçim ekranı da isteğe bağlı yan çevrilir.
+    allowLandscape();
+  }
+
+  @override
   void dispose() {
+    portraitOnly();
     _reveal.dispose();
     super.dispose();
   }
@@ -110,6 +119,7 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
       appBar: AppBar(
         backgroundColor: const Color(0xFF0B0A0E),
         centerTitle: true,
+        toolbarHeight: isLand(context) ? 44 : null,
         title: Text(
           widget.tournament == null ? L('TAKIMINI SEÇ') : trUpper(widget.tournament!),
           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3),
@@ -138,7 +148,7 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
           style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
         ),
         const SizedBox(height: 16),
-        for (final t in _mine) _ClubCard(team: t, onTap: () => _choose(t)),
+        ...pickCards(context, [for (final t in _mine) _ClubCard(team: t, onTap: () => _choose(t))]),
       ],
     );
   }
@@ -149,12 +159,13 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
       final k = _reveal.value;
       final vs = ((k - 0.45) / 0.35).clamp(0.0, 1.0);
       final shown = k > 0.4;
+      final land = isLand(context);
       return Column(
         children: [
           Expanded(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: land ? 6 : 16),
                 child: Column(
                   children: [
                     Row(
@@ -184,19 +195,22 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-            child: AnimatedOpacity(
-              opacity: _reveal.isCompleted ? 1 : 0,
-              duration: const Duration(milliseconds: 250),
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  backgroundColor: const Color(0xFFE6B53A),
-                  foregroundColor: const Color(0xFF15110A),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            padding: EdgeInsets.fromLTRB(18, 0, 18, land ? 8 : 14),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: land ? 340 : double.infinity),
+              child: AnimatedOpacity(
+                opacity: _reveal.isCompleted ? 1 : 0,
+                duration: const Duration(milliseconds: 250),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size.fromHeight(land ? 46 : 54),
+                    backgroundColor: const Color(0xFFE6B53A),
+                    foregroundColor: const Color(0xFF15110A),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  onPressed: _reveal.isCompleted ? _play : null,
+                  child: Text(L('Maça çık'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 ),
-                onPressed: _reveal.isCompleted ? _play : null,
-                child: Text(L('Maça çık'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ),
@@ -271,57 +285,69 @@ class _SquadColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final kit = clubKit(team, Colors.amber);
     final squad = clubSquad(team)!;
+    final head = <Widget>[
+      SizedBox(width: 72, height: 62, child: CustomPaint(painter: PixelShirtPainter(kit))),
+      const SizedBox(height: 6),
+      if (isLand(context))
+        FittedBox(fit: BoxFit.scaleDown, child: Text(team.name, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900)))
+      else
+        Text(
+          team.name,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900),
+        ),
+      Text(
+        you ? L('SEN') : L('RAKİP'),
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 2,
+          color: you ? const Color(0xFFE6B53A) : Colors.white54,
+        ),
+      ),
+    ];
+    final list = <Widget>[
+      for (var i = 0; i < squad.length; i++)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 20,
+                child: Text(
+                  _pos[i],
+                  style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54),
+                ),
+              ),
+              PixelFaceIcon(squad[i].name, size: 18),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  squad[i].name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        ),
+    ];
     return CustomPaint(
       painter: PixelFramePainter(edge: you ? const Color(0xFFE6B53A) : kit.primary, u: 3, glow: true),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
-        child: Column(
-          children: [
-            SizedBox(width: 72, height: 62, child: CustomPaint(painter: PixelShirtPainter(kit))),
-            const SizedBox(height: 6),
-            Text(
-              team.name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900),
-            ),
-            Text(
-              you ? L('SEN') : L('RAKİP'),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2,
-                color: you ? const Color(0xFFE6B53A) : Colors.white54,
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (var i = 0; i < squad.length; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 20,
-                      child: Text(
-                        _pos[i],
-                        style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54),
-                      ),
-                    ),
-                    PixelFaceIcon(squad[i].name, size: 18),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        squad[i].name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+        // Yatayda ekran alçak: forma solda, kadro sağda.
+        child: isLand(context)
+            ? Row(
+                children: [
+                  Expanded(flex: 2, child: Column(children: head)),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 3, child: Column(children: list)),
+                ],
+              )
+            : Column(children: [...head, const SizedBox(height: 8), ...list]),
       ),
     );
   }
