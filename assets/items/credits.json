@@ -4414,11 +4414,11 @@
   "attribution": "Volleyball Match — liber, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "olympic_sports.futbol": {
-  "asset": "assets/items/futbol.jpg",
-  "source": "https://www.flickr.com/photos/11688121@N02/4846630585",
-  "author": "yesudeep",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Goalie at a football/soccer match being played at Cherai beach. — yesudeep, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/futbol_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Football_in_Bloomington,_Indiana,_1995.jpg",
+  "author": "Rick Dikeman",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Football in Bloomington, Indiana, 1995.jpg — Rick Dikeman, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "olympic_sports.kayak_alp_disiplini": {
   "asset": "assets/items/kayak_alp_disiplini.jpg",
@@ -4512,11 +4512,11 @@
   "attribution": "American Pride vs. The Californian Tall Ship Cannon Battle — Michael R Perry, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "home_appliances.klima": {
-  "asset": "assets/items/klima.jpg",
-  "source": "https://www.flickr.com/photos/58621196@N05/7259166358",
-  "author": "brdonovan",
-  "license": "CC BY-SA 2.0",
-  "attribution": "ode to an air conditioner — brdonovan, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/klima_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:TECO_MA-750B_in_Nangang_20110217.jpg",
+  "author": "Solomon203",
+  "license": "CC BY-SA 3.0",
+  "attribution": "TECO MA-750B in Nangang 20110217.jpg — Solomon203, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "city_building.halk_pazari": {
   "asset": "assets/items/halk_pazari.jpg",
@@ -5037,11 +5037,11 @@
   "attribution": "Alien aurorae spotted on Uranus by Hubble — NASA Goddard Photo and Video, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "solar_system.neptun": {
-  "asset": "assets/items/neptun.jpg",
-  "source": "https://www.flickr.com/photos/144614754@N02/45735379455",
-  "author": "NASA Hubble",
-  "license": "CC BY 2.0",
-  "attribution": "Neptune Completes Its First Circuit Around The Sun Since Its Discovery — NASA Hubble, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/neptun_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Neptune_Voyager2_color_calibrated.png",
+  "author": "NASA / Voyager 2 / PDS / OPUS / Ardenau4",
+  "license": "CC0",
+  "attribution": "Neptune Voyager2 color calibrated.png — NASA / Voyager 2 / PDS / OPUS / Ardenau4, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "solar_system.titan": {
   "asset": "assets/items/titan.jpg",
@@ -5338,11 +5338,11 @@
   "attribution": "Apricots, fruit — Kapitalist63, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "solar_system.europa": {
-  "asset": "assets/items/europa.jpg",
-  "source": "https://www.flickr.com/photos/144614754@N02/45924490534",
-  "author": "NASA Hubble",
-  "license": "CC BY 2.0",
-  "attribution": "Possible Geysers on Europa — NASA Hubble, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/europa_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Europa-moon.jpg",
+  "author": "NASA/JPL/DLR",
+  "license": "Public domain",
+  "attribution": "Europa-moon.jpg — NASA/JPL/DLR, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "solar_system.ganymede": {
   "asset": "assets/items/ganymede.jpg",
@@ -5641,7 +5641,7 @@
   "attribution": "Humanoider-Roboter-DASA.JPG — Sven Volkens, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "olympic_sports.masa_tenisi": {
-  "asset": "assets/items/olympic_sports__masa_tenisi.jpg",
+  "asset": "assets/items/masa_tenisi_v2.webp",
   "source": "https://commons.wikimedia.org/wiki/File:Mondial_Ping_-_Men%27s_Singles_-_Round_4_-_Kenta_Matsudaira-Vladimir_Samsonov_-_57.jpg",
   "author": "Pierre-Yves Beaudouin",
   "license": "CC BY-SA 3.0",
@@ -8689,7 +8689,7 @@
   "attribution": "Mehdi Yaghoubi, Mustafa Dağıstanlı, Mikhail Shakhov 1956 (Dağıstanlı).jpg — National Olympic Committee of Iran, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "wrestling_stars.bayram_sit": {
-  "asset": "assets/items/bayram_sit.jpg",
+  "asset": "assets/items/bayram_sit_v2.webp",
   "source": "https://commons.wikimedia.org/wiki/File:Nasser_Givehchi,_Bayram_%C5%9Eit,_Josiah_Henson_1952.jpg",
   "author": "National Olympic Committee of Iran",
   "license": "Public domain",
@@ -13580,11 +13580,11 @@
   "attribution": "Classic Mini Cooper — OMFGmatt, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "basketball_stars.larry_bird": {
-  "asset": "assets/items/larry_bird.jpg",
-  "source": "https://www.flickr.com/photos/87966281@N05/8406752121",
-  "author": "Kip-koech",
-  "license": "CC BY 2.0",
-  "attribution": "Larry Bird — Kip-koech, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/larry_bird_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Larrybird.jpg",
+  "author": "Kurt Shimala",
+  "license": "CC BY-SA 2.0",
+  "attribution": "Larrybird.jpg — Kurt Shimala, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "basketball_stars.kobe_bryant": {
   "asset": "assets/items/kobe_bryant.jpg",
@@ -13623,11 +13623,12 @@
   "attribution": "Valentino Rossi #46 with sparks from his elbow protector - Pity about the poor photo! — Smudge 9000, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "motorsport_stars.charles_leclerc": {
-  "asset": "assets/items/charles_leclerc.jpg",
-  "source": "https://www.flickr.com/photos/105731165@N07/46259315605",
-  "author": "Renzopaso",
-  "license": "CC BY-SA 2.0",
-  "attribution": "FERRARI SF90 / Charles Leclerc / MCO / Scuderia Ferrari — Renzopaso, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/charles_leclerc_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3978_by_Stepro_(cropped2).jpg",
+  "author": "Steffen Prößdorf",
+  "license": "CC BY-SA 4.0",
+  "attribution": "2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3978 by Stepro (cropped2).jpg — Steffen Prößdorf, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
  },
  "athletics_stars.haile_gebrselassie": {
   "asset": "assets/items/haile_gebrselassie.jpg",
@@ -15329,11 +15330,11 @@
   "restrictions": "personality"
  },
  "superlig_best.ismail_jakobs": {
-  "asset": "assets/items/ismail_jakobs.webp",
-  "source": "https://www.flickr.com/photos/196250323@N06/53483413296",
-  "author": "feguifoot",
-  "license": "CC0 / Public Domain",
-  "attribution": "Ismail Jakobs — feguifoot, CC0 / Public Domain, Openverse (flickr) üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "asset": "assets/items/ismail_jakobs_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Ismail_Jakobs_France_v_Senegal_16_June_2026-237_(cropped).jpg",
+  "author": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Ismail Jakobs France v Senegal 16 June 2026-237 (cropped).jpg — Bryan Berlin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
   "restrictions": "personality"
  },
  "superlig_best.eren_elmali": {
@@ -15642,12 +15643,11 @@
   "restrictions": "personality"
  },
  "basketball_stars.kawhi_leonard": {
-  "asset": "assets/items/kawhi_leonard.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Kawhi_Leonard_SDSU_Aztecs.jpg",
-  "author": "SD Dirk",
-  "license": "CC BY 2.0",
-  "attribution": "File:Kawhi Leonard SDSU Aztecs.jpg — SD Dirk, CC BY 2.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/kawhi_leonard_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:1_kawhi_leonard_2019_nba_finals_(cropped).jpg",
+  "author": "Chensiyuan",
+  "license": "CC BY-SA 4.0",
+  "attribution": "1 kawhi leonard 2019 nba finals (cropped).jpg — Chensiyuan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "basketball_stars.jayson_tatum": {
   "asset": "assets/items/jayson_tatum.webp",
@@ -15714,12 +15714,11 @@
   "restrictions": "personality"
  },
  "motorsport_stars.nico_rosberg": {
-  "asset": "assets/items/nico_rosberg.webp",
-  "source": "https://www.flickr.com/photos/84991107@N08/29189968103",
-  "author": "lmankram7",
-  "license": "CC BY 2.0",
-  "attribution": "Nico Rosberg — lmankram7, CC BY 2.0, Openverse (flickr) üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/nico_rosberg_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Nico_Rosberg_2016.jpg",
+  "author": "Sven Mandel",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Nico Rosberg 2016.jpg — Sven Mandel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "motorsport_stars.damon_hill": {
   "asset": "assets/items/damon_hill.webp",
@@ -15746,12 +15745,11 @@
   "restrictions": "personality"
  },
  "motorsport_stars.casey_stoner": {
-  "asset": "assets/items/casey_stoner.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Casey_stoner.JPG",
-  "author": "Alberto-g-rovi",
-  "license": "CC BY-SA 3.0",
-  "attribution": "File:Casey stoner.JPG — Alberto-g-rovi, CC BY-SA 3.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": "personality"
+  "asset": "assets/items/casey_stoner_v2.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:2012,_Casey_Stoner.JPG",
+  "author": "Box Repsol",
+  "license": "CC BY 2.0",
+  "attribution": "2012, Casey Stoner.JPG — Box Repsol, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "motorsport_stars.cem_bolukbasi": {
   "asset": "assets/items/cem_bolukbasi.webp",

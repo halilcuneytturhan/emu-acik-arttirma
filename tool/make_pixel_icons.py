@@ -338,7 +338,7 @@ def main():
             if iid in credits and credits[iid].get("license") != OWN and key not in ABSTRACT.get(cid, {}):
                 continue  # gerçek fotoğrafı olanlara dokunma
             asset = f"assets/items/px_{key}_{cid}.webp"
-            render(motif, accent, BG.get(cid) or tint(accent), cid in FLAWED).save(ROOT / asset, quality=90)
+            render(motif, accent, BG.get(cid) or tint(accent), cid in FLAWED).save(ROOT / asset, lossless=True, quality=60, method=3)
             credits[iid] = dict(asset=asset, source="", author="EMU", license=OWN,
                                 attribution=f"{names[iid]} — EMU özgün piksel çizimi.")
             n += 1
@@ -351,7 +351,7 @@ def main():
                 continue
             key = iid.split(".", 1)[1]
             asset = f"assets/items/px_{key}_{c['id']}.webp"
-            render_person(motif, hues[k % len(hues)], it["name"]).save(ROOT / asset, quality=90)
+            render_person(motif, hues[k % len(hues)], it["name"]).save(ROOT / asset, lossless=True, quality=60, method=3)
             credits[iid] = dict(asset=asset, source="", author="EMU", license=OWN,
                                 attribution=f"{it['name']} — EMU özgün piksel çizimi.")
             n, k = n + 1, k + 1

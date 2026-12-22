@@ -2904,10 +2904,6 @@
   "file": "File:Charcoal iron open.jpg"
  },
  {
-  "item": "home_appliances.klima",
-  "file": "File:Aire acondicionado en México (Dominio Público).jpg"
- },
- {
   "item": "home_appliances.tost_makinesi",
   "file": "File:Tosti-ijzer.jpg"
  },
@@ -2962,14 +2958,6 @@
  {
   "item": "solar_system.uranus",
   "file": "File:Uranus Voyager2 color calibrated.png"
- },
- {
-  "item": "solar_system.neptun",
-  "file": "File:Neptune Voyager2 color calibrated.png"
- },
- {
-  "item": "solar_system.europa",
-  "file": "File:Europa-moon.jpg"
  },
  {
   "item": "solar_system.titan",
@@ -3142,10 +3130,6 @@
  {
   "item": "profession_team.yapay_zeka_muhendisi",
   "file": "File:Humanoider-Roboter-DASA.JPG"
- },
- {
-  "item": "olympic_sports.masa_tenisi",
-  "file": "File:Mondial Ping - Men's Singles - Round 4 - Kenta Matsudaira-Vladimir Samsonov - 57.jpg"
  },
  {
   "item": "tale_heroes.koroglu",
@@ -4382,10 +4366,6 @@
  {
   "item": "wrestling_stars.mustafa_dagistanli",
   "file": "File:Mehdi Yaghoubi, Mustafa Dağıstanlı, Mikhail Shakhov 1956 (Dağıstanlı).jpg"
- },
- {
-  "item": "wrestling_stars.bayram_sit",
-  "file": "File:Nasser Givehchi, Bayram Şit, Josiah Henson 1952.jpg"
  },
  {
   "item": "wrestling_stars.ahmet_bilek",
@@ -6536,10 +6516,6 @@
   "file": "File:Wilfried Singo Cote D'Ivoire v Ecuador 14 June 2026-18.jpg"
  },
  {
-  "item": "superlig_best.ismail_jakobs",
-  "file": "File:Ismail Jakobs France v Senegal 16 June 2026-237 (cropped).jpg"
- },
- {
   "item": "superlig_best.eren_elmali",
   "file": "File:Eren Elmalı Galatasaray 20261123 (3) (cropped).JPG"
  },
@@ -7560,10 +7536,6 @@
   "file": "File:Dwyane Wade e1.jpg"
  },
  {
-  "item": "basketball_stars.kawhi_leonard",
-  "file": "File:1 kawhi leonard 2019 nba finals (cropped).jpg"
- },
- {
   "item": "basketball_stars.jayson_tatum",
   "file": "File:Jayson Tatum (51687926198) (cropped).jpg"
  },
@@ -7624,10 +7596,6 @@
   "file": "File:2018 British Grand Prix - Jenson Button (08).jpg"
  },
  {
-  "item": "motorsport_stars.nico_rosberg",
-  "file": "File:Nico Rosberg 2016.jpg"
- },
- {
   "item": "motorsport_stars.damon_hill",
   "file": "File:Damon Hill in the paddock before the 1993 British Grand Prix (32873541593) (cropped).jpg"
  },
@@ -7638,10 +7606,6 @@
  {
   "item": "motorsport_stars.colin_mcrae",
   "file": "File:Colin Mcrae square.jpg"
- },
- {
-  "item": "motorsport_stars.casey_stoner",
-  "file": "File:2012, Casey Stoner.JPG"
  },
  {
   "item": "motorsport_stars.francesco_bagnaia",
@@ -7966,5 +7930,53 @@
  {
   "item": "superlig_legends.umit_karan",
   "file": "File:Ümit Karan in my friend's birthday.png"
+ },
+ {
+  "item": "motorsport_stars.charles_leclerc",
+  "file": "File:2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3978 by Stepro (cropped2).jpg"
+ },
+ {
+  "item": "motorsport_stars.nico_rosberg",
+  "file": "File:Nico Rosberg 2016.jpg"
+ },
+ {
+  "item": "wrestling_stars.bayram_sit",
+  "file": "File:Nasser Givehchi, Bayram Şit, Josiah Henson 1952.jpg"
+ },
+ {
+  "item": "motorsport_stars.casey_stoner",
+  "file": "File:2012, Casey Stoner.JPG"
+ },
+ {
+  "item": "solar_system.europa",
+  "file": "File:Europa-moon.jpg"
+ },
+ {
+  "item": "olympic_sports.futbol",
+  "file": "File:Football in Bloomington, Indiana, 1995.jpg"
+ },
+ {
+  "item": "superlig_best.ismail_jakobs",
+  "file": "File:Ismail Jakobs France v Senegal 16 June 2026-237 (cropped).jpg"
+ },
+ {
+  "item": "basketball_stars.kawhi_leonard",
+  "file": "File:1 kawhi leonard 2019 nba finals (cropped).jpg"
+ },
+ {
+  "item": "home_appliances.klima",
+  "file": "File:TECO MA-750B in Nangang 20110217.jpg"
+ },
+ {
+  "item": "basketball_stars.larry_bird",
+  "file": "File:Larrybird.jpg"
+ },
+ {
+  "item": "olympic_sports.masa_tenisi",
+  "file": "File:Mondial Ping - Men's Singles - Round 4 - Kenta Matsudaira-Vladimir Samsonov - 57.jpg"
+ },
+ {
+  "item": "solar_system.neptun",
+  "file": "File:Neptune Voyager2 color calibrated.png"
  }
 ]
