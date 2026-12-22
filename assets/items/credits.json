@@ -6471,18 +6471,18 @@
   "restrictions": "personality"
  },
  "future_stars.arda_guler": {
-  "asset": "assets/items/px_arda_guler_future_stars.webp",
-  "source": "",
-  "author": "EMU",
-  "license": "EMU özgün çizim",
-  "attribution": "Arda Güler — EMU özgün piksel çizimi."
+  "asset": "assets/items/arda_guler.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Arda_G%C3%BCler_2025_(cropped).jpg",
+  "author": "LawEnthusiast",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Arda Güler 2025 (cropped).jpg — LawEnthusiast, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "future_stars.kenan_yildiz": {
-  "asset": "assets/items/px_kenan_yildiz_future_stars.webp",
-  "source": "",
-  "author": "EMU",
-  "license": "EMU özgün çizim",
-  "attribution": "Kenan Yıldız — EMU özgün piksel çizimi."
+  "asset": "assets/items/kenan_yildiz.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kenan_Y%C4%B1ld%C4%B1z_in_the_international_match_(March_2025)_(cropped).jpg",
+  "author": "Original:  mlsz.hu – the official website of the Hungarian Football Federation / Derivative work:  Danyele",
+  "license": "Attribution",
+  "attribution": "Kenan Yıldız in the international match (March 2025) (cropped).jpg — Original:  mlsz.hu – the official website of the Hungarian Football Federation / Derivative work:  Danyele, Attribution, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "future_stars.endrick": {
   "asset": "assets/items/endrick.jpg",
@@ -6937,11 +6937,11 @@
   "attribution": "Jürgen Klopp, Liverpool vs. Chelsea, UEFA Super Cup 2019-08-14 04.jpg — Mehdi Bolourian, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "coaches.fatih_terim": {
-  "asset": "assets/items/px_fatih_terim_coaches.webp",
-  "source": "",
-  "author": "EMU",
-  "license": "EMU özgün çizim",
-  "attribution": "Fatih Terim — EMU özgün piksel çizimi."
+  "asset": "assets/items/fatih_terim.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fatih_Terim_2018.jpg",
+  "author": "Ирина Рыбакова",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Fatih Terim 2018.jpg — Ирина Рыбакова, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "coaches.arsene_wenger": {
   "asset": "assets/items/arsene_wenger.jpg",
@@ -15516,11 +15516,12 @@
   "restrictions": "personality"
  },
  "coaches.okan_buruk": {
-  "asset": "assets/items/px_okan_buruk_coaches.webp",
-  "source": "",
-  "author": "EMU",
-  "license": "EMU özgün çizim",
-  "attribution": "Okan Buruk — EMU özgün piksel çizimi."
+  "asset": "assets/items/okan_buruk.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Okan_Buruk_Galatasaray_20261123.jpg",
+  "author": "User:Zafer",
+  "license": "CC BY-SA 4.0",
+  "attribution": "File:Okan Buruk Galatasaray 20261123.jpg — User:Zafer, CC BY-SA 4.0, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
  },
  "coaches.ottmar_hitzfeld": {
   "asset": "assets/items/ottmar_hitzfeld.webp",
@@ -18794,11 +18795,12 @@
   "attribution": "Rıza Çalımbay — EMU özgün piksel çizimi."
  },
  "superlig_legends.okan_buruk": {
-  "asset": "assets/items/px_okan_buruk_superlig_legends.webp",
-  "source": "",
-  "author": "EMU",
-  "license": "EMU özgün çizim",
-  "attribution": "Okan Buruk — EMU özgün piksel çizimi."
+  "asset": "assets/items/okan_buruk_superlig_legends.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Okan_Buruk_Galatasaray_20261123.jpg",
+  "author": "User:Zafer",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Okan Buruk Galatasaray 20261123.jpg — User:Zafer, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
+  "restrictions": "personality"
  },
  "world_best.marquinhos": {
   "asset": "assets/items/marquinhos.webp",
