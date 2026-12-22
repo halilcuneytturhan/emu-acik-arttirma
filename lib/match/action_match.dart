@@ -417,7 +417,7 @@ class _ActionMatchScreenState extends State<ActionMatchScreen> {
           Positioned.fill(child: CustomPaint(painter: ActionPainter(sim, _rig, _col(0), _col(1)), size: Size.infinite)),
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
-          Positioned(top: pad.top + 4, left: 4, child: PixelCloseButton(onTap: () => Navigator.pop(context))),
+          Positioned(top: pad.top + 12, left: pad.left + 12, child: PixelCloseButton(onTap: () => Navigator.pop(context))),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(
               top: pad.top + (land ? 74 : 150),

@@ -119,7 +119,7 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
         final name = players.last['nickname']?.toString() ?? L('Bir oyuncu');
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(Lf('{0} odaya katıldı!', {'0': name})), duration: const Duration(seconds: 3)));
+          ..showSnackBar(emuSnack(Lf('{0} odaya katıldı!', {'0': name}), error: false));
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (_scroll.hasClients) {
             _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 600), curve: Curves.easeOutCubic);

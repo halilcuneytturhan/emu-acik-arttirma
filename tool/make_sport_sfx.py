@@ -74,24 +74,38 @@ x = band(x, 700, 8000) * np.interp(np.arange(n) / n, [0, 0.08, 0.5, 1], [0, 1, 0
 write("applause", x, 0.7)
 
 # --- Motor sporları ---
-# Motor uğultusu (döngü): pistteki araçların karışık sesi, devir dalgalı
-n = int(3.0 * SR)
+# Motor sesi: düşük, orta ve yüksek devir için üç döngü. Maçta hıza göre
+# birinden öbürüne geçilir; ses hızı hiç değiştirilmez (telefonda çıtırtı
+# yapıyordu). Bütün bileşenler 4 saniyede tam döner: dikiş yeri duyulmaz.
+n = int(4.0 * SR)
 t = np.arange(n) / SR
-x = np.zeros(n)
-for k, f0 in enumerate([92, 118, 137, 161, 105]):
-    wob = 1 + 0.06 * np.sin(2 * np.pi * (0.33 + k * 0.33) * t)  # 3 sn'de tam döngü
-    ph = 2 * np.pi * np.cumsum(f0 * wob) / SR
-    x += np.sign(np.sin(ph)) * 0.4 + np.sin(2 * ph) * 0.3 + np.sin(3 * ph) * 0.15
-x = band(x, 60, 2400) + band(rng.standard_normal(n), 300, 3000) * 0.15
-write("engine_loop", x, 0.55)
 
-# Nitro: yükselen devir
-t = t_(0.9)
-f = 140 + 260 * (t / 0.9) ** 1.4
+
+def engine(f0, bright):
+    x = np.zeros(n)
+    drift = sum(np.sin(2 * np.pi * (k / 4) * t + rng.random() * 6.28) * a for k, a in [(1, .5), (2, .3), (3, .2)])
+    for h in range(1, int(3200 / f0)):
+        f = f0 * h
+        # Egzoz ve gövde tınısı: 220 ve 620 Hz çevresi dolgun, tizler yumuşak
+        amp = h ** -0.9 * (0.5 + np.exp(-((f - 220) / 130) ** 2) + 0.6 * np.exp(-((f - 620) / 260) ** 2)) * np.exp(-f / bright)
+        x += amp * np.sin(2 * np.pi * f * t + 0.12 * h * drift + rng.random() * 6.28)
+    x /= np.sqrt((x ** 2).mean())
+    X = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    air = np.fft.irfft(X * np.exp(-((f - 500) / 350) ** 2), n)
+    return x + 0.22 * air / np.sqrt((air ** 2).mean())
+
+
+for name, f0, bright in [("engine_low", 80, 700), ("engine_mid", 120, 1000), ("engine_high", 175, 1400)]:
+    write(name, engine(f0, bright), 0.5)
+
+# Nitro: yumuşak hava patlaması ve yükselen devir
+t = t_(1.1)
+f = 120 + 200 * (t / 1.1) ** 1.3
 ph = 2 * np.pi * np.cumsum(f) / SR
-x = np.sign(np.sin(ph)) * 0.5 + np.sin(2 * ph) * 0.4
-x = band(x, 80, 3500) * np.interp(t, [0, 0.05, 0.75, 0.9], [0, 1, 1, 0])
-write("rev", x, 0.6)
+x = sum(np.sin(h * ph) * h ** -1.2 for h in range(1, 9)) * 0.6
+x += band(rng.standard_normal(len(t)), 300, 2600) * np.exp(-t * 3) * 0.7
+write("rev", x * np.interp(t, [0, 0.06, 0.8, 1.1], [0, 1, 0.8, 0]), 0.5)
 
 # Start ışığı bipi
 t = t_(0.18)

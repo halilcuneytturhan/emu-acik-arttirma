@@ -183,7 +183,8 @@ class _WSim {
 
   void tap(int arm) {
     if (!started || me.finish != null) return;
-    if (arm == _lastArm) {
+    if (arm == _lastArm && _sinceTap < 0.09) return; // parmak sekmesi: ceza yok
+    if (arm == _lastArm && _sinceTap < 1.2) {
       me.factor *= 0.7; // ritim bozuldu
       events.add('miss');
     } else {
@@ -581,8 +582,8 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)

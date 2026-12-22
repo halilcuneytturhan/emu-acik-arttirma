@@ -1,3 +1,4 @@
+import '../widgets/joy_settings.dart';
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
 import 'dart:math';
@@ -146,7 +147,7 @@ class _BSim {
   _P get me2 => players[controlled2];
   Offset rJoy = Offset.zero;
   /// Savunmada son otomatik oyuncu geçişinden beri geçen süre.
-  double switchT = 0;
+  double switchT = 0, switchT2 = 0;
   bool rPass = false, rDown = false, rUp = false, rSteal = false, rBlock = false, rSprint = false;
   double stamina2 = 1, meter2 = -1;
 
@@ -270,19 +271,23 @@ class _BSim {
         switchT = 0;
       }
     }
-    if (remote && attack == 0 && !isLoose && flight == null) {
+    switchT2 += dt;
+    if (remote && attack == 0 && !isLoose && flight == null && switchT2 > 0.7) {
       final ball = ballPos;
       var best = me2;
       for (final p in team(1)) {
-        if ((p.pos - ball).distance < (best.pos - ball).distance - 1.2) best = p;
+        if ((p.pos - ball).distance < (best.pos - ball).distance - 3) best = p;
       }
-      controlled2 = players.indexOf(best);
+      if (best != me2) {
+        controlled2 = players.indexOf(best);
+        switchT2 = 0;
+      }
     }
 
     // Kendi oyuncum
     final m = me;
     final v = joy.distance > 1 ? joy / joy.distance : joy;
-    m.vel = v * m.speed * (running ? 1.35 : 1);
+    m.vel = JoySettings.ease(m.vel, v * m.speed * (running ? 1.35 : 1), dt);
     _move(m, dt);
 
     _P? m2;
@@ -291,7 +296,7 @@ class _BSim {
       final run2 = rSprint && stamina2 > 0.05 && rJoy.distance > 0.2;
       stamina2 = (stamina2 + (run2 ? -dt * 0.35 : dt * 0.18)).clamp(0.0, 1.0);
       final v2 = rJoy.distance > 1 ? rJoy / rJoy.distance : rJoy;
-      m2.vel = v2 * m2.speed * (run2 ? 1.35 : 1);
+      m2.vel = JoySettings.ease(m2.vel, v2 * m2.speed * (run2 ? 1.35 : 1), dt);
       _move(m2, dt);
     }
 
@@ -332,9 +337,23 @@ class _BSim {
     };
   }
 
+  /// Misafir: iki durum arasında hareketi yerelde sürdürür (atlayarak ilerlemez).
+  void glide(double dt) {
+    _net += dt;
+    if (intro > 0 || over || _net > 0.25) return;
+    for (final p in players) {
+      p.pos = Offset((p.pos.dx + p.vel.dx * dt).clamp(0.4, _w - 0.4), (p.pos.dy + p.vel.dy * dt).clamp(0.4, _l - 0.4));
+    }
+    final f = flight;
+    if (f != null) f.t = min(f.dur, f.t + dt);
+  }
+
+  double _net = 0;
+
   /// Misafir: hostun durumunu sahayı 180° çevirerek uygular. Misafirin
   /// simülasyonu kendi bakışıyla kurulur (0 = misafir), host oyuncuları 5..9'dur.
   void apply(Map<String, dynamic> m) {
+    _net = 0;
     Offset flip(num x, num y) => Offset(_w - x.toDouble(), _l - y.toDouble());
     int map(int i) => i < 0 ? -1 : (i + 5) % 10;
     final pl = m['pl'] as List;
@@ -746,6 +765,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         if (on) _sent[k] = _sent[k]! + 1;
       }
       _pass = _shootDown = _shootUp = _steal = _block = false;
+      sim.glide(dt * _pace);
     } else {
       // Sabit adım
       var left = dt * _pace;
@@ -804,8 +824,8 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)
@@ -1524,4 +1544,28 @@ final debugTally = <String, int>{};
     guest.events.clear();
   }
   return ((host.score[0], host.score[1]), (guest.score[0], guest.score[1]));
+}
+
+/// Test: çevrimiçi savunmada top iki savunmacının arasında gidip gelirken
+/// misafirin kontrolü 3 saniyede kaç kez oyuncu değiştirir.
+@visibleForTesting
+int debugGuestSwitches(MatchTeam a, MatchTeam b) {
+  final s = _BSim(a, b)
+    ..remote = true
+    ..intro = 0
+    ..attack = 0;
+  var last = s.controlled2, n = 0;
+  final own = s.team(0).first;
+  for (var i = 0; i < 360; i++) {
+    s
+      ..attack = 0
+      ..flight = null
+      ..isLoose = false
+      ..owner = own;
+    own.pos = Offset(_w / 2 + sin(i / 120 * pi * 4) * _w * 0.35, 8);
+    s.step(1 / 120, Offset.zero);
+    if (s.controlled2 != last) n++;
+    last = s.controlled2;
+  }
+  return n;
 }

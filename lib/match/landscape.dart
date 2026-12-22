@@ -135,12 +135,22 @@ double landSideWidth(BuildContext context) {
   return max(90.0, (s.width - 65.6 * scale) / 2);
 }
 
+/// Dikeyde çubuk (150) + tuş kümesi (206) ve arada küçük pay.
+const _rowWidth = 360.0;
+
 /// Alt kontrol sırası: dikeyde [sol, boşluk, sağ]; yatayda iki grup da
 /// sahanın yanındaki boşluğa sığacak kadar küçülür, tuşlar stadı ve
 /// panoları kapatmaz.
 Widget sideRow(BuildContext context, Widget left, Widget right, {double inset = 14}) {
   if (!isLand(context)) {
-    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [left, const Spacer(), right]);
+    final row = Row(crossAxisAlignment: CrossAxisAlignment.end, children: [left, const Spacer(), right]);
+    // Dar telefonda (iPhone SE, mini, 360 dp) çubuk ve tuşlar birlikte küçülür;
+    // yoksa sağdaki tuş ekranın dışına taşıyordu.
+    return LayoutBuilder(
+      builder: (_, c) => c.maxWidth >= _rowWidth
+          ? row
+          : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomCenter, child: SizedBox(width: _rowWidth, child: row)),
+    );
   }
   final side = landSideWidth(context) - inset - 4;
   return Row(

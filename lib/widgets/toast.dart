@@ -5,6 +5,9 @@ import 'game_tutorial.dart' show PixelPanelPainter;
 import 'pixel_text.dart';
 import 'sprites.dart';
 
+/// Bildirimin görünümü: zemini doludur, altındaki yazılar karışmaz.
+Widget emuSnackBody(String text, {bool? error}) => emuSnack(text, error: error).content;
+
 /// Uygulamanın alt bildirimi: emote paketindeki gibi kademeli köşeli piksel
 /// panel, solda durum rozeti. Olumsuz mesajlar kırmızı, diğerleri altın.
 SnackBar emuSnack(String text, {bool? error}) {
@@ -19,7 +22,7 @@ SnackBar emuSnack(String text, {bool? error}) {
     margin: const EdgeInsets.fromLTRB(14, 0, 14, 18),
     duration: Duration(milliseconds: 1600 + text.length * 28),
     content: CustomPaint(
-      painter: PixelPanelPainter(3, const Color(0xF2191422), ramp, thin: true),
+      painter: PixelPanelPainter(3, const Color(0xFF191422), ramp, thin: true),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
         child: Row(

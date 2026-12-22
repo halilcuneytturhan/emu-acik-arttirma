@@ -4,6 +4,7 @@ import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
 import 'package:flutter/material.dart';
+import '../widgets/joy_settings.dart';
 import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
@@ -167,15 +168,15 @@ class _ArcSim {
     final shake = (0.55 - sk * 0.04).clamp(0.12, 0.6) * (1 + max(0.0, draw - 0.9) * 3);
     final sway = Offset(sin(time * 1.7 + shot) + 0.5 * sin(time * 4.3), cos(time * 1.3 + shot * 2) + 0.4 * sin(time * 3.7)) * shake;
     if (turn == 0) {
-      aim += joy * dt * 1.6;
+      aim += JoySettings.fine2(joy) * dt * 1.6;
       if (drawing) draw = min(1.0, draw + dt * 0.8);
       aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
-      _live = aim + sway;
+      _live = aim + sway * 0.7;
     } else if (remote) {
       // Rakip gerçek oyuncu: misafirin joystick'i ve yayı.
-      aim += rJoy * dt * 1.6;
+      aim += JoySettings.fine2(rJoy) * dt * 1.6;
       aim = Offset(aim.dx.clamp(-4.0, 4.0), aim.dy.clamp(-4.0, 4.0));
-      _live = aim + sway;
+      _live = aim + sway * 0.7;
       if (rDrawing) {
         if (!drawing) events.add('draw');
         drawing = true;
@@ -453,8 +454,8 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           Positioned.fill(child: sportCanvas(context, (_) => _RangePainter(sim, widget.me.color, widget.rival.color, widget.sport), 0)),
           Positioned(top: pad.top + 8, left: 0, right: 0, child: Center(child: _scoreboard(a, b))),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           // Dürbün: hedefin yakın görünümü (nişangâh ve oklar)

@@ -142,7 +142,7 @@ class _ClanScreenState extends State<ClanScreen> {
                                       if (err == null) {
                                         set(() => sent.add(f.user));
                                       } else if (ctx.mounted) {
-                                        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(err)));
+                                        ScaffoldMessenger.of(ctx).showSnackBar(emuSnack(err, error: true));
                                       }
                                     },
                                     child: Text(L('Davet et')),
@@ -189,7 +189,7 @@ class _ClanScreenState extends State<ClanScreen> {
               onPressed: () async {
                 final err = await c.join(i.code);
                 if (err != null && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+                  ScaffoldMessenger.of(context).showSnackBar(emuSnack(err, error: true));
                 } else {
                   c.dismissInvite(i.clan);
                 }
@@ -217,7 +217,7 @@ class _ClanScreenState extends State<ClanScreen> {
             style: TextStyle(fontSize: 13, color: Color(0xAAFFFFFF), height: 1.35),
           ),
           const SizedBox(height: 14),
-          PixelButton(label: 'KLAN KUR · ${Clan.createPrice} ◆', onTap: () => _create(context)),
+          PixelButton(label: '${L('KLAN KUR')} · ${Clan.createPrice} ◆', onTap: () => _create(context)),
           const SizedBox(height: 10),
           PixelButton(label: L('KODA KATIL'), onTap: () => _join(context), ramp: rampViolet, height: 46, fontSize: 15),
         ],

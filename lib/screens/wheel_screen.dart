@@ -148,9 +148,10 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                     ),
                   ),
                   const SizedBox(height: 8),
+                  // Kısa ekranda çark küçülür, düğme ekrandan taşmaz.
                   SizedBox.square(
-                    dimension: 300,
-                    child: Stack(
+                    dimension: (MediaQuery.sizeOf(context).height - 330).clamp(180.0, 300.0),
+                    child: FittedBox(child: SizedBox.square(dimension: 300, child: Stack(
                       alignment: Alignment.center,
                       children: [
                         AnimatedBuilder(
@@ -185,7 +186,7 @@ class _WheelScreenState extends State<_WheelScreen> with SingleTickerProviderSta
                           child: CustomPaint(size: const Size(34, 34), painter: _PointerPainter()),
                         ),
                       ],
-                    ),
+                    ))),
                   ),
                   const SizedBox(height: 22),
                   SizedBox(

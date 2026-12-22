@@ -22,6 +22,12 @@ const ballSkins = <BallSkin>[
   BallSkin('fire', 'Ateş', 80, Color(0xFFFFD180), Color(0xFFFF5722), Color(0xFF8B1A00), glow: Color(0xFFFF7043)),
   BallSkin('neon', 'Neon', 80, Color(0xFFB9FFE0), Color(0xFF00C853), Color(0xFF003D1F), glow: Color(0xFF39FF9E)),
   BallSkin('galaxy', 'Galaksi', 120, Color(0xFFB39DDB), Color(0xFF311B92), Color(0xFFFFFFFF), glow: Color(0xFF7C4DFF)),
+  BallSkin('ice', 'Kristal', 70, Color(0xFFF4FDFF), Color(0xFF7CCBEF), Color(0xFF2B6FA8), glow: Color(0xFF9BE4FF)),
+  BallSkin('sakura', 'Kiraz', 60, Color(0xFFFFF1F6), Color(0xFFFF9CC0), Color(0xFFC2386E)),
+  BallSkin('melon', 'Karpuz', 70, Color(0xFF9BE36A), Color(0xFF3E9C3A), Color(0xFF14542A)),
+  BallSkin('tiger', 'Kaplan', 80, Color(0xFFFFC766), Color(0xFFF0851E), Color(0xFF20140C)),
+  BallSkin('rainbow', 'Gökkuşağı', 110, Color(0xFFFFFFFF), Color(0xFFC9CDD4), Color(0xFFFF4F8B), glow: Color(0xFFFFD447)),
+  BallSkin('disco', 'Disko', 130, Color(0xFFF4F7FF), Color(0xFF8E9BC4), Color(0xFF4A5488), glow: Color(0xFFC9B8FF)),
 ];
 
 abstract final class BallSkinStore {
@@ -90,6 +96,60 @@ void paintBallSkin(Canvas canvas, Offset b, double r, double spin, BallSkin s) {
       final d = rnd.nextDouble() * r * 0.8;
       canvas.drawCircle(b + Offset(cos(a), sin(a)) * d, r * (0.04 + rnd.nextDouble() * 0.05), p);
     }
+    return;
+  }
+  if (s.id == 'melon' || s.id == 'tiger' || s.id == 'rainbow' || s.id == 'disco') {
+    canvas.save();
+    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: b, radius: r)));
+    canvas.translate(b.dx, b.dy);
+    canvas.rotate(spin);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..color = s.patch;
+    switch (s.id) {
+      case 'melon': // kabuk şeritleri kutuptan kutba
+        for (final k in [-0.75, -0.28, 0.28, 0.75]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(0, -r)
+              ..quadraticBezierTo(k * r * 1.7, 0, 0, r),
+            line..strokeWidth = r * 0.17,
+          );
+        }
+      case 'tiger': // iki yandan giren sivri çizgiler
+        for (final k in [-1.0, 1.0]) {
+          for (final y in [-0.55, -0.1, 0.35]) {
+            canvas.drawPath(
+              Path()
+                ..moveTo(k * r, r * (y - 0.14))
+                ..quadraticBezierTo(k * r * 0.5, r * (y - 0.02), k * r * 0.12, r * (y + 0.14))
+                ..quadraticBezierTo(k * r * 0.55, r * (y + 0.16), k * r, r * (y + 0.14))
+                ..close(),
+              p,
+            );
+          }
+        }
+      case 'rainbow':
+        const bands = [Color(0xFFFF4F5E), Color(0xFFFF9A2E), Color(0xFFFFE14A), Color(0xFF4AD66D), Color(0xFF3FA9F5), Color(0xFF8A5CF0)];
+        for (final (i, col) in bands.indexed) {
+          canvas.drawRect(Rect.fromLTWH(-r, -r * 0.66 + i * r * 0.22, r * 2, r * 0.23), Paint()..color = col.withValues(alpha: 0.88));
+        }
+      default: // disko: aynalı karolar
+        final rnd = Random(5);
+        const n = 7;
+        for (var a = 0; a < n; a++) {
+          for (var q = 0; q < n; q++) {
+            final cell = Rect.fromLTWH(-r + a * 2 * r / n, -r + q * 2 * r / n, 2 * r / n, 2 * r / n).deflate(r * 0.02);
+            const cols = [Color(0xFFFFFFFF), Color(0xFFB9C6F0), Color(0xFFFF9BE0), Color(0xFF8FE8FF), Color(0xFF7A86B8)];
+            canvas.drawRect(cell, Paint()..color = cols[rnd.nextInt(cols.length)].withValues(alpha: 0.75));
+          }
+        }
+    }
+    canvas.restore();
+    // Kenar gölgesi ve parlama: düz desen küre gibi görünsün.
+    canvas.drawCircle(b, r, Paint()..shader = const RadialGradient(center: Alignment(-0.35, -0.4), radius: 0.85, colors: [Color(0x00000000), Color(0x55000000)], stops: [0.55, 1]).createShader(Rect.fromCircle(center: b, radius: r)));
+    canvas.drawCircle(b + Offset(-r * 0.35, -r * 0.4), r * 0.18, Paint()..color = Colors.white.withValues(alpha: 0.45));
     return;
   }
   // Futbol topu: ortada beşgen, çevresinde kenara taşan beşgenler ve dikiş çizgileri.

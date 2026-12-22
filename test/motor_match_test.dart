@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:emu_acik_artirma/match/match_audio.dart';
 import 'package:emu_acik_artirma/match/motor_match.dart';
 import 'package:emu_acik_artirma/match/vehicles3d.dart';
 import 'package:emu_acik_artirma/sports/motor_game.dart' show VehicleLook;
@@ -137,5 +138,26 @@ void main() {
     final (h2, g2, t2) = debugMotorOnline(team('H', 7, Colors.red), team('G', 7, Colors.blue), drive: false);
     expect(g2, h2);
     expect(t2, isNull); // sürülmeyen araç bitiremez: girdi gerçekten hosta gidiyor
+  });
+
+  test('Teke tek: pistte yalnız iki araç, skor 1-0; eski sürümle 10 araca uyar', () {
+    for (final (a, b) in grids.values) {
+      final r = debugMotorDuel(a, b);
+      expect(r.cars, 2);
+      expect(r.score.$1 + r.score.$2, 1);
+      expect(r.crash, lessThanOrEqualTo(2), reason: 'çarpma sesi üst üste binmesin');
+      expect(r.oldHost, 10);
+      expect(r.newHost, 2);
+    }
+  });
+
+  test('Motor sesi: devirler arasında pürüzsüz geçer, ses kaybolmaz', () {
+    for (var v = 0.0; v <= 1; v += 0.05) {
+      final m = MatchAudio.engineMix(v);
+      expect(m.fold(0.0, (t, x) => t + x * x), closeTo(1, 0.001));
+    }
+    for (final n in ['engine_low', 'engine_mid', 'engine_high']) {
+      expect(File('assets/sfx/$n.wav').existsSync(), isTrue);
+    }
   });
 }

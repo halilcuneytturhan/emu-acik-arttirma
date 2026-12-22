@@ -1,3 +1,4 @@
+import '../widgets/joy_settings.dart';
 import '../app/fonts.dart';
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
@@ -392,10 +393,10 @@ class _TSim {
       // Joystick boştayken topa doğru hafif yardım
       final spot = predictHit(me) + const Offset(-0.5, 0.3);
       final d = spot - me.pos;
-      mv = d.distance > 0.3 ? d / d.distance * 0.55 : Offset.zero;
+      mv = d.distance > 0.3 ? d / d.distance * min(0.55, (d.distance - 0.3) * 2) : Offset.zero;
     }
     if (!serving) {
-      me.vel = mv * me.speed * (run ? 1.35 : 1);
+      me.vel = JoySettings.ease(me.vel, mv * me.speed * (run ? 1.35 : 1), dt);
       me.pos += me.vel * dt;
     }
     me.pos = Offset(me.pos.dx.clamp(-1.5, _cw + 1.5), me.pos.dy.clamp(table ? _cl - _tableIn + 0.5 : _net + 0.6, _cl + 1.4));
@@ -443,7 +444,7 @@ class _TSim {
     final run = rSprint && stamina2 > 0.05;
     stamina2 = (stamina2 + (run ? -0.45 : 0.22) * dt).clamp(0.0, 1.0);
     if (!serving) {
-      b.vel = rMove * b.speed * (run ? 1.35 : 1);
+      b.vel = JoySettings.ease(b.vel, rMove * b.speed * (run ? 1.35 : 1), dt);
       b.pos += b.vel * dt;
     } else {
       b.vel = Offset.zero;
@@ -468,7 +469,7 @@ class _TSim {
     if (joy.distance >= 0.15 || !live || bv.dy <= 0) return joy;
     final spot = predictHit(me) + const Offset(-0.5, 0.3);
     final d = spot - me.pos;
-    return d.distance > 0.3 ? d / d.distance * 0.55 : Offset.zero;
+    return d.distance > 0.3 ? d / d.distance * min(0.55, (d.distance - 0.3) * 2) : Offset.zero;
   }
 
   /// Host → misafir: maçın tüm durumu (hostun bakışıyla).
@@ -489,8 +490,24 @@ class _TSim {
     'st2': stamina2,
   };
 
+  /// Misafir: iki durum arasında oyuncuları ve topu yerelde sürdürür.
+  void glide(double dt) {
+    _net0 += dt;
+    if (intro > 0 || pause > 0 || _done || _net0 > 0.25) return;
+    for (final x in p) {
+      x.pos += x.vel * dt;
+    }
+    if (!live || serving) return;
+    ball += bv * dt;
+    vz -= _g * dt;
+    z = max(0, z + vz * dt);
+  }
+
+  double _net0 = 0;
+
   /// Misafir: hostun durumunu kortu 180° çevirerek uygular (misafir hep altta).
   void apply(Map<String, dynamic> m) {
+    _net0 = 0;
     Offset flip(num x, num y) => Offset(_cw - x.toDouble(), _cl - y.toDouble());
     final pl = m['pl'] as List;
     final before = (score[0], score[1], bounces, p[1].swing);
@@ -778,6 +795,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
       if (_hit) _hits++;
       if (_lob) _lobs++;
       _hit = _lob = false;
+      sim.glide(dt * _pace);
     } else {
       var left = dt * _pace;
       while (left > 0) {
@@ -826,8 +844,8 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
           ),
           scoreboardAt(context, _scoreboard()),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)
@@ -878,7 +896,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                           right: 0,
                           bottom: 0,
                           child: GameOrb(
-                            label: myServe ? L('SERVİS') : (widget.volley ? L('SMAÇ') : 'VUR'),
+                            label: myServe ? L('SERVİS') : (widget.volley ? L('SMAÇ') : L('VUR')),
                             sprite: widget.volley ? 'ball' : 'tennis',
                             size: 100,
                             ramp: rampGreen,

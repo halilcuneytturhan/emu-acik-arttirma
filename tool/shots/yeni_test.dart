@@ -27,6 +27,12 @@ Future<void> _fonts() async {
   }
   await l.load();
   // Material simgeleri (testte varsayılan olarak yüklenmez).
+  final baloo = FontLoader('Baloo2');
+  for (final w in [400, 500, 600, 700, 800]) {
+    final f = File('assets/fonts/Baloo2-$w.ttf');
+    if (f.existsSync()) baloo.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+  }
+  await baloo.load();
   final root = Platform.environment['FLUTTER_ROOT'] ?? '';
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
@@ -41,8 +47,8 @@ Future<Catalog> _setup(WidgetTester t, Map<String, Object> prefs) async {
   SharedPreferences.setMockInitialValues({..._tours, ...prefs});
   await AppSettings.init();
   Sfx.disabled = true;
-  t.view.physicalSize = const Size(430 * 3, 932 * 3);
-  t.view.devicePixelRatio = 3;
+  t.view.physicalSize = Platform.environment["KUCUK"] == null ? const Size(860, 1864) : const Size(640, 1136);
+  t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
   return Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
 }
@@ -53,7 +59,7 @@ Future<void> _images(WidgetTester t) => t.runAsync(() async {
   }
 });
 
-ThemeData get _theme => buildTheme().copyWith(textTheme: buildTheme().textTheme.apply(fontFamily: 'Inter'));
+ThemeData get _theme => buildTheme().copyWith(textTheme: buildTheme().textTheme.apply(fontFamily: 'Baloo2'));
 
 
 /// İki kişilik maç; [picks] seçim verilir. [act] ekran görüntüsünden önce çalışır.
@@ -125,6 +131,8 @@ void main() {
       final catalog = await _setup(t, {});
       await t.pumpWidget(EmuApp(skipIntro: true, catalog: catalog));
       await t.pump(const Duration(seconds: 1));
+      await t.ensureVisible(find.text('HEMEN OYNA').first);
+      await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.text('HEMEN OYNA').first);
       await t.pump();
       await t.pump(const Duration(seconds: 1));
@@ -159,7 +167,7 @@ void main() {
     s.useLocalEvaluation();
     await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: ResultScreen(session: s, isLocal: true)));
     await _images(t);
-    await t.pump(const Duration(seconds: 2));
+    await t.pump(const Duration(milliseconds: 1300));
     await _images(t);
     await t.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/yeni_5_sonuc.png'));
@@ -168,12 +176,12 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
   testWidgets('kadro sonuc', (t) async {
-    final catalog = await _setup(t, const {'list_style': false, 'table_style': false});
+    final catalog = await _setup(t, {'list_style': false, 'table_style': false, if (Platform.environment['FX'] case final f?) ...{'fx_sel': f, 'fx_owned': '["$f"]'}});
     final s = await _session(t, catalog, 'superlig_best', list: false, picks: 5, finish: true);
     s.useLocalEvaluation();
     await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: ResultScreen(session: s, isLocal: true)));
     await _images(t);
-    await t.pump(const Duration(seconds: 2));
+    await t.pump(const Duration(milliseconds: 1300));
     await _images(t);
     await t.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/yeni_8_kadro_sonuc.png'));

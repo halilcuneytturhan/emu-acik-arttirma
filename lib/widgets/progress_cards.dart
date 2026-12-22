@@ -82,7 +82,16 @@ class MissionsCard extends StatelessWidget {
             const SizedBox(height: 6),
             for (final x in m.today())
               _Row(
-                sprite: 'check',
+                // Tik yalnız biten görevde; öncesinde görevin kendi simgesi.
+                sprite: m.progress(x) >= x.goal
+                    ? 'check'
+                    : switch (x.event) {
+                        'win' => 'trophy',
+                        'sport' => 'ball',
+                        'online' => 'people',
+                        'bots' => 'smile',
+                        _ => 'bolt',
+                      },
                 title: x.text,
                 value: m.progress(x),
                 goal: x.goal,

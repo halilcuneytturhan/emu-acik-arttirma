@@ -4,6 +4,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:emu_acik_artirma/arena/arena_duel.dart';
+import 'package:emu_acik_artirma/match/quiz_match.dart';
 import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/core/catalog.dart';
@@ -73,6 +75,7 @@ void main() {
   );
   final many = pair(['Usain Bolt', 'Carl Lewis', 'Michael Phelps', 'Mo Farah', 'Jesse Owens'], ['Yohan Blake', 'Ian Thorpe', 'Justin Gatlin', 'Tyson Gay', 'Mark Spitz']);
   final cars = pair(['Lewis Hamilton', 'Valentino Rossi', 'Sébastien Loeb', 'Jim Clark', 'Lando Norris'], ['Ayrton Senna', 'Marc Márquez', 'Max Verstappen', 'Bugatti Chiron', 'Charles Leclerc']);
+  final bikes = pair(['Toprak Razgatlıoğlu', 'Lando Norris'], ['Valentino Rossi', 'Nico Rosberg']);
   final garage = pair(['Ford Mustang GT', 'Range Rover', 'Volkswagen Beetle', 'BMW M3', 'Mazda MX-5'], ['Bugatti Chiron', 'Jeep Wrangler Rubicon', 'Tesla Model S Plaid', 'Cadillac Eldorado (1959)', 'Audi R8']);
   final beasts = pair(['Çita', 'Aslan', 'Yarış atı', 'Tavşan', 'Fil'], ['Kaplan', 'Tazı', 'Devekuşu', 'Ceylan', 'Ayı']);
   final sea = pair(['Yunus', 'Orka', 'Kılıç balığı', 'Ahtapot'], ['Çekiç başlı köpek balığı', 'Manta vatozu', 'Mavi balina', 'Fok']);
@@ -83,11 +86,32 @@ void main() {
     'kartlar': (20, cards),
     'sporcusec': (20, () => AthletePickScreen(me: MatchTeam(name: 'Sen', color: Colors.amber, formation: Formation.all.first, items: boxers), rival: foot.$2, play: (a, b) => const SizedBox())),
     'futbol': (170, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'futbol_baslangic': (25, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final (i, n) in [14, 45, 90, 130].indexed) 'fifa_cikis$i': (n, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final (i, n) in [44, 62, 85, 130, 165, 190].indexed) 'fifa_gol$i': (n, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'fifa_son': (3400, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final w in ['yagmur', 'kar', 'sade']) 'fifa_$w': (270, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'futbol_santra': (104, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'futbol_kosu': (121, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'penalti': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'basket': (200, () => BasketballMatchScreen(me: foot.$1, rival: foot.$2)),
     'tenis': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2)),
     for (final (i, n) in [100, 150, 175, 200].indexed) 'masa$i': (n, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, table: true)),
     'voleybol': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, volley: true)),
+    // Dövüş: maçın farklı anları (giriş, dövüş, raunt arası…)
+    // Yazı ekrana gelene kadar oynar, 12 kare sonra çeker (bkz. _until)
+    for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('tkd', 'taekwondo')])
+      for (final w in ['tekrar', 'kose', 'son'])
+        'dvan_${k}_$w': (4200, () {
+          final p = pair(['Joe Frazier'], ['George Foreman'], role);
+          return CombatMatchScreen(me: p.$1, rival: p.$2);
+        }),
+    for (final (k, role, n1, n2) in [('boks', '', 'Muhammad Ali', 'Mike Tyson'), ('mma', 'mma', 'Khabib Nurmagomedov', 'Conor McGregor'), ('gures', 'güreş', 'Rıza Kayaalp', 'Aleksandr Karelin'), ('judo', 'judo', 'Teddy Riner', 'Shohei Ono'), ('tkd', 'taekwondo', 'Servet Tazegül', 'Hadi Saei'), ('eskrim', 'eskrim', 'Valentina Vezzali', 'Oh Sang-uk')])
+      for (final (i, n) in [30, 150, 190, 230, 270, 310, 350, 400, 460, 1040].indexed)
+        'dvs_$k$i': (n, () {
+          final p = pair([n1], [n2], role);
+          return CombatMatchScreen(me: p.$1, rival: p.$2);
+        }),
     for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('judo', 'judo'), ('eskrim', 'eskrim')])
       k: (190, () {
         final p = pair(['Muhammad Ali'], ['Mike Tyson'], role);
@@ -95,7 +119,20 @@ void main() {
       }),
     for (final s in ActSport.values)
       for (final (i, n) in [215, 470, 640].indexed) 'dal_${s.name}$i': (n, () => ActionMatchScreen(sport: s, me: many.$1, rival: many.$2, seed: 3)),
+    // Düello (hayvan, kahraman, dünya) ve bilgi yarışı ekranları.
+    for (final (k, c) in [('duello_hayvan', 'fastest_animals'), ('duello_ilk', cat.categories.last.id)])
+      k: (120, () {
+        final items = cat.category(c)!.items;
+        MatchTeam team(String n, Color col, int from) => MatchTeam(name: n, color: col, formation: Formation.all.first, items: [for (var i = 0; i < 5; i++) items[from + i]], arena: true);
+        return ArenaDuelScreen(category: cat.category(c)!, me: team('Sen', Colors.amber, 0), rival: team('Bot', Colors.red, 5));
+      }),
+    'bilgi': (120, () {
+      final items = cat.categories.last.items;
+      MatchTeam team(String n, Color col, int from) => MatchTeam(name: n, color: col, formation: Formation.all.first, items: [for (var i = 0; i < 5; i++) items[from + i]], arena: true);
+      return QuizMatchScreen(category: cat.categories.last, me: team('Sen', Colors.amber, 0), rival: team('Bot', Colors.red, 5));
+    }),
     'motor': (230, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
+    for (final (i, n) in [200, 264, 275, 290].indexed) 'motor_bikegec$i': (n, () => MotorMatchScreen(me: bikes.$1, rival: bikes.$2, layout: 0)),
     'motor_start': (60, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_sollama': (185, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     'motor_viraj': (250, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 2)),
@@ -118,15 +155,26 @@ void main() {
   for (final MapEntry(key: name, value: (frames, make)) in screens.entries) {
     for (final land in [false, true]) {
       testWidgets('$name ${land ? 'yatay' : 'dikey'}', (t) async {
-        t.view.physicalSize = land ? const Size(844 * 2, 390 * 2) : const Size(390 * 2, 844 * 2);
+        // KUCUK=1: küçük telefon (375x667)
+        final (sw, sh) = Platform.environment['KUCUK'] == null ? (390.0, 844.0) : (375.0, 667.0);
+        t.view.physicalSize = land ? Size(sh * 2, sw * 2) : Size(sw * 2, sh * 2);
+        // Çentik payı (iPhone): CENTIK=1
+        if (Platform.environment['CENTIK'] == '1') t.view.padding = land ? const FakeViewPadding(left: 118, right: 118, bottom: 42) : const FakeViewPadding(top: 118, bottom: 68);
         t.view.devicePixelRatio = 2;
         addTearDown(t.view.reset);
         final key = GlobalKey();
         FootballMatchScreen.debugStartPenalties = name == 'penalti';
+        FootballMatchScreen.debugGoal = name.startsWith('fifa_gol') || name == 'fifa_son';
+        FootballMatchScreen.debugWeather = name == 'fifa_yagmur' ? MatchWeather.rain : (name == 'fifa_kar' ? MatchWeather.snow : MatchWeather.clear);
+        JoySettings.effects = name != 'fifa_sade';
         await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: make()))));
         // Motorda joystick ileri itilir, viraja göre sağa/sola yatırılır.
         TestGesture? g;
+        final until = name.startsWith('dvan_') ? {'tekrar': 'TEKRAR', 'kose': 'Antrenör', 'son': 'BİTİR'}[name.split('_').last] : null;
+        var after = -1;
         for (var i = 0; i < frames; i++) {
+          if (until != null && after < 0 && i % 4 == 0 && find.textContaining(until).evaluate().isNotEmpty) after = i;
+          if (after >= 0 && i > after + 34) break;
           if (i == (name.contains('gec') ? 165 : 125) && find.byType(GameJoystick).evaluate().isNotEmpty && (name.startsWith('motor') || name.startsWith('garaj'))) {
             final c = t.getCenter(find.byType(GameJoystick));
             g = await t.startGesture(c);

@@ -45,4 +45,42 @@ void main() {
     expect(landed, 0);
     expect(h.$1, greaterThan(h.$2));
   });
+
+  test('Kaçış: BLOK + joystick yana darbeyi boşa çıkarır, karşı vuruş açar', () {
+    final a = _team('A', 7, Colors.red, 'Boks'), b = _team('B', 7, Colors.blue, 'Boks');
+    final (dodged, counter, hurt) = debugCombatDodge(a, b);
+    final (none, _, full) = debugCombatDodge(a, b, dodge: false);
+    expect(dodged, isTrue);
+    expect(counter, greaterThan(0));
+    expect(none, isFalse);
+    expect(hurt, lessThan(full));
+  });
+
+  test('Joystick yönü vuruşu değiştirir', () {
+    for (final role in ['Boks', 'MMA', 'Taekwondo']) {
+      final t = _team('A', 7, Colors.red, role);
+      for (final b in [0, 1]) {
+        expect({for (final aim in [-1.0, 0.0, 1.0]) debugCombatMove(t, b, aim)}.length, greaterThanOrEqualTo(2), reason: '$role $b');
+      }
+    }
+  });
+
+  test('Eski sürümlü rakiple de oynanır', () {
+    for (final role in ['Boks', 'MMA', 'Güreş', 'Judo', 'Taekwondo', 'Eskrim']) {
+      final (gap, _, same) = debugCombatOldHost(_team('H', 7, Colors.red, role), _team('G', 7, Colors.blue, role));
+      expect(gap, lessThan(0.2));
+      expect(same, isTrue);
+    }
+  });
+
+  test('Düşünmeden tuşa abanmak her maçı kazandırmaz', () {
+    for (final role in ['Boks', 'MMA', 'Güreş', 'Judo', 'Taekwondo', 'Eskrim']) {
+      var wins = 0;
+      for (var seed = 0; seed < 40; seed++) {
+        final (a, b) = debugCombatMash(_team('A', 7, Colors.red, role), _team('B', 7, Colors.blue, role), seed: seed);
+        if (a > b) wins++;
+      }
+      expect(wins, lessThanOrEqualTo(34), reason: role);
+    }
+  });
 }

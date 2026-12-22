@@ -166,6 +166,30 @@ class _ShopScreenState extends State<ShopScreen> {
   static const _gold = [Color(0xFFB5781A), Color(0xFFFFD86A)];
   static const _cyan = [Color(0xFF0B7FA6), Color(0xFF7EEBFF)];
 
+  /// Giyim parçasının satırı: dokununca al, giy ya da çıkar.
+  _ShopRow _outfitRow(BuildContext context, Wallet w, OutfitItem it) {
+    final slot = it.slot;
+    return _ShopRow(
+      L(it.trName),
+      subtitle: Wardrobe.instance.owns(it) ? null : (DailyDeal.isDeal(it) ? Lf('Günün fırsatı · %{0} indirim', {'0': DailyDeal.percent}) : (it.isNew ? L('YENİ') : null)),
+      leading: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 40, animate: false, aura: false, outfit: Outfit({slot: it})),
+      right: Outfit.mine[slot]?.id == it.id
+          ? L('Giyili')
+          : (Wardrobe.instance.owns(it) ? L('Senin') : (it.price == 0 ? L('Ücretsiz') : Lf('{0} elmas', {'0': Wardrobe.instance.priceOf(it)}))),
+      done: Wardrobe.instance.owns(it),
+      onTap: () {
+        if (Wardrobe.instance.owns(it)) {
+          Outfit.mine[slot]?.id == it.id ? Wardrobe.instance.takeOff(slot) : Wardrobe.instance.wear(it);
+        } else if (Wardrobe.instance.buy(it)) {
+          _snack(context, Lf('{0} artık senin!', {'0': L(it.trName)}));
+        } else {
+          showGemShort(context, Wardrobe.instance.priceOf(it));
+        }
+        setState(() {});
+      },
+    );
+  }
+
   List<_ShopCard> _cards(BuildContext context, Wallet w) {
     final sellable = characters.where((c) => c.pack != packStarter).toList();
     final bundles = Store.gemBundles.entries.toList();
@@ -301,14 +325,14 @@ class _ShopScreenState extends State<ShopScreen> {
         rows: [
           for (final fx in goalEffects)
             _ShopRow(
-              fx.name,
+              L(fx.name),
               right: GoalFxStore.selected.id == fx.id ? L('Seçili') : (GoalFxStore.owns(fx.id) ? L('Senin') : gem(fx.price)),
               done: GoalFxStore.owns(fx.id),
               onTap: () {
                 if (GoalFxStore.owns(fx.id)) {
                   GoalFxStore.select(fx.id);
                 } else if (GoalFxStore.buy(fx)) {
-                  _snack(context, Lf('{0} efekti artık senin!', {'0': fx.name}));
+                  _snack(context, Lf('{0} efekti artık senin!', {'0': L(fx.name)}));
                 } else {
                   showGemShort(context, fx.price);
                 }
@@ -341,25 +365,8 @@ class _ShopScreenState extends State<ShopScreen> {
           sub: L('parça senin'),
           glow: glow,
           rows: [
-            for (final it in outfitItems.where((i) => i.slot == slot))
-              _ShopRow(
-                L(it.trName),
-                leading: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 40, animate: false, aura: false, outfit: Outfit({slot: it})),
-                right: Outfit.mine[slot]?.id == it.id
-                    ? L('Giyili')
-                    : (Wardrobe.instance.owns(it) ? L('Senin') : (it.price == 0 ? L('Ücretsiz') : gem(it.price))),
-                done: Wardrobe.instance.owns(it),
-                onTap: () {
-                  if (Wardrobe.instance.owns(it)) {
-                    Outfit.mine[slot]?.id == it.id ? Wardrobe.instance.takeOff(slot) : Wardrobe.instance.wear(it);
-                  } else if (Wardrobe.instance.buy(it)) {
-                    _snack(context, Lf('{0} artık senin!', {'0': L(it.trName)}));
-                  } else {
-                    showGemShort(context, it.price);
-                  }
-                  setState(() {});
-                },
-              ),
+            for (final it in outfitShelf(slot))
+              _outfitRow(context, w, it),
           ],
         ),
       _ShopCard(
@@ -372,7 +379,7 @@ class _ShopScreenState extends State<ShopScreen> {
         rows: [
           for (final b in ballSkins)
             _ShopRow(
-              b.name,
+              L(b.name),
               leading: SizedBox.square(dimension: 34, child: CustomPaint(painter: _BallPreview(b, 0.6))),
               right: BallSkinStore.selected.id == b.id ? L('Seçili') : (BallSkinStore.owns(b.id) ? L('Senin') : gem(b.price)),
               done: BallSkinStore.owns(b.id),
@@ -380,7 +387,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 if (BallSkinStore.owns(b.id)) {
                   BallSkinStore.select(b.id);
                 } else if (BallSkinStore.buy(b)) {
-                  _snack(context, Lf('{0} topu artık senin!', {'0': b.name}));
+                  _snack(context, Lf('{0} topu artık senin!', {'0': L(b.name)}));
                 } else {
                   showGemShort(context, b.price);
                 }
@@ -399,7 +406,7 @@ class _ShopScreenState extends State<ShopScreen> {
         rows: [
           for (final k in kitSets)
             _ShopRow(
-              k.name,
+              L(k.name),
               leading: SizedBox.square(dimension: 34, child: CustomPaint(painter: _ShirtPreview(k.kit))),
               right: KitSetStore.selected?.id == k.id ? L('Seçili') : (KitSetStore.owned.contains(k.id) ? L('Senin') : gem(k.price)),
               done: KitSetStore.owned.contains(k.id),
@@ -407,7 +414,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 if (KitSetStore.owned.contains(k.id)) {
                   KitSetStore.select(KitSetStore.selected?.id == k.id ? null : k.id);
                 } else if (KitSetStore.buy(k)) {
-                  _snack(context, Lf('{0} forması artık senin! Maçta bununla çıkacaksın.', {'0': k.name}));
+                  _snack(context, Lf('{0} forması artık senin! Maçta bununla çıkacaksın.', {'0': L(k.name)}));
                 } else {
                   showGemShort(context, k.price);
                 }
@@ -426,14 +433,14 @@ class _ShopScreenState extends State<ShopScreen> {
         rows: [
           for (final f in profileFrames)
             _ShopRow(
-              Lf('{0} çerçeve', {'0': f.name}),
+              Lf('{0} çerçeve', {'0': L(f.name)}),
               right: ProfileStyle.frame.id == f.id ? L('Seçili') : (ProfileStyle.ownedFrames.contains(f.id) ? L('Senin') : gem(f.price)),
               done: ProfileStyle.ownedFrames.contains(f.id),
               onTap: () {
                 if (ProfileStyle.ownedFrames.contains(f.id)) {
                   ProfileStyle.selectFrame(f.id);
                 } else if (ProfileStyle.buyFrame(f)) {
-                  _snack(context, Lf('{0} çerçevesi artık senin!', {'0': f.name}));
+                  _snack(context, Lf('{0} çerçevesi artık senin!', {'0': L(f.name)}));
                 } else {
                   showGemShort(context, f.price);
                 }
@@ -501,6 +508,28 @@ class _ShopScreenState extends State<ShopScreen> {
         glow: _magenta,
         rows: const [],
         extra: _GiftPanel(store: _store, onBuy: _buy),
+      ),
+      // Yeni kartlar sona eklenir: öndeki kartların sırası (geçiş animasyonu) değişmez.
+      _ShopCard(
+        icon: 'flame',
+        label: L('Günün fırsatı'),
+        big: '-%${DailyDeal.percent}',
+        unit: '',
+        sub: Lf('{0} · {1} kaldı', {'0': L(DailyDeal.item.trName), '1': _fmtLeft(DailyDeal.left)}),
+        glow: _red,
+        rows: [_outfitRow(context, w, DailyDeal.item), _ShopRow(L('Kalan süre'), right: _fmtLeft(DailyDeal.left), rightSub: L('her gün yeni parça'))],
+      ),
+      _ShopCard(
+        icon: 'star',
+        label: L('Yeni gelenler'),
+        big: '${outfitItems.where((i) => i.isNew).length}',
+        unit: '',
+        sub: L('yeni parça'),
+        glow: _green,
+        rows: [
+          for (final slot in OutfitSlot.values)
+            for (final it in outfitItems.where((i) => i.isNew && i.slot == slot)) _outfitRow(context, w, it),
+        ],
       ),
     ];
   }
@@ -789,13 +818,16 @@ class _ShopScreenState extends State<ShopScreen> {
       child: Column(
         children: [
           header(L('ELMAS PAKETLERİ')),
-          GridView.count(
-            crossAxisCount: 3,
+          GridView(
+            // Dar ekranda kutu en az içeriği kadar uzun kalır (taşmaz).
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 10,
+              mainAxisExtent: max(168, (MediaQuery.sizeOf(context).width - 48) / 3 / 0.66),
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.66,
             children: [
               for (var i = 0; i < bundles.length; i++)
                 tile('gem', i + 1, Lf('{0} elmas', {'0': bundles[i].value}), _store.displayPrice(bundles[i].key),
@@ -812,18 +844,20 @@ class _ShopScreenState extends State<ShopScreen> {
           const CurrencyPicker(),
           // Karakter setleri: dokununca set penceresi açılır (karakterler yana kaydırılır).
           header(L('KARAKTER SETLERİ')),
-          GridView.count(
-            crossAxisCount: 2,
+          GridView(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: max(176, (MediaQuery.sizeOf(context).width - 40) / 2 / 0.86),
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 0.86,
             children: [for (final p in packs) PackTile(pack: p)],
           ),
           for (final (title, labels) in [
             (L('KARAKTERLER'), [L('Haftanın karakteri'), L('Karakterler')]),
-            (L('GİYİM'), [L('Karakterini yap'), L('Şapkalar'), L('Gözlükler'), L('Kolyeler'), L('Saatler'), L('Ayakkabılar')]),
+            (L('GİYİM'), [L('Günün fırsatı'), L('Yeni gelenler'), L('Karakterini yap'), L('Şapkalar'), L('Gözlükler'), L('Kolyeler'), L('Saatler'), L('Ayakkabılar')]),
             (L('GÖRÜNÜM'), [L('Gol efektleri'), L('Toplar'), L('Formalar'), L('Profil')]),
             (L('JETON VE ETKİNLİKLER'), [L('Jeton'), L('Etkinlikler')]),
             (L('HEDİYE'), [L('Hediye et')]),
@@ -1440,7 +1474,7 @@ String _fmtLeft(Duration d) {
   if (d.isNegative) return L('0 sa');
   final days = d.inDays, h = d.inHours % 24, m = d.inMinutes % 60;
   if (days > 0) return Lf('{0} gün {1} sa', {'0': days, '1': h});
-  return '$h sa $m dk';
+  return Lf('{0} sa {1} dk', {'0': h, '1': m});
 }
 
 

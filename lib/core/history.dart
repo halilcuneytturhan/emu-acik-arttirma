@@ -117,6 +117,16 @@ abstract final class MatchHistory {
     return m.values.toList()..sort((a, b) => b.played.compareTo(a.played));
   }
 
+  /// Bugüne kadarki en uzun galibiyet serisi.
+  static int bestStreak(List<MatchRecord> list) {
+    var n = 0, best = 0;
+    for (final r in list.where((r) => r.counted)) {
+      n = r.won ? n + 1 : 0;
+      if (n > best) best = n;
+    }
+    return best;
+  }
+
   /// Arka arkaya kazanılan son maç sayısı (aynı telefon maçları sayılmaz).
   static int currentStreak(List<MatchRecord> list) {
     var n = 0;

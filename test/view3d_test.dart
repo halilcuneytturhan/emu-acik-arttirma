@@ -84,10 +84,28 @@ void main() {
 
   test('Takip kamerasıyla süren oyuncu pistte kalır', () {
     for (var seed = 0; seed < 6; seed++) {
-      final (pts, off) = debugMotorChase(_team('A', Colors.red), _team('B', Colors.blue), seed: seed);
-      expect(pts.$1 + pts.$2, 101);
-      expect(off, lessThan(0.1));
+      for (final shaky in [0.0, 0.35]) {
+        final (pts, off, swings) = debugMotorChase(_team('A', Colors.red), _team('B', Colors.blue), seed: seed, shaky: shaky);
+        if (const bool.fromEnvironment('LOG')) debugPrint('sürüş $seed $shaky: $pts pist dışı $off savrulma $swings');
+        expect(pts.$1 + pts.$2, 101);
+        expect(off, lessThan(0.1));
+        expect(swings, lessThan(0.6), reason: 'araç sağa sola savrulmasın');
+      }
     }
+  });
+
+  test('Motor: kısa itip bırakınca araç ters yöne savrulmaz', () {
+    final (turned, back) = debugMotorFlick(_team('A', Colors.red), _team('B', Colors.blue));
+    if (const bool.fromEnvironment('LOG')) debugPrint('itiş $turned geri $back');
+    expect(turned, inInclusiveRange(0.05, 0.6));
+    expect(back, lessThan(0.05));
+  });
+
+  test('Joystick ince ayarı: ortada ölü, uçta tam, arada yumuşak', () {
+    expect(JoySettings.fine(0.05), 0);
+    expect(JoySettings.fine(-1), -1);
+    expect(JoySettings.fine(0.4), lessThan(0.25));
+    expect(JoySettings.fine2(const Offset(0, 1)), const Offset(0, 1));
   });
 
   final a = _team('Sen', const Color(0xFFE6B53A)), b = _team('Bot', const Color(0xFFD7262E));

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../app/config.dart';
 import '../app/theme.dart';
 import 'slow_loop.dart';
 
@@ -9,8 +10,11 @@ import 'slow_loop.dart';
 /// altta parlayan bir kaide. Karakter düzenleme ve dolap ekranlarında
 /// karakteri öne çıkarır.
 class CharacterStage extends StatefulWidget {
-  const CharacterStage({super.key, required this.child, this.height = 230, this.accent = EmuColors.gold});
+  const CharacterStage({super.key, required this.child, this.height = 230, this.accent = EmuColors.gold, this.bump});
   final Widget child;
+
+  /// Değişince karakter sevinçle zıplar (yeni parça giyince).
+  final Object? bump;
   final double height;
   final Color accent;
 
@@ -18,13 +22,22 @@ class CharacterStage extends StatefulWidget {
   State<CharacterStage> createState() => _CharacterStageState();
 }
 
-class _CharacterStageState extends State<CharacterStage> with SingleTickerProviderStateMixin {
+class _CharacterStageState extends State<CharacterStage> with TickerProviderStateMixin {
+  late final _hop = AnimationController(vsync: this, duration: const Duration(milliseconds: 620));
+
+  @override
+  void didUpdateWidget(CharacterStage o) {
+    super.didUpdateWidget(o);
+    if (o.bump != widget.bump) _hop.forward(from: 0);
+  }
+
   // Yavaş döner: saniyede 15 kare yeter (ısınma ve takılma olmasın).
   late final SlowLoop _c = SlowLoop(vsync: this, duration: const Duration(seconds: 24), fps: 15);
 
   @override
   void dispose() {
     _c.dispose();
+    _hop.dispose();
     super.dispose();
   }
 
@@ -42,10 +55,68 @@ class _CharacterStageState extends State<CharacterStage> with SingleTickerProvid
             ),
           ),
         ),
-        Positioned(bottom: widget.height * 0.1, child: widget.child),
+        Positioned(
+          bottom: widget.height * 0.1,
+          child: GestureDetector(
+            onTap: () {
+              AppSettings.instance.tap();
+              _hop.forward(from: 0);
+            },
+            child: AnimatedBuilder(
+              animation: _hop,
+              child: widget.child,
+              builder: (_, child) {
+                final v = _hop.value;
+                // Önce çöker, zıplar, inince hafifçe yaylanır.
+                final up = v < 0.15 || v > 0.7 ? 0.0 : sin((v - 0.15) / 0.55 * pi);
+                final squash = v < 0.15 ? sin(v / 0.15 * pi) * 0.09 : (v > 0.7 ? sin((v - 0.7) / 0.3 * pi) * 0.07 : -up * 0.04);
+                return Transform.translate(
+                  offset: Offset(0, -up * widget.height * 0.11),
+                  child: Transform.scale(alignment: Alignment.bottomCenter, scaleX: 1 + squash, scaleY: 1 - squash, child: child),
+                );
+              },
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: _hop,
+              builder: (_, _) => _hop.isAnimating ? CustomPaint(painter: _SparkPainter(_hop.value, widget.accent)) : const SizedBox(),
+            ),
+          ),
+        ),
       ],
     ),
   );
+}
+
+/// Zıplayınca çevreye saçılan küçük yıldızlar.
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.t, this.accent);
+  final double t;
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final c = Offset(s.width / 2, s.height * 0.5);
+    for (var i = 0; i < 12; i++) {
+      final a = i * pi / 6 + 0.2;
+      final d = s.height * (0.3 + 0.24 * Curves.easeOut.transform(t) * (i.isEven ? 1 : 0.8));
+      final p = c + Offset(cos(a) * d * 1.15, sin(a) * d * 0.9);
+      final k = s.height * 0.035 * (1 - t);
+      final star = Path()
+        ..moveTo(p.dx, p.dy - k)
+        ..quadraticBezierTo(p.dx, p.dy, p.dx + k, p.dy)
+        ..quadraticBezierTo(p.dx, p.dy, p.dx, p.dy + k)
+        ..quadraticBezierTo(p.dx, p.dy, p.dx - k, p.dy)
+        ..quadraticBezierTo(p.dx, p.dy, p.dx, p.dy - k);
+      canvas.drawPath(star, Paint()..color = i % 3 == 0 ? Colors.white : accent);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter o) => o.t != t;
 }
 
 class _StagePainter extends CustomPainter {

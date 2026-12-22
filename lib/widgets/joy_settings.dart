@@ -73,6 +73,13 @@ class JoySettings {
   /// Maçlar 3 boyutlu mu görünür (kapalıyken üstten 2 boyutlu).
   static bool get view3d => _b('view3d', true);
   static set view3d(bool v) => _set('view3d', v);
+  /// Büyük stat ve efektler (ikinci kat, hava, duman, konfeti). Eski
+  /// telefonda kapatılınca stat tek katlı ve sade çizilir.
+  static bool get effects => _b('stad_fx', true);
+  static set effects(bool v) => _set('stad_fx', v);
+  /// Motor yarışında iki takımın bütün araçları (10) yarışsın; kapalıyken teke tek.
+  static bool get teamRace => _b('team_race', false);
+  static set teamRace(bool v) => _set('team_race', v);
   static int get fps => smooth ? 60 : 30;
 
   /// Hareketli joystick'te merkez, parmak menzilden çıkınca onu izler: ters
@@ -85,6 +92,23 @@ class JoySettings {
     return finger - d / d.distance * r;
   }
 
+  /// Direksiyon ve nişan için ince ayar: ortadaki küçük kaymalar sayılmaz, az
+  /// itince az, sonuna kadar itince tam etki eder (-1..1 → -1..1).
+  static double fine(double x) {
+    final t = ((x.abs() - 0.08) / 0.92).clamp(0.0, 1.0);
+    return pow(t, 1.5) * x.sign;
+  }
+
+  /// [fine]'ın iki eksenli hâli: yön korunur, yalnız şiddeti ayarlanır.
+  static Offset fine2(Offset j) {
+    final m = j.distance;
+    return m < 0.001 ? Offset.zero : j / m * fine(m);
+  }
+
+  /// Koşan oyuncunun hızı: hemen tepki verir ama parmak titreyince titremez.
+  /// Yaklaşık 0,1 sn'de istenen hıza çıkar ve yön değiştirir.
+  static Offset ease(Offset now, Offset want, double dt) => Offset.lerp(now, want, 1 - exp(-20 * dt))!;
+
   static void reset() {
     sensitivity = 1.7;
     deadZone = 0.04;
@@ -93,6 +117,8 @@ class JoySettings {
     curve = 0.7;
     buttons = 1.0;
     view3d = true;
+    effects = true;
+    teamRace = false;
   }
 
   /// Parmağın merkezden farkını (piksel) -1..1 yöne çevirir: ölü bölge ve
@@ -258,6 +284,8 @@ class _JoySheetState extends State<_JoySheet> {
               _toggle(L('Hareketli joystick'), L('Dokunduğun yer merkez sayılır; joystick yerinde kalır'), JoySettings.floating, (v) => JoySettings.floating = v),
               _toggle(L('Akıcı oynanış (60 FPS)'), L('Kapatırsan 30 FPS: telefon daha az ısınır, pil uzar'), JoySettings.smooth, (v) => JoySettings.smooth = v),
               _toggle(L('3 boyutlu maç'), L('Kapatırsan saha üstten, 2 boyutlu görünür; eski telefonda daha hafif'), JoySettings.view3d, (v) => JoySettings.view3d = v),
+              _toggle(L('Büyük stat ve efektler'), L('Kapatırsan stat sadeleşir; eski telefonda daha akıcı'), JoySettings.effects, (v) => JoySettings.effects = v),
+              _toggle(L('Takım yarışı (10 araç)'), L('Kapalıyken yarışta yalnız sen ve rakibin olursunuz'), JoySettings.teamRace, (v) => JoySettings.teamRace = v),
               const SizedBox(height: 18),
               PixelButton(label: L('TAMAM'), onTap: () => Navigator.pop(context), height: 48, fontSize: 17),
               const SizedBox(height: 8),

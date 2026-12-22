@@ -23,6 +23,10 @@ const profileFrames = <ProfileFrame>[
   ProfileFrame('fire', 'Alev', 100, [Color(0xFFFFE082), Color(0xFFFF5722), Color(0xFFB71C1C), Color(0xFFFF9800)]),
   ProfileFrame('rainbow', 'Gökkuşağı', 120, [Color(0xFFFF4F8B), Color(0xFFFFD447), Color(0xFF39FF9E), Color(0xFF4FC3F7), Color(0xFF7C6CF0), Color(0xFFFF4F8B)]),
   ProfileFrame('galaxy', 'Galaksi', 150, [Color(0xFF311B92), Color(0xFF7C4DFF), Color(0xFFE040FB), Color(0xFF311B92)]),
+  ProfileFrame('ice', 'Buz', 80, [Color(0xFFFFFFFF), Color(0xFF8FE0FF), Color(0xFF3FA9F5), Color(0xFF8FE0FF), Color(0xFFFFFFFF)]),
+  ProfileFrame('sakura', 'Kiraz Çiçeği', 90, [Color(0xFFFFE3EC), Color(0xFFFF8FB8), Color(0xFFC75F82), Color(0xFFFF8FB8), Color(0xFFFFE3EC)]),
+  ProfileFrame('aurora', 'Kuzey Işığı', 130, [Color(0xFF38EDB0), Color(0xFF3FA9F5), Color(0xFFA04DF5), Color(0xFFFF5CAC), Color(0xFF38EDB0)]),
+  ProfileFrame('ruby', 'Yakut', 110, [Color(0xFFFFB3A0), Color(0xFFE8343F), Color(0xFF7A1420), Color(0xFFE8343F), Color(0xFFFFB3A0)]),
 ];
 
 /// Profilde adının altında görünen unvan.
@@ -42,6 +46,11 @@ const profileTitles = <ProfileTitle>[
   ProfileTitle('wall', 'Aşılmaz Duvar', 60, Color(0xFF90A4AE)),
   ProfileTitle('cup', 'Kupa Avcısı', 80, Color(0xFF39FF9E)),
   ProfileTitle('collector', 'Büyük Koleksiyoncu', 80, Color(0xFFE040FB)),
+  ProfileTitle('captain', 'Kaptan', 40, Color(0xFFFFB45A)),
+  ProfileTitle('tactic', 'Taktik Dehası', 70, Color(0xFF7CF2B4)),
+  ProfileTitle('lastmin', 'Son Dakikacı', 60, Color(0xFFFF8A8A)),
+  ProfileTitle('joker', 'Joker', 50, Color(0xFFC9A2FF)),
+  ProfileTitle('style', 'Stil İkonu', 90, Color(0xFFFF9CD0)),
   ProfileTitle('legend', 'Efsane', 150, Color(0xFFFF7A2E)),
 ];
 

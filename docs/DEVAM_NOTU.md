@@ -22,6 +22,19 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Yarış direksiyonu ve hassas kontroller (2026-12-22)
+- **Yarış (3B):** joystick artık direksiyon: yana itiş dönüş hızını verir (`_MSim.step(steer:)`), bırakınca araç geri savrulmaz. Ortadayken yolu hafifçe tutar (`_roadDir`), dar virajdan önce biraz yavaşlar (`_cornerSpeed`). Eskiden hedef yön geriden gelen kameraya göre hesaplanıyordu, sağa sola savrulmanın sebebi buydu; kamera yönünü kontrole bir daha bağlama. 2B'de yön sahaya göre, yumuşatılmış.
+- Çevrimiçi: misafir direksiyonu `s` alanıyla yollar; `s` yoksa (eski sürüm ya da 2B) host eski gibi `j` yönünü kullanır.
+- `JoySettings.fine` / `fine2`: ortadaki küçük titremeyi saymayan, az itince az tepki veren ince ayar. Yarış, snowboard, kayakla atlama ve okçuluk nişanında kullanılır; yelken dümeni de yumuşak döner.
+- Ölçüm: `flutter test --dart-define=LOG=true test/view3d_test.dart --name "Takip"` (saniyedeki savrulma: titrek elle eskiden ~4, şimdi ~0,4).
+
+## Bütün oyunların kontrolleri (2026-12-22)
+- `JoySettings.ease`: elle koşturulan oyuncunun hızı ~0,1 sn'de oturur, parmak titreyince oyuncu titremez (futbol, basketbol, tenis/voleybol/masa tenisi, düello, sörf). Yeni oyunda da joystick'i doğrudan hıza yazma, bunu kullan.
+- Futbol `_go`: yüz açıyla döner; eskiden tam geriye dönüşte takılıyordu.
+- Çevrimiçi misafir: basketbol, tenis, dövüş ve yarışta `glide(dt)` iki durum arasını doldurur (0,25 sn haber gelmezse durur). Basketbolda misafirin savunmacı seçimi de host gibi yapışkan (`switchT2`).
+- Koşu, yüzme, triatlon, pentatlon: aynı tuşa 0,09 sn içinde gelen ikinci dokunuş parmak sekmesidir, ceza yok.
+- Testler: `test/controls_test.dart`.
+
 ## Reytingler ve detaylı futbol (2026-12-22)
 - **Reyting:** `lib/match/ratings.dart`. Futbolcu, basketbolcu ve voleybolcular elle puanlandı (genel + HIZ/ŞUT/GÜÇ; kaleci REFLEKS/AYAK/GÜÇ; voleybol HIZ/SMAÇ/GÜÇ). `ratingSeason = '2026-27'`; yeni sezonda tablo ve bu sabit güncellenir. `*` ile biten satır zirve dönemi (bırakanlar). Puanlar EMU'nun değerlendirmesi, başka oyundan alınmadı. Diğer dallar katalogdaki 1-10 puandan hesaplanır. Yalnız uygulamada; hakem/jüri puanını ve sunucuyu etkilemez.
 - **Futbol:** saha 40×60 → 52×78 (`kW`, `kH`), stadyum `grow` ile büyür; maç 90 sn. Topa bir kişi çıkar, diğerleri adam/alan tutar; hücumda koşu, ara pası, kanattan orta ve kafa, şut bloğu, ÇALIM (top sendeyken KAP tuşu), faul ve serbest vuruş, oyuncu başına enerji. Aynı motor hentbol, hokey ve su topunda da var.
@@ -52,6 +65,14 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **Hakem:** her kategorinin konusu, üslubu ve iki senaryosu var: `lib/game/judge_voice.dart` (cihaz) ve `supabase/functions/judge/voice.ts` (sunucu); ikisi aynı olmalı (`test/judge_voice_test.dart`). Yeni kategori eklenince ikisine de yazılır. Sunucu, konu dışına kayan ya da seçim adı anmayan yorumu bir kez yeniden ister. `PROMPT_VERSION = 6`.
 - **Yeni hakem sunucuya yüklendi** (kullanıcı, 2026-12-22). Hakem kodu değişince proje klasöründe yeniden: `npx --yes supabase functions deploy judge --project-ref nhbaodkiztfgclwmetsu --use-api`
 - 10 yeni palet eklendi (toplam 25).
+  2026-12-22: bu 10 palet elle yeniden yazıldı (kimlikler aynı). Kural: iki büyük düğme ayrı renk ailesinden,
+  HEMEN OYNA zemine karşıt; `test/palette_test.dart` benzer palet eklenirse kırılır.
+- Dolapta satın alma mesajı AL düğmesinin yerinde durur, kartların üstüne binmez (`test/wardrobe_test.dart`).
+- 40 yeni giyim (`OutfitItem.isNew`; mağazada "Yeni gelenler", dolapta YENİ etiketi), 6 top, 5 gol efekti, 5 forma,
+  4 çerçeve, 5 unvan. Yeni parça eklerken İngilizce adı `en_strings.dart`'a yaz (`test/outfit_test.dart` denetler).
+- Dövüş 3B: hakem hep arkada durur; art arda dizilen dövüşçüler yalnız çizimde iki yana açılır (`_CSim.spread`).
+- Penaltı yakınlaştırma düğmeleri dikeyde skor tabelasının altında.
+- Futbol santrasında oyuncular ve top iç içe görünmez (`kickoff()`, `_Sim.ballView`).
 
 ## 3 boyutlu Kur ve Oyna maçları (2026-12-21)
 - Kullanıcı istedi: bütün Kur ve Oyna sporları perspektif 3 boyutlu. Oyun mantığı (sim) değişmedi, yalnız çizim. Tam 3B motor (Unity vb.) bilerek kullanılmadı: boyut, ısınma ve piksel tarz.
@@ -247,3 +268,26 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - Her değişiklikten sonra main'e push; push'tan önce tüm testler.
 - `docs/appstore_ekran/` ve `p5.json`'a dokunma (kullanıcı istemedi).
 - Kullanıcıya bir şeyi yaptırırken (App Store Connect, AdMob, Supabase) adım adım, ekrandaki düğme adlarıyla ve ayrıntılı anlat; ekran görüntüsü atmasını iste. Kişisel numaraları (TC, IBAN) sohbette/dosyada tekrar etme.
+
+### Detay ve küçük ekran turu (22 Aralık 2026)
+- `tool/shots/gezi_test.dart` bütün ana ekranları büyük ve küçük telefonda çeker, taşma olursa düşer (`DIL=en` ile İngilizce). `KUCUK=1` ile `view3d_test` ve `yeni_test` de küçük telefonda çalışır.
+- Dar telefonda (375 ve altı) basketbol, tenis, voleybol ve yarışta sağdaki tuş ekrandan taşıyordu: `sideRow` (landscape.dart) artık çubuk ve tuşları birlikte küçültür.
+- Dolap: rastgele giydir, hepsini çıkar, 3 kombin (uzun basınca üstüne yazar). Günün fırsatı: `DailyDeal` (her gün bir parça %40 indirimli; fiyat hep `Wardrobe.priceOf`).
+- Sonuç: kazananın karakteri, seçili gol efektiyle kutlama (`ConfettiRain`), seri, "Maçın en pahalısı / kelepiri". Botlar satışlara emoji atar (yalnız yerel, `LocalSession._botReact`).
+- Yılbaşı karı: `Snowfall`, 15 Aralık - 10 Ocak arası ana ekranda.
+- Kafalar: `paintHead` (player_look.dart) sporcunun baktığı yöne göre önden, yandan ya da arkadan çizer; binicilik (kasklı), tırmanma, yüzme, bisiklet ve eskrim kullanır. Alt barda dolgu dokunulan sekmeye kayar (`_BottomBar`), dönünce ana sayfaya gelir; dolgu barın içini doldurur ama taşmaz, rengi paletin oyna düğmesinin sakin hâli (neon/ışıltı istenmedi); ev ve bar hep büyük kalır (küçülen bar denendi, kullanıcı istemedi).
+- Futbolun yayın havası: `lib/match/football_show.dart` (part of football_match). Çıkış töreni (`walkOut`), gol sevinci (`celebrate`), ağır çekim tekrar (`_Replay`: her telefon kendi kaydını oynatır, çevrimiçinde ek mesaj yok; host yalnız `pause` süresini uzatır), hava (yalnız görüntü), kulübe/fotoğrafçı/korner bayrağı, kayma izi, konfeti. Tekrar ve tanıtım çevrimiçinde geçilemez.
+- Stat bütün sporlarda iki katlı ve çatılı (`venue3d.dart`); dev ekran futbolda skoru, diğerlerinde EMU reklamı gösterir. `JoySettings.effects` kapalıysa eski sade stat çizilir.
+- Kullanıcı isteği: maç yazıları ekranı/oyuncuları KAPATMASIN. Tanıtım ince üst şeritte, kadro isimleri sahada, tekrar bilgisi siyah bantta durur.
+- Açılış melodisi: `assets/sfx/acilis.m4a`, `tool/make_splash_sound.py` üretir (özgün beste, MuseScore General ses bankası, MIT). Notalar `intro_screen.dart` animasyonunun zamanlarına bağlıdır; animasyon süresi değişirse betikteki `T` de değişmeli. Ses kapalıysa çalmaz.
+- Motor yarışı varsayılan olarak teke tektir (`_MSim.duel`, skor 1-0); `JoySettings.teamRace` açılırsa 10 araçlık takım yarışı. Çevrimiçinde misafir girdisindeki `d` alanı yoksa (eski sürüm) ev sahibi 10 araca döner; misafir araç sayısını `cs` uzunluğundan anlar.
+- Motor sesi üç devir döngüsüdür (`engine_low/mid/high`), yalnız ses seviyeleri karışır. `setPlaybackRate` KULLANMA: iOS'ta patlama/çıtırtı yapar. Çarpma sesi en çok 0,8 sn'de bir çalar.
+- Maçlarda çarpı, duraklat tuşuyla aynı hizada durur ve yatayda çentik payını (`pad.left`) hesaba katar.
+- Yarışın görüntü katmanı `lib/match/motor_scene.dart` (part of motor_match): lastik karası, fren izi, toz/duman/kıvılcım, çakıl, lastik bariyer, 3-2-1 levhaları, hız göstergesi, hız hissi. Yarışın kurallarını etkilemez. Ekran dışı parçalar `onView` ile elenir; süs eklerken `test/motor_scene_test.dart`'ı `LOG=true` ile çalıştırıp süreye bak (yatayda ≈ 6 ms).
+
+## Dövüş yenilemesi (22 Aralık 2026)
+- `combat_moves.dart` hamleler ve ünlü dövüşçü stilleri, `combat_sim.dart` kurallar + bot + çevrimiçi durum, `combat_body.dart` eklemli gövde pozları, `combat_scene.dart` kamera, tekrar, köşe, yazılar.
+- Aynı tuş joystick'e göre farklı vurur: ekranda yukarı kafa, aşağı gövde/bacak. BLOK + joystick = kaçış, ardından kontra.
+- Çevrimiçi durumun ilk 19 alanı eski sürümle aynıdır; yeni alanlar yalnız sona eklenir. `_A` sırası da değişmez.
+- Sertlik `Discipline.power`, bot hızı `Discipline.pace`. Ayar sonrası `test/combat_match_test.dart` denge çıktısına bak.
+- Kan yok (yaş sınırı). Kendi dövüşçünün altında sarı halka yok.

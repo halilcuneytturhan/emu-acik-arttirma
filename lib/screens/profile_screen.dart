@@ -610,7 +610,7 @@ class CurrencyPicker extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _Segment(
-                  labels: ['Madeni', L('Kağıt')],
+                  labels: [L('Madeni'), L('Kağıt')],
                   index: note ? 1 : 0,
                   onChanged: (i) => set(() => note = i == 1),
                 ),
@@ -787,7 +787,7 @@ class CurrencyPicker extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Segment(
-                        labels: ['Madeni', L('Kağıt')],
+                        labels: [L('Madeni'), L('Kağıt')],
                         index:
                             switch (k) {
                               CurrencyKind.emu => cur.emuNote,
@@ -1065,7 +1065,7 @@ class PackTile extends StatelessWidget {
               ],
             ),
             Text(
-              '${chars.length} karakter',
+              Lf('{0} karakter', {'0': chars.length}),
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color.lerp(col, Colors.white, 0.55)),
             ),
             const Spacer(),
@@ -1089,7 +1089,7 @@ class PackTile extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Align(alignment: Alignment.center, child: price),
+            Align(alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: price)),
           ],
         ),
       ),

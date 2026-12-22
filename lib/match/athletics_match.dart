@@ -236,7 +236,8 @@ class _ASim {
   /// Ayak tuşu: sırayla basılırsa ritim artar; aynı ayak iki kez = tökezleme.
   void tap(int foot) {
     if (!started || me.finish != null) return;
-    if (foot == _lastFoot) {
+    if (foot == _lastFoot && _sinceTap < 0.09) return; // parmak sekmesi: ceza yok
+    if (foot == _lastFoot && _sinceTap < 1.2) {
       me.trip = max(me.trip, 0.25);
       events.add('stumble');
     } else {
@@ -654,8 +655,8 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           scoreboardAt(context, _scoreboard()),
           nameStripAt(context, _nameStrip()),
           Positioned(
-            top: pad.top + 4,
-            left: 4,
+            top: pad.top + 12,
+            left: pad.left + 12,
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)

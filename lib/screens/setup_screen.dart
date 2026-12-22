@@ -3,6 +3,7 @@ import '../l10n/lang.dart';
 import '../app/config.dart';
 import '../onboarding/onboarding.dart';
 import 'dart:async';
+import 'dart:math' show max;
 import '../social/friend_net.dart';
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../modes/play_mode.dart';
 import 'rules_screen.dart';
 import '../modes/rank_screen.dart';
 import '../modes/solo_modes_screen.dart';
+import '../core/history.dart';
 import '../core/season.dart';
 import '../screens/season_screen.dart' show showSeason;
 import '../core/catalog.dart';
@@ -35,6 +37,7 @@ import 'stats_screen.dart';
 import '../game/bot.dart';
 import '../game/local_session.dart';
 import '../widgets/common.dart';
+import '../widgets/snowfall.dart';
 import '../widgets/sprites.dart';
 import '../widgets/white_flag.dart';
 import '../widgets/name_sheet.dart';
@@ -112,6 +115,12 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
         unawaited(startWithCategory(context, widget.catalog, first));
       }
     }
+  }
+
+  /// İki ve üstü galibiyet serisi HEMEN OYNA'nın altında görünür.
+  String get _streak {
+    final n = MatchHistory.currentStreak(MatchHistory.all());
+    return n < 2 ? '' : ' · ${Lf('{0} maçlık seri!', {'0': n})}';
   }
 
   /// Ayarlardan öğreticiyi yeniden aç: adımları anlatır, kategori seçtirir, oynatır.
@@ -631,6 +640,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
         child: Stack(
           children: [
             const Positioned.fill(child: IgnorePointer(child: _PremiumBackdrop())),
+            const Positioned.fill(child: Snowfall()),
             SafeArea(
           bottom: false,
           child: Column(
@@ -719,7 +729,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
                           const SizedBox(height: 12),
                           _PlayButton(
                             busy: _busy,
-                            subtitle: _mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel}),
+                            subtitle: '${_mode.solo ? Lf('Tek kişilik · {0}', {'0': _mode.label}) : Lf('Rakipler: {0}', {'0': _opponentLabel})}$_streak',
                             onTap: _quickPlay,
                           ),
                           const SizedBox(height: 12),
@@ -934,7 +944,7 @@ class _SetupScreenState extends State<SetupScreen> with MusicScreen<SetupScreen>
     }
   }
 
-  void _rules() =>
+  Future<void> _rules() =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RulesScreen(playerCount: g.playerCount)));
 }
 
@@ -1818,69 +1828,147 @@ class _LinkText extends StatelessWidget {
   );
 }
 
-/// Alt menü: ortadaki "Oyna" bu ekran.
-/// EmuFit tarzı yüzen alt bar: buzlu cam hap, yalnızca simgeler. Ortadaki
-/// Ana sayfa (bu ekran) vurgulu.
-class _BottomBar extends StatelessWidget {
+/// EmuFit tarzı yüzen alt bar: yalnızca simgeler. Ortadaki ev hep büyük ve
+/// geniştir; dolgu dokunulan sekmeye kayar.
+class _BottomBar extends StatefulWidget {
   const _BottomBar({required this.onStats, required this.onRules, required this.onShop, required this.onProfile});
-  final VoidCallback onStats, onRules, onShop, onProfile;
+  final Future<void> Function() onStats, onRules, onShop, onProfile;
 
-  Widget _item(String sprite, String tip, VoidCallback onTap) => Expanded(
-    child: Tooltip(
-      message: tip,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 30,
-        child: SizedBox(height: 64, child: Center(child: Sprite(sprite, size: 30, cells: 16))),
-      ),
-    ),
-  );
+  @override
+  State<_BottomBar> createState() => _BottomBarState();
+}
+
+class _BottomBarState extends State<_BottomBar> {
+  static const _home = 2;
+
+  /// Dolu sekme: dokununca dolgu oraya kayar, sayfadan dönünce ana sayfaya gelir.
+  int _on = _home;
+
+  Future<void> _tap(int i, Future<void> Function() open) async {
+    if (_on != _home) return; // sayfa açılırken ikinci dokunuş
+    AppSettings.instance.tap();
+    setState(() => _on = i);
+    // Dolgunun kayışı görünsün, sonra sayfa açılsın.
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (!mounted) return;
+    try {
+      await open();
+    } finally {
+      if (mounted) setState(() => _on = _home);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(40),
-        // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
-        // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
-        // ve ısınmaya yol açıyordu. Yerine neredeyse opak, koyu bir zemin.
-        child: Container(
-            height: 80,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
-              borderRadius: BorderRadius.circular(40),
-              border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
-            ),
-            child: Row(
-              children: [
-                _item('chart', L('İstatistik'), onStats),
-                _item('book', L('Kurallar'), onRules),
-                // Etkin sekme (bu ekran): EmuFit'teki gibi açık renkli yuvarlak hap.
-                Expanded(
-                  flex: 2,
-                  child: Semantics(
-                    selected: true,
-                    label: L('Ana sayfa'),
-                    child: Container(
-                      height: 64,
-                      margin: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0x2EFFFFFF),
-                        borderRadius: BorderRadius.circular(32),
-                        border: Border.all(color: const Color(0x33FFFFFF)),
-                      ),
-                      child: const Center(child: Sprite('house', size: 40, cells: 16)),
-                    ),
-                  ),
+    final items = <(String, String, Future<void> Function()?)>[
+      ('chart', L('İstatistik'), widget.onStats),
+      ('book', L('Kurallar'), widget.onRules),
+      ('house', L('Ana sayfa'), null),
+      ('chest', L('Mağaza'), widget.onShop),
+      ('person', L('Profil'), widget.onProfile),
+    ];
+    final page = EmuColors.homeBottom;
+    return Stack(
+      children: [
+        // Sayfa barın arkasında kesik kesik görünmesin: yumuşakça kararır.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, 0.45, 1],
+                  colors: [page.withValues(alpha: 0), page.withValues(alpha: 0.88), page],
                 ),
-                _item('chest', L('Mağaza'), onShop),
-                _item('person', L('Profil'), onProfile),
-              ],
+              ),
             ),
           ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 24, 16, bottom > 0 ? bottom : 12),
+          child: _bar(items),
+        ),
+      ],
+    );
+  }
+
+  /// Evin genişliği, öteki sekmelere göre (dolgusu yuvarlak kalsın diye).
+  static const _homeW = 1.5;
+
+  Widget _bar(List<(String, String, Future<void> Function()?)> items) {
+    // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
+    // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
+    // ve ısınmaya yol açıyordu. Yerine opak, koyu bir zemin.
+    // Oyna düğmesinin renginin sakin hâli: neon paletlerde de göz almaz.
+    final hsl = HSLColor.fromColor(appPalette.value.play[1]);
+    final gold = hsl.withSaturation(hsl.saturation * 0.55).withLightness(hsl.lightness.clamp(0.0, 0.52)).toColor();
+    Color deep(double t) => Color.lerp(const Color(0xFF0E0A0B), gold, t)!;
+    return Container(
+      height: 80,
+      padding: const EdgeInsets.all(4), // dolgu barın içinde kalır
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.14), deep(0.05)]),
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: deep(0.4), width: 1.2),
+        boxShadow: const [BoxShadow(color: Color(0x99000000), offset: Offset(0, 5))],
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final unit = box.maxWidth / (items.length - 1 + _homeW);
+          return Stack(
+            children: [
+              // Dolgu barın içini üstten alta doldurur, kenarından taşmaz.
+              TweenAnimationBuilder<Offset>(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                tween: Tween(end: Offset(_on > _home ? _on - 1 + _homeW : _on * 1.0, _on == _home ? _homeW : 1)),
+                builder: (context, v, child) => Padding(
+                  padding: EdgeInsets.only(left: max(0, unit * v.dx)),
+                  child: SizedBox(width: unit * v.dy, height: double.infinity, child: child),
+                ),
+                child: Container(
+                  key: const ValueKey('altbar_dolgu'),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.62), deep(0.42)]),
+                    borderRadius: BorderRadius.circular(36),
+                  ),
+                ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, (sprite, tip, open)) in items.indexed)
+                    SizedBox(
+                      width: i == _home ? unit * _homeW : unit,
+                      child: Semantics(
+                        selected: i == _on,
+                        button: true,
+                        label: tip,
+                        child: Tooltip(
+                          message: tip,
+                          excludeFromSemantics: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: open == null ? null : () => _tap(i, open),
+                            child: Center(
+                              child: AnimatedScale(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutBack,
+                                scale: i == _on && i != _home ? 1.18 : 1,
+                                child: Sprite(sprite, size: i == _home ? 46 : 32, cells: 16),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1908,7 +1996,8 @@ class _TopBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: const Color(0x22FFFFFF)),
         ),
-        child: Row(
+        // Dar ekranda artı gizlenir ki sayı görünsün (kutunun tamamı zaten düğme).
+        child: LayoutBuilder(builder: (_, box) => Row(
           children: [
             Padding(padding: const EdgeInsets.only(left: 3), child: Sprite(sprite, size: 26, cells: 16)),
             Expanded(
@@ -1917,9 +2006,9 @@ class _TopBar extends StatelessWidget {
                 child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
-            const Padding(padding: EdgeInsets.only(right: 4), child: Sprite('plus', size: 20, cells: 16)),
+            if (box.maxWidth >= 84) const Padding(padding: EdgeInsets.only(right: 4), child: Sprite('plus', size: 20, cells: 16)) else const SizedBox(width: 6),
           ],
-        ),
+        )),
       ),
     ),
   );

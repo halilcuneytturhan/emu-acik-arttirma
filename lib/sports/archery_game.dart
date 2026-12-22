@@ -1,3 +1,4 @@
+import '../widgets/joy_settings.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
 
@@ -77,7 +78,7 @@ class ArcheryGame extends SportGame {
       }
       return;
     }
-    aimX = (aimX + input.dir * 0.5 * dt).clamp(-0.8, 0.8);
+    aimX = (aimX + JoySettings.fine(input.dir) * 0.5 * dt).clamp(-0.8, 0.8);
     if (input.tap.contains('shoot')) {
       final c = cross;
       // El titremesi: zayıf kartta ok daha çok sapar.

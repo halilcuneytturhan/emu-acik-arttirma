@@ -3,7 +3,7 @@ import '../game/recipes.dart';
 import '../widgets/recipe_view.dart';
 import '../l10n/lang.dart';
 import 'dart:async';
-import 'dart:math' show max;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../app/music.dart';
@@ -59,6 +59,47 @@ import '../match/kit_screen.dart';
 import '../match/tournament_screen.dart';
 import '../match/match_pause.dart';
 import '../widgets/toast.dart';
+import '../widgets/confetti.dart';
+import '../core/outfit.dart';
+import '../widgets/auction_board.dart' show coins;
+import '../widgets/character_avatar.dart';
+
+/// Kazanan karakter: tacıyla iki kez zıplar, sonra durur.
+class _Champion extends StatefulWidget {
+  const _Champion(this.character, this.outfit);
+  final EmuCharacter character;
+  final Outfit outfit;
+
+  @override
+  State<_Champion> createState() => _ChampionState();
+}
+
+class _ChampionState extends State<_Champion> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 8),
+    child: SizedBox(
+      width: 78,
+      height: 84,
+      child: AnimatedBuilder(
+        animation: _c,
+        child: CharacterAvatar(widget.character, size: 76, outfit: widget.outfit),
+        builder: (_, child) => Transform.translate(
+          offset: Offset(0, 6 - (sin(_c.value * 4 * pi).abs() * 14 * (1 - _c.value))),
+          child: child,
+        ),
+      ),
+    ),
+  );
+}
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.session, required this.isLocal});
@@ -161,11 +202,14 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     }
   }
 
+  /// Kısa ekran: alttaki düğmeler sıkışır, sonuç kartına yer kalır.
+  bool get _short => MediaQuery.sizeOf(context).height < 640;
+
   Widget _gemReward() {
     final bonus = AdConfig.doubleBonus(_gems);
     final canDouble = !_doubled && !Wallet.instance.pro && Ads.instance.doubleLeft > 0;
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: EdgeInsets.all(_short ? 5 : 8),
       decoration: BoxDecoration(
         color: const Color(0x33000000),
         borderRadius: BorderRadius.circular(16),
@@ -188,10 +232,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
             ],
           ),
           if (canDouble) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: _short ? 4 : 8),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
+                minimumSize: Size.fromHeight(_short ? 40 : 50),
                 backgroundColor: EmuColors.gold,
                 foregroundColor: const Color(0xFF2A1C00),
                 textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w900),
@@ -216,6 +260,8 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     final rec = MatchRecord.from(s, v, kind: kind);
     MatchHistory.add(rec);
     if (rec.counted) {
+      _iWon = rec.won && !v.isDraw;
+      _streak = MatchHistory.currentStreak(MatchHistory.all());
       CharLevel.addMatch(won: rec.won);
       Missions.instance.onMatch(won: rec.won, sport: isSportsCategory(s.category), kind: kind);
       CloudSave.instance.scheduleBackup();
@@ -371,7 +417,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       bottomNavigationBar: _actionBar(),
       body: TexturedSurface(
         theme: GroupTheme.forGroup(s.category.group),
-        child: SafeArea(
+        child: Stack(children: [SafeArea(
           top: false,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -381,6 +427,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
               if (v != null) TrialBuyCard(onPro: () => showPro(context)),
               if (v != null) ...[
                 _scores(v),
+                _notes(),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => showResultCard(context, s, v),
@@ -433,7 +480,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
               ],
             ],
           ),
-        ),
+        ), if (_iWon) const Positioned.fill(child: ConfettiRain())]),
       ),
     );
   }
@@ -450,12 +497,12 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
 
   Widget _actionBar() {
     final big = FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(60),
+      minimumSize: Size.fromHeight(_short ? 48 : 60),
       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w900),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     );
     final side = OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(52),
+      minimumSize: Size.fromHeight(_short ? 40 : 52),
       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
       side: const BorderSide(color: Color(0x99FFFFFF), width: 1.4),
       backgroundColor: const Color(0x33000000),
@@ -471,18 +518,18 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          padding: _short ? const EdgeInsets.fromLTRB(16, 8, 16, 6) : const EdgeInsets.fromLTRB(16, 12, 16, 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_gems > 0) ...[
                 _gemReward(),
-                const SizedBox(height: 8),
+                SizedBox(height: _short ? 6 : 8),
               ],
               if (_inRoom) ...[
                 _roomCategoryInfo(),
-                const SizedBox(height: 8),
+                SizedBox(height: _short ? 6 : 8),
               ],
               // KADRO: maça çık (ve forma) en üstte, büyük; tekrar oyna ikincil.
               if (_canPlayMatch) ...[
@@ -500,9 +547,9 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
                       const SizedBox(width: 8),
                       SizedBox(
                         width: 64,
-                        height: 60,
+                        height: _short ? 48 : 60,
                         child: OutlinedButton(
-                          style: side.copyWith(padding: const WidgetStatePropertyAll(EdgeInsets.zero), minimumSize: const WidgetStatePropertyAll(Size(64, 60))),
+                          style: side.copyWith(padding: const WidgetStatePropertyAll(EdgeInsets.zero), minimumSize: WidgetStatePropertyAll(Size(64, _short ? 48 : 60))),
                           onPressed: () => showKitDesigner(context),
                           child: const KitBadge(size: 30),
                         ),
@@ -510,13 +557,13 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
                     ],
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: _short ? 6 : 8),
               ],
               FilledButtonTheme(
                 data: FilledButtonThemeData(
                   style: _canPlayMatch
                       ? big.copyWith(
-                          minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
+                          minimumSize: WidgetStatePropertyAll(Size.fromHeight(_short ? 40 : 48)),
                           backgroundColor: const WidgetStatePropertyAll(Color(0x33FFFFFF)),
                           foregroundColor: const WidgetStatePropertyAll(Colors.white),
                         )
@@ -524,7 +571,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
                 ),
                 child: _playAgainButton(),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: _short ? 6 : 8),
               Row(
                 children: [
                   Expanded(
@@ -873,6 +920,54 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     );
   }
 
+  bool _iWon = false;
+  int _streak = 0;
+
+  EmuCharacter _seatChar(int seat) =>
+      seatCharacters([for (final st in s.seats) (name: st.userId ?? st.name, me: st.isMe)])[seat];
+
+  /// Maçtan notlar: en pahalı alım ve en ucuza kapılan iyi seçenek.
+  Widget _notes() {
+    final all = [
+      for (var i = 0; i < s.seats.length; i++)
+        for (var k = 0; k < min(s.picks(i).length, s.pickPrices(i).length); k++)
+          (seat: i, item: s.picks(i)[k], price: s.pickPrices(i)[k]),
+    ];
+    if (all.length < 4) return const SizedBox.shrink();
+    double power(Item x) => x.scores.isEmpty ? 0 : x.scores.values.reduce((a, b) => a + b) / x.scores.length;
+    final top = all.reduce((a, b) => b.price > a.price ? b : a);
+    final deal = all.where((x) => x != top).reduce((a, b) => power(b.item) / (b.price + 1) > power(a.item) / (a.price + 1) ? b : a);
+    if (top.price <= deal.price) return const SizedBox.shrink();
+    Widget row(String sprite, String label, ({int seat, Item item, int price}) x) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Sprite(sprite, size: 26, cells: 16, shadow: false),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xB3FFFFFF))),
+                Text(x.item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          PlayerBadge(seat: s.seats[x.seat], size: 22),
+          const SizedBox(width: 8),
+          Text(coins(x.price), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: EmuColors.gold)),
+        ],
+      ),
+    );
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+      decoration: BoxDecoration(color: EmuColors.panel, borderRadius: BorderRadius.circular(18)),
+      child: Column(children: [row('gem', L('Maçın en pahalısı'), top), row('star', L('Maçın kelepiri'), deal)]),
+    );
+  }
+
   Widget _winner(Verdict v) {
     final seats = s.seats;
     final names = v.winners.map((i) => seats[i].name).join(L(' ve '));
@@ -893,9 +988,36 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            v.isDraw ? Lf('{0} berabere! 🤝', {'0': names}) : Lf('Kazanan {0}! 🏆', {'0': names}),
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      v.isDraw ? Lf('{0} berabere! 🤝', {'0': names}) : Lf('Kazanan {0}! 🏆', {'0': names}),
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2),
+                    ),
+                    if (_iWon && _streak >= 2)
+                      Container(
+                        margin: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.fromLTRB(8, 3, 10, 3),
+                        decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(20)),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Sprite('flame', size: 18, cells: 16, shadow: false),
+                            const SizedBox(width: 5),
+                            Flexible(child: Text(Lf('{0} maçlık seri!', {'0': _streak}), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: EmuColors.bordoSheen))),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              // Kazananın karakteri zıplayarak sevinir.
+              if (!v.isDraw) _Champion(_seatChar(v.winners.first), seats[v.winners.first].isMe ? Outfit.mine : const Outfit()),
+            ],
           ),
           if (s.directResult && v.teams.length > 1) ...[
             const SizedBox(height: 12),

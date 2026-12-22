@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/models.dart';
+import '../widgets/joy_settings.dart';
 import 'football_match.dart' show MatchTeam;
 
 /// Kendi oyunu olan olimpik dallar. Hepsi aynı çatıyı kullanır (sporcular,
@@ -64,6 +65,15 @@ class ActP {
 
   /// Bot kararı (gönderilmez).
   double aiT = 0, aiX = 0, bias = 0;
+
+  /// Sörfte oyuncunun yumuşatılmış joystick'i (gönderilmez).
+  Offset hand = Offset.zero;
+
+  /// Teknenin dönüş hızı (gönderilmez).
+  double turn = 0;
+
+  /// Gerçek oyuncunun parmağı: joystick ince ayarla okunur (bot zaten ölçülüdür).
+  double _soft(double x) => human || remote ? JoySettings.fine(x) : x.clamp(-1.0, 1.0);
   int aiN = 0;
 
   String get name => item?.name ?? '';
@@ -445,7 +455,7 @@ class ActSim {
   /// kez basmak tökezletir, fazla hızlı basmak yorar.
   void _rhythm(ActP p, Ctl c, double dt, double best, double top) {
     final hit = c.l > 0 ? 0 : (c.r > 0 ? 1 : -1);
-    if (hit >= 0) {
+    if (hit >= 0 && (hit != p.foot || p.since > 0.09)) { // sekme sayılmaz
       if (hit == p.foot && p.since < 1.2) {
         p.trip = max(p.trip, 0.25);
         _ev(p, 'stumble');
@@ -636,7 +646,10 @@ class ActSim {
     if (p.finish != null) {
       p.v *= pow(0.4, dt).toDouble();
     } else {
-      if (c.joy.distance > 0.2) p.h += _wrap(atan2(c.joy.dy, c.joy.dx) - p.h).clamp(-2.1 * dt, 2.1 * dt);
+      // Dümen yumuşak döner: istenen yöne yaklaşınca yavaşlar, savrulmaz.
+      final turn = c.joy.distance > 0.2 ? (_wrap(atan2(c.joy.dy, c.joy.dx) - p.h) * 4).clamp(-2.1, 2.1) : 0.0;
+      p.turn += (turn - p.turn) * min(1, dt * 12);
+      p.h += p.turn * dt;
       p.h = _wrap(p.h);
       p.e = min(1, p.e + dt / 11);
       if (c.r + c.m > 0 && p.e >= 0.99) {
@@ -697,7 +710,7 @@ class ActSim {
       }
       p.foot = 0;
     }
-    final jx = c.joy.dx.clamp(-1.0, 1.0);
+    final jx = p._soft(c.joy.dx);
     if (!air) {
       p.u += (jx - p.u) * min(1, dt * 8);
       p.lat = (p.lat + p.u * 4.6 * dt).clamp(-3.8, 3.8);
@@ -775,7 +788,7 @@ class ActSim {
         p.t2 += dt;
         // Denge kendi hâline bırakılırsa bozulur.
         final gust = sin(raceTime * 2.3 + p.bias * 12) * 0.5;
-        p.w = (p.w + (p.w * 0.9 + gust + c.joy.dy.clamp(-1.0, 1.0) * 2.4) * dt).clamp(-1.0, 1.0);
+        p.w = (p.w + (p.w * 0.9 + gust + p._soft(c.joy.dy) * 2.4) * dt).clamp(-1.0, 1.0);
         final lift = 1 - p.w.abs();
         p.u -= (5.6 - 2.6 * lift) * dt;
         p.z += p.u * dt;
@@ -900,7 +913,9 @@ class ActSim {
       return;
     }
     p.z = 0;
-    final up = -c.joy.dy.clamp(-1.0, 1.0), ahead = c.joy.dx.clamp(-1.0, 1.0) * surfDir(p);
+    if (p.human || p.remote) p.hand = JoySettings.ease(p.hand, c.joy, dt);
+    final j = p.human || p.remote ? p.hand : c.joy;
+    final up = -j.dy.clamp(-1.0, 1.0), ahead = j.dx.clamp(-1.0, 1.0) * surfDir(p);
     final old = p.u;
     p.u = (p.u + up * 1.25 * dt).clamp(0.0, 1.0);
     p.v = (p.u - old) / dt;

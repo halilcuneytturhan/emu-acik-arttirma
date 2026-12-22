@@ -9,8 +9,11 @@ import '../app/config.dart';
 
 /// Günlük çarkın bir dilimi.
 class WheelPrize {
-  const WheelPrize(this.label, {this.tokens = 0, this.gems = 0, this.character});
-  final String label;
+  const WheelPrize(this._label, {this.tokens = 0, this.gems = 0, this.character});
+  final String _label;
+
+  /// "+5 Elmas": sayı aynen, sözcük seçili dilde.
+  String get label => _label.startsWith('+') ? '${_label.split(' ').first} ${L(_label.split(' ').last)}' : L(_label);
   final int tokens;
   final int gems;
 
