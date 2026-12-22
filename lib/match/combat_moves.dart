@@ -9,7 +9,8 @@ enum _A {
   low, mid, high, push, spin, spinHook, axe, //
   shoot, grip, snap, suplex, lift, trip, shoulder, hip, //
   lunge, cut, lowLunge, fleche, //
-  gnp, gnpElbow, roll,
+  gnp, gnpElbow, roll, //
+  gnpBody, gnpRib,
 }
 
 class _Move {
@@ -47,7 +48,7 @@ class _Move {
     _A.bodyHook: _Move(_A.bodyHook, 'CİĞER KROŞESİ', _Zone.body, 0.3, 0.28, 1.12, 0.95, 0.2, pts: 2, heavy: true),
     _A.elbow: _Move(_A.elbow, 'DİRSEK', _Zone.head, 0.18, 0.22, 1.08, 1.4, 0.08, rear: true),
     _A.knee: _Move(_A.knee, 'DİZ', _Zone.body, 0.27, 0.28, 1.05, 1.0, 0.2, pts: 2, heavy: true, rear: true),
-    _A.low: _Move(_A.low, 'ALÇAK TEKME', _Zone.leg, 0.22, 0.24, 1.42, 0.95, 0.08, rear: true),
+    _A.low: _Move(_A.low, 'ALÇAK TEKME', _Zone.leg, 0.25, 0.26, 1.42, 0.85, 0.15, rear: true),
     _A.mid: _Move(_A.mid, 'ORTA TEKME', _Zone.body, 0.32, 0.3, 1.45, 0.95, 0.2, pts: 2, heavy: true, rear: true),
     _A.high: _Move(_A.high, 'KAFA TEKMESİ', _Zone.head, 0.4, 0.34, 1.42, 1.35, 0.27, pts: 3, heavy: true, rear: true),
     _A.push: _Move(_A.push, 'İTME TEKMESİ', _Zone.body, 0.2, 0.24, 1.5, 0.8, 0.07),
@@ -68,6 +69,8 @@ class _Move {
     _A.fleche: _Move(_A.fleche, 'FLEŞ', _Zone.body, 0.32, 0.4, 2.7, 1, 0.22, heavy: true),
     _A.gnp: _Move(_A.gnp, 'YERDE YUMRUK', _Zone.head, 0.16, 0.16, 9, 0.8, 0.05),
     _A.gnpElbow: _Move(_A.gnpElbow, 'YERDE DİRSEK', _Zone.head, 0.3, 0.24, 9, 0.8, 0.16, pts: 2, heavy: true, rear: true),
+    _A.gnpBody: _Move(_A.gnpBody, 'YERDE CİĞER', _Zone.body, 0.17, 0.17, 9, 0.75, 0.05),
+    _A.gnpRib: _Move(_A.gnpRib, 'KABURGA DİRSEĞİ', _Zone.body, 0.3, 0.25, 9, 0.75, 0.16, pts: 2, heavy: true, rear: true),
     _A.roll: _Move(_A.roll, 'ÇEVİRME', _Zone.body, 0.3, 0.34, 9, 0.8, 0.12, pts: 2),
   };
 
@@ -79,8 +82,8 @@ class _Move {
           ? (aim < 0 ? _A.bodyJab : (aim > 0 ? _A.hook : const [_A.jab, _A.cross, _A.hook][chain % 3]))
           : (aim < 0 ? _A.bodyHook : (aim > 0 ? _A.upper : (back ? _A.overhand : (chain.isEven ? _A.overhand : _A.upper)))),
       Discipline.mma => btn == 0
-          ? (aim < 0 ? _A.low : (aim > 0 && dist < 1.05 ? _A.elbow : const [_A.jab, _A.cross, _A.hook][chain % 3]))
-          : (aim < 0 ? _A.push : (aim > 0 ? _A.high : (back ? _A.overhand : (dist < 0.98 ? _A.knee : _A.mid)))),
+          ? (aim < 0 ? _A.bodyHook : (aim > 0 ? (dist < 1.05 ? _A.elbow : _A.overhand) : const [_A.jab, _A.cross, _A.hook][chain % 3]))
+          : (aim < 0 ? _A.low : (aim > 0 ? _A.high : (back ? _A.push : (dist < 0.98 ? _A.knee : _A.mid)))),
       Discipline.taekwondo => btn == 0
           ? (aim < 0 ? _A.push : (aim > 0 ? _A.high : const [_A.mid, _A.push, _A.mid][chain % 3]))
           : (aim < 0 ? _A.axe : (aim > 0 ? _A.spinHook : _A.spin)),
@@ -92,12 +95,15 @@ class _Move {
   }
 }
 
-/// Yerdeki bitiriş: boğma, kol kilidi, tuş, tutuş (osaekomi).
+/// Yerdeki bitiriş: boğma, kol kilidi, tuş, tutuş (osaekomi), Kimura, üçgen.
+/// Sırası çevrimiçi mesajda gider: yenisi sona eklenir.
 enum _Lock {
   choke('BOĞMA'),
   armbar('KOL KİLİDİ'),
   pin('TUŞ'),
-  hold('TUTUŞ');
+  hold('TUTUŞ'),
+  kimura('KİMURA'),
+  triangle('ÜÇGEN BOĞMA');
 
   const _Lock(this.label);
   final String label;

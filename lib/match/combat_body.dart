@@ -313,7 +313,7 @@ class _Body {
           lean += (long ? 0.55 : 0.22) * pos;
           feet[li] = vAdd(feet[li], (0, 0.42 * pos, 0.12 * arc));
           feet[ri] = vAdd(feet[ri], (0, (long ? 0.5 : -0.22) * pos, long ? 0.2 * arc : 0));
-        case _A.gnp || _A.gnpElbow || _A.roll:
+        case _A.gnp || _A.gnpElbow || _A.gnpBody || _A.gnpRib || _A.roll:
           break;
       }
     }
@@ -371,7 +371,7 @@ class _Body {
     }
 
     // --- yerde üstte
-    if (o.ground > 0 && o.fly <= 0 && !x.lying) {
+    if (o.ground > 0 && o.fly <= 0 && !x.lying && !(party && won == x.side)) {
       final m = x.atk > 0 ? x.mv.a : null;
       final el = x.total - x.atk, wu = x.windup;
       final hit = m == null ? 0.0 : (el < wu ? ease01(el / wu) : 1 - ease01((el - wu) / max(0.01, x.total - wu)));
@@ -394,6 +394,15 @@ class _Body {
           hands[i] = vAdd(vMix(((i == 0 ? -1 : 1) * 0.24, 0.45, 0.85), (0.02, m == _A.gnp ? 0.98 : 0.8, 0.24), hit), (0, -0.1 * w, 0.35 * w));
           lean += 0.42 * hit;
           twist = (i == 0 ? -1 : 1) * -0.6 * hit;
+        } else if (m == _A.gnpBody || m == _A.gnpRib) {
+          // Doğrulup yandan karaciğere, kaburgaya
+          final i = m == _A.gnpBody ? x.chain % 2 : 1, sd = i == 0 ? -1.0 : 1.0;
+          final w = el < wu ? sin(pi * (el / wu)) : 0.0;
+          hands[i] = vAdd(vMix((sd * 0.34, 0.35, 0.8), (sd * 0.14, m == _A.gnpBody ? 0.62 : 0.5, 0.24), hit), (sd * 0.22 * w, -0.05 * w, 0.2 * w));
+          elbow[i] = (sd * 1.0, -0.3, 0.6);
+          lean += 0.2 * hit;
+          bend = sd * 0.18 * hit;
+          twist = sd * -0.5 * hit;
         }
         if (x.lock > 0) {
           final j = sin(t * 13) * 0.015;
@@ -403,6 +412,14 @@ class _Body {
             py = 0.62;
             pz = 0.2;
             return framePose(pelvis: (px, py, pz), chest: (0.82, 0.64, 0.24 + j), head: (1.08, 0.66, 0.34), feet: [(-0.32, 0.46, 0.34), (-0.32, 0.86, 0.34)], hands: [(0.62, 0.5 + j, 0.46), (0.62, 0.74 + j, 0.46)], knee: const [(0, 0, 1), (0, 0, 1)], elbow: const [(0, -1, 0.3), (0, 1, 0.3)], face: (-0.6, 0, 0.8), chestF: (0, 0, 1), across: (0, 1, 0));
+          }
+          if (x.lockKind == _Lock.kimura) {
+            // Yan kontrol: göğsü rakibin göğsünde, iki eliyle bileğini arkasına büker
+            return framePose(pelvis: (0.62, 0.62, 0.3), chest: (0.2, 0.68, 0.42 + j), head: (-0.06, 0.7, 0.52), feet: [(1.22, 0.92, 0.07), (1.2, 0.34, 0.07)], hands: [(-0.4, 0.86, 0.34 + j * 2), (-0.44, 0.6, 0.3 - j * 2)], knee: const [(0, 0.2, -1), (0, -0.2, -1)], elbow: const [(-0.3, 1, 0.5), (-0.3, -1, 0.5)], face: (-0.6, 0, -0.8), chestF: (0, 0, -1), across: (0, -1, 0));
+          }
+          if (x.lockKind == _Lock.triangle) {
+            // Üstte üçgen: bacakları boynunda kilitli, başını kendine çeker
+            return framePose(pelvis: (0, 0.66, 0.42), chest: (0, 0.74, 0.84 + j), head: (0, 0.9, 1.1), feet: [(0.16, 1.2, 0.1), (-0.06, 1.24, 0.2)], hands: [(-0.08, 1.04, 0.36 + j), (0.1, 1.02, 0.36 + j)], knee: const [(-1, 0.4, 0), (1, 0.4, 0)], elbow: const [(-1, 0, 0), (1, 0, 0)], face: (0, 0.5, -0.8), chestF: (0, 0.9, -0.3), across: (1, 0, 0));
           }
           return framePose(pelvis: (0, 0.02, 0.36), chest: (0.04, 0.5, 0.42 + j), head: (0.14, 0.76, 0.42), feet: feet, hands: [(-0.1, 0.96 + j, 0.2), (0.16, 0.94, 0.3 + j)], knee: knee, elbow: const [(-1, 0, 0.2), (1, 0, 0.2)], face: (0, 0.6, -0.8), chestF: (0, 0.2, -1), across: (1, 0, 0));
         }
@@ -452,7 +469,8 @@ class _Body {
         final up = _CSim.upAt(x);
         if (up < 90 && !sim.ko) lay *= 1 - ease01((x.downT - (up * 0.45 - 1.15)) / 1.0);
       }
-      final out = x.down || sim.ko;
+      final tap = o.lock >= 0.999 && (o.lockKind != _Lock.pin && o.lockKind != _Lock.hold); // pes: eliyle mindere vurur
+      final out = x.down || (sim.ko && !tap);
       tilt = -pi / 2 * lay;
       lift = 0.13 * lay;
       shiftY = 0.78 * lay;
@@ -474,13 +492,17 @@ class _Body {
         if (o.lock > 0) {
           if (o.lockKind == _Lock.armbar) {
             hands[0] = (-0.56, 0.36 + j, 1.42);
-          } else if (o.lockKind == _Lock.choke) {
+          } else if (o.lockKind == _Lock.kimura) {
+            hands[1] = (0.5, 0.12 + j * 0.5, 1.02); // kolu arkasına bükülüyor
+            elbow[1] = (1, 0.1, 0.6);
+          } else if (o.lockKind == _Lock.choke || o.lockKind == _Lock.triangle) {
             hands[0] = (-0.14, 0.2 + j, 1.42);
             hands[1] = (0.15, 0.2 - j, 1.42);
           } else {
             hands[0] = (-0.36, 0.34 + j, 1.2);
             hands[1] = (0.34, 0.36 - j, 1.25);
           }
+          if (tap) hands[0] = (-0.52, 0.02 + sin(t * 17).abs() * 0.2, 1.2);
           feet[0] = vAdd(feet[0], (0, max(0.0, j) * 2.5, j));
         }
       }

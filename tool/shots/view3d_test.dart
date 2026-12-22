@@ -103,6 +103,17 @@ void main() {
     'tenis': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2)),
     for (final (i, n) in [100, 150, 175, 200].indexed) 'masa$i': (n, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, table: true)),
     'voleybol': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2, volley: true)),
+    // MMA yer hamleleri ve maç sonu töreni
+    for (final k in ['gnp', 'govde', 'alt', 'choke', 'armbar', 'kimura', 'triangle'])
+      'yer_$k': (70, () {
+        final p = pair(['Khabib Nurmagomedov'], ['Conor McGregor'], 'mma');
+        return CombatMatchScreen(me: p.$1, rival: p.$2);
+      }),
+    for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('eskrim', 'eskrim')])
+      'toren_$k': (4200, () {
+        final p = pair(['Joe Frazier'], ['George Foreman'], role);
+        return CombatMatchScreen(me: p.$1, rival: p.$2);
+      }),
     // Dövüş: maçın farklı anları (giriş, dövüş, raunt arası…)
     // Yazı ekrana gelene kadar oynar, 12 kare sonra çeker (bkz. _until)
     for (final (k, role) in [('boks', ''), ('mma', 'mma'), ('gures', 'güreş'), ('tkd', 'taekwondo')])
@@ -256,14 +267,15 @@ void main() {
         FootballMatchScreen.debugGoal = name.startsWith('fifa_gol') || name == 'fifa_son';
         FootballMatchScreen.debugWeather = name == 'fifa_yagmur' ? MatchWeather.rain : (name == 'fifa_kar' ? MatchWeather.snow : MatchWeather.clear);
         JoySettings.effects = name != 'fifa_sade';
+        CombatMatchScreen.debugScene = name.startsWith('yer_') ? name.substring(4) : null;
         await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: make()))));
         // Motorda joystick ileri itilir, viraja göre sağa/sola yatırılır.
         TestGesture? g;
-        final until = name.startsWith('dvan_') ? {'tekrar': 'TEKRAR', 'kose': 'Antrenör', 'son': 'BİTİR'}[name.split('_').last] : null;
+        final until = name.startsWith('toren_') ? 'VE KAZANAN' : name.startsWith('dvan_') ? {'tekrar': 'TEKRAR', 'kose': 'Antrenör', 'son': 'BİTİR'}[name.split('_').last] : null;
         var after = -1;
         for (var i = 0; i < frames; i++) {
           if (until != null && after < 0 && i % 4 == 0 && find.textContaining(until).evaluate().isNotEmpty) after = i;
-          if (after >= 0 && i > after + 34) break;
+          if (after >= 0 && i > after + (name.startsWith('toren_') ? 100 : 34)) break;
           if (i == (name.contains('gec') ? 165 : 125) && find.byType(GameJoystick).evaluate().isNotEmpty && (name.startsWith('motor') || name.startsWith('garaj'))) {
             final c = t.getCenter(find.byType(GameJoystick));
             g = await t.startGesture(c);

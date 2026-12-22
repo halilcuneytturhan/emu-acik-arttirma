@@ -29,7 +29,48 @@ class PausableMatch extends StatefulWidget {
   State<PausableMatch> createState() => _PausableMatchState();
 }
 
+/// Maç sonu ekranını sarar: ekranda durduğu sürece duraklat tuşu gizlenir
+/// (biten maç durdurulmaz, tuş sonuç yazılarına binmez). Rövanşta geri gelir.
+class HidePause extends StatefulWidget {
+  const HidePause({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<HidePause> createState() => _HidePauseState();
+}
+
+class _HidePauseState extends State<HidePause> {
+  _PausableMatchState? _match;
+
+  @override
+  void initState() {
+    super.initState();
+    _match = context.findAncestorStateOfType<_PausableMatchState>();
+    _match?._hide(1);
+  }
+
+  @override
+  void dispose() {
+    _match?._hide(-1);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _PausableMatchState extends State<PausableMatch> {
+  /// Ekrandaki [HidePause] sayısı.
+  int _hidden = 0;
+
+  /// Çizim sırasında çağrılır; ekran kare bitince yenilenir.
+  void _hide(int by) {
+    _hidden += by;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   bool _paused = false, _byMe = false;
   int _left = PausableMatch.limit;
   Timer? _timer;
@@ -87,7 +128,7 @@ class _PausableMatchState extends State<PausableMatch> {
   Widget build(BuildContext context) => Stack(
     children: [
       TickerMode(enabled: !_paused, child: JoyZone(child: widget.child)),
-      if (!_paused)
+      if (!_paused && _hidden == 0)
         Positioned(
           // Yatayda ekranın yuvarlak köşesi ve çentik payı: tuş kesilmesin.
           top: MediaQuery.paddingOf(context).top + 10,
