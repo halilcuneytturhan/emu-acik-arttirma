@@ -4,7 +4,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## Sürüm 1.0.1 hazırlığı (2026-12-19)
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
-- Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.2 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
+- Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.3 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
 - **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
 - **1.0.1 App Store'da yayında** (2026-12-22 gecesi, mağaza kaydından doğrulandı). Yeni build artık 1.0.1 ile yüklenmez (Codemagic 90062/90186 hatası verdi), 1.0.2 gerekir. SQL çalıştırıldı (kullanıcı, 2026-12-22): `update emu_aa.app_release set latest_level = 2;`
 - **1.0.2 (build 102) incelemeye gönderildi** (2026-12-22, durum "Waiting for Review"). Onaylanınca otomatik yayına girer; o gün aşağıdaki iki SQL verilecek.
@@ -15,12 +15,26 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   - Test APK'sı yalnız arm64 (32 bit eski telefonlara ve x86 emülatöre kurulmaz); `--split-debug-info`, semboller Actions çıktısında ("symbols"). Play Store'a APK değil AAB yüklenir.
   - Fotoğraflar en çok 384 px, WebP kalite 40; kapaklar kalite 50. Yeni fotoğrafta `tool/compress_items.py` aynı ayarı uygular. Sıkıştırılmış dosyaları yeniden sıkıştırma, kalite düşer.
   - Katalogda kullanılmayan 53 görsel dosyası silindi (git geçmişinde var).
-- **Sürüm seviyesi (`AppConfig.level`, şu an 3 = 1.0.2; 1.0.1 = 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
+- **Sürüm seviyesi (`AppConfig.level`, şu an 4 = 1.0.3; 1.0.2 = 3; 1.0.1 = 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
   - Yeni kategori eklerken: level'i 1 artır, `catalog_categories.min_level`'i o kategoride yeni level yap. Eski sürüm odaya girince çökmez, "güncelle" mesajı görür.
   - Yeni sürüm YAYINA GİRDİKTEN sonra: `update emu_aa.app_release set latest_level = <level>;` (açılışta güncelleme uyarısı çıkar).
 - **Hata kayıtları:** `select * from emu_aa.client_errors order by id desc;` Yalnız Dart hataları ve yalnız release derlemede. Kod adları gizlidir; okumak için Codemagic `build/symbols` + `flutter symbolize`. Yerel iOS çökmeleri App Store Connect / Xcode'da.
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
+
+## Sürüm 1.0.3 ve uzaktan fotoğraf kapatma (2026-12-22)
+- Sürüm 1.0.3, `AppConfig.level` 4. Mağazaya henüz GÖNDERİLMEDİ; 1.0.2 incelemede. Yayına girince: `update emu_aa.app_release set latest_level = 4;`
+- **Bekleyen SQL:** `supabase/migrations/20270109000000_photo_blocks.sql` (çalıştırılınca burayı güncelle). Çalıştırılmadan da uygulama sorunsuz çalışır, yalnız uzaktan kapatma etkisizdir.
+- **İhlal bildirimi gelince:** `insert into emu_aa.photo_blocks(key, note) values ('lionel_messi', 'kim, ne zaman');` Anahtar: `kişi` (bütün kategoriler), `kategori.kişi` ya da `kategori.*`. Geri açmak: satırı sil. Telefonlar açılışta ve uygulamaya dönünce (en çok 30 dakikada bir) listeyi alır; fotoğrafın yerine baş harfli yedek kart çıkar. 1.0.2 ve öncesinde çalışmaz. Dosya paketin içinde kalır: sonraki sürümde fotoğrafı kalıcı sil.
+- Kod: `lib/core/photo_block.dart`, `Item.image`, `AppUpdate.refreshPhotos`; test: `test/photo_block_test.dart`.
+- Görsel kaynakları ekranının başında hak ihlali için iletişim adresi yazar.
+
+## Kişi fotoğrafları kararı, sahalara ayrıntı eklendi (2026-12-22)
+- **Kişi fotoğrafları (kullanıcının kararı):** dünyaca ünlü yabancıların fotoğrafı durur. Türk ünlüler (Arda Güler, Kenan Yıldız, Fatih Terim, Okan Buruk hariç) ve küçük spor dalları (birkaç dünya yıldızı hariç) baş harfli kart; listeler `tool/pixel_map2.py` içinde `TURKISH`, `SMALL_SPORTS`, `FAMOUS`. Bunlara yeni fotoğraf ekleme. Uygulama 20-30 bin kullanıcıya ulaşınca yabancılar da kaldırılacak: `tool/pixel_map2.py` `PEOPLE_PHOTOS = False`, sonra `make_pixel_icons.py` ve `build_catalog.py`, artık kullanılmayan fotoğraf dosyaları silinir, yeni sürüm çıkar. Fotoğrafsız hâlin tamamı `claude/unlu-fotografsiz-yedek` dalında (commit 5364f7b); o dalı silme. Sebep: kişinin görüntü hakkı, fotoğrafın lisansı bunu kapsamaz.
+- Lisansı onaylanmamış 11 kişi (`UNCLEAR`) kart olarak kalır. Hakkı şüpheli ya da yanlış model 5 araba ve Miranda çizimle değişti.
+- Kalan fotoğraflar Commons/Flickr açık lisanslı; Flickr kaynaklıların lisansı bu ortamdan doğrulanamadı. `assets/music` dosyalarının kaynağı kayıtlı değil.
+- **Saha kenarı:** `lib/match/sideline3d.dart`. Dal başına `SideScene` (yedekler, hakem masası, kameraman, çadır, kulübe, tekne…). Yalnız görüntü; `JoySettings.effects` kapalıysa çizilmez. Yeni dal eklerken buraya sahnesini ekle.
+- **Okçuluk:** `_arrow` (karbon gövde, çelik uç, üç tüy), `_stuck` (saplanmış ok), `_range3d` (alan). Yay başın yanında tutulur, yüzü kapatmaz. Çekim: `OK=350 flutter test tool/shots/view3d_test.dart --name '^atis_archery dikey'`.
 
 ## Yarış direksiyonu ve hassas kontroller (2026-12-22)
 - **Yarış (3B):** joystick artık direksiyon: yana itiş dönüş hızını verir (`_MSim.step(steer:)`), bırakınca araç geri savrulmaz. Ortadayken yolu hafifçe tutar (`_roadDir`), dar virajdan önce biraz yavaşlar (`_cornerSpeed`). Eskiden hedef yön geriden gelen kameraya göre hesaplanıyordu, sağa sola savrulmanın sebebi buydu; kamera yönünü kontrole bir daha bağlama. 2B'de yön sahaya göre, yumuşatılmış.
@@ -86,7 +100,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## 1.0.2 yapılacakları (2026-12-21, kullanıcı onayladı)
 1. **2. ipucu: YAPILDI (2026-12-22).** Reklam yerine 5 elmas (`Wallet.hintGemPrice`, fiyatı kullanıcı seçti), Pro'da ücretsiz, elması yetmeyene düğme görünmez, maçta bir kez. Kullanıcı 1.0.2'yi telefonda denedi, sorun yok dedi. Kullanıcı 1.0.2'ye çok şey eklediğini söyledi: yeni özellik önermeden önce sor.
-2. **Eksik fotoğraflar:** ~110 kişi baş harfli branş kartıyla duruyor (Türk rapçiler 18, güreş 13, tekvando 13, halter 11 …), uygun lisanslı fotoğraf bulunursa değiştir. Araç ve kurallar "Sonra yapılacaklar"da.
+2. **Eksik fotoğraflar (yalnız dünyaca ünlü yabancılar için aranır):** ~110 kişi baş harfli branş kartıyla duruyor (Türk rapçiler 18, güreş 13, tekvando 13, halter 11 …), uygun lisanslı fotoğraf bulunursa değiştir. Araç ve kurallar "Sonra yapılacaklar"da.
 3. **Android AdMob:** kimlikler hâlâ test kimliği, kazanç yok. Kullanıcı AdMob'da Android uygulamasını ve reklam birimlerini açacak; kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
 4. **Sürüm 1.0.2 yapıldı** (2026-12-22, `pubspec.yaml` ve `AppConfig.version`), `AppConfig.level` 3 oldu. **1.0.2 YAYINA GİRİNCE (önce değil)** kullanıcıya şu iki SQL verilecek: `update emu_aa.app_release set latest_level = 3;` ve `update emu_aa.catalog_categories set min_level = 3 where id = 'olympic_sports';` İkincisi şart: aynı dal 1.0.1'de düello/kayak/bisiklet, 1.0.2'de yeni oyun açar; iki sürüm çevrimiçi eşleşirse maç bozulur ya da rakip hiç gelmez
 

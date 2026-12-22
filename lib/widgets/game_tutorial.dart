@@ -43,10 +43,11 @@ final gameHelps = <String, GameHelp>{
   ]),
   'combat': GameHelp(L('Dövüş'), 'glove', [
     L('Joystick ile hareket et, rakibe yaklaş.'),
-    L('Kırmızı tuş hızlı, turuncu tuş sert vurur. Joystick\'i yukarı itip basarsan kafaya, aşağı itip basarsan gövdeye ya da bacağa gider.'),
+    L('Kırmızı tuş hızlı, turuncu tuş sert vurur. Joystick\'i yukarı itip basarsan kafaya, aşağı itip basarsan karaciğere ya da bacağa gider.'),
     L('Üst üste bas: kombo olur. Boşa sallarsan yorulur, yavaşlarsın.'),
     L('BLOK\'u basılı tut: darbe azalır. Joystick\'i iterken BLOK\'a basarsan kaçarsın; hemen ardından vuruşun çok daha sert olur.'),
     L('MMA, güreş ve judoda rakibi kavra, fırlat, yere al. Kilit başlayınca hızlı hızlı bas: sıkmak da kurtulmak da öyle.'),
+    L('MMA\'da üstteyken: düz vurursan kafaya, aşağı iterek vurursan karaciğere. KİLİT düz boğar; yukarı üçgen boğma, yana Kimura, aşağı kol kilidi. Alttaysan TERS DÖN ile üste geçmeyi dene.'),
   ]),
   'athletics': GameHelp(L('Yarış'), 'flame', [
     L('SOL ve SAĞ tuşlarına sırayla bas: ne kadar hızlı, o kadar hızlı koşarsın.'),

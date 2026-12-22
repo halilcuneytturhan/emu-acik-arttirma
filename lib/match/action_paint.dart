@@ -10,6 +10,7 @@ import 'footballer_figure.dart';
 import 'kit.dart';
 import 'models3d.dart';
 import 'player_look.dart';
+import 'sideline3d.dart';
 import 'vehicles3d.dart';
 import 'venue.dart' show CrowdStyle;
 import 'venue3d.dart';
@@ -142,6 +143,16 @@ class ActionPainter extends CustomPainter {
       stand: const Color(0xFF2A303A),
     );
     final m = Mesh3D(cam), list = DepthList(cam);
+    Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0 && sim.started, wind: s == ActSport.sail ? 1 : 0.6).build(switch (s) {
+      ActSport.triathlon || ActSport.pentathlon => SideScene.multi,
+      ActSport.horse => SideScene.horse,
+      ActSport.sail => SideScene.sail,
+      ActSport.snowboard => SideScene.snow,
+      ActSport.climb => SideScene.climb,
+      ActSport.skijump => SideScene.jump,
+      ActSport.skate => SideScene.skatepark,
+      ActSport.surf => SideScene.surf,
+    });
     switch (s) {
       case ActSport.triathlon || ActSport.pentathlon:
         _multi(canvas, cam, m, list);

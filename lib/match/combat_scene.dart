@@ -18,9 +18,42 @@ class _View {
   final _rnd = Random(9);
   Offset? refPos;
 
+  /// Maç sonu töreni: hakem ortada, kazananın kolunu kaldırır (yalnız görüntü).
+  double cer = 0;
+  double? _cerYaw;
+  double _cerMe = -1; // benim dövüşçüm ekranın hangi yanında
+  static const cerWalk = 1.2, cerRaise = 2.1, cerCard = 4.8;
+  bool get ceremony => cer > 0;
+  double get raised => _ease((cer - cerRaise) / 0.4);
+
+  /// Kameranın yatay bakışı (2 boyutta sahanın yukarısı).
+  Offset get camF => view3dOn ? Offset(cos(_cerYaw ?? pi), sin(_cerYaw ?? pi)) : (sportLand ? const Offset(-1, 0) : const Offset(0, -1));
+  Offset get camR => Offset(-camF.dy, camF.dx);
+
+  double _cerSide(_F x) => x.side == 0 ? _cerMe : -_cerMe;
+
+  /// Törende dövüşçünün yeri, bakışı ve yürüyüş hızı 0..1.
+  (Offset, Offset, double) cerSpot(_F x) {
+    final q = _ease(cer / cerWalk), at = const Offset(_ring / 2, _ring / 2) + camR * (0.64 * _cerSide(x));
+    final to = at - x.pos;
+    final want = (-camF).direction, walk = to.distance > 0.3 ? to.direction : want;
+    // Önce yürüdüğü yöne, varınca kameraya döner
+    final turn = _ease((cer - cerWalk * 0.6) / 0.6);
+    final a = walk + _arc(want - walk) * turn;
+    return (Offset.lerp(x.pos, at, q)!, Offset(cos(a), sin(a)), cer < cerWalk && to.distance > 0.3 ? sin(pi * cer / cerWalk) : 0);
+  }
+
   static double _arc(double a) => atan2(sin(a), cos(a));
 
   void tick(_CSim sim, double dt) {
+    if (sim.over) {
+      if (cer == 0) {
+        _cerYaw = _yaw;
+        final s = sim.me.pos - sim.foe.pos;
+        _cerMe = s.dx * camR.dx + s.dy * camR.dy > 0 ? 1 : -1;
+      }
+      cer += dt;
+    }
     for (final d in drops) {
       d.age += dt;
       d.p = _add(d.p, _mul(d.v, dt));
@@ -55,7 +88,12 @@ class _View {
     var yaw = _yaw ?? pi;
     var wide = gap + (land ? 3.4 : 1.95), rate = 0.045, pitch = 0.23;
     final won = sim.koWinner ?? (sim.over ? (sim.result().$1 > sim.result().$2 ? 0 : 1) : -1);
-    if (sim.resting && !sim.disc.sword) {
+    if (ceremony) {
+      target = const Offset(_ring / 2, _ring / 2);
+      yaw = _cerYaw ?? yaw;
+      wide = land ? 4.4 : 3.3;
+      pitch = 0.18;
+    } else if (sim.resting && !sim.disc.sword) {
       target = Offset.lerp(me.pos, const Offset(_ring / 2, _ring / 2), 0.12)!;
       final d = me.pos - const Offset(_ring / 2, _ring / 2);
       yaw = (d.distance > 1 ? d.direction : const Offset(-1, 1).direction) - 0.35;
@@ -214,6 +252,9 @@ extension _FightScene on _RingPainter {
       canvas.drawCircle(c, r, Paint()..shader = const RadialGradient(colors: [Color(0x55FFF4D0), Color(0x00FFF4D0)]).createShader(Rect.fromCircle(center: c, radius: r)));
     });
     _seats(canvas, cam, mid3);
+    final edge = DepthList(cam);
+    Sideline3d(canvas, cam, edge, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0 || sim.shake > 0).ringside(mid3);
+    edge.paint();
 
     // Platform ve minder
     final half = switch (sim.disc) {
@@ -264,12 +305,13 @@ extension _FightScene on _RingPainter {
     // Hakem hep arka tarafta, dövüşçülerin önünü kapatmaz
     final mid = Offset.lerp(sim.me.pos, sim.foe.pos, 0.5)!;
     final back = Offset(cam.fx, cam.fy), side = Offset(-cam.fy, cam.fx);
+    final v = sim.view;
     final finished = sim.koWinner != null || sim.over;
     var ref = mid + back * (finished ? 1.0 : 2.0) + side * (gap * 0.5 + 0.7);
     if (sim.f.any((x) => x.down)) ref = sim.f.firstWhere((x) => x.down).pos + back * 0.9 + side * 0.5;
     ref = Offset(ref.dx.clamp(0.5, _ring - 0.5), ref.dy.clamp(0.5, _ring - 0.5));
-    final v = sim.view;
-    ref = sim.refPos = v.refPos = Offset.lerp(v.refPos ?? ref, ref, CamRig.ease(0.05))!;
+    if (v.ceremony) ref = const Offset(_ring / 2, _ring / 2) + v.camF * 0.06;
+    ref = sim.refPos = v.refPos = Offset.lerp(v.refPos ?? ref, ref, CamRig.ease(v.ceremony ? 0.1 : 0.05))!;
 
     final fence = sim.disc == Discipline.boxing || sim.disc == Discipline.mma;
     if (fence) _fence3d(canvas, cam, z, near: false);
@@ -281,7 +323,7 @@ extension _FightScene on _RingPainter {
       // Molada kamera bizim köşede: rakip kadraja girmez.
       // Yerde: üstteki, alttakinden sonra çizilir
       final o = sim.f[1 - x.side];
-      list.add(_f(x.pos), () => fighter(canvas, cam, x, z), bias: o.ground > 0 && o.fly <= 0 ? -3.2 : (x.lying && x.fly <= 0 ? 1.5 : 0));
+      list.add(_f(v.ceremony ? v.cerSpot(x).$1 : x.pos), () => fighter(canvas, cam, x, z), bias: v.ceremony ? 0 : o.ground > 0 && o.fly <= 0 ? -3.2 : (x.lying && x.fly <= 0 ? 1.5 : 0));
     }
     list.paint();
     final wet = Paint()..color = const Color(0xCCE8F4FF);
@@ -364,13 +406,15 @@ extension _FightScene on _RingPainter {
   /// [z] zeminin yüksekliği. Eklemler kareler arasında yumuşar.
   void fighter(Canvas canvas, Cam3D cam, _F x, double z) {
     final o = sim.f[1 - x.side], body = sim.view.bodies[x.side];
-    final want = _Body.build(x, o, sim);
+    final v = sim.view;
+    final (at, fwd, walk) = v.ceremony ? v.cerSpot(x) : (x.pos, x.fwd, 0.0);
+    final want = v.ceremony ? _ceremonyPose(x, walk) : _Body.build(x, o, sim);
     final last = body.last;
     final fast = x.atk > 0 || x.fly > 0;
-    final e = CamRig.ease(fast ? 0.62 : (x.down || x.hurt > 0 ? 0.4 : 0.24));
+    final e = CamRig.ease(v.ceremony ? 0.14 : fast ? 0.62 : (x.down || x.hurt > 0 ? 0.4 : 0.24));
     final j = body.last = last == null ? want : [for (var i = 0; i < want.length; i++) _mix(last[i], want[i], e)];
     final k = _k * x.bodyScale;
-    final b = _BodyPainter(canvas, cam, j, _lookOf(x), _f(x.pos), x.fwd, z, k)
+    final b = _BodyPainter(canvas, cam, j, _lookOf(x), _f(at), fwd, z, k)
       ..flash = (x.flash / 0.12).clamp(0.0, 1.0)
       ..swell = x.headDmg
       ..sweat = sim.intro > 0 ? 0 : ((sim.round - 1) * 0.4 + (1 - x.stamina) * 0.7).clamp(0.0, 1.0);
@@ -384,7 +428,7 @@ extension _FightScene on _RingPainter {
       b.paint();
     }
     // Sayımda ve ağır sersemlikte başının üstünde dönen yıldızlar
-    if ((x.down && !sim.ko) || x.rocked) {
+    if (!v.ceremony && ((x.down && !sim.ko) || x.rocked)) {
       final hd = b.s[_J.head];
       for (var i = 0; i < 3; i++) {
         final a = sim.time * 5 + i * 2.1;
@@ -393,10 +437,28 @@ extension _FightScene on _RingPainter {
     }
   }
 
-  static List<_V> _stand({required _V left, required _V right, double lean = 0.04, double pz = 0.93, double sway = 0}) => _Body._std(
+  static List<_V> _stand({required _V left, required _V right, double lean = 0.04, double pz = 0.93, double sway = 0, double step = 0}) => _Body._std(
     0, 0, pz, lean, sway, 0, 0, 0.04, 0, 0.19, 0, //
-    [(-0.13, 0.02, 0.07), (0.13, 0.02, 0.07)], [left, right], (0, 0, 0), (0, 0, 0), const [(-0.2, 1, 0), (0.2, 1, 0)], const [(-0.7, -0.6, -0.6), (0.7, -0.6, -0.6)], 0,
+    [(-0.13, 0.02 + step * 0.24, 0.07 + max(0, step) * 0.08), (0.13, 0.02 - step * 0.24, 0.07 + max(0, -step) * 0.08)], [left, right], (0, 0, 0), (0, 0, 0), const [(-0.2, 1, 0), (0.2, 1, 0)], const [(-0.7, -0.6, -0.6), (0.7, -0.6, -0.6)], 0,
   );
+
+  /// Törendeki duruş: ortadaki eli hakemde. Kazananınki havaya kalkar,
+  /// kaybeden başı önde bekler.
+  List<_V> _ceremonyPose(_F x, double walk) {
+    final v = sim.view, t = sim.over ? v.cer : 0.0, s = v._cerSide(x);
+    final won = (sim.koWinner ?? (sim.result().$1 > sim.result().$2 ? 0 : 1)) == x.side;
+    final up = won ? v.raised : 0.0, sad = won ? 0.0 : v.raised;
+    final hold = _ease((v.cer - _View.cerWalk) / 0.4);
+    final sway = sin(t * 2.2 + x.side) * 0.02;
+    // Kameraya bakan gövdenin sağı ekranın soludur: içteki el [s] yanında
+    final low = _mix((s * 0.26, 0.1, 0.92), (s * 0.33, 0.05, 0.95), hold);
+    final inner = _mix(low, (s * 0.33, 0.04, 1.96), up);
+    final outer = _mix((-s * 0.26, 0.08, 0.92), (-s * 0.4, 0.16, 1.72 + sin(t * 9) * 0.08), up);
+    final j = up * max(0.0, sin(t * 6)) * 0.03;
+    final pose = _stand(left: s < 0 ? inner : outer, right: s < 0 ? outer : inner, lean: 0.04 - 0.08 * up + 0.16 * sad, pz: 0.93 + j - 0.03 * sad, sway: sway, step: walk * sin(t * 11));
+    if (sad > 0) pose[_J.head] = _add(pose[_J.head], (0, 0.06 * sad, -0.05 * sad));
+    return pose;
+  }
 
   void referee(Canvas canvas, Cam3D cam, Offset at, double z) {
     final downed = sim.f.where((x) => x.down).firstOrNull;
@@ -404,7 +466,17 @@ extension _FightScene on _RingPainter {
     final won = sim.koWinner ?? (sim.over ? (sim.result().$1 > sim.result().$2 ? 0 : 1) : -1);
     var look = Offset.lerp(sim.me.pos, sim.foe.pos, 0.5)! - at;
     var pose = _stand(left: (-0.24, 0.12, 0.98 + sin(t * 2) * 0.02), right: (0.24, 0.12, 0.98), sway: sin(t * 1.7) * 0.03);
-    if (downed != null && !sim.ko) {
+    if (sim.view.ceremony && won >= 0) {
+      // İki dövüşçünün bileğinden tutar; karar okununca kazananınkini kaldırır
+      final v = sim.view, hold = _ease((v.cer - _View.cerWalk) / 0.4);
+      look = -v.camF;
+      _V hand(double local) {
+        final winner = v._cerSide(sim.f[won]) == -local; // ekranın sağı gövdenin solu
+        return _mix(_mix((local * 0.24, 0.1, 0.95), (local * 0.33, 0.06, 0.98), hold), (local * 0.33, 0.05, 1.86), winner ? v.raised : 0);
+      }
+
+      pose = _stand(left: hand(-1), right: hand(1), pz: 0.95);
+    } else if (downed != null && !sim.ko) {
       look = downed.pos - at;
       // Sayarken kol iner kalkar
       final c = sin(t * 14) > 0;
@@ -544,6 +616,15 @@ extension _FightUi on _CombatMatchScreenState {
       return out;
     }
     if (sim.banner > 0) return out;
+    // Üstteyken kilit tuşunun yönleri (kendi satırında, tuş yazılarına binmez)
+    if (sim.disc == Discipline.mma && foe.ground > 0 && foe.fly <= 0 && !me.lying && !sim.over) {
+      out.add(Positioned(
+        top: top + 26,
+        left: pad.left + 12,
+        right: pad.right + 12,
+        child: Text(L('KİLİT + yukarı: Üçgen · yana: Kimura · aşağı: Kol kilidi'), textAlign: TextAlign.center, style: _uiStyle.copyWith(fontSize: 12, color: const Color(0xFFFFE9A8))),
+      ));
+    }
     for (final (s, t, left) in sim.tips) {
       final txt = t == 'KOMBO' ? '${L('KOMBO')} x${me.chain}' : L(t);
       out.add(Positioned(
@@ -554,6 +635,35 @@ extension _FightUi on _CombatMatchScreenState {
       ));
     }
     return out;
+  }
+
+  /// Hakem kararı: tören sürerken kazananın adı.
+  Widget verdictBanner(BuildContext context) {
+    final up = sim.view.raised > 0, w = sim.f[winner];
+    return Positioned(
+      top: MediaQuery.paddingOf(context).top + (isLand(context) ? 70 : 92),
+      left: 16,
+      right: 16,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            up ? trUpper(shortName(w.name)) : L('VE KAZANAN…'),
+            maxLines: 1,
+            style: _uiStyle.copyWith(fontSize: up ? 30 : 22, color: const Color(0xFFFFE15A)),
+          ),
+        ),
+        if (up) Text(verdictText(), textAlign: TextAlign.center, style: _uiStyle.copyWith(fontSize: 14, color: Colors.white70)),
+      ]),
+    );
+  }
+
+  int get winner => sim.koWinner ?? (sim.result().$1 > sim.result().$2 ? 0 : 1);
+
+  /// Nasıl bitti: 'NAKAVT', 'PES · KİMURA', 'PUANLA'…
+  String verdictText() {
+    if (sim.koWinner == null) return L('PUANLA');
+    return sim.koHow == 'PES' ? '${L('PES')} · ${L(sim.f[winner].lockKind.label)}' : L(sim.koHow);
   }
 
   /// Köşedeki öğüt: o ana kadarki dövüşten çıkar.

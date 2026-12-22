@@ -993,7 +993,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             ),
             if (sim.phase == ArenaPhase.intro) _intro(),
-            if (sim.over) _endView(),
+            if (sim.over) HidePause(child: _endView()),
           ],
         ),
       ),
@@ -2357,6 +2357,37 @@ class _ArenaPainter extends CustomPainter {
       }
     }
     canvas.drawRect(Rect.fromLTWH(0, horizon, w, u), Paint()..color = t.groundDark);
+    // Çakıl, çatlak ve ot kümeleri: yakına geldikçe büyür
+    final light = Color.lerp(t.ground, Colors.white, 0.28)!, dark = Color.lerp(t.groundDark, Colors.black, 0.35)!;
+    for (var i = 0; i < 54; i++) {
+      final f = i * 0.75488 % 1, x = (i * 0.61803 % 1) * w, y = horizon + u * 3 + f * (h - horizon - u * 4), z = f < 0.3 ? 1.0 : (f < 0.7 ? 1.5 : 2.0);
+      void bit(double dx, double dy, double bw, double bh, Color c) => canvas.drawRect(Rect.fromLTWH(((x / u).floor() + dx * z) * u, ((y / u).floor() + dy * z) * u, bw * z * u, bh * z * u), Paint()..color = c);
+      switch (i % 3) {
+        case 0: // taş
+          bit(0, 1, 3, 1, dark.withValues(alpha: 0.5));
+          bit(0, 0, 2, 1, light.withValues(alpha: 0.8));
+        case 1: // ot
+          final c = t.accent.withValues(alpha: 0.55);
+          bit(0, -1, 0.6, 2, c);
+          bit(1, -2, 0.6, 3, c);
+          bit(2, -1, 0.6, 2, c);
+        default: // çatlak
+          bit(0, 0, 3, 0.5, dark.withValues(alpha: 0.45));
+          bit(2.5, 0.5, 2, 0.5, dark.withValues(alpha: 0.45));
+      }
+    }
+    // Arena halkası ve kenardaki meşaleler
+    final ring = Rect.fromCenter(center: Offset(w / 2, horizon + (h - horizon) * 0.3), width: w * 0.86, height: (h - horizon) * 0.34);
+    canvas.drawOval(ring, Paint()..color = light.withValues(alpha: 0.35)..style = PaintingStyle.stroke..strokeWidth = u * 1.2);
+    canvas.drawOval(ring.deflate(u * 2.4), Paint()..color = dark.withValues(alpha: 0.3)..style = PaintingStyle.stroke..strokeWidth = u * 0.6);
+    for (final x in [w * 0.05, w * 0.95]) {
+      final y = horizon + u * 5, k = sin(time * 11 + x) * u * 0.8;
+      canvas.drawRect(Rect.fromCenter(center: Offset(x, y), width: u * 1.6, height: u * 11), Paint()..color = const Color(0xFF3A2A1C));
+      canvas.drawRect(Rect.fromCenter(center: Offset(x, y - u * 6), width: u * 3.6, height: u * 1.6), Paint()..color = const Color(0xFF6B6F7A));
+      canvas.drawCircle(Offset(x, y - u * 9), u * 7, Paint()..color = const Color(0x22FFB13A));
+      canvas.drawRect(Rect.fromLTRB(x - u * 1.6, y - u * 10 - k, x + u * 1.6, y - u * 6.8), Paint()..color = const Color(0xFFFF7A1A));
+      canvas.drawRect(Rect.fromLTRB(x - u * 0.8, y - u * 9 - k * 0.5, x + u * 0.8, y - u * 6.8), Paint()..color = const Color(0xFFFFE15A));
+    }
     // Hafif kararma (yazılar okunsun)
     canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x33000000));
   }

@@ -526,7 +526,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
                 Expanded(
                   child: _qs.isEmpty || (_online && !_begun)
                       ? _waitView()
-                      : (_done ? _end() : (land ? _landBody() : _portraitBody())),
+                      : (_done ? HidePause(child: _end()) : (land ? _landBody() : _portraitBody())),
                 ),
               ],
             ),

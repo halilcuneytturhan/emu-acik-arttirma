@@ -28,6 +28,7 @@ import 'footballer_figure.dart';
 import 'kit.dart';
 import 'models3d.dart';
 import 'venue3d.dart';
+import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
@@ -635,7 +636,7 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
           ),
           if (_link != null && !_link!.started) Positioned.fill(child: _waitView()),
           if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
-          if (sim.over) Positioned.fill(child: _endView()),
+          if (sim.over) Positioned.fill(child: HidePause(child: _endView())),
           if (widget.link != null && (_cut != null || sim.over))
             Positioned.fill(
               child: Builder(builder: (_) {
@@ -920,6 +921,7 @@ class _PoolPainter extends CustomPainter {
       m.box(Rect.fromCenter(center: c, width: 2.0, height: 1.6), 0, 1.5, const Color(0xFF2A2F38), top: Colors.white);
     }
     final list = DepthList(cam);
+    Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0 && sim.started).build(_sea ? SideScene.sea : SideScene.pool);
     if (land) m.flush(canvas);
     for (final x in sim.swimmers) {
       final p = pos(x);

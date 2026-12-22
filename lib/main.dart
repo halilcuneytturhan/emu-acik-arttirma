@@ -14,7 +14,9 @@ import 'core/crash_log.dart';
 import 'core/missions.dart';
 import 'core/notifs.dart';
 import 'core/wallet.dart';
+import 'core/photo_block.dart';
 import 'core/store.dart';
+import 'online/app_update.dart';
 import 'online/backend.dart';
 import 'online/invite_links.dart';
 import 'widgets/pearl.dart';
@@ -32,6 +34,7 @@ Future<void> main() async {
   await AppSettings.init();
   unawaited(Sfx.instance.prepareSplash());
   await Grain.init();
+  await PhotoBlock.load();
   await Backend.init();
   await Pano.load();
   runApp(const EmuApp());
@@ -39,6 +42,8 @@ Future<void> main() async {
   Wallet.instance.addListener(CloudSave.instance.scheduleBackup);
   Missions.instance.addListener(CloudSave.instance.scheduleBackup);
   unawaited(CrashLog.instance.flush());
+  unawaited(AppUpdate.refreshPhotos());
+  AppLifecycleListener(onResume: AppUpdate.refreshPhotos);
   InviteLinks.init();
   FriendNet.instance.boot();
   unawaited(Store.instance.init());

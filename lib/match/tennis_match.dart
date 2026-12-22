@@ -29,6 +29,7 @@ import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue3d.dart';
+import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
@@ -950,7 +951,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
               ),
             ),
           if (sim.intro > 0 && (_link == null || _link!.started)) Positioned.fill(child: _introView()),
-          if (sim.over) Positioned.fill(child: _endView()),
+          if (sim.over) Positioned.fill(child: HidePause(child: _endView())),
           if (widget.link != null && (_cut != null || sim.over))
             Positioned.fill(
               child: Builder(builder: (_) {
@@ -1169,6 +1170,10 @@ class _CourtPainter extends CustomPainter {
     }
 
     final list = DepthList(cam);
+    Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0).build(
+      table ? SideScene.tableTennis : (volley ? SideScene.volley : SideScene.tennis),
+      play: table ? Rect.fromPoints(_f(_tableRect.topLeft), _f(_tableRect.bottomRight)) : Rect.fromPoints(_f(Offset.zero), _f(const Offset(_cw, _cl))),
+    );
     for (final pl in sim.p) {
       final g = _f(pl.pos);
       list.add(g, () {
