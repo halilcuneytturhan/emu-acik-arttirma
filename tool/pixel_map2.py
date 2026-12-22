@@ -119,8 +119,15 @@ ABSTRACT = {
     "solar_system": {"miranda": ("moon", "gray")},
 }
 
-# Kişi kategorileri: gerçek kişilerin fotoğrafı KULLANILMAZ (görüntü hakkı; fotoğrafın
-# lisansı kişinin iznini kapsamaz). Branş simgesi + baş harf kartı çizilir; simgeler sırayla döner.
+# Gerçek kişi fotoğrafları AÇIK (kullanıcının kararı, 2026-12-22). Uygulama 20-30 bin
+# kullanıcıya ulaşınca False yapılıp katalog yeniden üretilir: kişiler branş simgesi +
+# baş harf kartına döner. Hazır hâli `claude/unlu-fotografsiz-yedek` dalında.
+PEOPLE_PHOTOS = True
+# Lisansı Commons'ta onaylanmamış fotoğraflar: anahtar açıkken de kart kalır.
+UNCLEAR = {"mauro_icardi", "ridvan_yilmaz", "oh_hyeon_gyu", "ice_cube", "khabib_nurmagomedov", "terence_crawford",
+           "khamzat_chimaev", "leon_edwards", "tatiana_kashirina", "ibrahim_colak", "jordan_stolz"}
+
+# Kişi kategorileri ve kart simgeleri (sırayla döner).
 _FOOT = ("football", "shirt", "shoe", "trophy")
 _FIGHT = ("glove", "fist", "medal", "trophy")
 PEOPLE = {
@@ -142,11 +149,15 @@ PEOPLE = {
     "cycling_stars": ("bike", "wheel", "medal"), "rowing_stars": ("kayak", "medal", "trophy"),
     "curling_stars": ("curl_stone", "broom", "medal"), "scientists": ("flask", "bulb", "book"),
 }
-# Bilim insanlarında yalnız tarihî portreler kalır; yakın dönem kişiler kart olur.
+# PEOPLE_PHOTOS kapalıyken bilim insanlarında yalnız tarihî portreler kalır; yakın dönem kişiler kart olur.
 RECENT_SCIENTISTS = {"albert_einstein", "cahit_arf", "aziz_sancar", "gazi_yasargil", "stephen_hawking",
                      "katalin_kariko", "jane_goodall", "carl_sagan"}
 
 
 def photo_allowed(cid, key):
-    """Kişi kategorilerinde fotoğraf yalnız tarihî bilim insanlarında serbesttir."""
-    return cid not in PEOPLE or (cid == "scientists" and key not in RECENT_SCIENTISTS)
+    """Bu öğede gerçek kişi fotoğrafı kullanılabilir mi?"""
+    if key in UNCLEAR:
+        return False
+    if PEOPLE_PHOTOS:
+        return True
+    return cid not in MAP2 and (cid not in PEOPLE or (cid == "scientists" and key not in RECENT_SCIENTISTS))

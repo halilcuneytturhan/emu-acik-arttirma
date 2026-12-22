@@ -335,7 +335,7 @@ def main():
             if iid not in names:
                 print("katalogda yok:", iid)
                 continue
-            if iid in credits and credits[iid].get("license") != OWN and key not in ABSTRACT.get(cid, {}) and cid not in MAP2:
+            if iid in credits and credits[iid].get("license") != OWN and key not in ABSTRACT.get(cid, {}) and photo_allowed(cid, key):
                 continue  # gerçek fotoğrafı olanlara dokunma
             asset = f"assets/items/px_{key}_{cid}.webp"
             render(motif, accent, BG.get(cid) or tint(accent), cid in FLAWED).save(ROOT / asset, lossless=True, quality=60, method=3)
