@@ -24,7 +24,8 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
-import 'footballer_figure.dart';
+import 'athlete3d.dart';
+import 'figure3d.dart';
 import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
@@ -1085,7 +1086,7 @@ class _CourtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintMatte(canvas, size, () => _paintRaw(canvas, size));
+      view3dOn ? _paintRaw(canvas, size) : paintMatte(canvas, size, () => _paintRaw(canvas, size));
 
   /// Kort zemini, çizgiler ve servis kutusu (3 boyutta yere serilir).
   void _ground(Canvas canvas, double s, Offset Function(Offset) w) {
@@ -1171,10 +1172,7 @@ class _CourtPainter extends CustomPainter {
     final list = DepthList(cam);
     for (final pl in sim.p) {
       final g = _f(pl.pos);
-      list.add(g, () {
-        _u = cam.scaleAt(g);
-        _playerRaw(canvas, pl, cam.at(g), _u);
-      });
+      list.add(g, () => _playerRaw(canvas, cam, pl));
     }
     // Hakem, yandan bakışta kortun karşı kenarında oturur (oyunu kapatmaz).
     final chair = _f(Offset(size.width > size.height ? -1.6 : _cw + 1.5, _net));
@@ -1190,6 +1188,7 @@ class _CourtPainter extends CustomPainter {
       _ballAt(canvas, cam.at(b, z), cam.scaleAt(b, z) * (table ? 0.24 : 0.36));
     }, bias: -0.3);
     list.paint();
+    if (volley || table) spotBeams(canvas, size, cam, const Offset(20, 30));
     paintVignette3d(canvas, size);
   }
 
@@ -1201,8 +1200,7 @@ class _CourtPainter extends CustomPainter {
     }
     m.box(Rect.fromCenter(center: c, width: 2.0, height: 2.0), 3.2, 3.6, const Color(0xFF2E7D4F));
     m.flush(canvas);
-    final u = cam.scaleAt(c, 3.6), at = cam.at(c, 3.6);
-    paintFootballer(canvas, at, u, kit: Kit.plain(const Color(0xFF1A2A4A)), name: 'hakem', hands: (at + Offset(-u * 0.5, -u * 1.3), at + Offset(u * 0.5, -u * 1.3)), shorts: const Color(0xFF1A2A4A));
+    _umpire(canvas, cam, c, 3.6);
   }
 
   static const _tableRect = Rect.fromLTRB(_sx0, _tableIn, _sx1, _cl - _tableIn);
@@ -1305,7 +1303,7 @@ class _CourtPainter extends CustomPainter {
     canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.2), width: s * 0.9, height: s * 1.3), Paint()..color = const Color(0xFF1F5E3A));
     canvas.drawRect(Rect.fromCenter(center: ch + Offset(0, -s * 0.2), width: s * 0.9, height: s * 1.3).deflate(2), Paint()..color = const Color(0xFF2E7D4F));
     // Hakem: oyuncularla aynı boyda (futbol ölçeği), sandalyede
-    upright(canvas, ch, () => paintFootballer(canvas, ch, _u, kit: Kit.plain(const Color(0xFF1A2A4A)), name: 'hakem', hands: (ch + Offset(-_u * 0.5, -_u * 1.3), ch + Offset(_u * 0.5, -_u * 1.3)), shorts: const Color(0xFF1A2A4A)));
+    upright(canvas, ch, () => _umpire(canvas, flatCam3d(const Offset(48, 30), ch, _u, land: sportLand), const Offset(48, 30), 0));
     _ball(canvas, w, s, beforeNet: true);
     for (final pl in players.where((q) => q.pos.dy >= _net)) {
       _player(canvas, pl, w(pl.pos), s);
@@ -1399,58 +1397,143 @@ class _CourtPainter extends CustomPainter {
     c.drawCircle(at, r, Paint()..color = table ? const Color(0xFFFFF3E0) : const Color(0xFFD7F03A));
   }
 
-  void _player(Canvas canvas, _TP p, Offset at, double s) => upright(canvas, at, () => _playerRaw(canvas, p, at, s));
+  void _player(Canvas canvas, _TP p, Offset at, double s) => upright(canvas, at, () => _playerRaw(canvas, flatCam3d(_f(p.pos), at, _u, land: sportLand), p));
 
   /// Futbol ölçeği: oyuncular futboldakiyle aynı boyda.
   double _u = 1;
 
-  void _playerRaw(Canvas canvas, _TP p, Offset at, double s) {
-    final u = _u;
-    final moving = p.vel.distance > 0.4;
-    final (ls, rs) = footballerShoulders(at, u);
-    // Raket kolu: vuruşta yay çizer
-    final racketSide = p.side == 0 ? 1.0 : -1.0;
-    final sw = p.swing > 0 ? (1 - p.swing / 0.3) : 0.0;
-    final ang = p.swing > 0 ? (-1.2 + sw * 2.4) : 0.4;
-    final sh = racketSide > 0 ? rs : ls;
-    final hand = sh + Offset(cos(ang) * racketSide * u * 1.0, sin(ang) * u * 1.0 * (p.side == 0 ? -1 : 1));
-    final off = (racketSide > 0 ? ls : rs) + Offset(-racketSide * u * 0.25, u * 0.9);
-    final color = p.side == 0 ? c0 : c1;
-    paintFootballer(
-      canvas,
-      at,
-      u,
-      kit: Kit.plain(color),
-      name: p.item?.name ?? 'tenis${p.side}',
-      running: moving,
-      phase: sim.time * 14 + p.side,
-      ctrl: p.side == 0,
-      hands: volley
-          ? (p.swing > 0 ? (ls + Offset(-u * 0.15, -u * 1.1), rs + Offset(u * 0.15, -u * 1.1)) : (ls + Offset(u * 0.3, u * 0.55), rs + Offset(-u * 0.3, u * 0.55)))
-          : (racketSide > 0 ? (off, hand) : (hand, off)),
-      shorts: volley ? const Color(0xFF15141A) : table ? const Color(0xFF15141A) : Colors.white,
-    );
-    if (volley) return;
-    // Raket
-    final dir = (hand - sh) / max(0.001, (hand - sh).distance);
-    if (table) {
-      // Küçük, kırmızı lastikli raket
-      final c = hand + dir * u * 0.55;
-      canvas.drawLine(hand, c, Paint()..color = const Color(0xFF8A5A2A)..strokeWidth = max(2.0, u * 0.18));
-      canvas.drawCircle(c, u * 0.42, Paint()..color = const Color(0xFF15141A));
-      canvas.drawCircle(c, u * 0.36, Paint()..color = const Color(0xFFD7262E));
-      return;
+  static final _umpireKey = Object();
+
+  /// Hakem: sandalyede oturur, gözü ve başı topla gider gelir.
+  void _umpire(Canvas canvas, Cam3D cam, Offset c, double z) {
+    final mid = _f(const Offset(_cw / 2, _net)), m = AthleteMotion.of(_umpireKey)..tick(c, look: mid - c);
+    final q = seated(sim.time, 0.0)..headTurn = m.headTo(_f(sim.ball) - c);
+    AthletePainter(canvas, cam, m.ease(q.build(), 0.2), officialLook('hakem'), c, m.fwd, z, athleteK).paint();
+  }
+
+  void _playerRaw(Canvas canvas, Cam3D cam, _TP p) {
+    const k = athleteK;
+    final at = _f(p.pos), ball = _f(sim.ball), to = ball - at, t = sim.time + p.side * 1.7;
+    final net = Offset(0, p.side == 0 ? -1.0 : 1.0);
+    final m = AthleteMotion.of(p)..tick(at, look: net, strafe: true);
+    final serving = sim.serving && sim.server == p.side;
+    // Yeni vuruş: topun hangi yanda ve ne yükseklikte olduğuna göre seçilir
+    if (p.swing > 0 && !m.flag) {
+      final lat = to.dx * m.right.dx + to.dy * m.right.dy, high = sim.z > (volley ? 1.9 : 2.2);
+      final served = m.side == 9;
+      m.start(served && !table ? 'servis' : (high && !table ? 'smac' : (volley ? 'manset' : (lat < -0.25 ? 'ters' : 'duz'))));
     }
-    final head = hand + dir * u * 1.0;
-    canvas.drawLine(hand, hand + dir * u * 0.45, Paint()..color = const Color(0xFF222222)..strokeWidth = max(2.0, u * 0.18));
-    canvas.drawOval(
-      Rect.fromCenter(center: head, width: u * 0.95, height: u * 0.95),
-      Paint()
-        ..color = const Color(0xFF222222)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = max(2.0, u * 0.16),
+    m.flag = p.swing > 0;
+    if (serving) m.side = 9; // sıradaki vuruş servistir
+
+    final q = Pose.ready(t, low: table ? 0.14 : 0.1, wide: table ? 0.28 : 0.22);
+    q.run(m.phase, m.speed);
+    // Yan adımda bacaklar gidilen yöne açılır
+    q.headTurn = m.headTo(to);
+    if (volley) {
+      q.hands = [(-0.24, 0.4, 1.12), (0.24, 0.4, 1.12)];
+    } else {
+      q.hands = [(-0.12, 0.38, 1.08), (0.24, 0.36, 1.1)];
+    }
+    const d = 0.46;
+    final over = max(m.at('servis', d), m.at('smac', d)), fore = m.at('duz', d), back = m.at('ters', d), bump = m.at('manset', d);
+    /// Vuruş yayı: temas anı başta, kalan süre kolun savruluşu
+    V3 sweep(double x, V3 a, V3 b, V3 c) => x < 0.3 ? vMix(a, b, ease01(x / 0.3)) : vMix(b, c, ease01((x - 0.3) / 0.5));
+    if (over >= 0) {
+      q
+        ..lift = (volley || m.act == 'smac' ? 0.5 : 0.16) * sin(pi * min(1, over * 1.2))
+        ..lean = -0.08 + 0.34 * ease01(over * 1.6)
+        ..twist = 0.8 - 1.5 * ease01(over * 2.2)
+        ..hands[1] = sweep(over, (0.3, -0.18, 1.86), (0.12, 0.34, 2.06), (-0.26, 0.46, 0.98))
+        ..hands[0] = vMix((-0.2, 0.36, 1.8), (-0.3, 0.12, 1.05), ease01(over * 2));
+    } else if (fore >= 0) {
+      q
+        ..twist = 0.9 - 1.7 * ease01(fore * 2.2)
+        ..lean += 0.06
+        ..hands[1] = sweep(fore, (0.66, -0.1, 0.98), (0.4, 0.58, 1.14), (-0.3, 0.36, 1.58))
+        ..hands[0] = (-0.42, 0.26, 1.18);
+    } else if (back >= 0) {
+      q
+        ..twist = -0.95 + 1.6 * ease01(back * 2.2)
+        ..hands[1] = sweep(back, (-0.42, 0.1, 0.98), (-0.12, 0.62, 1.12), (0.56, 0.36, 1.5))
+        ..hands[0] = table ? (-0.4, 0.2, 1.1) : vMix((-0.5, 0.06, 1.0), (-0.44, -0.2, 1.1), ease01(back * 2));
+    } else if (bump >= 0) {
+      // Manşet: iki kol kenetli, dizden yukarı itiş
+      final e = sin(pi * min(1, bump * 1.2));
+      q
+        ..pz -= 0.2 * (1 - e)
+        ..lean = 0.34
+        ..hands = [(-0.05, 0.6, 0.92 + 0.34 * e), (0.05, 0.6, 0.92 + 0.34 * e)]
+        ..elbow = [(-0.3, 0, -1), (0.3, 0, -1)];
+    } else if (serving) {
+      // Topu sektirip havaya atar
+      final toss = max(0.0, sin(t * 3));
+      q
+        ..pz = 0.9
+        ..lean = 0.02
+        ..twist = 0.4
+        ..hands[0] = (-0.14, 0.44, 1.1 + 0.4 * toss)
+        ..hands[1] = volley ? (0.3, -0.05, 1.5) : (0.36, -0.1, 1.05 + 0.5 * toss);
+    } else if (volley && sim.live && to.distance < 9 && sim.z > 1.6) {
+      q.hands = [(-0.2, 0.32, 1.72), (0.2, 0.32, 1.72)]; // parmak pas hazırlığı
+    } else if (!volley && sim.live && sim.lastHitter != p.side && to.distance < 11) {
+      // Top gelirken raketi geri alır
+      final lat = to.dx * m.right.dx + to.dy * m.right.dy, e = 1 - to.distance / 11;
+      q
+        ..twist += (lat < -0.25 ? -0.7 : 0.7) * e
+        ..mix(1, lat < -0.25 ? (-0.4, 0.12, 1.02) : (0.66, -0.1, 1.02), e * 1.4);
+    }
+    if (over >= 0 || fore >= 0 || back >= 0 || bump >= 0) m.side = 1;
+
+    final color = p.side == 0 ? c0 : c1;
+    final a = AthletePainter(
+      canvas,
+      cam,
+      m.ease(q.build(), p.swing > 0 || over >= 0 || fore >= 0 || back >= 0 ? 0.6 : 0.36),
+      AthleteLook(
+        name: p.item?.name ?? 'tenis${p.side}',
+        kit: Kit.plain(color),
+        shorts: volley || table ? const Color(0xFF15141A) : Colors.white,
+        socks: Colors.white,
+        shoes: const Color(0xFFF1F2F5),
+        number: volley ? '${(p.side * 5 + 7)}' : null,
+      ),
+      at,
+      m.fwd,
+      0,
+      k,
     );
-    canvas.drawOval(Rect.fromCenter(center: head, width: u * 0.85, height: u * 0.85), Paint()..color = const Color(0x55FFFFFF));
+    if (p.side == 0) athleteRing(canvas, cam, at, const Color(0xFFFFE9A8));
+    a
+      ..ground()
+      ..paint(extra: [if (!volley) (a.depthOf(Joint.ha + 1) - 0.12, () => _racket(canvas, cam, a))]);
+    if (p.swing > 0.1 && sim.live && sim.lastHitter == p.side) {
+      final h = a.hand(1);
+      hitBurst(canvas, cam.at(Offset(h.$1, h.$2), h.$3 + (volley ? 0.2 : 0.9)), (0.3 - p.swing) / 0.25, a.u * 0.22);
+    }
+    if (p.side == 0) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.44), a.u);
+  }
+
+  /// Raket elde, ön kolun uzantısında; yüzü vuruş yönüne bakar.
+  void _racket(Canvas canvas, Cam3D cam, AthletePainter a) {
+    final h = a.hand(1), e = a.w[Joint.el + 1], n = a.w[Joint.pelvis], f = a.w[Joint.pelvisF];
+    final arm = vUnit(vSub(h, e)), dir = vUnit(vAdd(arm, (0, 0, 0.45)));
+    final fw = vUnit(vSub(f, n));
+    // Raket düzleminin ikinci ekseni: sapa ve vuruş yönüne dik
+    final ax = vUnit((dir.$2 * fw.$3 - dir.$3 * fw.$2, dir.$3 * fw.$1 - dir.$1 * fw.$3, dir.$1 * fw.$2 - dir.$2 * fw.$1));
+    final m = a.metre, r = (table ? 0.115 : 0.17) * m, neck = (table ? 0.1 : 0.3) * m, c = vAdd(h, vMul(dir, neck + r * 1.15));
+    line3d(canvas, cam, Offset(h.$1, h.$2), h.$3, Offset(c.$1, c.$2), c.$3, table ? 0.16 : 0.13, table ? const Color(0xFF8A5A2A) : const Color(0xFF16161B));
+    final path = Path()..addPolygon([for (var i = 0; i < 18; i++) a.pt(vAdd(c, vAdd(vMul(ax, cos(i * pi / 9) * r), vMul(dir, sin(i * pi / 9) * r * 1.2))))], true);
+    canvas.drawPath(path, Paint()..color = table ? const Color(0xFFD7262E) : const Color(0x66FFFFFF));
+    if (!table) {
+      final str = Paint()..color = const Color(0x88FFFFFF)..strokeWidth = 0.7;
+      for (final s in const [-0.5, 0.0, 0.5]) {
+        final w = sqrt(1 - s * s);
+        canvas.drawLine(a.pt(vAdd(c, vAdd(vMul(ax, s * r), vMul(dir, -w * r * 1.2)))), a.pt(vAdd(c, vAdd(vMul(ax, s * r), vMul(dir, w * r * 1.2)))), str);
+        canvas.drawLine(a.pt(vAdd(c, vAdd(vMul(dir, s * r * 1.2), vMul(ax, -w * r)))), a.pt(vAdd(c, vAdd(vMul(dir, s * r * 1.2), vMul(ax, w * r)))), str);
+      }
+    }
+    canvas.drawPath(path, Paint()..color = const Color(0xFF16161B)..style = PaintingStyle.stroke..strokeWidth = max(1.4, a.u * (table ? 0.02 : 0.034)));
   }
 
   @override

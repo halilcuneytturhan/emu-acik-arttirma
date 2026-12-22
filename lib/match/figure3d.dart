@@ -148,6 +148,13 @@ abstract class FigurePainter {
     s = [for (final p in w) cam.at(Offset(p.$1, p.$2), p.$3)];
     u = cam.scaleAt(org, z) * k;
   }
+
+  /// Eklemleri doğrudan dünyada verilmiş gövde; [m] bir metrenin dünya birimi.
+  FigurePainter.world(this.c, this.cam, this.w, double m) : j = const [] {
+    s = [for (final p in w) cam.at(Offset(p.$1, p.$2), p.$3)];
+    final o = w[Joint.pelvis];
+    u = cam.scaleAt(Offset(o.$1, o.$2), o.$3) * m;
+  }
   final Canvas c;
   final Cam3D cam;
   final List<V3> j;

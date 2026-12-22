@@ -24,7 +24,8 @@ import 'landscape.dart';
 import 'match_audio.dart';
 import 'player_look.dart';
 import 'creatures.dart';
-import 'footballer_figure.dart';
+import 'athlete3d.dart';
+import 'figure3d.dart';
 import 'kit.dart';
 import 'models3d.dart';
 import 'venue3d.dart';
@@ -980,33 +981,107 @@ class _PoolPainter extends CustomPainter {
         line3d(canvas, cam, lock, 1.0, blade, 0.1 + lift, 0.16, const Color(0xFFE8E2D0));
         line3d(canvas, cam, Offset.lerp(lock, blade, 0.8)!, 0.2 + lift, blade, 0.1 + lift, 0.45, kit);
       }
-      final g = cam.at(p, 0.8);
-      canvas.save();
-      canvas.clipRect(Rect.fromLTRB(g.dx - u * 3, g.dy - u * 6, g.dx + u * 3, g.dy));
-      final (ls, rs) = footballerShoulders(g + Offset(0, u * 1.3), u);
-      final pull = sin(x.stroke * 1.6) * u * 0.3;
-      paintFootballer(canvas, g + Offset(0, u * 1.3), u, kit: Kit.plain(kit), name: x.item?.name ?? 'kurek${x.lane}', hands: (ls + Offset(-u * 0.5, u * 0.7 + pull), rs + Offset(u * 0.5, u * 0.7 + pull)));
-      canvas.restore();
-      if (x.human) _marker(canvas, g - Offset(0, u * 3.4), u);
+      // Kürekçi: sırtı gidiş yönüne dönük oturur, bacaklarıyla iter
+      final pull = (1 - sin(x.stroke * 1.6)) / 2;
+      final q = Pose()
+        ..pz = 0.34
+        ..py = 0.1 - 0.3 * pull
+        ..lean = 0.42 - 0.75 * pull
+        ..feet = [(-0.14, 0.62, 0.3), (0.14, 0.62, 0.3)]
+        ..hands = [(-0.2, 0.62 - 0.52 * pull, 0.72), (0.2, 0.62 - 0.52 * pull, 0.72)];
+      final a = AthletePainter(canvas, cam, AthleteMotion.of(x).ease(q.build(), 0.6), AthleteLook(name: x.item?.name ?? 'kurek${x.lane}', kit: Kit.plain(kit), sleeveless: true, shorts: const Color(0xFF15161A), socks: Colors.white, bulk: 1.05), p, -dir, 0.6, 2.4)..paint();
+      if (x.human) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.44), a.u);
       return;
     }
+    final look = AthleteLook(name: x.item?.name ?? 'yuzucu${x.lane}', kit: Kit.plain(kit), bare: true, shorts: kit, helmet: kit, bulk: 1.04);
+    final m = AthleteMotion.of(x);
     if (!sim.started) {
-      // Blokta ayakta, atlamaya hazır
-      final at = cam.at(p + const Offset(0, 0.4), 1.5);
-      final skin = faceFor(x.item?.name ?? 'yuzucu${x.lane}').look.skinColor;
-      final (ls, rs) = footballerShoulders(at, u);
-      paintFootballer(canvas, at, u, kit: Kit.plain(skin), name: x.item?.name ?? 'yuzucu${x.lane}', ctrl: x.human, shorts: kit, socks: skin, shoes: skin, hands: (ls + Offset(-u * 0.1, u * 0.9), rs + Offset(u * 0.1, u * 0.9)));
+      // Blokta: çömelmiş, parmaklar blokun ucunda
+      final q = Pose()
+        ..pz = 0.74 + 0.02 * sin(sim.time * 2 + x.lane)
+        ..py = -0.1
+        ..lean = 1.25
+        ..feet = [(-0.12, 0.1, 0.07), (0.12, -0.16, 0.07)]
+        ..hands = [(-0.17, 0.34, 0.1), (0.17, 0.34, 0.1)];
+      final at = p + const Offset(0, 0.4);
+      final a = AthletePainter(canvas, cam, m.ease(q.build(), 0.3), look, at, dir, 1.5, 2.45)
+        ..ground(1.5)
+        ..paint();
+      if (x.human) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.44), a.u);
       return;
     }
-    cam.decal(canvas, p, () {
-      canvas.save();
-      if (dir.dy > 0) canvas.rotate(pi); // gövde çizimi yukarı bakar
-      _swimBody(canvas, x, Offset.zero, groundRes * 1.25, -1, moving);
-      canvas.restore();
-    }, z: 0.08);
-    final h = p + dir * 0.5;
-    _swimHead(canvas, x, cam.at(h, 0.75), u * 1.25);
-    if (x.human) _marker(canvas, cam.at(h, 2.2), u);
+    if (x.d < 3.2) {
+      // Atlayış: bloktan yay çizerek suya
+      final e = (x.d / 3.2).clamp(0.0, 1.0);
+      final q = Pose()
+        ..lean = 0
+        ..hands = [(-0.07, 0.05, 2.05), (0.07, 0.05, 2.05)]
+        ..feet = [(-0.07, -0.05, 0.05), (0.07, -0.05, 0.05)]
+        ..tilt = 1.2 + 0.7 * e
+        ..lift = 0.35 * sin(pi * min(1, e * 1.2)) - 0.9 * e;
+      AthletePainter(canvas, cam, m.ease(q.build(), 0.5), look, p, dir, 1.5 * (1 - e), 2.45).paint();
+      return;
+    }
+    const k = 2.45;
+    final ph = x.stroke * 1.6, st = sim.style, back = st == SwimStroke.back, both = st == SwimStroke.fly || st == SwimStroke.breast;
+    final wave = both ? sin(ph) : 0.0, rollS = both ? 0.0 : sin(ph) * 0.35;
+    final hands = <V3>[], elbows = <V3>[];
+    for (var i = 0; i < 2; i++) {
+      final sd = i == 0 ? -1.0 : 1.0, a = both ? ph : ph + i * pi;
+      if (!moving) {
+        hands.add((sd * 0.5, 0.35, 0.0));
+      } else if (st == SwimStroke.breast) {
+        final o = (1 - cos(a)) / 2; // öne uzan, yana aç, topla
+        hands.add((sd * (0.08 + 0.46 * sin(o * pi)), 0.98 - 0.6 * o, -0.02));
+      } else {
+        final dirA = back ? -a : a; // sırtüstünde kol geriye döner
+        hands.add((sd * (0.22 + 0.2 * max(0.0, sin(dirA))), 0.42 + cos(dirA) * 0.54, 0.05 + sin(dirA) * 0.46));
+      }
+      elbows.add((sd * 0.9, 0, 0.7));
+    }
+    final kick = moving ? sin(ph * 3) * 0.12 : 0.0;
+    final breath = x.breathe > 0 || st == SwimStroke.breast && wave > 0.2;
+    final j = framePose(
+      pelvis: (0, -0.4, -0.02 - wave * 0.05),
+      chest: (0, 0.04, 0.03 + wave * 0.09),
+      head: (0, 0.33, 0.13 + (breath ? 0.09 : 0) + wave * 0.08),
+      feet: [(-0.09, -1.22, 0.0 + kick), (0.09, -1.22, 0.0 - kick)],
+      hands: hands,
+      knee: const [(0, 0, -1), (0, 0, -1)],
+      elbow: elbows,
+      face: back ? const (0, 0.15, 1) : (breath && !both ? const (0.8, 0.5, 0.15) : const (0, 0.75, 0.25)),
+      chestF: back ? const (0, 0, 1) : const (0, 0, -1),
+      across: vUnit((1, 0, rollS)),
+    );
+    final a = AthletePainter(canvas, cam, m.ease(j, 0.6), look, p, dir, 0.1, k);
+    cam.decal(canvas, p, () => _wake(canvas, x, dir, moving, kit), z: 0.02);
+    a.leg(0);
+    a.leg(1);
+    a.trunk();
+    // Gövdenin üstünden geçen su
+    cam.decal(canvas, p - dir * 1.35, () {
+      canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 2.1 * groundRes, height: 4.2 * groundRes), Paint()..color = const Color(0x8C2A97DA));
+      if (moving) {
+        final f = Paint()..color = const Color(0x99FFFFFF);
+        for (var i = 0; i < 6; i++) {
+          canvas.drawCircle(Offset(sin(ph * 2 + i * 1.7) * 9, dir.dy * -(20.0 + i * 5)), 4.5 + sin(ph * 3 + i * 2) * 2, f);
+        }
+      }
+    }, z: 0.12);
+    final low = [0, 1]..sort((p, q) => a.hand(p).$3.compareTo(a.hand(q).$3));
+    a.arm(low[0]);
+    a.head();
+    a.arm(low[1]);
+    // Suya giren elin sıçrattığı damlalar
+    for (var i = 0; i < 2 && moving; i++) {
+      final h = a.hand(i);
+      if (h.$3 > 0.5 || h.$3 < -0.4) continue;
+      final o = Offset(h.$1, h.$2);
+      for (var n = 0; n < 4; n++) {
+        canvas.drawCircle(cam.at(o + Offset(sin(n * 2.1 + ph) * 0.4, cos(n * 1.7) * 0.3), 0.15 + n * 0.12), max(0.8, u * 0.09), Paint()..color = const Color(0xBBFFFFFF));
+      }
+    }
+    if (x.human) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.5), a.u);
   }
 
   /// Senin yüzücünün üstündeki altın ok.

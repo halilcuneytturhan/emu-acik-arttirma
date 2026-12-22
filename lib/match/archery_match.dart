@@ -23,7 +23,8 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
-import 'footballer_figure.dart';
+import 'athlete3d.dart';
+import 'figure3d.dart';
 import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
@@ -699,7 +700,7 @@ class _RangePainter extends CustomPainter {
         list.add(_target, () => _target3d(canvas, cam));
         for (final t in [0, 1]) {
           final p = _archerAt + Offset(t == 0 ? -2.2 : 2.2, 0);
-          list.add(p, () => _archer(canvas, cam.at(p), cam.scaleAt(p), t));
+          list.add(p, () => _archer(canvas, cam, p, t));
         }
         if (f != null) {
           final a = _archerAt + Offset(sim.turn == 0 ? -2.2 : 2.2, -0.6);
@@ -726,9 +727,8 @@ class _RangePainter extends CustomPainter {
           final p = f != null ? Offset.lerp(start, _target + sim.flightHit * 1.4, slide)! : start + Offset(0, sim.draw * 1.5);
           list.add(p, () => _stone3d(canvas, cam, p, sim.turn == 0 ? c0 : c1));
         }
-        for (final t in [0, 1]) {
-          final p = _archerAt + Offset(t == 0 ? -4.5 : 4.5, 2);
-          list.add(p, () => _person(canvas, cam.at(p), cam.scaleAt(p), t, crouch: true));
+        for (final (p, i) in _curlers(slide)) {
+          list.add(p, () => _curler(canvas, cam, p, i));
         }
       case AimSport.weights || AimSport.gym:
         _stage3d(canvas, cam, list);
@@ -786,7 +786,7 @@ class _RangePainter extends CustomPainter {
     const ty = 10.5;
     for (var i = 0; i < 3; i++) {
       final p = Offset(20 + (i - 1) * 5.4, ty - 1.6);
-      list.add(p, () => _judge(canvas, cam.at(p, 0.9), cam.scaleAt(p), i));
+      list.add(p, () => _judge(canvas, cam, p, i));
     }
     list.add(const Offset(20, ty), () {
       m.box(const Rect.fromLTWH(11, ty - 0.8, 18, 1.6), 0, 2.0, const Color(0xFF2A2A32), top: const Color(0xFFFFB13A));
@@ -800,7 +800,7 @@ class _RangePainter extends CustomPainter {
     for (final t in [0, 1]) {
       final on = sim.turn == t && !sim.over;
       final p = on ? c : Offset(20 + (t == 0 ? -1 : 1) * (gym ? 13 : 9), gym ? 49 : 41);
-      list.add(p, () => _person(canvas, cam.at(p, on ? z : 0), cam.scaleAt(p) * (on ? 1.25 : 1.0), t, lift: on));
+      list.add(p, () => _person(canvas, cam, p, on ? z : 0, t, on));
     }
   }
 
@@ -857,8 +857,8 @@ class _RangePainter extends CustomPainter {
     }
     // Okçular: ikisi yan yana atış çizgisinde
     for (final t in [0, 1]) {
-      final at = w(_archerAt + Offset(t == 0 ? -2.2 : 2.2, 0));
-      upright(canvas, at, () => _archer(canvas, at, s, t));
+      final p = _archerAt + Offset(t == 0 ? -2.2 : 2.2, 0), at = w(p);
+      upright(canvas, at, () => _archer(canvas, flatCam3d(p, at, s, land: sportLand), p, t));
     }
   }
 
@@ -884,9 +884,9 @@ class _RangePainter extends CustomPainter {
     } else if (!sim.over) {
       stone(start + Offset(0, sim.draw * s * 1.5), sim.turn == 0 ? c0 : c1);
     }
-    for (final t in [0, 1]) {
-      final at = w(_archerAt + Offset(t == 0 ? -4.5 : 4.5, 2));
-      upright(canvas, at, () => _person(canvas, at, s, t, crouch: true));
+    for (final (p, i) in _curlers(f == null ? 0 : 1 - pow(1 - f, 2).toDouble())) {
+      final at = w(p);
+      upright(canvas, at, () => _curler(canvas, flatCam3d(p, at, s, land: sportLand), p, i));
     }
   }
 
@@ -922,7 +922,7 @@ class _RangePainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(table.left, table.top, table.width, s * 0.3), Paint()..color = const Color(0xFFFFB13A));
     for (var i = 0; i < 3; i++) {
       final p = Offset(table.left + table.width * (0.2 + i * 0.3), table.top + s * 0.2);
-      upright(canvas, p, () => _judge(canvas, p, s, i));
+      upright(canvas, p, () => _judge(canvas, flatCam3d(Offset(14.6 + i * 5.4, 8), p, s, land: sportLand), Offset(14.6 + i * 5.4, 8), i));
     }
     var x0 = 0;
     for (final a in sim.arrows) {
@@ -933,8 +933,8 @@ class _RangePainter extends CustomPainter {
     // Sırası gelen sporcu sahnede, diğeri kenarda bekler
     for (final t in [0, 1]) {
       final on = sim.turn == t && !sim.over;
-      final at = on ? mat.center : w(Offset(t == 0 ? 6 : 34, 50));
-      upright(canvas, at, () => _person(canvas, at, s * (on ? 1.25 : 1.0), t, lift: on));
+      final p = on ? const Offset(20, 30) : Offset(t == 0 ? 6 : 34, 50), at = w(p);
+      upright(canvas, at, () => _person(canvas, flatCam3d(p, at, s, land: sportLand), p, 0, t, on));
     }
   }
 
@@ -963,70 +963,208 @@ class _RangePainter extends CustomPainter {
     }
   }
 
-  /// Sporcu: futboldaki oyuncu çizimi, aynı boyda; halterde bar, jimnastikte
-  /// salto, curlingde süpürge.
-  void _person(Canvas canvas, Offset at, double u, int t, {bool crouch = false, bool lift = false}) {
-    final kit = t == 0 ? c0 : c1;
-    final name = sim.archers[t]?.name ?? 'sporcu$t';
-    final active = sim.turn == t && !sim.over;
-    final f = active ? sim.flight : null;
-    var g = at;
-    var hop = 0.0, spin = 0.0;
-    if (sport == AimSport.gym && lift && f != null) {
-      hop = sin(f * pi) * u * 3.2;
-      spin = f * 2 * pi;
-    }
-    final (ls, rs) = footballerShoulders(g, u, lift: hop);
-    (Offset, Offset) hands;
-    var barY = 0.0;
-    if (sport == AimSport.weights && lift) {
-      final up = f != null ? min(1.0, f * 2) : sim.draw * 0.4;
-      barY = ls.dy + u * 0.4 - up * u * 2.0;
-      hands = (Offset(ls.dx - u * 0.35, barY), Offset(rs.dx + u * 0.35, barY));
-    } else if (sport == AimSport.gym) {
-      hands = (ls + Offset(-u * 0.4, -u * 1.0), rs + Offset(u * 0.4, -u * 1.0));
-    } else if (sport == AimSport.curling) {
-      hands = (ls + Offset(u * 0.2, u * 0.7), rs + Offset(u * 0.5, -u * 0.6));
-    } else {
-      hands = (ls + Offset(u * 0.3, u * 0.6), rs + Offset(-u * 0.3, u * 0.6));
-    }
-    canvas.save();
-    if (spin != 0) {
-      final c = g - Offset(0, u * 1.8 + hop);
-      canvas.translate(c.dx, c.dy);
-      canvas.rotate(spin);
-      canvas.translate(-c.dx, -c.dy);
-    }
-    paintFootballer(
-      canvas,
-      g,
-      u,
-      kit: Kit.plain(kit),
-      name: name,
-      ctrl: active,
-      lift: hop,
-      hands: hands,
-      shorts: sport == AimSport.weights ? kit : const Color(0xFF15141A),
-    );
-    canvas.restore();
-    if (sport == AimSport.weights && lift) {
-      canvas.drawLine(Offset(g.dx - u * 2.6, barY), Offset(g.dx + u * 2.6, barY), Paint()..color = const Color(0xFFB8BEC8)..strokeWidth = max(2.0, u * 0.2));
-      for (final k in [-1.0, 1.0]) {
-        for (final (dx, col) in [(2.3, const Color(0xFFD7262E)), (1.95, const Color(0xFF1F5FD1))]) {
-          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(g.dx + k * u * dx, barY), width: u * 0.32, height: u * 1.4), const Radius.circular(2)), Paint()..color = col);
-        }
+  bool _active(int t) => sim.turn == t && !sim.over;
+
+  AthleteLook _look(int t, {String? name}) => AthleteLook(
+    name: name ?? sim.archers[t]?.name ?? 'sporcu$t',
+    kit: Kit.plain(t == 0 ? c0 : c1),
+    shorts: sport == AimSport.weights ? (t == 0 ? c0 : c1) : const Color(0xFF1B1D26),
+    trousers: switch (sport) {
+      AimSport.archery || AimSport.curling => const Color(0xFF2A2C33),
+      AimSport.gym => Colors.white,
+      AimSport.weights => null,
+    },
+    socks: Colors.white,
+    shoes: sport == AimSport.gym ? Colors.white : const Color(0xFFE5484D),
+    sleeveless: sport == AimSport.gym || sport == AimSport.weights,
+    longSleeves: sport == AimSport.curling,
+    bulk: sport == AimSport.weights ? 1.22 : 1,
+  );
+
+  void _mark(Canvas canvas, AthletePainter a, int t) {
+    if (!_active(t)) return;
+    final h = a.s[Joint.head], y = min(h.dy - a.u * 0.46, min(a.s[Joint.ha].dy, a.s[Joint.ha + 1].dy) - a.u * 0.16);
+    athleteArrow(canvas, Offset(h.dx, y), a.u);
+  }
+
+  /// Halterci ya da jimnastikçi. Sahnedeki [on] kameraya bakar.
+  void _person(Canvas canvas, Cam3D cam, Offset p, double z, int t, bool on) {
+    final d = Offset(-cam.fx, -cam.fy), fwd = d / max(0.01, d.distance), time = sim.time + t * 1.7;
+    final m = AthleteMotion.of(_keys(t))..tick(p, look: fwd);
+    final f = on ? sim.flight : null, k = athleteK * (on ? 1.25 : 1.0);
+    var q = Pose.idle(time);
+    var bar = -1.0;
+    var rate = 0.35;
+    if (sport == AimSport.weights) {
+      if (on) {
+        // Yerden göğse (çekiş), sonra makas adımla başın üstüne
+        final up = f == null ? 0.0 : ease01(f * 2.2), dr = ease01(sim.draw);
+        bar = f == null ? 0.42 + dr * 0.92 : 1.34 + up * 0.72;
+        final split = f == null ? 0.0 : sin(min(1.0, f * 1.6) * pi);
+        final low = 1 - dr, shake = f == null ? sin(time * 38) * 0.008 * dr : sin(time * 30) * 0.012 * up;
+        q = Pose()
+          ..pz = f == null ? 0.92 - 0.4 * low : 0.9 - 0.16 * split
+          ..py = f == null ? -0.2 * low : 0
+          ..lean = f == null ? 0.06 + 0.72 * low : 0.03
+          ..feet = [(-0.24, 0.04 + 0.3 * split, 0.07), (0.24, 0.04 - 0.36 * split, 0.07)]
+          ..knee = [(-0.6, 1, 0), (0.6, 1, 0)]
+          ..hands = [(-0.4, 0.2 - 0.14 * up, bar + shake), (0.4, 0.2 - 0.14 * up, bar + shake)]
+          ..elbow = f == null && dr < 0.6 ? [(-1, 0, 0), (1, 0, 0)] : [(-0.5, 0.7, -0.6), (0.5, 0.7, -0.6)];
+      } else {
+        q.hands = [(-0.17, 0.24, 1.06), (0.17, 0.24, 1.06)]; // eller belde, bekler
+        q.elbow = [(-1, -0.6, 0), (1, -0.6, 0)];
       }
+    } else if (on && f != null) {
+      // Salto: sıçra, toplan, aç, yere bas
+      final tuck = sin(f.clamp(0.0, 1.0) * pi);
+      q = Pose()
+        ..hands = [(-0.2, 0.3, 1.5 - 0.7 * tuck), (0.2, 0.3, 1.5 - 0.7 * tuck)]
+        ..feet = [(-0.09, 0.06 + 0.34 * tuck, 0.07 + 0.55 * tuck), (0.09, 0.06 + 0.34 * tuck, 0.07 + 0.55 * tuck)]
+        ..lean = 0.1 + 0.6 * tuck
+        ..lift = tuck * 1.35
+        ..spin = sin(f * pi) * 0.3
+        ..tilt = ease01(f) * 2 * pi;
+      rate = 0.95;
+    } else if (on) {
+      // Hızlanırken çömelir, kolları geriye çeker; yoksa selam duruşu
+      final e = ease01(sim.draw), wave = sin(time * 2) * 0.04;
+      q
+        ..pz = 0.92 - 0.24 * e
+        ..lean = 0.05 + 0.5 * e
+        ..hands = [vMix((-0.42, 0.05, 1.86 + wave), (-0.34, -0.42, 1.0), e), vMix((0.42, 0.05, 1.86 + wave), (0.34, -0.42, 1.0), e)];
     }
-    if (sport == AimSport.curling) {
-      final h = hands.$2;
-      canvas.drawLine(h, h + Offset(u * 0.5, u * 1.9), Paint()..color = const Color(0xFF6B4A2B)..strokeWidth = max(1.5, u * 0.14));
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: h + Offset(u * 0.55, u * 2.0), width: u * 0.9, height: u * 0.3), const Radius.circular(3)), Paint()..color = const Color(0xFFFFD23F));
+    final a = AthletePainter(canvas, cam, m.ease(q.build(), rate), _look(t), p, fwd, z, k);
+    final l = a.hand(0), r = a.hand(1);
+    a
+      ..ground(z)
+      ..paint(extra: [if (bar >= 0) (min(a.depthOf(Joint.ha), a.depthOf(Joint.ha + 1)) - 0.02 * k, () => _barbell(canvas, cam, l, r, k))]);
+    if (f != null && sport == AimSport.weights) hitBurst(canvas, a.pt(vMul(vAdd(l, r), 0.5)), (f - 0.42) * 2.4, a.u * 0.4);
+    _mark(canvas, a, t);
+  }
+
+  /// Bar ve ağırlıklar: iki elin arasından geçer.
+  void _barbell(Canvas canvas, Cam3D cam, V3 l, V3 r, double m) {
+    final mid = vMul(vAdd(l, r), 0.5);
+    var ax = vSub(r, l);
+    ax = vLen(ax) < 0.01 ? (1, 0, 0) : vUnit(ax);
+    final fw = (-ax.$2, ax.$1, 0.0);
+    V3 at(double s) => vAdd(mid, vMul(ax, s * m));
+    void plate(double s, double rad, Color col) {
+      Path ring(double o, double rr) {
+        final c = at(o);
+        return Path()..addPolygon([
+          for (var i = 0; i < 18; i++)
+            () {
+              final a = i * pi / 9, q = vAdd(c, vAdd(vMul(fw, cos(a) * rr * m), (0, 0, sin(a) * rr * m)));
+              return cam.at(Offset(q.$1, q.$2), q.$3);
+            }(),
+        ], true);
+      }
+
+      // Kenar kalınlığı: arka yüzden ön yüze birkaç dilim
+      final far = cam.depthXY(at(s - 0.03).$1, at(s - 0.03).$2, mid.$3) > cam.depthXY(at(s + 0.03).$1, at(s + 0.03).$2, mid.$3) ? -1 : 1;
+      canvas.drawPath(ring(s, rad + 0.015), Paint()..color = figureInk..style = PaintingStyle.stroke..strokeWidth = max(1.5, cam.scaleAt(Offset(mid.$1, mid.$2), mid.$3) * 0.2)..strokeJoin = StrokeJoin.round);
+      for (var i = 0; i < 4; i++) {
+        canvas.drawPath(ring(s + far * (0.036 - i * 0.024), rad), Paint()..color = Mesh3D.shade(col, i == 3 ? 1.0 : 0.62)..style = PaintingStyle.fill);
+        canvas.drawPath(ring(s + far * (0.036 - i * 0.024), rad), Paint()..color = Mesh3D.shade(col, i == 3 ? 1.0 : 0.62)..style = PaintingStyle.stroke..strokeWidth = max(1.0, cam.scaleAt(Offset(mid.$1, mid.$2), mid.$3) * 0.09));
+      }
+      canvas.drawPath(ring(s - far * 0.036, rad * 0.4), Paint()..color = const Color(0xFFD9DEE6));
+    }
+
+    void rod(double a, double b, double w, Color col) {
+      final p = at(a), q = at(b);
+      line3d(canvas, cam, Offset(p.$1, p.$2), p.$3, Offset(q.$1, q.$2), q.$3, w, col);
+    }
+
+    rod(-1.05, 1.05, 0.16, figureInk);
+    rod(-1.05, 1.05, 0.1, const Color(0xFFC9CFD8));
+    for (final k in const [-1.0, 1.0]) {
+      plate(k * 0.78, 0.225, const Color(0xFFD7262E));
+      plate(k * 0.9, 0.19, const Color(0xFF1F5FD1));
     }
   }
 
-  /// Hakem: futbol oyuncularıyla aynı boyda, takım elbiseli.
-  void _judge(Canvas canvas, Offset at, double u, int i) {
-    paintFootballer(canvas, at, u, kit: Kit.plain(const Color(0xFF1A1C24)), name: 'hakem$i', hands: (at + Offset(-u * 0.6, -u * 1.6), at + Offset(u * 0.6, -u * 1.6)), shorts: const Color(0xFF1A1C24), socks: const Color(0xFF1A1C24));
+  static final _keyOf = Expando<List<Object>>();
+  Object _keys(int i) => (_keyOf[sim] ??= List.generate(12, (_) => Object()))[i];
+
+  /// Curlingde sahadakiler: (yer, kim). 0/1 kaptanlar, 2/3 süpürgeciler.
+  List<(Offset, int)> _curlers(double slide) {
+    final sd = sim.turn == 0 ? -1.5 : 1.5, start = _archerAt + Offset(sd, -3), fl = sim.flight;
+    final other = 1 - sim.turn;
+    final stone = fl == null ? start + Offset(0, sim.draw * 1.5) : Offset.lerp(start, _target + sim.flightHit * 1.4, slide)!;
+    return [
+      (_archerAt + Offset(other == 0 ? -5.2 : 5.2, 2), other),
+      if (!sim.over) ...[
+        // Taşı bırakan arkasından biraz kayar
+        (fl == null ? stone + const Offset(0.35, 2.6) : start + Offset(0.35, 2.6 - 3.4 * ease01(fl * 1.4)), sim.turn),
+        (stone + const Offset(-2.3, -1.7), 2),
+        (stone + const Offset(2.3, -2.2), 3),
+      ] else
+        (_archerAt + Offset(sim.turn == 0 ? -5.2 : 5.2, 2), sim.turn),
+    ];
+  }
+
+  void _curler(Canvas canvas, Cam3D cam, Offset p, int i) {
+    final sweeper = i > 1, t = sweeper ? sim.turn : i, time = sim.time + i * 1.3, fl = sim.flight;
+    const up = Offset(0, -1);
+    final thrower = !sweeper && _active(t);
+    final m = AthleteMotion.of(_keys(4 + i))..tick(p, look: up);
+    var fwd = up;
+    final q = Pose.idle(time);
+    // Süpürgenin buza değen ucu (yerel, metre)
+    V3 pad = (0.42, 0.3, 0.05);
+    if (thrower) {
+      // Atış: bir diz önde, arka bacak uzun, el taşın kolunda
+      final e = fl == null ? 1.0 : 1 - ease01((fl - 0.55) * 2.6);
+      q
+        ..pz = 0.92 - 0.5 * e
+        ..lean = 0.1 + 0.85 * e
+        ..headF = 0.08
+        ..feet = [(-0.14, 0.02 + 0.26 * e, 0.07), (0.14, 0.02 - 0.88 * e, 0.08)]
+        ..hands = [vMix((-0.3, 0.1, 0.95), (-0.55, 0.34, 0.2), e), vMix((0.3, 0.2, 0.95), (-0.12, 0.86 + (fl == null ? 0 : 0.08), fl == null ? 0.4 : 0.5), e)];
+      pad = (-0.75, 0.62, 0.05);
+    } else if (sweeper) {
+      final side = i == 2 ? 1.0 : -1.0, sw = fl == null ? 0.0 : sin(sim.time * 22 + i);
+      if (fl != null) q.run(m.phase, 1.6);
+      // Taşın önünü süpürür
+      pad = (side * 0.62 + sw * 0.1, 0.4 + sw * 0.16, 0.04);
+      q
+        ..lean = fl == null ? 0.18 : 0.62
+        ..pz = fl == null ? 0.9 : 0.8
+        ..twist = side * 0.4
+        ..hands = [
+          vMix(pad, (side * 0.02, 0.22, 1.18), side > 0 ? 0.82 : 0.48),
+          vMix(pad, (side * 0.02, 0.22, 1.18), side > 0 ? 0.48 : 0.82),
+        ];
+      m.yaw = up.direction;
+    } else {
+      q.hands[1] = (0.36, 0.26, 1.12);
+    }
+    if (thrower) m.yaw = up.direction;
+    fwd = m.fwd;
+    final j = m.ease(q.build(), sweeper && fl != null ? 0.8 : 0.35);
+    final a = AthletePainter(canvas, cam, j, _look(t, name: sweeper ? 'süpürge$t$i' : null), p, fwd, 0, athleteK);
+    final hb = a.hand(thrower ? 0 : 1), hf = a.hand(sweeper ? (i == 2 ? 0 : 1) : (thrower ? 0 : 1)), rt = Offset(-fwd.dy, fwd.dx);
+    final po = p + (fwd * pad.$2 + rt * pad.$1) * athleteK, pz = pad.$3 * athleteK;
+    final top = sweeper ? hf : hb;
+    a
+      ..ground()
+      ..paint(extra: [
+        (min(a.depthOf(Joint.ha), a.depthOf(Joint.ha + 1)) + 0.03, () {
+          final o = Offset(top.$1, top.$2), over = o + (o - po) * 0.18, oz = top.$3 + (top.$3 - pz) * 0.18;
+          line3d(canvas, cam, over, oz, po, pz, 0.17, figureInk);
+          line3d(canvas, cam, over, oz, po, pz, 0.1, const Color(0xFFE9C46A));
+          line3d(canvas, cam, po - rt * 0.42, pz, po + rt * 0.42, pz, 0.34, figureInk);
+          line3d(canvas, cam, po - rt * 0.4, pz, po + rt * 0.4, pz, 0.24, t == 0 ? c0 : c1);
+        }),
+      ]);
+    if (!sweeper) _mark(canvas, a, t);
+  }
+
+  /// Hakem: masanın arkasında oturur, takım elbiseli.
+  void _judge(Canvas canvas, Cam3D cam, Offset p, int i) {
+    final q = seated(sim.time + i * 2.1, 0.5)..headTurn = sin(sim.time * 0.5 + i) * 0.2;
+    AthletePainter(canvas, cam, q.build(), officialLook('hakem$i', jacket: const [Color(0xFF24304A), Color(0xFF3A2430), Color(0xFF23362E)][i % 3]), p, const Offset(0, 1), 0, athleteK).paint();
   }
 
   void _rings(Canvas canvas, Offset c, double r) {
@@ -1037,23 +1175,57 @@ class _RangePainter extends CustomPainter {
     }
   }
 
-  void _archer(Canvas canvas, Offset at, double s, int t) {
-    // Futboldaki oyuncu çizimi, aynı boyda; yayı yukarı (hedefe) tutar.
-    final u = s;
-    final active = sim.turn == t && !sim.over;
-    final pull = active ? sim.draw : 0.0;
-    final (ls, rs) = footballerShoulders(at, u);
-    final bowHand = Offset(at.dx, ls.dy - u * 1.2);
-    final drawHand = Offset(at.dx + u * 0.15, ls.dy - u * (0.9 - pull * 0.7));
-    paintFootballer(canvas, at, u, kit: Kit.plain(t == 0 ? c0 : c1), name: sim.archers[t]?.name ?? 'okcu$t', ctrl: active, hands: (drawHand, bowHand), shorts: const Color(0xFF2A2C33));
-    final bow = Path()
-      ..moveTo(bowHand.dx - u * 1.0, bowHand.dy + u * 0.2)
-      ..quadraticBezierTo(bowHand.dx, bowHand.dy - u * 0.7, bowHand.dx + u * 1.0, bowHand.dy + u * 0.2);
-    canvas.drawPath(bow, Paint()..color = const Color(0xFF6B4A2B)..style = PaintingStyle.stroke..strokeWidth = max(2.0, u * 0.18));
-    for (final k in [-1.0, 1.0]) {
-      canvas.drawLine(bowHand + Offset(k * u * 1.0, u * 0.2), drawHand, Paint()..color = Colors.white70..strokeWidth = 1);
+  /// Okçu: hedefe yan durur, yayı uzatır, kirişi çenesine çeker.
+  void _archer(Canvas canvas, Cam3D cam, Offset p, int t) {
+    const fwd = Offset(1, 0), aim = Offset(0, -1), k = athleteK;
+    final on = _active(t), time = sim.time + t * 1.9, f = on ? sim.flight : null;
+    final m = AthleteMotion.of(_keys(t))..tick(p, look: fwd);
+    m.yaw = 0;
+    final up = on && sim.intro <= 0, pull = up ? ease01(sim.draw) : 0.0, sway = sin(time * 1.7) * 0.01;
+    final q = Pose.idle(time)
+      ..feet = [(-0.24, 0.03, 0.07), (0.24, 0.0, 0.07)]
+      ..headTurn = -1.45;
+    final follow = f != null ? 1 - f * 0.5 : 0.0; // bırakınca el geriye savrulur
+    if (up) {
+      q
+        ..lean = 0.0
+        ..bend = 0.04 * pull
+        ..hands = [(-0.7, 0.12, 1.5 + sway), f != null ? (0.18 + 0.28 * follow, 0.1, 1.52) : (-0.42 + pull * 0.4, 0.14, 1.49 + sway)]
+        ..elbow = [(0, 0.3, -1), (0.6, -0.5, 0.35)];
+    } else {
+      q
+        ..hands = [(-0.36, 0.2, 0.86), (0.3, 0.06, 0.93)]
+        ..headTurn = -1.1;
     }
-    if (active && sim.flight == null) canvas.drawLine(drawHand, bowHand - Offset(0, u * 0.9), Paint()..color = const Color(0xFFF4F0E0)..strokeWidth = 1.6);
+    final a = AthletePainter(canvas, cam, m.ease(q.build(), f != null ? 0.7 : 0.3), _look(t), p, fwd, 0, k);
+    if (on) athleteRing(canvas, cam, p, const Color(0xFFFFE9A8), r: 0.95);
+    final h = a.hand(0), d = a.hand(1), hp = Offset(h.$1, h.$2), dp = Offset(d.$1, d.$2);
+    // Yay: dik düzlemde, uçları okçuya kıvrık; gerildikçe bükülür
+    final bend = 0.3 + 0.16 * pull;
+    (Offset, double) limb(double v) => (hp - aim * (k * bend * v * v) + aim * (k * 0.06) + fwd * (k * 0.24 * v), h.$3 + v * k * (0.78 - 0.08 * pull));
+    void bow() {
+      final path = [for (var i = -6; i <= 6; i++) limb(i / 6)];
+      for (final (w, col) in [(0.24, figureInk), (0.15, t == 0 ? Color.lerp(c0, Colors.black, 0.25)! : Color.lerp(c1, Colors.black, 0.25)!)]) {
+        for (var i = 0; i < path.length - 1; i++) {
+          line3d(canvas, cam, path[i].$1, path[i].$2, path[i + 1].$1, path[i + 1].$2, w, i > 3 && i < 8 ? (col == figureInk ? col : const Color(0xFF3A2A1C)) : col);
+        }
+      }
+      final (t0, z0) = limb(-1);
+      final (t1, z1) = limb(1);
+      final held = up && f == null, mid = held ? dp : (t0 + t1) / 2, mz = held ? d.$3 : (z0 + z1) / 2;
+      line3d(canvas, cam, t0, z0, mid, mz, 0.035, const Color(0xEEFFFFFF));
+      line3d(canvas, cam, mid, mz, t1, z1, 0.035, const Color(0xEEFFFFFF));
+      if (held) {
+        final tip = hp + aim * (k * 0.12);
+        line3d(canvas, cam, dp, d.$3, tip, h.$3 + 0.06, 0.09, const Color(0xFFF4F0E0));
+        line3d(canvas, cam, dp, d.$3, Offset.lerp(dp, tip, 0.2)!, d.$3 + (h.$3 - d.$3) * 0.2, 0.2, t == 0 ? c0 : c1);
+      }
+    }
+
+    a
+      ..ground()
+      ..paint(extra: [(a.depthOf(Joint.ha) - 0.04, bow)]);
+    _mark(canvas, a, t);
   }
 
   @override

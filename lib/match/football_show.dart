@@ -202,6 +202,7 @@ extension _Show on _Sim {
 }
 
 final _names = <String, TextPainter>{};
+final _coachKeys = [Object(), Object()];
 
 /// Saha kenarı ve hava efektlerinin çizimi.
 extension _ShowPaint on _PitchPainter {
@@ -259,7 +260,23 @@ extension _ShowPaint on _PitchPainter {
     for (final team in [0, 1]) {
       final y = kH / 2 + (team == 0 ? 9.0 : -9.0), kit = team == 0 ? c0 : c1;
       final coach = Offset(-1.7, y + sin(t * 0.5 + team * 2) * 3);
-      list.add(coach, () => person(coach, _dark, arms: won == team, legs: const Color(0xFF23262E)));
+      list.add(coach, () {
+        // Teknik direktör: kenarda gezinir, golde sevinir, arada işaret eder
+        final m = AthleteMotion.of(_coachKeys[team])..tick(coach, look: sim.ball - coach);
+        final q = Pose.idle(t + team)..run(m.phase, m.speed);
+        q.headTurn = m.headTo(sim.ball - coach);
+        if (won == team) {
+          q.hands = [(-0.34, 0.1, 1.95), (0.34, 0.1, 1.95)];
+          q.lift = max(0.0, sin(t * 7)) * 0.15;
+        } else if (sin(t * 0.7 + team * 2) > 0.55) {
+          q.hands[1] = (0.3, 0.6, 1.5 + sin(t * 8) * 0.05);
+        } else {
+          q.hands = [(-0.12, 0.27, 1.22), (0.12, 0.25, 1.18)];
+        }
+        AthletePainter(canvas, cam, m.ease(q.build(), 0.3), officialLook(team == 0 ? 'Kemal' : 'Kenan', jacket: const Color(0xFF23262E)), coach, m.fwd, 0, athleteK)
+          ..ground()
+          ..paint();
+      });
       final q = Offset(-4.1, y);
       list.add(q, () {
         final m = Mesh3D(cam)..box(Rect.fromLTRB(-4.9, y - 4.4, -4.5, y + 4.4), 0, 3.6, kit);
@@ -301,7 +318,7 @@ extension _ShowPaint on _PitchPainter {
       // Yazı ekrandan taşmaz; oyuncu ekran dışındaysa hiç yazılmaz.
       if (g.dx < 0 || g.dx > size.width || g.dy > size.height) continue;
       final half = t.width / 2 + 10;
-      final c = Offset(g.dx.clamp(half, size.width - half), g.dy + (p.team == 0 ? u * 0.4 + 11 : -u * 5.0 - 9));
+      final c = Offset(g.dx.clamp(half, size.width - half), g.dy + (p.team == 0 ? u * 0.4 + 11 : -u * 5.6 - 9));
       final r = Rect.fromCenter(center: c, width: t.width + 12, height: 17);
       canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(5)), Paint()..color = const Color(0xB3101318));
       canvas.drawRect(Rect.fromLTWH(r.left + 4, r.bottom - 2, r.width - 8, 2), Paint()..color = p.team == 0 ? c0 : c1);

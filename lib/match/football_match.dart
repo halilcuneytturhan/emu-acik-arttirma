@@ -23,6 +23,8 @@ import '../game/lineup.dart';
 import '../widgets/sprites.dart';
 import '../online/match_link.dart';
 import '../online/online_verdict.dart';
+import 'athlete3d.dart';
+import 'figure3d.dart';
 import 'kit.dart';
 import 'landscape.dart' show landSideWidth;
 import 'match_audio.dart';
@@ -3849,7 +3851,7 @@ class _PitchPainter extends CustomPainter {
 
   /// Topun ve kalenin yüksekliği, iri başlı oyunculara orantılı görünsün diye
   /// 3 boyutta bu kadar büyütülür (ikisi birlikte: direk üstü yine üst).
-  static const _zGain = 1.9;
+  static const _zGain = 2.35;
 
   void _paint3d(Canvas canvas, Size size) {
     final pen = sim.pens && !sim.pensDone;
@@ -3918,11 +3920,10 @@ class _PitchPainter extends CustomPainter {
     sideline(canvas, cam, list);
     for (final p in sim.players) {
       list.add(p.pos, () {
-        final u = cam.scaleAt(p.pos);
         if (activePitch == PitchStyle.water) {
-          _swimmer(canvas, cam.at, u, p, p == ctrl);
+          _swimmer(canvas, cam, p, p == ctrl);
         } else {
-          _player(canvas, cam.at, u, p, p == ctrl);
+          _player(canvas, cam, p, p == ctrl);
         }
       });
     }
@@ -3945,7 +3946,10 @@ class _PitchPainter extends CustomPainter {
         Rect.fromCenter(center: g, width: u * (1.2 + z * 0.1), height: u * 0.7),
         Paint()..color = Color.fromRGBO(0, 0, 0, (0.5 - z * 0.06).clamp(0.15, 0.5)),
       );
-      final up = 0.45 + z * _zGain;
+      var up = 0.45 + z * _zGain;
+      final o = sim.owner;
+      if (o != null && sim.setPiece == 'throw' && sim.setTaker == o) up = 2.05 * athleteK; // taç: top elinde, başının üstünde
+      if (o != null && activePitch == PitchStyle.court) up = 0.5 + (1 + sin(sim.fx * 9)) * 0.9; // hentbol: elinde sektirir
       _ballAt(canvas, cam.at(bp, up), cam.scaleAt(bp, up) * 0.58);
     }
 
@@ -4059,10 +4063,11 @@ class _PitchPainter extends CustomPainter {
         ballDrawn = true;
         _ball(canvas, at, scale, bp);
       }
+      final flat = flatCam3d(p.pos, at(p.pos), scale * 1.05, land: frame.land);
       if (activePitch == PitchStyle.water) {
-        _swimmer(canvas, at, scale * 1.2, p, p == ctrl);
+        _swimmer(canvas, flat, p, p == ctrl);
       } else {
-        _player(canvas, at, scale * 1.2, p, p == ctrl);
+        _player(canvas, flat, p, p == ctrl);
       }
     }
 
@@ -4254,49 +4259,56 @@ class _PitchPainter extends CustomPainter {
   /// koşarken sallanan kol ve bacaklar. [p.pos] oyuncunun yere bastığı nokta.
   /// Su topu: oyuncu suyun içinde; yalnız göğüsten yukarısı görünür, kollar
   /// sırayla kulaç atar, çevresinde dalga halkaları.
-  void _swimmer(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
-    final u = scale;
-    final g = at(p.pos);
-    final water = g.dy - u * 0.2;
-    final sink = u * 1.75; // gövdenin suya gömülen kısmı
+  void _swimmer(Canvas canvas, Cam3D cam, _P p, bool ctrl) {
+    const k = athleteK;
+    final u = cam.scaleAt(p.pos), g = cam.at(p.pos);
     // Dalga halkaları
     final t = sim.time * 2 + p.pos.dx;
     for (var i = 0; i < 2; i++) {
-      final k = (t + i * 0.5) % 1.0;
+      final q = (t + i * 0.5) % 1.0;
       canvas.drawOval(
-        Rect.fromCenter(center: Offset(g.dx, water), width: u * (1.8 + k * 1.6), height: u * (0.7 + k * 0.6)),
+        Rect.fromCenter(center: g, width: u * (2.4 + q * 1.8), height: u * (0.9 + q * 0.7)),
         Paint()
-          ..color = Color.fromRGBO(255, 255, 255, 0.45 * (1 - k))
+          ..color = Color.fromRGBO(255, 255, 255, 0.45 * (1 - q))
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2,
       );
     }
-    if (ctrl || p == sim.owner) {
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(g.dx, water), width: u * 2.6, height: u * 1.1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = u * (ctrl ? 0.24 : 0.14)
-          ..color = ctrl ? _goldLight : Colors.white70,
-      );
-    }
-    canvas.save();
-    canvas.clipRect(Rect.fromLTRB(g.dx - u * 4, g.dy - u * 6, g.dx + u * 4, water));
-    canvas.translate(0, sink);
-    _player(canvas, at, scale, p, false);
-    canvas.restore();
-    // Su yüzeyi: gövdeyi kesen hafif köpük
-    canvas.drawOval(Rect.fromCenter(center: Offset(g.dx, water), width: u * 1.9, height: u * 0.5), Paint()..color = const Color(0x55FFFFFF));
-    // Kulaç atan kollar (sudan yukarı)
-    if (p.moved > 0) {
-      final ph = p.run * 1.6;
-      for (final k in [-1.0, 1.0]) {
-        final a = sin(ph + (k > 0 ? 0 : pi));
-        if (a <= 0) continue;
-        final sh = Offset(g.dx + k * u * 0.6, water - u * 0.25);
-        canvas.drawLine(sh, sh + Offset(k * u * 0.4, -u * 0.9 * a), Paint()..color = p.skin..strokeWidth = u * 0.28..strokeCap = StrokeCap.round);
+    if (ctrl || p == sim.owner) athleteRing(canvas, cam, p.pos, ctrl ? _goldLight : Colors.white70, r: 1.3);
+    final m = AthleteMotion.of(p)..tick(p.pos, look: sim.ball - p.pos);
+    final throwT = _event(p, m);
+    final q = Pose.ready(sim.time + p.slot), ph = p.run * 1.6;
+    q.headTurn = m.headTo(sim.ball - p.pos);
+    q.lift = 0.05 * sin(sim.time * 3 + p.slot);
+    if (p.gk && p.dive != 0) {
+      final d = p.dive.abs();
+      q
+        ..roll = p.dive.sign * (m.right.dx >= 0 ? 1 : -1) * 0.8 * d
+        ..lift = 0.5 * sin(d * pi)
+        ..hands = [(-0.2, 0.2, 2.0), (0.2, 0.2, 2.0)];
+    } else if (throwT >= 0) {
+      q.hands[1] = vMix((0.35, -0.3, 1.9), (0.05, 0.6, 1.55), ease01(throwT * 2.5));
+      q.twist = 0.7 - 1.2 * ease01(throwT * 2.5);
+      q.lift += 0.25 * sin(pi * throwT);
+    } else if (p.moved > 0) {
+      // Kulaç: kollar sırayla sudan çıkar
+      q.lean = 0.7;
+      for (var i = 0; i < 2; i++) {
+        final a = ph + i * pi;
+        q.hands[i] = ((i == 0 ? -1 : 1) * 0.28, 0.35 + cos(a) * 0.45, 1.1 + sin(a) * 0.5);
+        q.elbow[i] = ((i == 0 ? -1 : 1) * 0.8, 0, 0.8);
       }
+    } else {
+      q.hands = [(-0.55, 0.3, 1.12 + sin(t * 3) * 0.05), (0.55, 0.3, 1.12 - sin(t * 3) * 0.05)];
     }
+    const sink = -1.02 * k;
+    final a = AthletePainter(canvas, cam, m.ease(q.build(), 0.4), _look(p), p.pos, m.fwd, sink, k);
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(g.dx - u * 8, g.dy - u * 12, g.dx + u * 8, g.dy + u * 0.15));
+    a.paint(legs: false);
+    canvas.restore();
+    canvas.drawOval(Rect.fromCenter(center: g + Offset(0, u * 0.1), width: u * 1.9, height: u * 0.5), Paint()..color = const Color(0x66FFFFFF));
+    if (ctrl) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.42), a.u);
   }
 
   /// Penaltıda nişangâh: kale ağzında gezen hedef ve toptan ona uzanan kesik çizgi.
@@ -4353,117 +4365,175 @@ class _PitchPainter extends CustomPainter {
     }
   }
 
-  void _player(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
-    // Kaleci atlayışı: ayakların etrafında yana yatarak uzanır.
-    if (p.gk && p.dive != 0) {
-      final f = at(p.pos);
-      canvas.save();
-      final d = p.dive.abs();
-      // Sıçrama yayı: önce yükselir, uzanırken yere iner; vücut yatay olur.
-      canvas.translate(f.dx + p.dive.sign * scale * 0.8 * d, f.dy - scale * (1.0 * d + 1.6 * sin(d * pi)));
-      canvas.rotate(p.dive.sign * 1.45 * Curves.easeOut.transform(d));
-      canvas.translate(-f.dx, -f.dy);
-      _playerBody(canvas, at, scale, p, ctrl);
-      canvas.restore();
-      return;
-    }
-    _playerBody(canvas, at, scale, p, ctrl);
-  }
-
-  void _playerBody(Canvas canvas, Offset Function(Offset) at, double scale, _P p, bool ctrl) {
-    final g = at(p.pos); // ayak hizası
+  /// Forma, numara, kaleci eldiveni, hokey kaskı.
+  AthleteLook _look(_P p) {
     final base = p.team == 0 ? c0 : c1;
     final gkColor = Color.lerp(base, p.team == 0 ? const Color(0xFF1B5E20) : const Color(0xFF4A148C), 0.65)!;
     final kit = p.gk ? Kit.plain(gkColor) : (kits[p.team] ?? Kit.plain(base));
-    final running = p.moved > 0;
-    final ph = p.run * 1.6;
-    final swing = running ? sin(ph) : 0.0;
-    final bob = running ? -sin(ph * 2).abs() * scale * 0.12 : 0.0;
-    final u = scale;
-
-    // Gölge ve seçim halkası (yerde)
-    if (three && JoySettings.effects && activePitch == PitchStyle.grass) shadows(canvas, g, u);
-    canvas.drawOval(
-      Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.0, height: u * 0.8),
-      Paint()..color = const Color(0x55000000),
+    final ice = activePitch == PitchStyle.ice, water = activePitch == PitchStyle.water;
+    return AthleteLook(
+      name: p.item?.name,
+      kit: kit,
+      shorts: p.gk ? Color.lerp(gkColor, Colors.black, 0.3)! : kit.secondary,
+      socks: p.gk ? const Color(0xFF15151A) : Colors.white,
+      gloves: p.gk ? const Color(0xFFF2F2F2) : (ice ? const Color(0xFF23262E) : null),
+      longSleeves: p.gk || ice,
+      number: water ? null : '${p.number}',
+      bare: water,
+      helmet: ice ? base : null,
+      trousers: ice ? kit.secondary : null,
+      bulk: 0.96 + (p.power - 5) * 0.016,
     );
-    if (ctrl || p == sim.owner) {
-      canvas.drawOval(
-        Rect.fromCenter(center: g + Offset(0, u * 0.05), width: u * 2.6, height: u * 1.1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = u * (ctrl ? 0.24 : 0.14)
-          ..color = ctrl ? _goldLight : Colors.white70,
-      );
+  }
+
+  /// Topu ayağından ya da elinden çıkardığı anı yakalar: -1 yok, 0..1 vuruş.
+  double _event(_P p, AthleteMotion m) {
+    final has = sim.owner == p;
+    if (m.flag && !has && sim.owner == null && sim.pause <= 0) m.start('kick');
+    m.flag = has;
+    return m.at('kick', 0.42);
+  }
+
+  void _player(Canvas canvas, Cam3D cam, _P p, bool ctrl) {
+    const k = athleteK;
+    final g = cam.at(p.pos), u = cam.scaleAt(p.pos), t = sim.fx + p.slot * 1.3 + p.team;
+    final m = AthleteMotion.of(p)..tick(p.pos, look: sim.intro > 0 ? p.face : sim.ball - p.pos, strafe: p.gk && sim.owner != p);
+    final toBall = sim.ball - p.pos, near = toBall.distance;
+    final hand = activePitch == PitchStyle.court, ice = activePitch == PitchStyle.ice;
+    final kick = _event(p, m);
+    if (p.lunge > 0 && m.at('slide', 0.6) < 0) m.start('slide');
+    final slide = m.at('slide', 0.6);
+
+    final gkUp = p.gk && sim.owner != p && near < 26 && sim.pause <= 0 && sim.intro <= 0;
+    final q = gkUp ? Pose.ready(t, low: 0.16, wide: 0.24, reach: 0.3) : Pose.idle(t);
+    q.run(m.phase, m.speed);
+    q.headTurn = m.headTo(toBall);
+    if (gkUp) q.hands = [(-0.46, 0.3, 1.05), (0.46, 0.3, 1.05)];
+    // Dönüşte içe yatar
+    q.bend += (m.turn * 1.6).clamp(-0.28, 0.28) * min(1.0, m.speed / 2);
+    if (ice) {
+      q
+        ..pz -= 0.08
+        ..lean += 0.2
+        ..hands = [(-0.02, 0.42, 1.02), (0.26, 0.3, 0.86)];
     }
 
-    // Bacaklar (çorap + krampon); yürüyüş döngüsü
-    final shorts = p.gk ? Color.lerp(gkColor, Colors.black, 0.3)! : kit.secondary;
-    final legTop = g.dy - u * 1.05 + bob;
-    for (final s in [-1.0, 1.0]) {
-      final x = g.dx + s * u * 0.32;
-      final lift = running ? max(0.0, s * swing) * u * 0.28 : 0.0;
-      final fx = x + (running ? s * swing * u * 0.12 : 0);
-      canvas.drawRect(Rect.fromLTRB(x - u * 0.17, legTop, x + u * 0.17, g.dy - u * 0.2 - lift), Paint()..color = p.skin);
-      canvas.drawRect(
-        Rect.fromLTRB(x - u * 0.19, g.dy - u * 0.55 - lift, x + u * 0.19, g.dy - u * 0.18 - lift),
-        Paint()..color = p.gk ? const Color(0xFF15151A) : Colors.white,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTRB(fx - u * 0.24, g.dy - u * 0.24 - lift, fx + u * 0.26, g.dy - lift), Radius.circular(u * 0.1)),
-        Paint()..color = const Color(0xFF111114),
-      );
+    final scorer = goalT >= 0 && !sim.ghost && sim.goals.isNotEmpty ? sim.goals.last.team : -1;
+    if (scorer >= 0 && sim.owner != p) {
+      if (scorer == p.team) {
+        final hop = m.speed < 0.8 ? max(0.0, sin(t * 7)) : 0.0;
+        q.lift = hop * 0.22;
+        // Golcü uçak kollarıyla koşar, arkadaşları havaya sıçrar
+        q.hands = p == sim.star && m.speed > 0.8 ? [(-0.8, 0, 1.5), (0.8, 0, 1.5)] : [(-0.36, 0.12, 1.96 + sin(t * 9) * 0.05), (0.36, 0.12, 1.96 + sin(t * 9 + 1) * 0.05)];
+        q.elbow = [(-1, 0.1, 0), (1, 0.1, 0)];
+        if (hop > 0) q.lean = -0.08;
+      } else if (m.speed < 0.8) {
+        q
+          ..hands = [(-0.12, 0.06, 1.72), (0.12, 0.06, 1.72)]
+          ..elbow = [(-1, 0.3, 0.2), (1, 0.3, 0.2)]
+          ..lean = 0.16
+          ..headTurn = 0;
+      }
+    } else if (sim.setPiece == 'throw' && sim.setTaker == p && sim.owner == p) {
+      q
+        ..hands = [(-0.1, 0.02, 2.02), (0.1, 0.02, 2.02)]
+        ..elbow = [(-1, -0.2, 0.2), (1, -0.2, 0.2)]
+        ..lean = -0.12;
+    } else if (p.gk && p.dive != 0) {
+      // Kaleci uçuşu: önce yükselir, yere paralel uzanır
+      final d = p.dive.abs(), e = Curves.easeOut.transform(d), sd = p.dive.sign * (m.right.dx >= 0 ? 1.0 : -1.0);
+      q
+        ..roll = sd * 1.36 * e
+        ..lift = 0.5 * sin(d * pi) + 0.06
+        ..bend = sd * 0.16 * e
+        ..pz = 0.94
+        ..lean = 0
+        ..hands = [(-0.14 + sd * 0.1, 0.22, 1.98), (0.14 + sd * 0.1, 0.22, 1.98)]
+        ..elbow = [(-0.6, 0.6, 0), (0.6, 0.6, 0)]
+        ..feet = [(-0.12, -0.05, 0.1), (0.12 + sd * 0.05, 0.2, sd > 0 ? 0.32 : 0.12)];
+    } else if (slide >= 0) {
+      // Kayarak müdahale: bir bacak uzanır, gövde geriye yatar
+      final e = ease01(slide / 0.22) * (1 - ease01((slide - 0.6) / 0.4));
+      q
+        ..pz = q.pz + (0.24 - q.pz) * e
+        ..lean = q.lean + (-0.72 - q.lean) * e
+        ..mix(0, (-0.42, -0.42, 0.24), e)
+        ..mix(1, (0.4, 0.1, 0.72), e)
+        ..step(1, (0.05, 0.82, 0.12), e)
+        ..step(0, (-0.24, 0.3, 0.1), e);
+      q.knee[0] = (-1, 0.6, 0.2);
+    } else if (p.stun > 0) {
+      final e = min(1.0, p.stun / 0.35);
+      q
+        ..lean += 0.45 * e
+        ..pz -= 0.12 * e
+        ..bend += sin(t * 9) * 0.14 * e
+        ..mix(0, (-0.5, 0.5, 0.95), e)
+        ..mix(1, (0.5, 0.42, 1.05), e);
+    } else if (kick >= 0) {
+      final e = 1 - ease01((kick - 0.35) / 0.65), f = ease01(kick / 0.35);
+      if (hand) {
+        q
+          ..mix(1, vMix((0.34, -0.25, 1.9), (0.02, 0.62, 1.45), f), e)
+          ..twist += (0.7 - 1.4 * f) * e
+          ..lift = 0.18 * sin(pi * min(1, kick * 1.4));
+      } else if (ice) {
+        q
+          ..twist += (0.9 - 1.5 * f) * e
+          ..hands = [vMix(q.hands[0], (-0.1, 0.5, 1.1), e), vMix(q.hands[1], vMix((0.5, -0.2, 0.9), (-0.1, 0.62, 0.9), f), e)];
+      } else {
+        // Vuruş ayağı geriden gelip topun içinden yukarı savrulur
+        q
+          ..step(1, vMix((0.12, -0.38, 0.34), (-0.05, 0.78, 0.62), f), e)
+          ..step(0, (-0.12, 0.02, 0.07), e)
+          ..lean = q.lean + (-0.2 - q.lean) * e
+          ..mix(0, (-0.55, 0.28, 1.2), e)
+          ..mix(1, (0.48, -0.36, 1.05), e)
+          ..twist += -0.45 * e
+          ..hipTwist += 0.5 * e;
+        q.knee[1] = (0.35, 1, 0.3);
+      }
+    } else if (!hand && !ice && sim.ballZ > 1.2 && near < 2.6 && !p.gk) {
+      // Hava topu: sıçrayıp kafa vurur
+      q
+        ..lift = 0.28 * (1 - near / 2.6)
+        ..lean = 0.2
+        ..hands = [(-0.5, 0.15, 1.2), (0.5, 0.15, 1.2)];
+    } else if (hand && sim.owner == p) {
+      q.hands[1] = (0.36, 0.42, 0.98 + sin(sim.fx * 9) * 0.14);
+    } else if (p.skill > 0) {
+      q.bend += sin(p.skill * 22) * 0.32; // vücut çalımı
     }
 
-    // Şort
-    final shortsRect = Rect.fromLTRB(g.dx - u * 0.62, legTop - u * 0.5, g.dx + u * 0.62, legTop + u * 0.08);
-    canvas.drawRRect(RRect.fromRectAndRadius(shortsRect, Radius.circular(u * 0.12)), Paint()..color = shorts);
-
-    // Kollar (formanın kol ağzından çıkar, koşarken sallanır)
-    final shirtW = u * 1.75, shirtH = u * 1.25;
-    final shirtTop = shortsRect.top - shirtH + u * 0.15;
-    for (final s in [-1.0, 1.0]) {
-      final sx = g.dx + s * shirtW * 0.44;
-      final hand = Offset(sx + s * u * 0.12, shirtTop + shirtH * 0.78 + (running ? -s * swing * u * 0.25 : 0));
-      canvas.drawLine(
-        Offset(sx, shirtTop + shirtH * 0.38),
-        hand,
-        Paint()
-          ..color = p.skin
-          ..strokeWidth = u * 0.3
-          ..strokeCap = StrokeCap.round,
-      );
-      if (p.gk) canvas.drawCircle(hand, u * 0.24, Paint()..color = const Color(0xFFF2F2F2)); // eldiven
-    }
-
-    // Forma
-    kit.paintShirt(canvas, Rect.fromLTWH(g.dx - shirtW / 2, shirtTop, shirtW, shirtH));
-
-    // Kafa: piksel yüz
-    final head = u * 2.1;
-    canvas.save();
-    canvas.translate(g.dx - head / 2, shirtTop - head * 0.86);
-    canvas.scale(head / 13);
-    canvas.drawPicture(p.pix.picture);
-    canvas.restore();
-
-    // Kontrol ettiğin oyuncunun üstünde küçük altın ok
+    final fast = kick >= 0 || slide >= 0 || p.dive != 0;
+    final a = AthletePainter(canvas, cam, m.ease(q.build(), fast ? 0.6 : 0.45), _look(p), p.pos, m.fwd, 0, k);
+    if (three && JoySettings.effects && activePitch == PitchStyle.grass) shadows(canvas, g, u);
     if (ctrl) {
-      final tip = Offset(g.dx, shirtTop - head * 0.95);
-      final path = Path()
-        ..moveTo(tip.dx, tip.dy)
-        ..lineTo(tip.dx - u * 0.45, tip.dy - u * 0.6)
-        ..lineTo(tip.dx + u * 0.45, tip.dy - u * 0.6)
-        ..close();
-      canvas.drawPath(path, Paint()..color = _goldLight);
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..color = const Color(0xFF15110A),
-      );
+      athleteRing(canvas, cam, p.pos, _goldLight);
+    } else if (p == sim.owner) {
+      athleteRing(canvas, cam, p.pos, Colors.white70, r: 0.95);
     }
+    a.ground();
+    if (JoySettings.effects && !ice && !hand && (slide >= 0 && slide < 0.7 || m.speed > 2.6)) {
+      // Kramponun kaldırdığı çim
+      final n = slide >= 0 ? 7 : 3, dir = m.fwd, pt = Paint()..color = const Color(0xCC5DA84E);
+      for (var i = 0; i < n; i++) {
+        final f = (sim.fx * 4 + i * 0.37) % 1, o = p.pos - dir * (0.3 + f * 1.3) + m.right * (sin(i * 2.3) * 0.5);
+        canvas.drawCircle(cam.at(o, sin(f * pi) * 0.7), max(0.8, u * 0.09 * (1 - f * 0.6)), pt);
+      }
+    }
+    a.paint(extra: [
+      if (ice)
+        (a.depthOf(Joint.ha + 1) - 0.1, () {
+          // Hokey sopası
+          final h0 = a.hand(0), h1 = a.hand(1), e = p.pos + m.fwd * 1.5 + m.right * 0.5, b = e + m.fwd * 0.5 - m.right * 0.45;
+          line3d(canvas, cam, Offset(h0.$1, h0.$2), h0.$3, Offset(h1.$1, h1.$2), h1.$3, 0.16, const Color(0xFFD9B36C));
+          line3d(canvas, cam, Offset(h1.$1, h1.$2), h1.$3, e, 0.12, 0.16, const Color(0xFFD9B36C));
+          line3d(canvas, cam, e, 0.12, b, 0.12, 0.26, const Color(0xFF16161B));
+        }),
+    ]);
+    hitBurst(canvas, cam.at(p.pos + m.fwd * 1.2, 0.5), kick >= 0 ? kick * 1.6 : -1, u * 0.7);
+    if (ctrl) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.44), a.u);
   }
 
   void _ball(Canvas canvas, Offset Function(Offset) at, double scale, Offset pos) {

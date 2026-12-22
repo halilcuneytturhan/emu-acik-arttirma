@@ -6,10 +6,10 @@ import '../sports/motor_game.dart' show VehicleKind, VehicleLook;
 import '../app/fonts.dart';
 import '../l10n/lang.dart';
 import 'action_sim.dart';
-import 'footballer_figure.dart';
+import 'athlete3d.dart';
+import 'figure3d.dart';
 import 'kit.dart';
 import 'models3d.dart';
-import 'player_look.dart';
 import 'vehicles3d.dart';
 import 'venue.dart' show CrowdStyle;
 import 'venue3d.dart';
@@ -238,72 +238,85 @@ class ActionPainter extends CustomPainter {
     canvas.drawPath(Path()..addPolygon([at, at + Offset(-u * 0.5, -u * 0.7), at + Offset(u * 0.5, -u * 0.7)], true), Paint()..color = _gold);
   }
 
-  void _runner(Canvas canvas, Cam3D cam, ActP p, {(Offset, Offset) Function(Offset, Offset, double)? hands, double running = 1}) {
-    final g = cam.at(p.p), u = cam.scaleAt(p.p), c = _kit(p);
-    final (ls, rs) = footballerShoulders(g, u);
-    paintFootballer(
-      canvas,
-      g,
-      u,
-      kit: Kit.plain(c),
-      name: _face(p),
-      running: p.v > 0.3 && running > 0,
-      phase: p.stride * 2.6,
-      ctrl: p.human,
-      hands: hands?.call(ls, rs, u),
-      socks: c,
-      shorts: _dark,
-    );
+  AthleteLook _look(ActP p, {bool helmet = false, bool sleeves = false, Color? legs, bool bare = false, Color? gloves}) => AthleteLook(
+    name: _face(p),
+    kit: Kit.plain(_kit(p)),
+    shorts: bare ? _kit(p) : _dark,
+    trousers: legs,
+    longSleeves: sleeves,
+    bare: bare,
+    gloves: gloves,
+    helmet: helmet ? Color.lerp(_kit(p), Colors.black, 0.18) : null,
+    shoes: const Color(0xFFE8ECF2),
+    number: '${p.lane + 1}',
+  );
+
+  /// Ayaktaki sporcu. [gun] 0..1 lazer tabancasını hedefe uzatır.
+  void _runner(Canvas canvas, Cam3D cam, ActP p, Offset dir, {double running = 1, double gun = 0}) {
+    final m = AthleteMotion.of(p)..tick(p.p, look: dir, turnRate: 0.35);
+    final q = Pose.idle(sim.time + p.lane), go = p.v > 0.3 && running > 0;
+    if (go) q.run(p.stride * 2.6, 1.6 + p.v * 0.4);
+    if (gun > 0) {
+      q
+        ..twist = -0.9
+        ..headTurn = -0.1
+        ..hands = [(-0.24, -0.02, 1.0), (0.2, 0.66, 1.5 + sin(sim.time * 3 + p.lane) * 0.012)];
+    }
+    if (go) m.yaw = dir.direction;
+    final a = AthletePainter(canvas, cam, m.ease(q.build(), go ? 0.62 : 0.35), _look(p), p.p, m.fwd, p.z, athleteK);
+    if (p.human) athleteRing(canvas, cam, p.p, const Color(0xFFFFE9A8), r: 0.9);
+    final h = a.hand(1), o = Offset(h.$1, h.$2);
+    a
+      ..ground(p.z)
+      ..paint(extra: [
+        if (gun > 0)
+          (a.depthOf(Joint.ha + 1) - 0.1, () {
+            line3d(canvas, cam, o, h.$3 + 0.12, o + m.fwd * 0.85, h.$3 + 0.12, 0.2, _dark);
+          }),
+      ]);
+    if (p.human) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.46), a.u);
   }
 
-  /// Yerde [look] yönüne bakan kafanın kameraya göre duruşu (uzağa, sağa).
-  static (double, double) _view(Cam3D cam, Offset? look) =>
-      look == null ? (-1.0, 0.0) : (look.dx * cam.fx + look.dy * cam.fy, look.dy * cam.fx - look.dx * cam.fy);
+  static _P3 _cross(_P3 a, _P3 b) => (a.$2 * b.$3 - a.$3 * b.$2, a.$3 * b.$1 - a.$1 * b.$3, a.$1 * b.$2 - a.$2 * b.$1);
 
-  /// Eklemli gövde. [limbs]: (başlangıç, dirsek/diz, uç, kol mu).
-  void _body(Canvas canvas, Cam3D cam, ActP p, _P3 hip, _P3 neck, _P3 head, List<(_P3, _P3, _P3, bool)> limbs, {double faceK = 1.75, double k = 1, Offset? look}) {
-    final skin = faceFor(_face(p)).look.skinColor, c = _kit(p);
-    double depth(_P3 q) => cam.depthXY(q.$1, q.$2, q.$3);
-    void line(_P3 a, _P3 b, double w, Color col) => line3d(canvas, cam, Offset(a.$1, a.$2), a.$3, Offset(b.$1, b.$2), b.$3, w * k, col);
-    final mid = ((hip.$1 + neck.$1) / 2, (hip.$2 + neck.$2) / 2, (hip.$3 + neck.$3) / 2);
-    final parts = <(double, void Function())>[
-      (
-        depth(mid),
-        () {
-          _P3 on(double k) => (hip.$1 + (neck.$1 - hip.$1) * k, hip.$2 + (neck.$2 - hip.$2) * k, hip.$3 + (neck.$3 - hip.$3) * k);
-          line(hip, on(0.1), 0.86, _dark); // şort
-          line(on(0.42), neck, 1.1, Color.lerp(c, Colors.black, 0.3)!);
-          line(on(0.42), neck, 0.96, c);
-        },
-      ),
-      for (final (a, b, e, arm) in limbs)
-        (
-          depth(b),
-          () {
-            line(a, b, arm ? 0.36 : 0.46, arm ? c : _dark);
-            line(b, e, arm ? 0.28 : 0.36, arm ? skin : c);
-          },
-        ),
-      (
-        depth(head) - 0.4,
-        () {
-          final h = cam.at(Offset(head.$1, head.$2), head.$3), n = cam.at(Offset(neck.$1, neck.$2), neck.$3);
-          final fk = cam.scaleAt(Offset(head.$1, head.$2), head.$3) * faceK * k;
-          final d = h - n;
-          canvas.save();
-          canvas.translate(h.dx, h.dy);
-          // Yüz gövdeyle birlikte yatar ama baş aşağı dönmez.
-          if (d.distance > 0.5) canvas.rotate(atan2(d.dx, -d.dy).clamp(-0.9, 0.9));
-          final (away, right) = _view(cam, look);
-          paintHead(canvas, Offset.zero, fk, _face(p), away: away, right: right);
-          canvas.restore();
-        },
-      ),
-    ]..sort((a, b) => b.$1.compareTo(a.$1));
-    for (final (_, d) in parts) {
-      d();
+  /// Eklemli gövde: dövüşteki gibi hacimli, uzayda verilen noktalara oturur.
+  /// [limbs]: (başlangıç, dirsek/diz, uç, kol mu). [front] göğsün baktığı yön.
+  void _body(Canvas canvas, Cam3D cam, ActP p, _P3 hip, _P3 neck, _P3 head, List<(_P3, _P3, _P3, bool)> limbs, {required _P3 front, _P3? face, double k = 1, AthleteLook? look}) {
+    final m = 2.35 * k;
+    _P3 loc(_P3 q) => vMul(vSub(q, hip), 1 / m);
+    final top = loc(neck), up = vUnit(top);
+    var fr = vSub(front, vMul(up, vDot(front, up)));
+    fr = vLen(fr) < 0.05 ? (0, 0, 1) : vUnit(fr);
+    final right = vUnit(_cross(up, fr));
+    final tall = vLen(top).clamp(0.46, 0.58);
+    (List<_P3>, List<_P3>) pair(bool arm) {
+      final l = [for (final x in limbs) if (x.$4 == arm) x];
+      if (l.length < 2) return ([vMul(up, -0.8), vMul(up, -0.8)], [fr, fr]);
+      l.sort((a, b) => vDot(vSub(vMix(a.$2, a.$3, 0.3), hip), right).compareTo(vDot(vSub(vMix(b.$2, b.$3, 0.3), hip), right)));
+      return (
+        [for (final x in l) loc(x.$3)],
+        [for (final x in l) vAdd(vSub(x.$2, vMul(vAdd(x.$1, x.$3), 0.5)), arm ? vMul(fr, -0.05) : vMul(fr, 0.12))],
+      );
     }
-    if (p.human) _arrow(canvas, cam, Offset(head.$1, head.$2), head.$3 + 1.5 * k);
+
+    final (feet, knees) = pair(false);
+    final (hands, elbows) = pair(true);
+    final legs = limbs.any((x) => !x.$4), hd = vUnit(vSub(head, neck));
+    final j = framePose(
+      pelvis: (0, 0, 0),
+      chest: vMul(up, tall - 0.12),
+      head: vAdd(vMul(up, tall), vMul(hd, 0.2)),
+      feet: feet,
+      hands: hands,
+      knee: knees,
+      elbow: elbows,
+      face: vUnit(face ?? front),
+      chestF: fr,
+      across: right,
+    );
+    final e = AthleteMotion.of(p).ease(j, 0.5);
+    final a = AthletePainter.world(canvas, cam, [for (final q in e) vAdd(hip, vMul(q, m))], look ?? _look(p), m)..paint(legs: legs);
+    if (p.human) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.46), a.u);
   }
 
   /// Tahta üstünde yan duruş (sörf, kaykay, snowboard). [crouch] 0..1.
@@ -334,18 +347,18 @@ class ActionPainter extends CustomPainter {
       (g.at(0.1, 0, hz), g.at(0.7, 0.45 * crouch + 0.1, hz * 0.55), g.at(0.75, 0, h + 0.2), false),
       (neck, g.at(-0.75, 0.15, hz + 1.1), grab ? g.at(-0.5, 0.35, h + 0.3) : g.at(-1.35, 0.1, hz + 1.35), true),
       (neck, g.at(0.95, 0.15, hz + 1.05), g.at(1.55, 0.2, hz + 1.2), true),
-    ], k: g.k);
+    ], k: g.k, front: g.s, face: vAdd(vMul(g.s, 0.55), g.f), look: _look(p, helmet: wheels || sim.sport == ActSport.snowboard, sleeves: sim.sport == ActSport.snowboard, legs: wheels ? const Color(0xFF3B4A66) : (sim.sport == ActSport.snowboard ? const Color(0xFF20242E) : null), gloves: sim.sport == ActSport.snowboard ? _dark : null));
   }
 
   /// Yerde yatan sporcu.
-  void _fallen(Canvas canvas, Cam3D cam, ActP p, Offset at, double z, Offset dir) {
-    final g = _Rig((at.dx, at.dy, z + 0.35), dir);
+  void _fallen(Canvas canvas, Cam3D cam, ActP p, Offset at, double z, Offset dir, {double k = 1}) {
+    final g = _Rig((at.dx, at.dy, z + 0.35), dir, k: k);
     _body(canvas, cam, p, g.at(-0.4, 0, 0), g.at(0.9, 0, 0.1), g.at(1.8, 0, 0.35), [
       (g.at(-0.4, -0.3, 0), g.at(-1.2, -0.6, 0.5), g.at(-1.9, -0.6, 0), false),
       (g.at(-0.4, 0.3, 0), g.at(-1.3, 0.5, 0.1), g.at(-2.1, 0.7, 0), false),
       (g.at(0.9, -0.3, 0), g.at(1.1, -1.0, 0), g.at(1.7, -1.4, 0), true),
       (g.at(0.9, 0.3, 0), g.at(0.8, 1.0, 0), g.at(1.3, 1.5, 0), true),
-    ]);
+    ], front: const (0, 0, 1), k: k);
   }
 
   // ----------------------------------------------------- triatlon / pentatlon
@@ -450,20 +463,16 @@ class ActionPainter extends CustomPainter {
           _swimmer(canvas, cam, p, dir);
         } else if (tri && p.stage == 1) {
           if (p.w > 0) {
-            _runner(canvas, cam, p, running: 0);
+            _runner(canvas, cam, p, dir, running: 0);
           } else {
             _cyclist(canvas, cam, p, dir);
           }
         } else if (!tri && p.stage == 2) {
           _rideHorse(canvas, cam, m, p, 0.32);
         } else if (!tri && p.stage == 3) {
-          _runner(canvas, cam, p, running: 0, hands: (l, r, u) {
-            final h = (l + r) / 2 + cam.dirAt(p.p, dir) * u * 1.5 + Offset(0, u * 0.1);
-            canvas.drawLine(h, h + cam.dirAt(p.p, dir) * u * 0.9, Paint()..color = _dark..strokeWidth = u * 0.26);
-            return (h, h);
-          });
+          _runner(canvas, cam, p, dir, running: 0, gun: 1);
         } else {
-          _runner(canvas, cam, p);
+          _runner(canvas, cam, p, dir);
           if (p.boost > 0) _speed(canvas, cam, p.p, dir);
         }
       });
@@ -493,12 +502,12 @@ class ActionPainter extends CustomPainter {
       (g.at(-0.2, 0, 1.6), g.at(-0.8, 0.1, 1.0), g.at(-1.1, 0, 0.15), false),
       (g.at(0.1, 0, 2.7), g.at(0.7, 0.2, 2.3), hand, true),
       (g.at(0.1, 0, 2.7), g.at(-0.8, 0.1, 2.9), g.at(-1.1, 0.1, 3.5), true),
-    ], look: _pisteDir * side);
+    ], front: g.f, look: _look(p, sleeves: true, legs: _white, gloves: _white));
   }
 
   void _swimmer(Canvas canvas, Cam3D cam, ActP p, Offset dir) {
     final a = p.stride * 2.4, wait = p.w > 0;
-    if (wait) return _runner(canvas, cam, p, running: 0);
+    if (wait) return _runner(canvas, cam, p, dir, running: 0);
     _ring(canvas, cam, p.p, p.human, _kit(p), r: 0.8);
     final g = _Rig((p.p.dx, p.p.dy, 0.25 + sin(sim.time * 3 + p.lane) * 0.06), dir, k: 0.8);
     _P3 hand(double side, double ph) => g.at(0.9 + cos(ph) * 1.2, side * 0.55, max(-0.05, sin(ph) * 1.1));
@@ -511,7 +520,7 @@ class ActionPainter extends CustomPainter {
     _body(canvas, cam, p, g.at(-0.7, 0, 0.1), g.at(0.7, 0, 0.2), g.at(1.35, 0, 0.55), [
       (g.at(0.7, -0.4, 0.2), elbow(-1, a), hand(-1, a), true),
       (g.at(0.7, 0.4, 0.2), elbow(1, a + pi), hand(1, a + pi), true),
-    ], faceK: 1.6, k: g.k, look: dir);
+    ], k: g.k, front: (0, 0, -1), face: vAdd(g.f, (0, 0, 0.35)), look: _look(p, bare: true, helmet: true));
   }
 
   /// Bisikletçi: iki teker, kadro, öne eğilmiş sürücü.
@@ -540,7 +549,7 @@ class ActionPainter extends CustomPainter {
       leg(1),
       (g.at(0.4, -0.35, 2.55), g.at(0.75, -0.45, 2.1), g.at(0.75, -0.3, 1.75), true),
       (g.at(0.4, 0.35, 2.55), g.at(0.75, 0.45, 2.1), g.at(0.75, 0.3, 1.75), true),
-    ], look: dir);
+    ], front: g.f, look: _look(p, helmet: true));
     if (p.boost > 0) _speed(canvas, cam, p.p, dir);
   }
 
@@ -559,15 +568,17 @@ class ActionPainter extends CustomPainter {
   void _rideHorse(Canvas canvas, Cam3D cam, Mesh3D m, ActP p, double u) {
     _ring(canvas, cam, p.p, p.human, _kit(p), r: 1.1);
     const coats = [Color(0xFF7A4A2A), Color(0xFF3A2A22), Color(0xFFB98A5A), Color(0xFFD9D3C8), Color(0xFF5A3522), Color(0xFF8E8A86), Color(0xFFA5673A), Color(0xFF2A2220)];
-    addVehicle3d(m, p.p, p.h, u, VehicleLook(body: coats[p.lane % 8], accent: _kit(p), kind: VehicleKind.craft, feats: const {'horse'}), time: p.stride * 0.55, z: p.z);
+    addVehicle3d(m, p.p, p.h, u, VehicleLook(body: coats[p.lane % 8], accent: _kit(p), kind: VehicleKind.craft, feats: const {'horse', 'riderless'}), time: p.stride * 0.55, z: p.z);
     m.flush(canvas);
-    // Binicinin başı: gittiği yöne bakar, kaskı forma renginde
-    final h = p.p + Offset(cos(p.h), sin(p.h)) * u * 0.2, z = p.z + u * 7.55;
-    if (cam.inFront(h, z)) {
-      final (away, right) = _view(cam, Offset(cos(p.h), sin(p.h)));
-      paintHead(canvas, cam.at(h, z), cam.scaleAt(h, z) * u * 2.1, _face(p), away: away, right: right, helmet: Color.lerp(_kit(p), Colors.black, 0.25));
-    }
-    if (p.human) _arrow(canvas, cam, h, z + 1.3);
+    // Binici: üzengide, dizgin elinde; engelde öne kalkar
+    final d = Offset(cos(p.h), sin(p.h)), bob = sin(p.stride * 1.1).abs() * 0.12, jump = p.z > 0.2 ? 1.0 : 0.0;
+    final g = _Rig((p.p.dx, p.p.dy, p.z), d, k: u);
+    if (!cam.inFront(p.p, p.z + u * 7)) return;
+    final hz = 5.55 + bob + jump * 0.7;
+    _body(canvas, cam, p, g.at(-0.2, 0, hz), g.at(0.55 + jump * 0.9, 0, hz + 2.1 - jump * 0.35), g.at(1.0 + jump * 1.2, 0, hz + 3.1 - jump * 0.2), [
+      for (final s in [-1.0, 1.0]) (g.at(-0.2, s * 0.4, hz), g.at(1.3, s * 1.35, hz - 1.0), g.at(0.1, s * 1.35, hz - 2.9), false),
+      for (final s in [-1.0, 1.0]) (g.at(0.6, s * 0.8, hz + 1.9), g.at(0.7, s * 1.1, hz + 0.6), g.at(2.0 + jump * 0.5, s * 0.3, hz + 0.7), true),
+    ], k: u * 3.5 / 2.35, front: g.f, look: _look(p, helmet: true, sleeves: true, legs: _white, gloves: _dark));
   }
 
   void _horse(Canvas canvas, Cam3D cam, Mesh3D m, DepthList list) {
@@ -795,7 +806,7 @@ class ActionPainter extends CustomPainter {
           (g.at(0, 0.25, 1.8), g.at(0.1, 0.95, 1.9 - step), g.at(0.4, 0.75, 0.8 - step), false),
           (g.at(0.1, -0.4, 3), g.at(0, -1.05, 3.4 - slack), left ? hi : (p.trip > 0 ? g.at(0, -1.5, 2.2) : lo), true),
           (g.at(0.1, 0.4, 3), g.at(0, 1.05, 3.4 - slack), left ? (p.trip > 0 ? g.at(0, 1.5, 2.2) : lo) : hi, true),
-        ], look: const Offset(0, -1));
+        ], front: const (0, -1, 0), face: const (0, -1, 0.35));
       });
     }
   }
@@ -878,7 +889,7 @@ class ActionPainter extends CustomPainter {
     _body(canvas, cam, p, g.at(hf, 0, hz), g.at(nf, 0, nz), g.at(nf + (nf - hf) * 0.45, 0, nz + 0.75), [
       for (final s in [-1.0, 1.0]) (g.at(hf, s * 0.25, hz), g.at(hf * 0.5 + kf, s * 0.35, hz * 0.55), g.at(p.stage == 3 ? s * 0.5 : 0, s * 0.32, 0.25), false),
       for (final s in [-1.0, 1.0]) (g.at(nf, s * 0.35, nz - 0.1), g.at((nf + hf) / 2, s * (0.6 + out * 0.3), (nz + hz) / 2 + (p.stage == 3 ? 0.5 : 0)), g.at(p.stage == 3 ? nf : hf - 0.3, s * out, p.stage == 3 ? nz : hz + 0.1), true),
-    ]);
+    ], front: g.f, look: _look(p, helmet: true, sleeves: true, legs: _dark, gloves: _dark));
   }
 
   // ------------------------------------------------------------------ kaykay

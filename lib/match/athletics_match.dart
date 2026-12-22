@@ -8,6 +8,7 @@ import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
+import '../widgets/joy_settings.dart';
 import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelCloseButton;
 
 import '../widgets/pixel_text.dart';
@@ -20,13 +21,13 @@ import '../online/online_verdict.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/sprites.dart';
 import 'football_match.dart' show MatchTeam, shortName;
-import 'footballer_figure.dart';
+import 'athlete3d.dart';
+import 'figure3d.dart';
 import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'creatures.dart';
 import 'models3d.dart';
-import 'player_look.dart';
 import 'venue3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
@@ -1064,14 +1065,13 @@ class _TrackPainter extends CustomPainter {
     for (final r in sim.runners) {
       final (p, dir) = _lanePos(r.lane, -sim.race + r.d);
       list.add(p, () {
-        final u = cam.scaleAt(p);
         if (theme.creatures) {
           _creature3d(canvas, cam, r, p, dir, sky);
         } else if (velo) {
           _cyclist3d(canvas, cam, r, p, dir);
         } else {
-          if (theme.winter) cam.decal(canvas, p, () => _winterGear(canvas, r, Offset.zero, dir, groundRes * 1.2), z: 0.03);
-          _runnerRaw(canvas, r, cam.at(p), cam.dirAt(p, dir), u);
+          if (theme.winter) cam.decal(canvas, p, () => _winterGear(canvas, r, Offset.zero, dir, groundRes * 1.2, poles: false), z: 0.03);
+          _runnerRaw(canvas, cam, r, p, dir);
         }
       });
     }
@@ -1123,7 +1123,7 @@ class _TrackPainter extends CustomPainter {
   void _cyclist3d(Canvas canvas, Cam3D cam, _R x, Offset p, Offset dir) {
     final kit = x.team == 0 ? c0 : c1;
     final n = Offset(-dir.dy, dir.dx);
-    const l = 0.85, r = 0.62;
+    const l = 1.05, r = 0.76, b = 1.23;
     Offset at(double f, double z, [double side = 0]) => p + dir * f + n * side;
     void bar(double f0, double z0, double f1, double z1, double w, Color c, [double s0 = 0, double? s1]) => line3d(canvas, cam, at(f0, z0, s0), z0, at(f1, z1, s1 ?? s0), z1, w, c);
     cam.decal(canvas, p, () {
@@ -1138,32 +1138,34 @@ class _TrackPainter extends CustomPainter {
       final sp = x.stride * 4;
       bar(f - cos(sp) * r, r - sin(sp) * r, f + cos(sp) * r, r + sin(sp) * r, 0.05, const Color(0xAAFFFFFF));
     }
-    bar(-l, r, -0.3, 1.45, 0.12, Colors.white);
-    bar(-0.3, 1.45, 0.6, 1.4, 0.12, Colors.white);
-    bar(-0.1, 0.6, 0.6, 1.4, 0.12, Colors.white);
-    bar(0.6, 1.5, l, r, 0.12, Colors.white);
-    final face = faceFor(x.item?.name ?? 'bisiklet${x.lane}');
-    // Yandan bakışta hangi bacağın yakın olduğu kameraya göre
-    final near = cam.depth(p + n) < cam.depth(p) ? 1.0 : -1.0;
-    void leg(double sd) {
-      final a = x.stride * 3.2 + (sd > 0 ? 0 : pi);
-      final ff = -0.1 + cos(a) * 0.28, fz = 0.6 + sin(a) * 0.28;
-      bar(-0.3, 1.6, (ff - 0.3) / 2 + 0.35, (fz + 1.6) / 2 + 0.12, 0.34, const Color(0xFF15161A), sd * 0.2);
-      bar((ff - 0.3) / 2 + 0.35, (fz + 1.6) / 2 + 0.12, ff, fz, 0.24, face.look.skinColor, sd * 0.2);
-      bar(ff - 0.1, fz, ff + 0.18, fz, 0.22, Colors.white, sd * 0.2);
+    bar(-l, r, -0.3 * b, 1.45 * b, 0.15, Colors.white);
+    bar(-0.3 * b, 1.45 * b, 0.6 * b, 1.4 * b, 0.15, kit);
+    bar(-0.1 * b, 0.6 * b, 0.6 * b, 1.4 * b, 0.15, Colors.white);
+    bar(0.6 * b, 1.55 * b, l, r, 0.15, Colors.white);
+    bar(0.6 * b, 1.55 * b, 0.86 * b, 1.6 * b, 0.13, const Color(0xFF15161A));
+    // Sürücü: selede, gidona eğilmiş; ayaklar pedalla döner
+    const k = 2.45;
+    V3 g(double side, double f, double z) => (side / k, f / k, z / k);
+    final sway = sin(x.stride * 3.2) * (x.boost > 0 ? 0.12 : 0.04), stand = x.boost > 0 ? 0.35 : 0.0;
+    V3 pedal(int i) {
+      final a = x.stride * 3.2 + (i == 1 ? 0 : pi);
+      return g((i == 0 ? -1 : 1) * 0.24, -0.12 + cos(a) * 0.36, 0.78 + sin(a) * 0.36);
     }
 
-    leg(-near);
-    bar(0.45, 2.35, 0.75, 1.55, 0.2, face.look.skinColor, -near * 0.32);
-    bar(-0.3, 1.75, 0.4, 2.4, 0.95, kit);
-    leg(near);
-    bar(0.45, 2.35, 0.75, 1.55, 0.2, face.look.skinColor, near * 0.32);
-    final h = cam.at(at(0.62, 0), 2.95), hr = u * 0.55;
-    canvas.drawCircle(h, hr * 1.1, Paint()..color = const Color(0xFF0B0A0E));
-    canvas.drawCircle(h, hr, Paint()..color = face.look.skinColor);
-    canvas.drawArc(Rect.fromCircle(center: h - Offset(0, hr * 0.1), radius: hr * 1.08), pi, pi, true, Paint()..color = kit);
-    canvas.drawLine(h - Offset(0, hr * 1.15), h - Offset(0, hr * 0.2), Paint()..color = Colors.white..strokeWidth = hr * 0.3);
-    if (x.human) canvas.drawPath(Path()..addPolygon([h - Offset(0, hr * 2), h + Offset(-u * 0.45, -hr * 2 - u * 0.6), h + Offset(u * 0.45, -hr * 2 - u * 0.6)], true), Paint()..color = const Color(0xFFFFE15A));
+    final j = framePose(
+      pelvis: g(sway, -0.42 + stand * 0.8, 2.02 + stand),
+      chest: g(sway * 0.6, 0.42 + stand * 0.6, 2.78 + stand * 0.6),
+      head: g(sway * 0.5, 0.92 + stand * 0.6, 3.18 + stand * 0.6),
+      feet: [pedal(0), pedal(1)],
+      hands: [g(-0.4, 1.02, 1.98), g(0.4, 1.02, 1.98)],
+      knee: const [(-0.15, 1, 0.5), (0.15, 1, 0.5)],
+      elbow: const [(-0.6, -0.4, -0.6), (0.6, -0.4, -0.6)],
+      face: const (0, 1, -0.05),
+      chestF: const (0, 0.5, -0.85),
+      across: const (1, 0, 0),
+    );
+    final rider = AthletePainter(canvas, cam, j, AthleteLook(name: x.item?.name ?? 'bisiklet${x.lane}', kit: Kit.plain(kit), shorts: const Color(0xFF15161A), socks: Colors.white, shoes: const Color(0xFFF1F2F5), helmet: kit, number: '${x.lane + 1}', bulk: 0.9), p, dir, 0, k)..paint();
+    if (x.human) athleteArrow(canvas, rider.s[Joint.head] - Offset(0, rider.u * 0.44), rider.u);
     if (x.boost > 0) {
       for (final z in [0.9, 1.6]) {
         bar(-1.8, z, -3.0, z, 0.12, const Color(0xAAFFB13A));
@@ -1219,9 +1221,9 @@ class _TrackPainter extends CustomPainter {
         _cyclist(canvas, r, w(p), dir, s);
       } else if (theme.winter) {
         _winterGear(canvas, r, w(p), dir, s);
-        _runner(canvas, r, w(p), dir, s);
+        _runner(canvas, r, p, w(p), dir, s);
       } else {
-        _runner(canvas, r, w(p), dir, s);
+        _runner(canvas, r, p, w(p), dir, s);
       }
     }
   }
@@ -1303,7 +1305,7 @@ class _TrackPainter extends CustomPainter {
     tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
   }
 
-  void _runner(Canvas canvas, _R x, Offset at, Offset dir, double s) => upright(canvas, at, () => _runnerRaw(canvas, x, at, uprightDir(dir), s));
+  void _runner(Canvas canvas, _R x, Offset p, Offset at, Offset dir, double s) => upright(canvas, at, () => _runnerRaw(canvas, flatCam3d(p, at, s, land: sportLand), x, p, dir));
 
   /// Yukarıdan bisikletçi: iki teker, kadro, takım renginde forma ve kask; pedal çevirirken bacaklar oynar.
   void _cyclist(Canvas canvas, _R x, Offset at, Offset dir, double s) {
@@ -1333,7 +1335,7 @@ class _TrackPainter extends CustomPainter {
   }
 
   /// Kayakta ayak altında iki kayak ve batonlar; patende buz izi.
-  void _winterGear(Canvas canvas, _R x, Offset at, Offset dir, double s) {
+  void _winterGear(Canvas canvas, _R x, Offset at, Offset dir, double s, {bool poles = true}) {
     final n = Offset(-dir.dy, dir.dx);
     if (theme == RaceTheme.ski) {
       final ph = sin(x.stride * 3.2);
@@ -1341,6 +1343,7 @@ class _TrackPainter extends CustomPainter {
         final c = at + n * k * s * 0.2 + dir * ph * k * s * 0.3;
         canvas.drawLine(c - dir * s * 1.0, c + dir * s * 1.1, Paint()..color = const Color(0xFF15161A)..strokeWidth = s * 0.16 + 1.5..strokeCap = StrokeCap.round);
         canvas.drawLine(c - dir * s * 1.0, c + dir * s * 1.1, Paint()..color = x.team == 0 ? c0 : c1..strokeWidth = s * 0.1..strokeCap = StrokeCap.round);
+        if (!poles) continue; // 3 boyutta batonlar elde
         // baton
         final h = at + n * k * s * 0.55 - dir * (0.2 + ph * k * 0.4) * s;
         canvas.drawLine(at + n * k * s * 0.3, h, Paint()..color = const Color(0xFF555A66)..strokeWidth = 1.5);
@@ -1351,39 +1354,124 @@ class _TrackPainter extends CustomPainter {
     }
   }
 
-  /// Futboldaki oyuncu çizimi, aynı boyutta: atlet forması (singlet), göğüs numarası.
-  void _runnerRaw(Canvas canvas, _R x, Offset at, Offset dir, double s) {
-    final u = s;
-    final lift = x.jump > 0 ? sin(x.jump / 0.5 * pi) * u * 1.4 : 0.0;
-    final sd = dir.dx.abs() > 0.3 ? dir.dx.sign : 1.0;
-    final color = x.team == 0 ? c0 : c1;
-    final (ls, rs) = footballerShoulders(at, u, lift: lift);
-    final sw = x.v > 0.3 ? sin(x.stride * 2.6) : 0.0;
-    paintFootballer(
+  /// Koşucu, kayakçı, patenci: numaralı atlet forması, engelde uzun adım.
+  void _runnerRaw(Canvas canvas, Cam3D cam, _R x, Offset p, Offset dir) {
+    const k = athleteK;
+    final color = x.team == 0 ? c0 : c1, t = sim.time + x.lane * 0.9;
+    final m = AthleteMotion.of(x)..tick(p, look: dir, turnRate: 0.35);
+    m.yaw = dir.direction;
+    final ski = theme == RaceTheme.ski, skate = theme == RaceTheme.skating;
+    final ph = x.stride * 2.6, going = x.v > 0.3, sp = going ? 1.4 + x.v * 0.42 : 0.0;
+    final q = Pose.idle(t);
+    if (!sim.started) {
+      if (ski || skate) {
+        q
+          ..pz = 0.78
+          ..lean = 0.55
+          ..hands = [(-0.3, 0.4, 0.95), (0.3, 0.4, 0.95)];
+      } else {
+        // Çıkış takozu: eller yerde, kalça yukarıda
+        final up = 0.06 * sin(t * 1.5);
+        q
+          ..pz = 0.7 + up
+          ..py = -0.12
+          ..lean = 1.42
+          ..headF = 0.0
+          ..hands = [(-0.24, 0.42, 0.06), (0.24, 0.42, 0.06)]
+          ..elbow = [(-1, 0, 0), (1, 0, 0)]
+          ..feet = [(-0.1, -0.12, 0.09), (0.1, -0.5, 0.12)];
+      }
+    } else if (skate) {
+      // Sürat pateni: alçak duruş, bacaklar yana iter, bir kol sırtta
+      final s = sin(ph);
+      q
+        ..pz = 0.66
+        ..lean = going ? 0.98 : 0.5
+        ..px = s * 0.1
+        ..feet = [(-0.12 - max(0.0, -s) * 0.42, 0.05 - max(0.0, -s) * 0.26, 0.09 + max(0.0, -s) * 0.06), (0.12 + max(0.0, s) * 0.42, 0.05 - max(0.0, s) * 0.26, 0.09 + max(0.0, s) * 0.06)]
+        ..hands = [(-0.08, -0.12, 0.98), (0.34 + s * 0.12, 0.3 - s * 0.45, 0.95)];
+    } else if (ski) {
+      // Klasik kayak: çapraz itiş, batonlar geriye uzar
+      final s = going ? sin(ph) : 0.0;
+      q
+        ..pz = 0.83 + 0.03 * cos(ph * 2)
+        ..lean = going ? 0.52 : 0.2
+        ..feet = [(-0.12, -s * 0.36, 0.09 + max(0.0, s) * 0.08), (0.12, s * 0.36, 0.09 + max(0.0, -s) * 0.08)]
+        ..hands = [(-0.27, 0.16 + s * 0.42, 1.02 + s * 0.14), (0.27, 0.16 - s * 0.42, 1.02 - s * 0.14)];
+    } else {
+      q.run(ph, sp);
+    }
+    final hop = x.jump > 0 ? sin(x.jump / 0.5 * pi) : 0.0;
+    if (hop > 0) {
+      // Engel: öndeki bacak düz, arkadaki yana kıvrık
+      q
+        ..lift = hop * 0.42
+        ..lean = q.lean + 0.34 * hop
+        ..step(0, (-0.08, 0.68, 0.74), hop)
+        ..step(1, (0.34, -0.34, 0.66), hop)
+        ..mix(1, (0.24, 0.62, 1.2), hop)
+        ..mix(0, (-0.42, -0.2, 1.05), hop);
+      q.knee[1] = (1, 0.7, 0.4);
+    } else if (x.trip > 0) {
+      final e = min(1.0, x.trip * 2);
+      q
+        ..lean += 0.5 * e
+        ..pz -= 0.12 * e
+        ..mix(0, (-0.55, 0.5, 0.95), e)
+        ..mix(1, (0.55, 0.45, 1.1), e);
+    } else if (x.finish != null && sim.runners.every((r) => r == x || r.finish == null || r.finish! >= x.finish!)) {
+      // Birinci: kollar havada
+      q
+        ..hands = [(-0.42, 0.05, 1.95), (0.42, 0.05, 1.95)]
+        ..lean = 0;
+    }
+    final a = AthletePainter(
       canvas,
-      at,
-      u,
-      kit: Kit.plain(color),
-      name: x.item?.name ?? 'atlet${x.lane}',
-      running: x.v > 0.3,
-      phase: x.stride * 2.6,
-      ctrl: x.human,
-      lift: lift,
-      hands: (ls + Offset(-sd * sw * u * 0.5, u * 0.85), rs + Offset(sd * sw * u * 0.5, u * 0.85)),
-      socks: color,
-      shoes: color,
-      shorts: const Color(0xFF15151A),
+      cam,
+      m.ease(q.build(), going ? 0.62 : 0.3),
+      AthleteLook(
+        name: x.item?.name ?? 'atlet${x.lane}',
+        kit: Kit.plain(color),
+        shorts: const Color(0xFF15151A),
+        socks: null,
+        shoes: skate ? const Color(0xFFE8ECF2) : (color.computeLuminance() > 0.5 ? const Color(0xFFE5484D) : const Color(0xFFFFE15A)),
+        sleeveless: !theme.winter,
+        longSleeves: theme.winter,
+        trousers: theme.winter ? (skate ? color : const Color(0xFF1C1F29)) : null,
+        helmet: skate ? color : null,
+        number: '${x.lane + 1}',
+        bulk: 0.94,
+      ),
+      p,
+      dir,
+      0,
+      k,
     );
-    // Göğüs numarası
-    final bib = Rect.fromCenter(center: Offset(at.dx, ls.dy + u * 0.25), width: u * 0.9, height: u * 0.55);
-    canvas.drawRect(bib, Paint()..color = Colors.white);
-    if (u > 4) _text(canvas, '${x.lane + 1}', bib.center, u * 0.5, const Color(0xFF111114));
-    if (x.boost > 0) {
+    if (x.human) athleteRing(canvas, cam, p, const Color(0xFFFFE9A8), r: 0.9);
+    if (!skate && !ski && going && JoySettings.effects) {
+      // Pistten kalkan toz
       for (var i = 0; i < 3; i++) {
-        final o = at - Offset(sd * u * (1.6 + i * 0.6), u * (1.5 + 0.3 * i) + lift);
-        canvas.drawLine(o, o - Offset(sd * u * 0.8, 0), Paint()..color = const Color(0xAAFFB13A)..strokeWidth = 2);
+        final f = (sim.time * 3 + i * 0.33 + x.lane * 0.2) % 1, o = p - dir * (0.4 + f * 1.5);
+        canvas.drawCircle(cam.at(o, f * 0.6), max(0.8, a.u * 0.05 * (1 + f)), Paint()..color = Color.fromRGBO(255, 226, 200, 0.4 * (1 - f)));
       }
     }
+    a
+      ..ground()
+      ..paint(extra: [
+        if (ski)
+          for (var i = 0; i < 2; i++)
+            (a.depthOf(Joint.ha + i) - 0.05, () {
+              final h = a.hand(i), o = Offset(h.$1, h.$2), e = o - dir * 1.5;
+              line3d(canvas, cam, o, h.$3 + 0.2, e, 0.05, 0.1, const Color(0xFF2B2F38));
+            }),
+      ]);
+    if (x.boost > 0) {
+      for (final s in const [-0.35, 0.0, 0.35]) {
+        final o = p - dir * 1.5 + Offset(-dir.dy, dir.dx) * s, z = 2.6 + s * 2;
+        line3d(canvas, cam, o, z, o - dir * 1.8, z, 0.12, const Color(0xAAFFB13A));
+      }
+    }
+    if (x.human) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.44), a.u);
   }
 
   @override

@@ -688,6 +688,7 @@ class _Craft {
         shadow(1.4, 4);
         beast(0, 0, 1.25, b, leg: 2.2, len: 2.4, girth: .98, neck: 1.7, neckUp: 1.05, mane: const Color(0xFF241A14), head: 1.1);
         s.box(-1.2, -.9, 1.2, .9, 4.75, 5.15, const Color(0xFF6A2E1A), t: (.2, .1, .1), bias: .6);
+        if (v.feats.contains('riderless')) break; // binicisini sahne çizer
         for (final sd in [-1.0, 1.0]) {
           s.part((sd * 1.2, 0, 4), () {
             s.bar((sd * .8, .1, 5.3), (sd * 1.25, -.6, 4.3), .55, _light);
