@@ -4,9 +4,9 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## Sürüm 1.0.1 hazırlığı (2026-12-19)
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
-- Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.1 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
+- Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.2 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
 - **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
-- **1.0.1 incelemeye gönderildi** (2026-12-21, kullanıcı bildirdi; 2. İPUCU düzeltmesini içeren, 109'dan sonraki build). Onaylanıp YAYINA GİRİNCE kullanıcıya şu SQL verilecek: `update emu_aa.app_release set latest_level = 2;` Sonraki build'den önce sürümü artır (1.0.2). 2. İPUCU reklamı maç ortasında uzun bulundu; sonraki sürümde elmasla ipucu seçeneği konuşulacak.
+- **1.0.1 App Store'da yayında** (2026-12-22 gecesi, mağaza kaydından doğrulandı). Yeni build artık 1.0.1 ile yüklenmez (Codemagic 90062/90186 hatası verdi), 1.0.2 gerekir. **BEKLİYOR (kullanıcı):** Supabase SQL Editor'de `update emu_aa.app_release set latest_level = 2;`
 - **AdMob onayladı** (2026-12-21): iOS uygulaması "Hazır, reklam sunma etkin", 2 reklam birimi etkin. app-ads.txt ve Marketing URL aynen kalsın.
 - **Android derlemesi düzeldi** (16 Aralık'tan beri düşüyordu): `compileSdk` en az 37, GitHub'da Java 21.
 - **Futbol maçı testi** ara sıra düşüyordu: berabere maç uzatma ve penaltıya gidince sabit süreye sığmıyordu. Artık bitiş ekranını bekliyor.
@@ -14,7 +14,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   - Test APK'sı yalnız arm64 (32 bit eski telefonlara ve x86 emülatöre kurulmaz); `--split-debug-info`, semboller Actions çıktısında ("symbols"). Play Store'a APK değil AAB yüklenir.
   - Fotoğraflar en çok 384 px, WebP kalite 40; kapaklar kalite 50. Yeni fotoğrafta `tool/compress_items.py` aynı ayarı uygular. Sıkıştırılmış dosyaları yeniden sıkıştırma, kalite düşer.
   - Katalogda kullanılmayan 53 görsel dosyası silindi (git geçmişinde var).
-- **Sürüm seviyesi (`AppConfig.level`, şu an 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
+- **Sürüm seviyesi (`AppConfig.level`, şu an 3 = 1.0.2; 1.0.1 = 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
   - Yeni kategori eklerken: level'i 1 artır, `catalog_categories.min_level`'i o kategoride yeni level yap. Eski sürüm odaya girince çökmez, "güncelle" mesajı görür.
   - Yeni sürüm YAYINA GİRDİKTEN sonra: `update emu_aa.app_release set latest_level = <level>;` (açılışta güncelleme uyarısı çıkar).
 - **Hata kayıtları:** `select * from emu_aa.client_errors order by id desc;` Yalnız Dart hataları ve yalnız release derlemede. Kod adları gizlidir; okumak için Codemagic `build/symbols` + `flutter symbolize`. Yerel iOS çökmeleri App Store Connect / Xcode'da.
@@ -67,7 +67,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 1. **2. ipucu: YAPILDI (2026-12-22).** Reklam yerine 5 elmas (`Wallet.hintGemPrice`, fiyatı kullanıcı seçti), Pro'da ücretsiz, elması yetmeyene düğme görünmez, maçta bir kez. Gerçek telefonda denenmedi. Kullanıcı 1.0.2'ye çok şey eklediğini söyledi: yeni özellik önermeden önce sor.
 2. **Eksik fotoğraflar:** aranabilir yaklaşık 120 seçenek (Türk rapçiler 18, güreş 13, tekvando 13, halter 12 …). Araç ve kurallar "Sonra yapılacaklar"da.
 3. **Android AdMob:** kimlikler hâlâ test kimliği, kazanç yok. Kullanıcı AdMob'da Android uygulamasını ve reklam birimlerini açacak; kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
-4. Yeni build'den önce sürümü 1.0.2 yap (`pubspec.yaml` ve `AppConfig.version`).
+4. **Sürüm 1.0.2 yapıldı** (2026-12-22, `pubspec.yaml` ve `AppConfig.version`), `AppConfig.level` 3 oldu. 1.0.2 YAYINA GİRİNCE: `update emu_aa.app_release set latest_level = 3;`
 
 ## Reklam geliri ve davet ödülü (2026-12-20)
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
