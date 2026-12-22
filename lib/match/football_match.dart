@@ -2574,13 +2574,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     ),
                   ),
                 if (sim.banner != null && sim.bannerT > 0) _bannerView(),
-                // Kontrol ettiğin oyuncu: skor tablosunun hemen altında, tribün üstünde (kaleyi kapatmaz).
+                // Kontrol ettiğin oyuncu: sol üstte, kapat tuşunun altında küçük kart (sahayı kapatmaz).
                 if (!two)
                   Positioned(
-                    top: _land ? 70 : 74 + _scorerLine,
-                    left: _land ? 12 : 0,
-                    right: _land ? null : 0,
-                    child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _land ? _controlledChip() : Center(child: _controlledChip())),
+                    top: _land ? 50 : 74 + _scorerLine,
+                    left: 12,
+                    child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _controlledChip()),
                   ),
               ],
             ),
@@ -2826,7 +2825,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   bool _land = false;
 
-  /// Küçük tek satır: yüz, numara, ad, reyting; altında ince kondisyon çubuğu.
+  /// Küçük kart: yüz, numara, ad, reyting; altında özellikler ve ince kondisyon çubuğu.
   Widget _controlledChip() {
     final c = sim.controlled();
     final hasBall = sim.owner == c;
@@ -2865,17 +2864,22 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   ),
                   const SizedBox(width: 4),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 110),
-                    child: Text(
+                    constraints: const BoxConstraints(maxWidth: 90),
+                    // Uzun ad kesilmez, küçülür.
+                    child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(
                       c.item?.name ?? '—',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white),
-                    ),
+                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, height: 1.2, fontWeight: FontWeight.w900, color: Colors.white),
+                    )),
                   ),
                   if (c.rating != null) ...[const SizedBox(width: 4), RatingBadge(c.item, size: 9)],
                 ],
               ),
+              if (c.rating != null)
+                Text(
+                  c.rating!.line,
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, height: 1.3, fontWeight: FontWeight.w800, color: Color(0xCCFFFFFF)),
+                ),
               const SizedBox(height: 2),
               SizedBox(
                 width: 70,
