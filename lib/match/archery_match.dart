@@ -1038,7 +1038,7 @@ class _RangePainter extends CustomPainter {
     a
       ..ground(z)
       ..paint(extra: [if (bar >= 0) (min(a.depthOf(Joint.ha), a.depthOf(Joint.ha + 1)) - 0.02 * k, () => _barbell(canvas, cam, l, r, k))]);
-    if (f != null && sport == AimSport.weights) hitBurst(canvas, a.pt(vMul(vAdd(l, r), 0.5)), (f - 0.42) * 2.4, a.u * 0.4);
+    if (f != null && sport == AimSport.weights) hitBurst(canvas, a.pt(vAdd(vMul(vAdd(l, r), 0.5), (0, 0, 0.45 * k))), (f - 0.42) * 2.4, a.u * 0.4);
     _mark(canvas, a, t);
   }
 

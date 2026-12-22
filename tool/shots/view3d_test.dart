@@ -24,6 +24,7 @@ import 'package:emu_acik_artirma/match/swimming_match.dart';
 import 'package:emu_acik_artirma/match/tennis_match.dart';
 import 'package:emu_acik_artirma/widgets/auction_board.dart';
 import 'package:emu_acik_artirma/widgets/game_joystick.dart';
+import 'package:emu_acik_artirma/widgets/game_orb.dart';
 import 'package:emu_acik_artirma/widgets/joy_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -96,6 +97,7 @@ void main() {
     for (final w in ['yagmur', 'kar', 'sade']) 'fifa_$w': (270, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'futbol_santra': (104, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'futbol_kosu': (121, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    for (final s in PitchStyle.values) 'saha_${s.name}': (190, () => FootballMatchScreen(me: foot.$1, rival: foot.$2, pitch: s)),
     'penalti': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'basket': (200, () => BasketballMatchScreen(me: foot.$1, rival: foot.$2)),
     'tenis': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2)),
@@ -194,6 +196,47 @@ void main() {
           await t.pump(const Duration(seconds: 3));
         });
       }
+    }
+    return;
+  }
+
+  // FILM=80: maçı rastgele oynatır, 80. kareden sonra her 6 karede bir resim (hareketlere bakmak için).
+  if (Platform.environment['FILM'] != null) {
+    final from = int.parse(Platform.environment['FILM']!), step = int.parse(Platform.environment['ADIM'] ?? '6');
+    for (final MapEntry(key: name, value: (_, make)) in screens.entries) {
+      testWidgets('$name film', (t) async {
+        t.view
+          ..physicalSize = const Size(780, 1688)
+          ..devicePixelRatio = 2;
+        addTearDown(t.view.reset);
+        final key = GlobalKey();
+        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: make()))));
+        final p = RastgeleOyuncu();
+        TestGesture? hold;
+        for (var i = 0, n = 0; n < 16; i++) {
+          if (name.startsWith('atis')) {
+            // Bas-tut-bırak
+            final o = find.byType(GameOrb);
+            if (i % 45 == 0 && o.evaluate().isNotEmpty) hold = await t.startGesture(t.getCenter(o.last), pointer: 9);
+            if (i % 45 == 32) await hold?.up();
+          } else {
+            await p.play(t, i);
+          }
+          await t.pump(const Duration(milliseconds: 33));
+          if (i < from || (i - from) % step != 0) continue;
+          await t.runAsync(() async {
+            final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+            final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+            File('tool/shots/out/film_${name}_${n.toString().padLeft(2, '0')}.png')
+              ..createSync(recursive: true)
+              ..writeAsBytesSync(bytes!.buffer.asUint8List());
+          });
+          n++;
+        }
+        await p.stop();
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 3));
+      });
     }
     return;
   }

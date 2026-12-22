@@ -300,3 +300,11 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 ## Üst üste binme denetçisi
 - `CAKISMA=8 flutter test tool/shots/view3d_test.dart --name "^(basket|boks) "`: maçı 4 ekran boyutunda rastgele oynatır; çakışan yazı/tuşu, ekrandan ya da çentiğe taşanı "BULGU" diye yazar. `DIL=en` ile İngilizcesi. Yeni maç ekranı ekleyince çalıştır.
 - Küçük telefon görüntüsü: `KUCUK=320` (320x568) ya da `KUCUK=1` (375x667).
+
+## Bütün sporlarda dövüşün gövdesi (22 Aralık 2026)
+- Kullanıcı dövüşün görüntüsünü çok beğendi, diğer oyunların da benzemesini istedi. Kurallar, botlar ve çevrimiçi mesajlar değişmedi; yalnız çizim değişti.
+- `figure3d.dart`: ortak eklemli gövde motoru (dövüş de bunu kullanır; dövüş görüntüsü birebir aynı kaldı). `athlete3d.dart`: `Pose` (duruş), `AthleteMotion` (kareler arası yumuşatma, adım, yön), `AthleteLook` (forma), `AthletePainter` (çizim), `hitBurst`, `spotBeams`, `seated`, `officialLook`.
+- Yeni hareket eklemek: `Pose` kur, `m.ease(q.build(), hız)` ile yumuşat, `AthletePainter(...)..ground()..paint(extra: [...])`. Birim metre; `athleteK` = 1 metrenin saha birimi. 2 boyutta aynı çizim `flatCam3d` ile çağrılır.
+- Eski `footballer_figure.dart` silindi; kullanan kalmadı.
+- Curlingde iki süpürgeci yalnız görüntüdür.
+- Hareketlere bakmak: `FILM=105 ADIM=5 flutter test tool/shots/view3d_test.dart --name "^(basket|atis_weights) film"` art arda 16 kare çeker (`tool/shots/out/film_*`). `saha_*` buz hokeyi, hentbol, su topu gibi futbol kökenli dalları gösterir.
