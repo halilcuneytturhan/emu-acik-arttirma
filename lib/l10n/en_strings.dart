@@ -995,7 +995,7 @@ const Map<String, String> enStrings = {
   'Seçeneği gör, teklif ver.': 'See the option, place a bid.',
   'Seçeneği görürsün, ona göre teklif verirsin.': 'You see the option and bid accordingly.',
   'Seçili': 'Selected',
-  'Seçili kartın içindekiler burada listelenir. Satıra dokunarak doğrudan alabilirsin.': 'The selected card\'s contents are listed here. Tap a row to buy it directly.',
+  'Seçili kartın içindekiler burada listelenir. Kartı açıp bir satıra dokununca önce önizlersin, sonra istersen alırsın.': 'The selected card\'s contents are listed here. Open the card and tap a row to preview it first, then buy it if you like.',
   'Seçimleri sürükleyip mevkilerine koy; doğru yer puan kazandırır.': 'Drag picks into their positions; the right spot earns points.',
   'Seçtiğin bir sonraki tura geçer, diğeri elenir. Doğru ya da yanlış yok, tamamen senin zevkin.': 'Your pick goes to the next round, the other is out. No right or wrong, it\'s all your taste.',
   'Sil': 'Delete',
@@ -2643,4 +2643,8 @@ const Map<String, String> enStrings = {
   'Avustralya Açık': 'Australian Open',
   'Amerika Açık': 'US Open',
   'Olimpiyat Altını': 'Olympic Gold',
+  'Giy': 'Wear',
+  'Döndür': 'Rotate',
+  'Döndürmek için kaydır': 'Swipe to rotate',
+  'Çıkar': 'Take off',
 };

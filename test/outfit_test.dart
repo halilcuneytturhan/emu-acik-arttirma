@@ -85,7 +85,20 @@ void main() {
     final cowboy = outfitItems.firstWhere((i) => i.id == 'cowboy');
     final gems = Wallet.instance.gems;
     final price = Wardrobe.instance.priceOf(cowboy);
+    // Satıra dokunmak satın almaz: ürün kartta önizlenir.
     await t.tap(find.text(cowboy.trName));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(Wallet.instance.gems, gems);
+    expect(Wardrobe.instance.owns(cowboy), isFalse);
+    // Vazgeç: hiçbir şey alınmaz, önizleme kapanır.
+    await t.tap(find.text('Vazgeç'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Al'), findsNothing);
+    expect(Wallet.instance.gems, gems);
+    // Al: ancak bu düğmeyle alınır ve giyilir.
+    await t.tap(find.text(cowboy.trName));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text('Al'));
     await t.pump(const Duration(milliseconds: 300));
     expect(Outfit.mine[OutfitSlot.hat]?.id, 'cowboy');
     expect(Wallet.instance.gems, gems - price);
