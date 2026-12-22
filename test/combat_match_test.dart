@@ -65,6 +65,28 @@ void main() {
     }
   });
 
+  test('Yukarı kafaya, aşağı karaciğere gider; yerde de', () {
+    final mma = _team('A', 7, Colors.red, 'MMA');
+    expect(debugCombatMove(mma, 0, -1), 'CİĞER KROŞESİ');
+    expect(debugCombatMove(mma, 0, 1), 'SALLAMA');
+    expect(debugCombatMove(mma, 1, 1), 'KAFA TEKMESİ');
+    expect(debugCombatMove(mma, 1, -1), 'ALÇAK TEKME');
+    // 1 yukarı, -1 aşağı, 2 yana, 0 düz
+    expect([for (final d in [0, 1, -1, 2]) debugCombatTop(mma, mma, 2, d)], ['BOĞMA', 'ÜÇGEN BOĞMA', 'KOL KİLİDİ', 'KİMURA']);
+    expect(debugCombatTop(mma, mma, 0, 1), 'YERDE YUMRUK');
+    expect(debugCombatTop(mma, mma, 0, -1), 'YERDE CİĞER');
+    expect(debugCombatTop(mma, mma, 1, -1), 'KABURGA DİRSEĞİ');
+  });
+
+  test('Her kilit hem pes ettirebilir hem kaçılabilir; alttaki ters dönebilir', () {
+    final a = _team('A', 7, Colors.red, 'MMA'), b = _team('B', 7, Colors.blue, 'MMA');
+    for (final d in [0, 1, -1, 2]) {
+      expect(debugCombatLock(a, b, d, squeeze: true), isTrue, reason: 'sıkan kazanır $d');
+      expect(debugCombatLock(a, b, d, squeeze: false), isFalse, reason: 'basan kurtulur $d');
+    }
+    expect([for (var s = 0; s < 20; s++) debugCombatSweep(a, b, s)].where((x) => x).length, inInclusiveRange(2, 19));
+  });
+
   test('Eski sürümlü rakiple de oynanır', () {
     for (final role in ['Boks', 'MMA', 'Güreş', 'Judo', 'Taekwondo', 'Eskrim']) {
       final (gap, _, same) = debugCombatOldHost(_team('H', 7, Colors.red, role), _team('G', 7, Colors.blue, role));

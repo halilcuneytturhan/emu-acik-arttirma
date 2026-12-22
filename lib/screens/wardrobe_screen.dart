@@ -278,12 +278,25 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 if (cur != null && !w.owns(cur))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: PxFilledButton(
-                        onPressed: Wallet.instance.gems >= w.priceOf(cur) ? () => _buy(cur) : null,
-                        child: Text(Lf('{0} al · 💎 {1}', {'0': L(cur.trName), '1': '${w.priceOf(cur)}'})),
-                      ),
+                    child: Row(
+                      children: [
+                        // Denenen parçadan vazgeç: üstündeki kombine döner.
+                        TextButton(
+                          onPressed: () {
+                            AppSettings.instance.tap();
+                            final worn = Outfit.mine[cur.slot];
+                            setState(() => _try = worn == null ? _try.without(cur.slot) : _try.wear(worn));
+                          },
+                          child: Text(L('Vazgeç'), style: const TextStyle(color: Colors.white70, fontSize: 16)),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: PxFilledButton(
+                            onPressed: Wallet.instance.gems >= w.priceOf(cur) ? () => _buy(cur) : null,
+                            child: Text(Lf('{0} al · 💎 {1}', {'0': L(cur.trName), '1': '${w.priceOf(cur)}'})),
+                          ),
+                        ),
+                      ],
                     ),
                   )
                 else if (_bought case final msg?)
