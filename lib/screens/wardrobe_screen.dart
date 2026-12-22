@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../widgets/ad_offer.dart';
@@ -10,6 +12,7 @@ import '../widgets/character_avatar.dart';
 import '../widgets/character_stage.dart';
 import '../widgets/common.dart';
 import '../widgets/pixel_dialog.dart';
+import '../widgets/toast.dart';
 
 /// Dolap: karakterine şapka, kolye, saat ve ayakkabı giydir.
 class WardrobeScreen extends StatefulWidget {
@@ -24,6 +27,16 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   /// Denenen (henüz alınmamış olabilir) kombin.
   late Outfit _try = Outfit.mine;
+
+  /// Az önce alınan parçanın mesajı: AL düğmesinin yerinde durur, kartları kapatmaz.
+  String? _bought;
+  Timer? _hide;
+
+  @override
+  void dispose() {
+    _hide?.cancel();
+    super.dispose();
+  }
 
   static String _slotName(OutfitSlot s) => switch (s) {
     OutfitSlot.hat => L('Şapka'),
@@ -43,8 +56,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   void _buy(OutfitItem i) {
     if (Wardrobe.instance.buy(i)) {
-      setState(() {});
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Lf('{0} giyildi', {'0': L(i.trName)}))));
+      setState(() => _bought = Lf('{0} giyildi', {'0': L(i.trName)}));
+      _hide?.cancel();
+      _hide = Timer(const Duration(milliseconds: 2200), () {
+        if (mounted) setState(() => _bought = null);
+      });
     } else {
       showGemShort(context, i.price);
     }
@@ -166,6 +182,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                         child: Text(Lf('{0} al · 💎 {1}', {'0': L(cur.trName), '1': '${cur.price}'})),
                       ),
                     ),
+                  )
+                else if (_bought case final msg?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Semantics(liveRegion: true, child: emuSnackBody(msg, error: false)),
                   ),
               ],
             ),

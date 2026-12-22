@@ -64,6 +64,10 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **Hakem:** her kategorinin konusu, üslubu ve iki senaryosu var: `lib/game/judge_voice.dart` (cihaz) ve `supabase/functions/judge/voice.ts` (sunucu); ikisi aynı olmalı (`test/judge_voice_test.dart`). Yeni kategori eklenince ikisine de yazılır. Sunucu, konu dışına kayan ya da seçim adı anmayan yorumu bir kez yeniden ister. `PROMPT_VERSION = 6`.
 - **BEKLİYOR:** sunucudaki hakem ancak `npx --yes supabase functions deploy judge --project-ref nhbaodkiztfgclwmetsu --use-api` ile güncellenir (kullanıcı kendi Supabase girişiyle).
 - 10 yeni palet eklendi (toplam 25).
+  2026-12-22: bu 10 palet elle yeniden yazıldı (kimlikler aynı). Kural: iki büyük düğme ayrı renk ailesinden,
+  HEMEN OYNA zemine karşıt; `test/palette_test.dart` benzer palet eklenirse kırılır.
+- Dolapta satın alma mesajı AL düğmesinin yerinde durur, kartların üstüne binmez (`test/wardrobe_test.dart`).
+- Futbol santrasında oyuncular ve top iç içe görünmez (`kickoff()`, `_Sim.ballView`).
 - Kendi oyunu olmayan olimpik dallar: sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış (düello). Triatlon bisiklet, snowboard kayak oyununu açar.
 
 ## 3 boyutlu Kur ve Oyna maçları (2026-12-21)

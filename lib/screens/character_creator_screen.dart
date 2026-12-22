@@ -7,6 +7,7 @@ import '../app/theme.dart';
 import '../core/outfit.dart';
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
+import '../widgets/toast.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/character_stage.dart';
 import '../widgets/pixel_dialog.dart';
@@ -79,7 +80,7 @@ class _CharacterCreatorScreenState extends State<CharacterCreatorScreen> {
 
   void _save() {
     Wallet.instance.selected = _id;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L('Karakterin kaydedildi ve seçildi'))));
+    ScaffoldMessenger.of(context).showSnackBar(emuSnack(L('Karakterin kaydedildi ve seçildi')));
     Navigator.of(context).pop();
   }
 

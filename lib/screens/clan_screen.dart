@@ -142,7 +142,7 @@ class _ClanScreenState extends State<ClanScreen> {
                                       if (err == null) {
                                         set(() => sent.add(f.user));
                                       } else if (ctx.mounted) {
-                                        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(err)));
+                                        ScaffoldMessenger.of(ctx).showSnackBar(emuSnack(err, error: true));
                                       }
                                     },
                                     child: Text(L('Davet et')),
@@ -189,7 +189,7 @@ class _ClanScreenState extends State<ClanScreen> {
               onPressed: () async {
                 final err = await c.join(i.code);
                 if (err != null && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+                  ScaffoldMessenger.of(context).showSnackBar(emuSnack(err, error: true));
                 } else {
                   c.dismissInvite(i.clan);
                 }

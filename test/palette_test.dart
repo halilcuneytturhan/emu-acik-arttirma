@@ -35,6 +35,24 @@ void main() {
     }
   });
 
+  test('paletler birbirinden ayırt edilir', () {
+    // Zemin, iki düğme ve HEMEN OYNA'nın renk farklarının ortalaması (0..1).
+    double far(AppPalette a, AppPalette b) {
+      double d(Color x, Color y) => ((x.r - y.r).abs() + (x.g - y.g).abs() + (x.b - y.b).abs()) / 3;
+      return (d(a.homeTop, b.homeTop) + d(a.homeBottom, b.homeBottom) + d(a.tileA[1], b.tileA[1]) + d(a.tileB[1], b.tileB[1]) + d(a.play[1], b.play[1])) / 5;
+    }
+
+    final pairs = <(double, String)>[
+      for (final (i, a) in AppPalette.all.indexed)
+        for (final b in AppPalette.all.skip(i + 1)) (far(a, b), '${a.name} - ${b.name}'),
+    ]..sort((x, y) => x.$1.compareTo(y.$1));
+    if (const bool.fromEnvironment('LOG')) debugPrint(pairs.take(12).join('\n'));
+    for (final p in AppPalette.all.skip(15)) {
+      final near = pairs.firstWhere((x) => x.$2.contains(p.name));
+      expect(near.$1, greaterThan(0.12), reason: near.$2);
+    }
+  });
+
   testWidgets('palet seçilince pencere hemen kapanır', (t) async {
     SharedPreferences.setMockInitialValues({});
     await AppSettings.init();
