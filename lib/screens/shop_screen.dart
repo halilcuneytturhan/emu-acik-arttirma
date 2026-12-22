@@ -1474,7 +1474,7 @@ String _fmtLeft(Duration d) {
   if (d.isNegative) return L('0 sa');
   final days = d.inDays, h = d.inHours % 24, m = d.inMinutes % 60;
   if (days > 0) return Lf('{0} gün {1} sa', {'0': days, '1': h});
-  return '$h sa $m dk';
+  return Lf('{0} sa {1} dk', {'0': h, '1': m});
 }
 
 

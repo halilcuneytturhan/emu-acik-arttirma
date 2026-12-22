@@ -217,7 +217,7 @@ class _ClanScreenState extends State<ClanScreen> {
             style: TextStyle(fontSize: 13, color: Color(0xAAFFFFFF), height: 1.35),
           ),
           const SizedBox(height: 14),
-          PixelButton(label: 'KLAN KUR · ${Clan.createPrice} ◆', onTap: () => _create(context)),
+          PixelButton(label: '${L('KLAN KUR')} · ${Clan.createPrice} ◆', onTap: () => _create(context)),
           const SizedBox(height: 10),
           PixelButton(label: L('KODA KATIL'), onTap: () => _join(context), ramp: rampViolet, height: 46, fontSize: 15),
         ],

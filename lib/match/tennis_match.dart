@@ -896,7 +896,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
                           right: 0,
                           bottom: 0,
                           child: GameOrb(
-                            label: myServe ? L('SERVİS') : (widget.volley ? L('SMAÇ') : 'VUR'),
+                            label: myServe ? L('SERVİS') : (widget.volley ? L('SMAÇ') : L('VUR')),
                             sprite: widget.volley ? 'ball' : 'tennis',
                             size: 100,
                             ramp: rampGreen,

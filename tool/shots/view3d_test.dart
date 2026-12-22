@@ -121,7 +121,9 @@ void main() {
   for (final MapEntry(key: name, value: (frames, make)) in screens.entries) {
     for (final land in [false, true]) {
       testWidgets('$name ${land ? 'yatay' : 'dikey'}', (t) async {
-        t.view.physicalSize = land ? const Size(844 * 2, 390 * 2) : const Size(390 * 2, 844 * 2);
+        // KUCUK=1: küçük telefon (375x667)
+        final (sw, sh) = Platform.environment['KUCUK'] == null ? (390.0, 844.0) : (375.0, 667.0);
+        t.view.physicalSize = land ? Size(sh * 2, sw * 2) : Size(sw * 2, sh * 2);
         t.view.devicePixelRatio = 2;
         addTearDown(t.view.reset);
         final key = GlobalKey();

@@ -221,7 +221,7 @@ class _PixelPause extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              byMe ? L('Süre bitince maç kendiliğinden devam eder') : 'En geç $left saniye sonra maç devam eder',
+              byMe ? L('Süre bitince maç kendiliğinden devam eder') : Lf('En geç {0} saniye sonra maç devam eder', {'0': left}),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xBBFFFFFF), decoration: TextDecoration.none),
             ),

@@ -263,6 +263,7 @@ class OnlineSession extends AuctionSession {
   static const reactionEmojis = ['👏', '😂', '😱', '🔥', '😎', '🙈'];
 
   /// Son tepkiler: koltuk, emoji ve sunucu zamanı.
+  @override
   List<({int id, int seat, String emoji})> get reactions => [
     for (final r in ((_s?['reactions'] as List?) ?? const []))
       (id: (r as Map)['id'] as int, seat: r['seat'] as int, emoji: r['emoji'] as String),

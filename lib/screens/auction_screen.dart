@@ -824,7 +824,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   if (s.needsHandoff && !_busyAnim) _Handoff(session: s),
                   if (_userPaused) Positioned.fill(child: _pauseOverlay()),
                   // Tablo/liste görünümünde emoji tepkileri: oyuncunun tarafında, fotoğrafın üstünde.
-                  if (_list && s is OnlineSession)
+                  if (_list)
                     for (final b in _bubbles())
                       Positioned(
                         top: mq.padding.top + 70,
@@ -907,8 +907,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   bool _reactPrimed = false;
 
   List<({int id, int seat, String emoji})> _bubbles() {
-    if (s is! OnlineSession) return const [];
-    final all = (s as OnlineSession).reactions;
+    final all = s.reactions;
     final now = DateTime.now();
     for (final r in all) {
       // Ekrana girişte eski tepkiler yeniden oynatılmaz.
@@ -1236,13 +1235,14 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       final top = two ? 0.0 : (h - lotH) / 2;
       final lotLeft = two ? 0.0 : 6.0;
       final below = lotH + 14;
-      final center = two ? Offset(w / 2, below + pool / 2 + 40) : Offset(lotLeft + lotW + (w - lotLeft - lotW) / 2, h / 2 - 12);
+      // Kısa ekranda çember yukarı alınır ki altındaki tutar alttaki satıra binmesin.
+      final center = two ? Offset(w / 2, max(below + pool / 2 + 6, min(below + pool / 2 + 40, h - pool / 2 - 50))) : Offset(lotLeft + lotW + (w - lotLeft - lotW) / 2, h / 2 - 12);
       // Oyuncu sütunları: iki kişide sol üst ve sağ alt (videodaki gibi çapraz);
       // daha kalabalıkta dört köşe.
       final colW = two ? (w - pool) / 2 - 8 : w * 0.31;
       // İki kişide sütunlar ürünün altındaki boşluğu doldurur: yazılar
       // kalan yüksekliğe göre büyür (sütunun 1 ölçekli yüksekliği ~240).
-      final scale = two ? ((h - below - 12) / 240).clamp(0.74, 1.45) : 0.78;
+      final scale = two ? ((h - below - 12) / 240).clamp(0.5, 1.45) : 0.78;
       final corners = two
           ? [Rect.fromLTWH(0, below, colW, h - below), Rect.fromLTWH(w - colW, below, colW, h - below)]
           : [

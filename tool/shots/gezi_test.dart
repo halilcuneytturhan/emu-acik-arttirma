@@ -62,7 +62,7 @@ void main() {
     for (final small in [false, true]) {
       testWidgets('$name${small ? ' küçük' : ''}', (t) async {
         await t.runAsync(_fonts);
-        SharedPreferences.setMockInitialValues({'nickname': 'Kral', 'my_name': 'Kral', 'tour_shop': true, 'tour_magaza': true});
+        SharedPreferences.setMockInitialValues({'lang': Platform.environment['DIL'] ?? 'tr', 'nickname': 'Kral', 'my_name': 'Kral', 'tour_shop': true, 'tour_magaza': true});
         await AppSettings.init();
         Sfx.disabled = true;
         Wallet.instance.addGems(300);

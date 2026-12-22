@@ -75,6 +75,9 @@ abstract class AuctionSession extends ChangeNotifier {
 
   SoldEvent? get lastSold;
 
+  /// Emoji tepkileri: online'da oyuncular, yerelde botlar.
+  List<({int id, int seat, String emoji})> get reactions => const [];
+
   /// Liste modu: kadro dizilişi ve maç yok; sonuç doğrudan yapay zekâdan.
   bool get listMode => false;
 

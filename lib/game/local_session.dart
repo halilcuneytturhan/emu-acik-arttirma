@@ -395,9 +395,32 @@ class LocalSession extends AuctionSession {
         serial: ++_soldSerial,
       );
       if (_humanCount > 1) _confirmedSeat = null;
+      _botReact(sale.winner, sale.price);
     }
     _markShown();
     if (_state.finished && !awaitingLineup) unawaited(requestJudge());
+  }
+
+  final List<({int id, int seat, String emoji})> _reactions = [];
+  late final _reactRng = Random(seed + 77);
+
+  @override
+  List<({int id, int seat, String emoji})> get reactions => _reactions;
+
+  /// Botlar satışlara ara sıra emojiyle tepki verir: alan bot sevinir, pahalıya
+  /// giden üründe öteki şaşırır. Yalnız görüntü; oyunu etkilemez.
+  void _botReact(int winner, int price) {
+    if (_reactRng.nextDouble() > 0.5) return;
+    String pick(List<String> l) => l[_reactRng.nextInt(l.length)];
+    final others = [for (var i = 0; i < players.length; i++) if (i != winner && players[i].bot != null) i];
+    final (int seat, String emoji)? r = players[winner].bot != null
+        ? (winner, pick(price >= 8 ? const ['🔥', '🙈'] : const ['😎', '🔥']))
+        : others.isEmpty
+        ? null
+        : (others[_reactRng.nextInt(others.length)], pick(price >= 8 ? const ['😱', '😂'] : const ['👏', '🙈']));
+    if (r == null) return;
+    _reactions.add((id: _soldSerial, seat: r.$1, emoji: r.$2));
+    if (_reactions.length > 6) _reactions.removeAt(0);
   }
 
   @override
