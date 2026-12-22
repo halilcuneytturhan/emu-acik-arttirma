@@ -6,7 +6,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
 - Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.1 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
 - **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
-- **Sıradaki (2026-12-21):** 2. İPUCU düğmesi düz GİZEMLİ ekranında (`_listBoard`) hiç yoktu, build 109 da eksik; düzeltildi. Yeni build TestFlight'a düşünce iPhone'da denenecek, sonra App Store Connect'te 1.0.1'e (hazırlanıyor, What's New yazıldı) o build seçilip gönderilecek. App Privacy'de takip işareti kaldırıldı, yayınlandı.
+- **1.0.1 incelemeye gönderildi** (2026-12-21, kullanıcı bildirdi; 2. İPUCU düzeltmesini içeren, 109'dan sonraki build). Onaylanıp YAYINA GİRİNCE kullanıcıya şu SQL verilecek: `update emu_aa.app_release set latest_level = 2;` Sonraki build'den önce sürümü artır (1.0.2). 2. İPUCU reklamı maç ortasında uzun bulundu; sonraki sürümde elmasla ipucu seçeneği konuşulacak.
 - **AdMob onayladı** (2026-12-21): iOS uygulaması "Hazır, reklam sunma etkin", 2 reklam birimi etkin. app-ads.txt ve Marketing URL aynen kalsın.
 - **Android derlemesi düzeldi** (16 Aralık'tan beri düşüyordu): `compileSdk` en az 37, GitHub'da Java 21.
 - **Futbol maçı testi** ara sıra düşüyordu: berabere maç uzatma ve penaltıya gidince sabit süreye sığmıyordu. Artık bitiş ekranını bekliyor.
@@ -55,6 +55,12 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Düzeltilen eski hata: maç yazısı ("BAŞLA!" vb.) kaybolurken basılı joystick kopuyordu (`ValueKey('controls')`, silme).
 - Görüntü almak: `flutter test tool/shots/view3d_test.dart` (`SHOT_2D=1` ile 2B).
 - **Bekleyen:** gerçek telefonda akıcılık/ısınma ve motor hassasiyeti denenmedi.
+
+## 1.0.2 yapılacakları (2026-12-21, kullanıcı onayladı, henüz başlanmadı)
+1. **2. ipucu:** maç ortasında uzun ödüllü reklam yerine elmasla verilsin (öneri: 3 elmas, Pro'da ücretsiz, elması yetmeyene düğme görünmez). Fiyatı kullanıcıya sor. Kod: `auction_screen.dart` `_buyHint`, `_hintButton`; test: `test/ad_match_test.dart`.
+2. **Eksik fotoğraflar:** aranabilir yaklaşık 120 seçenek (Türk rapçiler 18, güreş 13, tekvando 13, halter 12 …). Araç ve kurallar "Sonra yapılacaklar"da.
+3. **Android AdMob:** kimlikler hâlâ test kimliği, kazanç yok. Kullanıcı AdMob'da Android uygulamasını ve reklam birimlerini açacak; kimlikler `lib/core/ads.dart` ve `AndroidManifest.xml`'e yazılacak.
+4. Yeni build'den önce sürümü 1.0.2 yap (`pubspec.yaml` ve `AppConfig.version`).
 
 ## Reklam geliri ve davet ödülü (2026-12-20)
 - Günlük bedava jeton 10 → **5**, reklamla jeton günde 3 → **5**. Mağazada **günlük sandık** (reklamla, günde 3: 5/8/12 elmas). Maç sonu reklamı en az 5 elmas verir. Ana ekrandaki çark simgesinde reklamlı hak varken altın oynat işareti.
