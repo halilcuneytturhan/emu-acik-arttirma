@@ -967,7 +967,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                                 children: [_needleBar(), const SizedBox(height: 6), _controls(joy: false)],
                               ),
                             ),
-                            Positioned(left: 0, right: 0, bottom: 10, child: Center(child: _nextCards())),
+                            // Joystick ile tuşların arasında kalır; sığmazsa küçülür.
+                            Positioned(left: 144, right: 336, bottom: 10, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _nextCards()))),
                           ],
                           if (sim.phase == ArenaPhase.pick)
                             Positioned(
@@ -1203,7 +1204,15 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         children: [
           if (showFighters) ...[airShadow(0), airShadow(1)],
           // Üstte dövüş oyunu tarzı can barları
-          if (sim.phase == ArenaPhase.pick || sim.phase == ArenaPhase.intro) Positioned.fill(child: _pickPrompt()),
+          if (sim.phase == ArenaPhase.pick || sim.phase == ArenaPhase.intro) Positioned.fill(
+              // Yatayda alttaki kartlara (yaklaşık 92) binmesin.
+              child: land
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 96, top: 4),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: w, child: _pickPrompt())),
+                    )
+                  : _pickPrompt(),
+            ),
           if (showFighters)
             Positioned(
               left: 14,
@@ -1271,12 +1280,12 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
                 ),
               ),
             ),
-          for (final fl in sim.floats)
+          for (final (fl, y) in _floatRows(groundY - fh - 10))
             Positioned(
               left: fl.mine ? w * 0.12 : null,
               right: fl.mine ? null : w * 0.12,
               width: fw,
-              top: groundY - fh - 10 - fl.t * 55 + (fl.big ? 0 : 30),
+              top: y,
               child: Opacity(
                 opacity: (1.1 - fl.t).clamp(0.0, 1.0),
                 child: Text(
@@ -1325,6 +1334,20 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   }
 
   // -------- zamanlama ibresi
+  /// Uçan sayılar: aynı taraftakiler alt alta dizilir, üst üste binmez ve
+  /// can barının üstüne çıkmaz.
+  List<(_Float, double)> _floatRows(double base) {
+    final free = [62.0, 62.0];
+    final rows = <(_Float, double)>[];
+    for (final fl in sim.floats) {
+      final s = fl.mine ? 0 : 1;
+      final y = max(free[s], base - fl.t * 55 + (fl.big ? 0 : 30));
+      free[s] = y + (fl.big ? 40 : 22);
+      rows.add((fl, y));
+    }
+    return rows;
+  }
+
   Widget _needleBar() {
     final ready = sim.cur(0).atkCd <= 0;
     return Padding(
@@ -1340,6 +1363,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   Widget _pickPrompt() {
     final picking = sim.phase == ArenaPhase.pick;
     return Column(
+      mainAxisSize: isLand(context) ? MainAxisSize.min : MainAxisSize.max,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
@@ -1492,11 +1516,16 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             ),
             const SizedBox(height: 3),
-            Text(
-              f.item.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10.5, fontWeight: FontWeight.w800),
+            SizedBox(
+              height: 14,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  f.item.name,
+                  maxLines: 1,
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10.5, fontWeight: FontWeight.w800),
+                ),
+              ),
             ),
             Text.rich(
               TextSpan(

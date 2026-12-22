@@ -2548,7 +2548,14 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     ),
                   )
                 else
-                  Align(alignment: Alignment.topCenter, child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _scoreboard())),
+                  // Kapat ve duraklat tuşlarının arasına sığar (dar telefonda küçülür).
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 56),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _scoreboard())),
+                    ),
+                  ),
                 Positioned(
                   top: two ? null : 12,
                   left: two ? null : 12,
@@ -2569,7 +2576,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 // Kontrol ettiğin oyuncu: skor tablosunun hemen altında, tribün üstünde (kaleyi kapatmaz).
                 if (!two)
                   Positioned(
-                    top: _land ? 70 : 74,
+                    top: _land ? 70 : 74 + _scorerLine,
                     left: _land ? 12 : 0,
                     right: _land ? null : 0,
                     child: Opacity(opacity: _show || sim.intro > 0 ? 0 : 1, child: _land ? _controlledChip() : Center(child: _controlledChip())),
@@ -2592,7 +2599,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           if (sim.pens && !sim.pensDone)
             Positioned(
               // Dikeyde skor tabelası ve oyuncu kartı üstte: düğmeler onların altına iner.
-              top: topInset + (_land ? 12 : 136),
+              // Yatayda duraklat tuşunun ve tabelanın altında.
+              top: topInset + (_land ? 60 : 136 + _scorerLine),
               right: 12 + MediaQuery.paddingOf(context).right,
               child: _penZoomChip(),
             ),
@@ -2628,7 +2636,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             Positioned(
               // Yan ekranda sağ üst köşe boş; dikte skorbordu kapatmasın diye tuşların üstünde.
               // Yatayda duraklatma tuşunun altına iner.
-              top: _land ? topInset + 62 : null,
+              top: _land ? topInset + (sim.pens && !sim.pensDone ? 112 : 62) : null,
               bottom: _land ? null : 222 + bottomInset,
               right: 8 + MediaQuery.paddingOf(context).right,
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [_netBadge(), const SizedBox(height: 6), _emojiBar()]),
@@ -2654,10 +2662,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   /// Bir oyuncunun joystick + tuş şeridi ([team] 0: alttaki, 1: üstteki).
   /// Yatayda tuş kümesi sahanın yanındaki boşluğa sığacak kadar küçülür:
   /// tuşlar panoları ve sahayı kapatmaz.
+  /// Yatayda çentik sağdaysa tuş yazısı altında kalmasın.
+  double get _notchGap => min(14.0, MediaQuery.paddingOf(context).right);
+
   Widget _fitSide(bool land, Widget cluster) {
     if (!land) return cluster;
     // Yatayda tuşlar sahanın yanındaki boşluğu doldurana kadar büyür (küçük kalmasın).
-    final side = landSideWidth(context) - 24;
+    final side = landSideWidth(context) - 24 - _notchGap;
     return SizedBox(width: side, child: FittedBox(fit: BoxFit.contain, alignment: Alignment.bottomRight, child: cluster));
   }
 
@@ -2669,13 +2680,13 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final land = _land;
     return Container(
       height: height + inset,
-      padding: EdgeInsets.fromLTRB(land ? 20 : 12, 10, land ? 20 : 12, 8 + inset),
+      padding: EdgeInsets.fromLTRB(land ? 20 : 12, 10, land ? 20 + _notchGap : 12, 8 + inset),
       decoration: BoxDecoration(
         gradient: land
             ? null
             : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x99000000)]),
       ),
-      child: Row(
+      child: LayoutBuilder(builder: (_, c) => _narrow(land, c, Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Joystick: sabit merkez, sol bölgenin herhangi bir yerinden sürüklenir.
@@ -2801,8 +2812,15 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           ),
           ),
         ],
-      ),
+      ))),
     );
+  }
+
+  /// Dar telefonda joystick ile tuşlar birlikte küçülür (kenardan taşmaz).
+  Widget _narrow(bool land, BoxConstraints c, Widget row) {
+    const need = 336.0;
+    if (land || c.maxWidth >= need) return row;
+    return FittedBox(fit: BoxFit.contain, alignment: Alignment.bottomCenter, child: SizedBox(width: need, height: c.maxHeight * need / c.maxWidth, child: row));
   }
 
   bool _land = false;
@@ -3052,6 +3070,19 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     );
   }
 
+  /// Dikeyde skorun altına golcü satırı açılınca altındakiler iner.
+  double get _scorerLine => sim.goals.isEmpty ? 0 : 28;
+
+  /// Yazı ([a] istenen yer) skor/oyuncu kartı ile tuşların arasında kalır.
+  double _bannerSpot(double a, bool big) {
+    final pad = MediaQuery.paddingOf(context);
+    final h = MediaQuery.sizeOf(context).height - pad.vertical, own = big ? 72.0 : 46.0;
+    if (widget.twoPlayer || h < own + 100) return a;
+    double at(double top) => 2 * top / (h - own) - 1;
+    final lo = at(_land ? 98 : 142 + _scorerLine), hi = _land ? 1.0 : at(h - 218 * min(1.0, (MediaQuery.sizeOf(context).width - 24) / 336) - own);
+    return hi <= lo ? lo : a.clamp(lo, hi);
+  }
+
   Widget _bannerView() {
     final k = (sim.bannerT / sim.bannerMax).clamp(0.0, 1.0);
     final appear = ((1 - k) < 0.15 ? (1 - k) / 0.15 : (k < 0.15 ? k / 0.15 : 1.0)).clamp(0.0, 1.0);
@@ -3060,7 +3091,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
     // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
     return Align(
-      alignment: Alignment(0, sim.pens && !sim.pensDone ? (_land ? 0.9 : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6)))),
+      alignment: Alignment(0, _bannerSpot(sim.pens && !sim.pensDone ? (_land ? 0.9 : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6))), big)),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -3201,9 +3232,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   Container(width: 5, height: 26, color: g.team == 0 ? widget.me.color : widget.rival.color),
                   const SizedBox(width: 8),
                   if (sim.star != null) ...[PixelFaceIcon(sim.star!.item?.name, size: 30), const SizedBox(width: 8)],
-                  Flexible(child: Text("${Lb(g.name)}  ${g.minute}'", maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(15, Colors.white))),
-                ],
-                const Spacer(),
+                  Expanded(child: Text("${Lb(g.name)}  ${g.minute}'", maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(15, Colors.white))),
+                ] else
+                  const Spacer(),
                 if (_canSkip) Text(L('Geçmek için dokun'), style: _tv(12, const Color(0xAAFFFFFF), FontWeight.w700)),
               ],
             ),

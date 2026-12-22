@@ -109,7 +109,18 @@ Widget scoreboardAt(BuildContext context, Widget board) {
 /// sahanın ortasına düşmesin diye sağ tuşun hemen üstüne çıkar.
 List<Widget> orbRow(BuildContext context, Widget left, Widget mid, Widget right) {
   if (!isLand(context)) {
-    return [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 60), child: mid), const Spacer(), right];
+    // Dar telefonda (320 dp) üç tuş birlikte küçülür; yoksa sağdaki taşıyordu.
+    final need = 332.0 * max(1.0, JoySettings.buttons);
+    return [
+      Expanded(
+        child: LayoutBuilder(
+          builder: (_, c) {
+            final row = Row(crossAxisAlignment: CrossAxisAlignment.end, children: [left, const Spacer(), Padding(padding: const EdgeInsets.only(bottom: 60), child: mid), const Spacer(), right]);
+            return c.maxWidth >= need ? row : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomCenter, child: SizedBox(width: need, child: row));
+          },
+        ),
+      ),
+    ];
   }
   final side = landSideWidth(context) - 22;
   return [

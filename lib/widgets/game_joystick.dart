@@ -79,7 +79,7 @@ class _GameJoystickState extends State<GameJoystick> {
     if (_anchor != null) _anchor = JoySettings.follow(_anchor!, local, _size * 0.3);
     var v = JoySettings.vector(local - (_anchor ?? _center), _size * 0.3);
     if (widget.horizontalOnly) v = Offset(v.dx, 0);
-    if (v == _joy && !JoySettings.floating) return;
+    if (!mounted || (v == _joy && !JoySettings.floating)) return;
     setState(() => _joy = v);
     widget.onChanged(v);
   }
@@ -87,6 +87,7 @@ class _GameJoystickState extends State<GameJoystick> {
   void _end(PointerEvent e) {
     if (e.pointer != _pointer) return;
     _pointer = null;
+    if (!mounted) return; // parmak kalkmadan ekran değişti
     setState(() {
       _joy = Offset.zero;
       _anchor = null;

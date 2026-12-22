@@ -18,6 +18,7 @@ import 'package:emu_acik_artirma/match/basketball_match.dart';
 import 'package:emu_acik_artirma/match/combat_match.dart';
 import 'package:emu_acik_artirma/match/combat_pick.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:emu_acik_artirma/match/match_pause.dart';
 import 'package:emu_acik_artirma/match/motor_match.dart';
 import 'package:emu_acik_artirma/match/swimming_match.dart';
 import 'package:emu_acik_artirma/match/tennis_match.dart';
@@ -30,6 +31,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cakisma.dart';
+
 Item _i(String n, [String role = '']) =>
     Item(id: n, categoryId: 'x', name: n, description: role, hint: '', role: role, scores: const {'a': 8, 'b': 7, 'c': 7, 'd': 7});
 
@@ -38,7 +41,7 @@ MatchTeam _team(String name, Color c, List<String> ns, [String role = '']) =>
 
 void main() {
   setUpAll(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'lang': Platform.environment['DIL'] ?? 'tr'});
     await AppSettings.init();
     Sfx.disabled = true;
     ActionMatchScreen.debugAuto = true;
@@ -152,11 +155,54 @@ void main() {
     for (final s in AimSport.values) 'atis_${s.name}': (420, () => ArcheryMatchScreen(me: many.$1, rival: many.$2, sport: s)),
   };
 
+  // CAKISMA=1: resim çekmez; maçı rastgele oynatıp üst üste binen yazı/tuş arar.
+  if (Platform.environment['CAKISMA'] != null) {
+    final secs = int.parse(Platform.environment['CAKISMA']!);
+    for (final MapEntry(key: name, value: (_, make)) in screens.entries) {
+      for (final (label, w, h, notch) in [('dikey', 390.0, 844.0, true), ('kucukdikey', 320.0, 568.0, false), ('yatay', 844.0, 390.0, true), ('kucukyatay', 667.0, 375.0, false)]) {
+        testWidgets('$name $label', (t) async {
+          t.view
+            ..physicalSize = Size(w * 2, h * 2)
+            ..devicePixelRatio = 2;
+          if (notch) t.view.padding = w > h ? const FakeViewPadding(left: 118, right: 118, bottom: 42) : const FakeViewPadding(top: 118, bottom: 68);
+          addTearDown(t.view.reset);
+          FootballMatchScreen.debugStartPenalties = name == 'penalti';
+          FootballMatchScreen.debugGoal = name.startsWith('fifa_gol') || name == 'fifa_son';
+          final errs = <String>{};
+          final old = FlutterError.onError;
+          FlutterError.onError = (d) => errs.add(d.exceptionAsString().split('\n').first);
+          await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: Material(child: PausableMatch(child: make()))));
+          final c = Cakisma(), p = RastgeleOyuncu(), sw = Stopwatch()..start();
+          var i = 0, ended = -1;
+          for (; i < 8000 && sw.elapsed.inSeconds < secs; i++) {
+            try {
+              await p.play(t, i);
+            } catch (e, st) {
+              errs.add('OYUNCU $e ${st.toString().split('\n').take(4).join(' ')}'); // denetçinin kendi hatası
+            }
+            await t.pump(const Duration(milliseconds: 50));
+            if (i % 6 == 0) c.look(t, i);
+            if (ended < 0 && i % 6 == 0 && find.textContaining(RegExp(r'^(BİTİR|FINISH|DONE)$')).evaluate().isNotEmpty) ended = i;
+            if (ended >= 0 && i > ended + 40) break;
+          }
+          await p.stop();
+          FlutterError.onError = old;
+          c.report('$name $label');
+          // ignore: avoid_print
+          print('BİTTİ $name $label kare=$i son=${ended >= 0} hata=$errs');
+          await t.pumpWidget(const SizedBox());
+          await t.pump(const Duration(seconds: 3));
+        });
+      }
+    }
+    return;
+  }
+
   for (final MapEntry(key: name, value: (frames, make)) in screens.entries) {
     for (final land in [false, true]) {
       testWidgets('$name ${land ? 'yatay' : 'dikey'}', (t) async {
         // KUCUK=1: küçük telefon (375x667)
-        final (sw, sh) = Platform.environment['KUCUK'] == null ? (390.0, 844.0) : (375.0, 667.0);
+        final (sw, sh) = switch (Platform.environment['KUCUK']) { null => (390.0, 844.0), '320' => (320.0, 568.0), _ => (375.0, 667.0) };
         t.view.physicalSize = land ? Size(sh * 2, sw * 2) : Size(sw * 2, sh * 2);
         // Çentik payı (iPhone): CENTIK=1
         if (Platform.environment['CENTIK'] == '1') t.view.padding = land ? const FakeViewPadding(left: 118, right: 118, bottom: 42) : const FakeViewPadding(top: 118, bottom: 68);

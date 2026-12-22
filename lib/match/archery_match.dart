@@ -459,8 +459,8 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
             child: PixelCloseButton(onTap: () => Navigator.pop(context)),
           ),
           // Dürbün: hedefin yakın görünümü (nişangâh ve oklar)
-          Positioned(top: pad.top + 74, right: 10, child: SizedBox(width: 132, height: 132, child: CustomPaint(painter: _ScopePainter(sim, widget.me.color, widget.rival.color, widget.sport)))),
-          Positioned(top: pad.top + 78, left: 12, child: _windChip()),
+          Positioned(top: pad.top + 74, right: pad.right + 10, child: SizedBox(width: 132, height: 132, child: CustomPaint(painter: _ScopePainter(sim, widget.me.color, widget.rival.color, widget.sport)))),
+          Positioned(top: pad.top + 78, left: pad.left + 12, child: _windChip()),
           if (sim.bannerT > 0 && sim.banner != null)
             Positioned(
               top: pad.top + 220,

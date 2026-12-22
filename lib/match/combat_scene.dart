@@ -502,7 +502,8 @@ const _uiStyle = TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppF
 extension _FightUi on _CombatMatchScreenState {
   /// Skorun hemen altında, dövüşçülerin üstüne binmeyen küçük yazılar.
   List<Widget> hints(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top + (isLand(context) ? 66.0 : 78.0);
+    final pad = MediaQuery.paddingOf(context);
+    final top = pad.top + (isLand(context) ? 66.0 : 78.0);
     final me = sim.me, foe = sim.foe;
     final out = <Widget>[];
     final by = me.lock > 0 ? me : (foe.lock > 0 ? foe : null);
@@ -536,19 +537,19 @@ extension _FightUi on _CombatMatchScreenState {
     if (sim.resting) {
       out.add(Positioned(
         top: top + 48,
-        left: 24,
-        right: 24,
+        left: pad.left + 24,
+        right: pad.right + 24,
         child: Text('${L('Antrenör')}: ${advice()}', textAlign: TextAlign.center, style: _uiStyle.copyWith(fontSize: 15)),
       ));
       return out;
     }
-    if (sim.banner > 0.25) return out;
+    if (sim.banner > 0) return out;
     for (final (s, t, left) in sim.tips) {
       final txt = t == 'KOMBO' ? '${L('KOMBO')} x${me.chain}' : L(t);
       out.add(Positioned(
         top: top + 4,
-        left: s == 0 ? 20 : null,
-        right: s == 0 ? null : 20,
+        left: s == 0 ? pad.left + 20 : null,
+        right: s == 0 ? null : pad.right + 20,
         child: Opacity(opacity: (left * 3).clamp(0.0, 1.0), child: Text(txt, style: _uiStyle.copyWith(fontSize: 15, color: s == 0 ? const Color(0xFFFFE15A) : const Color(0xFFFF8A7A)))),
       ));
     }
@@ -570,14 +571,16 @@ extension _FightUi on _CombatMatchScreenState {
   /// Maç başı: ekranın altında iki dövüşçünün kartı, ringi kapatmaz.
   Widget introCard(BuildContext context) {
     final land = isLand(context), pad = MediaQuery.paddingOf(context);
+    // Uzun ad kesilmez, küçülür
+    Widget fit(bool left, Widget t) => FittedBox(fit: BoxFit.scaleDown, alignment: left ? Alignment.centerLeft : Alignment.centerRight, child: t);
     Widget side(_F x, Color c, bool left) => Expanded(
       child: Column(
         crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(shortName(x.name).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: _uiStyle.copyWith(fontSize: 17, color: left ? const Color(0xFFFFE15A) : Colors.white)),
-          Text(L(x.style.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: _uiStyle.copyWith(fontSize: 11, color: Colors.white70)),
-          if (x.style.sig != null) Text('${L('İmza')}: ${L(_Move.all[x.style.sig]!.label)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _uiStyle.copyWith(fontSize: 11, color: const Color(0xFFFFB13A))),
+          fit(left, Text(shortName(x.name).toUpperCase(), maxLines: 1, style: _uiStyle.copyWith(fontSize: 17, color: left ? const Color(0xFFFFE15A) : Colors.white))),
+          fit(left, Text(L(x.style.name), maxLines: 1, style: _uiStyle.copyWith(fontSize: 11, color: Colors.white70))),
+          if (x.style.sig != null) fit(left, Text('${L('İmza')}: ${L(_Move.all[x.style.sig]!.label)}', maxLines: 1, style: _uiStyle.copyWith(fontSize: 11, color: const Color(0xFFFFB13A)))),
         ],
       ),
     );

@@ -1217,7 +1217,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
     final st = sim.standings();
     Widget chip(int i) {
       final c = st[i];
-      return Container(
+      return FittedBox(fit: BoxFit.scaleDown, child: Container(
         margin: const EdgeInsets.all(1.5),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         decoration: BoxDecoration(
@@ -1238,7 +1238,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
             ),
           ],
         ),
-      );
+      ));
     }
 
     return Wrap(alignment: WrapAlignment.center, children: [for (var i = 0; i < st.length; i++) chip(i)]);

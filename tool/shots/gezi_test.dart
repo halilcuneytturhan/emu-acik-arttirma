@@ -28,6 +28,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cakisma.dart';
+
 Future<void> _fonts() async {
   for (final (name, ws) in [('Inter', [400, 500, 600, 700, 800, 900]), ('Baloo2', [400, 500, 600, 700, 800])]) {
     final l = FontLoader(name);
@@ -100,6 +102,9 @@ void main() {
             }
           });
           await t.pump(const Duration(milliseconds: 200));
+          Cakisma()
+            ..look(t, p)
+            ..report('$name${small ? ' küçük' : ''}');
           await t.runAsync(() async {
             final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1);
             final b = await img.toByteData(format: ui.ImageByteFormat.png);

@@ -291,3 +291,7 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - Çevrimiçi durumun ilk 19 alanı eski sürümle aynıdır; yeni alanlar yalnız sona eklenir. `_A` sırası da değişmez.
 - Sertlik `Discipline.power`, bot hızı `Discipline.pace`. Ayar sonrası `test/combat_match_test.dart` denge çıktısına bak.
 - Kan yok (yaş sınırı). Kendi dövüşçünün altında sarı halka yok.
+
+## Üst üste binme denetçisi
+- `CAKISMA=8 flutter test tool/shots/view3d_test.dart --name "^(basket|boks) "`: maçı 4 ekran boyutunda rastgele oynatır; çakışan yazı/tuşu, ekrandan ya da çentiğe taşanı "BULGU" diye yazar. `DIL=en` ile İngilizcesi. Yeni maç ekranı ekleyince çalıştır.
+- Küçük telefon görüntüsü: `KUCUK=320` (320x568) ya da `KUCUK=1` (375x667).
