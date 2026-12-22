@@ -39,6 +39,14 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", s).strip("_")[:40]
 
 
+# Adı düzeltilen seçenekler: sunucu, geçmiş ve fotoğraflar kimliğe bağlı olduğu
+# için ad değişse de eski kimlik korunur.
+KEEP_ID = {
+    "fastest_animals": {"Gezgin doğan": "alaca_dogan", "Ebabil": "kara_surmeli_ebabil"},
+    "sky_rulers": {"Gezgin doğan": "alaca_dogan", "Ebabil": "kara_surmeli", "Balaban": "balaban_kizil_sahin",
+                   "Kerkenez": "bayagi_sahin_kerkenez", "Kar baykuşu": "dogu_baykusu_kar_baykusu"},
+}
+
 ERRORS = []
 
 
@@ -81,6 +89,9 @@ def parse():
                 if len(p) != 5:
                     fail(f"{where} seçenek satırı 5 alan olmalı: {line[:60]}")
                 name, desc, hint, role, nums = (x.strip() for x in p)
+                # "~Ad": oyuna artık gelmeyen seçenek (eski odalar tanısın diye katalogda durur).
+                hidden = name.startswith("~")
+                name = name.lstrip("~")
                 if "?" in name or not desc or not hint or hint == "?":
                     fail(f"{where} taslak/eksik satır: {line[:60]}")
                 base = [c for c in cur["criteria"] if not c["computed"]]
@@ -93,10 +104,11 @@ def parse():
                 if len(core) > 3 and norm(core) in norm(hint):
                     fail(f"{where} ipucu adı doğrudan içeriyor: {name}", soft=True)
                 cur["items"].append(dict(
-                    id=f"{cur['id']}.{slug(name)}", name=name, desc=desc,
+                    id=f"{cur['id']}.{KEEP_ID.get(cur['id'], {}).get(name) or slug(name)}", name=name, desc=desc,
                     hint=hint, role=role or None,
                     tags=[role] if role else [],
-                    s={c["key"]: v for c, v in zip(base, vals)}))
+                    s={c["key"]: v for c, v in zip(base, vals)},
+                    **({"hidden": True} if hidden else {})))
     return cats
 
 
@@ -116,7 +128,7 @@ def validate(cats):
         seen, iids = {}, set()
         for it in c["items"]:
             n = norm(it["name"])
-            if n in seen:
+            if n in seen and not it.get("hidden"):
                 fail(f"{c['id']} tekrar: {it['name']} ~ {seen[n]}", soft=True)
             seen[n] = it["name"]
             if it["id"] in iids:
@@ -196,6 +208,8 @@ def main():
             "on conflict (id) do update set rule_version = excluded.rule_version, data_version = excluded.data_version, "
             "primary_criterion = excluded.primary_criterion, criteria = excluded.criteria, meta = excluded.meta;")
         for it in c["items"]:
+            if it.get("hidden"):
+                continue
             lines.append(
                 "insert into emu_aa.catalog_items(id, category_id, name, description, hint, role, scores, nation) values ("
                 f"{sql_str(it['id'])}, {sql_str(c['id'])}, {sql_str(it['name'])}, {sql_str(it['desc'])}, "

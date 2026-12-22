@@ -1,3 +1,5 @@
+import '../match/ratings.dart';
+import 'rating_badge.dart';
 import '../app/fonts.dart';
 import 'game_tutorial.dart';
 import '../l10n/lang.dart';
@@ -218,11 +220,18 @@ class ProductCard extends StatelessWidget {
           Expanded(
             child: AspectRatio(
               aspectRatio: 1,
-              child: Container(
-                key: artKey,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3A3424)),
-                clipBehavior: Clip.antiAlias,
-                child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    key: artKey,
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3A3424)),
+                    clipBehavior: Clip.antiAlias,
+                    child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
+                  ),
+                  // Sporcu reytingi (gizemli üründe ipucu vermesin diye yok)
+                  if (!mystery) Align(alignment: Alignment.bottomRight, child: RatingBadge(item, size: 17)),
+                ],
               ),
             ),
           ),
@@ -237,6 +246,16 @@ class ProductCard extends StatelessWidget {
               ),
             ),
           ),
+          if (!mystery && Rating.of(item) != null)
+            SizedBox(
+              height: 14,
+              child: FittedBox(
+                child: Text(
+                  Rating.of(item)!.line,
+                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xCCFFFFFF)),
+                ),
+              ),
+            ),
         ],
       ),
     );

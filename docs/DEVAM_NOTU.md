@@ -21,6 +21,13 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Reytingler ve detaylı futbol (2026-12-22)
+- **Reyting:** `lib/match/ratings.dart`. Futbolcu, basketbolcu ve voleybolcular elle puanlandı (genel + HIZ/ŞUT/GÜÇ; kaleci REFLEKS/AYAK/GÜÇ; voleybol HIZ/SMAÇ/GÜÇ). `ratingSeason = '2026-27'`; yeni sezonda tablo ve bu sabit güncellenir. `*` ile biten satır zirve dönemi (bırakanlar). Puanlar EMU'nun değerlendirmesi, başka oyundan alınmadı. Diğer dallar katalogdaki 1-10 puandan hesaplanır. Yalnız uygulamada; hakem/jüri puanını ve sunucuyu etkilemez.
+- **Futbol:** saha 40×60 → 52×78 (`kW`, `kH`), stadyum `grow` ile büyür; maç 90 sn. Topa bir kişi çıkar, diğerleri adam/alan tutar; hücumda koşu, ara pası, kanattan orta ve kafa, şut bloğu, ÇALIM (top sendeyken KAP tuşu), faul ve serbest vuruş, oyuncu başına enerji. Aynı motor hentbol, hokey ve su topunda da var.
+- Çevrimiçi mesajlar bilerek eski ölçüde (40×60, 60 sn) gider: 1.0.1 ile de uyumlu, değiştirme.
+- Denge ölçümü: `flutter test tool/shots/football_stats_test.dart` (gol, şut, yığılma, mesafeye göre gol oranı).
+- **Katalog:** kaldırılan çift kayıtlar kaynakta `~` ile başlar (dağıtılmaz ama eski odalar tanır); ad düzeltmelerinde kimlik `KEEP_ID` ile korunur. Sunucudaki katalogda eski adlar ve çift kayıtlar duruyor (seed çalıştırılmadı).
+
 ## Kendi oyunu olan olimpik dallar (2026-12-21)
 - **Dokuz yeni oyun:** sörf, kaykay, binicilik, yelken, modern pentatlon, spor tırmanış, triatlon, snowboard, kayakla atlama. Artık düelloya ya da başka dalın oyununa gitmezler.
   - `lib/match/action_sim.dart`: kurallar, botlar, çevrimiçi durum (`ActSport`, `ActSim`). Bot oyuncuyla aynı tuşlara basar (`ai`).

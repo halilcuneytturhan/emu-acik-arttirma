@@ -73,14 +73,14 @@ Koni salyangozu|Cone snail|A snail that fires a harpoon-like venom tooth.|A sea 
 !accel|Acceleration|Burst over a short distance.
 !stamina|Stamina|How long it can hold its speed.
 !balance|Stage variety|Balance of land, water and air.
-Alaca doğan|Peregrine falcon|The fastest creature in a dive.|A raptor reaching incredible speeds when diving on prey.
+Gezgin doğan|Peregrine falcon|The fastest creature in a dive.|A raptor reaching incredible speeds when diving on prey.
 Çita|Cheetah|The fastest land animal.|A spotted cat that runs fastest on land over short distances.
 Yelken balığı|Sailfish|One of the fastest fish.|A fast fish with a huge sail-like fin on its back.
 Kılıç balığı|Swordfish|A very fast ocean fish.|A fast ocean fish with a long, pointed bill.
 Pronghorn antilobu|Pronghorn|A fast runner with stamina.|A North American plains herbivore that runs fast over long distances.
 Altın kartal|Golden eagle|An eagle with fast dives.|A big raptor of mountain regions that speeds up hugely in a dive.
 Kutup sumrusu|Arctic tern|A bird known for its long migrations.|A small seabird that makes very long migrations every year.
-Kara sürmeli (ebabil)|Common swift|A bird that flies very fast.|A fast little bird that spends most of its life in the air.
+Ebabil|Common swift|A bird that flies very fast.|A fast little bird that spends most of its life in the air.
 Marlin|Marlin|A big, fast ocean fish.|A big fish with a pointed bill, famous in sport fishing.
 Mako köpek balığı|Mako shark|The fastest shark.|A very fast shark that can leap out of the water.
 Orka|Orca|A fast sea mammal.|A black-and-white sea mammal that hunts in pods.
@@ -145,7 +145,7 @@ Deniz kaplumbağası (Deri sırtlı)|Leatherback sea turtle|The largest sea turt
 !balance|Fleet balance|Mix of day/night and habitats.
 Harpi kartalı|Harpy eagle|A rainforest eagle with giant talons.|A giant-taloned eagle that hunts monkeys in the trees.
 Altın kartal|Golden eagle|A powerful mountain eagle.|A big mountain eagle with golden nape feathers.
-Alaca doğan|Peregrine falcon|The diving record holder.|A raptor that is the fastest animal on Earth in a dive.
+Gezgin doğan|Peregrine falcon|The diving record holder.|A raptor that is the fastest animal on Earth in a dive.
 Puhu|Eurasian eagle-owl|A big night-hunting owl.|A big night bird known for orange eyes and ear tufts.
 Peçeli baykuş|Barn owl|A silent night hunter.|A silent night hunter with a white heart-shaped face.
 And kondoru|Andean condor|A giant-winged scavenger.|A South American bird with one of the largest wingspans of any land bird.
@@ -160,15 +160,15 @@ Leylek|Stork|A long-distance migrant.|A bird known for long legs and beak that m
 Pelikan|Pelican|A seabird with a pouched beak.|A big bird that fishes with the pouch under its beak.
 Karga|Crow|A clever black bird.|A very smart black bird that can use tools.
 Martı|Seagull|The bold bird of the coast.|A coastal seabird known for its cries.
-Kara sürmeli|Common swift|A bird that lives in the air.|A small bird known to fly for months without landing.
+Ebabil|Common swift|A bird that lives in the air.|A small bird known to fly for months without landing.
 Kartal baykuşu (Blakiston)|Blakiston's fish owl|A giant fish-hunting owl.|One of the largest owls, fishing in Far East rivers.
-Balaban (Kızıl şahin)|Saker falcon|A fast hunting falcon.|A fast falcon of open country, trained for hunting.
+Balaban|Saker falcon|A fast hunting falcon.|A fast falcon of open country, trained for hunting.
 Arı kuşu|Bee-eater|A colorful insect hunter.|A colorful bird that catches bees and insects in flight.
 Flamingo|Flamingo|A pink migratory bird.|A pink bird known for standing on one leg.
 Kral akbaba|King vulture|A scavenger with a colorful head.|South America's vulture with a brightly colored head.
 Ak kuyruklu kartal|White-tailed eagle|Europe's largest eagle.|A giant eagle that fishes along coasts.
-Bayağı şahin (Kerkenez)|Common kestrel|Hunts by hovering in the air.|A small falcon that "hovers" over fields.
-Doğu baykuşu (Kar baykuşu)|Snowy owl|The white-feathered polar owl.|A white owl that also hunts by day on the tundra.
+Kerkenez|Common kestrel|Hunts by hovering in the air.|A small falcon that "hovers" over fields.
+Kar baykuşu|Snowy owl|The white-feathered polar owl.|A white owl that also hunts by day on the tundra.
 Turna|Crane|Flies long journeys together.|A long-necked migratory bird that dances.
 Kırlangıç|Swallow|A migrant that catches insects in flight.|A fork-tailed bird that heralds spring.
 Papağan (Ara)|Macaw|A colorful, clever bird.|A chatty tropical bird with a powerful beak.
