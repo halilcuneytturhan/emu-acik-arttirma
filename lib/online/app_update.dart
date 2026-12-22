@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/config.dart';
+import '../core/photo_block.dart';
 import '../l10n/lang.dart';
 import '../widgets/pixel_dialog.dart';
 import 'backend.dart';
@@ -11,6 +12,20 @@ import 'backend.dart';
 abstract final class AppUpdate {
   static const iosUrl = 'https://apps.apple.com/app/id6843750015';
   static bool _asked = false;
+  static DateTime? _photosAt;
+
+  /// Kapatılan fotoğrafları yeniler: açılışta ve uygulamaya dönünce, en çok
+  /// 30 dakikada bir. Bağlantı yoksa son bilinen liste geçerli kalır.
+  static Future<void> refreshPhotos() async {
+    final now = DateTime.now(), last = _photosAt;
+    if (!Backend.instance.available || (last != null && now.difference(last).inMinutes < 30)) return;
+    _photosAt = now;
+    try {
+      await PhotoBlock.update(await Backend.instance.photoBlocks().timeout(const Duration(seconds: 8)));
+    } catch (_) {
+      _photosAt = null; // bir sonraki dönüşte yeniden denenir
+    }
+  }
 
   /// Açılışta bir kez: mağazada daha yeni sürüm varsa haber verir. Yalnız bunu
   /// sormak için online oturum açılmaz.

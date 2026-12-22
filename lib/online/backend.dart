@@ -48,6 +48,13 @@ class Backend {
     return res is Map ? Map<String, dynamic>.from(res) : const <String, dynamic>{};
   }
 
+  /// Uzaktan kapatılan fotoğrafların listesi. Oturum açmaz: hiç online
+  /// oynamayanda da çalışır. Sunucuda fonksiyon yoksa istisna fırlatır.
+  Future<List<String>> photoBlocks() async {
+    if (!available) throw const BackendUnavailable();
+    return [for (final k in await client.rpc('emu_aa_photo_blocks') as List) '$k'];
+  }
+
   /// Bu cihazın online verilerini (odalar, maçlar, anonim hesap) sunucudan siler.
   /// Daha önce hiç online oynanmadıysa sunucuda veri yoktur; yalnız yerel oturum kapanır.
   Future<void> deleteMyData() async {

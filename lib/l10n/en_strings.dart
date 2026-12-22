@@ -203,6 +203,7 @@ const Map<String, String> enStrings = {
   'Bu oyuncuyu engellemek ister misin? Takma adı bu telefonda gizlenir.': 'Block this player? Their nickname will be hidden on this phone.',
   'Bu senin adın.': 'That\'s your name.',
   'Bu set senin': 'You own this set',
+  'Bir görselin hakkını ihlal ettiğini düşünüyorsan bize yaz, hemen kaldıralım:': 'If you believe an image infringes your rights, write to us and we will remove it promptly:',
   'Bu sürümde lisanslı fotoğraf bulunmuyor; kapaklar metin tabanlıdır.': 'This version has no licensed photos; covers are text-based.',
   'Bu telefondaki ilerleme, koddaki ilerlemeyle değiştirilir.': 'The progress on this phone will be replaced by the progress in the code.',
   'Bu telefondaki maçlar': 'Matches on this phone',
