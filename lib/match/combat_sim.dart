@@ -276,6 +276,8 @@ class _CSim {
       x.atk = max(0, x.atk - dt);
       if (x.down) x.downT += dt;
     }
+    // Pes ettiren kilidi bırakır, ayağa kalkıp sevinir
+    if (ko && pause < _koSec - 1.6) me.lock = foe.lock = 0;
     if (resting) {
       for (final x in f) {
         x.stamina = min(1, x.stamina + dt * 0.24);
@@ -469,10 +471,11 @@ class _CSim {
       return;
     }
     if (o.lock > 0) {
-      o.lock -= 0.024 + x.guc * 0.0012;
+      o.lock -= (0.024 + x.guc * 0.0012) * (o.lockKind == _Lock.triangle ? 0.8 : 1); // üçgenden çıkmak zor
       return;
     }
     if (x.ground > 0) {
+      if (btn == 2 && disc == Discipline.mma && x.cd <= 0) return _sweep(x, o);
       x.ground = max(0, x.ground - (x.rocked ? 0.06 : 0.09));
       return;
     }
@@ -507,7 +510,7 @@ class _CSim {
       return;
     }
     if (o.ground > 0 && o.fly <= 0) {
-      _onTop(x, o, btn, _aim(x, joy));
+      _onTop(x, o, btn, joy);
       return;
     }
     if (btn == 2) {
@@ -525,11 +528,18 @@ class _CSim {
 
   /// Joystick yönü dövüş eksenine göre: 1 yukarı (kafa), -1 aşağı (gövde).
   int _aim(_F x, Offset joy) {
-    final u = f[1 - x.side].pos - x.pos, l = u.distance;
+    final u = axisOf(x), l = u.distance;
     if (l < 0.01 || joy.distance < 0.5) return 0;
     // Ekranın yukarısı: iki dövüşçü yan yana durunca kameradan uzağa olan yön
     final up = (joy.dx * u.dy - joy.dy * u.dx) / l, fw = (joy.dx * u.dx + joy.dy * u.dy) / l;
     return up.abs() < 0.45 || up.abs() < fw.abs() * 0.8 ? 0 : (up > 0 ? 1 : -1);
+  }
+
+  /// Dövüş ekseni: rakibe doğru. MMA'da yerde gövdeler üst üstedir, yön
+  /// aradaki mesafeden değil bakıştan alınır.
+  Offset axisOf(_F x) {
+    final o = f[1 - x.side];
+    return disc == Discipline.mma && (x.ground > 0 || o.ground > 0) ? x.fwd : o.pos - x.pos;
   }
 
   bool _back(_F x, Offset joy) {
@@ -562,10 +572,11 @@ class _CSim {
   }
 
   /// Yerdeki rakibin üstünde: vur ya da bitiriş dene.
-  void _onTop(_F x, _F o, int btn, int aim) {
+  void _onTop(_F x, _F o, int btn, Offset joy) {
     if (disc == Discipline.mma) {
-      if (btn < 2) return _start(x, _Move.all[btn == 0 ? _A.gnp : _A.gnpElbow]!, btn);
-      return _lockOn(x, o, aim < 0 ? _Lock.armbar : _Lock.choke);
+      final aim = _aim(x, joy);
+      if (btn < 2) return _start(x, _Move.all[btn == 0 ? (aim < 0 ? _A.gnpBody : _A.gnp) : (aim < 0 ? _A.gnpRib : _A.gnpElbow)]!, btn);
+      return _lockOn(x, o, lockFor(aim, joy.distance > 0.5));
     }
     if (disc == Discipline.wrestling) {
       if (btn == 0) return _start(x, _Move.all[_A.roll]!, 0);
@@ -573,6 +584,29 @@ class _CSim {
     }
     if (disc == Discipline.judo) return _lockOn(x, o, _Lock.hold);
     _start(x, _Move.all[_A.gnp]!, btn); // boksta yere düşene vurulmaz: buraya gelmez
+  }
+
+  /// Kilit tuşu: yukarı üçgen boğma, aşağı kol kilidi, yana Kimura, düz boğma.
+  static _Lock lockFor(int aim, bool side) => aim > 0 ? _Lock.triangle : (aim < 0 ? _Lock.armbar : (side ? _Lock.kimura : _Lock.choke));
+
+  /// MMA'da alttaki ters çevirmeyi dener: tutarsa üste geçer.
+  void _sweep(_F x, _F o) {
+    x.cd = 0.9;
+    x.stamina = max(0, x.stamina - 0.08);
+    final p = 0.17 + (x.guc - o.guc) * 0.02 + (x.stamina - o.stamina) * 0.15;
+    if (rng.nextDouble() > (x.rocked ? p * 0.5 : p)) {
+      events.add('block');
+      return;
+    }
+    x.ground = 0;
+    if (x.rocked) {
+      x.rocked = false;
+      x.hp = max(x.hp, x.maxHp * 0.16);
+    }
+    x.points += 2;
+    _fall(x, o, 1.6 + x.guc * 0.05);
+    events.add('swing');
+    _tip(x.side, 'TERS ÇEVİRDİ!', 1.2);
   }
 
   void _lockOn(_F x, _F o, _Lock k) {
@@ -628,7 +662,10 @@ class _CSim {
       x.lockT += dt;
       o.ground = max(o.ground, 0.5);
       final k = x.lockKind;
-      x.lock += dt * (0.10 + x.guc * 0.012 - o.guc * 0.008 - o.stamina * 0.05 + (k == _Lock.hold ? 0.06 : 0));
+      x.lock += dt * (0.10 + x.guc * 0.012 - o.guc * 0.008 - o.stamina * 0.05 + switch (k) { _Lock.hold => 0.06, _Lock.armbar => 0.03, _Lock.triangle => -0.015, _ => 0.0 });
+      // Boğma nefesi, Kimura omzu yıpratır
+      if (k == _Lock.choke || k == _Lock.triangle) o.stamina = max(0, o.stamina - dt * 0.04);
+      if (k == _Lock.kimura) o.hp = max(1, o.hp - dt * 4);
       x.stamina = max(0, x.stamina - dt * 0.06);
       o.stamina = max(0, o.stamina - dt * 0.05);
       if (x.lock >= 1) {
@@ -642,7 +679,7 @@ class _CSim {
         _win(x.side, how, a, b);
         return;
       }
-      if (x.lock <= 0 || x.lockT > 4.2) {
+      if (x.lock <= 0 || x.lockT > (k == _Lock.armbar ? 3.3 : 4.2)) {
         x.lock = 0;
         x.stun = 0.35;
         x.cd = 0.6;
@@ -729,7 +766,9 @@ class _CSim {
       }
       if (disc.sword) return;
       final leg = m.zone == _Zone.leg;
-      dmg *= leg ? 0.6 : (heavy ? 0.3 : 0.12);
+      // Gard kafayı korur, aşağısı biraz açıkta kalır: yukarı/aşağı karıştırmak işe yarar
+      final low = m.zone == _Zone.body && !m.isKick;
+      dmg *= leg ? 0.6 : (heavy ? (low ? 0.42 : 0.3) : (low ? 0.3 : 0.12));
       if (heavy) b.stun = 0.2;
       b.stamina = max(0, b.stamina - (heavy ? 0.12 : 0.04));
       if (leg) b.legDmg = min(1, b.legDmg + 0.04);
@@ -745,7 +784,7 @@ class _CSim {
     b.hurtZone = m.zone;
     b.hurtHard = heavy;
     b.hurtSide = switch (m.a) {
-      _A.hook || _A.bodyHook || _A.push || _A.axe => a.lead,
+      _A.hook || _A.bodyHook || _A.gnpBody || _A.push || _A.axe => a.lead,
       _ => -a.lead,
     };
     b.grip = 0;
@@ -794,6 +833,15 @@ class _CSim {
     b.hp -= dmg;
     // Yıpranmış çeneye tam oturan sert vuruş canı bitmeden de düşürür
     final flash = heavy && m.zone == _Zone.head && !disc.grapple && b.headDmg > 0.3 && rng.nextDouble() < (b.headDmg - 0.25) * 0.16;
+    // Karaciğer: yıpranmış gövdeye oturan kroşe nefesi keser, iki büklüm eder
+    if (m.a == _A.bodyHook && b.hp > 0 && b.bodyDmg > 0.3 && rng.nextDouble() < (b.bodyDmg - 0.2) * (heavy ? 0.4 : 0.2)) {
+      b.stun = 0.8;
+      b.hurt = 0.5;
+      b.hurtHard = true;
+      b.stamina = max(0, b.stamina - 0.25);
+      _tip(a.side, 'KARACİĞER!', 1.3);
+      if (b.bodyDmg > 0.7 && b.hp < b.maxHp * 0.4) return _drop(a, b);
+    }
     if (b.hp <= 0 || flash) _drop(a, b);
   }
 
@@ -963,7 +1011,7 @@ class _CSim {
       _mash -= dt * (3.2 + b.guc * 0.22) * botEdge;
       if (_mash <= 0) {
         _mash += 1;
-        _press(b, m.grip > 0 && rng.nextDouble() < 0.12 ? 1 : 0, Offset.zero);
+        _press(b, m.grip > 0 && rng.nextDouble() < 0.12 ? 1 : (b.ground > 0 && m.lock <= 0 && disc.takedown && rng.nextDouble() < 0.06 ? 2 : 0), Offset.zero);
       }
       _move(b, Offset.zero, dt);
       return;
@@ -1020,7 +1068,7 @@ class _CSim {
       if (m.fly > 0 || rng.nextDouble() > dt * 4 * botEdge) return;
       final finish = disc.grapple ? 0.4 : 0.16 + 0.1 * plan.shoot;
       final k = rng.nextDouble() < finish ? (disc == Discipline.mma ? 2 : 1) : (disc == Discipline.judo ? 1 : (rng.nextDouble() < 0.35 && disc == Discipline.mma ? 1 : 0));
-      _press(b, k, aim(0, 0.35));
+      _press(b, k, k == 2 && rng.nextDouble() < 0.3 ? b.fwd : aim(k == 2 ? 0.3 : 0, 0.35));
       return;
     }
     // Kavramışken kısa süre sonra atar
@@ -1066,6 +1114,27 @@ class _CSim {
       }
     }
     return (a, b);
+  }
+
+  /// Ekran görüntüsü testleri için sabit sahne: 'gnp', 'govde', 'alt' ya da kilit adı.
+  void _pose(String k) {
+    if (_done) return;
+    intro = banner = 0;
+    clock = 20;
+    final under = k == 'alt', top = under ? foe : me, low = under ? me : foe;
+    low
+      ..ground = 2
+      ..hp = low.maxHp * 0.6;
+    top.stamina = 1;
+    if (_Lock.values.any((l) => l.name == k)) {
+      top
+        ..lockKind = _Lock.values.byName(k)
+        ..lock = 0.5
+        ..lockT = 0;
+    } else if (top.atk <= 0) {
+      top.cd = 0;
+      _start(top, _Move.all[k == 'govde' ? _A.gnpBody : _A.gnp]!, 0);
+    }
   }
 
   // ------------------------------------------------------------- çevrimiçi
