@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'app/app.dart';
 import 'app/config.dart';
+import 'app/sfx.dart';
 import 'core/ads.dart';
 import 'core/cloud_save.dart';
 import 'core/crash_log.dart';
@@ -29,6 +30,7 @@ Future<void> main() async {
   });
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await AppSettings.init();
+  unawaited(Sfx.instance.prepareSplash());
   await Grain.init();
   await Backend.init();
   await Pano.load();

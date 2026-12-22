@@ -4,6 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/test_env_stub.dart' if (dart.library.io) '../l10n/test_env_io.dart';
 import 'config.dart';
 
 /// Oyun ses ve dokunsal geri bildirimleri. Sesler `tool/make_sfx.py` ile
@@ -93,6 +94,40 @@ class Sfx {
       return;
     }
     unawaited(p.start(volume: volume * level.value).then((_) {}, onError: (_) {}));
+  }
+
+  AudioPlayer? _splash;
+  Future<void>? _splashLoad;
+
+  /// Açılış ekranının melodisini önceden yükler (`tool/make_splash_sound.py`).
+  Future<void> prepareSplash() => _splashLoad ??= () async {
+    if (disabled || inFlutterTest || !_soundOn) return;
+    try {
+      final p = AudioPlayer();
+      await p.setReleaseMode(ReleaseMode.stop);
+      await p.setSource(AssetSource('sfx/acilis.m4a'));
+      _splash = p;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Açılış sesi yok: $e');
+    }
+  }();
+
+  /// Melodiyi bir kez çalar; bitince çalar kapatılır. Logo hareketlerine
+  /// uyduğu için yalnız animasyonla aynı anda başlatılır.
+  void splash() {
+    final p = _splash;
+    _splash = null;
+    if (p == null) return;
+    unawaited(() async {
+      try {
+        await p.setVolume(0.65 * level.value);
+        await p.resume();
+        await Future<void>.delayed(const Duration(seconds: 6));
+      } catch (_) {}
+      try {
+        await p.dispose();
+      } catch (_) {}
+    }());
   }
 
   /// Artı butonu: para fırlatma.

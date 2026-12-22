@@ -1,6 +1,7 @@
 import '../widgets/character_avatar.dart';
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
+import '../l10n/test_env_stub.dart' if (dart.library.io) '../l10n/test_env_io.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import 'dart:math' as math;
 
+import '../app/sfx.dart';
 import '../app/theme.dart';
 import '../widgets/sprites.dart' show Sprite;
 
@@ -36,7 +38,7 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
   // Logonun arkasında yavaşça dönen kategori halkası.
   late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
-  bool _warm = false, _anim = false, _done = false;
+  bool _warm = false, _anim = false, _done = false, _started = false;
   Timer? _safety;
 
   @override
@@ -71,9 +73,21 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
       _c.value = 1;
       _anim = true;
       _maybeFinish();
-    } else if (!_c.isAnimating && _c.value == 0) {
-      _c.forward();
+    } else if (!_started) {
+      _started = true;
+      _start();
     }
+  }
+
+  /// Ses hazırsa animasyonla aynı anda başlar; yetişmezse animasyon beklemez
+  /// ve geç kalan ses hiç çalmaz (notalar harekete uymazdı).
+  Future<void> _start() async {
+    if (!inFlutterTest) {
+      await Sfx.instance.prepareSplash().timeout(const Duration(milliseconds: 500), onTimeout: () {});
+    }
+    if (!mounted || _done) return;
+    Sfx.instance.splash();
+    _c.forward();
   }
 
   void _maybeFinish() {
