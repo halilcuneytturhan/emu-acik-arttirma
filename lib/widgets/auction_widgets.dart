@@ -140,9 +140,30 @@ class LotArt extends StatelessWidget {
 
   /// Fotoğrafın tamamı. Yuvarlak kartta köşeler daire dışında kalmasın diye
   /// fotoğraf biraz küçülür ve köşeleri yumuşar.
-  static Widget _wholePhoto(String asset, {required bool round}) {
+  static Widget _wholePhoto(String asset, {required bool round, bool framed = false}) {
     final photo = Image.asset(asset, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox());
-    if (!round) return photo;
+    if (!round) {
+      if (!framed) return photo;
+      // Büyük kart: ince çerçeve ve gölge, fotoğrafı bulanık zeminden ayırır.
+      return Padding(
+        padding: const EdgeInsets.all(6),
+        child: FittedBox(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 16, offset: Offset(0, 5))],
+            ),
+            child: Container(
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0x66FFE3A0), width: 1.5),
+              ),
+              child: ClipRRect(borderRadius: BorderRadius.circular(14), child: photo),
+            ),
+          ),
+        ),
+      );
+    }
     return Center(
       child: FractionallySizedBox(
         widthFactor: 0.84,
@@ -175,7 +196,7 @@ class LotArt extends StatelessWidget {
           if (asset != null && !compact) ...[
             BlurredPhoto(asset),
             const ColoredBox(color: Color(0x66000000)),
-            _wholePhoto(asset, round: (radius ?? 22) >= 100),
+            _wholePhoto(asset, round: (radius ?? 22) >= 100, framed: true),
           ] else if (asset != null) ...[
             // Küçük kart: 12 piksele indirilmiş kopya, bulanıklık filtresi
             // maliyeti olmadan aynı zemini verir.

@@ -3994,11 +3994,11 @@
   "attribution": "Central Library Interior #2 — Harmenszoon van Rijn, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "city_building.toplanma_alanlari_ve_siginak": {
-  "asset": "assets/items/toplanma_alanlari_ve_siginak.jpg",
-  "source": "https://www.flickr.com/photos/46635911@N00/548629042",
-  "author": "jonolist",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Emergency Shelters: In Transition — jonolist, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_toplanma_alanlari_ve_siginak_city_building.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Toplanma alanları ve sığınak — EMU özgün piksel çizimi."
  },
  "city_building.geri_donusum_tesisi": {
   "asset": "assets/items/geri_donusum_tesisi.jpg",
@@ -4470,11 +4470,11 @@
   "attribution": "Untitled — digital_image_fan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Open Images) üzerinden. Yeniden boyutlandırıldı."
  },
  "pirate_crew.dumenci": {
-  "asset": "assets/items/dumenci.jpg",
-  "source": "https://www.flickr.com/photos/15181848@N02/10472354106",
-  "author": "amandabhslater",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Silver Ship's Wheel Compass Watch Chain Fob Restored — amandabhslater, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/px_dumenci_pirate_crew.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dümenci — EMU özgün piksel çizimi."
  },
  "pirate_crew.balikci": {
   "asset": "assets/items/balikci.jpg",
@@ -4694,11 +4694,11 @@
   "attribution": "DSCN1753 — Perpetualtourist2000, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "profession_team.sosyal_medya_yoneticisi": {
-  "asset": "assets/items/sosyal_medya_yoneticisi.jpg",
-  "source": "https://www.flickr.com/photos/31036313@N04/6584014189",
-  "author": "Frederick Md Publicity",
-  "license": "CC BY 2.0",
-  "attribution": "Smartphone Configuration for Social Media Marketing in Frederick MD — Frederick Md Publicity, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_sosyal_medya_yoneticisi_profession_team.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sosyal medya yöneticisi — EMU özgün piksel çizimi."
  },
  "profession_team.proje_yoneticisi": {
   "asset": "assets/items/proje_yoneticisi.jpg",
@@ -4715,18 +4715,18 @@
   "attribution": "Working it. #teacher #classroom #presentation #blazer #jeans — spirobolos, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "mythic_creatures.zumruduanka": {
-  "asset": "assets/items/zumruduanka.jpg",
-  "source": "https://www.flickr.com/photos/39699193@N03/5445530709",
-  "author": "Walters Art Museum Illuminated Manuscripts",
-  "license": "CC0",
-  "attribution": "Wonders of creation, Saturn, a dark-skinned, seven-armed old man digging in a mountain, with several attributes, including a dragon, a simurgh and jugs, Walters Art Museum Ms. W.593, fol. 20a — Walters Art Museum Illuminated Manuscripts, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_zumruduanka_mythic_creatures.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zümrüdüanka — EMU özgün piksel çizimi."
  },
  "mythic_creatures.tulpar": {
-  "asset": "assets/items/tulpar.jpg",
-  "source": "https://www.flickr.com/photos/39415781@N06/3762699767",
-  "author": "ell brown",
-  "license": "CC BY 2.0",
-  "attribution": "Pont Alexandre III - winged horse statue — ell brown, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_tulpar_mythic_creatures.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tulpar — EMU özgün piksel çizimi."
  },
  "legendary_items.sihirli_lamba": {
   "asset": "assets/items/sihirli_lamba.jpg",
@@ -4757,11 +4757,11 @@
   "attribution": "Hermes — Geoffrey Marchal, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), sketchfab (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "legendary_items.gokkusagi_koprusu_bifrost_anahtari": {
-  "asset": "assets/items/gokkusagi_koprusu_bifrost_anahtari.jpg",
-  "source": "https://www.flickr.com/photos/37753256@N08/3509344402",
-  "author": "~Brenda-Starr~",
-  "license": "CC BY 2.0",
-  "attribution": "Key 3 — ~Brenda-Starr~, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_gokkusagi_koprusu_bifrost_anahtari_legendary_items.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gökkuşağı köprüsü (Bifröst) anahtarı — EMU özgün piksel çizimi."
  },
  "legendary_items.medusa_nin_basi": {
   "asset": "assets/items/medusa_nin_basi.jpg",
@@ -4890,11 +4890,11 @@
   "attribution": "Toronto: RC Harris Water Treatment Plant — The City of Toronto, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "city_building.teknoloji_parki": {
-  "asset": "assets/items/teknoloji_parki.jpg",
-  "source": "https://www.flickr.com/photos/39415781@N06/4414499954",
-  "author": "ell brown",
-  "license": "CC BY 2.0",
-  "attribution": "Longbridge Technology Park - Innovation Centre — ell brown, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_teknoloji_parki_city_building.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Teknoloji parkı — EMU özgün piksel çizimi."
  },
  "city_building.polis_merkezi": {
   "asset": "assets/items/polis_merkezi.jpg",
@@ -4925,11 +4925,11 @@
   "attribution": "Photographer's Reflection — Bien Stephenson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "inventions.penisilin": {
-  "asset": "assets/items/penisilin.jpg",
-  "source": "https://www.flickr.com/photos/10559879@N00/875454455",
-  "author": "avlxyz",
-  "license": "CC BY-SA 2.0",
-  "attribution": "Growing of Penicillin in this fridge is Prohibited — avlxyz, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_penisilin_inventions.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Penisilin — EMU özgün piksel çizimi."
  },
  "tale_heroes.nasreddin_hoca": {
   "asset": "assets/items/nasreddin_hoca.jpg",
@@ -5135,11 +5135,11 @@
   "attribution": "Free logistic warehouse photo — bilinmiyor, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), rawpixel (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "legendary_items.sihirli_ayna": {
-  "asset": "assets/items/sihirli_ayna.jpg",
-  "source": "https://www.flickr.com/photos/23717595@N05/5828839066",
-  "author": "frenchfinds.co.uk",
-  "license": "CC BY 2.0",
-  "attribution": "french antique mirror crests close up — frenchfinds.co.uk, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_sihirli_ayna_legendary_items.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sihirli ayna — EMU özgün piksel çizimi."
  },
  "legendary_items.olumsuzluk_iksiri": {
   "asset": "assets/items/olumsuzluk_iksiri.jpg",
@@ -5170,11 +5170,11 @@
   "attribution": "Psychologist Foster (actor: Kelli Williams) with Buddha (statue in white), her old office at the Pentagon, interviewing Lightman, Lie to Me, Season 2, Epi. 12, - Sweet Sixteen, Buddhism in Western culture, TV — Wonderlane, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
  },
  "space_mission.iletisim_uzmani": {
-  "asset": "assets/items/iletisim_uzmani.jpg",
-  "source": "https://www.flickr.com/photos/50006191@N05/5769383124",
-  "author": "John_Stockton",
-  "license": "CC BY 2.0",
-  "attribution": "Original mission control room — John_Stockton, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Openverse) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_iletisim_uzmani_space_mission.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İletişim uzmanı — EMU özgün piksel çizimi."
  },
  "space_mission.asci_beslenme_uzmani": {
   "asset": "assets/items/asci_beslenme_uzmani.jpg",
@@ -5431,11 +5431,11 @@
   "attribution": "Battering ram.jpg — Bilinmiyor, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "tale_heroes.dede_korkut": {
-  "asset": "assets/items/tale_heroes__dede_korkut.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Kitab-%C4%B1_Dede_Korkut_ala-lisan-i_Ta%27ife-i_O%C4%9Fuzhan,_Dresden.jpg",
-  "author": "Unknown authorUnknown author",
-  "license": "Public domain",
-  "attribution": "Kitab-ı Dede Korkut ala-lisan-i Ta'ife-i Oğuzhan, Dresden.jpg — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/px_dede_korkut_tale_heroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dede Korkut — EMU özgün piksel çizimi."
  },
  "tale_heroes.sinbad": {
   "asset": "assets/items/tale_heroes__sinbad.jpg",
@@ -5627,11 +5627,11 @@
   "attribution": "Saluhallen i Helsingfors (2).jpg — Johannes Jansson, CC BY 2.5 dk (https://creativecommons.org/licenses/by/2.5/dk/deed.en), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "profession_team.insan_kaynaklari_uzmani": {
-  "asset": "assets/items/profession_team__insan_kaynaklari_uzmani.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Human_Resource_Management.jpg",
-  "author": "Vikaschuahan",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Human Resource Management.jpg — Vikaschuahan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/px_insan_kaynaklari_uzmani_profession_team.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İnsan kaynakları uzmanı — EMU özgün piksel çizimi."
  },
  "profession_team.yapay_zeka_muhendisi": {
   "asset": "assets/items/profession_team__yapay_zeka_muhendisi.jpg",
@@ -5823,11 +5823,11 @@
   "attribution": "Debbie Reynolds Auction - Worrall gear head and \"Sputnik\" camera dolly-tripod with Mitchell BNCR 35mm motion picture camera circa 1960.jpg — Doug Kline from Los Angeles, CA, USA, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
  },
  "profession_team.tasarimci": {
-  "asset": "assets/items/profession_team__tasarimci.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Graphic_design_studio_Mountain_Top_University_Nigeria.jpg",
-  "author": "Haykinz001",
-  "license": "CC BY-SA 4.0",
-  "attribution": "Graphic design studio Mountain Top University Nigeria.jpg — Haykinz001, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+  "asset": "assets/items/px_tasarimci_profession_team.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tasarımcı — EMU özgün piksel çizimi."
  },
  "profession_team.veri_bilimci": {
   "asset": "assets/items/profession_team__veri_bilimci.jpg",
@@ -18323,12 +18323,11 @@
   "restrictions": ""
  },
  "tale_heroes.bamsi_beyrek_dede_korkut": {
-  "asset": "assets/items/bamsi_beyrek_dede_korkut.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Kitab-%C4%B1_Dede_Korkut_ala-lisan-i_Ta%27ife-i_O%C4%9Fuzhan,_Dresden.jpg",
-  "author": "Unknown authorUnknown author",
-  "license": "Public domain",
-  "attribution": "Kitab-ı Dede Korkut ala-lisan-i Ta'ife-i Oğuzhan, Dresden.jpg — Unknown authorUnknown author, Public domain, Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı.",
-  "restrictions": ""
+  "asset": "assets/items/px_bamsi_beyrek_dede_korkut_tale_heroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bamsı Beyrek (Dede Korkut) — EMU özgün piksel çizimi."
  },
  "tale_heroes.gilgamis": {
   "asset": "assets/items/gilgamis.webp",
@@ -20178,11 +20177,11 @@
   "attribution": "AZ!!!! — oleoleole, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Open Images) üzerinden. Yeniden boyutlandırıldı."
  },
  "island_bag.plastik_siseler_10_adet": {
-  "asset": "assets/items/plastik_siseler_10_adet.webp",
-  "source": "https://www.flickr.com/photos/kumanday/4673431611",
-  "author": "Carlos Martinez",
-  "license": "CC BY 2.0",
-  "attribution": "Objects - Bottlenecked lifestyle — Carlos Martinez, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr (Open Images) üzerinden. Yeniden boyutlandırıldı."
+  "asset": "assets/items/px_plastik_siseler_10_adet_island_bag.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Plastik şişeler (10 adet) — EMU özgün piksel çizimi."
  },
  "medieval_army.mizrakli_suvari_agir": {
   "asset": "assets/items/mizrakli_suvari_agir.webp",
@@ -20548,5 +20547,2385 @@
   "author": "EMU",
   "license": "Uygulamanın kendi logosu",
   "attribution": "Emu Açık Artırma logosu."
+ },
+ "superheroes.superman": {
+  "asset": "assets/items/px_superman_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Superman — EMU özgün piksel çizimi."
+ },
+ "superheroes.wonder_woman": {
+  "asset": "assets/items/px_wonder_woman_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Wonder Woman — EMU özgün piksel çizimi."
+ },
+ "superheroes.batman": {
+  "asset": "assets/items/px_batman_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Batman — EMU özgün piksel çizimi."
+ },
+ "superheroes.orumcek_adam": {
+  "asset": "assets/items/px_orumcek_adam_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Örümcek Adam — EMU özgün piksel çizimi."
+ },
+ "superheroes.demir_adam": {
+  "asset": "assets/items/px_demir_adam_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Demir Adam — EMU özgün piksel çizimi."
+ },
+ "superheroes.kaptan_amerika": {
+  "asset": "assets/items/px_kaptan_amerika_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kaptan Amerika — EMU özgün piksel çizimi."
+ },
+ "superheroes.thor": {
+  "asset": "assets/items/px_thor_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Thor — EMU özgün piksel çizimi."
+ },
+ "superheroes.hulk": {
+  "asset": "assets/items/px_hulk_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hulk — EMU özgün piksel çizimi."
+ },
+ "superheroes.flash": {
+  "asset": "assets/items/px_flash_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Flash — EMU özgün piksel çizimi."
+ },
+ "superheroes.doktor_strange": {
+  "asset": "assets/items/px_doktor_strange_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Doktor Strange — EMU özgün piksel çizimi."
+ },
+ "superheroes.kara_panter": {
+  "asset": "assets/items/px_kara_panter_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kara Panter — EMU özgün piksel çizimi."
+ },
+ "superheroes.wolverine": {
+  "asset": "assets/items/px_wolverine_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Wolverine — EMU özgün piksel çizimi."
+ },
+ "superheroes.yesil_fener": {
+  "asset": "assets/items/px_yesil_fener_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yeşil Fener — EMU özgün piksel çizimi."
+ },
+ "superheroes.aquaman": {
+  "asset": "assets/items/px_aquaman_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Aquaman — EMU özgün piksel çizimi."
+ },
+ "superheroes.kaptan_marvel": {
+  "asset": "assets/items/px_kaptan_marvel_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kaptan Marvel — EMU özgün piksel çizimi."
+ },
+ "superheroes.scarlet_witch": {
+  "asset": "assets/items/px_scarlet_witch_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Scarlet Witch — EMU özgün piksel çizimi."
+ },
+ "superheroes.black_widow": {
+  "asset": "assets/items/px_black_widow_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Black Widow — EMU özgün piksel çizimi."
+ },
+ "superheroes.hawkeye": {
+  "asset": "assets/items/px_hawkeye_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hawkeye — EMU özgün piksel çizimi."
+ },
+ "superheroes.cyborg": {
+  "asset": "assets/items/px_cyborg_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cyborg — EMU özgün piksel çizimi."
+ },
+ "superheroes.profesor_x": {
+  "asset": "assets/items/px_profesor_x_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Profesör X — EMU özgün piksel çizimi."
+ },
+ "superheroes.storm": {
+  "asset": "assets/items/px_storm_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Storm — EMU özgün piksel çizimi."
+ },
+ "superheroes.vision": {
+  "asset": "assets/items/px_vision_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Vision — EMU özgün piksel çizimi."
+ },
+ "superheroes.karinca_adam": {
+  "asset": "assets/items/px_karinca_adam_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Karınca Adam — EMU özgün piksel çizimi."
+ },
+ "superheroes.shazam": {
+  "asset": "assets/items/px_shazam_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Shazam — EMU özgün piksel çizimi."
+ },
+ "superheroes.daredevil": {
+  "asset": "assets/items/px_daredevil_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Daredevil — EMU özgün piksel çizimi."
+ },
+ "superheroes.batgirl": {
+  "asset": "assets/items/px_batgirl_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Batgirl — EMU özgün piksel çizimi."
+ },
+ "superheroes.silver_surfer": {
+  "asset": "assets/items/px_silver_surfer_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Silver Surfer — EMU özgün piksel çizimi."
+ },
+ "superheroes.ghost_rider": {
+  "asset": "assets/items/px_ghost_rider_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ghost Rider — EMU özgün piksel çizimi."
+ },
+ "superheroes.doktor_manhattan": {
+  "asset": "assets/items/px_doktor_manhattan_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Doktor Manhattan — EMU özgün piksel çizimi."
+ },
+ "superheroes.green_arrow": {
+  "asset": "assets/items/px_green_arrow_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Green Arrow — EMU özgün piksel çizimi."
+ },
+ "superheroes.nightwing": {
+  "asset": "assets/items/px_nightwing_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nightwing — EMU özgün piksel çizimi."
+ },
+ "superheroes.moon_knight": {
+  "asset": "assets/items/px_moon_knight_superheroes.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Moon Knight — EMU özgün piksel çizimi."
+ },
+ "supervillains.thanos": {
+  "asset": "assets/items/px_thanos_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Thanos — EMU özgün piksel çizimi."
+ },
+ "supervillains.joker": {
+  "asset": "assets/items/px_joker_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Joker — EMU özgün piksel çizimi."
+ },
+ "supervillains.lex_luthor": {
+  "asset": "assets/items/px_lex_luthor_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lex Luthor — EMU özgün piksel çizimi."
+ },
+ "supervillains.magneto": {
+  "asset": "assets/items/px_magneto_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Magneto — EMU özgün piksel çizimi."
+ },
+ "supervillains.doktor_doom": {
+  "asset": "assets/items/px_doktor_doom_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Doktor Doom — EMU özgün piksel çizimi."
+ },
+ "supervillains.loki": {
+  "asset": "assets/items/px_loki_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Loki — EMU özgün piksel çizimi."
+ },
+ "supervillains.darkseid": {
+  "asset": "assets/items/px_darkseid_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Darkseid — EMU özgün piksel çizimi."
+ },
+ "supervillains.ultron": {
+  "asset": "assets/items/px_ultron_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ultron — EMU özgün piksel çizimi."
+ },
+ "supervillains.venom": {
+  "asset": "assets/items/px_venom_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Venom — EMU özgün piksel çizimi."
+ },
+ "supervillains.yesil_cin_green_goblin": {
+  "asset": "assets/items/px_yesil_cin_green_goblin_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yeşil Cin (Green Goblin) — EMU özgün piksel çizimi."
+ },
+ "supervillains.doktor_ahtapot": {
+  "asset": "assets/items/px_doktor_ahtapot_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Doktor Ahtapot — EMU özgün piksel çizimi."
+ },
+ "supervillains.bane": {
+  "asset": "assets/items/px_bane_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bane — EMU özgün piksel çizimi."
+ },
+ "supervillains.harley_quinn": {
+  "asset": "assets/items/px_harley_quinn_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Harley Quinn — EMU özgün piksel çizimi."
+ },
+ "supervillains.kizil_kafatasi": {
+  "asset": "assets/items/px_kizil_kafatasi_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kızıl Kafatası — EMU özgün piksel çizimi."
+ },
+ "supervillains.avci_kraven": {
+  "asset": "assets/items/px_avci_kraven_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Avcı Kraven — EMU özgün piksel çizimi."
+ },
+ "supervillains.galactus": {
+  "asset": "assets/items/px_galactus_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Galactus — EMU özgün piksel çizimi."
+ },
+ "supervillains.brainiac": {
+  "asset": "assets/items/px_brainiac_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Brainiac — EMU özgün piksel çizimi."
+ },
+ "supervillains.mystique": {
+  "asset": "assets/items/px_mystique_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mystique — EMU özgün piksel çizimi."
+ },
+ "supervillains.deathstroke": {
+  "asset": "assets/items/px_deathstroke_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Deathstroke — EMU özgün piksel çizimi."
+ },
+ "supervillains.sinestro": {
+  "asset": "assets/items/px_sinestro_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sinestro — EMU özgün piksel çizimi."
+ },
+ "supervillains.kingpin": {
+  "asset": "assets/items/px_kingpin_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kingpin — EMU özgün piksel çizimi."
+ },
+ "supervillains.hela": {
+  "asset": "assets/items/px_hela_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hela — EMU özgün piksel çizimi."
+ },
+ "supervillains.killmonger": {
+  "asset": "assets/items/px_killmonger_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Killmonger — EMU özgün piksel çizimi."
+ },
+ "supervillains.ra_s_al_ghul": {
+  "asset": "assets/items/px_ra_s_al_ghul_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ra's al Ghul — EMU özgün piksel çizimi."
+ },
+ "supervillains.scarecrow_korkuluk": {
+  "asset": "assets/items/px_scarecrow_korkuluk_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Scarecrow (Korkuluk) — EMU özgün piksel çizimi."
+ },
+ "supervillains.carnage": {
+  "asset": "assets/items/px_carnage_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Carnage — EMU özgün piksel çizimi."
+ },
+ "supervillains.reverse_flash": {
+  "asset": "assets/items/px_reverse_flash_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Reverse-Flash — EMU özgün piksel çizimi."
+ },
+ "supervillains.cheetah": {
+  "asset": "assets/items/px_cheetah_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cheetah — EMU özgün piksel çizimi."
+ },
+ "supervillains.mandarin": {
+  "asset": "assets/items/px_mandarin_supervillains.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mandarin — EMU özgün piksel çizimi."
+ },
+ "tr_series.polat_alemdar_kurtlar_vadisi": {
+  "asset": "assets/items/px_polat_alemdar_kurtlar_vadisi_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Polat Alemdar (Kurtlar Vadisi) — EMU özgün piksel çizimi."
+ },
+ "tr_series.memati_bas_kurtlar_vadisi": {
+  "asset": "assets/items/px_memati_bas_kurtlar_vadisi_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Memati Baş (Kurtlar Vadisi) — EMU özgün piksel çizimi."
+ },
+ "tr_series.abdulhey_coban_kurtlar_vadisi": {
+  "asset": "assets/items/px_abdulhey_coban_kurtlar_vadisi_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Abdülhey Çoban (Kurtlar Vadisi) — EMU özgün piksel çizimi."
+ },
+ "tr_series.behzat_c_behzat_c": {
+  "asset": "assets/items/px_behzat_c_behzat_c_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Behzat Ç. (Behzat Ç.) — EMU özgün piksel çizimi."
+ },
+ "tr_series.ertugrul_bey_dirilis_ertugrul": {
+  "asset": "assets/items/px_ertugrul_bey_dirilis_ertugrul_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ertuğrul Bey (Diriliş: Ertuğrul) — EMU özgün piksel çizimi."
+ },
+ "tr_series.ramiz_dayi_ezel": {
+  "asset": "assets/items/px_ramiz_dayi_ezel_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ramiz Dayı (Ezel) — EMU özgün piksel çizimi."
+ },
+ "tr_series.mecnun_leyla_ile_mecnun": {
+  "asset": "assets/items/px_mecnun_leyla_ile_mecnun_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mecnun (Leyla ile Mecnun) — EMU özgün piksel çizimi."
+ },
+ "tr_series.ismail_abi_leyla_ile_mecnun": {
+  "asset": "assets/items/px_ismail_abi_leyla_ile_mecnun_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İsmail Abi (Leyla ile Mecnun) — EMU özgün piksel çizimi."
+ },
+ "tr_series.kuzey_tekinoglu_kuzey_guney": {
+  "asset": "assets/items/px_kuzey_tekinoglu_kuzey_guney_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kuzey Tekinoğlu (Kuzey Güney) — EMU özgün piksel çizimi."
+ },
+ "tr_series.yamac_kocovali_cukur": {
+  "asset": "assets/items/px_yamac_kocovali_cukur_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yamaç Koçovalı (Çukur) — EMU özgün piksel çizimi."
+ },
+ "tr_series.vartolu_cukur": {
+  "asset": "assets/items/px_vartolu_cukur_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Vartolu (Çukur) — EMU özgün piksel çizimi."
+ },
+ "tr_series.husnu_coban_arka_sokaklar": {
+  "asset": "assets/items/px_husnu_coban_arka_sokaklar_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hüsnü Çoban (Arka Sokaklar) — EMU özgün piksel çizimi."
+ },
+ "tr_series.feriha_adini_feriha_koydum": {
+  "asset": "assets/items/px_feriha_adini_feriha_koydum_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Feriha (Adını Feriha Koydum) — EMU özgün piksel çizimi."
+ },
+ "tr_series.osman_bey_kurulus_osman": {
+  "asset": "assets/items/px_osman_bey_kurulus_osman_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Osman Bey (Kuruluş: Osman) — EMU özgün piksel çizimi."
+ },
+ "tr_series.bihter_ziyagil_ask_i_memnu": {
+  "asset": "assets/items/px_bihter_ziyagil_ask_i_memnu_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bihter Ziyagil (Aşk-ı Memnu) — EMU özgün piksel çizimi."
+ },
+ "tr_series.cevdet_bey_cevdet_bey_ve_ogullari": {
+  "asset": "assets/items/px_cevdet_bey_cevdet_bey_ve_ogullari_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cevdet Bey (Cevdet Bey ve Oğulları) — EMU özgün piksel çizimi."
+ },
+ "tr_series.ali_riza_bey_yaprak_dokumu": {
+  "asset": "assets/items/px_ali_riza_bey_yaprak_dokumu_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ali Rıza Bey (Yaprak Dökümü) — EMU özgün piksel çizimi."
+ },
+ "tr_series.turgut_alp_dirilis_ertugrul": {
+  "asset": "assets/items/px_turgut_alp_dirilis_ertugrul_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Turgut Alp (Diriliş: Ertuğrul) — EMU özgün piksel çizimi."
+ },
+ "tr_series.bamsi_beyrek_dirilis_ertugrul": {
+  "asset": "assets/items/px_bamsi_beyrek_dirilis_ertugrul_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bamsı Beyrek (Diriliş: Ertuğrul) — EMU özgün piksel çizimi."
+ },
+ "tr_series.yavuz_karasu_soz": {
+  "asset": "assets/items/px_yavuz_karasu_soz_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yavuz Karasu (Söz) — EMU özgün piksel çizimi."
+ },
+ "tr_series.cemil_bulut_behzat_c": {
+  "asset": "assets/items/px_cemil_bulut_behzat_c_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cemil Bulut (Behzat Ç.) — EMU özgün piksel çizimi."
+ },
+ "tr_series.cengiz_atay_ezel": {
+  "asset": "assets/items/px_cengiz_atay_ezel_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cengiz Atay (Ezel) — EMU özgün piksel çizimi."
+ },
+ "tr_series.hizir_cakirbeyli_eskiya_dunyaya_hukumdar": {
+  "asset": "assets/items/px_hizir_cakirbeyli_eskiya_dunyaya_hukumdar_tr_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hızır Çakırbeyli (Eşkıya Dünyaya Hükümdar Olmaz) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.sherlock_holmes_sherlock": {
+  "asset": "assets/items/px_sherlock_holmes_sherlock_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sherlock Holmes (Sherlock) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.arya_stark_game_of_thrones": {
+  "asset": "assets/items/px_arya_stark_game_of_thrones_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Arya Stark (Game of Thrones) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.daenerys_targaryen_game_of_thrones": {
+  "asset": "assets/items/px_daenerys_targaryen_game_of_thrones_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Daenerys Targaryen (Game of Thrones) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.michael_scofield_prison_break": {
+  "asset": "assets/items/px_michael_scofield_prison_break_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Michael Scofield (Prison Break) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.geralt_the_witcher": {
+  "asset": "assets/items/px_geralt_the_witcher_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Geralt (The Witcher) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.ragnar_lothbrok_vikings": {
+  "asset": "assets/items/px_ragnar_lothbrok_vikings_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ragnar Lothbrok (Vikings) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.lagertha_vikings": {
+  "asset": "assets/items/px_lagertha_vikings_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lagertha (Vikings) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.hannibal_lecter_hannibal": {
+  "asset": "assets/items/px_hannibal_lecter_hannibal_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hannibal Lecter (Hannibal) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.lucifer_morningstar_lucifer": {
+  "asset": "assets/items/px_lucifer_morningstar_lucifer_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lucifer Morningstar (Lucifer) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.jesse_pinkman_breaking_bad": {
+  "asset": "assets/items/px_jesse_pinkman_breaking_bad_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Jesse Pinkman (Breaking Bad) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.cersei_lannister_game_of_thrones": {
+  "asset": "assets/items/px_cersei_lannister_game_of_thrones_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cersei Lannister (Game of Thrones) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.steve_harrington_stranger_things": {
+  "asset": "assets/items/px_steve_harrington_stranger_things_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Steve Harrington (Stranger Things) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.joel_miller_the_last_of_us": {
+  "asset": "assets/items/px_joel_miller_the_last_of_us_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Joel Miller (The Last of Us) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.wednesday_addams_wednesday": {
+  "asset": "assets/items/px_wednesday_addams_wednesday_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Wednesday Addams (Wednesday) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.seong_gi_hun_squid_game": {
+  "asset": "assets/items/px_seong_gi_hun_squid_game_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Seong Gi-hun (Squid Game) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.dexter_morgan_dexter": {
+  "asset": "assets/items/px_dexter_morgan_dexter_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dexter Morgan (Dexter) — EMU özgün piksel çizimi."
+ },
+ "foreign_series.logan_roy_succession": {
+  "asset": "assets/items/px_logan_roy_succession_foreign_series.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Logan Roy (Succession) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.indiana_jones": {
+  "asset": "assets/items/px_indiana_jones_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Indiana Jones — EMU özgün piksel çizimi."
+ },
+ "movie_characters.james_bond": {
+  "asset": "assets/items/px_james_bond_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "James Bond — EMU özgün piksel çizimi."
+ },
+ "movie_characters.ellen_ripley_alien": {
+  "asset": "assets/items/px_ellen_ripley_alien_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ellen Ripley (Alien) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.neo_matrix": {
+  "asset": "assets/items/px_neo_matrix_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Neo (Matrix) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.gandalf_yuzuklerin_efendisi": {
+  "asset": "assets/items/px_gandalf_yuzuklerin_efendisi_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gandalf (Yüzüklerin Efendisi) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.aragorn_yuzuklerin_efendisi": {
+  "asset": "assets/items/px_aragorn_yuzuklerin_efendisi_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Aragorn (Yüzüklerin Efendisi) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.hermione_granger_harry_potter": {
+  "asset": "assets/items/px_hermione_granger_harry_potter_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hermione Granger (Harry Potter) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.darth_vader_star_wars": {
+  "asset": "assets/items/px_darth_vader_star_wars_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Darth Vader (Star Wars) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.yoda_star_wars": {
+  "asset": "assets/items/px_yoda_star_wars_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yoda (Star Wars) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.han_solo_star_wars": {
+  "asset": "assets/items/px_han_solo_star_wars_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Han Solo (Star Wars) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.jack_sparrow_karayip_korsanlari": {
+  "asset": "assets/items/px_jack_sparrow_karayip_korsanlari_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Jack Sparrow (Karayip Korsanları) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.doc_brown_gelecege_donus": {
+  "asset": "assets/items/px_doc_brown_gelecege_donus_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Doc Brown (Geleceğe Dönüş) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.lara_croft_tomb_raider": {
+  "asset": "assets/items/px_lara_croft_tomb_raider_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lara Croft (Tomb Raider) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.terminator_t_800": {
+  "asset": "assets/items/px_terminator_t_800_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Terminatör (T-800) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.tosun_pasa_tosun_pasa": {
+  "asset": "assets/items/px_tosun_pasa_tosun_pasa_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tosun Paşa (Tosun Paşa) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.arif_g_o_r_a": {
+  "asset": "assets/items/px_arif_g_o_r_a_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Arif (G.O.R.A.) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.inek_saban_hababam_sinifi": {
+  "asset": "assets/items/px_inek_saban_hababam_sinifi_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İnek Şaban (Hababam Sınıfı) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.katniss_everdeen_aclik_oyunlari": {
+  "asset": "assets/items/px_katniss_everdeen_aclik_oyunlari_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Katniss Everdeen (Açlık Oyunları) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.maximus_gladyator": {
+  "asset": "assets/items/px_maximus_gladyator_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Maximus (Gladyatör) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.ethan_hunt_gorevimiz_tehlike": {
+  "asset": "assets/items/px_ethan_hunt_gorevimiz_tehlike_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ethan Hunt (Görevimiz Tehlike) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.frodo_baggins_yuzuklerin_efendisi": {
+  "asset": "assets/items/px_frodo_baggins_yuzuklerin_efendisi_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Frodo Baggins (Yüzüklerin Efendisi) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.legolas_yuzuklerin_efendisi": {
+  "asset": "assets/items/px_legolas_yuzuklerin_efendisi_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Legolas (Yüzüklerin Efendisi) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.luke_skywalker_star_wars": {
+  "asset": "assets/items/px_luke_skywalker_star_wars_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Luke Skywalker (Star Wars) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.kevin_mccallister_evde_tek_basina": {
+  "asset": "assets/items/px_kevin_mccallister_evde_tek_basina_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kevin McCallister (Evde Tek Başına) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.mad_max_max_rockatansky": {
+  "asset": "assets/items/px_mad_max_max_rockatansky_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mad Max (Max Rockatansky) — EMU özgün piksel çizimi."
+ },
+ "movie_characters.kel_mahmut_hababam_sinifi": {
+  "asset": "assets/items/px_kel_mahmut_hababam_sinifi_movie_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kel Mahmut (Hababam Sınıfı) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.goku_dragon_ball": {
+  "asset": "assets/items/px_goku_dragon_ball_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Goku (Dragon Ball) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.vegeta_dragon_ball": {
+  "asset": "assets/items/px_vegeta_dragon_ball_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Vegeta (Dragon Ball) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.naruto_uzumaki": {
+  "asset": "assets/items/px_naruto_uzumaki_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Naruto Uzumaki — EMU özgün piksel çizimi."
+ },
+ "anime_characters.sasuke_uchiha": {
+  "asset": "assets/items/px_sasuke_uchiha_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sasuke Uchiha — EMU özgün piksel çizimi."
+ },
+ "anime_characters.monkey_d_luffy_one_piece": {
+  "asset": "assets/items/px_monkey_d_luffy_one_piece_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Monkey D. Luffy (One Piece) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.roronoa_zoro_one_piece": {
+  "asset": "assets/items/px_roronoa_zoro_one_piece_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Roronoa Zoro (One Piece) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.levi_ackerman_attack_on_titan": {
+  "asset": "assets/items/px_levi_ackerman_attack_on_titan_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Levi Ackerman (Attack on Titan) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.eren_yeager_attack_on_titan": {
+  "asset": "assets/items/px_eren_yeager_attack_on_titan_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Eren Yeager (Attack on Titan) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.light_yagami_death_note": {
+  "asset": "assets/items/px_light_yagami_death_note_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Light Yagami (Death Note) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.l_death_note": {
+  "asset": "assets/items/px_l_death_note_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "L (Death Note) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.saitama_one_punch_man": {
+  "asset": "assets/items/px_saitama_one_punch_man_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Saitama (One Punch Man) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.gon_freecss_hunter_x_hunter": {
+  "asset": "assets/items/px_gon_freecss_hunter_x_hunter_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gon Freecss (Hunter x Hunter) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.killua_zoldyck_hunter_x_hunter": {
+  "asset": "assets/items/px_killua_zoldyck_hunter_x_hunter_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Killua Zoldyck (Hunter x Hunter) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.edward_elric_fullmetal_alchemist": {
+  "asset": "assets/items/px_edward_elric_fullmetal_alchemist_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Edward Elric (Fullmetal Alchemist) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.tanjiro_kamado_demon_slayer": {
+  "asset": "assets/items/px_tanjiro_kamado_demon_slayer_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tanjiro Kamado (Demon Slayer) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.gojo_satoru_jujutsu_kaisen": {
+  "asset": "assets/items/px_gojo_satoru_jujutsu_kaisen_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gojo Satoru (Jujutsu Kaisen) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.itachi_uchiha_naruto": {
+  "asset": "assets/items/px_itachi_uchiha_naruto_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Itachi Uchiha (Naruto) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.sailor_moon": {
+  "asset": "assets/items/px_sailor_moon_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sailor Moon — EMU özgün piksel çizimi."
+ },
+ "anime_characters.all_might_my_hero_academia": {
+  "asset": "assets/items/px_all_might_my_hero_academia_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "All Might (My Hero Academia) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.izuku_midoriya_my_hero_academia": {
+  "asset": "assets/items/px_izuku_midoriya_my_hero_academia_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Izuku Midoriya (My Hero Academia) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.spike_spiegel_cowboy_bebop": {
+  "asset": "assets/items/px_spike_spiegel_cowboy_bebop_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Spike Spiegel (Cowboy Bebop) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.lelouch_code_geass": {
+  "asset": "assets/items/px_lelouch_code_geass_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lelouch (Code Geass) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.totoro": {
+  "asset": "assets/items/px_totoro_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Totoro — EMU özgün piksel çizimi."
+ },
+ "anime_characters.kakashi_hatake_naruto": {
+  "asset": "assets/items/px_kakashi_hatake_naruto_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kakashi Hatake (Naruto) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.ichigo_kurosaki_bleach": {
+  "asset": "assets/items/px_ichigo_kurosaki_bleach_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ichigo Kurosaki (Bleach) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.mikasa_ackerman_attack_on_titan": {
+  "asset": "assets/items/px_mikasa_ackerman_attack_on_titan_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mikasa Ackerman (Attack on Titan) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.senku_ishigami_dr_stone": {
+  "asset": "assets/items/px_senku_ishigami_dr_stone_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Senku Ishigami (Dr. Stone) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.vash_trigun": {
+  "asset": "assets/items/px_vash_trigun_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Vash (Trigun) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.yuji_itadori_jujutsu_kaisen": {
+  "asset": "assets/items/px_yuji_itadori_jujutsu_kaisen_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yuji Itadori (Jujutsu Kaisen) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.kirito_sword_art_online": {
+  "asset": "assets/items/px_kirito_sword_art_online_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kirito (Sword Art Online) — EMU özgün piksel çizimi."
+ },
+ "anime_characters.anya_forger_spy_x_family": {
+  "asset": "assets/items/px_anya_forger_spy_x_family_anime_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Anya Forger (Spy x Family) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.bugs_bunny": {
+  "asset": "assets/items/px_bugs_bunny_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bugs Bunny — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.mickey_mouse": {
+  "asset": "assets/items/px_mickey_mouse_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mickey Mouse — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.spongebob": {
+  "asset": "assets/items/px_spongebob_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "SpongeBob — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.scooby_doo": {
+  "asset": "assets/items/px_scooby_doo_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Scooby-Doo — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.homer_simpson": {
+  "asset": "assets/items/px_homer_simpson_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Homer Simpson — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.bart_simpson": {
+  "asset": "assets/items/px_bart_simpson_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bart Simpson — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.shrek": {
+  "asset": "assets/items/px_shrek_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Shrek — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.temel_reis": {
+  "asset": "assets/items/px_temel_reis_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Temel Reis — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.pink_panther": {
+  "asset": "assets/items/px_pink_panther_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pink Panther — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.tom_tom_ve_jerry": {
+  "asset": "assets/items/px_tom_tom_ve_jerry_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tom (Tom ve Jerry) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.jerry_tom_ve_jerry": {
+  "asset": "assets/items/px_jerry_tom_ve_jerry_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Jerry (Tom ve Jerry) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.rick_sanchez_rick_and_morty": {
+  "asset": "assets/items/px_rick_sanchez_rick_and_morty_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Rick Sanchez (Rick and Morty) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.aang_avatar": {
+  "asset": "assets/items/px_aang_avatar_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Aang (Avatar) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.kral_julien_madagaskar": {
+  "asset": "assets/items/px_kral_julien_madagaskar_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kral Julien (Madagaskar) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.pepee": {
+  "asset": "assets/items/px_pepee_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pepee — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.hayri_rafadan_tayfa": {
+  "asset": "assets/items/px_hayri_rafadan_tayfa_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hayri (Rafadan Tayfa) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.kral_sakir": {
+  "asset": "assets/items/px_kral_sakir_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kral Şakir — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.woody_oyuncak_hikayesi": {
+  "asset": "assets/items/px_woody_oyuncak_hikayesi_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Woody (Oyuncak Hikâyesi) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.buzz_lightyear": {
+  "asset": "assets/items/px_buzz_lightyear_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Buzz Lightyear — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.elsa_karlar_ulkesi": {
+  "asset": "assets/items/px_elsa_karlar_ulkesi_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Elsa (Karlar Ülkesi) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.simba_aslan_kral": {
+  "asset": "assets/items/px_simba_aslan_kral_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Simba (Aslan Kral) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.garfield": {
+  "asset": "assets/items/px_garfield_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Garfield — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.ben_10": {
+  "asset": "assets/items/px_ben_10_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ben 10 — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.mufasa_aslan_kral": {
+  "asset": "assets/items/px_mufasa_aslan_kral_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mufasa (Aslan Kral) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.patrick_sungerbob": {
+  "asset": "assets/items/px_patrick_sungerbob_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Patrick (SüngerBob) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.marge_simpson": {
+  "asset": "assets/items/px_marge_simpson_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Marge Simpson — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.shaggy_scooby_doo": {
+  "asset": "assets/items/px_shaggy_scooby_doo_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Shaggy (Scooby-Doo) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.fred_cakmaktas": {
+  "asset": "assets/items/px_fred_cakmaktas_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Fred Çakmaktaş — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.dora": {
+  "asset": "assets/items/px_dora_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dora — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.kung_fu_panda_po": {
+  "asset": "assets/items/px_kung_fu_panda_po_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kung Fu Panda (Po) — EMU özgün piksel çizimi."
+ },
+ "cartoon_characters.niloya": {
+  "asset": "assets/items/px_niloya_cartoon_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Niloya — EMU özgün piksel çizimi."
+ },
+ "game_characters.mario": {
+  "asset": "assets/items/px_mario_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mario — EMU özgün piksel çizimi."
+ },
+ "game_characters.link_zelda": {
+  "asset": "assets/items/px_link_zelda_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Link (Zelda) — EMU özgün piksel çizimi."
+ },
+ "game_characters.master_chief_halo": {
+  "asset": "assets/items/px_master_chief_halo_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Master Chief (Halo) — EMU özgün piksel çizimi."
+ },
+ "game_characters.kratos_god_of_war": {
+  "asset": "assets/items/px_kratos_god_of_war_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kratos (God of War) — EMU özgün piksel çizimi."
+ },
+ "game_characters.lara_croft_tomb_raider": {
+  "asset": "assets/items/px_lara_croft_tomb_raider_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lara Croft (Tomb Raider) — EMU özgün piksel çizimi."
+ },
+ "game_characters.sonic": {
+  "asset": "assets/items/px_sonic_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sonic — EMU özgün piksel çizimi."
+ },
+ "game_characters.pikachu": {
+  "asset": "assets/items/px_pikachu_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pikachu — EMU özgün piksel çizimi."
+ },
+ "game_characters.solid_snake_metal_gear": {
+  "asset": "assets/items/px_solid_snake_metal_gear_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Solid Snake (Metal Gear) — EMU özgün piksel çizimi."
+ },
+ "game_characters.ezio_auditore_assassin_s_creed": {
+  "asset": "assets/items/px_ezio_auditore_assassin_s_creed_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ezio Auditore (Assassin's Creed) — EMU özgün piksel çizimi."
+ },
+ "game_characters.geralt_the_witcher_3": {
+  "asset": "assets/items/px_geralt_the_witcher_3_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Geralt (The Witcher 3) — EMU özgün piksel çizimi."
+ },
+ "game_characters.arthur_morgan_red_dead_redemption_2": {
+  "asset": "assets/items/px_arthur_morgan_red_dead_redemption_2_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Arthur Morgan (Red Dead Redemption 2) — EMU özgün piksel çizimi."
+ },
+ "game_characters.doom_slayer_doom": {
+  "asset": "assets/items/px_doom_slayer_doom_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Doom Slayer (DOOM) — EMU özgün piksel çizimi."
+ },
+ "game_characters.samus_aran_metroid": {
+  "asset": "assets/items/px_samus_aran_metroid_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Samus Aran (Metroid) — EMU özgün piksel çizimi."
+ },
+ "game_characters.steve_minecraft": {
+  "asset": "assets/items/px_steve_minecraft_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Steve (Minecraft) — EMU özgün piksel çizimi."
+ },
+ "game_characters.pac_man": {
+  "asset": "assets/items/px_pac_man_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pac-Man — EMU özgün piksel çizimi."
+ },
+ "game_characters.cloud_strife_final_fantasy_vii": {
+  "asset": "assets/items/px_cloud_strife_final_fantasy_vii_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cloud Strife (Final Fantasy VII) — EMU özgün piksel çizimi."
+ },
+ "game_characters.ryu_street_fighter": {
+  "asset": "assets/items/px_ryu_street_fighter_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ryu (Street Fighter) — EMU özgün piksel çizimi."
+ },
+ "game_characters.nathan_drake_uncharted": {
+  "asset": "assets/items/px_nathan_drake_uncharted_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Nathan Drake (Uncharted) — EMU özgün piksel çizimi."
+ },
+ "game_characters.aloy_horizon": {
+  "asset": "assets/items/px_aloy_horizon_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Aloy (Horizon) — EMU özgün piksel çizimi."
+ },
+ "game_characters.gordon_freeman_half_life": {
+  "asset": "assets/items/px_gordon_freeman_half_life_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gordon Freeman (Half-Life) — EMU özgün piksel çizimi."
+ },
+ "game_characters.ellie_the_last_of_us": {
+  "asset": "assets/items/px_ellie_the_last_of_us_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ellie (The Last of Us) — EMU özgün piksel çizimi."
+ },
+ "game_characters.zelda": {
+  "asset": "assets/items/px_zelda_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zelda — EMU özgün piksel çizimi."
+ },
+ "game_characters.kirby": {
+  "asset": "assets/items/px_kirby_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kirby — EMU özgün piksel çizimi."
+ },
+ "game_characters.donkey_kong": {
+  "asset": "assets/items/px_donkey_kong_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Donkey Kong — EMU özgün piksel çizimi."
+ },
+ "game_characters.leon_s_kennedy_resident_evil": {
+  "asset": "assets/items/px_leon_s_kennedy_resident_evil_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Leon S. Kennedy (Resident Evil) — EMU özgün piksel çizimi."
+ },
+ "game_characters.agent_47_hitman": {
+  "asset": "assets/items/px_agent_47_hitman_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Agent 47 (Hitman) — EMU özgün piksel çizimi."
+ },
+ "game_characters.tracer_overwatch": {
+  "asset": "assets/items/px_tracer_overwatch_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tracer (Overwatch) — EMU özgün piksel çizimi."
+ },
+ "game_characters.yoshi": {
+  "asset": "assets/items/px_yoshi_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yoshi — EMU özgün piksel çizimi."
+ },
+ "game_characters.crash_bandicoot": {
+  "asset": "assets/items/px_crash_bandicoot_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Crash Bandicoot — EMU özgün piksel çizimi."
+ },
+ "game_characters.sub_zero_mortal_kombat": {
+  "asset": "assets/items/px_sub_zero_mortal_kombat_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sub-Zero (Mortal Kombat) — EMU özgün piksel çizimi."
+ },
+ "game_characters.mega_man": {
+  "asset": "assets/items/px_mega_man_game_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mega Man — EMU özgün piksel çizimi."
+ },
+ "horror_characters.frankenstein_in_canavari": {
+  "asset": "assets/items/px_frankenstein_in_canavari_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Frankenstein'ın canavarı — EMU özgün piksel çizimi."
+ },
+ "horror_characters.jason_voorhees": {
+  "asset": "assets/items/px_jason_voorhees_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Jason Voorhees — EMU özgün piksel çizimi."
+ },
+ "horror_characters.samara_halka": {
+  "asset": "assets/items/px_samara_halka_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Samara (Halka) — EMU özgün piksel çizimi."
+ },
+ "horror_characters.chucky": {
+  "asset": "assets/items/px_chucky_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Chucky — EMU özgün piksel çizimi."
+ },
+ "horror_characters.hannibal_lecter": {
+  "asset": "assets/items/px_hannibal_lecter_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hannibal Lecter — EMU özgün piksel çizimi."
+ },
+ "horror_characters.ghostface_ciglik": {
+  "asset": "assets/items/px_ghostface_ciglik_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ghostface (Çığlık) — EMU özgün piksel çizimi."
+ },
+ "horror_characters.kurt_adam": {
+  "asset": "assets/items/px_kurt_adam_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kurt Adam — EMU özgün piksel çizimi."
+ },
+ "horror_characters.mumya": {
+  "asset": "assets/items/px_mumya_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mumya — EMU özgün piksel çizimi."
+ },
+ "horror_characters.zombi": {
+  "asset": "assets/items/px_zombi_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zombi — EMU özgün piksel çizimi."
+ },
+ "horror_characters.xenomorph_alien": {
+  "asset": "assets/items/px_xenomorph_alien_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Xenomorph (Alien) — EMU özgün piksel çizimi."
+ },
+ "horror_characters.the_nun_valak": {
+  "asset": "assets/items/px_the_nun_valak_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "The Nun (Valak) — EMU özgün piksel çizimi."
+ },
+ "horror_characters.babadook": {
+  "asset": "assets/items/px_babadook_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Babadook — EMU özgün piksel çizimi."
+ },
+ "horror_characters.slender_man": {
+  "asset": "assets/items/px_slender_man_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Slender Man — EMU özgün piksel çizimi."
+ },
+ "horror_characters.siccin_deki_cin": {
+  "asset": "assets/items/px_siccin_deki_cin_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Siccîn'deki cin — EMU özgün piksel çizimi."
+ },
+ "horror_characters.regan_seytan_the_exorcist": {
+  "asset": "assets/items/px_regan_seytan_the_exorcist_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Regan (Şeytan / The Exorcist) — EMU özgün piksel çizimi."
+ },
+ "horror_characters.candyman": {
+  "asset": "assets/items/px_candyman_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Candyman — EMU özgün piksel çizimi."
+ },
+ "horror_characters.kayako_ju_on_kin": {
+  "asset": "assets/items/px_kayako_ju_on_kin_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kayako (Ju-on / Kin) — EMU özgün piksel çizimi."
+ },
+ "horror_characters.mothman": {
+  "asset": "assets/items/px_mothman_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mothman — EMU özgün piksel çizimi."
+ },
+ "horror_characters.krampus": {
+  "asset": "assets/items/px_krampus_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Krampus — EMU özgün piksel çizimi."
+ },
+ "horror_characters.la_llorona": {
+  "asset": "assets/items/px_la_llorona_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "La Llorona — EMU özgün piksel çizimi."
+ },
+ "horror_characters.wendigo": {
+  "asset": "assets/items/px_wendigo_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Wendigo — EMU özgün piksel çizimi."
+ },
+ "horror_characters.damien_kehanet_the_omen": {
+  "asset": "assets/items/px_damien_kehanet_the_omen_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Damien (Kehanet / The Omen) — EMU özgün piksel çizimi."
+ },
+ "horror_characters.pazuzu": {
+  "asset": "assets/items/px_pazuzu_horror_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pazuzu — EMU özgün piksel çizimi."
+ },
+ "video_games.gta_5": {
+  "asset": "assets/items/px_gta_5_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "GTA 5 — EMU özgün piksel çizimi."
+ },
+ "video_games.gta_san_andreas": {
+  "asset": "assets/items/px_gta_san_andreas_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "GTA: San Andreas — EMU özgün piksel çizimi."
+ },
+ "video_games.minecraft": {
+  "asset": "assets/items/px_minecraft_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Minecraft — EMU özgün piksel çizimi."
+ },
+ "video_games.fortnite": {
+  "asset": "assets/items/px_fortnite_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Fortnite — EMU özgün piksel çizimi."
+ },
+ "video_games.pubg": {
+  "asset": "assets/items/px_pubg_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "PUBG — EMU özgün piksel çizimi."
+ },
+ "video_games.call_of_duty_modern_warfare": {
+  "asset": "assets/items/px_call_of_duty_modern_warfare_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Call of Duty: Modern Warfare — EMU özgün piksel çizimi."
+ },
+ "video_games.counter_strike_2": {
+  "asset": "assets/items/px_counter_strike_2_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Counter-Strike 2 — EMU özgün piksel çizimi."
+ },
+ "video_games.valorant": {
+  "asset": "assets/items/px_valorant_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Valorant — EMU özgün piksel çizimi."
+ },
+ "video_games.league_of_legends": {
+  "asset": "assets/items/px_league_of_legends_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "League of Legends — EMU özgün piksel çizimi."
+ },
+ "video_games.dota_2": {
+  "asset": "assets/items/px_dota_2_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dota 2 — EMU özgün piksel çizimi."
+ },
+ "video_games.the_witcher_3": {
+  "asset": "assets/items/px_the_witcher_3_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "The Witcher 3 — EMU özgün piksel çizimi."
+ },
+ "video_games.elden_ring": {
+  "asset": "assets/items/px_elden_ring_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Elden Ring — EMU özgün piksel çizimi."
+ },
+ "video_games.skyrim": {
+  "asset": "assets/items/px_skyrim_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Skyrim — EMU özgün piksel çizimi."
+ },
+ "video_games.among_us": {
+  "asset": "assets/items/px_among_us_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Among Us — EMU özgün piksel çizimi."
+ },
+ "video_games.fall_guys": {
+  "asset": "assets/items/px_fall_guys_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Fall Guys — EMU özgün piksel çizimi."
+ },
+ "video_games.age_of_empires_ii": {
+  "asset": "assets/items/px_age_of_empires_ii_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Age of Empires II — EMU özgün piksel çizimi."
+ },
+ "video_games.mount_blade_ii_bannerlord": {
+  "asset": "assets/items/px_mount_blade_ii_bannerlord_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mount & Blade II: Bannerlord — EMU özgün piksel çizimi."
+ },
+ "video_games.hollow_knight": {
+  "asset": "assets/items/px_hollow_knight_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hollow Knight — EMU özgün piksel çizimi."
+ },
+ "video_games.stardew_valley": {
+  "asset": "assets/items/px_stardew_valley_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Stardew Valley — EMU özgün piksel çizimi."
+ },
+ "video_games.the_sims": {
+  "asset": "assets/items/px_the_sims_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "The Sims — EMU özgün piksel çizimi."
+ },
+ "video_games.tetris": {
+  "asset": "assets/items/px_tetris_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tetris — EMU özgün piksel çizimi."
+ },
+ "video_games.rocket_league": {
+  "asset": "assets/items/px_rocket_league_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Rocket League — EMU özgün piksel çizimi."
+ },
+ "video_games.world_of_warcraft": {
+  "asset": "assets/items/px_world_of_warcraft_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "World of Warcraft — EMU özgün piksel çizimi."
+ },
+ "video_games.starcraft_ii": {
+  "asset": "assets/items/px_starcraft_ii_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "StarCraft II — EMU özgün piksel çizimi."
+ },
+ "video_games.half_life_2": {
+  "asset": "assets/items/px_half_life_2_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Half-Life 2 — EMU özgün piksel çizimi."
+ },
+ "video_games.cyberpunk_2077": {
+  "asset": "assets/items/px_cyberpunk_2077_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Cyberpunk 2077 — EMU özgün piksel çizimi."
+ },
+ "video_games.baldur_s_gate_3": {
+  "asset": "assets/items/px_baldur_s_gate_3_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Baldur's Gate 3 — EMU özgün piksel çizimi."
+ },
+ "video_games.civilization_vi": {
+  "asset": "assets/items/px_civilization_vi_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Civilization VI — EMU özgün piksel çizimi."
+ },
+ "video_games.football_manager": {
+  "asset": "assets/items/px_football_manager_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Football Manager — EMU özgün piksel çizimi."
+ },
+ "video_games.euro_truck_simulator_2": {
+  "asset": "assets/items/px_euro_truck_simulator_2_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Euro Truck Simulator 2 — EMU özgün piksel çizimi."
+ },
+ "video_games.terraria": {
+  "asset": "assets/items/px_terraria_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Terraria — EMU özgün piksel çizimi."
+ },
+ "video_games.diablo_iv": {
+  "asset": "assets/items/px_diablo_iv_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Diablo IV — EMU özgün piksel çizimi."
+ },
+ "video_games.portal_2": {
+  "asset": "assets/items/px_portal_2_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Portal 2 — EMU özgün piksel çizimi."
+ },
+ "video_games.apex_legends": {
+  "asset": "assets/items/px_apex_legends_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Apex Legends — EMU özgün piksel çizimi."
+ },
+ "video_games.rust": {
+  "asset": "assets/items/px_rust_video_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Rust — EMU özgün piksel çizimi."
+ },
+ "console_games.gta_6": {
+  "asset": "assets/items/px_gta_6_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "GTA 6 — EMU özgün piksel çizimi."
+ },
+ "console_games.red_dead_redemption_2": {
+  "asset": "assets/items/px_red_dead_redemption_2_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Red Dead Redemption 2 — EMU özgün piksel çizimi."
+ },
+ "console_games.fifa_ea_sports_fc": {
+  "asset": "assets/items/px_fifa_ea_sports_fc_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "FIFA / EA Sports FC — EMU özgün piksel çizimi."
+ },
+ "console_games.pes_efootball": {
+  "asset": "assets/items/px_pes_efootball_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "PES / eFootball — EMU özgün piksel çizimi."
+ },
+ "console_games.nba_2k": {
+  "asset": "assets/items/px_nba_2k_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "NBA 2K — EMU özgün piksel çizimi."
+ },
+ "console_games.the_legend_of_zelda_breath_of_the_wild": {
+  "asset": "assets/items/px_the_legend_of_zelda_breath_of_the_wild_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "The Legend of Zelda: Breath of the Wild — EMU özgün piksel çizimi."
+ },
+ "console_games.super_mario_bros": {
+  "asset": "assets/items/px_super_mario_bros_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Super Mario Bros. — EMU özgün piksel çizimi."
+ },
+ "console_games.pokemon": {
+  "asset": "assets/items/px_pokemon_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pokémon — EMU özgün piksel çizimi."
+ },
+ "console_games.god_of_war": {
+  "asset": "assets/items/px_god_of_war_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "God of War — EMU özgün piksel çizimi."
+ },
+ "console_games.the_last_of_us": {
+  "asset": "assets/items/px_the_last_of_us_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "The Last of Us — EMU özgün piksel çizimi."
+ },
+ "console_games.uncharted_4": {
+  "asset": "assets/items/px_uncharted_4_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Uncharted 4 — EMU özgün piksel çizimi."
+ },
+ "console_games.marvel_s_spider_man": {
+  "asset": "assets/items/px_marvel_s_spider_man_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Marvel's Spider-Man — EMU özgün piksel çizimi."
+ },
+ "console_games.ghost_of_tsushima": {
+  "asset": "assets/items/px_ghost_of_tsushima_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Ghost of Tsushima — EMU özgün piksel çizimi."
+ },
+ "console_games.horizon_zero_dawn": {
+  "asset": "assets/items/px_horizon_zero_dawn_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Horizon Zero Dawn — EMU özgün piksel çizimi."
+ },
+ "console_games.gran_turismo_7": {
+  "asset": "assets/items/px_gran_turismo_7_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gran Turismo 7 — EMU özgün piksel çizimi."
+ },
+ "console_games.mario_kart_8": {
+  "asset": "assets/items/px_mario_kart_8_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mario Kart 8 — EMU özgün piksel çizimi."
+ },
+ "console_games.super_smash_bros_ultimate": {
+  "asset": "assets/items/px_super_smash_bros_ultimate_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Super Smash Bros. Ultimate — EMU özgün piksel çizimi."
+ },
+ "console_games.animal_crossing_new_horizons": {
+  "asset": "assets/items/px_animal_crossing_new_horizons_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Animal Crossing: New Horizons — EMU özgün piksel çizimi."
+ },
+ "console_games.halo": {
+  "asset": "assets/items/px_halo_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Halo — EMU özgün piksel çizimi."
+ },
+ "console_games.gears_of_war": {
+  "asset": "assets/items/px_gears_of_war_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gears of War — EMU özgün piksel çizimi."
+ },
+ "console_games.forza_horizon_5": {
+  "asset": "assets/items/px_forza_horizon_5_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Forza Horizon 5 — EMU özgün piksel çizimi."
+ },
+ "console_games.bloodborne": {
+  "asset": "assets/items/px_bloodborne_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bloodborne — EMU özgün piksel çizimi."
+ },
+ "console_games.crash_bandicoot": {
+  "asset": "assets/items/px_crash_bandicoot_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Crash Bandicoot — EMU özgün piksel çizimi."
+ },
+ "console_games.sonic_the_hedgehog": {
+  "asset": "assets/items/px_sonic_the_hedgehog_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sonic the Hedgehog — EMU özgün piksel çizimi."
+ },
+ "console_games.metal_gear_solid": {
+  "asset": "assets/items/px_metal_gear_solid_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Metal Gear Solid — EMU özgün piksel çizimi."
+ },
+ "console_games.final_fantasy_vii": {
+  "asset": "assets/items/px_final_fantasy_vii_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Final Fantasy VII — EMU özgün piksel çizimi."
+ },
+ "console_games.resident_evil_4": {
+  "asset": "assets/items/px_resident_evil_4_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Resident Evil 4 — EMU özgün piksel çizimi."
+ },
+ "console_games.mortal_kombat": {
+  "asset": "assets/items/px_mortal_kombat_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mortal Kombat — EMU özgün piksel çizimi."
+ },
+ "console_games.tekken": {
+  "asset": "assets/items/px_tekken_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tekken — EMU özgün piksel çizimi."
+ },
+ "console_games.street_fighter": {
+  "asset": "assets/items/px_street_fighter_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Street Fighter — EMU özgün piksel çizimi."
+ },
+ "console_games.super_mario_odyssey": {
+  "asset": "assets/items/px_super_mario_odyssey_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Super Mario Odyssey — EMU özgün piksel çizimi."
+ },
+ "console_games.it_takes_two": {
+  "asset": "assets/items/px_it_takes_two_console_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "It Takes Two — EMU özgün piksel çizimi."
+ },
+ "mobile_games.clash_of_clans": {
+  "asset": "assets/items/px_clash_of_clans_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Clash of Clans — EMU özgün piksel çizimi."
+ },
+ "mobile_games.subway_surfers": {
+  "asset": "assets/items/px_subway_surfers_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Subway Surfers — EMU özgün piksel çizimi."
+ },
+ "mobile_games.brawl_stars": {
+  "asset": "assets/items/px_brawl_stars_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Brawl Stars — EMU özgün piksel çizimi."
+ },
+ "mobile_games.pac_man": {
+  "asset": "assets/items/px_pac_man_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pac-Man — EMU özgün piksel çizimi."
+ },
+ "mobile_games.clash_royale": {
+  "asset": "assets/items/px_clash_royale_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Clash Royale — EMU özgün piksel çizimi."
+ },
+ "mobile_games.candy_crush_saga": {
+  "asset": "assets/items/px_candy_crush_saga_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Candy Crush Saga — EMU özgün piksel çizimi."
+ },
+ "mobile_games.angry_birds": {
+  "asset": "assets/items/px_angry_birds_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Angry Birds — EMU özgün piksel çizimi."
+ },
+ "mobile_games.fruit_ninja": {
+  "asset": "assets/items/px_fruit_ninja_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Fruit Ninja — EMU özgün piksel çizimi."
+ },
+ "mobile_games.temple_run": {
+  "asset": "assets/items/px_temple_run_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Temple Run — EMU özgün piksel çizimi."
+ },
+ "mobile_games.pubg_mobile": {
+  "asset": "assets/items/px_pubg_mobile_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "PUBG Mobile — EMU özgün piksel çizimi."
+ },
+ "mobile_games.free_fire": {
+  "asset": "assets/items/px_free_fire_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Free Fire — EMU özgün piksel çizimi."
+ },
+ "mobile_games.call_of_duty_mobile": {
+  "asset": "assets/items/px_call_of_duty_mobile_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Call of Duty: Mobile — EMU özgün piksel çizimi."
+ },
+ "mobile_games.mobile_legends": {
+  "asset": "assets/items/px_mobile_legends_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mobile Legends — EMU özgün piksel çizimi."
+ },
+ "mobile_games.pokemon_go": {
+  "asset": "assets/items/px_pokemon_go_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pokémon GO — EMU özgün piksel çizimi."
+ },
+ "mobile_games.roblox": {
+  "asset": "assets/items/px_roblox_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Roblox — EMU özgün piksel çizimi."
+ },
+ "mobile_games.minecraft_mobil": {
+  "asset": "assets/items/px_minecraft_mobil_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Minecraft (Mobil) — EMU özgün piksel çizimi."
+ },
+ "mobile_games.hay_day": {
+  "asset": "assets/items/px_hay_day_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hay Day — EMU özgün piksel çizimi."
+ },
+ "mobile_games.plants_vs_zombies": {
+  "asset": "assets/items/px_plants_vs_zombies_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Plants vs. Zombies — EMU özgün piksel çizimi."
+ },
+ "mobile_games.geometry_dash": {
+  "asset": "assets/items/px_geometry_dash_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Geometry Dash — EMU özgün piksel çizimi."
+ },
+ "mobile_games.stumble_guys": {
+  "asset": "assets/items/px_stumble_guys_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Stumble Guys — EMU özgün piksel çizimi."
+ },
+ "mobile_games.hill_climb_racing": {
+  "asset": "assets/items/px_hill_climb_racing_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Hill Climb Racing — EMU özgün piksel çizimi."
+ },
+ "mobile_games.asphalt_9": {
+  "asset": "assets/items/px_asphalt_9_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Asphalt 9 — EMU özgün piksel çizimi."
+ },
+ "mobile_games.8_ball_pool": {
+  "asset": "assets/items/px_8_ball_pool_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "8 Ball Pool — EMU özgün piksel çizimi."
+ },
+ "mobile_games.okey_plus": {
+  "asset": "assets/items/px_okey_plus_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Okey Plus — EMU özgün piksel çizimi."
+ },
+ "mobile_games.genshin_impact": {
+  "asset": "assets/items/px_genshin_impact_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Genshin Impact — EMU özgün piksel çizimi."
+ },
+ "mobile_games.monument_valley": {
+  "asset": "assets/items/px_monument_valley_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Monument Valley — EMU özgün piksel çizimi."
+ },
+ "mobile_games.flappy_bird": {
+  "asset": "assets/items/px_flappy_bird_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Flappy Bird — EMU özgün piksel çizimi."
+ },
+ "mobile_games.pou": {
+  "asset": "assets/items/px_pou_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pou — EMU özgün piksel çizimi."
+ },
+ "mobile_games.among_us_mobil": {
+  "asset": "assets/items/px_among_us_mobil_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Among Us (Mobil) — EMU özgün piksel çizimi."
+ },
+ "mobile_games.shadow_fight_2": {
+  "asset": "assets/items/px_shadow_fight_2_mobile_games.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Shadow Fight 2 — EMU özgün piksel çizimi."
  }
 }

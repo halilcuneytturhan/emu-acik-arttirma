@@ -15,6 +15,10 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
 from pixel_motifs import M  # noqa: E402
+from pixel_motifs2 import N as M2  # noqa: E402
+from pixel_map2 import ABSTRACT, MAP2  # noqa: E402
+
+M.update(M2)
 
 ROOT = Path(__file__).resolve().parent.parent
 OWN = "EMU özgün çizim"
@@ -202,6 +206,9 @@ MAP = {
     "tale_heroes": {"deli_dumrul": ("sword", "red")},
     "home_appliances": {"buharli_temizleyici": ("steam", "blue")},
 }
+MAP.update(MAP2)
+for _c, _m in ABSTRACT.items():
+    MAP.setdefault(_c, {}).update(_m)
 FLAWED = {"flawed_powers"}  # sağ alt köşede küçük kırmızı "!" rozeti
 
 
@@ -263,6 +270,15 @@ def render(motif, accent, bg, flawed):
     return img
 
 
+def tint(accent):
+    """Kategori zemini olmayanlarda zemin, vurgu renginin koyusundan üretilir."""
+    hh, _, ss = colorsys.rgb_to_hls(*(c / 255 for c in hexrgb(ACC[accent])))
+    # motif kendi renginde kaybolmasın: karşıt tona doğru kaydır
+    hh = (hh + 0.42) % 1
+    return tuple("#%02x%02x%02x" % tuple(round(c * 255) for c in colorsys.hls_to_rgb(hh, l, min(ss, 0.45)))
+                 for l in (0.34, 0.15))
+
+
 def main():
     cat = json.loads((ROOT / "assets/data/catalog.json").read_text(encoding="utf-8"))
     names = {it["id"]: it["name"] for c in cat["categories"] for it in c["items"]}
@@ -275,10 +291,10 @@ def main():
             if iid not in names:
                 print("katalogda yok:", iid)
                 continue
-            if iid in credits and credits[iid].get("license") != OWN:
+            if iid in credits and credits[iid].get("license") != OWN and key not in ABSTRACT.get(cid, {}):
                 continue  # gerçek fotoğrafı olanlara dokunma
             asset = f"assets/items/px_{key}_{cid}.webp"
-            render(motif, accent, BG[cid], cid in FLAWED).save(ROOT / asset, quality=90)
+            render(motif, accent, BG.get(cid) or tint(accent), cid in FLAWED).save(ROOT / asset, quality=90)
             credits[iid] = dict(asset=asset, source="", author="EMU", license=OWN,
                                 attribution=f"{names[iid]} — EMU özgün piksel çizimi.")
             n += 1
