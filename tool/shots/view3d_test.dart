@@ -13,6 +13,7 @@ import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/action_match.dart';
 import 'package:emu_acik_artirma/match/archery_match.dart';
+import 'package:emu_acik_artirma/match/athlete3d.dart';
 import 'package:emu_acik_artirma/match/athletics_match.dart';
 import 'package:emu_acik_artirma/match/basketball_match.dart';
 import 'package:emu_acik_artirma/match/combat_match.dart';
@@ -215,6 +216,7 @@ void main() {
   if (Platform.environment['FILM'] != null) {
     final from = int.parse(Platform.environment['FILM']!), step = int.parse(Platform.environment['ADIM'] ?? '6');
     for (final MapEntry(key: name, value: (_, make)) in screens.entries) {
+      final top = Platform.environment['TOP'] == '1';
       testWidgets('$name film', (t) async {
         t.view
           ..physicalSize = const Size(780, 1688)
@@ -236,11 +238,13 @@ void main() {
           await t.pump(const Duration(milliseconds: 33));
           if (i < from || (i - from) % step != 0) continue;
           await t.runAsync(() async {
-            final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+            final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: top ? 4 : 1.5);
             final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
             File('tool/shots/out/film_${name}_${n.toString().padLeft(2, '0')}.png')
               ..createSync(recursive: true)
               ..writeAsBytesSync(bytes!.buffer.asUint8List());
+            // TOP=1: topun yeri, yakın plan kırpmak için
+            if (top) File('tool/shots/out/film_${name}_${n.toString().padLeft(2, '0')}.txt').writeAsStringSync('${ballSeen?.dx} ${ballSeen?.dy}');
           });
           n++;
         }
@@ -280,6 +284,15 @@ void main() {
             final c = t.getCenter(find.byType(GameJoystick));
             g = await t.startGesture(c);
             await g.moveBy(const Offset(0, -50));
+          }
+          // OK=<kare>: okçulukta yay gerilir, o kareden 24 kare önce basılır (gerilmiş, uçan, saplanmış ok)
+          if (Platform.environment['OK'] case final o? when name == 'atis_archery') {
+            final down = int.parse(o);
+            if (i == down) g = await t.startGesture(t.getCenter(find.byWidgetPredicate((w) => w.runtimeType.toString() == 'GameOrb').last));
+            if (i == down + 34) {
+              await g?.up();
+              g = null;
+            }
           }
           if (i == 258 && name.contains('gec')) await g?.moveBy(const Offset(42, 12)); // ilk viraj sağa
           await t.pump(const Duration(milliseconds: 33));

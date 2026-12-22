@@ -57,6 +57,23 @@ class AthleteMotion {
   double yaw = -pi / 2, phase = 0, speed = 0, time = 0;
   List<V3>? _last;
 
+  /// Son karede çizilen eklemler (dünyada): top gövdeye girmesin diye bakılır.
+  List<V3>? world;
+
+  /// Vuruş anında topun değdiği yer.
+  V3? mark;
+
+  /// Gövdenin ekseninden (metre) dünyaya ve tersi.
+  V3 out(V3 p, Offset at, [double z = 0]) {
+    final o = at + (right * p.$1 + fwd * p.$2) * athleteK;
+    return (o.dx, o.dy, z + p.$3 * athleteK);
+  }
+
+  V3 into(V3 p, Offset at, [double z = 0]) {
+    final d = Offset(p.$1, p.$2) - at;
+    return ((d.dx * right.dx + d.dy * right.dy) / athleteK, (d.dx * fwd.dx + d.dy * fwd.dy) / athleteK, (p.$3 - z) / athleteK);
+  }
+
   /// Tek seferlik hareket (şut, smaç, servis…): adı ve başından beri geçen süre.
   String act = '';
   double actT = 99;
@@ -378,3 +395,82 @@ Pose seated(double t, double seat) => Pose()
   ..lean = 0.06 + sin(t * 1.3) * 0.015
   ..feet = [(-0.16, 0.36, seat - 0.4), (0.16, 0.36, seat - 0.4)]
   ..hands = [(-0.17, 0.26, seat + 0.2), (0.17, 0.26, seat + 0.2)];
+
+// ----------------------------------------------------------------- top teması
+
+/// Topun ekrandaki son yeri; yalnız çekim aracı (tool/shots) okur.
+Offset? ballSeen;
+
+/// Gövdenin topa kapalı parçaları: (uç, uç, yarıçap metre).
+const _solid = [(Joint.pelvis, Joint.chest, 0.17), (Joint.neck, Joint.head, 0.2), (Joint.hip, Joint.kn, 0.09), (Joint.hip + 1, Joint.kn + 1, 0.09), (Joint.kn, Joint.ft, 0.065), (Joint.kn + 1, Joint.ft + 1, 0.065), (Joint.ft, Joint.toe, 0.055), (Joint.ft + 1, Joint.toe + 1, 0.055)];
+
+V3 _near(V3 p, V3 a, V3 b) {
+  final d = vSub(b, a), l = vDot(d, d);
+  return l < 1e-6 ? a : vAdd(a, vMul(d, (vDot(vSub(p, a), d) / l).clamp(0.0, 1.0)));
+}
+
+/// Topu gövdenin dışına iter: [w] eklemler, [m] onların birimiyle bir metre,
+/// [r] topun yarıçapı (aynı birim). [flat] yerdeki topu yalnız yanlara iter.
+V3 clearBall(V3 ball, double r, List<V3> w, double m, {bool flat = false}) {
+  for (var pass = 0; pass < 3; pass++) {
+    for (final (a, b, br) in _solid) {
+      final q = _near(ball, w[a], w[b]), need = r + br * m;
+      var d = vSub(ball, q);
+      if (vLen(d) >= need) continue;
+      if (flat) {
+        final h = sqrt(max(0.0, need * need - d.$3 * d.$3));
+        d = (d.$1, d.$2, 0);
+        final l = vLen(d);
+        if (l < 1e-4) {
+          final f = vSub(w[Joint.pelvisF], w[Joint.pelvis]);
+          d = (f.$1, f.$2, 0);
+        }
+        ball = vAdd((q.$1, q.$2, ball.$3), vMul(vUnit(d), h));
+      } else {
+        ball = vAdd(q, vMul(vLen(d) < 1e-4 ? (0, 0, 1) : vUnit(d), need));
+      }
+    }
+  }
+  return ball;
+}
+
+/// Yerdeki topa giren ayağı topun yüzeyinde durdurur (yerel eksen, metre).
+void feetOff(List<V3> j, V3 ball, double r) {
+  for (var i = 0; i < 2; i++) {
+    final ft = j[Joint.ft + i], toe = j[Joint.toe + i];
+    var push = 0.0;
+    var dir = (0.0, -1.0, 0.0);
+    for (final p in [_near(ball, ft, toe), _near(ball, j[Joint.kn + i], ft)]) {
+      final d = vSub(p, ball), need = r + 0.06;
+      if (vLen(d) >= need) continue;
+      // Ayak geldiği yana, geriye çekilir
+      final h = vUnit((d.$1, min(d.$2, -0.04), 0)), k = sqrt(max(0.0, need * need - d.$3 * d.$3)), along = d.$1 * h.$1 + d.$2 * h.$2;
+      if (k - along > push) {
+        push = k - along;
+        dir = h;
+      }
+    }
+    if (push <= 0) continue;
+    final to = vAdd(ft, vMul(dir, push)), pole = vSub(j[Joint.kn + i], vMul(vAdd(j[Joint.hip + i], ft), 0.5));
+    final (kn, f2) = limbIk(j[Joint.hip + i], to, 0.45, 0.44, vAdd(pole, (0, 0.02, 0)));
+    j[Joint.kn + i] = kn;
+    j[Joint.toe + i] = vAdd(f2, vSub(toe, ft));
+    j[Joint.ft + i] = f2;
+  }
+}
+
+/// [i] elini topun [dir] yanına koyar: avuç yüzeye değer, içine girmez.
+void palm(List<V3> j, int i, V3 ball, double r, V3 dir) {
+  final sh = j[Joint.sh + i], pole = vSub(j[Joint.el + i], vMul(vAdd(sh, j[Joint.ha + i]), 0.5));
+  final (el, ha) = limbIk(sh, vAdd(ball, vMul(vUnit(dir), r + 0.045)), 0.3, 0.3, vAdd(pole, ((i == 0 ? -1 : 1) * 0.02, -0.02, -0.02)));
+  j[Joint.el + i] = el;
+  j[Joint.ha + i] = ha;
+}
+
+/// Topu iki elle yanlarından tutar; top gövdeye girmez.
+V3 holdBoth(List<V3> j, V3 ball, double r) {
+  final b = clearBall(ball, r, j, 1);
+  palm(j, 0, b, r, const (-1, -0.35, -0.25));
+  palm(j, 1, b, r, const (1, -0.35, -0.25));
+  return b;
+}

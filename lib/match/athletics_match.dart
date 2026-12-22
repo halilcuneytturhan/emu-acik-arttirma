@@ -29,6 +29,7 @@ import 'match_audio.dart';
 import 'creatures.dart';
 import 'models3d.dart';
 import 'venue3d.dart';
+import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
@@ -1003,7 +1004,11 @@ class _TrackPainter extends CustomPainter {
   // ---------------------------------------------------------------- 3 boyut
   static final _pines = () {
     final r = Random(4);
-    return [for (var i = 0; i < 9; i++) Offset(_cx + (r.nextDouble() - 0.5) * _r0 * 1.3, _cy + (r.nextDouble() - 0.5) * (_ls + _r0))];
+    const keep = [Offset(15.5, 23), Offset(15.5, 27.5), Offset(22, 29), Offset(20, 41), Offset(20, 46)]; // kulübe, kardan adam, seyirci, kürsü
+    return [
+      for (var i = 0; i < 18; i++)
+        if (Offset(_cx + (r.nextDouble() - 0.5) * _r0 * 1.3, _cy + (r.nextDouble() - 0.5) * (_ls + _r0)) case final p when keep.every((k) => (k - p).distance > 3.4)) p,
+    ];
   }();
 
   void _paint3d(Canvas canvas, Size size) {
@@ -1026,6 +1031,14 @@ class _TrackPainter extends CustomPainter {
     cam.onGround(canvas, () => (sky ? _skyGround : _ground)(canvas, groundRes, (p) => p * groundRes));
 
     final list = DepthList(cam);
+    Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0 && sim.started).build(switch (theme) {
+      RaceTheme.cycling => SideScene.velo,
+      RaceTheme.ski => SideScene.ski,
+      RaceTheme.skating => SideScene.skating,
+      RaceTheme.animals => SideScene.animals,
+      RaceTheme.sky => SideScene.sky,
+      _ => SideScene.track,
+    });
     // Bitiş kapısı
     const fy = _cy - _ls / 2;
     for (final (x, over) in [(_cx + _r0 - 0.4, false), (_cx + _r0 + _lanes * _lw + 0.4, true)]) {

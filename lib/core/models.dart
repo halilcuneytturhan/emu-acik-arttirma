@@ -4,6 +4,7 @@ library;
 
 import '../l10n/catalog_en.dart';
 import '../l10n/lang.dart';
+import 'photo_block.dart';
 
 /// Katalog içeriklerinin İngilizcesi: seçenek id → [ad, açıklama, ipucu];
 /// 'kategori!ölçüt' → [ad, açıklama]. Açılışta assets/data/catalog_en.json'dan.
@@ -85,12 +86,13 @@ class Item {
     required this.scores,
     this.role,
     this.tags = const [],
-    this.image,
+    ImageCredit? image,
     this.nation,
     this.hidden = false,
   }) : _name = name,
        _description = description,
-       _hint = hint;
+       _hint = hint,
+       _image = image;
 
   /// Oyuna artık gelmeyen seçenek; eski odalar ve geçmiş tanısın diye durur.
   final bool hidden;
@@ -118,7 +120,10 @@ class Item {
   final Map<String, int> scores;
   final String? role;
   final List<String> tags;
-  final ImageCredit? image;
+  final ImageCredit? _image;
+
+  /// Ürün fotoğrafı; yoksa ya da uzaktan kapatıldıysa null (yedek kart çıkar).
+  ImageCredit? get image => PhotoBlock.blocks(id) ? null : _image;
 
   factory Item.fromJson(String categoryId, Map<String, dynamic> j) => Item(
     id: j['id'] as String,

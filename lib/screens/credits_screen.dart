@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
+import '../legal/legal_config.dart';
 
 /// Kapak ve ürün görsellerinin kaynak, yazar ve lisans kayıtları.
 class CreditsScreen extends StatelessWidget {
@@ -34,10 +35,16 @@ class CreditsScreen extends StatelessWidget {
             )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
-              itemCount: rows.length,
+              itemCount: rows.length + 1,
               separatorBuilder: (_, _) => Divider(color: EmuColors.line),
               itemBuilder: (_, i) {
-                final (title, cr) = rows[i];
+                if (i == 0) {
+                  return SelectableText(
+                    '${L('Bir görselin hakkını ihlal ettiğini düşünüyorsan bize yaz, hemen kaldıralım:')} ${LegalConfig.contactEmail}',
+                    style: TextStyle(color: EmuColors.grey, fontSize: 13),
+                  );
+                }
+                final (title, cr) = rows[i - 1];
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

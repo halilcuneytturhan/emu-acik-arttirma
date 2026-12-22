@@ -29,6 +29,8 @@ import 'kit.dart';
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'venue3d.dart';
+import 'player_look.dart';
+import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
@@ -640,7 +642,22 @@ class _RangePainter extends CustomPainter {
     for (var y = 0.0; y < 60; y += 6) {
       canvas.drawRect(Rect.fromPoints(w(Offset(0, y)), w(Offset(40, y + 3))), Paint()..color = const Color(0xFF468F4B));
     }
-    for (final y in [20.0, 30.0, 40.0, 48.0]) {
+    turf(canvas, Rect.fromPoints(w(Offset.zero), w(const Offset(40, 60))), s, n: 300, flowers: true);
+    // Atış koridorları (kesik çizgi), atış ve bekleme çizgileri
+    for (final x in [14.0, 26.0]) {
+      for (var y = 15.0; y < 48; y += 2.4) {
+        canvas.drawLine(w(Offset(x, y)), w(Offset(x, y + 1.3)), Paint()..color = const Color(0x77FFFFFF)..strokeWidth = max(1.2, s * 0.09));
+      }
+    }
+    canvas.drawRect(Rect.fromPoints(w(const Offset(4, 49.6)), w(const Offset(36, 49.9))), Paint()..color = Colors.white);
+    canvas.drawRect(Rect.fromPoints(w(const Offset(4, 53.4)), w(const Offset(36, 53.6))), Paint()..color = const Color(0xFFFFD23F));
+    // Okçuların altındaki atış paspasları
+    for (final (x, c) in [(16.4, c0), (23.6, c1)]) {
+      final r = Rect.fromCenter(center: w(Offset(x, 51.1)), width: s * 3.4, height: s * 2.2);
+      canvas.drawRect(r, Paint()..color = const Color(0x66101418));
+      canvas.drawRect(r, Paint()..color = c.withValues(alpha: 0.8)..style = PaintingStyle.stroke..strokeWidth = max(1.2, s * 0.12));
+    }
+    for (final y in [20.0, 30.0, 40.0]) {
       canvas.drawLine(w(Offset(4, y)), w(Offset(36, y)), Paint()..color = const Color(0x88FFFFFF)..strokeWidth = 1.2);
       final tp = TextPainter(
         text: TextSpan(text: '${((_archerAt.dy - y) * 2).round()}m', style: TextStyle(fontFamily: AppFonts.family, fontSize: s * 0.9, fontWeight: FontWeight.w800, color: Colors.white54)),
@@ -694,26 +711,42 @@ class _RangePainter extends CustomPainter {
     );
     Offset g(Offset p) => p * groundRes;
     final list = DepthList(cam);
+    Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.bannerT > 0, wind: sim.wind).build(switch (sport) {
+      AimSport.archery => SideScene.archery,
+      AimSport.curling => SideScene.curling,
+      AimSport.weights => SideScene.weights,
+      AimSport.gym => SideScene.gym,
+    });
     switch (sport) {
       case AimSport.archery:
         cam.onGround(canvas, () => _lawn(canvas, groundRes, g));
+        _range3d(canvas, cam, list);
         list.add(_target, () => _target3d(canvas, cam));
         for (final t in [0, 1]) {
-          final p = _archerAt + Offset(t == 0 ? -2.2 : 2.2, 0);
+          final p = _archerAt + Offset(t == 0 ? -3.6 : 3.6, 0);
           list.add(p, () => _archer(canvas, cam, p, t));
         }
         if (f != null) {
-          final a = _archerAt + Offset(sim.turn == 0 ? -2.2 : 2.2, -0.6);
+          final a = _archerAt + Offset(sim.turn == 0 ? -2.3 : 2.3, -0.6);
           (Offset, double) path(double t) => (
             Offset.lerp(a, _target + Offset(sim.flightHit.dx * _tk3, 0), t)!,
-            2.6 + (_tz - sim.flightHit.dy * _tk3 - 2.6) * t + sin(t * pi) * 3.2,
+            4.4 + (_tz - sim.flightHit.dy * _tk3 - 4.4) * t + sin(t * pi) * 2.6,
           );
           final (p, z) = path(f);
           list.add(p, () {
-            final (q, qz) = path(max(0.0, f - 0.06));
-            canvas.drawOval(Rect.fromCenter(center: cam.at(p), width: cam.scaleAt(p) * 0.9, height: cam.scaleAt(p) * 0.3), Paint()..color = const Color(0x44000000));
-            line3d(canvas, cam, q, qz, p, z, 0.16, const Color(0xFFF4F0E0));
-            line3d(canvas, cam, q, qz, Offset.lerp(q, p, 0.3)!, qz + (z - qz) * 0.3, 0.42, sim.turn == 0 ? c0 : c1);
+            canvas.drawOval(Rect.fromCenter(center: cam.at(p), width: cam.scaleAt(p) * 0.5, height: cam.scaleAt(p) * 1.1), Paint()..color = const Color(0x44000000));
+            // Hız izi
+            for (var i = 1; i <= 5; i++) {
+              final (e, ez) = path(max(0.0, f - 0.05 - i * 0.035));
+              final (h, hz) = path(max(0.0, f - 0.02 - i * 0.035));
+              line3d(canvas, cam, e, ez, h, hz, 0.26 - i * 0.04, Color.fromRGBO(255, 255, 255, 0.34 - i * 0.055));
+            }
+            final (q, qz) = path(max(0.0, f - 0.09));
+            final tip = cam.at(p, z), u = cam.scaleAt(p, z) * 1.25;
+            var dir = tip - cam.at(q, qz);
+            dir = dir.distance < 0.5 ? const Offset(0, -1) : dir / dir.distance;
+            final len = max(u * 1.7, (tip - cam.at(q, qz)).distance);
+            _arrow(canvas, tip - dir * len, tip, u, sim.turn == 0 ? c0 : c1, spin: sim.time * 26);
           });
         }
       case AimSport.curling:
@@ -752,15 +785,159 @@ class _RangePainter extends CustomPainter {
     // Hasır gövdenin kalınlığı
     canvas.drawCircle(c + Offset(u * 0.12, u * 0.22), r * 1.08, Paint()..color = const Color(0xFF9A7A3E));
     canvas.drawCircle(c, r * 1.06, Paint()..color = const Color(0xFFD9BC74));
-    _rings(canvas, c, r);
-    for (final a in sim.arrows) {
-      final p = c + a.hit * _tk3 * u;
-      final col = a.team == 0 ? c0 : c1;
-      // Saplanan ok bize doğru uzanır
-      final tail = p + Offset(a.hit.dx * 0.12, 0.5) * u;
-      canvas.drawLine(p, tail, Paint()..color = const Color(0xFFF4F0E0)..strokeWidth = max(1.2, u * 0.1));
-      canvas.drawCircle(tail, max(1.6, u * 0.2), Paint()..color = col);
+    // Hasır dokusu ve köşe iğneleri
+    final straw = Paint()..color = const Color(0x558A6A30)..style = PaintingStyle.stroke..strokeWidth = max(0.8, u * 0.05);
+    canvas.drawCircle(c, r * 1.03, straw);
+    for (var i = 0; i < 28; i++) {
+      final a = i * pi / 14, d = Offset(cos(a), sin(a));
+      canvas.drawLine(c + d * r * 1.0, c + d * r * 1.06, straw);
     }
+    _rings(canvas, c, r);
+    for (var i = 0; i < 4; i++) {
+      final a = pi / 4 + i * pi / 2;
+      canvas.drawCircle(c + Offset(cos(a), sin(a)) * r * 0.97, max(1, u * 0.09), Paint()..color = const Color(0xFFD7262E));
+    }
+    for (final (i, a) in sim.arrows.indexed) {
+      final p = c + a.hit * _tk3 * u;
+      final fresh = i == sim.arrows.length - 1 && sim.flight == null && sim.wait > 0;
+      if (fresh) {
+        final k = (sim.time * 1.6) % 1;
+        canvas.drawCircle(p, u * (0.3 + k * 1.3), Paint()..color = Colors.white.withValues(alpha: 0.7 * (1 - k))..style = PaintingStyle.stroke..strokeWidth = max(1.2, u * 0.12));
+      }
+      _stuck(canvas, p, u, a, fresh ? sin(sim.time * 38) * 0.06 : 0);
+    }
+    // Hedefin tepesindeki rüzgâr bayrağı
+    final pole = c - Offset(0, r * 1.06), top = pole - Offset(0, u * 1.5), dir = sim.wind >= 0 ? 1.0 : -1.0, k = min(1.0, sim.wind.abs());
+    canvas.drawLine(pole, top, Paint()..color = const Color(0xFFE6E9EE)..strokeWidth = max(1.2, u * 0.1));
+    final tip = top + Offset(dir * u * (0.4 + k), u * (0.95 - k * 0.6) + sin(sim.time * 7) * u * 0.1);
+    canvas.drawPath(Path()..addPolygon([top, tip, top + Offset(0, u * 0.75)], true), Paint()..color = const Color(0xFFFFC53A));
+  }
+
+  /// Hedefe saplanmış ok: gölgesi yüzeyde, sapı bize doğru uzanır.
+  void _stuck(Canvas canvas, Offset p, double u, _Arrow a, double shake) {
+    final tail = p + Offset(a.hit.dx * 0.16 + shake, 1.05) * u;
+    canvas.drawLine(p, p + Offset(0.5, 0.75) * u, Paint()..color = const Color(0x55000000)..strokeWidth = max(1.2, u * 0.12)..strokeCap = StrokeCap.round);
+    canvas.drawCircle(p, max(1.2, u * 0.12), Paint()..color = const Color(0xFF15151A));
+    _arrow(canvas, tail, p, u * 0.8, a.team == 0 ? c0 : c1, head: false, vane: 0.85);
+  }
+
+  /// Ok: karbon gövde, çelik uç, üç tüy ve gez. [spin] uçarken tüyleri döndürür.
+  void _arrow(Canvas canvas, Offset tail, Offset tip, double u, Color team, {bool head = true, double spin = 0, double vane = 1}) {
+    final v = tip - tail, len = v.distance;
+    if (len < 1) return;
+    final d = v / len, n = Offset(-d.dy, d.dx);
+    final w = max(1.6, u * 0.13), hl = head ? min(len * 0.28, max(4.0, u * 0.42)) : 0.0;
+    final neck = tip - d * hl;
+    canvas.drawLine(tail, neck, Paint()..color = const Color(0xFF14151A)..strokeWidth = w * 1.7..strokeCap = StrokeCap.round);
+    canvas.drawLine(tail, neck, Paint()..color = const Color(0xFFC9A56A)..strokeWidth = w);
+    canvas.drawLine(tail + n * w * 0.25, neck + n * w * 0.25, Paint()..color = const Color(0xFFF7E3B4)..strokeWidth = w * 0.35);
+    // Gövdedeki takım halkaları
+    for (final k in [0.42, 0.47]) {
+      final q = tail + d * len * k;
+      canvas.drawLine(q - n * w * 0.5, q + n * w * 0.5, Paint()..color = team..strokeWidth = max(1.0, w * 0.8));
+    }
+    if (head) {
+      canvas.drawPath(Path()..addPolygon([tip, neck + n * w * 1.7, neck + d * hl * 0.25, neck - n * w * 1.7], true), Paint()..color = const Color(0xFF14151A));
+      canvas.drawPath(Path()..addPolygon([tip - d * w * 0.5, neck + n * w * 1.05, neck - n * w * 1.05], true), Paint()..color = const Color(0xFFDDE3EA));
+      canvas.drawPath(Path()..addPolygon([tip - d * w * 0.5, neck, neck - n * w * 1.05], true), Paint()..color = const Color(0xFF8E98A6));
+    }
+    // Tüyler: ikisi takım renginde, biri beyaz
+    final fl = min(len * 0.36, max(5.0, u * 0.75)), fw = max(3.2, u * 0.36) * vane, f0 = tail + d * min(len * 0.06, u * 0.1);
+    void feather(double side, Color c) => canvas.drawPath(
+      Path()..addPolygon([f0 + d * fl, f0 + d * fl * 0.55 + n * side * fw, f0 - d * fl * 0.12 + n * side * fw, f0 + d * fl * 0.08], true),
+      Paint()..color = c,
+    );
+    final s = cos(spin);
+    feather(1.25, const Color(0xFF14151A));
+    feather(-1.25, const Color(0xFF14151A));
+    feather(s >= 0 ? 1 : -1, Colors.white);
+    feather(s >= 0 ? -1 : 1, Color.lerp(team, Colors.black, 0.12)!);
+    feather(sin(spin) * 0.5, Color.lerp(team, Colors.white, 0.35)!);
+    canvas.drawCircle(tail, max(1.2, w * 0.75), Paint()..color = const Color(0xFFFF7A1A));
+  }
+
+  /// Atış alanının çevresi: yan hedefler, ok ağı, dürbünler, bayraklar.
+  void _range3d(Canvas canvas, Cam3D cam, DepthList list) {
+    final side = Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.bannerT > 0, wind: sim.wind);
+    // Hedeflerin arkasındaki koruma ağı
+    if (JoySettings.effects) {
+      list.add(const Offset(20, 5), () {
+        const x0 = 3.0, x1 = 37.0, y = 5.0, h = 4.6;
+        for (var i = 0; i <= 6; i++) {
+          final p = Offset(x0 + (x1 - x0) * i / 6, y);
+          line3d(canvas, cam, p, 0, p, h, 0.2, const Color(0xFF3A4152));
+        }
+        final net = Paint()..color = const Color(0x55E6F0E6)..strokeWidth = 0.8;
+        for (var i = 0; i <= 34; i++) {
+          canvas.drawLine(cam.at(Offset(x0 + i.toDouble(), y), 0), cam.at(Offset(x0 + i.toDouble(), y), h), net);
+        }
+        for (var i = 0; i <= 5; i++) {
+          canvas.drawLine(cam.at(const Offset(x0, y), h * i / 5), cam.at(const Offset(x1, y), h * i / 5), net);
+        }
+        line3d(canvas, cam, const Offset(x0, y), h, const Offset(x1, y), h, 0.16, const Color(0xFFFFC53A));
+      });
+    }
+    for (final (i, x) in const [9.5, 30.5].indexed) {
+      final p = Offset(x, 13);
+      list.add(p, () {
+        cam.decal(canvas, p, () => canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 5 * groundRes, height: 1.8 * groundRes), Paint()..color = const Color(0x44000000)));
+        for (final k in [-1.0, 1.0]) {
+          line3d(canvas, cam, p + Offset(k * 1.7, 0.2), 0, p + Offset(k * 0.4, 0), 5, 0.3, const Color(0xFF6B4A2B));
+        }
+        final u = cam.scaleAt(p, 3.4), c = cam.at(p, 3.4), r = u * 1.9;
+        canvas.drawCircle(c + Offset(u * 0.1, u * 0.18), r * 1.09, Paint()..color = const Color(0xFF9A7A3E));
+        canvas.drawCircle(c, r * 1.07, Paint()..color = const Color(0xFFD9BC74));
+        _rings(canvas, c, r);
+        for (final (hx, hy, t) in [(0.3, -0.5, 0), (-0.6, 0.2, 1), (0.7, 0.6, 0)]) {
+          _stuck(canvas, c + Offset(hx * (i == 0 ? 1 : -1), hy) * u, u * 0.8, _Arrow(t, Offset(hx, hy), 0), 0);
+        }
+      });
+    }
+    if (!JoySettings.effects) return;
+    // Mesafe tabelaları koridor çizgilerinin yanında
+    for (final (x, t, c) in [(14.0, '1', c0), (26.0, '2', c1)]) {
+      final p = Offset(x, 15.6);
+      list.add(p, () {
+        final m = Mesh3D(cam)..box(Rect.fromCenter(center: p, width: 1.5, height: 0.25), 0, 1.3, c);
+        m.flush(canvas);
+        final u = cam.scaleAt(p), tp = TextPainter(text: TextSpan(text: t, style: TextStyle(fontFamily: AppFonts.family, fontSize: u * 1.05, fontWeight: FontWeight.w900, color: Colors.white)), textDirection: TextDirection.ltr)..layout();
+        tp.paint(canvas, cam.at(p + const Offset(0, 0.13), 0.68) - Offset(tp.width / 2, tp.height / 2));
+      });
+    }
+    // Gözlem dürbünleri ve ok standları
+    for (final (x, c) in [(12.9, c0), (27.1, c1)]) {
+      final p = Offset(x, 50.2), q = Offset(x + (x < 20 ? -1.6 : 1.6), 51.4);
+      list.add(p, () {
+        for (final o in const [Offset(-0.5, 0.35), Offset(0.5, 0.35), Offset(0, -0.5)]) {
+          line3d(canvas, cam, p + o, 0, p, 1.9, 0.1, const Color(0xFF22252E));
+        }
+        line3d(canvas, cam, p + const Offset(0, 0.65), 1.95, p + const Offset(0, -0.75), 2.2, 0.42, const Color(0xFF22252E), cap: StrokeCap.butt);
+        line3d(canvas, cam, p + const Offset(0, -0.45), 2.13, p + const Offset(0, -0.7), 2.19, 0.52, c, cap: StrokeCap.butt);
+      });
+      list.add(q, () {
+        final m = Mesh3D(cam)..box(Rect.fromCenter(center: q, width: 1.1, height: 0.8), 0, 1.1, const Color(0xFF8A6238), top: const Color(0xFF3A2A1C));
+        m.flush(canvas);
+        final u = cam.scaleAt(q);
+        for (var i = 0; i < 4; i++) {
+          final b = cam.at(q + Offset(-0.36 + i * 0.24, 0), 1.0);
+          _arrow(canvas, b - Offset((i - 1.5) * -0.08, 1.1) * u, b, u * 0.55, i.isEven ? c : Colors.white, head: false);
+        }
+      });
+    }
+    side
+      ..person(const Offset(10.6, 46), const Color(0xFFD7262E), look: 1, cap: Colors.white, arm: 2)
+      ..person(const Offset(29.4, 46), Mesh3D.shade(c1, 0.75), look: 3, arm: 2, cheers: true)
+      ..person(const Offset(12.4, 55), Mesh3D.shade(c0, 0.75), look: 2, cheers: true)
+      ..flag(const Offset(6.5, 11), c0, Colors.white)
+      ..flag(const Offset(33.5, 11), c1, Colors.white)
+      ..parasol(const Offset(7.6, 53), c0)
+      ..parasol(const Offset(32.4, 53), c1)
+      ..flowers(const Offset(14.6, 7.4), w: 4)
+      ..flowers(const Offset(25.4, 7.4), w: 4)
+      ..camera(const Offset(34.4, 27), look: 2)
+      ..bush(const Offset(4.6, 20))
+      ..bush(const Offset(35.6, 19), 0.9)
+      ..bush(const Offset(4.8, 34), 1.1);
   }
 
   void _stone3d(Canvas canvas, Cam3D cam, Offset p, Color col) {
@@ -792,6 +969,20 @@ class _RangePainter extends CustomPainter {
       m.box(const Rect.fromLTWH(11, ty - 0.8, 18, 1.6), 0, 2.0, const Color(0xFF2A2A32), top: const Color(0xFFFFB13A));
       m.flush(canvas);
     });
+    if (!gym) {
+      // Üç hakem lambası: geçerli kaldırış beyaz, geçersiz kırmızı yanar
+      list.add(const Offset(20, 8), () {
+        final last = sim.arrows.isEmpty || sim.flight != null || sim.wait <= 0 ? null : sim.arrows.last.score;
+        m.box(const Rect.fromLTWH(16.6, 7.6, 6.8, 0.5), 5.4, 7.6, const Color(0xFF15161A), top: const Color(0xFF3A3C46));
+        m.flush(canvas);
+        for (var j = 0; j < 3; j++) {
+          final q = Offset(18 + j * 2.0, 8.1), u = cam.scaleAt(q, 6.5), at = cam.at(q, 6.5);
+          final lit = last != null, ok = last != null && last > 3 + j * 2;
+          if (lit) canvas.drawCircle(at, u * 1.1, Paint()..color = (ok ? Colors.white : const Color(0xFFFF3B3B)).withValues(alpha: 0.3));
+          canvas.drawCircle(at, u * 0.7, Paint()..color = lit ? (ok ? Colors.white : const Color(0xFFFF3B3B)) : const Color(0xFF3A3C46));
+        }
+      });
+    }
     var i = 0;
     for (final a in sim.arrows) {
       final p = Offset(8.45 + i++ * 2.1, ty + 0.9);
@@ -842,22 +1033,20 @@ class _RangePainter extends CustomPainter {
     _rings(canvas, tc, _ringW * 10 * tk);
     // Saplanmış oklar (küçük)
     for (final a in sim.arrows) {
-      final p = tc + a.hit * tk;
-      canvas.drawCircle(p, max(1.5, s * 0.12), Paint()..color = a.team == 0 ? c0 : c1);
+      _stuck(canvas, tc + a.hit * tk, s * 0.7, a, 0);
     }
     // Uçan ok: okçudan hedefe
     final f = sim.flight;
-    final arch = w(_archerAt + Offset(sim.turn == 0 ? -2.2 : 2.2, 0));
+    final arch = w(_archerAt + Offset(sim.turn == 0 ? -3.6 : 3.6, 0));
     if (f != null) {
       final end = tc + sim.flightHit * tk;
       final p = Offset.lerp(arch, end, f)!;
       final d = (end - arch) / (end - arch).distance;
-      canvas.drawLine(p - d * s * 1.4, p, Paint()..color = const Color(0xFFF4F0E0)..strokeWidth = max(1.5, s * 0.12));
-      canvas.drawLine(p - d * s * 1.4, p - d * s * 1.0, Paint()..color = sim.turn == 0 ? c0 : c1..strokeWidth = max(3, s * 0.3));
+      _arrow(canvas, p - d * s * 2.2, p, s, sim.turn == 0 ? c0 : c1, spin: sim.time * 26);
     }
     // Okçular: ikisi yan yana atış çizgisinde
     for (final t in [0, 1]) {
-      final p = _archerAt + Offset(t == 0 ? -2.2 : 2.2, 0), at = w(p);
+      final p = _archerAt + Offset(t == 0 ? -3.6 : 3.6, 0), at = w(p);
       upright(canvas, at, () => _archer(canvas, flatCam3d(p, at, s, land: sportLand), p, t));
     }
   }
@@ -1079,8 +1268,10 @@ class _RangePainter extends CustomPainter {
     rod(-1.05, 1.05, 0.16, figureInk);
     rod(-1.05, 1.05, 0.1, const Color(0xFFC9CFD8));
     for (final k in const [-1.0, 1.0]) {
-      plate(k * 0.78, 0.225, const Color(0xFFD7262E));
-      plate(k * 0.9, 0.19, const Color(0xFF1F5FD1));
+      plate(k * 0.7, 0.225, const Color(0xFFD7262E));
+      plate(k * 0.79, 0.225, const Color(0xFF1F5FD1));
+      plate(k * 0.88, 0.18, const Color(0xFFFFC53A));
+      plate(k * 0.96, 0.13, const Color(0xFF2F8F5B));
     }
   }
 
@@ -1164,15 +1355,17 @@ class _RangePainter extends CustomPainter {
   /// Hakem: masanın arkasında oturur, takım elbiseli.
   void _judge(Canvas canvas, Cam3D cam, Offset p, int i) {
     final q = seated(sim.time + i * 2.1, 0.5)..headTurn = sin(sim.time * 0.5 + i) * 0.2;
-    AthletePainter(canvas, cam, q.build(), officialLook('hakem$i', jacket: const [Color(0xFF24304A), Color(0xFF3A2430), Color(0xFF23362E)][i % 3]), p, const Offset(0, 1), 0, athleteK).paint();
+    AthletePainter(canvas, cam, q.build(), officialLook(sideFace(i * 3 + 1), jacket: const [Color(0xFF24304A), Color(0xFF3A2430), Color(0xFF23362E)][i % 3]), p, const Offset(0, 1), 0, athleteK).paint();
   }
 
   void _rings(Canvas canvas, Offset c, double r) {
     const cols = [Color(0xFFF4F4F4), Color(0xFF1B1B1F), Color(0xFF2E7FD8), Color(0xFFD7262E), Color(0xFFF2C21C)];
-    for (var i = 0; i < 5; i++) {
-      canvas.drawCircle(c, r * (1 - i / 5), Paint()..color = cols[i]);
-      canvas.drawCircle(c, r * (1 - i / 5), Paint()..color = const Color(0x55000000)..style = PaintingStyle.stroke..strokeWidth = 0.8);
+    for (var i = 0; i < 10; i++) {
+      final q = r * (1 - i / 10);
+      if (i.isEven) canvas.drawCircle(c, q, Paint()..color = cols[i ~/ 2]);
+      canvas.drawCircle(c, q, Paint()..color = i ~/ 2 == 1 ? const Color(0x66FFFFFF) : const Color(0x66000000)..style = PaintingStyle.stroke..strokeWidth = 0.7);
     }
+    canvas.drawCircle(c, r * 0.045, Paint()..color = const Color(0xFF7A5A00));
   }
 
   /// Okçu: hedefe yan durur, yayı uzatır, kirişi çenesine çeker.
@@ -1217,14 +1410,29 @@ class _RangePainter extends CustomPainter {
       line3d(canvas, cam, mid, mz, t1, z1, 0.035, const Color(0xEEFFFFFF));
       if (held) {
         final tip = hp + aim * (k * 0.12);
-        line3d(canvas, cam, dp, d.$3, tip, h.$3 + 0.06, 0.09, const Color(0xFFF4F0E0));
-        line3d(canvas, cam, dp, d.$3, Offset.lerp(dp, tip, 0.2)!, d.$3 + (h.$3 - d.$3) * 0.2, 0.2, t == 0 ? c0 : c1);
+        final s0 = cam.at(dp, d.$3), s1 = cam.at(tip + aim * (k * 0.1), h.$3 + 0.06);
+        _arrow(canvas, s0, s1, a.u * 0.3, t == 0 ? c0 : c1);
+        // Tam gerginlikte uç parlar
+        if (sim.draw >= 0.75 && sim.draw <= 0.97) canvas.drawCircle(s1, a.u * (0.1 + 0.03 * sin(sim.time * 14)), Paint()..color = const Color(0x88FFE15A));
       }
+    }
+
+    // Sadak: arka kalçada, içinde yedek oklar
+    void quiver() {
+      final team = t == 0 ? c0 : c1, hw = a.w[Joint.hip + 1], q0 = cam.at(Offset(hw.$1, hw.$2) + const Offset(-0.25, 0.42), hw.$3 - 0.75), q1 = cam.at(Offset(hw.$1, hw.$2) + const Offset(-0.05, 0.42), hw.$3 + 0.35);
+      final v = q1 - q0, n = v / max(1.0, v.distance);
+      for (var i = 0; i < 3; i++) {
+        final o = Offset((i - 1) * a.u * 0.05, 0);
+        _arrow(canvas, q1 + n * a.u * (0.24 - (i - 1).abs() * 0.05) + o, q0 + o, a.u * 0.2, i == 1 ? Colors.white : team, head: false);
+      }
+      canvas.drawLine(q0, q1, Paint()..color = figureInk..strokeWidth = a.u * 0.19);
+      canvas.drawLine(q0, q1, Paint()..color = const Color(0xFF7A4E2A)..strokeWidth = a.u * 0.15);
+      canvas.drawLine(q1 - n * a.u * 0.05, q1, Paint()..color = team..strokeWidth = a.u * 0.155);
     }
 
     a
       ..ground()
-      ..paint(extra: [(a.depthOf(Joint.ha) - 0.04, bow)]);
+      ..paint(extra: [(a.depthOf(Joint.ha) - 0.04, bow), (cam.depthXY(p.dx, p.dy + 0.5, 2.4), quiver)]);
     _mark(canvas, a, t);
   }
 
@@ -1260,8 +1468,21 @@ class _ScopePainter extends CustomPainter {
     }
     for (final a in sim.arrows) {
       final p = c + a.hit * k;
-      canvas.drawCircle(p, 4, Paint()..color = const Color(0xFF0B0A0E));
-      canvas.drawCircle(p, 3, Paint()..color = a.team == 0 ? c0 : c1);
+      final col = a.team == 0 ? c0 : c1;
+      if (sport == AimSport.archery) {
+        // Arkadan görünen ok: üç tüy, ortada gez
+        canvas.drawCircle(p + const Offset(1.5, 2), 4, Paint()..color = const Color(0x55000000));
+        for (var i = 0; i < 3; i++) {
+          final q = p + Offset(cos(-pi / 2 + i * 2 * pi / 3), sin(-pi / 2 + i * 2 * pi / 3)) * 6.5;
+          canvas.drawLine(p, q, Paint()..color = const Color(0xFF0B0A0E)..strokeWidth = 4..strokeCap = StrokeCap.round);
+          canvas.drawLine(p, q, Paint()..color = i == 0 ? Colors.white : col..strokeWidth = 2.2..strokeCap = StrokeCap.round);
+        }
+        canvas.drawCircle(p, 2, Paint()..color = const Color(0xFFFF7A1A));
+      } else {
+        canvas.drawCircle(p, 4.6, Paint()..color = const Color(0xFF0B0A0E));
+        canvas.drawCircle(p, 3.4, Paint()..color = col);
+        canvas.drawCircle(p - const Offset(1, 1), 1.1, Paint()..color = const Color(0xAAFFFFFF));
+      }
     }
     if (sim.flight == null && sim.wait <= 0 && !sim.over && sim.intro <= 0) {
       final p = c + sim.live * k;
@@ -1273,8 +1494,16 @@ class _ScopePainter extends CustomPainter {
       canvas.drawLine(p - const Offset(0, 15), p - const Offset(0, 5), pen);
       canvas.drawLine(p + const Offset(0, 5), p + const Offset(0, 15), pen);
     }
+    // Camın parlaması ve kenar kararması
+    canvas.drawCircle(c, R, Paint()..shader = const RadialGradient(colors: [Color(0x00000000), Color(0x00000000), Color(0x66000000)], stops: [0, 0.78, 1]).createShader(Rect.fromCircle(center: c, radius: R)));
+    canvas.drawArc(Rect.fromCircle(center: c, radius: R * 0.86), pi * 1.08, pi * 0.3, false, Paint()..color = const Color(0x55FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 5..strokeCap = StrokeCap.round);
     canvas.restore();
-    canvas.drawCircle(c, R, Paint()..color = const Color(0xFF0B0A0E)..style = PaintingStyle.stroke..strokeWidth = 4);
+    canvas.drawCircle(c, R, Paint()..color = const Color(0xFF0B0A0E)..style = PaintingStyle.stroke..strokeWidth = 6);
+    canvas.drawCircle(c, R - 1, Paint()..color = const Color(0xFFB9C0CA)..style = PaintingStyle.stroke..strokeWidth = 1.6);
+    for (var i = 0; i < 24; i++) {
+      final d = Offset(cos(i * pi / 12), sin(i * pi / 12));
+      canvas.drawLine(c + d * (R - 3), c + d * (R - (i % 6 == 0 ? 10 : 6)), Paint()..color = const Color(0xAAFFFFFF)..strokeWidth = 1.4);
+    }
   }
 
   @override

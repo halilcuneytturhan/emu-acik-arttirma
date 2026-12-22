@@ -1554,6 +1554,17 @@ void paintHead(Canvas canvas, Offset center, double size, String? name, {double 
 }
 
 final _faces = <String, PixelFace>{};
+/// Saha kenarındaki görevli ve yedeklerin yüz adı: 16 ayrı görünüm. Oyuncuların
+/// isimden türeyen yüzlerine karışmaz.
+String sideFace(int i) {
+  final k = i.abs() % 16, n = 'kenar$k';
+  _faces.putIfAbsent(n, () {
+    const hairs = [Hair.short, Hair.curly, Hair.buzz, Hair.long, Hair.slick, Hair.afro, Hair.bun, Hair.receding], cols = ['black', 'brown', 'blond', 'black', 'gray', 'black', 'brown', 'ginger'];
+    return PixelFace(PlayerLook(1 + k * 5 % 6, hairs[k * 3 % 8], cols[(k + k ~/ 8) % 8], Beard.values[k % Beard.values.length]));
+  });
+  return n;
+}
+
 PixelFace faceFor(String? name) => _faces.putIfAbsent(name ?? '', () => PixelFace(PlayerLook.of(name)));
 
 /// Kadro listelerinde kullanılan küçük piksel yüz.

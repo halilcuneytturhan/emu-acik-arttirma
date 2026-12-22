@@ -10,6 +10,8 @@ import 'athlete3d.dart';
 import 'figure3d.dart';
 import 'kit.dart';
 import 'models3d.dart';
+import 'player_look.dart';
+import 'sideline3d.dart';
 import 'vehicles3d.dart';
 import 'venue.dart' show CrowdStyle;
 import 'venue3d.dart';
@@ -142,6 +144,16 @@ class ActionPainter extends CustomPainter {
       stand: const Color(0xFF2A303A),
     );
     final m = Mesh3D(cam), list = DepthList(cam);
+    Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0 && sim.started, wind: s == ActSport.sail ? 1 : 0.6).build(switch (s) {
+      ActSport.triathlon || ActSport.pentathlon => SideScene.multi,
+      ActSport.horse => SideScene.horse,
+      ActSport.sail => SideScene.sail,
+      ActSport.snowboard => SideScene.snow,
+      ActSport.climb => SideScene.climb,
+      ActSport.skijump => SideScene.jump,
+      ActSport.skate => SideScene.skatepark,
+      ActSport.surf => SideScene.surf,
+    });
     switch (s) {
       case ActSport.triathlon || ActSport.pentathlon:
         _multi(canvas, cam, m, list);
@@ -662,10 +674,36 @@ class ActionPainter extends CustomPainter {
         }
         _ring(canvas, cam, p.p, p.human, _kit(p), r: 1.7);
         if (p.boost > 0) _speed(canvas, cam, p.p, dir, 0.8);
-        addVehicle3d(m, p.p, p.h, 0.3, VehicleLook(body: _white, accent: _kit(p), kind: VehicleKind.craft, feats: const {'sail'}), time: sim.time);
-        m.flush(canvas);
+        addVehicle3d(m, p.p, p.h, 0.3, VehicleLook(body: _white, accent: _kit(p), kind: VehicleKind.craft, feats: const {'sail', 'riderless'}), time: sim.time);
+        // Mürettebat: kamera kıçtan bakıyorsa teknenin önünde, değilse arkasında
+        final near = dir.dx * cam.fx + dir.dy * cam.fy > 0;
+        if (near) m.flush(canvas);
+        _crew(canvas, cam, p, dir, side);
+        if (!near) m.flush(canvas);
         if (p.human) _arrow(canvas, cam, p.p, 5.6);
       });
+    }
+  }
+
+  /// Dümenci kıçta oturup yekeyi tutar, tayfa ıskotayı çeker; dönüşte ikisi de
+  /// teknenin dışına sarkar.
+  void _crew(Canvas canvas, Cam3D cam, ActP p, Offset dir, Offset side) {
+    const k = 1.5;
+    final mo = AthleteMotion.of(p)..tick(p.p, look: dir), t = sim.time + p.lane;
+    final hike = (mo.turn * 9).clamp(-1.0, 1.0);
+    for (final (y, sd, look) in [(-0.8, 0.0, AthleteLook(name: sideFace(p.lane * 5 + 2), kit: Kit.plain(_kit(p)), trousers: const Color(0xFF22304E), longSleeves: true)), (-1.35, 0.2, _look(p, sleeves: true, legs: const Color(0xFF22304E)))].reversed) {
+      final helm = sd != 0, q = seated(t, 0.16);
+      q
+        ..lean = helm ? 0.1 : -0.25 - 0.2 * hike.abs()
+        ..bend = -hike * 0.45
+        ..feet = [(-0.16, 0.4, 0.07), (0.16, 0.4, 0.07)]
+        ..hands = helm ? [(-0.2, 0.3, 0.42), (0.3 + sin(t * 1.4) * 0.05, -0.12, 0.42)] : [(-0.08, 0.42, 0.72 + sin(t * 3) * 0.06), (0.1, 0.46, 0.62 - sin(t * 3) * 0.06)];
+      final at = p.p + dir * y - side * (hike * 0.3);
+      final a = AthletePainter(canvas, cam, q.build(), look, at, dir, 0.6, k)..paint();
+      if (helm) continue;
+      // Iskota: tayfanın elinden bumbaya
+      final h = a.hand(0), b = p.p - dir * 1.2;
+      line3d(canvas, cam, Offset(h.$1, h.$2), h.$3, b, 1.1, 0.06, const Color(0xFFF7F3E8));
     }
   }
 

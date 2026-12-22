@@ -11,13 +11,13 @@ import 'theme.dart';
 /// açıkça söyler, sahte online ekran göstermez.
 abstract final class AppConfig {
   /// pubspec.yaml'daki sürümle aynı tutulur (test/release_test.dart denetler).
-  static const version = '1.0.2';
+  static const version = '1.0.3';
 
   /// Sürüm seviyesi: mağazaya her yeni sürüm gönderilirken 1 artırılır. Sunucu,
   /// eski sürümün tanımadığı kategorileri (catalog_categories.min_level) ve
   /// güncelleme uyarısını (app_release.latest_level) buna göre belirler.
   /// 1.0 başlık göndermez ve 0 sayılır.
-  static const level = 3;
+  static const level = 4;
 
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');

@@ -27,6 +27,7 @@ import 'combat_pick.dart';
 import 'match_audio.dart';
 import 'figure3d.dart';
 import 'player_look.dart';
+import 'sideline3d.dart';
 import 'tennis_match.dart' show bestOf;
 import 'venue3d.dart';
 import 'view3d.dart';
