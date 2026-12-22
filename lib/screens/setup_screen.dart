@@ -1868,34 +1868,59 @@ class _BottomBarState extends State<_BottomBar> {
       ('chest', L('Mağaza'), widget.onShop),
       ('person', L('Profil'), widget.onProfile),
     ];
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 0 ? bottom : 12),
-      child: _bar(items),
+    final page = EmuColors.homeBottom;
+    return Stack(
+      children: [
+        // Sayfa barın arkasında kesik kesik görünmesin: yumuşakça kararır.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, 0.45, 1],
+                  colors: [page.withValues(alpha: 0), page.withValues(alpha: 0.88), page],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 24, 16, bottom > 0 ? bottom : 12),
+          child: _bar(items),
+        ),
+      ],
     );
   }
+
+  /// Evin genişliği, öteki sekmelere göre (dolgusu yuvarlak kalsın diye).
+  static const _homeW = 1.5;
 
   Widget _bar(List<(String, String, Future<void> Function()?)> items) {
     // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
     // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
-    // ve ısınmaya yol açıyordu. Yerine neredeyse opak, koyu bir zemin.
+    // ve ısınmaya yol açıyordu. Yerine opak, koyu bir zemin.
+    final gold = appPalette.value.play[1], light = appPalette.value.play[0]; // oyna düğmesinin rengi
+    Color deep(double t) => Color.lerp(const Color(0xFF0E0A0B), gold, t)!;
     return Container(
       height: 80,
-      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1D21), Color(0xFF140B0E)]),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.2), deep(0.05)]),
         borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
+        border: Border.all(color: gold.withValues(alpha: 0.6), width: 1.6),
+        boxShadow: const [BoxShadow(color: Color(0x99000000), offset: Offset(0, 5))],
       ),
       child: LayoutBuilder(
         builder: (context, box) {
-          // Ev iki sekme genişliğinde
-          final unit = box.maxWidth / (items.length + 1);
+          final unit = box.maxWidth / (items.length - 1 + _homeW);
           return Stack(
             children: [
+              // Dolgu barı üstten alta, uçtan uca doldurur.
               TweenAnimationBuilder<Offset>(
                 duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
-                tween: Tween(end: Offset(_on > _home ? _on + 1 : _on * 1.0, _on == _home ? 2 : 1)),
+                tween: Tween(end: Offset(_on > _home ? _on - 1 + _homeW : _on * 1.0, _on == _home ? _homeW : 1)),
                 builder: (context, v, child) => Padding(
                   padding: EdgeInsets.only(left: max(0, unit * v.dx)),
                   child: SizedBox(width: unit * v.dy, height: double.infinity, child: child),
@@ -1903,9 +1928,20 @@ class _BottomBarState extends State<_BottomBar> {
                 child: Container(
                   key: const ValueKey('altbar_dolgu'),
                   decoration: BoxDecoration(
-                    color: const Color(0x2EFFFFFF),
-                    borderRadius: BorderRadius.circular(32),
-                    border: Border.all(color: const Color(0x33FFFFFF)),
+                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.72), deep(0.34)]),
+                    borderRadius: BorderRadius.circular(40),
+                    border: Border.all(color: light, width: 2),
+                    boxShadow: [BoxShadow(color: gold.withValues(alpha: 0.4), blurRadius: 12)],
+                  ),
+                  // Üstte cam parlaması
+                  alignment: Alignment.topCenter,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.62,
+                    child: Container(
+                      height: 5,
+                      margin: const EdgeInsets.only(top: 6),
+                      decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(3)),
+                    ),
                   ),
                 ),
               ),
@@ -1913,8 +1949,8 @@ class _BottomBarState extends State<_BottomBar> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (i, (sprite, tip, open)) in items.indexed)
-                    Expanded(
-                      flex: i == _home ? 2 : 1,
+                    SizedBox(
+                      width: i == _home ? unit * _homeW : unit,
                       child: Semantics(
                         selected: i == _on,
                         button: true,
@@ -1930,7 +1966,7 @@ class _BottomBarState extends State<_BottomBar> {
                                 duration: const Duration(milliseconds: 220),
                                 curve: Curves.easeOutBack,
                                 scale: i == _on && i != _home ? 1.18 : 1,
-                                child: Sprite(sprite, size: i == _home ? 40 : 30, cells: 16),
+                                child: Sprite(sprite, size: i == _home ? 46 : 32, cells: 16),
                               ),
                             ),
                           ),
