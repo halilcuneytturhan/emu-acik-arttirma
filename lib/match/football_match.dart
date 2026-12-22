@@ -30,6 +30,7 @@ import 'player_look.dart';
 import '../widgets/rating_badge.dart';
 import 'ratings.dart';
 import 'tournament_screen.dart' show trUpper;
+import 'sideline3d.dart' show turf;
 import 'venue.dart' show paintOutside, paintStadiumShell;
 import 'venue3d.dart';
 import 'view3d.dart';
@@ -3802,6 +3803,15 @@ class _PitchPainter extends CustomPainter {
         Rect.fromLTWH(field.left + field.width * j / 8, field.top, field.width / 8, field.height),
         Paint()..color = const Color(0x0DFFFFFF),
       );
+    }
+
+    if (activePitch == PitchStyle.grass) {
+      turf(canvas, grass, scale, n: 700);
+      // Kale önü ve orta nokta: maç boyunca aşınmış çim
+      for (final (c, w, h) in [(const Offset(kW / 2, 2.2), 7.0, 3.0), (const Offset(kW / 2, kH - 2.2), 7.0, 3.0), (const Offset(kW / 2, kH / 2), 4.0, 2.6)]) {
+        final r = Rect.fromCenter(center: at(c), width: w * scale, height: h * scale);
+        canvas.drawOval(r, Paint()..shader = const RadialGradient(colors: [Color(0x55A08A4E), Color(0x00A08A4E)]).createShader(r));
+      }
     }
 
     // Çizgiler

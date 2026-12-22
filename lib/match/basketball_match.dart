@@ -30,6 +30,7 @@ import 'landscape.dart';
 import 'match_audio.dart';
 import '../sports/sport_core.dart' show athleteNumber;
 import 'venue3d.dart';
+import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
@@ -1126,6 +1127,7 @@ class _CourtPainter extends CustomPainter {
     cam.onGround(canvas, () => canvas.drawPicture(_court!));
 
     final list = DepthList(cam);
+    Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0).build(SideScene.basket, play: Rect.fromPoints(_f(Offset.zero), _f(const Offset(_w, _l))));
     for (final p in sim.players) {
       list.add(_f(p.pos), () {
         _u = cam.scaleAt(_f(p.pos));

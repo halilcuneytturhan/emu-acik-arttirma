@@ -214,6 +214,9 @@ extension _FightScene on _RingPainter {
       canvas.drawCircle(c, r, Paint()..shader = const RadialGradient(colors: [Color(0x55FFF4D0), Color(0x00FFF4D0)]).createShader(Rect.fromCircle(center: c, radius: r)));
     });
     _seats(canvas, cam, mid3);
+    final edge = DepthList(cam);
+    Sideline3d(canvas, cam, edge, time: sim.time, c0: c0, c1: c1, excite: sim.banner > 0 || sim.shake > 0).ringside(mid3);
+    edge.paint();
 
     // Platform ve minder
     final half = switch (sim.disc) {

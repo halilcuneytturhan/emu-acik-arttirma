@@ -28,6 +28,7 @@ import 'football_match.dart' show MatchTeam, shortName;
 import 'landscape.dart';
 import 'match_audio.dart';
 import 'models3d.dart';
+import 'sideline3d.dart';
 import 'venue3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
@@ -1323,6 +1324,15 @@ class _CircuitPainter extends CustomPainter {
     ];
   }();
 
+  static final _marshalCache = <String, List<Offset>>{};
+
+  /// Pist görevlileri: yolun dışında, başka bir yol parçasına girmeyen noktalar.
+  static List<Offset> get _marshals => _marshalCache[_track.name] ??= [
+    for (var i = 7; i < _track.n; i += 22)
+      for (final sd in [-1.0, 1.0])
+        if (_track.pts[i] + _track.normal(i) * sd * (_half + 5.2) case final p when (i ~/ 22).isEven == sd > 0 && _track.pts.every((q) => (q - p).distance > _half + 3.6)) p,
+  ];
+
   void _paint3d(Canvas canvas, Size size) {
     final land = size.width > size.height;
     final me = sim.me;
@@ -1428,6 +1438,13 @@ class _CircuitPainter extends CustomPainter {
       }
     }
     barriers(m, cam, size, list);
+    if (JoySettings.effects) {
+      final edge = Sideline3d(canvas, cam, list, time: sim.time, c0: c0, c1: c1);
+      for (final (i, q) in _marshals.indexed) {
+        final p = q * _k, d = cam.depth(p);
+        if (d > 5 && d < 42 && onView(cam, size, p, 1)) edge.marshal(p, i);
+      }
+    }
     // Araçlar: ≈ 7.6 pist birimi boyunda
     for (final c in sim.cars) {
       final p = c.pos * _k;

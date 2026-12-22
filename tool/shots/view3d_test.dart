@@ -226,6 +226,15 @@ void main() {
             g = await t.startGesture(c);
             await g.moveBy(const Offset(0, -50));
           }
+          // OK=<kare>: okçulukta yay gerilir, o kareden 24 kare önce basılır (gerilmiş, uçan, saplanmış ok)
+          if (Platform.environment['OK'] case final o? when name == 'atis_archery') {
+            final down = int.parse(o);
+            if (i == down) g = await t.startGesture(t.getCenter(find.byWidgetPredicate((w) => w.runtimeType.toString() == 'GameOrb').last));
+            if (i == down + 34) {
+              await g?.up();
+              g = null;
+            }
+          }
           if (i == 258 && name.contains('gec')) await g?.moveBy(const Offset(42, 12)); // ilk viraj sağa
           await t.pump(const Duration(milliseconds: 33));
         }

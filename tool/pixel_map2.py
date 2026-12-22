@@ -22,12 +22,18 @@ ismail_abi_leyla_ile_mecnun:ship:white kuzey_tekinoglu_kuzey_guney:compass:blue 
 husnu_coban_arka_sokaklar:handcuffs:gray feriha_adini_feriha_koydum:book:pink osman_bey_kurulus_osman:castle:gold
 bihter_ziyagil_ask_i_memnu:gem:red cevdet_bey_cevdet_bey_ve_ogullari:clock:gold ali_riza_bey_yaprak_dokumu:leaf:orange
 turgut_alp_dirilis_ertugrul:axe:gray bamsi_beyrek_dirilis_ertugrul:twins:red yavuz_karasu_soz:tank:green cemil_bulut_behzat_c:fist:red
-cengiz_atay_ezel:cards:red hizir_cakirbeyli_eskiya_dunyaya_hukumdar:mountain:white""",
+cengiz_atay_ezel:cards:red hizir_cakirbeyli_eskiya_dunyaya_hukumdar:mountain:white
+ezel_bayraktar_ezel:mask:purple erdal_bakkal_leyla_ile_mecnun:cart:green burhan_altintop_avrupa_yakasi:phone:orange""",
     "foreign_series": """sherlock_holmes_sherlock:magnifier:blue arya_stark_game_of_thrones:wolf:gray daenerys_targaryen_game_of_thrones:dragon:red
 michael_scofield_prison_break:key:gold geralt_the_witcher:wolf:white ragnar_lothbrok_vikings:viking:gold lagertha_vikings:shield:brown
 hannibal_lecter_hannibal:chef_hat:white lucifer_morningstar_lucifer:horned:red jesse_pinkman_breaking_bad:flask:blue
 cersei_lannister_game_of_thrones:throne:red steve_harrington_stranger_things:neon:red joel_miller_the_last_of_us:note:brown
-wednesday_addams_wednesday:hand:gray seong_gi_hun_squid_game:dice:pink dexter_morgan_dexter:drop:red logan_roy_succession:tv:gold""",
+wednesday_addams_wednesday:hand:gray seong_gi_hun_squid_game:dice:pink dexter_morgan_dexter:drop:red logan_roy_succession:tv:gold
+walter_white_breaking_bad:fedora:black tyrion_lannister_game_of_thrones:cup:red jon_snow_game_of_thrones:sword:white
+eleven_stranger_things:brain:pink jim_hopper_stranger_things:badge:gold professor_la_casa_de_papel:glasses:red
+tokyo_la_casa_de_papel:mask:red rick_grimes_the_walking_dead:cowboy_hat:brown daryl_dixon_the_walking_dead:bow:brown
+thomas_shelby_peaky_blinders:clock:gray mike_ehrmantraut_breaking_bad:crosshair:gray saul_goodman_better_call_saul:scales:gold
+sheldon_cooper_the_big_bang_theory:couch:blue joey_tribbiani_friends:cup:orange""",
     "movie_characters": """indiana_jones:fedora:brown james_bond:suit:black ellen_ripley_alien:spaceman:white neo_matrix:glasses:green
 gandalf_yuzuklerin_efendisi:wizard_hat:gray aragorn_yuzuklerin_efendisi:crown:gold hermione_granger_harry_potter:book:red
 darth_vader_star_wars:rocket:black yoda_star_wars:orb:green han_solo_star_wars:rocket:gray jack_sparrow_karayip_korsanlari:pirate_hat:gold
@@ -35,7 +41,9 @@ doc_brown_gelecege_donus:clock:blue lara_croft_tomb_raider:map:teal terminator_t
 arif_g_o_r_a:saucer:green inek_saban_hababam_sinifi:book:blue katniss_everdeen_aclik_oyunlari:bow:orange maximus_gladyator:knight:red
 ethan_hunt_gorevimiz_tehlike:spring:red frodo_baggins_yuzuklerin_efendisi:ring:gold legolas_yuzuklerin_efendisi:bow:green
 luke_skywalker_star_wars:star:blue kevin_mccallister_evde_tek_basina:house:green mad_max_max_rockatansky:wheel:gray
-kel_mahmut_hababam_sinifi:scroll:brown""",
+kel_mahmut_hababam_sinifi:scroll:brown
+john_wick:pen:black harry_potter:bolt:gold marty_mcfly_gelecege_donus:skateboard:pink rocky_balboa:glove:red
+forrest_gump:shoe:white vito_corleone_baba:throne:brown""",
     "anime_characters": """goku_dragon_ball:orb:orange vegeta_dragon_ball:crown:blue naruto_uzumaki:ninja:orange sasuke_uchiha:bolt:blue
 monkey_d_luffy_one_piece:fist:red roronoa_zoro_one_piece:sword:green levi_ackerman_attack_on_titan:wing:blue
 eren_yeager_attack_on_titan:key:gold light_yagami_death_note:pen:red l_death_note:magnifier:gray saitama_one_punch_man:fist:yellow
@@ -64,7 +72,9 @@ crash_bandicoot:melon:orange sub_zero_mortal_kombat:ninja:blue mega_man:robot:bl
 hannibal_lecter:cup:red ghostface_ciglik:phone:gray kurt_adam:wolf:brown mumya:mummy:white zombi:zombie:green xenomorph_alien:alien:gray
 the_nun_valak:candle:gold babadook:top_hat:black slender_man:tree:gray siccin_deki_cin:smoke:purple regan_seytan_the_exorcist:bed:green
 candyman:candy:pink kayako_ju_on_kin:ghost_lady:white mothman:moth:black krampus:horned:brown la_llorona:ghost_lady:blue
-wendigo:skull:white damien_kehanet_the_omen:eye:red pazuzu:wing:brown""",
+wendigo:skull:white damien_kehanet_the_omen:eye:red pazuzu:wing:brown
+drakula:bat:red freddy_krueger:claws:red michael_myers:mask:white pennywise:clown:red annabelle:doll:red
+leatherface:axe:brown pinhead_hellraiser:cube:gold jigsaw_testere:spinner:red""",
     "video_games": """gta_5:car:green gta_san_andreas:palm_sea:orange minecraft:cube:green fortnite:parachute:blue pubg:parachute:orange
 call_of_duty_modern_warfare:crosshair:green counter_strike_2:crosshair:orange valorant:crosshair:red league_of_legends:tower:blue
 dota_2:tower:red the_witcher_3:wolf:gray elden_ring:ring:gold skyrim:dragon:gray among_us:spaceman:red fall_guys:trophy:pink
@@ -103,17 +113,40 @@ ABSTRACT = {
     "tale_heroes": {"dede_korkut": ("scroll", "brown"), "bamsi_beyrek_dede_korkut": ("bow", "orange")},
     "mythic_creatures": {"tulpar": ("pegasus", "cyan"), "zumruduanka": ("phoenix", "red")},
     "inventions": {"penisilin": ("flask", "green")},
+    # Hakkı şüpheli (reklam taraması, firma logolu) ya da yanlış model fotoğraflar
+    "classic_cars": {"cadillac_eldorado_1959": ("car", "pink"), "ferrari_250_gto": ("car", "red"), "datsun_240z": ("car", "orange")},
+    "dream_garage": {"tesla_model_s_plaid": ("car", "blue"), "range_rover": ("car", "green")},
+    "solar_system": {"miranda": ("moon", "gray")},
 }
 
-# Serbest lisanslı fotoğrafı bulunamayan kişiler: branş simgesi + baş harfler.
-# Fotoğraf eklenince (credits.json) bu kart kendiliğinden devreden çıkar.
+# Kişi kategorileri: gerçek kişilerin fotoğrafı KULLANILMAZ (görüntü hakkı; fotoğrafın
+# lisansı kişinin iznini kapsamaz). Branş simgesi + baş harf kartı çizilir; simgeler sırayla döner.
+_FOOT = ("football", "shirt", "shoe", "trophy")
+_FIGHT = ("glove", "fist", "medal", "trophy")
 PEOPLE = {
-    "superlig_best": "football", "superlig_legends": "football", "future_stars": "football",
-    "top_scorers": "football", "goalkeepers": "football", "concert_lineup": "note",
-    "turkish_rappers": "mic", "foreign_rappers": "mic", "combat_stars": "medal", "boxing_stars": "glove",
-    "mma_stars": "glove", "wrestling_stars": "singlet", "judo_stars": "gi", "taekwondo_stars": "gi",
-    "athletics_stars": "shoe", "swimming_stars": "goggles", "volleyball_stars": "volley",
-    "fencing_stars": "foil", "weightlifting_stars": "dumbbell", "gymnastics_stars": "medal",
-    "handball_stars": "handball", "waterpolo_stars": "waterball", "archery_stars": "bow",
-    "cycling_stars": "bike", "rowing_stars": "kayak", "curling_stars": "curl_stone", "scientists": "flask",
+    "superlig_best": _FOOT, "superlig_legends": _FOOT, "world_best": _FOOT, "football_legends": _FOOT,
+    "future_stars": _FOOT, "top_scorers": _FOOT, "goalkeepers": ("hand", "shirt", "football", "trophy"),
+    "coaches": ("chart", "suit", "clock", "trophy"),
+    "concert_lineup": ("note", "mic", "headphones", "star"), "turkish_rappers": ("mic", "headphones", "note"),
+    "foreign_rappers": ("mic", "headphones", "note"),
+    "basketball_stars": ("basketball", "shirt", "shoe", "trophy"), "tennis_stars": ("paddle", "shoe", "trophy", "medal"),
+    "motorsport_stars": ("racecar", "wheel", "trophy", "medal"),
+    "combat_stars": _FIGHT, "boxing_stars": _FIGHT, "mma_stars": _FIGHT, "wrestling_stars": ("singlet", "medal", "trophy"),
+    "judo_stars": ("gi", "medal", "trophy"), "taekwondo_stars": ("gi", "medal", "trophy"),
+    "athletics_stars": ("shoe", "medal", "clock"), "swimming_stars": ("goggles", "medal", "drop"),
+    "volleyball_stars": ("volley", "shirt", "medal"), "fencing_stars": ("foil", "medal", "trophy"),
+    "weightlifting_stars": ("dumbbell", "medal", "trophy"), "gymnastics_stars": ("medal", "star", "trophy"),
+    "hockey_stars": ("hockey_mask", "snowflake", "trophy"), "handball_stars": ("handball", "shirt", "medal"),
+    "waterpolo_stars": ("waterball", "goggles", "medal"), "ski_stars": ("mountain", "snowflake", "goggles", "medal"),
+    "skating_stars": ("snowflake", "star", "medal"), "archery_stars": ("bow", "crosshair", "medal"),
+    "cycling_stars": ("bike", "wheel", "medal"), "rowing_stars": ("kayak", "medal", "trophy"),
+    "curling_stars": ("curl_stone", "broom", "medal"), "scientists": ("flask", "bulb", "book"),
 }
+# Bilim insanlarında yalnız tarihî portreler kalır; yakın dönem kişiler kart olur.
+RECENT_SCIENTISTS = {"albert_einstein", "cahit_arf", "aziz_sancar", "gazi_yasargil", "stephen_hawking",
+                     "katalin_kariko", "jane_goodall", "carl_sagan"}
+
+
+def photo_allowed(cid, key):
+    """Kişi kategorilerinde fotoğraf yalnız tarihî bilim insanlarında serbesttir."""
+    return cid not in PEOPLE or (cid == "scientists" and key not in RECENT_SCIENTISTS)

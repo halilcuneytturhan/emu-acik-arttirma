@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).parent))
 from pixel_motifs import M  # noqa: E402
 from pixel_motifs2 import N as M2  # noqa: E402
-from pixel_map2 import ABSTRACT, MAP2, PEOPLE  # noqa: E402
+from pixel_map2 import ABSTRACT, MAP2, PEOPLE, photo_allowed  # noqa: E402
 
 M.update(M2)
 
@@ -335,7 +335,7 @@ def main():
             if iid not in names:
                 print("katalogda yok:", iid)
                 continue
-            if iid in credits and credits[iid].get("license") != OWN and key not in ABSTRACT.get(cid, {}):
+            if iid in credits and credits[iid].get("license") != OWN and key not in ABSTRACT.get(cid, {}) and cid not in MAP2:
                 continue  # gerçek fotoğrafı olanlara dokunma
             asset = f"assets/items/px_{key}_{cid}.webp"
             render(motif, accent, BG.get(cid) or tint(accent), cid in FLAWED).save(ROOT / asset, lossless=True, quality=60, method=3)
@@ -344,12 +344,13 @@ def main():
             n += 1
     hues = ["red", "blue", "green", "orange", "purple", "teal", "gold", "pink", "cyan"]
     for c in cat["categories"]:
-        motif, k = PEOPLE.get(c["id"]), 0
-        for it in c["items"] if motif else []:
+        motifs, k = PEOPLE.get(c["id"], ()), 0
+        for it in c["items"] if motifs else []:
             iid = it["id"]
-            if iid in credits and credits[iid].get("license") != OWN:
-                continue
             key = iid.split(".", 1)[1]
+            if iid in credits and credits[iid].get("license") != OWN and photo_allowed(c["id"], key):
+                continue
+            motif = motifs[k % len(motifs)]
             asset = f"assets/items/px_{key}_{c['id']}.webp"
             render_person(motif, hues[k % len(hues)], it["name"]).save(ROOT / asset, lossless=True, quality=60, method=3)
             credits[iid] = dict(asset=asset, source="", author="EMU", license=OWN,
