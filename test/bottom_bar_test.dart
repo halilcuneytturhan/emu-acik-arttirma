@@ -26,6 +26,9 @@ void main() {
     final fill = find.byKey(const ValueKey('altbar_dolgu'));
     void on(String tip, String why) => expect(t.getCenter(fill).dx, closeTo(t.getCenter(find.byTooltip(tip)).dx, 1), reason: why);
     on('Ana sayfa', 'açılış');
+    // Dolgu barın içinde kalır
+    final bar = t.getRect(find.ancestor(of: fill, matching: find.byType(LayoutBuilder)).first);
+    expect(bar.inflate(0.5).contains(t.getRect(fill).topLeft) && bar.inflate(0.5).contains(t.getRect(fill).bottomRight), isTrue);
     for (final tip in ['İstatistik', 'Kurallar', 'Profil']) {
       await t.tap(find.byTooltip(tip));
       await t.pump();

@@ -1901,14 +1901,17 @@ class _BottomBarState extends State<_BottomBar> {
     // Bulanıklaştırma filtresi (BackdropFilter) yok: menüde bir şey her
     // kıpırdadığında arkadaki bütün ekranı yeniden bulanıklaştırıp takılmaya
     // ve ısınmaya yol açıyordu. Yerine opak, koyu bir zemin.
-    final gold = appPalette.value.play[1], light = appPalette.value.play[0]; // oyna düğmesinin rengi
+    // Oyna düğmesinin renginin sakin hâli: neon paletlerde de göz almaz.
+    final hsl = HSLColor.fromColor(appPalette.value.play[1]);
+    final gold = hsl.withSaturation(hsl.saturation * 0.55).withLightness(hsl.lightness.clamp(0.0, 0.52)).toColor();
     Color deep(double t) => Color.lerp(const Color(0xFF0E0A0B), gold, t)!;
     return Container(
       height: 80,
+      padding: const EdgeInsets.all(4), // dolgu barın içinde kalır
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.2), deep(0.05)]),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.14), deep(0.05)]),
         borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: gold.withValues(alpha: 0.6), width: 1.6),
+        border: Border.all(color: deep(0.4), width: 1.2),
         boxShadow: const [BoxShadow(color: Color(0x99000000), offset: Offset(0, 5))],
       ),
       child: LayoutBuilder(
@@ -1916,7 +1919,7 @@ class _BottomBarState extends State<_BottomBar> {
           final unit = box.maxWidth / (items.length - 1 + _homeW);
           return Stack(
             children: [
-              // Dolgu barı üstten alta, uçtan uca doldurur.
+              // Dolgu barın içini üstten alta doldurur, kenarından taşmaz.
               TweenAnimationBuilder<Offset>(
                 duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
@@ -1928,20 +1931,8 @@ class _BottomBarState extends State<_BottomBar> {
                 child: Container(
                   key: const ValueKey('altbar_dolgu'),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.72), deep(0.34)]),
-                    borderRadius: BorderRadius.circular(40),
-                    border: Border.all(color: light, width: 2),
-                    boxShadow: [BoxShadow(color: gold.withValues(alpha: 0.4), blurRadius: 12)],
-                  ),
-                  // Üstte cam parlaması
-                  alignment: Alignment.topCenter,
-                  child: FractionallySizedBox(
-                    widthFactor: 0.62,
-                    child: Container(
-                      height: 5,
-                      margin: const EdgeInsets.only(top: 6),
-                      decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(3)),
-                    ),
+                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [deep(0.62), deep(0.42)]),
+                    borderRadius: BorderRadius.circular(36),
                   ),
                 ),
               ),
