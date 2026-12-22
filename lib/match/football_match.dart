@@ -3090,9 +3090,10 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final big = sim.bigBanner;
     final tint = sim.goals.isNotEmpty && sim.goals.last.team == 1 ? widget.rival.color : _gold;
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
-    // Penaltıda yazı üste çıkar: atıcıyı ve nişanı kapatmasın.
+    // Penaltıda küçük yazı, yatayda en altta: oyuncuları ve sahayı kapatmasın.
+    final small = sim.pens && !sim.pensDone && !big;
     return Align(
-      alignment: Alignment(0, _bannerSpot(sim.pens && !sim.pensDone ? (_land ? 0.9 : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6))), big)),
+      alignment: Alignment(0, _bannerSpot(sim.pens && !sim.pensDone ? (_land ? (small ? 1.0 : 0.9) : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6))), big)),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -3100,11 +3101,11 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             scale: 0.8 + 0.2 * appear,
             child: Container(
               width: big ? double.infinity : null,
-              padding: EdgeInsets.symmetric(horizontal: big ? 22 : 16, vertical: big ? 6 : 5),
+              padding: EdgeInsets.symmetric(horizontal: big ? 22 : (small ? 9 : 16), vertical: big ? 6 : (small ? 2 : 5)),
               decoration: BoxDecoration(
                 gradient: big ? LinearGradient(colors: [Colors.transparent, tint.withValues(alpha: 0.92), Colors.transparent]) : null,
                 color: big ? null : const Color(0xCC000000),
-                borderRadius: big ? null : BorderRadius.circular(14),
+                borderRadius: big ? null : BorderRadius.circular(small ? 8 : 14),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -3115,7 +3116,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     // İtalik ilk harf kesilmesin diye iki yanda boşluk.
                     big ? ' ${L(sim.banner!)} ' : L(sim.banner!),
                     style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                      fontSize: big ? (sim.pens ? 34 : 40) : 17,
+                      fontSize: big ? (sim.pens ? 34 : 40) : (small ? 11 : 17),
+                      height: small ? 1.25 : null,
                       fontWeight: FontWeight.w900,
                       fontStyle: big ? FontStyle.italic : null,
                       letterSpacing: big ? 3 : 1,
@@ -3126,7 +3128,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   if (sim.bannerSub != null)
                     Text(
                       Lb(sim.bannerSub!),
-                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 15 : 12, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
+                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: big ? 15 : (small ? 9 : 12), height: small ? 1.25 : null, fontWeight: FontWeight.w800, color: big ? ink : Colors.white),
                     ),
                 ],
               ),
