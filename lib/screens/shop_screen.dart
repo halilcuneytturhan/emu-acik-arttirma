@@ -166,7 +166,7 @@ class _ShopScreenState extends State<ShopScreen> {
   static const _gold = [Color(0xFFB5781A), Color(0xFFFFD86A)];
   static const _cyan = [Color(0xFF0B7FA6), Color(0xFF7EEBFF)];
 
-  /// Giyim parçasının satırı: dokununca al, giy ya da çıkar.
+  /// Giyim parçasının satırı: dokununca kartta önizlenir, oradan alınır, giyilir ya da çıkarılır.
   _ShopRow _outfitRow(BuildContext context, Wallet w, OutfitItem it) {
     final slot = it.slot;
     return _ShopRow(
@@ -177,16 +177,22 @@ class _ShopScreenState extends State<ShopScreen> {
           ? L('Giyili')
           : (Wardrobe.instance.owns(it) ? L('Senin') : (it.price == 0 ? L('Ücretsiz') : Lf('{0} elmas', {'0': Wardrobe.instance.priceOf(it)}))),
       done: Wardrobe.instance.owns(it),
-      onTap: () {
-        if (Wardrobe.instance.owns(it)) {
-          Outfit.mine[slot]?.id == it.id ? Wardrobe.instance.takeOff(slot) : Wardrobe.instance.wear(it);
-        } else if (Wardrobe.instance.buy(it)) {
-          _snack(context, Lf('{0} artık senin!', {'0': L(it.trName)}));
-        } else {
-          showGemShort(context, Wardrobe.instance.priceOf(it));
-        }
-        setState(() {});
-      },
+      preview: _Preview(
+        price: Wardrobe.instance.priceOf(it),
+        owned: Wardrobe.instance.owns(it),
+        active: Outfit.mine[slot]?.id == it.id,
+        useLabel: L('Giy'),
+        offLabel: L('Çıkar'),
+        // Parça, üstündeki kombinle birlikte karakterinde görünür.
+        art: (_) => _OutfitPreview(characterById(w.selected) ?? characters.first, it),
+        onBuy: () {
+          final ok = Wardrobe.instance.buy(it);
+          if (ok) _snack(context, Lf('{0} artık senin!', {'0': L(it.trName)}));
+          return ok;
+        },
+        onUse: () => Wardrobe.instance.wear(it),
+        onOff: () => Wardrobe.instance.takeOff(slot),
+      ),
     );
   }
 
@@ -261,18 +267,24 @@ class _ShopScreenState extends State<ShopScreen> {
         sub: 'Son ${_fmtLeft(left)}',
         glow: _red,
         rows: [
-          _ShopRow(lim.name, leading: CharacterAvatar(lim, size: 34, animate: false, aura: false), right: w.owns(lim.id) ? L('Senin') : gem(limitedGemPrice), done: w.owns(lim.id)),
+          _ShopRow(lim.name, leading: CharacterAvatar(lim, size: 34, animate: false, aura: false), right: w.owns(lim.id) ? L('Senin') : gem(limitedGemPrice), done: w.owns(lim.id),
+            preview: _Preview(
+              price: limitedGemPrice,
+              owned: w.owns(lim.id),
+              active: w.selected == lim.id,
+              art: (_) => CharacterAvatar(lim, size: 150),
+              onBuy: () {
+                if (!w.buyLimited()) return false;
+                w.selected = lim.id;
+                _snack(context, Lf('{0} artık senin!', {'0': lim.name}));
+                return true;
+              },
+              onUse: () => w.selected = lim.id,
+            ),
+          ),
           _ShopRow(L('Kalan süre'), right: _fmtLeft(left)),
         ],
-        action: w.owns(lim.id) ? null : Lf('Al · {0} elmas', {'0': limitedGemPrice}),
-        onAction: () {
-          if (w.buyLimited()) {
-            w.selected = lim.id;
-            _snack(context, Lf('{0} artık senin!', {'0': lim.name}));
-          } else {
-            showGemShort(context, limitedGemPrice);
-          }
-        },
+        openFirst: true,
       ),
       _ShopCard(
         icon: 'smile',
@@ -328,16 +340,19 @@ class _ShopScreenState extends State<ShopScreen> {
               L(fx.name),
               right: GoalFxStore.selected.id == fx.id ? L('Seçili') : (GoalFxStore.owns(fx.id) ? L('Senin') : gem(fx.price)),
               done: GoalFxStore.owns(fx.id),
-              onTap: () {
-                if (GoalFxStore.owns(fx.id)) {
-                  GoalFxStore.select(fx.id);
-                } else if (GoalFxStore.buy(fx)) {
-                  _snack(context, Lf('{0} efekti artık senin!', {'0': L(fx.name)}));
-                } else {
-                  showGemShort(context, fx.price);
-                }
-                setState(() {});
-              },
+              preview: _Preview(
+                price: fx.price,
+                owned: GoalFxStore.owns(fx.id),
+                active: GoalFxStore.selected.id == fx.id,
+                moving: true,
+                art: (t) => CustomPaint(size: Size.infinite, painter: GoalFxPainter(fx, t)),
+                onBuy: () {
+                  final ok = GoalFxStore.buy(fx);
+                  if (ok) _snack(context, Lf('{0} efekti artık senin!', {'0': L(fx.name)}));
+                  return ok;
+                },
+                onUse: () => GoalFxStore.select(fx.id),
+              ),
             ),
         ],
       ),
@@ -383,16 +398,19 @@ class _ShopScreenState extends State<ShopScreen> {
               leading: SizedBox.square(dimension: 34, child: CustomPaint(painter: _BallPreview(b, 0.6))),
               right: BallSkinStore.selected.id == b.id ? L('Seçili') : (BallSkinStore.owns(b.id) ? L('Senin') : gem(b.price)),
               done: BallSkinStore.owns(b.id),
-              onTap: () {
-                if (BallSkinStore.owns(b.id)) {
-                  BallSkinStore.select(b.id);
-                } else if (BallSkinStore.buy(b)) {
-                  _snack(context, Lf('{0} topu artık senin!', {'0': L(b.name)}));
-                } else {
-                  showGemShort(context, b.price);
-                }
-                setState(() {});
-              },
+              preview: _Preview(
+                price: b.price,
+                owned: BallSkinStore.owns(b.id),
+                active: BallSkinStore.selected.id == b.id,
+                moving: true,
+                art: (t) => CustomPaint(size: Size.infinite, painter: _BallPreview(b, t * 2 * pi)),
+                onBuy: () {
+                  final ok = BallSkinStore.buy(b);
+                  if (ok) _snack(context, Lf('{0} topu artık senin!', {'0': L(b.name)}));
+                  return ok;
+                },
+                onUse: () => BallSkinStore.select(b.id),
+              ),
             ),
         ],
       ),
@@ -410,16 +428,19 @@ class _ShopScreenState extends State<ShopScreen> {
               leading: SizedBox.square(dimension: 34, child: CustomPaint(painter: _ShirtPreview(k.kit))),
               right: KitSetStore.selected?.id == k.id ? L('Seçili') : (KitSetStore.owned.contains(k.id) ? L('Senin') : gem(k.price)),
               done: KitSetStore.owned.contains(k.id),
-              onTap: () {
-                if (KitSetStore.owned.contains(k.id)) {
-                  KitSetStore.select(KitSetStore.selected?.id == k.id ? null : k.id);
-                } else if (KitSetStore.buy(k)) {
-                  _snack(context, Lf('{0} forması artık senin! Maçta bununla çıkacaksın.', {'0': L(k.name)}));
-                } else {
-                  showGemShort(context, k.price);
-                }
-                setState(() {});
-              },
+              preview: _Preview(
+                price: k.price,
+                owned: KitSetStore.owned.contains(k.id),
+                active: KitSetStore.selected?.id == k.id,
+                art: (_) => AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _ShirtPreview(k.kit))),
+                onBuy: () {
+                  final ok = KitSetStore.buy(k);
+                  if (ok) _snack(context, Lf('{0} forması artık senin! Maçta bununla çıkacaksın.', {'0': L(k.name)}));
+                  return ok;
+                },
+                onUse: () => KitSetStore.select(k.id),
+                onOff: () => KitSetStore.select(null),
+              ),
             ),
         ],
       ),
@@ -436,32 +457,36 @@ class _ShopScreenState extends State<ShopScreen> {
               Lf('{0} çerçeve', {'0': L(f.name)}),
               right: ProfileStyle.frame.id == f.id ? L('Seçili') : (ProfileStyle.ownedFrames.contains(f.id) ? L('Senin') : gem(f.price)),
               done: ProfileStyle.ownedFrames.contains(f.id),
-              onTap: () {
-                if (ProfileStyle.ownedFrames.contains(f.id)) {
-                  ProfileStyle.selectFrame(f.id);
-                } else if (ProfileStyle.buyFrame(f)) {
-                  _snack(context, Lf('{0} çerçevesi artık senin!', {'0': L(f.name)}));
-                } else {
-                  showGemShort(context, f.price);
-                }
-                setState(() {});
-              },
+              preview: _Preview(
+                price: f.price,
+                owned: ProfileStyle.ownedFrames.contains(f.id),
+                active: ProfileStyle.frame.id == f.id,
+                art: (_) => FramedAvatar(frame: f, size: 160, child: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 130, outfit: Outfit.mine)),
+                onBuy: () {
+                  final ok = ProfileStyle.buyFrame(f);
+                  if (ok) _snack(context, Lf('{0} çerçevesi artık senin!', {'0': L(f.name)}));
+                  return ok;
+                },
+                onUse: () => ProfileStyle.selectFrame(f.id),
+              ),
             ),
           for (final t in profileTitles.where((t) => t.id != 'none'))
             _ShopRow(
               Lf('"{0}" unvanı', {'0': t.name}),
               right: ProfileStyle.title.id == t.id ? L('Seçili') : (ProfileStyle.ownedTitles.contains(t.id) ? L('Senin') : gem(t.price)),
               done: ProfileStyle.ownedTitles.contains(t.id),
-              onTap: () {
-                if (ProfileStyle.ownedTitles.contains(t.id)) {
-                  ProfileStyle.selectTitle(t.id);
-                } else if (ProfileStyle.buyTitle(t)) {
-                  _snack(context, Lf('"{0}" unvanı artık senin!', {'0': t.name}));
-                } else {
-                  showGemShort(context, t.price);
-                }
-                setState(() {});
-              },
+              preview: _Preview(
+                price: t.price,
+                owned: ProfileStyle.ownedTitles.contains(t.id),
+                active: ProfileStyle.title.id == t.id,
+                art: (_) => _TitlePreview(characterById(w.selected) ?? characters.first, t),
+                onBuy: () {
+                  final ok = ProfileStyle.buyTitle(t);
+                  if (ok) _snack(context, Lf('"{0}" unvanı artık senin!', {'0': t.name}));
+                  return ok;
+                },
+                onUse: () => ProfileStyle.selectTitle(t.id),
+              ),
             ),
         ],
       ),
@@ -488,9 +513,15 @@ class _ShopScreenState extends State<ShopScreen> {
         sub: L('her maç 1 jeton'),
         glow: _blue,
         rows: [
-          _ShopRow(L('1 jeton'), right: gem(Wallet.gemsPerToken), onTap: () {
-            if (!w.buyTokenWithGems()) showGemShort(context, Wallet.gemsPerToken);
-          }),
+          _ShopRow(L('1 jeton'), right: gem(Wallet.gemsPerToken), preview: _Preview(
+            price: Wallet.gemsPerToken,
+            art: (_) => const Sprite('coin', size: 120, cells: 16),
+            onBuy: () {
+              final ok = w.buyTokenWithGems();
+              if (ok) _snack(context, L('+1 jeton!'));
+              return ok;
+            },
+          )),
           if (!w.pro && Ads.instance.rewardedLeft > 0)
             _ShopRow(L('Reklam izle → 1 jeton'), right: L('İzle'), rightSub: Lf('bugün {0} hak', {'0': Ads.instance.rewardedLeft}), onTap: () async {
               final ok = await Ads.instance.watchForToken();
@@ -517,6 +548,7 @@ class _ShopScreenState extends State<ShopScreen> {
         unit: '',
         sub: Lf('{0} · {1} kaldı', {'0': L(DailyDeal.item.trName), '1': _fmtLeft(DailyDeal.left)}),
         glow: _red,
+        openFirst: true,
         rows: [_outfitRow(context, w, DailyDeal.item), _ShopRow(L('Kalan süre'), right: _fmtLeft(DailyDeal.left), rightSub: L('her gün yeni parça'))],
       ),
       _ShopCard(
@@ -554,7 +586,7 @@ class _ShopScreenState extends State<ShopScreen> {
         listenable: Wallet.instance,
         builder: (ctx, _) {
           final c = _cards(ctx, Wallet.instance);
-          return _ShopDetail(card: i < c.length ? c[i] : card, tag: 'shop$i', anim: a);
+          return _ShopDetail(card: i < c.length ? c[i] : card, tag: 'shop$i', anim: a, onChanged: () => (ctx as Element).markNeedsBuild());
         },
       ),
       transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
@@ -685,7 +717,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 steps: [
                   CoachStep(_ringKey, L('Ortadaki sayı elmas bakiyen. Elmasla karakter, forma, top ve gol efekti alırsın.')),
                   CoachStep(_carouselKey, L('Üstte en avantajlı 3 paket var: sağa sola kaydır, dokununca detayı açılır.')),
-                  CoachStep(_rowsKey, L('Seçili kartın içindekiler burada listelenir. Satıra dokunarak doğrudan alabilirsin.')),
+                  CoachStep(_rowsKey, L('Seçili kartın içindekiler burada listelenir. Kartı açıp bir satıra dokununca önce önizlersin, sonra istersen alırsın.')),
                   CoachStep(null, L('Aşağıda her şey kategorilere ayrılmış: elmas paketleri, karakterler, görünüm, jeton ve hediye. Satın aldıklarını sağ üstteki “Geri yükle” ile geri alabilirsin.')),
                 ],
               ),
@@ -969,6 +1001,7 @@ class _ShopCard {
     this.action,
     this.onAction,
     this.extra,
+    this.openFirst = false,
   });
   final String icon, label, big, unit, sub;
   final List<Color> glow;
@@ -976,22 +1009,49 @@ class _ShopCard {
   final String? action;
   final VoidCallback? onAction;
   final Widget? extra;
+
+  /// Sayfa açılınca ilk satır hemen önizlenir (tek ürünlü kartlar).
+  final bool openFirst;
 }
 
 class _ShopRow {
-  const _ShopRow(this.title, {this.subtitle, required this.right, this.rightSub, this.leading, this.onTap, this.done = false});
+  const _ShopRow(this.title, {this.subtitle, required this.right, this.rightSub, this.leading, this.onTap, this.done = false, this.preview});
   final String title, right;
   final String? subtitle, rightSub;
   final Widget? leading;
   final VoidCallback? onTap;
   final bool done;
+
+  /// Varsa satır doğrudan satın almaz: ürün üstteki kartta açılır.
+  final _Preview? preview;
+}
+
+/// Satın almadan önce kartın içinde gösterilen ürün: görsel, fiyat ve işlemler.
+class _Preview {
+  const _Preview({required this.price, required this.art, required this.onBuy, this.moving = false, this.owned = false, this.active = false, this.useLabel, this.offLabel, this.onUse, this.onOff});
+  final int price;
+
+  /// Ürün görseli; değer 0..1 arası dönen animasyon zamanıdır.
+  final Widget Function(double t) art;
+
+  /// Görsel [art] zamanıyla mı oynar? Değilse boşuna yeniden çizilmez.
+  final bool moving;
+
+  /// Elmas yetmezse false döner.
+  final bool Function() onBuy;
+  final bool owned, active;
+  final String? useLabel, offLabel;
+  final VoidCallback? onUse, onOff;
 }
 
 /// Videodaki liste satırı: solda ad, sağda değer ve altında gri küçük yazı.
 class _RowTile extends StatelessWidget {
-  const _RowTile({required this.row, this.boxed = false, this.onTap});
+  const _RowTile({required this.row, this.boxed = false, this.picked = false, this.onTap});
   final _ShopRow row;
   final bool boxed;
+
+  /// Şu an kartta önizlenen satır.
+  final bool picked;
   final VoidCallback? onTap;
 
   @override
@@ -1000,7 +1060,7 @@ class _RowTile extends StatelessWidget {
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: boxed ? BoxDecoration(color: const Color(0xFF151517), borderRadius: BorderRadius.circular(22)) : null,
+      decoration: boxed ? BoxDecoration(color: const Color(0xFF151517), borderRadius: BorderRadius.circular(22)) : (picked ? BoxDecoration(color: const Color(0x22FFFFFF), borderRadius: BorderRadius.circular(22)) : null),
       child: Row(
         children: [
           if (row.leading != null) ...[row.leading!, const SizedBox(width: 12)],
@@ -1031,12 +1091,67 @@ class _RowTile extends StatelessWidget {
   );
 }
 
-/// Karta dokununca açılan sayfa: kart üste büyür, altında tüm satırlar.
-class _ShopDetail extends StatelessWidget {
-  const _ShopDetail({required this.card, required this.tag, required this.anim});
+/// Karta dokununca açılan sayfa: kart üstte sabit durur, altında tüm satırlar.
+/// Satıra dokununca ürün kartın içinde önizlenir; almak ya da vazgeçmek oradan.
+class _ShopDetail extends StatefulWidget {
+  const _ShopDetail({required this.card, required this.tag, required this.anim, required this.onChanged});
   final _ShopCard card;
   final String tag;
   final Animation<double> anim;
+
+  /// Alma, giyme ya da seçmeden sonra kartın içeriği tazelenir.
+  final VoidCallback onChanged;
+
+  @override
+  State<_ShopDetail> createState() => _ShopDetailState();
+}
+
+class _ShopDetailState extends State<_ShopDetail> {
+  late int? _picked = widget.card.openFirst ? 0 : null;
+
+  _ShopCard get card => widget.card;
+  String get tag => widget.tag;
+  Animation<double> get anim => widget.anim;
+
+  void _pick(int? k) {
+    AppSettings.instance.tap();
+    setState(() => _picked = k);
+  }
+
+  void _do(VoidCallback? action) {
+    AppSettings.instance.tap();
+    action?.call();
+    widget.onChanged();
+  }
+
+  Widget _top(double height) {
+    final row = _picked != null && _picked! < card.rows.length ? card.rows[_picked!] : null;
+    final p = row?.preview;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      height: p == null ? min(230, height) : height,
+      child: _GlowCard(
+        card: card,
+        dim: 0,
+        tag: tag,
+        wide: true,
+        content: p == null
+            ? null
+            : _PreviewPane(
+                key: ValueKey(row!.title),
+                title: row.title,
+                preview: p,
+                onClose: () => _pick(null),
+                onBuy: () => _do(() {
+                  if (!p.onBuy()) showGemShort(context, p.price);
+                }),
+                onUse: () => _do(p.onUse),
+                onOff: () => _do(p.onOff),
+              ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -1058,10 +1173,13 @@ class _ShopDetail extends StatelessWidget {
         style: const TextStyle(fontSize: 15, color: Colors.white),
       ),
     ),
-    body: ListView(
+    body: LayoutBuilder(builder: (context, box) {
+      final pinned = card.rows.any((r) => r.preview != null);
+      final top = _top((box.maxHeight * 0.5).clamp(200.0, 350.0));
+      final list = ListView(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 30),
       children: [
-        SizedBox(height: 230, child: _GlowCard(card: card, dim: 0, tag: tag, wide: true)),
+        if (!pinned) top,
         const SizedBox(height: 8),
         AnimatedBuilder(
           animation: anim,
@@ -1072,7 +1190,7 @@ class _ShopDetail extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final r in card.rows) _RowTile(row: r, onTap: r.onTap),
+              for (final (k, r) in card.rows.indexed) _RowTile(row: r, picked: r.preview != null && k == _picked, onTap: r.preview != null ? () => _pick(k) : r.onTap),
               if (card.extra != null) ...[const SizedBox(height: 10), card.extra!],
               if (card.action != null) ...[
                 const SizedBox(height: 18),
@@ -1092,6 +1210,171 @@ class _ShopDetail extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ],
+      );
+      if (!pinned) return list;
+      // Ürünler kaydırılırken kart görünür kalır.
+      return Column(
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 10), child: top),
+          Expanded(child: list),
+        ],
+      );
+    }),
+  );
+}
+
+/// Kartın içindeki önizleme: üstte ad ve bakiye, ortada ürün, altta al/vazgeç.
+class _PreviewPane extends StatefulWidget {
+  const _PreviewPane({super.key, required this.title, required this.preview, required this.onClose, required this.onBuy, required this.onUse, required this.onOff});
+  final String title;
+  final _Preview preview;
+  final VoidCallback onClose, onBuy, onUse, onOff;
+  @override
+  State<_PreviewPane> createState() => _PreviewPaneState();
+}
+
+class _PreviewPaneState extends State<_PreviewPane> with SingleTickerProviderStateMixin {
+  late final _c = SlowLoop(vsync: this, duration: const Duration(milliseconds: 2800));
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _button(List<Widget> children, VoidCallback onTap, {bool main = false}) => Expanded(
+    child: Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: main ? Colors.white : const Color(0x73000000),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: main ? Colors.white : const Color(0x88FFFFFF), width: 1.4),
+          ),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: children)),
+        ),
+      ),
+    ),
+  );
+
+  Text _label(String t, {bool main = false}) =>
+      Text(t, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: main ? Colors.black : Colors.white));
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.preview;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white))),
+              const SizedBox(width: 8),
+              const Sprite('gem', size: 18, cells: 16, shadow: false),
+              const SizedBox(width: 4),
+              Text('${Wallet.instance.gems}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: ClipRect(
+              child: Center(child: p.moving ? AnimatedBuilder(animation: _c, builder: (_, _) => p.art(_c.value)) : p.art(0)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _button([_label(p.owned ? L('Kapat') : L('Vazgeç'))], widget.onClose),
+              if (!p.owned) ...[
+                const SizedBox(width: 10),
+                _button([
+                  _label(L('Al'), main: true),
+                  if (p.price > 0) ...[
+                    const SizedBox(width: 8),
+                    const Sprite('gem', size: 18, cells: 16, shadow: false),
+                    const SizedBox(width: 4),
+                    _label('${p.price}', main: true),
+                  ],
+                ], widget.onBuy, main: true),
+              ] else if (!p.active && p.onUse != null) ...[
+                const SizedBox(width: 10),
+                _button([_label(p.useLabel ?? L('Seç'), main: true)], widget.onUse, main: true),
+              ] else if (p.active && p.onOff != null) ...[
+                const SizedBox(width: 10),
+                _button([_label(p.offLabel ?? L('Çıkar'), main: true)], widget.onOff, main: true),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Parça karakterin üstünde; saat küçük olduğu için yanında bileğin yakın planı.
+class _OutfitPreview extends StatelessWidget {
+  const _OutfitPreview(this.me, this.item);
+  final EmuCharacter me;
+  final OutfitItem item;
+
+  /// Bileği ortalayıp büyüten daire.
+  Widget _wrist() => Container(
+    width: 112,
+    height: 112,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x55000000), border: Border.all(color: Colors.white, width: 2.5)),
+    child: ClipOval(
+      child: OverflowBox(
+        maxWidth: 180,
+        maxHeight: 180,
+        child: Transform.translate(
+          offset: const Offset(-64, -28) * 3.2,
+          child: Transform.scale(scale: 3.2, child: CharacterAvatar(me, size: 180, animate: false, aura: false, outfit: Outfit({item.slot: item}))),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    child: Padding(
+      // Şapka karakterin çizim kutusundan yukarı taşar.
+      padding: const EdgeInsets.fromLTRB(10, 26, 10, 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CharacterAvatar(me, size: 180, aura: false, outfit: Outfit.mine.wear(item)),
+          if (item.slot == OutfitSlot.watch) ...[const SizedBox(width: 6), _wrist()],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Unvan, karakterin altında profildeki rengiyle.
+class _TitlePreview extends StatelessWidget {
+  const _TitlePreview(this.me, this.title);
+  final EmuCharacter me;
+  final ProfileTitle title;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CharacterAvatar(me, size: 120, aura: false, outfit: Outfit.mine),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(color: const Color(0xCC111017), borderRadius: BorderRadius.circular(14), border: Border.all(color: title.color, width: 1.6)),
+          child: Text(title.name.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: 1.6, color: title.color)),
         ),
       ],
     ),
@@ -1207,8 +1490,11 @@ class _StoreRingPainter extends CustomPainter {
 /// Videodaki kart: koyu üst, altta kartın renginde parlayan ışık; sol üstte
 /// simge ve ad, altta büyük sayı ve altında fiyat.
 class _GlowCard extends StatelessWidget {
-  const _GlowCard({required this.card, required this.dim, required this.tag, this.onTap, this.wide = false, this.hint});
+  const _GlowCard({required this.card, required this.dim, required this.tag, this.onTap, this.wide = false, this.hint, this.content});
   final String? hint;
+
+  /// Verilirse kartın yazıları yerine bu gösterilir (ürün önizlemesi).
+  final Widget? content;
   final _ShopCard card;
   final double dim;
   final String tag;
@@ -1253,7 +1539,7 @@ class _GlowCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Opacity(
+                  if (content != null) Positioned.fill(child: content!) else Opacity(
                     opacity: 0.3 + 0.7 * lit,
                     child: Padding(
                     padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
@@ -2255,6 +2541,11 @@ Future<void> _showChar(BuildContext context, EmuCharacter c) => showGeneralDialo
                       }
                     },
                     child: _BuyChip(owned: owned, selected: w.selected == c.id, pro: c.pack.pro, price: price, big: true),
+                  ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(owned ? L('Kapat') : L('Vazgeç'), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
                   ),
                   if (w.trialCharacter == c.id) ...[
                     const SizedBox(height: 12),

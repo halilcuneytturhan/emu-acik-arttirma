@@ -995,7 +995,7 @@ const Map<String, String> enStrings = {
   'Seçeneği gör, teklif ver.': 'See the option, place a bid.',
   'Seçeneği görürsün, ona göre teklif verirsin.': 'You see the option and bid accordingly.',
   'Seçili': 'Selected',
-  'Seçili kartın içindekiler burada listelenir. Satıra dokunarak doğrudan alabilirsin.': 'The selected card\'s contents are listed here. Tap a row to buy it directly.',
+  'Seçili kartın içindekiler burada listelenir. Kartı açıp bir satıra dokununca önce önizlersin, sonra istersen alırsın.': 'The selected card\'s contents are listed here. Open the card and tap a row to preview it first, then buy it if you like.',
   'Seçimleri sürükleyip mevkilerine koy; doğru yer puan kazandırır.': 'Drag picks into their positions; the right spot earns points.',
   'Seçtiğin bir sonraki tura geçer, diğeri elenir. Doğru ya da yanlış yok, tamamen senin zevkin.': 'Your pick goes to the next round, the other is out. No right or wrong, it\'s all your taste.',
   'Sil': 'Delete',
@@ -2595,4 +2595,6 @@ const Map<String, String> enStrings = {
   'KAP: rakipten topu al; arkadan girersen faul olabilir. İki kez hızlı basarsan topa en yakın oyuncuna geçersin.': 'STEAL: win the ball; from behind it may be a foul. Double tap to switch to the player nearest the ball.',
   'Reyting: hızlı oyuncu kaçar, şutu iyi olan bitirir, güçlü olan topu kaptırmaz.': 'Ratings: fast players break away, good shooters finish, strong ones keep the ball.',
   'Reytingler: {0} sezonu · bırakanlar zirve dönemi': 'Ratings: {0} season · retired players at their peak',
+  'Giy': 'Wear',
+  'Çıkar': 'Take off',
 };
