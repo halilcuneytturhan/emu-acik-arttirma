@@ -7,7 +7,8 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.3 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
 - **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
 - **1.0.1 App Store'da yayında** (2026-12-22 gecesi, mağaza kaydından doğrulandı). Yeni build artık 1.0.1 ile yüklenmez (Codemagic 90062/90186 hatası verdi), 1.0.2 gerekir. SQL çalıştırıldı (kullanıcı, 2026-12-22): `update emu_aa.app_release set latest_level = 2;`
-- **1.0.2 (build 102) incelemeye gönderildi** (2026-12-22, durum "Waiting for Review"). Onaylanınca otomatik yayına girer; o gün aşağıdaki iki SQL verilecek.
+- **1.0.2 (build 102) onaylandı** (2026-12-22 akşamı App Store Connect: "Ready for Distribution"). Aşağıdaki iki SQL (`latest_level = 3`, `olympic_sports min_level = 3`) çalıştırıldı (kullanıcı, 2026-12-22, "Success").
+- **Karar (kullanıcı, 2026-12-22): build 102'den sonraki yenilikler 1.0.3 ile çıkacak.** Kod artık 1.0.3 (level 4); ilk 1.0.3 build'i 2026-12-22 akşamı `c5083692` için Codemagic'te başlatıldı, kullanıcı TestFlight'ta deneyecek. Denemeden sonra 1.0.3 incelemeye gider.
 - **AdMob onayladı** (2026-12-21): iOS uygulaması "Hazır, reklam sunma etkin", 2 reklam birimi etkin. app-ads.txt ve Marketing URL aynen kalsın.
 - **Android derlemesi düzeldi** (16 Aralık'tan beri düşüyordu): `compileSdk` en az 37, GitHub'da Java 21.
 - **Futbol maçı testi** ara sıra düşüyordu: berabere maç uzatma ve penaltıya gidince sabit süreye sığmıyordu. Artık bitiş ekranını bekliyor.
@@ -23,9 +24,12 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
 ## Sürüm 1.0.3 ve uzaktan fotoğraf kapatma (2026-12-22)
-- Sürüm 1.0.3, `AppConfig.level` 4. Mağazaya henüz GÖNDERİLMEDİ; 1.0.2 incelemede. Yayına girince: `update emu_aa.app_release set latest_level = 4;`
-- **Bekleyen SQL:** `supabase/migrations/20270109000000_photo_blocks.sql` (çalıştırılınca burayı güncelle). Çalıştırılmadan da uygulama sorunsuz çalışır, yalnız uzaktan kapatma etkisizdir.
+- Sürüm 1.0.3, `AppConfig.level` 4. Mağazaya henüz GÖNDERİLMEDİ; 1.0.2 yayında. Yayına girince: `update emu_aa.app_release set latest_level = 4;`
+- **SQL çalıştırıldı:** `supabase/migrations/20270109000000_photo_blocks.sql` (kullanıcı, 2026-12-22). Uzaktan fotoğraf kapatma sunucuda hazır; 1.0.3 ile çalışır. Sunucuda bilinen bekleyen SQL yok.
 - **İhlal bildirimi gelince:** `insert into emu_aa.photo_blocks(key, note) values ('lionel_messi', 'kim, ne zaman');` Anahtar: `kişi` (bütün kategoriler), `kategori.kişi` ya da `kategori.*`. Geri açmak: satırı sil. Telefonlar açılışta ve uygulamaya dönünce (en çok 30 dakikada bir) listeyi alır; fotoğrafın yerine baş harfli yedek kart çıkar. 1.0.2 ve öncesinde çalışmaz. Dosya paketin içinde kalır: sonraki sürümde fotoğrafı kalıcı sil.
+- **Futbolda oyuncu değiştirme (2026-12-23):** top rakipteyken PAS tuşu DEĞİŞTİR olur (`_Sim.switchPlayer`), oyuncuya dokunmak da çalışır; seçim ~2,7 sn otomatik değişmez. Önceden savunmadaki seçim hemen siliniyordu. KAP'a çift basma kaldırıldı. Çevrimiçide işaretli oyuncu iki telefonda aynı (`k0`/`k1`). Test: `football_modes_test.dart`.
+- **Çevrimiçi dövüşte seçim (2026-12-23):** iki telefon bağlanınca herkes dövüşçüsünü seçer (25 sn, sonra en güçlüsü). Seçim mesajlarda `pk` ile gider; `pk` yollamayan eski sürümle (1.0.2) iki taraf en güçlüsüyle çıkar. Tenis, motor, okçuluk, atletizm, yüzme ve diğer tek sporculu dallarda çevrimiçi seçim HENÜZ yok. Test: `online_pick_test.dart`.
+- 1.0.3 build 104'te bu iki değişiklik yok; yeni build gerekir. Gerçek iki telefonla denenmedi.
 - Kod: `lib/core/photo_block.dart`, `Item.image`, `AppUpdate.refreshPhotos`; test: `test/photo_block_test.dart`.
 - Görsel kaynakları ekranının başında hak ihlali için iletişim adresi yazar.
 
@@ -185,7 +189,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   - Gemini'de önce flash-lite (hızlı), sonra flash denenir. Model başına süre sınırı 12 sn.
   - Groq'ta `gpt-oss-120b` seçiliyor.
 - Ölçülen yanıt süresi 2-7 sn. Yorumlar Türkçe, takımlar yıldız seçenekleriyle anılır ("Lev Yashin'li kadro").
-- Prompt değişirse `judge_core.ts` içindeki `PROMPT_VERSION` artırılır, şu an 3. Yoksa önbellekteki eski yanıtlar döner. Liste modu önbelleği ayrıca `index.ts`'te `:list2` anahtarıyla yenilendi (dövüş/futbol cümleleri için).
+- Prompt değişirse `judge_core.ts` içindeki `PROMPT_VERSION` artırılır, şu an 6. Yoksa önbellekteki eski yanıtlar döner. Liste modu önbelleği ayrıca `index.ts`'te `:list2` anahtarıyla yenilendi (dövüş/futbol cümleleri için).
 - Uygulamada açık: `codemagic.yaml` ve `android-apk.yml` içinde `--dart-define=AI_JUDGE=true`.
 - Hata ayıklama: geçici olarak 502 yanıtına `debug: String(e)` ekleyip gerçek sağlayıcı hatasına bak, sonra kaldır.
 

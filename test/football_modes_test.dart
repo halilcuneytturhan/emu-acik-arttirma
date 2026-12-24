@@ -129,6 +129,18 @@ void main() {
     await _run(t, const Size(844, 390), FootballMatchScreen(me: _me, rival: _rival), 'yan_ekran');
   });
 
+  test('top rakipteyken oyuncu değişir ve seçilen oyuncuda kalır (kuran da katılan da)', () {
+    for (final team in [0, 1]) {
+      for (final tap in [false, true]) {
+        final (stays, seen, same, walked) = debugSwitch(_me, _rival, team: team, tap: tap);
+        expect(stays, isTrue, reason: 'takım $team dokunma $tap');
+        expect(walked, isTrue, reason: 'seçilen oyuncu joystickle yürür: $team $tap');
+        expect(same, isTrue, reason: 'iki telefon aynı oyuncuyu işaretler: $team $tap');
+        expect(seen, 4, reason: 'art arda basınca bütün oyuncular gezilir: $team $tap');
+      }
+    }
+  });
+
   testWidgets('aynı telefonda iki kişilik maç çalışır', (t) async {
     await _run(t, const Size(390, 844), FootballMatchScreen(me: _me, rival: _rival, twoPlayer: true), 'iki_kisilik');
   });

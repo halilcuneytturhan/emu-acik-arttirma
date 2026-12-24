@@ -735,24 +735,48 @@ class _Sim {
     for (final q in players) {
       if (q.team != team && (q.pos - p).distance < bd * 0.6) return false;
     }
-    if (team == 0) {
-      picked = best;
-    } else {
-      picked1 = best;
-    }
+    _choose(best, team);
     return true;
   }
 
-  /// KAP'a iki kez basınca: topa en yakın oyuncuya geç.
-  void pickNearest([int team = 0]) {
-    if (owner != null && owner!.team == team) return;
-    final mine = players.where((p) => p.team == team && !p.gk);
-    final best = mine.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b);
+  /// Oyuncunun kendi seçtiği adam: otomatik seçim onu bir süre değiştirmez.
+  /// (Top rakipteyken [picked] hemen bırakılır; kontrolü [auto0] sürdürür.)
+  void _choose(_P p, int team) {
     if (team == 0) {
-      picked = best;
+      picked = auto0 = p;
+      autoT0 = -_holdPick;
     } else {
-      picked1 = best;
+      picked1 = auto1 = p;
+      autoT1 = -_holdPick;
     }
+  }
+
+  static const _holdPick = 2.0;
+
+  /// Top sende değilken DEĞİŞTİR kullanılabilir (kendi pasın yoldayken değil).
+  bool canSwitch([int team = 0]) => !pens && !over && (owner != null ? owner!.team != team : passTo?.team != team);
+
+  /// Art arda DEĞİŞTİR basışlarında gezilen oyuncular ve son basışın anı.
+  final _seen = [<_P>{}, <_P>{}];
+  final _seenAt = [-9.0, -9.0];
+
+  /// DEĞİŞTİR: topa en yakın öbür oyuncuya geçer; art arda basınca sıradakine.
+  void switchPlayer([int team = 0]) {
+    if (!canSwitch(team)) return;
+    final cur = controlled(team), seen = _seen[team];
+    if (clock - _seenAt[team] > 1.5) seen.clear();
+    _seenAt[team] = clock;
+    seen.add(cur);
+    final mine = [for (final p in players) if (p.team == team && !p.gk && p != cur) p];
+    if (mine.isEmpty) return;
+    var free = [for (final p in mine) if (!seen.contains(p)) p];
+    if (free.isEmpty) {
+      seen
+        ..clear()
+        ..add(cur);
+      free = mine;
+    }
+    _choose(free.reduce((a, b) => (a.pos - ball).distance < (b.pos - ball).distance ? a : b), team);
   }
 
   _P controlled([int team = 0]) {
@@ -1362,7 +1386,7 @@ class _Sim {
     } else if (c == passTo && owner == null) {
       moveTo(c, ball + ballV * 0.18, dt, 1.0); // joystick boştaysa pası kendisi karşılar
     }
-    if (passTap && owner == c) pass(c, hint: joy);
+    if (passTap) owner == c ? pass(c, hint: joy) : switchPlayer(team);
     // KAP: kısa süre "atılma" isteği kalır; rakip menzile girince kapar.
     if (tackleTap && owner != c) c.tackleBuf = 0.35;
     if (c.tackleBuf > 0) {
@@ -1794,8 +1818,9 @@ class _Sim {
     'st': _ix(setTaker),
     'sp': setPiece,
     'pt': _ix(passTo),
-    'k0': _ix(picked),
-    'k1': _ix(picked1),
+    // Misafir de aynı oyuncuyu işaretli görsün: o an gerçekten yönetilenler.
+    'k0': _ix(controlled()),
+    'k1': _ix(controlled(1)),
     'bn': banner,
     'bs': bannerSub,
     // Penaltı: nişan alınıyor mu, atan takım, nişan, kaleci tarafı, kaleci atlayışları.
@@ -2052,7 +2077,6 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   /// Alttaki oyuncunun (sen) ve aynı telefonda ikinci oyuncunun tuşları.
   final _p1 = _Pad(), _p2 = _Pad();
-  DateTime _lastKap = DateTime(2000);
 
   // ---- çevrimiçi ----
   MatchLink? get _link => widget.link;
@@ -2776,13 +2800,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     size: 88,
                     ramp: rampRed,
                     dim: keeperPen ? false : (penOn || (!mine && sim.owner == null)),
-                    onDown: () {
-                      // İki kez hızlı basış: topa en yakın oyuncuya geç.
-                      final now = DateTime.now();
-                      if (now.difference(_lastKap).inMilliseconds < 350) sim.pickNearest(team);
-                      _lastKap = now;
-                      pad.tackle = true;
-                    },
+                    onDown: () => pad.tackle = true,
                     onUp: () {},
                   ),
                 ),
@@ -2791,11 +2809,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: land && _notchGap > 0 ? 30 : 4,
                   bottom: 100,
                   child: _HoldBtn(
-                    label: L('PAS'),
+                    // Top rakipteyken aynı tuş oyuncu değiştirir.
+                    label: !mine && sim.canSwitch(team) ? L('DEĞİŞTİR') : L('PAS'),
                     sprite: 'swap',
                     size: 66,
                     ramp: rampBlue,
-                    dim: !mine,
+                    dim: !mine && !sim.canSwitch(team),
                     onDown: () => pad.pass = true,
                     onUp: () {},
                   ),
@@ -3565,15 +3584,19 @@ class _HoldBtnState extends State<_HoldBtn> {
                   children: [
                     Sprite(widget.sprite, size: s * 0.36, cells: 16),
                     SizedBox(height: u * 0.4),
-                    Text(
-                      widget.label,
-                      style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                        fontWeight: FontWeight.w900,
-                        fontSize: max(11.0, s * 0.14),
-                        letterSpacing: 1.5,
-                        color: widget.ramp[5],
-                        shadows: [Shadow(color: widget.ramp[0], offset: Offset(u * 0.5, u * 0.5))],
-                      ),
+                    // Uzun yazı (DEĞİŞTİR) tuşa sığacak kadar küçülür.
+                    SizedBox(
+                      width: s * 0.88,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(
+                        widget.label,
+                        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
+                          fontWeight: FontWeight.w900,
+                          fontSize: max(11.0, s * 0.14),
+                          letterSpacing: widget.label.length > 7 ? 0 : 1.5,
+                          color: widget.ramp[5],
+                          shadows: [Shadow(color: widget.ramp[0], offset: Offset(u * 0.5, u * 0.5))],
+                        ),
+                      )),
                     ),
                   ],
                 ),
@@ -4811,6 +4834,50 @@ List<String> debugPick(MatchTeam a, MatchTeam b) {
   final r1 = s.pickAt(foe.pos);
   final r2 = s.pickAt(mate.pos + const Offset(0.5, 0.3));
   return ['$r1', '$r2', '${s.controlled() == mate}'];
+}
+
+/// Testler için: top rakipteyken [team] oyuncu değiştirir. (1 sn sonra hâlâ
+/// seçilen oyuncuda mı, üç basışta gezilen farklı oyuncu sayısı, misafirin
+/// ekranında da aynı oyuncu mu işaretli, seçilen oyuncu joystickle yürüdü mü)
+@visibleForTesting
+(bool, int, bool, bool) debugSwitch(MatchTeam a, MatchTeam b, {required int team, bool tap = false}) {
+  final s = _Sim(a, b)
+    ..human1 = true
+    ..intro = 0;
+  final foe = s.players.firstWhere((p) => p.team != team && p.gk);
+  void run(int n, {Offset joy = Offset.zero, bool press = false}) {
+    for (var i = 0; i < n; i++) {
+      // Rakip kaleci topu tutsun: top hep rakipte kalır.
+      s
+        ..owner = foe
+        ..gkHold = 0
+        ..setPiece = null;
+      final p = press && i == 0;
+      s.step(1 / 120, team == 0 ? joy : Offset.zero, passTap: team == 0 && p, shotPower: null, sprint: false, remote: FootballInput(joy: team == 1 ? joy : Offset.zero, pass: team == 1 && p));
+    }
+  }
+
+  run(30);
+  final first = s.controlled(team);
+  if (tap) {
+    s.pickAt(s.players.firstWhere((p) => p.team == team && !p.gk && p != first).pos, team: team, radius: 0.5);
+  } else {
+    run(1, press: true);
+  }
+  final now = s.controlled(team);
+  final from = now.pos;
+  run(120, joy: const Offset(1, 0));
+  final stays = now != first && s.controlled(team) == now;
+  final walked = (now.pos.dx - from.dx) > 1;
+  final g = _Sim(b, a)..applySnapshot(s.snapshot(const []));
+  final same = g.players.indexOf(g.controlled(1 - team)) == (s.players.indexOf(now) + 5) % 10;
+  run(300);
+  final seen = {s.controlled(team)};
+  for (var i = 0; i < 3; i++) {
+    run(20, press: true);
+    seen.add(s.controlled(team));
+  }
+  return (stays, seen.length, same, walked);
 }
 
 /// Testler için: host durumunu misafire aktarır; misafirde takımlar ve saha

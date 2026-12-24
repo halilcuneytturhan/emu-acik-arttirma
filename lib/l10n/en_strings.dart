@@ -1545,6 +1545,8 @@ const Map<String, String> enStrings = {
   '{0} bot': '{0} bots',
   '{0} bot · {1}': '{0} bots · {1}',
   '{0} de gizlice seçiyor.': '{0} is picking in secret too.',
+  '{0} de gizlice seçiyor. Maç onun dövüşçüsünün branşında oynanır.': '{0} is picking in secret too. The match is played in their fighter\'s sport.',
+  'Kalan süre: {0} sn. Seçmezsen en güçlün çıkar.': '{0} s left. If you don\'t pick, your strongest goes in.',
   '{0} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.': '{0} is picking in secret too. The match is played in your fighter\'s sport.',
   '{0} efekti artık senin!': 'The {0} effect is yours now!',
   '{0} elmas': '{0} gems',
@@ -2607,7 +2609,8 @@ const Map<String, String> enStrings = {
   'ŞUT: basılı tut, güç dolsun. Çok abanırsan ve uzaktan vurursan top dışarı gider; ceza sahasına yaklaş.': 'SHOOT: hold to charge. Overhit or long shots miss; get close to the box.',
   'PAS: arkadaşına ver, koşanın önüne atar. Kanattan verirsen orta olur, arkadaşın kafa vurur.': 'PASS: plays it into the path of a runner. From the wing it becomes a cross for a header.',
   'Top sendeyken ÇALIM: rakibin yanından sıyrıl. KOŞ ve ÇALIM enerji harcar.': 'DRIBBLE on the ball: slip past a defender. RUN and DRIBBLE use energy.',
-  'KAP: rakipten topu al; arkadan girersen faul olabilir. İki kez hızlı basarsan topa en yakın oyuncuna geçersin.': 'STEAL: win the ball; from behind it may be a foul. Double tap to switch to the player nearest the ball.',
+  'KAP: rakipten topu al; arkadan girersen faul olabilir.': 'STEAL: win the ball; from behind it may be a foul.',
+  'Top rakipteyken PAS tuşu DEĞİŞTİR olur: bas, başka oyuncunu yönet. Oyuncuna dokunarak da geçersin.': 'When the rival has the ball, PASS becomes CHANGE: tap it to control another player. You can also tap a player.',
   'Reyting: hızlı oyuncu kaçar, şutu iyi olan bitirir, güçlü olan topu kaptırmaz.': 'Ratings: fast players break away, good shooters finish, strong ones keep the ball.',
   'Reytingler: {0} sezonu · bırakanlar zirve dönemi': 'Ratings: {0} season · retired players at their peak',
   // Ortak Oyuncu modu

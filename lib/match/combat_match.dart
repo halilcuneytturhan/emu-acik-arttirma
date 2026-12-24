@@ -51,7 +51,7 @@ Future<(int, int)?> showCombatMatch(
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
-    // Çevrimiçide seçim ekranı atlanır: iki taraf en güçlü dövüşçüsüyle çıkar.
+    // Çevrimiçide seçim, iki telefon bağlanınca maç ekranının içinde yapılır.
     builder: (_) => link == null && me.items.whereType<Item>().length > 1 && rival.items.any((i) => i != null)
         ? CombatPickScreen(me: me, rival: rival, tournament: tournament)
         : PausableMatch(link: link, child: CombatMatchScreen(me: me, rival: rival, tournament: tournament, link: link)),
@@ -139,9 +139,9 @@ class CombatMatchScreen extends StatefulWidget {
 
 class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTickerProviderStateMixin {
   // Misafir: kendi bakışıyla kurulur ama ring/branş hostun dövüşçüsünden gelir.
-  late final _CSim sim = widget.link != null && !widget.link!.host
-      ? _CSim(widget.me, widget.rival, discipline: Discipline.of(bestOf(widget.rival)))
-      : _CSim(widget.me, widget.rival);
+  late _CSim sim = _newSim(widget.me, widget.rival);
+  _CSim _newSim(MatchTeam me, MatchTeam rival) =>
+      widget.link != null && !widget.link!.host ? _CSim(me, rival, discipline: Discipline.of(bestOf(rival))) : _CSim(me, rival);
   late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   Duration _last = Duration.zero;
@@ -164,6 +164,58 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   int _lights = 0, _heavies = 0, _seenL = 0, _seenH = 0, _takes = 0, _seenT = 0;
   Timer? _net;
 
+  // Dövüşçü seçimi: iki taraf da seçtiğinin kimliğini mesajlarına ('pk') ekler
+  // ('' = henüz seçmedi). 'pk' göndermeyen eski sürüm seçemez: onunla eskisi
+  // gibi iki taraf da en güçlüsüyle çıkar.
+  late bool _picking = widget.link != null;
+  Item? _myPick;
+  String? _peerPick;
+  double _pickLeft = 25;
+
+  void _pick(Item f) {
+    if (!_picking || _myPick != null) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _myPick = f);
+    _tryStart();
+  }
+
+  /// Karşıdan gelen mesaj: rakibin seçimi.
+  void _hearPick(Map<String, dynamic> m) {
+    if (!_picking || m.isEmpty) return;
+    final pk = m['pk'];
+    if (pk is! String) {
+      setState(() => _picking = false);
+      return;
+    }
+    _peerPick = pk;
+    _tryStart();
+  }
+
+  /// İki seçim de belliyse maç o dövüşçülerle kurulur.
+  void _tryStart() {
+    final mine = _myPick, theirs = _peerPick;
+    if (!_picking || mine == null || theirs == null || theirs.isEmpty) return;
+    final foe = widget.rival.items.whereType<Item>().where((i) => i.id == theirs).firstOrNull ?? bestOf(widget.rival);
+    setState(() {
+      sim = _newSim(widget.me.withLead(mine), foe == null ? widget.rival : widget.rival.withLead(foe))..remote = widget.link!.host;
+      _picking = false;
+    });
+  }
+
+  void _pickTick(double dt) {
+    if (_link?.host ?? false) _hearPick(_link!.input);
+    if (!_picking || _peerPick == null || _myPick != null) return;
+    final mine = widget.me.items.whereType<Item>().toList();
+    _pickLeft -= dt;
+    // Tek dövüşçün varsa ya da süre dolduysa seçim kendiliğinden yapılır.
+    final auto = mine.length < 2 || _pickLeft <= 0 ? bestOf(widget.me) : null;
+    if (auto != null) {
+      _pick(auto);
+    } else if (mine.isEmpty) {
+      _picking = false;
+    }
+  }
+
   void _openLink() {
     final l = widget.link!;
     sim.remote = l.host;
@@ -173,7 +225,9 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     l.onState = l.host
         ? null
         : (st) {
-            if (!_offline && mounted) sim.apply(st);
+            if (_offline || !mounted) return;
+            _hearPick(st);
+            if (!_picking) sim.apply(st);
           };
     unawaited(l.open());
     _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
@@ -192,10 +246,10 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
         return;
       }
       if (l.host) {
-        l.sendState(sim.snapshot());
+        l.sendState({...sim.snapshot(), 'pk': _myPick?.id ?? ''});
       } else {
         // Misafirin yönü hostun ringinde terstir.
-        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'l': _lights, 'h': _heavies, 't': _takes, 'b': _block});
+        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'l': _lights, 'h': _heavies, 't': _takes, 'b': _block, 'pk': _myPick?.id ?? ''});
       }
     });
   }
@@ -237,6 +291,11 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
     if (l != null && !l.started) {
       setState(() {});
       return; // rakip bekleniyor
+    }
+    if (l != null && _picking) {
+      _pickTick(dt);
+      setState(() {});
+      return; // dövüşçüler seçiliyor
     }
     if (l != null && l.host) {
       final inp = l.input;
@@ -446,7 +505,13 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
               ),
             ),
           if (_replay.ghost != null) Positioned.fill(child: _replayView()),
-          if (sim.intro > 0 && (_link == null || _link!.started)) introCard(context),
+          if (sim.intro > 0 && !_picking && (_link == null || _link!.started)) introCard(context),
+          if (_picking && (_link?.started ?? false) && _peerPick != null && _cut == null)
+            Positioned.fill(
+              child: HidePause(
+                child: OnlineFighterPick(me: widget.me, rival: widget.rival, host: widget.link!.host, left: max(0, _pickLeft.ceil()), picked: _myPick, onPick: _pick),
+              ),
+            ),
           if (sim.over && !_cardUp && _cut == null) ...[
             verdictBanner(context),
             // Dokununca tören geçilir; ilk anda sayılmaz (hâlâ tuşa basan parmak)

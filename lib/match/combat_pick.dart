@@ -10,6 +10,7 @@ import 'football_match.dart';
 import 'landscape.dart';
 import 'player_look.dart';
 import '../widgets/rating_badge.dart';
+import '../widgets/game_tutorial.dart';
 import 'ratings.dart';
 import 'tournament_screen.dart' show trUpper, PixelFramePainter, PixelVs;
 import 'match_pause.dart';
@@ -80,15 +81,92 @@ class CombatPickScreen extends StatelessWidget {
     title: L('DÖVÜŞÇÜNÜ SEÇ'),
     question: L('Bu maça hangi dövüşçünle çıkıyorsun?'),
     hint: Lf('{0} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.', {'0': rival.name}),
-    info: (f) {
-      final d = Discipline.of(f);
-      return '${L(d.title)} • ${L(_arenaName(d))}${Rating.of(f) != null ? '' : '   ${L('GÜÇ')} ${fighterPower(f).toStringAsFixed(1)}'}\n${L('Tuşlar')}: ${L(d.light)} / ${L(d.heavy)}${d.takedown ? ' / ${L('YERE AL')}' : ''}';
-    },
+    info: _fighterInfo,
     footer: (f) => '${Discipline.of(f).title} • ${_arenaName(Discipline.of(f))}',
     play: (a, b) => PausableMatch(
       child: CombatMatchScreen(me: _solo(a, a.lead!), rival: _solo(b, b.lead!), tournament: tournament),
     ),
   );
+}
+
+String _fighterInfo(Item f) {
+  final d = Discipline.of(f);
+  return '${L(d.title)} • ${L(_arenaName(d))}${Rating.of(f) != null ? '' : '   ${L('GÜÇ')} ${fighterPower(f).toStringAsFixed(1)}'}\n${L('Tuşlar')}: ${L(d.light)} / ${L(d.heavy)}${d.takedown ? ' / ${L('YERE AL')}' : ''}';
+}
+
+/// Çevrimiçi dövüşten önce maç ekranının üstünde açılan seçim: iki telefon da
+/// kendi dövüşçüsünü seçer, seçen arkadaşını bekler.
+class OnlineFighterPick extends StatelessWidget {
+  const OnlineFighterPick({super.key, required this.me, required this.rival, required this.host, required this.left, required this.picked, required this.onPick});
+  final MatchTeam me, rival;
+  final bool host;
+
+  /// Kalan saniye; dolunca en güçlü dövüşçü çıkar.
+  final int left;
+  final Item? picked;
+  final ValueChanged<Item> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = picked;
+    return ColoredBox(
+      color: const Color(0xFF0B0A0E),
+      child: SafeArea(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: p != null
+                  ? Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _Big(fighter: p, color: me.color, team: me.name, you: true, sub: L(Discipline.of(p).title)),
+                            const SizedBox(height: 22),
+                            const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFE6B53A))),
+                            const SizedBox(height: 12),
+                            Text(Lf('{0} seçiyor…', {'0': rival.name}), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 44),
+                          child: Text(
+                            L('Bu maça hangi dövüşçünle çıkıyorsun?'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          Lf(host ? '{0} de gizlice seçiyor. Maç senin dövüşçünün branşında oynanır.' : '{0} de gizlice seçiyor. Maç onun dövüşçüsünün branşında oynanır.', {'0': rival.name}),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          Lf('Kalan süre: {0} sn. Seçmezsen en güçlün çıkar.', {'0': left}),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFE6B53A)),
+                        ),
+                        const SizedBox(height: 16),
+                        ...pickCards(context, [
+                          for (final f in me.items.whereType<Item>()) _FighterCard(fighter: f, color: me.color, info: _fighterInfo(f), onTap: () => onPick(f)),
+                        ]),
+                      ],
+                    ),
+            ),
+            Positioned(top: 12, left: 12, child: PixelCloseButton(onTap: () => Navigator.pop(context))),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 double fighterPower(Item it) => it.scores.isEmpty ? 0 : it.scores.values.fold<double>(0, (a, b) => a + b) / it.scores.length;
