@@ -34,6 +34,7 @@ import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+import 'tv_score.dart';
 
 /// Okçuluk: iki takımın en iyi okçusu sırayla 6 ok atar.
 /// Nişangâh elde titrer (iyi okçuda az), rüzgâr oku kaydırır. ÇEK'e basılı
@@ -556,41 +557,16 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
 
   Widget _scoreboard(int a, int b) {
     final n = (sim.shot ~/ 2 + 1).clamp(1, arrowsEach);
-    Widget side(int t, int pts) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 4, height: 28, color: t == 0 ? widget.me.color : widget.rival.color),
-        const SizedBox(width: 6),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_name(t).toUpperCase(), style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w900, color: sim.turn == t ? const Color(0xFFFFE15A) : Colors.white70)),
-            Text('$pts', style: TextStyle(fontFamily: pixelFont, fontSize: 22, color: Colors.white, height: 1.1)),
-          ],
-        ),
-      ],
-    );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-      decoration: BoxDecoration(color: const Color(0xE60D0D11), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x33FFFFFF))),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          side(0, a),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('OK', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white38)),
-                Text('$n/$arrowsEach', style: TextStyle(fontFamily: pixelFont, fontSize: 16, color: Color(0xFFFFB13A))),
-              ],
-            ),
-          ),
-          side(1, b),
-        ],
-      ),
+    return TvStack(
+      colors: (widget.me.color, widget.rival.color),
+      names: (_name(0), _name(1)),
+      scores: (a, b),
+      turn: sim.turn,
+      head: L('OK'),
+      headRight: '$n/$arrowsEach',
+      hot: n == arrowsEach,
+      base: const Color(0xFF12305E),
+      accent: const Color(0xFFFFD60A),
     );
   }
 

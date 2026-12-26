@@ -33,6 +33,7 @@ import 'venue3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+import 'tv_score.dart';
 
 part 'combat_moves.dart';
 part 'combat_sim.dart';
@@ -540,72 +541,17 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
 
   /// Futboldaki gibi isimler üstte: isim, can ve güç barları, raunt ve süre.
   Widget _scoreboard() {
-    Widget side(MatchTeam team, _F x, bool left) {
-      final hp = (x.hp / x.maxHp).clamp(0.0, 1.0);
-      // Piksel can çubuğu: 12 blok, emote tarzı
-      Widget bar(double v, Color c, double h) => Row(
-        mainAxisSize: MainAxisSize.min,
-        textDirection: left ? TextDirection.ltr : TextDirection.rtl,
-        children: [
-          for (var i = 0; i < 12; i++)
-            Container(width: 8, height: h, margin: const EdgeInsets.only(right: 1.5), color: i < (v * 12).ceil() ? c : const Color(0xFF2A2A30)),
-        ],
-      );
-      return Column(
-        crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!left) Text('${x.points}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
-              if (!left) const SizedBox(width: 6),
-              Container(width: 4, height: 15, color: team.color),
-              const SizedBox(width: 4),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 96),
-                child: Text(
-                  shortName(x.name).toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  // Düz yazı tipi: piksel yazıda S ve Z ters gibi görünüyordu.
-                  style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, height: 1, fontWeight: FontWeight.w900, color: left ? const Color(0xFFFFE15A) : Colors.white),
-                ),
-              ),
-              if (left) const SizedBox(width: 6),
-              if (left) Text('${x.points}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white70)),
-            ],
-          ),
-          const SizedBox(height: 3),
-          bar(hp, Color.lerp(const Color(0xFFE53935), const Color(0xFF5FD35F), hp)!, 8),
-          const SizedBox(height: 1.5),
-          bar(x.stamina, const Color(0xFFFFB13A), 3),
-        ],
-      );
-    }
-
-    return CustomPaint(
-      painter: PixelPanelPainter(2.5, const Color(0xF0141019), rampGold, thin: true),
-      child: Padding(
-      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          side(widget.me, sim.me, true),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('${sim.resting ? max(1, sim.pause.ceil()) : sim.clock.ceil()}', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, height: 1, color: Color(0xFFFFB13A))),
-                Text(Lf('RAUNT {n}', {'n': '${sim.round}/$_rounds'}), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white60)),
-              ],
-            ),
-          ),
-          side(widget.rival, sim.foe, false),
-        ],
-      ),
-      ),
+    final (m, f) = (sim.me, sim.foe);
+    return TvFight(
+      colors: (widget.me.color, widget.rival.color),
+      names: (trUpper(shortName(m.name)), trUpper(shortName(f.name))),
+      points: (m.points, f.points),
+      health: (m.hp / m.maxHp, f.hp / f.maxHp),
+      stamina: (m.stamina, f.stamina),
+      round: sim.round,
+      rounds: _rounds,
+      clock: tvClock(sim.resting ? max(1, sim.pause.ceil()) : sim.clock.ceil()),
+      hot: !sim.resting && sim.clock <= 5,
     );
   }
 

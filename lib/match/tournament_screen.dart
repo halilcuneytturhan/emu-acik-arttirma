@@ -13,6 +13,7 @@ import '../core/models.dart';
 import '../core/wallet.dart' show Wallet;
 import '../game/lineup.dart';
 import 'football_match.dart';
+import 'tv_score.dart';
 import 'kit.dart';
 
 /// 3 ya da 4 takımlı turnuva.
@@ -345,49 +346,29 @@ class _FixtureCard extends StatelessWidget {
 
   Widget _row(int? i, int? score, int? pen, bool win) {
     final t = i == null ? null : teams[i];
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+    return Container(
+      height: 38,
+      margin: const EdgeInsets.only(top: 1),
+      color: Tv.plum,
       child: Row(
         children: [
-          Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(color: t?.color ?? const Color(0x33FFFFFF), shape: BoxShape.circle),
-          ),
+          Container(width: 5, color: t == null ? Tv.line : Tv.team(t.color)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               t == null ? L('Kazanan belli olacak') : '${t.name}${i == human ? L('  (sen)') : ''}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: win ? FontWeight.w900 : FontWeight.w700,
-                color: t == null ? const Color(0x66FFFFFF) : (win ? Colors.white : const Color(0xB3FFFFFF)),
-              ),
+              style: Tv.text(14.5, color: t == null ? Tv.soft : Colors.white, weight: win ? FontWeight.w900 : FontWeight.w600),
             ),
           ),
-          if (pen != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text('($pen)', style: const TextStyle(fontSize: 12, color: Color(0x99FFFFFF))),
-            ),
+          if (pen != null) Padding(padding: const EdgeInsets.only(right: 8), child: Text('($pen)', style: Tv.text(12, color: Tv.soft, weight: FontWeight.w600))),
           Container(
-            width: 32,
-            height: 30,
+            width: 40,
+            height: 38,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: win ? const Color(0xFFE6B53A) : const Color(0xFF1C1B22),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              score?.toString() ?? '–',
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 16,
-                color: win ? const Color(0xFF15110A) : Colors.white,
-              ),
-            ),
+            color: win ? Tv.paper : Tv.deep,
+            child: Text(score?.toString() ?? '–', style: Tv.text(17, color: win ? Tv.plum : Colors.white, weight: FontWeight.w900)),
           ),
         ],
       ),
@@ -399,43 +380,21 @@ class _FixtureCard extends StatelessWidget {
     final w = f.winner;
     return Container(
       margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF15141A),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: current ? const Color(0xFFE6B53A) : const Color(0x1FFFFFFF),
-          width: current ? 1.6 : 1,
-        ),
-      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Text(
-                trUpper(f.title),
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
-                  color: Color(0xFFE6B53A),
-                ),
-              ),
-              const Spacer(),
-              if (f.penA != null)
-                Text(
-                  tiebreak,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0x99FFFFFF)),
-                ),
-              if (current && !f.played)
-                Text(
-                  L('SIRADAKİ'),
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white),
-                ),
-            ],
+          Container(
+            height: 28,
+            color: current ? Tv.mint : Tv.deep,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(child: Text(trUpper(f.title), maxLines: 1, overflow: TextOverflow.ellipsis, style: Tv.text(12, color: current ? Tv.deep : Colors.white))),
+                if (f.penA != null) Text(tiebreak, style: Tv.text(11, color: current ? Tv.deep : Tv.soft, weight: FontWeight.w600)),
+                if (current && !f.played) Text(L('SIRADAKİ'), style: Tv.text(11, color: Tv.deep)),
+              ],
+            ),
           ),
-          const SizedBox(height: 4),
           _row(f.a, f.sa, f.penA, w != null && w == f.a),
           _row(f.b, f.sb, f.penB, w != null && w == f.b),
         ],

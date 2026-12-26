@@ -29,6 +29,7 @@ Future<void> main() async {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Inter'], await rootBundle.loadString('assets/fonts/OFL-Inter.txt'));
     yield LicenseEntryWithLineBreaks(['Baloo 2'], await rootBundle.loadString('assets/fonts/OFL-Baloo2.txt'));
+    yield LicenseEntryWithLineBreaks(['earshot'], await rootBundle.loadString('assets/sfx/earshot.LICENSE.txt'));
   });
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await AppSettings.init();

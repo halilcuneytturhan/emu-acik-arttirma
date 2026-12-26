@@ -34,6 +34,7 @@ import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+import 'tv_score.dart';
 
 /// Tenis maçı: futbol ve basketbol gibi tam ekran, joystick'li.
 /// Takımın en güçlü kartı kortta oynar; skor tie-break gibi sayılır
@@ -967,65 +968,14 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
 
   Widget _scoreboard() {
     final t = max(0, (_matchSeconds - sim.time) / _pace).ceil();
-    Widget side(MatchTeam team, _TP pl, int s, bool left, bool serve) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (!left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
-        if (!left) const SizedBox(width: 10),
-        Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
-        const SizedBox(width: 6),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 96),
-          child: Column(
-            crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                shortName(pl.name).toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
-              ),
-              Text(
-                serve ? L('● SERVİS') : team.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, color: serve ? const Color(0xFFD7F03A) : Colors.white54),
-              ),
-            ],
-          ),
-        ),
-        if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
-      ],
-    );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xE60D0D11),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          side(widget.me, sim.me, sim.score[0], true, sim.server == 0),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  sim.golden ? L('ALTIN') : '$t',
-                  style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFD7F03A)),
-                ),
-                Text(L('TIE-BREAK'), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
-              ],
-            ),
-          ),
-          side(widget.rival, sim.foe, sim.score[1], false, sim.server == 1),
-        ],
-      ),
+    return TvStack(
+      colors: (widget.me.color, widget.rival.color),
+      names: (shortName(sim.me.name), shortName(sim.foe.name)),
+      scores: (sim.score[0], sim.score[1]),
+      turn: sim.server,
+      head: L('TIE-BREAK'),
+      headRight: sim.golden ? L('ALTIN') : tvClock(t),
+      hot: sim.golden || t <= 10,
     );
   }
 

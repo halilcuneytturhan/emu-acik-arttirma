@@ -6,6 +6,7 @@ import '../l10n/lang.dart';
 import 'package:flutter/services.dart';
 
 import '../match/match_audio.dart';
+import '../match/tv_score.dart';
 import '../match/tournament_screen.dart' show PixelFramePainter, trUpper;
 import 'archery_game.dart';
 import 'basketball_game.dart';
@@ -205,48 +206,50 @@ class _SportGameViewState extends State<SportGameView> with SingleTickerProvider
   Widget _board() {
     final (a, b) = g.score;
     String fmt(num v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
-    Widget side(SportAthlete s, bool right) => Expanded(
-      child: Column(
-        crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: [
-          Text(
-            trUpper(s.name),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: s.color, letterSpacing: 0.6),
+    Widget side(SportAthlete s, bool right) {
+      final bar = Container(width: 5, height: 44, color: Tv.team(s.color));
+      final info = Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            children: [
+              Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Tv.text(13)),
+              const SizedBox(height: 2),
+              Text(Lf('GÜÇ {0}', {'0': s.power.toStringAsFixed(1)}), style: Tv.text(10, color: Tv.soft, weight: FontWeight.w600)),
+            ],
           ),
-          Text(
-            Lf('GÜÇ {0}', {'0': s.power.toStringAsFixed(1)}),
-            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white60),
-          ),
-        ],
-      ),
-    );
+        ),
+      );
+      return Expanded(child: Container(height: 44, color: Tv.plum, child: Row(children: right ? [info, bar] : [bar, info])));
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: CustomPaint(
-        painter: PixelFramePainter(edge: const Color(0xFF3A3944), fill: const Color(0xEE0B0A0E), u: 3),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
-          child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
             children: [
               side(g.me, false),
-              Column(
-                children: [
-                  Text(
-                    '${fmt(a)} - ${fmt(b)}',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFFFFE9A8)),
-                  ),
-                  Text(
-                    '${trUpper(widget.title.isEmpty ? g.kind.title : widget.title)} · ${g.timeLeft.ceil()}s',
-                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white70),
-                  ),
-                ],
+              Container(
+                height: 44,
+                constraints: const BoxConstraints(minWidth: 78),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                color: Tv.paper,
+                alignment: Alignment.center,
+                child: Text('${fmt(a)} - ${fmt(b)}', style: Tv.text(20, color: Tv.plum, weight: FontWeight.w900)),
               ),
               side(g.foe, true),
             ],
           ),
-        ),
+          Container(
+            color: Tv.deep,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Text('${trUpper(widget.title.isEmpty ? g.kind.title : widget.title)}  ${tvClock(g.timeLeft.ceil())}', maxLines: 1, style: Tv.text(11, weight: FontWeight.w700)),
+          ),
+        ],
       ),
     );
   }

@@ -23,7 +23,7 @@ Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oy
 - Teklif: ilk dokunuş en yüksek teklifi 1 EMU artırır (açılış 1 EMU), her dokunuş +1 EMU ve 3 sn sayacı baştan başlatır; dokunulmazsa teklif kesinleşir. Sıra gelince 5 sn içinde hiç dokunulmazsa pas sayılır.
 - Kazanan ürün üstteki karttan kazananın ilk boş yuvasına uçar, altında fiyatı yazar; yalnızca kazanan öder.
 - Etkileşim katmanı `lib/game/bid_table.dart`, ekran `lib/screens/auction_screen.dart`, bileşenler `lib/widgets/auction_board.dart`, para animasyonları `lib/widgets/coin_layer.dart`, kum saati `lib/widgets/bid_hourglass.dart`.
-- Ses efektleri özgündür ve `python3 tool/make_sfx.py` ile `assets/sfx/` altına sentezlenir (para, tokmak, tanıtım, sıra, uyarı).
+- Ses efektleri gerçek kayıtlardır (sentez yok): `tool/ses/arttirma.py` keser ve `assets/sfx/` altına yazar. Kaynak ve lisanslar: `tool/ses/KAYNAK.md`.
 
 ## Proje yapısı
 - `lib/game/`: deterministik motor (`engine.dart`), bot, yerel değerlendirme ve oturumlar.

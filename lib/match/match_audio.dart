@@ -12,8 +12,8 @@ import '../l10n/test_env_stub.dart' if (dart.library.io) '../l10n/test_env_io.da
 
 /// Stadyum sesleri: sürekli tribün uğultusu (top kaleye yaklaştıkça
 /// yükselir), gole yakın vuruşta "Ooo", golde coşku, yenilen golde
-/// hayal kırıklığı, düdük ve vuruş sesi. Sesler `tool/make_crowd_sfx.py` ile
-/// sentezlenir. Ses kapalıysa ya da eklenti yoksa sessizce devre dışı kalır.
+/// hayal kırıklığı, düdük ve vuruş sesi. Hepsi gerçek
+/// kayıttır (`tool/ses/arttirma.py`). Ses kapalıysa ya da eklenti yoksa sessizce devre dışı kalır.
 class MatchAudio {
   AudioPlayer? _bed;
   final Map<String, AudioPool> _pools = {};

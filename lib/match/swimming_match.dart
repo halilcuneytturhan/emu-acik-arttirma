@@ -33,6 +33,7 @@ import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+import 'tv_score.dart';
 
 /// Yüzme yarışı: futbol stadının içinde 8 kulvarlı olimpik havuz (50 m).
 /// Her takımın en güçlü 4 yüzücüsü 100 metre (gidiş-dönüş) yüzer. SOL / SAĞ
@@ -652,87 +653,21 @@ class _SwimmingMatchScreenState extends State<SwimmingMatchScreen> with SingleTi
 
   Widget _scoreboard() {
     final m = sim.me;
-    final left = max(0, (_race - m.d).round());
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xE60D0D11),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 4, height: 30, color: widget.me.color),
-          const SizedBox(width: 6),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_snm(m.name).toUpperCase(), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFFFE15A))),
-              const SizedBox(height: 3),
-              Container(
-                width: 90,
-                height: 5,
-                decoration: BoxDecoration(color: const Color(0xFF2A2A30), borderRadius: BorderRadius.circular(2)),
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: m.oxygen.clamp(0.0, 1.0),
-                  child: Container(color: Color.lerp(const Color(0xFFE53935), const Color(0xFF5FC8F0), m.oxygen)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 14),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('P${sim.position(m)}', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFF5FC8F0))),
-              Text(_sea ? L('AÇIK DENİZ') : (_row ? L('KÜREK') : sim.style.title), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8, fontWeight: FontWeight.w800, color: Colors.white54)),
-            ],
-          ),
-          const SizedBox(width: 14),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('$left m', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 16, fontWeight: FontWeight.w900)),
-              Text(sim.raceTime.toStringAsFixed(1), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white54)),
-            ],
-          ),
-        ],
-      ),
+    return TvRace(
+      base: const Color(0xFF003C8F), color: widget.me.color,
+      name: _snm(m.name),
+      position: sim.position(m),
+      power: m.oxygen,
+      powerColor: Color.lerp(const Color(0xFFFF5A5F), const Color(0xFF5FC8F0), m.oxygen.clamp(0.0, 1.0))!,
+      value: '${max(0, (_race - m.d).round())} m',
+      clock: sim.raceTime.toStringAsFixed(1),
     );
   }
 
   /// Futboldaki gibi isimler üstte: canlı sıralama.
   Widget _nameStrip() {
     final st = sim.standings();
-    Widget chip(int i) {
-      final r = st[i];
-      return Container(
-        margin: const EdgeInsets.all(1.5),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
-          color: r.human ? const Color(0xFF3A3010) : const Color(0xCC111418),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: r.human ? const Color(0xFFFFE15A) : const Color(0x22FFFFFF)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('${i + 1}', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
-            const SizedBox(width: 3),
-            Container(width: 3, height: 9, color: _col(r.team)),
-            const SizedBox(width: 3),
-            Text(
-              _snm(r.name),
-              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: r.human ? const Color(0xFFFFE15A) : Colors.white),
-            ),
-          ],
-        ),
-      );
-    }
+    Widget chip(int i) => TvChip(base: const Color(0xFF003C8F), color: _col(st[i].team), name: _snm(st[i].name), position: i + 1, me: st[i].human);
 
     return Wrap(alignment: WrapAlignment.center, children: [for (var i = 0; i < st.length; i++) chip(i)]);
   }

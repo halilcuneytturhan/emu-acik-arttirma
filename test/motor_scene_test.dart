@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/match/motor_match.dart';
+import 'package:emu_acik_artirma/match/tv_score.dart';
 import 'package:emu_acik_artirma/widgets/joy_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +27,7 @@ void main() {
       for (var i = 0; i < 150; i++) {
         await t.pump(const Duration(milliseconds: 33));
       }
-      expect(find.text('P1').evaluate().length + find.text('P2').evaluate().length, greaterThan(0));
+      expect(find.byType(TvTower).evaluate().length + find.byType(TvRace).evaluate().length, greaterThan(0));
       final p = t.widgetList<CustomPaint>(find.byType(CustomPaint)).firstWhere((w) => '${w.painter.runtimeType}' == '_CircuitPainter').painter!;
       void draw() {
         final r = ui.PictureRecorder();
