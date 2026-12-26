@@ -8,6 +8,7 @@ import '../core/models.dart';
 import 'auction_board.dart' show coins;
 import 'baked.dart';
 import 'panorama_view.dart';
+import 'rating_badge.dart';
 import 'sprites.dart';
 
 /// Büyük yuvarlak artı butonu. Basma anında (parmak kalkmadan) tepki verir;
@@ -130,6 +131,7 @@ class LotArt extends StatelessWidget {
     this.hint,
     this.compact = false,
     this.radius,
+    this.rating = true,
   });
   final Item? item;
   final Category category;
@@ -137,6 +139,9 @@ class LotArt extends StatelessWidget {
   final String? hint;
   final bool compact;
   final double? radius;
+
+  /// Spor kartlarında reyting fotoğrafın üstünde yazar (gizemli üründe hiç yazmaz).
+  final bool rating;
 
   /// Fotoğrafın tamamı. Yuvarlak kartta köşeler daire dışında kalmasın diye
   /// fotoğraf biraz küçülür ve köşeleri yumuşar.
@@ -277,6 +282,20 @@ class LotArt extends StatelessWidget {
                 }
                 return Center(
                   child: Sprite(spriteForCategory(category.id, category.arena), size: side * 0.62, cells: 24),
+                );
+              },
+            ),
+          if (rating && !mystery)
+            LayoutBuilder(
+              builder: (_, c) {
+                final side = c.biggest.shortestSide, round = (radius ?? 0) >= 100;
+                return Align(
+                  // Yuvarlak kartta köşe kesilir: altta ortada durur.
+                  alignment: round ? const Alignment(0, 0.94) : Alignment.topLeft,
+                  child: Padding(
+                    padding: EdgeInsets.all(compact ? 1.5 : 6),
+                    child: RatingBadge(item, size: compact ? (side * 0.26).clamp(7.0, 12.0) : (side * 0.12).clamp(11.0, 26.0)),
+                  ),
                 );
               },
             ),

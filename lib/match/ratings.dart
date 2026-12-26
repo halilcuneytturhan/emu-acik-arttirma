@@ -38,7 +38,7 @@ class Rating {
 
   static final _cache = <String, Rating?>{};
 
-  /// Sporcunun reytingi; sporcu değilse null.
+  /// Spor kartının reytingi; spor kartı değilse null.
   static Rating? of(Item? it) => it == null ? null : _cache.putIfAbsent(it.id, () => _make(it));
 
   static Rating? _make(Item it) {
@@ -115,11 +115,15 @@ const _scoreCats = {
   'basketball_stars', 'volleyball_stars', 'tennis_stars', 'motorsport_stars', 'combat_stars', 'boxing_stars', 'mma_stars', 'wrestling_stars', //
   'judo_stars', 'taekwondo_stars', 'athletics_stars', 'swimming_stars', 'fencing_stars', 'weightlifting_stars', 'gymnastics_stars', 'hockey_stars',
   'handball_stars', 'waterpolo_stars', 'ski_stars', 'skating_stars', 'archery_stars', 'cycling_stars', 'rowing_stars', 'curling_stars',
+  // Sporcu olmayan spor kartları: tanımayan da gücüne bakıp alabilsin.
+  'football_clubs', 'national_teams', 'coaches', 'olympic_sports',
 };
 
 const _keyLabels = {
   'guc': 'GÜÇ', 'teknik': 'TEKNİK', 'dayaniklilik': 'KONDİSYON', 'hiz': 'HIZ', 'ceviklik': 'ÇEVİKLİK', 'vurus': 'VURUŞ', //
   'hareket': 'HIZ', 'mental': 'MENTAL', 'zeka': 'ZEKÂ', 'sampiyonluk': 'TECRÜBE', 'hucum': 'ŞUT', 'atletizm': 'HIZ', 'savunma': 'SAVUNMA',
+  'strength': 'GÜÇ', 'history': 'TARİH', 'fans': 'TARAFTAR', 'depth': 'KADRO', 'tactics': 'TAKTİK', 'trophies': 'KUPA', 'man': 'YÖNETİM', //
+  'thrill': 'HEYECAN', 'skill': 'USTALIK', 'fame': 'POPÜLERLİK',
 };
 
 /// Oyuncu: [genel, hız, şut, güç] · Kaleci: [genel, refleks, ayak, güç].

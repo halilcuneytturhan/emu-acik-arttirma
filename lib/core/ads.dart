@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../app/config.dart';
+import 'ad_safety.dart';
 import 'season.dart';
 import 'wallet.dart';
 
@@ -15,6 +16,9 @@ import 'wallet.dart';
 /// debug/profile derlemelerinde ve gerçek kimlik girilmemişse Google'ın resmî
 /// TEST birimleri kullanılır (kendi reklamına tıklamak hesabı riske atar).
 /// Uygulama kimlikleri (App ID) Info.plist ve AndroidManifest.xml içindedir.
+///
+/// Release derlemesi de tek başına yeterli değildir: TestFlight ve elle kurulan
+/// APK'da `AdSafety` bu birimleri test birimine çevirir.
 abstract final class AdConfig {
   // AdMob'da "Emu Açık Artırma" uygulamaları açılınca doldurulur.
   static const _iosInterstitial = 'ca-app-pub-6421157294075465/7971649775';
@@ -148,11 +152,11 @@ class Ads extends ChangeNotifier {
     return done.future;
   }
 
-  void _loadInterstitial() {
+  Future<void> _loadInterstitial() async {
     if (!_on || _interstitial != null || _loadingI) return;
     _loadingI = true;
     InterstitialAd.load(
-      adUnitId: AdConfig.interstitial,
+      adUnitId: await AdSafety.unit(AdConfig.interstitial, AdKind.interstitial),
       request: _request,
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
@@ -164,11 +168,11 @@ class Ads extends ChangeNotifier {
     );
   }
 
-  void _loadRewarded() {
+  Future<void> _loadRewarded() async {
     if (!_on || _rewarded != null || _loadingR) return;
     _loadingR = true;
     RewardedAd.load(
-      adUnitId: AdConfig.rewarded,
+      adUnitId: await AdSafety.unit(AdConfig.rewarded, AdKind.rewarded),
       request: _request,
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {

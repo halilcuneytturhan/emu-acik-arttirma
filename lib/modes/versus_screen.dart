@@ -8,6 +8,7 @@ import '../app/theme.dart';
 import '../core/catalog.dart';
 import '../core/models.dart';
 import '../widgets/auction_widgets.dart';
+import '../widgets/rating_badge.dart';
 import '../onboarding/coach.dart';
 import 'mode_scaffold.dart';
 import 'share_card.dart';
@@ -355,6 +356,8 @@ class _VersusScreenState extends State<VersusScreen> {
         fit: StackFit.expand,
         children: [
           _art(it, radius - 1),
+          // Fotoğraflı kartta reytingi LotArt yazar.
+          if (it.image == null) Align(alignment: Alignment.topLeft, child: Padding(padding: const EdgeInsets.all(6), child: RatingBadge(it, size: 18))),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

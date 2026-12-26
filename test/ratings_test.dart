@@ -47,9 +47,14 @@ void main() {
     expect(r('superlig_best.ederson').labels.first, 'REFLEKS');
   });
 
+  test('spor grubundaki bütün kartların reytingi var', () {
+    for (final c in catalog.categories.where((c) => c.group == 'Futbol ve Spor')) {
+      expect(c.items.where((i) => Rating.of(i) == null).map((i) => i.id), isEmpty, reason: c.id);
+    }
+  });
+
   test('sporcu olmayan kartta reyting yok; güç isteyen her dalda var', () {
     expect(Rating.of(catalog.category('strongest_animals')!.items.first), isNull);
-    expect(Rating.of(catalog.category('coaches')!.items.first), isNull);
     for (final c in ['boxing_stars', 'athletics_stars', 'swimming_stars', 'tennis_stars', 'handball_stars', 'rowing_stars']) {
       expect(catalog.category(c)!.items.every((i) => Rating.of(i) != null), isTrue, reason: c);
     }

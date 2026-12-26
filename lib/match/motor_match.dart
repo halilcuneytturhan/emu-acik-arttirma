@@ -589,7 +589,8 @@ class _MSim {
       _ai(c, dt);
       return;
     }
-    final gas = m > 0.2;
+    // NİTRO tek başına da gaz verir: duran araç basınca kalkar.
+    final push = m > 0.2, gas = push || _boostOf(c) > 0;
     var turn = 0.0;
     if (steer != null) {
       // Direksiyon dönüş hızını verir: bırakınca araç olduğu yöne düz gider,
@@ -599,7 +600,7 @@ class _MSim {
       if (c.v > 1) turn = (_wrap(_roadDir(c) - c.h) * (c.bike ? 3.8 : 3.2)).clamp(-1.8, 1.8) * hold;
       turn = (turn + steer * (c.bike ? 2.4 : 2.7)) * (0.35 + 0.65 * min(1.0, c.v / 10));
     } else if (gas) {
-      var to = atan2(joy.dy, joy.dx);
+      var to = push ? atan2(joy.dy, joy.dx) : _roadDir(c);
       // Joystick aşağı yukarı yolu gösteriyorsa yola doğru yumuşar.
       final road = _wrap(_roadDir(c) - to);
       if (road.abs() < 0.5) to += road * 0.6;
@@ -609,7 +610,7 @@ class _MSim {
     c.h += c.turn * dt;
     if (gas) {
       // Direksiyonla sürerken gaz tamdır; sert dönüşte araç biraz yavaşlar.
-      final power = steer != null ? 1 - 0.3 * steer.abs() : 0.35 + 0.65 * m;
+      final power = steer != null ? 1 - 0.3 * steer.abs() : (push ? 0.35 + 0.65 * m : 1.0);
       var target = c.vmax * power * (_boostOf(c) > 0 ? 1.3 : 1);
       if (steer != null) target = min(target, max(c.vmax * 0.5, _cornerSpeed(c)));
       c.v += (target - c.v).clamp(-20 * dt, 16 * dt);
@@ -915,6 +916,31 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   bool get _braking => _brake || (view3dOn && chaseBrake(_raw));
   bool _brake = false, _nitro = false, _ended = false;
 
+  /// Yarış başladı ama aracın duruyor: gazın joystick'te olduğunu söyle.
+  bool get _idle => sim.racing && sim.me.finishTime == null && sim.me.v < 1 && !_braking;
+
+  Widget _gasHint(EdgeInsets pad) => Positioned(
+    key: const ValueKey('gasHint'),
+    left: pad.left + 14,
+    bottom: pad.bottom + 170 * max(1.0, JoySettings.scale),
+    child: IgnorePointer(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+        decoration: BoxDecoration(color: const Color(0xDD14161C), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFE6B53A), width: 2)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.translate(
+              offset: Offset(0, -2 * sin(_last.inMilliseconds / 130)),
+              child: const Icon(Icons.keyboard_double_arrow_up_rounded, size: 28, color: Color(0xFFFFE15A)),
+            ),
+            Text(L('JOYSTICK\'İ İLERİ İT'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
+          ],
+        ),
+      ),
+    ),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -1097,6 +1123,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
               ),
             ),
           ),
+          if (_idle) _gasHint(pad),
           if (_link != null && !_link!.started)
             Positioned.fill(
               child: ColoredBox(
@@ -1753,6 +1780,22 @@ class _CircuitPainter extends CustomPainter {
     back = max(back, h0 - c.h);
   }
   return (turned, back);
+}
+
+/// Test: takip kamerasında joystick ileri itilince aracın [seconds] saniyede
+/// aldığı yol ve rakibinki (geri sayım bittikten sonra).
+@visibleForTesting
+(double, double) debugMotorStart(MatchTeam a, MatchTeam b, {required int layout, double seconds = 5, bool duel = true}) {
+  final sim = _MSim(a, b, layout: layout, duel: duel);
+  final foe = sim.cars.firstWhere((c) => c != sim.me);
+  var mine = 0.0, theirs = 0.0;
+  for (var t = 0.0; t < 4.3 + seconds; t += 1 / 60) {
+    final p = sim.me.pos, q = foe.pos;
+    sim.step(1 / 60, chaseSteer(const Offset(0, -1), sim.me.h), steer: 0);
+    mine += (sim.me.pos - p).distance;
+    theirs += (foe.pos - q).distance;
+  }
+  return (mine, theirs);
 }
 
 /// Test: çevrimiçi yarış. Misafir aracını hostun simülasyonunda sürer; misafir

@@ -44,7 +44,13 @@ class GameTicker {
     final last = _last;
     if (last == null || ts - last >= interval) {
       _last = ts;
-      if (!PausableMatch.paused.value) onTick(ts - _start!);
+      try {
+        if (!PausableMatch.paused.value) onTick(ts - _start!);
+      } catch (_) {
+        // Tek karedeki hata oyunu dondurmasın: hata bildirilir, döngü sürer.
+        if (_active) _schedule();
+        rethrow;
+      }
     }
     if (_active) _schedule();
   }

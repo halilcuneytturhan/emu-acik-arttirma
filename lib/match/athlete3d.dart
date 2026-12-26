@@ -31,11 +31,17 @@ class AthleteLook {
     this.longSleeves = false,
     this.trousers,
     this.helmet,
+    this.cap,
+    this.capEars = Colors.white,
     this.bulk = 1,
   });
   final String? name;
   final Kit kit;
   final Color? shorts, socks, gloves, trousers, helmet;
+
+  /// Su topu bonesi ve kulaklıklarının rengi.
+  final Color? cap;
+  final Color capEars;
   final Color shoes;
   final String? number;
 
@@ -208,6 +214,10 @@ class AthletePainter extends FigurePainter {
   double get headK => 1.36;
   @override
   Color? get helmet => look.helmet;
+  @override
+  Color? get swimCap => look.cap;
+  @override
+  Color get capEars => look.capEars;
   late final Color skin = faceFor(look.name).look.skinColor;
   bool get _far => u < 78;
 

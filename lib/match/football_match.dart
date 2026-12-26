@@ -77,18 +77,50 @@ Future<(int, int)?> showFootballMatch(
   MatchLink? link,
   bool twoPlayer = false,
 }) {
-  // İki takım sahada karışmasın: rakibin rengi seninkine benziyorsa değiştir.
-  final mine = [me.kit?.primary ?? me.color, if (me.kit != null) me.kit!.secondary];
-  final rc = rival.kit?.primary ?? rival.color;
-  final r = mine.any((c) => kitColorsClash(c, rc))
-      ? MatchTeam(name: rival.name, color: contrastingKitColor(mine), items: rival.items, formation: rival.formation)
-      : rival;
+  final r = distinctRival(me, rival);
   return Navigator.of(context).push<(int, int)?>(
     MaterialPageRoute<(int, int)?>(
       builder: (_) => PausableMatch(link: link, child: FootballMatchScreen(me: me, rival: r, tournament: tournament, link: link, twoPlayer: twoPlayer)),
     ),
   );
 }
+
+/// İki takım sahada karışmasın: rakibin rengi seninkine benziyorsa değiştirir.
+MatchTeam distinctRival(MatchTeam me, MatchTeam rival) {
+  final mine = [me.kit?.primary ?? me.color, if (me.kit != null) me.kit!.secondary];
+  if (!mine.any((c) => kitColorsClash(c, rival.kit?.primary ?? rival.color))) return rival;
+  return MatchTeam(name: rival.name, color: contrastingKitColor(mine), items: rival.items, formation: rival.formation, arena: rival.arena);
+}
+
+/// Oyun zemini: çim (futbol), buz (buz hokeyi), salon (hentbol), havuz (su topu).
+enum PitchStyle { grass, ice, court, water }
+
+/// Aynı motoru kullanan dört dalın ayrılan kuralları.
+extension PitchRules on PitchStyle {
+  /// Futbol ve hentbol 2 yarı, buz hokeyi 3 periyot, su topu 4 çeyrek.
+  int get periods => switch (this) { PitchStyle.ice => 3, PitchStyle.water => 4, _ => 2 };
+
+  /// Skorborddaki maç ve uzatma dakikası.
+  int get minutes => switch (this) { PitchStyle.grass => 90, PitchStyle.water => 32, _ => 60 };
+  int get extraMinutes => switch (this) { PitchStyle.grass => 30, PitchStyle.court => 10, _ => 5 };
+
+  /// Su topunda uzatma yok: berabere biten maç doğrudan penaltıya gider.
+  bool get hasExtra => this != PitchStyle.water;
+
+  /// Buz hokeyinde uzatmada ilk gol maçı bitirir.
+  bool get goldenGoal => this == PitchStyle.ice;
+
+  /// Top elle oynanır: penaltıda da atanın elindedir, havadan elle yakalanır.
+  bool get byHand => this == PitchStyle.court || this == PitchStyle.water;
+
+  String periodName(int n) => switch (this) { PitchStyle.ice => '$n. PERİYOT', PitchStyle.water => '$n. ÇEYREK', _ => '$n. YARI' };
+}
+
+/// Hentbolda kale alanının yarıçapı: içine yalnız kaleci girer.
+const double kGoalArea = 9;
+
+/// Su topunda hücum süresi (gerçek zamanda 20 sn).
+const double kAttackSeconds = 20 * _pace;
 
 // ---- saha ölçüleri ----
 // 5'e 5 oyunda oyuncular birbirine girmesin diye geniş: eskisi 40×60 idi.
@@ -266,7 +298,7 @@ class BotStyle {
 double _r3(double v) => (v * 1000).roundToDouble() / 1000;
 
 class _Sim {
-  _Sim(this.me, this.rival) {
+  _Sim(this.me, this.rival, {this.pitch = PitchStyle.grass}) {
     for (var t = 0; t < 2; t++) {
       final team = t == 0 ? me : rival;
       for (var s = 0; s < 5; s++) {
@@ -286,6 +318,7 @@ class _Sim {
   }
 
   final MatchTeam me, rival;
+  final PitchStyle pitch;
   final players = <_P>[];
   final rng = Random();
 
@@ -364,16 +397,23 @@ class _Sim {
   /// Uzatma (15+15, toplam 30 saniye) ve penaltı atışları.
   static const extraSeconds = 30.0 * _pace;
   bool extra = false, pens = false, pensDone = false, extraHalf = false;
-  /// Normal sürenin ikinci yarısı başladı mı (başlama vuruşu diğer takıma geçer).
-  bool secondHalf = false;
+  /// Oynanan yarı/periyot/çeyrek (başlama vuruşu her seferinde diğer takıma geçer).
+  int period = 1;
+
+  /// Altın gol atıldı: sevinç bitince maç biter.
+  bool golden = false;
+
+  /// Su topu: hücum süresi ve kime işlediği (-1: işlemiyor).
+  double attackLeft = kAttackSeconds;
+  int _attackBy = -1;
   final penGoals = [0, 0];
   final penKicks = <List<bool>>[[], []];
   double penT = 0;
   double get endTime => _matchSeconds + (extra ? extraSeconds : 0);
-  bool get over => time >= endTime && (!pens || pensDone);
+  bool get over => (time >= endTime && (!pens || pensDone)) || (golden && pause <= 0);
   int get minute => time <= _matchSeconds
-      ? (time / _matchSeconds * 90).clamp(0, 90).floor()
-      : (90 + (time - _matchSeconds) / extraSeconds * 30).clamp(90, 120).floor();
+      ? (time / _matchSeconds * pitch.minutes).clamp(0, pitch.minutes).floor()
+      : (pitch.minutes + (time - _matchSeconds) / extraSeconds * pitch.extraMinutes).clamp(pitch.minutes, pitch.minutes + pitch.extraMinutes).floor();
 
   /// Maç sonucu. Penaltıyla biten maçta kazanan, sonucu kullanan ekranlar
   /// (turnuva, kart) kazananı görsün diye bir fazla sayılır.
@@ -439,6 +479,21 @@ class _Sim {
   /// İnsan kaleci atladı mı (KAP/ATLA tuşu). Atlamazsa ortada kalır.
   bool penJumped = false;
 
+  /// Maçtan kalan top sahibi penaltıda unutulmasın: yoksa top beyaz noktada
+  /// değil, son taşıyan oyuncunun (çoğu kez kalecinin) elinde görünür.
+  void _freeBall() {
+    owner = passTo = setTaker = null;
+    setPiece = null;
+    shotLive = false;
+    ballV = Offset.zero;
+    ballZ = ballVz = 0;
+    trail.clear();
+  }
+
+  /// Top bu oyuncunun elinde/ayağında mı. Elle oynanan dallarda penaltıyı atan
+  /// da topu atana kadar elinde tutar.
+  bool holds(_P p) => owner == p || (penAiming && pitch.byHand && p == _penKicker);
+
   void _penaltyStep(double dt, Offset joy0, bool commit0, FootballInput? remote, {bool dive0 = false}) {
     if (penFlying) {
       _penFlightStep(dt);
@@ -449,6 +504,7 @@ class _Sim {
       if (penT > 0) return;
       if (pensDone) return;
       // Yeni atış: top beyaz noktada, kaleci çizgide.
+      _freeBall();
       final n0 = penKicks[0].length, n1 = penKicks[1].length;
       penTeam = n0 <= n1 ? 0 : 1;
       final shooters = players.where((p) => p.team == penTeam && !p.gk).toList()
@@ -695,6 +751,8 @@ class _Sim {
     aiThink = 0.6;
     picked = null;
     auto0 = auto1 = null;
+    _attackBy = -1;
+    attackLeft = kAttackSeconds;
   }
 
   Offset goalOf(int team) => Offset(kW / 2, team == 0 ? kH : 0);
@@ -886,13 +944,13 @@ class _Sim {
     // Kanattan ceza sahasındaki arkadaşa: orta (kafa vuruşu yüksekliğinde iner).
     final g = attackGoal(p.team);
     final wide = (p.pos.dx - kW / 2).abs() > kGoal && (p.pos.dy - g.dy).abs() < 24;
-    if (wide && !best.gk && (best.pos - g).distance < 16 && (best.pos - p.pos).distance > 12) {
+    if (pitch == PitchStyle.grass && wide && !best.gk && (best.pos - g).distance < 16 && (best.pos - p.pos).distance > 12) {
       cross(p, best.pos + best.face * 1.2, to: best);
       _passBy = p.team;
       return;
     }
     final dist = (best.pos - p.pos).distance;
-    final lofted = dist > 22;
+    final lofted = dist > 22 && pitch != PitchStyle.ice;
     // Koşan arkadaşın önüne: ara pası.
     final lead = best.moved > 0 ? best.face * min(6.0, dist * 0.2) : best.face * dist * 0.05;
     passTo = best;
@@ -1083,6 +1141,7 @@ class _Sim {
       } else if (_walked) {
         _walked = false;
         kickoff(1);
+        if (pitch == PitchStyle.water) _sprintStart();
       }
       if (intro <= 0) events.add('whistle');
       return;
@@ -1098,22 +1157,27 @@ class _Sim {
       if (pause <= 0) {
         banner = null;
         bigBanner = false;
-        if (_after >= 0) kickoff(_after);
+        if (golden) {
+          events.add('whistle_end');
+        } else if (_after >= 0) {
+          kickoff(_after);
+        }
         _after = -1;
       }
       return;
     }
     time += dt;
     if (time >= endTime) {
-      if (score0 == score1 && !extra) {
+      if (score0 == score1 && !extra && pitch.hasExtra) {
         extra = true;
         time = _matchSeconds;
         events.add('whistle');
-        _bigBanner('UZATMALAR', '15 + 15', 2.2);
+        _bigBanner('UZATMALAR', pitch.goldenGoal ? L('İlk gol kazanır') : '${pitch.extraMinutes ~/ 2} + ${pitch.extraMinutes ~/ 2}', 2.2);
         kickoff(1);
         return;
-      } else if (score0 == score1 && extra) {
+      } else if (score0 == score1) {
         pens = true;
+        _freeBall();
         time = endTime;
         penT = 2.2;
         events.add('whistle');
@@ -1121,13 +1185,14 @@ class _Sim {
         return;
       }
       events.add('whistle_end');
-    } else if (!extra && !secondHalf && time >= _matchSeconds / 2) {
-      // Devre arası: ikinci yarıda başlama vuruşunu diğer takım yapar.
-      secondHalf = true;
+    } else if (!extra && period < pitch.periods && time >= _matchSeconds * period / pitch.periods) {
+      // Ara: yeni yarıda/periyotta başlama vuruşunu diğer takım yapar.
+      period++;
       events.add('whistle');
-      _bigBanner('2. YARI', null, 1.5);
-      kickoff(0);
-    } else if (extra && !extraHalf && time >= _matchSeconds + extraSeconds / 2) {
+      _bigBanner(pitch.periodName(period), null, 1.5);
+      kickoff(period.isEven ? 0 : 1);
+      if (pitch == PitchStyle.water) _sprintStart();
+    } else if (extra && !extraHalf && !pitch.goldenGoal && time >= _matchSeconds + extraSeconds / 2) {
       extraHalf = true;
       events.add('whistle');
       _bigBanner('UZATMA 2. YARI', null, 1.5);
@@ -1153,6 +1218,8 @@ class _Sim {
         _passBy = -1;
       }
     }
+
+    if (pitch == PitchStyle.water && _attackClock(dt)) return;
 
     // ---- senin oyuncun (ve çevrimiçide rakibin oyuncusu) ----
     final c = allBots ? null : controlled();
@@ -1232,6 +1299,51 @@ class _Sim {
       p.pos = Offset(p.pos.dx.clamp(1.0, kW - 1), p.pos.dy.clamp(1.0, kH - 1));
     }
     _separate();
+    if (pitch == PitchStyle.court) _goalArea();
+  }
+
+  /// Hentbol: kale alanına kaleciden başkası giremez.
+  void _goalArea() {
+    for (final p in players) {
+      if (p.gk) continue;
+      for (final g in [goalOf(0), goalOf(1)]) {
+        final d = p.pos - g;
+        if (d.distance < kGoalArea + 0.6) p.pos = g + d / max(d.distance, 0.01) * (kGoalArea + 0.6);
+      }
+    }
+  }
+
+  /// Su topu: her çeyrek yüzme yarışıyla başlar. Top ortada boştur, iki takım
+  /// kendi kale çizgisinden topa yüzer.
+  void _sprintStart() {
+    _freeBall();
+    for (final team in [0, 1]) {
+      final goal = goalOf(team), own = team == 0 ? -1.0 : 1.0;
+      final line = players.where((p) => p.team == team && !p.gk).toList()..sort((a, b) => a.home.dx.compareTo(b.home.dx));
+      // Yüzücüler çizgi boyunca eşit aralıkla dizilir; kimse kaleciyle ya da arkadaşıyla üst üste binmez.
+      for (final (i, p) in line.indexed) {
+        p.pos = Offset(goal.dx * 2 * (i + 0.5) / line.length, goal.dy + own * 6);
+      }
+      for (final p in players.where((p) => p.team == team && p.gk)) {
+        p.pos = Offset(goal.dx, goal.dy + own * 2.5);
+      }
+    }
+  }
+
+  /// Su topu: hücum süresi dolarsa top rakibe geçer. Geçtiyse true döner.
+  bool _attackClock(double dt) {
+    final o = owner;
+    if (o != null && o.team != _attackBy) {
+      _attackBy = o.team;
+      attackLeft = kAttackSeconds;
+    }
+    if (_attackBy < 0 || setPiece != null || shotLive) return false;
+    attackLeft -= dt;
+    if (attackLeft > 0) return false;
+    final next = 1 - _attackBy;
+    _startSetPiece('free', next, Offset(ball.dx.clamp(2.0, kW - 2), ball.dy.clamp(6.0, kH - 6)));
+    _flash('SÜRE DOLDU', next == 0 ? me.name : rival.name);
+    return true;
   }
 
   /// Topsuz oyuncu. Hücumda alan açar (boşa kaçar, savunma arkasına koşar);
@@ -1407,6 +1519,8 @@ class _Sim {
     if (shotPower != null && owner == c) {
       if (setPiece == 'throw') {
         pass(c, hint: joy); // taç elle atılır: şut yok
+      } else if (setPiece == 'corner' && pitch != PitchStyle.grass) {
+        pass(c, hint: joy); // kafa vuruşu yok: korner elle/sopayla oynanır
       } else if (setPiece == 'corner') {
         final g = attackGoal(team);
         cross(c, Offset(kW / 2 + joy.dx * 6, g.dy + (team == 0 ? 1 : -1) * (5 + shotPower * 4)));
@@ -1457,14 +1571,14 @@ class _Sim {
   }
 
   void _pickup() {
-    if (_header()) return;
+    if (pitch == PitchStyle.grass && _header()) return;
     _P? best;
     var bd = 99.0;
     for (final p in players) {
       final d = (p.pos - ball).distance;
       // Kaleci şutta uzanır: refleksi iyi olan daha uzağa yetişir.
       final reach = p.gk ? (shotLive ? 2.3 + 0.12 * p.keeper : 2.35) : 1.4;
-      final maxZ = p.gk ? kBar + 0.3 : 1.1;
+      final maxZ = p.gk ? kBar + 0.3 : (pitch.byHand ? 2.6 : 1.1);
       // Şut: arkadaşı kesmez; rakip bir kez uzanır, yetişemezse top geçer.
       if (shotLive && (p.team == lastKicker?.team || _tried.contains(p))) continue;
       if (d < reach && ballZ < maxZ && d < bd) {
@@ -1547,6 +1661,11 @@ class _Sim {
       if (aiThink <= 0) pass(p);
       return;
     }
+    // Hentbol: kale alanında kalan topu yalnız kaleci alabilir.
+    if (pitch == PitchStyle.court && owner == null && !shotLive && (ball - g).distance < kGoalArea + 1.5) {
+      moveTo(p, ball + ballV * 0.15, dt, 1.0);
+      return;
+    }
     var tx = ball.dx;
     if (owner == null && ballV.distance > 10 && (ballV.dy * -towards) > 0) {
       final t = (g.dy - ball.dy) / ballV.dy;
@@ -1579,7 +1698,7 @@ class _Sim {
       // Uzaktan şansını yalnız şutu iyi olan dener; çoğunlukla ceza sahasına girer.
       final range = (18 + max(0.0, p.shot - 6) * 1.7) * st.shoot * (_urgency(p.team) > 1 ? 1.15 : 1);
       final angle = (p.pos.dx - kW / 2).abs() < (p.pos.dy - g.dy).abs() * 1.3 + 3;
-      if (distGoal < range && angle && (_laneOpen(p.pos, g, p.team) || distGoal < 9)) {
+      if (distGoal < range && angle && (_laneOpen(p.pos, g, p.team) || distGoal < (pitch == PitchStyle.court ? kGoalArea + 2.5 : 9))) {
         shoot(p, aimX: (rng.nextDouble() * 2 - 1), power: 0.45 + rng.nextDouble() * 0.45);
         aiThink = 0.5;
         return;
@@ -1642,6 +1761,7 @@ class _Sim {
     final b = ball;
     final mouth = (b.dx - kW / 2).abs() < kGoal / 2;
     final last = lastKicker?.team ?? 1;
+    if (pitch == PitchStyle.ice) return _boards(mouth);
     if (b.dx < 0 || b.dx > kW) {
       // Taç: son dokunanın rakibi atar.
       _startSetPiece('throw', 1 - last, Offset(b.dx < 0 ? 0.3 : kW - 0.3, b.dy.clamp(2.0, kH - 2)));
@@ -1656,12 +1776,33 @@ class _Sim {
         events.add('ooh');
         _flash(ballZ >= kBar ? L('Üstten dışarı') : L('Az farkla dışarı!'), null);
       }
-      if (last == defending) {
+      // Hentbolda kaleciden çıkan top kalecinindir; su topunda korner yalnız
+      // kaleciden çıkan topta olur.
+      final corner = last == defending && switch (pitch) { PitchStyle.court => !lastKicker!.gk, PitchStyle.water => lastKicker!.gk, _ => true };
+      if (corner) {
         _startSetPiece('corner', 1 - defending, Offset(b.dx < kW / 2 ? 0.6 : kW - 0.6, top ? 0.6 : kH - 0.6));
       } else {
         _startSetPiece('goalkick', defending, Offset(kW / 2 + (b.dx < kW / 2 ? -3 : 3), top ? 3.5 : kH - 3.5));
       }
     }
+  }
+
+  /// Buz hokeyi: taç ve aut yok, disk bandlardan seker.
+  void _boards(bool mouth) {
+    var hit = false;
+    if (ball.dx < 0.4 || ball.dx > kW - 0.4) {
+      ballV = Offset(ballV.dx.abs() * (ball.dx < 1 ? 0.7 : -0.7), ballV.dy * 0.9);
+      hit = true;
+    }
+    if ((ball.dy < 0.2 || ball.dy > kH - 0.2) && (!mouth || ballZ >= kBar)) {
+      ballV = Offset(ballV.dx * 0.9, ballV.dy.abs() * (ball.dy < 1 ? 0.7 : -0.7));
+      if (shotLive && (ball.dx - kW / 2).abs() < kGoal / 2 + 4) events.add('ooh');
+      hit = true;
+      ball = Offset(ball.dx, ball.dy.clamp(0.2, kH - 0.2));
+    }
+    if (!hit) return;
+    ball = Offset(ball.dx.clamp(0.4, kW - 0.4), ball.dy);
+    shotLive = false;
   }
 
   /// Duran top: [team] tarafından [spot] noktasından kullanılır.
@@ -1700,17 +1841,17 @@ class _Sim {
       }
     }
     _flash(switch (kind) {
-      'throw' => 'TAÇ',
+      'throw' => pitch == PitchStyle.water ? 'SERBEST ATIŞ' : 'TAÇ',
       'corner' => 'KORNER',
       'free' => 'FAUL',
-      _ => L('AUT ATIŞI'),
+      _ => pitch.byHand ? 'KALECİ ATIŞI' : L('AUT ATIŞI'),
     }, team == 0 ? me.name : rival.name);
     events.add('whistle');
   }
 
   /// Bilgisayarın duran topu kullanması.
   void _aiSetPiece(_P p) {
-    if (setPiece == 'corner') {
+    if (setPiece == 'corner' && pitch == PitchStyle.grass) {
       final g = attackGoal(p.team);
       cross(p, Offset(kW / 2 + (rng.nextDouble() * 2 - 1) * 6, g.dy + (g.dy == 0 ? 1 : -1) * (5.5 + rng.nextDouble() * 4)));
     } else if (setPiece == 'free' && (attackGoal(p.team) - p.pos).distance < 22 && rng.nextDouble() < 0.4 + p.shot * 0.05) {
@@ -1756,6 +1897,7 @@ class _Sim {
     _passBy = -1;
     trail.clear();
     _after = 1 - scorer;
+    if (extra && pitch.goldenGoal) golden = true;
   }
 
   void _flash(String t, String? sub) {
@@ -1981,7 +2123,7 @@ class _Sim {
 class FootballMatchScreen extends StatefulWidget {
   const FootballMatchScreen({super.key, required this.me, required this.rival, this.tournament, this.link, this.twoPlayer = false, this.pitch = PitchStyle.grass});
 
-  /// Zemin: çim (futbol), buz (buz hokeyi), salon (hentbol), havuz (su topu).
+  /// Dalın zemini ve kuralları.
   final PitchStyle pitch;
 
   /// Aynı telefonda iki kişi: üst takımı karşıdaki oyuncu, üstteki ters
@@ -2025,7 +2167,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final id = widget.link?.matchId;
     final n = id == null ? Random().nextInt(100) : id.codeUnits.fold(7, (a, c) => (a * 31 + c) % 9973) % 100;
     final month = DateTime.now().month, winter = month == 12 || month < 3;
-    return _Sim(widget.me, widget.rival)
+    return _Sim(widget.me, widget.rival, pitch: widget.pitch)
       ..weather = FootballMatchScreen.debugWeather ?? (n < 20 ? MatchWeather.rain : (winter && n < 42 ? MatchWeather.snow : MatchWeather.clear));
   }
 
@@ -2097,7 +2239,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     if (FootballMatchScreen.debugStartPenalties) {
       sim
         ..intro = 0
-        ..extra = true
+        ..extra = widget.pitch.hasExtra
         ..pens = true
         ..penT = 0.3;
       sim.time = sim.endTime;
@@ -2778,7 +2920,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   bottom: 0,
                   child: _HoldBtn(
                     label: L('ŞUT'),
-                    sprite: 'ball',
+                    sprite: widget.pitch == PitchStyle.water ? 'volley' : 'ball',
                     size: 100,
                     ramp: rampGold,
                     barRamp: rampRed,
@@ -2823,7 +2965,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   right: land && _notchGap > 0 ? 97 : 90,
                   bottom: 86,
                   child: _HoldBtn(
-                    label: L('KOŞ'),
+                    label: widget.pitch == PitchStyle.water ? L('YÜZ') : L('KOŞ'),
                     sprite: 'bolt',
                     size: 62,
                     ramp: rampGreen,
@@ -3036,7 +3178,8 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                               ),
                               const SizedBox(width: 3),
                               Text(
-                                sim.over ? 'MS' : L('CANLI'),
+                                // Su topunda kalan hücum süresi (gerçek saniye) yazar.
+                                sim.over ? 'MS' : (widget.pitch == PitchStyle.water && !sim.pens ? '${L('HÜCUM')} ${(max(0.0, sim.attackLeft) / _pace).ceil()}' : L('CANLI')),
                                 style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.w900,
@@ -3226,7 +3369,12 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       MatchWeather.rain => L('Yağmurlu'),
       MatchWeather.snow => L('Karlı'),
     };
-    return _topStrip([(widget.tournament == null ? null : trUpper(widget.tournament!)) ?? L('HALISAHA DERBİSİ'), ?weather].join('  •  '));
+    return _topStrip([(widget.tournament == null ? null : trUpper(widget.tournament!)) ?? switch (widget.pitch) {
+      PitchStyle.grass => L('HALISAHA DERBİSİ'),
+      PitchStyle.ice => L('BUZ DERBİSİ'),
+      PitchStyle.court => L('SALON DERBİSİ'),
+      PitchStyle.water => L('HAVUZ DERBİSİ'),
+    }, ?weather].join('  •  '));
   }
 
   /// Ağır çekim tekrar: sinema bantları, "TEKRAR" etiketi ve golcü.
@@ -3394,7 +3542,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 Align(
                   alignment: g.team == 0 ? Alignment.centerLeft : Alignment.centerRight,
                   child: Text(
-                    "⚽ ${g.name} ${g.minute}'",
+                    "${switch (widget.pitch) { PitchStyle.grass => '⚽', PitchStyle.ice => '🏒', PitchStyle.court => '🤾', PitchStyle.water => '🤽' }} ${Lb(g.name)} ${g.minute}'",
                     style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                 ),
@@ -3713,9 +3861,10 @@ class _JoyPainter extends CustomPainter {
 BallSkin activeBallSkin = ballSkins.first;
 
 /// Aynı futbol oyunu, farklı dalın zemini ve topuyla.
-enum PitchStyle { grass, ice, court, water }
-
 PitchStyle activePitch = PitchStyle.grass;
+
+/// Havuz kenarının fayans rengi.
+const poolDeck = Color(0xFFD5E0E6);
 
 class _PitchPainter extends CustomPainter {
   _PitchPainter(this.sim, this.c0, this.c1, this.kits, this.frame, {this.three = false, this.replay, this.goalT = -1});
@@ -3790,7 +3939,20 @@ class _PitchPainter extends CustomPainter {
     Offset at(Offset p) => p * scale;
     final field = Offset.zero & Size(kW * scale, kH * scale);
     // Çim: biçilmiş şeritler + hafif dama
-    final grass = Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(kW + 1.4, kH + 1.4)));
+    final all = Rect.fromPoints(at(const Offset(-1.4, -1.4)), at(const Offset(kW + 1.4, kH + 1.4)));
+    // Havuzda su yalnız oyun alanıdır; çevresi kuru, fayanslı kenardır.
+    final pool = activePitch == PitchStyle.water, grass = pool ? field : all;
+    if (pool) {
+      canvas.drawRect(all, Paint()..color = poolDeck);
+      final tile = Paint()..color = const Color(0x33506878)..strokeWidth = max(0.6, scale * 0.06);
+      for (var x = -1.4; x <= kW + 1.4; x += 1.4) {
+        canvas.drawLine(at(Offset(x, -1.4)), at(Offset(x, kH + 1.4)), tile);
+      }
+      for (var y = -1.4; y <= kH + 1.4; y += 1.4) {
+        canvas.drawLine(at(Offset(-1.4, y)), at(Offset(kW + 1.4, y)), tile);
+      }
+      canvas.drawRect(field.inflate(scale * 0.25), Paint()..color = const Color(0xFF14507C));
+    }
     final (base, band) = switch (activePitch) {
       PitchStyle.grass => (const Color(0xFF2B7A3B), const Color(0xFF318A43)),
       PitchStyle.ice => (const Color(0xFFE6F1F8), const Color(0xFFEEF6FB)),
@@ -3856,7 +4018,7 @@ class _PitchPainter extends CustomPainter {
     final dot = Paint()..color = Colors.white;
     if (activePitch == PitchStyle.water) {
       // Su topu: saha çizgisi yok; 2 m (kırmızı) ve 5 m (sarı) işaretleri, orta çizgi beyaz şamandıra
-      for (final (y, col) in [(2.0, const Color(0xFFD7262E)), (5.0, const Color(0xFFFFD23F)), (kH / 2, Colors.white), (kH - 5.0, const Color(0xFFFFD23F)), (kH - 2.0, const Color(0xFFD7262E))]) {
+      for (final (y, col) in [(5.2, const Color(0xFFD7262E)), (kPenSpot, const Color(0xFFFFD23F)), (kH / 2, Colors.white), (kH - kPenSpot, const Color(0xFFFFD23F)), (kH - 5.2, const Color(0xFFD7262E))]) {
         for (final x in [-0.6, kW + 0.6]) {
           canvas.drawCircle(at(Offset(x, y)), scale * 0.6, Paint()..color = col);
         }
@@ -3922,7 +4084,12 @@ class _PitchPainter extends CustomPainter {
       c0: c0,
       c1: c1,
       time: sim.fx,
-      surface: const Color(0xFF2B7A3B),
+      surface: switch (activePitch) {
+        PitchStyle.grass => const Color(0xFF2B7A3B),
+        PitchStyle.ice => const Color(0xFFE6F1F8),
+        PitchStyle.court => const Color(0xFF2F6FB3),
+        PitchStyle.water => poolDeck,
+      },
       excite: goal ? 1 : 0,
       show: StadiumShow(
         names: [trUpper(sim.me.name), trUpper(sim.rival.name)],
@@ -4372,7 +4539,7 @@ class _PitchPainter extends CustomPainter {
       q.hands = [(-0.55, 0.3, 1.12 + sin(t * 3) * 0.05), (0.55, 0.3, 1.12 - sin(t * 3) * 0.05)];
     }
     const sink = -1.02 * k;
-    final own = sim.owner == p;
+    final own = sim.holds(p);
     if (own && throwT < 0 && p.dive == 0) {
       q.hands[1] = (0.4, 0.22, 1.72);
       q.elbow[1] = (1, 0, -0.2);
@@ -4387,6 +4554,15 @@ class _PitchPainter extends CustomPainter {
     }
     return () {
     final u = cam.scaleAt(p.pos), g = cam.at(p.pos);
+    // Takım rengi: bonenin yanında, suyun üstünde de renkli halka
+    final team = p.team == 0 ? c0 : c1;
+    cam.decal(canvas, p.pos, () {
+      const r = 1.25 * groundRes;
+      canvas
+        ..drawCircle(Offset.zero, r, Paint()..color = team.withValues(alpha: 0.42))
+        ..drawCircle(Offset.zero, r, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = groundRes * 0.36)
+        ..drawCircle(Offset.zero, r, Paint()..color = team..style = PaintingStyle.stroke..strokeWidth = groundRes * 0.24);
+    }, z: 0.02);
     // Dalga halkaları
     for (var i = 0; i < 2; i++) {
       final q = (t + i * 0.5) % 1.0;
@@ -4398,7 +4574,7 @@ class _PitchPainter extends CustomPainter {
           ..strokeWidth = 1.2,
       );
     }
-    if (ctrl || p == sim.owner) athleteRing(canvas, cam, p.pos, ctrl ? _goldLight : Colors.white70, r: 1.3);
+    if (ctrl || p == sim.owner) athleteRing(canvas, cam, p.pos, ctrl ? _goldLight : Colors.white70, r: 1.7);
 
     canvas.save();
     canvas.clipRect(Rect.fromLTRB(g.dx - u * 8, g.dy - u * 12, g.dx + u * 8, g.dy + u * 0.15));
@@ -4472,13 +4648,15 @@ class _PitchPainter extends CustomPainter {
     return AthleteLook(
       name: p.item?.name,
       kit: kit,
-      shorts: p.gk ? Color.lerp(gkColor, Colors.black, 0.3)! : kit.secondary,
+      shorts: water ? base : p.gk ? Color.lerp(gkColor, Colors.black, 0.3)! : kit.secondary,
       socks: p.gk ? const Color(0xFF15151A) : Colors.white,
       gloves: p.gk ? const Color(0xFFF2F2F2) : (ice ? const Color(0xFF23262E) : null),
       longSleeves: p.gk || ice,
       number: water ? null : '${p.number}',
       bare: water,
       helmet: ice ? base : null,
+      cap: water ? base : null,
+      capEars: p.gk ? const Color(0xFFD7262E) : Colors.white,
       trousers: ice ? kit.secondary : null,
       bulk: 0.96 + (p.power - 5) * 0.016,
     );
@@ -4486,7 +4664,7 @@ class _PitchPainter extends CustomPainter {
 
   /// Topu ayağından ya da elinden çıkardığı anı yakalar: -1 yok, 0..1 vuruş.
   double _event(_P p, AthleteMotion m) {
-    final has = sim.owner == p;
+    final has = sim.holds(p);
     if (m.flag && !has && sim.owner == null && sim.pause <= 0) m.start('kick');
     m.flag = has;
     return m.at('kick', 0.42);
@@ -4601,6 +4779,8 @@ class _PitchPainter extends CustomPainter {
         ..hands = [(-0.5, 0.15, 1.2), (0.5, 0.15, 1.2)];
     } else if (gkHold) {
       q.hands = [(-0.2, 0.4, 1.2), (0.2, 0.4, 1.2)]; // kaleci topu göğsünde tutar
+    } else if (hand && sim.penAiming && sim.holds(p)) {
+      q.hands = [(-0.2, 0.42, 1.25), (0.2, 0.42, 1.25)]; // 7 metre: top elde
     } else if (hand && sim.owner == p) {
       q.hands[1] = (0.46, 0.42, 0.84 + bounce * 0.24);
     } else if (p.skill > 0) {
@@ -4610,7 +4790,9 @@ class _PitchPainter extends CustomPainter {
     final fast = kick >= 0 || slide >= 0 || p.dive != 0;
     final j = m.ease(q.build(), fast ? 0.6 : 0.45).toList(), rb = _ballR / k;
     V3? held;
-    if (sim.owner == p && !sim.pens) {
+    if (hand && sim.penAiming && sim.holds(p)) {
+      held = holdBoth(j, vAdd(vMul(vAdd(j[Joint.ha], j[Joint.ha + 1]), 0.5), (0, 0.04, 0)), rb);
+    } else if (sim.owner == p && !sim.pens) {
       if (sim.setPiece == 'throw' && sim.setTaker == p) {
         held = holdBoth(j, (0, 0.0, 2.02), rb); // taç: iki elin arasında, başın üstünde
       } else if (gkHold) {
@@ -4957,6 +5139,52 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
   return (ex, pn, [...s.penGoals], s.result);
 }
 
+
+/// Testler için: maç, top [team] kalecisinin elindeyken berabere biter. İlk
+/// penaltıda nişan alınırken: topun sahibi kaldı mı, top noktaya uzaklığı,
+/// topu elinde gösterilen oyuncu atan mı (elle oynanmayan dalda kimse: null).
+@visibleForTesting
+({bool owned, double off, bool? shooterHolds, bool extra}) debugPenaltyBall(MatchTeam a, MatchTeam b, PitchStyle pitch, {int team = 1}) {
+  final s = _Sim(a, b, pitch: pitch)..intro = 0;
+  void keep() => s.owner = s.players.firstWhere((p) => p.team == team && p.gk);
+  for (var i = 0; i < 20000 && !s.penAiming; i++) {
+    if (!s.pens) keep();
+    s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
+  }
+  final g = s.attackGoal(s.penTeam), spot = Offset(kW / 2, g.dy + (g.dy < kH / 2 ? 1 : -1) * kPenSpot);
+  final h = s.players.where(s.holds).toList();
+  return (owned: s.owner != null, off: (s.ball - spot).distance, shooterHolds: h.isEmpty ? null : h.length == 1 && h.single == s._penKicker, extra: s.extra);
+}
+
+/// Testler için: iki botun [pitch] kurallarıyla oynadığı [n] maç.
+/// En çok kaç yarı/çeyrek oynandı, kullanılan duran toplar, dakika tavanı,
+/// kale alanına giren saha oyuncusu, topun kimsede olmadığı en uzun süre,
+/// ortalama gol, uzatmada atılan en çok gol.
+@visibleForTesting
+({int periods, Set<String> pieces, int minute, bool inArea, double loose, double goals, int extraGoals}) debugRules(MatchTeam a, MatchTeam b, PitchStyle pitch, {int n = 6}) {
+  final pieces = <String>{};
+  var periods = 0, minute = 0, goals = 0, extraGoals = 0, inArea = false, loose = 0.0;
+  for (var i = 0; i < n; i++) {
+    final s = _Sim(a, b, pitch: pitch)
+      ..allBots = true
+      ..intro = 0;
+    var free = 0.0, normal = 0;
+    for (var k = 0; k < 60 * 400 && !s.over && !s.pens; k++) {
+      s.step(1 / 60, Offset.zero, passTap: false, shotPower: null, sprint: false);
+      s.events.clear();
+      if (s.setPiece != null) pieces.add(s.setPiece!);
+      free = s.owner == null && s.pause <= 0 ? free + 1 / 60 : 0;
+      loose = max(loose, free);
+      if (!s.extra) normal = s.goals.length;
+      if (s.pause <= 0 && s.players.any((p) => !p.gk && min((p.pos - s.goalOf(0)).distance, (p.pos - s.goalOf(1)).distance) < kGoalArea)) inArea = true;
+    }
+    periods = max(periods, s.period);
+    minute = max(minute, s.minute);
+    goals += s.goals.length;
+    extraGoals = max(extraGoals, s.goals.length - normal);
+  }
+  return (periods: periods, pieces: pieces, minute: minute, inArea: inArea, loose: loose, goals: goals / n, extraGoals: extraGoals);
+}
 
 /// Testler için: penaltıda oyuncu joystick'i sola tutup ŞUT'a basar.
 /// Dönen: senin atışlarının yönleri, rakip atışlarda kalecinin yönleri, bitti mi.

@@ -24,12 +24,12 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
 ## Sürüm 1.0.3 ve uzaktan fotoğraf kapatma (2026-12-22)
-- Sürüm 1.0.3, `AppConfig.level` 4. Mağazaya henüz GÖNDERİLMEDİ; 1.0.2 yayında. Yayına girince: `update emu_aa.app_release set latest_level = 4;`
+- Sürüm 1.0.3, `AppConfig.level` 4. Build 105 (`d8edaffd`) 2026-12-24 20:15 incelemeye gönderildi, onaylanınca otomatik yayınlanır; o ana dek 1.0.2 yayında. Yayına girince: `update emu_aa.app_release set latest_level = 4;`
 - **SQL çalıştırıldı:** `supabase/migrations/20270109000000_photo_blocks.sql` (kullanıcı, 2026-12-22). Uzaktan fotoğraf kapatma sunucuda hazır; 1.0.3 ile çalışır. Sunucuda bilinen bekleyen SQL yok.
 - **İhlal bildirimi gelince:** `insert into emu_aa.photo_blocks(key, note) values ('lionel_messi', 'kim, ne zaman');` Anahtar: `kişi` (bütün kategoriler), `kategori.kişi` ya da `kategori.*`. Geri açmak: satırı sil. Telefonlar açılışta ve uygulamaya dönünce (en çok 30 dakikada bir) listeyi alır; fotoğrafın yerine baş harfli yedek kart çıkar. 1.0.2 ve öncesinde çalışmaz. Dosya paketin içinde kalır: sonraki sürümde fotoğrafı kalıcı sil.
 - **Futbolda oyuncu değiştirme (2026-12-23):** top rakipteyken PAS tuşu DEĞİŞTİR olur (`_Sim.switchPlayer`), oyuncuya dokunmak da çalışır; seçim ~2,7 sn otomatik değişmez. Önceden savunmadaki seçim hemen siliniyordu. KAP'a çift basma kaldırıldı. Çevrimiçide işaretli oyuncu iki telefonda aynı (`k0`/`k1`). Test: `football_modes_test.dart`.
 - **Çevrimiçi dövüşte seçim (2026-12-23):** iki telefon bağlanınca herkes dövüşçüsünü seçer (25 sn, sonra en güçlüsü). Seçim mesajlarda `pk` ile gider; `pk` yollamayan eski sürümle (1.0.2) iki taraf en güçlüsüyle çıkar. Tenis, motor, okçuluk, atletizm, yüzme ve diğer tek sporculu dallarda çevrimiçi seçim HENÜZ yok. Test: `online_pick_test.dart`.
-- 1.0.3 build 104'te bu iki değişiklik yok; yeni build gerekir. Gerçek iki telefonla denenmedi.
+- Bu iki değişiklik build 105'te var, 104'te yok. Gönderim anında TestFlight'ta 105 kurulumu görünmüyordu; iki gerçek telefonla denendiği doğrulanmadı.
 - Kod: `lib/core/photo_block.dart`, `Item.image`, `AppUpdate.refreshPhotos`; test: `test/photo_block_test.dart`.
 - Görsel kaynakları ekranının başında hak ihlali için iletişim adresi yazar.
 

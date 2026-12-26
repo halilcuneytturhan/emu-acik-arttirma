@@ -22,6 +22,25 @@ final gameHelps = <String, GameHelp>{
     L('Reyting: hızlı oyuncu kaçar, şutu iyi olan bitirir, güçlü olan topu kaptırmaz.'),
     L('Berabere biterse uzatma, o da biterse penaltılar.'),
   ]),
+  'waterpolo': GameHelp(L('Su topu'), 'volley', [
+    L('Boneler ve suyun üstündeki halkalar takım rengidir; altın halka yönettiğin oyuncudur.'),
+    L('Her çeyrek yüzme yarışıyla başlar: topa ilk ulaşan hücum eder.'),
+    L('Hücum süresi 20 saniye. Süre dolmadan ŞUT at, yoksa top rakibe geçer.'),
+    L('PAS: arkadaşına at. KAP: rakipten topu al. YÜZ: hızlan.'),
+    L('4 çeyrek oynanır. Uzatma yok: berabere biterse penaltılar. Penaltıda nişanı kaydır, ŞUT\'a bas.'),
+  ]),
+  'hockey': GameHelp(L('Buz hokeyi'), 'ball', [
+    L('Sol alttaki joystick ile oyuncunu yönet.'),
+    L('Taç ve aut yok: disk bandlardan seker, oyun durmaz.'),
+    L('ŞUT: basılı tut, güç dolsun. PAS ile arkadaşını bul, KAP ile diski al.'),
+    L('3 periyot oynanır. Uzatmada ilk gol kazanır; gol olmazsa penaltılar.'),
+  ]),
+  'handball': GameHelp(L('Hentbol'), 'ball', [
+    L('Sol alttaki joystick ile oyuncunu yönet.'),
+    L('Kale önündeki mavi alana yalnız kaleci girer: şutu çizginin dışından at.'),
+    L('ŞUT: basılı tut, güç dolsun. PAS ile boş arkadaşını bul, KAP ile topu al.'),
+    L('2 yarı oynanır. Berabere biterse uzatma, o da biterse 7 metre atışları.'),
+  ]),
   'basket': GameHelp(L('Basketbol'), 'basket', [
     L('Joystick ile oyuncunu yönet.'),
     L('ŞUT: potaya at; çizginin dışından 3 sayı.'),

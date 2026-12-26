@@ -1,4 +1,5 @@
 import '../widgets/pixel_dialog.dart';
+import '../widgets/rating_badge.dart';
 import '../game/recipes.dart';
 import '../widgets/recipe_view.dart';
 import '../l10n/lang.dart';
@@ -485,7 +486,9 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     );
   }
 
-  bool get _canPlayMatch => !s.directResult && s.seats.length > 1 && s.picks(_view).isNotEmpty;
+  /// Rakiplerin hiçbiri kart almadıysa maç kurulamaz: basınca hiçbir şey yapmayan tuş çıkmasın.
+  bool get _canPlayMatch =>
+      !s.directResult && s.picks(_view).isNotEmpty && [for (var i = 0; i < s.seats.length; i++) if (i != _view) i].any((i) => s.picks(i).isNotEmpty);
 
   String get _matchLabel => [
             for (var i = 0; i < s.seats.length; i++)
@@ -690,7 +693,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       _ => null,
     };
     Future<(int, int)?> ballGame(BuildContext c, MatchTeam me, MatchTeam rival, String? title) => Navigator.of(c).push<(int, int)?>(
-      MaterialPageRoute(builder: (_) => PausableMatch(child: FootballMatchScreen(me: me, rival: rival, tournament: title, pitch: pitchSport!))),
+      MaterialPageRoute(builder: (_) => PausableMatch(child: FootballMatchScreen(me: me, rival: distinctRival(me, rival), tournament: title, pitch: pitchSport!))),
     );
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => pitchSport != null
         ? ballGame(c, me, rival, title)
@@ -718,7 +721,9 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     // İlk kez açılan oyunda kontrolleri anlat.
     final tut = !arena
         ? 'football'
-        : pitchSport != null || clubs
+        : pitchSport != null
+        ? olympic!
+        : clubs
         ? 'football'
         : act != null
         ? act.name
@@ -1185,7 +1190,13 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         for (final (k, it) in _ordered(seat).indexed)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Text(isRecipe(s.category) ? '${L(it.role ?? '')}: ${it.name}' : '${k + 1}. ${it.name}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            child: Row(
+              children: [
+                Flexible(child: Text(isRecipe(s.category) ? '${L(it.role ?? '')}: ${it.name}' : '${k + 1}. ${it.name}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
+                const SizedBox(width: 6),
+                RatingBadge(it),
+              ],
+            ),
           ),
       ],
     );

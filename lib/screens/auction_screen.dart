@@ -1,4 +1,5 @@
 import '../widgets/pixel_dialog.dart';
+import '../widgets/rating_badge.dart';
 import '../l10n/lang.dart';
 import '../onboarding/onboarding.dart';
 import '../onboarding/coach.dart';
@@ -579,6 +580,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white),
                         ),
+                        FittedBox(fit: BoxFit.scaleDown, child: RatingLine(item)),
                         const SizedBox(height: 6),
                         Text(
                           L('İki parmakla yakınlaştır · kapatmak için dokun'),
@@ -2045,6 +2047,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                           color: Colors.white,
                         ),
                       ),
+                      if (!s.mystery) Padding(padding: const EdgeInsets.only(top: 8), child: FittedBox(fit: BoxFit.scaleDown, child: RatingLine(_introItem))),
                       if (s.mystery && _introHint != null) ...[
                         const SizedBox(height: 8),
                         Text(

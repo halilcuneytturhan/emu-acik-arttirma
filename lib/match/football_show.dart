@@ -83,7 +83,7 @@ class _Replay {
         _ring.clear();
         _len = 0;
         _pos = 0;
-        ghost = _Sim(s.me, s.rival)
+        ghost = _Sim(s.me, s.rival, pitch: s.pitch)
           ..intro = 0
           ..ghost = true
           ..weather = s.weather;
@@ -279,6 +279,15 @@ extension _ShowPaint on _PitchPainter {
           ..flush(canvas);
       });
     }
+    if (activePitch == PitchStyle.water) {
+      // Su topunda iki hakem havuz kenarında, topla birlikte yürür.
+      for (final (i, x) in const [-0.8, kW + 0.8].indexed) {
+        final p = Offset(x, sim.cam.dy.clamp(8.0, kH - 8));
+        list.add(p, () => side.body(p, const Color(0xFFF4F4F1), look: i + 3, legs: const Color(0xFFF4F4F1), face: Offset(kW / 2, p.dy)));
+      }
+    }
+    // Yere oturan fotoğrafçılar yalnız sahada ve salonda: su kenarında ve buzda oturulmaz.
+    if (activePitch == PitchStyle.water || activePitch == PitchStyle.ice) return;
     for (final (i, x) in const [5.0, 9.0, 13.0, 39.0, 43.0, 47.0].indexed) {
       for (final top in [true, false]) {
         final p = Offset(x, top ? -1.6 : kH + 1.6);

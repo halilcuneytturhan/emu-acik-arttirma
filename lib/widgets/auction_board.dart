@@ -227,7 +227,7 @@ class ProductCard extends StatelessWidget {
                     key: artKey,
                     decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3A3424)),
                     clipBehavior: Clip.antiAlias,
-                    child: LotArt(item: item, category: category, mystery: mystery, radius: 999),
+                    child: LotArt(item: item, category: category, mystery: mystery, radius: 999, rating: false),
                   ),
                   // Sporcu reytingi (gizemli üründe ipucu vermesin diye yok)
                   if (!mystery) Align(alignment: Alignment.bottomRight, child: RatingBadge(item, size: 17)),
@@ -3940,6 +3940,10 @@ Future<void> showSlotItem(BuildContext context, Item it, Category category, Colo
                     L(it.role!).replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase(),
                     style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900, color: accent),
                   ),
+                ],
+                if (Rating.of(it) != null) ...[
+                  const SizedBox(height: 8),
+                  FittedBox(fit: BoxFit.scaleDown, child: RatingLine(it)),
                 ],
                 const SizedBox(height: 8),
                 Text(

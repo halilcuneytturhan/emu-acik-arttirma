@@ -319,6 +319,8 @@ abstract class FigurePainter {
   /// Kafanın üstüne binenler (kask, maske, yıpranma); eksen kafanın merkezi.
   void gear(double size, double away, double right) {}
   Color? get helmet => null;
+  Color? get swimCap => null;
+  Color get capEars => Colors.white;
 
   void head() {
     final hd = s[Joint.head], nk = s[Joint.neck];
@@ -333,7 +335,7 @@ abstract class FigurePainter {
     c.translate(hd.dx, hd.dy);
     c.rotate(a);
     c.translate(0, -u * 0.17 * (headK - 1));
-    paintHead(c, Offset(0, -u * 0.02), size, face, away: away, right: right, helmet: helmet);
+    paintHead(c, Offset(0, -u * 0.02), size, face, away: away, right: right, helmet: helmet, cap: swimCap, capEars: capEars);
     gear(size, away, right);
     c.restore();
   }

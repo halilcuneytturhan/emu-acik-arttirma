@@ -73,7 +73,7 @@ void main() {
       spacing: 10,
       runSpacing: 10,
       children: [
-        for (final id in ['superlig_best.victor_osimhen', 'superlig_best.ederson', 'football_legends.pele', 'basketball_stars.victor_wembanyama', 'volleyball_stars.melissa_vargas', 'boxing_stars.${boxers.first.id.split('.').last}'])
+        for (final id in ['superlig_best.victor_osimhen', 'superlig_best.ederson', 'football_legends.pele', 'basketball_stars.victor_wembanyama', 'volleyball_stars.melissa_vargas', 'waterpolo_stars.dezso_gyarmati', 'coaches.pep_guardiola', 'national_teams.arjantin', 'boxing_stars.${boxers.first.id.split('.').last}'])
           SizedBox(width: 120, height: 150, child: ProductCard(item: cat.item(id), category: cat.category(id.split('.').first)!, mystery: false)),
       ],
     ),
@@ -99,6 +99,9 @@ void main() {
     'futbol_santra': (104, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'futbol_kosu': (121, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     for (final s in PitchStyle.values) 'saha_${s.name}': (190, () => FootballMatchScreen(me: foot.$1, rival: foot.$2, pitch: s)),
+    // Diğer dalların penaltısı: nişan anı ve atış
+    for (final p in PitchStyle.values)
+      for (final (i, n) in [60, 118].indexed) 'pen_${p.name}$i': (n, () => FootballMatchScreen(me: foot.$1, rival: foot.$2, pitch: p)),
     'penalti': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'basket': (200, () => BasketballMatchScreen(me: foot.$1, rival: foot.$2)),
     'tenis': (170, () => TennisMatchScreen(me: foot.$1, rival: foot.$2)),
@@ -156,6 +159,7 @@ void main() {
     // Geç kalkınca kalabalık yanından geçer: sollama ve viraj yakından görünür.
     for (final (i, n) in [175, 190, 205, 282, 300].indexed) 'motor_gec$i': (n, () => MotorMatchScreen(me: cars.$1, rival: cars.$2, layout: 0)),
     for (final (i, n) in [180, 200, 290].indexed) 'garaj_gec$i': (n, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 0)),
+    'garaj_dur': (190, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 0)),
     'garaj_start': (60, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 0)),
     'garaj': (150, () => MotorMatchScreen(me: garage.$1, rival: garage.$2, layout: 2, dirt: true)),
     'yuzme': (260, () => SwimmingMatchScreen(me: many.$1, rival: many.$2)),
@@ -180,7 +184,7 @@ void main() {
             ..devicePixelRatio = 2;
           if (notch) t.view.padding = w > h ? const FakeViewPadding(left: 118, right: 118, bottom: 42) : const FakeViewPadding(top: 118, bottom: 68);
           addTearDown(t.view.reset);
-          FootballMatchScreen.debugStartPenalties = name == 'penalti';
+          FootballMatchScreen.debugStartPenalties = name == 'penalti' || name.startsWith('pen_');
           FootballMatchScreen.debugGoal = name.startsWith('fifa_gol') || name == 'fifa_son';
           final errs = <String>{};
           final old = FlutterError.onError;
@@ -267,7 +271,7 @@ void main() {
         t.view.devicePixelRatio = 2;
         addTearDown(t.view.reset);
         final key = GlobalKey();
-        FootballMatchScreen.debugStartPenalties = name == 'penalti';
+        FootballMatchScreen.debugStartPenalties = name == 'penalti' || name.startsWith('pen_');
         FootballMatchScreen.debugGoal = name.startsWith('fifa_gol') || name == 'fifa_son';
         FootballMatchScreen.debugWeather = name == 'fifa_yagmur' ? MatchWeather.rain : (name == 'fifa_kar' ? MatchWeather.snow : MatchWeather.clear);
         JoySettings.effects = name != 'fifa_sade';
@@ -280,7 +284,7 @@ void main() {
         for (var i = 0; i < frames; i++) {
           if (until != null && after < 0 && i % 4 == 0 && find.textContaining(until).evaluate().isNotEmpty) after = i;
           if (after >= 0 && i > after + (name.startsWith('toren_') ? 100 : 34)) break;
-          if (i == (name.contains('gec') ? 165 : 125) && find.byType(GameJoystick).evaluate().isNotEmpty && (name.startsWith('motor') || name.startsWith('garaj'))) {
+          if (i == (name.contains('gec') ? 165 : 125) && name != 'garaj_dur' && find.byType(GameJoystick).evaluate().isNotEmpty && (name.startsWith('motor') || name.startsWith('garaj'))) {
             final c = t.getCenter(find.byType(GameJoystick));
             g = await t.startGesture(c);
             await g.moveBy(const Offset(0, -50));

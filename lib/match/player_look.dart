@@ -1526,7 +1526,7 @@ class PixelFace {
 
 /// Kafanın kameraya göre duruşu: [away] 1 sırtı dönük, -1 yüzü dönük;
 /// [right] ekranda sağa (+) ya da sola (-) bakış.
-void paintHead(Canvas canvas, Offset center, double size, String? name, {double away = -1, double right = 0, Color? helmet}) {
+void paintHead(Canvas canvas, Offset center, double size, String? name, {double away = -1, double right = 0, Color? helmet, Color? cap, Color capEars = Colors.white}) {
   final f = faceFor(name);
   final sideOn = away.abs() < 0.55 && right.abs() > 0.3;
   canvas.save();
@@ -1535,6 +1535,25 @@ void paintHead(Canvas canvas, Offset center, double size, String? name, {double 
   canvas.translate(-size / 2, -size / 2);
   canvas.scale(size / 13);
   canvas.drawPicture(sideOn ? f.side : (away > 0 ? f.back : f.picture));
+  if (cap != null) {
+    // Su topu bonesi: saçı bütünüyle örter, kulaklıkları ve çene bağı vardır.
+    final p = Paint()..isAntiAlias = false;
+    void r(double x, double y, double w, double h, Color c) => canvas.drawRect(Rect.fromLTWH(x, y, w, h), p..color = c);
+    const o = Color(0xFF120D0A);
+    final dark = Color.lerp(cap, Colors.black, 0.28)!, behind = !sideOn && away > 0;
+    final low = behind ? 9.0 : 4.0; // arkadan bakınca ense de örtülü
+    r(2, -1, 8, 1, o);
+    r(1, 0, 10, low, o);
+    r(0, 1, 12, low, o);
+    r(2, 0, 8, 1, cap);
+    r(1, 1, 10, low, cap);
+    r(1, low, 10, 1, dark);
+    r(3, 1, 3, 1, Color.lerp(cap, Colors.white, 0.45)!);
+    for (final x in sideOn ? [3.0] : [0.0, 10.0]) {
+      r(x - (sideOn ? 1 : 0), 4, sideOn ? 4 : 2, 4, o);
+      r(x, sideOn ? 5 : 4.5, 2, sideOn ? 2 : 3, capEars);
+    }
+  }
   if (helmet != null) {
     // Binici tokası: alnı ve tepeyi örter, önde siperliği var.
     final p = Paint()..isAntiAlias = false;
