@@ -15,12 +15,12 @@ import '../app/theme.dart';
 import '../core/models.dart';
 import '../widgets/sprites.dart';
 import '../widgets/common.dart' show TexturedSurface;
-import '../modes/mode_scaffold.dart' show cardDecoration;
 import '../online/match_link.dart';
 import '../online/online_verdict.dart';
 import 'football_match.dart' show MatchTeam;
 import 'landscape.dart';
 import 'match_audio.dart';
+import 'tv_score.dart';
 import 'match_pause.dart';
 
 /// Dövüşe uymayan kategoriler (yemek, gezi, ev, ekip kurma, diziler…):
@@ -546,52 +546,48 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   }
 
   Widget _scoreBar() {
-    Widget side(MatchTeam t, int pts, int ok, bool right) => Expanded(
-      child: Column(
-        crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+    Widget side(MatchTeam t, int pts, int ok, bool right) {
+      final bar = Container(width: 5, height: 46, color: Tv.team(t.color));
+      final info = Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [
-              Container(width: 9, height: 9, decoration: BoxDecoration(color: t.color, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.2))),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  t.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14),
-                ),
+              Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Tv.text(13.5)),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(_mil ? Lf('{0} · {1} doğru', {'0': _fmt(pts), '1': ok}) : Lf('{0} puan · {1} doğru', {'0': pts, '1': ok}), style: Tv.text(11, color: Tv.soft, weight: FontWeight.w600)),
               ),
             ],
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(_mil ? Lf('{0} · {1} doğru', {'0': _fmt(pts), '1': ok}) : Lf('{0} puan · {1} doğru', {'0': pts, '1': ok}), style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12)),
-          ),
-        ],
-      ),
-    );
+        ),
+      );
+      return Expanded(child: Container(height: 46, color: Tv.plum, child: Row(children: right ? [info, bar] : [bar, info])));
+    }
+
     return Container(
       // Sağda duraklatma tuşuna yer bırak.
       margin: const EdgeInsets.only(right: 48),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: cardDecoration(radius: 16),
       child: Row(
         children: [
           side(widget.me, _myPts, _myOk, false),
-          const SizedBox(width: 10),
-          Column(
-            children: [
-              Text(
-                _done ? L('BİTTİ') : '${_i + 1}/${_qs.length}',
-                style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900, fontSize: 16),
-              ),
-              if (widget.tournament != null)
-                Text(widget.tournament!, style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 10)),
-            ],
+          Container(
+            height: 46,
+            constraints: const BoxConstraints(minWidth: 54, maxWidth: 96),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            color: Tv.paper,
+            alignment: Alignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_done ? L('BİTTİ') : '${_i + 1}/${_qs.length}', style: Tv.text(15, color: Tv.plum, weight: FontWeight.w900)),
+                if (widget.tournament != null) Text(widget.tournament!, maxLines: 1, overflow: TextOverflow.ellipsis, style: Tv.text(9, color: Tv.lift, weight: FontWeight.w600)),
+              ],
+            ),
           ),
-          const SizedBox(width: 10),
           side(widget.rival, _rivalPts, _rivalOk, true),
         ],
       ),

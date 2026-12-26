@@ -21,10 +21,11 @@ import '../match/tournament_screen.dart' show trUpper, PixelFramePainter, PixelV
 import '../widgets/character_avatar.dart';
 import '../widgets/sprites.dart';
 import '../widgets/game_joystick.dart';
-import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelPanelPainter, PixelCloseButton;
+import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelCloseButton;
 import 'pixel_fighter.dart';
 import '../sports/sport_core.dart';
 import '../sports/sport_view.dart';
+import '../match/tv_score.dart';
 import '../match/match_pause.dart';
 
 /// Futbol dışı kategoriler için ortak, elle oynanan arena düellosu.
@@ -1002,56 +1003,40 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
 
   // -------- skorbord: emote tarzı küçük piksel panel, ortada
   Widget _scoreboard() {
-    Widget pips(int s, Color c) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var r = 0; r < sim.rounds; r++)
-          Container(
-            width: 9,
-            height: 9,
-            margin: const EdgeInsets.symmetric(horizontal: 1),
-            color: r < sim.history.length ? (sim.history[r] == s ? c : const Color(0xFF3A3944)) : const Color(0xFF241F2C),
-          ),
-      ],
-    );
+    final t = sim.timeLeft.ceil();
+    // Her raunt bir kare: kazananın renginde dolar.
     Widget side(int s) {
       final team = s == 0 ? widget.me : widget.rival;
-      final name = s == 0 ? L('SEN') : trUpper(team.name).replaceFirst('BOT ', '');
-      final chem = sim.chem(s);
-      final col = Column(
-        crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+      final color = Tv.team(team.color);
+      final info = Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end,
             children: [
-              if (s == 1) Container(width: 5, height: 14, color: team.color),
-              if (s == 1) const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Colors.white, height: 1.1),
+              Text(s == 0 ? L('SEN') : trUpper(team.name).replaceFirst('BOT ', ''), maxLines: 1, overflow: TextOverflow.ellipsis, style: Tv.text(14)),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var r = 0; r < sim.rounds; r++)
+                      Container(width: 11, height: 4, margin: const EdgeInsets.only(right: 2), color: r < sim.history.length && sim.history[r] == s ? color : Tv.line),
+                  ],
                 ),
               ),
-              if (s == 0) const SizedBox(width: 4),
-              if (s == 0) Container(width: 5, height: 14, color: team.color),
+              const SizedBox(height: 3),
+              FittedBox(fit: BoxFit.scaleDown, child: Text('${synergyName(widget.category)} ${sim.chem(s).toStringAsFixed(1)}', style: Tv.text(9.5, color: Tv.soft, weight: FontWeight.w600))),
             ],
           ),
-          const SizedBox(height: 3),
-          FittedBox(fit: BoxFit.scaleDown, child: pips(s, team.color)),
-          const SizedBox(height: 2),
-          Text(
-            '${synergyName(widget.category)} ${chem.toStringAsFixed(1)}',
-            style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: _bondColor(chem / 10), height: 1.1),
-          ),
-        ],
+        ),
       );
-      return Expanded(child: col);
+      final bar = Container(width: 5, height: 48, color: color);
+      return Expanded(child: Container(height: 48, color: Tv.plum, child: Row(children: s == 0 ? [bar, if (_myChar != null) ...[const SizedBox(width: 6), CharacterAvatar(_myChar, size: 30, aura: false)], info] : [info, bar])));
     }
 
-    final t = sim.timeLeft.ceil();
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
       child: Row(
@@ -1061,35 +1046,24 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 400),
-                child: CustomPaint(
-                  painter: PixelPanelPainter(2.5, const Color(0xF0141019), rampGold, thin: true),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-                    child: Row(
+                child: Row(
+                  children: [
+                    side(0),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (_myChar != null) ...[CharacterAvatar(_myChar, size: 26, aura: false), const SizedBox(width: 5)],
-                        side(0),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${sim.wins[0]}-${sim.wins[1]}',
-                                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 28, fontWeight: FontWeight.w900, height: 1, color: rampGold[4], shadows: [Shadow(color: rampGold[0], offset: const Offset(2, 2))]),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                sim.fighting ? 'R${sim.round + 1}/${sim.rounds} · ${t}s' : 'R${min(sim.round + 1, sim.rounds)}/${sim.rounds}',
-                                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white70, height: 1.1),
-                              ),
-                            ],
-                          ),
+                        Container(width: 72, height: 30, color: Tv.paper, alignment: Alignment.center, child: Text('${sim.wins[0]}  ${sim.wins[1]}', style: Tv.text(20, color: Tv.plum, weight: FontWeight.w900))),
+                        Container(
+                          width: 72,
+                          height: 18,
+                          color: Tv.deep,
+                          alignment: Alignment.center,
+                          child: Text(sim.fighting ? 'R${sim.round + 1}/${sim.rounds}  ${tvClock(t)}' : 'R${min(sim.round + 1, sim.rounds)}/${sim.rounds}', maxLines: 1, style: Tv.text(10, weight: FontWeight.w700)),
                         ),
-                        side(1),
                       ],
                     ),
-                  ),
+                    side(1),
+                  ],
                 ),
               ),
             ),

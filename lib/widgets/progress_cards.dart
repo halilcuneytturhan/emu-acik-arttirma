@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../core/ads.dart';
 import '../core/cloud_save.dart';
+import '../match/tv_score.dart';
 import '../core/leaderboard.dart';
 import '../core/missions.dart';
 import '../core/notifs.dart';
@@ -501,15 +502,19 @@ class _LeaderSheetState extends State<_LeaderSheet> {
       final meInList = rows.any((r) => r.me);
       return Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: TvTableRow(rank: '#', name: L('Oyuncu'), cells: [L('O'), L('G'), L('P')], head: true),
+          ),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: rows.length,
               itemBuilder: (_, i) => _LeaderTile(rows[i]),
             ),
           ),
           if (me != null && !meInList)
-            Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), child: _LeaderTile(me)),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 16), child: _LeaderTile(me)),
         ],
       );
     },
@@ -520,27 +525,13 @@ class _LeaderTile extends StatelessWidget {
   const _LeaderTile(this.r);
   final LeaderRow r;
 
+  // Galibiyet 3, diğer maçlar 1 puan: oynanan maç sayısı puandan bulunur.
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.symmetric(vertical: 3),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    decoration: BoxDecoration(
-      color: r.me ? _gold.withValues(alpha: 0.18) : const Color(0x14FFFFFF),
-      borderRadius: BorderRadius.circular(12),
-      border: r.me ? Border.all(color: _gold) : null,
-    ),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 34,
-          child: r.rank <= 3
-              ? Sprite('medal', size: 22, shadow: false)
-              : Text('${r.rank}', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white70)),
-        ),
-        Expanded(child: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800))),
-        Text('${r.wins} G  ', style: const TextStyle(fontSize: 12, color: Colors.white60, fontWeight: FontWeight.w700)),
-        Text('${r.points}', style: const TextStyle(fontWeight: FontWeight.w900, color: _gold)),
-      ],
-    ),
+  Widget build(BuildContext context) => TvTableRow(
+    rank: '${r.rank}',
+    name: r.name,
+    cells: ['${r.points - 2 * r.wins}', '${r.wins}', '${r.points}'],
+    me: r.me,
+    mark: r.rank == 1 ? Tv.mint : (r.rank <= 3 ? const Color(0xFF5FC8F0) : null),
   );
 }

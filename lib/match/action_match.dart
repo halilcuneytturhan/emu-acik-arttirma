@@ -23,6 +23,7 @@ import 'match_audio.dart';
 import 'match_pause.dart';
 import 'tournament_screen.dart' show trUpper;
 import 'view3d.dart';
+import 'tv_score.dart';
 
 export 'action_sim.dart' show ActSport;
 
@@ -483,67 +484,13 @@ class _ActionMatchScreenState extends State<ActionMatchScreen> {
 
   Widget _scoreboard() {
     final m = sim.me, clock = sport.limit > 0 ? max(0.0, sport.limit - sim.raceTime) : sim.raceTime;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(color: const Color(0xE60D0D11), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x33FFFFFF))),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 4, height: 30, color: widget.me.color),
-          const SizedBox(width: 6),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(trUpper(shortName(m.name)), maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(12, w: FontWeight.w900)),
-              const SizedBox(height: 2),
-              Text(L(_phase), style: _st(9, c: Colors.white54)),
-            ],
-          ),
-          const SizedBox(width: 14),
-          Text('P${sim.position(m)}', style: _st(24, w: FontWeight.w900, c: _amber)),
-          const SizedBox(width: 14),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_value(m), style: _st(16, w: FontWeight.w900)),
-              Text(clock.toStringAsFixed(1), style: _st(10, c: Colors.white54)),
-            ],
-          ),
-        ],
-      ),
-    );
+    return TvRace(color: widget.me.color, name: shortName(m.name), position: sim.position(m), note: L(_phase), value: _value(m), clock: clock.toStringAsFixed(1));
   }
 
-  Widget _nameStrip() {
-    final st = sim.standings();
-    return Wrap(
-      alignment: WrapAlignment.center,
-      children: [
-        for (final (i, p) in st.indexed)
-          Container(
-            margin: const EdgeInsets.all(1.5),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            decoration: BoxDecoration(
-              color: p.human ? const Color(0xFF3A3010) : const Color(0xCC111418),
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: p.human ? _gold : const Color(0x22FFFFFF)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('${i + 1}', style: _st(9, w: FontWeight.w900, c: Colors.white54, h: 1)),
-                const SizedBox(width: 3),
-                Container(width: 3, height: 9, color: _col(p.team)),
-                const SizedBox(width: 3),
-                Text(shortName(p.name), style: _st(9, h: 1, c: p.human ? _gold : Colors.white)),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _nameStrip() => Wrap(
+    alignment: WrapAlignment.center,
+    children: [for (final (i, p) in sim.standings().indexed) TvChip(color: _col(p.team), name: shortName(p.name), position: i + 1, me: p.human)],
+  );
 
   Widget _introView() => Container(
     color: const Color(0xAA000000),

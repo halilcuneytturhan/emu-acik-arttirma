@@ -38,6 +38,7 @@ import 'venue3d.dart';
 import 'view3d.dart';
 import 'match_pause.dart';
 import '../widgets/joy_settings.dart';
+import 'tv_score.dart';
 
 part 'football_show.dart';
 
@@ -2929,171 +2930,17 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   Widget _scoreboard() {
     final last = sim.goals.isEmpty ? null : sim.goals.last;
-    Widget crest(MatchTeam t, bool left) {
-      final fg = t.color.computeLuminance() > 0.45 ? const Color(0xFF15110A) : Colors.white;
-      final ch = left ? _myChar : _rivalChar;
-      final badge = ch != null
-          ? Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: t.color.withValues(alpha: 0.22),
-                border: Border.all(color: t.color, width: 1.6),
-              ),
-              child: ClipOval(child: Center(child: CharacterAvatar(ch, size: 32, aura: false))),
-            )
-          : Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color.lerp(t.color, Colors.white, 0.25)!, Color.lerp(t.color, Colors.black, 0.3)!],
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.5),
-              ),
-              child: Text(
-                teamCode(t.name).substring(0, 1),
-                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 14, color: fg),
-              ),
-            );
-      final code = Text(
-        teamCode(t.name),
-        style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.2, color: Colors.white),
-      );
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: left ? [badge, const SizedBox(width: 7), code] : [code, const SizedBox(width: 7), badge],
-      );
-    }
-
-    Widget digit(int v) => Container(
-      width: 30,
-      height: 34,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: const Color(0xFF0A0A0D),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x22FFFFFF)),
-      ),
-      child: Text(
-        '$v',
-        style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 21, color: Colors.white),
-      ),
-    );
-
-    final live = (sim.time * 2).floor().isEven;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(8, 7, 8, 0),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xE61B1C22), Color(0xE60D0D11)],
-              ),
-              border: Border.all(color: const Color(0x33FFFFFF)),
-              boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 16, offset: Offset(0, 6))],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    crest(widget.me, true),
-                    const SizedBox(width: 10),
-                    digit(sim.score0),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            "${sim.minute}'",
-                            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 13, color: _goldLight),
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: sim.over ? const Color(0xFF777777) : (live ? const Color(0xFFFF3B3B) : const Color(0x55FF3B3B)),
-                                ),
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                sim.over ? 'MS' : L('CANLI'),
-                                style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1,
-                                  color: Color(0xAAFFFFFF),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    digit(sim.score1),
-                    const SizedBox(width: 10),
-                    crest(widget.rival, false),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                // Maç süresi
-                SizedBox(
-                  width: 200,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      value: (sim.time / sim.endTime).clamp(0.0, 1.0),
-                      minHeight: 2,
-                      color: _gold,
-                      backgroundColor: const Color(0x22FFFFFF),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-              ],
-            ),
-          ),
-          if (last != null)
-            Container(
-              margin: const EdgeInsets.only(top: 5),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xCC0D0D11),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: (last.team == 0 ? widget.me.color : widget.rival.color).withValues(alpha: 0.7)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Sprite('ball', size: 14, cells: 12, shadow: false),
-                  const SizedBox(width: 5),
-                  Text(
-                    "${last.name} ${last.minute}'",
-                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white),
-                  ),
-                ],
-              ),
-            ),
-        ],
+      child: TvScore(
+        me: widget.me,
+        rival: widget.rival,
+        a: '${sim.score0}',
+        b: '${sim.score1}',
+        clock: sim.over ? L('MS') : "${sim.minute}'",
+        hot: !sim.over && sim.minute >= 85,
+        crests: _myChar == null || _rivalChar == null ? null : (CharacterAvatar(_myChar, size: 28, aura: false), CharacterAvatar(_rivalChar, size: 28, aura: false)),
+        note: last == null ? null : "${last.name} ${last.minute}'",
       ),
     );
   }
@@ -3289,140 +3136,41 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final p0 = total == 0 ? 50 : (sim.poss[0] / total * 100).round();
     int passPct(int t) => sim.passes[t] == 0 ? 0 : (sim.passOk[t] / sim.passes[t] * 100).round();
     final best = sim.mvpPlayer();
-    Widget stat(String label, num a, num b, {String suffix = ''}) {
-      final sum = (a + b) == 0 ? 1 : (a + b);
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                SizedBox(
-                  width: 44,
-                  child: Text('$a$suffix', style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900)),
-                ),
-                Expanded(
-                  child: Text(
-                    L(label),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xAAFFFFFF)),
-                  ),
-                ),
-                SizedBox(
-                  width: 44,
-                  child: Text(
-                    '$b$suffix',
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: max(1, (a / sum * 100).round()),
-                    child: Container(height: 5, color: widget.me.color),
-                  ),
-                  const SizedBox(width: 2),
-                  Expanded(
-                    flex: max(1, (b / sum * 100).round()),
-                    child: Container(height: 5, color: widget.rival.color),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     return Container(
-      color: const Color(0xF0050608),
+      color: const Color(0xF6120319),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Column(
             children: [
-              Text(
-                L('MAÇ SONU'),
-                style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, letterSpacing: 4, fontWeight: FontWeight.w900, color: _gold),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.me.name,
-                      textAlign: TextAlign.end,
-                      maxLines: 2,
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Text(
-                      '${sim.score0} - ${sim.score1}',
-                      style: TextStyle(fontFamily: pixelFont, fontSize: 36, color: Colors.white),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.rival.name,
-                      maxLines: 2,
-                      style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
-                    ),
-                  ),
+              TvFullTime(
+                title: L('MAÇ SONU'),
+                sub: sim.pensDone ? Lf('Penaltılar {0} - {1}', {'0': sim.penGoals[0], '1': sim.penGoals[1]}) : (sim.extra ? L('Uzatmalar sonunda') : null),
+                me: widget.me,
+                rival: widget.rival,
+                a: sim.score0,
+                b: sim.score1,
+                goals: [for (final g in sim.goals) (g.team, "${g.name} ${g.minute}'")],
+                stats: [
+                  ('Topla oynama', p0, 100 - p0, '%'),
+                  ('Şut', sim.shots[0], sim.shots[1], ''),
+                  ('İsabetli şut', sim.onTarget[0], sim.onTarget[1], ''),
+                  ('Kurtarış', sim.saves[0], sim.saves[1], ''),
+                  ('Pas', sim.passes[0], sim.passes[1], ''),
+                  ('İsabetli pas', passPct(0), passPct(1), '%'),
+                  ('Faul', sim.fouls[0], sim.fouls[1], ''),
                 ],
               ),
-              if (sim.pensDone)
-                Text(
-                  Lf('Penaltılar {0} - {1}', {'0': sim.penGoals[0], '1': sim.penGoals[1]}),
-                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white70),
-                )
-              else if (sim.extra)
-                Text(L('Uzatmalar sonunda'), style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, color: Colors.white54)),
+              const SizedBox(height: 16),
               Text(
                 r,
                 style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w900, color: _goldLight),
               ),
               const SizedBox(height: 12),
-              for (final g in sim.goals)
-                Align(
-                  alignment: g.team == 0 ? Alignment.centerLeft : Alignment.centerRight,
-                  child: Text(
-                    "⚽ ${g.name} ${g.minute}'",
-                    style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
-                  ),
-                ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
-                child: DefaultTextStyle.merge(
-                  style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, color: Colors.white),
-                  child: Column(
-                    children: [
-                      stat('Topla oynama', p0, 100 - p0, suffix: '%'),
-                      stat('Şut', sim.shots[0], sim.shots[1]),
-                      stat('İsabetli şut', sim.onTarget[0], sim.onTarget[1]),
-                      stat('Kurtarış', sim.saves[0], sim.saves[1]),
-                      stat('Pas', sim.passes[0], sim.passes[1]),
-                      stat('İsabetli pas', passPct(0), passPct(1), suffix: '%'),
-                      stat('Faul', sim.fouls[0], sim.fouls[1]),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: _gold.withValues(alpha: 0.6)),
+                  color: Tv.plum,
                 ),
                 child: Row(
                   children: [
@@ -3445,7 +3193,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                           ]),
                           Text(best.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(19, Colors.white)),
                           Text(
-                            '${best.team == 0 ? widget.me.name : widget.rival.name}${sim.goalsOf(best) > 0 ? '  •  ⚽ ${sim.goalsOf(best)}' : ''}',
+                            '${best.team == 0 ? widget.me.name : widget.rival.name}${sim.goalsOf(best) > 0 ? '  •  ${Lf('{0} gol', {'0': '${sim.goalsOf(best)}'})}' : ''}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: _tv(13, Colors.white70, FontWeight.w700),

@@ -35,6 +35,7 @@ import 'sideline3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+import 'tv_score.dart';
 
 /// Basketbol maçı: futboldaki gibi joystick'le kendi oyuncunu yönetirsin.
 /// Yukarıdan görünen tam saha, 5'e 5. Sen yukarıdaki potaya hücum edersin.
@@ -964,34 +965,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
   /// Futboldaki gibi isimler üstte: iki takımın kadrosu; kontrol ettiğin sarı,
   /// top kimdeyse yanında top.
   Widget _nameStrip() {
-    Widget chip(_P p) {
-      final ctl = p == sim.me && p.team == 0;
-      final ball = sim.owner == p;
-      return Container(
-        margin: const EdgeInsets.all(1.5),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
-          color: ctl ? const Color(0xFF3A3010) : const Color(0xCC111418),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: ctl ? const Color(0xFFFFE15A) : const Color(0x22FFFFFF)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 3, height: 9, color: p.team == 0 ? widget.me.color : widget.rival.color),
-            const SizedBox(width: 3),
-            Text(
-              shortName(p.item?.name),
-              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: ctl ? const Color(0xFFFFE15A) : Colors.white),
-            ),
-            if (ball) ...[
-              const SizedBox(width: 3),
-              Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFFE8772E), shape: BoxShape.circle)),
-            ],
-          ],
-        ),
-      );
-    }
+    Widget chip(_P p) => TvChip(base: const Color(0xFF0B0B0D), color: p.team == 0 ? widget.me.color : widget.rival.color, name: shortName(p.item?.name), me: p == sim.me && p.team == 0, ball: sim.owner == p);
 
     return Column(
       children: [
@@ -1002,51 +976,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
 
   Widget _scoreboard() {
     final t = max(0, (_matchSeconds - sim.time) / _pace).ceil();
-    Widget side(MatchTeam team, int s, bool left) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (!left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
-        if (!left) const SizedBox(width: 10),
-        Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
-        const SizedBox(width: 6),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 104),
-          child: Text(
-            team.name.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.3),
-          ),
-        ),
-        if (left) const SizedBox(width: 10),
-        if (left) Text('$s', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 26, )),
-      ],
-    );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xE60D0D11),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          side(widget.me, sim.score[0], true),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('$t', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFFFB13A))),
-                const Text('SN', style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
-              ],
-            ),
-          ),
-          side(widget.rival, sim.score[1], false),
-        ],
-      ),
-    );
+    return TvHoops(me: widget.me, rival: widget.rival, a: sim.score[0], b: sim.score[1], clock: tvClock(t), hot: t <= 10);
   }
 
   Widget _introView() => Container(

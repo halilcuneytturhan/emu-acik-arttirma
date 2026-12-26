@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import '../l10n/test_env_stub.dart' if (dart.library.io) '../l10n/test_env_io.dart';
 import 'config.dart';
 
-/// Oyun ses ve dokunsal geri bildirimleri. Sesler `tool/make_sfx.py` ile
-/// sentezlenmiş özgün kısa efektlerdir. Ses eklentisi yoksa (test, desteklenmeyen
+/// Oyun ses ve dokunsal geri bildirimleri. Sesler gerçek
+/// kayıtlardır (`tool/ses/arttirma.py`, kaynaklar `tool/ses/KAYNAK.md`). Ses eklentisi yoksa (test, desteklenmeyen
 /// platform) sessizce devre dışı kalır; oyun akışı sese hiç bağlı değildir.
 class Sfx {
   Sfx._();

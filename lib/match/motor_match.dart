@@ -33,6 +33,7 @@ import 'venue3d.dart';
 import 'view3d.dart';
 import 'venue.dart';
 import 'match_pause.dart';
+import 'tv_score.dart';
 
 part 'motor_scene.dart';
 
@@ -1166,83 +1167,25 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   Widget _scoreboard() {
     final (a, b) = _myPoints();
     final lap = (sim.me.lap + 1).clamp(1, _laps);
-    Widget side(MatchTeam team, int s, bool left) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (!left && !sim.duel) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
-        if (!left && !sim.duel) const SizedBox(width: 8),
-        Container(width: 10, height: 26, decoration: BoxDecoration(color: team.color, borderRadius: BorderRadius.circular(3))),
-        const SizedBox(width: 6),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 84),
-          child: Text(
-            team.name.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
-          ),
-        ),
-        if (left && !sim.duel) const SizedBox(width: 8),
-        if (left && !sim.duel) Text('$s', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, )),
-      ],
-    );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xE60D0D11),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          side(widget.me, a, true),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('P${sim.position(sim.me)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFFFFB13A))),
-                Text(Lf('TUR {n}', {'n': '$lap/$_laps'}), style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white54)),
-              ],
-            ),
-          ),
-          side(widget.rival, b, false),
-        ],
-      ),
-    );
+    final turn = Lf('TUR {n}', {'n': '$lap/$_laps'});
+    if (sim.duel) return TvRace(base: const Color(0xFF15151E), color: widget.me.color, name: _label(sim.me), position: sim.position(sim.me), value: tvClock(sim.time.floor()), clock: turn, note: widget.me.name);
+    return TvScore(me: widget.me, rival: widget.rival, a: '$a', b: '$b', clock: turn, hot: lap == _laps, note: Lf('{0}. sıradasın', {'0': '${sim.position(sim.me)}'}));
   }
 
   /// Futboldaki gibi isimler üstte: canlı sıralama şeridi.
   Widget _nameStrip() {
     final st = sim.standings();
-    Widget chip(int i) {
-      final c = st[i];
-      return FittedBox(fit: BoxFit.scaleDown, child: Container(
-        margin: const EdgeInsets.all(1.5),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
-          color: c.human ? const Color(0xFF3A3010) : const Color(0xCC111418),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: c.human ? const Color(0xFFFFE15A) : const Color(0x22FFFFFF)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('${i + 1}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white54, height: 1)),
-            const SizedBox(width: 3),
-            Container(width: 3, height: 9, color: c.color),
-            const SizedBox(width: 3),
-            Text(
-              i == 1 && sim.duel && sim.racing ? '${_label(c)}  +${sim.gap.toStringAsFixed(1)} ${L('sn')}' : _label(c),
-              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, height: 1, color: c.human ? const Color(0xFFFFE15A) : Colors.white),
-            ),
-          ],
-        ),
-      ));
-    }
-
-    return Wrap(alignment: WrapAlignment.center, children: [for (var i = 0; i < st.length; i++) chip(i)]);
+    return Align(
+      alignment: Alignment.topLeft,
+      child: TvTower(
+        lap: (sim.me.lap + 1).clamp(1, _laps),
+        laps: _laps,
+        rows: [
+          for (final (i, c) in st.indexed)
+            (c.color, _label(c), c.human, i == 1 && sim.duel && sim.racing ? '+${sim.gap.toStringAsFixed(1)}' : ''),
+        ],
+      ),
+    );
   }
 
   Widget _endView() {
@@ -1464,7 +1407,7 @@ class _CircuitPainter extends CustomPainter {
     puffs(canvas, cam);
     paintVignette3d(canvas, size);
     rushLines(canvas, size);
-    final map = land ? Rect.fromLTWH(size.width - 100, 76, 72, 108) : Rect.fromLTWH(12, top + 74, 64, 96);
+    final map = land ? Rect.fromLTWH(size.width - 100, 76, 72, 108) : Rect.fromLTWH(size.width - 78, top + 74, 64, 96);
     _minimap(canvas, map);
     speedo(canvas, map);
   }
