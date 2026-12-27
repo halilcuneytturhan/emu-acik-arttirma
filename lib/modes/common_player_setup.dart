@@ -141,7 +141,7 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
                   Row(
                     children: [
                       Expanded(
-                        child: _tile('globe', 'ONLINE', L('Gerçek rakip'), const [Color(0xFF3F52D9), Color(0xFF0B1040)],
+                        child: _tile('globe', 'ONLINE', L('Arkadaş ya da rakip'), const [Color(0xFF3F52D9), Color(0xFF0B1040)],
                             _rival == _Rival.online, () => _rival = _Rival.online),
                       ),
                       const SizedBox(width: 8),
@@ -457,7 +457,7 @@ class _CommonPlayerSetupState extends State<CommonPlayerSetup> {
         ],
         _note(switch (_join) {
           _Join.quick => L('Aynı sporu seçen biriyle eşleşirsin.'),
-          _Join.create => L('Sana bir kod verilir, arkadaşına gönderirsin.'),
+          _Join.create => L('Arkadaşına davet gönderirsin; iki kişi oynanır.'),
           _Join.code => L('Sporu ve kuralları odayı kuran seçer.'),
         }),
       ],
@@ -595,7 +595,6 @@ class _CommonLobbyScreenState extends State<CommonLobbyScreen> with SingleTicker
           _link = null;
           _search();
         }
-        if (widget.code != null && _linkWait > 50) _error ??= L('Oda bulunamadı. Kodu kontrol et.');
       } else if (l.host) {
         l.sendState({..._card, 'sp': widget.sport.id, 'ty': widget.typed, 'tg': widget.target});
         if (l.input['nm'] != null) return _enter(widget.sport, widget.typed, widget.target, l.input);
@@ -637,6 +636,8 @@ class _CommonLobbyScreenState extends State<CommonLobbyScreen> with SingleTicker
     final status = _error ??
         (widget.create
             ? L('Arkadaşın bekleniyor…')
+            : widget.code != null && _linkWait > 24 && !(_link?.started ?? false)
+            ? L('Oda henüz açık görünmüyor. Kodu kontrol et; arkadaşın oda ekranına dönünce maç kendiliğinden başlar.')
             : widget.code != null || _link != null
             ? L('Bağlanılıyor…')
             : L('Rakip aranıyor…'));
@@ -687,12 +688,13 @@ class _CommonLobbyScreenState extends State<CommonLobbyScreen> with SingleTicker
                             child: FittedBox(child: SelectableText('$_code', style: const TextStyle(fontSize: 42, letterSpacing: 8, fontWeight: FontWeight.w900, color: Colors.white))),
                           ),
                           const SizedBox(height: 10),
+                          Text(L('Daveti gönderince buraya dön: oda, sen bu ekrandayken açık kalır.'),
+                              textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xCCFFFFFF))),
+                          const SizedBox(height: 10),
                           PixelButton(
                             width: 260,
-                            label: L('KODU GÖNDER'),
-                            onTap: () => SharePlus.instance.share(ShareParams(
-                              text: Lf('Emu Açık Artırma\'da Ortak Oyuncu kapışmasına gel! Oyun modu: Ortak Oyuncu › Online › Kodla gir. Kod: {0}', {'0': _code}),
-                            )),
+                            label: L('DAVET GÖNDER'),
+                            onTap: () => SharePlus.instance.share(ShareParams(text: duelInviteText('$_code'))),
                           ),
                         ],
                         if ((widget.quick && _waited > 30) || (_error != null && widget.quick)) ...[

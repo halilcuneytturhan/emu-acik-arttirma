@@ -8,6 +8,7 @@ import '../core/nickname.dart';
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
 import '../online/backend.dart';
+import '../online/invite_links.dart';
 import '../online/match_link.dart';
 import '../online/moderation.dart';
 import '../widgets/name_sheet.dart' show playerDisplayName;
@@ -19,8 +20,24 @@ const _codeChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 String newDuelCode([Random? rng]) {
   final r = rng ?? Random.secure();
-  return List.generate(5, (_) => _codeChars[r.nextInt(_codeChars.length)]).join();
+  final s = List.generate(4, (_) => _codeChars[r.nextInt(_codeChars.length)]).join();
+  return s + _mark(s);
 }
+
+/// Son harf ilk dördünden hesaplanır: normal oda kutusuna yazılan ya da davet
+/// bağlantısıyla gelen kodun Ortak Oyuncu odası olduğu böyle anlaşılır.
+String _mark(String s) {
+  var n = 7;
+  for (final c in s.split('')) {
+    n = (n * 31 + _codeChars.indexOf(c)) % 9973;
+  }
+  return _codeChars[n % _codeChars.length];
+}
+
+bool isDuelCode(String code) => RegExp(r'^[A-HJ-NP-Z2-9]{5}$').hasMatch(code) && _mark(code.substring(0, 4)) == code[4];
+
+String duelInviteText(String code) =>
+    '${Lf('Emu Açık Artırma\'da Ortak Oyuncu kapışmasına gel! Bağlantıya dokun ya da Oyun modu: Ortak Oyuncu › Online › Kodla gir. Kod: {0}', {'0': code})}\n${InviteLinks.webLinkFor(code)}';
 
 MatchLink duelLink(String code, {required bool host}) => MatchLink(matchId: 'ortak1-$code', host: host);
 

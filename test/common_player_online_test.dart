@@ -9,6 +9,7 @@ import 'package:emu_acik_artirma/modes/common_player.dart';
 import 'package:emu_acik_artirma/modes/common_player_online.dart';
 import 'package:emu_acik_artirma/modes/common_player_screen.dart';
 import 'package:emu_acik_artirma/modes/common_player_setup.dart';
+import 'package:emu_acik_artirma/online/invite_links.dart';
 import 'package:emu_acik_artirma/online/match_link.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -200,6 +201,17 @@ void main() {
       until(w, a, b, CommonPhase.answer);
       expect(a.m.turn, guestFirst ? 1 : 0);
     }
+  });
+
+  test('davet: bağlantı koda döner, kod Ortak Oyuncu odası diye tanınır', () {
+    for (var i = 0; i < 200; i++) {
+      final c = newDuelCode(Random(i));
+      expect(isDuelCode(c), isTrue);
+      final link = duelInviteText(c).split('\n').last;
+      expect(InviteLinks.codeFrom(Uri.parse(link)), c);
+      expect(isDuelCode('${c.substring(0, 4)}${c[4] == 'A' ? 'B' : 'A'}'), isFalse);
+    }
+    expect(isDuelCode('ABC'), isFalse);
   });
 
   test('uydurma mesajlar maçı bozmaz', () {

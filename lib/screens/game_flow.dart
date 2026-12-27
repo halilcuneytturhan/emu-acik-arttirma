@@ -1,6 +1,7 @@
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../app/game_setup.dart';
 import '../core/catalog.dart';
@@ -8,6 +9,9 @@ import '../core/models.dart';
 import '../core/wallet.dart';
 import '../game/local_session.dart';
 import '../online/app_update.dart';
+import '../modes/common_player.dart';
+import '../modes/common_player_online.dart' show isDuelCode;
+import '../modes/common_player_setup.dart' show CommonLobbyScreen;
 import '../online/backend.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
@@ -106,7 +110,9 @@ Future<void> startWithCategory(BuildContext context, Catalog catalog, Category c
 /// kişi sayısı) sunucudan gelir; katılan kişiye yeniden sorulmaz.
 Future<void> joinRoom(BuildContext context, Catalog catalog, String code, String nick) async {
   final nav = Navigator.of(context);
-  if (!await _needToken(context)) return;
+  // Ortak Oyuncu jeton harcamaz; kodu odalarda yoksa oraya gidilir.
+  final duel = isDuelCode(code);
+  if (!duel && !await _needToken(context)) return;
   if (!context.mounted) return;
   if (!Backend.instance.available) {
     _snack(context, L('Online oyun bu sürümde henüz etkin değil (sunucu bağlantısı yapılandırılmamış).'));
@@ -133,6 +139,16 @@ Future<void> joinRoom(BuildContext context, Catalog catalog, String code, String
       ),
     );
   } catch (e) {
+    if (duel && e is PostgrestException && e.message.contains('Oda bulunamadı')) {
+      final data = await CommonData.load();
+      await nav.push(
+        MaterialPageRoute<void>(
+          // Sporu ve kuralları odayı kuran belirler; buradakiler yalnız başlangıç.
+          builder: (_) => CommonLobbyScreen(data: data, sport: data.sports['football']!, typed: false, target: 3, code: code),
+        ),
+      );
+      return;
+    }
     if (context.mounted) _snack(context, friendlyError(e));
   }
 }

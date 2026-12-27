@@ -336,9 +336,12 @@ class TvFullTime extends StatelessWidget {
 
 /// Lig tablosu satırı: sıra, ad, sayılar; ince ayraçlı, kutusuz.
 class TvTableRow extends StatelessWidget {
-  const TvTableRow({super.key, required this.rank, required this.name, required this.cells, this.head = false, this.me = false, this.mark});
+  const TvTableRow({super.key, required this.rank, required this.name, required this.cells, this.widths, this.head = false, this.me = false, this.mark});
   final String rank, name;
   final List<String> cells;
+
+  /// Sayı sütunlarının genişliği (başlığı uzun olan geniş); yoksa hepsi 44.
+  final List<double>? widths;
   final bool head, me;
 
   /// Soldaki şerit (ilk üç).
@@ -359,7 +362,7 @@ class TvTableRow extends StatelessWidget {
           SizedBox(width: 38, child: Text(rank, textAlign: TextAlign.center, style: style)),
           Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)),
           for (final (i, c) in cells.indexed)
-            SizedBox(width: 44, child: Text(c, textAlign: TextAlign.center, style: i == cells.length - 1 && !head ? style.copyWith(fontWeight: FontWeight.w900, fontSize: 15) : style)),
+            SizedBox(width: widths?[i] ?? 44, child: Text(c, maxLines: 1, softWrap: false, textAlign: TextAlign.center, style: i == cells.length - 1 && !head ? style.copyWith(fontWeight: FontWeight.w900, fontSize: 15) : style)),
           const SizedBox(width: 6),
         ],
       ),
