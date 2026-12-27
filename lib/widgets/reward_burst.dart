@@ -9,22 +9,27 @@ import 'sprites.dart';
 /// Ödül alınınca ekranın ortasında çıkan kutlama: dönen ışınlar, büyüyen
 /// simge ve "+10 elmas" yazısı. Dokununca ya da 2,2 sn sonra kapanır.
 Future<void> showRewardBurst(BuildContext context, {required String sprite, required String text, String? title}) {
-  final nav = Navigator.of(context);
-  var open = true;
-  Future.delayed(const Duration(milliseconds: 2200), () {
-    if (open && nav.mounted) nav.pop();
-  });
-  return showGeneralDialog<void>(
-    context: context,
+  final nav = Navigator.of(context, rootNavigator: true);
+  late final RawDialogRoute<void> route;
+  route = RawDialogRoute<void>(
     barrierDismissible: true,
     barrierLabel: 'reward',
     barrierColor: const Color(0xB3000000),
     transitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (ctx, _, _) => GestureDetector(
-      onTap: () => Navigator.of(ctx).pop(),
+    pageBuilder: (_, _, _) => GestureDetector(
+      onTap: () => closeRoute(nav, route),
       child: _Burst(sprite: sprite, text: text, title: title ?? L('ÖDÜL KAZANDIN!')),
     ),
-  ).whenComplete(() => open = false);
+  );
+  Future.delayed(const Duration(milliseconds: 2200), () => closeRoute(nav, route));
+  return nav.push(route);
+}
+
+/// Yalnız [route]'u kapatır. Süre dolunca üstünde başka bir ekran (ör. yeni
+/// açılan maç) varsa `pop` onu kapatırdı; o ekrana dokunulmaz.
+void closeRoute(NavigatorState nav, Route<void> route) {
+  if (!nav.mounted || !route.isActive) return;
+  route.isCurrent ? nav.pop() : nav.removeRoute(route);
 }
 
 class _Burst extends StatefulWidget {

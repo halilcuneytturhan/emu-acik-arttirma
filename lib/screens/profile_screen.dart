@@ -34,7 +34,10 @@ void _snack(BuildContext context, String t) => ScaffoldMessenger.of(context).sho
 /// Jeton bittiğinde ya da üstteki jetona basınca açılan pencere.
 /// Jeton penceresi. [empty]: maça girerken jeton bitti; jeton alınınca pencere
 /// kendiliğinden kapanır ve maç başlar.
-Future<void> showTokenSheet(BuildContext context, {bool empty = false}) => showPixelSheet<void>(
+Future<void> showTokenSheet(BuildContext context, {bool empty = false}) async {
+  // Maç, kutlama kapandıktan sonra açılır; ikisi üst üste binmez.
+  Future<void>? burst;
+  await showPixelSheet<void>(
   context: context,
   backgroundColor: EmuColors.panel,
   showDragHandle: true,
@@ -45,7 +48,7 @@ Future<void> showTokenSheet(BuildContext context, {bool empty = false}) => showP
       void got() {
         if (empty) {
           Navigator.pop(ctx);
-          showRewardBurst(context, sprite: 'bolt', text: L('+1 jeton'));
+          burst = showRewardBurst(context, sprite: 'bolt', text: L('+1 jeton'));
         } else {
           showRewardBurst(ctx, sprite: 'bolt', text: L('+1 jeton'));
         }
@@ -160,6 +163,8 @@ Future<void> showTokenSheet(BuildContext context, {bool empty = false}) => showP
     },
   ),
 );
+  await burst;
+}
 
 class _SheetRow extends StatelessWidget {
   const _SheetRow({

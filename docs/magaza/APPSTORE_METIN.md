@@ -67,9 +67,14 @@ Gizlilik Politikası: https://halilcuneytturhan.github.io/emuacikartirma/privacy
 EMU, oyun içi sanal bir puandır; gerçek para karşılığı yoktur. Uygulama kumar veya bahis içermez.
 ```
 
-## Bu sürümdeki yenilikler (ilk sürümde istenmez)
+## Bu sürümdeki yenilikler (1.0.4)
 ```
-İlk sürüm.
+Her sporun kendi kuralı ve kendi yayın tabelası var! Su topunda takımın artık renginden belli, hücum süresi ekranda.
+Açık artırmada sporcuların reytingi fotoğrafının yanında: tanımasan da kime teklif vereceğini bil.
+Gerçek ses kayıtları: tribün, düdük, motor ve daha fazlası.
+Penaltıda top artık atan oyuncuda. Rüya Garajı'nda yarışa kalkış ipucu geldi, NİTRO tek başına da gaz verir.
+Ortak Oyuncu: rakibin seçimi geri sayıma kadar gizli, yeni piksel geri sayım ve buton.
+Elmasla jeton alınca maçın kapanması düzeltildi.
 ```
 
 ## Yaş derecelendirmesi (anket cevapları)

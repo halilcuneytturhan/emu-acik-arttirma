@@ -170,6 +170,33 @@ void main() {
     });
   }
 
+  Finder teamCards() => find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('team'));
+
+  testWidgets('ikinci seçen, rakibin seçimini geri sayıma kadar görmez', (t) async {
+    final sport = data.sports['football']!;
+    await t.pumpWidget(MaterialApp(home: CommonPlayerScreen(sport: sport, local: true, seed: 3, intro: false)));
+    final key = (teamCards().evaluate().first.widget.key as ValueKey<String>).value;
+    final picked = sport.teams[int.parse(key.substring(4))].name;
+    await t.tap(teamCards().first);
+    await t.pump();
+    expect(find.text('Rakibin seçimi:'), findsOneWidget);
+    expect(find.text('Gizli'), findsOneWidget);
+    expect(find.text(picked), findsNothing);
+    await t.tap(teamCards().first);
+    await t.pump();
+    expect(find.text(picked), findsOneWidget); // geri sayımda ikisi birlikte açılır
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('rakip seçerken önündeki takımlar kapalıdır', (t) async {
+    await t.pumpWidget(MaterialApp(home: CommonPlayerScreen(sport: data.sports['football']!, seed: 3, intro: false)));
+    await t.tap(teamCards().first);
+    await t.pump();
+    expect(find.byType(HiddenCrest), findsNWidgets(4));
+    expect(find.text('Senin seçimin:'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('kurulumdan maça geçilir', (t) async {
     t.view.physicalSize = const Size(360, 640);
     t.view.devicePixelRatio = 1;
