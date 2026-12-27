@@ -2647,6 +2647,7 @@ const Map<String, String> enStrings = {
   '{0} seçiyor…': '{0} is picking…',
   'Rakibin seçimi:': 'Opponent picked:',
   'Senin seçimin:': 'Your pick:',
+  'Bu eşleşme olmuyor, başkasını seç': 'That pairing doesn\'t work, pick another',
   'BAŞKA 4': 'ANOTHER 4',
   'HEPSİ': 'ALL',
   'GERİ': 'BACK',

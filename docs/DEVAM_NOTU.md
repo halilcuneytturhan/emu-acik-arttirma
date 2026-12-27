@@ -28,7 +28,9 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **SQL çalıştırıldı:** `supabase/bekleyen_2026-12-27.sql` (2026-12-27, sunucudan doğrulandı). İçinde: `20261230000000_friend_request_user`, `20270104000000_player_character`, `20270109000000_photo_blocks` (üçü de sunucuda eksikti), `update_room`, katalog düzeltmeleri, `latest_level = 4`. Bilinen bekleyen SQL yok.
 - **Jeton hatası düzeldi:** `showRewardBurst` 2,2 sn sonra en üstteki ekranı kapatıyordu; jeton alınca açılan maç kapanıyordu. Süreyle kapanan pencerede `nav.pop()` yerine `closeRoute` kullan. Test: `token_burst_test.dart`.
 - **Ortak Oyuncu:** rakibin seçimi ve önündeki takımlar iki taraf seçene kadar gizli (`HiddenCrest`); geri sayım ve buton piksel. Ekran çekimi: `flutter test tool/shots/ortak_test.dart --update-goldens`.
-- **Yenilikler metni:** `docs/magaza/APPSTORE_METIN.md`. App Store görselleri henüz yenilenmedi (`docs/YAPILACAKLAR.md`).
+- **Yenilikler metni:** `docs/magaza/APPSTORE_METIN.md`. App Store görselleri yenilendi (10 görsel, Apple sınırı; futbol ve boks başta, `docs/magaza/yukle_6_9`, `yukle_6_5`, `yukle_6_3`); App Store Connect'e kullanıcı yükleyecek. `6_5_inc` eski settir, yüklenmez.
+- **Penaltı yazısı:** rakip atarken "KALECİ SENSİN" kalecinin üstüne biniyordu; dikeyde yukarı alındı.
+- **Ortak Oyuncu "HEPSİ":** ikinci seçen de ilk seçenle aynı tam listeyi görür (`CommonMatch.listed`); uymayan takıma basınca "Bu eşleşme olmuyor, başkasını seç" yazar. Eksik takımlardan rakibin seçimi anlaşılmasın diye.
 
 ## Sürüm 1.0.3 ve uzaktan fotoğraf kapatma (2026-12-22)
 - Sürüm 1.0.3, `AppConfig.level` 4. Build 105 (`d8edaffd`) 2026-12-24 20:15 incelemeye gönderildi, onaylanınca otomatik yayınlanır; o ana dek 1.0.2 yayında. Yayına girince: `update emu_aa.app_release set latest_level = 4;`

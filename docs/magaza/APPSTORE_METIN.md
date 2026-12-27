@@ -3,7 +3,7 @@
 Hepsi kopyala-yapıştır içindir. Karakter sınırları kontrol edildi (aşağıda parantez içinde).
 
 ## Görseller
-`docs/magaza/appstore_1.png` … `appstore_8.png`: 1290x2796, iPhone 6.9" ekran görüntüsü alanına bu sırayla yükle.
+`docs/magaza/yukle_6_9/1.jpg` … `10.jpg` (1290x2796): iPhone 6.9" alanına bu sırayla yükle. 6.5" için `yukle_6_5`, 6.3" için `yukle_6_3`.
 Yeniden üretmek için: `flutter test tool/shots/store_test.dart --update-goldens` → `python3 tool/make_store_shots.py`.
 
 ## Uygulama bilgileri

@@ -1,5 +1,6 @@
 """App Store görselleri: ham ekranları (tool/shots/store_test.dart) başlıklı
-çerçeveye koyar. Çıktı: docs/magaza/appstore_N.png (1290x2796, 6.9")."""
+çerçeveye koyar. Çıktı: docs/magaza/appstore_N.png (1290x2796, 6.9") ve
+yüklenecek JPG setleri: docs/magaza/yukle_6_9, yukle_6_5, yukle_6_3."""
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -11,16 +12,19 @@ W, H = 1290, 2796
 FONT = ROOT / 'assets/fonts/Inter-900.ttf'
 FONT2 = ROOT / 'assets/fonts/Inter-600.ttf'
 GOLD = (244, 205, 94)
+SETS = {'yukle_6_9': (1290, 2796), 'yukle_6_5': (1284, 2778), 'yukle_6_3': (1179, 2556)}
 
 SHOTS = [
-    ('1_home', 'Kategorini seç,\naçık artırma başlasın!', 'Arkadaşlarınla ya da botlara karşı', ((92, 18, 36), (24, 6, 12))),
-    ('2_auction', 'Teklif ver,\nrakibini geç!', '20 EMU ile en güçlü 5\'liyi kur', ((30, 70, 52), (8, 24, 18))),
-    ('3_mystery', 'Gizemli modda\nsadece ipucu var', 'Ne aldığını satıştan sonra öğren', ((70, 34, 110), (20, 8, 36))),
-    ('4_table', 'Normal modda\nkadronu kur', 'En güçlü kadroyu hakem seçer', ((28, 40, 120), (6, 10, 40))),
-    ('5_categories', 'Futboldan oyunlara\n100+ kategori', 'Ara, seç, hemen oyna', ((20, 90, 70), (6, 30, 22))),
-    ('6_modes', '6 farklı\noyun modu', 'Normal, Gizemli, Kur ve Oyna, tek kişilik', ((110, 80, 20), (34, 22, 4))),
     ('7_football', 'Kur ve Oyna:\nsahaya çık!', 'Açık artırma bitince maç başlar', ((24, 100, 40), (6, 32, 12))),
-    ('8_combat', 'Düelloda güçlü\nolan kazansın', 'Hayvanlar, dinozorlar, savaşçılar', ((130, 40, 20), (40, 10, 6))),
+    ('8_combat', 'Ringe çık,\ngüçlü olan kazansın', 'Hayvanlar, dinozorlar, savaşçılar', ((130, 40, 20), (40, 10, 6))),
+    ('2_auction', 'Teklif ver,\nrakibini geç!', '20 EMU ile en güçlü 5\'liyi kur', ((30, 70, 52), (8, 24, 18))),
+    ('11_penalty', 'Penaltılarda\nkaleci sensin!', 'Yönünü seç, atla, kurtar', ((60, 96, 24), (18, 30, 6))),
+    ('9_common', 'Ortak Oyuncu:\nilk basan cevaplar', 'Online, botla ya da aynı telefonda', ((24, 62, 140), (6, 14, 44))),
+    ('10_water', 'Havuzda da\nmaç var!', 'Goller yakın çekim tekrarla', ((10, 84, 130), (4, 24, 44))),
+    ('3_mystery', 'Gizemli modda\nsadece ipucu var', 'Ne aldığını satıştan sonra öğren', ((70, 34, 110), (20, 8, 36))),
+    ('1_home', 'Kategorini seç,\naçık artırma başlasın!', 'Arkadaşlarınla ya da botlara karşı', ((92, 18, 36), (24, 6, 12))),
+    ('5_categories', 'Futboldan oyunlara\n100+ kategori', 'Ara, seç, hemen oyna', ((20, 90, 70), (6, 30, 22))),
+    ('6_modes', '7 farklı\noyun modu', 'Açık artırma, tek kişilik, düello', ((110, 80, 20), (34, 22, 4))),
 ]
 
 
@@ -69,7 +73,11 @@ def make(name, title, sub, colors, n):
     ImageDraw.Draw(frame).rounded_rectangle((sx - 10, sy - 10, sx + sw + 10, sy + sh + 10), 72, fill=(*GOLD, 255))
     bg = Image.alpha_composite(bg, frame)
     bg.alpha_composite(shot, (sx, sy))
-    bg.convert('RGB').save(OUT / f'appstore_{n}.png', optimize=True)
+    out = bg.convert('RGB')
+    out.save(OUT / f'appstore_{n}.png', optimize=True)
+    for folder, size in SETS.items():
+        (OUT / folder).mkdir(exist_ok=True)
+        out.resize(size, Image.LANCZOS).save(OUT / folder / f'{n}.jpg', quality=92, subsampling=0)
 
 
 if __name__ == '__main__':
