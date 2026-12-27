@@ -48,7 +48,7 @@ Future<(int, int)?> showArcheryMatch(
   AimSport sport = AimSport.archery,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: ArcheryMatchScreen(me: me, rival: rival, tournament: tournament, sport: sport, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, play: (a, b) => PausableMatch(child: ArcheryMatchScreen(me: a, rival: b, tournament: tournament, sport: sport)))),
+  MaterialPageRoute(builder: (_) => pickOrPlay(link: link, me: me, rival: rival, tournament: tournament, play: (a, b) => PausableMatch(link: link, child: ArcheryMatchScreen(link: link, me: a, rival: b, tournament: tournament, sport: sport)))),
 );
 
 /// Aynı nişan + güç zamanlaması oyunu, farklı dallar:

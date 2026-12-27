@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/fonts.dart';
-import '../arena/arena_duel.dart' show PixelPortrait;
+import '../widgets/pixel_portrait.dart';
 import '../core/models.dart';
 import '../core/outfit.dart';
 import '../core/wallet.dart';

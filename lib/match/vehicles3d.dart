@@ -3,7 +3,7 @@ import 'dart:ui' show Picture, PictureRecorder;
 
 import 'package:flutter/material.dart';
 
-import '../sports/motor_game.dart' show VehicleKind, VehicleLook;
+import 'vehicle_look.dart' show VehicleKind, VehicleLook;
 import 'car_specs.dart';
 import 'crafts3d.dart';
 import 'solid3d.dart';

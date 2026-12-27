@@ -50,7 +50,7 @@ Future<(int, int)?> showTennisMatch(
   bool table = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: TennisMatchScreen(me: me, rival: rival, tournament: tournament, volley: volley, table: table, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: volley ? L('OYUNCUNU SEÇ') : L('TENİSÇİNİ SEÇ'), question: volley ? L('Bu maça hangi oyuncunla çıkıyorsun?') : L('Bu maça hangi tenisçinle çıkıyorsun?'), play: (a, b) => PausableMatch(child: TennisMatchScreen(me: a, rival: b, tournament: tournament, volley: volley, table: table)))),
+  MaterialPageRoute(builder: (_) => pickOrPlay(link: link, me: me, rival: rival, tournament: tournament, title: volley ? L('OYUNCUNU SEÇ') : L('TENİSÇİNİ SEÇ'), question: volley ? L('Bu maça hangi oyuncunla çıkıyorsun?') : L('Bu maça hangi tenisçinle çıkıyorsun?'), play: (a, b) => PausableMatch(link: link, child: TennisMatchScreen(link: link, me: a, rival: b, tournament: tournament, volley: volley, table: table)))),
 );
 
 bool isTennisCategory(Category c) => c.id == 'tennis_stars';

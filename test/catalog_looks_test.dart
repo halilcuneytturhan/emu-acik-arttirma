@@ -7,7 +7,7 @@ import 'package:emu_acik_artirma/match/creatures.dart';
 import 'package:emu_acik_artirma/match/player_look.dart';
 import 'package:emu_acik_artirma/screens/result_screen.dart';
 import 'package:emu_acik_artirma/core/models.dart';
-import 'package:emu_acik_artirma/sports/motor_game.dart';
+import 'package:emu_acik_artirma/match/vehicle_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

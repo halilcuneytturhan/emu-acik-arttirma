@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../widgets/character_duel.dart' show MatchCheer;
 import '../app/fonts.dart';
-import '../arena/arena_duel.dart' show PixelPortrait;
+import '../widgets/pixel_portrait.dart';
 import '../core/models.dart';
 import '../l10n/lang.dart';
 import '../widgets/game_joystick.dart';

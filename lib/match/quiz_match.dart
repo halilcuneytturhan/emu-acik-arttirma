@@ -38,7 +38,6 @@ const _quizGroups = {
 /// Puan merdiveni, 50:50 ve seyirci jokeri; iki oyuncu da her soruyu ayrı
 /// ayrı cevaplar, bilen merdivendeki puanı alır.
 const millionaireCategories = {
-  'superpowers', 'element_powers', 'daily_powers', 'flawed_powers', 'spells', 'legendary_items',
   'island_bag', 'space_mission', 'own_kingdom', 'city_building',
   'dream_house', 'game_room', 'tech_basket', 'home_appliances',
   'holiday_plan', 'concert_lineup', 'profession_team', 'inventions', 'dream_five', 'solar_system',

@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../sports/motor_game.dart' show VehicleKind, VehicleLook;
+import 'vehicle_look.dart' show VehicleKind, VehicleLook;
 import '../app/fonts.dart';
 import '../l10n/lang.dart';
 import 'action_sim.dart';

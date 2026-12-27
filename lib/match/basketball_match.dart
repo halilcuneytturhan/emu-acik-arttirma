@@ -712,7 +712,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         l.sendState(sim.snapshot());
       } else {
         // Misafirin yönü hostun sahasında terstir.
-        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'r': _sprint, ..._sent});
+        l.sendInput({'j': [-_joy.dx, -_joy.dy], 'sp': _sprint, ..._sent});
       }
     });
   }
@@ -750,7 +750,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
       final inp = l.input;
       final j = inp['j'] as List?;
       sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
-      sim.rSprint = inp['r'] == true;
+      sim.rSprint = inp['sp'] == true;
       bool fresh(String k) {
         final n = (inp[k] as num?)?.toInt() ?? 0;
         if (n <= _seen[k]!) return false;

@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../sports/motor_game.dart' show VehicleLook;
+import 'vehicle_look.dart' show VehicleLook;
 import 'solid3d.dart';
 import 'view3d.dart';
 

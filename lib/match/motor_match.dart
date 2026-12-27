@@ -19,7 +19,7 @@ import 'package:flutter/services.dart';
 import '../core/models.dart';
 import '../online/match_link.dart';
 import '../online/online_verdict.dart';
-import '../sports/motor_game.dart' show VehicleKind, VehicleLook, paintTopVehicle;
+import 'vehicle_look.dart' show VehicleKind, VehicleLook, paintTopVehicle;
 import 'vehicles3d.dart';
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
@@ -49,7 +49,7 @@ Future<(int, int)?> showMotorMatch(
   String? tournament,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: MotorMatchScreen(me: me, rival: rival, tournament: tournament, dirt: category.id == 'all_terrain', link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: L('PİLOTUNU SEÇ'), question: L('Bu yarışta hangi pilotu sen süreceksin?'), play: (a, b) => PausableMatch(child: MotorMatchScreen(me: a, rival: b, tournament: tournament, dirt: category.id == 'all_terrain')))),
+  MaterialPageRoute(builder: (_) => pickOrPlay(link: link, me: me, rival: rival, tournament: tournament, title: L('PİLOTUNU SEÇ'), question: L('Bu yarışta hangi pilotu sen süreceksin?'), play: (a, b) => PausableMatch(link: link, child: MotorMatchScreen(link: link, me: a, rival: b, tournament: tournament, dirt: category.id == 'all_terrain')))),
 );
 
 /// Arazi parkuru (toprak pist); her yola uygun araçlar kategorisi.
@@ -840,10 +840,13 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   late final _MSim sim = (() {
     _dirt = widget.dirt;
     // Misafir: yarış hostun sırasıyla kurulur (0 = host); parkur hosttan gelir.
-    return _MSim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout, duel: !JoySettings.teamRace);
+    return _MSim(_guestView ? widget.rival : widget.me, _guestView ? widget.me : widget.rival, seed: Random().nextInt(1 << 20), layout: widget.layout ?? _linkLayout, duel: !JoySettings.teamRace);
   })();
 
   bool get _guestView => widget.link != null && !widget.link!.host;
+
+  /// Çevrimiçi: iki telefon da ilk kareden aynı pistte açılır.
+  int? get _linkLayout => widget.link == null ? null : widget.link!.matchId.codeUnits.fold<int>(widget.link!.round, (a, b) => a + b);
 
   // ------------------------------------------------------------ çevrimiçi
   bool _offline = false;
@@ -902,7 +905,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
         l.sendState(sim.snapshot());
       } else {
         final joy = _joy;
-        l.sendInput({'j': [joy.dx, joy.dy], 's': _steer, 'b': _braking, 'n': _nitros, 'd': 1});
+        l.sendInput({'j': [joy.dx, joy.dy], 's': _steer, 'b': _braking, 'nt': _nitros, 'd': 1});
       }
     });
   }
@@ -980,7 +983,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
       sim.rJoy = j == null ? Offset.zero : Offset((j[0] as num).toDouble(), (j[1] as num).toDouble());
       sim.rBrake = inp['b'] == true;
       sim.rSteer = (inp['s'] as num?)?.toDouble().clamp(-1.0, 1.0);
-      final n = (inp['n'] as num?)?.toInt() ?? 0;
+      final n = (inp['nt'] as num?)?.toInt() ?? 0;
       while (_seenNitros < n) {
         _seenNitros++;
         sim.remoteNitro();

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
-import '../arena/arena_duel.dart';
+import '../match/beast_match.dart';
 import '../core/catalog.dart';
 import '../game/lineup.dart';
 import '../match/archery_match.dart';
@@ -20,7 +20,7 @@ import '../online/match_link.dart';
 const devTools = bool.fromEnvironment('DEV_TOOLS');
 
 /// `?arena=<kategori id>` ile açılırsa açık artırmayı atlayıp rastgele
-/// kadrolarla doğrudan arena düellosunu başlatır.
+/// kadrolarla doğrudan dövüşü başlatır.
 Future<void> maybeOpenDevArena(BuildContext context, Catalog catalog) async {
   if (!devTools) return;
   final q = Uri.base.queryParameters;
@@ -82,7 +82,7 @@ Future<void> maybeOpenDevArena(BuildContext context, Catalog catalog) async {
         formation: Formation.diamond,
         arena: true,
       );
-  await showArenaDuel(
+  await showBeastMatch(
     context,
     category: cat,
     me: team('Sen', EmuColors.players[0], 0),

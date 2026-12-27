@@ -48,7 +48,7 @@ Future<(int, int)?> showAthleticsMatch(
   MatchLink? link,
   RaceTheme? theme,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: AthleticsMatchScreen(me: me, rival: rival, tournament: tournament, theme: theme ?? RaceTheme.of(category), link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, question: L('Bu yarışta hangi sporcuyu sen yöneteceksin?'), play: (a, b) => PausableMatch(child: AthleticsMatchScreen(me: a, rival: b, tournament: tournament, theme: theme ?? RaceTheme.of(category))))),
+  MaterialPageRoute(builder: (_) => pickOrPlay(link: link, me: me, rival: rival, tournament: tournament, question: L('Bu yarışta hangi sporcuyu sen yöneteceksin?'), play: (a, b) => PausableMatch(link: link, child: AthleticsMatchScreen(link: link, me: a, rival: b, tournament: tournament, theme: theme ?? RaceTheme.of(category))))),
 );
 
 bool isAthleticsCategory(Category c) => const {'athletics_stars', 'fastest_animals', 'sky_rulers'}.contains(c.id);

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../widgets/pixel_text.dart';
 
 import '../widgets/sprites.dart';
-import '../arena/arena_duel.dart' show PixelPortrait;
+import '../widgets/pixel_portrait.dart';
 import '../core/ads.dart';
 import '../widgets/ad_offer.dart';
 import '../core/models.dart';

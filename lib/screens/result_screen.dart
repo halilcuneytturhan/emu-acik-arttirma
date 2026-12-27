@@ -41,7 +41,6 @@ import '../online/match_link.dart';
 import '../online/online_session.dart';
 import 'game_flow.dart';
 import 'auction_screen.dart';
-import '../arena/arena_duel.dart';
 import '../sports/sport_core.dart' show isSportsCategory;
 import '../match/action_match.dart';
 import '../match/basketball_match.dart';
@@ -739,7 +738,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     final category = s.category;
     final clubs = isClubCategory(category);
     // Olimpik sporlar: kartlar spor dalının kendisi; en güçlü kartın dalına göre
-    // hazır oyunlardan biri açılır (oyunu olmayan dallar düelloda kalır).
+    // hazır oyunlardan biri açılır.
     final olympic = sportCategoryGame[category.id] ??
         (category.id == 'olympic_sports' ? olympicGame([for (var i = 0; i < seats.length; i++) ...s.picks(i)]) : null);
     final act = ActSport.of(olympic);
@@ -792,7 +791,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? showEmuMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
         : isBeastCategory(category) || isHeroCategory(category)
         ? showBeastMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
-        : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title, link: link);
+        : showQuizMatch(c, category: category, me: me, rival: rival, tournament: title, link: link);
     // İlk kez açılan oyunda kontrolleri anlat.
     final tut = !arena
         ? 'football'
@@ -828,7 +827,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? 'hero'
         : isBeastCategory(category)
         ? 'beast'
-        : 'arena';
+        : 'millionaire';
     await showGameTutorialOnce(context, tut);
     if (!mounted) return;
     // 3-4 kişi: turnuva (ilk maç sen ve bir rakip, kazanan devam eder).
@@ -884,7 +883,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         } else {
           return isBeastCategory(category) || isHeroCategory(category)
               ? showBeastMatch(context, category: category, me: team(_view), rival: team(r), link: link)
-              : showArenaDuel(context, category: category, me: team(_view), rival: team(r), link: link);
+              : showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         }
       } else {
         // Çevrimiçide rakip gerçek bir oyuncuysa maç canlı oynanır: iki telefon

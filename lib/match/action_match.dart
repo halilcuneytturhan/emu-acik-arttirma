@@ -38,14 +38,13 @@ Future<(int, int)?> showActionMatch(
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
-    builder: (_) => link != null
-        ? PausableMatch(link: link, child: ActionMatchScreen(sport: sport, me: me, rival: rival, tournament: tournament, link: link))
-        : pickOrPlay(
+    builder: (_) => pickOrPlay(
+            link: link,
             me: me,
             rival: rival,
             tournament: tournament,
             question: L('Bu yarışta hangi sporcuyu sen yöneteceksin?'),
-            play: (a, b) => PausableMatch(child: ActionMatchScreen(sport: sport, me: a, rival: b, tournament: tournament)),
+            play: (a, b) => PausableMatch(link: link, child: ActionMatchScreen(sport: sport, me: a, rival: b, tournament: tournament, link: link)),
           ),
   ),
 );

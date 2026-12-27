@@ -9,7 +9,7 @@ import 'package:emu_acik_artirma/match/football_match.dart';
 import 'package:emu_acik_artirma/match/match_audio.dart';
 import 'package:emu_acik_artirma/match/motor_match.dart';
 import 'package:emu_acik_artirma/match/vehicles3d.dart';
-import 'package:emu_acik_artirma/sports/motor_game.dart' show VehicleLook;
+import 'package:emu_acik_artirma/match/vehicle_look.dart' show VehicleLook;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -152,11 +152,6 @@ final gameHelps = <String, GameHelp>{
     L('Altın tuş dolunca süper güç: ışın, fırtına, gök inişi…'),
     L('Maçtan önce takımından bir savaşçı seç. İki raunt alan kazanır.'),
   ]),
-  'arena': GameHelp(L('Arena Düellosu'), 'sword', [
-    L('Her raundda bir kartını seç.'),
-    L('SALDIR, SAVUN ya da karakterine özel hamle: zamanlama barında ibre yeşildeyken bas.'),
-    L('Uçabilenler joystick ile yükselip alçalabilir.'),
-  ]),
   'quiz': GameHelp(L('Bil Bakalım'), 'mystery', [
     L('Fotoğrafa (ya da ipucuna) bak, dört seçenekten doğrusuna dokun.'),
     L('Ne kadar hızlı bilirsen o kadar çok puan: 10 saniyen var.'),

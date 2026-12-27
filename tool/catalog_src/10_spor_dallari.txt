@@ -1,5 +1,5 @@
 # Spor dalları: eski "Diğer Sporların Yıldızları" kategorisi büyük branşlara ayrıldı.
-# Her kategorinin kendi mini oyunu var (lib/sports). Ölçüt sırası: hücum/güç, hız, dayanıklılık.
+# Her kategorinin kendi mini oyunu var. Ölçüt sırası: hücum/güç, hız, dayanıklılık.
 
 @basketball_stars|Basketbolun Yıldızları|Futbol ve Spor|team|Parkenin efsanelerinden en güçlü beşini kur.|hucum|Oyuncular kariyer zirvelerine göre değerlendirilir.
 !hucum|Hücum|0.4|Sayı üretme ve şut.

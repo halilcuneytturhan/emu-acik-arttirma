@@ -48,7 +48,7 @@ Future<(int, int)?> showSwimmingMatch(
   bool rowing = false,
   MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
-  MaterialPageRoute(builder: (_) => link != null ? PausableMatch(link: link, child: SwimmingMatchScreen(me: me, rival: rival, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing, link: link)) : pickOrPlay(me: me, rival: rival, tournament: tournament, title: category.id == 'sea_rulers' ? L('YÜZÜCÜNÜ SEÇ') : L('SPORCUNU SEÇ'), question: L('Bu yarışta hangisini sen yöneteceksin?'), play: (a, b) => PausableMatch(child: SwimmingMatchScreen(me: a, rival: b, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)))),
+  MaterialPageRoute(builder: (_) => pickOrPlay(link: link, me: me, rival: rival, tournament: tournament, title: category.id == 'sea_rulers' ? L('YÜZÜCÜNÜ SEÇ') : L('SPORCUNU SEÇ'), question: L('Bu yarışta hangisini sen yöneteceksin?'), play: (a, b) => PausableMatch(link: link, child: SwimmingMatchScreen(link: link, me: a, rival: b, tournament: tournament, sea: category.id == 'sea_rulers', rowing: rowing)))),
 );
 
 bool isSwimmingCategory(Category c) => c.id == 'swimming_stars' || c.id == 'sea_rulers';

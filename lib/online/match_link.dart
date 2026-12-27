@@ -302,8 +302,20 @@ class MatchLink {
   /// Maçtan çıkıyorum: rakip boşuna beklemez.
   void sendBye() => _send('bye', const {});
   void sendPause(bool paused) => _send('pause', {'p': paused, 'r': round});
-  void sendState(Map<String, dynamic> s) => _send('state', {...s, 'r': round});
-  void sendInput(Map<String, dynamic> i) => _send('input', {...i, 'r': round});
+
+  /// 'n' (gönderen) ve 'r' (tur) bağlantının kendi alanlarıdır; oyunlar
+  /// kullanırsa değerleri ezilir.
+  static bool _free(Map<String, dynamic> m) => !m.containsKey('n') && !m.containsKey('r');
+  void sendState(Map<String, dynamic> s) {
+    assert(_free(s), "'n' ve 'r' ayrılmış alanlar");
+    _send('state', {...s, 'r': round});
+  }
+
+  void sendInput(Map<String, dynamic> i) {
+    assert(_free(i), "'n' ve 'r' ayrılmış alanlar");
+    _send('input', {...i, 'r': round});
+  }
+
 
   void _send(String event, Map<String, dynamic> payload) {
     final ch = _ch;
