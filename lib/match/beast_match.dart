@@ -324,7 +324,7 @@ class _BeastCam {
       final w = s.cur(s.result().$1 > s.result().$2 ? 0 : 1);
       target = w.pos;
       yaw = w.face + pi - .6;
-      wide = 7.5;
+      wide = a.hero != null ? 7.5 : 9.5;
     } else if (axis.distance > .5) {
       final p = Offset(axis.dy, -axis.dx).direction, q = p + pi;
       yaw = _arc(p - yaw).abs() <= _arc(q - yaw).abs() + .05 ? p : q;
@@ -334,7 +334,7 @@ class _BeastCam {
     final e = CamRig.ease(.035), e2 = CamRig.ease(.07);
     _yaw = _yaw == null ? yaw : _yaw! + _arc(yaw - _yaw!) * e;
     _focus = _focus == null ? target : Offset.lerp(_focus!, target, e2 * 1.4);
-    _px = _px == null ? want : _px! + (want.clamp(size.width / 26, size.width / 6.5) - _px!) * e2;
+    _px = _px == null ? (a.hero != null ? want : min(want, size.width / 9.5)) : _px! + (want.clamp(size.width / 26, size.width / (a.hero != null ? 6.5 : 9.5)) - _px!) * e2;
     final sh = JoySettings.effects ? s.shake * 9 : 0.0;
     const dist = 40.0;
     return cam = Cam3D(

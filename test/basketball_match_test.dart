@@ -57,10 +57,10 @@ void main() {
 
   test('ÇAL tuşu işe yarar: savunmada basan oyuncu maç boyunca top çalar', () {
     debugTally.clear();
-    for (var seed = 0; seed < 4; seed++) {
+    for (var seed = 0; seed < 16; seed++) {
       debugBasketballRun(_team('A', 7, Colors.red), _team('B', 7, Colors.blue), play: true, seed: seed);
     }
-    // Rakip hücumdayken benim çalmalarım (4 maçta).
-    expect(debugTally['1:steal'] ?? 0, greaterThanOrEqualTo(6));
+    // Rakip hücumdayken benim çalmalarım: maç başına en az 1,5 (16 maçta).
+    expect(debugTally['1:steal'] ?? 0, greaterThanOrEqualTo(24));
   });
 }

@@ -63,7 +63,7 @@ class Beast {
   Beast(this.item, Category c, this.side)
     : id = item.id.split('.').last,
       hero = isHeroCategory(c) ? HeroLook.of(item.id.split('.').last) : null,
-      look = isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.body ?? BeastLook.of('') : BeastLook.of(item.id.split('.').last),
+      look = isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.body ?? BeastLook.of('') : BeastLook.of(item.id.split('.').last).scaled(small),
       kit = (isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.kit : null) ?? BeastKit.of(item.id.split('.').last, BeastLook.of(item.id.split('.').last), cute: c.id == 'cute_animals' || c.id == 'pets') {
     final keys = [for (final k in c.criteria) if (!k.computed) k];
     double s(int i) => (i < keys.length ? (item.scores[keys[i].key] ?? 5) : 5).toDouble();
@@ -78,6 +78,9 @@ class Beast {
     maxHp = 70 + s(2) * 4 + overall * 5;
     hp = maxHp;
   }
+  /// Bütün hayvanlar aynı oranda küçük: fil yine kargadan büyük kalır.
+  static const small = .7;
+
   final Item item;
   final String id;
   final int side;

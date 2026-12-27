@@ -13,6 +13,9 @@ class BeastLook {
   const BeastLook(this.shape, this.c, this.b, {this.a = const Color(0xFF1B1713), this.size = 1, this.l = 1, this.g = 1, this.h = 1, this.head = 1, this.f = ''});
   final BeastShape shape;
 
+  /// Aynı hayvanın [k] kat boylusu: oranlar değişmez.
+  BeastLook scaled(double k) => BeastLook(shape, c, b, a: a, size: size * k, l: l, g: g, h: h, head: head, f: f);
+
   /// Gövde, karın ve ayrıntı (yele, çizgi, benek, boynuz ucu) rengi.
   final Color c, b, a;
 

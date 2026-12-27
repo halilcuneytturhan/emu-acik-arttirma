@@ -635,11 +635,11 @@ class _ShopScreenState extends State<ShopScreen> {
             icon: const Icon(Icons.chevron_left_rounded, color: Color(0xCCFFFFFF), size: 26),
             label: Text(L('Geri'), style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 17, fontWeight: FontWeight.w500)),
           ),
-          title: Row(
+          title: FittedBox(fit: BoxFit.scaleDown, child: Row(
             key: _ringKey,
             mainAxisSize: MainAxisSize.min,
             children: [const Sprite('gem', size: 22, cells: 16, shadow: false), const SizedBox(width: 6), Text('${w.gems}', style: TextStyle(fontFamily: pixelFont, fontSize: 19, color: Colors.white))],
-          ),
+          )),
           centerTitle: true,
           actions: [
             TextButton(
@@ -1054,6 +1054,12 @@ class _ShopRow {
   final VoidCallback? onTap;
   final bool done;
 
+  /// Sağ taraf elmas fiyatıysa kaç elmas: altın etikette gösterilir.
+  int? get gems {
+    final n = int.tryParse(RegExp(r'\d+').firstMatch(right)?.group(0) ?? '');
+    return n != null && right == Lf('{0} elmas', {'0': n}) ? n : null;
+  }
+
   /// Varsa satır doğrudan satın almaz: ürün üstteki kartta açılır.
   final _Preview? preview;
 }
@@ -1074,6 +1080,35 @@ class _Preview {
   final bool owned, active;
   final String? useLabel, offLabel;
   final VoidCallback? onUse, onOff;
+}
+
+/// Satırdaki fiyat: altın çerçeveli etikette büyük elmas ve sayı.
+class _GemTag extends StatelessWidget {
+  const _GemTag(this.gems);
+  final int gems;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: Lf('{0} elmas', {'0': gems}),
+    excludeSemantics: true,
+    child: CustomPaint(
+      painter: PixelPanelPainter(2, EmuColors.gold, rampGold, thin: true),
+      child: Container(
+        height: 42,
+        constraints: const BoxConstraints(minWidth: 84),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Sprite('gem', size: 26, cells: 16, shadow: false),
+            const SizedBox(width: 7),
+            Text('$gems', style: TextStyle(fontFamily: pixelFont, fontSize: 21, color: const Color(0xFF2A1C00))),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Videodaki liste satırı: solda ad, sağda değer ve altında gri küçük yazı.
@@ -1110,9 +1145,12 @@ class _RowTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                row.right,
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: row.done ? const Color(0xFF7CF2B4) : Colors.white),
+              if (row.gems case final n?)
+                _GemTag(n)
+              else
+                Text(
+                  row.right,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: row.done ? const Color(0xFF7CF2B4) : Colors.white),
               ),
               if (row.rightSub != null) Text(row.rightSub!, style: const TextStyle(fontSize: 12, color: Color(0x88FFFFFF))),
             ],
@@ -1338,8 +1376,8 @@ class _PreviewPaneState extends State<_PreviewPane> with SingleTickerProviderSta
                   _label(L('Al'), main: true),
                   if (p.price > 0) ...[
                     const SizedBox(width: 8),
-                    const Sprite('gem', size: 18, cells: 16, shadow: false),
-                    const SizedBox(width: 4),
+                    const Sprite('gem', size: 24, cells: 16, shadow: false),
+                    const SizedBox(width: 5),
                     _label('${p.price}', main: true),
                   ],
                 ], widget.onBuy, main: true),

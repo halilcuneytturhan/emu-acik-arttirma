@@ -23,6 +23,9 @@ void main() {
 
   testWidgets('mağazada günlük sandık görünür, haklar bitince düğme kalkar', (t) async {
     await open(t, const ShopScreen());
+    // Vitrin en üstte: sandık onun altında, biraz kaydırınca gelir.
+    t.state<ScrollableState>(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first).position.jumpTo(450);
+    await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Günlük sandık'), findsOneWidget);
     expect(find.text('AÇ'), findsOneWidget);
     for (var i = 0; i < 3; i++) {

@@ -2870,6 +2870,7 @@ const Map<String, String> enStrings = {
   'BÜYÜLENDİ!': 'CHARMED!',
   'DONDU KALDI!': 'STUNNED!',
   'ZEHİRLENDİ!': 'POISONED!',
+  '{0} YENİLDİ!': '{0} IS BEATEN!',
   '{0} PES ETTİ!': '{0} GAVE UP!',
   'HAFİF SİKLET': 'LIGHTWEIGHT',
   'ORTA SİKLET': 'MIDDLEWEIGHT',

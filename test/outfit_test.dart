@@ -86,6 +86,12 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
     }
     if (const bool.fromEnvironment('SHOT')) await expectLater(find.byType(MaterialApp), matchesGoldenFile('../tool/shots/out/yeni_gelenler.png'));
+    if (Platform.environment['SHOT_DIR'] case final dir?) {
+      await t.runAsync(() async {
+        final img = await t.renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first).toImage(pixelRatio: 1.5);
+        File('$dir/fiyat.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+      });
+    }
     final cowboy = outfitItems.firstWhere((i) => i.id == 'cowboy');
     final gems = Wallet.instance.gems;
     final price = Wardrobe.instance.priceOf(cowboy);

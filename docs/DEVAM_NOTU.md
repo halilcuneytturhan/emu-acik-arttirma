@@ -2,6 +2,15 @@
 
 Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku. Kullanıcı ("kral") gayriresmî Türkçe yazar; kısa, sade, samimi Türkçe cevap ver. Ortağı Emrullah. Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
 
+
+## 2026-12-27: karakter, mağaza ve dövüş paketi (dalda, main onayı bekliyor)
+- **SQL bekliyor:** `supabase/migrations/20270110000000_player_card.sql` (oyuncu kartı, haftalık sıralamada maçtan çıkma cezası). Çalışmazsa uygulama bozulmaz, kart daha az bilgi gösterir.
+- Arkadaş/rakibe dokununca oyuncu kartı (`lib/widgets/player_card_sheet.dart`). Maçtan çıkarken onay (`leave_sheet.dart`), çıkana -3 rütbe puanı; kayıtlı bot müzayedesi ve tek telefonda iki kişi hariç.
+- Mağaza: üstte vitrin (`shop_showcase.dart`), kutularda dönen ürün (`SmallTurntables`: 3B model ilk dokunuşta kurulur), satırlarda altın elmas etiketi. Karakter yapıcıda parçalar elmasla (`lib/core/creator_parts.dart`).
+- Hayvan dövüşü gerçek zamanlı (`beast_match/beast_sim/beast3d`): seyirci YOK, hayvan ölmez, "pes eder". Boylar `Beast.small` ile hep birlikte küçülür. Süper kahraman/kötü kategorileri aynı motorda, uydurma ad ve kostümle (`hero_fight.dart`); kart adları değişmedi.
+- Dövüş sporları: `combat_kilo.dart` yaklaşık kilolar; siklet farkı vuruş, atış ve kilidi etkiler. Eskrimde etkisi yok.
+- Futbol: serbest vuruşta baraj ve 9 m kuralı, plase/sert/aşırtma nişanı (`football_freekick.dart`). Oyuncular karta göre daha hızlı.
+
 ## Sürüm 1.0.1 hazırlığı (2026-12-19)
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
 - Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.4 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
