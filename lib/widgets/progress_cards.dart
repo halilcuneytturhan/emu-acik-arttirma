@@ -442,7 +442,7 @@ class LeaderboardCard extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: const Color(0xFF14101A),
       showDragHandle: true,
-      builder: (_) => const FractionallySizedBox(heightFactor: 0.8, child: _LeaderSheet()),
+      builder: (_) => const LeaderSheet(),
     ),
     child: Container(
       padding: const EdgeInsets.all(14),
@@ -473,53 +473,93 @@ class LeaderboardCard extends StatelessWidget {
   );
 }
 
-class _LeaderSheet extends StatefulWidget {
-  const _LeaderSheet();
+/// Haftalık sıralama penceresi: ne olduğu üstte yazar, liste kadar uzar.
+class LeaderSheet extends StatefulWidget {
+  const LeaderSheet({super.key, this.load = Leaderboard.top});
+
+  /// Testlerde hazır liste verilir.
+  final Future<(List<LeaderRow>, LeaderRow?)> Function() load;
+
   @override
-  State<_LeaderSheet> createState() => _LeaderSheetState();
+  State<LeaderSheet> createState() => _LeaderSheetState();
 }
 
-class _LeaderSheetState extends State<_LeaderSheet> {
-  late final Future<(List<LeaderRow>, LeaderRow?)> _f = Leaderboard.top();
+class _LeaderSheetState extends State<LeaderSheet> {
+  late final Future<(List<LeaderRow>, LeaderRow?)> _f = widget.load();
 
   @override
-  Widget build(BuildContext context) => FutureBuilder(
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+          child: Row(
+            children: [
+              const Sprite('trophy', size: 38, shadow: false),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(L('HAFTALIK SIRALAMA'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: _gold)),
+                    const SizedBox(height: 2),
+                    Text(
+                      L('Bu hafta çevrimiçi maçlarda en çok puan toplayanlar. Kazanan 3, kazanamayan 1 puan alır. Her pazartesi sıfırlanır.'),
+                      style: const TextStyle(fontSize: 12.5, height: 1.3, color: Colors.white70, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Flexible(child: _table()),
+      ],
+    ),
+  );
+
+  Widget _table() => FutureBuilder(
     future: _f,
     builder: (context, snap) {
-      if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-      if (snap.hasError) {
-        return Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(L('Sıralama yüklenemedi. İnternetini kontrol edip tekrar dene.'), textAlign: TextAlign.center),
+      if (snap.connectionState != ConnectionState.done) {
+        return const SizedBox(height: 160, child: Center(child: CircularProgressIndicator()));
+      }
+      if (snap.hasError || snap.data!.$1.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+          child: Text(
+            snap.hasError ? L('Sıralama yüklenemedi. İnternetini kontrol edip tekrar dene.') : L('Bu hafta henüz kimse oynamadı. İlk sen ol!'),
+            textAlign: TextAlign.center,
           ),
         );
       }
       final (rows, me) = snap.data!;
-      if (rows.isEmpty) {
-        return Center(child: Text(L('Bu hafta henüz kimse oynamadı. İlk sen ol!')));
-      }
-      final meInList = rows.any((r) => r.me);
       return Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: TvTableRow(rank: '#', name: L('Oyuncu'), cells: [L('O'), L('G'), L('P')], head: true),
+            child: TvTableRow(rank: '#', name: L('Oyuncu'), cells: [L('Maç'), L('Galibiyet'), L('Puan')], widths: _leaderCols, head: true),
           ),
-          Expanded(
+          Flexible(
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               itemCount: rows.length,
               itemBuilder: (_, i) => _LeaderTile(rows[i]),
             ),
           ),
-          if (me != null && !meInList)
-            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 16), child: _LeaderTile(me)),
+          if (me != null && !rows.any((r) => r.me))
+            Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 16), child: _LeaderTile(me)),
         ],
       );
     },
   );
 }
+
+const _leaderCols = [36.0, 60.0, 42.0];
 
 class _LeaderTile extends StatelessWidget {
   const _LeaderTile(this.r);
@@ -531,6 +571,7 @@ class _LeaderTile extends StatelessWidget {
     rank: '${r.rank}',
     name: r.name,
     cells: ['${r.points - 2 * r.wins}', '${r.wins}', '${r.points}'],
+    widths: _leaderCols,
     me: r.me,
     mark: r.rank == 1 ? Tv.mint : (r.rank <= 3 ? const Color(0xFF5FC8F0) : null),
   );
