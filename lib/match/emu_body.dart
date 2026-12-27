@@ -1,44 +1,23 @@
 part of 'emu_match.dart';
 
-/// Gövdenin yapısı: omuz genişliği, kalınlık, baş büyüklüğü.
-class _Build {
-  const _Build(this.bulk, this.head, this.mat);
-  final double bulk, head;
-  final Mat mat;
-}
+const _fur = Mat(gloss: .1, shine: 8, rim: .4), _slick = Mat(gloss: .75, shine: 34, rim: .4), _steel = Mat(gloss: .9, shine: 40, rim: .3, metal: .85);
+const _cloth = Mat(gloss: .12, shine: 10, rim: .25), _leather = Mat(gloss: .55, shine: 22, rim: .25), _glass = Mat(gloss: 1, shine: 60, rim: .3);
+const _inkC = Color(0xFF1E1A24);
 
-const _fur = Mat(gloss: .06, shine: 8, rim: .5, fur: .16), _slick = Mat(gloss: .75, shine: 34, rim: .4), _steel = Mat(gloss: .9, shine: 40, rim: .3, metal: .85);
-const _skin = Mat(gloss: .4, shine: 20, rim: .45), _cloth = Mat(gloss: .12, shine: 10, rim: .25), _leather = Mat(gloss: .55, shine: 22, rim: .25), _glass = Mat(gloss: 1, shine: 60, rim: .3);
-const _inkC = Color(0xFF16131C);
-
-_Build _buildOf(EmuCharacter c) => switch (c.id) {
-  'duman' || 'gece' => const _Build(.92, .96, _fur),
-  'kor' => const _Build(1.04, .96, Mat(gloss: .25, shine: 14, rim: .5, fur: .16, glow: .18)),
-  'neon' => const _Build(.9, 1.02, Mat(gloss: .7, shine: 30, rim: .5, glow: .22)),
-  'mercan' => const _Build(.98, .96, _skin),
-  'buzul' => const _Build(1.22, .98, Mat(gloss: .7, shine: 30, rim: .8, fur: .1, glow: .1)),
-  'yosun' => const _Build(1.26, .98, Mat(gloss: .1, shine: 8, rim: .4, fur: .3)),
-  'zumrut' => const _Build(1.04, 1, Mat(gloss: 1, shine: 44, rim: .6, metal: .3)),
-  'inci' => const _Build(.95, .98, Mat(gloss: .8, shine: 26, rim: .7, metal: .15)),
-  'kral' => const _Build(1.18, 1, _fur),
+/// Karakterin yüzeyi. Biçim hepsinde mağazadakiyle aynıdır.
+Mat _matOf(EmuCharacter c) => switch (c.id) {
+  'kor' => const Mat(gloss: .25, shine: 14, rim: .5, glow: .42),
+  'neon' => const Mat(gloss: .6, shine: 26, rim: .5, glow: .45),
+  'buzul' => const Mat(gloss: .7, shine: 30, rim: .7, glow: .4),
+  'zumrut' => const Mat(gloss: .9, shine: 36, rim: .4, metal: .1, glow: .3),
+  'inci' => const Mat(gloss: .8, shine: 26, rim: .5, glow: .36),
+  'altin_bip' => const Mat(gloss: .9, shine: 36, rim: .3, metal: .45, glow: .2),
   _ => switch (c.kind) {
-    'bear' => const _Build(1.22, .98, _fur),
-    'robot' => const _Build(1.14, .94, _steel),
-    'frog' => const _Build(1.04, 1, _slick),
-    'alien' => const _Build(.86, 1.06, _skin),
-    'roket' => const _Build(1.06, 1, Mat(gloss: .3, shine: 16, rim: .4)),
-    'chick' => const _Build(.96, 1, _fur),
-    _ => const _Build(.98, .96, _fur),
+    'robot' => const Mat(gloss: .8, shine: 34, rim: .3, metal: .2, glow: .3),
+    'frog' => const Mat(gloss: .55, shine: 26, rim: .35, glow: .36),
+    _ => const Mat(gloss: .2, shine: 12, rim: .35, glow: .38),
   },
 };
-
-/// Karakterin şort ve eldiven rengi: gövdesinin karşıtı.
-(Color, Color) _kitOf(EmuCharacter c) {
-  final h = HSLColor.fromColor(Color(c.body));
-  if (h.saturation < .3) return (const Color(0xFFB4232E), const Color(0xFFF4F1E8));
-  final hue = (h.hue + 185) % 360, k = hue > 35 && hue < 100 ? const Color(0xFFB4232E) : HSLColor.fromAHSL(1, hue, .62, .3).toColor();
-  return (k, Color.lerp(Color(c.belly), Colors.white, .4)!);
-}
 
 /// Yumuşatılan duruş: her fightçının kendi kaydı.
 class _Pose {
@@ -53,7 +32,7 @@ final _poses = Expando<_Pose>();
 
 /// Kemikleri hesaplayıp gövdeyi ağa döker. Yerel uzay: x sağ, y ön, z yukarı.
 class _EmuBody {
-  _EmuBody(this.g, this.b, this.time, this.win) : c = b.c, build = _buildOf(b.c), kit = _kitOf(b.c) {
+  _EmuBody(this.g, this.b, this.time, this.win) : c = b.c, mat = _matOf(b.c) {
     body = Color(c.body);
     belly = Color(c.belly);
     _pose();
@@ -62,13 +41,15 @@ class _EmuBody {
   final Soft3D g;
   final EmuFighter b;
   final EmuCharacter c;
-  final _Build build;
-  final (Color, Color) kit;
+  final Mat mat;
   final double time;
   final bool win;
   late final Color body, belly;
 
-  static const hipZ = 1.5, thigh = .82, shin = .8, upper = .72, fore = .66;
+  static const hipZ = 1.5, thigh = .42, shin = .42, upper = .62, fore = .6;
+
+  /// Mağazadaki yumurta gövdenin yarıçapı ve önden arkaya basıklığı.
+  static const R = 1.2, flat = .9;
   final hand = <V3>[(0, 0, 0), (0, 0, 0)], elbow = <V3>[(0, 0, 0), (0, 0, 0)], shoulder = <V3>[(0, 0, 0), (0, 0, 0)];
   final foot = <V3>[(0, 0, 0), (0, 0, 0)], knee = <V3>[(0, 0, 0), (0, 0, 0)], hips = <V3>[(0, 0, 0), (0, 0, 0)];
   V3 hip = (0, 0, 0), neck = (0, 0, 0), head = (0, 0, 0), up = (0, 0, 1), side = (1, 0, 0), front = (0, 1, 0);
@@ -87,7 +68,7 @@ class _EmuBody {
     }
     final t = time + b.side * 1.7, tired = 1 - b.hp / b.maxHp, breathe = sin(t * (2.4 + tired * 3));
     var h = (0.0, 0.0, hipZ - .14 + sin(t * 5.6).abs() * .05), lean = .16, bend = 0.0, twist = .5, hu = -.02, ht = 1.7;
-    final hd = <V3>[(-.4, .98, 2.78 + breathe * .02), (.42, .6, 2.6 + breathe * .02)], ft = <V3>[(-.42, .55, .14), (.46, -.5, .14)];
+    final hd = <V3>[(-1.05, 1.1, 1.62 + breathe * .04), (1.15, .75, 1.42 + breathe * .04)], ft = <V3>[(-.42, .55, .14), (.46, -.5, .14)];
     var pit = 0.0, ro = 0.0, rate = 16.0;
     double bump(double a, double z) => q <= a || q >= z ? 0 : sin((q - a) / (z - a) * pi);
     void strikePose(int i, double k, V3 to) {
@@ -243,15 +224,15 @@ class _EmuBody {
           // Üstte diz çökmüş: yumruklar aşağı iner
           rate = 30;
           final k = b.punchT < .3 ? sin((b.punchT / .3) * pi) : 0.0, i = b.stage == 1 ? 1 : 0;
-          h = (0, 0, 1.02);
+          h = (0, 0, 2.35);
           lean = .3 + .45 * k;
           twist = (i == 0 ? .75 : -.75) * k;
-          ft[0] = (-.72, -.85, .16);
-          ft[1] = (.72, -.85, .16);
-          hd[0] = (-.45, .75, 2.55);
-          hd[1] = (.45, .75, 2.55);
+          ft[0] = (-.95, .3, 1.35);
+          ft[1] = (.95, .3, 1.35);
+          hd[0] = (-.8, 1.1, 3.7);
+          hd[1] = (.8, 1.1, 3.7);
           final e = b.stage == 2;
-          hd[i] = mix3(b.punchT > .3 ? hd[i] : (i == 0 ? -.6 : .6, .1, 3.2), e ? (.05, .95, 1.55) : (.05, 1.55, .85), k);
+          hd[i] = mix3(b.punchT > .3 ? hd[i] : (i == 0 ? -.9 : .9, .5, 4.4), e ? (.05, 1.5, 2.5) : (.05, 1.9, 2.0), k);
           hu = -.35;
           ht = .5;
         case EmuAct.pinned:
@@ -320,21 +301,38 @@ class _EmuBody {
     headUp = v[6];
     headTurn = v[7] - v[5] * .0;
     shut = !win && (b.act == EmuAct.dead || b.act == EmuAct.down || b.act == EmuAct.pinned && time % .7 < .3 || b.act == EmuAct.hurt || b.has(EmuFx.stun) || b.has(EmuFx.blind)) || (time * .31 + b.side * .4) % 1 < .035;
-    // Omurga: kalçadan boyna eğim ve yana yatma
-    up = unit3((sin(v[4]), sin(v[3]), cos(v[3]) * cos(v[4])));
-    side = unit3(cross3((sin(-v[5]) * -1, cos(v[5]), 0), up));
+    // Tek parça yumurta gövde: baş ve gövde birlikte eğilir ve döner
+    up = unit3((sin(v[4]), sin(v[3] * .6), cos(v[3] * .6) * cos(v[4])));
+    final sg = mirror ? -1.0 : 1.0, yw = sg * (sg * v[5] * .4).clamp(-.1, .5) + headTurn * .4;
+    side = unit3(cross3((sin(yw), cos(yw), 0), up));
     front = cross3(up, side);
-    neck = add3(hip, mul3(up, 1.22));
-    head = add3(neck, add3(mul3(up, .62 * build.head + .1), (0, .1, 0)));
+    ctr = add3(hip, mul3(up, .68));
+    head = add3(ctr, mul3(up, R * .45));
+    final lying = b.act == EmuAct.dead || b.act == EmuAct.down || b.act == EmuAct.pinned;
     for (var i = 0; i < 2; i++) {
       final s = i == 0 ? -1.0 : 1.0;
-      shoulder[i] = add3(add3(hip, mul3(up, 1.0)), mul3(side, s * (.6 * build.bulk + .06)));
-      hips[i] = add3(hip, (s * .3 * build.bulk, 0, -.06));
-      hand[i] = _reach(shoulder[i], (v[8 + i * 3], v[9 + i * 3], v[10 + i * 3]), upper + fore - .03);
-      elbow[i] = _bend(shoulder[i], hand[i], upper, fore, (s * .75, -.25, -.9));
-      foot[i] = _reach(hips[i], (v[14 + i * 3], v[15 + i * 3], v[16 + i * 3]), thigh + shin - .03);
+      shoulder[i] = ap(s * .88, .3, 0);
+      hips[i] = ap(s * .42, 1.12, 0);
+      final z = v[10 + i * 3], to = _out((v[8 + i * 3], v[9 + i * 3], z - .55 * ((z - 1.2) / 1.2).clamp(0.0, 1.0)));
+      hand[i] = _reach(shoulder[i], to, 2.0);
+      elbow[i] = _bend(shoulder[i], hand[i], upper, fore, (s * .9, -.2, -.7));
+      foot[i] = _reach(hips[i], (v[14 + i * 3] * 1.15, v[15 + i * 3] * (lying ? .5 : .8), v[16 + i * 3]), 2.1);
       knee[i] = _bend(hips[i], foot[i], thigh, shin, (s * .3, 1, .15));
     }
+  }
+
+  V3 ctr = (0, 0, 0);
+
+  /// Mağaza çiziminin ölçüsüyle gövdedeki nokta: [x] yana, [y] aşağı, [d] öne.
+  V3 ap(double x, double y, double d) => add3(ctr, add3(add3(mul3(side, x * R), mul3(front, d * R)), mul3(up, -y * R)));
+
+  /// Eli gövdenin içinden dışına iter.
+  V3 _out(V3 p) {
+    final d = sub3(p, ctr), x = dot3(d, side) / R, y = dot3(d, front) / R / flat, z = -dot3(d, up) / R;
+    final w = _w(z.clamp(-1.0, 1.4)) + .2, l = sqrt(x * x + y * y);
+    if (l >= w || z < -1.15 || z > 1.5) return p;
+    final k = l < .05 ? 1.0 : w / l;
+    return ap(x * k, z, (l < .05 ? w : y * k) * flat);
   }
 
   void _powerPose(_Pose p, double q, List<V3> hd, List<V3> ft, void Function(V3) move, void Function(double lean, double twist, double head) turn, void Function(double pitch, double roll) lay, void Function(int, double, V3) strike) {
@@ -441,7 +439,7 @@ class _EmuBody {
   late final double _cy = cos(b.face + yaw), _sy = sin(b.face + yaw), _cp = cos(pitch), _sp = sin(pitch), _cr = cos(roll), _sr = sin(roll);
 
   /// Yatarken sırt yere değsin: gövde devrildikçe eksen aşağı iner.
-  late final double _z = b.z + (b.act == EmuAct.dodge || b.kit.pose == EmuPose.roll && b.act == EmuAct.power || b.act == EmuAct.fall ? 0 : -(1 - _cp) * (pivot - .72)) - (b.act == EmuAct.dodge ? 0 : 0);
+  late final double _z = b.z + (b.act == EmuAct.dodge || b.kit.pose == EmuPose.roll && b.act == EmuAct.power || b.act == EmuAct.fall ? 0 : -(1 - _cp) * (pivot - 1.02));
 
   V3 dir(V3 d) {
     final x0 = d.$1 * _cr + d.$3 * _sr, z0 = -d.$1 * _sr + d.$3 * _cr;
@@ -519,276 +517,337 @@ class _EmuBody {
   Color dark(Color c, [double k = .3]) => Color.lerp(c, const Color(0xFF120C1C), k)!;
 
   void draw() {
-    if (tuck > .9 && b.kit.pose == EmuPose.roll && b.act == EmuAct.power) g.flash = max(g.flash, 0);
+    g
+      ..ink = .062 * b.scale
+      ..inkColor = Color.lerp(body, const Color(0xFF1A1020), .72)!;
+    _behind();
     _legs();
-    _torso();
+    _egg();
     _arms();
-    _head();
-    _tail();
-    _extras();
+    _ears();
+    g.ink = 0;
+    _face();
+    _front();
+    _wear();
   }
 
-  /// Gövde: bel, kaburga, göğüs ve omuz kesitleri; karın kasları renkle.
-  void _torso() {
-    final k = build.bulk, bot = c.kind == 'robot';
-    const prof = [(-.26, .3, .28), (-.12, .44, .36), (.1, .43, .35), (.32, .42, .34), (.56, .5, .38), (.78, .6, .42), (.98, .6, .38), (1.14, .42, .3), (1.26, .24, .24), (1.4, .2, .22)];
-    final sm = b.c.kind == 'bear' || b.id == 'kral' ? .07 : 0.0, short = kit.$1, trim = kit.$2, n = bot ? .72 : 1.0;
-    g.grid(16, prof.length - 1, (i, j) {
-      final (z, rx, ry) = prof[j];
-      final a = i * 2 * pi / 16, c0 = cos(a), s0 = sin(a);
-      double e(double v) => n == 1 ? v : v.sign * pow(v.abs(), n);
-      final belyB = s0 > 0 ? (sm * exp(-pow((z - .2) * 3, 2))) : 0.0;
-      // Göğüs kasları öne çıkar, ortada çukur kalır
-      final pec = s0 > .2 && z > .6 && z < 1.05 && !bot ? .05 * (c0.abs() * 2.2).clamp(0, 1) : 0.0;
-      final x = e(c0) * rx * k, y = e(s0) * (ry * (.5 + .5 * k) + belyB + pec);
-      final p = add3(hip, add3(add3(mul3(up, z), mul3(side, x)), mul3(front, y)));
-      final next = prof[min(j + 1, prof.length - 1)], prev = prof[max(0, j - 1)], slope = (next.$2 - prev.$2) / max(.01, next.$1 - prev.$1);
-      final nn = unit3(add3(add3(mul3(side, c0), mul3(front, s0 * 1.15)), mul3(up, -slope * .8)));
-      Color col;
-      if (z < .05) {
-        col = z > -.2 && z < 0 ? trim : short;
-      } else {
-        final f = ((s0 - .42) * 4).clamp(0.0, 1.0) * (1 - ((z - 1) * 6).clamp(0.0, 1.0));
-        col = Color.lerp(body, belly, f)!;
-        if (!bot && s0 > .9 && z < .7) col = dark(col, .12);
-      }
-      return (at(p), dir(nn), col);
-    }, build.mat);
-    if (bot) {
-      // Göğüste çekirdek ışığı ve panel
-      final o = add3(hip, add3(mul3(up, .8), mul3(front, .42 * (.5 + .5 * k))));
-      ball(o, (.22, .1, .22), _steel, (_) => dark(body, .5), x: side, y: front, z: up, bias: .02);
-      ball(add3(o, mul3(front, .05)), (.14, .1, .14), const Mat(glow: .95, gloss: .6), (_) => const Color(0xFF7FF6FF), x: side, y: front, z: up, bias: .06);
-    } else {
-      // Karın kasları
-      for (final z in [.22, .42]) {
-        for (final s in [-1.0, 1.0]) {
-          ball(add3(hip, add3(add3(mul3(up, z), mul3(side, s * .11 * k)), mul3(front, .285 * (.5 + .5 * k) + sm * .85))), (.12 * k, .07, .1), build.mat, (_) => Color.lerp(belly, body, .15)!, x: side, y: front, z: up, u: 8, v: 6);
-        }
+  // -------------------------------------------------- yumurta gövde ve yüzey
+
+  /// Mağazadaki yumurtanın yarı genişliği, tepeden (-1) dibe (1.4).
+  static final List<double> _prof = () {
+    final p = <(double, double)>[];
+    void curve(double x0, double y0, double x1, double y1, double x2, double y2, double x3, double y3) {
+      for (var i = 0; i <= 40; i++) {
+        final t = i / 40, s = 1 - t, a = s * s * s, b = 3 * s * s * t, c = 3 * s * t * t, d = t * t * t;
+        p.add((a * y0 + b * y1 + c * y2 + d * y3, a * x0 + b * x1 + c * x2 + d * x3));
       }
     }
-    if (b.outfit?[OutfitSlot.neck] case final o?) {
-      final p = [for (var i = 0; i <= 12; i++) add3(neck, add3(add3(mul3(side, cos(i * pi / 6) * .3), mul3(front, sin(i * pi / 6) * .3)), mul3(up, -.02 - .1 * max(0, sin(i * pi / 6)))))];
-      final wide = const {'scarf', 'bandana', 'lei'}.contains(o.style);
-      tube(p, List.filled(13, wide ? .1 : .045), wide ? _cloth : _steel, (t, _) => o.style == 'scarf' && (t * 12).floor().isEven ? Color(o.accent) : Color(o.color), u: 7, steps: 1, bias: .05);
-      if (!wide && o.style != 'chain' && o.style != 'pearl') orb(add3(neck, add3(mul3(front, .42), mul3(up, -.3))), .1, _steel, Color(o.color), bias: .1);
-    }
+
+    curve(0, -1, .62, -1, 1.08, -.4, 1.08, .45);
+    curve(1.08, .45, 1.08, 1.05, .66, 1.4, 0, 1.4);
+    return [
+      for (var i = 0; i <= 96; i++)
+        () {
+          final y = -1 + i * 2.4 / 96;
+          for (var k = 1; k < p.length; k++) {
+            if (p[k].$1 >= y - 1e-9) {
+              final a = p[k - 1], b = p[k], d = b.$1 - a.$1;
+              return d < 1e-9 ? b.$2 : a.$2 + (b.$2 - a.$2) * ((y - a.$1) / d).clamp(0.0, 1.0);
+            }
+          }
+          return 0.0;
+        }(),
+    ];
+  }();
+
+  static double _w(double y) {
+    final f = ((y + 1) / 2.4 * 96).clamp(0.0, 95.999), i = f.floor();
+    return _prof[i] + (_prof[i + 1] - _prof[i]) * (f - i);
   }
+
+  /// Gövdenin ön yüzünde nokta ve dik yönü (yerel uzay).
+  (V3, V3) skin(double x, double y, [double lift = 0]) {
+    final yy = y.clamp(-.995, 1.39), w = _w(yy), xx = x.clamp(-w * .985, w * .985), d = sqrt(max(0, w * w - xx * xx));
+    final n = _norm(xx, d, yy);
+    return (add3(ap(xx, yy, d * flat), mul3(n, lift)), n);
+  }
+
+  V3 _norm(double x, double d, double y) {
+    final a = _w(min(1.4, y + .03)), b = _w(max(-1, y - .03)), s = (a * a - b * b) / .12;
+    return unit3(add3(add3(mul3(side, x), mul3(front, d / flat)), mul3(up, s)));
+  }
+
+  void _egg() {
+    const u = 24, v = 16;
+    g.inkBack = 1.1;
+    g.grid(u, v, (i, j) {
+      final y = .2 - 1.2 * cos(j * pi / v), w = _w(y), a = i * 2 * pi / u, x = cos(a) * w, d = sin(a) * w;
+      return (at(ap(x, y, d * flat)), dir(j == 0 ? up : (j == v ? mul3(up, -1) : _norm(x, d, y))), body);
+    }, mat);
+    g.inkBack = .22;
+    oval(0, .85, .725, .625, belly, layer: 1, m: const Mat(gloss: .1, rim: .2, glow: .55), u: 22, rings: 4);
+  }
+
+  /// Gövdenin üstüne boyanan biçim. [p] mağaza çiziminin ölçüsüyle.
+  void patch(List<(double, double)> p, Color c, {int layer = 2, Mat m = _cloth, int rings = 1}) {
+    var cx = 0.0, cy = 0.0;
+    for (final (x, y) in p) {
+      cx += x / p.length;
+      cy += y / p.length;
+    }
+    g.grid(p.length, rings, (i, j) {
+      final k = max(.01, j / rings);
+      final (o, n) = skin(cx + (p[i].$1 - cx) * k, cy + (p[i].$2 - cy) * k, .008 * layer);
+      return (at(o), dir(n), c);
+    }, m, bias: .1 + .05 * layer);
+  }
+
+  void oval(double x, double y, double rx, double ry, Color c, {int layer = 2, Mat m = _cloth, int u = 14, int rings = 2}) =>
+      patch([for (var i = 0; i < u; i++) (x + cos(i * 2 * pi / u) * rx, y + sin(i * 2 * pi / u) * ry)], c, layer: layer, m: m, rings: rings);
+
+  /// Gövdenin üstünde mürekkep çizgisi.
+  void line(List<(double, double)> p, double r, Color c, {int layer = 4}) =>
+      tube([for (final (x, y) in p) skin(x, y, .01).$1], List.filled(p.length, r * R), _cloth, (_, _) => c, u: 5, steps: 2, bias: .1 + .05 * layer);
+
+  // ------------------------------------------------------------ kol, bacak
 
   void _arms() {
-    final k = .5 + .5 * build.bulk, bot = c.kind == 'robot', gl = kit.$1;
     for (var i = 0; i < 2; i++) {
       final s = shoulder[i], e = elbow[i], h = hand[i], d = unit3(sub3(h, e));
-      Color skin(double t, V3 n) => body;
-      if (bot) {
-        orb(s, .27 * k, _steel, dark(body, .2));
-        rod(s, e, .13, dark(body, .45), m: _steel, u: 8);
-        orb(e, .17, _steel, dark(body, .35));
-        tube([e, h], [.17, .21], _steel, (t, _) => t > .4 && t < .6 ? dark(body, .5) : body, u: 10);
-      } else {
-        ball(s, (.27 * k, .26 * k, .27 * k), build.mat, (_) => body, u: 10, v: 7);
-        tube([s, mix3(s, e, .5), e], [.2 * k, .215 * k, .15 * k], build.mat, skin);
-        tube([e, mix3(e, h, .35), h], [.155 * k, .18 * k, .12 * k], build.mat, skin);
+      final hit = !win && (b.act == EmuAct.jab || b.act == EmuAct.mount || b.act == EmuAct.power), f = hit ? .34 : .3;
+      tube([s, mix3(s, e, .5), e, mix3(e, h, .5), h], [.25, .25, .25, .25, .26], mat, (_, _) => body, u: 10, steps: 2);
+      // Yumruk: tombul pati, başparmak ve parmak çizgileri
+      final x = unit3(cross3(d, (0, .01, 1))), z = cross3(x, d), o = add3(h, mul3(d, .1));
+      ball(o, (f, f * .98, f * .94), mat, (_) => body, x: x, y: d, z: z, u: 12, v: 8);
+      final ink = g.ink;
+      g.ink = 0;
+      ball(add3(o, add3(mul3(x, (i == 0 ? 1 : -1) * f * .72), mul3(z, f * .45))), (.11, .15, .11), mat, (_) => Color.lerp(body, Colors.white, .12)!, x: x, y: d, z: z, u: 7, v: 5, bias: .04);
+      for (final k in [-.35, .35]) {
+        tube([for (final a in [-.5, .1, .7]) add3(o, add3(mul3(x, k * f), add3(mul3(d, cos(a) * f * .95), mul3(z, sin(a) * f * .95))))], const [.018, .02, .018], _cloth, (_, _) => g.inkColor, u: 4, steps: 2, bias: .08);
       }
-      // MMA eldiveni: bilek bandı, yumruk ve açıkta kalan parmaklar
-      final x = unit3(cross3(d, (0, 0, 1))), z = cross3(x, d), fist = add3(h, mul3(d, .14));
-      tube([add3(h, mul3(d, -.16)), add3(h, mul3(d, .02))], [.165 * k, .175 * k], _leather, (t, _) => t > .35 && t < .75 ? kit.$2 : dark(gl, .35), u: 9, steps: 3);
-      ball(fist, (.21 * k + .03, .23 * k + .02, .2 * k + .03), bot ? _steel : _leather, (_) => bot ? body : gl, x: x, y: d, z: z, u: 11, v: 8);
-      for (var f = 0; f < 3; f++) {
-        ball(add3(fist, add3(mul3(d, .16 * k + .02), mul3(x, (f - 1) * .12 * k))), (.075, .085, .1), build.mat, (_) => bot ? dark(body, .25) : body, x: x, y: d, z: z, u: 7, v: 5);
-      }
-      ball(add3(fist, add3(mul3(x, (i == 0 ? 1 : -1) * .17 * k), mul3(z, .06))), (.07, .13, .08), _leather, (_) => dark(gl, .15), x: x, y: d, z: z, u: 7, v: 5);
       if (i == 0) {
-        if (b.outfit?[OutfitSlot.watch] case final o?) {
-          tube([add3(h, mul3(d, -.27)), add3(h, mul3(d, -.2))], [.18 * k, .18 * k], _steel, (_, _) => Color(o.color), u: 9, steps: 1, bias: .03);
-        }
+        if (b.outfit?[OutfitSlot.watch] case final o?) tube([add3(h, mul3(d, -.3)), add3(h, mul3(d, -.2))], [.28, .28], _steel, (_, _) => Color(o.color), u: 10, steps: 1, bias: .05);
       }
+      g.ink = ink;
     }
   }
 
   void _legs() {
-    final k = .5 + .5 * build.bulk, bot = c.kind == 'robot', shoe = b.outfit?[OutfitSlot.shoes];
+    final shoe = b.outfit?[OutfitSlot.shoes], col = Color.lerp(body, Colors.black, .1)!;
     for (var i = 0; i < 2; i++) {
-      final a = hips[i], n = knee[i], f = foot[i];
-      final ankle = add3(f, (0, -.02, .06));
-      // Şort: uyluğun üst üçte ikisi, kenarı şeritli
-      tube([mix3(a, n, .55), mix3(a, n, .75), n], [.235 * k, .21 * k, .17 * k], build.mat, (t, _) => body, u: 10);
-      tube([add3(a, (0, 0, .06)), mix3(a, n, .4), mix3(a, n, .66)], [.29 * k, .3 * k, .295 * k], _cloth, (t, m) => t > .84 ? kit.$2 : (m.$1 * (i == 0 ? -1 : 1) > .95 ? kit.$2 : kit.$1), u: 11);
-      if (bot) {
-        orb(n, .19, _steel, dark(body, .4));
-        tube([n, ankle], [.16, .2], _steel, (t, _) => body);
-      } else {
-        tube([n, mix3(n, ankle, .38), ankle], [.17 * k, .19 * k, .125 * k], build.mat, (t, _) => body);
-      }
-      // Ayak: ayak bileği bandı ve parmaklar; kendi ayakkabısı varsa o
-      final toe = unit3(sub3((n.$1 * .25, n.$2 + (f.$3 > .7 ? .2 : 1.2), f.$3 > .7 ? n.$3 + 1 : f.$3), (f.$1 * .25, f.$2 - .2, f.$3)));
-      final x = unit3(cross3(toe, (0, 0, 1))), z = cross3(x, toe), o = add3(f, mul3(toe, .13));
-      final col = shoe != null ? Color(shoe.color) : (bot ? dark(body, .15) : (c.kind == 'chick' || c.kind == 'frog' ? (c.kind == 'chick' ? const Color(0xFFF08A24) : dark(body, .1)) : body));
-      tube([add3(ankle, (0, 0, .16)), ankle], [.15 * k, .15 * k], _cloth, (_, _) => shoe != null ? Color(shoe.color) : kit.$2, u: 8, steps: 1);
-      ball(o, (.19 * k, .32, .14), shoe != null ? _leather : (bot ? _steel : build.mat), (d) => shoe != null && d.$3 < -.5 ? Color(shoe.accent) : col, x: x, y: toe, z: z, u: 11, v: 7);
-      if (shoe == null && !bot) {
-        for (var t = -1; t <= 1; t++) {
-          ball(add3(o, add3(mul3(toe, .25), mul3(x, t * .12))), (.075, .1, .08), build.mat, (_) => col, x: x, y: toe, z: z, u: 7, v: 5);
-        }
-      }
+      final a = hips[i], n = knee[i], f = foot[i], high = f.$3 > .7;
+      final ink = g.ink;
+      if (!high) g.ink = 0;
+      tube([a, n, add3(f, (0, -.03, .1))], [.33, .3, .27], mat, (_, _) => col, u: 10, bias: high ? 0 : -.3);
+      g.ink = ink;
+      // Tekmede taban ileri bakar, yerde ayak düz durur
+      final toe = high ? unit3(add3(unit3(sub3(f, a)), (0, 0, .5))) : unit3((f.$1 * .25, 1, 0));
+      final x = unit3(cross3(toe, (0, 0, 1))), z = cross3(x, toe), o = add3(f, add3(mul3(toe, .14), (0, 0, .05)));
+      ball(o, (.31, .42, .2), shoe != null ? _leather : mat, (d) => shoe == null ? col : (d.$3 < -.4 ? Color(shoe.accent) : Color(shoe.color)), x: x, y: toe, z: z, u: 12, v: 7);
     }
   }
 
-  // ---------------------------------------------------------------- baş
+  // ------------------------------------------------------------------- baş
 
-  late final V3 _hx, _hy, _hz;
-  V3 hp(double x, double y, double z) {
-    final r = build.head;
-    return add3(head, add3(add3(mul3(_hx, x * r), mul3(_hy, y * r)), mul3(_hz, z * r)));
-  }
+  /// Şapka ve gözlük ölçüsü: başın yarıçapı .6 sayılır.
+  V3 hp(double x, double y, double z) => ap(x / .6, -z / .6, y / .6);
 
-  void hball(V3 o, V3 r, Mat m, Color Function(V3) col, {int u = 10, int v = 7, double e = 1, double bias = 0}) {
-    final k = build.head;
-    ball(hp(o.$1, o.$2, o.$3), mul3(r, k), m, col, x: _hx, y: _hy, z: _hz, u: u, v: v, e: e, bias: bias);
-  }
+  void hball(V3 o, V3 r, Mat m, Color Function(V3) col, {int u = 10, int v = 7, double e = 1, double bias = 0}) =>
+      ball(hp(o.$1, o.$2, o.$3), mul3(r, R / .6), m, col, x: side, y: front, z: up, u: u, v: v, e: e, bias: bias);
 
   void htube(List<V3> p, List<double> r, Mat m, Color Function(double, V3) col, {int u = 7, int steps = 3, double flat = 1, double bias = 0}) =>
-      tube([for (final q in p) hp(q.$1, q.$2, q.$3)], [for (final x in r) x * build.head], m, col, u: u, steps: steps, flat: flat, hint: _hx, bias: bias);
+      tube([for (final q in p) hp(q.$1, q.$2, q.$3)], [for (final x in r) x * R / .6], m, col, u: u, steps: steps, flat: flat, hint: side, bias: bias);
 
-  void _head() {
-    final cu = cos(headUp), su = sin(headUp), ct = cos(headTurn * .3), st = sin(headTurn * .3);
-    _hy = unit3((st * cu, ct * cu, su));
-    _hx = unit3(cross3(_hy, (0, 0, 1)));
-    _hz = cross3(_hx, _hy);
-    final kind = c.kind, m = build.mat, bot = kind == 'robot';
-    tube([add3(neck, mul3(up, -.12)), hp(0, -.04, -.35)], [.2 * build.bulk, .19 * build.bulk], m, (_, _) => dark(body, .1), u: 9, steps: 1);
-    final (w, l, h) = switch (kind) {
-      'frog' => (.72, .62, .54),
-      'alien' => (.62, .58, .72),
-      'robot' => (.58, .52, .52),
-      'bear' || 'crown' => (.64, .6, .6),
-      _ => (.6, .57, .6),
-    };
-    // Kafa: göz çevresi koyulaşır, çene açık renk
-    hball((0, 0, 0), (w, l, h), m, (d) {
-      final f = ((d.$2 - .35) * 2.4).clamp(0.0, 1.0) * ((-d.$3 + .12) * 3).clamp(0.0, 1.0);
-      return bot ? body : Color.lerp(body, belly, f)!;
-    }, u: 18, v: 12, e: bot ? .6 : 1);
-    _face(kind, w, l, h);
-    _ears(kind, w, l, h);
-    _hat(h);
-  }
+  /// Mağaza ölçüsüyle küre ve tüp.
+  void aball(double x, double y, double d, V3 r, Mat m, Color c, {int u = 10, int v = 7, double bias = 0}) => ball(ap(x, y, d), mul3(r, R), m, (_) => c, x: side, y: front, z: up, u: u, v: v, bias: bias);
+  void atube(List<V3> p, List<double> r, Mat m, Color c, {int u = 9, int steps = 3, double flat = 1, double bias = 0}) =>
+      tube([for (final q in p) ap(q.$1, q.$2, q.$3)], [for (final x in r) x * R], m, (_, _) => c, u: u, steps: steps, flat: flat, hint: side, bias: bias);
 
-  void _face(String kind, double w, double l, double h) {
-    final iris = switch (kind) { 'cat' => const Color(0xFFE9C22E), 'frog' => const Color(0xFFE8A42A), 'chick' => const Color(0xFF7A3B12), 'bear' => const Color(0xFF6B3A1A), _ => Color(c.iris ?? 0xFF2F7DD8) };
-    if (kind == 'robot') {
-      hball((0, l * .8, .06), (.44, .14, .2), _glass, (_) => const Color(0xFF10131C), u: 14, v: 8, e: .6, bias: .04);
-      for (final s in [-1.0, 1.0]) {
-        hball((s * .2, l * .98, .07), (.12, .08, shut ? .025 : .1), const Mat(glow: 1, gloss: .3), (_) => shut ? const Color(0xFFFF6A5A) : const Color(0xFF6CF4FF), bias: .12);
-        hball((s * w * 1.02, 0, .02), (.1, .17, .17), _steel, (_) => dark(body, .35));
-      }
-      for (var i = -2; i <= 2; i++) {
-        hball((i * .08, l * .95, -.24), (.025, .05, .07), _steel, (_) => _inkC, u: 6, v: 5, bias: .06);
-      }
-      return;
-    }
-    // Göz: beyazı, irisi, göz bebeği, parlaması ve kızgın göz kapağı
-    final high = kind == 'frog', big = kind == 'alien';
-    for (final s in [-1.0, 1.0]) {
-      final o = high ? (s * .36, .22, .5) : (s * .25, l * .8, big ? .06 : .1), r = high ? .23 : (big ? .24 : .165);
-      if (high) hball((o.$1, o.$2 - .05, o.$3 - .04), (.27, .27, .26), build.mat, (_) => body, u: 11, v: 8);
-      hball(o, big ? (r * .8, r * .55, r * 1.15) : (r, r, r), _glass, (d) {
-        if (big) return const Color(0xFF14101E);
-        final a = acos((d.$2 * .97 - d.$1 * s * .12).clamp(-1.0, 1.0));
-        return a < .3 ? _inkC : (a < .62 ? iris : (a < .75 ? dark(iris, .6) : const Color(0xFFF6F4EE)));
-      }, u: 16, v: 12, bias: .03);
-      hball((o.$1 - .05, o.$2 + r * (big ? .5 : .86), o.$3 + r * .42), (.035, .03, .035), const Mat(glow: 1), (_) => Colors.white, u: 6, v: 5, bias: .12);
-      if (!big) {
-        // Kapak: kapalıyken gözü örter, dövüşte kaş gibi eğik durur
-        final lid = win ? .1 : (shut ? 1.0 : .42);
-        g.grid(12, 5, (i, j) {
-          final a = i * pi / 12 * 2, top = j / 5, z = 1 - top * (.45 + lid * 1.25), ring = sqrt(max(0, 1 - z * z));
-          final d = (cos(a) * ring, sin(a) * ring, z), tilt = -s * d.$1 * .32;
-          final q = (o.$1 + d.$1 * r * 1.09, o.$2 + d.$2 * r * 1.09, o.$3 + (d.$3 + (top > .9 ? -tilt * (shut ? 0 : 1) : 0)) * r * 1.07);
-          return (at(hp(q.$1, q.$2, q.$3)), dir(unit3(add3(add3(mul3(_hx, d.$1), mul3(_hy, d.$2)), mul3(_hz, d.$3)))), top > .85 ? dark(body, .55) : body);
-        }, build.mat, bias: .06);
-        if (!high) htube([(s * .42, l * .82, .3 + (win ? .06 : .03)), (s * .26, l * .96, .31 + (win ? .08 : 0)), (s * .1, l * 1.02, win ? .33 : .22)], [.03, .055, .04], _fur, (_, _) => dark(body, .62), bias: .1);
-      } else if (shut) {
-        hball((o.$1, o.$2 + .02, o.$3), (r * .84, r * .6, r * 1.18), build.mat, (_) => body, bias: .1);
-      }
-    }
-    final open = !win && b.act != EmuAct.idle && b.act != EmuAct.guard && b.act != EmuAct.recover || win;
-    void mouth(double y, double z, double wd) {
-      if (open) {
-        hball((0, y, z), (wd * .62, .06, .1), _cloth, (_) => const Color(0xFF5A1420), u: 10, v: 6, bias: .08);
-        hball((0, y + .03, z + .07), (wd * .5, .05, .028), _glass, (_) => Colors.white, u: 8, v: 5, bias: .14);
-      } else {
-        htube([(-wd, y - .06, z - .01), (-wd * .5, y, z - .03), (0, y + .02, z), (wd * .5, y, z - .03), (wd, y - .06, z - .01)], [.018, .022, .02, .022, .018], _cloth, (_, _) => dark(body, .75), u: 5, steps: 2, bias: .1);
-      }
+  void _ears() {
+    const pink = Color(0xFFFFB3C7);
+    final w = sin(time * 5 + b.side) * .04, ink = g.ink;
+    void plain(void Function() f) {
+      g.ink = 0;
+      f();
+      g.ink = ink;
     }
 
-    switch (kind) {
-      case 'cat' || 'bunny' || 'bear' || 'crown' || 'roket':
-        final big = kind == 'bear' || kind == 'crown', fox = c.id == 'kizil', z = -.16, y = l * .84, len = fox ? .32 : (big ? .24 : .14);
-        hball((0, y, z), (big ? .27 : .22, len, big ? .2 : .15), build.mat, (d) => belly, u: 12, v: 8);
-        hball((0, y + len * .93, z + .08), (big ? .1 : .065, .06, big ? .07 : .045), _slick, (_) => kind == 'bunny' ? const Color(0xFFE8788C) : _inkC, u: 8, v: 6, bias: .06);
-        mouth(y + len * .78, z - .1, .1);
-        if (kind == 'bunny') {
-          for (final s in [-1.0, 1.0]) {
-            hball((s * .035, y + len * .8, z - .16), (.033, .03, .06), _glass, (_) => Colors.white, u: 6, v: 5, bias: .1);
-          }
-        }
-        if (kind == 'cat') {
-          for (final s in [-1.0, 1.0]) {
-            for (var i = -1; i <= 1; i++) {
-              rod(hp(s * .17, y + .06, z + i * .03), hp(s * .56, y - .02, z + i * .1), .009, const Color(0xFFEDEAF2), u: 4, bias: .05);
-            }
-          }
-        }
-      case 'chick':
-        const o = Color(0xFFF59A23);
-        htube([(0, l * .78, -.02), (0, l * 1.12, -.05), (0, l * 1.45, -.12)], [.17, .13, .015], _leather, (_, _) => o, u: 10, flat: .7);
-        htube([(0, l * .78, -.14), (0, l * (open ? 1.05 : 1.2), open ? -.27 : -.17)], [.12, .03], _leather, (_, _) => dark(o, .2), u: 9, flat: .6);
-      case 'frog':
-        htube([(-.56, l * .52, -.02), (-.3, l * .9, -.13), (0, l * 1.0, -.15), (.3, l * .9, -.13), (.56, l * .52, -.02)], [.025, .03, .03, .03, .025], _slick, (_, _) => dark(body, .65), u: 6, bias: .06);
-        if (open) hball((0, l * .93, -.2), (.26, .09, .09), _cloth, (_) => const Color(0xFF5A1420), bias: .04);
-        for (final (x, z, r) in const [(-.3, .28, .07), (.18, .36, .06), (.02, .42, .05)]) {
-          hball((x, .2, z), (r, r, r * .7), _slick, (_) => dark(body, .25), u: 7, v: 5);
-        }
-      case 'alien':
-        mouth(l * .95, -.36, .09);
-        for (final s in [-1.0, 1.0]) {
-          hball((s * .035, l * 1.0, -.2), (.016, .02, .02), _cloth, (_) => dark(body, .6), u: 5, v: 4, bias: .05);
-        }
-    }
-  }
-
-  void _ears(String kind, double w, double l, double h) {
-    final hat = b.outfit?[OutfitSlot.hat], wob = sin(time * 6 + b.side) * .03 + (b.act == EmuAct.dodge ? 0 : 0);
-    for (final s in [-1.0, 1.0]) {
-      switch (kind) {
+    for (final k in [-1.0, 1.0]) {
+      switch (c.kind) {
         case 'cat':
-          htube([(s * .34, -.02, .4), (s * .44, -.02, .68), (s * (.5 + wob), -.06, c.id == 'kizil' ? 1.02 : .92)], [.24, .15, .012], build.mat, (t, n) => n.$2 > .55 && t < .75 ? const Color(0xFFE79AA4) : (c.id == 'kizil' && t > .7 ? _inkC : body), u: 9, flat: .5);
-        case 'bear' || 'crown':
-          hball((s * .46, -.04, .46), (.21, .11, .21), build.mat, (d) => d.$2 > .4 ? Color.lerp(body, belly, .7)! : body);
+          atube([(k * .5, -.55, 0), (k * .68, -.88, -.02), (k * (.93 + w), -1.3, -.04)], [.4, .27, .03], mat, body, flat: .42);
+          plain(() => atube([(k * .56, -.72, .1), (k * .68, -.88, .09), (k * (.85 + w), -1.13, .02)], [.22, .17, .02], _cloth, c.id == 'gece' ? const Color(0xFF6C66A8) : pink, flat: .4, bias: .1));
+        case 'bear':
+          aball(k * .7, -.78, 0, (.34, .2, .34), mat, body, u: 13, v: 9);
+          plain(() => aball(k * .7, -.78, .13, (.19, .1, .19), _cloth, belly, bias: .08));
         case 'bunny':
-          if (hat == null || true) htube([(s * .2, -.06, .46), (s * .27, -.1, .86), (s * (.34 + wob), -.2, 1.22), (s * (.36 + wob * 2), -.34, 1.5)], [.12, .17, .15, .05], build.mat, (t, n) => n.$2 > .5 && t > .12 && t < .92 ? const Color(0xFFF2A3B4) : body, u: 9, flat: .45);
+          atube([(k * .36, -.75, 0), (k * .44, -1.2, -.02), (k * (.52 + w), -1.65, -.06), (k * (.55 + w * 2), -1.8, -.08)], [.17, .23, .2, .1], mat, body, flat: .55);
+          plain(() => atube([(k * .4, -1.0, .1), (k * .45, -1.25, .11), (k * (.51 + w), -1.62, .05)], [.1, .13, .09], _cloth, pink, flat: .4, bias: .1));
+        case 'frog':
+          aball(k * .48, -.8, .02, (.37, .33, .37), mat, body, u: 13, v: 9);
         case 'alien':
-          final tip = (s * (.42 + wob * 2), -.05, 1.12);
-          htube([(s * .2, 0, .62), (s * .3, -.06, .9), tip], [.035, .03, .028], build.mat, (_, _) => dark(body, .2), u: 6);
-          hball(tip, (.1, .1, .1), const Mat(glow: .85, gloss: .6), (_) => c.id == 'neon' ? const Color(0xFFFF4FD8) : const Color(0xFFFFE27A));
+          final tip = (k * (.6 + w), -1.45, 0.0);
+          plain(() => atube([(k * .3, -.85, 0), (k * .42, -1.15, 0), tip], [.05, .045, .045], _cloth, g.inkColor, u: 6));
+          aball(tip.$1, tip.$2, 0, (.16, .16, .16), const Mat(gloss: .7, glow: .3), const Color(0xFFFF7AB6));
+        case 'robot':
+          aball(k * 1.05, 0, 0, (.14, .2, .22), _steel, const Color(0xFF8A96AA));
       }
     }
-    switch (kind) {
-      case 'crown':
-        // Yele ve metal taç
-        for (var i = 0; i < 11; i++) {
-          final a = -.35 + i * (pi + .7) / 10;
-          hball((cos(a) * .56, -.16, sin(a) * .54 - .02), (.23, .26, .23), _fur, (_) => const Color(0xFF9A5A18), u: 8, v: 6);
-        }
-        if (hat == null) _crown(.5, const Color(0xFFFFC93A), const Color(0xFFE8434F));
+    switch (c.kind) {
       case 'chick':
-        for (final (x, z, r) in const [(0.0, .84, .09), (-.12, .76, .08), (.12, .74, .07)]) {
-          htube([(x * .5, -.05, .5), (x, -.14, z)], [.1, r * .3], build.mat, (_, _) => c.id == 'kiraz' ? const Color(0xFF3E9A3A) : dark(body, .12), u: 7);
-        }
+        atube([(0, -.9, 0), (-.14, -1.25, 0), (-.05, -1.42, .02)], [.17, .13, .04], mat, body);
+        atube([(.1, -.9, -.02), (.1, -1.3, -.02), (.02, -1.55, 0)], [.17, .13, .04], mat, body);
       case 'robot':
-        htube([(0, 0, .5), (0, 0, .82)], [.03, .025], _steel, (_, _) => dark(body, .4), u: 6);
-        hball((0, 0, .88), (.09, .09, .09), const Mat(glow: .9), (_) => (time * 1.6 % 1) < .5 ? const Color(0xFFFF5A4A) : const Color(0xFF9A2A22));
+        plain(() => atube([(0, -.95, 0), (0, -1.4, 0)], [.05, .045], _cloth, g.inkColor, u: 6, steps: 1));
+        aball(0, -1.42, 0, (.16, .16, .16), const Mat(glow: .7, gloss: .6), (time * 2 % 1) < .5 ? const Color(0xFFFF5A5A) : const Color(0xFF8A2A2A));
+    }
+  }
+
+  /// Yüz: mağazadaki çizimin aynısı, gövdenin üstüne sarılmış.
+  void _face() {
+    final dy = -headUp.clamp(-.4, .5) * .28, ey = -.12 + dy, night = c.id == 'gece', bot = c.kind == 'robot';
+    const shiny = Mat(gloss: .5, shine: 40, rim: .1);
+    for (final k in [-1.0, 1.0]) {
+      final x = k * .42;
+      if (bot) {
+        List<(double, double)> box(double w, double h) => [
+          for (final (a, q) in const [(-1.0, -.6), (-.8, -1.0), (0.0, -1.0), (.8, -1.0), (1.0, -.6), (1.0, 0.0), (1.0, .6), (.8, 1.0), (0.0, 1.0), (-.8, 1.0), (-1.0, .6), (-1.0, 0.0)]) (x + a * w, ey + q * h),
+        ];
+        patch(box(.21, shut ? .05 : .18), const Color(0xFF15202E), layer: 2, m: shiny, rings: 2);
+        patch(box(.13, shut ? .015 : .1), shut ? const Color(0xFFFF6A5A) : const Color(0xFF6CF0FF), layer: 3, m: const Mat(glow: .95), rings: 2);
+        continue;
+      }
+      final big = c.eyes == 2, eh = big ? .25 : .21, ew = big ? .2 : .165;
+      if (shut && !win) {
+        // Vurulunca sıkılan göz: > <
+        if (b.act == EmuAct.hurt || b.act == EmuAct.dead || b.act == EmuAct.down) {
+          line([(x + k * .14, ey - .13), (x - k * .12, ey), (x + k * .14, ey + .13)], .045, _inkC);
+        } else {
+          line([(x - ew, ey), (x, ey + .02), (x + ew, ey)], .045, _inkC);
+        }
+        continue;
+      }
+      if (c.eyes == 1 || win) {
+        line([for (var i = 0; i <= 6; i++) (x - cos(i * pi / 6) * (ew + .02), ey + .08 - sin(i * pi / 6) * .17)], .045, _inkC);
+        continue;
+      }
+      if (c.eyes == 4) {
+        List<(double, double)> star(double m) => [for (var q = 0; q < 10; q++) (x + cos(-pi / 2 + q * pi / 5) * (q.isEven ? .21 : .1) * m, ey + sin(-pi / 2 + q * pi / 5) * (q.isEven ? .21 : .1) * m)];
+        patch(star(1.25), _inkC, layer: 2);
+        patch(star(1), Color(c.iris ?? 0xFFF2C14E), layer: 3, m: shiny);
+        continue;
+      }
+      oval(x, ey, ew, eh, night ? const Color(0xFFFFE27A) : _inkC, layer: 2, m: shiny, u: 16);
+      if (c.iris != null || c.pack.price > 0 || c.pack.pro) {
+        oval(x, ey + eh * .36, ew * .75, eh * .5, Color.lerp(_inkC, night ? const Color(0xFFFFB020) : Color(c.iris ?? c.pack.color), .85)!, layer: 3, m: shiny, rings: 1);
+      }
+      if (night) oval(x, ey, ew * .25, eh * .8, _inkC, layer: 4, u: 10, rings: 1);
+      oval(x - ew * .36, ey - eh * .4, big ? .1 : .08, big ? .1 : .08, Colors.white, layer: 5, m: const Mat(glow: .9), u: 10, rings: 1);
+      oval(x + ew * .4, ey + eh * .36, .04, .04, Colors.white, layer: 5, m: const Mat(glow: .9), u: 8, rings: 1);
+      if (c.eyes == 3) {
+        patch([for (var i = 0; i <= 10; i++) (x + cos(pi + i * pi / 10) * (ew + .03), ey + sin(pi + i * pi / 10) * (eh + .03))], body, layer: 6, m: mat, rings: 2);
+        line([(x - ew - .02, ey), (x, ey + .01), (x + ew + .02, ey)], .04, _inkC, layer: 7);
+      }
+    }
+    if (c.id == 'zibo') {
+      oval(0, -.62 + dy, .13, shut ? .03 : .15, _inkC, m: shiny);
+      if (!shut) oval(-.04, -.67 + dy, .05, .05, Colors.white, layer: 5, m: const Mat(glow: .9), u: 8, rings: 1);
+    }
+    for (final k in [-1.0, 1.0]) {
+      oval(k * .74, ey + .34, .17, .09, Color.lerp(body, bot ? const Color(0xFFFF8A3C) : const Color(0xFFFF6F91), .47)!, layer: 1, m: mat, rings: 1);
+    }
+    // Ağız: vururken ve darbede bağırır
+    final my = ey + .36, ink = night ? const Color(0xFFFFE27A) : _inkC, yell = !win && b.act != EmuAct.idle && b.act != EmuAct.guard && b.act != EmuAct.recover;
+    if (c.id == 'kizil') {
+      oval(0, .3 + dy, .31, .15, Color.lerp(body, belly, .9)!, layer: 1, m: mat);
+      oval(0, .16 + dy, .08, .06, _inkC, layer: 5, m: shiny, u: 10, rings: 1);
+    }
+    if (c.kind == 'chick') {
+      const o = Color(0xFFFF9A3C);
+      final (p, n) = skin(0, my + .02);
+      tube([add3(p, mul3(n, -.05)), add3(p, mul3(n, .3))], [.2, .02], _leather, (_, _) => o, u: 10, flat: yell ? .9 : .6, hint: side, bias: .3);
+      if (yell) oval(0, my + .17, .1, .07, const Color(0xFF6B1424), layer: 3, rings: 1);
+    } else if (yell) {
+      oval(0, my + .1, .17, .14, _inkC, layer: 2);
+      oval(0, my + .1, .135, .105, const Color(0xFF6B1424), layer: 3, rings: 1);
+      oval(0, my + .15, .09, .05, const Color(0xFFFF7A93), layer: 4, rings: 1);
+    } else if (c.kind == 'frog' || c.id == 'kral' || win) {
+      final low = [for (var i = 0; i <= 8; i++) (.3 - i * .075, my - .02 + .34 * (i / 8) * (1 - i / 8) * 2)];
+      patch(low, const Color(0xFF6B1424), layer: 2, rings: 2);
+      oval(0, my + .1, .1, .05, const Color(0xFFFF7A93), layer: 3, rings: 1);
+      line([...low, low.first], .035, ink);
+    } else {
+      line([for (var i = 0; i <= 10; i++) (-.15 + i * .03, my + .065 * sin((i % 5 == 0 && i > 0 ? 0 : i % 5) / 5 * pi).abs())], .04, ink);
+    }
+    if (c.kind == 'cat' && !night) {
+      for (final k in [-1.0, 1.0]) {
+        for (final y in [-.04, .06]) {
+          final a = skin(k * .66, my + y, .02).$1;
+          tube([a, add3(a, add3(mul3(side, k * .5), mul3(up, -y * 1.6)))], [.018, .01], _cloth, (_, _) => Color.lerp(body, _inkC, .6)!, u: 4, steps: 1, bias: .2);
+        }
+      }
+    }
+  }
+
+  /// Önde duran kendi eşyası: yaprak, çiçek, taç, kask, hilal, panel.
+  void _front() {
+    final hat = b.outfit?[OutfitSlot.hat] != null;
+    if (hat && const {'vak', 'vrak', 'kral', 'roket'}.contains(c.id)) return;
+    switch (c.id) {
+      case 'vak':
+        atube([(.3, -.9, .05), (.5, -1.2, .05), (.62, -1.5, .05)], [.04, .19, .02], _slick, const Color(0xFF4CC26A), flat: .3, bias: .1);
+      case 'vrak':
+        for (var i = 0; i < 6; i++) {
+          final a = i * pi / 3;
+          aball(cos(a) * .2, -1.06, sin(a) * .2, (.14, .14, .07), _cloth, const Color(0xFFFF9EC4), u: 8, v: 5, bias: .05);
+        }
+        aball(0, -1.1, 0, (.11, .11, .09), _cloth, const Color(0xFFFFE066), bias: .1);
+      case 'roket':
+        aball(0, -.05, 0, (1.2, 1.16, 1.2), const Mat(alpha: .06, edge: .7, gloss: 1, shine: 50, rim: .9), const Color(0xFFBFE4FF), u: 22, v: 14, bias: 1.2);
+      case 'kral':
+        _crown(.44, const Color(0xFFFFC93A), const Color(0xFFE5484D));
+      case 'gece':
+        patch([
+          for (var i = 0; i <= 8; i++) (cos(.6 + i * (2 * pi - 1.9) / 8) * .16, -.6 + sin(.6 + i * (2 * pi - 1.9) / 8) * .16),
+          for (var i = 8; i >= 0; i--) (.06 + cos(.9 + i * (2 * pi - 2.6) / 8) * .11, -.63 + sin(.9 + i * (2 * pi - 2.6) / 8) * .11),
+        ], const Color(0xFFFFE27A), layer: 3, m: const Mat(glow: .6));
+      case 'zibo':
+        for (final (x, y) in const [(-.55, .45), (.6, .35), (.15, .75)]) {
+          oval(x, y, .08, .08, Color.lerp(body, const Color(0xFF39A89A), .5)!, u: 10, rings: 1);
+        }
+      case 'bip':
+        patch(const [(-.3, .5), (-.1, .47), (.1, .47), (.3, .5), (.31, .62), (.3, .75), (.1, .77), (-.1, .77), (-.3, .75), (-.31, .62)], const Color(0xFF55607A), layer: 3, m: _steel, rings: 2);
+        for (var i = 0; i < 3; i++) {
+          oval(-.15 + i * .15, .62, .05, .05, (time * 2).floor() % 3 == i ? const Color(0xFF6CF0FF) : const Color(0xFF2A3346), layer: 5, m: const Mat(glow: .8), u: 8, rings: 1);
+        }
+    }
+  }
+
+  /// Arkadakiler: tilki kuyruğu, pelerin, minik kanat, jet alevi.
+  void _behind() {
+    final w = sin(time * 4 + b.side) * .12;
+    switch (c.id) {
+      case 'kizil':
+        atube([(0, 1.05, -.6), (.5 + w, .95, -1.15), (.95 + w * 2, .3, -1.35), (1.05 + w * 3, -.45, -1.25)], [.15, .33, .4, .06], mat, body, u: 11);
+        atube([(1.0 + w * 2.4, -.02, -1.32), (1.05 + w * 3, -.5, -1.25)], [.3, .05], mat, belly, u: 11, bias: .12);
+      case 'kral':
+        final ink = g.ink;
+        g.ink = 0;
+        V3 cape(double s, double t) {
+          final x = (s * 2 - 1) * (.75 + .5 * t), y = -.3 + 1.6 * t, d = -sqrt(max(0, 1.25 - x * x * .55)) * flat - .1 - .3 * t - sin(time * 5 + t * 3 + s * 6) * .06 * t;
+          return at(ap(x, y, d));
+        }
+        g.surface(10, 7, cape, (s, t, _) => s < .06 || s > .94 || t > .92 ? const Color(0xFFFFD447) : const Color(0xFFC0283D), _cloth);
+        g.ink = ink;
+      case 'vak':
+        for (final k in [-1.0, 1.0]) {
+          atube([(k * .8, .1, -.45), (k * 1.25, .1 - w, -.6), (k * 1.4, .4, -.65)], [.1, .22, .04], mat, Color.lerp(body, Colors.orange, .25)!, flat: .5);
+        }
+      case 'roket':
+        final ink = g.ink;
+        g.ink = 0;
+        atube([(0, 1.0, -.55), (0, 1.3, -.7), (0, 1.75 + .12 * sin(time * 30), -.8)], [.26, .2, .02], const Mat(glow: 1), const Color(0xFFFF9A3C));
+        g.ink = ink;
     }
   }
 
@@ -797,25 +856,33 @@ class _EmuBody {
       final a = i * pi / 5, e = (i + 1) * pi / 5, m = (a + e) / 2;
       V3 q(double an, double r, double h) => at(hp(cos(an) * r, sin(an) * r * .95 - .02, z + h));
       final inside = at(hp(0, 0, z));
-      g.facet([q(a, .36, -.06), q(e, .36, -.06), q(e, .4, .14), q(m, .44, .36), q(a, .4, .14)], gold, _steel, inside: inside, two: true, bias: .03);
-      if (i.isEven) hball((cos(m) * .4, sin(m) * .38, z + .1), (.045, .045, .05), _glass, (_) => gem, u: 6, v: 5, bias: .06);
+      g.facet([q(a, .34, -.02), q(e, .34, -.02), q(e, .36, .14), q(m, .39, .34), q(a, .36, .14)], gold, const Mat(gloss: .9, shine: 30, metal: .35, glow: .3), inside: inside, two: true, bias: .05);
+      if (i.isEven) hball((cos(m) * .36, sin(m) * .34, z + .1), (.045, .045, .05), _glass, (_) => gem, u: 6, v: 5, bias: .1);
     }
   }
 
-  void _hat(double h) {
+  void _wear() {
+    if (b.outfit?[OutfitSlot.neck] case final o?) {
+      final wide = const {'scarf', 'bandana', 'lei'}.contains(o.style), w = _w(.42) + .02;
+      final p = [for (var i = 0; i <= 18; i++) ap(cos(i * pi / 9) * w, .42 + .12 * max(0, sin(i * pi / 9)), sin(i * pi / 9) * w * flat)];
+      tube(p, List.filled(19, wide ? .15 : .06), wide ? _cloth : _steel, (t, _) => o.style == 'scarf' && (t * 18).floor().isEven ? Color(o.accent) : Color(o.color), u: 7, steps: 1, bias: .12);
+      if (!wide && o.style != 'chain' && o.style != 'pearl') orb(skin(0, .68, .08).$1, .14, _steel, Color(o.color), bias: .25);
+    }
     final o = b.outfit?[OutfitSlot.hat], e = b.outfit?[OutfitSlot.glasses];
     if (e != null) {
+      final col = Color(e.color);
       for (final s in [-1.0, 1.0]) {
-        hball((s * .25, .6, .1), (.21, .05, .16), _glass, (_) => dark(Color(e.color), .2), u: 12, v: 7, bias: .22);
-        rod(hp(s * .44, .5, .14), hp(s * .6, 0, .14), .025, Color(e.color), m: _steel, bias: .1);
+        oval(s * .42, -.13, .3, .26, col, layer: 8, m: _steel, u: 16);
+        oval(s * .42, -.13, .24, .2, dark(col, .55), layer: 9, m: _glass, u: 16);
+        line([(s * .7, -.15), (s * .85, -.16), (s * 1.0, -.17)], .035, col, layer: 8);
       }
-      rod(hp(-.06, .64, .12), hp(.06, .64, .12), .025, Color(e.color), m: _steel, bias: .22);
+      line(const [(-.14, -.15), (0, -.17), (.14, -.15)], .035, col, layer: 9);
     }
     if (o == null) return;
     final col = Color(o.color), ac = Color(o.accent);
     switch (o.style) {
       case 'crown':
-        _crown(.5, col, ac);
+        _crown(.44, col, ac);
       case 'halo':
         final p = [for (var i = 0; i <= 14; i++) (cos(i * pi / 7) * .42, sin(i * pi / 7) * .4, .95)];
         htube(p, List.filled(15, .05), const Mat(glow: .8, gloss: .8), (_, _) => col, steps: 1);
@@ -846,55 +913,6 @@ class _EmuBody {
         if (brim > 0) hball((0, -.02, .4), (brim, brim * .95, .05), _cloth, (_) => col, u: 16);
         if (o.style == 'cap') hball((0, .56, .34), (.36, .36, .045), _cloth, (_) => ac, u: 12);
         if (o.style == 'beanie') hball((0, -.03, .84), (.13, .13, .13), _fur, (_) => ac);
-    }
-  }
-
-  void _tail() {
-    final w = sin(time * 4 + b.side) * .22, o = add3(hip, add3(mul3(front, -.3), (0, 0, .02)));
-    V3 q(double x, double y, double z) => add3(o, (x, y, z));
-    switch (c.kind) {
-      case 'cat':
-        if (c.id == 'kizil') {
-          tube([o, q(w * .5, -.5, -.05), q(w, -1.0, .25), q(w * 1.4, -1.25, .85)], [.1, .27, .3, .04], _fur, (t, _) => t > .72 ? const Color(0xFFFFF4E6) : body, u: 10);
-        } else {
-          tube([o, q(w * .4, -.5, -.1), q(w, -.95, .2), q(w * 1.6, -1.05, .75), q(w * 1.2, -.85, 1.05)], [.09, .08, .075, .07, .05], build.mat, (t, _) => c.id == 'mirnav' && (t * 9).floor().isOdd ? dark(body, .35) : body, u: 7);
-        }
-      case 'bear' || 'bunny':
-        orb(q(0, -.12, 0), c.kind == 'bunny' ? .19 : .13, _fur, c.kind == 'bunny' ? belly : body);
-      case 'chick':
-        for (var i = -1; i <= 1; i++) {
-          tube([o, q(i * .22, -.5, .16 + .05 * i.abs())], [.1, .03], build.mat, (_, _) => dark(body, .15), u: 6, flat: .5);
-        }
-      case 'crown':
-        tube([o, q(w * .5, -.6, -.2), q(w, -1.0, .2)], [.07, .06, .05], _fur, (_, _) => body, u: 6);
-        orb(q(w, -1.02, .28), .16, _fur, const Color(0xFF9A5A18));
-    }
-  }
-
-  /// Karakterin kendine has parçası: buz dikenleri, mücevher, roket çantası…
-  void _extras() {
-    V3 back(double x, double z, [double d = -.36]) => add3(hip, add3(add3(mul3(side, x), mul3(up, z)), mul3(front, d)));
-    switch (c.id) {
-      case 'buzul' || 'zumrut':
-        final ice = c.id == 'buzul', col = ice ? const Color(0xFFD4F6FF) : const Color(0xFF2BE59A);
-        for (final (x, z, l) in const [(-.5, 1.1, .5), (.5, 1.1, .5), (-.24, 1.0, .62), (.24, .95, .62), (0.0, .6, .5)]) {
-          g.shard(at(back(x, z, -.26)), at(back(x * 1.45, z + l * .75, -.38 - l * .6)), .13, col, Mat(gloss: 1, shine: 30, rim: .8, glow: ice ? .25 : .15), seed: x + 2);
-        }
-      case 'roket':
-        for (final s in [-1.0, 1.0]) {
-          tube([back(s * .2, .25, -.45), back(s * .2, .95, -.45)], [.17, .15], _steel, (t, _) => t > .85 ? const Color(0xFFE8434F) : const Color(0xFFDCE2EC), u: 10);
-          tube([back(s * .2, .2, -.45), back(s * .2, .06, -.45)], [.1, .15], _steel, (_, _) => const Color(0xFF3A3F4C), u: 9, steps: 1);
-        }
-        hball((0, 0, .04), (.84, .82, .84), const Mat(alpha: .08, edge: .75, gloss: 1, shine: 50, rim: .9), (_) => const Color(0xFFBFE4FF), u: 18, v: 12, bias: .9);
-        ball(add3(neck, mul3(up, .06)), (.46, .44, .09), _steel, (_) => const Color(0xFFDCE2EC), u: 14);
-      case 'dalga' || 'mercan':
-        tube([back(0, 1.15), back(0, .8, -.75), back(0, .3)], [.05, .06, .05], _slick, (_, _) => c.id == 'dalga' ? const Color(0xFF8BE9FF) : const Color(0xFFFFD0B8), u: 6, flat: 3);
-      case 'inci':
-        for (var i = 0; i < 9; i++) {
-          orb(add3(neck, add3(mul3(side, cos(i * pi / 8) * .34), add3(mul3(front, sin(i * pi / 8) * .36), mul3(up, -.08 - .12 * sin(i * pi / 8))))), .07, const Mat(gloss: 1, shine: 30, rim: .6), const Color(0xFFFFF8FF), u: 7, v: 5, bias: .05);
-        }
-      case 'lacivert':
-        tube([back(0, .9, -.4), back(0, 1.5, -.5), back(0, 1.62, -.2)], [.09, .08, .1], _steel, (_, _) => const Color(0xFFFFC93A), u: 8);
     }
   }
 }

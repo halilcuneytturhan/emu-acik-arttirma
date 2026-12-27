@@ -123,6 +123,18 @@ class Soft3D {
     return q(a) << 24 | q(r) << 16 | q(g) << 8 | q(b);
   }
 
+  /// Koyu dış çizgi: cismin biraz büyütülmüş arka yüzü (0 kapalı).
+  double ink = 0, inkBack = .22;
+  Color inkColor = const Color(0xFF1A1020);
+
+  int _inkVert(V3 p, V3 n) {
+    final i = vert(add3(p, mul3(n, ink)), n, inkColor, const Mat(rim: 0, gloss: 0), closed: true);
+    int q(double x) => (x * 255).round();
+    final c = tint == null ? inkColor : Color.lerp(inkColor, tint, tintK * .5)!;
+    _col[i] = 0xFF000000 | q(c.r) << 16 | q(c.g) << 8 | q(c.b);
+    return i;
+  }
+
   void tri(int a, int b, int c, {bool two = false, double bias = 0}) {
     if (!two && _back[a] + _back[b] + _back[c] == 3) return;
     if (_t + 1 >= _tri.length) {
@@ -143,6 +155,7 @@ class Soft3D {
       for (var i = 0; i < w; i++) {
         final (p, n, c) = at(i, j);
         vert(p, n, c, m, closed: !two && m.edge == 0);
+        if (ink > 0) (_hull..add(p)).add(n);
       }
     }
     for (var j = 0; j < v; j++) {
@@ -152,7 +165,26 @@ class Soft3D {
         tri(a, d, c, two: two, bias: bias);
       }
     }
+    if (ink <= 0) return;
+    final h = _n;
+    for (var i = 0; i < _hull.length; i += 2) {
+      _inkVert(_hull[i], _hull[i + 1]);
+    }
+    _hull.clear();
+    void back(int a, int b, int c) {
+      if (_back[a] + _back[b] + _back[c] >= 2) tri(a, b, c, two: true, bias: bias - inkBack);
+    }
+
+    for (var j = 0; j < v; j++) {
+      for (var i = 0; i < u; i++) {
+        final e = wrap ? (i + 1) % u : i + 1, a = h + j * w + i, b = h + j * w + e, c = a + w, d = b + w;
+        back(a, b, d);
+        back(a, d, c);
+      }
+    }
   }
+
+  final _hull = <V3>[];
 
   /// Noktalardan yüzey: normalleri komşulardan hesaplanır.
   void surface(int u, int v, V3 Function(double s, double t) at, Color Function(double s, double t, V3 p) col, Mat m, {V3? inside, bool two = true, bool flat = false}) {
