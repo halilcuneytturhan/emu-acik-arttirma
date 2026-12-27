@@ -1,4 +1,5 @@
 import '../l10n/lang.dart';
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,9 @@ import '../widgets/ad_offer.dart';
 import '../core/models.dart';
 import '../core/wallet.dart' show Wallet;
 import '../game/lineup.dart';
+import '../online/match_link.dart';
+import '../online/room_wire.dart';
+import '../widgets/ready_call.dart';
 import 'football_match.dart';
 import 'tv_score.dart';
 import 'kit.dart';
@@ -25,15 +29,39 @@ Future<void> showTournament(
   BuildContext context, {
   required List<MatchTeam> teams,
   required int human,
-  Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title)? play,
+  Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title, MatchLink? link)? play,
   String tiebreak = 'Penaltılar',
   void Function(int place)? onFinished,
   bool secondChance = false,
+  CupNet? net,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => TournamentScreen(teams: teams, human: human, play: play, tiebreak: tiebreak, onFinished: onFinished, secondChance: secondChance),
+    builder: (_) => TournamentScreen(teams: teams, human: human, play: play, tiebreak: tiebreak, onFinished: onFinished, secondChance: secondChance, net: net),
   ),
 );
+
+/// Çevrimiçi turnuva: her maçı iki gerçek oyuncu kendi telefonundan oynar,
+/// herkes aynı kurayı ve aynı sonuçları görür.
+class CupNet {
+  CupNet({required this.wire, required this.seats, required this.bots});
+  final RoomWire wire;
+
+  /// Takım sırası → odadaki koltuk; [bots]: sunucunun eski botlu koltukları.
+  final List<int> seats;
+  final List<bool> bots;
+
+  /// Bütün telefonlarda aynı sayı (kura ve penaltılar aynı çıksın).
+  int seed(int k) {
+    var h = 0x811c9dc5 + k * 7919;
+    for (final c in wire.matchId.codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0x7fffffff;
+    }
+    return h;
+  }
+
+  MatchLink link(int k, int me, int rival) => MatchLink(matchId: wire.matchId, host: seats[me] < seats[rival], realtime: wire.realtime, lane: ':t$k', base: 100 * (k + 1));
+  bool here(int team) => wire.present(seats[team]);
+}
 
 /// Türkçe büyük harf: i → İ, ı → I.
 String trUpper(String s) => s.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
@@ -131,7 +159,11 @@ class TournamentScreen extends StatefulWidget {
     this.tiebreak = 'Penaltılar',
     this.onFinished,
     this.secondChance = false,
+    this.net,
   });
+
+  /// Doluysa rakipler gerçek oyuncular; boşsa turnuva bu telefonda, botlarla.
+  final CupNet? net;
 
   /// Kaybedilen maç, reklam izlenerek bir kez tekrar oynanabilir (haftalık kupa).
   final bool secondChance;
@@ -140,7 +172,7 @@ class TournamentScreen extends StatefulWidget {
   final void Function(int place)? onFinished;
 
   /// Senin maçını oynatan ekran (varsayılan: futbol maçı).
-  final Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title)? play;
+  final Future<(int, int)?> Function(BuildContext context, MatchTeam me, MatchTeam rival, String title, MatchLink? link)? play;
 
   /// Beraberlik bozma adı (futbolda penaltılar, arenada uzatma).
   final String tiebreak;
@@ -156,10 +188,155 @@ class TournamentScreen extends StatefulWidget {
 
 class _TournamentScreenState extends State<TournamentScreen> {
   final _rng = Random();
-  late final List<int> _order = widget.order ?? ([for (var i = 0; i < widget.teams.length; i++) i]..shuffle(_rng));
+  late final List<int> _order = widget.order ?? ([for (var i = 0; i < widget.teams.length; i++) i]..shuffle(widget.net == null ? _rng : Random(widget.net!.seed(99))));
   late final List<Fixture> _fx = buildBracket(_order);
   bool _busy = false;
   bool _drawn = false; // kura bitti, fikstür gösteriliyor
+
+  // ---- çevrimiçi
+  late final CupNet? _net = widget.net;
+  Timer? _clock;
+  final _open = Stopwatch()..start();
+
+  /// Maçım belli olunca geri sayar; basmayan oyuncu öbürünü bekletmesin.
+  static const autoStart = 25;
+  int? _mineSince;
+  int get _autoLeft => _mineSince == null ? autoStart : max(0, autoStart - (_open.elapsed.inSeconds - _mineSince!));
+
+  bool _isMine(Fixture f) => f.a == widget.human || f.b == widget.human;
+
+  /// Oynayacağım sıradaki maç (rakibi belli olan).
+  Fixture? get _myNext => _fx.where((f) => !f.played && f.a != null && f.b != null && _isMine(f)).firstOrNull;
+
+  /// Elendim ya da turnuva bitti.
+  bool get _iAmOut => _fx.any((f) => f.played && _isMine(f) && f.winner != widget.human);
+
+  @override
+  void initState() {
+    super.initState();
+    final n = _net;
+    if (n == null) return;
+    n.wire.addListener(_hear);
+    _clock = Timer.periodic(const Duration(milliseconds: 500), (_) => _hear());
+  }
+
+  @override
+  void dispose() {
+    _clock?.cancel();
+    _net?.wire.removeListener(_hear);
+    super.dispose();
+  }
+
+  void _hear() {
+    final n = _net;
+    if (n == null || !mounted) return;
+    for (var k = 0; k < _fx.length; k++) {
+      final f = _fx[k], r = n.wire.results[k];
+      if (f.played || r == null || r.length < 2) continue;
+      f.sa = r[0];
+      f.sb = r[1];
+      if (r.length > 3 && r[0] == r[1]) {
+        f.penA = r[2];
+        f.penB = r[3];
+      }
+      _advance();
+    }
+    for (var k = 0; k < _fx.length; k++) {
+      final f = _fx[k];
+      if (f.played || f.a == null || f.b == null || _isMine(f) || _settling.contains(k)) continue;
+      if (n.bots[f.a!] && n.bots[f.b!]) {
+        final (x, y) = simulateMatch(widget.teams[f.a!], widget.teams[f.b!], Random(n.seed(k)));
+        _finish(k, x, y);
+      } else if (_open.elapsed.inSeconds > 45 && !n.here(f.a!) && !n.here(f.b!)) {
+        // İkisi de odadan gitmiş: üst sıradaki hükmen geçer, final kilitlenmez.
+        _settling.add(k);
+        final aHost = n.seats[f.a!] < n.seats[f.b!];
+        MatchLink(matchId: n.wire.matchId, host: aHost, base: 100 * (k + 1)).settle(1, 0, 'noshow').then((r) {
+          if (mounted && !f.played) _finish(k, r?.$1 ?? 1, r?.$2 ?? 0);
+        });
+      }
+    }
+    _report();
+    final mine = _myNext;
+    if (!_drawn || _busy || mine == null) {
+      _mineSince = null;
+    } else {
+      _mineSince ??= _open.elapsed.inSeconds;
+      if (_autoLeft == 0) unawaited(_playMine());
+    }
+    setState(() {});
+  }
+
+  final _settling = <int>{};
+
+  /// Sonucu herkese duyurur; berabereyse penaltılar her telefonda aynı çıkar.
+  void _finish(int k, int a, int b) {
+    final f = _fx[k];
+    final (pa, pb) = a == b ? penalties(widget.teams[f.a!], widget.teams[f.b!], Random(_net!.seed(k + 50))) : (0, 0);
+    _net!.wire.setResult(k, [a, b, if (a == b) ...[pa, pb]]);
+  }
+
+  Future<void> _playMine() async {
+    final f = _myNext, n = _net!;
+    if (f == null || _busy) return;
+    final k = _fx.indexOf(f), h = widget.human, opp = f.a == h ? f.b! : f.a!;
+    final link = n.bots[opp] ? null : n.link(k, h, opp);
+    setState(() => _busy = true);
+    n.wire.enter('t$k', link);
+    var res = widget.play != null
+        ? await widget.play!(context, widget.teams[h], widget.teams[opp], f.title, link)
+        : await showFootballMatch(context, me: widget.teams[h], rival: widget.teams[opp], tournament: f.title, link: link);
+    // Yarıda bırakan hükmen kaybeder; sunucuda sonuç varsa o geçer.
+    if (res == null) {
+      final s = await link?.settle(0, 3, 'disconnect');
+      res = s == null ? (0, 3) : (s.$1, s.$2);
+    }
+    n.wire.leave();
+    if (!f.played) f.a == h ? _finish(k, res.$1, res.$2) : _finish(k, res.$2, res.$1);
+    if (!mounted) return;
+    _busy = false;
+    _hear();
+  }
+
+  Widget _netButton() {
+    final mine = _myNext, champ = _champion;
+    final done = champ != null || _iAmOut;
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(54),
+        backgroundColor: const Color(0xFFE6B53A),
+        foregroundColor: const Color(0xFF15110A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      onPressed: _busy ? null : (mine != null ? _playMine : (done ? () => Navigator.pop(context) : null)),
+      child: Text(
+        mine != null
+            ? '${Lf('{0} · Maçı oyna', {'0': mine.title})} ($_autoLeft)'
+            : done
+            ? L('Kapat')
+            : L('Öbür maçın bitmesi bekleniyor…'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+      ),
+    );
+  }
+
+  /// Rakibim maça girdi, beni bekliyor.
+  Widget _netCall() {
+    final f = _myNext, n = _net!;
+    final k = f == null ? -1 : _fx.indexOf(f);
+    final who = f == null || _busy ? const <int>[] : n.wire.waitingIn('t$k');
+    return Positioned.fill(
+      child: ReadyCall(
+        call: who.isEmpty ? null : 't$k',
+        names: [for (final s in who) if (n.seats.contains(s)) widget.teams[n.seats.indexOf(s)].name],
+        note: L('Maça girdi, seni bekliyor. Sen de hazır ver!'),
+        label: L('HAZIRIM'),
+        onReady: _playMine,
+      ),
+    );
+  }
 
   Fixture? get _next => _fx.where((f) => !f.played).firstOrNull;
   bool _reported = false;
@@ -231,7 +408,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     if (f.a == h || f.b == h) {
       final opp = f.a == h ? f.b! : f.a!;
       final res = widget.play != null
-          ? await widget.play!(context, widget.teams[h], widget.teams[opp], f.title)
+          ? await widget.play!(context, widget.teams[h], widget.teams[opp], f.title, null)
           : await showFootballMatch(context, me: widget.teams[h], rival: widget.teams[opp], tournament: f.title);
       if (!mounted) return;
       // Yarıda bırakılan maç hükmen 0-3 sayılır.
@@ -272,10 +449,10 @@ class _TournamentScreenState extends State<TournamentScreen> {
         onDone: () => setState(() => _drawn = true),
       );
     }
-    final next = _next;
+    final next = _net == null ? _next : _myNext;
     final champ = _champion;
     final humanIn = next != null && (next.a == widget.human || next.b == widget.human);
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: const Color(0xFF0B0A0E),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0B0A0E),
@@ -303,7 +480,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-              child: FilledButton(
+              child: _net != null ? _netButton() : FilledButton(
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(54),
                   backgroundColor: const Color(0xFFE6B53A),
@@ -327,6 +504,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
         ),
       ),
     );
+    return _net == null ? page : Stack(children: [Positioned.fill(child: page), _netCall()]);
   }
 }
 

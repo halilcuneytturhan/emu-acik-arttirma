@@ -45,7 +45,7 @@ class _OnlineVerdictState extends State<OnlineVerdict> {
     final title = a > b ? L('KAZANDIN!') : (a < b ? L('KAYBETTİN') : L('BERABERE'));
     final color = a > b ? const Color(0xFFFFE15A) : (a < b ? const Color(0xFFFF7A7A) : Colors.white);
     final note = switch (why) {
-      'disconnect' => L('Bağlantı koptu; maç o anki skorla bitti.'),
+      'disconnect' => L('Bağlantı koptu ya da maçtan çıkıldı; maç erken bitti.'),
       'noshow' => L('Rakip maça gelmedi; hükmen sonuç.'),
       _ => L('Kesin sonuç iki telefonda da aynı.'),
     };

@@ -61,6 +61,8 @@ import '../match/kit.dart';
 import '../match/kit_screen.dart';
 import '../match/tournament_screen.dart';
 import '../match/match_pause.dart';
+import '../online/room_wire.dart';
+import '../widgets/ready_call.dart';
 import '../widgets/toast.dart';
 import '../widgets/character_duel.dart';
 import '../widgets/confetti.dart';
@@ -124,12 +126,55 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
   AuctionSession get s => widget.session;
   int _view = 0;
 
+  /// Odadakilerin ortak kanalı: kim maça hazır, turnuvada kim kazandı.
+  RoomWire? _wire;
+  bool _inCup = false, _starting = false, _cupSeen = false;
+  void _onWire() {
+    if (mounted) setState(() {});
+  }
+
+  /// Rakip hazır verdi (maç ya da tekrar oyna): karşısında kutu çıkar.
+  Widget _readyCall() {
+    final o = s as OnlineSession, w = _wire;
+    String name(int i) => s.seats[i].name;
+    final busy = _starting || _inCup || (w?.inMatch ?? false);
+    final cup = [for (var i = 0; i < s.seats.length; i++) if (s.picks(i).isNotEmpty) i].length >= 3;
+    final mine = o.mySeat;
+    if (w != null && !busy && _count == null && mine != null && s.picks(mine).isNotEmpty) {
+      final who = cup && _cupSeen ? const <int>[] : cup ? [for (final k in const ['t0', 't1', 't2']) ...w.waitingIn(k)] : w.waitingIn('m');
+      if (who.isNotEmpty) {
+        return ReadyCall(
+          key: const ValueKey('match'),
+          call: 'm',
+          names: [for (final i in who) name(i)],
+          note: L('Maça girdi, seni bekliyor. Sen de hazır ver!'),
+          label: L('HAZIRIM'),
+          onReady: _playMatch,
+        );
+      }
+    }
+    final votes = [for (final i in o.rematchSeats) if (i != mine) i];
+    final again = !busy && !o.isPublic && !_voted && !_voteBusy && _count == null && votes.isNotEmpty;
+    return ReadyCall(
+      key: const ValueKey('again'),
+      call: again ? 'again' : null,
+      names: [for (final i in votes) name(i)],
+      note: L('Tekrar oynamak istiyor. Sen de hazır ver!'),
+      label: L('TEKRAR OYNA'),
+      onReady: _playAgain,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     // Çevrimiçi odada ilk açılışta kendi takımını göster.
     final s0 = s;
     if (s0 is OnlineSession) _view = s0.mySeat ?? 0;
+    if (s0 is OnlineSession && s0.mySeat != null && !s.directResult) {
+      _wire = RoomWire(matchId: s0.matchId, seat: s0.mySeat!)..addListener(_onWire);
+      _wire!.open().catchError((_) {});
+    }
     s.addListener(_on);
     if (s.verdict == null) WidgetsBinding.instance.addPostFrameCallback((_) => _judge());
     _record();
@@ -286,6 +331,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
   @override
   void dispose() {
     s.removeListener(_on);
+    _wire?.dispose();
     _countTimer?.cancel();
     // Karakter denemesi bu maçla biter (ekran kapanırken dinleyiciler çizilemez).
     if (_recorded) {
@@ -414,6 +460,11 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
 
   @override
   Widget build(BuildContext context) {
+    final page = _page(context);
+    return s is OnlineSession ? Stack(children: [Positioned.fill(child: page), Positioned.fill(child: _readyCall())]) : page;
+  }
+
+  Widget _page(BuildContext context) {
     final v = s.verdict;
     final seats = s.seats;
     return Scaffold(
@@ -649,6 +700,18 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
   }
 
   Future<void> _playMatch() async {
+    if (_starting) return;
+    setState(() => _starting = true);
+    try {
+      await _openMatch();
+    } finally {
+      _wire?.leave();
+      _inCup = false;
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  Future<void> _openMatch() async {
     _cancelCountdown();
     final seats = s.seats;
     // Çevrimiçide maçta her zaman kendi koltuğunla oynarsın; sekmede hangi
@@ -678,7 +741,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     // Olimpik sporlar: kartlar spor dalının kendisi; en güçlü kartın dalına göre
     // hazır oyunlardan biri açılır (oyunu olmayan dallar düelloda kalır).
     final olympic = sportCategoryGame[category.id] ??
-        (category.id == 'olympic_sports' ? olympicGame([...s.picks(_view), ...s.picks(r)]) : null);
+        (category.id == 'olympic_sports' ? olympicGame([for (var i = 0; i < seats.length; i++) ...s.picks(i)]) : null);
     final act = ActSport.of(olympic);
     final basket = isBasketballCategory(category) || olympic == 'basket';
     final tennis = isTennisCategory(category) || olympic == 'tennis' || olympic == 'volley' || olympic == 'pingpong';
@@ -703,33 +766,33 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     Future<(int, int)?> ballGame(BuildContext c, MatchTeam me, MatchTeam rival, String? title, {MatchLink? link}) => Navigator.of(c).push<(int, int)?>(
       MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: FootballMatchScreen(me: me, rival: distinctRival(me, rival), tournament: title, pitch: pitchSport!, link: link))),
     );
-    Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => pitchSport != null
-        ? ballGame(c, me, rival, title)
+    Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title, MatchLink? link) => pitchSport != null
+        ? ballGame(c, me, rival, title, link: link)
         : act != null
-        ? showActionMatch(c, sport: act, me: me, rival: rival, tournament: title)
+        ? showActionMatch(c, sport: act, me: me, rival: rival, tournament: title, link: link)
         : clubs
-        ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showClubMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
         : basket
-        ? showBasketballMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showBasketballMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
         : tennis
-        ? showTennisMatch(c, category: category, me: me, rival: rival, tournament: title, volley: volley, table: table)
+        ? showTennisMatch(c, category: category, me: me, rival: rival, tournament: title, link: link, volley: volley, table: table)
         : motor
-        ? showMotorMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showMotorMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
         : combat
-        ? showCombatMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showCombatMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
         : archery
-        ? showArcheryMatch(c, category: category, me: me, rival: rival, tournament: title, sport: aim)
+        ? showArcheryMatch(c, category: category, me: me, rival: rival, tournament: title, link: link, sport: aim)
         : athletics
-        ? showAthleticsMatch(c, category: category, me: me, rival: rival, tournament: title, theme: cycle)
+        ? showAthleticsMatch(c, category: category, me: me, rival: rival, tournament: title, link: link, theme: cycle)
         : swimming
-        ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title, rowing: row)
+        ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title, link: link, rowing: row)
         : quiz
-        ? showQuizMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showQuizMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
         : isEmuCategory(category)
-        ? showEmuMatch(c, category: category, me: me, rival: rival, tournament: title)
+        ? showEmuMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
         : isBeastCategory(category) || isHeroCategory(category)
-        ? showBeastMatch(c, category: category, me: me, rival: rival, tournament: title)
-        : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
+        ? showBeastMatch(c, category: category, me: me, rival: rival, tournament: title, link: link)
+        : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title, link: link);
     // İlk kez açılan oyunda kontrolleri anlat.
     final tut = !arena
         ? 'football'
@@ -776,64 +839,56 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     if (playing.length >= 3 && playing.contains(_view)) {
       final list = playing.take(4).toList();
       if (!list.contains(_view)) list[3] = _view;
-      showTournament(
+      final wire = _wire;
+      _inCup = _cupSeen = true;
+      await showTournament(
         context,
         teams: [for (final i in list) team(i)],
         human: list.indexOf(_view),
         play: arena ? duel : null,
         tiebreak: arena && !clubs ? L('Uzatma') : L('Penaltılar'),
+        net: wire == null ? null : CupNet(wire: wire, seats: list, bots: [for (final i in list) seats[i].isBot]),
       );
+      _inCup = false;
       return;
     }
+    // Çevrimiçide rakip gerçek oyuncu: iki telefon aynı maçı oynar.
+    final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
     Future<(int, int)?> play() {
       if (arena) {
         if (pitchSport != null) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return ballGame(context, team(_view), team(r), null, link: link);
         } else if (act != null) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showActionMatch(context, sport: act, me: team(_view), rival: team(r), link: link);
         } else if (clubs) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showClubMatch(context, category: category, me: team(_view), rival: team(r), link: link, twoPlayer: widget.isLocal && !seats[_view].isBot && !seats[r].isBot);
         } else if (basket) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showBasketballMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else if (tennis) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley, table: table, link: link);
         } else if (motor) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showMotorMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else if (combat) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showCombatMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else if (archery) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim, link: link);
         } else if (athletics) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle, link: link);
         } else if (swimming) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showSwimmingMatch(context, category: category, me: team(_view), rival: team(r), rowing: row, link: link);
         } else if (quiz) {
           // Çevrimiçide rakip gerçek oyuncuysa iki telefon aynı soruları cevaplar.
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else if (isEmuCategory(category)) {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showEmuMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else {
-          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return isBeastCategory(category) || isHeroCategory(category)
               ? showBeastMatch(context, category: category, me: team(_view), rival: team(r), link: link)
-              : showArenaDuel(context, category: category, me: team(_view), rival: team(r));
+              : showArenaDuel(context, category: category, me: team(_view), rival: team(r), link: link);
         }
       } else {
         // Çevrimiçide rakip gerçek bir oyuncuysa maç canlı oynanır: iki telefon
         // aynı maçı görür, rakip takımı arkadaşın yönetir.
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
         // Aynı telefonda iki gerçek oyuncu: karşılıklı iki kişilik maç.
         final twoPlayer = widget.isLocal && !seats[_view].isBot && !seats[r].isBot;
         return showFootballMatch(context, me: team(_view), rival: team(r), link: link, twoPlayer: twoPlayer);
@@ -843,10 +898,12 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     // Karakterler sahnede: maçtan önce karşı karşıya, sayıda ve sonda sevinç.
     Duelist side(int i) => Duelist(seats[i].name, _seatChar(i), seatColor(seats[i]), outfit: seats[i].isMe ? Outfit.mine : const Outfit());
     final me = side(_view), rival = side(r);
+    _wire?.enter('m', link);
     await showDuelIntro(context, me, rival);
     if (!mounted) return;
     MatchCheer.set(me, rival);
     final score = await play();
+    _wire?.leave();
     final star = MatchCheer.star;
     MatchCheer.set(null, null);
     if (score == null || !mounted) return;

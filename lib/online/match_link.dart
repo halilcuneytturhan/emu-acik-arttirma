@@ -14,7 +14,12 @@ import 'backend.dart';
 /// telefonda da aynıdır. Supabase Realtime "broadcast" kanalı kullanılır
 /// (veritabanına yazılmaz).
 class MatchLink {
-  MatchLink({required this.matchId, required this.host, this.realtime});
+  MatchLink({required this.matchId, required this.host, this.realtime, this.lane = '', this.base = 0});
+
+  /// Turnuvada aynı odanın maçları: her maçın kendi kanalı ([lane]) ve
+  /// sunucudaki sonuç sırası ([base]) vardır.
+  final String lane;
+  final int base;
 
   /// Testlerde sahte sunucu; yoksa uygulamanın kendi bağlantısı.
   final RealtimeClient? realtime;
@@ -70,10 +75,16 @@ class MatchLink {
   Duration get silence => DateTime.now().difference(lastPeer);
 
   /// Kısa kopukluk: yeniden bağlanmayı bekliyoruz.
-  bool get peerLost => started && silence > const Duration(seconds: 4);
+  bool get peerLost => started && !_peerBye && silence > const Duration(seconds: 4);
 
   /// Uzun kopukluk: maç bu telefonda bırakılır.
-  bool get peerGone => started && silence > const Duration(seconds: 30);
+  bool get peerGone => started && (_peerBye || silence > const Duration(seconds: 30));
+
+  /// Rakibin dönmesi için kalan saniye.
+  int get lostLeft => max(0, 30 - silence.inSeconds);
+
+  /// Rakip maçtan kendi isteğiyle çıktı.
+  bool _peerBye = false;
 
   /// Bağlantının açıldığı an (rakip beklemesinin süresi için).
   DateTime _openedAt = DateTime.now();
@@ -94,7 +105,7 @@ class MatchLink {
     try {
       final r = await Backend.instance.rpc('settle_game', {
         'p_match': matchId,
-        'p_round': round,
+        'p_round': base + round,
         'p_host': host ? mine : theirs,
         'p_guest': host ? theirs : mine,
         'p_reason': reason,
@@ -123,7 +134,7 @@ class MatchLink {
 
   void _subscribe() {
     if (_closed) return;
-    final ch = _rt.channel('fb:$matchId', const RealtimeChannelConfig(self: false));
+    final ch = _rt.channel('fb:$matchId$lane', const RealtimeChannelConfig(self: false));
     _ch = ch;
     bool mine(Map<String, dynamic> p) {
       if (p['n'] != _peerNonce) return false;
@@ -173,6 +184,14 @@ class MatchLink {
           event: 'pause',
           callback: (p) {
             if (mine(p) && (p['r'] as num?)?.toInt() == round) onPause?.call(p['p'] == true);
+          },
+        )
+        .onBroadcast(
+          event: 'bye',
+          callback: (p) {
+            if (!mine(p)) return;
+            _peerBye = true;
+            onChange?.call();
           },
         )
         .onBroadcast(event: 'rematch', callback: _onRematch)
@@ -280,6 +299,8 @@ class MatchLink {
   }
 
   void sendEmoji(String e) => _send('emoji', {'e': e});
+  /// Maçtan çıkıyorum: rakip boşuna beklemez.
+  void sendBye() => _send('bye', const {});
   void sendPause(bool paused) => _send('pause', {'p': paused, 'r': round});
   void sendState(Map<String, dynamic> s) => _send('state', {...s, 'r': round});
   void sendInput(Map<String, dynamic> i) => _send('input', {...i, 'r': round});

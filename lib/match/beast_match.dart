@@ -139,7 +139,7 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
     // Nakavtta kısa ağır çekim.
     var left = dt * (sim.slow > 0 ? .35 : 1);
     sim.slow = max(0, sim.slow - dt);
-    // Rakip bağlıysa kendi tuşlarıyla oynar, koptuysa yerine bilgisayar.
+    // Çevrimiçide rakip kendi tuşlarıyla oynar; bilgisayar yalnız bota karşı.
     BeastInput? foe;
     if (guest && live) {
       sim.glide(left);

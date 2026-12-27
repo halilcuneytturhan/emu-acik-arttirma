@@ -24,6 +24,7 @@ import '../core/wallet.dart';
 import '../core/catalog.dart';
 import '../modes/play_mode.dart';
 import '../online/app_update.dart';
+import '../widgets/ready_call.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
 import '../online/moderation.dart';
@@ -213,6 +214,9 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
     final cat = widget.catalog.category(r['categoryId'] as String);
     final allReady = players.where((p) => p['user'] != r['host']).every((p) => p['ready'] == true);
     final canStart = isHost && players.length >= 2 && allReady;
+    // Rakip hazır verdi: sende "sen de hazır ver" kutusu çıkar.
+    final readyOnes = [for (final p in players) if (p['user'] != me && p['user'] != r['host'] && p['ready'] == true) p];
+    final callMe = !_busy && !_entered && readyOnes.isNotEmpty && (isHost ? canStart : mine.isNotEmpty && mine['ready'] != true);
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && !_entered) _b.rpc('leave_room', {'p_room': widget.roomId}).catchError((_) => <String, dynamic>{});
@@ -385,6 +389,15 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
                 CoachStep(_playersKey, L('Odadakiler burada. Birine dokun: profilini gör ya da arkadaş olarak ekle.')),
                 CoachStep(_readyKey, L('Hazır olunca buna bas. Kadrolar dolunca yapay zekâ hakem puanlar, sonra kadronla maça çıkarsın.')),
               ],
+            ),
+          ),
+          Positioned.fill(
+            child: ReadyCall(
+              call: callMe ? readyOnes.map((p) => p['user']).join(',') : null,
+              names: [for (final p in readyOnes) Blocklist.display(p['user'] as String?, p['nickname'] as String)],
+              note: isHost ? L('Herkes hazır, seni bekliyor. Maçı başlat!') : L('Odada hazır verdi, seni bekliyor. Sen de hazır ver!'),
+              label: isHost ? L('MAÇI BAŞLAT') : L('HAZIR OL'),
+              onReady: () => isHost ? _call('start_match', {'p_room': widget.roomId}) : _call('set_ready', {'p_room': widget.roomId, 'p_ready': true}),
             ),
           ),
         ],
@@ -789,7 +802,8 @@ class _RoomHeader extends StatelessWidget {
 }
 
 /// "Rastgele rakip bul": sunucu oyuncuyu bekleyen bir herkese açık odaya
-/// koyar ya da yenisini açar. Süre dolunca boş koltuklar botlarla dolar.
+/// koyar ya da yenisini açar. Maç yalnız gerçek oyuncularla başlar: süre
+/// dolunca gelenler oynar, kimse yoksa beklenir.
 class QuickMatchScreen extends StatefulWidget {
   const QuickMatchScreen({super.key, required this.catalog, required this.nickname, required this.mystery, this.size});
   final Catalog catalog;
@@ -957,8 +971,10 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
               footer: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (left != null && left <= 0) Text(L('Maç başlıyor…'), textAlign: TextAlign.center, style: sub),
-                  if (DateTime.now().difference(_since).inSeconds >= 15 && (left == null || left > 0))
+                  if (left != null && left <= 0 && players.length > 1) Text(L('Maç başlıyor…'), textAlign: TextAlign.center, style: sub),
+                  if (DateTime.now().difference(_since).inSeconds >= 60 && players.length < 2)
+                    Text(L('Şu an başka oyuncu yok. Bekleyebilir ya da arkadaşını odana çağırabilirsin.'), textAlign: TextAlign.center, style: sub)
+                  else if (DateTime.now().difference(_since).inSeconds >= 15 && (left == null || left > 0))
                     Text(L('Daha geniş kapsamlı rakipler aranıyor'), textAlign: TextAlign.center, style: sub),
                   const SizedBox(height: 10),
                   FilledButton(

@@ -9,10 +9,10 @@ import 'package:emu_acik_artirma/app/config.dart';
 import 'package:emu_acik_artirma/app/sfx.dart';
 import 'package:emu_acik_artirma/core/catalog.dart';
 import 'package:emu_acik_artirma/core/models.dart';
-import 'package:emu_acik_artirma/core/wallet.dart';
+import 'package:emu_acik_artirma/arena/arena_duel.dart';
+import 'package:emu_acik_artirma/match/match_pause.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/match/beast_match.dart';
-import 'package:emu_acik_artirma/match/combat_pick.dart';
 import 'package:emu_acik_artirma/match/emu_match.dart';
 import 'package:emu_acik_artirma/match/football_match.dart' show MatchTeam;
 import 'package:emu_acik_artirma/online/match_link.dart';
@@ -114,7 +114,7 @@ void main() {
     final dir = Platform.environment['SHOT_DIR'];
     if (dir == null) return;
     await t.runAsync(() async {
-      final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+      final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
       final d = await img.toByteData(format: ui.ImageByteFormat.png);
       File('$dir/$name.png').writeAsBytesSync(d!.buffer.asUint8List());
     });
@@ -216,27 +216,114 @@ void main() {
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
-  testWidgets('kopunca maç durmaz: iki telefonda da gidenin yerine bilgisayar oynar', (t) async {
+  testWidgets('kopunca maç iki telefonda da durur, kimsenin yerine bilgisayar oynamaz; dönmezse biter', (t) async {
     final c = cat.category('superheroes')!, x = c.items.take(5).toList(), y = c.items.skip(5).take(5).toList();
     await phones(
       t,
-      (host, link) => BeastMatchScreen(category: c, me: team(host ? 'Ali' : 'Veli', Colors.red, host ? x : y), rival: team(host ? 'Veli' : 'Ali', Colors.blue, host ? y : x), link: link),
+      (host, link) => PausableMatch(
+        link: link,
+        child: BeastMatchScreen(category: c, me: team(host ? 'Ali' : 'Veli', Colors.red, host ? x : y), rival: team(host ? 'Veli' : 'Ali', Colors.blue, host ? y : x), link: link),
+      ),
       (run, a, b) async {
         await run(6000);
         expect((a.started, b.started), (true, true));
-        press(t, false, 'KAÇ');
-        await run(600);
-        await shot(t, 'hero_online');
-        expect(find.byType(OnlineVerdict), findsNothing);
+        expect(find.textContaining('Maç durdu'), findsNothing);
         await t.runAsync(b.close);
-        await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 5)));
-        await run(1500);
-        expect(a.peerLost, isTrue);
-        expect(on(true, find.textContaining('yerine bilgisayar oynuyor')), findsOneWidget);
-        expect(on(false, find.textContaining('yerine bilgisayar oynuyor')), findsOneWidget);
+        // Yoldaki son haberler bitsin, sonra dört saniyelik sessizlik dolsun.
+        for (var i = 0; i < 12 && !(a.peerLost && b.peerLost); i++) {
+          await run(400);
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+        }
+        await run(600);
+        expect((a.peerLost, b.peerLost), (true, true));
+        expect(on(true, find.textContaining('Maç durdu')), findsOneWidget);
+        expect(on(false, find.textContaining('Maç durdu')), findsOneWidget);
+        await shot(t, 'koptu');
+        expect(find.byType(OnlineVerdict), findsNothing);
+        await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 27)));
+        await run(1000);
+        expect(on(true, find.byType(OnlineVerdict)), findsOneWidget);
+      },
+    );
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('kart düellosu: iki taraf da kendi oynar, misafir aynı düelloyu görür', () {
+    for (final id in ['superpowers', 'spells', 'legendary_items', 'tale_heroes']) {
+      final c = cat.category(id)!, a = c.items.take(5), b = c.items.skip(5).take(5);
+      final h = ArenaSim(c, team('a', Colors.red, a), team('b', Colors.blue, b), seed: 3, duo: true);
+      final g = ArenaSim(c, team('b', Colors.blue, b), team('a', Colors.red, a), seed: 8, duo: true);
+      final r = Random(5);
+      final told = <String>[], heard = <String>[];
+      var idle = 0.0;
+      for (var n = 0; n < 40000 && !h.over; n++) {
+        if (h.phase == ArenaPhase.pick) {
+          if (h.round == 0 && idle < 5) {
+            idle += 1 / 60;
+            expect(h.phase, ArenaPhase.pick, reason: 'kimse seçmeden bilgisayar seçmez');
+          } else {
+            h.choose([0, 1, 2, 3, 4].firstWhere((i) => !h.used[0].contains(i)));
+            expect(h.phase, ArenaPhase.pick);
+            h.propose(1, [4, 3, 2, 1, 0].firstWhere((i) => !h.used[1].contains(i)));
+            expect(h.phase, ArenaPhase.reveal);
+          }
+        }
+        // Misafir basmazsa ev sahibine hiç hasar gelmez.
+        final play = h.round > 0;
+        h.step(1 / 60, dir: 1, attack: r.nextDouble() < .1, special: true, foe0: play ? ArenaInput(dir: -1, attack: r.nextDouble() < .1, special: true, aim: .5) : const ArenaInput());
+        if (h.round == 0 && h.fighting) expect(h.cur(0).hp, h.cur(0).maxHp);
+        told.addAll(h.events);
+        h.events.clear();
+        g.glide(1 / 60);
+        if (n % 3 == 0) {
+          g.apply(wire(h.snapshot()));
+          expect(g.active, [h.active[1], h.active[0]]);
+          expect(g.cur(0).hp, closeTo(h.cur(1).hp, .02));
+          expect(g.myX, closeTo(1 - h.foeX, .01));
+        }
+        heard.addAll(g.events);
+        g.events.clear();
+      }
+      g.apply(wire(h.snapshot()));
+      heard.addAll(g.events);
+      expect(h.over && g.over, isTrue, reason: id);
+      expect(g.result(), (h.result().$2, h.result().$1));
+      expect(heard.length, told.length);
+    }
+  });
+
+  testWidgets('kart düellosu ekranda: gizli seçim, misafirin vuruşu işler', (t) async {
+    final c = cat.category('superpowers')!, x = c.items.take(5).toList(), y = c.items.skip(5).take(5).toList();
+    await phones(
+      t,
+      (host, link) => PausableMatch(
+        link: link,
+        child: ArenaDuelScreen(category: c, me: team(host ? 'Ali' : 'Veli', Colors.red, host ? x : y), rival: team(host ? 'Veli' : 'Ali', Colors.blue, host ? y : x), link: link),
+      ),
+      (run, a, b) async {
         await run(5000);
-        await shot(t, 'hero_koptu');
-        expect(find.byType(OnlineVerdict), findsNothing, reason: 'maç sürüyor');
+        final h = (t.state(on(true, find.byType(ArenaDuelScreen))) as dynamic).sim as ArenaSim, g = (t.state(on(false, find.byType(ArenaDuelScreen))) as dynamic).sim as ArenaSim;
+        expect((h.phase, g.phase), (ArenaPhase.pick, ArenaPhase.pick));
+        await t.tap(on(false, find.text(y[2].name)).first);
+        await run(500);
+        expect(h.phase, ArenaPhase.pick, reason: 'ev sahibi seçene kadar beklenir');
+        expect(on(true, find.textContaining('Rakibin hazır')), findsOneWidget);
+        expect(on(false, find.text('Rakibin seçiyor…')), findsOneWidget);
+        await shot(t, 'arena_secim');
+        await t.tap(on(true, find.text(x[1].name)).first);
+        await run(5000);
+        expect((h.active[0], h.active[1], g.active[0], g.active[1]), (1, 2, 2, 1));
+        expect(h.fighting && g.fighting, isTrue);
+        h.myX = h.foeX - .28;
+        for (var i = 0; i < 6; i++) {
+          final btn = on(false, find.text('ENERJİ'));
+          final gest = await t.startGesture(t.getCenter(btn));
+          await run(80);
+          await gest.up();
+          await run(900);
+          if (i == 1) await shot(t, 'arena_dovus');
+        }
+        expect(h.cur(0).hp, lessThan(h.cur(0).maxHp), reason: 'misafirin vuruşu işler');
+        expect(h.cur(1).hp, h.cur(1).maxHp, reason: 'ev sahibi basmadı, kimse onun yerine vurmaz');
       },
     );
   }, timeout: const Timeout(Duration(minutes: 3)));

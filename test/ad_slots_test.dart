@@ -135,7 +135,7 @@ void main() {
         human: 0,
         order: const [0, 1, 2],
         secondChance: true,
-        play: (_, _, _, _) async {
+        play: (_, _, _, _, _) async {
           played++;
           return (0, 2);
         },

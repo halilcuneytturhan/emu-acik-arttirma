@@ -6,7 +6,7 @@ import 'match_link.dart';
 /// ikisi de karşısındakini alınca seçimler açılır. Maçın kendi bağlantısına
 /// karışmasın diye ayrı bir kanalda ("…:pick") çalışır.
 class PickSync {
-  PickSync(this.match) : link = MatchLink(matchId: '${match.matchId}:pick', host: match.host, realtime: match.realtime);
+  PickSync(this.match) : link = MatchLink(matchId: '${match.matchId}${match.lane}:pick', host: match.host, realtime: match.realtime);
   final MatchLink match, link;
 
   String? mine, theirs;

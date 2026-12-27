@@ -78,7 +78,10 @@ class _PausableMatchState extends State<PausableMatch> {
 
   bool _paused = false, _byMe = false;
   int _left = PausableMatch.limit;
-  Timer? _timer;
+  Timer? _timer, _watch;
+
+  /// Rakibin bağlantısı koptu: iki telefon da bekler, yerine bilgisayar oynamaz.
+  bool _lost = false;
   void Function(bool)? _prevOnPause;
 
   @override
@@ -91,16 +94,25 @@ class _PausableMatchState extends State<PausableMatch> {
         if (!mounted) return;
         p ? _start(byMe: false) : _stop(send: false);
       };
+      _watch = Timer.periodic(const Duration(milliseconds: 250), (_) {
+        final lost = l.peerLost && !l.peerGone && _hidden == 0;
+        if (!lost && !_lost) return;
+        setState(() => _lost = lost);
+        _sync();
+      });
     }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _watch?.cancel();
     PausableMatch.paused.value = false;
     if (widget.link != null) widget.link!.onPause = _prevOnPause;
     super.dispose();
   }
+
+  void _sync() => PausableMatch.paused.value = _paused || _lost;
 
   void _start({required bool byMe}) {
     if (_paused) return;
@@ -109,7 +121,7 @@ class _PausableMatchState extends State<PausableMatch> {
       _byMe = byMe;
       _left = PausableMatch.limit;
     });
-    PausableMatch.paused.value = true;
+    _sync();
     if (byMe) widget.link?.sendPause(true);
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -125,7 +137,7 @@ class _PausableMatchState extends State<PausableMatch> {
     if (!_paused) return;
     _timer?.cancel();
     setState(() => _paused = false);
-    PausableMatch.paused.value = false;
+    _sync();
     if (send) widget.link?.sendPause(false);
   }
 
@@ -145,7 +157,14 @@ class _PausableMatchState extends State<PausableMatch> {
     if (!mounted) return;
     setState(() => _asking = false);
     // Soru ekrandayken maç bittiyse sonuç ekranı kalır.
-    if (ok) nav.pop();
+    if (!ok) return;
+    if (l != null) {
+      // Çıkan hükmen kaybeder; rakip beklemeden sonucu görür.
+      await l.settle(0, 3, 'disconnect').timeout(const Duration(seconds: 2), onTimeout: () => null);
+      l.sendBye();
+      if (!mounted) return;
+    }
+    nav.pop();
   }
 
   @override
@@ -160,7 +179,7 @@ class _PausableMatchState extends State<PausableMatch> {
 
   Widget _layers(BuildContext context) => Stack(
     children: [
-      TickerMode(enabled: !_paused && !(_asking && widget.link == null), child: JoyZone(child: widget.child)),
+      TickerMode(enabled: !_paused && !_lost && !(_asking && widget.link == null), child: JoyZone(child: widget.child)),
       const CheerLayer(),
       if (!_paused && _hidden == 0)
         Positioned(
@@ -179,6 +198,33 @@ class _PausableMatchState extends State<PausableMatch> {
                   const SizedBox(width: 5),
                   Container(width: 5, height: 15, color: Colors.white),
                 ]),
+              ),
+            ),
+          ),
+        ),
+      if (_lost && !_paused)
+        Positioned.fill(
+          child: Material(
+            color: const Color(0xCC000000),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFE15A))),
+                    const SizedBox(height: 16),
+                    Text(L('Bağlantı koptu'), textAlign: TextAlign.center, style: TextStyle(fontFamily: _px, fontSize: 24, color: Colors.white)),
+                    const SizedBox(height: 6),
+                    Text(
+                      Lf('Maç durdu, rakibin bekleniyor… {0} sn', {'0': widget.link!.lostLeft}),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF)),
+                    ),
+                    const SizedBox(height: 18),
+                    PixelButton(label: L('MAÇTAN ÇIK'), onTap: () => Navigator.of(context).maybePop(), ramp: rampRed, height: 46, fontSize: 15),
+                  ],
+                ),
               ),
             ),
           ),

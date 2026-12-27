@@ -2447,15 +2447,6 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       setState(() {});
       return;
     }
-    if (l != null && sim.human1 && l.peerLost) {
-      sim.human1 = false; // arkadaş koptu: dönene kadar takımını bilgisayar oynar
-      _aiCover = true;
-      _notice('Rakibin bağlantısı koptu', L('Dönene kadar takımını bilgisayar oynuyor'));
-    } else if (l != null && _aiCover && !l.peerLost) {
-      sim.human1 = true; // geri bağlandı: maç kaldığı yerden sürer
-      _aiCover = false;
-      _notice('Rakip geri döndü', null);
-    }
     // Sabit adımlı fizik: her cihazda aynı hız ve davranış (çevrimiçi için şart).
     _acc += dt * _pace;
     var first = true;
@@ -2600,32 +2591,19 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     );
   }
 
-  Widget _reconnectView() => _overlay(L('Yeniden bağlanılıyor…'), L('Bağlantı bir anlığına koptu. Maç kaldığı yerden sürecek.'), spinner: true);
-
   void _restart() => setState(() {
     sim = _newSim();
     _replay.clear();
   });
 
-  /// Kopukluğu bilgisayarın üstlendiği an (geri dönünce insan devralır).
-  bool _aiCover = false;
-
   /// Çevrimiçi maç erken bitti: 'disconnect' ya da 'noshow'.
   String? _cut;
-
-  void _notice(String t, String? sub) {
-    sim.banner = t;
-    sim.bannerSub = sub;
-    sim.bannerT = sim.bannerMax = 3;
-    sim.bigBanner = false;
-  }
 
   /// Çevrimiçi rövanş: iki taraf da sıfırdan, aynı kimliklerle yeni maça başlar.
   void _restartOnline() {
     final l = _link!;
     sim = _newSim()..human1 = l.host;
     _replay.clear();
-    _aiCover = false;
     _rP = _rK = _rH = _rPk = 0;
     _cP = _cK = _cH = _cPk = 0;
     _outEvents.clear();
@@ -2902,8 +2880,6 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [_netBadge(), const SizedBox(height: 6), _emojiBar()]),
             ),
           ],
-          if (_link != null && !_link!.host && _link!.peerLost && !sim.over && _cut == null)
-            Positioned.fill(child: _reconnectView()),
           if (_cut != null && _link != null)
             Positioned.fill(
               child: OnlineVerdict(

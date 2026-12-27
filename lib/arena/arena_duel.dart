@@ -28,6 +28,8 @@ import '../sports/sport_core.dart';
 import '../sports/sport_view.dart';
 import '../match/tv_score.dart';
 import '../match/match_pause.dart';
+import '../online/duel_net.dart';
+import '../online/match_link.dart';
 
 /// Futbol dışı kategoriler için ortak, elle oynanan arena düellosu.
 ///
@@ -45,9 +47,10 @@ Future<(int, int)?> showArenaDuel(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
-    builder: (_) => PausableMatch(child: ArenaDuelScreen(category: category, me: me, rival: rival, tournament: tournament)),
+    builder: (_) => PausableMatch(link: link, child: ArenaDuelScreen(category: category, me: me, rival: rival, tournament: tournament, link: link)),
   ),
 );
 
@@ -423,13 +426,21 @@ class _Float {
   double t = 0;
 }
 
+/// Bir oyuncunun o anki tuşları. [aim]: bastığı anda ibrenin yeri.
+class ArenaInput {
+  const ArenaInput({this.attack = false, this.special = false, this.block = false, this.dir = 0, this.dirZ = 0, this.aim});
+  final bool attack, special, block;
+  final double dir, dirZ;
+  final double? aim;
+}
+
 enum ArenaPhase { intro, pick, reveal, fight, roundEnd, over }
 
 /// 5 roundluk düello: her round iki taraf da kartlarından birini gizlice seçer,
 /// seçimler aynı anda açılır ve iki kart bire bir dövüşür. Her kart bir kez
 /// kullanılır. En çok round kazanan maçı alır.
-class ArenaSim {
-  ArenaSim(Category c, MatchTeam me, MatchTeam rival, {int? seed})
+class ArenaSim implements DuelSim {
+  ArenaSim(Category c, MatchTeam me, MatchTeam rival, {int? seed, this.duo = false})
     : rng = Random(seed),
       teams = [_squad(c, me), _squad(c, rival)],
       sports = isSportsCategory(c) {
@@ -438,6 +449,27 @@ class ArenaSim {
 
   final Random rng;
   final List<List<_Fighter>> teams;
+
+  /// Çevrimiçi: rakibin kartını ve tuşlarını arkadaşın yönetir, bilgisayar değil.
+  final bool duo;
+  final _cues = DuelCues();
+  void _ev(String e) {
+    events.add(e);
+    if (duo) _cues.add(['e', e]);
+  }
+
+  void _fl(_Float f) {
+    floats.add(f);
+    if (duo) _cues.add(['f', f.text, f.color.toARGB32(), f.mine, f.big]);
+  }
+
+  /// Bu round için gizli seçimler (çevrimiçi) ve seçmek için kalan süre.
+  final offer = <int?>[null, null];
+  final offered = [false, false];
+  static const pickLimit = 30.0;
+  double pickT = pickLimit;
+  bool _foeBlock = false;
+  double foeNeedle = 0;
 
   /// Spor kategorisi: round dövüşle değil, branşın mini oyunuyla oynanır.
   final bool sports;
@@ -500,7 +532,7 @@ class ArenaSim {
   final used = [<int>{}, <int>{}];
 
   /// Kart sırası → o kartın oynadığı roundu kim kazandı (0 ben, 1 rakip).
-  final result = [<int, int>{}, <int, int>{}];
+  final result0 = [<int, int>{}, <int, int>{}];
   final history = <int>[];
   final floats = <_Float>[];
   final events = <String>[];
@@ -539,7 +571,7 @@ class ArenaSim {
   bool get over => phase == ArenaPhase.over;
   bool get fighting => phase == ArenaPhase.fight;
   _Fighter cur(int side) => teams[side][active[side]];
-  bool get botBlocking => _botBlock > 0;
+  bool get botBlocking => duo ? _foeBlock : _botBlock > 0;
   double get timeLeft => max(0, roundLength - roundClock);
   double get needlePos => (sin(needle) + 1) / 2;
   (int, int) get score => (wins[0], wins[1]);
@@ -547,6 +579,7 @@ class ArenaSim {
   /// Oyuncu bu roundun kartını seçer; rakip de gizlice seçer, ikisi açılır.
   bool choose(int i) {
     if (phase != ArenaPhase.pick || i < 0 || i >= teams[0].length || used[0].contains(i)) return false;
+    if (duo) return propose(0, i);
     active[0] = i;
     // Bot: güçlü kartlarını biraz daha sık öne sürer ama ne zaman çıkacağı belli olmaz.
     final left = [
@@ -563,7 +596,24 @@ class ArenaSim {
         break;
       }
     }
+    _open(i, pick);
+    return true;
+  }
+
+  /// Çevrimiçi gizli seçim: iki taraf da seçince kartlar birlikte açılır.
+  bool propose(int side, int i) {
+    if (phase != ArenaPhase.pick || offered[side] || i < 0 || i >= teams[side].length || used[side].contains(i)) return false;
+    offer[side] = i;
+    offered[side] = true;
+    if (offer[0] != null && offer[1] != null) _open(offer[0]!, offer[1]!);
+    return true;
+  }
+
+  void _open(int i, int pick) {
+    active[0] = i;
     active[1] = pick;
+    offer[0] = offer[1] = null;
+    offered[0] = offered[1] = false;
     used[0].add(i);
     used[1].add(pick);
     if (sports) {
@@ -586,11 +636,11 @@ class ArenaSim {
     foeWind = 0;
     _botRetreat = 0;
     phaseT = 3.0; // kart seçilince 3'ten geri sayım
-    events.add('reveal');
-    return true;
+    _ev('reveal');
   }
 
   void _say(String s) {
+    if (duo) _cues.add(['b', s]);
     banner = s;
     bannerT = 1.3;
   }
@@ -598,12 +648,12 @@ class ArenaSim {
   void _endRound(int winner) {
     roundWinner = winner;
     wins[winner]++;
-    result[0][active[0]] = winner;
-    result[1][active[1]] = winner;
+    result0[0][active[0]] = winner;
+    result0[1][active[1]] = winner;
     history.add(winner);
     phase = ArenaPhase.roundEnd;
     phaseT = 1.8;
-    events.add(winner == 0 ? 'ko_them' : 'ko_me');
+    _ev(winner == 0 ? 'ko_them' : 'ko_me');
   }
 
   void _hit(int from, double dmg, {required String label, required bool crit}) {
@@ -615,7 +665,7 @@ class ArenaSim {
     f.hp -= dmg;
     f.shake = 0.3;
     f.flash = 0.15;
-    floats.add(
+    _fl(
       _Float(
         blocking ? '-${dmg.toInt()} SAVUNDU' : '-${dmg.toInt()}',
         crit ? const Color(0xFFFFE15A) : Colors.white,
@@ -624,8 +674,8 @@ class ArenaSim {
       ),
     );
     if (label.isNotEmpty)
-      floats.add(_Float(label, crit ? const Color(0xFFFFE15A) : const Color(0xFFB8C4D6), to == 0, false));
-    events.add(crit ? 'crit' : 'hit');
+      _fl(_Float(label, crit ? const Color(0xFFFFE15A) : const Color(0xFFB8C4D6), to == 0, false));
+    _ev(crit ? 'crit' : 'hit');
     cur(from).special = min(1, cur(from).special + (crit ? 0.3 : 0.14));
     f.special = min(1, f.special + 0.08);
     if (f.ko) {
@@ -641,8 +691,10 @@ class ArenaSim {
     bool block = false,
     double dir = 0,
     double dirZ = 0,
+    ArenaInput foe0 = const ArenaInput(),
   }) {
     if (over) return;
+    _cues.tick(dt);
     for (final t in teams) {
       for (final f in t) {
         f.shake = max(0, f.shake - dt);
@@ -660,13 +712,21 @@ class ArenaSim {
         if (phaseT <= 0) phase = ArenaPhase.pick;
         return;
       case ArenaPhase.pick:
+        if (!duo) return;
+        // Süre dolarsa sıradaki kart çıkar; maç bir kişi yüzünden kilitlenmez.
+        pickT = max(0, pickT - dt);
+        if (pickT <= 0) {
+          for (final s in [0, 1]) {
+            if (phase == ArenaPhase.pick && !offered[s]) propose(s, [for (var k = 0; k < teams[s].length; k++) if (!used[s].contains(k)) k].first);
+          }
+        }
         return;
       case ArenaPhase.reveal:
         phaseT -= dt;
         if (phaseT <= 0) {
           phase = ArenaPhase.fight;
           roundClock = 0;
-          events.add('start');
+          _ev('start');
         }
         return;
       case ArenaPhase.roundEnd:
@@ -676,9 +736,10 @@ class ArenaSim {
           roundWinner = null;
           if (round >= rounds) {
             phase = ArenaPhase.over;
-            events.add('end');
+            _ev('end');
           } else {
             phase = ArenaPhase.pick;
+            pickT = pickLimit;
           }
         }
         return;
@@ -690,6 +751,10 @@ class ArenaSim {
     if (sports) return; // round mini oyunda oynanır (bkz. finishSport)
     roundClock += dt;
     dt *= pace; // süre gerçek saniyeyle akar, hareketler daha sakin
+    if (duo) {
+      _duoStep(dt, [ArenaInput(attack: attack, special: special, block: block, dir: dir, dirZ: dirZ), foe0]);
+      return;
+    }
     final me = cur(0), foe = cur(1);
     // Yürüme: savunurken yavaş.
     final walk = (0.2 + me.spd * 0.012) * (block ? 0.4 : 1);
@@ -715,24 +780,24 @@ class ArenaSim {
     // Oyuncu: zamanlama hasarı biraz değiştirir ama asıl farkı kartın gücü yapar.
     if (attack && me.atkCd <= 0 && !block && !inRange) {
       me.atkCd = 0.35;
-      floats.add(_Float('Uzak!', const Color(0xFFB8C4D6), false, false));
+      _fl(_Float('Uzak!', const Color(0xFFB8C4D6), false, false));
       attack = false;
     }
     if (attack && me.atkCd <= 0 && !block) {
       final d = (needlePos - 0.5).abs();
       final (mult, label, crit) = d < 0.1
-          ? (1.3, L('KRİTİK!'), true)
+          ? (1.3, 'KRİTİK!', true)
           : d < 0.28
           ? (1.0, '', false)
-          : (0.75, L('Sıyırdı'), false);
+          : (0.75, 'Sıyırdı', false);
       me.atkCd = me.atkCooldown;
       _hit(0, me.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
       if (!fighting) return;
     }
     if (special && me.special >= 1 && !block && inRange) {
       me.special = 0;
-      _say('${me.move}!');
-      events.add('special');
+      _say('@0');
+      _ev('special');
       _hit(0, me.damage * 2.0, label: '', crit: true);
       if (!fighting) return;
     }
@@ -762,7 +827,7 @@ class ArenaSim {
           _botStrike(foe);
           if (!fighting) return;
         } else {
-          floats.add(_Float('KAÇTIN!', const Color(0xFF7CE38B), true, false));
+          _fl(_Float('KAÇTIN!', const Color(0xFF7CE38B), true, false));
         }
         if (rng.nextDouble() < 0.35) _botRetreat = 0.5 + rng.nextDouble() * 0.5;
       }
@@ -772,24 +837,185 @@ class ArenaSim {
     }
     if (foe.special >= 1 && inRange && foeWind <= 0 && rng.nextDouble() < dt * 0.8) {
       foe.special = 0;
-      events.add('special');
-      _hit(1, foe.damage * 2.0, label: '${foe.move}!', crit: true);
+      _ev('special');
+      _hit(1, foe.damage * 2.0, label: '@1', crit: true);
+    }
+  }
+
+  /// İki gerçek oyuncu: iki taraf da aynı kurallarla oynar.
+  void _duoStep(double dt, List<ArenaInput> ins) {
+    _blocking = ins[0].block;
+    _foeBlock = ins[1].block;
+    needle += dt * (5.2 - cur(0).spd * 0.18);
+    foeNeedle += dt * (5.2 - cur(1).spd * 0.18);
+    for (final s in [0, 1]) {
+      final f = cur(s), i = ins[s];
+      final walk = (0.2 + f.spd * 0.012) * (i.block ? 0.4 : 1);
+      if (s == 0) {
+        myX = (myX + i.dir * walk * dt).clamp(0.08, max(0.08, foeX - 0.27));
+        myFly ? myAlt = (myAlt - i.dirZ * walk * 2.2 * dt).clamp(0.0, 1.0) : myZ = (myZ + i.dirZ * walk * 1.4 * dt).clamp(0.0, 1.0);
+      } else {
+        foeX = (foeX + i.dir * walk * dt).clamp(min(0.92, myX + 0.27), 0.92);
+        foeFly ? foeAlt = (foeAlt - i.dirZ * walk * 2.2 * dt).clamp(0.0, 1.0) : foeZ = (foeZ + i.dirZ * walk * 1.4 * dt).clamp(0.0, 1.0);
+      }
+      f.atkCd = max(0, f.atkCd - dt);
+      if (!i.block) f.special = min(1, f.special + dt * 0.03);
+    }
+    if (roundClock >= roundLength) return _endRound(cur(0).hp / cur(0).maxHp >= cur(1).hp / cur(1).maxHp ? 0 : 1);
+    // Aynı anda basılırsa kimin önce vuracağı kuraya kalır.
+    final first = rng.nextInt(2);
+    for (final s in [first, 1 - first]) {
+      final f = cur(s), i = ins[s];
+      if (i.block) continue;
+      if (i.attack && f.atkCd <= 0) {
+        if (!inRange) {
+          f.atkCd = 0.35;
+          _fl(_Float('Uzak!', const Color(0xFFB8C4D6), s == 1, false));
+        } else {
+          final d = ((i.aim ?? (s == 0 ? needlePos : (sin(foeNeedle) + 1) / 2)) - 0.5).abs();
+          final (mult, label, crit) = d < 0.1
+              ? (1.3, 'KRİTİK!', true)
+              : d < 0.28
+              ? (1.0, '', false)
+              : (0.75, 'Sıyırdı', false);
+          f.atkCd = f.atkCooldown;
+          _hit(s, f.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
+          if (!fighting) return;
+        }
+      }
+      if (i.special && f.special >= 1 && inRange) {
+        f.special = 0;
+        _say('@$s');
+        _ev('special');
+        _hit(s, f.damage * 2.0, label: '', crit: true);
+        if (!fighting) return;
+      }
+    }
+  }
+
+  /// Ekrandaki yazı: "@0" / "@1" o taraftaki kartın özel hareketinin adıdır.
+  String words(String s) {
+    if (s == '@0' || s == '@1') return '${cur(s == '@0' ? 0 : 1).move}!';
+    if (s.endsWith(' SAVUNDU')) return '${s.split(' ').first} ${L('SAVUNDU')}';
+    return L(s);
+  }
+
+  // ---- çevrimiçi
+
+  @override
+  (int, int) result() => score;
+
+  @override
+  Map<String, dynamic> snapshot() => {
+    'p': phase.index,
+    't': net2(phaseT),
+    'c': net2(roundClock),
+    'd': round,
+    'w': wins,
+    'a': active,
+    'u': [for (final u in used) [...u]],
+    'h': history,
+    'm': [for (final x in result0) [for (final e in x.entries) [e.key, e.value]]],
+    'v': roundWinner,
+    'x': [for (final v in [myX, foeX, myZ, foeZ, myAlt, foeAlt]) (v * 1000).round() / 1000],
+    'f': [for (final s in [0, 1]) [net2(cur(s).hp), net2(cur(s).atkCd), net2(cur(s).special), net2(cur(s).shake), net2(cur(s).flash)]],
+    'b': [_blocking, _foeBlock],
+    // Seçtiği belli olur, neyi seçtiği belli olmaz.
+    'o': offered,
+    'l': net2(pickT),
+    'q': _cues.share(),
+  };
+
+  @override
+  void apply(Map<String, dynamic> m) {
+    List<dynamic> two(String k) => (m[k] as List).reversed.toList();
+    int n(Object? v) => (v as num).toInt();
+    phase = ArenaPhase.values[n(m['p'])];
+    phaseT = netD(m['t']);
+    roundClock = netD(m['c']);
+    round = n(m['d']);
+    final w = two('w'), a = two('a'), u = two('u'), x = [for (final v in m['x'] as List) netD(v)], f = two('f'), b = two('b'), o = two('o'), res = two('m');
+    for (final s in [0, 1]) {
+      wins[s] = n(w[s]);
+      active[s] = n(a[s]);
+      used[s]
+        ..clear()
+        ..addAll([for (final v in u[s] as List) n(v)]);
+      result0[s]
+        ..clear()
+        ..addAll({for (final e in res[s] as List) n((e as List)[0]): 1 - n(e[1])});
+      offered[s] = o[s] == true;
+      final c = cur(s), v = [for (final q in f[s] as List) netD(q)];
+      c.hp = v[0];
+      c.atkCd = v[1];
+      c.special = v[2];
+      c.shake = v[3];
+      c.flash = v[4];
+    }
+    history
+      ..clear()
+      ..addAll([for (final v in m['h'] as List) 1 - n(v)]);
+    roundWinner = m['v'] == null ? null : 1 - n(m['v']);
+    myX = 1 - x[1];
+    foeX = 1 - x[0];
+    myZ = x[3];
+    foeZ = x[2];
+    myAlt = x[5];
+    foeAlt = x[4];
+    _blocking = b[0] == true;
+    _foeBlock = b[1] == true;
+    pickT = netD(m['l']);
+    for (final c in _cues.fresh(m['q'])) {
+      switch (c[0]) {
+        case 'e':
+          events.add(switch (c[1]) { 'ko_me' => 'ko_them', 'ko_them' => 'ko_me', final e => e as String });
+        case 'f':
+          floats.add(_Float(_turn(c[1] as String), Color(n(c[2])), c[3] != true, c[4] == true));
+        case 'b':
+          banner = _turn(c[1] as String);
+          bannerT = 1.3;
+      }
+    }
+  }
+
+  static String _turn(String s) => switch (s) { '@0' => '@1', '@1' => '@0', _ => s };
+
+  @override
+  void glide(double dt) {
+    for (final f in [cur(0), cur(1)]) {
+      f.shake = max(0, f.shake - dt);
+      f.flash = max(0, f.flash - dt);
+      f.atkCd = max(0, f.atkCd - dt * pace);
+    }
+    for (final fl in floats) {
+      fl.t += dt;
+    }
+    floats.removeWhere((f) => f.t > 1.1);
+    bannerT = max(0, bannerT - dt);
+    if (phase == ArenaPhase.pick) {
+      pickT = max(0, pickT - dt);
+    } else {
+      phaseT = max(0, phaseT - dt);
+    }
+    if (fighting) {
+      roundClock += dt;
+      needle += dt * pace * (5.2 - cur(0).spd * 0.18);
     }
   }
 
   void _botStrike(_Fighter foe) {
     // Yüksekte uçan kuşa yerdeki hayvan zor yetişir.
     if (myFly && !foeFly && myAlt > 0.7 && rng.nextDouble() < 0.6) {
-      floats.add(_Float('HAVADA!', const Color(0xFF7CE38B), true, false));
+      _fl(_Float('HAVADA!', const Color(0xFF7CE38B), true, false));
       return;
     }
     {
       final r = rng.nextDouble();
       final (mult, label, crit) = r < 0.3
-          ? (1.3, L('KRİTİK!'), true)
+          ? (1.3, 'KRİTİK!', true)
           : r < 0.85
           ? (1.0, '', false)
-          : (0.75, L('Sıyırdı'), false);
+          : (0.75, 'Sıyırdı', false);
       _hit(1, foe.damage * mult * (0.92 + rng.nextDouble() * 0.16), label: label, crit: crit);
     }
   }
@@ -798,7 +1024,10 @@ class ArenaSim {
 // ---------------------------------------------------------------- ekran
 
 class ArenaDuelScreen extends StatefulWidget {
-  const ArenaDuelScreen({super.key, required this.category, required this.me, required this.rival, this.tournament});
+  const ArenaDuelScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.link});
+
+  /// Çevrimiçi: rakibi kendi telefonundan arkadaşın oynar.
+  final MatchLink? link;
   final Category category;
   final MatchTeam me, rival;
   final String? tournament;
@@ -807,7 +1036,33 @@ class ArenaDuelScreen extends StatefulWidget {
   State<ArenaDuelScreen> createState() => _ArenaDuelScreenState();
 }
 
-class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProviderStateMixin {
+class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProviderStateMixin, DuelNet<ArenaDuelScreen> {
+  @override
+  MatchLink? get link => widget.link;
+  @override
+  DuelSim get duel => sim;
+
+  /// Misafirin seçtiği kart (round, sıra) ve son vuruşundaki ibre.
+  List<int>? _mine;
+  double _aim = 0.5;
+
+  @override
+  Map<String, dynamic> pad() => {'j': [net2(-_walk.dx), net2(JoySettings.fine(_walk.dy))], 'b': _block, 'i': net2(_aim), if (_mine != null) 'c': _mine};
+
+  void _choose(int i) {
+    if (waiting || sim.phase != ArenaPhase.pick) return;
+    if (guest) {
+      if (sim.offered[0] || _mine?.first == sim.round || sim.used[0].contains(i)) return;
+      setState(() => _mine = [sim.round, i]);
+      HapticFeedback.mediumImpact();
+    } else if (sim.choose(i)) {
+      _mine = [sim.round, i];
+      HapticFeedback.mediumImpact();
+    }
+  }
+
+  bool get _picked => link != null && sim.phase == ArenaPhase.pick && _mine?.first == sim.round;
+
   /// Sahnenin zemini: arka plandaki ufuk çizgisi dövüşçülerin ayağına oturur.
   final _stageKey = GlobalKey();
   double? _horizonPx;
@@ -818,7 +1073,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     return b == Body.bird || b == Body.dragon || b == Body.bug || b == Body.orb || b == Body.planet;
   }
 
-  late ArenaSim sim = ArenaSim(widget.category, widget.me, widget.rival)..canFly = _flies;
+  late ArenaSim sim = ArenaSim(widget.category, widget.me, widget.rival, duo: widget.link != null)..canFly = _flies;
   late final ArenaTheme theme = arenaThemeFor(widget.category);
   late final GameTicker _ticker = GameTicker(_tick);
   final _audio = MatchAudio();
@@ -839,6 +1094,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   void initState() {
     super.initState();
     allowLandscape(this);
+    openDuel();
     _ticker.start();
     _audio.start();
     ItemColors.load().then((_) {
@@ -849,6 +1105,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   @override
   void dispose() {
     portraitOnly(this);
+    closeDuel();
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
@@ -860,7 +1117,25 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
     _time += dt;
     _walk = JoySettings.ease(_walk, _joy, dt);
     // Düz yürürken parmağın hafif kayması derinliğe/yüksekliğe geçmez.
-    sim.step(dt, attack: _attack, special: _special, block: _block, dir: _walk.dx, dirZ: JoySettings.fine(_walk.dy));
+    if (waiting) return;
+    if (guest) {
+      sim.glide(dt);
+      if (sim.fighting) {
+        if (_attack) {
+          _aim = sim.needlePos;
+          tap('a');
+        }
+        if (_special) tap('s');
+      }
+    } else {
+      var foe = const ArenaInput();
+      if (live) {
+        final p = link!.input, c = p['c'], j = peerStick;
+        if (c is List && c.length == 2 && (c[0] as num).toInt() == sim.round) sim.propose(1, (c[1] as num).toInt());
+        foe = ArenaInput(attack: tapped('a'), special: tapped('s'), block: p['b'] == true, dir: j.dx, dirZ: j.dy, aim: (p['i'] as num?)?.toDouble());
+      }
+      sim.step(dt, attack: _attack, special: _special, block: _block, dir: _walk.dx, dirZ: JoySettings.fine(_walk.dy), foe0: foe);
+    }
     _attack = false;
     _special = false;
     for (final e in sim.events) {
@@ -997,7 +1272,8 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               ),
             ),
             if (sim.phase == ArenaPhase.intro) _intro(),
-            if (sim.over) HidePause(child: _endView()),
+            if (sim.over && link == null) HidePause(child: _endView()),
+            ...duelLayers(sim.over),
           ],
         ),
       ),
@@ -1266,7 +1542,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
               child: Opacity(
                 opacity: (1.1 - fl.t).clamp(0.0, 1.0),
                 child: Text(
-                  fl.text,
+                  sim.words(fl.text),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
                     fontSize: fl.big ? 30 : 16,
@@ -1280,7 +1556,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           if (sim.bannerT > 0)
             Center(
               child: Text(
-                L(sim.banner ?? ''),
+                sim.words(sim.banner ?? ''),
                 style: TextStyle(fontFamily: pixelFont, 
                   fontSize: 31,
                   color: theme.accent,
@@ -1349,7 +1625,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         ),
         const SizedBox(height: 6),
         Text(
-          L('Bu round kimi gönderiyorsun?'),
+          _picked ? L('Rakibin seçiyor…') : L('Bu round kimi gönderiyorsun?'),
           style: TextStyle(fontFamily: pixelFont, 
             fontSize: 22,
             shadows: [Shadow(color: Colors.black, offset: Offset(2, 2))],
@@ -1357,7 +1633,11 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
         ),
         const SizedBox(height: 6),
         Text(
-          L('Rakip de gizlice seçiyor. Seçimler aynı anda açılır.'),
+          link == null
+              ? L('Rakip de gizlice seçiyor. Seçimler aynı anda açılır.')
+              : sim.offered[1] && !_picked
+              ? Lf('Rakibin hazır, seni bekliyor! {0} sn', {'0': sim.pickT.ceil()})
+              : Lf('Seçimler aynı anda açılır · {0} sn', {'0': sim.pickT.ceil()}),
           style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 12.5, color: Colors.white.withValues(alpha: 0.8)),
         ),
         const SizedBox(height: 18),
@@ -1442,20 +1722,21 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
 
   Widget _benchCard(int i, _Fighter f, bool picking) {
     final used = sim.used[0].contains(i);
-    final res = sim.result[0][i];
+    final res = sim.result0[0][i];
     final isActive = !picking && used && sim.active[0] == i && sim.phase != ArenaPhase.over;
-    final canPick = picking && !used;
-    final edge = isActive
+    final chosen = _picked && _mine![1] == i;
+    final canPick = picking && !used && !_picked;
+    final edge = isActive || chosen
         ? const Color(0xFFE6B53A)
         : canPick
         ? Color.lerp(widget.me.color, Colors.white, 0.25 + 0.25 * sin(_time * 5).abs())!
         : const Color(0xFF3A3944);
     return GestureDetector(
       onTap: () {
-        if (sim.choose(i)) HapticFeedback.mediumImpact();
+        _choose(i);
       },
       child: Opacity(
-        opacity: used && !isActive ? 0.45 : 1,
+        opacity: (used && !isActive) || (_picked && !chosen) ? 0.45 : 1,
         child: Column(
           children: [
             Expanded(

@@ -60,8 +60,8 @@ class DuelCues {
 }
 
 /// Dövüş ekranının çevrimiçi yarısı. Dövüşü ev sahibi telefon yürütür, misafir
-/// tuşlarını yollar. Bağlantı koparsa iki telefonda da maç durmaz: gidenin
-/// yerine bilgisayar oynar, dönünce kaldığı yerden kendisi devam eder.
+/// tuşlarını yollar. Bağlantı koparsa maç iki telefonda da durur
+/// ([PausableMatch]); kimsenin yerine bilgisayar oynamaz. Dönmezse maç biter.
 mixin DuelNet<W extends StatefulWidget> on State<W> {
   MatchLink? get link;
   DuelSim get duel;
@@ -70,7 +70,7 @@ mixin DuelNet<W extends StatefulWidget> on State<W> {
   Map<String, dynamic> pad();
 
   Timer? _net;
-  bool _noShow = false;
+  String? _cut;
   final _sent = <String, int>{}, _seen = <String, int>{};
 
   bool get guest => link != null && !link!.host;
@@ -78,8 +78,8 @@ mixin DuelNet<W extends StatefulWidget> on State<W> {
   /// İki telefon buluşmadan dövüş başlamaz.
   bool get waiting => link != null && !link!.started;
 
-  /// Rakip şu an kendi telefonundan oynuyor mu.
-  bool get live => link != null && link!.started && !link!.peerLost;
+  /// Rakip kendi telefonundan oynuyor.
+  bool get live => link != null && link!.started;
 
   void openDuel() {
     final l = link;
@@ -94,8 +94,10 @@ mixin DuelNet<W extends StatefulWidget> on State<W> {
     }
     unawaited(l.open().catchError((_) {}));
     _net = Timer.periodic(const Duration(milliseconds: 50), (_) {
-      if (l.waitedTooLong && !_noShow) return setState(() => _noShow = true);
+      if (_cut != null) return;
+      if (l.waitedTooLong) return setState(() => _cut = 'noshow');
       if (!l.started) return;
+      if (l.peerGone && !duel.over) return setState(() => _cut = 'disconnect');
       l.host ? l.sendState(duel.snapshot()) : l.sendInput({...pad(), 'k': _sent});
     });
   }
@@ -127,9 +129,9 @@ mixin DuelNet<W extends StatefulWidget> on State<W> {
     return o.distance > 1 ? o / o.distance : o;
   }
 
-  /// Beklerken, rakip koparken ve maç bitince üstte duranlar.
+  /// Beklerken ve maç bitince üstte duranlar.
   List<Widget> duelLayers(bool finished) => [
-    if (waiting && !_noShow)
+    if (waiting && _cut == null)
       Positioned.fill(
         child: ColoredBox(
           color: const Color(0xDD101014),
@@ -147,20 +149,10 @@ mixin DuelNet<W extends StatefulWidget> on State<W> {
           ),
         ),
       ),
-    if (link != null && link!.started && !live && !duel.over)
-      Align(
-        alignment: const Alignment(0, -.64),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 24),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          color: const Color(0xDD14182A),
-          child: Text(L('Rakip koptu, dönene kadar yerine bilgisayar oynuyor'), textAlign: TextAlign.center, style: _st(13, const Color(0xFFFFE15A))),
-        ),
-      ),
-    if (link != null && (_noShow || finished))
+    if (link != null && (_cut != null || finished))
       Positioned.fill(
         child: HidePause(
-          child: OnlineVerdict(link: link!, mine: _noShow ? 1 : duel.result().$1, theirs: _noShow ? 0 : duel.result().$2, reason: _noShow ? 'noshow' : 'final'),
+          child: OnlineVerdict(link: link!, mine: _cut == 'noshow' ? 1 : duel.result().$1, theirs: _cut == 'noshow' ? 0 : duel.result().$2, reason: _cut ?? 'final'),
         ),
       ),
   ];
