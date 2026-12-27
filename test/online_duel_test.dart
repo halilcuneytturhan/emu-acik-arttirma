@@ -80,13 +80,12 @@ void main() {
     print('en büyük haber: $biggest harf');
   });
 
-  test('hayvan ve kahraman: aynı kadro sırası, aynı can, aynı sonuç; misafir de değiştirir', () {
+  test('hayvan ve kahraman: seçilen dövüşçüler, aynı can, aynı raunt, aynı sonuç', () {
     for (final id in ['dangerous_animals', 'superheroes']) {
       final c = cat.category(id)!, a = c.items.take(5), b = c.items.skip(5).take(5);
       final h = BeastSim(c, team('a', Colors.red, a), team('b', Colors.blue, b), seed: 3, duo: true);
       final g = BeastSim(c, team('b', Colors.blue, b), team('a', Colors.red, a), seed: 8, duo: true);
       final r = Random(4);
-      var swapped = false;
       BeastInput play(int s) {
         final m = h.cur(s), o = h.cur(1 - s), d = o.pos - m.pos;
         return BeastInput(joy: d / max(.01, d.distance), bite: r.nextDouble() < .06, heavy: r.nextDouble() < .01, special: r.nextDouble() < .01);
@@ -94,16 +93,15 @@ void main() {
 
       for (var n = 0; n < 16000 && !h.over; n++) {
         h.step(1 / 90, play(0), foe: play(1));
-        if (n > 600 && !swapped) swapped = h.swap(3, 1);
         g.glide(1 / 90);
         if (n % 5 == 0) {
           g.apply(wire(h.snapshot()));
           expect(g.cur(0).id, h.cur(1).id);
           expect(g.cur(1).hp, closeTo(h.cur(0).hp, .02));
+          expect((g.round, g.wins[0], g.wins[1]), (h.round, h.wins[1], h.wins[0]));
         }
       }
       g.apply(wire(h.snapshot()));
-      expect(swapped, isTrue);
       expect(h.over && g.over, isTrue);
       expect(g.result(), (h.result().$2, h.result().$1), reason: id);
     }

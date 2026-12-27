@@ -18,6 +18,7 @@ import '../online/duel_net.dart';
 import '../online/match_link.dart';
 import 'athlete3d.dart';
 import 'beast3d.dart';
+import 'combat_pick.dart' show pickOrPlay;
 import 'figure3d.dart';
 import 'football_match.dart' show MatchTeam;
 import 'game_ticker.dart';
@@ -44,9 +45,64 @@ bool isBeastCategory(Category c) =>
 Future<(int, int)?> showBeastMatch(BuildContext context, {required Category category, required MatchTeam me, required MatchTeam rival, String? tournament, MatchLink? link}) =>
     Navigator.of(context).push<(int, int)?>(
       MaterialPageRoute(
-        builder: (_) => PausableMatch(link: link, child: BeastMatchScreen(category: category, me: me, rival: rival, tournament: tournament, link: link)),
+        builder: (_) => pickOrPlay(
+          me: me,
+          rival: rival,
+          tournament: tournament,
+          link: link,
+          title: L('DÖVÜŞÇÜNÜ SEÇ'),
+          question: L('Bu maça hangi dövüşçünle çıkıyorsun?'),
+          info: (i) {
+            final b = Beast(i, category, 0);
+            // Kahramanlar arenaya kendi özgün adlarıyla çıkar.
+            final own = b.hero != null && !isPowerCategory(category) ? '${b.name} • ' : '';
+            return '$own${Lf('GÜÇ {0}', {'0': b.overall.toStringAsFixed(1)})}\n${L(b.kit.bite)} / ${L(b.kit.heavy)} / ${L(b.kit.special)}';
+          },
+          portrait: (i, size) => BeastPortrait(key: ValueKey('${i.id}$size'), item: i, category: category, size: size),
+          play: (a, b) => PausableMatch(link: link, child: BeastMatchScreen(category: category, me: a, rival: b, tournament: tournament, link: link)),
+        ),
       ),
     );
+
+/// Dövüşçünün üç boyutlu duruşu (seçim ekranı).
+class BeastPortrait extends StatefulWidget {
+  const BeastPortrait({super.key, required this.item, required this.category, required this.size});
+  final Item item;
+  final Category category;
+  final double size;
+
+  @override
+  State<BeastPortrait> createState() => _BeastPortraitState();
+}
+
+class _BeastPortraitState extends State<BeastPortrait> {
+  late final _b = Beast(widget.item, widget.category, 0);
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: SizedBox(width: widget.size, height: widget.size * (_b.hero == null ? .9 : 1.25), child: ClipRect(child: CustomPaint(painter: _BeastPortraitPainter(_b)))),
+  );
+}
+
+class _BeastPortraitPainter extends CustomPainter {
+  _BeastPortraitPainter(this.b);
+  final Beast b;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const a = pi - .6;
+    // Koyu renkli dövüşçü siyah kartta kaybolmasın: arkada yumuşak ışık.
+    final o = Offset(size.width / 2, size.height * .52), r = size.longestSide * .56;
+    canvas.drawCircle(o, r, Paint()..shader = const RadialGradient(colors: [Color(0xCC8FA2C4), Color(0x558FA2C4), Color(0x008FA2C4)]).createShader(Rect.fromCircle(center: o, radius: r)));
+    // Fil de karga da çerçeveyi doldurur.
+    final px = b.hero != null ? size.height / (b.hero!.has('f') ? 6.2 : 5.7) : min(size.width / (b.look.size * 3.6), size.height / (b.top + (b.look.flies ? 1.2 : 0)));
+    final cam = Cam3D(focus: Offset.zero, forward: Offset(cos(a), sin(a)), pitch: .1, dist: 40, focal: px * 40, center: Offset(size.width / 2, size.height * .92));
+    b.hero != null ? paintHero(canvas, cam, b, 1) : paintBeast(canvas, cam, b.pos, b.face, b.look, b.pose(1));
+  }
+
+  @override
+  bool shouldRepaint(_BeastPortraitPainter old) => old.b != b;
+}
 
 class BeastMatchScreen extends StatefulWidget {
   const BeastMatchScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.seed, this.link});
@@ -76,13 +132,11 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
   bool _bite = false, _heavy = false, _special = false, _dodge = false;
   double _over = 0;
 
-  /// Misafirin son değiştirmek istediği dövüşçü.
-  int _pick = 0;
   Offset _aim = Offset.zero;
 
   // Misafirin arenası yarım tur dönük: yön ev sahibine ters gider.
   @override
-  Map<String, dynamic> pad() => {'j': [net2(-_aim.dx), net2(-_aim.dy)], 'w': _pick};
+  Map<String, dynamic> pad() => {'j': [net2(-_aim.dx), net2(-_aim.dy)]};
 
   /// Tuş: bota karşı ve ev sahibinde bu telefonda, misafirde öbür telefonda işler.
   void _press(String k) {
@@ -101,14 +155,6 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
       case 'dodge':
         _dodge = true;
     }
-  }
-
-  void _swap(int i) {
-    if (guest && live) {
-      _pick = i;
-      return tap('swap');
-    }
-    sim.swap(i);
   }
 
   @override
@@ -147,7 +193,6 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
       left = 0;
     } else if (live) {
       foe = BeastInput(joy: peerStick, bite: tapped('bite'), heavy: tapped('heavy'), special: tapped('special'), dodge: tapped('dodge'));
-      if (tapped('swap')) sim.swap((link!.input['w'] as num?)?.toInt() ?? -1, 1);
     }
     while (left > 0) {
       final s = min(1 / 90, left);
@@ -241,7 +286,6 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
               ),
             ),
           ),
-          if (!sim.over) _bench(context),
           if (sim.intro > 0) _intro(),
           if (link == null && sim.over && _over > 2.2) Positioned.fill(child: HidePause(child: _endView())),
           ...duelLayers(sim.over && _over > 2.2),
@@ -258,57 +302,14 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
       points: sim.score,
       health: (a.hp / a.maxHp, b.hp / b.maxHp),
       stamina: (a.power, b.power),
-      round: min(sim.fights, sim.maxFights),
-      rounds: sim.maxFights,
+      round: sim.round,
+      rounds: BeastSim.rounds,
       clock: tvClock(sim.left.ceil()),
       hot: sim.left <= 10,
     );
   }
 
   Widget _portrait(Beast b, double size, Color edge) => b.hero == null ? PixelPortrait(item: b.item, size: size, edge: edge, u: 2) : HeroIcon(b.hero!, size: size, edge: edge);
-
-  /// Takımın: dokununca o hayvan arenaya girer, içerideki dinlenir.
-  Widget _bench(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context), land = isLand(context);
-    final team = sim.teams[0];
-    final row = [
-      for (var i = 0; i < team.length; i++)
-        Semantics(
-          button: true,
-          label: team[i].name,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _swap(i),
-            child: Opacity(
-              opacity: team[i].hp <= 0 ? .3 : 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _portrait(team[i], 40, i == sim.active[0] ? const Color(0xFFFFE15A) : widget.me.color),
-                    const SizedBox(height: 3),
-                    Container(
-                      width: 40,
-                      height: 5,
-                      color: const Color(0xAA000000),
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(widthFactor: (team[i].hp / team[i].maxHp).clamp(0.0, 1.0), child: Container(color: const Color(0xFF5BE07A))),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-    ];
-    return Positioned(
-      left: land ? 170 : 8,
-      right: land ? 240 : 8,
-      bottom: land ? pad.bottom + 8 : pad.bottom + 192,
-      child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: row))),
-    );
-  }
 
   Widget _intro() => Positioned.fill(
     child: IgnorePointer(
@@ -336,7 +337,7 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
               Text(win ? L('KAZANDIN!') : L('KAYBETTİN'), style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white)),
               const SizedBox(height: 6),
               Text(
-                sim.byTime ? L('Süre bitti: ayakta kalan çok olan kazandı') : (isHeroCategory(widget.category) ? (win ? L('Rakibin bütün kahramanları yenildi') : L('Bütün kahramanların yenildi')) : (win ? L('Rakibin bütün hayvanları pes etti') : L('Bütün hayvanların pes etti'))),
+                sim.byTime ? L('Süre bitti: canı çok olan kazandı') : (isHeroCategory(widget.category) ? (win ? L('Rakibin yenildi') : L('Savaşçın yenildi')) : (win ? L('Rakibin pes etti') : L('Hayvanın pes etti'))),
                 style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white70),
               ),
               const SizedBox(height: 8),

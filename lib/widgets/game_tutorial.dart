@@ -138,7 +138,7 @@ final gameHelps = <String, GameHelp>{
     L('Joystick ile dolaş. Kırmızı tuş hızlı vurur, turuncu tuş atılıp devirir.'),
     L('Rakibin altı kızarınca vuracak: KAÇ ya da ondan önce vur, kritik olur.'),
     L('Altın tuş dolunca hayvanına özel hamle: kükreme, zehir, deprem…'),
-    L('Yorulan hayvanını resmine dokunup değiştir. Bütün hayvanları pes eden kaybeder.'),
+    L('Maçtan önce takımından bir hayvan seç. İki raunt alan kazanır.'),
   ]),
   'emu': GameHelp(L('Karakter Kapışması'), 'paw', [
     L('Kırmızı tuşa art arda bas: sol, sağ, aparkat. Aparkat havaya kaldırır, havadayken vurup kombo yap. Çok vuran yorulur.'),
@@ -150,7 +150,7 @@ final gameHelps = <String, GameHelp>{
     L('Joystick ile dolaş. Kırmızı tuş yumruk, turuncu tuş rakibi deviren tekme.'),
     L('Rakibin altı kızarınca vuracak: KAÇ ya da ondan önce vur, kritik olur.'),
     L('Altın tuş dolunca süper güç: ışın, fırtına, gök inişi…'),
-    L('Yorulan kahramanını resmine dokunup değiştir. Bütün kahramanları yenilen kaybeder.'),
+    L('Maçtan önce takımından bir savaşçı seç. İki raunt alan kazanır.'),
   ]),
   'arena': GameHelp(L('Arena Düellosu'), 'sword', [
     L('Her raundda bir kartını seç.'),

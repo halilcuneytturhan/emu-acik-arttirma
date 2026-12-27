@@ -75,7 +75,7 @@ class Beast {
     overall = w == 0 ? 5 : sum / w;
     atk = s(0);
     spd = s(1);
-    maxHp = 70 + s(2) * 4 + overall * 5;
+    maxHp = 105 + s(2) * 6 + overall * 7.5;
     hp = maxHp;
   }
   /// Bütün hayvanlar aynı oranda küçük: fil yine kargadan büyük kalır.
@@ -224,24 +224,14 @@ class _Wave {
   double age = 0;
 }
 
-/// Gerçek zamanlı hayvan dövüşü. Yenilen hayvanın yerine sıradaki girer;
-/// bütün hayvanları yenilen takım kaybeder. Kazanan hayvan canını korur.
+/// Gerçek zamanlı hayvan dövüşü: herkes maçtan önce seçtiği tek dövüşçüyle
+/// çıkar, iki raunt alan kazanır.
 class BeastSim implements DuelSim {
   BeastSim(Category c, MatchTeam me, MatchTeam rival, {int? seed, this.duo = false}) : rng = Random(seed) {
+    // Takımdan yalnız seçilen dövüşür (seçim yoksa ilk kart).
     teams = [
-      for (final (i, t) in [me, rival].indexed) [for (final x in t.items.whereType<Item>().take(5)) Beast(x, c, i)],
+      for (final (i, t) in [me, rival].indexed) [Beast(t.lead ?? t.items.whereType<Item>().first, c, i)],
     ];
-    // Eksik kadroda iki taraf da aynı sayıda hayvanla çıkar.
-    final n = min(teams[0].length, teams[1].length);
-    if (n > 0) {
-      for (final t in teams) {
-        if (t.length > n) {
-          final best = ([...t]..sort((a, b) => b.overall.compareTo(a.overall))).take(n).toSet();
-          t.removeWhere((x) => !best.contains(x));
-        }
-      }
-    }
-    if (!duo) teams[1].shuffle(rng);
     _place(0);
     _place(1);
   }
@@ -249,76 +239,66 @@ class BeastSim implements DuelSim {
   static const radius = 10.5, center = Offset(20, 30);
   final Random rng;
 
-  /// İki tarafı da insan oynuyor: kadro sırası karışmaz, iki yumruk aynı hızda.
+  /// İki tarafı da insan oynuyor: iki yumruk aynı hızda.
   final bool duo;
   late final List<List<Beast>> teams;
-  final active = [0, 0];
   final events = <String>[];
   final floats = <_Float>[];
   final dust = <_Dust>[];
   final slashes = <_Slash>[];
   final waves = <_Wave>[];
   final rays = <_Ray>[];
-  double time = 0, intro = 2.6, left = 150, shake = 0, slow = 0, bannerT = 0;
-  final _swapCd = [0.0, 0.0];
+  double time = 0, intro = 2.6, left = roundLen, shake = 0, slow = 0, bannerT = 0;
+  static const rounds = 3, roundLen = 60.0;
+
+  /// Alınan raunt sayısı.
+  final wins = [0, 0];
   double _think = 0, _strafe = 1;
   /// Afiş kalıbı ({0} ad, {1} özel hareket); herkes kendi dilinde okur.
   String _banner = '', _bName = '', _bMove = '';
   String get banner => _banner.isEmpty ? '' : Lf(_banner, {'0': trUpper(_bName), '1': L(_bMove)});
-  int fights = 1;
-  bool over = false, byTime = false, _started = false;
+  int round = 1;
+  bool over = false, byTime = false;
 
-  Beast cur(int s) => teams[s][active[s]];
-  int alive(int s) => teams[s].where((x) => x.hp > 0).length;
-  int get maxFights => teams[0].length + teams[1].length - 1;
+  Beast cur(int s) => teams[s].first;
+  (int, int) get score => (wins[0], wins[1]);
 
-  /// Yendiğin / yenilen hayvan sayısı.
-  (int, int) get score => (teams[1].length - alive(1), teams[0].length - alive(0));
-
-  /// Sonuç hiç berabere bitmez: süre dolunca önce ayakta kalan, sonra can.
-  (int, int) result() {
-    final (a, b) = score;
-    if (a != b) return (a, b);
-    double hp(int s) => teams[s].fold(0.0, (v, x) => v + max(0, x.hp) / x.maxHp);
-    return hp(0) >= hp(1) ? (a + 1, b) : (a, b + 1);
-  }
+  /// İki raunt alan kazanır: berabere bitmez.
+  (int, int) result() => score;
 
   void _place(int s) {
-    final b = cur(s);
-    final o = cur(1 - s);
-    // Yeni gelen, arenadakinin karşısından girer.
-    var from = Offset(s == 0 ? -1 : 1, 0);
-    if (_started) {
-      final d = center - o.pos;
-      from = d.distance < 1 ? from : d / d.distance;
-    }
-    b
-      ..pos = center + from * (_started ? 7.5 : 5)
+    final from = Offset(s == 0 ? -1 : 1, 0);
+    cur(s)
+      ..pos = center + from * 5
+      ..vel = Offset.zero
       ..act = _Act.none
+      ..next = null
       ..stun = 0
       ..poison = 0
-      ..safe = _started ? 1.0 : 0
-      ..face = (_started ? o.pos - (center + from * 7.5) : -from).direction;
+      ..safe = 0
+      ..stamina = 1
+      ..face = (-from).direction;
   }
 
-  /// Yedekten değiştirme: içerideki biraz dinlenir. Çok sık yapılamaz.
-  bool swap(int i, [int s = 0]) {
-    if (over || intro > 0 || _swapCd[s] > 0 || i == active[s] || i < 0 || i >= teams[s].length || teams[s][i].hp <= 0 || !cur(s).free) return false;
-    final old = cur(s);
-    final p = old.pos, f = old.face;
-    old.hp = min(old.maxHp, old.hp + old.maxHp * .08);
-    active[s] = i;
-    cur(s)
-      ..pos = p
-      ..face = f
-      ..act = _Act.none
-      ..stun = 0
-      ..poison = 0
-      ..safe = .8;
-    _swapCd[s] = 5;
-    _puff(p, 14, const Color(0xFFFFE9B0));
-    _say('{0}', cur(s));
-    return true;
+  /// Rauntu [w] aldı: iki olduysa maç biter, yoksa ikisi de dinlenmiş çıkar.
+  void _endRound(int w, {bool time = false}) {
+    wins[w]++;
+    byTime = time;
+    if (wins[w] > rounds ~/ 2) {
+      over = true;
+      _event('end');
+      return;
+    }
+    round++;
+    left = roundLen;
+    intro = 2;
+    for (final s in [0, 1]) {
+      cur(s).hp = cur(s).maxHp;
+      _place(s);
+    }
+    _banner = 'RAUNT {0}';
+    _bName = '$round';
+    bannerT = 1.6;
   }
 
   void _say(String s, Beast b) {
@@ -413,42 +393,23 @@ class BeastSim implements DuelSim {
     if (intro > 0) {
       intro -= dt;
       if (intro <= 0) {
-        _started = true;
         _event('start');
       }
       return;
     }
-    // Yenilen yere düşer, kısa bir an sonra sıradaki gelir.
+    // Yenilen yere düşer, kısa bir an sonra yeni raunt başlar.
     for (final s in [0, 1]) {
-      final b = cur(s);
-      if (b.hp > 0) continue;
-      if (b.t < 1.5) {
-        final o = cur(1 - s);
-        o.walk = 0;
+      if (cur(s).hp > 0) continue;
+      if (cur(s).t < 1.6) {
+        cur(1 - s).walk = 0;
         return;
       }
-      if (alive(s) == 0) {
-        over = true;
-        _event('end');
-        return;
-      }
-      active[s] = teams[s].indexWhere((x) => x.hp > 0);
-      final w = cur(1 - s);
-      w.hp = min(w.maxHp, w.hp + w.maxHp * .12); // kazanan nefeslenir
-      fights++;
-      _place(s);
-      _puff(cur(s).pos, 16, const Color(0xFFFFE9B0));
-      _say('{0}', cur(s));
+      return _endRound(1 - s);
     }
     left -= dt;
-    for (final s in [0, 1]) {
-      _swapCd[s] = max(0, _swapCd[s] - dt);
-    }
     if (left <= 0) {
       left = 0;
-      over = byTime = true;
-      _event('end');
-      return;
+      return _endRound(cur(0).hp / cur(0).maxHp >= cur(1).hp / cur(1).maxHp ? 0 : 1, time: true);
     }
     _drive(cur(0), cur(1), me, dt);
     _drive(cur(1), cur(0), foe ?? _brain(cur(1), cur(0), dt), dt);
@@ -478,9 +439,9 @@ class BeastSim implements DuelSim {
           b.act.index, b.move.index, b.alt, b.hit, // 16-19
         ],
     ],
-    't': [for (final v in [time, intro, left, shake, slow, bannerT, _swapCd[0], _swapCd[1]]) net2(v)],
+    't': [for (final v in [time, intro, left, shake, slow, bannerT]) net2(v)],
     'b': [_banner, _bName, _bMove],
-    'q': [active[0], active[1], fights, over, byTime],
+    'q': [wins[0], wins[1], round, over, byTime],
     'c': cues.share(),
   };
 
@@ -490,20 +451,14 @@ class BeastSim implements DuelSim {
     int n(List<dynamic> l, int i) => (l[i] as num).toInt();
     final r = m['q'] as List, t = m['t'] as List, b0 = m['b'] as List;
     for (final (i, raw) in (m['h'] as List).indexed) {
-      final list = (raw as List).cast<List<dynamic>>(), team = teams[1 - i], by = {for (final b in team) b.id: b};
-      // Sırayı ev sahibi belirler.
-      if (list.every((x) => by.containsKey(x[0]))) {
-        team
-          ..clear()
-          ..addAll([for (final x in list) by[x[0]]!]);
-      }
+      final list = (raw as List).cast<List<dynamic>>(), team = teams[1 - i];
       for (final (j, x) in list.indexed) {
         if (j >= team.length) break;
         team[j]
           ..hp = d(x, 1)
           ..dealt = d(x, 2);
       }
-      active[1 - i] = min(n(r, i), team.length - 1);
+      wins[1 - i] = n(r, i);
     }
     for (final (i, raw) in (m['f'] as List).indexed) {
       final l = raw as List, b = cur(1 - i), act = _Act.values[n(l, 16)], at = _flip(l), q = d(l, 14);
@@ -529,16 +484,14 @@ class BeastSim implements DuelSim {
     }
     time = d(t, 0);
     intro = d(t, 1);
-    _started = intro <= 0;
     left = d(t, 2);
     shake = d(t, 3);
     slow = d(t, 4);
     bannerT = d(t, 5);
-    _swapCd.setAll(0, [d(t, 7), d(t, 6)]);
     _banner = b0[0] as String;
     _bName = b0[1] as String;
     _bMove = b0[2] as String;
-    fights = n(r, 2);
+    round = n(r, 2);
     over = r[3] as bool;
     byTime = r[4] as bool;
     for (final c in cues.fresh(m['c'])) {

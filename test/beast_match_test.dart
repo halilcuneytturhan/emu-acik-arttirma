@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -23,7 +24,7 @@ void main() {
 
   /// İki tarafı da aynı basit oyuncu oynatır.
   (int, int, double, bool) play(Category c, List<Item> a, List<Item> b, int seed) {
-    final s = BeastSim(c, team(c.id, a), team(c.id, b), seed: seed), r = Random(seed + 99);
+    final s = BeastSim(c, team(c.id, a.sublist(seed % a.length)), team(c.id, b.sublist(seed % b.length)), seed: seed), r = Random(seed + 99);
     var t = 0.0, think = 0.0;
     var inp = const BeastInput();
     while (!s.over && t < 400) {
@@ -53,7 +54,8 @@ void main() {
       const n = 12;
       for (var i = 0; i < n; i++) {
         final x = play(c, best, worst, i), y = play(c, worst, best, i), z = play(c, mid, mid2, i);
-        expect(x.$1 == x.$2, isFalse);
+        expect(max(x.$1, x.$2), 2);
+        expect(min(x.$1, x.$2), lessThan(2));
         if (x.$1 > x.$2) strong++;
         if (y.$1 > y.$2) weak++;
         if (z.$1 > z.$2) even++;
@@ -87,13 +89,7 @@ void main() {
       s.step(1 / 60, idle, foe: idle);
     }
     expect(b.hp, lessThan(b.maxHp));
-    // Yedekten değiştirme
-    for (var i = 0; i < 60; i++) {
-      s.step(1 / 60, idle, foe: idle);
-    }
-    expect(s.swap(2), isTrue);
-    expect(s.active[0], 2);
-    expect(s.swap(1), isFalse, reason: 'üst üste değiştirilemez');
+    expect(s.teams.map((x) => x.length), [1, 1], reason: 'yalnız seçilen dövüşür');
   });
 
   test('kahramanlar arenada kendi özgün adlarıyla dövüşür', () {
@@ -117,6 +113,51 @@ void main() {
       }
       expect({for (final i in c.items) Beast(i, c, 0).kit.special}.length, greaterThan(6), reason: c.id);
     }
+  });
+
+  testWidgets('maçtan önce seçim: seçtiğin tek dövüşçü çıkar', (t) async {
+    Sfx.disabled = true;
+    SharedPreferences.setMockInitialValues({});
+    await t.runAsync(AppSettings.init);
+    final dir = Platform.environment['SHOT_DIR'];
+    for (final (id, w, h) in [('strongest_animals', 390.0, 844.0), ('superheroes', 390.0, 844.0), ('legendary_items', 390.0, 844.0), ('insect_army', 320.0, 568.0), ('tale_heroes', 844.0, 390.0)]) {
+      t.view
+        ..physicalSize = Size(w, h)
+        ..devicePixelRatio = 1;
+      final c = cat.category(id)!, key = GlobalKey();
+      late BuildContext ctx;
+      await t.pumpWidget(RepaintBoundary(key: key, child: MaterialApp(key: ValueKey(id), theme: ThemeData(brightness: Brightness.dark), home: Builder(builder: (x) {
+        ctx = x;
+        return const SizedBox();
+      }))));
+      unawaited(showBeastMatch(ctx, category: c, me: team('Ben', c.items.take(5)), rival: team('Rakip', c.items.skip(5).take(5), Colors.blue)));
+      Future<void> run(int n) async {
+        for (var i = 0; i < n; i++) {
+          await t.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      Future<void> shot(String n) async {
+        if (dir == null) return;
+        await t.runAsync(() async {
+          final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+          File('$dir/sec_${id}_$n.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+        });
+      }
+
+      await run(12);
+      await shot('0');
+      final pick = find.text(c.items[1].name);
+      await t.tap(pick.first);
+      await run(40);
+      await shot('1');
+      await t.tap(find.text('Maça çık'));
+      await run(20);
+      final sim = (t.state(find.byType(BeastMatchScreen)) as dynamic).sim as BeastSim;
+      expect(sim.cur(0).item.id, c.items[1].id);
+      expect(t.takeException(), isNull, reason: id);
+    }
+    t.view.reset();
   });
 
   testWidgets('güç savaşçıları ekranda', (t) async {
