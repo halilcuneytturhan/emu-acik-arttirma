@@ -43,7 +43,7 @@ void main() {
   }
 
   test('hayvan dövüşü biter, güçlü takım daha çok kazanır, berabere kalmaz', () {
-    for (final id in ['strongest_animals', 'dangerous_animals', 'dinosaurs', 'mythic_creatures', 'insect_army', 'superheroes', 'supervillains']) {
+    for (final id in ['strongest_animals', 'dangerous_animals', 'dinosaurs', 'mythic_creatures', 'insect_army', 'superheroes', 'supervillains', 'superpowers', 'element_powers', 'daily_powers', 'flawed_powers', 'spells', 'legendary_items', 'tale_heroes']) {
       final c = cat.category(id)!;
       expect(isBeastCategory(c) || isHeroCategory(c), isTrue);
       final list = [...c.items]..sort((a, b) => pow(c, b).compareTo(pow(c, a)));
@@ -106,6 +106,55 @@ void main() {
         expect(c.items.any((x) => x.name.toLowerCase().contains(h.name.toLowerCase())), isFalse, reason: h.name);
       }
     }
+  });
+
+  test('güç, büyü, eşya ve masal kartlarının hepsi savaşçı olur; kart düellosu kullanılmaz', () {
+    for (final c in cat.categories.where(isPowerCategory)) {
+      for (final i in c.items) {
+        final b = Beast(i, c, 0);
+        expect(b.hero, isNotNull, reason: i.id);
+        expect(b.name.length, lessThan(34), reason: b.name);
+      }
+      expect({for (final i in c.items) Beast(i, c, 0).kit.special}.length, greaterThan(6), reason: c.id);
+    }
+  });
+
+  testWidgets('güç savaşçıları ekranda', (t) async {
+    Sfx.disabled = true;
+    SharedPreferences.setMockInitialValues({});
+    await t.runAsync(AppSettings.init);
+    final dir = Platform.environment['SHOT_DIR'];
+    if (dir != null) {
+      await t.runAsync(() async {
+        for (final (f, files) in [('Inter', ['Inter-700', 'Inter-800', 'Inter-900']), ('Baloo2', ['Baloo2-700', 'Baloo2-800'])]) {
+          final l = FontLoader(f);
+          for (final x in files) {
+            l.addFont(Future.value(ByteData.sublistView(File('assets/fonts/$x.ttf').readAsBytesSync())));
+          }
+          await l.load();
+        }
+      });
+    }
+    for (final (n, c) in cat.categories.where(isPowerCategory).indexed) {
+      final land = n == 6;
+      t.view
+        ..physicalSize = land ? const Size(844, 390) : const Size(390, 844)
+        ..devicePixelRatio = 1;
+      final key = GlobalKey();
+      await t.pumpWidget(MaterialApp(home: RepaintBoundary(key: key, child: BeastMatchScreen(key: ValueKey(c.id), category: c, me: team('Ben', c.items.take(5)), rival: team('O', c.items.skip(10).take(5), Colors.blue), seed: 5))));
+      for (var i = 0; i < 260; i++) {
+        if (i == 230) await (await t.startGesture(t.getCenter(find.byType(GameOrb).first))).up();
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(t.takeException(), isNull, reason: c.id);
+      if (dir != null) {
+        await t.runAsync(() async {
+          final img = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+          File('$dir/guc_$n.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+        });
+      }
+    }
+    t.view.reset();
   });
 
   testWidgets('hayvan dövüşü ekranı: dikey, yatay, küçük telefon', (t) async {

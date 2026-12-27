@@ -62,9 +62,9 @@ enum _Move { bite, heavy, special }
 class Beast {
   Beast(this.item, Category c, this.side)
     : id = item.id.split('.').last,
-      hero = isHeroCategory(c) ? HeroLook.of(item.id.split('.').last) : null,
-      look = isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.body ?? BeastLook.of('') : BeastLook.of(item.id.split('.').last).scaled(small),
-      kit = (isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.kit : null) ?? BeastKit.of(item.id.split('.').last, BeastLook.of(item.id.split('.').last), cute: c.id == 'cute_animals' || c.id == 'pets') {
+      hero = HeroLook.forItem(c, item),
+      look = isHeroCategory(c) ? HeroLook.forItem(c, item)?.body ?? BeastLook.of('') : BeastLook.of(item.id.split('.').last).scaled(small),
+      kit = (isHeroCategory(c) ? HeroLook.forItem(c, item)?.kit : null) ?? BeastKit.of(item.id.split('.').last, BeastLook.of(item.id.split('.').last), cute: c.id == 'cute_animals' || c.id == 'pets') {
     final keys = [for (final k in c.criteria) if (!k.computed) k];
     double s(int i) => (i < keys.length ? (item.scores[keys[i].key] ?? 5) : 5).toDouble();
     var sum = 0.0, w = 0.0;
@@ -756,7 +756,7 @@ class BeastSim implements DuelSim {
     switch (p) {
       case BeastPower.roar || BeastPower.charm:
         final charm = p == BeastPower.charm;
-        wave(charm ? const Color(0xFFFF9AD0) : const Color(0xFFFFE15A), 9);
+        wave(b.hero?.fx ?? (charm ? const Color(0xFFFF9AD0) : const Color(0xFFFFE15A)), 9);
         _event('roar');
         shake = .3;
         b.hit = true;
@@ -768,8 +768,8 @@ class BeastSim implements DuelSim {
         }
       case BeastPower.wave:
         final fire = b.kit.special == 'ALEV';
-        wave(fire ? const Color(0xFFFF7A2A) : (b.kit.special == 'DEV DALGA' ? const Color(0xFF5BC8FF) : const Color(0xFFE8D2A0)), 6.5);
-        _puff(b.pos, 26, fire ? const Color(0xFFFF8A3A) : const Color(0xFFD8C49A));
+        wave(b.hero?.fx ?? (fire ? const Color(0xFFFF7A2A) : (b.kit.special == 'DEV DALGA' ? const Color(0xFF5BC8FF) : const Color(0xFFE8D2A0))), 6.5);
+        _puff(b.pos, 26, b.hero?.fx ?? (fire ? const Color(0xFFFF8A3A) : const Color(0xFFD8C49A)));
         _event('heavy');
         shake = .6;
         b.hit = true;

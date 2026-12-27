@@ -1,25 +1,33 @@
 part of 'beast_match.dart';
 
 /// Kahraman ve kötü kategorileri: aynı arenada insan gövdeli dövüş.
-bool isHeroCategory(Category c) => c.id == 'superheroes' || c.id == 'supervillains';
+bool isHeroCategory(Category c) => c.id == 'superheroes' || c.id == 'supervillains' || isPowerCategory(c);
 
 /// Dövüşe çıkan kahraman. Adı, renkleri ve kıyafeti bize özeldir: karttaki
 /// tanınmış karakterin adı, amblemi ya da kostümü arenada kullanılmaz.
 class HeroLook {
-  HeroLook(this.name, this.power, this.c, this.a, this.f);
+  HeroLook(this.name, this.power, this.c, this.a, this.f, {this.special, this.prop = '', this.fx});
   final String name;
   final BeastPower power;
   final Color c, a;
 
-  /// c pelerin, m göz maskesi, k kask, h kapüşon, b iri, f uçar.
+  /// Güç kategorileri: özel hareketin adı, eldeki eşya ve parıltı rengi.
+  final String? special;
+  final String prop;
+  final Color? fx;
+
+  /// c pelerin, m göz maskesi, k kask, h kapüşon, b iri, f uçar,
+  /// n maskesiz, t sarık, r taç.
   final String f;
   bool has(String x) => f.split(' ').contains(x);
 
   static HeroLook? of(String id) => _heroes[id];
+  static final _made = <String, HeroLook>{};
+  static HeroLook? forItem(Category c, Item i) => isPowerCategory(c) ? _made.putIfAbsent('${i.id}|${i.name}', () => _powerLook(c, i)) : (isHeroCategory(c) ? of(i.id.split('.').last) : null);
 
   BeastLook get body => BeastLook(BeastShape.brute, c, a, size: has('b') ? 1.2 : 1.05);
 
-  BeastKit get kit => BeastKit('YUMRUK', has('b') ? 'EZ' : 'TEKME', switch (power) {
+  BeastKit get kit => BeastKit(prop == 's' ? 'KILIÇ' : 'YUMRUK', has('b') ? 'EZ' : 'TEKME', special ?? switch (power) {
     BeastPower.beam => 'IŞIN',
     BeastPower.wave => 'ŞOK DALGASI',
     BeastPower.ram => 'HÜCUM',
@@ -28,7 +36,7 @@ class HeroLook {
     BeastPower.roar => 'FIRTINA',
     BeastPower.poison => 'ZEHİRLİ SİS',
     BeastPower.charm => 'ZİHİN GÜCÜ',
-  }, power);
+  }, power, claw: prop == 's');
 
   late final AthleteLook look = AthleteLook(
     name: name,
@@ -245,6 +253,27 @@ class _HeroBody extends AthletePainter {
       r(3, 1, 3, 1, Color.lerp(h.c, Colors.white, .4)!);
       if (helm) r(side ? 4 : 5, -2, side ? 5 : 2, back ? 8 : 4, h.a);
     }
+    if (h.has('t')) {
+      // Sarık
+      r(1, -1, 10, 1, o);
+      r(0, 0, 12, 4, o);
+      r(1, 0, 10, 3, h.a);
+      r(2, 1, 8, 1, Color.lerp(h.a, Colors.black, .22)!);
+      r(4, -1, 4, 1, Color.lerp(h.c, Colors.white, .15)!);
+    } else if (h.has('r')) {
+      // Taç
+      const gold = Color(0xFFF4C430);
+      r(1, 0, 10, 3, o);
+      r(2, 1, 8, 1, gold);
+      for (final x in const [2.0, 5.0, 8.0]) {
+        r(x - .5, -2, 3, 3, o);
+        r(x, -1, 2, 2, gold);
+      }
+    }
+    if (h.has('n')) {
+      c.restore();
+      return;
+    }
     // Göz maskesi: bakışı beyaz.
     final band = helm ? h.a : (h.has('m') ? h.c : dark);
     if (back) {
@@ -293,7 +322,9 @@ void paintHero(Canvas canvas, Cam3D cam, Beast b, double time) {
       canvas.drawPath(Path()..addPolygon([o + Offset(0, -r * 1.2), o + Offset(r * face, 0), o + Offset(0, r * 1.2), o + Offset(-r * face, 0)], true), Paint()..color = h.a);
     }
   }
+  if (h.prop.isNotEmpty) _paintProp(canvas, a, h, fwd);
   if (backView) cape();
+  if (h.fx != null) _paintAura(canvas, a, b, h.fx!, time);
 }
 
 /// Kahramanın küçük yüzü: maskeli piksel portre (yedek sırası ve sonuç kartı).
@@ -334,9 +365,20 @@ class _HeroIconPainter extends CustomPainter {
     } else {
       r(4, 2, 8, 2, dark);
     }
-    if (!h.has('h')) r(4, 6, 8, 2, h.has('m') ? h.c : dark);
-    r(5, 6, 2, 2, Colors.white);
-    r(9, 6, 2, 2, Colors.white);
+    if (h.has('t')) {
+      r(3, 1, 10, 4, h.a);
+      r(3, 3, 10, 1, Color.lerp(h.a, Colors.black, .25)!);
+    } else if (h.has('r')) {
+      r(4, 1, 8, 2, const Color(0xFFF4C430));
+    }
+    if (h.has('n')) {
+      r(5, 6, 2, 2, const Color(0xFF1E1510));
+      r(9, 6, 2, 2, const Color(0xFF1E1510));
+    } else {
+      if (!h.has('h')) r(4, 6, 8, 2, h.has('m') ? h.c : dark);
+      r(5, 6, 2, 2, Colors.white);
+      r(9, 6, 2, 2, Colors.white);
+    }
     r(6, 10, 4, 1, const Color(0xFF5A2A22));
   }
 

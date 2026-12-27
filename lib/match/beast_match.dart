@@ -34,6 +34,7 @@ import 'view3d.dart';
 
 part 'beast_sim.dart';
 part 'hero_fight.dart';
+part 'power_fight.dart';
 
 /// Hayvan kategorileri: kart seçmece değil, arenada gerçek zamanlı dövüş.
 /// (En hızlılar ve gökyüzü yarış, denizler yüzme olarak kalır.)
@@ -228,7 +229,7 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L(me.kit.bite), sprite: me.hero == null ? 'paw' : 'glove', size: 82, ramp: rampRed, onDown: () => _press('bite'))),
+                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L(me.kit.bite), sprite: me.hero == null ? 'paw' : (me.hero!.prop == 's' ? 'sword' : 'glove'), size: 82, ramp: rampRed, onDown: () => _press('bite'))),
                         Positioned(right: 88, bottom: 0, child: GameOrb(label: L(me.kit.heavy), sprite: 'flame', size: 70, ramp: rampOrange, charge: me.stamina, onDown: () => _press('heavy'))),
                         Positioned(right: 96, bottom: 80, child: GameOrb(label: L(me.kit.special), sprite: 'bolt', size: 58, ramp: rampGold, charge: me.power, sweet: me.power >= 1, onDown: () => _press('special'))),
                         Positioned(right: 24, bottom: 90, child: GameOrb(label: L('KAÇ'), sprite: 'up', size: 54, ramp: rampBlue, onDown: () => _press('dodge'))),
@@ -419,6 +420,11 @@ class _BeastPainter extends CustomPainter {
   /// Kategoriye göre arena: kum, orman, yanardağ, tapınak, çayır.
   (Color, Color, Color, bool) get _land => switch (cat.id) {
     'superheroes' || 'supervillains' => (const Color(0xFF565C6A), const Color(0xFF6E7585), const Color(0xFF3B4049), false),
+    'superpowers' || 'flawed_powers' => (const Color(0xFF4E5A74), const Color(0xFF687693), const Color(0xFF353C50), false),
+    'daily_powers' => (const Color(0xFF9A9488), const Color(0xFFB4AEA0), const Color(0xFF6E8A5A), false),
+    'element_powers' => (const Color(0xFF4A3A44), const Color(0xFF6E5560), const Color(0xFF33262E), true),
+    'spells' => (const Color(0xFF40386A), const Color(0xFF5C5290), const Color(0xFF262446), true),
+    'legendary_items' => (const Color(0xFF7A6C52), const Color(0xFF988868), const Color(0xFF3A3E4A), true),
     'dinosaurs' => (const Color(0xFF6E5540), const Color(0xFF8A6A4C), const Color(0xFF3A5A32), true),
     'mythic_creatures' => (const Color(0xFF5A5670), const Color(0xFF77728E), const Color(0xFF2E2C46), true),
     'insect_army' => (const Color(0xFF6B7F3E), const Color(0xFF86994E), const Color(0xFF3E5A2A), false),
@@ -426,6 +432,9 @@ class _BeastPainter extends CustomPainter {
     'dangerous_animals' => (const Color(0xFF8A7448), const Color(0xFFA38A58), const Color(0xFF35602F), true),
     _ => (const Color(0xFFC29A5C), const Color(0xFFD4AE70), const Color(0xFF6E8A3E), false),
   };
+
+  bool get _isCity => const {'superheroes', 'supervillains', 'superpowers', 'flawed_powers', 'daily_powers'}.contains(cat.id);
+  static const _runes = {'mythic_creatures': 0xFF7FE0FF, 'dinosaurs': 0xFFFF7A2A, 'element_powers': 0xFFFF7A2A, 'spells': 0xFFC08AFF, 'legendary_items': 0xFFF4D060};
 
   static const _c = Offset(20, 30);
 
@@ -441,7 +450,7 @@ class _BeastPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cam = view.shot(size, sim);
     final (ground, light, grass, pine) = _land;
-    final city = isHeroCategory(cat);
+    final city = _isCity;
     _horizon(canvas, size, cam, grass, city);
     const r = BeastSim.radius + .9;
     cam.onGround(canvas, () {
@@ -455,8 +464,8 @@ class _BeastPainter extends CustomPainter {
         final p = _c + Offset.fromDirection(rnd.nextDouble() * 7, sqrt(rnd.nextDouble()) * (r - .6));
         canvas.drawOval(Rect.fromCenter(center: p * groundRes, width: (.4 + rnd.nextDouble()) * groundRes, height: (.2 + rnd.nextDouble() * .4) * groundRes), Paint()..color = (i.isEven ? Colors.black : Colors.white).withValues(alpha: .1));
       }
-      if (cat.id == 'mythic_creatures' || cat.id == 'dinosaurs') {
-        final glow = Paint()..color = (cat.id == 'dinosaurs' ? const Color(0xFFFF7A2A) : const Color(0xFF7FE0FF)).withValues(alpha: .4 + .15 * sin(sim.time * 2))..strokeWidth = 5..strokeCap = StrokeCap.round;
+      if (_runes[cat.id] case final rune?) {
+        final glow = Paint()..color = Color(rune).withValues(alpha: .4 + .15 * sin(sim.time * 2))..strokeWidth = 5..strokeCap = StrokeCap.round;
         for (var i = 0; i < 9; i++) {
           final a = i * 2 * pi / 9, p = _c + Offset.fromDirection(a, 7.5), q = p + Offset.fromDirection(a + .5, 2.2);
           canvas.drawLine(p * groundRes, q * groundRes, glow);
@@ -542,7 +551,7 @@ class _BeastPainter extends CustomPainter {
   /// Gökyüzü, uzaktaki dağlar ve yer: tribün yok, dövüş doğada ya da sokakta.
   void _horizon(Canvas canvas, Size size, Cam3D cam, Color grass, bool city) {
     final y = cam.center.dy - cam.sinP / cam.cosP * cam.focal;
-    final night = cat.id == 'mythic_creatures' || city;
+    final night = const {'mythic_creatures', 'element_powers', 'spells', 'legendary_items'}.contains(cat.id) || (city && cat.id != 'daily_powers');
     final sky = night ? const [Color(0xFF1B2148), Color(0xFF6A5A9A)] : (cat.id == 'dinosaurs' ? const [Color(0xFF6A3A3A), Color(0xFFF0A860)] : const [Color(0xFF4FA3E0), Color(0xFFCFEAF5)]);
     canvas.drawRect(Offset.zero & size, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: sky).createShader(Rect.fromLTWH(0, 0, size.width, max(1, y))));
     if (!city) {
