@@ -5,33 +5,33 @@
 !speed|Hız|0.2|Koşusu ve kaçışı.
 !defense|Dayanıklılık|0.2|Kaç darbeye dayandığı.
 !*balance|Takım uyumu|0.25|Farklı rollerin bir arada olması.
-Pamuk|Göz açıp kapayana kadar yanında biten tavşan.|Uzun kulaklı, bembeyaz bir zıplama ustası.|Hızlı|7,10,6
-Tarçın|Kucağına aldığını kolay bırakmayan ayı.|Bal rengi, kalın tüylü ve çok sağlam bir dost.|Dayanıklı|8,4,10
-Mırnav|Sessizce yaklaşıp pati üstüne pati atan kedi.|Gri tüylü, bıyıklı ve çok çevik.|Hızlı|8,9,5
-Vak|Bağırınca rakibi yerinde donduran civciv.|Sarı, minik ama sesi kocaman bir kuş.|Destek|5,7,6
-Vrak|Göğe sıçrayıp rakibinin üstüne inen kurbağa.|Yeşil, göletten gelen bir atlama şampiyonu.|Vurucu|8,8,6
-Kızıl|Kurnaz bakışıyla rakibini şaşırtan tilki.|Turuncu tüylü, sivri kulaklı orman kurnazı.|Hızlı|7,9,5
-Zibo|Antenlerinden ışın yollayan uzaylı.|Turkuaz renkli, başka gezegenden bir misafir.|Büyücü|8,6,5
-Bip|Metal gövdesi kolay kolay çizilmeyen robot.|Pille çalışan, köşeli gözlü demir dost.|Dayanıklı|6,5,9
-Roket|Havalanıp tepeden çakılan astronot.|Cam başlığıyla yıldızların arasında gezer.|Vurucu|9,8,5
-Kral Emu|Tek adımıyla yeri titreten taçlı hükümdar.|Altın sarısı, başında tacıyla dolaşan soylu.|Vurucu|9,5,9
-Gece|Karanlıktan çıkıp ay ışığıyla vuran kedi.|Koyu mor tüylü, yıldızları seven bir gölge.|Büyücü|8,9,4
-Lokum|Bakışıyla rakibine dövüşü unutturan tavşan.|Pembe, pudra şekeri kokan uzun kulaklı.|Destek|5,7,7
-Fıstık|Yavaş ama yerinden kımıldamayan ayı.|Açık yeşil, tombul bir tatlıcı çırağı.|Dayanıklı|7,3,10
-Duman|Sis gibi gelip geçen, tutulması zor kedi.|Koyu gri, bacadan çıkmış gibi görünen kedi.|Hızlı|6,10,5
-Kiraz|Çekirdeklerini uzaktan fırlatan civciv.|Kıpkırmızı, dalından yeni kopmuş gibi.|Vurucu|7,8,5
-Bulut|Üstüne yağmur yağdırıp hız kesen kurbağa.|Gökyüzü mavisi, pamuk gibi yumuşak.|Destek|5,8,8
-Pırıl|Işıltısıyla rakibin gözünü alan uzaylı.|Bembeyaz, durduğu yerde parlayan ziyaretçi.|Büyücü|7,7,5
-Mercan|Taklayla dalıp rakibini deviren deniz kedisi.|Kırmızımsı turuncu, resiflerde yaşar.|Vurucu|7,7,7
-Dalga|Suyu kabartıp rakipleri iten kurbağa.|Deniz mavisi, sörf yapmayı çok sever.|Büyücü|8,7,7
-İnci|Kabuğuna çekilip dayanan zarif tavşan.|İstiridyeden çıkmış gibi parlak beyaz.|Destek|4,8,8
-Yosun|Deniz dibinden gelen ağır ve sarsılmaz ayı.|Koyu yeşil, kayalara yapışmış gibi duran dev.|Dayanıklı|8,3,10
-Lacivert|Derin sulara dayanan zırhlı robot.|Gece denizi renginde bir denizaltı dostu.|Dayanıklı|8,5,9
-Köpük|Rakibini köpüğe boğup yoran civciv.|Açık mavi, banyodan yeni çıkmış gibi.|Destek|4,8,6
-Kor|Alev alıp taklayla çarpan ateşli kedi.|Kızgın kömür gibi parlayan kırmızı tüyler.|Vurucu|10,8,5
-Buzul|Nefesiyle yeri buza çeviren kutup ayısı.|Buz mavisi, karda gezen koca bir dost.|Dayanıklı|9,4,9
-Sakura|Çiçek yapraklarıyla rakibini büyüleyen tavşan.|Baharda açan pembe ağaçların renginde.|Büyücü|6,8,6
-Neon|Karanlıkta parlayıp lazer yağdıran uzaylı.|Parlak yeşil, gece kulübü tabelası gibi.|Büyücü|8,8,5
-Altın Bip|Som altın yumruğuyla yeri titreten robot.|Hazine sandığından çıkmış parlak makine.|Vurucu|8,6,8
-Zümrüt|Mücevher sertliğinde tepeden inen kurbağa.|Değerli bir yeşil taş gibi ışıldar.|Vurucu|8,8,6
-Şimşek|Çakıp geçen, göz yakalayamayan civciv.|Fırtınalı havada gökte parlayan sarı ışık gibi.|Hızlı|8,10,4
+Pamuk|Rakibini kovalayan üç havuç fırlatır.|Uzun kulaklı, bembeyaz bir zıplama ustası.|Hızlı|7,10,6
+Tarçın|Yakalar, sıkar ve uzağa fırlatır. Kenarda çok tehlikeli.|Bal rengi, kalın tüylü ve çok sağlam bir dost.|Dayanıklı|8,4,10
+Mırnav|Göz açtırmadan art arda altı pati atar.|Gri tüylü, bıyıklı ve çok çevik.|Hızlı|8,9,5
+Vak|Sersemletir: rakibin yönleri ters döner.|Sarı, minik ama sesi kocaman bir kuş.|Destek|5,7,6
+Vrak|Göğe sıçrar, gölgesiyle takip edip tepene iner.|Yeşil, göletten gelen bir atlama şampiyonu.|Vurucu|8,8,6
+Kızıl|Yere üç tuzak kurar: basan olduğu yere bağlanır.|Turuncu tüylü, sivri kulaklı orman kurnazı.|Hızlı|7,9,5
+Zibo|Rakibi ışınla havaya kaldırır, sonra yere çakar.|Turkuaz renkli, başka gezegenden bir misafir.|Büyücü|8,6,5
+Bip|Çevresine dört kez elektrik saçar.|Pille çalışan, köşeli gözlü demir dost.|Dayanıklı|6,5,9
+Roket|Roket gibi uçup rakibe çarpar ve patlar.|Cam başlığıyla yıldızların arasında gezer.|Vurucu|9,8,5
+Kral Emu|Gökten art arda dört altın taç yağdırır.|Altın sarısı, başında tacıyla dolaşan soylu.|Vurucu|9,5,9
+Gece|Karanlığa karışır, üç kez arkandan çıkıp vurur.|Koyu mor tüylü, yıldızları seven bir gölge.|Büyücü|8,9,4
+Lokum|Rakibi büyüler: savunmasız hâlde sana yürür.|Pembe, pudra şekeri kokan uzun kulaklı.|Destek|5,7,7
+Fıstık|Dört saniye dev olur: sert vurur, yerinden oynamaz.|Açık yeşil, tombul bir tatlıcı çırağı.|Dayanıklı|7,3,10
+Duman|Sisin içinde görünmez olur, rakip orada zehirlenir.|Koyu gri, bacadan çıkmış gibi görünen kedi.|Hızlı|6,10,5
+Kiraz|Ağzından dokuz çekirdeği seri atar.|Kıpkırmızı, dalından yeni kopmuş gibi.|Vurucu|7,8,5
+Bulut|Rakibin tepesine onu kovalayan yağmur bulutu koyar.|Gökyüzü mavisi, pamuk gibi yumuşak.|Destek|5,8,8
+Pırıl|Parlar: gözü kamaşan rakip vuruşlarını ıskalar.|Bembeyaz, durduğu yerde parlayan ziyaretçi.|Büyücü|7,7,5
+Mercan|Rakibi baloncuğa kapatır. Patlatırsan çok acır.|Kırmızımsı turuncu, resiflerde yaşar.|Vurucu|7,7,7
+Dalga|Koca bir dalga yollar, önündekini kenara sürükler.|Deniz mavisi, sörf yapmayı çok sever.|Büyücü|8,7,7
+İnci|Kabuğuna girer: iyileşir, vurana hasarını geri yansıtır.|İstiridyeden çıkmış gibi parlak beyaz.|Destek|4,8,8
+Yosun|Yerden sıra sıra kaya çıkarır, rakibi havaya atar.|Koyu yeşil, kayalara yapışmış gibi duran dev.|Dayanıklı|8,3,10
+Lacivert|Yerin altına dalar, sen yönetirsin; altından fırlar.|Gece denizi renginde bir denizaltı dostu.|Dayanıklı|8,5,9
+Köpük|Yeri köpükle kaplar: rakip kayar, duramaz.|Açık mavi, banyodan yeni çıkmış gibi.|Destek|4,8,6
+Kor|Taklayla çarpar, geçtiği yer yanar.|Kızgın kömür gibi parlayan kırmızı tüyler.|Vurucu|10,8,5
+Buzul|Rakibi buza hapseder. İlk vuruş buzu kırar, çok acır.|Buz mavisi, karda gezen koca bir dost.|Dayanıklı|9,4,9
+Sakura|Çevresindeki hortum rakibi içine çeker, onu iyileştirir.|Baharda açan pembe ağaçların renginde.|Büyücü|6,8,6
+Neon|Çevresinde bir tur dönen lazer tarar.|Parlak yeşil, gece kulübü tabelası gibi.|Büyücü|8,8,5
+Altın Bip|Dev yumruğunu fırlatır; dönerken de çarpar.|Hazine sandığından çıkmış parlak makine.|Vurucu|8,6,8
+Zümrüt|Rakibin çevresine kristal örer, sonra patlatır.|Değerli bir yeşil taş gibi ışıldar.|Vurucu|8,8,6
+Şimşek|Üç yıldırım düşürür ve kısa süre çok hızlanır.|Fırtınalı havada gökte parlayan sarı ışık gibi.|Hızlı|8,10,4

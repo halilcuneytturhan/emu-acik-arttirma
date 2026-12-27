@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,8 @@ import 'package:flutter/services.dart';
 
 import '../core/models.dart';
 import '../game/lineup.dart';
+import '../online/match_link.dart';
+import '../online/pick_sync.dart';
 import 'club_rosters.dart';
 import 'football_match.dart';
 import 'landscape.dart';
@@ -23,17 +26,25 @@ Future<(int, int)?> showClubMatch(
   required MatchTeam me,
   required MatchTeam rival,
   String? tournament,
+  MatchLink? link,
+  bool twoPlayer = false,
 }) => Navigator.of(context).push<(int, int)?>(
   MaterialPageRoute(
-    builder: (_) => ClubPickScreen(category: category, me: me, rival: rival, tournament: tournament),
+    builder: (_) => ClubPickScreen(category: category, me: me, rival: rival, tournament: tournament, link: link, twoPlayer: twoPlayer),
   ),
 );
 
 class ClubPickScreen extends StatefulWidget {
-  const ClubPickScreen({super.key, required this.category, required this.me, required this.rival, this.tournament});
+  const ClubPickScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.link, this.twoPlayer = false});
   final Category category;
   final MatchTeam me, rival;
   final String? tournament;
+
+  /// Çevrimiçi maç: rakibin takımını kendi telefonunda arkadaşın seçer.
+  final MatchLink? link;
+
+  /// Aynı telefonda iki kişi: ikinci oyuncu da takımını kendi seçer.
+  final bool twoPlayer;
 
   @override
   State<ClubPickScreen> createState() => _ClubPickScreenState();
@@ -60,11 +71,37 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
     super.initState();
     // Maç gibi seçim ekranı da isteğe bağlı yan çevrilir.
     allowLandscape(this);
+    final l = widget.link;
+    if (l != null && _mine.isNotEmpty && _theirs.isNotEmpty) {
+      final s = _sync = PickSync(l)..onChange = _onSync;
+      unawaited(s.open().catchError((_) {}));
+    }
+  }
+
+  PickSync? _sync;
+
+  Item _best(List<Item> l) => l.reduce((a, b) => clubPower(a) >= clubPower(b) ? a : b);
+
+  void _onSync() {
+    final s = _sync!;
+    if (!mounted || _theirPick != null) return;
+    if (_myPick == null && s.left == 0) return _choose(_best(_mine));
+    if (_myPick != null && (s.ready || s.alone)) {
+      // Rakip gelmediyse maç ekranı onu bekler ve sonucu kendisi bağlar.
+      return _open(_theirs.firstWhere((x) => x.id == s.theirs, orElse: () => _best(_theirs)));
+    }
+    setState(() {});
+  }
+
+  void _open(Item theirs) {
+    setState(() => _theirPick = theirs);
+    _reveal.forward();
   }
 
   @override
   void dispose() {
     portraitOnly(this);
+    unawaited(_sync?.close());
     _reveal.dispose();
     super.dispose();
   }
@@ -72,6 +109,10 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
   void _choose(Item t) {
     if (_myPick != null || _theirs.isEmpty) return;
     HapticFeedback.mediumImpact();
+    if (_sync != null || widget.twoPlayer) {
+      _sync?.mine = t.id;
+      return setState(() => _myPick = t);
+    }
     // Rakip: güçlü takımlarını biraz daha sık seçer ama tahmin edilemez.
     final wsum = _theirs.fold(0.0, (a, x) => a + pow(clubPower(x), 2));
     var r = _rng.nextDouble() * wsum;
@@ -83,11 +124,8 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
         break;
       }
     }
-    setState(() {
-      _myPick = t;
-      _theirPick = pick;
-    });
-    _reveal.forward();
+    _myPick = t;
+    _open(pick);
   }
 
   MatchTeam _team(Item club) {
@@ -102,11 +140,14 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
   }
 
   Future<void> _play() async {
+    unawaited(_sync?.close());
     final res = await showFootballMatch(
       context,
       me: _team(_myPick!),
       rival: _team(_theirPick!),
       tournament: widget.tournament,
+      link: widget.link,
+      twoPlayer: widget.twoPlayer,
     );
     if (!mounted) return;
     Navigator.pop(context, res);
@@ -125,9 +166,58 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
           style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3),
         ),
       ),
-      body: SafeArea(child: _myPick == null ? _pickView() : _revealView()),
+      body: SafeArea(
+        child: _theirPick != null
+            ? _revealView()
+            : _myPick == null
+            ? _pickView()
+            : widget.twoPlayer
+            ? _secondPick()
+            : _waitView(),
+      ),
     );
   }
+
+  /// Seçtin, arkadaşın hâlâ seçiyor.
+  Widget _waitView() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(width: 190, child: _SquadColumn(team: _myPick!, you: true)),
+          const SizedBox(height: 18),
+          const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFE6B53A))),
+          const SizedBox(height: 12),
+          Text(
+            _sync!.link.started ? Lf('{0} seçiyor…', {'0': widget.rival.name}) : Lf('Rakip bekleniyor… {0} sn', {'0': _sync!.link.waitLeft}),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// Aynı telefonda ikinci oyuncunun seçimi.
+  Widget _secondPick() => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+    children: [
+      Text(
+        Lf('Telefonu {0} alsın', {'0': widget.rival.name}),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontFamily: pixelFont, fontSize: 20),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        L('Sen de takımını seç. Seçimler aynı anda açılır.'),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
+      ),
+      const SizedBox(height: 16),
+      ...pickCards(context, [for (final t in _theirs) _ClubCard(team: t, onTap: () => _open(t))]),
+    ],
+  );
 
   Widget _pickView() {
     if (_mine.isEmpty || _theirs.isEmpty) {
@@ -147,6 +237,14 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
         ),
+        if (_sync != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            Lf('Kalan süre: {0} sn. Seçmezsen en güçlün çıkar.', {'0': _sync!.left}),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFE6B53A)),
+          ),
+        ],
         const SizedBox(height: 16),
         ...pickCards(context, [for (final t in _mine) _ClubCard(team: t, onTap: () => _choose(t))]),
       ],

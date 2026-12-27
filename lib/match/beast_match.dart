@@ -3,11 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../widgets/cheer_avatar.dart';
-import '../widgets/character_avatar.dart';
-import '../core/wallet.dart';
-import '../core/outfit.dart';
-import '../core/emu_moves.dart';
 import '../widgets/character_duel.dart' show MatchCheer;
 import '../app/fonts.dart';
 import '../arena/arena_duel.dart' show PixelPortrait;
@@ -36,7 +31,6 @@ import 'venue3d.dart';
 import 'view3d.dart';
 
 part 'beast_sim.dart';
-part 'emu_fight.dart';
 part 'hero_fight.dart';
 
 /// Hayvan kategorileri: kart seçmece değil, arenada gerçek zamanlı dövüş.
@@ -75,13 +69,6 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    for (final f in sim.teams[0]) {
-      if (f.emu case final e? when Wallet.instance.owns(e.c.id)) {
-        e
-          ..own = true
-          ..outfit = Outfit.mine;
-      }
-    }
     allowLandscape(this);
     _loop.start();
     _audio.start(crowd: false); // doğada ve sokakta seyirci yok
@@ -135,18 +122,11 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
           _audio.play('punch_heavy');
           HapticFeedback.heavyImpact();
         case 'end':
-          MatchCheer.star = _star();
           _audio.play('bell', volume: .9);
       }
     }
     sim.events.clear();
     setState(() {});
-  }
-
-  /// Oyuncuda olmayıp bu maçta en çok iş yapan karakter: maç sonunda önerilir.
-  EmuCharacter? _star() {
-    final best = [for (final f in sim.teams[0]) if (f.emu != null && !f.emu!.own && f.dealt > 0) f]..sort((a, b) => b.dealt.compareTo(a.dealt));
-    return best.firstOrNull?.emu?.c;
   }
 
   @override
@@ -191,7 +171,7 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L(me.kit.bite), sprite: !me.tall ? 'paw' : 'glove', size: 82, ramp: rampRed, onDown: () => _bite = true)),
+                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L(me.kit.bite), sprite: me.hero == null ? 'paw' : 'glove', size: 82, ramp: rampRed, onDown: () => _bite = true)),
                         Positioned(right: 88, bottom: 0, child: GameOrb(label: L(me.kit.heavy), sprite: 'flame', size: 70, ramp: rampOrange, charge: me.stamina, onDown: () => _heavy = true)),
                         Positioned(right: 96, bottom: 80, child: GameOrb(label: L(me.kit.special), sprite: 'bolt', size: 58, ramp: rampGold, charge: me.power, sweet: me.power >= 1, onDown: () => _special = true)),
                         Positioned(right: 24, bottom: 90, child: GameOrb(label: L('KAÇ'), sprite: 'up', size: 54, ramp: rampBlue, onDown: () => _dodge = true)),
@@ -297,7 +277,7 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
               Text(win ? L('KAZANDIN!') : L('KAYBETTİN'), style: TextStyle(fontFamily: pixelFont, fontSize: 28, letterSpacing: 2, color: win ? const Color(0xFFFFE15A) : Colors.white)),
               const SizedBox(height: 6),
               Text(
-                sim.byTime ? L('Süre bitti: ayakta kalan çok olan kazandı') : (isEmuCategory(widget.category) ? (win ? L('Rakibin bütün karakterleri yoruldu') : L('Bütün karakterlerin yoruldu')) : isHeroCategory(widget.category) ? (win ? L('Rakibin bütün kahramanları yenildi') : L('Bütün kahramanların yenildi')) : (win ? L('Rakibin bütün hayvanları pes etti') : L('Bütün hayvanların pes etti'))),
+                sim.byTime ? L('Süre bitti: ayakta kalan çok olan kazandı') : (isHeroCategory(widget.category) ? (win ? L('Rakibin bütün kahramanları yenildi') : L('Bütün kahramanların yenildi')) : (win ? L('Rakibin bütün hayvanları pes etti') : L('Bütün hayvanların pes etti'))),
                 style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white70),
               ),
               const SizedBox(height: 8),
@@ -347,17 +327,17 @@ class _BeastCam {
       final w = s.cur(s.result().$1 > s.result().$2 ? 0 : 1);
       target = w.pos;
       yaw = w.face + pi - .6;
-      wide = a.tall ? 7.5 : 9.5;
+      wide = a.hero != null ? 7.5 : 9.5;
     } else if (axis.distance > .5) {
       final p = Offset(axis.dy, -axis.dx).direction, q = p + pi;
       yaw = _arc(p - yaw).abs() <= _arc(q - yaw).abs() + .05 ? p : q;
       if (_yaw == null) yaw = p; // sen solda başlarsın
     }
-    final want = land ? min(size.width * .74 / wide, size.height * .5 / (a.tall ? 5.4 : 3.4)) : size.width * .95 / wide;
+    final want = land ? min(size.width * .74 / wide, size.height * .5 / (a.hero != null ? 5.4 : 3.4)) : size.width * .95 / wide;
     final e = CamRig.ease(.035), e2 = CamRig.ease(.07);
     _yaw = _yaw == null ? yaw : _yaw! + _arc(yaw - _yaw!) * e;
     _focus = _focus == null ? target : Offset.lerp(_focus!, target, e2 * 1.4);
-    _px = _px == null ? (a.tall ? want : min(want, size.width / 9.5)) : _px! + (want.clamp(size.width / 26, size.width / (a.tall ? 6.5 : 9.5)) - _px!) * e2;
+    _px = _px == null ? (a.hero != null ? want : min(want, size.width / 9.5)) : _px! + (want.clamp(size.width / 26, size.width / (a.hero != null ? 6.5 : 9.5)) - _px!) * e2;
     final sh = JoySettings.effects ? s.shake * 9 : 0.0;
     const dist = 40.0;
     return cam = Cam3D(
@@ -381,7 +361,6 @@ class _BeastPainter extends CustomPainter {
   /// Kategoriye göre arena: kum, orman, yanardağ, tapınak, çayır.
   (Color, Color, Color, bool) get _land => switch (cat.id) {
     'superheroes' || 'supervillains' => (const Color(0xFF565C6A), const Color(0xFF6E7585), const Color(0xFF3B4049), false),
-    'emu_characters' => (const Color(0xFF6FBF5E), const Color(0xFF93D977), const Color(0xFF4FA04A), false),
     'dinosaurs' => (const Color(0xFF6E5540), const Color(0xFF8A6A4C), const Color(0xFF3A5A32), true),
     'mythic_creatures' => (const Color(0xFF5A5670), const Color(0xFF77728E), const Color(0xFF2E2C46), true),
     'insect_army' => (const Color(0xFF6B7F3E), const Color(0xFF86994E), const Color(0xFF3E5A2A), false),
@@ -405,9 +384,8 @@ class _BeastPainter extends CustomPainter {
     final cam = view.shot(size, sim);
     final (ground, light, grass, pine) = _land;
     final city = isHeroCategory(cat);
+    _horizon(canvas, size, cam, grass, city);
     const r = BeastSim.radius + .9;
-    final island = isEmuCategory(cat);
-    island ? _skyIsland(canvas, size, cam, sim.time, r + .5) : _horizon(canvas, size, cam, grass, city);
     cam.onGround(canvas, () {
       final o = _c * groundRes;
       canvas.drawCircle(o, (r + .5) * groundRes, Paint()..color = const Color(0x44000000));
@@ -443,7 +421,7 @@ class _BeastPainter extends CustomPainter {
     // Arkadaki ağaçlar ve taş çember; kameranın önünü kapatanlar çizilmez.
     final mid = cam.depth(_c);
     if (city) _city(canvas, size, cam, list, m, mid);
-    for (final (p, s, k) in city || island ? const <(Offset, double, bool)>[] : _trees) {
+    for (final (p, s, k) in city ? const <(Offset, double, bool)>[] : _trees) {
       if (cam.depth(p) < mid + 3) continue;
       final x = cam.at(p).dx;
       if (x < -90 || x > size.width + 90) continue;
@@ -457,13 +435,13 @@ class _BeastPainter extends CustomPainter {
       if (cam.depth(p) < mid - 9) continue;
       list.add(p, () {
         List<(double, double, double)> sq(double k, double z) => [(p.dx - k, p.dy - k, z), (p.dx + k, p.dy - k, z), (p.dx + k, p.dy + k, z), (p.dx - k, p.dy + k, z)];
-        m.hexa(sq(.62, 0), sq(.45, h), island ? const [Color(0xFFFF9EC7), Color(0xFFFFF3C4), Color(0xFF9FD8FF)][i % 3] : i.isEven ? const Color(0xFF8E8778) : const Color(0xFF7A7468));
+        m.hexa(sq(.62, 0), sq(.45, h), i.isEven ? const Color(0xFF8E8778) : const Color(0xFF7A7468));
         m.flush(canvas);
       });
     }
     for (final s in [0, 1]) {
       final f = sim.cur(s);
-      list.add(f.pos, () => f.emu != null ? paintEmu(canvas, cam, f, sim.time, win: sim.over && f.hp > 0 && s == (sim.result().$1 > sim.result().$2 ? 0 : 1)) : f.hero != null ? paintHero(canvas, cam, f, sim.time) : paintBeast(canvas, cam, f.pos, f.face, f.look, f.pose(sim.time)));
+      list.add(f.pos, () => f.hero != null ? paintHero(canvas, cam, f, sim.time) : paintBeast(canvas, cam, f.pos, f.face, f.look, f.pose(sim.time)));
     }
     for (final d in sim.dust) {
       list.add(d.pos, () {

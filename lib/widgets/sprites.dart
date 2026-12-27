@@ -1920,6 +1920,12 @@ class Sprite extends StatelessWidget {
   );
 }
 
+/// İkonu doğrudan tuvale basar (dövüş sahnesindeki taç, kalp, ödül).
+void paintSprite(Canvas canvas, Rect r, String kind) {
+  final img = _cache.putIfAbsent('$kind/24', () => _SpritePainter._raster(kind, 24));
+  canvas.drawImageRect(img, const Rect.fromLTWH(0, 0, 24, 24), r, Paint()..filterQuality = FilterQuality.none);
+}
+
 class _SpritePainter extends CustomPainter {
   _SpritePainter(this.kind, this.n, this.shadow);
   final String kind;

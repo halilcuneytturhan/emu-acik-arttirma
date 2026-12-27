@@ -29,6 +29,7 @@ class AthletePickScreen extends StatefulWidget {
     this.hint,
     this.info,
     this.footer,
+    this.portrait,
   });
   final MatchTeam me, rival;
   final String? tournament;
@@ -40,6 +41,9 @@ class AthletePickScreen extends StatefulWidget {
 
   /// Seçimler açılınca altta görünen satır.
   final String Function(Item mine)? footer;
+
+  /// Sporcu yerine başka bir şey seçiliyorsa resmi (EMU karakterleri).
+  final Widget Function(Item it, double size)? portrait;
 
   /// Seçilen sporcularla maçı kurar.
   final Widget Function(MatchTeam me, MatchTeam rival) play;
@@ -57,10 +61,11 @@ Widget pickOrPlay({
   String title = 'SPORCUNU SEÇ',
   String question = 'Bu maça hangi sporcunla çıkıyorsun?',
   String Function(Item it)? info,
+  Widget Function(Item it, double size)? portrait,
 }) {
   final mine = me.items.whereType<Item>().toList(), theirs = rival.items.whereType<Item>().toList();
   if (mine.length < 2 || theirs.isEmpty) return play(me, rival);
-  return AthletePickScreen(me: me, rival: rival, play: play, tournament: tournament, title: title, question: question, info: info);
+  return AthletePickScreen(me: me, rival: rival, play: play, tournament: tournament, title: title, question: question, info: info, portrait: portrait);
 }
 
 /// Karışık "Dövüş Sporları" ve branş kategorileri: dövüşçünü seçersin; karışık
@@ -256,6 +261,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
         ...pickCards(context, [
           for (final f in _mine)
             _FighterCard(
+              portrait: widget.portrait,
               fighter: f,
               color: widget.me.color,
               info: widget.info?.call(f) ?? (Rating.of(f) != null ? '' : Lf('GÜÇ {0}', {'0': fighterPower(f).toStringAsFixed(1)})),
@@ -282,7 +288,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(child: _fit(land, _Big(fighter: _myPick!, color: widget.me.color, team: widget.me.name, you: true, sub: _sub(_myPick!)))),
+                  Expanded(child: _fit(land, _Big(portrait: widget.portrait, fighter: _myPick!, color: widget.me.color, team: widget.me.name, you: true, sub: _sub(_myPick!)))),
                   SizedBox(
                     width: 70,
                     child: Transform.scale(
@@ -293,7 +299,7 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
                   Expanded(
                     child: Opacity(
                       opacity: shown ? 1 : 0.45,
-                      child: _fit(land, _Big(fighter: shown ? _theirPick! : spin, color: widget.rival.color, team: widget.rival.name, you: false, sub: _sub(shown ? _theirPick! : spin))),
+                      child: _fit(land, _Big(portrait: widget.portrait, fighter: shown ? _theirPick! : spin, color: widget.rival.color, team: widget.rival.name, you: false, sub: _sub(shown ? _theirPick! : spin))),
                     ),
                   ),
                 ],
@@ -350,8 +356,9 @@ String _arenaName(Discipline d) => switch (d) {
 };
 
 class _FighterCard extends StatelessWidget {
-  const _FighterCard({required this.fighter, required this.color, required this.onTap, required this.info});
+  const _FighterCard({this.portrait, required this.fighter, required this.color, required this.onTap, required this.info});
   final Item fighter;
+  final Widget Function(Item it, double size)? portrait;
   final String info;
   final Color color;
   final VoidCallback onTap;
@@ -369,7 +376,7 @@ class _FighterCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             child: Row(
               children: [
-                PixelFaceIcon(fighter.name, size: 50),
+                portrait?.call(fighter, 76) ?? PixelFaceIcon(fighter.name, size: 50),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -403,8 +410,9 @@ class _FighterCard extends StatelessWidget {
 }
 
 class _Big extends StatelessWidget {
-  const _Big({required this.fighter, required this.color, required this.team, required this.you, required this.sub});
+  const _Big({this.portrait, required this.fighter, required this.color, required this.team, required this.you, required this.sub});
   final Item fighter;
+  final Widget Function(Item it, double size)? portrait;
   final String sub;
   final Color color;
   final String team;
@@ -421,7 +429,7 @@ class _Big extends StatelessWidget {
         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: color, letterSpacing: 2),
       ),
       const SizedBox(height: 10),
-      PixelFaceIcon(fighter.name, size: 96),
+      portrait?.call(fighter, 130) ?? PixelFaceIcon(fighter.name, size: 96),
       const SizedBox(height: 10),
       Text(
         fighter.name,

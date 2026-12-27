@@ -20,6 +20,13 @@ void main() {
     }
   });
 
+  test('baraj topu kesince oyun donmaz', () {
+    // Donma ender görülür: kalabalık oranı birkaç maçta birden sınanır.
+    for (var i = 0; i < 12; i++) {
+      expect(debugBotMatches(team(best, Formation.all[2]), team(mid, Formation.all[2]), n: 6)['crowd'], lessThan(0.08));
+    }
+  });
+
   test('reyting sonucu etkiler ve maçta gol olur', () {
     final m = debugBotMatches(team(best), team(mid), n: 60);
     expect(m['a']!, greaterThan(m['b']!));

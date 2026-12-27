@@ -3,33 +3,33 @@
 !speed|Speed|Running and dodging.
 !defense|Toughness|How many hits it can take.
 !balance|Team fit|Having different roles together.
-Pamuk|Pamuk|A bunny who is next to you in the blink of an eye.|A snow-white jumper with long ears.
-Tarçın|Tarçın|A bear who does not let go easily.|A honey-colored, thick-furred and very sturdy friend.
-Mırnav|Mırnav|A cat who sneaks up and swats again and again.|Gray fur, whiskers and very nimble.
-Vak|Vak|A chick whose shout freezes rivals on the spot.|A tiny yellow bird with a huge voice.
-Vrak|Vrak|A frog who leaps up and lands right on the rival.|A green jumping champion from the pond.
-Kızıl|Kızıl|A fox who confuses rivals with a sly look.|An orange, pointy-eared trickster of the forest.
-Zibo|Zibo|An alien who fires rays from the antennas.|A turquoise guest from another planet.
-Bip|Bip|A robot whose metal body hardly gets a scratch.|A battery-powered iron friend with square eyes.
-Roket|Roket|An astronaut who takes off and crashes down from above.|Travels among the stars in a glass helmet.
-Kral Emu|King Emu|A crowned ruler whose single step shakes the ground.|A golden noble who always wears a crown.
-Gece|Gece|A cat who steps out of the dark and strikes with moonlight.|A dark purple shadow who loves the stars.
-Lokum|Lokum|A bunny whose gaze makes rivals forget the fight.|Pink, long-eared and smelling of powdered sugar.
-Fıstık|Fıstık|A slow bear nobody can move.|A chubby, light green candy shop apprentice.
-Duman|Duman|A cat who drifts by like fog and is hard to catch.|A dark gray cat who looks fresh out of a chimney.
-Kiraz|Kiraz|A chick who fires pits from far away.|Bright red, as if freshly picked from the branch.
-Bulut|Bulut|A frog who rains on rivals and slows them down.|Sky blue and soft as cotton.
-Pırıl|Pırıl|An alien whose sparkle blinds rivals.|A pure white visitor who shines while standing still.
-Mercan|Mercan|A sea cat who flips in and knocks rivals over.|Reddish orange and living on the reef.
-Dalga|Dalga|A frog who raises the water and pushes rivals away.|Ocean blue and crazy about surfing.
-İnci|İnci|A graceful bunny who endures like a shell.|Shiny white, as if fresh from an oyster.
-Yosun|Yosun|A heavy, unshakable bear from the bottom of the sea.|A dark green giant who clings to rocks.
-Lacivert|Lacivert|An armored robot built for deep water.|A submarine friend the color of the night sea.
-Köpük|Köpük|A chick who covers rivals in tiring foam.|Light blue, as if fresh out of the bath.
-Kor|Kor|A fiery cat who bursts into flames and flips in.|Red fur glowing like hot coal.
-Buzul|Buzul|A polar bear whose breath turns the ground to ice.|An ice-blue big friend who walks on snow.
-Sakura|Sakura|A bunny who enchants rivals with petals.|The color of pink trees blooming in spring.
-Neon|Neon|An alien who glows in the dark and fires lasers.|Bright green, like a nightclub sign.
-Altın Bip|Golden Bip|A robot whose solid gold fist shakes the ground.|A shiny machine out of a treasure chest.
-Zümrüt|Zümrüt|A frog who drops from above, hard as a jewel.|Glitters like a precious green stone.
-Şimşek|Şimşek|A chick who flashes by faster than the eye.|Like the yellow light that flashes in a stormy sky.
+Pamuk|Pamuk|Throws three carrots that chase the rival.|A snow-white jumper with long ears.
+Tarçın|Tarçın|Grabs, squeezes and throws far. Deadly near the edge.|A honey-colored, thick-furred and very sturdy friend.
+Mırnav|Mırnav|Six slaps in a row without a break.|Gray fur, whiskers and very nimble.
+Vak|Vak|Dazes the rival: their directions flip.|A tiny yellow bird with a huge voice.
+Vrak|Vrak|Leaps to the sky, follows with a shadow and lands on you.|A green jumping champion from the pond.
+Kızıl|Kızıl|Sets three traps: whoever steps in is stuck there.|An orange, pointy-eared trickster of the forest.
+Zibo|Zibo|Lifts the rival with a beam, then slams them down.|A turquoise guest from another planet.
+Bip|Bip|Bursts electricity around itself four times.|A battery-powered iron friend with square eyes.
+Roket|Roket|Flies like a rocket, hits the rival and explodes.|Travels among the stars in a glass helmet.
+Kral Emu|King Emu|Rains four golden crowns from the sky, one after another.|A golden noble who always wears a crown.
+Gece|Gece|Fades into the dark and strikes from behind three times.|A dark purple shadow who loves the stars.
+Lokum|Lokum|Charms the rival: they walk to you defenseless.|Pink, long-eared and smelling of powdered sugar.
+Fıstık|Fıstık|Turns giant for four seconds: hits hard, never budges.|A chubby, light green candy shop apprentice.
+Duman|Duman|Turns invisible in smoke while the rival is poisoned there.|A dark gray cat who looks fresh out of a chimney.
+Kiraz|Kiraz|Rapid-fires nine cherry pits.|Bright red, as if freshly picked from the branch.
+Bulut|Bulut|Puts a rain cloud over the rival that follows them.|Sky blue and soft as cotton.
+Pırıl|Pırıl|Shines bright: the blinded rival misses their hits.|A pure white visitor who shines while standing still.
+Mercan|Mercan|Traps the rival in a bubble. Popping it hurts a lot.|Reddish orange and living on the reef.
+Dalga|Dalga|Sends a huge wave that drags the rival to the edge.|Ocean blue and crazy about surfing.
+İnci|İnci|Hides in the shell: heals and reflects damage back.|Shiny white, as if fresh from an oyster.
+Yosun|Yosun|Raises a row of rocks that toss the rival into the air.|A dark green giant who clings to rocks.
+Lacivert|Lacivert|Dives underground, you steer, then bursts out below them.|A submarine friend the color of the night sea.
+Köpük|Köpük|Covers the ground in foam: the rival slides and cannot stop.|Light blue, as if fresh out of the bath.
+Kor|Kor|Rolls into the rival and leaves a burning trail.|Red fur glowing like hot coal.
+Buzul|Buzul|Locks the rival in ice. The first hit breaks it and hurts a lot.|An ice-blue big friend who walks on snow.
+Sakura|Sakura|A whirl around it pulls the rival in and heals it.|The color of pink trees blooming in spring.
+Neon|Neon|Sweeps a laser in a full circle.|Bright green, like a nightclub sign.
+Altın Bip|Golden Bip|Launches a giant fist that also hits on its way back.|A shiny machine out of a treasure chest.
+Zümrüt|Zümrüt|Grows crystals around the rival, then blows them up.|Glitters like a precious green stone.
+Şimşek|Şimşek|Drops three bolts and becomes very fast for a while.|Like the yellow light that flashes in a stormy sky.

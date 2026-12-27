@@ -47,6 +47,7 @@ import '../match/action_match.dart';
 import '../match/basketball_match.dart';
 import '../match/tennis_match.dart';
 import '../match/beast_match.dart';
+import '../match/emu_match.dart';
 import '../match/athletics_match.dart';
 import '../match/combat_match.dart';
 import '../match/motor_match.dart';
@@ -699,8 +700,8 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       'waterpolo' => PitchStyle.water,
       _ => null,
     };
-    Future<(int, int)?> ballGame(BuildContext c, MatchTeam me, MatchTeam rival, String? title) => Navigator.of(c).push<(int, int)?>(
-      MaterialPageRoute(builder: (_) => PausableMatch(child: FootballMatchScreen(me: me, rival: distinctRival(me, rival), tournament: title, pitch: pitchSport!))),
+    Future<(int, int)?> ballGame(BuildContext c, MatchTeam me, MatchTeam rival, String? title, {MatchLink? link}) => Navigator.of(c).push<(int, int)?>(
+      MaterialPageRoute(builder: (_) => PausableMatch(link: link, child: FootballMatchScreen(me: me, rival: distinctRival(me, rival), tournament: title, pitch: pitchSport!, link: link))),
     );
     Future<(int, int)?> duel(BuildContext c, MatchTeam me, MatchTeam rival, String title) => pitchSport != null
         ? ballGame(c, me, rival, title)
@@ -724,7 +725,9 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title, rowing: row)
         : quiz
         ? showQuizMatch(c, category: category, me: me, rival: rival, tournament: title)
-        : isBeastCategory(category) || isHeroCategory(category) || isEmuCategory(category)
+        : isEmuCategory(category)
+        ? showEmuMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : isBeastCategory(category) || isHeroCategory(category)
         ? showBeastMatch(c, category: category, me: me, rival: rival, tournament: title)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // İlk kez açılan oyunda kontrolleri anlat.
@@ -785,12 +788,14 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     Future<(int, int)?> play() {
       if (arena) {
         if (pitchSport != null) {
-          return ballGame(context, team(_view), team(r), null);
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return ballGame(context, team(_view), team(r), null, link: link);
         } else if (act != null) {
           final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showActionMatch(context, sport: act, me: team(_view), rival: team(r), link: link);
         } else if (clubs) {
-          return showClubMatch(context, category: category, me: team(_view), rival: team(r));
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showClubMatch(context, category: category, me: team(_view), rival: team(r), link: link, twoPlayer: widget.isLocal && !seats[_view].isBot && !seats[r].isBot);
         } else if (basket) {
           final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showBasketballMatch(context, category: category, me: team(_view), rival: team(r), link: link);
@@ -816,8 +821,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
           // Çevrimiçide rakip gerçek oyuncuysa iki telefon aynı soruları cevaplar.
           final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
+        } else if (isEmuCategory(category)) {
+          return showEmuMatch(context, category: category, me: team(_view), rival: team(r));
         } else {
-          return isBeastCategory(category) || isHeroCategory(category) || isEmuCategory(category)
+          return isBeastCategory(category) || isHeroCategory(category)
               ? showBeastMatch(context, category: category, me: team(_view), rival: team(r))
               : showArenaDuel(context, category: category, me: team(_view), rival: team(r));
         }

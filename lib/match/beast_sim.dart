@@ -62,10 +62,9 @@ enum _Move { bite, heavy, special }
 class Beast {
   Beast(this.item, Category c, this.side)
     : id = item.id.split('.').last,
-      emu = isEmuCategory(c) ? EmuFighter.of(item.id.split('.').last) : null,
       hero = isHeroCategory(c) ? HeroLook.of(item.id.split('.').last) : null,
-      look = isEmuCategory(c) ? EmuFighter.of(item.id.split('.').last)?.body ?? BeastLook.of('') : isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.body ?? BeastLook.of('') : BeastLook.of(item.id.split('.').last).scaled(small),
-      kit = (isEmuCategory(c) ? _emuKits[item.id.split('.').last] : isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.kit : null) ?? BeastKit.of(item.id.split('.').last, BeastLook.of(item.id.split('.').last), cute: c.id == 'cute_animals' || c.id == 'pets') {
+      look = isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.body ?? BeastLook.of('') : BeastLook.of(item.id.split('.').last).scaled(small),
+      kit = (isHeroCategory(c) ? HeroLook.of(item.id.split('.').last)?.kit : null) ?? BeastKit.of(item.id.split('.').last, BeastLook.of(item.id.split('.').last), cute: c.id == 'cute_animals' || c.id == 'pets') {
     final keys = [for (final k in c.criteria) if (!k.computed) k];
     double s(int i) => (i < keys.length ? (item.scores[keys[i].key] ?? 5) : 5).toDouble();
     var sum = 0.0, w = 0.0;
@@ -90,15 +89,11 @@ class Beast {
 
   /// Kahraman kategorilerinde insan gövdesi; hayvanlarda boş.
   final HeroLook? hero;
-
-  /// EMU Karakterleri kategorisinde oyunun kendi karakteri.
-  final EmuFighter? emu;
-  bool get tall => hero != null || emu != null;
   late final double atk, spd, overall, maxHp;
   late double hp;
 
   /// Başının üstü (yazılar ve yıldızlar için).
-  double get top => hero != null ? 5.3 : emu != null ? 5 : look.size * 2.6 + .4;
+  double get top => hero != null ? 5.3 : look.size * 2.6 + .4;
 
   String get name => hero?.name ?? item.name.replaceAll(RegExp(r'\s*\(.*?\)'), '');
   double get damage => 5 + atk * .75 + overall * .55;
@@ -586,7 +581,7 @@ class BeastSim {
     switch (p) {
       case BeastPower.roar || BeastPower.charm:
         final charm = p == BeastPower.charm;
-        wave(b.emu != null ? b.look.c : charm ? const Color(0xFFFF9AD0) : const Color(0xFFFFE15A), 9);
+        wave(charm ? const Color(0xFFFF9AD0) : const Color(0xFFFFE15A), 9);
         events.add('roar');
         shake = .3;
         b.hit = true;
@@ -598,7 +593,7 @@ class BeastSim {
         }
       case BeastPower.wave:
         final fire = b.kit.special == 'ALEV';
-        wave(b.emu != null ? b.look.c : fire ? const Color(0xFFFF7A2A) : (b.kit.special == 'DEV DALGA' ? const Color(0xFF5BC8FF) : const Color(0xFFE8D2A0)), 6.5);
+        wave(fire ? const Color(0xFFFF7A2A) : (b.kit.special == 'DEV DALGA' ? const Color(0xFF5BC8FF) : const Color(0xFFE8D2A0)), 6.5);
         _puff(b.pos, 26, fire ? const Color(0xFFFF8A3A) : const Color(0xFFD8C49A));
         events.add('heavy');
         shake = .6;
@@ -606,7 +601,7 @@ class BeastSim {
         if (gap < 4 && o.safe <= 0) _damage(b, o, b.damage * 2, push: 13, heavy: true);
       case BeastPower.beam:
         final n = Offset.fromDirection(b.face), far = b.pos + n * 11, c = b.look.b;
-        rays.add(_Ray(b.pos + n * 1.4, gap < 8 && o.safe <= 0 ? o.pos : far, b.emu != null ? b.look.c : c));
+        rays.add(_Ray(b.pos + n * 1.4, gap < 8 && o.safe <= 0 ? o.pos : far, c));
         events.add('heavy');
         shake = .4;
         b.hit = true;

@@ -1,4 +1,5 @@
 // EMU Karakterleri: açık artırmadaki kendi karakterlerimiz ve ada kapışması.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -10,7 +11,7 @@ import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/core/wallet.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/l10n/en_strings.dart';
-import 'package:emu_acik_artirma/match/beast_match.dart';
+import 'package:emu_acik_artirma/match/emu_match.dart';
 import 'package:emu_acik_artirma/match/football_match.dart' show MatchTeam;
 import 'package:emu_acik_artirma/widgets/character_duel.dart';
 import 'package:emu_acik_artirma/widgets/game_orb.dart';
@@ -33,16 +34,136 @@ void main() {
     await AppSettings.init();
   });
 
-  test('mağazadaki her karakter açık artırmada: resmi, hareketi ve İngilizcesi var', () {
+  test('mağazadaki her karakter açık artırmada: resmi, kendine özel gücü ve İngilizcesi var', () {
     expect({for (final i in c.items) i.id.split('.').last}, {for (final x in characters) x.id});
-    final specials = <String>{};
+    expect(emuKits.keys.toSet(), {for (final x in characters) x.id});
+    expect({for (final k in emuKits.values) k.name}.length, 30, reason: 'güç yalnız ona ait');
     for (final i in c.items) {
-      final b = Beast(i, c, 0);
-      expect(i.trName, characterById(b.id)!.trName);
-      expect(b.emu, isNotNull);
+      final b = EmuFighter(i, c, 0);
+      expect(i.trName, b.c.trName);
       expect(File(i.image!.asset).existsSync(), isTrue, reason: i.id);
-      expect(enStrings, contains(b.kit.special));
-      expect(specials.add(b.kit.special), isTrue, reason: 'özel hareket yalnız ona ait');
+      expect(enStrings, contains(b.kit.name));
+      expect(enStrings, contains(b.kit.desc));
+      expect(i.description, b.kit.desc, reason: 'kartta yazan güç gerçek güç');
+    }
+  });
+
+  test('her güç rakibi etkiler ya da canını azaltır', () {
+    for (final i in c.items) {
+      final s = EmuSim(c, team([i]), team([item(i.id.endsWith('tarcin') ? 'pamuk' : 'tarcin')]), seed: 4)..intro = .01;
+      s.step(.02, const EmuInput(), foe: const EmuInput());
+      s.cur(0)
+        ..pos = EmuSim.center - const Offset(1.6, 0)
+        ..power = 1;
+      s.cur(1).pos = EmuSim.center + const Offset(1.6, 0);
+      final hp = s.cur(1).hp, mine = s.cur(0).hp;
+      s.step(1 / 60, const EmuInput(power: true), foe: const EmuInput());
+      expect(s.cur(0).act, EmuAct.power, reason: i.id);
+      expect(s.cur(0).power, lessThan(.1));
+      var low = hp, touched = false;
+      for (var k = 0; k < 240; k++) {
+        s.step(1 / 60, const EmuInput(), foe: const EmuInput());
+        low = min(low, s.cur(1).hp);
+        touched |= s.cur(1).fx.isNotEmpty || s.cur(0).fx.isNotEmpty;
+      }
+      expect(low < hp || touched, isTrue, reason: i.id);
+      expect(s.cur(0).hp, greaterThanOrEqualTo(mine), reason: i.id);
+    }
+  });
+
+  EmuSim duel() {
+    final s = EmuSim(c, team([item('mirnav')]), team([item('tarcin')]), seed: 2)..intro = .01;
+    s.step(.02, const EmuInput(), foe: const EmuInput());
+    s.cur(0).pos = EmuSim.center - const Offset(1.4, 0);
+    s.cur(1).pos = EmuSim.center + const Offset(1.4, 0);
+    s.step(.02, const EmuInput(), foe: const EmuInput());
+    return s;
+  }
+
+  test('üç yumruk zinciri rakibi havaya kaldırır', () {
+    final s = duel();
+    var top = 0.0, combo = 0;
+    for (var k = 0; k < 90; k++) {
+      s.step(1 / 60, EmuInput(jab: k < 50 && k % 6 == 0), foe: const EmuInput());
+      top = max(top, s.cur(1).z);
+      combo = max(combo, s.cur(0).combo);
+    }
+    expect(combo, greaterThanOrEqualTo(3));
+    expect(top, greaterThan(.8));
+  });
+
+  test('kalkan korur, tam zamanında açılan sersemletir, tekme kırar', () {
+    var s = duel();
+    for (var k = 0; k < 60; k++) {
+      s.step(1 / 60, EmuInput(jab: k == 30), foe: const EmuInput(guard: true));
+    }
+    expect(s.cur(1).hp, greaterThan(s.cur(1).maxHp - 2));
+    s = duel();
+    for (var k = 0; k < 20; k++) {
+      s.step(1 / 60, EmuInput(jab: k == 0), foe: EmuInput(guard: k > 0));
+    }
+    expect(s.cur(0).has(EmuFx.stun), isTrue);
+    expect(s.cur(1).hp, s.cur(1).maxHp);
+    s = duel();
+    for (var k = 0; k < 60; k++) {
+      s.step(1 / 60, EmuInput(heavy: k == 30), foe: const EmuInput(guard: true));
+    }
+    expect(s.cur(1).has(EmuFx.stun), isTrue);
+  });
+
+  test('yere alma kalkanı tanımaz; üstteki vurur, alttaki art arda basınca kurtulur', () {
+    int held(bool mash) {
+      final s = duel();
+      var n = 0;
+      for (var k = 0; k < 300; k++) {
+        s.step(1 / 60, EmuInput(take: k == 30, jab: k > 60 && k % 5 == 0), foe: EmuInput(guard: k < 40, jab: mash && k % 8 == 0));
+        if (s.cur(1).act == EmuAct.pinned) n++;
+      }
+      expect(s.cur(1).hp, lessThan(s.cur(1).maxHp - 3));
+      return n;
+    }
+
+    final still = held(false), mashed = held(true);
+    expect(still, greaterThan(60));
+    expect(mashed, lessThan(still - 20));
+  });
+
+  test('üç raunt: arada nefeslenilir, çok raunt alan kazanır', () {
+    final s = duel()..left = .05;
+    s.cur(0).dealt = 20;
+    for (var k = 0; k < 10; k++) {
+      s.step(1 / 60, const EmuInput(), foe: const EmuInput());
+    }
+    expect(s.score, (1, 0));
+    expect(s.rest, greaterThan(0));
+    for (var r = 0; r < 2; r++) {
+      for (var k = 0; k < 240; k++) {
+        s.step(1 / 60, const EmuInput(), foe: const EmuInput());
+      }
+      s.left = .01;
+      s.step(.05, const EmuInput(), foe: const EmuInput());
+    }
+    expect(s.over && s.byTime, isTrue);
+    final r = s.result();
+    expect(r.$1 + r.$2, 3);
+  });
+
+  test('kenarda savrulan adadan düşer, canı azalır ve geri döner; yürüyen düşmez', () {
+    final s = duel();
+    s.cur(1).pos = EmuSim.center + const Offset(10, 0);
+    s.cur(0).pos = EmuSim.center + const Offset(7.4, 0);
+    final hp = s.cur(1).hp;
+    var fell = false;
+    for (var k = 0; k < 120; k++) {
+      s.step(1 / 60, EmuInput(heavy: k == 1), foe: const EmuInput());
+      fell |= s.cur(1).act == EmuAct.fall;
+    }
+    expect(fell, isTrue);
+    expect(s.cur(1).hp, lessThan(hp - s.cur(1).maxHp * .15));
+    expect((s.cur(1).pos - EmuSim.center).distance, lessThan(EmuSim.radius));
+    for (var k = 0; k < 200; k++) {
+      s.step(1 / 60, const EmuInput(joy: Offset(-1, 0)), foe: const EmuInput());
+      expect(s.cur(0).act, isNot(EmuAct.fall));
     }
   });
 
@@ -52,55 +173,62 @@ void main() {
     expect(avg(c.items.where(free)), greaterThanOrEqualTo(avg(c.items.where((i) => !free(i)))));
   });
 
-  test('kapışma biter; güçlü takım daha çok kazanır, tek özel hareket üstün değil', () {
-    (int, int) play(List<Item> a, List<Item> b, int seed) {
-      final s = BeastSim(c, team(a), team(b), seed: seed), r = Random(seed + 99);
-      var t = 0.0, think = 0.0;
-      while (!s.over && t < 400) {
-        think -= 1 / 60;
-        final me = s.cur(0), d = s.cur(1).pos - me.pos, n = d / max(.01, d.distance), gap = d.distance - (me.look.reach + s.cur(1).look.reach) * .76;
-        var inp = BeastInput(joy: gap > .3 ? n : Offset.zero);
-        if (think <= 0) {
-          think = .35 + r.nextDouble() * .3;
-          inp = BeastInput(joy: n, bite: gap < .8 && r.nextDouble() < .6, heavy: r.nextDouble() < .15, special: me.power >= 1, dodge: r.nextDouble() < .08);
-        }
-        s.step(1 / 60, inp);
-        t += 1 / 60;
-      }
-      expect(s.over, isTrue);
-      return s.result();
-    }
-
+  test('kapışma biter; güçlü karakter daha çok kazanır', () {
     final list = [...c.items]..sort((a, b) => pow(b).compareTo(pow(a)));
-    var strong = 0, weak = 0;
-    for (var i = 0; i < 12; i++) {
-      final x = play(list.take(5).toList(), list.skip(25).toList(), i), y = play(list.skip(25).toList(), list.take(5).toList(), i);
-      if (x.$1 > x.$2) strong++;
-      if (y.$1 > y.$2) weak++;
+    var strong = 0;
+    for (var i = 0; i < 24; i++) {
+      final a = [list[i % 5]], b = [list[29 - i % 5]];
+      final s = EmuSim(c, team(i.isEven ? a : b), team(i.isEven ? b : a), seed: i)..effects = false;
+      while (!s.over) {
+        s.step(1 / 45, null);
+        s.events.clear();
+      }
+      expect(s.time, lessThan(230));
+      final r = s.result();
+      if ((r.$1 > r.$2) == i.isEven) strong++;
     }
-    debugPrint('güçlü $strong/12, zayıf $weak/12');
-    expect(strong, greaterThan(weak + 3));
-    // Aynı puanla yalnız özel hareketler yarışır.
-    final by = <BeastPower, (int, int)>{};
-    Item same(Item i) => Item(id: i.id, categoryId: i.categoryId, name: i.name, description: '', hint: '', scores: {for (final k in c.criteria) k.key: 7}, role: i.role);
-    final one = <BeastPower, Item>{for (final i in c.items) Beast(i, c, 0).kit.power: same(i)};
-    for (final a in one.entries) {
-      for (final b in one.entries) {
-        if (a.key == b.key) continue;
-        for (var k = 0; k < 8; k++) {
-          final r = play([a.value], [b.value], k * 31 + a.key.index * 7 + b.key.index), w = r.$1 > r.$2 ? a.key : b.key;
-          for (final p in [a.key, b.key]) {
-            final v = by[p] ?? (0, 0);
-            by[p] = (v.$1 + (p == w ? 1 : 0), v.$2 + 1);
+    debugPrint('güçlü karakter $strong/24');
+    expect(strong, inInclusiveRange(16, 24));
+  });
+
+  test('denge: puan eşitken 30 güçten hiçbiri öne geçmez, paralı üstün değildir', () {
+    final j = jsonDecode(File('assets/data/catalog.json').readAsStringSync()) as Map<String, dynamic>;
+    for (final x in (j['categories'] as List).where((x) => x['id'] == 'emu_characters')) {
+      for (final i in x['items'] as List) {
+        i['role'] = 'Vurucu';
+        i['s'] = {for (final k in (i['s'] as Map).keys) k: 7};
+      }
+    }
+    final flat = Catalog.fromJsonString(jsonEncode(j)).category('emu_characters')!, l = flat.items, win = List.filled(30, 0);
+    const rounds = 3;
+    for (var a = 0; a < 30; a++) {
+      for (var b = 0; b < 30; b++) {
+        if (a == b) continue;
+        for (var r = 0; r < rounds; r++) {
+          final s = EmuSim(flat, team([l[a]]), team([l[b]]), seed: a * 997 + b * 31 + r)..effects = false;
+          while (!s.over) {
+            s.step(1 / 45, null);
+            s.events.clear();
           }
+          final x = s.result();
+          win[x.$1 > x.$2 ? a : b]++;
         }
       }
     }
-    for (final e in by.entries) {
-      debugPrint('${e.key.name}: %${100 * e.value.$1 ~/ e.value.$2}');
-      expect(e.value.$1 / e.value.$2, inInclusiveRange(.3, .7), reason: e.key.name);
+    double rate(int i) => win[i] / (29 * 2 * rounds);
+    debugPrint([for (var i = 0; i < 30; i++) '${l[i].name} %${(rate(i) * 100).round()}'].join(', '));
+    var free = 0.0, nf = 0, paid = 0.0;
+    for (var i = 0; i < 30; i++) {
+      expect(rate(i), inInclusiveRange(.36, .64), reason: l[i].name);
+      if (characterById(l[i].id.split('.').last)!.pack == packStarter) {
+        free += rate(i);
+        nf++;
+      } else {
+        paid += rate(i);
+      }
     }
-  });
+    expect(free / nf, greaterThan(paid / (30 - nf) - .05));
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   testWidgets('ada kapışması ekranı; sahip olmadığın yıldız önerilir', (t) async {
     final dir = Platform.environment['SHOT_DIR'];
@@ -122,7 +250,7 @@ void main() {
       addTearDown(t.view.reset);
       final key = GlobalKey();
       MatchCheer.star = null;
-      await t.pumpWidget(MaterialApp(theme: ThemeData(brightness: Brightness.dark), home: RepaintBoundary(key: key, child: BeastMatchScreen(key: ValueKey(name), category: c, me: team(mine), rival: team(foes, Colors.blue), seed: 5))));
+      await t.pumpWidget(MaterialApp(theme: ThemeData(brightness: Brightness.dark), home: RepaintBoundary(key: key, child: EmuMatchScreen(key: ValueKey(name), category: c, me: team(mine), rival: team(foes, Colors.blue), seed: 5))));
       var n = 0;
       Future<void> shot() async {
         n++;
@@ -138,8 +266,8 @@ void main() {
       }
       await shot();
       for (var i = 0; i < 500; i++) {
-        if (i % 24 == 0) {
-          final g = await t.startGesture(t.getCenter(find.byType(GameOrb).at(i % 72 == 48 ? 1 : (i % 120 == 0 ? 2 : 0))));
+        if (i % 14 == 0) {
+          final g = await t.startGesture(t.getCenter(find.byType(GameOrb).at(i % 70 == 56 ? 1 : (i % 98 == 0 ? 2 : (i % 112 == 42 ? 3 : 0)))));
           await t.pump(const Duration(milliseconds: 16));
           await g.up();
         }

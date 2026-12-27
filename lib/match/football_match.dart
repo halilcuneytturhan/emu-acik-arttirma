@@ -1279,6 +1279,9 @@ class _Sim {
       _offBall(p, dt, att, c, c1);
     }
 
+    // Topu biri aldıysa baraj dağılır; yoksa kesen oyuncu olduğu yerde donardı.
+    wallHold = owner != null && setPiece == null ? 0 : max(0, wallHold - dt);
+
     // ---- top ----
     if (owner != null) {
       final o = owner!;
@@ -1290,7 +1293,6 @@ class _Sim {
     } else {
       if (!shotLive) curl = Offset.zero;
       ballV += curl * dt;
-      wallHold = max(0, wallHold - dt);
       ball += ballV * dt;
       ballSpin += ballV.distance * dt;
       ballV *= exp(-(shotLive ? 0.3 : (ballZ > 0.05 ? 0.25 : 1.1)) * dt);

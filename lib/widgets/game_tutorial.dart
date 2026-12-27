@@ -141,10 +141,10 @@ final gameHelps = <String, GameHelp>{
     L('Yorulan hayvanını resmine dokunup değiştir. Bütün hayvanları pes eden kaybeder.'),
   ]),
   'emu': GameHelp(L('Karakter Kapışması'), 'paw', [
-    L('Joystick ile dolaş. Kırmızı tuş tokat atar, turuncu tuş yuvarlanıp devirir.'),
-    L('Rakibin altı kızarınca vuracak: KAÇ ya da ondan önce vur, kritik olur.'),
-    L('Altın tuş dolunca karakterine özel hareket: her karakterinki farklı.'),
-    L('Yorulan karakterini resmine dokunup değiştir. Bütün karakterleri yorulan kaybeder.'),
+    L('Kırmızı tuşa art arda bas: sol, sağ, aparkat. Aparkat havaya kaldırır, havadayken vurup kombo yap. Çok vuran yorulur.'),
+    L("KALKAN korur, tam vuruş anında basarsan rakip sersemler. KALKAN basılıyken joystick'i çekersen sıyrılırsın."),
+    L('TEKME kalkanı kırar, YERE AL kalkanı tanımaz. Üstteyken yumruk yağdır; alttaysan art arda basıp kurtul.'),
+    L('ÖZEL GÜÇ dolunca her karakter bambaşka bir şey yapar. Üç raunt var: pes ettiren ya da çok raunt alan kazanır.'),
   ]),
   'hero': GameHelp(L('Kahraman Dövüşü'), 'mask', [
     L('Joystick ile dolaş. Kırmızı tuş yumruk, turuncu tuş rakibi deviren tekme.'),
@@ -236,6 +236,8 @@ class _PixelTutorial extends StatelessWidget {
             Row(children: List.generate(
                 24, (i) => Expanded(child: Container(height: u, color: i.isEven ? rampGold[1] : Colors.transparent)))),
             const SizedBox(height: 12),
+            // Küçük telefonda ve yan ekranda yazılar kayar, BAŞLA hep görünür.
+            Flexible(child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             for (var i = 0; i < help.lines.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
@@ -261,6 +263,7 @@ class _PixelTutorial extends StatelessWidget {
                   ),
                 ]),
               ),
+            ]))),
             const SizedBox(height: 16),
             PixelButton(label: L('ANLADIM, BAŞLA'), onTap: onDone),
           ],
