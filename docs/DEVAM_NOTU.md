@@ -4,6 +4,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 
 ## 2026-12-27: karakter, mağaza ve dövüş paketi (dalda, main onayı bekliyor)
+- **Masadaki paralar:** Teklif çemberinde yığınlar yazının altında, aynı hizada tek sırada durur (`_poolSlot`); yazı üst yarıda. Test: `coin_pile_test.dart`.
 - **SQL bekliyor:** `supabase/migrations/20270110000000_player_card.sql` (oyuncu kartı, haftalık sıralamada maçtan çıkma cezası). Çalışmazsa uygulama bozulmaz, kart daha az bilgi gösterir.
 - Arkadaş/rakibe dokununca oyuncu kartı (`lib/widgets/player_card_sheet.dart`). Maçtan çıkarken onay (`leave_sheet.dart`), çıkana -3 rütbe puanı; kayıtlı bot müzayedesi ve tek telefonda iki kişi hariç.
 - Mağaza: üstte vitrin (`shop_showcase.dart`), kutularda dönen ürün (`SmallTurntables`: 3B model ilk dokunuşta kurulur), satırlarda altın elmas etiketi. Karakter yapıcıda parçalar elmasla (`lib/core/creator_parts.dart`).

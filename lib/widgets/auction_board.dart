@@ -914,13 +914,13 @@ class AuctionPool extends StatelessWidget {
                   border: Border.all(color: const Color(0x40D8B65C), width: 1),
                 ),
               ),
-              // Paraların indiği alan: tüm havuz; paralar yazının üst/alt kenarındaki halkaya iner.
+              // Paraların indiği alan: tüm havuz; paralar yazının altındaki sıraya iner.
               SizedBox.square(key: coinKey, dimension: s),
               Transform.scale(
                 scale: 1 + 0.12 * sin(celebrate * pi),
                 child: Padding(
-                  // Yanlarda biriken paralar rakamı örtmesin diye yanlar daha geniş.
-                  padding: EdgeInsets.symmetric(horizontal: s * 0.26, vertical: s * 0.14),
+                  // Alt yarı paraların sırasına ayrılır: yığınlar yazıyı örtmez.
+                  padding: EdgeInsets.fromLTRB(s * 0.22, s * 0.14, s * 0.22, s * 0.48),
                   child: FittedBox(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

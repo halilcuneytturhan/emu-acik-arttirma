@@ -73,7 +73,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   AuctionSession get s => widget.session;
   late final BidTable table = BidTable(s);
-  final CoinFx fx = CoinFx(coinSize: 26);
+  late final CoinFx fx = CoinFx(coinSize: s.seats.length > 3 ? 16 : 20);
 
   /// Ürün tanıtımı süresi. Gizemli modda ipucu okunabilsin diye daha uzun.
   Duration get _introDur => Duration(milliseconds: s.mystery ? 5200 : 2500);
@@ -454,25 +454,20 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   Offset? _center(GlobalKey k) => _rect(k)?.center;
 
-  /// Oyuncunun havuzdaki dilimi: paraları kendi renginde, kendi bölgesine
-  /// bakan dilimde üst üste birikir. [k] o oyuncunun kaçıncı parası.
+  /// Oyuncunun havuzdaki para yığını. Bütün yığınlar yazının altında aynı
+  /// hizada, eşit aralıklı tek sırada durur; sıra soldaki oyuncudan sağdakine.
+  /// Yığın büyüyünce yana taşmaz: altıncı paradan sonrası en üste konur.
   Offset _poolSlot(int seat, int k) {
     final r = _rect(_poolCoinKey) ?? Rect.fromCenter(center: const Offset(200, 400), width: 150, height: 150);
-    final home = _center(_regionKey(seat)) ?? r.center.translate(0, 1);
-    final v = home - r.center;
-    final dir = v.distance == 0 ? const Offset(0, 1) : v / v.distance;
-    // Yandan gelen yığınlar rakamın yanına değil, biraz altına ve kenara iner:
-    // yoksa "6 MDH" gibi rakamın üstüne biner.
-    // Yığın çemberin içinde, oyuncunun tarafında durur; rakamın üstüne binmez.
-    final rad = r.width / 2;
-    // Hep rakamın altındaki bantta: üstteki oyuncular kenara yakın, alttakiler
-    // ortaya yakın; böylece 3-4 kişide de yazının üstüne binmez, çakışmaz.
-    final up = dir.dy < -0.5, down = dir.dy > 0.5;
-    final base = r.center +
-        Offset(dir.dx.sign * rad * (up ? 0.58 : down ? 0.28 : 0.42), rad * (up ? 0.4 : down ? 0.6 : 0.5));
-    final col = k ~/ 7, row = k % 7;
-    final side = dir.dx >= 0 ? 1.0 : -1.0;
-    return base + Offset(col * 7.0 * side, 8 - row * 3.4);
+    final n = s.seats.length;
+    final at = [for (var i = 0; i < n; i++) _center(_regionKey(i)) ?? Offset(i.toDouble(), 0)];
+    final order = [for (var i = 0; i < n; i++) i]
+      ..sort((a, b) {
+        final d = at[a].dx - at[b].dx;
+        return d.abs() > 1 ? d.sign.toInt() : at[a].dy.compareTo(at[b].dy);
+      });
+    final lane = order.indexOf(seat) - (n - 1) / 2;
+    return r.center + Offset(lane * (fx.coinSize + 1), r.width * 0.28 - min(k, 5) * 1.8);
   }
 
   /// Havuzdaki para sayısını tekliflerle eşitler: rakip teklifleri
@@ -1308,7 +1303,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                           onTap: () => _showCollection(i),
                         );
                       }
-                      return DraftColumn(
+                      final column = DraftColumn(
                         name: s.seats[i].name,
                         color: _color(i),
                         budget: s.budget(i),
@@ -1321,6 +1316,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                         alignRight: rects[i].left > w / 2,
                         scale: scale,
                         onTap: () => _showCollection(i),
+                      );
+                      // Çok küçük telefonda sütun taşmasın, biraz küçülsün.
+                      return FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: rects[i].top == 0 ? Alignment.topCenter : Alignment.bottomCenter,
+                        child: SizedBox(width: rects[i].width, child: column),
                       );
                     },
                   ),

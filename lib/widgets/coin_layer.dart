@@ -76,7 +76,7 @@ class CoinFx extends ChangeNotifier {
       ..dur = duration
       ..arc = 70 + (from - to).distance * 0.35
       ..spins = 1.2 + _rng.nextDouble() * 1.2
-      ..restAngle = (_rng.nextDouble() - 0.5) * 0.6;
+      ..restAngle = (_rng.nextDouble() - 0.5) * 0.12;
     coins.add(c);
     notifyListeners();
   }
