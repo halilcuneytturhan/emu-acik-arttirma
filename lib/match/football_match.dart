@@ -302,7 +302,7 @@ class BotStyle {
 double _r3(double v) => (v * 1000).roundToDouble() / 1000;
 
 class _Sim {
-  _Sim(this.me, this.rival, {this.pitch = PitchStyle.grass}) {
+  _Sim(this.me, this.rival, {this.pitch = PitchStyle.grass, Random? rng}) : rng = rng ?? Random() {
     for (var t = 0; t < 2; t++) {
       final team = t == 0 ? me : rival;
       for (var s = 0; s < 5; s++) {
@@ -324,7 +324,7 @@ class _Sim {
   final MatchTeam me, rival;
   final PitchStyle pitch;
   final players = <_P>[];
-  final rng = Random();
+  final Random rng;
 
   /// Takımların bu maçtaki bot tarzı (senin takım arkadaşların da buna göre oynar).
   late final List<BotStyle> styles = [
@@ -3246,8 +3246,10 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final ink = big && tint.computeLuminance() > 0.4 ? const Color(0xFF15110A) : Colors.white;
     // Penaltıda küçük yazı, yatayda en altta: oyuncuları ve sahayı kapatmasın.
     final small = sim.pens && !sim.pensDone && !big;
+    // Rakip atarken senin kalen aşağıdadır; yazı kaleciyi örtmesin diye yukarı çıkar.
+    final penSpot = sim.penTeam == 1 ? -0.28 : 0.36;
     return Align(
-      alignment: Alignment(0, _bannerSpot(sim.pens && !sim.pensDone ? (_land ? (small ? 1.0 : 0.9) : 0.36) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6))), big)),
+      alignment: Alignment(0, _bannerSpot(sim.pens && !sim.pensDone ? (_land ? (small ? 1.0 : 0.9) : penSpot) : (_replay.sinceGoal >= 0 ? (_land ? 0.82 : 0.4) : (big ? -0.15 : (_land ? -0.5 : -0.6))), big)),
       child: IgnorePointer(
         child: Opacity(
           opacity: appear,
@@ -5115,7 +5117,7 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
   final pieces = <String>{};
   var periods = 0, minute = 0, goals = 0, extraGoals = 0, inArea = false, loose = 0.0;
   for (var i = 0; i < n; i++) {
-    final s = _Sim(a, b, pitch: pitch)
+    final s = _Sim(a, b, pitch: pitch, rng: Random(i + 1)) // sabit tohum: test her seferinde aynı maçları oynar
       ..allBots = true
       ..intro = 0;
     var free = 0.0, normal = 0;

@@ -14,6 +14,8 @@ import 'package:emu_acik_artirma/game/bot.dart';
 import 'package:emu_acik_artirma/game/local_session.dart';
 import 'package:emu_acik_artirma/match/combat_match.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
+import 'package:emu_acik_artirma/modes/common_player.dart';
+import 'package:emu_acik_artirma/modes/common_player_screen.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/screens/auction_screen.dart';
 import 'package:emu_acik_artirma/screens/categories_screen.dart';
@@ -63,7 +65,8 @@ Future<void> _images(WidgetTester t) => t.runAsync(() async {
   }
 });
 
-ThemeData get _theme => buildTheme().copyWith(textTheme: buildTheme().textTheme.apply(fontFamily: 'Inter'));
+/// Oyunun kendi teması (yazı tipiyle birlikte).
+ThemeData get _theme => buildTheme();
 
 /// Botlara karşı maç; oyunculara hazır seçimler verilir.
 Future<void> _match(WidgetTester t, String name, {required String cat, required bool mystery, required Map<String, Object> prefs, int picks = 2}) async {
@@ -140,11 +143,33 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_6_modes.png'));
   });
+  // Ortak Oyuncu: kulüp adı görünmesin diye branşlarla çekilir.
+  testWidgets('common', (t) async {
+    await _setup(t, {});
+    final sport = CommonData.parse(File(CommonData.asset).readAsStringSync()).sports['athletics']!;
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: CommonPlayerScreen(sport: sport, seed: 3, intro: false)));
+    await t.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('team')).first);
+    for (var i = 0; i < 160 && find.text('BAS!').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('BAS!'), findsOneWidget);
+    await _images(t);
+    await t.pump(const Duration(milliseconds: 50));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/store_raw_9_common.png'));
+    await t.pumpWidget(const SizedBox());
+  });
   // Açık artırmadan sonra kurulan kadroların maçı.
-  Future<void> play(WidgetTester t, String name, Widget Function(Catalog) screen, int frames) async {
+  Future<void> play(WidgetTester t, String name, Widget Function(Catalog) screen, int frames, {String? until}) async {
     final catalog = await _setup(t, {});
     await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: _theme, home: screen(catalog)));
     await _images(t);
+    // Maç rastgele akar: istenen an, ekrandaki yazısı çıkana kadar beklenir.
+    if (until != null) {
+      for (var i = 0; i < 3000 && find.text(until).evaluate().isEmpty; i++) {
+        await t.pump(const Duration(milliseconds: 33));
+      }
+      expect(find.text(until), findsOneWidget);
+    }
     for (var i = 0; i < frames; i++) {
       await t.pump(const Duration(milliseconds: 33));
     }
@@ -168,12 +193,24 @@ void main() {
     items: [for (final (n, r, a, d) in ps) Item(id: 'x.$n', categoryId: 'x', name: n, description: '', hint: '', role: r, tags: [r], scores: {'quality': 8, 'attack': a, 'defense': d, 'form': 8})],
   );
 
-  testWidgets('football', (t) => play(t, '7_football', (c) => FootballMatchScreen(
+  Widget pitch([PitchStyle style = PitchStyle.grass]) => FootballMatchScreen(
+    pitch: style,
     me: fake('Sen', const Color(0xFFE6B53A), [('Kaan Demir', 'GK', 2, 9), ('Emre Aksoy', 'CB', 4, 9), ('Burak Tunç', 'CM', 8, 6), ('Mert Yalın', 'FW', 9, 3), ('Arda Kılıç', 'FW', 10, 3)]),
     rival: fake('Ayşe', const Color(0xFFD8434F), [('Deniz Ak', 'GK', 2, 9), ('Can Erol', 'CB', 4, 9), ('Ozan Sarı', 'CM', 8, 6), ('Efe Duman', 'FW', 9, 4), ('Umut Kaya', 'FW', 9, 3)]),
-  ), const int.fromEnvironment('FR', defaultValue: 240)));
+  );
+  testWidgets('football', (t) => play(t, '7_football', (c) => pitch(), 400));
+  testWidgets('water', (t) => play(t, '10_water', (c) => pitch(PitchStyle.water), 25, until: 'TEKRAR'));
+  testWidgets('penalty', (t) async {
+    FootballMatchScreen.debugStartPenalties = true;
+    FootballMatchScreen.debugWeather = MatchWeather.clear;
+    addTearDown(() {
+      FootballMatchScreen.debugStartPenalties = false;
+      FootballMatchScreen.debugWeather = null;
+    });
+    await play(t, '11_penalty', (c) => pitch(), 45, until: 'KALECİ SENSİN');
+  });
   testWidgets('combat', (t) => play(t, '8_combat', (c) => CombatMatchScreen(
     me: team(c, 'strongest_animals', 'Sen', const Color(0xFFE6B53A), 0),
     rival: team(c, 'strongest_animals', 'Ayşe', const Color(0xFFD8434F), 5),
-  ), const int.fromEnvironment('FR', defaultValue: 240)));
+  ), 720));
 }

@@ -44,7 +44,9 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **SQL çalıştırıldı:** `supabase/bekleyen_2026-12-27.sql` (2026-12-27, sunucudan doğrulandı). İçinde: `20261230000000_friend_request_user`, `20270104000000_player_character`, `20270109000000_photo_blocks` (üçü de sunucuda eksikti), `update_room`, katalog düzeltmeleri, `latest_level = 4`. Bilinen bekleyen SQL yok.
 - **Jeton hatası düzeldi:** `showRewardBurst` 2,2 sn sonra en üstteki ekranı kapatıyordu; jeton alınca açılan maç kapanıyordu. Süreyle kapanan pencerede `nav.pop()` yerine `closeRoute` kullan. Test: `token_burst_test.dart`.
 - **Ortak Oyuncu:** rakibin seçimi ve önündeki takımlar iki taraf seçene kadar gizli (`HiddenCrest`); geri sayım ve buton piksel. Ekran çekimi: `flutter test tool/shots/ortak_test.dart --update-goldens`.
-- **Yenilikler metni:** `docs/magaza/APPSTORE_METIN.md`. App Store görselleri henüz yenilenmedi (`docs/YAPILACAKLAR.md`).
+- **Yenilikler metni:** `docs/magaza/APPSTORE_METIN.md`. App Store görselleri yenilendi (10 görsel, Apple sınırı; futbol ve boks başta, `docs/magaza/yukle_6_9`, `yukle_6_5`, `yukle_6_3`); App Store Connect'e kullanıcı yükleyecek. `6_5_inc` eski settir, yüklenmez.
+- **Penaltı yazısı:** rakip atarken "KALECİ SENSİN" kalecinin üstüne biniyordu; dikeyde yukarı alındı.
+- **Ortak Oyuncu "HEPSİ":** ikinci seçen de ilk seçenle aynı tam listeyi görür (`CommonMatch.listed`); uymayan takıma basınca "Bu eşleşme olmuyor, başkasını seç" yazar. Eksik takımlardan rakibin seçimi anlaşılmasın diye.
 
 ## Sürüm 1.0.3 ve uzaktan fotoğraf kapatma (2026-12-22)
 - **Ortak Oyuncu daveti (2026-12-27, 1.0.3'te YOK, 1.0.4 ile çıkar):** odası veritabanında değil, yalnız yayın kanalında; iki kişiliktir. Kodun son harfi ilk dördünden hesaplanır (`isDuelCode`): davet bağlantısı ve normal "Odaya katıl" kutusu bu kodu tanıyıp bekleme salonunu açar. `MatchLink` bir kez kopunca yeni kanalını 2 saniyede bir kapatıyordu, düzeldi (`test/match_link_reconnect_test.dart`, bütün çevrimiçi maçlar). Arkadaş listesinden çağırma yok: `friend_invite` yalnız `rooms` tablosundaki odayı kabul eder.

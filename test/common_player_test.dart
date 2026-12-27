@@ -188,6 +188,35 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('HEPSİ listesi rakibin takımını ele vermez; uymayan takım seçilmez', (t) async {
+    t.view.physicalSize = const Size(390, 6000); // bütün liste ekranda dursun
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final sport = data.sports['football']!;
+    await t.pumpWidget(MaterialApp(home: CommonPlayerScreen(sport: sport, local: true, seed: 3, intro: false)));
+    Set<int> shown() => {for (final e in teamCards().evaluate()) int.parse((e.widget.key as ValueKey<String>).value.substring(4))};
+    await t.tap(find.text('HEPSİ'));
+    await t.pump();
+    final first = shown();
+    final rival = first.firstWhere((a) => first.any((b) => b != a && !sport.askable(a, b)));
+    await t.tap(find.byKey(Key('team$rival')));
+    await t.pump();
+    await t.tap(find.text('HEPSİ'));
+    await t.pump();
+    expect(shown(), first); // ilk seçenle aynı liste
+    final bad = first.firstWhere((b) => b != rival && !sport.askable(rival, b));
+    for (final x in [rival, bad]) {
+      await t.tap(find.byKey(Key('team$x')));
+      await t.pump();
+      expect(find.text('Bu eşleşme olmuyor, başkasını seç'), findsOneWidget);
+      expect(shown(), first);
+    }
+    await t.tap(find.byKey(Key('team${first.firstWhere((b) => sport.askable(rival, b))}')));
+    await t.pump();
+    expect(teamCards(), findsNothing); // geri sayım başladı
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('rakip seçerken önündeki takımlar kapalıdır', (t) async {
     await t.pumpWidget(MaterialApp(home: CommonPlayerScreen(sport: data.sports['football']!, seed: 3, intro: false)));
     await t.tap(teamCards().first);

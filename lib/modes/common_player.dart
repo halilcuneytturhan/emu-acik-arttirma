@@ -275,6 +275,10 @@ class CommonMatch {
   List<CommonTeam> offer = const [];
   List<CommonTeam> get all => sport.choices(teamA, used);
 
+  /// 'HEPSİ' listesi: ikinci seçene de ilk seçimdeki tam liste gösterilir;
+  /// [all] gösterilseydi eksik takımlardan rakibin seçimi anlaşılırdı.
+  List<CommonTeam> get listed => sport.choices(null, used);
+
   double left = 0;
 
   /// Cevap hakkı kimde; butona basıp yanılan taraf.

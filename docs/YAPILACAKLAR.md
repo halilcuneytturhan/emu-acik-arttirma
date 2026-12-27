@@ -3,7 +3,7 @@
 Eklenmesi düşünülen özellikler. Sıra öneridir; yapılan madde işaretlenir.
 
 ## Sıradaki paket
-- [ ] **App Store görselleri (1.0.4 ile):** mağazadaki ekran görüntüleri 1.0.3 öncesinden kaldı. Yeni dövüş, futbol ve Ortak Oyuncu ekranlarından yenilerini hazırla, 1.0.4 gönderilirken yükle (karar 2026-12-24).
+- [ ] **App Store görselleri (1.0.4 ile):** 10 yeni görsel hazır (`docs/magaza/yukle_*`); 1.0.4 gönderilirken App Store Connect'e yükle.
 - [ ] **Turnuva modu:** 3 ya da 5 maçlık seri; her maçta kategori değişir, toplam puanı en yüksek olan kazanır.
 - [ ] **İlk maç rehberi:** ilk maçta 3 adımlık ipucu ("teklif vermek için buraya dokun" gibi).
 

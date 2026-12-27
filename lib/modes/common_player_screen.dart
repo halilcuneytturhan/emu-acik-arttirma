@@ -86,6 +86,9 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   Timer? _timer;
   bool _showAll = false, _active = true;
 
+  /// Son dokunulan takım rakibin gizli seçimiyle eşleşmedi.
+  bool _refused = false;
+
   /// Çevrimiçi: hamle yollandı, karşılığı bekleniyor.
   bool _sent = false;
 
@@ -161,6 +164,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     _text.clear();
     _sent = false;
     _showAll = false;
+    _refused = false;
     _botIn = 0;
     switch (m.phase) {
       case CommonPhase.pickFirst || CommonPhase.pickSecond:
@@ -483,7 +487,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
   Widget _pickView(bool land) {
     final mine = _human(m.picker);
     final first = m.teamA == null ? null : m.sport.teams[m.teamA!];
-    final list = _showAll ? m.all : m.offer;
+    final list = _showAll ? m.listed : m.offer;
     return Column(
       children: [
         _title(
@@ -495,7 +499,17 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
         if (first != null) ...[
           const SizedBox(height: 4),
           // Rakibin seçimi, ikisi de seçene kadar gizli kalır.
-          Row(
+          if (_refused)
+            SizedBox(
+              height: 34,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(L('Bu eşleşme olmuyor, başkasını seç'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFFFF9A8A))),
+                ),
+              ),
+            )
+          else Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(L(mine ? 'Rakibin seçimi:' : 'Senin seçimin:'), style: const TextStyle(fontSize: 14, color: Color(0xCCFFFFFF))),
@@ -542,7 +556,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
                   fontSize: 16,
                   ramp: rampViolet,
                   onTap: () => _do(() {
-                    _showAll = false;
+                    _showAll = _refused = false;
                     _duel != null ? _duel!.redeal() : m.redeal();
                   }),
                 ),
@@ -554,7 +568,10 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
                   height: 48,
                   fontSize: 16,
                   ramp: rampBlue,
-                  onTap: () => setState(() => _showAll = !_showAll),
+                  onTap: () => setState(() {
+                    _showAll = !_showAll;
+                    _refused = false;
+                  }),
                 ),
               ),
             ],
@@ -570,6 +587,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
         ? () {
             HapticFeedback.selectionClick();
             if (_sent) return;
+            if (!m.all.contains(t)) return setState(() => _refused = true);
             _do(() {
               _sent = _duel != null;
               _duel != null ? _duel!.pick(t) : m.pick(t);
