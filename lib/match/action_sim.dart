@@ -475,7 +475,7 @@ class ActSim {
       p.e -= 0.28;
       _ev(p, 'boost');
     }
-    final target = top * (0.9 + p.skill * 0.012) * f * (p.e < 0.03 ? 0.75 : 1) * (p.boost > 0 ? 1.13 : 1) * (p.trip > 0 ? 0.5 : 1);
+    final target = top * (0.93 + p.skill * 0.018) * f * (p.e < 0.03 ? 0.75 : 1) * (p.boost > 0 ? 1.13 : 1) * (p.trip > 0 ? 0.5 : 1);
     p.v += (target - p.v).clamp(-5 * dt, 4 * dt);
     p.d += p.v * dt;
     p.stride += p.v * dt;

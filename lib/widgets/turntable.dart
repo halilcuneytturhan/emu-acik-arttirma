@@ -56,6 +56,41 @@ void paintTurnCoin(Canvas canvas, CharLayer _) {
   canvas.drawPath(star.shift(const Offset(-4, -5)), Paint()..color = const Color(0xFFFFF4C8));
 }
 
+LinearGradient _metal(List<Color> cs) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: cs);
+
+/// Vitrinde dönen kupa.
+void paintTurnTrophy(Canvas canvas, CharLayer _) {
+  Paint gold(Rect r) => Paint()..shader = _metal(const [Color(0xFFFFF0B3), Color(0xFFE6B53A), Color(0xFFA86C14)]).createShader(r);
+  final grip = Paint()..color = const Color(0xFFD29A2A)..style = PaintingStyle.stroke..strokeWidth = 24;
+  canvas.drawOval(const Rect.fromLTWH(72, 92, 96, 110), grip);
+  canvas.drawOval(const Rect.fromLTWH(232, 92, 96, 110), grip);
+  final cup = Path()..moveTo(108, 68)..lineTo(292, 68)..cubicTo(290, 200, 250, 240, 200, 246)..cubicTo(150, 240, 110, 200, 108, 68);
+  canvas.drawPath(cup, gold(const Rect.fromLTWH(108, 68, 184, 180)));
+  canvas.drawRect(const Rect.fromLTWH(180, 236, 40, 56), gold(const Rect.fromLTWH(180, 236, 40, 56)));
+  canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(142, 284, 116, 30), const Radius.circular(10)), gold(const Rect.fromLTWH(142, 284, 116, 30)));
+  canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(122, 310, 156, 46), const Radius.circular(10)), Paint()..color = const Color(0xFF6B3A1E));
+  final star = Path();
+  for (var i = 0; i < 10; i++) {
+    final a = -pi / 2 + i * pi / 5, r = i.isEven ? 44.0 : 19.0;
+    final p = const Offset(200, 146) + Offset(cos(a), sin(a)) * r;
+    i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
+  }
+  canvas.drawPath(star..close(), Paint()..color = const Color(0xFFFFF8DC));
+}
+
+/// Vitrinde dönen hediye kutusu.
+void paintTurnGift(Canvas canvas, CharLayer _) {
+  const box = Rect.fromLTWH(92, 172, 216, 184), lid = Rect.fromLTWH(76, 130, 248, 58);
+  final bow = Paint()..color = const Color(0xFFFFD447);
+  for (final k in [-1.0, 1.0]) {
+    canvas.drawPath(Path()..moveTo(200, 128)..cubicTo(200 + k * 30, 40, 200 + k * 120, 50, 200 + k * 92, 104)..cubicTo(200 + k * 76, 130, 200 + k * 30, 128, 200, 128), bow);
+  }
+  canvas.drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(12)), Paint()..shader = _metal(const [Color(0xFFFF7FB8), Color(0xFFC72C78)]).createShader(box));
+  canvas.drawRRect(RRect.fromRectAndRadius(lid, const Radius.circular(12)), Paint()..shader = _metal(const [Color(0xFFFFA3CC), Color(0xFFE0428E)]).createShader(lid));
+  canvas.drawRect(const Rect.fromLTWH(180, 130, 40, 226), bow);
+  canvas.drawCircle(const Offset(200, 122), 22, Paint()..color = const Color(0xFFF2B01E));
+}
+
 const _box = 400.0;
 // Çizilen alan (kutu birimi): şapka ve kulaklar için üstte pay var.
 const _x0 = -0.15, _y0 = -0.36, _span = 1.30, _ground = 0.9;

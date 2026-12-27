@@ -16,7 +16,9 @@ import '../core/ads.dart';
 import '../core/catalog.dart';
 import '../core/wallet.dart';
 import '../legal/legal_screens.dart';
+import '../core/emu_moves.dart';
 import '../widgets/character_avatar.dart';
+import '../widgets/cheer_avatar.dart';
 import '../widgets/emu_coin.dart';
 import '../widgets/name_sheet.dart';
 import '../core/currency.dart';
@@ -1070,7 +1072,9 @@ class PackTile extends StatelessWidget {
               ],
             ),
             Text(
-              Lf('{0} karakter', {'0': chars.length}),
+              free ? Lf('{0} karakter', {'0': chars.length}) : '${chars.where((c) => w.owns(c.id)).length}/${chars.length} ${owned || ProfileStyle.rewardOf(pack) == null ? L('karakter') : L('· ödül: çerçeve')}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color.lerp(col, Colors.white, 0.55)),
             ),
             const Spacer(),
@@ -1233,12 +1237,13 @@ Widget _packSheetBody(BuildContext context, CharacterPack pack) => Builder(
                                 width: 2.5,
                               ),
                             ),
-                            child: CharacterAvatar(c, size: 80),
+                            child: CheerAvatar(c, size: 80),
                           ),
                           Text(
                             c.name,
                             style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
                           ),
+                          SizedBox(width: 92, child: FittedBox(fit: BoxFit.scaleDown, child: Text(L(EmuCheer.of(c).name), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFFFE07A))))),
                         ],
                       ),
                       ),
@@ -1248,6 +1253,24 @@ Widget _packSheetBody(BuildContext context, CharacterPack pack) => Builder(
               ),
                 ),
               ),
+              if (ProfileStyle.rewardOf(pack) case final f?) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    FramedAvatar(frame: f, size: 58, child: CharacterAvatar(characterById(w.selected) ?? characters.first, size: 40, animate: false, aura: false)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        owned
+                            ? Lf('Set tamam! {0} çerçevesi senin.', {'0': L(f.name)})
+                            : Lf('{0}/{1} karakter sende. Hepsini topla, {2} çerçevesi bedava gelsin.', {'0': chars.where((c) => w.owns(c.id)).length, '1': chars.length, '2': L(f.name)}),
+                        style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    if (owned && ProfileStyle.frame.id != f.id) TextButton(onPressed: () => ProfileStyle.selectFrame(f.id), child: Text(L('TAK'), style: const TextStyle(color: Color(0xFFFFE07A), fontSize: 16, fontWeight: FontWeight.w900))),
+                  ],
+                ),
+              ],
               if (pack.perks.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 for (final p in pack.perks)
@@ -1341,12 +1364,17 @@ class _BigBuy extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (sprite != null) ...[Sprite(sprite!, size: 20, cells: 16, shadow: false), const SizedBox(width: 8)],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-              color: gold ? EmuColors.onGold : Colors.white,
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: gold ? EmuColors.onGold : Colors.white,
+                ),
+              ),
             ),
           ),
         ],

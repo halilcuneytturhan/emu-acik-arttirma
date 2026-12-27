@@ -10,7 +10,10 @@ import 'wallet.dart';
 
 /// Profil çerçevesi: karakterin etrafında dönen renkli halka.
 class ProfileFrame {
-  const ProfileFrame(this.id, this.name, this.price, this.colors);
+  const ProfileFrame(this.id, this.name, this.price, this.colors, {this.pack});
+
+  /// Bu seti tamamlayana ödül: satılmaz, set bitince kendiliğinden açılır.
+  final CharacterPack? pack;
   final String id, name;
   final int price;
   final List<Color> colors; // boşsa çerçeve yok
@@ -26,6 +29,10 @@ const profileFrames = <ProfileFrame>[
   ProfileFrame('ice', 'Buz', 80, [Color(0xFFFFFFFF), Color(0xFF8FE0FF), Color(0xFF3FA9F5), Color(0xFF8FE0FF), Color(0xFFFFFFFF)]),
   ProfileFrame('sakura', 'Kiraz Çiçeği', 90, [Color(0xFFFFE3EC), Color(0xFFFF8FB8), Color(0xFFC75F82), Color(0xFFFF8FB8), Color(0xFFFFE3EC)]),
   ProfileFrame('aurora', 'Kuzey Işığı', 130, [Color(0xFF38EDB0), Color(0xFF3FA9F5), Color(0xFFA04DF5), Color(0xFFFF5CAC), Color(0xFF38EDB0)]),
+  ProfileFrame('set_forest', 'Orman Tacı', 0, [Color(0xFFE9FFC7), Color(0xFF4CC26A), Color(0xFF17532B), Color(0xFFF2C14E), Color(0xFF4CC26A), Color(0xFFE9FFC7)], pack: packForest),
+  ProfileFrame('set_space', 'Yıldız Yörüngesi', 0, [Color(0xFFFFFFFF), Color(0xFF7C6CF0), Color(0xFF1B1446), Color(0xFF8BE0D4), Color(0xFF7C6CF0), Color(0xFFFFFFFF)], pack: packSpace),
+  ProfileFrame('set_treats', 'Şeker Halkası', 0, [Color(0xFFFFFFFF), Color(0xFFFF8FB8), Color(0xFFFFFFFF), Color(0xFFE8434F), Color(0xFFFFFFFF), Color(0xFFFF8FB8), Color(0xFFFFFFFF)], pack: packTreats),
+  ProfileFrame('set_ocean', 'Mercan Halkası', 0, [Color(0xFFBDEBFF), Color(0xFF2BB3D9), Color(0xFF123A6B), Color(0xFFFF7F6B), Color(0xFF2BB3D9), Color(0xFFBDEBFF)], pack: packOcean),
   ProfileFrame('ruby', 'Yakut', 110, [Color(0xFFFFB3A0), Color(0xFFE8343F), Color(0xFF7A1420), Color(0xFFE8343F), Color(0xFFFFB3A0)]),
 ];
 
@@ -60,7 +67,14 @@ abstract final class ProfileStyle {
     return {'none', if (raw != null) ...(jsonDecode(raw) as List).cast<String>()};
   }
 
-  static Set<String> get ownedFrames => _set('pf_frames');
+  static Set<String> get ownedFrames => {
+    ..._set('pf_frames'),
+    for (final f in profileFrames)
+      if (f.pack != null && Wallet.instance.ownsPack(f.pack!)) f.id,
+  };
+
+  /// Set tamamlanınca verilen çerçeve (yoksa null).
+  static ProfileFrame? rewardOf(CharacterPack p) => profileFrames.where((f) => f.pack == p).firstOrNull;
   static Set<String> get ownedTitles => _set('pf_titles');
 
   static ProfileFrame get frame {
@@ -95,6 +109,7 @@ abstract final class ProfileStyle {
   }
 
   static bool buyFrame(ProfileFrame f) {
+    if (f.pack != null) return false;
     if (!_buy('pf_frames', f.id, f.price)) return false;
     selectFrame(f.id);
     return true;

@@ -26,7 +26,9 @@ import '../core/wallet.dart';
 import '../core/outfit.dart';
 import 'character_creator_screen.dart';
 import '../core/catalog.dart';
+import '../core/emu_moves.dart';
 import '../widgets/character_avatar.dart';
+import '../widgets/cheer_avatar.dart';
 import '../widgets/sprites.dart';
 import '../widgets/shop_showcase.dart';
 import '../widgets/turntable.dart';
@@ -471,7 +473,23 @@ class _ShopScreenState extends State<ShopScreen> {
         sub: L('çerçeve ve unvan'),
         glow: _cyan,
         rows: [
-          for (final f in profileFrames)
+          for (final f in profileFrames.where((f) => f.pack != null))
+            _ShopRow(
+              Lf('{0} çerçeve', {'0': L(f.name)}),
+              subtitle: Lf('{p} setini tamamlayana ödül', {'p': f.pack!.title}),
+              right: ProfileStyle.frame.id == f.id
+                  ? L('Seçili')
+                  : (ProfileStyle.ownedFrames.contains(f.id) ? L('Seç') : '${characters.where((c) => c.pack == f.pack && w.owns(c.id)).length}/${characters.where((c) => c.pack == f.pack).length}'),
+              done: ProfileStyle.ownedFrames.contains(f.id),
+              onTap: () {
+                if (ProfileStyle.ownedFrames.contains(f.id)) {
+                  ProfileStyle.selectFrame(f.id);
+                } else {
+                  showPackSheet(context, f.pack!);
+                }
+              },
+            ),
+          for (final f in profileFrames.where((f) => f.pack == null))
             _ShopRow(
               Lf('{0} çerçeve', {'0': L(f.name)}),
               right: ProfileStyle.frame.id == f.id ? L('Seçili') : (ProfileStyle.ownedFrames.contains(f.id) ? L('Senin') : gem(f.price)),
@@ -2384,6 +2402,29 @@ class _CategoryBox extends StatelessWidget {
       final list = characters.where((c) => c.pack != packStarter && c.id != week).toList();
       return stand(list.firstWhere((c) => !w.owns(c.id) && !c.pack.pro, orElse: () => list.first));
     }
+    if (card.label == L('Gol efektleri')) {
+      // Dönen topun üstünde sende olmayan ilk efekt patlar.
+      final fx = goalEffects.firstWhere((f) => !GoalFxStore.owns(f.id), orElse: () => goalEffects.last), b = BallSkinStore.selected;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Turntable(accent: card.glow[1], subject: TurnSubject(id: b, line: Color.lerp(b.dark, Colors.black, 0.5)!, paint: (canvas, _) => paintBallSkin(canvas, const Offset(200, 212), 140, 0, b))),
+          IgnorePointer(child: CustomPaint(painter: GoalFxPainter(fx, .45))),
+        ],
+      );
+    }
+    if (card.label == L('Profil')) {
+      final f = profileFrames.firstWhere((f) => f.price > 0 && !ProfileStyle.ownedFrames.contains(f.id), orElse: () => ProfileStyle.frame);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Turntable(subject: TurnSubject.character(characterById(w.selected) ?? characters.first, Outfit.mine), accent: card.glow[1]),
+          IgnorePointer(child: LayoutBuilder(builder: (_, b) => Center(child: FramedAvatar(frame: f, size: b.biggest.shortestSide * .98, child: const SizedBox.shrink())))),
+        ],
+      );
+    }
+    if (card.label == L('Etkinlikler')) return Turntable(accent: card.glow[1], subject: const TurnSubject(id: 'kupa', depth: .6, line: Color(0xFF6A4308), paint: paintTurnTrophy));
+    if (card.label == L('Hediye et')) return Turntable(accent: card.glow[1], subject: const TurnSubject(id: 'hediye', depth: .8, line: Color(0xFF6B1240), paint: paintTurnGift));
     final rows = [for (final own in [false, true]) for (final r in card.rows) if (r.done == own) r];
     final p = rows.where((r) => r.preview != null).firstOrNull?.preview;
     if (p != null) return p.moving ? p.art(.45) : p.art(0);
@@ -2649,11 +2690,12 @@ Future<void> _showChar(BuildContext context, EmuCharacter c) => showGeneralDialo
                 children: [
                   Text(c.pack.pro ? L('EFSANE KARAKTER') : Lf('{p} seti', {'p': c.pack.title}).toUpperCase(), style: const TextStyle(color: Color(0xDDFFFFFF), fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2)),
                   const SizedBox(height: 10),
-                  Hero(tag: 'char_${c.id}', child: CharacterAvatar(c, size: 170)),
+                  Hero(tag: 'char_${c.id}', child: CheerAvatar(c, size: 170)),
                   const SizedBox(height: 10),
                   Text(c.name, style: TextStyle(fontFamily: pixelFont, color: Colors.white, fontSize: 26)),
+                  Text('${L('Sevinci')}: ${L(EmuCheer.of(c).name)}', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFE07A), fontSize: 15, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 4),
-                  Text(owned ? L('Bu karakter senin. Seç, maçta onunla çık.') : L('Al, maçlarda bu karakterle çık ve rakiplerine göster.'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xEEFFFFFF), fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(owned ? L('Bu karakter senin. Seç, maçta onunla çık.') : L('Maç başında, golde ve kazanınca rakibinin karşısına bu sevinçle çıkar.'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xEEFFFFFF), fontSize: 14, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 18),
                   GestureDetector(
                     onTap: () {
@@ -2730,7 +2772,7 @@ Future<void> _celebrate(BuildContext context, EmuCharacter c) {
             builder: (_, v, _) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Transform.rotate(angle: (1 - v.clamp(0, 1)) * 6.28, child: Transform.scale(scale: v.clamp(0, 1.3), child: CharacterAvatar(c, size: 200))),
+                Transform.rotate(angle: (1 - v.clamp(0, 1)) * 6.28, child: Transform.scale(scale: v.clamp(0, 1.3), child: CheerAvatar(c, size: 200))),
                 const SizedBox(height: 16),
                 Opacity(
                   opacity: v.clamp(0, 1),

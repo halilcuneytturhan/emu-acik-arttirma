@@ -4,6 +4,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:emu_acik_artirma/widgets/character_duel.dart';
+import 'package:emu_acik_artirma/core/wallet.dart';
 import 'package:emu_acik_artirma/arena/arena_duel.dart';
 import 'package:emu_acik_artirma/match/quiz_match.dart';
 import 'package:emu_acik_artirma/app/config.dart';
@@ -279,7 +281,9 @@ void main() {
         FootballMatchScreen.debugWeather = name == 'fifa_yagmur' ? MatchWeather.rain : (name == 'fifa_kar' ? MatchWeather.snow : MatchWeather.clear);
         JoySettings.effects = name != 'fifa_sade';
         CombatMatchScreen.debugScene = name.startsWith('yer_') ? name.substring(4) : null;
-        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: make()))));
+        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Inter', brightness: Brightness.dark), home: RepaintBoundary(key: key, child: Material(child: Platform.environment['SEVINC'] == '1' ? PausableMatch(child: make()) : make()))));
+        // SEVINC=1: golde karakterler de çıkar
+        if (Platform.environment['SEVINC'] == '1') MatchCheer.set(Duelist('Ben', characterById('kor')!, Colors.blue), Duelist('O', characterById('dalga')!, Colors.red));
         // Motorda joystick ileri itilir, viraja göre sağa/sola yatırılır.
         TestGesture? g;
         final until = name.startsWith('toren_') ? 'VE KAZANAN' : name.startsWith('dvan_') ? {'tekrar': 'TEKRAR', 'kose': 'Antrenör', 'son': 'BİTİR'}[name.split('_').last] : null;

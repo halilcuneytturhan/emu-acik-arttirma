@@ -3,6 +3,7 @@ import 'dart:math';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+import '../widgets/character_duel.dart' show MatchCheer;
 import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
@@ -374,9 +375,11 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           HapticFeedback.mediumImpact();
         case 'knockdown' || 'ko':
           _audio.play('goal', volume: 0.9);
+          MatchCheer.score(true);
           HapticFeedback.heavyImpact();
         case 'knocked' || 'concede':
           _audio.play('groan', volume: 0.6);
+          MatchCheer.score(false);
           HapticFeedback.heavyImpact();
         case 'end':
           _audio.play('bell', volume: 0.9);

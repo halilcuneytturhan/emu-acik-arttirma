@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/character_duel.dart' show MatchCheer;
 import '../widgets/game_tutorial.dart';
 import '../core/ball_skin.dart';
 import '../core/goal_fx.dart';
@@ -2527,8 +2528,10 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         case 'goal':
           HapticFeedback.heavyImpact();
           _audio.play('goal');
+          MatchCheer.score(true);
         case 'conceded':
           HapticFeedback.heavyImpact();
+          MatchCheer.score(false);
           _audio.play('groan');
           _audio.play('goal', volume: 0.35); // rakip tribünü
         case 'save':

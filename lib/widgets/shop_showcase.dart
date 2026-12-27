@@ -6,7 +6,9 @@ import '../core/outfit.dart';
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
 import 'ad_offer.dart';
+import '../core/emu_moves.dart';
 import 'character_avatar.dart';
+import 'cheer_avatar.dart';
 import 'game_tutorial.dart' show PixelPanelPainter;
 import 'pixel_text.dart';
 import 'sprites.dart';
@@ -81,6 +83,9 @@ class _ShopShowcaseState extends State<ShopShowcase> {
   OutfitItem? _item = DailyDeal.item;
   EmuCharacter? _char;
 
+  /// Karakter standda sevincini yapıyor.
+  bool _cheer = false;
+
   static const _tabs = [(-1, 'flame'), (0, 'c_legend'), (1, 'crown'), (2, 'eye'), (3, 'medal'), (4, 'clock'), (5, 'c_shoe')];
 
   static String _name(int t) => switch (t) {
@@ -108,6 +113,7 @@ class _ShopShowcaseState extends State<ShopShowcase> {
   void _go(int t) {
     AppSettings.instance.tap();
     setState(() {
+      _cheer = false;
       _tab = t;
       if (t == 0) {
         _char = _chars().first;
@@ -262,9 +268,43 @@ class _ShopShowcaseState extends State<ShopShowcase> {
               ),
               SizedBox(
                 height: 230,
-                child: Turntable(
-                  subject: char != null ? TurnSubject.character(char, Outfit.mine) : TurnSubject.character(me, Outfit.mine.wear(item!)),
-                  accent: accent,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (_cheer && char != null)
+                      Center(child: CheerAvatar(char, size: 170, outfit: Outfit.mine))
+                    else
+                      Turntable(
+                        subject: char != null ? TurnSubject.character(char, Outfit.mine) : TurnSubject.character(me, Outfit.mine.wear(item!)),
+                        accent: accent,
+                      ),
+                    if (char != null)
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Semantics(
+                          button: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              AppSettings.instance.tap();
+                              setState(() => _cheer = !_cheer);
+                            },
+                            child: CustomPaint(
+                              painter: PixelPanelPainter(2, rampViolet[2], rampViolet, thin: true),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                child: Text(_cheer ? L('DÖNDÜR') : L('SEVİNCİ'), style: TextStyle(fontFamily: pixelFont, fontSize: 14, color: Colors.white)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (_cheer && char != null)
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Text(L(EmuCheer.of(char).name), style: const TextStyle(color: Color(0xFFFFE07A), fontSize: 15, fontWeight: FontWeight.w900)),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 10),
@@ -285,7 +325,10 @@ class _ShopShowcaseState extends State<ShopShowcase> {
                         price: Wallet.shopGemPrice(c),
                         pro: c.pack.pro,
                         label: c.name,
-                        onTap: () => _char = c,
+                        onTap: () {
+                          _char = c;
+                          _cheer = true;
+                        },
                       );
                     }
                     final i = _items(_tab)[k];

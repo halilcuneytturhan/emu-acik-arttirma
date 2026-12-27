@@ -1,3 +1,4 @@
+import '../widgets/character_duel.dart' show MatchCheer;
 import '../widgets/joy_settings.dart';
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:math';
@@ -875,9 +876,11 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
           HapticFeedback.mediumImpact();
         case 'ko_them':
           _audio.play('goal');
+          MatchCheer.score(true);
           HapticFeedback.heavyImpact();
         case 'ko_me':
           _audio.play('groan');
+          MatchCheer.score(false);
         case 'start':
           _audio.play('whistle');
         case 'end':

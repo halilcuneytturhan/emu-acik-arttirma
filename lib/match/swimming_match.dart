@@ -109,7 +109,7 @@ class _S {
     return (i < v.length ? v[i] : 5).toDouble();
   }
 
-  double get vmax => 2.4 + hiz * 0.1; // yarış ≈ 30 sn
+  double get vmax => 2.55 + hiz * 0.14; // yarış ≈ 27 sn
   String get name => item?.name ?? '';
 
   /// Havuzdaki y (metre): 0-50 yukarı, 50-100 aşağı.

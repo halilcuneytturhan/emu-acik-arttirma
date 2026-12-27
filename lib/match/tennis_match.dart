@@ -1,3 +1,4 @@
+import '../widgets/character_duel.dart' show MatchCheer;
 import '../widgets/joy_settings.dart';
 import '../app/fonts.dart';
 import '../widgets/auction_board.dart' show paintMatte;
@@ -812,10 +813,12 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
       switch (e) {
         case 'score':
           _audio.play('applause', volume: 0.9);
+          MatchCheer.score(true, often: true);
           HapticFeedback.mediumImpact();
         case 'concede':
           _audio.play('applause', volume: 0.5);
           _audio.play('groan', volume: 0.35);
+          MatchCheer.score(false, often: true);
         case 'hit' || 'serve' || 'lob':
           _audio.play('racket', volume: 0.7);
           HapticFeedback.selectionClick();

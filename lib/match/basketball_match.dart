@@ -1,3 +1,4 @@
+import '../widgets/character_duel.dart' show MatchCheer;
 import '../widgets/joy_settings.dart';
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
@@ -784,10 +785,12 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
         case 'score':
           _audio.play('swish', volume: 0.8);
           _audio.play('goal', volume: 0.7);
+          MatchCheer.score(true, often: true);
           HapticFeedback.mediumImpact();
         case 'concede':
           _audio.play('swish', volume: 0.6);
           _audio.play('groan');
+          MatchCheer.score(false, often: true);
         case 'miss':
           _audio.play('rim', volume: 0.7);
         case 'block' || 'steal':

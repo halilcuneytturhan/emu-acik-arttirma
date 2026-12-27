@@ -155,7 +155,7 @@ class _R {
     return (i < v.length ? v[i] : 5).toDouble();
   }
 
-  double get vmax => 4.3 + hiz * 0.12;
+  double get vmax => 4.5 + hiz * 0.18;
   String get name => item?.name ?? '';
 }
 

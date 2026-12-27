@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../widgets/character_duel.dart' show MatchCheer;
 import '../app/fonts.dart';
 import '../arena/arena_duel.dart' show PixelPortrait;
 import '../core/models.dart';
@@ -113,9 +114,11 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
         case 'dodge':
           _audio.play('step', volume: .5);
         case 'ko_them':
+          MatchCheer.score(true);
           _audio.play('punch_heavy');
           HapticFeedback.heavyImpact();
         case 'ko_me':
+          MatchCheer.score(false);
           _audio.play('punch_heavy');
           HapticFeedback.heavyImpact();
         case 'end':

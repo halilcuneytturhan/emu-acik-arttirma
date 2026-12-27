@@ -1,3 +1,4 @@
+import '../widgets/character_duel.dart' show CheerLayer;
 import '../widgets/leave_sheet.dart';
 import '../l10n/lang.dart';
 import 'dart:async';
@@ -160,6 +161,7 @@ class _PausableMatchState extends State<PausableMatch> {
   Widget _layers(BuildContext context) => Stack(
     children: [
       TickerMode(enabled: !_paused && !(_asking && widget.link == null), child: JoyZone(child: widget.child)),
+      const CheerLayer(),
       if (!_paused && _hidden == 0)
         Positioned(
           // Yatayda ekranın yuvarlak köşesi ve çentik payı: tuş kesilmesin.

@@ -9,6 +9,9 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Mağaza: üstte vitrin (`shop_showcase.dart`), kutularda dönen ürün (`SmallTurntables`: 3B model ilk dokunuşta kurulur), satırlarda altın elmas etiketi. Karakter yapıcıda parçalar elmasla (`lib/core/creator_parts.dart`).
 - Hayvan dövüşü gerçek zamanlı (`beast_match/beast_sim/beast3d`): seyirci YOK, hayvan ölmez, "pes eder". Boylar `Beast.small` ile hep birlikte küçülür. Süper kahraman/kötü kategorileri aynı motorda, uydurma ad ve kostümle (`hero_fight.dart`); kart adları değişmedi.
 - Dövüş sporları: `combat_kilo.dart` yaklaşık kilolar; siklet farkı vuruş, atış ve kilidi etkiler. Eskrimde etkisi yok.
+- **Karakterler maçın içinde** (`lib/widgets/character_duel.dart`, `cheer_avatar.dart`, `lib/core/emu_moves.dart`): sonuç ekranından maça girince VS sahnesi, sayı olunca kenardan sevinç (`MatchCheer.score`), maç bitince kazananın sevinci ve rakibin karakterini alma/deneme önerisi. Her karakterin sevinci ayrı; yeni karakter eklenince `EmuCheer._all`'a da ekle. Karakter maçta güç vermez. Turnuvada VS yok.
+- Seti tamamlayana satılmayan profil çerçevesi (`ProfileFrame.pack`, `ProfileStyle.rewardOf`).
+- Yüzme, atletizm ve triatlonda sporcu puanı hıza daha çok yansıyor.
 - Futbol: serbest vuruşta baraj ve 9 m kuralı, plase/sert/aşırtma nişanı (`football_freekick.dart`). Oyuncular karta göre daha hızlı.
 
 ## Sürüm 1.0.1 hazırlığı (2026-12-19)

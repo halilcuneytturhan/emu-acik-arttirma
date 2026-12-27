@@ -61,6 +61,7 @@ import '../match/kit_screen.dart';
 import '../match/tournament_screen.dart';
 import '../match/match_pause.dart';
 import '../widgets/toast.dart';
+import '../widgets/character_duel.dart';
 import '../widgets/confetti.dart';
 import '../core/outfit.dart';
 import '../widgets/auction_board.dart' show coins;
@@ -286,7 +287,11 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     s.removeListener(_on);
     _countTimer?.cancel();
     // Karakter denemesi bu maçla biter (ekran kapanırken dinleyiciler çizilemez).
-    if (_recorded) Future.microtask(Wallet.instance.endTrial);
+    if (_recorded) {
+      Future.microtask(() {
+        if (Wallet.instance.trialCharacter == _trial) Wallet.instance.endTrial();
+      });
+    }
     s.dispose();
     if (widget.isLocal && s.verdict != null) LocalSession.clearSaved();
     super.dispose();
@@ -344,7 +349,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
 
   Future<void> _launch() async {
     final nav = Navigator.of(context);
-    Wallet.instance.endTrial();
+    if (Wallet.instance.trialCharacter == _trial) Wallet.instance.endTrial();
     if (s is OnlineSession) {
       final online = s as OnlineSession;
       final next = OnlineSession(catalog: online.catalog, matchId: s.nextMatchId!);
@@ -774,52 +779,65 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       );
       return;
     }
-    if (arena) {
-      if (pitchSport != null) {
-        ballGame(context, team(_view), team(r), null);
-      } else if (act != null) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showActionMatch(context, sport: act, me: team(_view), rival: team(r), link: link);
-      } else if (clubs) {
-        showClubMatch(context, category: category, me: team(_view), rival: team(r));
-      } else if (basket) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showBasketballMatch(context, category: category, me: team(_view), rival: team(r), link: link);
-      } else if (tennis) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley, table: table, link: link);
-      } else if (motor) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showMotorMatch(context, category: category, me: team(_view), rival: team(r), link: link);
-      } else if (combat) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showCombatMatch(context, category: category, me: team(_view), rival: team(r), link: link);
-      } else if (archery) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim, link: link);
-      } else if (athletics) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle, link: link);
-      } else if (swimming) {
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showSwimmingMatch(context, category: category, me: team(_view), rival: team(r), rowing: row, link: link);
-      } else if (quiz) {
-        // Çevrimiçide rakip gerçek oyuncuysa iki telefon aynı soruları cevaplar.
-        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-        showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
+    Future<(int, int)?> play() {
+      if (arena) {
+        if (pitchSport != null) {
+          return ballGame(context, team(_view), team(r), null);
+        } else if (act != null) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showActionMatch(context, sport: act, me: team(_view), rival: team(r), link: link);
+        } else if (clubs) {
+          return showClubMatch(context, category: category, me: team(_view), rival: team(r));
+        } else if (basket) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showBasketballMatch(context, category: category, me: team(_view), rival: team(r), link: link);
+        } else if (tennis) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showTennisMatch(context, category: category, me: team(_view), rival: team(r), volley: volley, table: table, link: link);
+        } else if (motor) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showMotorMatch(context, category: category, me: team(_view), rival: team(r), link: link);
+        } else if (combat) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showCombatMatch(context, category: category, me: team(_view), rival: team(r), link: link);
+        } else if (archery) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showArcheryMatch(context, category: category, me: team(_view), rival: team(r), sport: aim, link: link);
+        } else if (athletics) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showAthleticsMatch(context, category: category, me: team(_view), rival: team(r), theme: cycle, link: link);
+        } else if (swimming) {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showSwimmingMatch(context, category: category, me: team(_view), rival: team(r), rowing: row, link: link);
+        } else if (quiz) {
+          // Çevrimiçide rakip gerçek oyuncuysa iki telefon aynı soruları cevaplar.
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
+        } else {
+          return isBeastCategory(category) || isHeroCategory(category)
+              ? showBeastMatch(context, category: category, me: team(_view), rival: team(r))
+              : showArenaDuel(context, category: category, me: team(_view), rival: team(r));
+        }
       } else {
-        isBeastCategory(category) || isHeroCategory(category)
-            ? showBeastMatch(context, category: category, me: team(_view), rival: team(r))
-            : showArenaDuel(context, category: category, me: team(_view), rival: team(r));
+        // Çevrimiçide rakip gerçek bir oyuncuysa maç canlı oynanır: iki telefon
+        // aynı maçı görür, rakip takımı arkadaşın yönetir.
+        final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+        // Aynı telefonda iki gerçek oyuncu: karşılıklı iki kişilik maç.
+        final twoPlayer = widget.isLocal && !seats[_view].isBot && !seats[r].isBot;
+        return showFootballMatch(context, me: team(_view), rival: team(r), link: link, twoPlayer: twoPlayer);
       }
-    } else {
-      // Çevrimiçide rakip gerçek bir oyuncuysa maç canlı oynanır: iki telefon
-      // aynı maçı görür, rakip takımı arkadaşın yönetir.
-      final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
-      // Aynı telefonda iki gerçek oyuncu: karşılıklı iki kişilik maç.
-      final twoPlayer = widget.isLocal && !seats[_view].isBot && !seats[r].isBot;
-      showFootballMatch(context, me: team(_view), rival: team(r), link: link, twoPlayer: twoPlayer);
     }
+
+    // Karakterler sahnede: maçtan önce karşı karşıya, sayıda ve sonda sevinç.
+    Duelist side(int i) => Duelist(seats[i].name, _seatChar(i), seatColor(seats[i]), outfit: seats[i].isMe ? Outfit.mine : const Outfit());
+    final me = side(_view), rival = side(r);
+    await showDuelIntro(context, me, rival);
+    if (!mounted) return;
+    MatchCheer.set(me, rival);
+    final score = await play();
+    MatchCheer.set(null, null);
+    if (score == null || !mounted) return;
+    await showDuelOutro(context, me: me, rival: rival, score: score, onPro: () => showPro(context));
   }
 
   Widget _playAgainButton() {
@@ -933,6 +951,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
       ),
     );
   }
+
+  /// Bu maça girerken denenen karakter; sonuç ekranında yeni başlayan deneme
+  /// sıradaki maça kalır.
+  final String? _trial = Wallet.instance.trialCharacter;
 
   bool _iWon = false;
   int _streak = 0;
