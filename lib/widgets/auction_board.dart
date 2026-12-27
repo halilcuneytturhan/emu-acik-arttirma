@@ -914,61 +914,53 @@ class AuctionPool extends StatelessWidget {
                   border: Border.all(color: const Color(0x40D8B65C), width: 1),
                 ),
               ),
-              // Paraların indiği alan: tüm havuz; paralar yazının altındaki sıraya iner.
+              // Paraların indiği alan: tüm havuz; paralar sahibinin dilimine iner.
               SizedBox.square(key: coinKey, dimension: s),
               Transform.scale(
                 scale: 1 + 0.12 * sin(celebrate * pi),
-                child: Padding(
-                  // Alt yarı paraların sırasına ayrılır: yığınlar yazıyı örtmez.
-                  padding: EdgeInsets.fromLTRB(s * 0.22, s * 0.14, s * 0.22, s * 0.48),
-                  child: FittedBox(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          celebrate > 0 ? L('SATILDI') : L('EN YÜKSEK TEKLİF'),
-                          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.6,
-                            color: Board.goldLight,
+                // Paralar çevrede, kendi dilimlerinde; ortada yalnız tutar ve isim.
+                child: Container(
+                  width: s * (s < 105 ? 0.36 : 0.42),
+                  padding: EdgeInsets.only(top: s * 0.06),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (celebrate > 0)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            L('SATILDI'),
+                            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Board.goldLight),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        AnimatedValue(
-                          amount > 0 ? coins(amount) : '—',
-                          style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                            fontSize: 40,
-                            fontWeight: FontWeight.w900,
-                            height: 1.05,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (leader != null) ...[
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(color: rc, shape: BoxShape.circle),
-                              ),
-                              const SizedBox(width: 5),
-                            ],
-                            Text(
-                              leader?.toUpperCase() ?? L('TEKLİF BEKLENİYOR'),
-                              style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.8,
-                                color: leader != null ? Color.lerp(rc, Colors.white, 0.35) : Board.mute,
-                              ),
+                      SizedBox(
+                        height: s * 0.17,
+                        child: FittedBox(
+                          child: AnimatedValue(
+                            amount > 0 ? coins(amount) : '—',
+                            style: const TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              height: 1.05,
+                              color: Colors.white,
                             ),
-                          ],
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          leader?.toUpperCase() ?? L('TEKLİF BEKLENİYOR'),
+                          style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
+                            fontSize: 9,
+                            height: 1.1,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.6,
+                            color: leader != null ? Color.lerp(rc, Colors.white, 0.35) : Board.mute,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -978,6 +970,27 @@ class AuctionPool extends StatelessWidget {
       },
     );
   }
+}
+
+/// Oyuncu yönlerinden ([angles]) dilimlerin orta açıları, aynı sırayla.
+/// Dilimler eşittir (360/n) ve oyuncu yönlerine en iyi oturacak açıyla
+/// döndürülür. Paralar da bu açıya konur: herkesin parası kendi diliminde.
+List<double> poolSectorAngles(List<double> angles) {
+  final n = angles.length;
+  final order = [for (var i = 0; i < n; i++) i]..sort((a, b) => angles[a].compareTo(angles[b]));
+  final step = 2 * pi / n;
+  var sx = 0.0, sy = 0.0;
+  for (var k = 0; k < n; k++) {
+    final d = angles[order[k]] - k * step;
+    sx += cos(d);
+    sy += sin(d);
+  }
+  final base = atan2(sy, sx);
+  final out = List<double>.filled(n, 0);
+  for (var k = 0; k < n; k++) {
+    out[order[k]] = base + k * step;
+  }
+  return out;
 }
 
 /// Havuz dilimleri: her oyuncuya eşit dilim, oyuncunun yönüne bakar.
@@ -992,18 +1005,10 @@ class PoolSectorPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final c = rect.center;
     final r = size.width / 2;
-    // Dilimler eşit (her oyuncuya 360/n); sıra oyuncuların yönüne göre,
-    // dilimler toplamda oyuncu yönlerine en iyi oturacak açıyla döndürülür.
     final step = 2 * pi / n;
-    var sx = 0.0, sy = 0.0;
+    final mid = poolSectorAngles([for (final s in list) s.angle]);
     for (var k = 0; k < n; k++) {
-      final d = list[k].angle - k * step;
-      sx += cos(d);
-      sy += sin(d);
-    }
-    final base = atan2(sy, sx);
-    for (var k = 0; k < n; k++) {
-      final start = base + k * step - step / 2;
+      final start = mid[k] - step / 2;
       final end = start + step;
       final col = Board.accentOf(list[k].color);
       canvas.drawArc(

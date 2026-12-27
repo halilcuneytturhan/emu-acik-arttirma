@@ -73,7 +73,12 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   AuctionSession get s => widget.session;
   late final BidTable table = BidTable(s);
-  late final CoinFx fx = CoinFx(coinSize: s.seats.length > 3 ? 16 : 20);
+  /// Küçük telefonda çember de küçük: para da küçülür ki tutara binmesin.
+  late final CoinFx fx = CoinFx(coinSize: _narrowScreen ? 13 : 17);
+  static bool get _narrowScreen {
+    final v = WidgetsBinding.instance.platformDispatcher.implicitView;
+    return v != null && v.physicalSize.shortestSide / v.devicePixelRatio < 360;
+  }
 
   /// Ürün tanıtımı süresi. Gizemli modda ipucu okunabilsin diye daha uzun.
   Duration get _introDur => Duration(milliseconds: s.mystery ? 5200 : 2500);
@@ -454,20 +459,19 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   Offset? _center(GlobalKey k) => _rect(k)?.center;
 
-  /// Oyuncunun havuzdaki para yığını. Bütün yığınlar yazının altında aynı
-  /// hizada, eşit aralıklı tek sırada durur; sıra soldaki oyuncudan sağdakine.
-  /// Yığın büyüyünce yana taşmaz: altıncı paradan sonrası en üste konur.
+  /// Çemberdeki dilimlerin yönleri (koltuk sırasıyla); çizimle aynı.
+  List<double> _sectorAngles = const [];
+
+  /// Oyuncunun havuzdaki para yığını: kendi renkli diliminin ortasında,
+  /// çemberin kenarına yakın. Ortadaki tutara binmez. Yığın yana taşmaz:
+  /// altıncı paradan sonrası en üste konur.
   Offset _poolSlot(int seat, int k) {
     final r = _rect(_poolCoinKey) ?? Rect.fromCenter(center: const Offset(200, 400), width: 150, height: 150);
     final n = s.seats.length;
-    final at = [for (var i = 0; i < n; i++) _center(_regionKey(i)) ?? Offset(i.toDouble(), 0)];
-    final order = [for (var i = 0; i < n; i++) i]
-      ..sort((a, b) {
-        final d = at[a].dx - at[b].dx;
-        return d.abs() > 1 ? d.sign.toInt() : at[a].dy.compareTo(at[b].dy);
-      });
-    final lane = order.indexOf(seat) - (n - 1) / 2;
-    return r.center + Offset(lane * (fx.coinSize + 1), r.width * 0.28 - min(k, 5) * 1.8);
+    final dirs = _sectorAngles.length == n ? _sectorAngles : [for (var i = 0; i < n; i++) 2 * pi * i / n];
+    final a = poolSectorAngles(dirs)[seat];
+    final inner = r.width / 2 - 8;
+    return r.center + Offset(cos(a) * (inner - fx.coinSize * 0.6), sin(a) * (inner - fx.coinSize * 0.75) + 3 - min(k, 5) * 1.6);
   }
 
   /// Havuzdaki para sayısını tekliflerle eşitler: rakip teklifleri
@@ -1230,7 +1234,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       // İki kişide resmin altında ad ve kim olduğu yazar (≈54 px).
       final artH = two ? min(w * 0.6, h * 0.44) : null;
       final lotH = two ? artH! + 54 : lotW * 0.62 + 40;
-      final pool = two ? (w * 0.26).clamp(88.0, 118.0) : (min(w, h) * 0.26).clamp(96.0, 128.0);
+      final pool = two ? (w * 0.29).clamp(92.0, 124.0) : (min(w, h) * 0.33).clamp(96.0, 140.0);
       // İki kişide ürün tam ortada, teklif çemberi boş kalan sol alt köşede;
       // kalabalıkta ürün ve çember ortada üst üste.
       // Kalabalıkta ürün ve çember ortadaki bantta yan yana: ürün solda büyük,
@@ -1261,6 +1265,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         for (var i = 0; i < n; i++)
           (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
       ];
+      _sectorAngles = [for (final x in sectors) x.angle];
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -1420,7 +1425,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
       // Mini alanlar ortada kalsın diye havuz küçük tutulur. İki kişide rozet
       // iki kartın arasındaki boşlukta durur: boşluk, rozet (halkası dahil)
       // kartın tabak kutusuna değmeyecek kadar açılır.
-      final pool = n == 2 ? (area.width * 0.24).clamp(76.0, 104.0) : (min(area.width, area.height) * 0.26).clamp(86.0, 116.0);
+      final pool = n == 2 ? (area.width * 0.27).clamp(80.0, 110.0) : (min(area.width, area.height) * 0.3).clamp(90.0, 124.0);
       final rects = regionRects(area, n, gap: n == 2 ? pool * 0.62 + 16 : 10);
       final r = pool / 2;
       final center = n == 2 ? Offset(area.width / 2, area.height / 2) : Offset(area.width / 2, rects[0].bottom + 5);
@@ -1430,6 +1435,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         for (var i = 0; i < n; i++)
           (angle: atan2(rects[i].center.dy - center.dy, rects[i].center.dx - center.dx), color: _color(i)),
       ];
+      _sectorAngles = [for (final x in sectors) x.angle];
       final left = s.leftSeats;
       final bubbles = _bubbles();
       return Stack(

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:emu_acik_artirma/app/config.dart';
@@ -16,7 +17,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Masadaki para yığınları: hepsi aynı hizada, eşit aralıklı, çemberin içinde.
+/// Masadaki para yığınları: herkesinki kendi renkli diliminde, çemberin içinde,
+/// ortadaki tutara binmeden.
 void main() {
   final catalog = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync());
   final out = Platform.environment['SHOT_DIR'];
@@ -60,23 +62,22 @@ void main() {
         }
         final fx = t.widget<CoinLayer>(find.byType(CoinLayer)).fx;
         final layer = t.getTopLeft(find.byType(CoinLayer));
+        final poolW = t.widget<AuctionPool>(find.byType(AuctionPool));
         final pool = t.getRect(find.byType(AuctionPool));
-        final base = <int, Offset>{}, count = <int, int>{};
+        final angles = poolSectorAngles([for (final x in poolW.sectors) x.angle]);
+        final amount = t.getRect(find.descendant(of: find.byType(AuctionPool), matching: find.byType(AnimatedValue)));
+        final seen = <int>{};
         for (final c in fx.coins.where((c) => c.toPile)) {
-          final p = c.to + layer;
-          base.putIfAbsent(c.seat, () => p);
-          count[c.seat] = (count[c.seat] ?? 0) + 1;
-          expect(p.dx, closeTo(base[c.seat]!.dx, .01), reason: 'yığın yana taşmaz');
-          expect((p - pool.center).distance + fx.coinSize / 2, lessThan(pool.width / 2 + 1), reason: 'çemberin içinde');
-          expect(p.dy - fx.coinSize / 2, greaterThan(pool.center.dy - pool.height * .06), reason: 'yazıya binmez');
+          seen.add(c.seat);
+          expect(c.color, poolW.sectors[c.seat].color, reason: 'para sahibinin renginde');
+          final v = c.to + layer - pool.center;
+          final off = atan2(sin(v.direction - angles[c.seat]), cos(v.direction - angles[c.seat])).abs();
+          expect(off, lessThan(pi / n * .75), reason: 'para kendi renginin diliminde (koltuk ${c.seat})');
+          expect(v.distance + fx.coinSize / 2, lessThan(pool.width / 2 - 2), reason: 'çemberin içinde');
+          final coin = Rect.fromCenter(center: c.to + layer, width: fx.coinSize, height: fx.coinSize * 1.1);
+          expect(coin.overlaps(amount), isFalse, reason: 'tutara binmez: $coin $amount');
         }
-        expect(base.length, n, reason: 'herkesin yığını masada: $count');
-        final row = base.values.toList()..sort((a, b) => a.dx.compareTo(b.dx));
-        for (var i = 0; i < n; i++) {
-          expect(row[i].dy, closeTo(row[0].dy, .01), reason: 'aynı hizada');
-          if (i > 0) expect(row[i].dx - row[i - 1].dx, closeTo(fx.coinSize + 1, .01), reason: 'eşit aralık');
-        }
-        expect((row.first.dx + row.last.dx) / 2, closeTo(pool.center.dx, 1), reason: 'ortalı');
+        expect(seen.length, n, reason: 'herkesin yığını masada');
         if (out != null) {
           final b = t.renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first);
           await t.runAsync(() async {
