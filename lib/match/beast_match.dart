@@ -14,6 +14,8 @@ import '../widgets/game_tutorial.dart' show PixelButton, PixelCard, PixelCloseBu
 import '../widgets/joy_settings.dart';
 import '../widgets/pixel_text.dart';
 import '../widgets/sprites.dart';
+import '../online/duel_net.dart';
+import '../online/match_link.dart';
 import 'athlete3d.dart';
 import 'beast3d.dart';
 import 'figure3d.dart';
@@ -38,26 +40,33 @@ part 'hero_fight.dart';
 bool isBeastCategory(Category c) =>
     c.group.startsWith('Hayvan') && !const {'fastest_animals', 'sky_rulers', 'sea_rulers'}.contains(c.id);
 
-Future<(int, int)?> showBeastMatch(BuildContext context, {required Category category, required MatchTeam me, required MatchTeam rival, String? tournament}) =>
+Future<(int, int)?> showBeastMatch(BuildContext context, {required Category category, required MatchTeam me, required MatchTeam rival, String? tournament, MatchLink? link}) =>
     Navigator.of(context).push<(int, int)?>(
       MaterialPageRoute(
-        builder: (_) => PausableMatch(child: BeastMatchScreen(category: category, me: me, rival: rival, tournament: tournament)),
+        builder: (_) => PausableMatch(link: link, child: BeastMatchScreen(category: category, me: me, rival: rival, tournament: tournament, link: link)),
       ),
     );
 
 class BeastMatchScreen extends StatefulWidget {
-  const BeastMatchScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.seed});
+  const BeastMatchScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.seed, this.link});
   final Category category;
   final MatchTeam me, rival;
   final String? tournament;
   final int? seed;
 
+  /// Çevrimiçi: rakibi kendi telefonundan arkadaşın oynar.
+  final MatchLink? link;
+
   @override
   State<BeastMatchScreen> createState() => _BeastMatchScreenState();
 }
 
-class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerProviderStateMixin {
-  late final BeastSim sim = BeastSim(widget.category, widget.me, widget.rival, seed: widget.seed);
+class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerProviderStateMixin, DuelNet<BeastMatchScreen> {
+  late final BeastSim sim = BeastSim(widget.category, widget.me, widget.rival, seed: widget.seed, duo: widget.link != null);
+  @override
+  MatchLink? get link => widget.link;
+  @override
+  DuelSim get duel => sim;
   late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   final _view = _BeastCam();
@@ -66,10 +75,46 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
   bool _bite = false, _heavy = false, _special = false, _dodge = false;
   double _over = 0;
 
+  /// Misafirin son değiştirmek istediği dövüşçü.
+  int _pick = 0;
+  Offset _aim = Offset.zero;
+
+  // Misafirin arenası yarım tur dönük: yön ev sahibine ters gider.
+  @override
+  Map<String, dynamic> pad() => {'j': [net2(-_aim.dx), net2(-_aim.dy)], 'w': _pick};
+
+  /// Tuş: bota karşı ve ev sahibinde bu telefonda, misafirde öbür telefonda işler.
+  void _press(String k) {
+    if (guest && live) {
+      if (sim.intro > 0 || waiting) return;
+      if (k == 'special' && sim.cur(0).power < 1) sim.deny();
+      return tap(k);
+    }
+    switch (k) {
+      case 'bite':
+        _bite = true;
+      case 'heavy':
+        _heavy = true;
+      case 'special':
+        _special = true;
+      case 'dodge':
+        _dodge = true;
+    }
+  }
+
+  void _swap(int i) {
+    if (guest && live) {
+      _pick = i;
+      return tap('swap');
+    }
+    sim.swap(i);
+  }
+
   @override
   void initState() {
     super.initState();
     allowLandscape(this);
+    openDuel();
     _loop.start();
     _audio.start(crowd: false); // doğada ve sokakta seyirci yok
   }
@@ -77,6 +122,7 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
   @override
   void dispose() {
     portraitOnly(this);
+    closeDuel();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
@@ -85,16 +131,27 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
   void _tick(Duration t) {
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
-    if (dt <= 0) return;
+    if (dt <= 0 || waiting) return;
     final cam = _view.cam;
     // Kamera dövüşün etrafında döner: joystick hep ekrandaki yöne göre.
     final joy = cam == null ? _stick : Offset(-cam.fy, cam.fx) * _stick.dx - Offset(cam.fx, cam.fy) * _stick.dy;
+    _aim = joy.distance > 1 ? joy / joy.distance : joy;
     // Nakavtta kısa ağır çekim.
     var left = dt * (sim.slow > 0 ? .35 : 1);
     sim.slow = max(0, sim.slow - dt);
+    // Rakip bağlıysa kendi tuşlarıyla oynar, koptuysa yerine bilgisayar.
+    BeastInput? foe;
+    if (guest && live) {
+      sim.glide(left);
+      left = 0;
+    } else if (live) {
+      foe = BeastInput(joy: peerStick, bite: tapped('bite'), heavy: tapped('heavy'), special: tapped('special'), dodge: tapped('dodge'));
+      if (tapped('swap')) sim.swap((link!.input['w'] as num?)?.toInt() ?? -1, 1);
+    }
     while (left > 0) {
       final s = min(1 / 90, left);
-      sim.step(s, BeastInput(joy: joy, bite: _bite, heavy: _heavy, special: _special, dodge: _dodge));
+      sim.step(s, BeastInput(joy: joy, bite: _bite, heavy: _heavy, special: _special, dodge: _dodge), foe: foe);
+      if (foe != null) foe = BeastInput(joy: foe.joy);
       _bite = _heavy = _special = _dodge = false;
       left -= s;
     }
@@ -171,10 +228,10 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L(me.kit.bite), sprite: me.hero == null ? 'paw' : 'glove', size: 82, ramp: rampRed, onDown: () => _bite = true)),
-                        Positioned(right: 88, bottom: 0, child: GameOrb(label: L(me.kit.heavy), sprite: 'flame', size: 70, ramp: rampOrange, charge: me.stamina, onDown: () => _heavy = true)),
-                        Positioned(right: 96, bottom: 80, child: GameOrb(label: L(me.kit.special), sprite: 'bolt', size: 58, ramp: rampGold, charge: me.power, sweet: me.power >= 1, onDown: () => _special = true)),
-                        Positioned(right: 24, bottom: 90, child: GameOrb(label: L('KAÇ'), sprite: 'up', size: 54, ramp: rampBlue, onDown: () => _dodge = true)),
+                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L(me.kit.bite), sprite: me.hero == null ? 'paw' : 'glove', size: 82, ramp: rampRed, onDown: () => _press('bite'))),
+                        Positioned(right: 88, bottom: 0, child: GameOrb(label: L(me.kit.heavy), sprite: 'flame', size: 70, ramp: rampOrange, charge: me.stamina, onDown: () => _press('heavy'))),
+                        Positioned(right: 96, bottom: 80, child: GameOrb(label: L(me.kit.special), sprite: 'bolt', size: 58, ramp: rampGold, charge: me.power, sweet: me.power >= 1, onDown: () => _press('special'))),
+                        Positioned(right: 24, bottom: 90, child: GameOrb(label: L('KAÇ'), sprite: 'up', size: 54, ramp: rampBlue, onDown: () => _press('dodge'))),
                       ],
                     ),
                   ),
@@ -185,7 +242,8 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
           ),
           if (!sim.over) _bench(context),
           if (sim.intro > 0) _intro(),
-          if (sim.over && _over > 2.2) Positioned.fill(child: HidePause(child: _endView())),
+          if (link == null && sim.over && _over > 2.2) Positioned.fill(child: HidePause(child: _endView())),
+          ...duelLayers(sim.over && _over > 2.2),
         ],
       ),
     );
@@ -219,7 +277,7 @@ class _BeastMatchScreenState extends State<BeastMatchScreen> with SingleTickerPr
           label: team[i].name,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => sim.swap(i),
+            onTap: () => _swap(i),
             child: Opacity(
               opacity: team[i].hp <= 0 ? .3 : 1,
               child: Padding(
@@ -473,7 +531,7 @@ class _BeastPainter extends CustomPainter {
     for (final x in sim.floats) {
       final at = cam.at(x.pos, 3 + x.t * 1.6);
       final tp = TextPainter(
-        text: TextSpan(text: x.text, style: TextStyle(fontFamily: pixelFont, fontSize: x.big ? 26 : 19, color: x.color.withValues(alpha: (1.3 - x.t).clamp(0.0, 1.0)), shadows: const [Shadow(color: Color(0xDD000000), offset: Offset(2, 2))])),
+        text: TextSpan(text: L(x.text), style: TextStyle(fontFamily: pixelFont, fontSize: x.big ? 26 : 19, color: x.color.withValues(alpha: (1.3 - x.t).clamp(0.0, 1.0)), shadows: const [Shadow(color: Color(0xDD000000), offset: Offset(2, 2))])),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));

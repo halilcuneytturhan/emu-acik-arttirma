@@ -1728,6 +1728,8 @@ const Map<String, String> enStrings = {
   'Aynı yarışta koşacaksınız': 'You\'ll run in the same race',
   'İkiniz aynı soruları aynı anda cevaplayacaksınız': 'You\'ll both answer the same questions at the same time',
   'RAKİP': 'RIVAL',
+  'Aynı dövüşte karşılaşacaksınız': 'You\'ll face each other in the same fight',
+  'Rakip koptu, dönene kadar yerine bilgisayar oynuyor': 'Rival disconnected, the computer plays until they return',
   'Aynı ringde karşılaşacaksınız': 'You\'ll face each other in the same ring',
   'Takımların en güçlü dövüşçüleri karşı karşıya': 'Each team\'s strongest fighters go head to head',
   'İsabet: {0} - {1}': 'Hits: {0} - {1}',

@@ -1,10 +1,13 @@
 import '../l10n/lang.dart';
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/models.dart';
+import '../online/match_link.dart';
+import '../online/pick_sync.dart';
 import 'combat_match.dart';
 import 'football_match.dart';
 import 'landscape.dart';
@@ -30,7 +33,11 @@ class AthletePickScreen extends StatefulWidget {
     this.info,
     this.footer,
     this.portrait,
+    this.link,
   });
+
+  /// Çevrimiçi: rakip kendi telefonunda seçer.
+  final MatchLink? link;
   final MatchTeam me, rival;
   final String? tournament;
   final String title, question;
@@ -62,10 +69,13 @@ Widget pickOrPlay({
   String question = 'Bu maça hangi sporcunla çıkıyorsun?',
   String Function(Item it)? info,
   Widget Function(Item it, double size)? portrait,
+  MatchLink? link,
 }) {
   final mine = me.items.whereType<Item>().toList(), theirs = rival.items.whereType<Item>().toList();
-  if (mine.length < 2 || theirs.isEmpty) return play(me, rival);
-  return AthletePickScreen(me: me, rival: rival, play: play, tournament: tournament, title: title, question: question, info: info, portrait: portrait);
+  // Çevrimiçide ikisi de aynı ekrandan geçer: biri maçta öbürünü beklemesin.
+  final single = link == null ? mine.length < 2 : mine.length < 2 && theirs.length < 2;
+  if (single || mine.isEmpty || theirs.isEmpty) return play(me, rival);
+  return AthletePickScreen(me: me, rival: rival, play: play, tournament: tournament, title: title, question: question, info: info, portrait: portrait, link: link);
 }
 
 /// Karışık "Dövüş Sporları" ve branş kategorileri: dövüşçünü seçersin; karışık
@@ -188,11 +198,40 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
     super.initState();
     // Maç gibi seçim ekranı da isteğe bağlı yan çevrilir.
     allowLandscape(this);
+    final l = widget.link;
+    if (l != null) {
+      final s = _sync = PickSync(l)..onChange = _onSync;
+      unawaited(s.open().catchError((_) {}));
+    }
+  }
+
+  PickSync? _sync;
+  Timer? _auto;
+
+  Item _best(List<Item> l) => l.reduce((a, b) => fighterPower(a) >= fighterPower(b) ? a : b);
+
+  void _onSync() {
+    final s = _sync!;
+    if (!mounted || _theirPick != null) return;
+    if (_myPick == null && s.left == 0) return _choose(_best(_mine));
+    if (_myPick != null && (s.ready || s.alone)) {
+      return _open(_theirs.firstWhere((x) => x.id == s.theirs, orElse: () => _best(_theirs)));
+    }
+    setState(() {});
+  }
+
+  void _open(Item theirs) {
+    setState(() => _theirPick = theirs);
+    _reveal.forward();
+    // Biri "Maça çık"a basmayı unutursa öbürü maçta beklemesin.
+    if (_sync != null) _auto = Timer(const Duration(seconds: 6), _play);
   }
 
   @override
   void dispose() {
     portraitOnly(this);
+    _auto?.cancel();
+    unawaited(_sync?.close());
     _reveal.dispose();
     super.dispose();
   }
@@ -200,6 +239,10 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
   void _choose(Item f) {
     if (_myPick != null || _theirs.isEmpty) return;
     HapticFeedback.mediumImpact();
+    if (_sync != null) {
+      _sync!.mine = f.id;
+      return setState(() => _myPick = f);
+    }
     // Rakip güçlülerini biraz daha sık seçer ama tahmin edilemez.
     final wsum = _theirs.fold(0.0, (a, x) => a + pow(fighterPower(x), 3));
     var r = _rng.nextDouble() * wsum;
@@ -211,14 +254,17 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
         break;
       }
     }
-    setState(() {
-      _myPick = f;
-      _theirPick = pick;
-    });
-    _reveal.forward();
+    _myPick = f;
+    _open(pick);
   }
 
+  bool _gone = false;
+
   Future<void> _play() async {
+    if (_gone || !mounted) return;
+    _gone = true;
+    _auto?.cancel();
+    unawaited(_sync?.close());
     final res = await Navigator.of(context).push<(int, int)?>(
       MaterialPageRoute(builder: (_) => widget.play(widget.me.withLead(_myPick!), widget.rival.withLead(_theirPick!))),
     );
@@ -238,7 +284,28 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
         style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 3),
       ),
     ),
-    body: SafeArea(child: _myPick == null ? _pickView() : _revealView()),
+    body: SafeArea(child: _myPick == null ? _pickView() : (_theirPick == null ? _waitView() : _revealView())),
+  );
+
+  /// Seçtin, arkadaşın hâlâ seçiyor.
+  Widget _waitView() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Big(portrait: widget.portrait, fighter: _myPick!, color: widget.me.color, team: widget.me.name, you: true, sub: _sub(_myPick!)),
+          const SizedBox(height: 18),
+          const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFE6B53A))),
+          const SizedBox(height: 12),
+          Text(
+            _sync!.link.started ? Lf('{0} seçiyor…', {'0': widget.rival.name}) : Lf('Rakip bekleniyor… {0} sn', {'0': _sync!.link.waitLeft}),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
+          ),
+        ],
+      ),
+    ),
   );
 
   Widget _pickView() {
@@ -257,6 +324,12 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
         ),
+        if (_sync != null)
+          Text(
+            Lf('Kalan süre: {0} sn. Seçmezsen en güçlün çıkar.', {'0': _sync!.left}),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFE6B53A)),
+          ),
         const SizedBox(height: 16),
         ...pickCards(context, [
           for (final f in _mine)

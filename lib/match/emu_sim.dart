@@ -7,6 +7,7 @@ import '../core/models.dart';
 import '../core/outfit.dart';
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
+import '../online/duel_net.dart';
 import 'football_match.dart' show MatchTeam;
 import 'tournament_screen.dart' show trUpper;
 
@@ -111,6 +112,10 @@ class EmuFighter {
   bool get support => role == 'Destek';
 
   Offset pos = Offset.zero, vel = Offset.zero, dir = Offset.zero;
+
+  /// Çevrimiçi: öbür telefonun son bildirdiği yer ve yön.
+  Offset? net;
+  double netFace = 0;
   double z = 0, vz = 0, face = 0, gait = 0, walk = 0;
   double stamina = 1, guard = 1, power = .25, safe = 0, flash = 0, dealt = 0;
   EmuAct act = EmuAct.idle;
@@ -214,7 +219,7 @@ const _gold = Color(0xFFFFE15A), _green = Color(0xFF7CE38B), _blue = Color(0xFF7
 /// Ada dövüşü: üç raunt, bire bir. Yumruk < kalkan < tekme ve yere alma <
 /// yumruk; üçüncü yumruk havaya kaldırır; yerde üstteki vurur, alttaki
 /// kurtulmaya çalışır; kenardan düşen canından olur.
-class EmuSim {
+class EmuSim implements DuelSim {
   EmuSim(Category c, MatchTeam me, MatchTeam rival, {int? seed}) : rng = Random(seed) {
     EmuFighter f(MatchTeam t, int s) => EmuFighter(t.lead ?? t.items.whereType<Item>().firstWhere((x) => emuKits.containsKey(x.id.split('.').last)), c, s);
     fighters = [f(me, 0), f(rival, 1)];
@@ -233,7 +238,14 @@ class EmuSim {
   final dust = <EmuDust>[];
   final rings = <EmuRing>[];
   double time = 0, intro = 2.6, left = roundLen, rest = 0, shake = 0, slow = 0, bannerT = 0, _giftT = 9;
-  String banner = '';
+  /// Afiş kalıbı: {0} karakter adı (ya da sayı), {1} gücünün adı. Herkes kendi
+  /// dilinde okusun diye çizilirken çevrilir.
+  String _banner = '';
+  int _bSide = 0, _bN = 0;
+  String get banner => _banner.isEmpty ? '' : Lf(_banner, {'0': _bN > 0 ? _bN : trUpper(cur(_bSide).c.name), '1': L(cur(_bSide).kit.name)});
+
+  /// İki tarafı da insan oynuyor: iki yumruk da aynı hızda.
+  bool duo = false;
   bool over = false, byTime = false, ko = false;
   int round = 1;
 
@@ -247,7 +259,7 @@ class EmuSim {
 
   void _end() {
     over = true;
-    events.add('end');
+    _event('end');
   }
 
   /// Pes ettiren kazanır; üç raunt biterse çok raunt alan. Berabere bitmez.
@@ -276,14 +288,36 @@ class EmuSim {
       ..face = (-from).direction;
   }
 
-  void say(String s) {
-    banner = s;
+  void say(String s, {int side = 0, int n = 0}) {
+    _banner = s;
+    _bSide = side;
+    _bN = n;
     bannerT = 1.5;
   }
 
-  void _pop(EmuFighter b, String s, Color c, {bool big = true}) => floats.add(EmuFloat(b.pos, b.z + 4.6, s, c, big));
+  void _pop(EmuFighter b, String s, Color c, {bool big = true}) => _float(b.pos, b.z + 4.6, s, c, big);
+
+  void _float(Offset p, double z, String s, Color c, bool big) {
+    floats.add(EmuFloat(p, z, s, c, big));
+    cues.add(['f', ..._xy(p), net2(z), s, c.toARGB32(), big]);
+  }
+
+  void _ring(EmuRing r) {
+    rings.add(r);
+    cues.add(['r', ..._xy(r.pos), net2(r.r), r.c.toARGB32()]);
+  }
+
+  void _event(String e) {
+    events.add(e);
+    cues.add(['e', e]);
+  }
 
   void puff(Offset p, int n, Color c, {double z = .2, double v = 3}) {
+    if (n > 1) cues.add(['p', ..._xy(p), n, c.toARGB32(), net2(z), net2(v)]);
+    _dust(p, n, c, z, v);
+  }
+
+  void _dust(Offset p, int n, Color c, double z, double v) {
     if (!effects) return;
     for (var i = 0; i < n && dust.length < 110; i++) {
       final a = rng.nextDouble() * 2 * pi, s = 1 + rng.nextDouble() * v;
@@ -295,7 +329,7 @@ class EmuSim {
   bool effects = true;
 
   void _burst(Offset p, double r, Color c) {
-    rings.add(EmuRing(p, r, c));
+    _ring(EmuRing(p, r, c));
     puff(p, 14, c, v: r);
     shake = max(shake, .4);
   }
@@ -313,30 +347,30 @@ class EmuSim {
   bool hurt(EmuFighter b, EmuFighter o, double dmg, {double push = 3, double lift = 0, bool heavy = false, bool special = false, Offset? from}) {
     if (o.hp <= 0 || o.safe > 0 || o.hidden || o.act == EmuAct.fall || o.act == EmuAct.dodge && !special) return false;
     if (b.has(EmuFx.blind) && !special && rng.nextDouble() < .7) {
-      _pop(b, L('ISKA!'), const Color(0xFFB8C4D6));
+      _pop(b, 'ISKA!', const Color(0xFFB8C4D6));
       return false;
     }
     final d = o.pos - (from ?? b.pos), n = d.distance < .01 ? Offset.fromDirection(b.face) : d / d.distance;
     // Kalkan: önden gelen darbeyi tutar; tam zamanında açan rakibi sersemletir.
     if (o.act == EmuAct.guard && cos((-n).direction - o.face) > -.2) {
       if (o.guardT < .17 && !special) {
-        _pop(o, L('TAM ZAMANINDA!'), _gold);
+        _pop(o, 'TAM ZAMANINDA!', _gold);
         give(b, EmuFx.stun, .95);
         o.power = min(1, o.power + .22);
         _burst(o.pos, 2.5, _gold);
-        events.add('parry');
+        _event('parry');
         return false;
       }
       if (heavy && !special) {
         o.guard = 0;
         give(o, EmuFx.stun, 1.05);
-        _pop(o, L('KALKAN KIRILDI!'), _red);
-        events.add('heavy');
+        _pop(o, 'KALKAN KIRILDI!', _red);
+        _event('heavy');
         shake = .5;
       } else {
         o.guard -= special ? .4 : .16;
         o.vel += n * push * .6;
-        events.add('block');
+        _event('block');
         puff(Offset.lerp(o.pos, b.pos, .3)!, 5, _blue, z: 2);
         dmg *= special ? .35 : .08;
         o.hp = max(1, o.hp - dmg);
@@ -344,30 +378,30 @@ class EmuSim {
         if (o.guard <= 0) {
           o.guard = 0;
           give(o, EmuFx.stun, .9);
-          _pop(o, L('KALKAN KIRILDI!'), _red);
+          _pop(o, 'KALKAN KIRILDI!', _red);
         }
         return false;
       }
     }
     if (o.barrier > 0) {
       o.barrier--;
-      _pop(o, L('KORUNDU!'), _blue);
+      _pop(o, 'KORUNDU!', _blue);
       puff(o.pos, 8, _blue, z: 2);
-      events.add('block');
+      _event('block');
       return false;
     }
     if (o.has(EmuFx.freeze) && !special) {
       o.fx.remove(EmuFx.freeze);
       dmg *= 2.1;
       push += 5;
-      _pop(o, L('BUZ KIRILDI!'), _blue);
+      _pop(o, 'BUZ KIRILDI!', _blue);
       puff(o.pos, 22, const Color(0xFFCDF3FF), z: 2);
     }
     if (o.has(EmuFx.bubble) && !special) {
       o.fx.remove(EmuFx.bubble);
       dmg *= 2.1;
       push += 5;
-      _pop(o, L('PAT!'), _blue);
+      _pop(o, 'PAT!', _blue);
       puff(o.pos, 18, const Color(0xFFBDEBFF), z: 3);
     }
     if (b.tired && !special) dmg *= .75;
@@ -381,7 +415,7 @@ class EmuSim {
       b.hp = max(1, b.hp - back);
       b.flash = .1;
       o.dealt += back;
-      floats.add(EmuFloat(b.pos, b.z + 4, '-${back.round()}', const Color(0xFFE7D9FF), false));
+      _float(b.pos, b.z + 4, '-${back.round()}', const Color(0xFFE7D9FF), false);
       b.vel -= n * 5;
     }
     // Uzayan kombo zayıflar: sonsuza kadar vurulmaz.
@@ -398,9 +432,9 @@ class EmuSim {
     o.power = min(1, o.power + .045 * gain);
     final double firm = (o.tough ? .7 : 1.0) * (o.has(EmuFx.giant) ? .15 : 1.0);
     o.vel += n * push * firm;
-    floats.add(EmuFloat(o.pos, o.z + 3.4, '-${max(1, dmg.round())}', heavy || special ? const Color(0xFFFFB13A) : Colors.white, heavy || special));
+    _float(o.pos, o.z + 3.4, '-${max(1, dmg.round())}', heavy || special ? const Color(0xFFFFB13A) : Colors.white, heavy || special);
     puff(o.pos, heavy || lift > 0 ? 9 : 4, const Color(0xFFFFF3C4), z: o.z + 1.6);
-    events.add(heavy || special || lift > 0 ? 'heavy' : 'hit');
+    _event(heavy || special || lift > 0 ? 'heavy' : 'hit');
     shake = max(shake, heavy || special ? .45 : .14);
     if (o.hp <= 0) {
       o
@@ -410,8 +444,8 @@ class EmuSim {
         ..start(EmuAct.dead, 1.5);
       slow = .8;
       shake = .8;
-      events.add(o.side == 1 ? 'ko_them' : 'ko_me');
-      say(Lf('{0} PES ETTİ!', {'0': trUpper(o.c.name)}));
+      _event(o.side == 1 ? 'ko_them' : 'ko_me');
+      say('{0} PES ETTİ!', side: o.side);
       return true;
     }
     if (o.has(EmuFx.freeze) || o.has(EmuFx.bubble) || o.act == EmuAct.grabbed) return true;
@@ -429,16 +463,16 @@ class EmuSim {
     }
     if (o.taken >= 9) {
       o.safe = .9; // kombo sınırı
-      _pop(b, L('MÜTHİŞ KOMBO!'), _gold);
+      _pop(b, 'MÜTHİŞ KOMBO!', _gold);
     }
     return true;
   }
 
   // ------------------------------------------------------------------- akış
 
-  /// Girdisi verilmeyen tarafı bilgisayar oynatır.
-  void step(double dt, EmuInput? me, {EmuInput? foe}) {
-    time += dt;
+  /// Yazı, toz ve sarsıntı: dövüşten bağımsız akar.
+  void _flow(double dt) {
+    cues.tick(dt);
     shake = max(0, shake - dt * 2.5);
     bannerT = max(0, bannerT - dt);
     for (final x in floats) {
@@ -462,6 +496,12 @@ class EmuSim {
       b.flash = max(0, b.flash - dt);
       if (b.hp <= 0) b.t += dt;
     }
+  }
+
+  /// Girdisi verilmeyen tarafı bilgisayar oynatır.
+  void step(double dt, EmuInput? me, {EmuInput? foe}) {
+    time += dt;
+    _flow(dt);
     if (over) {
       cur(result().$1 > result().$2 ? 0 : 1).walk = 0;
       return;
@@ -469,7 +509,7 @@ class EmuSim {
     if (intro > 0) {
       intro -= dt;
       if (intro <= 0) {
-        events.add('start');
+        _event('start');
       }
       return;
     }
@@ -501,8 +541,8 @@ class EmuSim {
       if (rest <= 0) {
         round++;
         left = roundLen;
-        say(Lf('RAUNT {0}', {'0': round}));
-        events.add('start');
+        say('RAUNT {0}', n: round);
+        _event('start');
       }
       return;
     }
@@ -512,7 +552,7 @@ class EmuSim {
       final a = cur(0), b = cur(1), x = a.dealt - _from[0], y = b.dealt - _from[1];
       wins[x == y ? (a.hp / a.maxHp >= b.hp / b.maxHp ? 0 : 1) : (x > y ? 0 : 1)]++;
       _from.setAll(0, [a.dealt, b.dealt]);
-      events.add('end');
+      _event('end');
       shots.clear();
       zones.clear();
       if (round >= rounds) {
@@ -521,7 +561,7 @@ class EmuSim {
         return;
       }
       rest = 3;
-      say(L('RAUNT SONU'));
+      say('RAUNT SONU');
       _place(0);
       _place(1);
       return;
@@ -556,18 +596,18 @@ class EmuSim {
         switch (g.kind) {
           case 'heart':
             f.hp = min(f.maxHp, f.hp + f.maxHp * .16);
-            _pop(f, L('CAN!'), _green);
+            _pop(f, 'CAN!', _green);
           case 'bolt':
             f.power = min(1, f.power + .5);
-            _pop(f, L('GÜÇ DOLDU!'), _gold);
+            _pop(f, 'GÜÇ DOLDU!', _gold);
           case 'star':
             give(f, EmuFx.rage, 6);
-            _pop(f, L('ÖFKE!'), _red);
+            _pop(f, 'ÖFKE!', _red);
           case 'shield':
             f.barrier = 2;
-            _pop(f, L('KORUMA!'), _blue);
+            _pop(f, 'KORUMA!', _blue);
         }
-        events.add('gift');
+        _event('gift');
         puff(g.pos, 12, _gold, z: 1);
         return true;
       }
@@ -597,8 +637,8 @@ class EmuSim {
         ..start(EmuAct.fall, 1.1)
         ..vz = 3
         ..vel = n * 5;
-      _pop(b, L('ADADAN DÜŞTÜ!'), _red);
-      events.add('fall');
+      _pop(b, 'ADADAN DÜŞTÜ!', _red);
+      _event('fall');
       return;
     }
     if (b.act != EmuAct.fall) b.pos = center + n * radius;
@@ -650,8 +690,8 @@ class EmuSim {
             ..hp = 0
             ..start(EmuAct.dead, 1.5);
           slow = .6;
-          events.add(b.side == 1 ? 'ko_them' : 'ko_me');
-          say(Lf('{0} PES ETTİ!', {'0': trUpper(b.c.name)}));
+          _event(b.side == 1 ? 'ko_them' : 'ko_me');
+          say('{0} PES ETTİ!', side: b.side);
         }
       }
       return;
@@ -716,7 +756,7 @@ class EmuSim {
             ..dir = m > .2 ? joy / joy.distance : -to / max(.01, to.distance)
             ..start(EmuAct.dodge, .32);
           puff(b.pos, 6, const Color(0xFFD8E8B0));
-          events.add('dodge');
+          _event('dodge');
         } else if (inp.power && b.power >= 1) {
           b
             ..power = 0
@@ -725,8 +765,8 @@ class EmuSim {
             ..dir = Offset.fromDirection(to.direction)
             ..start(EmuAct.power, b.kit.len);
           _turn(b, to, 1);
-          say('${trUpper(b.c.name)}: ${L(b.kit.name)}!');
-          events.add('power');
+          say('{0}: {1}!', side: b.side);
+          _event('power');
         } else if (inp.heavy && b.stamina >= .3) {
           b
             ..stamina -= .3
@@ -744,7 +784,7 @@ class EmuSim {
             ..guardT = 0
             ..start(EmuAct.guard, 0);
         } else {
-          if (inp.power && b.side == 0) _pop(b, L('Dolmadı'), const Color(0xFFB8C4D6), big: false);
+          if (inp.power && b.side == 0) _pop(b, 'Dolmadı', const Color(0xFFB8C4D6), big: false);
           if (m > .08 && !b.has(EmuFx.root)) {
             final n = joy / joy.distance;
             var v = b.speed * m * (b.tired ? .82 : 1);
@@ -767,7 +807,7 @@ class EmuSim {
         }
       case EmuAct.jab:
         b.walk = 0;
-        final last = b.stage == 2, hitAt = b.side == 0 ? .08 : (b.stage == 0 ? .17 : .1);
+        final last = b.stage == 2, hitAt = b.side == 0 || duo ? .08 : (b.stage == 0 ? .17 : .1);
         _turn(b, to, dt);
         if (b.t < .16 && to.distance > 3.3 * b.scale) b.pos += Offset.fromDirection(b.face) * 8 * dt;
         if (!b.hit && b.t >= hitAt && b.t < hitAt + .12 && _near(b, o, reach)) {
@@ -840,15 +880,15 @@ class EmuSim {
         if (!b.hit && b.t > .1 && _near(b, o, 3.7) && o.z <= 0 && o.safe <= 0 && !o.hidden && !o.has(EmuFx.giant) && const {EmuAct.idle, EmuAct.guard, EmuAct.jab, EmuAct.heavy, EmuAct.recover, EmuAct.hurt, EmuAct.shoot}.contains(o.act)) {
           b.hit = true;
           if (o.act == EmuAct.guard && o.guardT < .17) {
-            _pop(o, L('SAVUŞTURDU!'), _gold);
+            _pop(o, 'SAVUŞTURDU!', _gold);
             give(b, EmuFx.stun, .8);
-            events.add('parry');
+            _event('parry');
           } else {
             o.fx.clear();
             o.act = EmuAct.idle;
             hurt(b, o, b.damage * .9, push: 0, special: true);
             if (o.hp > 0) {
-              _pop(o, L('YERE ALDI!'), _gold);
+              _pop(o, 'YERE ALDI!', _gold);
               puff(o.pos, 14, const Color(0xFFD8D2C4));
               shake = .5;
               o
@@ -891,7 +931,7 @@ class EmuSim {
         }
         if (o.grip >= 1 || b.t >= b.len) {
           final free = o.grip >= 1;
-          if (free) _pop(o, L('KURTULDU!'), _green);
+          if (free) _pop(o, 'KURTULDU!', _green);
           o
             ..pos += f * 1.6
             ..safe = .5
@@ -991,7 +1031,7 @@ class EmuSim {
           _burst(b.pos, 7, const Color(0xFFFFE15A));
           if (dist < 7.5) {
             fxHit(1.5, EmuFx.confuse, 3.6, push: 9);
-            if (o.has(EmuFx.confuse)) _pop(o, L('YÖNÜNÜ ŞAŞIRDI!'), _gold);
+            if (o.has(EmuFx.confuse)) _pop(o, 'YÖNÜNÜ ŞAŞIRDI!', _gold);
           }
         }
       case 'vrak':
@@ -1018,7 +1058,7 @@ class EmuSim {
             o
               ..fx.clear()
               ..start(EmuAct.grabbed, 9);
-            events.add('power');
+            _event('power');
           } else {
             b.start(EmuAct.recover, .3);
           }
@@ -1042,8 +1082,8 @@ class EmuSim {
       case 'bip':
         for (var i = 0; i < 4; i++) {
           if (at(.25 + i * .32)) {
-            rings.add(EmuRing(b.pos, 4.8, _blue));
-            events.add('hit');
+            _ring(EmuRing(b.pos, 4.8, _blue));
+            _event('hit');
             if (dist < 4.9) fxHit(.85, EmuFx.slow, .8, push: i == 3 ? 9 : -2);
           }
         }
@@ -1085,10 +1125,10 @@ class EmuSim {
         }
       case 'lokum':
         if (at(.3)) {
-          rings.add(EmuRing(b.pos, 8, const Color(0xFFFF9AD0)));
+          _ring(EmuRing(b.pos, 8, const Color(0xFFFF9AD0)));
           if (dist < 8) {
             fxHit(.7, EmuFx.charm, 2.6, push: 0);
-            if (o.has(EmuFx.charm)) _pop(o, L('BÜYÜLENDİ!'), const Color(0xFFFF9AD0));
+            if (o.has(EmuFx.charm)) _pop(o, 'BÜYÜLENDİ!', const Color(0xFFFF9AD0));
           }
         }
       case 'fistik':
@@ -1114,7 +1154,7 @@ class EmuSim {
           _burst(b.pos, 8, Colors.white);
           if (dist < 8.5) {
             fxHit(1.5, EmuFx.blind, 4.2, push: 6);
-            if (o.has(EmuFx.blind)) _pop(o, L('GÖZÜ KAMAŞTI!'), Colors.white);
+            if (o.has(EmuFx.blind)) _pop(o, 'GÖZÜ KAMAŞTI!', Colors.white);
           }
         }
       case 'mercan':
@@ -1127,8 +1167,8 @@ class EmuSim {
         if (at(.3)) {
           give(b, EmuFx.reflect, 4.5);
           b.hp = min(b.maxHp, b.hp + k * 1.7);
-          _pop(b, L('CAN!'), _green);
-          rings.add(EmuRing(b.pos, 4, const Color(0xFFE7D9FF)));
+          _pop(b, 'CAN!', _green);
+          _ring(EmuRing(b.pos, 4, const Color(0xFFE7D9FF)));
           if (dist < 4) hit(.8, push: 8);
         }
       case 'yosun':
@@ -1175,7 +1215,7 @@ class EmuSim {
           zones.add(EmuZone('ice', b, b.pos, 6, life: 3.5));
           if (dist < 6.3) {
             fxHit(.6, EmuFx.freeze, 2, push: 0);
-            if (o.has(EmuFx.freeze)) _pop(o, L('DONDU KALDI!'), _blue);
+            if (o.has(EmuFx.freeze)) _pop(o, 'DONDU KALDI!', _blue);
           }
         }
       case 'sakura':
@@ -1255,7 +1295,7 @@ class EmuSim {
           z.done = true;
           if (hurt(z.by, o, z.dmg, push: 0, special: true, from: z.pos)) {
             give(o, EmuFx.root, z.fxT);
-            _pop(o, L('TUZAĞA DÜŞTÜ!'), const Color(0xFFFFB13A));
+            _pop(o, 'TUZAĞA DÜŞTÜ!', const Color(0xFFFFB13A));
           }
         }
       } else if (z.every > 0) {
@@ -1272,7 +1312,7 @@ class EmuSim {
               ..hp -= d
               ..flash = .05;
             z.by.dealt += d;
-            floats.add(EmuFloat(o.pos, o.z + 3.4, '-${max(1, d.round())}', Colors.white, false));
+            _float(o.pos, o.z + 3.4, '-${max(1, d.round())}', Colors.white, false);
           }
           if (z.spin > 0) z.by.hp = min(z.by.maxHp, z.by.hp + d * .5);
           if (z.fx != null) give(o, z.fx!, z.fxT);
@@ -1281,11 +1321,181 @@ class EmuSim {
         final c = switch (z.kind) { 'crown' => _gold, 'bolt' => const Color(0xFFFFF27A), 'cage' => const Color(0xFF4BE0A0), _ => const Color(0xFFB9A27A) };
         if (z.kind != 'rock') _burst(z.pos, z.r + .6, c);
         puff(z.pos, 8, c, z: .5);
-        events.add('heavy');
+        _event('heavy');
         if (inside) hurt(z.by, o, z.dmg, push: z.push, lift: z.lift, special: true, from: z.pos);
       }
     }
     zones.removeWhere((z) => z.done || z.age > z.delay + z.life);
+  }
+
+  // --------------------------------------------------------------- çevrimiçi
+
+  final cues = DuelCues();
+  static List<double> _xy(Offset p) => [net2(p.dx), net2(p.dy)];
+
+  /// Misafirin arenası yarım tur dönüktür: iki oyuncu da kendini solda görür.
+  static Offset _flip(List<dynamic> l, [int i = 0]) => center * 2 - Offset(netD(l[i]), netD(l[i + 1]));
+  static Offset _back(List<dynamic> l, [int i = 0]) => -Offset(netD(l[i]), netD(l[i + 1]));
+
+  /// Tuşa boşuna basan misafir uyarıyı kendi telefonunda görür.
+  void deny() => _pop(cur(0), 'Dolmadı', const Color(0xFFB8C4D6), big: false);
+
+  @override
+  Map<String, dynamic> snapshot() => {
+    'f': [
+      for (final b in fighters)
+        [
+          ..._xy(b.pos), ..._xy(b.vel), ..._xy(b.dir), // 0-5
+          for (final v in [b.z, b.vz, b.face, b.walk, b.stamina, b.guard, b.power, b.safe, b.flash, b.dealt, b.hp, b.t, b.len, b.guardT, b.grip, b.punchT, b.comboT]) net2(v), // 6-22
+          b.act.index, b.stage, b.taken, b.barrier, b.combo, // 23-27
+          [b.hit, b.hidden, b.own].indexed.fold(0, (n, x) => n | (x.$2 ? 1 << x.$1 : 0)), // 28
+          {for (final e in b.fx.entries) '${e.key.index}': net2(e.value)}, // 29
+        ],
+    ],
+    's': [
+      for (final s in shots) [s.kind, s.by.side, ..._xy(s.pos), ..._xy(s.vel), s.r, s.life, net2(s.dmg), s.push, s.lift, s.homing, s.z, s.pierce, s.fx?.index ?? -1, s.fxT, net2(s.age), net2(s.cd), s.back],
+    ],
+    'z': [
+      for (final z in zones) [z.kind, z.by.side, ..._xy(z.pos), z.r, z.delay, z.life, net2(z.dmg), z.push, z.lift, z.every, z.fx?.index ?? -1, z.fxT, z.follow?.side ?? -1, z.chase, z.spin, net2(z.age), net2(z.cd), z.done],
+    ],
+    'g': [for (final g in gifts) [g.kind, ..._xy(g.pos), net2(g.age)]],
+    't': [for (final v in [time, intro, left, rest, shake, slow, bannerT, _giftT, _from[0], _from[1]]) net2(v)],
+    'b': [_banner, _bSide, _bN],
+    'q': [round, wins[0], wins[1], over, byTime, ko],
+    'c': cues.share(),
+  };
+
+  @override
+  void apply(Map<String, dynamic> m) {
+    double d(List<dynamic> l, int i) => netD(l[i]);
+    int n(List<dynamic> l, int i) => (l[i] as num).toInt();
+    final time0 = (m['t'] as List), r = (m['q'] as List), b0 = (m['b'] as List);
+    for (final (i, raw) in (m['f'] as List).indexed) {
+      final l = raw as List, b = cur(1 - i), act = EmuAct.values[n(l, 23)], stage = n(l, 24), flags = n(l, 28);
+      final at = _flip(l), t = d(l, 17), same = act == b.act && stage == b.stage;
+      // Işınlanma (raunt başı, düşüş dönüşü) kaydırılmaz.
+      if ((at - b.pos).distance > 4.5 || b.net == null) b.pos = at;
+      b
+        ..net = at
+        ..vel = _back(l, 2)
+        ..dir = _back(l, 4)
+        ..z = d(l, 6)
+        ..vz = d(l, 7)
+        ..netFace = d(l, 8) + pi
+        ..walk = d(l, 9)
+        ..stamina = d(l, 10)
+        ..guard = d(l, 11)
+        ..power = d(l, 12)
+        ..safe = d(l, 13)
+        ..flash = d(l, 14)
+        ..dealt = d(l, 15)
+        ..hp = d(l, 16)
+        ..t = same && t > b.t - .12 && t < b.t + .05 ? b.t : t
+        ..len = d(l, 18)
+        ..guardT = d(l, 19)
+        ..grip = d(l, 20)
+        ..punchT = d(l, 21)
+        ..comboT = d(l, 22)
+        ..act = act
+        ..stage = stage
+        ..taken = n(l, 25)
+        ..barrier = n(l, 26)
+        ..combo = n(l, 27)
+        ..hit = flags & 1 > 0
+        ..hidden = flags & 2 > 0;
+      if (b.side == 1) b.own = flags & 4 > 0;
+      b.fx
+        ..clear()
+        ..addAll({for (final e in (l[29] as Map).entries) EmuFx.values[int.parse(e.key as String)]: netD(e.value)});
+    }
+    EmuFx? fx(Object? v) => (v as num) < 0 ? null : EmuFx.values[v.toInt()];
+    shots
+      ..clear()
+      ..addAll([
+        for (final l in (m['s'] as List).cast<List<dynamic>>())
+          EmuShot(l[0] as String, cur(1 - n(l, 1)), _flip(l, 2), _back(l, 4), r: d(l, 6), life: d(l, 7), dmg: d(l, 8), push: d(l, 9), lift: d(l, 10), homing: d(l, 11), z: d(l, 12), pierce: l[13] as bool, fx: fx(l[14]), fxT: d(l, 15))
+            ..age = d(l, 16)
+            ..cd = d(l, 17)
+            ..back = l[18] as bool,
+      ]);
+    zones
+      ..clear()
+      ..addAll([
+        for (final l in (m['z'] as List).cast<List<dynamic>>())
+          EmuZone(l[0] as String, cur(1 - n(l, 1)), _flip(l, 2), d(l, 4), delay: d(l, 5), life: d(l, 6), dmg: d(l, 7), push: d(l, 8), lift: d(l, 9), every: d(l, 10), fx: fx(l[11]), fxT: d(l, 12), follow: n(l, 13) < 0 ? null : cur(1 - n(l, 13)), chase: d(l, 14), spin: d(l, 15))
+            ..age = d(l, 16)
+            ..cd = d(l, 17)
+            ..done = l[18] as bool,
+      ]);
+    gifts
+      ..clear()
+      ..addAll([for (final l in (m['g'] as List).cast<List<dynamic>>()) EmuGift(l[0] as String, _flip(l, 1))..age = d(l, 3)]);
+    time = d(time0, 0);
+    intro = d(time0, 1);
+    left = d(time0, 2);
+    rest = d(time0, 3);
+    shake = d(time0, 4);
+    slow = d(time0, 5);
+    bannerT = d(time0, 6);
+    _giftT = d(time0, 7);
+    _from.setAll(0, [d(time0, 9), d(time0, 8)]);
+    _banner = b0[0] as String;
+    _bSide = 1 - n(b0, 1);
+    _bN = n(b0, 2);
+    round = n(r, 0);
+    wins.setAll(0, [n(r, 2), n(r, 1)]);
+    over = r[3] as bool;
+    byTime = r[4] as bool;
+    ko = r[5] as bool;
+    for (final c in cues.fresh(m['c'])) {
+      switch (c[0]) {
+        case 'f':
+          floats.add(EmuFloat(_flip(c, 1), d(c, 3), c[4] as String, Color(n(c, 5)), c[6] as bool));
+        case 'r':
+          rings.add(EmuRing(_flip(c, 1), d(c, 3), Color(n(c, 4))));
+        case 'p':
+          _dust(_flip(c, 1), n(c, 3), Color(n(c, 4)), d(c, 5), d(c, 6));
+        case 'e':
+          final e = c[1] as String;
+          events.add(e == 'ko_me' ? 'ko_them' : (e == 'ko_them' ? 'ko_me' : e));
+      }
+    }
+  }
+
+  @override
+  void glide(double dt) {
+    _flow(dt);
+    if (over) return;
+    intro = max(0, intro - dt);
+    if (intro > 0) return;
+    final k = 1 - exp(-16 * dt);
+    for (final b in fighters) {
+      if (b.hp > 0) b.t += dt;
+      b.gait += b.walk * b.speed * dt * 1.7;
+      b.punchT += dt;
+      final at = b.net;
+      if (at == null) continue;
+      b.net = at + b.vel * dt;
+      b.pos = Offset.lerp(b.pos, b.net, k)!;
+      if (b.z > 0 && b.act != EmuAct.power) {
+        b
+          ..vz -= 19 * dt
+          ..z = max(0, b.z + b.vz * dt);
+      }
+      final d = b.netFace - b.face;
+      b.face += atan2(sin(d), cos(d)) * k;
+    }
+    for (final s in shots) {
+      s
+        ..age += dt
+        ..pos += s.vel * dt;
+    }
+    for (final z in zones) {
+      z.age += dt;
+    }
+    for (final g in gifts) {
+      g.age += dt;
+    }
   }
 
   // -------------------------------------------------------------- bilgisayar

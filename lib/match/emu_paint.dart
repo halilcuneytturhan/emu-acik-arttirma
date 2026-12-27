@@ -165,7 +165,7 @@ class _EmuPainter extends CustomPainter {
     }
     for (final x in sim.floats) {
       final tp = TextPainter(
-        text: TextSpan(text: x.text, style: TextStyle(fontFamily: pixelFont, fontSize: x.big ? 24 : 18, color: x.color.withValues(alpha: (1.3 - x.t).clamp(0.0, 1.0)), shadows: const [Shadow(color: Color(0xDD000000), offset: Offset(2, 2))])),
+        text: TextSpan(text: L(x.text), style: TextStyle(fontFamily: pixelFont, fontSize: x.big ? 24 : 18, color: x.color.withValues(alpha: (1.3 - x.t).clamp(0.0, 1.0)), shadows: const [Shadow(color: Color(0xDD000000), offset: Offset(2, 2))])),
         textDirection: TextDirection.ltr,
       )..layout();
       var at = cam.at(x.pos, x.z + x.t * 1.6) - Offset(tp.width / 2, tp.height / 2);

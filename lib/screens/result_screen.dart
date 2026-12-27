@@ -822,10 +822,12 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
           final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else if (isEmuCategory(category)) {
-          return showEmuMatch(context, category: category, me: team(_view), rival: team(r));
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
+          return showEmuMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else {
+          final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return isBeastCategory(category) || isHeroCategory(category)
-              ? showBeastMatch(context, category: category, me: team(_view), rival: team(r))
+              ? showBeastMatch(context, category: category, me: team(_view), rival: team(r), link: link)
               : showArenaDuel(context, category: category, me: team(_view), rival: team(r));
         }
       } else {

@@ -10,6 +10,8 @@ import '../core/models.dart';
 import '../core/outfit.dart';
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
+import '../online/duel_net.dart';
+import '../online/match_link.dart';
 import '../widgets/character_duel.dart' show MatchCheer;
 import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
@@ -35,18 +37,19 @@ export 'emu_sim.dart';
 part 'emu_body.dart';
 part 'emu_paint.dart';
 
-Future<(int, int)?> showEmuMatch(BuildContext context, {required Category category, required MatchTeam me, required MatchTeam rival, String? tournament}) =>
+Future<(int, int)?> showEmuMatch(BuildContext context, {required Category category, required MatchTeam me, required MatchTeam rival, String? tournament, MatchLink? link}) =>
     Navigator.of(context).push<(int, int)?>(
       MaterialPageRoute(
         builder: (_) => pickOrPlay(
           me: me,
           rival: rival,
           tournament: tournament,
+          link: link,
           title: L('KARAKTERİNİ SEÇ'),
           question: L('Bu maça hangi karakterinle çıkıyorsun?'),
           info: (i) => '${L(EmuFighter(i, category, 0).kit.name)}\n${L(EmuFighter(i, category, 0).kit.desc)}',
           portrait: (i, size) => EmuPortrait(key: ValueKey('${i.id}$size'), item: i, category: category, size: size),
-          play: (a, b) => PausableMatch(child: EmuMatchScreen(category: category, me: a, rival: b, tournament: tournament)),
+          play: (a, b) => PausableMatch(link: link, child: EmuMatchScreen(category: category, me: a, rival: b, tournament: tournament, link: link)),
         ),
       ),
     );
@@ -87,18 +90,25 @@ class _PortraitPainter extends CustomPainter {
 }
 
 class EmuMatchScreen extends StatefulWidget {
-  const EmuMatchScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.seed});
+  const EmuMatchScreen({super.key, required this.category, required this.me, required this.rival, this.tournament, this.seed, this.link});
   final Category category;
   final MatchTeam me, rival;
   final String? tournament;
   final int? seed;
 
+  /// Çevrimiçi: rakibi kendi telefonundan arkadaşın oynar.
+  final MatchLink? link;
+
   @override
   State<EmuMatchScreen> createState() => EmuMatchScreenState();
 }
 
-class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProviderStateMixin {
-  late final EmuSim sim = EmuSim(widget.category, widget.me, widget.rival, seed: widget.seed);
+class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProviderStateMixin, DuelNet<EmuMatchScreen> {
+  late final EmuSim sim = EmuSim(widget.category, widget.me, widget.rival, seed: widget.seed)..duo = widget.link != null;
+  @override
+  MatchLink? get link => widget.link;
+  @override
+  DuelSim get duel => sim;
   late final GameTicker _loop = GameTicker(_tick);
   final _audio = MatchAudio();
   final _view = _EmuCam();
@@ -107,9 +117,35 @@ class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProvide
   bool _jab = false, _heavy = false, _power = false, _take = false, _guard = false;
   double _over = 0;
 
+  Offset _aim = Offset.zero;
+
+  // Misafirin arenası yarım tur dönük: yön ev sahibine ters gider.
+  @override
+  Map<String, dynamic> pad() => {'j': [net2(-_aim.dx), net2(-_aim.dy)], 'g': _guard, 'o': sim.cur(0).own};
+
+  /// Tuş: bota karşı ve ev sahibinde bu telefonda, misafirde öbür telefonda işler.
+  void _press(String k) {
+    if (guest && live) {
+      if (sim.intro > 0) return;
+      if (k == 'power' && sim.cur(0).power < 1) sim.deny();
+      return tap(k);
+    }
+    switch (k) {
+      case 'jab':
+        _jab = true;
+      case 'heavy':
+        _heavy = true;
+      case 'power':
+        _power = true;
+      case 'take':
+        _take = true;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    openDuel();
     // Senin olan karakter kendi kıyafeti ve sevinciyle çıkar.
     final f = sim.cur(0);
     if (Wallet.instance.owns(f.id)) {
@@ -126,6 +162,7 @@ class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProvide
   @override
   void dispose() {
     portraitOnly(this);
+    closeDuel();
     _loop.dispose();
     _audio.dispose();
     super.dispose();
@@ -134,15 +171,26 @@ class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProvide
   void _tick(Duration t) {
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
-    if (dt <= 0) return;
+    if (dt <= 0 || waiting) return;
     final cam = _view.cam;
     // Kamera dövüşün etrafında döner: joystick hep ekrandaki yöne göre.
     final joy = cam == null ? _stick : Offset(-cam.fy, cam.fx) * _stick.dx - Offset(cam.fx, cam.fy) * _stick.dy;
+    _aim = joy.distance > 1 ? joy / joy.distance : joy;
     var left = dt * (sim.slow > 0 ? .35 : 1);
     sim.slow = max(0, sim.slow - dt);
+    // Rakip bağlıysa kendi tuşlarıyla oynar, koptuysa yerine bilgisayar.
+    EmuInput? foe;
+    if (guest && live) {
+      sim.glide(left);
+      left = 0;
+    } else if (live) {
+      sim.cur(1).own = link!.input['o'] == true;
+      foe = EmuInput(joy: peerStick, jab: tapped('jab'), heavy: tapped('heavy'), power: tapped('power'), take: tapped('take'), guard: link!.input['g'] == true);
+    }
     while (left > 0) {
       final s = min(1 / 90, left);
-      sim.step(s, EmuInput(joy: joy, jab: _jab, heavy: _heavy, power: _power, take: _take, guard: _guard));
+      sim.step(s, EmuInput(joy: joy, jab: _jab, heavy: _heavy, power: _power, take: _take, guard: _guard), foe: foe);
+      if (foe != null) foe = EmuInput(joy: foe.joy, guard: foe.guard);
       _jab = _heavy = _power = _take = false;
       left -= s;
     }
@@ -250,11 +298,11 @@ class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProvide
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L('YUMRUK'), sprite: 'glove', size: 82, ramp: rampRed, onDown: () => _jab = true)),
-                        Positioned(right: 88, bottom: 0, child: GameOrb(label: L('TEKME'), sprite: 'flame', size: 68, ramp: rampOrange, charge: me.stamina, onDown: () => _heavy = true)),
-                        Positioned(right: 108, bottom: 78, child: GameOrb(label: L('ÖZEL GÜÇ'), sprite: 'bolt', size: 66, ramp: rampGold, charge: me.power, sweet: me.power >= 1, onDown: () => _power = true)),
+                        Positioned(right: 0, bottom: 0, child: GameOrb(label: L('YUMRUK'), sprite: 'glove', size: 82, ramp: rampRed, onDown: () => _press('jab'))),
+                        Positioned(right: 88, bottom: 0, child: GameOrb(label: L('TEKME'), sprite: 'flame', size: 68, ramp: rampOrange, charge: me.stamina, onDown: () => _press('heavy'))),
+                        Positioned(right: 108, bottom: 78, child: GameOrb(label: L('ÖZEL GÜÇ'), sprite: 'bolt', size: 66, ramp: rampGold, charge: me.power, sweet: me.power >= 1, onDown: () => _press('power'))),
                         Positioned(right: 50, bottom: 92, child: GameOrb(label: L('KALKAN'), sprite: 'shield', size: 54, ramp: rampBlue, charge: me.guard, onDown: () => _guard = true, onUp: () => _guard = false)),
-                        Positioned(right: -6, bottom: 90, child: GameOrb(label: L('YERE AL'), sprite: 'up', size: 54, ramp: rampGreen, charge: me.stamina, onDown: () => _take = true)),
+                        Positioned(right: -6, bottom: 90, child: GameOrb(label: L('YERE AL'), sprite: 'up', size: 54, ramp: rampGreen, charge: me.stamina, onDown: () => _press('take'))),
                       ],
                     ),
                   ),
@@ -264,7 +312,8 @@ class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProvide
             ),
           ),
           if (sim.intro > 0) _intro(me),
-          if (sim.over && _over > 2.2) Positioned.fill(child: HidePause(child: _endView())),
+          if (link == null && sim.over && _over > 2.2) Positioned.fill(child: HidePause(child: _endView())),
+          ...duelLayers(sim.over && _over > 2.2),
         ],
       ),
     );
