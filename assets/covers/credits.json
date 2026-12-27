@@ -733,5 +733,12 @@
   "author": "Santeri Viinamäki",
   "license": "CC BY-SA 4.0",
   "attribution": "Playing with smartphone.jpg — Santeri Viinamäki, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), Wikimedia Commons üzerinden. Kırpılıp yeniden boyutlandırıldı."
+ },
+ "emu_characters": {
+  "asset": "assets/covers/emu_characters.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "EMU Karakterleri — EMU özgün çizimi."
  }
 }

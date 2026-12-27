@@ -23633,5 +23633,215 @@
   "author": "EMU",
   "license": "EMU özgün çizim",
   "attribution": "Ekaterina Karsten — EMU özgün piksel çizimi."
+ },
+ "emu_characters.pamuk": {
+  "asset": "assets/items/emu_pamuk.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pamuk — EMU özgün çizimi."
+ },
+ "emu_characters.tarcin": {
+  "asset": "assets/items/emu_tarcin.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Tarçın — EMU özgün çizimi."
+ },
+ "emu_characters.mirnav": {
+  "asset": "assets/items/emu_mirnav.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mırnav — EMU özgün çizimi."
+ },
+ "emu_characters.vak": {
+  "asset": "assets/items/emu_vak.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Vak — EMU özgün çizimi."
+ },
+ "emu_characters.vrak": {
+  "asset": "assets/items/emu_vrak.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Vrak — EMU özgün çizimi."
+ },
+ "emu_characters.kizil": {
+  "asset": "assets/items/emu_kizil.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kızıl — EMU özgün çizimi."
+ },
+ "emu_characters.zibo": {
+  "asset": "assets/items/emu_zibo.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zibo — EMU özgün çizimi."
+ },
+ "emu_characters.bip": {
+  "asset": "assets/items/emu_bip.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bip — EMU özgün çizimi."
+ },
+ "emu_characters.roket": {
+  "asset": "assets/items/emu_roket.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Roket — EMU özgün çizimi."
+ },
+ "emu_characters.kral": {
+  "asset": "assets/items/emu_kral.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kral Emu — EMU özgün çizimi."
+ },
+ "emu_characters.gece": {
+  "asset": "assets/items/emu_gece.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Gece — EMU özgün çizimi."
+ },
+ "emu_characters.lokum": {
+  "asset": "assets/items/emu_lokum.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lokum — EMU özgün çizimi."
+ },
+ "emu_characters.fistik": {
+  "asset": "assets/items/emu_fistik.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Fıstık — EMU özgün çizimi."
+ },
+ "emu_characters.duman": {
+  "asset": "assets/items/emu_duman.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Duman — EMU özgün çizimi."
+ },
+ "emu_characters.kiraz": {
+  "asset": "assets/items/emu_kiraz.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kiraz — EMU özgün çizimi."
+ },
+ "emu_characters.bulut": {
+  "asset": "assets/items/emu_bulut.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Bulut — EMU özgün çizimi."
+ },
+ "emu_characters.piril": {
+  "asset": "assets/items/emu_piril.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Pırıl — EMU özgün çizimi."
+ },
+ "emu_characters.mercan": {
+  "asset": "assets/items/emu_mercan.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Mercan — EMU özgün çizimi."
+ },
+ "emu_characters.dalga": {
+  "asset": "assets/items/emu_dalga.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Dalga — EMU özgün çizimi."
+ },
+ "emu_characters.inci": {
+  "asset": "assets/items/emu_inci.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "İnci — EMU özgün çizimi."
+ },
+ "emu_characters.yosun": {
+  "asset": "assets/items/emu_yosun.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Yosun — EMU özgün çizimi."
+ },
+ "emu_characters.lacivert": {
+  "asset": "assets/items/emu_lacivert.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Lacivert — EMU özgün çizimi."
+ },
+ "emu_characters.kopuk": {
+  "asset": "assets/items/emu_kopuk.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Köpük — EMU özgün çizimi."
+ },
+ "emu_characters.kor": {
+  "asset": "assets/items/emu_kor.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Kor — EMU özgün çizimi."
+ },
+ "emu_characters.buzul": {
+  "asset": "assets/items/emu_buzul.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Buzul — EMU özgün çizimi."
+ },
+ "emu_characters.sakura": {
+  "asset": "assets/items/emu_sakura.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Sakura — EMU özgün çizimi."
+ },
+ "emu_characters.neon": {
+  "asset": "assets/items/emu_neon.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Neon — EMU özgün çizimi."
+ },
+ "emu_characters.altin_bip": {
+  "asset": "assets/items/emu_altin_bip.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Altın Bip — EMU özgün çizimi."
+ },
+ "emu_characters.zumrut": {
+  "asset": "assets/items/emu_zumrut.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Zümrüt — EMU özgün çizimi."
+ },
+ "emu_characters.simsek": {
+  "asset": "assets/items/emu_simsek.webp",
+  "source": "",
+  "author": "EMU",
+  "license": "EMU özgün çizim",
+  "attribution": "Şimşek — EMU özgün çizimi."
  }
 }

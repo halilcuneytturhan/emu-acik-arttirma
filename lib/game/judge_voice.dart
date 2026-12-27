@@ -66,6 +66,12 @@ const judgeVoices = <String, JudgeVoice>{
     '{1} zayıf: benzer güçler üst üste binmiş.',
     [('Şehir saldırı altındayken', {'power', 'threat', 'defense'}), ('Uzun soluklu bir planda', {'smarts', 'cunning', 'resources'})],
   ),
+  'emu': JudgeVoice(
+    '{0} adanın yıldızı; {1} tarafıyla öne çıkıyor.',
+    '{0} bu takımda en az parlayan; {1} tarafı zayıf.',
+    '{1} zayıf: aynı rolde çok karakter var.',
+    [('Adanın kenarında sıkışınca', {'speed', 'defense'}), ('Son karakterler kalınca', {'power', 'defense'})],
+  ),
   'powers': JudgeVoice(
     '{0} setin en değerli parçası; {1} tarafı çok güçlü.',
     '{0} setin en az işe yarayanı; {1} tarafı zayıf.',
@@ -227,6 +233,7 @@ const judgeTopics = <String, String>{
   'mythic_creatures': 'animals',
   'cute_animals': 'pets',
   'pets': 'pets',
+  'emu_characters': 'emu',
   'superheroes': 'heroes',
   'supervillains': 'heroes',
   'superpowers': 'powers',

@@ -140,6 +140,12 @@ final gameHelps = <String, GameHelp>{
     L('Altın tuş dolunca hayvanına özel hamle: kükreme, zehir, deprem…'),
     L('Yorulan hayvanını resmine dokunup değiştir. Bütün hayvanları pes eden kaybeder.'),
   ]),
+  'emu': GameHelp(L('Karakter Kapışması'), 'paw', [
+    L('Joystick ile dolaş. Kırmızı tuş tokat atar, turuncu tuş yuvarlanıp devirir.'),
+    L('Rakibin altı kızarınca vuracak: KAÇ ya da ondan önce vur, kritik olur.'),
+    L('Altın tuş dolunca karakterine özel hareket: her karakterinki farklı.'),
+    L('Yorulan karakterini resmine dokunup değiştir. Bütün karakterleri yorulan kaybeder.'),
+  ]),
   'hero': GameHelp(L('Kahraman Dövüşü'), 'mask', [
     L('Joystick ile dolaş. Kırmızı tuş yumruk, turuncu tuş rakibi deviren tekme.'),
     L('Rakibin altı kızarınca vuracak: KAÇ ya da ondan önce vur, kritik olur.'),

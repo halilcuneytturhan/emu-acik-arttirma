@@ -18,6 +18,7 @@ const Map<String, (String, String)> catalogEn = {
   'cute_animals': ('Cutest Animals', 'Build the cutest five that win everyone\'s heart.'),
   'dinosaurs': ('Dinosaurs', 'Build a five-dinosaur herd to rule the prehistoric world.'),
   'mythic_creatures': ('Mythical Creatures', 'Build an army of five creatures from legend.'),
+  'emu_characters': ('EMU Characters', 'Build a team of five characters to battle on the island above the clouds.'),
   'superheroes': ('Superheroes', 'Build a team of five heroes to protect the city.'),
   'supervillains': ('Supervillains', 'Build a gang of five villains to take over the world.'),
   'superpowers': ('Superpowers', 'Collect five superpowers that make the best combo together.'),

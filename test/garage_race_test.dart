@@ -8,6 +8,7 @@ import 'package:emu_acik_artirma/core/catalog.dart';
 import 'package:emu_acik_artirma/core/models.dart';
 import 'package:emu_acik_artirma/game/lineup.dart';
 import 'package:emu_acik_artirma/game/local_session.dart';
+import 'package:emu_acik_artirma/match/beast_match.dart';
 import 'package:emu_acik_artirma/match/football_match.dart';
 import 'package:emu_acik_artirma/match/game_ticker.dart';
 import 'package:emu_acik_artirma/match/motor_match.dart';
@@ -106,6 +107,33 @@ void main() {
         await run(t, 4);
       }
       expect(find.byType(MotorMatchScreen), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+      await run(t, 3);
+    });
+  }
+
+  for (final (n, size) in [(2, const Size(390, 844)), (4, const Size(390, 844))]) {
+    testWidgets('EMU Karakterleri $n kişi: sonuç ekranından adaya çıkılır', (t) async {
+      await setUpView(t, size);
+      final s = await t.runAsync(() => finished('emu_characters', n));
+      await t.pumpWidget(MaterialApp(home: ResultScreen(session: s!, isLocal: true)));
+      await run(t, 3);
+      final go = find.text(n == 2 ? 'Adaya çık' : 'Turnuvayı oyna').first;
+      await t.ensureVisible(go);
+      await t.tap(go);
+      await run(t, 1);
+      for (var step = 0; step < 8 && find.byType(BeastMatchScreen).evaluate().isEmpty; step++) {
+        final names = [for (final x in s.picks(0)) RegExp.escape(x.name)];
+        for (final l in ['ANLADIM, BAŞLA', 'Maça çık', 'Turnuvaya başla', 'Maçı oyna', 'Sonucu gör', ...names]) {
+          final f = find.textContaining(RegExp(l)).hitTestable();
+          if (f.evaluate().isEmpty) continue;
+          await t.tap(f.first);
+          break;
+        }
+        await run(t, 4);
+      }
+      expect(find.byType(BeastMatchScreen), findsOneWidget);
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());
       await run(t, 3);

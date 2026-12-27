@@ -42,6 +42,10 @@ export const VOICES: Record<string, Voice> = {
     guide: "Çizgi roman anlatıcısı gibi konuş: güçler, zaaflar, strateji, ekip olarak nasıl tamamladıkları. Senaryolar: 'Şehir saldırı altındayken' ve 'Uzun soluklu bir planda'.",
     off: /gol at|penaltı|kaleci|forvet|orta saha|sahada|hücum hattı/i,
   },
+  emu: {
+    guide: "Bunlar oyunun kendi sevimli karakterleri: neşeli konuş; güç, hız, dayanıklılık ve rollerin birbirini tamamlamasını anlat. Kan, ölüm ya da fiyat anlatma. Senaryolar: 'Adanın kenarında sıkışınca' ve 'Son karakterler kalınca'.",
+    off: /gol at|penaltı|kaleci|forvet|orta saha|sahada|hücum hattı|öldür|parçala/i,
+  },
   powers: {
     guide: "Bunlar kişi değil GÜÇ, BÜYÜ ya da EŞYA: ne işe yaradıklarını, birlikte nasıl birleştiklerini ve kusurlarını anlat; onlara insan gibi davranma. Senaryolar: 'Zor bir anda' ve 'Her gün kullansan'.",
     off: /gol at|penaltı|kaleci|forvet|orta saha|sahada|hücum hattı/i,
@@ -165,6 +169,7 @@ export const TOPICS: Record<string, string> = {
   mythic_creatures: "animals",
   cute_animals: "pets",
   pets: "pets",
+  emu_characters: "emu",
   superheroes: "heroes",
   supervillains: "heroes",
   superpowers: "powers",

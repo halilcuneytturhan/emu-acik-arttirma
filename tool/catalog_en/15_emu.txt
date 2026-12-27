@@ -1,0 +1,35 @@
+@emu_characters
+!power|Power|How hard the hits are.
+!speed|Speed|Running and dodging.
+!defense|Toughness|How many hits it can take.
+!balance|Team fit|Having different roles together.
+Pamuk|Pamuk|A bunny who is next to you in the blink of an eye.|A snow-white jumper with long ears.
+Tarçın|Tarçın|A bear who does not let go easily.|A honey-colored, thick-furred and very sturdy friend.
+Mırnav|Mırnav|A cat who sneaks up and swats again and again.|Gray fur, whiskers and very nimble.
+Vak|Vak|A chick whose shout freezes rivals on the spot.|A tiny yellow bird with a huge voice.
+Vrak|Vrak|A frog who leaps up and lands right on the rival.|A green jumping champion from the pond.
+Kızıl|Kızıl|A fox who confuses rivals with a sly look.|An orange, pointy-eared trickster of the forest.
+Zibo|Zibo|An alien who fires rays from the antennas.|A turquoise guest from another planet.
+Bip|Bip|A robot whose metal body hardly gets a scratch.|A battery-powered iron friend with square eyes.
+Roket|Roket|An astronaut who takes off and crashes down from above.|Travels among the stars in a glass helmet.
+Kral Emu|King Emu|A crowned ruler whose single step shakes the ground.|A golden noble who always wears a crown.
+Gece|Gece|A cat who steps out of the dark and strikes with moonlight.|A dark purple shadow who loves the stars.
+Lokum|Lokum|A bunny whose gaze makes rivals forget the fight.|Pink, long-eared and smelling of powdered sugar.
+Fıstık|Fıstık|A slow bear nobody can move.|A chubby, light green candy shop apprentice.
+Duman|Duman|A cat who drifts by like fog and is hard to catch.|A dark gray cat who looks fresh out of a chimney.
+Kiraz|Kiraz|A chick who fires pits from far away.|Bright red, as if freshly picked from the branch.
+Bulut|Bulut|A frog who rains on rivals and slows them down.|Sky blue and soft as cotton.
+Pırıl|Pırıl|An alien whose sparkle blinds rivals.|A pure white visitor who shines while standing still.
+Mercan|Mercan|A sea cat who flips in and knocks rivals over.|Reddish orange and living on the reef.
+Dalga|Dalga|A frog who raises the water and pushes rivals away.|Ocean blue and crazy about surfing.
+İnci|İnci|A graceful bunny who endures like a shell.|Shiny white, as if fresh from an oyster.
+Yosun|Yosun|A heavy, unshakable bear from the bottom of the sea.|A dark green giant who clings to rocks.
+Lacivert|Lacivert|An armored robot built for deep water.|A submarine friend the color of the night sea.
+Köpük|Köpük|A chick who covers rivals in tiring foam.|Light blue, as if fresh out of the bath.
+Kor|Kor|A fiery cat who bursts into flames and flips in.|Red fur glowing like hot coal.
+Buzul|Buzul|A polar bear whose breath turns the ground to ice.|An ice-blue big friend who walks on snow.
+Sakura|Sakura|A bunny who enchants rivals with petals.|The color of pink trees blooming in spring.
+Neon|Neon|An alien who glows in the dark and fires lasers.|Bright green, like a nightclub sign.
+Altın Bip|Golden Bip|A robot whose solid gold fist shakes the ground.|A shiny machine out of a treasure chest.
+Zümrüt|Zümrüt|A frog who drops from above, hard as a jewel.|Glitters like a precious green stone.
+Şimşek|Şimşek|A chick who flashes by faster than the eye.|Like the yellow light that flashes in a stormy sky.

@@ -42,6 +42,7 @@ def slug(s: str) -> str:
 # Adı düzeltilen seçenekler: sunucu, geçmiş ve fotoğraflar kimliğe bağlı olduğu
 # için ad değişse de eski kimlik korunur.
 KEEP_ID = {
+    "emu_characters": {"Kral Emu": "kral"},
     "fastest_animals": {"Gezgin doğan": "alaca_dogan", "Ebabil": "kara_surmeli_ebabil"},
     "sky_rulers": {"Gezgin doğan": "alaca_dogan", "Ebabil": "kara_surmeli", "Balaban": "balaban_kizil_sahin",
                    "Kerkenez": "bayagi_sahin_kerkenez", "Kar baykuşu": "dogu_baykusu_kar_baykusu"},

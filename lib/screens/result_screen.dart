@@ -631,6 +631,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     if (o == 'volley') return ('volley', L('Fileye geç'));
     if (o == 'pingpong') return ('tennis', L('Masaya geç'));
     if (isTennisCategory(c) || o == 'tennis') return ('tennis', L('Korta çık'));
+    if (isEmuCategory(c)) return ('paw', L('Adaya çık'));
     if (isMotorCategory(c)) return ('car', L('Piste çık'));
     if (c.id == 'fencing_stars') return ('sword', L('Piste çık'));
     if (c.id == 'wrestling_stars') return ('glove', L('Mindere çık'));
@@ -723,7 +724,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title, rowing: row)
         : quiz
         ? showQuizMatch(c, category: category, me: me, rival: rival, tournament: title)
-        : isBeastCategory(category) || isHeroCategory(category)
+        : isBeastCategory(category) || isHeroCategory(category) || isEmuCategory(category)
         ? showBeastMatch(c, category: category, me: me, rival: rival, tournament: title)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // İlk kez açılan oyunda kontrolleri anlat.
@@ -755,6 +756,8 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? 'swimming'
         : quiz
         ? (isMillionaireCategory(category) ? 'millionaire' : 'quiz')
+        : isEmuCategory(category)
+        ? 'emu'
         : isHeroCategory(category)
         ? 'hero'
         : isBeastCategory(category)
@@ -814,7 +817,7 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
           final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
           return showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
         } else {
-          return isBeastCategory(category) || isHeroCategory(category)
+          return isBeastCategory(category) || isHeroCategory(category) || isEmuCategory(category)
               ? showBeastMatch(context, category: category, me: team(_view), rival: team(r))
               : showArenaDuel(context, category: category, me: team(_view), rival: team(r));
         }
@@ -835,9 +838,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
     if (!mounted) return;
     MatchCheer.set(me, rival);
     final score = await play();
+    final star = MatchCheer.star;
     MatchCheer.set(null, null);
     if (score == null || !mounted) return;
-    await showDuelOutro(context, me: me, rival: rival, score: score, onPro: () => showPro(context));
+    await showDuelOutro(context, me: me, rival: rival, score: score, star: star, onPro: () => showPro(context));
   }
 
   Widget _playAgainButton() {

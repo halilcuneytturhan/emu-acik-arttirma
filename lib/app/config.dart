@@ -17,7 +17,7 @@ abstract final class AppConfig {
   /// eski sürümün tanımadığı kategorileri (catalog_categories.min_level) ve
   /// güncelleme uyarısını (app_release.latest_level) buna göre belirler.
   /// 1.0 başlık göndermez ve 0 sayılır.
-  static const level = 5;
+  static const level = 6;
 
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');

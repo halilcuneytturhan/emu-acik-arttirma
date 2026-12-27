@@ -9,6 +9,9 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Mağaza: üstte vitrin (`shop_showcase.dart`), kutularda dönen ürün (`SmallTurntables`: 3B model ilk dokunuşta kurulur), satırlarda altın elmas etiketi. Karakter yapıcıda parçalar elmasla (`lib/core/creator_parts.dart`).
 - Hayvan dövüşü gerçek zamanlı (`beast_match/beast_sim/beast3d`): seyirci YOK, hayvan ölmez, "pes eder". Boylar `Beast.small` ile hep birlikte küçülür. Süper kahraman/kötü kategorileri aynı motorda, uydurma ad ve kostümle (`hero_fight.dart`); kart adları değişmedi.
 - Dövüş sporları: `combat_kilo.dart` yaklaşık kilolar; siklet farkı vuruş, atış ve kilidi etkiler. Eskrimde etkisi yok.
+- **EMU Karakterleri kategorisi** (`emu_characters`, kaynak `tool/catalog_src/15_emu.txt`): 30 karakter açık artırmaya çıkar, sonra bulut adasında kapışır (`lib/match/emu_fight.dart`, motor hayvan/kahraman dövüşünün aynısı). Oyuncunun kendi karakteri kendi kıyafeti ve sevinciyle çıkar, güç almaz. Sende olmayan en çok hasar veren karakter maç sonunda önerilir (`MatchCheer.star`). Paralı karakter bedavadan güçlü yapılmaz (`test/emu_fight_test.dart`).
+  - Yeni karakter eklenince: `wallet.dart`, `15_emu.txt` (TR ve EN), `_emuKits`, `EmuCheer._all`; kart resmi `tool/shots/emu_cards_test.dart` + `tool/make_emu_cards.py`, sonra `tool/build_catalog.py`.
+  - **Bekleyen SQL:** `supabase/migrations/20270111000000_emu_characters.sql` (çalışmadan bu kategoriyle çevrimiçi oda kurulamaz). `AppConfig.level` 6 oldu; 1.0.4 yayına girince `latest_level = 6`.
 - **Karakterler maçın içinde** (`lib/widgets/character_duel.dart`, `cheer_avatar.dart`, `lib/core/emu_moves.dart`): sonuç ekranından maça girince VS sahnesi, sayı olunca kenardan sevinç (`MatchCheer.score`), maç bitince kazananın sevinci ve rakibin karakterini alma/deneme önerisi. Her karakterin sevinci ayrı; yeni karakter eklenince `EmuCheer._all`'a da ekle. Karakter maçta güç vermez. Turnuvada VS yok.
 - Seti tamamlayana satılmayan profil çerçevesi (`ProfileFrame.pack`, `ProfileStyle.rewardOf`).
 - Yüzme, atletizm ve triatlonda sporcu puanı hıza daha çok yansıyor.
@@ -28,7 +31,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   - Test APK'sı yalnız arm64 (32 bit eski telefonlara ve x86 emülatöre kurulmaz); `--split-debug-info`, semboller Actions çıktısında ("symbols"). Play Store'a APK değil AAB yüklenir.
   - Fotoğraflar en çok 384 px, WebP kalite 40; kapaklar kalite 50. Yeni fotoğrafta `tool/compress_items.py` aynı ayarı uygular. Sıkıştırılmış dosyaları yeniden sıkıştırma, kalite düşer.
   - Katalogda kullanılmayan 53 görsel dosyası silindi (git geçmişinde var).
-- **Sürüm seviyesi (`AppConfig.level`, şu an 5 = 1.0.4; 1.0.3 = 4; 1.0.2 = 3; 1.0.1 = 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
+- **Sürüm seviyesi (`AppConfig.level`, şu an 6 = 1.0.4; 1.0.3 = 4; 1.0.2 = 3; 1.0.1 = 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
   - Yeni kategori eklerken: level'i 1 artır, `catalog_categories.min_level`'i o kategoride yeni level yap. Eski sürüm odaya girince çökmez, "güncelle" mesajı görür.
   - Yeni sürüm YAYINA GİRDİKTEN sonra: `update emu_aa.app_release set latest_level = <level>;` (açılışta güncelleme uyarısı çıkar).
 - **Hata kayıtları:** `select * from emu_aa.client_errors order by id desc;` Yalnız Dart hataları ve yalnız release derlemede. Kod adları gizlidir; okumak için Codemagic `build/symbols` + `flutter symbolize`. Yerel iOS çökmeleri App Store Connect / Xcode'da.
@@ -36,7 +39,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
 ## Sürüm 1.0.4 hazırlığı ve eksik SQL'ler (2026-12-27)
-- **1.0.3 App Store'da yayında** (2026-12-25, mağaza kaydından doğrulandı). Kod 1.0.4, `AppConfig.level` 5. Yayına girince (önce değil): `update emu_aa.app_release set latest_level = 5;`
+- **1.0.3 App Store'da yayında** (2026-12-25, mağaza kaydından doğrulandı). Kod 1.0.4, `AppConfig.level` 6. Yayına girince (önce değil): `update emu_aa.app_release set latest_level = 6;`
 - **SQL çalıştırıldı:** `supabase/bekleyen_2026-12-27.sql` (2026-12-27, sunucudan doğrulandı). İçinde: `20261230000000_friend_request_user`, `20270104000000_player_character`, `20270109000000_photo_blocks` (üçü de sunucuda eksikti), `update_room`, katalog düzeltmeleri, `latest_level = 4`. Bilinen bekleyen SQL yok.
 - **Jeton hatası düzeldi:** `showRewardBurst` 2,2 sn sonra en üstteki ekranı kapatıyordu; jeton alınca açılan maç kapanıyordu. Süreyle kapanan pencerede `nav.pop()` yerine `closeRoute` kullan. Test: `token_burst_test.dart`.
 - **Ortak Oyuncu:** rakibin seçimi ve önündeki takımlar iki taraf seçene kadar gizli (`HiddenCrest`); geri sayım ve buton piksel. Ekran çekimi: `flutter test tool/shots/ortak_test.dart --update-goldens`.

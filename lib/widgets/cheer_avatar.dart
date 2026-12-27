@@ -68,6 +68,12 @@ class _CheerAvatarState extends State<CheerAvatar> with SingleTickerProviderStat
   }
 }
 
+/// Sevinç parçacıklarını arenadaki karakterin çevresine çizer.
+void paintCheerSparks(Canvas canvas, Size size, EmuSpark spark, Color tint, double t, {bool front = true}) => _SparkPainter(spark, tint, t, front).paint(canvas, size);
+
+/// Yenilenin tepesindeki yağmur bulutu.
+void paintSadCloud(Canvas canvas, Size size, double t) => _RainPainter(t).paint(canvas, size);
+
 /// Karakterin çevresine fışkıran parçacıklar. [front] önde kalan yarısını çizer.
 class _SparkPainter extends CustomPainter {
   _SparkPainter(this.spark, this.tint, this.t, this.front);

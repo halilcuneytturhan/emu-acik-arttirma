@@ -6,7 +6,7 @@
   {"name": "Hayvanlar ve Yaratıklar", "desc": "Doğanın ve efsanelerin en güçlüleri.", "palette": "forest",
    "featured": ["strongest_animals", "dangerous_animals", "sea_rulers", "dinosaurs"]},
   {"name": "Kahramanlar ve Güçler", "desc": "Süper ekibini topla.", "palette": "night",
-   "featured": ["superheroes", "supervillains", "superpowers", "element_powers"]},
+   "featured": ["emu_characters", "superheroes", "supervillains", "superpowers"]},
   {"name": "Dizi, Film ve Oyun Karakterleri", "desc": "Ekranların sevilen yüzleri.", "palette": "bordo",
    "featured": ["tr_series", "foreign_series", "movie_characters", "game_characters"]},
   {"name": "Hayatta Kalma ve Ekip Kurma", "desc": "Zor senaryolar, doğru ekip.", "palette": "olive",

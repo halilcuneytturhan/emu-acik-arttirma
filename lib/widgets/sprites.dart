@@ -235,6 +235,7 @@ const _byCategory = {
   'cute_animals': 'heart',
   'dinosaurs': 'bone',
   'mythic_creatures': 'c_horn',
+  'emu_characters': 'paw',
   'superheroes': 'mask',
   'supervillains': 'skull',
   'superpowers': 'bolt',

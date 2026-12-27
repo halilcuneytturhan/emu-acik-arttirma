@@ -31,6 +31,9 @@ class Duelist {
 /// [CheerLayer] o tarafın karakterini kendi sevinciyle kenardan çıkarır.
 abstract final class MatchCheer {
   static Duelist? me, rival;
+
+  /// Maçta parlayan ama oyuncuda olmayan karakter (EMU Karakterleri).
+  static EmuCharacter? star;
   static final pop = ValueNotifier<({bool mine, int n})?>(null);
   static DateTime _last = DateTime(0);
 
@@ -38,6 +41,7 @@ abstract final class MatchCheer {
     me = a;
     rival = b;
     pop.value = null;
+    star = null;
     _last = DateTime(0);
   }
 
@@ -286,11 +290,12 @@ class _SplitPainter extends CustomPainter {
 
 /// Maçtan sonra: kazananın karakteri kendi sevincini yapar, kaybedeninki
 /// yanında üzülür. Altında rakibin (sende yoksa) karakteri önerilir.
-Future<void> showDuelOutro(BuildContext context, {required Duelist me, required Duelist rival, required (int, int) score, VoidCallback? onPro}) =>
-    Navigator.of(context).push(_route<void>(DuelOutro(me: me, rival: rival, score: score, onPro: onPro)));
+Future<void> showDuelOutro(BuildContext context, {required Duelist me, required Duelist rival, required (int, int) score, EmuCharacter? star, VoidCallback? onPro}) =>
+    Navigator.of(context).push(_route<void>(DuelOutro(me: me, rival: rival, score: score, star: star, onPro: onPro)));
 
 class DuelOutro extends StatelessWidget {
-  const DuelOutro({super.key, required this.me, required this.rival, required this.score, this.onPro});
+  const DuelOutro({super.key, required this.me, required this.rival, required this.score, this.star, this.onPro});
+  final EmuCharacter? star;
   final Duelist me, rival;
   final (int, int) score;
   final VoidCallback? onPro;
@@ -344,7 +349,7 @@ class DuelOutro extends StatelessWidget {
                     Text(top.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: pixelFont, fontSize: short ? 18 : 22, color: Colors.white)),
                     Text('${L('Sevinci')}: ${L(cheer.name)}', textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: Color.lerp(col, Colors.white, .5))),
                     SizedBox(height: short ? 8 : 14),
-                    CharacterOffer(rival: rival.character, onPro: onPro),
+                    CharacterOffer(rival: rival.character, star: star, onPro: onPro),
                     SizedBox(height: short ? 8 : 12),
                     PixelButton(label: L('DEVAM'), onTap: () => Navigator.of(context).pop(), height: short ? 46 : 54),
                   ],
@@ -393,14 +398,16 @@ class _StagePainter extends CustomPainter {
 /// Az önce görülen karakteri sahiplenme önerisi: rakibinki sende yoksa o,
 /// varsa bu haftanın sınırlı karakteri. Elmasla alınır ya da bir maç denenir.
 class CharacterOffer extends StatefulWidget {
-  const CharacterOffer({super.key, required this.rival, this.onPro});
+  const CharacterOffer({super.key, required this.rival, this.star, this.onPro});
   final EmuCharacter rival;
+  final EmuCharacter? star;
   final VoidCallback? onPro;
 
   /// Önerilecek karakter; hepsi oyuncudaysa null.
-  static EmuCharacter? pick(EmuCharacter rival) {
+  static EmuCharacter? pick(EmuCharacter rival, [EmuCharacter? star]) {
     final w = Wallet.instance;
     bool sale(EmuCharacter c) => !c.custom && !w.owns(c.id) && (c.pack.pro || Wallet.shopGemPrice(c) > 0);
+    if (star != null && sale(star)) return star;
     if (sale(rival)) return rival;
     final week = limitedThisWeek();
     return sale(week) ? week : null;
@@ -411,7 +418,7 @@ class CharacterOffer extends StatefulWidget {
 }
 
 class _CharacterOfferState extends State<CharacterOffer> {
-  late final EmuCharacter? _c = CharacterOffer.pick(widget.rival);
+  late final EmuCharacter? _c = CharacterOffer.pick(widget.rival, widget.star);
   bool _busy = false;
   String? _done;
 
@@ -458,7 +465,7 @@ class _CharacterOfferState extends State<CharacterOffer> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _done ?? (theirs ? Lf('Rakibinin karakteri: {0}', {'0': c.name}) : Lf('Bu haftanın karakteri: {0}', {'0': c.name})),
+                    _done ?? (c.id == widget.star?.id ? Lf('Takımının yıldızı: {0}', {'0': c.name}) : theirs ? Lf('Rakibinin karakteri: {0}', {'0': c.name}) : Lf('Bu haftanın karakteri: {0}', {'0': c.name})),
                     style: const TextStyle(fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w900, color: Colors.white),
                   ),
                   if (_done == null) ...[
