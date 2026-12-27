@@ -14,7 +14,11 @@ import 'backend.dart';
 /// telefonda da aynıdır. Supabase Realtime "broadcast" kanalı kullanılır
 /// (veritabanına yazılmaz).
 class MatchLink {
-  MatchLink({required this.matchId, required this.host});
+  MatchLink({required this.matchId, required this.host, this.realtime});
+
+  /// Testlerde sahte sunucu; yoksa uygulamanın kendi bağlantısı.
+  final RealtimeClient? realtime;
+  RealtimeClient get _rt => realtime ?? Backend.instance.client.realtime;
 
   final String matchId;
   final bool host;
@@ -106,7 +110,7 @@ class MatchLink {
 
   Future<void> open() async {
     _openedAt = DateTime.now();
-    await Backend.instance.ensureSession();
+    if (realtime == null) await Backend.instance.ensureSession();
     _subscribe();
     // Karşı taraf sonradan girerse de görsün diye "buradayım" tekrarlanır.
     _hello = Timer.periodic(const Duration(milliseconds: 700), (_) {
@@ -119,7 +123,7 @@ class MatchLink {
 
   void _subscribe() {
     if (_closed) return;
-    final ch = Backend.instance.client.channel('fb:$matchId', opts: const RealtimeChannelConfig(self: false));
+    final ch = _rt.channel('fb:$matchId', const RealtimeChannelConfig(self: false));
     _ch = ch;
     bool mine(Map<String, dynamic> p) {
       if (p['n'] != _peerNonce) return false;
@@ -182,6 +186,8 @@ class MatchLink {
           },
         )
         .subscribe((status, _) {
+          // Yenisi açılırken kapatılan eski kanalın haberi yeni kanalı kapatmasın.
+          if (!identical(_ch, ch)) return;
           final ok = status == RealtimeSubscribeStatus.subscribed;
           if (ok != connected) {
             connected = ok;
@@ -204,7 +210,7 @@ class MatchLink {
       _ch = null;
       if (old != null) {
         try {
-          await Backend.instance.client.removeChannel(old);
+          await _rt.removeChannel(old);
         } catch (e) {
           debugPrint('match_link: $e');
         }
@@ -291,6 +297,6 @@ class MatchLink {
     _reopen?.cancel();
     final ch = _ch;
     _ch = null;
-    if (ch != null) await Backend.instance.client.removeChannel(ch);
+    if (ch != null) await _rt.removeChannel(ch);
   }
 }
