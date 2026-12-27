@@ -13,10 +13,13 @@ from PIL import Image, ImageFilter
 src = Image.open(sys.argv[1]).convert("RGB")
 out = Path(__file__).resolve().parent.parent / "assets" / "branding"
 out.mkdir(parents=True, exist_ok=True)
+# Uygulamanın açmadığı kaynak görseller pakete girmesin.
+src_out = out.parent.parent / "tool" / "branding"
+src_out.mkdir(parents=True, exist_ok=True)
 W, H = src.size
 
-src.save(out / "logo_source.png", optimize=True)  # 1254x1254 orijinal
-src.resize((1024, 1024), Image.LANCZOS).save(out / "app_icon.png", optimize=True)
+src.save(src_out / "logo_source.png", optimize=True)  # 1254x1254 orijinal
+src.resize((1024, 1024), Image.LANCZOS).save(src_out / "app_icon.png", optimize=True)
 src.resize((512, 512), Image.LANCZOS).save(out / "logo_512.png", optimize=True)
 
 a = np.asarray(src).astype(np.float32)
@@ -51,5 +54,5 @@ for _ in range(10):
     pa[hard] = np.asarray(blur)[hard]
     plate = Image.fromarray(pa)
     blur = plate.filter(ImageFilter.GaussianBlur(40))
-plate.filter(ImageFilter.GaussianBlur(2)).resize((627, 627), Image.LANCZOS).save(out / "logo_plate.png", optimize=True)
+plate.filter(ImageFilter.GaussianBlur(2)).resize((627, 627), Image.LANCZOS).save(src_out / "logo_plate.png", optimize=True)
 print("ok", list(p.name for p in out.iterdir()))

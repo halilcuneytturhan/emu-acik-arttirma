@@ -85,7 +85,19 @@ flutter:
     - assets/covers/
     - assets/items/
     - assets/sfx/
-    - assets/music/
+    # Her telefona yalnız çaldığı biçim gider (bkz. lib/app/music.dart).
+    - path: assets/music/ana_menu_loop.ogg
+      platforms: [android]
+    - path: assets/music/ana_menu_loop.m4a
+      platforms: [ios, macos, web, linux, windows]
+    - path: assets/music/lobi_loop.ogg
+      platforms: [android]
+    - path: assets/music/lobi_loop.m4a
+      platforms: [ios, macos, web, linux, windows]
+    - path: assets/music/acik_artirma_loop.ogg
+      platforms: [android]
+    - path: assets/music/acik_artirma_loop.m4a
+      platforms: [ios, macos, web, linux, windows]
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-Baloo2.txt
   fonts:
