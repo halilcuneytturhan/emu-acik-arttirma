@@ -1,3 +1,4 @@
+import 'creator_parts.dart';
 import '../l10n/lang.dart';
 import 'dart:convert';
 import 'dart:math';
@@ -273,6 +274,7 @@ class Wallet extends ChangeNotifier {
 
   set selected(String id) {
     if (!owns(id)) return;
+    CreatorParts.keep(_p.getString('w_char'));
     _p.setString('w_char', id);
     _p.remove('w_trial');
     _p.remove('w_trial_day');

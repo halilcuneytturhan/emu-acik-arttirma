@@ -1,3 +1,4 @@
+import '../widgets/player_card_sheet.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
@@ -355,7 +356,10 @@ class _ClanScreenState extends State<ClanScreen> {
           if (ms.isEmpty)
             Text(L('Üye listesi yükleniyor…'), style: TextStyle(fontSize: 12.5, color: Color(0x99FFFFFF))),
           for (var i = 0; i < ms.length; i++)
-            Container(
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showPlayerCard(context, user: ms[i].user, nickname: ms[i].nickname, me: ms[i].me),
+              child: Container(
               margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
@@ -402,7 +406,7 @@ class _ClanScreenState extends State<ClanScreen> {
                     ),
                 ],
               ),
-            ),
+            )),
         ],
       ),
     );

@@ -6,6 +6,8 @@
 /// Gölge, cam, geçiş, "canlı" ışığı ve süs çizgisi kullanılmaz.
 library;
 
+import 'dart:math' show min;
+
 import 'package:flutter/material.dart';
 
 import '../l10n/lang.dart';
@@ -559,7 +561,7 @@ class TvFight extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var i = 1; i <= rounds; i++) Container(width: 12, height: 4, margin: const EdgeInsets.symmetric(horizontal: 1.5), color: i <= round ? Colors.white : const Color(0x55000000)),
+                    for (var i = 1; i <= rounds; i++) Container(width: min(12.0, 54 / rounds - 3), height: 4, margin: const EdgeInsets.symmetric(horizontal: 1.5), color: i <= round ? Colors.white : const Color(0x55000000)),
                   ],
                 ),
               ),

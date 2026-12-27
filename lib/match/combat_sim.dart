@@ -16,9 +16,12 @@ class _F {
   final Discipline disc;
   final _Style style;
 
-  /// Siklete göre boy: güçlü/ağır dövüşçüler tam boy kalır, çevik/hafif
-  /// sikletler biraz (en çok %8) küçük çizilir.
-  double get bodyScale => 1 - 0.08 * ((cev - guc) / 3).clamp(0.0, 1.0);
+  /// Siklete göre boy: hafif sikletler en çok %11 küçük çizilir.
+  double get bodyScale => (0.89 + (kilo - 50) * 0.0019).clamp(0.89, 1.04);
+  late final double kilo = fighterKilo(item);
+
+  /// Siklet farkı: 1 eşit, büyük olan ağır. Eskrimde kilonun önemi yok.
+  double over(_F o) => disc.sword ? 1 : pow(kilo / o.kilo, 0.75).toDouble().clamp(0.55, 1.8);
   Offset pos = Offset.zero, vel = Offset.zero;
   double hp = 100, stamina = 1;
 
@@ -77,7 +80,7 @@ class _F {
   }
 
   double get maxHp => 160 + day * 8;
-  double get speed => (2.0 + cev * 0.12) * (1 - 0.35 * legDmg) * (stamina < 0.25 ? 0.82 : 1);
+  double get speed => (2.0 + cev * 0.12) * (1 - 0.35 * legDmg) * (disc.sword ? 1 : (1 + (75 - kilo) * 0.0025).clamp(0.9, 1.07)) * (stamina < 0.25 ? 0.82 : 1);
   double get _quick => atkKind == 0 && mv.heavy ? 0.7 : 1; // ağır hamlenin hızlı hâli
   double get windup => mv.wind * _quick - cev * 0.005;
   double get total => windup + mv.rec * _quick;
@@ -593,7 +596,7 @@ class _CSim {
   void _sweep(_F x, _F o) {
     x.cd = 0.9;
     x.stamina = max(0, x.stamina - 0.08);
-    final p = 0.17 + (x.guc - o.guc) * 0.02 + (x.stamina - o.stamina) * 0.15;
+    final p = 0.17 + (x.over(o) - 1) * 0.2 + (x.guc - o.guc) * 0.02 + (x.stamina - o.stamina) * 0.15;
     if (rng.nextDouble() > (x.rocked ? p * 0.5 : p)) {
       events.add('block');
       return;
@@ -662,7 +665,7 @@ class _CSim {
       x.lockT += dt;
       o.ground = max(o.ground, 0.5);
       final k = x.lockKind;
-      x.lock += dt * (0.10 + x.guc * 0.012 - o.guc * 0.008 - o.stamina * 0.05 + switch (k) { _Lock.hold => 0.06, _Lock.armbar => 0.03, _Lock.triangle => -0.015, _ => 0.0 });
+      x.lock += dt * (0.10 + (x.over(o) - 1) * 0.08 + x.guc * 0.012 - o.guc * 0.008 - o.stamina * 0.05 + switch (k) { _Lock.hold => 0.06, _Lock.armbar => 0.03, _Lock.triangle => -0.015, _ => 0.0 });
       // Boğma nefesi, Kimura omzu yıpratır
       if (k == _Lock.choke || k == _Lock.triangle) o.stamina = max(0, o.stamina - dt * 0.04);
       if (k == _Lock.kimura) o.hp = max(1, o.hp - dt * 4);
@@ -746,7 +749,7 @@ class _CSim {
     if (m.isThrow) return _throw(a, b, edge);
     if (m.a == _A.shoot) return _takedown(a, b, at, edge);
 
-    var dmg = (heavy ? 8 + a.guc * 1.1 : 3.5 + a.guc * 0.45) * m.mul * edge * disc.power;
+    var dmg = (heavy ? 8 + a.guc * 1.1 : 3.5 + a.guc * 0.45) * m.mul * edge * disc.power * a.over(b);
     dmg *= 1.15 - b.day * 0.025;
     dmg *= 0.7 + 0.3 * min(1, (a.stamina + m.cost) / 0.35); // yorgun el hafif iner
     if (a.style.sig == m.a) dmg *= 1.12;
@@ -819,7 +822,7 @@ class _CSim {
       if (m.a == _A.roll) b.ground = max(b.ground, 0.7);
     } else {
       b.stun = heavy ? (m.zone == _Zone.head ? 0.45 : 0.36) : (m.zone == _Zone.head ? 0.17 : 0.13);
-      b.vel = to / max(0.01, d) * (m.a == _A.push ? 4.0 : (heavy ? 2.6 : 1.1));
+      b.vel = to / max(0.01, d) * (m.a == _A.push ? 4.0 : (heavy ? 2.6 : 1.1)) * a.over(b);
     }
     switch (m.zone) {
       case _Zone.head:
@@ -925,7 +928,7 @@ class _CSim {
 
   void _throw(_F a, _F b, double edge) {
     final m = a.mv, held = a.grip > 0;
-    var p = (held ? 0.62 : 0.3) + (a.guc - b.guc) * 0.03 + (a.stamina - b.stamina) * 0.15 + (a.counter > 0 ? 0.2 : 0);
+    var p = (held ? 0.62 : 0.3) + (a.guc - b.guc) * 0.03 + (a.over(b) - 1) * 0.4 + (a.stamina - b.stamina) * 0.15 + (a.counter > 0 ? 0.2 : 0);
     if (b.block) p -= 0.28;
     if (a.style.sig == m.a) p += 0.07;
     a.grip = 0;
@@ -944,7 +947,7 @@ class _CSim {
     b.hurt = 0.4;
     b.hurtZone = _Zone.body;
     b.hurtHard = true;
-    b.hp = max(1, b.hp - (8 + a.guc * 1.1) * m.mul * edge * 0.9);
+    b.hp = max(1, b.hp - (8 + a.guc * 1.1) * m.mul * edge * 0.9 * a.over(b));
     b.bodyDmg = min(1, b.bodyDmg + 0.1);
     final worn = 1 - b.hp / b.maxHp;
     _fall(a, b, 1.7 + a.guc * 0.05, over: m.over);
@@ -971,7 +974,8 @@ class _CSim {
   /// Yere alma: rakip BLOK'taysa sprawl ile savunabilir (dalan yorulur).
   /// Üst üste dalan okunur: her deneme bir sonrakini zorlaştırır.
   void _takedown(_F a, _F b, Offset at, double edge) {
-    final read = 0.06 + 0.26 * a.shots;
+    // Ağır rakibi yere almak zordur.
+    final read = (0.06 + 0.26 * a.shots + (b.over(a) - 1) * 0.5).clamp(0.02, 0.9);
     a.shots = min(3, a.shots + 1);
     if (rng.nextDouble() < read + (b.block ? 0.45 + b.cev * 0.03 : 0)) {
       a.stamina = max(0, a.stamina - 0.08);
@@ -982,7 +986,7 @@ class _CSim {
       _tip(b.side, b.side == 0 ? 'SAVUNDUN!' : 'SAVUNDU', 0.9);
       return;
     }
-    b.hp = max(1, b.hp - (6 + a.guc * 0.6) * edge);
+    b.hp = max(1, b.hp - (6 + a.guc * 0.6) * edge * a.over(b));
     b.stamina = max(0, b.stamina - 0.15);
     a.points += 2;
     a.landed++;

@@ -27,4 +27,34 @@ void main() {
     // Goller uzaktan değil, çoğunlukla ceza sahası çevresinden gelir.
     expect(m['goalDist']!, lessThan(16));
   });
+
+  test('serbest vuruşta kimse topun dibine giremez, baraj kurulur', () {
+    final (near, wall, between) = debugFreeKick(team(best), team(mid));
+    expect(near, greaterThan(6.5));
+    expect(wall, greaterThanOrEqualTo(2));
+    expect(between, isTrue);
+  });
+
+  test('serbest vuruşta plase, sert ve aşırtma ayrı ayrı işe yarar', () {
+    (double, double) go(FreeKind k, Offset aim, [double power = 0.55]) {
+      final r = debugFreeShots(team(best), team(mid), k, aim, power: power);
+      // ignore: avoid_print
+      print('$k $aim $power gol ${r.$1.toStringAsFixed(2)} baraj ${r.$2.toStringAsFixed(2)}');
+      return r;
+    }
+
+    const corner = Offset(0.75, 0.7), near = Offset(-0.75, 0.7), middle = Offset(0, 0.3);
+    final curl = go(FreeKind.curl, corner), chip = go(FreeKind.chip, corner), power = go(FreeKind.power, corner);
+    for (final a in [near, middle, const Offset(-0.75, 0.15)]) {
+      for (final k in FreeKind.values) {
+        go(k, a);
+      }
+    }
+    final wild = go(FreeKind.curl, corner, 1);
+    expect(go(FreeKind.power, middle).$1, lessThan(curl.$1));
+    for (final r in [curl, chip, power]) {
+      expect(r.$1, inInclusiveRange(0.1, 0.78));
+    }
+    expect(wild.$1, lessThan(curl.$1));
+  });
 }

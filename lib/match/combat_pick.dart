@@ -91,7 +91,7 @@ class CombatPickScreen extends StatelessWidget {
 
 String _fighterInfo(Item f) {
   final d = Discipline.of(f);
-  return '${L(d.title)} • ${L(_arenaName(d))}${Rating.of(f) != null ? '' : '   ${L('GÜÇ')} ${fighterPower(f).toStringAsFixed(1)}'}\n${L('Tuşlar')}: ${L(d.light)} / ${L(d.heavy)}${d.takedown ? ' / ${L('YERE AL')}' : ''}';
+  return '${d == Discipline.fencing ? L(d.title) : fighterClass(f)} • ${L(_arenaName(d))}${Rating.of(f) != null ? '' : '   ${L('GÜÇ')} ${fighterPower(f).toStringAsFixed(1)}'}\n${L('Tuşlar')}: ${L(d.light)} / ${L(d.heavy)}${d.takedown ? ' / ${L('YERE AL')}' : ''}';
 }
 
 /// Çevrimiçi dövüşten önce maç ekranının üstünde açılan seçim: iki telefon da
@@ -182,12 +182,12 @@ class _CombatPickScreenState extends State<AthletePickScreen> with SingleTickerP
   void initState() {
     super.initState();
     // Maç gibi seçim ekranı da isteğe bağlı yan çevrilir.
-    allowLandscape();
+    allowLandscape(this);
   }
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _reveal.dispose();
     super.dispose();
   }

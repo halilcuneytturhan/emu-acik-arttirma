@@ -1,3 +1,4 @@
+import '../widgets/player_card_sheet.dart';
 import '../widgets/game_tutorial.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
@@ -302,9 +303,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
     String? sub,
     bool? online,
     required List<Widget> actions,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+  }) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    // Arkadaşa dokununca kartı: karakteri, seviyesi, haftalık sırası.
+    onTap: user == null ? null : () => showPlayerCard(context, user: user, nickname: name),
     child: Container(
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
       decoration: BoxDecoration(
         color: _card,
@@ -357,7 +361,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 if (sub != null || online != null)
                   Text(
-                    sub ?? (online! ? L('Çevrimiçi') : L('Çevrimdışı')),
+                    sub ?? (online! ? L('Çevrimiçi · profiline bak') : L('Çevrimdışı · profiline bak')),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,

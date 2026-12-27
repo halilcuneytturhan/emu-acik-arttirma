@@ -39,8 +39,9 @@ class CharLevel {
     }
   }
 
-  static int tierIndex(String id) {
-    final x = xp(id);
+  static int tierIndex(String id) => tierOfXp(xp(id));
+
+  static int tierOfXp(int x) {
     var t = 0;
     for (var i = 0; i < charTiers.length; i++) {
       if (x >= charTiers[i].xp) t = i;

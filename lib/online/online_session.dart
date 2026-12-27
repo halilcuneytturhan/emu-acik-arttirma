@@ -9,6 +9,7 @@ import '../app/config.dart';
 import 'moderation.dart';
 import '../core/catalog.dart';
 import '../core/currency.dart';
+import '../core/char_level.dart';
 import '../core/history.dart';
 import '../core/wallet.dart';
 import '../core/models.dart';
@@ -177,6 +178,12 @@ class OnlineSession extends AuctionSession {
     // Seçili karakter: odadakiler seni kendi telefonlarında aynı karakterle görsün.
     try {
       await Backend.instance.rpc('set_character', {'p_character': Wallet.instance.selected});
+    } catch (e) {
+      debugPrint('online_session: $e');
+    }
+    // Karakterin kademesi oyuncu kartında görünür.
+    try {
+      await Backend.instance.rpc('set_char_xp', {'p_xp': CharLevel.xp(Wallet.instance.selected)});
     } catch (e) {
       debugPrint('online_session: $e');
     }

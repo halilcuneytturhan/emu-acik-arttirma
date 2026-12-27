@@ -1,3 +1,5 @@
+import '../widgets/leave_sheet.dart';
+import '../widgets/player_card_sheet.dart';
 import '../widgets/pixel_dialog.dart';
 import '../widgets/rating_badge.dart';
 import '../l10n/lang.dart';
@@ -494,24 +496,13 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
 
   // ---------------------------------------------------------------- çıkış
 
-  Future<bool> _confirmExit() async {
-    final r = await showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: L('Kapat'),
-      barrierColor: const Color(0xCC000000),
-      transitionDuration: const Duration(milliseconds: 220),
-      transitionBuilder: (_, a, _, child) => FadeTransition(
-        opacity: a,
-        child: ScaleTransition(
-          scale: Tween(begin: 0.9, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
-          child: child,
-        ),
-      ),
-      pageBuilder: (ctx, _, _) => _ExitSheet(local: widget.isLocal),
-    );
-    return r == true;
-  }
+  /// Botla oynanan maç kaydedilir, sonra sürdürülür: puan düşmez.
+  Future<bool> _confirmExit() => askLeave(
+    context,
+    ranked: !widget.isLocal && !s.finished,
+    online: true,
+    note: widget.isLocal ? L('Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.') : L('Maç sen yokken sürer. Oda koduyla geri dönebilirsin.'),
+  );
 
   void _closeZoom() {
     final nav = _zoomNav;
@@ -711,9 +702,24 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${st.name} · ${s.picks(seat).length}/5',
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${st.name} · ${s.picks(seat).length}/5',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                        ),
+                      ),
+                      // Çevrimiçi rakibin kartı: karakteri, seviyesi, sırası.
+                      if (s is OnlineSession && st.userId != null)
+                        TextButton.icon(
+                          onPressed: () => showPlayerCard(context, user: st.userId, nickname: st.name, me: st.isMe, roomId: (s as OnlineSession).roomId, character: _chars[seat]),
+                          icon: const Icon(Icons.person_rounded, size: 18, color: EmuColors.gold),
+                          label: Text(L('Profil'), style: const TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900)),
+                        ),
+                    ],
                   ),
                   if (can) ...[
                     const SizedBox(height: 4),
@@ -2233,86 +2239,6 @@ class _BlinkTextState extends State<_BlinkText> with SingleTickerProviderStateMi
     child: Text(
       widget.text,
       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.5),
-    ),
-  );
-}
-
-/// Oyunun kendi tarzında çıkış penceresi: kum saati simgesi, kısa metin,
-/// iki büyük oyun düğmesi.
-class _ExitSheet extends StatelessWidget {
-  const _ExitSheet({required this.local});
-  final bool local;
-
-  Widget _btn(BuildContext ctx, String text, bool primary, bool value) => Expanded(
-    child: GestureDetector(
-      onTap: () => Navigator.pop(ctx, value),
-      child: Container(
-        height: 52,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: primary ? const Color(0xFFC0283D) : Board.panelHi,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: primary ? const Color(0xFFE5677A) : Board.line, width: 1.4),
-          boxShadow: [BoxShadow(color: primary ? const Color(0xFF6B1424) : Colors.black, offset: const Offset(0, 4))],
-        ),
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Board.ink),
-        ),
-      ),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Material(
-      type: MaterialType.transparency,
-      child: Container(
-        width: 300,
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-        decoration: BoxDecoration(
-          color: Board.panel,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: const Color(0x55D8B65C), width: 1.4),
-          boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 30, offset: Offset(0, 12))],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Board.panelHi,
-                border: Border.all(color: Board.gold.withValues(alpha: 0.5), width: 1.4),
-              ),
-              child: const Center(child: Sprite('flag', size: 34, cells: 20, shadow: false)),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              L('ÇIKIYOR MUSUN?'),
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2.4, color: Board.goldLight),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              local
-                  ? L('Maçın kayıtlı. "Devam et" ile kaldığın yerden dönersin.')
-                  : L('Maç sen yokken sürer. Oda koduyla geri dönebilirsin.'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.35, color: Board.mute),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                _btn(context, 'KAL', false, false),
-                const SizedBox(width: 10),
-                _btn(context, L('ÇIK'), true, true),
-              ],
-            ),
-          ],
-        ),
-      ),
     ),
   );
 }

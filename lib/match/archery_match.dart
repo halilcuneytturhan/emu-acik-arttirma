@@ -382,7 +382,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     if (widget.link != null) _openLink();
     // Yalnız deneme derlemesi: `&auto=1` ile sıra gelince kendiliğinden atar.
     if (devTools && Uri.base.queryParameters['auto'] == '1') {
@@ -398,7 +398,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _net?.cancel();
     _net2?.cancel();
     widget.link?.close();
@@ -460,7 +460,7 @@ class _ArcheryMatchScreenState extends State<ArcheryMatchScreen> with SingleTick
           Positioned(
             top: pad.top + 12,
             left: pad.left + 12,
-            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+            child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
           ),
           // Dürbün: hedefin yakın görünümü (nişangâh ve oklar)
           Positioned(top: pad.top + 74, right: pad.right + 10, child: SizedBox(width: 132, height: 132, child: CustomPaint(painter: _ScopePainter(sim, widget.me.color, widget.rival.color, widget.sport)))),

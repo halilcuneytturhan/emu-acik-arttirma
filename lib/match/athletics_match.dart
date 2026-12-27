@@ -558,7 +558,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     if (widget.link != null) _openLink();
     _loop.start();
     _audio.start();
@@ -566,7 +566,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _net?.cancel();
     widget.link?.close();
     _loop.dispose();
@@ -660,7 +660,7 @@ class _AthleticsMatchScreenState extends State<AthleticsMatchScreen> with Single
           Positioned(
             top: pad.top + 12,
             left: pad.left + 12,
-            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+            child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(

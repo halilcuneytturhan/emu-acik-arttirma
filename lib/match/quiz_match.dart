@@ -369,7 +369,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     _audio.start();
     if (widget.link != null) {
       _openLink();
@@ -381,7 +381,7 @@ class _QuizMatchScreenState extends State<QuizMatchScreen> {
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _net?.cancel();
     widget.link?.close();
     _timer?.cancel();

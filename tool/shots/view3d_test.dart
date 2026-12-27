@@ -91,6 +91,8 @@ void main() {
     'kartlar': (20, cards),
     'sporcusec': (20, () => AthletePickScreen(me: MatchTeam(name: 'Sen', color: Colors.amber, formation: Formation.all.first, items: boxers), rival: foot.$2, play: (a, b) => const SizedBox())),
     'futbol': (170, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'serbest': (110, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
+    'serbest_vurus': (128, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     'futbol_baslangic': (25, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     for (final (i, n) in [14, 45, 90, 130].indexed) 'fifa_cikis$i': (n, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
     for (final (i, n) in [44, 62, 85, 130, 165, 190].indexed) 'fifa_gol$i': (n, () => FootballMatchScreen(me: foot.$1, rival: foot.$2)),
@@ -273,6 +275,7 @@ void main() {
         final key = GlobalKey();
         FootballMatchScreen.debugStartPenalties = name == 'penalti' || name.startsWith('pen_');
         FootballMatchScreen.debugGoal = name.startsWith('fifa_gol') || name == 'fifa_son';
+        FootballMatchScreen.debugFree = name.startsWith('serbest');
         FootballMatchScreen.debugWeather = name == 'fifa_yagmur' ? MatchWeather.rain : (name == 'fifa_kar' ? MatchWeather.snow : MatchWeather.clear);
         JoySettings.effects = name != 'fifa_sade';
         CombatMatchScreen.debugScene = name.startsWith('yer_') ? name.substring(4) : null;
@@ -294,6 +297,14 @@ void main() {
             final down = int.parse(o);
             if (i == down) g = await t.startGesture(t.getCenter(find.byWidgetPredicate((w) => w.runtimeType.toString() == 'GameOrb').last));
             if (i == down + 34) {
+              await g?.up();
+              g = null;
+            }
+          }
+          if (name == 'serbest_vurus' && (i == 95 || i == 110)) {
+            if (i == 95) {
+              g = await t.startGesture(t.getCenter(find.byWidgetPredicate((w) => w.runtimeType.toString() == '_HoldBtn').first));
+            } else {
               await g?.up();
               g = null;
             }

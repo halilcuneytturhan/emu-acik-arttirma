@@ -945,7 +945,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     if (widget.link != null) _openLink();
     _ticker.start();
     _audio.start();
@@ -954,7 +954,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _net?.cancel();
     widget.link?.close();
     _ticker.dispose();
@@ -1053,7 +1053,7 @@ class _MotorMatchScreenState extends State<MotorMatchScreen> with SingleTickerPr
           Positioned(
             top: pad.top + 12,
             left: pad.left + 12,
-            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+            child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
           ),
           if (sim.countdown > 0) Positioned(top: pad.top + (isLand(context) ? 74 : 150), left: 0, right: 0, child: Center(child: _lights())),
           if (sim.banner > 0 && sim.bannerText != null)

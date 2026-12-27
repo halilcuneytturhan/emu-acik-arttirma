@@ -1,3 +1,4 @@
+import '../widgets/leave_sheet.dart';
 import '../l10n/lang.dart';
 import 'dart:async';
 
@@ -16,7 +17,10 @@ import '../widgets/joy_settings.dart';
 /// devam eder. Çevrimiçi maçta duraklatma iki telefonu birlikte durdurur ve
 /// yalnız duraklatan taraf erken devam ettirebilir.
 class PausableMatch extends StatefulWidget {
-  const PausableMatch({super.key, required this.child, this.link});
+  const PausableMatch({super.key, required this.child, this.link, this.ranked = true});
+
+  /// Yarıda bırakmak puan düşürür mü (aynı telefonda iki kişilikte düşürmez).
+  final bool ranked;
   final Widget child;
   final MatchLink? link;
 
@@ -124,10 +128,38 @@ class _PausableMatchState extends State<PausableMatch> {
     if (send) widget.link?.sendPause(false);
   }
 
+  /// Çıkış sorusu ekranda: botla oynanan maç bu sırada bekler.
+  bool _asking = false;
+
+  Future<void> _askLeave() async {
+    if (_asking) return;
+    final nav = Navigator.of(context), l = widget.link;
+    // Rakip gelmediyse ya da gittiyse yarıda bırakılan bir şey yok.
+    if (l != null && (!l.started || l.peerGone || l.peerLost)) return nav.pop();
+    final hold = l == null && !PausableMatch.paused.value;
+    setState(() => _asking = true);
+    if (hold) PausableMatch.paused.value = true;
+    final ok = await askLeave(context, ranked: widget.ranked, online: l != null);
+    if (hold) PausableMatch.paused.value = false;
+    if (!mounted) return;
+    setState(() => _asking = false);
+    // Soru ekrandayken maç bittiyse sonuç ekranı kalır.
+    if (ok) nav.pop();
+  }
+
   @override
-  Widget build(BuildContext context) => Stack(
+  Widget build(BuildContext context) => PopScope(
+    // Sonuç ekranında serbest; maç sürerken önce sorulur.
+    canPop: _hidden > 0,
+    onPopInvokedWithResult: (did, _) {
+      if (!did) _askLeave();
+    },
+    child: _layers(context),
+  );
+
+  Widget _layers(BuildContext context) => Stack(
     children: [
-      TickerMode(enabled: !_paused, child: JoyZone(child: widget.child)),
+      TickerMode(enabled: !_paused && !(_asking && widget.link == null), child: JoyZone(child: widget.child)),
       if (!_paused && _hidden == 0)
         Positioned(
           // Yatayda ekranın yuvarlak köşesi ve çentik payı: tuş kesilmesin.

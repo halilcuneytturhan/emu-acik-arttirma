@@ -93,7 +93,7 @@ class _TP {
     return (i < v.length ? v[i] : 5).toDouble();
   }
 
-  double get speed => 4.4 + hareket * 0.22;
+  double get speed => 4.7 + hareket * 0.27;
   double get reach => 1.25 + hareket * 0.03;
   String get name => item?.name ?? '';
 }
@@ -752,7 +752,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     if (widget.link != null) _openLink();
     _ticker.start();
     _audio.start();
@@ -760,7 +760,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _net?.cancel();
     widget.link?.close();
     _ticker.dispose();
@@ -849,7 +849,7 @@ class _TennisMatchScreenState extends State<TennisMatchScreen> with SingleTicker
           Positioned(
             top: pad.top + 12,
             left: pad.left + 12,
-            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+            child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(

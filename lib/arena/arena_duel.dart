@@ -837,7 +837,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     _ticker.start();
     _audio.start();
     ItemColors.load().then((_) {
@@ -847,7 +847,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _ticker.dispose();
     _audio.dispose();
     super.dispose();
@@ -1041,7 +1041,7 @@ class _ArenaDuelScreenState extends State<ArenaDuelScreen> with SingleTickerProv
       padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
       child: Row(
         children: [
-          PixelCloseButton(onTap: () => Navigator.pop(context)),
+          PixelCloseButton(onTap: () => Navigator.maybePop(context)),
           Expanded(
             child: Center(
               child: ConstrainedBox(

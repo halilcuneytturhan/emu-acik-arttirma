@@ -59,16 +59,19 @@ class MatchAudio {
     }
   }
 
-  Future<void> start() async {
+  /// [crowd] kapalıysa tribün uğultusu çalmaz (doğada geçen dövüşler).
+  Future<void> start({bool crowd = true}) async {
     // Maçın kendi tribün/efekt sesleri var; arka plan müziği susar.
     Music.instance.stop();
     if (!_on) return;
     try {
-      final bed = AudioPlayer();
-      _bed = bed;
-      await bed.setReleaseMode(ReleaseMode.loop);
-      await bed.setVolume(0.0);
-      await bed.play(AssetSource('sfx/crowd_loop.wav'));
+      if (crowd) {
+        final bed = AudioPlayer();
+        _bed = bed;
+        await bed.setReleaseMode(ReleaseMode.loop);
+        await bed.setVolume(0.0);
+        await bed.play(AssetSource('sfx/crowd_loop.wav'));
+      }
       for (final e in _files.entries) {
         _pools[e.key] = await AudioPool.createFromAsset(path: e.value.$1, maxPlayers: e.value.$2, minPlayers: 1);
       }

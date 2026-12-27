@@ -105,4 +105,26 @@ void main() {
       expect(wins, lessThanOrEqualTo(34), reason: role);
     }
   });
+
+  test('Hafif siklet ağır sikletin karşısında zayıf kalır', () {
+    MatchTeam one(String id, String role) => MatchTeam(
+      name: id,
+      color: Colors.red,
+      formation: Formation.all.first,
+      arena: true,
+      items: [Item(id: 'x.$id', categoryId: 'combat_stars', name: id, description: '', hint: '', role: role, scores: const {'guc': 8, 'ceviklik': 8, 'dayaniklilik': 8})],
+    );
+    for (final (light, heavy, role) in [('naoya_inoue', 'tyson_fury', 'Boks'), ('demetrious_johnson', 'francis_ngannou', 'MMA'), ('hasan_gemici', 'riza_kayaalp', 'Güreş'), ('uta_abe', 'teddy_riner', 'Judo')]) {
+      var up = 0, down = 0;
+      for (var s = 0; s < 12; s++) {
+        final a = debugCombatRun(one(light, role), one(heavy, role), seed: s), b = debugCombatRun(one(heavy, role), one(light, role), seed: s);
+        if (a.$1 > a.$2) up++;
+        if (b.$1 > b.$2) down++;
+      }
+      // ignore: avoid_print
+      print('$role hafif $up/12, ağır $down/12');
+      expect(up, lessThanOrEqualTo(4), reason: role);
+      expect(down, greaterThanOrEqualTo(8), reason: role);
+    }
+  });
 }

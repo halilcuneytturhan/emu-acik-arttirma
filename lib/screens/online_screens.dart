@@ -1,3 +1,4 @@
+import '../widgets/player_card_sheet.dart';
 import '../widgets/pixel_dialog.dart';
 import '../l10n/lang.dart';
 import '../onboarding/coach.dart';
@@ -20,14 +21,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/theme.dart';
 import '../core/wallet.dart';
-import '../core/history.dart';
 import '../core/catalog.dart';
 import '../modes/play_mode.dart';
 import '../online/app_update.dart';
 import '../online/backend.dart';
 import '../online/invite_links.dart';
 import '../online/moderation.dart';
-import '../social/friend_net.dart';
 import '../online/online_session.dart';
 import 'auction_screen.dart';
 import 'friends_screen.dart';
@@ -276,12 +275,11 @@ class _LobbyScreenState extends State<LobbyScreen> with MusicScreen<LobbyScreen>
                               host: r['host'] as String?,
                               me: me,
                               onInvite: () => _invite(r['code'] as String),
-                              onTap: (i) => showLobbyPlayer(
+                              onTap: (i) => showPlayerCard(
                                 context,
                                 roomId: widget.roomId,
                                 user: players[i]['user'] as String?,
                                 nickname: players[i]['nickname'] as String,
-                                color: EmuColors.players[i],
                                 me: players[i]['user'] == me,
                                 canKick: isHost,
                                 onChanged: _refresh,
@@ -911,69 +909,6 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AuctionScreen(session: session, isLocal: false)));
   }
 
-  /// Oyuncu kartı: ad, rütbe (ünvan), seviye ve Pro.
-  Future<void> _showCard(int i, Map<String, dynamic> p) async {
-    final user = p['user'] as String?;
-    final name = Blocklist.display(user, p['nickname'] as String);
-    final me = user != null && user == _b.userId;
-    final cards = _b.rpc('room_cards', {'p_room': _room?['id']}).then((r) {
-      for (final c in (r['cards'] as List? ?? const [])) {
-        if ((c as Map)['user'] == user) return Map<String, dynamic>.from(c);
-      }
-      return <String, dynamic>{};
-    });
-    await showPixelSheet<void>(
-      context: context,
-      backgroundColor: EmuColors.panel,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: FutureBuilder<Map<String, dynamic>>(
-            future: cards,
-            builder: (ctx, snap) {
-              final c = snap.data;
-              // Kendi kartın cihazdaki geçmişten anında hesaplanır.
-              final level = me ? PlayerRank.level() : (c?['rank'] as num?)?.toInt();
-              final pro = me ? Wallet.instance.pro : c?['pro'] == true;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Baş harf yerine oyuncunun seçtiği karakter.
-                  CharacterAvatar(user == null ? characterForUser(name) : characterForUser(user, me: me), size: 76, aura: false),
-                  const SizedBox(height: 10),
-                  Text('$name${me ? L(' (sen)') : ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-                  if (pro) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      L('EMU PRO'),
-                      style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900, letterSpacing: 2),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  if (level == null && snap.connectionState != ConnectionState.done)
-                    const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(color: EmuColors.gold, strokeWidth: 3))
-                  else
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _CardStat(label: L('Rütbe'), value: PlayerRank.titleOf(level ?? 0)),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _CardStat(label: L('Seviye'), value: '${level ?? 0}'),
-                        ),
-                      ],
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   void dispose() {
     _poll?.cancel();
@@ -1008,7 +943,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
             child: MatchStartScene(
               lockBack: false,
               slots: max,
-              onTapPlayer: (i) => _showCard(i, ps[i]),
+              onTapPlayer: (i) => showPlayerCard(context, user: ps[i]['user'] as String?, nickname: ps[i]['nickname'] as String, me: ps[i]['user'] == me, roomId: _room?['id'] as String?, character: chars[i]),
               title: L('RAKİP ARANIYOR'),
               subtitle: r == null ? L('Bağlanılıyor…') : '${players.length}/$max${cat == null ? '' : '  ·  ${cat.title}${widget.mystery ? L(' · Gizemli') : ''}'}',
               players: [
@@ -1046,30 +981,6 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> with MusicScreen<Qu
       ),
     );
   }
-}
-
-class _CardStat extends StatelessWidget {
-  const _CardStat({required this.label, required this.value});
-  final String label, value;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 14),
-    decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
-    child: Column(
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: const TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800, color: Color(0x99FFFFFF)),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: EmuColors.gold),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Odanın altındaki büyük düğme: misafirde HAZIR OL, oda sahibinde MAÇI BAŞLAT.
@@ -1124,125 +1035,3 @@ class _ReadyBar extends StatelessWidget {
   }
 }
 
-/// Lobide oyuncuya dokununca: profil kartı (rütbe, seviye, Pro), arkadaş ekle,
-/// şikâyet / engelle.
-Future<void> showLobbyPlayer(
-  BuildContext context, {
-  required String roomId,
-  required String? user,
-  required String nickname,
-  required Color color,
-  required bool me,
-  bool canKick = false,
-  VoidCallback? onChanged,
-}) {
-  final b = Backend.instance;
-  final name = Blocklist.display(user, nickname);
-  final card = b
-      .rpc('room_cards', {'p_room': roomId})
-      .then((r) {
-        for (final c in (r['cards'] as List? ?? const [])) {
-          if ((c as Map)['user'] == user) return Map<String, dynamic>.from(c);
-        }
-        return <String, dynamic>{};
-      })
-      .catchError((_) => <String, dynamic>{});
-  final net = FriendNet.instance;
-  bool friend() => net.friends.any((f) => f.user == user) || net.outgoing.any((f) => f.user == user);
-  String? note;
-  var busy = false;
-  return showPixelSheet<void>(
-    context: context,
-    backgroundColor: EmuColors.panel,
-    showDragHandle: true,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, set) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-          child: FutureBuilder<Map<String, dynamic>>(
-            future: card,
-            builder: (ctx, snap) {
-              final c = snap.data;
-              final level = me ? PlayerRank.level() : (c?['rank'] as num?)?.toInt();
-              final pro = me ? Wallet.instance.pro : c?['pro'] == true;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: CharacterAvatar(user == null ? characterForUser(name) : characterForUser(user, me: me), size: 80, aura: false),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    '$name${me ? L(' (sen)') : ''}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-                  ),
-                  if (pro)
-                    Text(
-                      L('EMU PRO'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: EmuColors.gold, fontWeight: FontWeight.w900, letterSpacing: 2),
-                    ),
-                  const SizedBox(height: 14),
-                  if (level == null && snap.connectionState != ConnectionState.done)
-                    const Center(
-                      child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(color: EmuColors.gold, strokeWidth: 3)),
-                    )
-                  else
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _CardStat(label: L('Rütbe'), value: PlayerRank.titleOf(level ?? 0)),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _CardStat(label: L('Seviye'), value: '${level ?? 0}'),
-                        ),
-                      ],
-                    ),
-                  if (!me && user != null) ...[
-                    const SizedBox(height: 16),
-                    PxFilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: EmuColors.gold, foregroundColor: EmuColors.onGold, minimumSize: const Size.fromHeight(50)),
-                      onPressed: busy || friend()
-                          ? null
-                          : () async {
-                              set(() => busy = true);
-                              final (_, msg) = await net.requestUser(user, roomId, nickname);
-                              set(() {
-                                busy = false;
-                                note = msg;
-                              });
-                            },
-                      icon: Icon(friend() ? Icons.check_rounded : Icons.person_add_alt_1_rounded),
-                      label: Text(friend() ? L('Arkadaş listende') : (busy ? L('Gönderiliyor…') : L('Arkadaş ekle')), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                    ),
-                    if (note != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          note!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    const SizedBox(height: 8),
-                    PxTextButton.icon(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        showPlayerActions(context, roomId: roomId, user: user, nickname: nickname, canKick: canKick, onChanged: onChanged);
-                      },
-                      icon: PixelIcon(Icons.flag_outlined, color: EmuColors.grey),
-                      label: Text(canKick ? L('Şikâyet et / engelle / odadan çıkar') : L('Şikâyet et / engelle'), style: TextStyle(color: EmuColors.grey)),
-                    ),
-                  ],
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    ),
-  );
-}

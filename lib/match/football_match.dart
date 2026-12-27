@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/game_tutorial.dart';
 import '../core/ball_skin.dart';
 import '../core/goal_fx.dart';
 import 'dart:math';
@@ -26,7 +27,7 @@ import '../online/online_verdict.dart';
 import 'athlete3d.dart';
 import 'figure3d.dart';
 import 'kit.dart';
-import 'landscape.dart' show landSideWidth;
+import 'landscape.dart' show allowLandscape, landSideWidth, portraitOnly;
 import 'match_audio.dart';
 import 'player_look.dart';
 import '../widgets/rating_badge.dart';
@@ -41,6 +42,7 @@ import '../widgets/joy_settings.dart';
 import 'tv_score.dart';
 
 part 'football_show.dart';
+part 'football_freekick.dart';
 
 /// Kurulan kadrolarla oynanan 2D halısaha maçı (5'e 5, üstten yayın kamerası).
 ///
@@ -81,7 +83,7 @@ Future<(int, int)?> showFootballMatch(
   final r = distinctRival(me, rival);
   return Navigator.of(context).push<(int, int)?>(
     MaterialPageRoute<(int, int)?>(
-      builder: (_) => PausableMatch(link: link, child: FootballMatchScreen(me: me, rival: r, tournament: tournament, link: link, twoPlayer: twoPlayer)),
+      builder: (_) => PausableMatch(link: link, ranked: !twoPlayer, child: FootballMatchScreen(me: me, rival: r, tournament: tournament, link: link, twoPlayer: twoPlayer)),
     ),
   );
 }
@@ -246,7 +248,7 @@ class _P {
   double get power => _attr.$3;
   double get level => _attr.$4;
   double get keeper => _attr.$5;
-  double get speed => ((gk ? 8.4 : 8.8) + 0.42 * pace10) * (energy < 0.15 ? 0.9 : 1);
+  double get speed => ((gk ? 8.9 : 9.6) + 0.6 * pace10) * (energy < 0.15 ? 0.9 : 1);
   double get tackle {
     final d = item?.scores['defense'];
     return d == null ? (level + power) / 2 : d * 0.65 + power * 0.35;
@@ -902,6 +904,8 @@ class _Sim {
     lastKicker = p;
     _tried.clear();
     shotLive = false;
+    curl = Offset.zero;
+    fkCorner = 0;
     owner = null;
     noPickup = 0.25;
     setPiece = null;
@@ -1260,6 +1264,13 @@ class _Sim {
         if (setT <= 0) _aiSetPiece(p);
         continue;
       }
+      // Baraj vuruşa kadar yerinden oynamaz, topa bakar.
+      if ((setPiece == 'free' || wallHold > 0) && wall[p] != null) {
+        if ((p.pos - wall[p]!).distance > 0.2) moveTo(p, wall[p]!, dt, 0.8);
+        final d = ball - p.pos;
+        if (d.distance > 0.1) p.face = d / d.distance;
+        continue;
+      }
       if (p == owner) {
         _carrier(p, dt);
         continue;
@@ -1276,6 +1287,9 @@ class _Sim {
       ballSpin += o.moved * 2;
       trail.clear();
     } else {
+      if (!shotLive) curl = Offset.zero;
+      ballV += curl * dt;
+      wallHold = max(0, wallHold - dt);
       ball += ballV * dt;
       ballSpin += ballV.distance * dt;
       ballV *= exp(-(shotLive ? 0.3 : (ballZ > 0.05 ? 0.25 : 1.1)) * dt);
@@ -1292,10 +1306,12 @@ class _Sim {
       }
       trail.add(ball);
       if (trail.length > 8 || ballV.distance < 18) trail.removeAt(0);
+      wallBlock();
       _walls();
       if (_goalCheck()) return;
       if ((noPickup <= 0 || shotLive) && owner == null) _pickup();
     }
+    _keepOff();
     for (final p in players) {
       p.pos = Offset(p.pos.dx.clamp(1.0, kW - 1), p.pos.dy.clamp(1.0, kH - 1));
     }
@@ -1481,7 +1497,11 @@ class _Sim {
       stamina1 = c.energy;
     }
     final frozen = setPiece != null && setTaker == c;
-    if (frozen && joy.distance > 0.2) {
+    if (frozen && fkAiming(team)) {
+      moveAim(team, joy, dt);
+      final d = attackGoal(team) + Offset(fkAim[team].dx * kGoal / 2, 0) - c.pos;
+      c.face = d / d.distance;
+    } else if (frozen && joy.distance > 0.2) {
       c.face = joy / joy.distance; // yerinden oynamaz, yalnızca yönünü çevirir
     }
     if (tackleTap && owner == c) {
@@ -1525,6 +1545,8 @@ class _Sim {
       } else if (setPiece == 'corner') {
         final g = attackGoal(team);
         cross(c, Offset(kW / 2 + joy.dx * 6, g.dy + (team == 0 ? 1 : -1) * (5 + shotPower * 4)));
+      } else if (fkShot && setTaker == c) {
+        freeShot(c, fkKind[team], fkAim[team], shotPower);
       } else {
         shoot(c, aimX: joy.dx.clamp(-1.0, 1.0), power: shotPower);
       }
@@ -1600,7 +1622,7 @@ class _Sim {
       final far = shotLive ? max(0.0, shotDist - 13) * 0.028 : 0.0;
       // Yakından vurulan şuta tepki vermek zordur.
       final close = shotLive ? max(0.0, 15 - shotDist) * 0.058 : 0.0;
-      final save = (0.4 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ - power + far - close).clamp(0.15, 0.93);
+      final save = (0.4 + 0.055 * best.keeper - 0.004 * ballV.distance - 0.05 * ballZ - power + far - close - fkCorner * 0.4).clamp(0.15, 0.93);
       if (rng.nextDouble() < save) {
         saves[best.team]++;
         _flash(best.team == 0 ? L('KURTARIŞ!') : L('Kaleci çıkardı'), best.label);
@@ -1824,12 +1846,9 @@ class _Sim {
     setTaker = taker;
     setT = 1.0;
     aiThink = 1.0;
-    // Rakipler topa 4 birimden yakın duramaz.
-    for (final o in players.where((o) => o.team != team && !o.gk)) {
-      final d = o.pos - spot;
-      final keep = kind == 'free' ? 7.0 : 5.0;
-      if (d.distance < keep) o.pos = spot + (d.distance < 0.01 ? dir : d / d.distance) * keep;
-    }
+    fkAim[team] = Offset(spot.dx < kW / 2 ? 0.6 : -0.6, 0.6);
+    _buildWall(kind, team, spot);
+    _keepOff(dir);
     if (kind == 'corner') {
       setT = aiThink = 1.6;
       // Hücumcular ceza sahasında, savunmacılar kale taraflarında başlar.
@@ -1850,12 +1869,60 @@ class _Sim {
     events.add('whistle');
   }
 
+  /// Serbest vuruş: iki takımın nişanı (kale genişliği ve yüksekliği oranı),
+  /// seçilen vuruş, topun falsosu, vuruşun köşeye yakınlığı.
+  final fkAim = [const Offset(0.6, 0.6), const Offset(0.6, 0.6)];
+  final fkKind = [FreeKind.curl, FreeKind.curl];
+  Offset curl = Offset.zero;
+  double fkCorner = 0, wallHold = 0;
+  double? fkPower;
+  final fkCam = _FkCam();
+
+  /// Barajdakiler ve yerleri (yalnız kaleye yakın serbest vuruşta).
+  final wall = <_P, Offset>{};
+
+  /// Kaleye yakın faulde topla kale arasına üç kişilik baraj kurulur. Elle
+  /// yönetilen savunmacı barajın dışında kalır.
+  void _buildWall(String kind, int team, Offset spot) {
+    wall.clear();
+    if (kind != 'free' || pitch == PitchStyle.water || pitch == PitchStyle.ice) return;
+    final to = attackGoal(team) - spot;
+    if (to.distance > 36 || to.distance < 9) return;
+    final n = to / to.distance, side = Offset(-n.dy, n.dx);
+    final hands = {if (!allBots) controlled(), if (human1) controlled(1)};
+    final men = [for (final p in players) if (p.team != team && !p.gk && !hands.contains(p)) p]
+      ..sort((a, b) => (a.pos - spot).distance.compareTo((b.pos - spot).distance));
+    final w = men.take(3).toList();
+    for (final (i, p) in w.indexed) {
+      wall[p] = spot + n * (_freeGap + 0.4) + side * (i - (w.length - 1) / 2) * 1.35;
+      p.pos = wall[p]!;
+      p.face = -n;
+      p.mv = Offset.zero;
+    }
+  }
+
+  static const _freeGap = 7.0;
+
+  /// Duran top kullanılana kadar rakipler topa yaklaşamaz (elle yönetilen de).
+  void _keepOff([Offset? dir]) {
+    final t = setTaker;
+    if (setPiece == null || t == null) return;
+    final spot = t.pos, keep = setPiece == 'free' ? _freeGap : 5.0;
+    for (final o in players) {
+      if (o.team == t.team || o.gk) continue;
+      final d = o.pos - spot;
+      if (d.distance < keep) o.pos = spot + (d.distance < 0.01 ? dir ?? t.face : d / d.distance) * keep;
+    }
+  }
+
   /// Bilgisayarın duran topu kullanması.
   void _aiSetPiece(_P p) {
     if (setPiece == 'corner' && pitch == PitchStyle.grass) {
       final g = attackGoal(p.team);
       cross(p, Offset(kW / 2 + (rng.nextDouble() * 2 - 1) * 6, g.dy + (g.dy == 0 ? 1 : -1) * (5.5 + rng.nextDouble() * 4)));
-    } else if (setPiece == 'free' && (attackGoal(p.team) - p.pos).distance < 22 && rng.nextDouble() < 0.4 + p.shot * 0.05) {
+    } else if (fkShot && (attackGoal(p.team) - p.pos).distance < 25 && rng.nextDouble() < 0.45 + p.shot * 0.04) {
+      aiFreeKick(p);
+    } else if (setPiece == 'free' && !fkShot && (attackGoal(p.team) - p.pos).distance < 22 && rng.nextDouble() < 0.4 + p.shot * 0.05) {
       shoot(p, aimX: rng.nextDouble() * 2 - 1, power: 0.6 + rng.nextDouble() * 0.2);
     } else {
       pass(p);
@@ -1964,6 +2031,7 @@ class _Sim {
     // Misafir de aynı oyuncuyu işaretli görsün: o an gerçekten yönetilenler.
     'k0': _ix(controlled()),
     'k1': _ix(controlled(1)),
+    'fa': [fkAim[0].dx, fkAim[0].dy, fkKind[0].index, fkAim[1].dx, fkAim[1].dy, fkKind[1].index].map((v) => _r3(v.toDouble())).toList(),
     'bn': banner,
     'bs': bannerSub,
     // Penaltı: nişan alınıyor mu, atan takım, nişan, kaleci tarafı, kaleci atlayışları.
@@ -2044,6 +2112,13 @@ class _Sim {
       'Joystick ile atlayacağın yönü seç' => 'Joystick ile nişanı kaydır, ŞUT\'a bas',
       final x => x,
     };
+    final fa = [for (final v in (m['fa'] as List? ?? const [])) (v as num).toDouble()];
+    if (fa.length >= 6) {
+      // Misafirin seçtiği vuruş kendi telefonunda hemen görünür; nişan hosttan gelir.
+      fkAim[0] = Offset(-fa[3], fa[4]);
+      fkAim[1] = Offset(-fa[0], fa[1]);
+      fkKind[1] = FreeKind.values[fa[2].toInt().clamp(0, 2)];
+    }
     final pn = [for (final v in (m['pn'] as List? ?? const [])) (v as num).toDouble()];
     if (pn.length >= 4) {
       penAiming = pn[0] > 0;
@@ -2150,6 +2225,10 @@ class FootballMatchScreen extends StatefulWidget {
   @visibleForTesting
   static bool debugGoal = false;
 
+  /// Görüntü testi: maç, kaleye yakın bir serbest vuruşla başlar.
+  @visibleForTesting
+  static bool debugFree = false;
+
   @override
   State<FootballMatchScreen> createState() => _FootballMatchScreenState();
 }
@@ -2245,6 +2324,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         ..penT = 0.3;
       sim.time = sim.endTime;
     }
+    if (FootballMatchScreen.debugFree) sim.debugFreeSpot();
     if (FootballMatchScreen.debugGoal) sim.debugShotOnGoal();
     activeBallSkin = BallSkinStore.selected;
     activePitch = widget.pitch;
@@ -2252,13 +2332,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     // Tek kişilik ve çevrimiçi maçta telefon yan çevrilebilir; iki kişilikte
     // telefon masada dik durur.
     if (!widget.twoPlayer) {
-      unawaited(
-        SystemChrome.setPreferredOrientations(const [
-          DeviceOrientation.portraitUp,
-          DeviceOrientation.landscapeLeft,
-          DeviceOrientation.landscapeRight,
-        ]),
-      );
+      allowLandscape(this);
     }
     final l = _link;
     if (l != null) {
@@ -2292,6 +2366,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       final q = i['q'] as List?;
       if (q != null) sim.pickAt(Offset((q[0] as num).toDouble(), (q[1] as num).toDouble()) / _net, team: 1);
     }
+    sim.fkKind[1] = FreeKind.values[((i['fk'] as num?)?.toInt() ?? 0).clamp(0, 2)];
     return FootballInput(
       joy: joy,
       pass: pass,
@@ -2323,13 +2398,14 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       _sendAcc = 0;
       _inputDirty = false;
       l.sendInput({
-        'j': [-_pitchJoy(_p1.joy).dx, -_pitchJoy(_p1.joy).dy],
+        'j': [-_myJoy.dx, -_myJoy.dy],
         's': _p1.sprint,
         'p': _cP,
         'k': _cK,
         'h': _cH,
         'hp': _hp,
         'pk': _cPk,
+        'fk': sim.fkKind[0].index,
         'q': [_pk.dx * _net, _pk.dy * _net],
       });
     }
@@ -2339,7 +2415,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
   void dispose() {
     final l = _link;
     if (l != null) unawaited(l.close());
-    unawaited(SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]));
+    portraitOnly(this);
     _ticker.dispose();
     unawaited(_audio.dispose());
     super.dispose();
@@ -2349,6 +2425,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     final dt = ((t - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 20);
     _last = t;
     if (dt <= 0) return;
+    sim.fkPower = _p1.charge;
     for (final q in [_p1, _p2]) {
       if (q.charge != null) q.charge = min(1, q.charge! + dt * 1.4);
     }
@@ -2382,7 +2459,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
     while (_acc >= _step) {
       sim.step(
         _step,
-        _pitchJoy(_p1.joy),
+        _myJoy,
         passTap: _p1.pass && first,
         tackleTap: _p1.tackle && first,
         shotPower: first ? _p1.release : null,
@@ -2416,6 +2493,9 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
 
   /// Joystick ekran yönü → saha yönü (yan ekranda saha 90° dönük: sağ = hücum).
   Offset _pitchJoy(Offset j) => _land ? Offset(j.dy, -j.dx) : j;
+
+  /// Serbest vuruşta kamera arkadan bakar: yatayda da joystick ekrana göredir.
+  Offset get _myJoy => view3dOn && sim.fkAiming(0) ? _p1.joy : _pitchJoy(_p1.joy);
 
   /// Üst takımın insan girdisi: aynı telefondaki ikinci oyuncu ya da
   /// çevrimiçi misafir. Üstteki tuşlar ters durduğu için yönler aynalanır.
@@ -2736,7 +2816,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   left: two ? null : 12,
                   right: two ? 4 : null,
                   bottom: two ? (screen.height - topInset - bottomInset) / 2 - 24 : null,
-                  child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+                  child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
                 ),
                 // Senin golünde seçtiğin gol efekti patlar.
                 if (sim.banner == 'GOOOL!' && sim.bannerT > 0 && sim.goals.isNotEmpty && sim.goals.last.team == 0)
@@ -2748,6 +2828,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                     ),
                   ),
                 if (sim.banner != null && sim.bannerT > 0) _bannerView(),
+                if (!two && !_show && sim.intro <= 0 && sim.fkAiming(0)) _freeKinds(),
                 // Kontrol ettiğin oyuncu: sol üstte, kapat tuşunun altında küçük kart (sahayı kapatmaz).
                 if (!two)
                   Positioned(
@@ -2792,7 +2873,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
             Positioned(
               top: topInset + 12,
               left: MediaQuery.paddingOf(context).left + 12,
-              child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+              child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
             ),
           if (sim.over)
             Positioned.fill(
@@ -2985,6 +3066,53 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
       ))),
     );
   }
+
+  /// Serbest vuruşta vuruş seçimi: plase, sert, aşırtma.
+  Widget _freeKinds() => Positioned(
+    left: _land ? 0 : 12,
+    right: _land ? 0 : 12,
+    bottom: _land ? 6 : 210,
+    child: Center(
+      child: SizedBox(
+        width: _land ? 204 : 216,
+        child: Row(
+          children: [
+            for (final k in FreeKind.values)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: sim.fkKind[0] == k,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() {
+                      sim.fkKind[0] = k;
+                      _inputDirty = true;
+                    }),
+                    child: Padding(
+                      // Tuş küçük görünür, dokunma alanı parmağa yeter.
+                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                      child: CustomPaint(
+                        painter: PixelPanelPainter(2, sim.fkKind[0] == k ? const Color(0xFFE6B53A) : const Color(0xE61A1428), sim.fkKind[0] == k ? rampGold : rampSteel, thin: true),
+                        child: SizedBox(
+                          height: 30,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(L(k.label), style: TextStyle(fontFamily: pixelFont, fontSize: 12, color: sim.fkKind[0] == k ? const Color(0xFF2A1C00) : Colors.white)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   /// Dar telefonda joystick ile tuşlar birlikte küçülür (kenardan taşmaz).
   Widget _narrow(bool land, BoxConstraints c, Widget row) {
@@ -3817,7 +3945,7 @@ class _PitchPainter extends CustomPainter {
     // Tanıtımda sahaya çıkanlara, gol sevincinde golcüye yaklaşır.
     final walk = sim.intro > _introSeconds - _walkSeconds;
     final hero = goal && !pen ? sim.star?.pos ?? sim.ball : (walk ? Offset(kW / 2 - 4, kH / 2) : null);
-    final cam = replay != null ? replayCam(size) : sim.rig.broadcast(
+    var cam = replay != null ? replayCam(size) : sim.rig.broadcast(
       size,
       target: hero ?? (close ? Offset(kW / 2, goalY < kH / 2 ? 5.5 : kH - 7) : sim.ball),
       follow: close || hero != null ? const Offset(1, 1) : const Offset(0.66, 0.72),
@@ -3828,6 +3956,7 @@ class _PitchPainter extends CustomPainter {
       pitch: close ? (size.width > size.height ? 0.5 : 0.64) : (goal ? 0.56 : (walk ? 0.5 : 0.68)),
       speed: close ? 0.05 : 0.07,
     );
+    if (replay == null && !pen) cam = sim.rig.cam = sim.fkCam.blend(size, cam, sim);
     final dGoal = min((sim.ball - const Offset(kW / 2, 0)).distance, (sim.ball - const Offset(kW / 2, kH)).distance);
     paintStadium3d(
       canvas,
@@ -3908,6 +4037,7 @@ class _PitchPainter extends CustomPainter {
     if (sim.intro > 0 && !walk) names(canvas, size, cam.at, cam.scaleAt);
     if (sim.penNet > 0) sim.penNet = max(0.0, sim.penNet - 0.02);
     _penaltyAim(canvas, (p) => cam.at(p, 0.6), cam.scaleAt(sim.attackGoal(sim.penTeam)));
+    freeAim(canvas, (p, z) => cam.at(p, z * _zGain), cam.scaleAt(sim.attackGoal(0)));
 
     if (!sorted && !walk && _holder == null) ball();
     if (JoySettings.effects && replay == null) confetti(canvas, cam);
@@ -4058,6 +4188,7 @@ class _PitchPainter extends CustomPainter {
       sim.penNet = max(0.0, sim.penNet - 0.02);
     }
     _penaltyAim(canvas, at, scale);
+    freeAim(canvas, (p, z) => at(p) - Offset(0, z * scale), scale);
     if (!ballDrawn) _ball(canvas, at, scale, frame.land);
     if (sim.intro > 0 && sim.intro <= _introSeconds - _walkSeconds) names(canvas, size, at, (_) => scale * 1.2);
     if (zoomed) canvas.restore();
@@ -4591,7 +4722,7 @@ class _PitchPainter extends CustomPainter {
         }),
     ]);
     hitBurst(canvas, cam.at(p.pos + m.fwd * 1.2, 0.5), kick >= 0 ? kick * 1.6 : -1, u * 0.7);
-    if (ctrl) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.44), a.u);
+    if (ctrl && !sim.fkAiming(0)) athleteArrow(canvas, a.s[Joint.head] - Offset(0, a.u * 0.44), a.u);
     };
   }
 
@@ -4837,6 +4968,68 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
     '${(g.ball - Offset(kW - h.ball.dx, kH - h.ball.dy)).distance < 0.01}',
     '${g.owner == null ? -1 : g.players.indexOf(g.owner!)}:${h.owner == null ? -1 : (h.players.indexOf(h.owner!) + 5) % 10}',
   ];
+}
+
+/// Testler için: [n] serbest vuruşun kaçı gol, kaçı barajdan döndü.
+@visibleForTesting
+(double, double) debugFreeShots(MatchTeam a, MatchTeam b, FreeKind kind, Offset aim, {double power = 0.55, double dist = 21, int n = 300}) {
+  var goals = 0, blocked = 0;
+  final s = _Sim(a, b)..intro = 0;
+  for (var i = 0; i < n; i++) {
+    final by = s.players.firstWhere((p) => p.team == 1 && !p.gk), on = s.players.firstWhere((p) => p.team == 0 && p.slot == 0);
+    final g = s.attackGoal(0);
+    for (final p in s.players) {
+      if (p.gk) p.pos = s.goalOf(p.team) + Offset(0, p.team == 1 ? 2.2 : -2.2);
+    }
+    on.pos = by.pos = g + Offset(3, dist);
+    s
+      ..owner = on
+      ..pause = 0
+      .._foul(by, on);
+    final was = s.score0;
+    s.freeShot(s.setTaker!, kind, aim, power);
+    for (var k = 0; k < 120; k++) {
+      s.step(1 / 60, Offset.zero, passTap: false, shotPower: null, sprint: false);
+      if (s.banner == L('BARAJDAN DÖNDÜ') && s.bannerT > 0) {
+        blocked++;
+        break;
+      }
+      if (s.score0 > was || s.owner != null || s.setPiece != null) break;
+    }
+    if (s.score0 > was) goals++;
+    s
+      ..banner = null
+      ..time = 0
+      ..pause = 0;
+  }
+  return (goals / n, blocked / n);
+}
+
+/// Testler için: faulden sonra elle yönetilen savunmacı topun üstüne koşar.
+/// Dönen: (vuruşa kadar topa en yakın rakip mesafesi, barajdaki kişi, baraj
+/// topla kale arasında mı).
+@visibleForTesting
+(double, int, bool) debugFreeKick(MatchTeam a, MatchTeam b) {
+  final s = _Sim(a, b)..intro = 0;
+  final by = s.players.firstWhere((p) => p.team == 0 && !p.gk), on = s.players.firstWhere((p) => p.team == 1 && !p.gk);
+  final g = s.goalOf(0);
+  on.pos = by.pos = Offset(kW / 2 + 4, g.dy + (g.dy < kH / 2 ? 1 : -1) * 20);
+  s.owner = on;
+  s._foul(by, on);
+  s.pause = 0;
+  s.setT = 1.5;
+  final n = s.wall.length;
+  final ok = s.wall.values.every((w) => (w - g).distance < (s.ball - g).distance);
+  var near = 99.0;
+  for (var i = 0; i < 25; i++) {
+    final d = s.ball - s.controlled().pos;
+    s.step(0.05, d / max(d.distance, 0.1), passTap: false, shotPower: null, sprint: true);
+    if (s.setPiece == null) break;
+    for (final p in s.players) {
+      if (p.team == 0 && !p.gk) near = min(near, (p.pos - s.setTaker!.pos).distance);
+    }
+  }
+  return (near, n, ok);
 }
 
 /// Testler için: KAP ile top kapma oranı (insan / bilgisayar), [n] denemede.

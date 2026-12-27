@@ -440,6 +440,16 @@ return (images, [f(x), f(y), f(z), f(nx), f(ny), f(nz), f(uv)], Uint16List.fromL
 
 /// Işıklı sahne: tepeden spotlar, metal kaide ve üstünde dönen ürün. Parmakla
 /// çevrilir, bırakınca hızını alıp yavaşlar, sonra yavaşça öne döner.
+/// Küçük kutulardaki stand: dokunulana kadar durur, 3B model ilk dokunuşta
+/// kurulur (bir sayfada çok sayıda stand olunca telefon yorulmasın).
+class SmallTurntables extends InheritedWidget {
+  const SmallTurntables({super.key, required super.child});
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<SmallTurntables>() != null;
+
+  @override
+  bool updateShouldNotify(SmallTurntables o) => false;
+}
+
 class Turntable extends StatefulWidget {
   const Turntable({super.key, required this.subject, required this.accent, this.hint = true});
   final TurnSubject subject;
@@ -458,24 +468,26 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
   int _job = 0;
   Duration _last = Duration.zero;
   double _vel = 0, _still = 0;
-  bool _drag = false, _touched = false, _calm = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _build();
-  }
+  bool _drag = false, _touched = false, _calm = false, _small = false, _asked = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _calm = MediaQuery.disableAnimationsOf(context);
+    _small = SmallTurntables.of(context);
+    _calm = _small || MediaQuery.disableAnimationsOf(context);
+    if (!_small) _ask();
   }
 
   @override
   void didUpdateWidget(Turntable o) {
     super.didUpdateWidget(o);
-    if (o.subject.id != widget.subject.id) _build();
+    if (o.subject.id != widget.subject.id && _asked) _build();
+  }
+
+  void _ask() {
+    if (_asked) return;
+    _asked = true;
+    _build();
   }
 
   @override
@@ -544,6 +556,7 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
     label: L('Döndürmek için kaydır'),
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
+      onHorizontalDragDown: (_) => _ask(),
       onHorizontalDragStart: (_) {
         _drag = true;
         setState(() => _touched = true);
@@ -581,8 +594,10 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.threesixty_rounded, size: 18, color: Color(0xCCFFFFFF)),
-                      const SizedBox(width: 5),
-                      Text(L('Döndür'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                      if (!_small) ...[
+                        const SizedBox(width: 5),
+                        Text(L('Döndür'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
+                      ],
                     ],
                   ),
                 ),

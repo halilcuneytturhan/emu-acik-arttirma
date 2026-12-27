@@ -46,6 +46,7 @@ import '../sports/sport_core.dart' show isSportsCategory;
 import '../match/action_match.dart';
 import '../match/basketball_match.dart';
 import '../match/tennis_match.dart';
+import '../match/beast_match.dart';
 import '../match/athletics_match.dart';
 import '../match/combat_match.dart';
 import '../match/motor_match.dart';
@@ -717,6 +718,8 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? showSwimmingMatch(c, category: category, me: me, rival: rival, tournament: title, rowing: row)
         : quiz
         ? showQuizMatch(c, category: category, me: me, rival: rival, tournament: title)
+        : isBeastCategory(category) || isHeroCategory(category)
+        ? showBeastMatch(c, category: category, me: me, rival: rival, tournament: title)
         : showArenaDuel(c, category: category, me: me, rival: rival, tournament: title);
     // İlk kez açılan oyunda kontrolleri anlat.
     final tut = !arena
@@ -747,6 +750,10 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         ? 'swimming'
         : quiz
         ? (isMillionaireCategory(category) ? 'millionaire' : 'quiz')
+        : isHeroCategory(category)
+        ? 'hero'
+        : isBeastCategory(category)
+        ? 'beast'
         : 'arena';
     await showGameTutorialOnce(context, tut);
     if (!mounted) return;
@@ -801,7 +808,9 @@ class _ResultScreenState extends State<ResultScreen> with MusicScreen<ResultScre
         final link = s0 is OnlineSession && !seats[r].isBot ? MatchLink(matchId: s0.matchId, host: _view < r) : null;
         showQuizMatch(context, category: category, me: team(_view), rival: team(r), link: link);
       } else {
-        showArenaDuel(context, category: category, me: team(_view), rival: team(r));
+        isBeastCategory(category) || isHeroCategory(category)
+            ? showBeastMatch(context, category: category, me: team(_view), rival: team(r))
+            : showArenaDuel(context, category: category, me: team(_view), rival: team(r));
       }
     } else {
       // Çevrimiçide rakip gerçek bir oyuncuysa maç canlı oynanır: iki telefon

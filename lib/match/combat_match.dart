@@ -36,6 +36,7 @@ import 'match_pause.dart';
 import 'tv_score.dart';
 
 part 'combat_moves.dart';
+part 'combat_kilo.dart';
 part 'combat_sim.dart';
 part 'combat_body.dart';
 part 'combat_scene.dart';
@@ -258,7 +259,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     if (widget.link != null) _openLink();
     _loop.start();
     _audio.start();
@@ -266,7 +267,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _net?.cancel();
     widget.link?.close();
     _loop.dispose();
@@ -401,7 +402,7 @@ class _CombatMatchScreenState extends State<CombatMatchScreen> with SingleTicker
           Positioned(
             top: pad.top + 12,
             left: pad.left + 12,
-            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+            child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
           ),
           if (_replay.ghost == null) ...hints(context),
           if (sim.banner > 0 && sim.bannerText != null && _replay.ghost == null)

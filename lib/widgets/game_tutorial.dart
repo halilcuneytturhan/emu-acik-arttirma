@@ -134,6 +134,18 @@ final gameHelps = <String, GameHelp>{
     L('Havada joystick\'i yukarı aşağı oynat, denge ibresini ortada tut.'),
     L('Yere yaklaşınca İNİŞ yeşile döner: basarsan stil puanı alırsın.'),
   ]),
+  'beast': GameHelp(L('Hayvan Dövüşü'), 'paw', [
+    L('Joystick ile dolaş. Kırmızı tuş hızlı vurur, turuncu tuş atılıp devirir.'),
+    L('Rakibin altı kızarınca vuracak: KAÇ ya da ondan önce vur, kritik olur.'),
+    L('Altın tuş dolunca hayvanına özel hamle: kükreme, zehir, deprem…'),
+    L('Yorulan hayvanını resmine dokunup değiştir. Bütün hayvanları pes eden kaybeder.'),
+  ]),
+  'hero': GameHelp(L('Kahraman Dövüşü'), 'mask', [
+    L('Joystick ile dolaş. Kırmızı tuş yumruk, turuncu tuş rakibi deviren tekme.'),
+    L('Rakibin altı kızarınca vuracak: KAÇ ya da ondan önce vur, kritik olur.'),
+    L('Altın tuş dolunca süper güç: ışın, fırtına, gök inişi…'),
+    L('Yorulan kahramanını resmine dokunup değiştir. Bütün kahramanları yenilen kaybeder.'),
+  ]),
   'arena': GameHelp(L('Arena Düellosu'), 'sword', [
     L('Her raundda bir kartını seç.'),
     L('SALDIR, SAVUN ya da karakterine özel hamle: zamanlama barında ibre yeşildeyken bas.'),

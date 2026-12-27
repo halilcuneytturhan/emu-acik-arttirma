@@ -59,12 +59,12 @@ class _ClubPickScreenState extends State<ClubPickScreen> with SingleTickerProvid
   void initState() {
     super.initState();
     // Maç gibi seçim ekranı da isteğe bağlı yan çevrilir.
-    allowLandscape();
+    allowLandscape(this);
   }
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _reveal.dispose();
     super.dispose();
   }

@@ -94,7 +94,7 @@ class _P {
     return (i < v.length ? v[i] : 5).toDouble();
   }
 
-  double get speed => 4.6 + ath * 0.22;
+  double get speed => 5.0 + ath * 0.32;
   String get name => item?.name ?? '';
 }
 
@@ -719,7 +719,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
   @override
   void initState() {
     super.initState();
-    allowLandscape();
+    allowLandscape(this);
     if (widget.link != null) _openLink();
     _ticker.start();
     _audio.start();
@@ -727,7 +727,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
 
   @override
   void dispose() {
-    portraitOnly();
+    portraitOnly(this);
     _net?.cancel();
     widget.link?.close();
     _ticker.dispose();
@@ -829,7 +829,7 @@ class _BasketballMatchScreenState extends State<BasketballMatchScreen> with Sing
           Positioned(
             top: pad.top + 12,
             left: pad.left + 12,
-            child: PixelCloseButton(onTap: () => Navigator.pop(context)),
+            child: PixelCloseButton(onTap: () => Navigator.maybePop(context)),
           ),
           if (sim.banner > 0 && sim.bannerText != null)
             Positioned(

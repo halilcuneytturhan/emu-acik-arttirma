@@ -1,3 +1,7 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
+import 'dart:ui' as ui;
+import 'dart:io';
 import 'package:emu_acik_artirma/core/ball_skin.dart';
 import 'package:emu_acik_artirma/core/goal_fx.dart';
 import 'package:emu_acik_artirma/core/outfit.dart';
@@ -86,7 +90,9 @@ void main() {
     final gems = Wallet.instance.gems;
     final price = Wardrobe.instance.priceOf(cowboy);
     // Satıra dokunmak satın almaz: ürün kartta önizlenir.
-    await t.tap(find.text(cowboy.trName));
+    await t.ensureVisible(find.text(cowboy.trName).last);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text(cowboy.trName).last);
     await t.pump(const Duration(milliseconds: 300));
     expect(Wallet.instance.gems, gems);
     expect(Wardrobe.instance.owns(cowboy), isFalse);
@@ -96,7 +102,9 @@ void main() {
     expect(find.text('Al'), findsNothing);
     expect(Wallet.instance.gems, gems);
     // Al: ancak bu düğmeyle alınır ve giyilir.
-    await t.tap(find.text(cowboy.trName));
+    await t.ensureVisible(find.text(cowboy.trName).last);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text(cowboy.trName).last);
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.text('Al'));
     await t.pump(const Duration(milliseconds: 300));
@@ -128,6 +136,65 @@ void main() {
     ));
     expect(t.takeException(), const bool.fromEnvironment('SHOT') ? anything : isNull);
     if (const bool.fromEnvironment('SHOT')) await expectLater(find.byType(MaterialApp), matchesGoldenFile('../tool/shots/out/giyim.png'));
+  });
+
+  testWidgets('mağaza kutusundaki ürün parmakla döner, dokununca kategori açılır', (t) async {
+    SharedPreferences.setMockInitialValues({for (final k in ['tour_shop', 'tut_shop', 'shop_tour']) k: true});
+    await AppSettings.init();
+    Sfx.disabled = true;
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final key = GlobalKey();
+    final dir = Platform.environment['SHOT_DIR'];
+    if (dir != null) {
+      await t.runAsync(() async {
+        for (final (f, x) in [('Inter', 'Inter-800'), ('Baloo2', 'Baloo2-800')]) {
+          await (FontLoader(f)..addFont(Future.value(ByteData.sublistView(File('assets/fonts/$x.ttf').readAsBytesSync())))).load();
+        }
+      });
+    }
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: RepaintBoundary(key: key, child: const ShopScreen())));
+    await t.pump(const Duration(milliseconds: 300));
+    Future<void> shot(String n) async {
+      if (dir == null) return;
+      await t.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+        File('$dir/kutu_$n.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+      });
+    }
+
+    for (final (n, name) in ['Ayakkabılar', 'Formalar', 'Karakterler'].indexed) {
+      final box = find.descendant(of: find.byType(GridView), matching: find.text(name));
+      tester(t).jumpTo(0);
+      await t.pump(const Duration(milliseconds: 100));
+      for (var i = 0; i < 60 && box.evaluate().isEmpty; i++) {
+        final list = tester(t);
+        list.jumpTo((list.pixels + 300).clamp(0, list.maxScrollExtent));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await t.ensureVisible(box);
+      await t.pump(const Duration(milliseconds: 300));
+      final at = t.getCenter(box) - const Offset(-40, 90);
+      final g = await t.startGesture(at);
+      for (var i = 0; i < 6; i++) {
+        await g.moveBy(const Offset(12, 0));
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
+        await t.pump(const Duration(milliseconds: 30));
+      }
+      await shot('$n');
+      expect(t.takeException(), isNull);
+      expect(box, findsOneWidget); // sürüklemek kategoriyi açmaz
+      await g.up();
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    // Aşağı kaydırma kutunun üstünden de çalışır.
+    final before = tester(t).pixels;
+    await t.dragFrom(const Offset(120, 420), const Offset(0, -160));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(tester(t).pixels, isNot(before));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
   });
 }
 

@@ -1,5 +1,6 @@
 import '../l10n/lang.dart';
 import 'dart:convert';
+import 'dart:math';
 
 import '../app/config.dart';
 import '../game/evaluator.dart';
@@ -104,7 +105,10 @@ abstract final class MatchHistory {
     await AppSettings.instance.prefs.setString(_key, jsonEncode([for (final m in list) m.toJson()]));
   }
 
-  static Future<void> clear() => AppSettings.instance.prefs.remove(_key);
+  static Future<void> clear() async {
+    await AppSettings.instance.prefs.remove(_key);
+    await AppSettings.instance.prefs.remove(PlayerRank._lostKey);
+  }
 
   /// Oynanan maç sayısına göre sıralı kategori özetleri.
   static List<CategoryStat> byCategory(List<MatchRecord> list) {
@@ -144,8 +148,18 @@ abstract final class PlayerRank {
   static const titles = ['Çaylak', 'Tüccar', 'Koleksiyoner', 'Müzayedeci', 'Usta', 'Efsane'];
   static const _need = [0, 10, 30, 60, 100, 160];
 
-  static int points([List<MatchRecord>? list]) =>
-      (list ?? MatchHistory.all()).where((r) => r.counted).fold(0, (a, r) => a + (r.won ? 3 : 1));
+  static int points([List<MatchRecord>? list]) {
+    final p = (list ?? MatchHistory.all()).where((r) => r.counted).fold(0, (a, r) => a + (r.won ? 3 : 1));
+    return list == null ? max(0, p - _lost) : p;
+  }
+
+  /// Maçı yarıda bırakmanın bedeli (bir galibiyet kadar).
+  static const leavePenalty = 3;
+  static const _lostKey = 'rank_lost';
+  static int get _lost => AppSettings.instance.prefs.getInt(_lostKey) ?? 0;
+
+  /// Yarıda bırakılan maç: puan düşer, sıfırın altına inmez.
+  static void leftMatch() => AppSettings.instance.prefs.setInt(_lostKey, _lost + min(leavePenalty, points()));
 
   /// 0..99 arası seviye (sunucuya gönderilen).
   static int level([List<MatchRecord>? list]) => (points(list) ~/ 4).clamp(0, 99);

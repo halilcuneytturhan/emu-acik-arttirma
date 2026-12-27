@@ -1,3 +1,4 @@
+import '../match/landscape.dart';
 import '../l10n/lang.dart';
 import '../onboarding/onboarding.dart';
 import '../core/models.dart';
@@ -28,8 +29,8 @@ class EmuApp extends StatelessWidget {
       child: MaterialApp(
         title: lang == 'en' ? 'EMU Auction' : 'Emu Açık Artırma',
         debugShowCheckedModeBanner: false,
-        navigatorObservers: [musicRoutes],
-        builder: (context, child) => CreatorLayout(child: child ?? const SizedBox()),
+        navigatorObservers: [musicRoutes, landRoutes],
+        builder: (context, child) => PortraitExit(child: CreatorLayout(child: child ?? const SizedBox())),
         theme: buildTheme(),
         // Palet değişince tema 200 ms boyunca karıştırılmasın: her karede bütün
         // uygulama yeniden kurulup takılıyordu. Yeni renkler tek karede gelir.

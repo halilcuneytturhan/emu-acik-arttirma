@@ -1,3 +1,4 @@
+import 'player_card_sheet.dart';
 import 'pixel_dialog.dart';
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
@@ -565,14 +566,17 @@ class _LeaderTile extends StatelessWidget {
   const _LeaderTile(this.r);
   final LeaderRow r;
 
-  // Galibiyet 3, diğer maçlar 1 puan: oynanan maç sayısı puandan bulunur.
   @override
-  Widget build(BuildContext context) => TvTableRow(
-    rank: '${r.rank}',
-    name: r.name,
-    cells: ['${r.points - 2 * r.wins}', '${r.wins}', '${r.points}'],
-    widths: _leaderCols,
-    me: r.me,
-    mark: r.rank == 1 ? Tv.mint : (r.rank <= 3 ? const Color(0xFF5FC8F0) : null),
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: r.user == null && !r.me ? null : () => showPlayerCard(context, user: r.user, nickname: r.name, me: r.me),
+    child: TvTableRow(
+      rank: '${r.rank}',
+      name: r.name,
+      cells: ['${r.matches}', '${r.wins}', '${r.points}'],
+      widths: _leaderCols,
+      me: r.me,
+      mark: r.rank == 1 ? Tv.mint : (r.rank <= 3 ? const Color(0xFF5FC8F0) : null),
+    ),
   );
 }

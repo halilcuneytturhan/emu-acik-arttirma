@@ -13,15 +13,137 @@ bool isLand(BuildContext c) {
   return s.width > s.height;
 }
 
-void allowLandscape() => unawaited(
-  SystemChrome.setPreferredOrientations(const [
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]),
-);
+/// Yatay oynanabilen açık ekranlar ve bulundukları sayfa.
+final _owners = <Object, Route<dynamic>?>{};
 
-void portraitOnly() => unawaited(SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]));
+/// Yataydan çıkılıyor: telefon dikeye dönene kadar [PortraitExit] perdesi durur.
+final ValueNotifier<bool> landExit = ValueNotifier(false);
+
+void allowLandscape(Object owner) {
+  _owners[owner] = landRoutes._pages.lastOrNull;
+  landExit.value = false;
+  unawaited(
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]),
+  );
+}
+
+/// Ekran kapanınca dikeye kilitler; yerine gelen ya da alttaki ekran da yatay
+/// oynanabiliyorsa dokunmaz.
+void portraitOnly(Object owner) {
+  if (_owners.containsKey(owner)) _leave((o, _) => o == owner);
+}
+
+void _leave(bool Function(Object, Route<dynamic>?) gone) {
+  final before = _owners.length;
+  _owners.removeWhere(gone);
+  if (_owners.length == before || _owners.isNotEmpty) return;
+  final v = WidgetsBinding.instance.platformDispatcher.views.first.physicalSize;
+  if (v.width > v.height) landExit.value = true;
+  unawaited(SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]));
+}
+
+/// Maç sayfası kapanmaya başladığı anda dikeye döner; eskiden geçiş animasyonu
+/// bitene kadar arkadaki dikey menü yan ekrana basılıyordu.
+final landRoutes = LandRoutes();
+
+class LandRoutes extends NavigatorObserver {
+  final _pages = <Route<dynamic>>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute) _pages.add(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _gone(route);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _gone(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    final i = oldRoute == null ? -1 : _pages.indexOf(oldRoute);
+    if (i >= 0) _pages.removeAt(i);
+    if (newRoute is PageRoute) i >= 0 ? _pages.insert(i, newRoute) : _pages.add(newRoute);
+    // Yeni ekran da yatay oynanabiliyor olabilir: kurulmasını bekle.
+    if (oldRoute != null) WidgetsBinding.instance.addPostFrameCallback((_) => _leave((_, r) => r == oldRoute));
+  }
+
+  void _gone(Route<dynamic> route) {
+    if (_pages.remove(route)) _leave((_, r) => r == route);
+  }
+}
+
+/// Yataydan çıkışta uygulama hemen dikey ölçüde dizilir ve telefon dönene kadar
+/// koyu bir perdenin arkasında bekler: bozuk yatay menü hiç görünmez.
+class PortraitExit extends StatefulWidget {
+  const PortraitExit({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<PortraitExit> createState() => _PortraitExitState();
+}
+
+class _PortraitExitState extends State<PortraitExit> {
+  Timer? _giveUp;
+
+  @override
+  void initState() {
+    super.initState();
+    landExit.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _giveUp?.cancel();
+    landExit.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    _giveUp?.cancel();
+    // Dönmeyen ekranlarda (tablet penceresi) perde kapalı kalmasın.
+    if (landExit.value) _giveUp = Timer(const Duration(milliseconds: 1200), () => landExit.value = false);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final wait = landExit.value && mq.size.width > mq.size.height;
+    if (landExit.value && !wait) WidgetsBinding.instance.addPostFrameCallback((_) => landExit.value = false);
+    final size = wait ? mq.size.flipped : mq.size;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        MediaQuery(
+          data: wait ? mq.copyWith(size: size, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero) : mq,
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: size.width,
+            maxWidth: size.width,
+            minHeight: size.height,
+            maxHeight: size.height,
+            child: widget.child,
+          ),
+        ),
+        IgnorePointer(
+          ignoring: !wait,
+          child: AnimatedOpacity(
+            opacity: wait ? 1 : 0,
+            // İnerken anında, telefon dikeye dönünce yumuşakça açılır.
+            duration: wait ? Duration.zero : const Duration(milliseconds: 220),
+            child: const ColoredBox(color: Color(0xFF100C18)),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// Dikte olduğu gibi; yatayda skorbordun altında dönmüş saha.
 Widget sportCanvas(BuildContext c, CustomPainter Function(double top) make, double top) {

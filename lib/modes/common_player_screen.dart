@@ -1,3 +1,5 @@
+import '../widgets/leave_sheet.dart';
+import '../widgets/player_card_sheet.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -11,14 +13,12 @@ import '../game/bot.dart' show BotLevel;
 import '../l10n/lang.dart';
 import '../match/landscape.dart';
 import '../match/match_audio.dart';
-import '../online/moderation.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
 import '../widgets/emu_coin.dart';
 import '../widgets/game_tutorial.dart' show PixelButton, PixelCard;
 import '../widgets/name_sheet.dart' show playerDisplayName;
-import '../widgets/pixel_dialog.dart';
 import '../widgets/slow_loop.dart';
 import '../widgets/sprites.dart';
 import 'common_player.dart';
@@ -103,7 +103,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // İki kişi telefonu karşılıklı kullanır: yön sabit kalır.
-    if (!widget.local) allowLandscape();
+    if (!widget.local) allowLandscape(this);
     _duel?.onRestart = () => _seen = null;
     _audio.start();
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) => _tick());
@@ -115,7 +115,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _duel?.close();
-    portraitOnly();
+    portraitOnly(this);
     _audio.dispose();
     _text.dispose();
     _scroll.dispose();
@@ -253,25 +253,13 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
     return _duel?.rival.character ?? characterById(commonBots[widget.level]!.$1);
   }
 
-  /// Karşı tarafın takma adını gizleme (yalnız çevrimiçi).
-  Future<void> _blockSheet() async {
-    final user = _duel?.rival.user ?? '';
-    if (user.isEmpty) return;
-    final off = Blocklist.isBlocked(user);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => PixelAlertDialog(
-        title: Text(_duel!.rival.name),
-        content: Text(off ? L('Engeli kaldırmak ister misin?') : L('Bu oyuncuyu engellemek ister misin? Adı gizlenir ve rastgele eşleşmede karşına çıkmaz.')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L('Hayır'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(off ? L('Engeli kaldır') : L('Engelle'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    off ? await Blocklist.unblock(user) : await Blocklist.block(user);
-    if (mounted) setState(() {});
+  /// Rakibin kartı: karakteri, seviyesi, sırası; engelleme de buradan.
+  Future<void> _rivalCard() async {
+    final r = _duel?.rival;
+    if (r == null || r.user.isEmpty) return;
+    await showPlayerCard(context, user: r.user, nickname: r.rawName, character: r.character, onChanged: () {
+      if (mounted) setState(() {});
+    });
   }
 
   /// Bu taraf bu telefonda dokunabilir mi?
@@ -282,7 +270,20 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
       widget.local && side == 1 ? RotatedBox(quarterTurns: 2, child: child) : child;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    canPop: _free,
+    onPopInvokedWithResult: (did, _) async {
+      if (did) return;
+      final nav = Navigator.of(context);
+      if (_free || await askLeave(context, ranked: !widget.local, online: _duel != null)) nav.pop();
+    },
+    child: _page(context),
+  );
+
+  /// Maç bitti ya da rakip gitti: sormadan çıkılır.
+  bool get _free => m.phase == CommonPhase.over || (_duel != null && (_duel!.peerLeft || _duel!.link.peerGone));
+
+  Widget _page(BuildContext context) => Scaffold(
     backgroundColor: homeTheme.bottom,
     body: Stack(
       children: [
@@ -430,7 +431,7 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
       final face = ch == null ? null : SizedBox(width: 38, height: 44, child: FittedBox(child: CharacterAvatar(ch, size: 44, aura: false, animate: false, arms: false)));
       return Expanded(
         child: GestureDetector(
-          onTap: s == 1 && _duel != null ? _blockSheet : null,
+          onTap: s == 1 && _duel != null ? _rivalCard : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: 52,

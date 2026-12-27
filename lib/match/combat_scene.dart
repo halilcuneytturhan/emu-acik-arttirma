@@ -399,7 +399,7 @@ extension _FightScene on _RingPainter {
       disc: d,
       gi: d == Discipline.judo && x.side == 1 ? const Color(0xFF2F62C8) : const Color(0xFFF5F6F8), // judoda biri beyaz, biri mavi
       glove: d == Discipline.boxing ? (x.side == 0 ? const Color(0xFFD7262E) : const Color(0xFF1F4FD1)) : const Color(0xFF1A1A20),
-      bulk: (0.92 + (x.guc - 6) * 0.035 - (x.cev - 6) * 0.012).clamp(0.82, 1.14),
+      bulk: (0.8 + (x.kilo - 50) * 0.0052).clamp(0.8, 1.22),
     );
   }
 
