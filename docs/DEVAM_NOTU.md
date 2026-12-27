@@ -4,7 +4,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## Sürüm 1.0.1 hazırlığı (2026-12-19)
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
-- Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.3 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
+- Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.4 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
 - **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
 - **1.0.1 App Store'da yayında** (2026-12-22 gecesi, mağaza kaydından doğrulandı). Yeni build artık 1.0.1 ile yüklenmez (Codemagic 90062/90186 hatası verdi), 1.0.2 gerekir. SQL çalıştırıldı (kullanıcı, 2026-12-22): `update emu_aa.app_release set latest_level = 2;`
 - **1.0.2 (build 102) onaylandı** (2026-12-22 akşamı App Store Connect: "Ready for Distribution"). Aşağıdaki iki SQL (`latest_level = 3`, `olympic_sports min_level = 3`) çalıştırıldı (kullanıcı, 2026-12-22, "Success").
@@ -16,16 +16,23 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
   - Test APK'sı yalnız arm64 (32 bit eski telefonlara ve x86 emülatöre kurulmaz); `--split-debug-info`, semboller Actions çıktısında ("symbols"). Play Store'a APK değil AAB yüklenir.
   - Fotoğraflar en çok 384 px, WebP kalite 40; kapaklar kalite 50. Yeni fotoğrafta `tool/compress_items.py` aynı ayarı uygular. Sıkıştırılmış dosyaları yeniden sıkıştırma, kalite düşer.
   - Katalogda kullanılmayan 53 görsel dosyası silindi (git geçmişinde var).
-- **Sürüm seviyesi (`AppConfig.level`, şu an 4 = 1.0.3; 1.0.2 = 3; 1.0.1 = 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
+- **Sürüm seviyesi (`AppConfig.level`, şu an 5 = 1.0.4; 1.0.3 = 4; 1.0.2 = 3; 1.0.1 = 2):** istemci `x-emu-level` başlığı gönderir; 1.0 göndermez, 0 sayılır.
   - Yeni kategori eklerken: level'i 1 artır, `catalog_categories.min_level`'i o kategoride yeni level yap. Eski sürüm odaya girince çökmez, "güncelle" mesajı görür.
   - Yeni sürüm YAYINA GİRDİKTEN sonra: `update emu_aa.app_release set latest_level = <level>;` (açılışta güncelleme uyarısı çıkar).
 - **Hata kayıtları:** `select * from emu_aa.client_errors order by id desc;` Yalnız Dart hataları ve yalnız release derlemede. Kod adları gizlidir; okumak için Codemagic `build/symbols` + `flutter symbolize`. Yerel iOS çökmeleri App Store Connect / Xcode'da.
 - Gizlilik metni 1.5 (hata kayıtları bölümü), onay sürümü 1.6: kullanıcılar yeniden onay verir.
 - Davet sayfası ve tanıtım sayfasında App Store düğmesi var (site deposu).
 
+## Sürüm 1.0.4 hazırlığı ve eksik SQL'ler (2026-12-27)
+- **1.0.3 App Store'da yayında** (2026-12-25, mağaza kaydından doğrulandı). Kod 1.0.4, `AppConfig.level` 5. Yayına girince (önce değil): `update emu_aa.app_release set latest_level = 5;`
+- **SQL çalıştırıldı:** `supabase/bekleyen_2026-12-27.sql` (2026-12-27, sunucudan doğrulandı). İçinde: `20261230000000_friend_request_user`, `20270104000000_player_character`, `20270109000000_photo_blocks` (üçü de sunucuda eksikti), `update_room`, katalog düzeltmeleri, `latest_level = 4`. Bilinen bekleyen SQL yok.
+- **Jeton hatası düzeldi:** `showRewardBurst` 2,2 sn sonra en üstteki ekranı kapatıyordu; jeton alınca açılan maç kapanıyordu. Süreyle kapanan pencerede `nav.pop()` yerine `closeRoute` kullan. Test: `token_burst_test.dart`.
+- **Ortak Oyuncu:** rakibin seçimi ve önündeki takımlar iki taraf seçene kadar gizli (`HiddenCrest`); geri sayım ve buton piksel. Ekran çekimi: `flutter test tool/shots/ortak_test.dart --update-goldens`.
+- **Yenilikler metni:** `docs/magaza/APPSTORE_METIN.md`. App Store görselleri henüz yenilenmedi (`docs/YAPILACAKLAR.md`).
+
 ## Sürüm 1.0.3 ve uzaktan fotoğraf kapatma (2026-12-22)
 - Sürüm 1.0.3, `AppConfig.level` 4. Build 105 (`d8edaffd`) 2026-12-24 20:15 incelemeye gönderildi, onaylanınca otomatik yayınlanır; o ana dek 1.0.2 yayında. Yayına girince: `update emu_aa.app_release set latest_level = 4;`
-- **SQL çalıştırıldı:** `supabase/migrations/20270109000000_photo_blocks.sql` (kullanıcı, 2026-12-22). Uzaktan fotoğraf kapatma sunucuda hazır; 1.0.3 ile çalışır. Sunucuda bilinen bekleyen SQL yok.
+- **Düzeltme (2026-12-27):** `20270109000000_photo_blocks.sql` çalıştırıldı sanılıyordu, sunucuda yoktu; 2026-12-27'de çalıştırıldı.
 - **İhlal bildirimi gelince:** `insert into emu_aa.photo_blocks(key, note) values ('lionel_messi', 'kim, ne zaman');` Anahtar: `kişi` (bütün kategoriler), `kategori.kişi` ya da `kategori.*`. Geri açmak: satırı sil. Telefonlar açılışta ve uygulamaya dönünce (en çok 30 dakikada bir) listeyi alır; fotoğrafın yerine baş harfli yedek kart çıkar. 1.0.2 ve öncesinde çalışmaz. Dosya paketin içinde kalır: sonraki sürümde fotoğrafı kalıcı sil.
 - **Futbolda oyuncu değiştirme (2026-12-23):** top rakipteyken PAS tuşu DEĞİŞTİR olur (`_Sim.switchPlayer`), oyuncuya dokunmak da çalışır; seçim ~2,7 sn otomatik değişmez. Önceden savunmadaki seçim hemen siliniyordu. KAP'a çift basma kaldırıldı. Çevrimiçide işaretli oyuncu iki telefonda aynı (`k0`/`k1`). Test: `football_modes_test.dart`.
 - **Çevrimiçi dövüşte seçim (2026-12-23):** iki telefon bağlanınca herkes dövüşçüsünü seçer (25 sn, sonra en güçlüsü). Seçim mesajlarda `pk` ile gider; `pk` yollamayan eski sürümle (1.0.2) iki taraf en güçlüsüyle çıkar. Tenis, motor, okçuluk, atletizm, yüzme ve diğer tek sporculu dallarda çevrimiçi seçim HENÜZ yok. Test: `online_pick_test.dart`.

@@ -15,9 +15,11 @@ import '../online/moderation.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
+import '../widgets/emu_coin.dart';
 import '../widgets/game_tutorial.dart' show PixelButton, PixelCard;
 import '../widgets/name_sheet.dart' show playerDisplayName;
 import '../widgets/pixel_dialog.dart';
+import '../widgets/slow_loop.dart';
 import '../widgets/sprites.dart';
 import 'common_player.dart';
 import 'common_player_online.dart';
@@ -491,15 +493,16 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
         ),
         if (first != null) ...[
           const SizedBox(height: 4),
+          // Rakibin seçimi, ikisi de seçene kadar gizli kalır.
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(L('Rakibin seçimi:'), style: const TextStyle(fontSize: 14, color: Color(0xCCFFFFFF))),
+              Text(L(mine ? 'Rakibin seçimi:' : 'Senin seçimin:'), style: const TextStyle(fontSize: 14, color: Color(0xCCFFFFFF))),
               const SizedBox(width: 8),
-              TeamCrest(first, size: 34),
+              if (mine) const HiddenCrest(size: 34) else TeamCrest(first, size: 34),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(L(first.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                child: Text(mine ? L('Gizli') : L(first.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ],
           ),
@@ -577,9 +580,17 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
       decoration: cardDecoration(radius: 16),
       child: Column(
         children: [
-          Expanded(child: LayoutBuilder(builder: (_, b) => Center(child: TeamCrest(t, size: min(b.maxHeight, b.maxWidth))))),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (_, b) {
+                final size = min(b.maxHeight, b.maxWidth);
+                // Rakip seçerken önündeki takımlar da kapalı durur.
+                return Center(child: mine ? TeamCrest(t, size: size) : HiddenCrest(size: size));
+              },
+            ),
+          ),
           const SizedBox(height: 4),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(L(t.name), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(mine ? L(t.name) : '?', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
         ],
       ),
     ),
@@ -635,10 +646,10 @@ class _CommonPlayerScreenState extends State<CommonPlayerScreen> with WidgetsBin
             const SizedBox(height: 6),
             Text(_question, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            if (ready)
-              Text('${m.left.ceil()}', style: TextStyle(fontSize: 40, height: 1, fontWeight: FontWeight.w900, color: EmuColors.gold))
-            else
-              SizedBox(height: 40, child: Center(child: _bar(CommonMatch.buzzSeconds))),
+            SizedBox(
+              height: 92,
+              child: Center(child: ready ? _PixelCount(m.left.ceil().clamp(1, 3)) : _bar(CommonMatch.buzzSeconds)),
+            ),
           ],
         ),
       ),
@@ -948,21 +959,8 @@ class _BuzzButton extends StatefulWidget {
 }
 
 class _BuzzButtonState extends State<_BuzzButton> with SingleTickerProviderStateMixin {
-  late final _wave = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
+  late final _wave = SlowLoop(vsync: this, duration: const Duration(milliseconds: 1200), fps: 12);
   bool _down = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.live) _wave.repeat();
-  }
-
-  @override
-  void didUpdateWidget(_BuzzButton old) {
-    super.didUpdateWidget(old);
-    if (widget.live && !_wave.isAnimating) _wave.repeat();
-    if (!widget.live) _wave.stop();
-  }
 
   @override
   void dispose() {
@@ -972,7 +970,7 @@ class _BuzzButtonState extends State<_BuzzButton> with SingleTickerProviderState
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.live ? widget.color : Color.lerp(widget.color, const Color(0xFF4A4654), 0.6)!;
+    final ramp = !widget.live ? rampSteel : (widget.color == commonSideColors[0] ? rampBlue : rampRed);
     return Semantics(
       button: true,
       label: widget.label,
@@ -989,47 +987,28 @@ class _BuzzButtonState extends State<_BuzzButton> with SingleTickerProviderState
             onPointerCancel: (_) => setState(() => _down = false),
             child: LayoutBuilder(
               builder: (_, b) {
-                final d = b.maxWidth, lift = d * (_down ? 0.015 : 0.06);
+                final d = b.maxWidth, u = d / _BuzzPainter.n;
                 return Stack(
-                  alignment: Alignment.center,
                   children: [
-                    if (widget.live) Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _WavePainter(_wave, widget.color)))),
-                    // Altın çerçeveli kaide.
-                    Container(
-                      width: d * 0.86,
-                      height: d * 0.86,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A3346), Color(0xFF100C17)]),
-                        border: Border.all(color: EmuColors.gold, width: 3),
-                        boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 8))],
-                      ),
-                    ),
-                    Container(
-                      width: d * 0.68,
-                      height: d * 0.68,
-                      margin: EdgeInsets.only(top: d * 0.05),
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: Color.lerp(c, Colors.black, 0.6)),
-                    ),
-                    Container(
-                      width: d * 0.68,
-                      height: d * 0.68,
-                      margin: EdgeInsets.only(bottom: lift),
-                      alignment: Alignment.center,
-                      padding: EdgeInsets.all(d * 0.09),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          center: const Alignment(-0.25, -0.55),
-                          radius: 0.95,
-                          colors: [Color.lerp(c, Colors.white, 0.6)!, c, Color.lerp(c, Colors.black, 0.3)!],
-                          stops: const [0, 0.45, 1],
-                        ),
-                      ),
+                    if (widget.live) Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _WavePainter(_wave, ramp[3])))),
+                    Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _BuzzPainter(ramp, _down)))),
+                    Positioned(
+                      left: u * 13,
+                      right: u * 13,
+                      top: u * (_down ? 19 : 16),
+                      height: u * 10,
                       child: FittedBox(
                         child: Text(
                           widget.label,
-                          style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w900, color: Colors.white, shadows: [Shadow(color: Color(0x99000000), offset: Offset(0, 2), blurRadius: 3)]),
+                          style: TextStyle(
+                            fontFamily: 'Baloo2',
+                            fontSize: 44,
+                            height: 1.1,
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w900,
+                            color: widget.live ? Colors.white : ramp[0],
+                            shadows: [Shadow(color: widget.live ? ramp[0] : ramp[5], offset: const Offset(2, 2))],
+                          ),
                         ),
                       ),
                     ),
@@ -1044,6 +1023,88 @@ class _BuzzButtonState extends State<_BuzzButton> with SingleTickerProviderState
   }
 }
 
+/// Emote tarzı piksel buton: altın çerçeveli kaide, kademeli ışıklı kubbe.
+/// Basınca kubbe kaidesine gömülür.
+class _BuzzPainter extends CustomPainter {
+  _BuzzPainter(this.ramp, this.down);
+  final List<Color> ramp;
+  final bool down;
+  static const n = 48;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final u = s.width / n;
+    final p = Paint()..isAntiAlias = false;
+    void cell(int x, int y, Color c) => canvas.drawRect(Rect.fromLTWH(x * u, y * u, u + 0.4, u + 0.4), p..color = c);
+    bool disc(int x, int y, double cy, double r) => pow(x - 23.5, 2) + pow(y - cy, 2) <= r * r;
+    final cy = down ? 24.0 : 21.0;
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        // Kubbe
+        if (disc(x, y, cy, 15.5)) {
+          if (!disc(x, y, cy, 14.5)) {
+            cell(x, y, const Color(0xFF0B0A0E));
+            continue;
+          }
+          final light = 1 - sqrt(pow(x - 18, 2) + pow(y - (cy - 7), 2)) / 25;
+          final dither = (x + y).isEven ? 0.06 : -0.06;
+          cell(x, y, ramp[(light + dither) > 0.78 ? 4 : (light + dither) > 0.38 ? 3 : (light + dither) > 0.12 ? 2 : 1]);
+          continue;
+        }
+        // Kubbenin yan yüzü
+        if (y > cy && disc(x, y, 26, 15.5)) {
+          cell(x, y, disc(x, y, 26, 14.5) ? ramp[0] : const Color(0xFF0B0A0E));
+          continue;
+        }
+        // Kaide: koyu kontur, altın halka, koyu yüz
+        if (disc(x, y, 25, 20.5)) {
+          final gold = !disc(x, y, 25, 17.5);
+          final c = !disc(x, y, 25, 19.5)
+              ? const Color(0xFF0B0A0E)
+              : gold
+              ? rampGold[x + y < 40 ? 4 : (x + y < 56 ? 3 : 2)]
+              : const Color(0xFF241F2E);
+          cell(x, y, c);
+          continue;
+        }
+        // Yere düşen gölge
+        if (disc(x, y, 27, 20.5)) cell(x, y, const Color(0x80000000));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BuzzPainter old) => old.down != down || old.ramp != ramp;
+}
+
+/// 3-2-1: açık artırmadaki geri sayımla aynı para ve piksel rakam.
+class _PixelCount extends StatelessWidget {
+  const _PixelCount(this.value);
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    key: ValueKey(value),
+    tween: Tween(begin: 0.5, end: 1),
+    duration: const Duration(milliseconds: 320),
+    curve: Curves.easeOutBack,
+    builder: (_, v, child) => Transform.scale(scale: v, child: child),
+    child: Semantics(
+      label: '$value',
+      child: SizedBox.square(
+        dimension: 90,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            EmuCoin(color: EmuColors.gold, size: 90, label: false, glyph: false),
+            PixelText('$value', height: 44, ramp: rampCream),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _WavePainter extends CustomPainter {
   _WavePainter(this.t, this.color) : super(repaint: t);
   final Animation<double> t;
@@ -1051,17 +1112,17 @@ class _WavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size s) {
-    final c = s.center(Offset.zero);
-    for (final o in const [0.0, 0.5]) {
-      final k = (t.value + o) % 1;
-      canvas.drawCircle(
-        c,
-        s.width * (0.42 + 0.14 * k),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 5 * (1 - k)
-          ..color = Color.lerp(color, Colors.white, 0.35)!.withValues(alpha: 0.7 * (1 - k)),
-      );
+    // Dışa yayılan piksel halka.
+    final u = s.width / _BuzzPainter.n;
+    final k = t.value, r = 20.5 + 3.5 * k;
+    final p = Paint()
+      ..isAntiAlias = false
+      ..color = color.withValues(alpha: 0.85 * (1 - k));
+    for (var y = 0; y < _BuzzPainter.n; y++) {
+      for (var x = 0; x < _BuzzPainter.n; x++) {
+        final d = sqrt(pow(x - 23.5, 2) + pow(y - 24, 2));
+        if ((d - r).abs() <= 0.6) canvas.drawRect(Rect.fromLTWH(x * u, y * u, u, u), p);
+      }
     }
   }
 
@@ -1156,6 +1217,17 @@ class _SplitPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SplitPainter old) => false;
+}
+
+/// Henüz açılmamış seçim: soru işaretli gri arma.
+class HiddenCrest extends StatelessWidget {
+  const HiddenCrest({super.key, required this.size});
+  final double size;
+
+  static const _blank = CommonTeam(-1, '?', '?', Color(0xFF4A4654), Color(0xFF3A3646), 1);
+
+  @override
+  Widget build(BuildContext context) => TeamCrest(_blank, size: size);
 }
 
 /// Özgün piksel arma: yalnız takımın renkleri ve kısaltması (gerçek logo değil).

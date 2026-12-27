@@ -2646,6 +2646,7 @@ const Map<String, String> enStrings = {
   '{0}: TURNUVANI SEÇ': '{0}: PICK A TOURNAMENT',
   '{0} seçiyor…': '{0} is picking…',
   'Rakibin seçimi:': 'Opponent picked:',
+  'Senin seçimin:': 'Your pick:',
   'BAŞKA 4': 'ANOTHER 4',
   'HEPSİ': 'ALL',
   'GERİ': 'BACK',

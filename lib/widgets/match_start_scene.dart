@@ -7,6 +7,7 @@ import 'slow_loop.dart';
 import '../core/wallet.dart';
 import '../l10n/lang.dart';
 import 'character_avatar.dart';
+import 'reward_burst.dart' show closeRoute;
 
 /// Maç başlarken tam ekran sahne: gökyüzünde herkesin karakteri kollarını
 /// açıp süzülür, ortada "MAÇ BAŞLIYOR" yazar. [wait] bitince (en az
@@ -18,20 +19,16 @@ Future<void> showMatchStart(
   Duration minShow = const Duration(milliseconds: 2600),
 }) async {
   final nav = Navigator.of(context);
-  var open = true;
-  nav
-      .push(
-        PageRouteBuilder<void>(
-          opaque: true,
-          transitionDuration: const Duration(milliseconds: 350),
-          reverseTransitionDuration: const Duration(milliseconds: 250),
-          pageBuilder: (_, _, _) => MatchStartScene(players: players),
-          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-        ),
-      )
-      .then((_) => open = false);
+  final route = PageRouteBuilder<void>(
+    opaque: true,
+    transitionDuration: const Duration(milliseconds: 350),
+    reverseTransitionDuration: const Duration(milliseconds: 250),
+    pageBuilder: (_, _, _) => MatchStartScene(players: players),
+    transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+  );
+  nav.push(route);
   await Future.wait([Future<void>.delayed(minShow), if (wait != null) wait.catchError((_) {})]);
-  if (open && nav.mounted) nav.pop();
+  closeRoute(nav, route);
 }
 
 class MatchStartScene extends StatefulWidget {
