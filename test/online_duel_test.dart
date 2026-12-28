@@ -149,8 +149,12 @@ void main() {
     );
     Future<void> run(int ms) async {
       for (var i = 0; i < ms; i += 40) {
-        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await t.pump(const Duration(milliseconds: 40));
+        // Haberler ancak kare çizilince ilerler: Windows'ta tek kare yetmiyor,
+        // misafir saniyelerce geride kalıyordu.
+        for (var k = 0; k < 2; k++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+          await t.pump(const Duration(milliseconds: 20));
+        }
       }
     }
 

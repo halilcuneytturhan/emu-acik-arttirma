@@ -69,6 +69,9 @@ EMU, oyun içi sanal bir puandır; gerçek para karşılığı yoktur. Uygulama 
 
 ## Bu sürümdeki yenilikler (1.0.4)
 ```
+Yeni kategori: EMU Karakterleri! Karakterini açık artırmada kap, bulut adasında 3 boyutlu dövüş.
+Karakter, hayvan ve kahraman dövüşleri artık arkadaşınla karşılıklı. Maça hangi sporcuyla çıkacağını sen seç.
+Futbolda baraj ve serbest vuruş nişanı, yenilenen mağaza ve oyuncu kartları.
 Her sporun kendi kuralı ve kendi yayın tabelası var! Su topunda takımın artık renginden belli, hücum süresi ekranda.
 Açık artırmada sporcuların reytingi fotoğrafının yanında: tanımasan da kime teklif vereceğini bil.
 Gerçek ses kayıtları: tribün, düdük, motor ve daha fazlası.

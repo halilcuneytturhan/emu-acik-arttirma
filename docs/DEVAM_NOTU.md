@@ -3,7 +3,9 @@
 Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku. Kullanıcı ("kral") gayriresmî Türkçe yazar; kısa, sade, samimi Türkçe cevap ver. Ortağı Emrullah. Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
 
 
-## 2026-12-27: karakter, mağaza ve dövüş paketi (dalda, main onayı bekliyor)
+## 2026-12-27: karakter, mağaza ve dövüş paketi (2026-12-28'de main'e alındı, 1.0.4 ile çıkar)
+- **SQL sırası (2026-12-28):** önce `supabase/bekleyen_2026-12-28_SIMDI.sql` (20270110 + 20270111; kullanıcıya verildi, çalıştığı doğrulanmadı). `supabase/bekleyen_1.0.4_YAYIN_GUNU.sql` (20270112 + `latest_level = 6`) yalnız 1.0.4 mağazada görününce; önce çalışırsa 1.0.3'te "Rakip bul" botsuz kalır, tek kişi süresiz bekler.
+- **Test (Windows):** `online_duel_test.dart` düşüyordu; hata oyunda değil test düzenindeydi (haber her karede bir adım ilerliyor). Gerçek saatle 299/299 paket geldi, gecikme en çok 7 ms. `ink_sparkle.frag ... Found stages: Vulkan` hatası çıkarsa `build/unit_test_assets` klasörünü kaldır.
 - **Masadaki paralar:** Teklif çemberinde herkesin yığını kendi renkli diliminde durur (`_poolSlot`, `poolSectorAngles`); ortada yalnız tutar ve isim. Kullanıcı tek sıra dizilişi istemedi. Test: `coin_pile_test.dart`.
 - **SQL bekliyor:** `supabase/migrations/20270110000000_player_card.sql` (oyuncu kartı, haftalık sıralamada maçtan çıkma cezası). Çalışmazsa uygulama bozulmaz, kart daha az bilgi gösterir.
 - Arkadaş/rakibe dokununca oyuncu kartı (`lib/widgets/player_card_sheet.dart`). Maçtan çıkarken onay (`leave_sheet.dart`), çıkana -3 rütbe puanı; kayıtlı bot müzayedesi ve tek telefonda iki kişi hariç.
