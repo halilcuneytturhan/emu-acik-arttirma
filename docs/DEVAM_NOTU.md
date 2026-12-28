@@ -16,7 +16,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 **Test:** birleşmiş main'de 464 testin hepsi geçti; Codemagic'teki testler de geçti.
 
-**Sesler (2026-12-29, 1.0.4 (101) build'inde YOK, çıkması için yeni build gerekir):** tribün tek ve hafif uğultu oldu, aynı anda tek tribün tepkisi çalar (`MatchAudio.takeCrowd`). 3-2-1, BAŞLA ve fotoğraf gelişi için yeni müzik: `tool/ses/muzik.py` (`arttirma.py`den sonra çalıştırılır). Telefonda dinlenmedi; kullanıcının onayı bekleniyor.
+**Sesler (2026-12-29, 1.0.4 (101) build'inde YOK, çıkması için yeni build gerekir):** tribün tek ve hafif uğultu oldu, aynı anda tek tribün tepkisi çalar (`MatchAudio.takeCrowd`). 3-2-1, BAŞLA ve fotoğraf gelişi için yeni müzik: `tool/ses/muzik.py` (`arttirma.py`den sonra çalıştırılır). Kullanıcı örnekleri dinleyip onayladı (2026-12-29); oyunun içinde, telefonda henüz denenmedi.
 
 **Açık kalanlar:**
 - Çin'de satış için Apple 31 Ocak 2027'ye kadar ek belge istiyor (gönderimi engellemedi).
