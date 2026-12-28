@@ -49,6 +49,10 @@ class Sfx {
     'win': ('sfx/win.wav', 1),
     'gavel': ('sfx/gavel.wav', 1),
     'intro': ('sfx/intro.wav', 1),
+    'count_3': ('sfx/count_3.wav', 1),
+    'count_2': ('sfx/count_2.wav', 1),
+    'count_1': ('sfx/count_1.wav', 1),
+    'go': ('sfx/go.wav', 1),
     'turn': ('sfx/turn.wav', 2),
     'warn': ('sfx/warn.wav', 1),
     'tick': ('sfx/tick.wav', 3),
@@ -156,8 +160,14 @@ class Sfx {
     if (_hapticsOn) HapticFeedback.heavyImpact();
   }
 
-  /// Ürün tanıtımı geçişi.
-  void intro() => _play('intro', volume: 0.35);
+  /// Fotoğraf gelirken çalan kısa müzik (`tool/ses/muzik.py`).
+  void intro() => _play('intro', volume: 0.5);
+
+  /// Maç başı geri sayımı: 3, 2, 1 basamak basamak çıkar, 0 = BAŞLA akoru.
+  void countdown(int n) {
+    _play(n <= 0 ? 'go' : 'count_${n.clamp(1, 3)}', volume: 0.55);
+    if (_hapticsOn) n <= 0 ? HapticFeedback.mediumImpact() : HapticFeedback.selectionClick();
+  }
 
   /// Sıra başka oyuncuya geçti.
   void turn() => _play('turn', volume: 0.35);

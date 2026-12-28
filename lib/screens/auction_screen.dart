@@ -223,7 +223,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
   void _startCountdown() {
     s.holdFor(const Duration(milliseconds: 3600) + _introDur + const Duration(milliseconds: 200));
     setState(() => _countdown = 3);
-    Sfx.instance.turn();
+    Sfx.instance.countdown(3);
     _countTimer = Timer.periodic(const Duration(milliseconds: 850), (t) {
       if (!mounted) return t.cancel();
       final next = (_countdown ?? 0) - 1;
@@ -234,7 +234,7 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
         return;
       }
       setState(() => _countdown = next);
-      next == 0 ? Sfx.instance.intro() : Sfx.instance.turn();
+      Sfx.instance.countdown(next);
     });
   }
 

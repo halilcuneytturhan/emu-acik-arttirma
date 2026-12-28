@@ -2526,7 +2526,6 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
           HapticFeedback.heavyImpact();
           MatchCheer.score(false);
           _audio.play('groan');
-          _audio.play('goal', volume: 0.35); // rakip tribünü
         case 'save':
           HapticFeedback.mediumImpact();
           _audio.play('ooh');

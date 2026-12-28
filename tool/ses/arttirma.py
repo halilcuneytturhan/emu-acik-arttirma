@@ -21,17 +21,7 @@ ui('tick_hi',rs(src('e:clock-tick'),1.25),.09,.55,.03)
 # Kazanma: üç trompet, korno ve timpani; altında salonun alkışı
 fan=calgi([(0,56,67,96,.16),(0,60,60,80,.16),(.17,56,72,102,.16),(.17,60,64,84,.16),(.34,56,76,112,.8),(.34,56,72,100,.8),(.34,60,67,92,.8),(.34,47,48,105,.8),(.34,47,36,90,.8)],1.5)
 ui('win',lay((fan,0,1),(fade(cut(src('opengameart/applause-1'),2,1.35),.3,.5),.15,.3)),1.5,.75,.5)
-ui('intro',calgi([(0,47,43,70,.1),(.1,47,43,78,.1),(.2,47,43,88,.1),(.3,47,48,112,.6),(.3,48,60,80,.5),(.3,48,67,80,.5)],.95),.95,.7,.35)
-# Tribün
-bed=lp(even(src('opengameart/crowd-1'),1),5200)
-save(O+'crowd_loop.wav',rms(loop(bed,8,1.5),.12),32000)
-cheer=src('e:crowd-cheer');boo=src('e:crowd-boo');app=src('opengameart/applause-1')
-def swell(x,a,d):
-    x=pad(x,d).copy();n=int(a*SR);x[:n]*=np.linspace(0,1,n)**.7;return x
-mac('crowd_goal',lay((cheer,0,1),(rs(cheer,.88),.05,.7),(cut(app,3,4.1),.2,.3)),4.2,.85,1.4)
-mac('crowd_ooh',swell(lay((lp(rs(cut(boo,.3,1.9),1.06),2600),0,1),(cut(bed,2,1.8),0,.35)),.18,1.8),1.8,.75,.9)
-mac('crowd_groan',swell(lay((lp(rs(cut(boo,1,2.2),.86),2200),0,1),(cut(bed,4,2.2),0,.35)),.12,2.2),2.2,.75,1.1)
-mac('applause',cut(app,1.5,2.4),2.4,.6,.9)
+# intro, geri sayım ve tribün: muzik.py
 w=src('e:whistle-referee');mac('whistle',w,.55,.6)
 k=fade(cut(w,0,.32),.004,.05);u=np.concatenate([cut(w,0,.3),np.tile(loop(cut(w,.14,.24),.14,.08),3)])
 mac('whistle_end',lay((k,0,1),(k,.4,1),(fade(u,.004,.12),.8,1)),1.6,.6,.15)
