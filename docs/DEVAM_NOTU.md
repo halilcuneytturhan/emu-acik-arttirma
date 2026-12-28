@@ -1,13 +1,33 @@
-# Devam notu: oyun, sunucu, reklam, App Store (2026-12-18)
+# Devam notu: oyun, sunucu, reklam, App Store (son güncelleme 2026-12-28 gece)
 
 Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku. Kullanıcı ("kral") gayriresmî Türkçe yazar; kısa, sade, samimi Türkçe cevap ver. Ortağı Emrullah. Abonelik ayrıntıları: `docs/DEVIR_NOTU.md`. Uzun vadeli liste: `docs/YAPILACAKLAR.md`.
 
+## BURADAN DEVAM ET (2026-12-28 gecesi)
+**Durum:** 1.0.3 App Store'da yayında. 1.0.4 build'i (main, `3f9892ef`) Codemagic'te bütün adımlardan geçti ve App Store Connect'e yüklendi; Apple işliyordu. Build numarasının **1.0.4 (101)** olması bekleniyor (sayaç 1 + 100); TestFlight'ta göründüğü doğrulanmadı. 1.0.4 incelemeye GÖNDERİLMEDİ.
+
+**Sıradaki adımlar:**
+1. TestFlight'ta 1.0.4 (101) göründü mü bak.
+2. Kullanıcı iki gerçek telefonla deneyecek: çevrimiçi dövüş (hayvan, kahraman, karakter), araba yarışı, basketbol. Hiçbiri gerçek telefonda denenmedi.
+3. Sorun yoksa kullanıcı "gönder" deyince 1.0.4 App Store incelemesine gider. Yenilik metni: `docs/magaza/APPSTORE_METIN.md`, "Bu sürümdeki yenilikler (1.0.4)". Yeni görsellerin (`docs/magaza/yukle_6_9`, `yukle_6_5`, `yukle_6_3`) yüklenip yüklenmediğine bak; yükleyecek olan kullanıcı. Metni sayfaya tek seferde yazmak sayfayı donduruyor, kısa parçalarla yaz.
+4. 1.0.4 mağazada GÖRÜNÜNCE (önce değil) kullanıcı SQL Editor'da `supabase/bekleyen_1.0.4_YAYIN_GUNU.sql` dosyasını çalıştırır. Bekleyen tek SQL budur.
+5. Yayından sonra sürüm numarasını artır; 1.0.4 ile yeni build yüklenmez.
+
+**Codemagic:** build artık `gptcavus2` hesabından alınıyor. Oyun 2026-12-28'de oraya eklendi; `EmuFit ASC` bağlantısı ve `emuacikartirma_appstore` imza profili hazır. Build: Start new build, `main`, "iOS App Store (TestFlight)" (yaklaşık 19 dk). Hesap aynı anda tek build çalıştırır; öbür Emu uygulamalarının build'i varsa sırada bekler. Ayar sayfası "Checking for codemagic.yaml" yazısında takılırsa yeni sekmede aç. **Kullanıcıya sormadan hiçbir hesaptan çıkış yapma** (bir kez yapıldı, kullanıcı kızdı).
+
+**Test:** birleşmiş main'de 464 testin hepsi geçti; Codemagic'teki testler de geçti.
+
+**Açık kalanlar:**
+- Çin'de satış için Apple 31 Ocak 2027'ye kadar ek belge istiyor (gönderimi engellemedi).
+- `supabase/seed/_parcalar/` git'e eklenmedi, yalnız bu bilgisayarda; kime ait olduğu belli değil, dokunma.
+- `claude/yayinci-modu` dalı bilerek main dışında; `claude/unlu-fotografsiz-yedek` silinmez.
+
+
 
 ## 2026-12-27: karakter, mağaza ve dövüş paketi (2026-12-28'de main'e alındı, 1.0.4 ile çıkar)
-- **SQL sırası (2026-12-28):** önce `supabase/bekleyen_2026-12-28_SIMDI.sql` (20270110 + 20270111; kullanıcıya verildi, çalıştığı doğrulanmadı). `supabase/bekleyen_1.0.4_YAYIN_GUNU.sql` (20270112 + `latest_level = 6`) yalnız 1.0.4 mağazada görününce; önce çalışırsa 1.0.3'te "Rakip bul" botsuz kalır, tek kişi süresiz bekler.
+- **SQL sırası (2026-12-28):** `supabase/bekleyen_2026-12-28_SIMDI.sql` (20270110 + 20270111) çalıştırıldı (kullanıcı, 2026-12-28, "Success"); `player_card`, `set_char_xp`, `report_leave` sunucudan doğrulandı, EMU kategorisinin satırları dışarıdan görülemediği için doğrulanmadı. `supabase/bekleyen_1.0.4_YAYIN_GUNU.sql` (20270112 + `latest_level = 6`) yalnız 1.0.4 mağazada görününce; önce çalışırsa 1.0.3'te "Rakip bul" botsuz kalır, tek kişi süresiz bekler.
 - **Test (Windows):** `online_duel_test.dart` düşüyordu; hata oyunda değil test düzenindeydi (haber her karede bir adım ilerliyor). Gerçek saatle 299/299 paket geldi, gecikme en çok 7 ms. `ink_sparkle.frag ... Found stages: Vulkan` hatası çıkarsa `build/unit_test_assets` klasörünü kaldır.
 - **Masadaki paralar:** Teklif çemberinde herkesin yığını kendi renkli diliminde durur (`_poolSlot`, `poolSectorAngles`); ortada yalnız tutar ve isim. Kullanıcı tek sıra dizilişi istemedi. Test: `coin_pile_test.dart`.
-- **SQL bekliyor:** `supabase/migrations/20270110000000_player_card.sql` (oyuncu kartı, haftalık sıralamada maçtan çıkma cezası). Çalışmazsa uygulama bozulmaz, kart daha az bilgi gösterir.
+- **SQL çalıştırıldı (2026-12-28):** `supabase/migrations/20270110000000_player_card.sql` (oyuncu kartı, haftalık sıralamada maçtan çıkma cezası).
 - Arkadaş/rakibe dokununca oyuncu kartı (`lib/widgets/player_card_sheet.dart`). Maçtan çıkarken onay (`leave_sheet.dart`), çıkana -3 rütbe puanı; kayıtlı bot müzayedesi ve tek telefonda iki kişi hariç.
 - Mağaza: üstte vitrin (`shop_showcase.dart`), kutularda dönen ürün (`SmallTurntables`: 3B model ilk dokunuşta kurulur), satırlarda altın elmas etiketi. Karakter yapıcıda parçalar elmasla (`lib/core/creator_parts.dart`).
 - Hayvan dövüşü gerçek zamanlı (`beast_match/beast_sim/beast3d`): seyirci YOK, hayvan ölmez, "pes eder". Boylar `Beast.small` ile hep birlikte küçülür. Süper kahraman/kötü kategorileri aynı motorda, uydurma ad ve kostümle (`hero_fight.dart`); kart adları değişmedi.
@@ -15,7 +35,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **Karakter, hayvan ve kahraman dövüşleri çevrimiçi karşılıklı:** `lib/online/duel_net.dart` (`DuelNet` ekran yarısı, `DuelSim` arayüzü, `DuelCues` ses/yazı geçmişi). Dövüşü ev sahibi yürütür (`snapshot`), misafir tuş sayaçlarını yollar ve aynı dövüşü yarım tur dönük görür (`apply`, `glide`). Rakip koparsa maç iki telefonda da durur (aşağıya bak). Haber anahtarları `r` ve `n` MatchLink'e aittir, kullanma. Test: `online_duel_test.dart`. Gerçek telefonda denenmedi.
 - **Çevrimiçinde hiçbir yerde bot yok (kullanıcı kuralı):** 3-4 kişilik turnuva (`CupNet`, `tournament_screen.dart`) da gerçek oyuncularla. Turnuvada her maçın kendi kanalı (`MatchLink.lane` = `:t0`…) ve `settle_game` sırası (`base` = 100, 200…) vardır; kura ve penaltılar oda kimliğinden tohumlanır, sonuçlar `RoomWire` (`fb:<maç>:oda`) ile yayılır. İkisi de gitmiş eşleşme 45 sn sonra hükmen çözülür. Bağlantı kopunca `PausableMatch` maçı iki telefonda durdurur, 30 sn'de dönmezse maç biter; isteyerek çıkan 0-3 yenilir (`bye`). Futboldaki "takımını bilgisayar oynuyor" kaldırıldı. Takım arkadaşları (futbolda öbür 10 kişi, yarışta takımın öbür araçları) hâlâ bilgisayardadır.
 - **Hazır kutusu:** `lib/widgets/ready_call.dart`; lobide, maç sonunda (maça giriş, tekrar oyna) ve turnuvada rakip hazır verince öbür telefonda çıkar.
-  - **Bekleyen SQL:** `supabase/migrations/20270112000000_no_online_bots.sql` ("Rakip bul" boş koltuğa bot koymaz; en az 2 gerçek kişiyle başlar). Çalışana kadar sunucu eskisi gibi bot koyar. 20270111'den SONRA çalıştırılmalı. Testler: `online_cup_test.dart`, `online_duel_test.dart`.
+  - **Bekleyen SQL (1.0.4 mağazada görününce, `bekleyen_1.0.4_YAYIN_GUNU.sql` içinde):** `supabase/migrations/20270112000000_no_online_bots.sql` ("Rakip bul" boş koltuğa bot koymaz; en az 2 gerçek kişiyle başlar). Çalışana kadar sunucu eskisi gibi bot koyar. 20270111'den SONRA çalıştırılmalı. Testler: `online_cup_test.dart`, `online_duel_test.dart`.
 - **Güç, element, büyü, efsanevi eşya ve masal kategorileri** artık piksel kart düellosu değil, kahraman dövüşü (`lib/match/power_fight.dart`): kart savaşçı olur; renk, özel hareket ve tuş adı `_powerRules` anahtar kelimelerinden, eldeki eşya `_powerProps`'tan, başlık `_taleHeads`'ten gelir. Yeni kart eklenince kural bulunmazsa kimliğinden üretilir. Eski kart düellosu (`lib/arena`) ve ona bağlı mini oyunlar (`lib/sports/*_game`) silindi; bu altı güç kategorisi artık Bilgi Merdiveni'ne de gitmez. Kural: `test/category_game_test.dart`.
 - **Hayvan, kahraman ve güç dövüşlerinde tek dövüşçü (kullanıcı isteği):** beşi sırayla dövüşmez; maçtan önce `pickOrPlay` ile biri seçilir (`BeastPortrait`), 3 rauntta 2 alan kazanır. Yedek sırası ve maç içi değiştirme kaldırıldı.
 - **Seçim çevrimiçinde de var:** tenis, voleybol, yüzme, atletizm, yarış, nişan ve olimpik dallarda `pickOrPlay(link: …)`; önceden çevrimiçinde en güçlü sporcu kendiliğinden çıkıyordu. Kural (kullanıcı): takımdakiler sırayla tek tek oynamaz, biri seçilir.
@@ -23,7 +43,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 - **EMU Karakterleri kategorisi** (`emu_characters`, kaynak `tool/catalog_src/15_emu.txt`): 30 karakter açık artırmaya çıkar; maçtan önce takımından bir karakter seçilir (`pickOrPlay`, üç boyutlu `EmuPortrait`), bulut adasında bire bir üç raunt dövüşülür. Motor `lib/match/emu_sim.dart` (yumruk zinciri, tekme, yere alma/kurtulma, kalkan, yorgunluk, 30 ayrı güç), gövde `emu_body.dart` (mağazadaki `CharacterAvatar` çiziminin üç boyutlusu: yumurta gövde, aynı yüz ve kulaklar; karakterin görünüşü değiştirilmez), sahne ve efektler `emu_paint.dart`, ışıklı ağ çizici `soft3d.dart`. Çevrimiçinde rakibin karakterini hâlâ bilgisayar oynatır. Oyuncunun kendi karakteri kıyafeti ve sevinciyle çıkar, güç almaz; değilse maç sonunda önerilir (`MatchCheer.star`). Denge: puan eşitken her güç %36-64 kazanır, paralı bedavadan güçlü yapılmaz (`test/emu_fight_test.dart`).
 - **Futbol Takımları / Millî Takımlar çevrimiçi:** iki telefon takımını kendi seçer (`lib/online/pick_sync.dart`, ayrı `…:pick` kanalı), sonra aynı maçı oynar. Hokey, hentbol ve su topu da artık `MatchLink` ile. Önceden hepsinde rakibi bilgisayar oynatıyordu. Test: `test/online_ball_test.dart` (sahte Realtime sunucusu, iki ekran).
   - Yeni karakter eklenince: `wallet.dart`, `15_emu.txt` (TR ve EN), `_emuKits`, `EmuCheer._all`; kart resmi `tool/shots/emu_cards_test.dart` + `tool/make_emu_cards.py`, sonra `tool/build_catalog.py`.
-  - **Bekleyen SQL:** `supabase/migrations/20270111000000_emu_characters.sql` (çalışmadan bu kategoriyle çevrimiçi oda kurulamaz). `AppConfig.level` 6 oldu; 1.0.4 yayına girince `latest_level = 6`.
+  - **SQL çalıştırıldı (2026-12-28):** `supabase/migrations/20270111000000_emu_characters.sql`. `AppConfig.level` 6 oldu; 1.0.4 yayına girince `latest_level = 6`.
 - **Karakterler maçın içinde** (`lib/widgets/character_duel.dart`, `cheer_avatar.dart`, `lib/core/emu_moves.dart`): sonuç ekranından maça girince VS sahnesi, sayı olunca kenardan sevinç (`MatchCheer.score`), maç bitince kazananın sevinci ve rakibin karakterini alma/deneme önerisi. Her karakterin sevinci ayrı; yeni karakter eklenince `EmuCheer._all`'a da ekle. Karakter maçta güç vermez. Turnuvada VS yok.
 - Seti tamamlayana satılmayan profil çerçevesi (`ProfileFrame.pack`, `ProfileStyle.rewardOf`).
 - Yüzme, atletizm ve triatlonda sporcu puanı hıza daha çok yansıyor.
@@ -32,7 +52,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 ## Sürüm 1.0.1 hazırlığı (2026-12-19)
 - **1.0 App Store'da yayında** (18 Aralık, id 6843750015: https://apps.apple.com/app/id6843750015).
 - Sürüm `pubspec.yaml` ve `AppConfig.version`'da 1.0.4 (`test/release_test.dart` eşitliği denetler). Yayına giren sürümün numarasıyla yeni build yüklenmez; her yayından sonra artır.
-- **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19). Sunucuda bilinen bekleyen SQL yok.
+- **SQL çalıştırıldı:** `20270106000000_client_level_and_errors.sql` (kullanıcı, 2026-12-19).
 - **1.0.1 App Store'da yayında** (2026-12-22 gecesi, mağaza kaydından doğrulandı). Yeni build artık 1.0.1 ile yüklenmez (Codemagic 90062/90186 hatası verdi), 1.0.2 gerekir. SQL çalıştırıldı (kullanıcı, 2026-12-22): `update emu_aa.app_release set latest_level = 2;`
 - **1.0.2 (build 102) onaylandı** (2026-12-22 akşamı App Store Connect: "Ready for Distribution"). Aşağıdaki iki SQL (`latest_level = 3`, `olympic_sports min_level = 3`) çalıştırıldı (kullanıcı, 2026-12-22, "Success").
 - **Karar (kullanıcı, 2026-12-22): build 102'den sonraki yenilikler 1.0.3 ile çıkacak.** Kod artık 1.0.3 (level 4); ilk 1.0.3 build'i 2026-12-22 akşamı `c5083692` için Codemagic'te başlatıldı, kullanıcı TestFlight'ta deneyecek. Denemeden sonra 1.0.3 incelemeye gider.
@@ -52,7 +72,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 ## Sürüm 1.0.4 hazırlığı ve eksik SQL'ler (2026-12-27)
 - **1.0.3 App Store'da yayında** (2026-12-25, mağaza kaydından doğrulandı). Kod 1.0.4, `AppConfig.level` 6. Yayına girince (önce değil): `update emu_aa.app_release set latest_level = 6;`
-- **SQL çalıştırıldı:** `supabase/bekleyen_2026-12-27.sql` (2026-12-27, sunucudan doğrulandı). İçinde: `20261230000000_friend_request_user`, `20270104000000_player_character`, `20270109000000_photo_blocks` (üçü de sunucuda eksikti), `update_room`, katalog düzeltmeleri, `latest_level = 4`. Bilinen bekleyen SQL yok.
+- **SQL çalıştırıldı:** `supabase/bekleyen_2026-12-27.sql` (2026-12-27, sunucudan doğrulandı). İçinde: `20261230000000_friend_request_user`, `20270104000000_player_character`, `20270109000000_photo_blocks` (üçü de sunucuda eksikti), `update_room`, katalog düzeltmeleri, `latest_level = 4`.
 - **Jeton hatası düzeldi:** `showRewardBurst` 2,2 sn sonra en üstteki ekranı kapatıyordu; jeton alınca açılan maç kapanıyordu. Süreyle kapanan pencerede `nav.pop()` yerine `closeRoute` kullan. Test: `token_burst_test.dart`.
 - **Ortak Oyuncu:** rakibin seçimi ve önündeki takımlar iki taraf seçene kadar gizli (`HiddenCrest`); geri sayım ve buton piksel. Ekran çekimi: `flutter test tool/shots/ortak_test.dart --update-goldens`.
 - **Yenilikler metni:** `docs/magaza/APPSTORE_METIN.md`. App Store görselleri yenilendi (10 görsel, Apple sınırı; futbol ve boks başta, `docs/magaza/yukle_6_9`, `yukle_6_5`, `yukle_6_3`); App Store Connect'e kullanıcı yükleyecek. `6_5_inc` eski settir, yüklenmez.
