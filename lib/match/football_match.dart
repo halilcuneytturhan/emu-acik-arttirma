@@ -114,6 +114,9 @@ extension PitchRules on PitchStyle {
   /// Buz hokeyinde uzatmada ilk gol maçı bitirir.
   bool get goldenGoal => this == PitchStyle.ice;
 
+  /// Yalnız futbolda hakem yarı sonlarına ek süre verir; diğerlerinde saat durur, süre bitince maç biter.
+  bool get hasAdded => this == PitchStyle.grass;
+
   /// Top elle oynanır: penaltıda da atanın elindedir, havadan elle yakalanır.
   bool get byHand => this == PitchStyle.court || this == PitchStyle.water;
 
@@ -261,9 +264,15 @@ class _P {
 }
 
 class Goal {
-  const Goal(this.team, this.minute, this.name);
+  const Goal(this.team, this.minute, this.name, [this.added = 0]);
   final int team, minute;
+
+  /// Ek sürenin kaçıncı dakikası (0: normal süre).
+  final int added;
   final String name;
+
+  /// "37'" ya da "90+2'".
+  String get when => added > 0 ? "$minute+$added'" : "$minute'";
 }
 
 /// Çevrimiçi maçta misafirin (üst takım) o anki girdisi, host koordinatlarında.
@@ -413,11 +422,62 @@ class _Sim {
   final penGoals = [0, 0];
   final penKicks = <List<bool>>[[], []];
   double penT = 0;
+
+  /// Ek süre: hakemin gösterdiği dakika (0: verilmedi), oynanan ek süre (saniye)
+  /// ve bu yarıda gol, faul ve duran toplarla kaybolan dakika.
+  int addedMinutes = 0;
+  double addedT = 0, _lost = 0;
+
+  /// Saatte bir dakika; atak bitmezse gösterilen süreden sonra en çok bu kadar dakika daha beklenir.
+  static const _minuteSeconds = _matchSeconds / 90, _attackGrace = 12;
+
+  /// Ek sürenin kaçıncı dakikası (0: normal süre).
+  int get addedMinute => addedMinutes == 0 ? 0 : (addedT / _minuteSeconds).floor() + 1;
+  String get minuteText => addedMinutes == 0 ? "$minute'" : "$minute+$addedMinute'";
+
+  /// Oynanan yarının bittiği an.
+  double get _halfEnd => extra
+      ? (extraHalf || pitch.goldenGoal ? endTime : _matchSeconds + extraSeconds / 2)
+      : _matchSeconds * period / pitch.periods;
+
+  /// Hakemin düdüğü beklettiği atak: top hücum eden takımda rakip yarıda, havadaki
+  /// şut, atılacak korner/serbest vuruş ya da kale önünde sahipsiz top.
+  bool get _attackOn {
+    if (shotLive) return true;
+    final o = owner;
+    if (o != null && o.gk) return false;
+    final team = o?.team ?? lastKicker?.team;
+    if (o == null && min((ball - goalOf(0)).distance, (ball - goalOf(1)).distance) < 15) return true;
+    return team != null && (ball.dy - attackGoal(team).dy).abs() < kH * 0.46;
+  }
+
+  /// Yarı sonunda ek süreyi işletir; oyun sürüyorsa true. Saat bitişin hemen
+  /// önünde tutulur, böylece eski sürümdeki misafir de maçı bitmiş saymaz.
+  bool _playAdded(double dt) {
+    if (!pitch.hasAdded || (addedMinutes == 0 && time < _halfEnd)) return false;
+    if (addedMinutes == 0) {
+      addedMinutes = (1 + _lost).round().clamp(1, 6);
+      _flash('EK SÜRE', "+$addedMinutes'");
+    } else {
+      addedT += dt;
+    }
+    final left = addedMinutes * _minuteSeconds - addedT;
+    if (left > 0 || shotLive || (_attackOn && left > -_attackGrace * _minuteSeconds)) {
+      time = _halfEnd - 0.01;
+      return true;
+    }
+    time = _halfEnd;
+    addedMinutes = 0;
+    addedT = _lost = 0;
+    return false;
+  }
+
   double get endTime => _matchSeconds + (extra ? extraSeconds : 0);
   bool get over => (time >= endTime && (!pens || pensDone)) || (golden && pause <= 0);
-  int get minute => time <= _matchSeconds
-      ? (time / _matchSeconds * pitch.minutes).clamp(0, pitch.minutes).floor()
-      : (pitch.minutes + (time - _matchSeconds) / extraSeconds * pitch.extraMinutes).clamp(pitch.minutes, pitch.minutes + pitch.extraMinutes).floor();
+  int get minute => addedMinutes > 0 ? _minuteAt(time).round() : _minuteAt(time).floor();
+  double _minuteAt(double time) => time <= _matchSeconds
+      ? (time / _matchSeconds * pitch.minutes).clamp(0, pitch.minutes).toDouble()
+      : (pitch.minutes + (time - _matchSeconds) / extraSeconds * pitch.extraMinutes).clamp(pitch.minutes, pitch.minutes + pitch.extraMinutes).toDouble();
 
   /// Maç sonucu. Penaltıyla biten maçta kazanan, sonucu kullanan ekranlar
   /// (turnuva, kart) kazananı görsün diye bir fazla sayılır.
@@ -1097,6 +1157,7 @@ class _Sim {
     var spot = Offset(on.pos.dx.clamp(2.0, kW - 2), on.pos.dy.clamp(4.0, kH - 4));
     if ((spot.dx - kW / 2).abs() < kBoxHalf && (spot.dy - g.dy).abs() < kBoxDepth + 1) spot = Offset(spot.dx, g.dy + towards * (kBoxDepth + 1));
     fouls[by.team]++;
+    _lost += 0.4;
     by.stun = 0.5;
     _startSetPiece('free', on.team, spot);
   }
@@ -1173,7 +1234,9 @@ class _Sim {
       return;
     }
     time += dt;
-    if (time >= endTime) {
+    if (_playAdded(dt)) {
+      // Ek süre ya da bitmesi beklenen atak oynanıyor.
+    } else if (time >= endTime) {
       if (score0 == score1 && !extra && pitch.hasExtra) {
         extra = true;
         time = _matchSeconds;
@@ -1846,6 +1909,7 @@ class _Sim {
     owner = taker;
     passTo = null;
     setPiece = kind;
+    _lost += 0.15;
     setTaker = taker;
     setT = 1.0;
     aiThink = 1.0;
@@ -1953,10 +2017,11 @@ class _Sim {
     final name = own ? 'Kendi kalesine' : k.label;
     if (!own && !k.gk && !_counted) onTarget[scorer]++;
     _counted = false;
-    final m = max(1, minute);
-    goals.add(Goal(scorer, m, name));
+    final g = Goal(scorer, max(1, minute), name, addedMinute);
+    goals.add(g);
+    _lost += 0.7;
     banner = 'GOOOL!';
-    bannerSub = "$name $m'";
+    bannerSub = '$name ${g.when}';
     bannerT = bannerMax = _cheerSeconds;
     bigBanner = true;
     // Sevinç, ardından ağır çekim tekrar; başlama vuruşu ondan sonra.
@@ -2042,8 +2107,9 @@ class _Sim {
     'S': [...poss.map(_r3), ...shots, ...onTarget, ...saves],
     'X': [...passes, ...passOk, ...fouls],
     'G': [
-      for (final g in goals) [g.team, g.minute, g.name],
+      for (final g in goals) [g.team, g.minute, g.name, g.added],
     ],
+    'ek': [addedMinutes, _r3(addedT)],
     'e': evs,
   };
 
@@ -2154,7 +2220,10 @@ class _Sim {
     }
     goals
       ..clear()
-      ..addAll([for (final g in m['G'] as List) Goal(1 - ((g as List)[0] as num).toInt(), (g[1] as num).toInt(), g[2] as String)]);
+      ..addAll([for (final g in m['G'] as List) Goal(1 - ((g as List)[0] as num).toInt(), (g[1] as num).toInt(), g[2] as String, g.length > 3 ? (g[3] as num).toInt() : 0)]);
+    final ek = m['ek'] as List?;
+    addedMinutes = (ek?[0] as num?)?.toInt() ?? 0;
+    addedT = (ek?[1] as num?)?.toDouble() ?? 0;
     return [
       for (final e in (m['e'] as List? ?? const []).cast<String>())
         switch (e) {
@@ -3187,20 +3256,22 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
         rival: widget.rival,
         a: '${sim.score0}',
         b: '${sim.score1}',
-        clock: sim.over ? L('MS') : "${sim.minute}'",
+        clock: sim.over ? L('MS') : sim.minuteText,
         hot: !sim.over && sim.minute >= widget.pitch.minutes * 0.94,
         crests: _myChar == null || _rivalChar == null ? null : (CharacterAvatar(_myChar, size: 28, aura: false), CharacterAvatar(_rivalChar, size: 28, aura: false)),
         note: [
           // Su topunda kalan hücum süresi (gerçek saniye) yazar.
           if (_attackShown) '${L('HÜCUM')} ${(max(0.0, sim.attackLeft) / _pace).ceil()}',
-          if (last != null) "${Lb(last.name)} ${last.minute}'",
+          // Gösterilen ek süre, yarı bitene kadar skorun altında kalır.
+          if (sim.addedMinutes > 0 && !sim.over) "${L('EK SÜRE')} +${sim.addedMinutes}'",
+          if (last != null) '${Lb(last.name)} ${last.when}',
         ].fold<String?>(null, (a, x) => a == null ? x : '$a  •  $x'),
       ),
     );
   }
 
   /// Dikeyde skorun altına golcü satırı açılınca altındakiler iner.
-  double get _scorerLine => sim.goals.isEmpty && !_attackShown ? 0 : 28;
+  double get _scorerLine => sim.goals.isEmpty && !_attackShown && sim.addedMinutes == 0 ? 0 : 28;
   bool get _attackShown => widget.pitch == PitchStyle.water && !sim.pens && !sim.over;
 
   /// Yazı ([a] istenen yer) skor/oyuncu kartı ile tuşların arasında kalır.
@@ -3372,7 +3443,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                   Container(width: 5, height: 26, color: g.team == 0 ? widget.me.color : widget.rival.color),
                   const SizedBox(width: 8),
                   if (sim.star != null) ...[PixelFaceIcon(sim.star!.item?.name, size: 30), const SizedBox(width: 8)],
-                  Expanded(child: Text("${Lb(g.name)}  ${g.minute}'", maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(15, Colors.white))),
+                  Expanded(child: Text('${Lb(g.name)}  ${g.when}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _tv(15, Colors.white))),
                 ] else
                   const Spacer(),
                 if (_canSkip) Text(L('Geçmek için dokun'), style: _tv(12, const Color(0xAAFFFFFF), FontWeight.w700)),
@@ -3412,7 +3483,7 @@ class _FootballMatchScreenState extends State<FootballMatchScreen> with SingleTi
                 rival: widget.rival,
                 a: sim.score0,
                 b: sim.score1,
-                goals: [for (final g in sim.goals) (g.team, "${Lb(g.name)} ${g.minute}'")],
+                goals: [for (final g in sim.goals) (g.team, '${Lb(g.name)} ${g.when}')],
                 stats: [
                   ('Topla oynama', p0, 100 - p0, '%'),
                   ('Şut', sim.shots[0], sim.shots[1], ''),
@@ -3957,7 +4028,7 @@ class _PitchPainter extends CustomPainter {
       show: StadiumShow(
         names: [trUpper(sim.me.name), trUpper(sim.rival.name)],
         score: '${sim.score0} - ${sim.score1}',
-        clock: "${sim.minute}'",
+        clock: sim.minuteText,
         goalT: goalT,
         scorer: sim.goals.isEmpty ? 0 : sim.goals.last.team,
         tension: (1 - dGoal / 24).clamp(0.0, 1.0),
@@ -5056,9 +5127,9 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
       s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
     }
   }
-  tick(_matchSeconds + 3);
+  tick(_matchSeconds + 8);
   final ex = s.extra;
-  tick(_Sim.extraSeconds + 6);
+  tick(_Sim.extraSeconds + 11);
   final pn = s.pens;
   for (var i = 0; i < 20000 && !s.over; i++) { // seri uzayabilir
     s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
@@ -5127,8 +5198,9 @@ List<String> debugMirror(MatchTeam host, MatchTeam guest) {
       s.step(0.05, Offset.zero, passTap: false, shotPower: null, sprint: false);
     }
   }
-  tick(_matchSeconds + 3);
-  tick(_Sim.extraSeconds + 6);
+  while (!s.penAiming) {
+    tick(0.05);
+  }
   final mine = <int>[], dives = <int>[];
   for (var i = 0; i < 4000 && !s.over; i++) {
     final before = [s.penKicks[0].length, s.penKicks[1].length];
@@ -5284,4 +5356,42 @@ Map<String, double> debugBotMatches(MatchTeam a, MatchTeam b, {int n = 20}) {
     }
   }
   return (near, s.players.where((p) => p.team != conceded && (p.pos - const Offset(kW / 2, kH / 2)).distance < kCircle).length);
+}
+
+/// Test: süre biterken top, [attack] ise senin oyuncunun ayağında rakip ceza
+/// sahası önünde, değilse kendi yarında durur. [half]: 1, 2 = normal süre, 3, 4 = uzatma yarıları.
+/// Dönen: gösterilen ek süre, saatteki yazı, düdüğe kadar geçen dakika; [lose]
+/// verilirse top o dakikada rakip kaleciye geçer.
+@visibleForTesting
+({int shown, String clock, double played, bool over}) debugAdded(MatchTeam a, MatchTeam b, {required bool attack, int half = 2, double? lose, int goals = 0, PitchStyle pitch = PitchStyle.grass}) {
+  const m = _Sim._minuteSeconds;
+  final s = _Sim(a, b, pitch: pitch)
+    ..intro = 0
+    ..score0 = half < 3 ? 1 : 0
+    ..period = half == 1 ? 1 : pitch.periods
+    ..extra = half > 2
+    ..extraHalf = half == 4;
+  s
+    .._lost = goals * 0.7
+    ..time = s._halfEnd - 0.001;
+  final me = s.players.firstWhere((p) => p.team == 0 && !p.gk), gk = s.players.firstWhere((p) => p.team == 1 && p.gk);
+  final g = s.attackGoal(0), up = g.dy < kH / 2 ? 1.0 : -1.0;
+  bool live() => half == 1 ? s.period == 1 : (half == 3 ? !s.extraHalf : !s.over && !s.pens);
+  var played = 0.0, shown = 0, clock = '';
+  while (live() && played < 60) {
+    final lost = lose != null && played >= lose;
+    me.pos = Offset(kW / 2, g.dy + up * (attack ? 18 : kH * 0.7));
+    s
+      ..setPiece = null
+      ..owner = lost ? gk : me
+      ..ball = lost ? gk.pos : me.pos;
+    s.step(1 / 60, Offset.zero, passTap: false, shotPower: null, sprint: false);
+    if (!live()) break;
+    if (s.addedMinutes > 0) {
+      shown = s.addedMinutes;
+      clock = s.minuteText;
+    }
+    played += 1 / 60 / m;
+  }
+  return (shown: shown, clock: clock, played: played, over: s.over);
 }

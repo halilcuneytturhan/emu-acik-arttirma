@@ -29,7 +29,7 @@ String L(String tr) => isEnglish ? (enStrings[tr] ?? tr) : tr;
 /// Sonunda sayı olanlar ('RAUNT 2', 'TUR 2/3', "Kendi kalesine 23'") kalıpla çevrilir.
 String Lb(String tr) {
   if (!isEnglish || enStrings.containsKey(tr)) return L(tr);
-  final m = RegExp(r"^(.*\S) (\d[\d/]*'?)$").firstMatch(tr);
+  final m = RegExp(r"^(.*\S) (\d[\d/+]*'?)$").firstMatch(tr);
   return m == null ? tr : '${L(m[1]!)} ${m[2]}';
 }
 

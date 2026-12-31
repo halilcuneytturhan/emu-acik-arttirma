@@ -388,3 +388,7 @@ Karar (2026-12-17): AdMob ödemeleri ve App Store hesabı Emrullah adına (birey
 - **Top teması:** `athlete3d.dart` sonunda `clearBall` (topu gövdeden iter), `feetOff` (ayağı topun yüzeyinde durdurur), `palm`/`holdBoth` (avuç yüzeye değer). Top yalnız çizimde kayar; kurallar, `sim.ball` ve çevrimiçi mesaj aynı. Futbolda `_ballSetup` → oyuncular → `_ballSettle`; tenis grubunda `_touch`/`_face`/`_ballSpot`. Test: `test/ball_contact_test.dart`.
 - Topa yakın çekim: `TOP=1 FILM=150 ADIM=3 flutter test tool/shots/view3d_test.dart --name '^basket film'` (yanındaki .txt topun yerini verir).
 - Saha kenarındaki insanlar (`sideline3d.dart` `_body`) ve yelken mürettebatı da aynı gövdeyle; yüzleri `sideFace(i)`.
+
+## Futbolda ek süre (31 Aralık 2026)
+- Dört yarının da (45, 90, 105, 120) sonunda ek süre var: gol, faul ve duran toplara göre 1-6 dakika (`_Sim._playAdded`). Süre dolunca atak sürüyorsa (`_attackOn`) hakem bekler; en çok 12 dakika (≈ 12 sn) daha. Buz hokeyi, hentbol ve su topunda yok (`PitchRules.hasAdded`).
+- Ek sürede `time` yarı bitişinin 0,01 sn önünde tutulur; çevrimiçi mesaja `ek` alanı ve gollere 4. değer eklendi, eski sürüm bunları yok sayar. Test: `test/added_time_test.dart`.

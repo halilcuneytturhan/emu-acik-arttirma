@@ -2730,6 +2730,8 @@ const Map<String, String> enStrings = {
   'HAVUZ DERBİSİ': 'POOL DERBY',
   '2. YARI': '2ND HALF',
   'UZATMALAR': 'EXTRA TIME',
+  'EK SÜRE': 'ADDED TIME',
+  'Yarı sonunda ek süre verilir; hakem süren atak bitmeden düdük çalmaz.': 'Each half has added time; the referee lets a live attack finish before blowing the whistle.',
   'UZATMA 2. YARI': 'EXTRA TIME 2ND HALF',
   'PENALTILAR': 'PENALTIES',
   '2. PERİYOT': '2ND PERIOD',

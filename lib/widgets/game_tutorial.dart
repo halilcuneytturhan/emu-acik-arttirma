@@ -20,6 +20,7 @@ final gameHelps = <String, GameHelp>{
     L('KAP: rakipten topu al; arkadan girersen faul olabilir.'),
     L('Top rakipteyken PAS tuşu DEĞİŞTİR olur: bas, başka oyuncunu yönet. Oyuncuna dokunarak da geçersin.'),
     L('Reyting: hızlı oyuncu kaçar, şutu iyi olan bitirir, güçlü olan topu kaptırmaz.'),
+    L('Yarı sonunda ek süre verilir; hakem süren atak bitmeden düdük çalmaz.'),
     L('Berabere biterse uzatma, o da biterse penaltılar.'),
   ]),
   'waterpolo': GameHelp(L('Su topu'), 'volley', [
