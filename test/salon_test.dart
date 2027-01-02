@@ -1,10 +1,14 @@
+import 'dart:io';
 import 'dart:ui' show PictureRecorder;
 
 import 'package:emu_acik_artirma/core/ball_skin.dart';
+import 'package:emu_acik_artirma/core/catalog.dart';
 import 'package:emu_acik_artirma/core/outfit.dart';
 import 'package:emu_acik_artirma/core/wallet.dart';
+import 'package:emu_acik_artirma/match/emu_match.dart';
 import 'package:emu_acik_artirma/match/mac_cizim.dart';
 import 'package:emu_acik_artirma/match/player_look.dart';
+import 'package:emu_acik_artirma/match/view3d.dart';
 import 'package:emu_acik_artirma/widgets/kukla.dart';
 import 'package:emu_acik_artirma/widgets/salon.dart';
 import 'package:emu_acik_artirma/widgets/salon_ikonlar.dart';
@@ -72,6 +76,40 @@ void main() {
         }
       }
     });
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('EMU dövüşü: her karakter her hareketinde 3B modeliyle çizilir', (t) async {
+    await t.runAsync(Salon.instance.load);
+    final cat = Catalog.fromJsonString(File('assets/data/catalog.json').readAsStringSync()).category('emu_characters')!;
+    final cam = Cam3D(focus: Offset.zero, forward: const Offset(-1, .3), pitch: .3, dist: 12, focal: 600, center: const Offset(200, 400));
+    final sure = Stopwatch();
+    var n = 0;
+    for (final i in cat.items) {
+      final b = EmuFighter(i, cat, 0);
+      await t.runAsync(() async {
+        emuKukla(b);
+        for (var k = 0; k < 100 && emuKukla(b) == null; k++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      expect(emuKukla(b), isNotNull, reason: i.id);
+      for (final a in EmuAct.values) {
+        for (final q in [0.0, .5, 1.0]) {
+          b
+            ..act = a
+            ..len = 1
+            ..t = q;
+          final rec = PictureRecorder();
+          sure.start();
+          paintEmu(Canvas(rec), cam, b, n * .016, win: a == EmuAct.idle && q == 1);
+          sure.stop();
+          rec.endRecording().dispose();
+          n++;
+        }
+      }
+    }
+    debugPrint('dövüşçü başına ${(sure.elapsedMicroseconds / n / 1000).toStringAsFixed(2)} ms');
     expect(t.takeException(), isNull);
   });
 }

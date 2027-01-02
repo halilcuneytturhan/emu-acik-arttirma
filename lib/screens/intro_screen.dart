@@ -19,8 +19,8 @@ import '../widgets/sprites.dart' show Sprite;
 /// "Açık Artırma" yazısı EMU harfleriyle hemen hemen aynı anda belirir; altında ince bir yükleme çubuğu
 /// uygulama verileri hazırlanırken dolar. Animasyonlar kapalıysa logo sabit
 /// gösterilir; hazırlık takılırsa en geç 6 sn'de ana ekrana geçilir.
-/// Katmanlar orijinal logonun piksellerinden üretilmiştir
-/// (tool/make_logo_assets.py), logo yeniden çizilmez.
+/// Katmanlar onaylı logonun Blender'da altından yapılmış hâlidir
+/// (tool/blender/logo_render.py).
 class IntroScreen extends StatefulWidget {
   IntroScreen({super.key, required this.warmUp, required this.onFinished});
 
@@ -177,18 +177,18 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
                               opacity: emu,
                               child: Transform.scale(
                                 scale: 0.94 + 0.06 * emu,
-                                child: Image.asset('assets/branding/logo_layer_emu.png', fit: BoxFit.contain),
+                                child: Image.asset('assets/branding/logo_layer_emu.webp', fit: BoxFit.contain),
                               ),
                             ),
                             ClipRect(
                               clipper: _Wipe(arc),
-                              child: Image.asset('assets/branding/logo_layer_arc.png', fit: BoxFit.contain),
+                              child: Image.asset('assets/branding/logo_layer_arc.webp', fit: BoxFit.contain),
                             ),
                             Opacity(
                               opacity: word,
                               child: Transform.translate(
                                 offset: Offset(0, 10 * (1 - word)),
-                                child: Image.asset('assets/branding/logo_layer_word.png', fit: BoxFit.contain),
+                                child: Image.asset('assets/branding/logo_layer_word.webp', fit: BoxFit.contain),
                               ),
                             ),
                           ],

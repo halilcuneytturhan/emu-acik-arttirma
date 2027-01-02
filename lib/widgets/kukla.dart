@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../core/outfit.dart';
 import '../core/wallet.dart';
+import '../match/view3d.dart';
 import 'salon.dart';
 
 /// Blender'da modellenen karakter ve giysiler (tool/blender/karakter_model.py).
@@ -66,12 +67,15 @@ Map<String, List<_Parca>>? _ac() {
 
 /// Giyinmiş karakterin (ya da vitrindeki eşyanın) çizime hazır modeli.
 class Kukla {
-  Kukla._(this.count, this.x, this.y, this.z, this.nx, this.ny, this.nz, this.tu, this.tv, this.ao, this.obek, this.one, this.tris, this.doku);
+  Kukla._(this.count, this.x, this.y, this.z, this.nx, this.ny, this.nz, this.tu, this.tv, this.ao, this.obek, this.one, this.tris, this.doku, this.boy);
   final int count;
   final Float32List x, y, z, nx, ny, nz, tu, tv, one;
   final Uint8List ao, obek;
   final Uint16List tris;
   final ui.Image doku;
+
+  /// Dövüşte: kol ve bacak noktasının kemik boyundaki yeri.
+  final Float32List? boy;
 
   /// Gövde yarıçapının çizim kutusundaki payı; ayakların yeri.
   static const r = 0.27, ayak = 1.68;
@@ -97,19 +101,23 @@ class Kukla {
   /// Kapalı şapkaların altından çıkmaması gereken saç/anten.
   static const _acik = {'halo', 'horns', 'phones', 'flowers', 'crown'};
 
-  static Future<Kukla?> karakter(EmuCharacter c, Outfit? o, {Color isik = const Color(0xFFFFE2B8), bool kol = true}) =>
-      _sakla((c.id, o ?? const Outfit(), isik, kol), () {
+  static Future<Kukla?> karakter(EmuCharacter c, Outfit? o, {Color isik = const Color(0xFFFFE2B8), bool kol = true, bool dovus = false}) =>
+      _sakla((c, o ?? const Outfit(), isik, kol, dovus), () {
         final sapka = o?[OutfitSlot.hat], gozluk = o?[OutfitSlot.glasses], kolye = o?[OutfitSlot.neck], saat = o?[OutfitSlot.watch], ayakkabi = o?[OutfitSlot.shoes];
         final gece = c.id == 'gece', robot = c.kind == 'robot';
         final iris = c.iris != null || c.pack.price > 0 || c.pack.pro;
         final goz = robot ? 'goz_robot' : gece ? 'goz_gece' : 'goz${c.eyes}';
+        final agiz = c.kind == 'chick' ? 'agiz_gaga' : c.kind == 'frog' || c.id == 'kral' ? 'agiz_gulus' : gece ? 'agiz_gece' : 'agiz';
+        final bagir = dovus && (agiz == 'agiz' || agiz == 'agiz_gece'), mutlu = dovus && !robot && c.eyes != 1;
         return _kur([
           ('govde', null),
+          if (bagir) ('agiz_gulus', null),
+          if (mutlu) ('goz1', null),
           if (kol) ...[('kolsol', null), ('kolsag', null)],
           if (!(c.kind == 'chick' && sapka != null && !_acik.contains(sapka.style))) ('kulak_${gece ? 'gece' : c.kind}', null),
           (goz, null),
           if (!robot && !gece && iris && (c.eyes == 0 || c.eyes == 2)) ('iris${c.eyes}', null),
-          (c.kind == 'chick' ? 'agiz_gaga' : c.kind == 'frog' || c.id == 'kral' ? 'agiz_gulus' : gece ? 'agiz_gece' : 'agiz', null),
+          (agiz, null),
           (robot ? 'yanak_robot' : 'yanak', null),
           if (c.kind == 'cat' && !gece) ('biyik', null),
           ('oz_${c.id}', null),
@@ -124,7 +132,7 @@ class Kukla {
           'bip' || 'lacivert' || 'zumrut' || 'inci' || 'neon' => 'g',
           'buzul' => 'c',
           _ => c.kind == 'frog' ? 'g' : 'p',
-        });
+        }, dovus: dovus ? {if (bagir) agiz: 4, if (bagir) 'agiz_gulus': 5, if (mutlu) 'goz1': 6} : null);
       });
 
   static Future<Kukla?> esya(String ad) => _sakla(ad, () => _kur([('esya_$ad', null)], const Color(0xFFFFE2B8), Colors.white, Colors.white, Colors.white, 'g'));
@@ -132,12 +140,15 @@ class Kukla {
   /// 'A~B~.4': iki rengin karışımı.
   static final _renkKalibi = RegExp(r'^(#[0-9A-F]{6}|[a-z]+)([+-][.0-9]+)?(?:@([.0-9]+))?$');
 
-  static Future<Kukla?> _kur(List<(String, OutfitItem?)> adlar, Color isik, Color body, Color belly, Color iris, String yuzey) async {
+  static Future<Kukla?> _kur(List<(String, OutfitItem?)> adlar, Color isik, Color body, Color belly, Color iris, String yuzey, {Map<String, int>? dovus}) async {
     final m = _ac(), kure = Salon.instance.kure;
     if (m == null || kure == null) return null;
-    final ps = <(_Parca, int)>[], kareler = <(String, Color), int>{};
+    final ps = <(_Parca, int)>[], grup = <int?>[], kareler = <(String, Color), int>{};
     for (final (ad, it) in adlar) {
-      for (final p in m[ad] ?? const <_Parca>[]) {
+      final ayakta = dovus != null && ad.startsWith('ayak');
+      // Dövüşte bacak esner: ayağın üstündeki düz sap yerine boru çizilir.
+      for (final p in [...?(ad == 'ayak' && ayakta ? m[ad]?.skip(1) : m[ad]), if (ad == 'govde' && dovus != null) ..._bacaklar]) {
+        grup.add(ayakta ? 7 : dovus?[ad]);
         Color coz(String ad) {
           final k = _renkKalibi.firstMatch(ad)!;
           final renk = switch (k[1]!) {
@@ -199,8 +210,9 @@ class Kukla {
     Float32List f() => Float32List(nv);
     final x = f(), y = f(), z = f(), nx = f(), ny = f(), nz = f(), tu = f(), tv = f();
     final ao = Uint8List(nv), obek = Uint8List(nv), one = Float32List(nt ~/ 3), tris = Uint16List(nt);
+    final boy = dovus == null ? null : f();
     var v0 = 0, t0 = 0;
-    for (final (p, k) in ps) {
+    for (final (sira, (p, k)) in ps.indexed) {
       final cu = (k % _kol + .5) * _kare, cv = (k ~/ _kol + .5) * _kare;
       for (var i = 0; i < p.ao.length; i++) {
         final q = v0 + i;
@@ -213,17 +225,129 @@ class Kukla {
         tu[q] = cu;
         tv[q] = cv;
         ao[q] = p.ao[i];
-        obek[q] = p.obek;
+        obek[q] = grup[sira] ?? p.obek;
       }
       for (var i = 0; i < p.f.length; i++) {
         tris[t0 + i] = p.f[i] + v0;
       }
-      one.fillRange(t0 ~/ 3, (t0 + p.f.length) ~/ 3, p.one);
+      // Dövüşte ağız yüzden, ayak bacaktan, kol gövdeden önde basılır.
+      final onde = dovus == null ? 0.0 : switch (grup[sira] ?? p.obek) { 5 => .15, 6 => .06, 7 => .12, 1 || 2 => .28, _ => 0.0 };
+      one.fillRange(t0 ~/ 3, (t0 + p.f.length) ~/ 3, p.one + onde);
       v0 += p.ao.length;
       t0 += p.f.length;
     }
-    return Kukla._(nv, x, y, z, nx, ny, nz, tu, tv, ao, obek, one, tris, doku);
+    if (boy != null) _bagla(x, y, z, nx, ny, nz, obek, boy);
+    return Kukla._(nv, x, y, z, nx, ny, nz, tu, tv, ao, obek, one, tris, doku, boy);
   }
+
+  // ------------------------------------------------------------- dövüş
+
+  /// Kol ve bacakta boyuna durak sayısı ve aralığı.
+  static const durak = 15, durakBas = -.3, durakSon = 1.3;
+
+  /// Kolun dinlenirkenki omzu ve eli (sağ yan); ayağın bağlandığı nokta.
+  static const _omuz = (.84, -.04, .04), _el = (1.47, -.96, .1), _ayak = (.46, -1.5633, .1);
+  static const kolBoy = 1.1166;
+
+  static final List<_Parca> _bacaklar = [
+    for (final g in const [8, 9])
+      () {
+        const u = 14, h = 9, cap = [.0, .7, 1.0, 1.0, 1.0, 1.0, 1.0, .72, .0], yer = [-.02, .02, .12, .3, .5, .7, .86, .97, 1.0];
+        final v = Int16List(u * h * 3), n = Int8List(u * h * 3), ao = Uint8List(u * h), f = Uint16List(u * (h - 1) * 6);
+        for (var j = 0; j < h; j++) {
+          for (var i = 0; i < u; i++) {
+            final a = i * 2 * pi / u, o = (j * u + i) * 3;
+            v[o] = (cos(a) * cap[j] * 8000).round();
+            v[o + 1] = (yer[j] * 8000).round();
+            v[o + 2] = (sin(a) * cap[j] * 8000).round();
+            n[o] = (cos(a) * 127).round();
+            n[o + 2] = (sin(a) * 127).round();
+            ao[j * u + i] = 235 - j * 12;
+            if (j == h - 1) continue;
+            final p = j * u + i, q = j * u + (i + 1) % u;
+            f.setAll(p * 6, [p, p + u, q, q, p + u, q + u]);
+          }
+        }
+        return _Parca('b', 'body-.08', -.1, g, v, n, ao, f);
+      }(),
+  ];
+
+  /// Noktaları kemiklerine bağlar: kolda (yan, boy, yan), ayakta bileğe göre.
+  static void _bagla(Float32List x, Float32List y, Float32List z, Float32List nx, Float32List ny, Float32List nz, Uint8List obek, Float32List boy) {
+    for (var i = 0; i < x.length; i++) {
+      switch (obek[i]) {
+        case 1 || 2:
+          final k = obek[i] == 1 ? -1.0 : 1.0;
+          final ax = k * (_el.$1 - _omuz.$1) / kolBoy, ay = (_el.$2 - _omuz.$2) / kolBoy, az = (_el.$3 - _omuz.$3) / kolBoy;
+          // U: öne bakan dik; V = A × U
+          final l = sqrt(1 - az * az), ux = -az * ax / l, uy = -az * ay / l, uz = (1 - az * az) / l;
+          final vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;
+          final px = x[i] - k * _omuz.$1, py = y[i] - _omuz.$2, pz = z[i] - _omuz.$3, mx = nx[i], my = ny[i], mz = nz[i];
+          boy[i] = (px * ax + py * ay + pz * az) / kolBoy;
+          x[i] = px * ux + py * uy + pz * uz;
+          y[i] = 0;
+          z[i] = px * vx + py * vy + pz * vz;
+          nx[i] = mx * ux + my * uy + mz * uz;
+          ny[i] = mx * ax + my * ay + mz * az;
+          nz[i] = mx * vx + my * vy + mz * vz;
+        case 7:
+          if (x[i] > 0) obek[i] = 10;
+          x[i] -= x[i] > 0 ? _ayak.$1 : -_ayak.$1;
+          y[i] -= _ayak.$2;
+          z[i] -= _ayak.$3;
+        case 8 || 9:
+          boy[i] = y[i];
+          y[i] = 0;
+      }
+    }
+  }
+
+  /// Dövüşteki duruşuyla çizer.
+  void cizPoz(Canvas canvas, Cam3D cam, KuklaPoz d) {
+    final boy = this.boy!, pos = Float32List(count * 2), tex = Float32List(count * 2), dep = Float32List(count), col = Int32List(count);
+    final f0 = cam.focus.dx * cam.fx + cam.focus.dy * cam.fy, r0 = -cam.focus.dx * cam.fy + cam.focus.dy * cam.fx;
+    var yakin = double.infinity, uzak = -double.infinity;
+    final ara = Float64List(12);
+    for (var i = 0; i < count; i++) {
+      final g = obek[i];
+      var py = y[i];
+      if (g == 3) py = .12 + (py - .12) * d.goz;
+      Float64List a;
+      if (g == 1 || g == 2 || g == 8 || g == 9) {
+        final l = switch (g) { 1 => d.kol[0], 2 => d.kol[1], 8 => d.bacak[0], _ => d.bacak[1] };
+        final q = ((boy[i] - durakBas) / (durakSon - durakBas) * (durak - 1)).clamp(0.0, durak - 1.001), j = q.floor(), t = q - j;
+        final m = l[j], n = l[j + 1];
+        for (var k = 0; k < 12; k++) {
+          ara[k] = m[k] + (n[k] - m[k]) * t;
+        }
+        a = ara;
+      } else {
+        a = g == 7 ? d.ayak[0] : g == 10 ? d.ayak[1] : d.govde;
+      }
+      final px = x[i], pz = z[i], mx = nx[i], my = ny[i], mz = nz[i];
+      final wx = a[0] * px + a[3] * py + a[6] * pz + a[9], wy = a[1] * px + a[4] * py + a[7] * pz + a[10], wz = a[2] * px + a[5] * py + a[8] * pz + a[11];
+      var ax = a[0] * mx + a[3] * my + a[6] * mz, ay = a[1] * mx + a[4] * my + a[7] * mz, az = a[2] * mx + a[5] * my + a[8] * mz;
+      final nl = 1 / max(1e-6, sqrt(ax * ax + ay * ay + az * az));
+      ax *= nl;
+      ay *= nl;
+      az *= nl;
+      final f = wx * cam.fx + wy * cam.fy - f0, e = cam.dist + f * cam.cosP - wz * cam.sinP, k = cam.focal / max(Cam3D.near, e);
+      pos[i * 2] = cam.center.dx + (wy * cam.fx - wx * cam.fy - r0) * k;
+      pos[i * 2 + 1] = cam.center.dy - (f * cam.sinP + wz * cam.cosP) * k;
+      dep[i] = e;
+      if (e < yakin) yakin = e;
+      if (e > uzak) uzak = e;
+      tex[i * 2] = tu[i] + (ay * cam.fx - ax * cam.fy) * _kare * .47;
+      tex[i * 2 + 1] = tv[i] - ((ax * cam.fx + ay * cam.fy) * cam.sinP + az * cam.cosP) * _kare * .47;
+      final o = ao[i];
+      col[i] = 0xFF000000 | min(255, o + (255 - o) ~/ 6) << 16 | o << 8 | min(255, o + (255 - o) ~/ 10);
+    }
+    final gizli = {if (d.mutlu && _var(6)) 3 else 6, if (d.bagir && _var(5)) 4 else 5};
+    _bas(canvas, pos, tex, col, (a, b, c, t) => (uzak + .7 * d.olcek - (dep[a] + dep[b] + dep[c]) / 3 + one[t] * d.olcek) / (uzak - yakin + 1.5 * d.olcek), gizli);
+  }
+
+  late final Set<int> _gruplar = obek.toSet();
+  bool _var(int g) => _gruplar.contains(g);
 
   static const _kova = 2048;
 
@@ -264,16 +388,25 @@ class Kukla {
       // Gölge hafif sıcak: gri leke gibi durmaz.
       col[i] = 0xFF000000 | min(255, g + (255 - g) ~/ 6) << 16 | g << 8 | min(255, g + (255 - g) ~/ 10);
     }
+    _bas(canvas, pos, tex, col, (a, b, c, t) => ((dep[a] + dep[b] + dep[c]) / 3 + one[t] + 1.9) / 4.6, const {});
+  }
+
+  /// Görünen üçgenleri uzaktan yakına basar; [sirala] 0 (uzak) ile 1 arası.
+  void _bas(Canvas canvas, Float32List pos, Float32List tex, Int32List col, double Function(int a, int b, int c, int t) sirala, Set<int> gizli) {
     final m = tris.length ~/ 3;
     final sira = Uint16List(m), bas = Int32List(_kova + 1);
     for (var t = 0; t < m; t++) {
       final a = tris[t * 3], b = tris[t * 3 + 1], c = tris[t * 3 + 2];
+      if (gizli.isNotEmpty && gizli.contains(obek[a])) {
+        sira[t] = _kova;
+        continue;
+      }
       final ax = pos[a * 2], ay = pos[a * 2 + 1];
       if ((pos[b * 2] - ax) * (pos[c * 2 + 1] - ay) - (pos[b * 2 + 1] - ay) * (pos[c * 2] - ax) >= 0) {
         sira[t] = _kova;
         continue;
       }
-      final q = (((dep[a] + dep[b] + dep[c]) / 3 + one[t] + 1.9) / 4.6 * (_kova - 1)).round().clamp(0, _kova - 1);
+      final q = (sirala(a, b, c, t) * (_kova - 1)).round().clamp(0, _kova - 1);
       sira[t] = q;
       bas[q + 1]++;
     }
@@ -297,6 +430,16 @@ class Kukla {
     );
     v.dispose();
   }
+}
+
+/// Dövüşçünün bir andaki duruşu. Her yer 12 sayı: x, y, z eksenleri ve başlangıç.
+class KuklaPoz {
+  KuklaPoz({required this.govde, required this.kol, required this.bacak, required this.ayak, required this.olcek, this.goz = 1, this.mutlu = false, this.bagir = false});
+  final Float64List govde;
+  final List<List<Float64List>> kol, bacak;
+  final List<Float64List> ayak;
+  final double olcek, goz;
+  final bool mutlu, bagir;
 }
 
 /// Küçük resimler: model bir kez görüntüye çizilir, sonra hep o basılır.

@@ -49,6 +49,7 @@ python tool/blender/mac_render.py kafa top seyirci zemin tus   # maç modları
 python tool/blender/paketle_mac.py
 python tool/blender/vitrin_render.py               # malzeme küreleri ve vitrin kaidesi
 python tool/blender/karakter_model.py              # karakter ve giysi modelleri (karakter.bin)
+python tool/blender/logo_render.py                 # giriş ekranı ve uygulama içi logo
 python tool/blender/emu_foto.py kapak hepsi        # EMU Karakterleri kapağı ve kartları (uzun sürer)
 python tool/make_emu_cards.py tool/blender/out/emu
 ```

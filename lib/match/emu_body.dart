@@ -321,6 +321,66 @@ class _EmuBody {
     }
   }
 
+  /// Mağazadaki 3B modelin bu duruştaki kemikleri.
+  KuklaPoz poz() {
+    final k = b.scale;
+    Float64List yer(V3 x, V3 y, V3 z, V3 o) {
+      final a = dir(x), c = dir(y), d = dir(z), e = at(o);
+      return Float64List.fromList([a.$1 * k, a.$2 * k, a.$3 * k, c.$1 * k, c.$2 * k, c.$3 * k, d.$1 * k, d.$2 * k, d.$3 * k, e.$1, e.$2, e.$3]);
+    }
+
+    // Eğri boyunca duraklar: [q] 0..1 arası, dışında düz uzar. Kol gövdenin
+    // içinden geçmez, yanından dolanır.
+    List<(V3, V3)> egri(V3 a, V3 m, V3 z, double boy, {bool kol = false}) {
+      final c = kol ? sub3(mul3(m, 1.4), mul3(add3(a, z), .2)) : mix3(m, mul3(add3(a, z), .5), .4);
+      final l = <V3>[];
+      for (var i = 0; i < Kukla.durak; i++) {
+        final q = Kukla.durakBas + (Kukla.durakSon - Kukla.durakBas) * i / (Kukla.durak - 1), t = q.clamp(0.0, 1.0);
+        var o = add3(add3(mul3(a, (1 - t) * (1 - t)), mul3(c, 2 * t * (1 - t))), mul3(z, t * t));
+        if (kol && t > 0 && t < 1) o = mix3(o, _disari(o, .16), min(1, t * 2.5) * (t > .85 ? (1 - t) / .15 : 1));
+        l.add(add3(o, mul3(unit3(add3(mul3(sub3(c, a), 1 - t + .001), mul3(sub3(z, c), t + .001))), (q - t) * boy)));
+      }
+      return [
+        for (var i = 0; i < l.length; i++) (l[i], unit3(sub3(l[min(i + 1, l.length - 1)], l[max(0, i - 1)]))),
+      ];
+    }
+
+    final vur = !win && (b.act == EmuAct.jab || b.act == EmuAct.mount || b.act == EmuAct.power);
+    final kol = [
+      for (final i in const [0, 1])
+        () {
+          final s = i == 0 ? -1.0 : 1.0;
+          final t0 = unit3(add3(add3(mul3(side, s * .5642), mul3(front, .0537)), mul3(up, -.8239))), u0 = unit3(sub3(front, mul3(t0, dot3(front, t0))));
+          final l = egri(shoulder[i], elbow[i], hand[i], Kukla.kolBoy * R, kol: true);
+          // Çevre yönü omuzdan ele taşınır: kol kalkınca burkulmaz.
+          var u = u0;
+          return [
+            for (final (j, (o, t)) in l.indexed)
+              () {
+                u = unit3(sub3(u, mul3(t, dot3(u, t))));
+                final e = R * (vur && j > 9 ? 1.12 : 1.0);
+                return yer(mul3(u, e), mul3(t, e), mul3(cross3(u, t), e), o);
+              }(),
+          ];
+        }(),
+    ];
+    final bacak = <List<Float64List>>[], ayak = <Float64List>[];
+    for (var i = 0; i < 2; i++) {
+      final a = hips[i], f = foot[i].$3 > .7 && !win ? _disari(foot[i], .22) : foot[i], toe = f.$3 > .7 && !win ? unit3(add3(unit3(sub3(f, a)), (0, 0, .5))) : unit3((f.$1 * .25, 1, 0));
+      final x = unit3(cross3(toe, (0, 0, 1))), y = cross3(x, toe);
+      ayak.add(yer(mul3(x, R), mul3(y, R), mul3(toe, R), f));
+      bacak.add([
+        for (final (j, (o, t)) in egri(add3(f, mul3(y, .06)), knee[i], a, .5).indexed)
+          () {
+            final u = unit3(sub3(x, mul3(t, dot3(x, t)))), e = .29 + .05 * j / Kukla.durak;
+            return yer(mul3(u, e), mul3(t, e), mul3(cross3(t, u), e), o);
+          }(),
+      ]);
+    }
+    final bagir = !win && b.act != EmuAct.idle && b.act != EmuAct.guard && b.act != EmuAct.recover;
+    return KuklaPoz(govde: yer(mul3(side, R), mul3(up, R), mul3(front, R), ctr), kol: kol, bacak: bacak, ayak: ayak, olcek: R * k, goz: shut && !win ? .1 : 1, mutlu: win, bagir: bagir || win);
+  }
+
   V3 ctr = (0, 0, 0);
 
   /// Mağaza çiziminin ölçüsüyle gövdedeki nokta: [x] yana, [y] aşağı, [d] öne.
@@ -333,6 +393,18 @@ class _EmuBody {
     if (l >= w || z < -1.15 || z > 1.5) return p;
     final k = l < .05 ? 1.0 : w / l;
     return ap(x * k, z, (l < .05 ? w : y * k) * flat);
+  }
+
+  /// Yumurtanın içinde kalan noktayı yüzeyin [pay] kadar dışına taşır.
+  V3 _disari(V3 p, double pay) {
+    final d = sub3(p, ctr), x = dot3(d, side) / R, y = dot3(d, front) / R / flat, z = -dot3(d, up) / R - .2;
+    bool icte(double k) => (z * k).abs() < 1.2 + pay && sqrt(x * x + y * y) * k < _w((z * k * 1.2 / (1.2 + pay) + .2).clamp(-1.0, 1.4)) + pay;
+    if (!icte(1)) return p;
+    var k = 1.0;
+    while (k < 8 && icte(k)) {
+      k *= 1.06;
+    }
+    return ap(x * k, z * k + .2, y * k * flat);
   }
 
   void _powerPose(_Pose p, double q, List<V3> hd, List<V3> ft, void Function(V3) move, void Function(double lean, double twist, double head) turn, void Function(double pitch, double roll) lay, void Function(int, double, V3) strike) {

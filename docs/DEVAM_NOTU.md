@@ -18,7 +18,7 @@ Yeni hesapta/oturumda buradan devam et. Önce `git pull`, sonra bu bölümü oku
 
 **Sesler (2026-12-29, 1.0.4 (101) build'inde YOK, çıkması için yeni build gerekir):** tribün tek ve hafif uğultu oldu, aynı anda tek tribün tepkisi çalar (`MatchAudio.takeCrowd`). 3-2-1, BAŞLA ve fotoğraf gelişi için yeni müzik: `tool/ses/muzik.py` (`arttirma.py`den sonra çalıştırılır). Kullanıcı örnekleri dinleyip onayladı (2026-12-29); oyunun içinde, telefonda henüz denenmedi.
 
-**Görünüm (2027-01-02'de main'de, 1.0.4 (101) build'inde YOK):** müzayede salonu, maç modları ve mağaza vitrini Blender görünümünde (README, "Müzayede salonu görselleri"). EMU Karakterleri kapağı ve 30 kart, gerçek tüylü oyuncak fotoğrafı gibi. Gerçek telefonda akıcılık denenmedi.
+**Görünüm (2027-01-02'de main'de, 1.0.4 (101) build'inde YOK):** müzayede salonu, maç modları ve mağaza vitrini Blender görünümünde (README, "Müzayede salonu görselleri"). EMU Karakterleri kapağı ve 30 kart, gerçek tüylü oyuncak fotoğrafı gibi. EMU dövüşü de mağazadaki 3B modellerle çizilir: `_EmuBody` yalnız duruşu hesaplar, `Kukla.cizPoz` modeli o iskelete giydirir (eski çizim model yüklenemezse yedektir). Logo `tool/blender/logo_render.py` çıktısı. Gerçek telefonda akıcılık denenmedi.
 
 **Açık kalanlar:**
 - Çin'de satış için Apple 31 Ocak 2027'ye kadar ek belge istiyor (gönderimi engellemedi).

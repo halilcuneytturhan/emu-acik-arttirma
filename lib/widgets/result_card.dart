@@ -128,9 +128,9 @@ class ResultCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Image.asset(
-                        'assets/branding/logo_word.png',
-                        height: 15,
-                        filterQuality: FilterQuality.none,
+                        'assets/branding/logo_word.webp',
+                        height: 17,
+                        filterQuality: FilterQuality.medium,
                         semanticLabel: L('Açık Artırma'),
                       ),
                       const SizedBox(height: 2),

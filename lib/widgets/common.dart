@@ -12,8 +12,8 @@ import '../game/session.dart';
 import 'pearl.dart';
 import 'sprites.dart';
 
-/// Onaylı Emu Açık Artırma logosu (orijinal görselin piksel ikon
-/// paketiyle çizilmiş hali; tasarım birebir aynı, oranı korunur: kare).
+/// Onaylı Emu Açık Artırma logosu (Blender'da altından yapılmış hâli;
+/// tasarım aynı, kare: tool/blender/logo_render.py).
 class EmuLogo extends StatelessWidget {
   const EmuLogo({super.key, this.size = 44});
   final double size;
@@ -22,7 +22,7 @@ class EmuLogo extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(size * 0.22),
     child: Image.asset(
-      'assets/branding/logo_512.png',
+      'assets/branding/logo_512.webp',
       width: size,
       height: size,
       fit: BoxFit.contain,
@@ -45,10 +45,10 @@ class EmuWordmark extends StatelessWidget {
       EmuLogo(size: height * 1.35),
       SizedBox(width: height * 0.35),
       Image.asset(
-        'assets/branding/logo_word.png',
+        'assets/branding/logo_word.webp',
         height: height * 0.95,
         fit: BoxFit.contain,
-        filterQuality: FilterQuality.none,
+        filterQuality: FilterQuality.medium,
         semanticLabel: L('Açık Artırma'),
       ),
     ],

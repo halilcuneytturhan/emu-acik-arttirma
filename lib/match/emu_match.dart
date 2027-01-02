@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import '../widgets/game_joystick.dart';
 import '../widgets/game_orb.dart';
 import '../widgets/game_tutorial.dart' show PixelButton, PixelCard, PixelCloseButton;
 import '../widgets/joy_settings.dart';
+import '../widgets/kukla.dart';
 import '../widgets/pixel_text.dart';
 import '../widgets/sprites.dart' show rampRed, rampOrange, rampGold, rampBlue, rampGreen;
 import 'emu_sim.dart';
@@ -69,14 +71,23 @@ class _EmuPortraitState extends State<EmuPortrait> {
   late final _f = EmuFighter(widget.item, widget.category, 0)..face = 0;
 
   @override
+  void initState() {
+    super.initState();
+    emuKukla(_f, () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: SizedBox(width: widget.size, height: widget.size * 1.25, child: CustomPaint(painter: _PortraitPainter(_f))),
+    child: SizedBox(width: widget.size, height: widget.size * 1.25, child: CustomPaint(painter: _PortraitPainter(_f, emuKukla(_f)))),
   );
 }
 
 class _PortraitPainter extends CustomPainter {
-  _PortraitPainter(this.f);
+  _PortraitPainter(this.f, this.kukla);
   final EmuFighter f;
+  final Kukla? kukla;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -86,7 +97,7 @@ class _PortraitPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PortraitPainter old) => old.f != f;
+  bool shouldRepaint(_PortraitPainter old) => old.f != f || old.kukla != kukla;
 }
 
 class EmuMatchScreen extends StatefulWidget {
@@ -154,6 +165,7 @@ class EmuMatchScreenState extends State<EmuMatchScreen> with SingleTickerProvide
         ..outfit = Outfit.mine;
     }
     sim.effects = JoySettings.effects;
+    sim.fighters.forEach(emuKukla);
     allowLandscape(this);
     _loop.start();
     _audio.start(crowd: false);

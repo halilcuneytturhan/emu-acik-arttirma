@@ -490,6 +490,24 @@ class _EmuPainter extends CustomPainter {
   bool shouldRepaint(covariant _EmuPainter old) => true;
 }
 
+final _kuklalar = Expando<(Outfit?, Kukla?)>();
+
+/// Dövüşçünün mağazadaki 3B modeli; hazır değilse null döner, bitince [hazir]
+/// çağrılır (o ana dek eski çizim görünür).
+Kukla? emuKukla(EmuFighter b, [VoidCallback? hazir]) {
+  if (!Kukla.hazir) return null;
+  final var_ = _kuklalar[b];
+  if (var_ != null && var_.$1 == b.outfit) return var_.$2;
+  final o = b.outfit;
+  _kuklalar[b] = (o, var_?.$2);
+  Kukla.karakter(b.c, o, dovus: true).then((k) {
+    if (b.outfit != o) return;
+    _kuklalar[b] = (o, k);
+    hazir?.call();
+  });
+  return var_?.$2;
+}
+
 /// Dövüşçüyü üç boyutlu çizer; üstündeki etki (buz, balon, ateş, kalkan…) görünür.
 void paintEmu(Canvas canvas, Cam3D cam, EmuFighter b, double time, {bool win = false, Soft3D? soft}) {
   final g = soft ?? Soft3D(cam), u = cam.scaleAt(b.pos) * b.scale, k = b.scale;
@@ -502,8 +520,21 @@ void paintEmu(Canvas canvas, Cam3D cam, EmuFighter b, double time, {bool win = f
   }
   final ghost = b.has(EmuFx.smoke) && !win;
   if (ghost) canvas.saveLayer(null, Paint()..color = const Color(0x3DFFFFFF));
-  final body = _EmuBody(g, b, time, win)..draw();
-  g.flush(canvas);
+  final body = _EmuBody(g, b, time, win), kukla = emuKukla(b);
+  if (kukla == null) {
+    body.draw();
+    g.flush(canvas);
+  } else {
+    // Darbe parlaması ve etki rengi bütün modelin üstüne biner.
+    final t = g.flash > 0 ? Colors.white : g.tint, q = g.flash > 0 ? g.flash : g.tintK;
+    if (t != null) {
+      final o = cam.at(b.pos, b.z + 2 * k);
+      canvas.saveLayer(Rect.fromCircle(center: o, radius: u * 6), Paint()
+        ..colorFilter = ColorFilter.matrix([1 - q, 0, 0, 0, t.r * q * 255, 0, 1 - q, 0, 0, t.g * q * 255, 0, 0, 1 - q, 0, t.b * q * 255, 0, 0, 0, 1, 0]));
+    }
+    kukla.cizPoz(canvas, cam, body.poz());
+    if (t != null) canvas.restore();
+  }
   if (ghost) canvas.restore();
   g
     ..flash = 0
