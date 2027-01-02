@@ -1,3 +1,4 @@
+// ESKİ düz çizim. Kartlar ve kapak artık tool/blender/emu_foto.py ile yapılır.
 // EMU Karakterleri kategorisinin kart resimlerini ve kapağını oyunun kendi çiziminden üretir:
 //   EMU_OUT=/tmp/emu flutter test tool/shots/emu_cards_test.dart
 //   python3 tool/make_emu_cards.py /tmp/emu
