@@ -164,7 +164,7 @@ abstract class FigurePainter {
 
   /// Vuruş anında tenin parlaması 0..1.
   double flash = 0, swell = 0, sweat = 0;
-  double get line => max(1.0, u * 0.017);
+  double get line => max(0.7, u * 0.009);
 
   Offset pt(V3 p) => cam.at(Offset(p.$1, p.$2), p.$3);
   double depthOf(int i) => cam.depthXY(w[i].$1, w[i].$2, w[i].$3);
@@ -187,10 +187,12 @@ abstract class FigurePainter {
 
   /// Dolgu: ışık sol üstten, alt sağ kenar koyu.
   void seg(Offset a, Offset b, double ra, double rb, Color col) {
-    c.drawPath(cap(a, b, ra, rb), fill..color = tone(col, 0.8));
-    final o = Offset(-0.22, -0.26);
-    c.drawPath(cap(a + o * ra, b + o * rb, ra * 0.74, rb * 0.74), fill..color = tone(col, 1.0));
-    c.drawPath(cap(a + o * ra * 1.7, b + o * rb * 1.7, ra * 0.3, rb * 0.3), fill..color = tone(col, 1.13));
+    // Yumuşak geçiş: yedi iç içe ton
+    const o = Offset(-0.5, -0.58);
+    for (var i = 0; i < 7; i++) {
+      final t = i / 6, k = 1 - t * 0.84;
+      c.drawPath(cap(a + o * (ra * t), b + o * (rb * t), ra * k, rb * k), fill..color = tone(col, 0.64 + 0.5 * t));
+    }
   }
 
   void outline(Offset a, Offset b, double ra, double rb) => c.drawPath(cap(a, b, ra + line, rb + line), fill..color = figureInk);

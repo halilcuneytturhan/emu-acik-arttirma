@@ -28,6 +28,7 @@ import 'package:emu_acik_artirma/widgets/auction_board.dart';
 import 'package:emu_acik_artirma/widgets/game_joystick.dart';
 import 'package:emu_acik_artirma/widgets/game_orb.dart';
 import 'package:emu_acik_artirma/widgets/joy_settings.dart';
+import 'package:emu_acik_artirma/widgets/salon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -47,6 +48,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'lang': Platform.environment['DIL'] ?? 'tr'});
     await AppSettings.init();
     Sfx.disabled = true;
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await Salon.instance.load();
     ActionMatchScreen.debugAuto = true;
     JoySettings.view3d = Platform.environment['SHOT_2D'] == null;
     for (final (fam, ws) in [('Inter', [400, 500, 600, 700, 800, 900]), ('Baloo2', [400, 500, 600, 700, 800])]) {

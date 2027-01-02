@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../match/mac_cizim.dart';
 import 'joy_settings.dart';
 
 /// Futboldaki piksel joystick: sabit merkez, bölgenin herhangi bir yerinden
@@ -154,6 +155,7 @@ class JoystickPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final u = (size.width / 27).floorToDouble().clamp(2.0, 6.0);
     final o = Offset((size.width / 2 / u).roundToDouble() * u, (size.height / 2 / u).roundToDouble() * u);
+    if (joystickCiz(canvas, o, 12 * u, o + joy * (u * 8))) return;
     disc(canvas, o, 12, u, const Color(0x44000000));
     disc(canvas, o, 12, u, const Color(0xCC0B0A0E), ring: true);
     disc(canvas, o, 11, u, const Color(0x55FFE9A8), ring: true);

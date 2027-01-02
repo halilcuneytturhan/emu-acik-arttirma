@@ -211,8 +211,13 @@ class CamRig {
 
 /// Düz renkli üçgenleri biriktirip tek seferde çizer (seyirci, tribün, araç).
 class Mesh3D {
-  Mesh3D(this.cam);
+  Mesh3D(this.cam, {this.doku});
   final Cam3D cam;
+
+  /// Dokulu örgü (seyirci atlası): [sprite] bu resimden basar, dokusuz
+  /// üçgenler resmin en altındaki beyaz şeritten okur.
+  final ui.Image? doku;
+  static Float32List _tex = Float32List(24000);
   static Float32List _pos = Float32List(24000);
   static Int32List _col = Int32List(12000);
   int _n = 0; // köşe sayısı
@@ -221,10 +226,15 @@ class Mesh3D {
     final p = Float32List(_pos.length * 2)..setAll(0, _pos);
     final c = Int32List(_col.length * 2)..setAll(0, _col);
     _pos = p;
+    _tex = Float32List(p.length)..setAll(0, _tex);
     _col = c;
   }
 
-  void _v(double x, double y, int c) {
+  void _v(double x, double y, int c, [double tx = 400, double ty = 298]) {
+    if (doku != null) {
+      _tex[_n * 2] = tx;
+      _tex[_n * 2 + 1] = ty;
+    }
     _pos[_n * 2] = x;
     _pos[_n * 2 + 1] = y;
     _col[_n++] = c;
@@ -247,6 +257,33 @@ class Mesh3D {
     _v(r, b, col);
     _v(l, b, col);
   }
+
+  /// Dokunun [s] bölgesini ekranda [d] içine basar, [col] ile boyar.
+  void sprite(Rect d, Rect s, int col) {
+    if (_n + 6 > _col.length) _grow();
+    _v(d.left, d.top, col, s.left, s.top);
+    _v(d.right, d.top, col, s.right, s.top);
+    _v(d.left, d.bottom, col, s.left, s.bottom);
+    _v(d.right, d.top, col, s.right, s.top);
+    _v(d.right, d.bottom, col, s.right, s.bottom);
+    _v(d.left, d.bottom, col, s.left, s.bottom);
+  }
+
+  /// Yerdeki [r] karesine dokunun tamamını serer (küçük karelerle döşenir);
+  /// kameranın arkasına taşan kare çizilmez. Uzaklaştıkça solar.
+  void karo(Rect r, double son) {
+    final cs = [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft], img = doku!;
+    final w = img.width.toDouble(), h = img.height.toDouble();
+    final uv = [(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)];
+    if (cs.any((p) => cam.depth(p) < Cam3D.near * 1.4)) return;
+    if (_n + 6 > _col.length) _grow();
+    for (final i in const [0, 1, 2, 0, 2, 3]) {
+      final a = ((1 - cam.depth(cs[i]) / son) * 255 * 1.6).round().clamp(0, 255), p = cam.at(cs[i]);
+      _v(p.dx, p.dy, a << 24 | 0xFFFFFF, uv[i].$1, uv[i].$2);
+    }
+  }
+
+  static final _birim = Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
   static final _x = List.filled(16, 0.0), _y = List.filled(16, 0.0), _w = List.filled(16, 0.0);
   static final _x2 = List.filled(16, 0.0), _y2 = List.filled(16, 0.0), _w2 = List.filled(16, 0.0);
@@ -341,12 +378,18 @@ class Mesh3D {
 
   void flush(Canvas canvas) {
     if (_n == 0) return;
+    final img = doku;
     final v = ui.Vertices.raw(
       ui.VertexMode.triangles,
       Float32List.sublistView(_pos, 0, _n * 2),
+      textureCoordinates: img == null ? null : Float32List.sublistView(_tex, 0, _n * 2),
       colors: Int32List.sublistView(_col, 0, _n),
     );
-    canvas.drawVertices(v, BlendMode.dst, Paint());
+    canvas.drawVertices(
+      v,
+      img == null ? BlendMode.dst : BlendMode.modulate,
+      img == null ? Paint() : (Paint()..shader = ui.ImageShader(img, TileMode.clamp, TileMode.clamp, _birim, filterQuality: FilterQuality.medium)),
+    );
     v.dispose();
     _n = 0;
   }

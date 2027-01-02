@@ -6,6 +6,7 @@ import '../core/goal_fx.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'dart:ui' show PointMode;
+import 'mac_cizim.dart';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
@@ -3667,7 +3668,7 @@ class _HoldBtnState extends State<_HoldBtn> {
                     SizedBox(height: u * 0.4),
                     // Uzun yazı (DEĞİŞTİR) tuşa sığacak kadar küçülür.
                     SizedBox(
-                      width: s * 0.88,
+                      width: s * 0.72,
                       child: FittedBox(fit: BoxFit.scaleDown, child: Text(
                         widget.label,
                         style: TextStyle(fontFamily: AppFonts.family, fontFamilyFallback: AppFonts.fallback, 
@@ -3710,6 +3711,7 @@ class _RoundBtnPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (tusCiz(canvas, size, ramp, basili: down, dolum: charge, dolu: full ? barRamp[5] : barRamp[4])) return;
     final u = (size.width / 30).clamp(1.5, 4.0);
     final r = size.width / 2 - u * 2;
     final c = Offset(size.width / 2, size.width / 2 + (down ? u : 0));
@@ -3768,6 +3770,7 @@ class _JoyPainter extends CustomPainter {
     final u = 5.0 * scale;
     final raw = origin ?? Offset(70, size.height / 2);
     final o = Offset((raw.dx / u).roundToDouble() * u, (raw.dy / u).roundToDouble() * u);
+    if (joystickCiz(canvas, o, 12 * u, o + joy * 40 * scale)) return;
     _disc(canvas, o, 12, u, const Color(0x44000000));
     _disc(canvas, o, 12, u, const Color(0xCC0B0A0E), ring: true);
     _disc(canvas, o, 11, u, const Color(0x55FFE9A8), ring: true);
@@ -4794,11 +4797,13 @@ class _PitchPainter extends CustomPainter {
         canvas.drawOval(Rect.fromCenter(center: b - Offset(0, r * 0.15), width: r * 1.4, height: r * 0.7), Paint()..color = const Color(0xFF2A2C33));
       case PitchStyle.water:
         // Su topu: sarı, mavi çizgili
+        if (topCiz(canvas, b, r * 1.1, Top.sutopu, sim.ballSpin)) return;
         canvas.drawCircle(b, r * 1.1 + max(0.8, r * 0.09), Paint()..color = const Color(0xFF14151A));
         canvas.drawCircle(b, r * 1.1, Paint()..color = const Color(0xFFFFD23F));
         canvas.drawArc(Rect.fromCircle(center: b, radius: r * 0.9), sim.ballSpin, pi * 0.8, false, Paint()..color = const Color(0xFF1F5FD1)..style = PaintingStyle.stroke..strokeWidth = r * 0.35);
       case PitchStyle.court when activeBallSkin.id == 'classic':
         // Hentbol topu: küçük, mavi-beyaz dilimli
+        if (topCiz(canvas, b, r, Top.hentbol, sim.ballSpin)) return;
         canvas.drawCircle(b, r + max(0.8, r * 0.09), Paint()..color = const Color(0xFF14151A));
         canvas.drawCircle(b, r, Paint()..color = const Color(0xFF1F5FD1));
         for (var i = 0; i < 3; i++) {

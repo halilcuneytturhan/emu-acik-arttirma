@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'mac_cizim.dart';
 import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
@@ -890,6 +891,7 @@ class _TrackPainter extends CustomPainter {
       final y0 = _cy - _ls / 2 - _r0 + i * (2 * _r0 + _ls) / 12;
       canvas.drawRect(Rect.fromPoints(w(Offset(_cx - _r0, y0)), w(Offset(_cx + _r0, y0 + (2 * _r0 + _ls) / 12))), Paint()..color = const Color(0xFF368546));
     }
+    if (!velo && !theme.winter) cimSer(canvas, oval(_r0).outerRect, view3dOn ? groundRes : s);
     // Uzun atlama kum havuzu ve gülle atma çemberi (velodromda yok)
     if (!velo && !theme.winter) {
     final pit = Rect.fromCenter(center: w(const Offset(_cx - 5.5, _cy)), width: 2.2 * s, height: 7 * s);

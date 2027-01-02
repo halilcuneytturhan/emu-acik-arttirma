@@ -40,6 +40,7 @@ Future<void> hazirla(WidgetTester t, {String palette = 'siyahaltin', Size size =
   Sfx.disabled = true;
   t.view.physicalSize = size * 2;
   t.view.devicePixelRatio = 2;
+  t.view.padding = const FakeViewPadding(top: 94, bottom: 68); // çentikli telefon
   addTearDown(t.view.reset);
 }
 

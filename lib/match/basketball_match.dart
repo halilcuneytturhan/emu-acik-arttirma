@@ -4,6 +4,7 @@ import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
+import 'mac_cizim.dart';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
@@ -1118,6 +1119,8 @@ class _CourtPainter extends CustomPainter {
     final g = Offset(b.$1, b.$2), z = b.$3;
     final c = cam.at(g, z), br = cam.scaleAt(g, z) * _ballR;
     ballSeen = cam.at(g, z);
+    // Yuvarlanma yere ve yüksekliğe bağlı: duran top dönmez.
+    if (topCiz(canvas, c, br, Top.basket, (b.$1 + b.$2 + z) * .9)) return;
     canvas.drawCircle(c, br + max(0.8, br * 0.1), Paint()..color = const Color(0xFF3A1A08));
     canvas.drawCircle(c, br, Paint()..color = const Color(0xFFE8731F));
     canvas.drawCircle(c - Offset(br * 0.3, br * 0.35), br * 0.3, Paint()..color = const Color(0x66FFD9B0));
@@ -1237,7 +1240,9 @@ class _CourtPainter extends CustomPainter {
     final o = w2s(Offset.zero);
     final court = Rect.fromLTWH(o.dx, o.dy, _w * s, _l * s);
     canvas.drawRect(court, Paint()..color = const Color(0xFFD39A5B));
-    for (var x = 0.0; x < _w; x += 0.75) {
+    final parke = parkeSer(canvas, court, s);
+    zeminIsigi(canvas, court);
+    for (var x = 0.0; x < _w && !parke; x += 0.75) {
       canvas.drawRect(
         Rect.fromLTWH(o.dx + x * s, o.dy, s * 0.06, _l * s),
         Paint()..color = const Color(0xFFBF8549).withValues(alpha: 0.6),

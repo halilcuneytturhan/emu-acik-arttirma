@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../app/config.dart';
+import '../match/mac_cizim.dart';
 import 'wallet.dart';
 
 /// Futbol topu görünümü: elmasla alınır, maçta top bu desenle çizilir.
@@ -66,6 +67,9 @@ void paintBallSkin(Canvas canvas, Offset b, double r, double spin, BallSkin s) {
   if (s.glow != null) {
     canvas.drawCircle(b, r * 1.7, Paint()..color = s.glow!.withValues(alpha: 0.35)..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.8));
   }
+  // Desenli özel toplar kendi çizimini kullanır; ötekiler Blender topu.
+  const ozel = {'turkiye', 'galaxy', 'melon', 'tiger', 'rainbow', 'disco'};
+  if (!ozel.contains(s.id) && topCiz(canvas, b, r, Top.futbol, spin, renk: s.id == 'classic' ? Colors.white : Color.lerp(s.light, s.dark, .45), yama: s.patch)) return;
   canvas.drawCircle(
     b,
     r,

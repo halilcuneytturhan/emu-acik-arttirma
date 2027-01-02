@@ -17,6 +17,9 @@ class Salon extends ChangeNotifier {
   static final instance = Salon._();
 
   ui.Image? ikon, perde, masa, kenar, takoz, cerceve, tokmak, harf;
+
+  /// Maç modlarının parçaları (bkz. match/mac_cizim.dart).
+  ui.Image? kafa, top, seyirci, tus, cim, parke;
   Future<void>? _job;
 
   Future<void> load() => _job ??= _load();
@@ -35,7 +38,7 @@ class Salon extends ChangeNotifier {
       }
     }
 
-    final r = await Future.wait([for (final a in ['ikon', 'perde', 'masa', 'kenar', 'takoz', 'cerceve', 'tokmak', 'harf']) al(a)]);
+    final r = await Future.wait([for (final a in ['ikon', 'perde', 'masa', 'kenar', 'takoz', 'cerceve', 'tokmak', 'harf', 'kafa', 'top', 'seyirci', 'tus', 'cim', 'parke']) al(a)]);
     ikon = r[0];
     perde = r[1];
     masa = r[2];
@@ -44,6 +47,12 @@ class Salon extends ChangeNotifier {
     cerceve = r[5];
     tokmak = r[6];
     harf = r[7];
+    kafa = r[8];
+    top = r[9];
+    seyirci = r[10];
+    tus = r[11];
+    cim = r[12];
+    parke = r[13];
     notifyListeners();
   }
 

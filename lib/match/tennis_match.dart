@@ -4,6 +4,7 @@ import '../app/fonts.dart';
 import '../widgets/auction_board.dart' show paintMatte;
 import 'dart:async';
 import 'dart:math';
+import 'mac_cizim.dart';
 import 'game_ticker.dart';
 import 'combat_pick.dart' show pickOrPlay;
 
@@ -1054,6 +1055,7 @@ class _CourtPainter extends CustomPainter {
     } else {
     // Sert kort: dış yeşil, iç mavi
       canvas.drawRect(courtRect, Paint()..color = const Color(0xFF2F6FB3));
+      zeminIsigi(canvas, courtRect, .14);
       final line = Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
@@ -1289,6 +1291,7 @@ class _CourtPainter extends CustomPainter {
     // Salon sahası: dışı mavi serbest bölge, içi turuncu; 3 m hücum çizgileri.
     canvas.drawRect(court.inflate(s * 1.4), Paint()..color = const Color(0xFF1F5FA8));
     canvas.drawRect(court, Paint()..color = const Color(0xFFE8873A));
+    zeminIsigi(canvas, court.inflate(s * 1.4));
     final line = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
@@ -1349,6 +1352,7 @@ class _CourtPainter extends CustomPainter {
 
   void _ballAt(Canvas c, Offset at, double r) {
     ballSeen = at;
+    if (!table && topCiz(c, at, r, volley ? Top.voley : Top.tenis, sim.live ? sim.time * 7 : 0)) return;
     if (volley) {
       // Voleybol topu: büyük, sarı-mavi-beyaz paneller
       final vr = r;

@@ -6,6 +6,7 @@ import 'football_match.dart' show matchAds;
 import 'venue.dart' show CrowdStyle, paintAdFace;
 import '../app/fonts.dart';
 import '../widgets/joy_settings.dart';
+import '../widgets/salon.dart';
 import 'view3d.dart';
 
 /// 3 boyutlu stadyum: basamaklı tribün, hareketli seyirci, ayakta duran dönen
@@ -96,6 +97,17 @@ final List<List<List<_Fan>>> _fans = () {
   ];
 }();
 
+/// Blender seyircisi: ayağı ekranda ([x], [y]); [u] bir saha biriminin boyu.
+void _fan3d(Mesh3D m, _Fan f, double x, double y, double u, bool kol, int forma, int ton) => seyirciBas(m, f.skin * 2 + f.extra % 2, x, y, u, kol, forma, ton);
+
+/// [tip] 0..7: ten ve saç. Ring kenarındaki koltuklar da kullanır.
+void seyirciBas(Mesh3D m, int tip, double x, double y, double u, bool kol, int forma, int ton) {
+  final k = u * .88, d = Rect.fromLTWH(x - .967 * k, y - 2.62 * k, 1.933 * k, 2.9 * k);
+  final ty = kol ? 144.0 : 0.0;
+  m.sprite(d, Rect.fromLTWH(0, ty, 96, 144), forma);
+  m.sprite(d, Rect.fromLTWH(96.0 * (1 + tip % 8), ty, 96, 144), ton);
+}
+
 const _skins = [0xFFE8C39E, 0xFFC68E5E, 0xFF8D5A3B, 0xFFF1D2B6];
 
 List<int> _palette(CrowdStyle style, Color c0, Color c1) {
@@ -133,7 +145,7 @@ void paintStadium3d(
   // (görüntü, stadyumu [grow] kat büyütmekle aynıdır).
   if (grow != 1) cam = cam.scaled(1 / grow);
   _backdrop(canvas, size, cam, time, indoor, big);
-  final m = Mesh3D(cam);
+  final m = Mesh3D(cam, doku: Salon.instance.seyirci);
   // Beton zemin ve saha yüzeyi
   m.ground(field3d.inflate(big ? _uEnd : _dEnd), Mesh3D.shade(stand, 0.55));
   m.ground(field3d.inflate(_d0), const Color(0xFF1B1E24));
@@ -224,6 +236,9 @@ void _stand(Mesh3D m, Cam3D cam, Size size, int s, Color base, List<int> pal, Li
       if (block >= 0) j = max(j, chant * (party && block != show.scorer ? 0.0 : 1));
       final y = at.dy - j * u;
       final body = block >= 0 ? (f.body > 9 ? 0xFFF2F2F2 : pal[block]) : pal[f.body % pal.length], skin = _skins[f.skin];
+      if (m.doku != null) {
+        _fan3d(m, f, at.dx, y, u, j > 0.3, body, 0xFFFFFFFF);
+      } else {
       m.rect(at.dx - 0.44 * u, y - 1.0 * u, at.dx + 0.44 * u, y, body);
       if (j > 0.3) {
         // Coşkuda kollar havada
@@ -232,6 +247,7 @@ void _stand(Mesh3D m, Cam3D cam, Size size, int s, Color base, List<int> pal, Li
       }
       m.rect(at.dx - 0.29 * u, y - 1.6 * u, at.dx + 0.29 * u, y - 1.0 * u, skin);
       m.rect(at.dx - 0.31 * u, y - 1.68 * u, at.dx + 0.31 * u, y - 1.42 * u, f.extra < 3 ? body : const [0xFF2A1D16, 0xFF4A3322, 0xFF15121A, 0xFF7A5A34][f.skin]);
+      }
       if ((f.extra == 9 || (block >= 0 && f.extra == 7)) && style != CrowdStyle.fight && style != CrowdStyle.tennis) {
         // Bayrak sallayanlar
         final sway = sin(time * 3 + f.phase) * 0.3;
@@ -260,6 +276,11 @@ void _upperTier(Mesh3D m, Cam3D cam, Size size, int s, Color base, List<int> pal
       final u = cam.focal / w, at = cam.at(Offset(f.x, f.y), z);
       if (at.dx < -u || at.dx > size.width + u || at.dy < -u || at.dy > size.height + u * 2) continue;
       final j = max(hop[f.phase], wave == null ? 0.0 : wave(f)), y = at.dy - j * u;
+      if (m.doku != null) {
+        // Üst kat loştur.
+        _fan3d(m, f, at.dx, y, u, j > 0.3, Mesh3D.shade(Color(pal[f.body % pal.length]), .74).toARGB32(), 0xFFBDBDBD);
+        continue;
+      }
       m.rect(at.dx - 0.42 * u, y - 1.0 * u, at.dx + 0.42 * u, y, pal[f.body % pal.length]);
       m.rect(at.dx - 0.28 * u, y - 1.55 * u, at.dx + 0.28 * u, y - 1.0 * u, _skins[f.skin]);
     }

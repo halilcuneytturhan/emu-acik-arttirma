@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app/fonts.dart';
 import '../widgets/joy_settings.dart';
+import 'mac_cizim.dart';
 import 'athlete3d.dart';
 import 'figure3d.dart';
 import 'kit.dart';
@@ -31,7 +32,7 @@ void turf(Canvas canvas, Rect r, double s, {int n = 420, bool flowers = false}) 
     if (flowers && i % 13 == 0) f.addOval(Rect.fromCircle(center: p, radius: s * 0.13));
   }
   final pen = Paint()..style = PaintingStyle.stroke..strokeWidth = max(1.0, s * 0.07);
-  canvas
+  if (!cimSer(canvas, r, s)) canvas
     ..drawPath(a, pen..color = const Color(0x552B6B34))
     ..drawPath(b, pen..color = const Color(0x4478C06A));
   if (flowers) canvas.drawPath(f, Paint()..color = const Color(0xE6FFFFFF));

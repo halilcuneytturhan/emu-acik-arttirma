@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../match/mac_cizim.dart';
 import 'joy_settings.dart';
 
 import 'sprites.dart';
@@ -63,7 +64,7 @@ class GameOrbState extends State<GameOrb> {
                   Sprite(widget.sprite, size: s * 0.34, cells: 16),
                   // Yazı tuşun dışına taşmasın: sığmazsa küçülür.
                   SizedBox(
-                    width: s * 0.82,
+                    width: s * 0.72,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -97,6 +98,7 @@ class _GameOrbPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (tusCiz(canvas, size, ramp, basili: down, dolum: charge, yesil: sweet)) return;
     final u = (size.width / 30).clamp(1.5, 4.0);
     final r = size.width / 2 - u * 2;
     final c = Offset(size.width / 2, size.width / 2 + (down ? u : 0));

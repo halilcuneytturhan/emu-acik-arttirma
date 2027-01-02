@@ -45,8 +45,12 @@ python tool/blender/ikon_render.py                 # ikonlar
 python tool/blender/salon_render.py perde masa takoz cerceve tokmak
 python tool/blender/harf_render.py                 # geri sayım harfleri
 python tool/blender/paketle.py                     # assets/salon ve lib/widgets/salon_ikonlar.dart
+python tool/blender/mac_render.py kafa top seyirci zemin tus   # maç modları
+python tool/blender/paketle_mac.py
 ```
 Yeni ikon: `lib/widgets/sprites.dart` içine biçimini, `tool/blender/ikonlar.txt` sonuna adını ekle. Önizleme: `flutter test tool/shots/salon_test.dart --update-goldens`.
+
+Maç modlarının kafaları, topları, seyircisi, çimi, parkesi, tuşları ve joystick'i de buradan gelir; `lib/match/mac_cizim.dart` çizer. Kafa katmanları gri çizilip oyuncunun ten ve saç rengine boyanır. Görsel yüklenemezse maçlar eski piksel çizimle oynanır. Önizleme: `flutter test tool/shots/view3d_test.dart --plain-name futbol`.
 
 ## Ekran akışı
 Açılış → **Oyun kurulumu** (oynama şekli, kişi sayısı, Normal/Gizemli) → **Kategoriler** (konu gruplarına ayrılmış 2×2 kapaklar) → gerekirse online bekleme odası → açık artırma → sonuç.

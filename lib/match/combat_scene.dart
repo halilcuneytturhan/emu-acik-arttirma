@@ -527,7 +527,7 @@ extension _FightScene on _RingPainter {
 
   /// Ring kenarı seyircisi: dört yanda; kameranın önünü kapatanlar çizilmez.
   void _seats(Canvas canvas, Cam3D cam, double mid) {
-    final m = Mesh3D(cam);
+    final m = Mesh3D(cam, doku: Salon.instance.seyirci);
     final r = Random(5);
     const skins = [0xFFE8C39E, 0xFFC68E5E, 0xFF8D5A3B];
     const suits = [0xFF2A2C38, 0xFF5A1E24, 0xFF23406B, 0xFF6B6F7A, 0xFFE8E2D6];
@@ -541,6 +541,10 @@ extension _FightScene on _RingPainter {
       m.rect(a.dx - u * 0.75, a.dy - u * 1.9, a.dx + u * 0.75, a.dy - u * 0.2, 0xFF8A1E24);
       if (empty) continue;
       final y = a.dy - max(0.0, sin(sim.time * 5 + p.dx + p.dy)) * u * (sim.shake > 0 ? 0.5 : 0.06);
+      if (m.doku != null) {
+        seyirciBas(m, sk * 2 + su % 2, a.dx, y - u * .25, u * 1.35, sim.shake > 0, suits[su], 0xFFFFFFFF);
+        continue;
+      }
       m.rect(a.dx - u * 0.6, y - u * 1.8, a.dx + u * 0.6, y - u * 0.4, suits[su]);
       m.rect(a.dx - u * 0.4, y - u * 2.6, a.dx + u * 0.4, y - u * 1.8, skins[sk]);
       m.rect(a.dx - u * 0.43, y - u * 2.75, a.dx + u * 0.43, y - u * 2.4, 0xFF2A1D16);

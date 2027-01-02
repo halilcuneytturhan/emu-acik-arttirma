@@ -10,6 +10,7 @@ import '../l10n/lang.dart';
 
 import 'tournament_screen.dart' show trUpper;
 
+import '../widgets/salon.dart';
 import '../widgets/joy_settings.dart';
 import '../widgets/game_tutorial.dart' show PixelCard, PixelButton, PixelCloseButton;
 
@@ -1325,7 +1326,21 @@ class _CircuitPainter extends CustomPainter {
     for (var y = 0.0; y < _fh; y += 10) {
       m.ground(Rect.fromLTWH(0, y * _k, 40, 5 * _k), _dirt ? const Color(0xFF75903F) : const Color(0xFF32753D));
     }
-    grass(m, cam, size);
+    final cim = Salon.instance.cim;
+    if (cim == null) {
+      grass(m, cam, size);
+    } else {
+      m.flush(canvas);
+      final ot = Mesh3D(cam, doku: cim);
+      const b = 2.0;
+      for (var x = 0.0; x < 40; x += b) {
+        for (var y = 0.0; y < _fh * _k; y += b) {
+          final c = Offset(x + b / 2, y + b / 2), d = cam.depth(c);
+          if (d > 0 && d < 34 && onView(cam, size, c, b)) ot.karo(Rect.fromLTWH(x, y, b, b), 34);
+        }
+      }
+      ot.flush(canvas);
+    }
     final n = _track.n;
     // Yalnız kameranın önündeki parçalar
     final seen = [for (final p in _track.pts) onView(cam, size, p * _k, 3.5)];

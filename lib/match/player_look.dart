@@ -1,6 +1,10 @@
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../widgets/salon.dart';
+import 'mac_cizim.dart';
 
 /// Futbolcunun piksel yüzü: ten, saç biçimi/rengi, sakal ve kendine has
 /// aksesuarı (Osimhen'in maskesi, Ronaldinho'nun saç bandı, Rüştü'nün göz
@@ -1178,19 +1182,40 @@ class PixelFace {
 
   static const n = 12;
 
-  ui.Picture get picture => _pic ??= () {
+  final _yon = <int, ui.Picture>{};
+
+  /// Blender kafası, [aci] yönünden (0 yüz, 12 ense). [sapka]: saç çizilmez,
+  /// üstüne bone ya da kask gelecektir. Görsel yoksa null.
+  ui.Picture? yon(int aci, {bool sapka = false}) {
+    if (Salon.instance.kafa == null) return null;
+    return _yon.putIfAbsent(aci + (sapka ? kafaAci : 0), () => _rec((c) {
+      // Simsiyah saçın kıvrımı da seçilsin.
+      final sac = Color.lerp(look.hairPaint, Colors.white, .1)!;
+      kafaCiz(c, 'ten', aci, look.skinColor);
+      if (look.beard == Beard.stubble) kafaCiz(c, 'sakal_stubble', aci, sac.withValues(alpha: .4));
+      kafaCiz(c, 'goz', aci);
+      kafaCiz(c, 'kas', aci, Color.lerp(sac, Colors.black, .2)!);
+      if (look.acc == Acc.eyeblack) kafaCiz(c, 'boya', aci);
+      if (look.beard.index > Beard.stubble.index) kafaCiz(c, 'sakal_${look.beard.name}', aci, sac);
+      if (look.acc == Acc.mask) kafaCiz(c, 'maske', aci);
+      if (!sapka && look.hair != Hair.bald) kafaCiz(c, 'sac_${look.hair.name}', aci, sac);
+      if (!sapka && look.acc == Acc.headband) kafaCiz(c, 'bant', aci);
+    }));
+  }
+
+  ui.Picture get picture => yon(0) ?? (_pic ??= () {
     final rec = ui.PictureRecorder();
     _draw(Canvas(rec));
     return rec.endRecording();
-  }();
+  }());
 
   ui.Picture? _backPic, _sidePic;
 
   /// Arkadan görünüş: ense ve saç, yüz yok.
-  ui.Picture get back => _backPic ??= _rec(_drawBack);
+  ui.Picture get back => yon(kafaAci - 1) ?? (_backPic ??= _rec(_drawBack));
 
   /// Yandan görünüş, sağa bakar (sola bakan için yatay çevrilir).
-  ui.Picture get side => _sidePic ??= _rec(_drawSide);
+  ui.Picture get side => yon(6) ?? (_sidePic ??= _rec(_drawSide));
 
   static ui.Picture _rec(void Function(Canvas) f) {
     final rec = ui.PictureRecorder();
@@ -1528,6 +1553,24 @@ class PixelFace {
 /// [right] ekranda sağa (+) ya da sola (-) bakış.
 void paintHead(Canvas canvas, Offset center, double size, String? name, {double away = -1, double right = 0, Color? helmet, Color? cap, Color capEars = Colors.white}) {
   final f = faceFor(name);
+  // Blender kafası: 15 derecelik 13 yön, sola bakış aynalanır.
+  final aci = (atan2(right.abs(), -away) / pi * (kafaAci - 1)).round().clamp(0, kafaAci - 1);
+  final kafa = f.yon(aci, sapka: cap != null || helmet != null);
+  if (kafa != null) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    if (right < 0) canvas.scale(-1, 1);
+    canvas.scale(size / 13);
+    canvas.translate(-6, -6.5);
+    canvas.drawPicture(kafa);
+    if (cap != null) {
+      kafaCiz(canvas, 'bone', aci, cap);
+      kafaCiz(canvas, 'bone_kulak', aci, capEars);
+    }
+    if (helmet != null) kafaCiz(canvas, 'kask', aci, helmet);
+    canvas.restore();
+    return;
+  }
   final sideOn = away.abs() < 0.55 && right.abs() > 0.3;
   canvas.save();
   canvas.translate(center.dx, center.dy);

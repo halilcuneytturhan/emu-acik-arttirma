@@ -1,3 +1,6 @@
+import 'package:emu_acik_artirma/core/ball_skin.dart';
+import 'package:emu_acik_artirma/match/mac_cizim.dart';
+import 'package:emu_acik_artirma/match/player_look.dart';
 import 'package:emu_acik_artirma/widgets/salon.dart';
 import 'package:emu_acik_artirma/widgets/salon_ikonlar.dart';
 import 'package:emu_acik_artirma/widgets/sprites.dart';
@@ -8,7 +11,7 @@ void main() {
   testWidgets('salon görselleri açılır, her ikonun Blender çizimi vardır', (t) async {
     await t.runAsync(Salon.instance.load);
     final s = Salon.instance;
-    for (final i in [s.ikon, s.perde, s.masa, s.kenar, s.takoz, s.cerceve, s.tokmak, s.harf]) {
+    for (final i in [s.ikon, s.perde, s.masa, s.kenar, s.takoz, s.cerceve, s.tokmak, s.harf, s.kafa, s.top, s.seyirci, s.tus, s.cim, s.parke]) {
       expect(i, isNotNull);
     }
     for (final k in spriteKinds) {
@@ -20,4 +23,53 @@ void main() {
     await t.pumpWidget(const MaterialApp(home: Column(children: [Sprite('gavel'), PixelText('321', height: 40), TokmakVurusu(t: .1, size: 80)])));
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('maç parçaları: her saç, sakal ve aksesuar her açıdan, bütün toplar çizilir', (t) async {
+    await t.runAsync(Salon.instance.load);
+    final s = Salon.instance;
+    expect(s.kafa!.width, kafaAci * 128);
+    expect(s.kafa!.height, kafaKatman.length * 128);
+    expect(s.top!.height, Top.values.length * 96);
+    for (final h in Hair.values.where((h) => h != Hair.bald)) {
+      expect(kafaKatman, contains('sac_${h.name}'));
+    }
+    for (final b in Beard.values.where((b) => b != Beard.none)) {
+      expect(kafaKatman, contains('sakal_${b.name}'));
+    }
+    await t.pumpWidget(CustomPaint(size: const Size(300, 300), painter: _Hepsi()));
+    expect(t.takeException(), isNull);
+  });
+}
+
+class _Hepsi extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final h in Hair.values) {
+      for (final b in Beard.values) {
+        for (final a in Acc.values) {
+          final f = PixelFace(PlayerLook(3, h, 'black', b, a));
+          for (var i = 0; i < kafaAci; i++) {
+            canvas.drawPicture(f.yon(i)!);
+          }
+        }
+      }
+    }
+    // Her yöne bakış (sırt, yan, ön; sağ ve sol), bone ve kaskla
+    for (final (away, right) in const [(-1.0, 0.0), (1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (0.0, 0.0), (-.7, .7), (.7, -.7)]) {
+      paintHead(canvas, const Offset(50, 50), 40, 'Lionel Messi', away: away, right: right);
+      paintHead(canvas, const Offset(50, 50), 40, null, away: away, right: right, cap: Colors.red);
+      paintHead(canvas, const Offset(50, 50), 40, null, away: away, right: right, helmet: Colors.blue);
+    }
+    for (final d in const [-20.0, 0.0, 6.28, 999.0]) {
+      for (final x in Top.values) {
+        expect(topCiz(canvas, Offset.zero, 9, x, d), isTrue);
+      }
+      for (final b in ballSkins) {
+        paintBallSkin(canvas, Offset.zero, 9, d, b);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Hepsi o) => false;
 }

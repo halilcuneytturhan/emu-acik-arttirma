@@ -3,6 +3,7 @@ import 'dart:math';
 import 'game_ticker.dart';
 
 import 'package:flutter/material.dart';
+import '../widgets/salon.dart';
 import '../widgets/character_duel.dart' show MatchCheer;
 import '../l10n/lang.dart';
 

@@ -222,7 +222,7 @@ class AthletePainter extends FigurePainter {
   bool get _far => u < 78;
 
   @override
-  double get line => max(0.8, u * 0.02);
+  double get line => max(0.5, u * 0.01);
 
   void _ln(Offset a, Offset b, double w, Color col) => c.drawLine(a, b, _stroke..color = col..strokeWidth = w);
   static final _stroke = Paint()..strokeCap = StrokeCap.round;
@@ -231,8 +231,12 @@ class AthletePainter extends FigurePainter {
   void seg(Offset a, Offset b, double ra, double rb, Color col) {
     if (!_far) return super.seg(a, b, ra, rb, col);
     final r = ra + rb;
-    _ln(a, b, r, tone(col, 0.78));
-    _ln(a + Offset(-0.11, -0.13) * r, b + Offset(-0.11, -0.13) * r, r * 0.7, tone(col, 1.02));
+    // Yuvarlak uzuv: koyudan açığa dört ton, ışık sol üstten
+    const o = Offset(-0.075, -0.09);
+    _ln(a, b, r, tone(col, 0.66));
+    _ln(a + o * r, b + o * r, r * 0.82, tone(col, 0.84));
+    _ln(a + o * (r * 1.9), b + o * (r * 1.9), r * 0.58, tone(col, 1.0));
+    _ln(a + o * (r * 2.7), b + o * (r * 2.7), r * 0.26, tone(col, 1.14));
   }
 
   @override
