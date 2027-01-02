@@ -227,7 +227,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                     children: [
                                       Positioned.fill(
                                         child: FittedBox(
-                                          child: CharacterAvatar(me, size: 90, animate: false, aura: false, outfit: Outfit({i.slot: i})),
+                                          child: SizedBox.square(
+                                            dimension: 90,
+                                            // Uzun şapkaların tepesi kartın içinde kalsın.
+                                            child: Align(alignment: Alignment.bottomCenter, child: CharacterAvatar(me, size: i.slot == OutfitSlot.hat ? 76 : 90, animate: false, aura: false, outfit: Outfit({i.slot: i}))),
+                                          ),
                                         ),
                                       ),
                                       if (!own && (i.isNew || w.priceOf(i) < i.price))

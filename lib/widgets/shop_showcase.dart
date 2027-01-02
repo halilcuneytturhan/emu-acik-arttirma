@@ -333,7 +333,10 @@ class _ShopShowcaseState extends State<ShopShowcase> {
                     }
                     final i = _items(_tab)[k];
                     return _thumb(
-                      art: CharacterAvatar(me, size: 60, animate: false, aura: false, outfit: Outfit({i.slot: i})),
+                      art: SizedBox.square(
+                        dimension: 60,
+                        child: Align(alignment: Alignment.bottomCenter, child: CharacterAvatar(me, size: i.slot == OutfitSlot.hat ? 50 : 60, animate: false, aura: false, outfit: Outfit({i.slot: i}))),
+                      ),
                       on: i.id == item?.id,
                       own: d.owns(i),
                       price: d.priceOf(i),

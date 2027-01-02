@@ -1,11 +1,14 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'slow_loop.dart';
 
 import '../core/outfit.dart';
 import '../core/wallet.dart';
+import 'kukla.dart';
 import 'outfit_paint.dart';
+import 'salon.dart';
 
 /// Tatlı, yuvarlak karakter. Hafifçe nefes alır (zıplar), ara ara göz kırpar.
 /// Ücretli setlerdeki karakterlerin kendine özel aksesuarı ve setinin
@@ -56,13 +59,32 @@ class _CharacterAvatarState extends State<CharacterAvatar> with SingleTickerProv
     super.dispose();
   }
 
+  void _yenile() {
+    if (mounted) setState(() {});
+  }
+
+  /// Blender modelinden çizilmiş resim; hazır değilse düz çizim görünür.
+  ui.Image? _resim(double piksel, {bool kirp = false}) =>
+      KuklaResim.al(widget.character, widget.outfit, piksel, kirp: kirp, uc: widget.fly, kol: widget.arms, hazir: _yenile);
+
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: AnimatedBuilder(
-      animation: _c,
-      builder: (_, _) =>
-          CustomPaint(size: Size.square(widget.size), painter: _CharPainter(widget.character, _c.value, widget.aura, widget.fly, widget.outfit, widget.arms)),
-    ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Salon.instance,
+    builder: (context, _) {
+      final piksel = widget.size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2);
+      final acik = _resim(piksel);
+      // Göz kırpma küçük resimde seçilmez: ikinci resim yalnız büyüklerde.
+      final kapali = acik != null && widget.animate && widget.size >= 54 ? _resim(piksel, kirp: true) : null;
+      return RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, _) => CustomPaint(
+            size: Size.square(widget.size),
+            painter: _CharPainter(widget.character, _c.value, widget.aura, widget.fly, widget.outfit, widget.arms, null, acik, kapali),
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -74,14 +96,28 @@ void paintCharacterLayer(Canvas canvas, Size size, EmuCharacter c, Outfit? outfi
     _CharPainter(c, 0, false, false, outfit, true, layer).paint(canvas, size);
 
 class _CharPainter extends CustomPainter {
-  _CharPainter(this.c, this.t, this.aura, [this.fly = false, this.outfit, this.arms = true, this.layer]);
+  _CharPainter(this.c, this.t, this.aura, [this.fly = false, this.outfit, this.arms = true, this.layer, this.resim, this.kapali]);
   final CharLayer? layer;
+
+  /// 3B modelden çizilmiş resim ve gözleri kapalı hâli.
+  final ui.Image? resim, kapali;
   final Outfit? outfit;
   final bool arms;
   final EmuCharacter c;
   final double t;
   final bool aura;
   final bool fly;
+
+  void _bas(Canvas canvas, double w, double blink) {
+    final img = blink < .55 && kapali != null ? kapali! : resim!;
+    const a = KuklaResim.alan;
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Rect.fromLTWH(a.left * w, a.top * w, a.width * w, a.height * w),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+  }
 
   static Paint _fill(Color col) => Paint()..color = col;
 
@@ -143,6 +179,11 @@ class _CharPainter extends CustomPainter {
       canvas.translate(w / 2, w * 0.5 + bob);
       canvas.rotate(sway);
       canvas.translate(-w / 2, -w * 0.5);
+      if (resim != null) {
+        _bas(canvas, w, blink);
+        canvas.restore();
+        return;
+      }
       final fc = Offset(w / 2, w * 0.52);
       final fr = w * 0.26;
       final dark = Color.lerp(body, Colors.black, 0.12)!;
@@ -215,6 +256,12 @@ class _CharPainter extends CustomPainter {
     canvas.translate(w / 2, ground);
     canvas.scale(sx, sy);
     canvas.translate(-w / 2, -ground);
+    if (resim != null) {
+      _bas(canvas, w, blink);
+      canvas.restore();
+      _parilti(canvas, w, paid);
+      return;
+    }
 
     _behind(canvas, w, center, r, body, belly, outline);
 
@@ -314,7 +361,10 @@ class _CharPainter extends CustomPainter {
 
     canvas.restore();
     if (layer != null) return;
+    _parilti(canvas, w, paid);
+  }
 
+  void _parilti(Canvas canvas, double w, bool paid) {
     // Efsane: dönen parıltılar
     if (c.pack.pro) {
       for (var k = 0; k < 4; k++) {
@@ -727,5 +777,5 @@ class _CharPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CharPainter o) => o.c != c || o.t != t || o.aura != aura || o.outfit != outfit || o.arms != arms;
+  bool shouldRepaint(_CharPainter o) => o.c != c || o.t != t || o.aura != aura || o.outfit != outfit || o.arms != arms || o.resim != resim || o.kapali != kapali;
 }

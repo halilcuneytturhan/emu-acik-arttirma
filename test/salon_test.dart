@@ -1,6 +1,11 @@
+import 'dart:ui' show PictureRecorder;
+
 import 'package:emu_acik_artirma/core/ball_skin.dart';
+import 'package:emu_acik_artirma/core/outfit.dart';
+import 'package:emu_acik_artirma/core/wallet.dart';
 import 'package:emu_acik_artirma/match/mac_cizim.dart';
 import 'package:emu_acik_artirma/match/player_look.dart';
+import 'package:emu_acik_artirma/widgets/kukla.dart';
 import 'package:emu_acik_artirma/widgets/salon.dart';
 import 'package:emu_acik_artirma/widgets/salon_ikonlar.dart';
 import 'package:emu_acik_artirma/widgets/sprites.dart';
@@ -37,6 +42,36 @@ void main() {
       expect(kafaKatman, contains('sakal_${b.name}'));
     }
     await t.pumpWidget(CustomPaint(size: const Size(300, 300), painter: _Hepsi()));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('vitrin: her karakterin ve her giysinin 3B modeli vardır, her açıdan çizilir', (t) async {
+    await t.runAsync(Salon.instance.load);
+    expect(Kukla.hazir, isTrue);
+    expect(Salon.instance.kaide, isNotNull);
+    expect(Salon.instance.kaideIsik, isNotNull);
+    const on = {OutfitSlot.hat: 'sapka', OutfitSlot.glasses: 'gozluk', OutfitSlot.neck: 'kolye', OutfitSlot.watch: 'saat', OutfitSlot.shoes: 'ayak'};
+    final adlar = Kukla.modelAdlari;
+    for (final i in outfitItems) {
+      expect(adlar, contains('${on[i.slot]}_${i.style}'));
+    }
+    for (final c in characters) {
+      // Kulağı olmayanın başında kendi parçası vardır (roketin kaskı, kralın tacı).
+      expect(adlar.contains('kulak_${c.id == 'gece' ? 'gece' : c.kind}') || adlar.contains('oz_${c.id}_bas'), isTrue, reason: c.id);
+    }
+    await t.runAsync(() async {
+      final ks = [
+        for (final c in characters) await Kukla.karakter(c, const Outfit()),
+        for (final i in outfitItems) await Kukla.karakter(characters.first, Outfit({i.slot: i})),
+        for (final e in ['kupa', 'hediye', 'jeton']) await Kukla.esya(e),
+      ];
+      final canvas = Canvas(PictureRecorder());
+      for (final k in ks) {
+        for (final a in [0.0, 1.6, 3.1]) {
+          k!.ciz(canvas, const Offset(100, 180), 160, a);
+        }
+      }
+    });
     expect(t.takeException(), isNull);
   });
 }

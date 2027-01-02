@@ -20,6 +20,10 @@ class Salon extends ChangeNotifier {
 
   /// Maç modlarının parçaları (bkz. match/mac_cizim.dart).
   ui.Image? kafa, top, seyirci, tus, cim, parke;
+
+  /// Karakter vitrini: malzeme küreleri, kaide, kaidenin ışık şeridi ve modeller (bkz. kukla.dart).
+  ui.Image? kure, kaide, kaideIsik;
+  ByteData? karakter;
   Future<void>? _job;
 
   Future<void> load() => _job ??= _load();
@@ -38,7 +42,12 @@ class Salon extends ChangeNotifier {
       }
     }
 
-    final r = await Future.wait([for (final a in ['ikon', 'perde', 'masa', 'kenar', 'takoz', 'cerceve', 'tokmak', 'harf', 'kafa', 'top', 'seyirci', 'tus', 'cim', 'parke']) al(a)]);
+    final r = await Future.wait([for (final a in ['ikon', 'perde', 'masa', 'kenar', 'takoz', 'cerceve', 'tokmak', 'harf', 'kafa', 'top', 'seyirci', 'tus', 'cim', 'parke', 'kure', 'kaide', 'kaide_isik']) al(a)]);
+    try {
+      karakter = await rootBundle.load('assets/salon/karakter.bin');
+    } catch (e) {
+      debugPrint('Karakter modelleri açılamadı: $e');
+    }
     ikon = r[0];
     perde = r[1];
     masa = r[2];
@@ -53,6 +62,9 @@ class Salon extends ChangeNotifier {
     tus = r[11];
     cim = r[12];
     parke = r[13];
+    kure = r[14];
+    kaide = r[15];
+    kaideIsik = r[16];
     notifyListeners();
   }
 

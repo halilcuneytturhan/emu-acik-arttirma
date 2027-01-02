@@ -11,12 +11,17 @@ import '../core/wallet.dart';
 import '../core/outfit.dart';
 import '../l10n/lang.dart';
 import 'character_avatar.dart';
+import 'kukla.dart';
+import 'salon.dart';
 import 'slow_loop.dart';
 
 /// Vitrinde dönen ürün. [paint] ürünü 400×400'lük kutuya çizer (kutunun biraz
 /// dışına, örneğin şapkayla yukarı taşabilir).
 class TurnSubject {
-  const TurnSubject({required this.id, required this.paint, this.depth = 1, this.line = const Color(0xFF1A1020), this.feet = false});
+  const TurnSubject({required this.id, required this.paint, this.depth = 1, this.line = const Color(0xFF1A1020), this.feet = false, this.kukla});
+
+  /// Blender'da modellenmiş hâli; yoksa ürün düz çizimden şişirilir.
+  final Future<Kukla?> Function()? kukla;
 
   /// Aynı kimlikte model yeniden kurulmaz.
   final Object id;
@@ -33,10 +38,15 @@ class TurnSubject {
     id: (c.id, outfit),
     depth: 0.92,
     feet: true,
+    kukla: () => Kukla.karakter(c, outfit),
     line: Color.lerp(Color(c.body), const Color(0xFF1A1020), 0.62)!,
     paint: (canvas, layer) => paintCharacterLayer(canvas, const Size.square(_box), c, outfit, layer),
   );
 }
+
+Future<Kukla?> kuklaJeton() => Kukla.esya('jeton');
+Future<Kukla?> kuklaKupa() => Kukla.esya('kupa');
+Future<Kukla?> kuklaHediye() => Kukla.esya('hediye');
 
 /// Vitrinde dönen altın jeton.
 void paintTurnCoin(Canvas canvas, CharLayer _) {
@@ -473,6 +483,37 @@ return (images, [f(x), f(y), f(z), f(nx), f(ny), f(nz), f(uv)], Uint16List.fromL
   }
 }
 
+/// Blender'da çizilmiş ceviz ve pirinç kaide; tablasının ortası [base], yarıçapı
+/// [rx]. Işık şeridi [accent] rengindedir. Görsel yoksa false döner.
+bool kaideCiz(Canvas canvas, Offset base, double rx, Color accent, double turn) {
+  final img = Salon.instance.kaide, isik = Salon.instance.kaideIsik;
+  if (img == null || isik == null) return false;
+  final k = rx / 420;
+  final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+  final dst = Rect.fromLTWH(base.dx - 512 * k, base.dy - 150 * k, img.width * k, img.height * k);
+  canvas.drawOval(Rect.fromCenter(center: base + Offset(0, 230 * k), width: 1120 * k, height: 200 * k), Paint()
+    ..shader = RadialGradient(colors: [accent.withValues(alpha: .5), accent.withValues(alpha: 0)])
+        .createShader(Rect.fromCenter(center: base + Offset(0, 230 * k), width: 1120 * k, height: 200 * k)));
+  final p = Paint()..filterQuality = FilterQuality.medium;
+  canvas.drawImageRect(img, src, dst, p);
+  canvas.drawImageRect(isik, src, dst, Paint()
+    ..filterQuality = FilterQuality.medium
+    ..blendMode = BlendMode.plus
+    ..colorFilter = ColorFilter.mode(Color.lerp(accent, Colors.white, .25)!, BlendMode.modulate));
+  // Tabladaki spot lekesi ve ürünle dönen pirinç çiviler.
+  canvas.save();
+  canvas.translate(base.dx, base.dy);
+  canvas.scale(1, .24);
+  final disk = Rect.fromCircle(center: Offset.zero, radius: rx * .85);
+  canvas.drawCircle(Offset.zero, rx * .85, Paint()..shader = RadialGradient(colors: [Colors.white.withValues(alpha: .4), accent.withValues(alpha: .3), accent.withValues(alpha: 0)]).createShader(disk));
+  for (var i = 0; i < 24; i++) {
+    final a = i * pi / 12 - turn, c = Offset(cos(a), sin(a)) * rx * .78;
+    canvas.drawCircle(c, rx * (i % 6 == 0 ? .026 : .014), Paint()..color = i % 6 == 0 ? const Color(0xFFFFE9B0) : const Color(0xFFD9A648));
+  }
+  canvas.restore();
+  return true;
+}
+
 /// Işıklı sahne: tepeden spotlar, metal kaide ve üstünde dönen ürün. Parmakla
 /// çevrilir, bırakınca hızını alıp yavaşlar, sonra yavaşça öne döner.
 /// Küçük kutulardaki stand: dokunulana kadar durur, 3B model ilk dokunuşta
@@ -500,6 +541,7 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
   final _angle = ValueNotifier(0.0);
   _Puff? _model;
+  Kukla? _kukla;
   int _job = 0;
   Duration _last = Duration.zero;
   double _vel = 0, _still = 0;
@@ -510,7 +552,7 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
     super.didChangeDependencies();
     _small = SmallTurntables.of(context);
     _calm = _small || MediaQuery.disableAnimationsOf(context);
-    if (!_small) _ask();
+    if (!_small || (widget.subject.kukla != null && Kukla.hazir)) _ask();
   }
 
   @override
@@ -526,7 +568,22 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
   }
 
   @override
+  void initState() {
+    super.initState();
+    if (!Kukla.hazir) Salon.instance.addListener(_geldi);
+  }
+
+  /// Modeller açılıştan sonra hazır oldu.
+  void _geldi() {
+    if (!Kukla.hazir || widget.subject.kukla == null || !mounted) return;
+    Salon.instance.removeListener(_geldi);
+    _asked = true;
+    _build();
+  }
+
+  @override
   void dispose() {
+    Salon.instance.removeListener(_geldi);
     _job++;
     _ticker.dispose();
     _loop.dispose();
@@ -539,17 +596,24 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
   Future<void> _build() async {
     final job = ++_job;
     _Puff? m;
+    Kukla? k;
     try {
-      m = await _Puff.build(widget.subject);
+      k = await widget.subject.kukla?.call();
+      if (!mounted || job != _job) return;
+      if (k == null) m = await _Puff.build(widget.subject);
     } catch (e) {
       debugPrint('turntable: $e'); // düz çizim görünmeye devam eder
     }
     if (!mounted || job != _job) return m?.dispose();
     final old = _model;
-    setState(() => _model = m);
+    final ilk = _kukla == null;
+    setState(() {
+      _model = m;
+      _kukla = k;
+    });
     old?.dispose();
     // Açılışta bir tam tur: ürün her yanından görünür.
-    if (m != null && !_calm && !_touched) {
+    if ((m != null || (k != null && ilk)) && !_calm && !_touched) {
       _vel = 2 * pi * _friction;
       _run();
     }
@@ -614,7 +678,7 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
         children: [
           RepaintBoundary(
             child: CustomPaint(
-              painter: _TurntablePainter(widget.subject, _model, widget.accent, _loop, _angle, _calm, Listenable.merge([_angle, if (!_calm) _loop])),
+              painter: _TurntablePainter(widget.subject, _model, _kukla, widget.accent, _loop, _angle, _calm, Listenable.merge([_angle, if (!_calm) _loop])),
             ),
           ),
           if (widget.hint)
@@ -645,9 +709,10 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
 }
 
 class _TurntablePainter extends CustomPainter {
-  _TurntablePainter(this.subject, this.model, this.accent, this.loop, this.angle, this.calm, Listenable repaint) : super(repaint: repaint);
+  _TurntablePainter(this.subject, this.model, this.kukla, this.accent, this.loop, this.angle, this.calm, Listenable repaint) : super(repaint: Listenable.merge([repaint, Salon.instance]));
   final TurnSubject subject;
   final _Puff? model;
+  final Kukla? kukla;
   final Color accent;
   final SlowLoop loop;
   final ValueNotifier<double> angle;
@@ -660,8 +725,8 @@ class _TurntablePainter extends CustomPainter {
     // Dururken hafifçe sağa sola bakar.
     final turn = angle.value + (calm ? 0 : wave * 0.38);
     final u = min(s.height, s.width * 0.95);
-    final base = Offset(s.width / 2, s.height - u * 0.205);
-    final rx = u * 0.43, ry = rx * 0.24;
+    final base = Offset(s.width / 2, s.height - u * (Salon.instance.kaide == null ? .205 : .262));
+    final rx = u * (Salon.instance.kaide == null ? .43 : .375), ry = rx * 0.24;
     _lights(canvas, s, base, u, rx, ry, t);
     _stand(canvas, base, u, rx, ry, turn);
 
@@ -673,9 +738,12 @@ class _TurntablePainter extends CustomPainter {
     canvas.drawCircle(Offset.zero, u * 0.27, Paint()..shader = const RadialGradient(colors: [Color(0xB3000000), Color(0x66000000), Color(0x00000000)], stops: [0, 0.55, 1]).createShader(sh));
     canvas.restore();
 
-    final scale = u * 0.70;
+    final scale = u * (Salon.instance.kaide == null ? .70 : .67);
     final m = model;
-    if (m == null) {
+    if (kukla case final k?) {
+      final beat = (t * 4) % 1;
+      k.ciz(canvas, base, scale, turn, nefes: subject.feet ? sin(t * 8 * pi) : 0, goz: beat > 0.62 && beat < 0.67 ? .1 : 1);
+    } else if (m == null) {
       canvas.save();
       canvas.translate(base.dx - scale / 2, base.dy - scale * _ground);
       canvas.scale(scale / _box);
@@ -689,6 +757,7 @@ class _TurntablePainter extends CustomPainter {
   }
 
   void _lights(Canvas canvas, Size s, Offset base, double u, double rx, double ry, double t) {
+    _perde(canvas, s);
     // Arkadaki geniş parıltı
     final c = base - Offset(0, u * 0.42);
     final r = u * 0.62;
@@ -710,12 +779,32 @@ class _TurntablePainter extends CustomPainter {
           ..close();
         canvas.drawPath(beam, Paint()
           ..blendMode = BlendMode.plus
-          ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [col.withValues(alpha: 0.036), col.withValues(alpha: 0.005)]).createShader(beam.getBounds()));
+          ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [col.withValues(alpha: 0), col.withValues(alpha: 0.034), col.withValues(alpha: 0.005)], stops: const [.06, .32, 1]).createShader(Rect.fromLTRB(0, 0, s.width, base.dy)));
       }
     }
   }
 
+  /// Arkada, ürünün renginde kadife perde; kenarlara doğru kararır.
+  void _perde(Canvas canvas, Size s) {
+    final img = Salon.instance.perde;
+    if (img == null) return;
+    final k = max(s.width / img.width, s.height / img.height) * 1.15, w = s.width / k, h = s.height / k;
+    final dst = Offset.zero & s;
+    canvas.saveLayer(dst, Paint());
+    canvas.drawImageRect(img, Rect.fromLTWH((img.width - w) / 2, 0, w, h), dst, Paint()
+      ..filterQuality = FilterQuality.medium
+      ..colorFilter = ColorFilter.mode(Color.lerp(accent, const Color(0xFF2A0A12), .55)!, BlendMode.modulate));
+    canvas.drawRect(dst, Paint()
+      ..blendMode = BlendMode.dstIn
+      ..shader = const RadialGradient(radius: .75, colors: [Color(0xFF000000), Color(0xCC000000), Color(0x00000000)], stops: [0, .55, 1]).createShader(dst));
+    canvas.drawRect(dst, Paint()
+      ..blendMode = BlendMode.dstIn
+      ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xFF000000), Color(0xFF000000), Color(0x00000000)], stops: [0, .25, .85, 1]).createShader(dst));
+    canvas.restore();
+  }
+
   void _stand(Canvas canvas, Offset base, double u, double rx, double ry, double turn) {
+    if (kaideCiz(canvas, base, rx, accent, turn)) return;
     // Zemindeki ışık halkası
     canvas.save();
     canvas.translate(base.dx, base.dy + u * 0.085);
@@ -788,5 +877,5 @@ class _TurntablePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TurntablePainter o) => o.model != model || o.subject.id != subject.id || o.accent != accent || o.calm != calm;
+  bool shouldRepaint(_TurntablePainter o) => o.model != model || o.kukla != kukla || o.subject.id != subject.id || o.accent != accent || o.calm != calm;
 }

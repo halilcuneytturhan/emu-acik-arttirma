@@ -552,7 +552,7 @@ class _ShopScreenState extends State<ShopScreen> {
         rows: [
           _ShopRow(L('1 jeton'), right: gem(Wallet.gemsPerToken), preview: _Preview(
             price: Wallet.gemsPerToken,
-            art: (_) => Turntable(accent: _blue[1], subject: const TurnSubject(id: 'coin', depth: 0.3, line: Color(0xFF6A4308), paint: paintTurnCoin)),
+            art: (_) => Turntable(accent: _blue[1], subject: const TurnSubject(id: 'coin', depth: 0.3, line: Color(0xFF6A4308), paint: paintTurnCoin, kukla: kuklaJeton)),
             onBuy: () {
               final ok = w.buyTokenWithGems();
               if (ok) _snack(context, L('+1 jeton!'));
@@ -2423,8 +2423,8 @@ class _CategoryBox extends StatelessWidget {
         ],
       );
     }
-    if (card.label == L('Etkinlikler')) return Turntable(accent: card.glow[1], subject: const TurnSubject(id: 'kupa', depth: .6, line: Color(0xFF6A4308), paint: paintTurnTrophy));
-    if (card.label == L('Hediye et')) return Turntable(accent: card.glow[1], subject: const TurnSubject(id: 'hediye', depth: .8, line: Color(0xFF6B1240), paint: paintTurnGift));
+    if (card.label == L('Etkinlikler')) return Turntable(accent: card.glow[1], subject: const TurnSubject(id: 'kupa', depth: .6, line: Color(0xFF6A4308), paint: paintTurnTrophy, kukla: kuklaKupa));
+    if (card.label == L('Hediye et')) return Turntable(accent: card.glow[1], subject: const TurnSubject(id: 'hediye', depth: .8, line: Color(0xFF6B1240), paint: paintTurnGift, kukla: kuklaHediye));
     final rows = [for (final own in [false, true]) for (final r in card.rows) if (r.done == own) r];
     final p = rows.where((r) => r.preview != null).firstOrNull?.preview;
     if (p != null) return p.moving ? p.art(.45) : p.art(0);

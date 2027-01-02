@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../app/config.dart';
 import '../app/theme.dart';
+import 'salon.dart';
 import 'slow_loop.dart';
+import 'turntable.dart' show kaideCiz;
 
 /// Karakter vitrini: tepeden ışık, arkada yavaş dönen ışık huzmeleri ve
 /// altta parlayan bir kaide. Karakter düzenleme ve dolap ekranlarında
@@ -56,7 +58,8 @@ class _CharacterStageState extends State<CharacterStage> with TickerProviderStat
           ),
         ),
         Positioned(
-          bottom: widget.height * 0.1,
+          // Ayaklar çizimin dibinden onda bir yukarıda basar.
+          bottom: widget.height * (Salon.instance.kaide == null ? .1 : .115),
           child: GestureDetector(
             onTap: () {
               AppSettings.instance.tap();
@@ -120,7 +123,7 @@ class _SparkPainter extends CustomPainter {
 }
 
 class _StagePainter extends CustomPainter {
-  _StagePainter(this.t, this.accent);
+  _StagePainter(this.t, this.accent) : super(repaint: Salon.instance);
   final double t;
   final Color accent;
 
@@ -155,6 +158,7 @@ class _StagePainter extends CustomPainter {
     }
     canvas.restore();
     // Kaide
+    if (kaideCiz(canvas, Offset(s.width / 2, s.height * .8), s.height * .36, accent, 0)) return;
     final base = Offset(s.width / 2, s.height * 0.9);
     final top = Rect.fromCenter(center: base, width: s.height * 0.95, height: s.height * 0.16);
     final side = Rect.fromLTWH(top.left, base.dy, top.width, s.height * 0.07);

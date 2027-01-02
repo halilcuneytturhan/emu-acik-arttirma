@@ -47,7 +47,11 @@ python tool/blender/harf_render.py                 # geri sayım harfleri
 python tool/blender/paketle.py                     # assets/salon ve lib/widgets/salon_ikonlar.dart
 python tool/blender/mac_render.py kafa top seyirci zemin tus   # maç modları
 python tool/blender/paketle_mac.py
+python tool/blender/vitrin_render.py               # malzeme küreleri ve vitrin kaidesi
+python tool/blender/karakter_model.py              # karakter ve giysi modelleri (karakter.bin)
 ```
+Karakterler gerçek 3B modeldir; `lib/widgets/kukla.dart` onları canlı döndürür. Yeni giysi stili: `karakter_model.py` içine modelini ekle. Önizleme: `sh tool/shots/vitrin.sh karakterler giyim mağaza dolap`.
+
 Yeni ikon: `lib/widgets/sprites.dart` içine biçimini, `tool/blender/ikonlar.txt` sonuna adını ekle. Önizleme: `flutter test tool/shots/salon_test.dart --update-goldens`.
 
 Maç modlarının kafaları, topları, seyircisi, çimi, parkesi, tuşları ve joystick'i de buradan gelir; `lib/match/mac_cizim.dart` çizer. Kafa katmanları gri çizilip oyuncunun ten ve saç rengine boyanır. Görsel yüklenemezse maçlar eski piksel çizimle oynanır. Önizleme: `flutter test tool/shots/view3d_test.dart --plain-name futbol`.
