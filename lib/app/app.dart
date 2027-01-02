@@ -9,6 +9,7 @@ import '../core/catalog.dart';
 import '../legal/legal_screens.dart';
 import '../screens/setup_screen.dart';
 import '../screens/intro_screen.dart';
+import '../widgets/salon.dart';
 import 'theme.dart';
 import 'music.dart';
 import '../creator/creator_layout.dart';
@@ -119,7 +120,10 @@ class _AppGateState extends State<AppGate> {
       child = IntroScreen(
         key: const ValueKey('intro'),
         warmUp: () async {
+          // Salon görselleri (3B ikonlar, perde, masa) ana ekrandan önce hazır olsun.
+          final salon = Salon.instance.load();
           _catalog ??= await Catalog.load();
+          await salon;
         },
         onFinished: () => setState(() => _introDone = true),
       );

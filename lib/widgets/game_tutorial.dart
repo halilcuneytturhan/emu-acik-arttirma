@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../app/config.dart';
 import 'sprites.dart';
+import 'salon.dart' show cevizle, plakaYolu;
 
 /// Bir oyunun nasıl oynandığı: başlık, simge ve 3-4 kısa satır.
 class GameHelp {
@@ -279,25 +280,45 @@ class PixelPanelPainter extends CustomPainter {
   final List<Color> ramp;
   final bool thin;
 
-  // Kademeli piksel köşeli dikdörtgen.
-  void _stepped(Canvas c, Rect r, double s, Paint p) {
-    c.drawRect(Rect.fromLTRB(r.left + 2 * s, r.top, r.right - 2 * s, r.bottom), p);
-    c.drawRect(Rect.fromLTRB(r.left + s, r.top + s, r.right - s, r.bottom - s), p);
-    c.drawRect(Rect.fromLTRB(r.left, r.top + 2 * s, r.right, r.bottom - 2 * s), p);
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     final r = Offset.zero & size;
-    if (!thin) _stepped(canvas, r.shift(Offset(0, u * 2)), u, Paint()..color = const Color(0x99000000));
-    _stepped(canvas, r, u, Paint()..color = const Color(0xFF0B0A0E));
-    _stepped(canvas, r.deflate(u), u, Paint()..color = ramp[thin ? 2 : 1]);
-    _stepped(canvas, r.deflate(u * 2), u, Paint()..color = fill);
-    // Sol üstten ışık, alttan gölge
-    final inner = r.deflate(u * 2);
-    canvas.drawRect(Rect.fromLTWH(inner.left + 2 * u, inner.top, inner.width * 0.45, u), Paint()..color = ramp[4].withValues(alpha: 0.55));
-    canvas.drawRect(Rect.fromLTWH(inner.left, inner.top + 2 * u, u, inner.height * 0.3), Paint()..color = ramp[4].withValues(alpha: 0.35));
-    canvas.drawRect(Rect.fromLTWH(inner.left + 2 * u, inner.bottom - u, inner.width - 4 * u, u), Paint()..color = const Color(0x55000000));
+    final k = u * (thin ? 2.0 : 3.2);
+    final govde = cevizle(fill);
+    if (!thin) canvas.drawPath(plakaYolu(r.shift(Offset(0, u * 2)), k), Paint()..color = const Color(0x80000000));
+    // Maden çerçeve: üstte parlak, altta koyu (ışık salonun tavanından).
+    canvas.drawPath(plakaYolu(r, k), Paint()..color = const Color(0xFF120B07));
+    canvas.drawPath(
+      plakaYolu(r.deflate(u * .4), k),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [ramp[4], ramp[3], ramp[1], ramp[2]],
+          stops: const [0, .35, .8, 1],
+        ).createShader(r),
+    );
+    final ic = r.deflate(u * 1.25);
+    canvas.drawPath(
+      plakaYolu(ic, k),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(govde, Colors.white, .09)!, govde, Color.lerp(govde, Colors.black, .2)!],
+          stops: const [0, .45, 1],
+        ).createShader(ic),
+    );
+    // Büyük panellerde içte ikinci, ince pirinç çizgi.
+    if (!thin && size.shortestSide > 70) {
+      canvas.drawPath(
+        plakaYolu(r.deflate(u * 2.3), k),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = ramp[3].withValues(alpha: .45),
+      );
+    }
   }
 
   @override
@@ -423,21 +444,34 @@ class _CloseXPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final u = size.width / 11;
-    final dy = down ? u : 0.0;
-    // Gölge, koyu kontur, kırmızı gövde.
-    if (!down) canvas.drawRect(Rect.fromLTWH(u, u * 2, size.width - u, size.height - u), Paint()..color = const Color(0xFF2A0A0C));
-    final body = Rect.fromLTWH(0, dy, size.width - u, size.height - u);
-    canvas.drawRect(body, Paint()..color = const Color(0xFF2A0A0C));
-    canvas.drawRect(body.deflate(u), Paint()..color = down ? const Color(0xFF8E1C23) : const Color(0xFFC0303A));
-    canvas.drawRect(Rect.fromLTWH(body.left + u, body.top + u, body.width - u * 2, u), Paint()..color = const Color(0x55FFFFFF));
-    // Piksel X: 5x5 karelik çapraz.
-    final p = Paint()..color = Colors.white;
-    final c0 = Offset(body.left + (body.width - u * 5) / 2, body.top + (body.height - u * 5) / 2);
-    for (var k = 0; k < 5; k++) {
-      canvas.drawRect(Rect.fromLTWH(c0.dx + k * u, c0.dy + k * u, u, u), p);
-      canvas.drawRect(Rect.fromLTWH(c0.dx + (4 - k) * u, c0.dy + k * u, u, u), p);
-    }
+    // Pirinç halkalı kırmızı mine düğme.
+    final c = size.center(Offset(0, down ? 1.5 : 0)), r = size.width / 2;
+    final kare = Rect.fromCircle(center: c, radius: r);
+    if (!down) canvas.drawCircle(c + const Offset(0, 2), r, Paint()..color = const Color(0x80000000));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBE58E), Color(0xFF9A6C0E)])
+            .createShader(kare),
+    );
+    canvas.drawCircle(
+      c,
+      r * .82,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-.3, -.5),
+          radius: 1.1,
+          colors: down ? const [Color(0xFFA32A33), Color(0xFF5E1018)] : const [Color(0xFFE0525C), Color(0xFF8E1C23)],
+        ).createShader(kare),
+    );
+    final p = Paint()
+      ..color = Colors.white
+      ..strokeWidth = r * .22
+      ..strokeCap = StrokeCap.round;
+    final d = r * .32;
+    canvas.drawLine(c + Offset(-d, -d), c + Offset(d, d), p);
+    canvas.drawLine(c + Offset(d, -d), c + Offset(-d, d), p);
   }
 
   @override

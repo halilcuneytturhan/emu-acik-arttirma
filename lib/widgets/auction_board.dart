@@ -1,6 +1,7 @@
 import '../match/ratings.dart';
 import 'rating_badge.dart';
 import '../app/fonts.dart';
+import 'salon.dart';
 import 'game_tutorial.dart';
 import '../l10n/lang.dart';
 import 'dart:math';
@@ -901,19 +902,16 @@ class AuctionPool extends StatelessWidget {
                   border: Border.all(color: Color.lerp(Board.gold, rc, 0.55)!, width: 3),
                 ),
               ),
+              // Takozun ceviz gövdesi ve pirinç halkası; dilimler ahşabın üstünde renk verir.
+              SizedBox.square(dimension: s, child: CustomPaint(painter: TakozPainter())),
               if (sectors.length > 1)
-                SizedBox.square(
-                  dimension: s - 16,
-                  child: CustomPaint(painter: PoolSectorPainter(sectors)),
+                Opacity(
+                  opacity: 0.72,
+                  child: SizedBox.square(
+                    dimension: s * 0.745,
+                    child: CustomPaint(painter: PoolSectorPainter(sectors)),
+                  ),
                 ),
-              Container(
-                width: s - 26,
-                height: s - 26,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0x40D8B65C), width: 1),
-                ),
-              ),
               // Paraların indiği alan: tüm havuz; paralar sahibinin dilimine iner.
               SizedBox.square(key: coinKey, dimension: s),
               Transform.scale(
@@ -1393,18 +1391,19 @@ class ProductStage extends StatelessWidget {
       child: Row(
         children: [
           AspectRatio(
-            // Normal moddaki gibi köşeleri yumuşak dikdörtgen fotoğraf.
+            // Duvardaki tablo gibi: fotoğraf yaldızlı çerçevede.
             aspectRatio: 0.82,
-            child: Container(
-              key: artKey,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: const Color(0xFF3A3424),
-                border: Border.all(color: const Color(0x80D8B65C), width: 2),
-                boxShadow: const [BoxShadow(color: Color(0x40D8B65C), blurRadius: 18)],
+            child: YaldizCerceve(
+              kalinlik: 11,
+              child: Container(
+                key: artKey,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF3A3424),
+                  boxShadow: [BoxShadow(color: Color(0x80000000), blurRadius: 12, offset: Offset(0, 5))],
+                ),
+                padding: const EdgeInsets.all(6),
+                child: LotArt(item: item, category: category, mystery: mystery, radius: 0),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: LotArt(item: item, category: category, mystery: mystery, radius: 10),
             ),
           ),
           const SizedBox(width: 14),
@@ -1595,7 +1594,19 @@ class ThemedBackdrop extends StatelessWidget {
   final Offset? focus;
 
   @override
-  Widget build(BuildContext context) => switch (arena) {
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      _sahne,
+      // Her kategori aynı ceviz müzayede masasının üstünde oynanır.
+      MasaZemin(cuha: _cuha),
+    ],
+  );
+
+  /// Kendi sahnesi olmayan kategorilerde masanın yeşil çuhası görünür.
+  bool get _cuha => _sahne is FeltBackdrop;
+
+  Widget get _sahne => switch (arena) {
     'pitch' || 'tournament' => BakedPaint(painter: _PitchPainter(focus)),
     'wild' => const BakedPaint(painter: _SavannaPainter()),
     'space' ||

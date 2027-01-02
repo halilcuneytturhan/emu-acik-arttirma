@@ -36,6 +36,18 @@ Android/iOS için Flutter ile yazılmış Türkçe açık artırma oyunu. Her oy
 - `supabase/migrations`: şema `emu_aa`, RLS politikaları ve atomik RPC'ler.
 - `supabase/functions/judge`: yapay zekâ hakemi (Edge Function).
 
+## Müzayede salonu görselleri (Blender)
+İkonlar, kadife perde, ceviz masa, vurma takozu, yaldızlı çerçeve, harfler ve satış anındaki tokmak Blender'da modellenir; uygulama `assets/salon/*.webp` dosyalarını `lib/widgets/salon.dart` ile çizer. Perde seçili paletin rengini alır. Yeniden üretmek için (Python 3.13):
+```bash
+pip install bpy numpy scipy scikit-image pillow
+flutter test tool/blender/katman_aktar_test.dart   # ikon biçimlerini dışa aktarır
+python tool/blender/ikon_render.py                 # ikonlar
+python tool/blender/salon_render.py perde masa takoz cerceve tokmak
+python tool/blender/harf_render.py                 # geri sayım harfleri
+python tool/blender/paketle.py                     # assets/salon ve lib/widgets/salon_ikonlar.dart
+```
+Yeni ikon: `lib/widgets/sprites.dart` içine biçimini, `tool/blender/ikonlar.txt` sonuna adını ekle. Önizleme: `flutter test tool/shots/salon_test.dart --update-goldens`.
+
 ## Ekran akışı
 Açılış → **Oyun kurulumu** (oynama şekli, kişi sayısı, Normal/Gizemli) → **Kategoriler** (konu gruplarına ayrılmış 2×2 kapaklar) → gerekirse online bekleme odası → açık artırma → sonuç.
 Kategori grupları, sıraları, ana sayfada gösterilen dört kategori ve kısa kapak başlıkları `tool/catalog_src/groups.json` dosyasında tutulur; `python3 tool/build_catalog.py` bunları kataloğa yazar.

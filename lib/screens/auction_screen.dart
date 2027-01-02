@@ -1,3 +1,4 @@
+import '../widgets/salon.dart';
 import '../widgets/leave_sheet.dart';
 import '../widgets/player_card_sheet.dart';
 import '../widgets/pixel_dialog.dart';
@@ -781,8 +782,9 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                         ? DecoratedBox(
                             // Seçili renk paletine göre zemin.
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [EmuColors.homeTop, EmuColors.page, EmuColors.homeBottom]),
+                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [EmuColors.homeTop, Color.lerp(EmuColors.homeTop, EmuColors.page, 0.6)!, EmuColors.homeBottom]),
                             ),
+                            child: const RepaintBoundary(child: PerdeOverlay()),
                           )
                         : ThemedBackdrop(arena: s.category.arena, focus: _poolFocus),
                   ),
@@ -1393,6 +1395,15 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
               },
             ),
           ),
+          if (_winSeat != null)
+            Positioned(
+              left: center.dx - pool * 0.95,
+              top: center.dy - pool * 0.95,
+              child: AnimatedBuilder(
+                animation: _winC,
+                builder: (_, _) => TokmakVurusu(t: _winC.value, size: pool * 1.9),
+              ),
+            ),
           if (two)
             Positioned(
               left: center.dx - pool / 2 - 4,
@@ -1536,8 +1547,18 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           ),
           if (_winSeat != null)
             Positioned(
+              left: center.dx - pool * 0.95,
+              top: center.dy - pool * 0.95,
+              child: AnimatedBuilder(
+                animation: _winC,
+                builder: (_, _) => TokmakVurusu(t: _winC.value, size: pool * 1.9),
+              ),
+            ),
+          if (_winSeat != null)
+            Positioned(
               left: center.dx - 120,
-              top: center.dy - 40,
+              // Mühür tokmağın altına basılır; vuruş görünür kalır.
+              top: center.dy - 40 + pool * 0.55,
               width: 240,
               height: 80,
               child: IgnorePointer(
@@ -2024,19 +2045,19 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
                   scale: 0.75 + 0.25 * appear,
                   child: Opacity(
                     opacity: appear.clamp(0.0, 1.0),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Board.gold.withValues(alpha: 0.35 * (1 - move)),
-                            blurRadius: 40,
-                            spreadRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: LotArt(item: _introItem, category: s.category, mystery: s.mystery, radius: 999),
+                    child: YaldizCerceve(
+                      kalinlik: 30 - 16 * move,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2A2418),
+                          boxShadow: [
+                            BoxShadow(color: Board.gold.withValues(alpha: 0.35 * (1 - move)), blurRadius: 40, spreadRadius: 4),
+                          ],
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(18 - 9 * move),
+                          child: LotArt(item: _introItem, category: s.category, mystery: s.mystery, radius: 0),
+                        ),
                       ),
                     ),
                   ),
@@ -2095,19 +2116,22 @@ class _AuctionScreenState extends State<AuctionScreen> with TickerProviderStateM
           children: [
             Positioned.fromRect(
               rect: r.translate(0, -lift),
-              child: DecoratedBox(
+              // Tablo çerçevesiyle havalanır, yuvaya çerçevesiz küçük kart olarak iner.
+              child: YaldizCerceve(
+                kalinlik: 18 * (1 - t),
+                child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999 * (1 - t) + 9),
+                  borderRadius: BorderRadius.circular(9 * t),
                   boxShadow: [BoxShadow(color: _accent(f.seat).withValues(alpha: 0.6), blurRadius: 20)],
                 ),
                 child: LotArt(
                   item: f.item,
                   category: s.category,
                   mystery: false,
-                  radius: 999 * (1 - t) + 9,
+                  radius: 9 * t,
                   compact: true,
                 ),
-              ),
+              )),
             ),
           ],
         );

@@ -49,3 +49,4 @@ app.*.map.json
 supabase/.temp/
 tool/shots/out/
 tool/item_photo_candidates.json
+tool/blender/out/

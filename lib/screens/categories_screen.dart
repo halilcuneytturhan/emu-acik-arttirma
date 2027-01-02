@@ -197,6 +197,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = GameSetup.instance;
     return TexturedSurface(
+      perde: false,
       theme: const GroupTheme(Color(0xFF6B1424), Color(0xFF3A0710), Color(0xFFE3A0AA), Color(0xFF2A050C)),
       child: SafeArea(
         bottom: false,
@@ -364,6 +365,7 @@ class _GroupSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GroupTheme.of(group.palette);
     return TexturedSurface(
+      perde: false,
       theme: theme,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),

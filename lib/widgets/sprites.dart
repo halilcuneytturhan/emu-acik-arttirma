@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'salon.dart';
+
 /// EmuAstro tarzı pikselli, hacimli, metalik özel ikonlar.
 ///
 /// Motor EmuAstro `lib/widgets/sprites.dart` ile aynıdır: her ikon SDF
@@ -1877,10 +1879,23 @@ List<_Layer> _layers(String kind) {
           bias: .08,
         ),
       ];
+    case 'gavel':
+      return [
+        _Layer((x, y) => _box(x, y, 0, .8, .6, .1, .04), rampBrown, pillow: .1),
+        _Layer((x, y) => _box(x, y, 0, -.45, .5, .24, .06), rampBrown, pillow: .2),
+        _Layer((x, y) => _box(x, y, 0, .2, .09, .45, .03), rampGold, pillow: .1),
+      ];
     default:
       return [_sph(rampViolet, .62)];
   }
 }
+
+/// İkonun katmanları, Blender'a aktarmak için (tool/blender/katman_aktar_test.dart).
+@visibleForTesting
+List<({Sdf sdf, List<Color> ramp, Offset? sphereC, double sphereR, double pillow, double bias})> spriteLayers(String kind) => [
+  for (final l in _layers(kind))
+    (sdf: l.sdf, ramp: l.ramp, sphereC: l.sphereC, sphereR: l.sphereR, pillow: l.pillow, bias: l.bias),
+];
 
 final Map<String, ui.Image> _cache = {};
 final Map<int, ui.Image> _shadows = {};
@@ -1903,7 +1918,8 @@ ui.Image _shadowImage(double w) {
   return img;
 }
 
-/// EmuAstro tarzı ikon. [cells] piksel ızgara boyutudur (küçük = daha iri piksel).
+/// Uygulama ikonu: Blender'da çizilmiş 3B nesne ([Salon]). Görsel yoksa
+/// piksel yedeği çizilir; [cells] yalnız yedekte piksel ızgara boyutudur (küçük = daha iri piksel).
 class Sprite extends StatelessWidget {
   const Sprite(this.kind, {super.key, this.size = 32, this.cells, this.shadow = true});
   final String kind;
@@ -1922,12 +1938,13 @@ class Sprite extends StatelessWidget {
 
 /// İkonu doğrudan tuvale basar (dövüş sahnesindeki taç, kalp, ödül).
 void paintSprite(Canvas canvas, Rect r, String kind) {
+  if (Salon.instance.paintIkon(canvas, r.inflate(r.width * .05), kind)) return;
   final img = _cache.putIfAbsent('$kind/24', () => _SpritePainter._raster(kind, 24));
   canvas.drawImageRect(img, const Rect.fromLTWH(0, 0, 24, 24), r, Paint()..filterQuality = FilterQuality.none);
 }
 
 class _SpritePainter extends CustomPainter {
-  _SpritePainter(this.kind, this.n, this.shadow);
+  _SpritePainter(this.kind, this.n, this.shadow) : super(repaint: Salon.instance);
   final String kind;
   final double n;
   final bool shadow;
@@ -1942,6 +1959,8 @@ class _SpritePainter extends CustomPainter {
       canvas.drawImageRect(sh, Rect.fromLTWH(0, 0, sh.width.toDouble(), sh.height.toDouble()),
           Rect.fromLTWH(0, size.height * .92 - w * .24, w, w * .48), Paint()..filterQuality = FilterQuality.low);
     }
+    // Blender çizimi hazırsa o; değilse eski piksel ikon.
+    if (Salon.instance.paintIkon(canvas, (Offset.zero & size).inflate(size.width * .05), kind)) return;
     final img = _cache.putIfAbsent('$kind/${n.toInt()}', () => _raster(kind, n.toInt()));
     canvas.drawImageRect(
       img,
@@ -2140,7 +2159,10 @@ class PixelText extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      YaldizYazi(text, height: height, yedek: Builder(builder: _piksel));
+
+  Widget _piksel(BuildContext context) {
     final img = _imgs.putIfAbsent(
       '$text/${ramp.first.toARGB32()}/${outline.first.toARGB32()}',
       () => _raster(text, ramp, outline),
@@ -2223,7 +2245,7 @@ class PixelIcon extends StatelessWidget {
     Icons.wifi_off_rounded.codePoint: 'cloud',
     Icons.trending_up_rounded.codePoint: 'ok',
     Icons.trending_down_rounded.codePoint: 'block',
-    Icons.gavel_rounded.codePoint: 'clipboard',
+    Icons.gavel_rounded.codePoint: 'gavel',
     Icons.description_outlined.codePoint: 'clipboard',
     Icons.article_outlined.codePoint: 'book',
     Icons.privacy_tip_outlined.codePoint: 'shield',

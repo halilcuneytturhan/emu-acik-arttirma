@@ -11,6 +11,7 @@ import 'dart:math' as math;
 
 import '../app/sfx.dart';
 import '../app/theme.dart';
+import '../widgets/salon.dart' show PerdeOverlay;
 import '../widgets/sprites.dart' show Sprite;
 
 /// Açılış ekranı: EmuEzan'daki açılış yaklaşımının bu uygulamaya uyarlaması.
@@ -130,6 +131,8 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
         child: Stack(
           alignment: Alignment.center,
           children: [
+            // Ana ekrandaki kadife perde; görsel hazır olunca belirir.
+            const Positioned.fill(child: RepaintBoundary(child: PerdeOverlay())),
             const Positioned.fill(child: CustomPaint(painter: _Stars())),
             AnimatedBuilder(
               animation: Listenable.merge([_c, _spin]),

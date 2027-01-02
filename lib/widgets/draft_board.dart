@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../core/models.dart';
 import 'auction_board.dart' show coins;
 import 'auction_widgets.dart' show LotArt;
+import 'salon.dart' show YaldizCerceve;
 
 /// Liste modu: video altyazısı gibi kalın, kenarı siyah yazılar. Her
 /// oyuncunun adı (altı çizili), bütçesi ve beş çizgili satırı vardır; satılan
@@ -222,18 +223,19 @@ class DraftLot extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              key: artKey,
-              width: width,
-              height: artHeight ?? width * 0.62,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(framed ? 16 : 10),
-                color: const Color(0xFF2A2A2A),
-                border: framed ? Border.all(color: const Color(0xFFE9C46A), width: 2) : null,
-                boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 8))],
+            YaldizCerceve(
+              kalinlik: framed ? 18 : 11,
+              child: Container(
+                key: artKey,
+                width: width,
+                height: artHeight ?? width * 0.62,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF2A2A2A),
+                  boxShadow: [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 8))],
+                ),
+                padding: EdgeInsets.all(framed ? 11 : 6),
+                child: LotArt(item: item, category: category, mystery: mystery, hint: hint, radius: 0),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: LotArt(item: item, category: category, mystery: mystery, hint: hint, radius: framed ? 14 : 10),
             ),
             if (showName) ...[
               SizedBox(height: showWho ? 4 : 6),
@@ -257,7 +259,7 @@ class DraftLot extends StatelessWidget {
   }
 }
 
-/// Tablo modu: yayın tabelası gibi lacivert kutular. Üstte oyuncu adı ve
+/// Tablo modu: müzayede tabelası gibi ceviz kutular. Üstte oyuncu adı ve
 /// büyük bütçe kutusu, altında beş satır kutusu; alınan seçenek kutuya yazılır.
 class TableColumn extends StatelessWidget {
   const TableColumn({
@@ -289,8 +291,7 @@ class TableColumn extends StatelessWidget {
   final bool alignRight;
   final VoidCallback? onTap;
 
-  static const _box = Color(0xFF070B33);
-  static const _line = Color(0xFF8FA3D9);
+  static const _line = Color(0xFFD8B65C);
 
   @override
   Widget build(BuildContext context) {
@@ -301,8 +302,9 @@ class TableColumn extends StatelessWidget {
     final rowH = ((height - headH - infoH - gap * 6 - 5) / 5).clamp(14.0, 62.0);
     final fs = (rowH * 0.42).clamp(9.0, 24.0);
     BoxDecoration deco({Color? edge, double w = 1}) => BoxDecoration(
-      color: _box,
-      borderRadius: BorderRadius.circular(3),
+      // Ceviz tabela, ince pirinç kenar.
+      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2A18), Color(0xFF2A160C)]),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: edge ?? _line.withValues(alpha: 0.55), width: w),
       boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
     );

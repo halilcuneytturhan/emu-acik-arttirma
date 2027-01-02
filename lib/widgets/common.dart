@@ -1,6 +1,8 @@
 import '../l10n/lang.dart';
 import 'package:flutter/material.dart';
 
+import 'salon.dart';
+
 import '../core/currency.dart';
 
 import '../app/config.dart';
@@ -57,7 +59,10 @@ class EmuWordmark extends StatelessWidget {
 /// çapraz doku (EmuAstro yüzeylerindeki sheen yaklaşımı). Metni kirletmez;
 /// RepaintBoundary ile bir kez çizilir.
 class TexturedSurface extends StatelessWidget {
-  const TexturedSurface({super.key, required this.theme, required this.child, this.radius = 0});
+  const TexturedSurface({super.key, required this.theme, required this.child, this.radius = 0, this.perde = true});
+
+  /// Zemine kadife perde dokusu konsun mu (yalnız köşesiz, tam sayfa zeminlerde).
+  final bool perde;
   final GroupTheme theme;
   final Widget child;
   final double radius;
@@ -70,7 +75,8 @@ class TexturedSurface extends StatelessWidget {
         Positioned.fill(
           child: RepaintBoundary(child: CustomPaint(painter: _SheenPainter(theme.accent))),
         ),
-        const Positioned.fill(child: GrainOverlay(opacity: 0.8)),
+        // Tam sayfalarda kadife perde, kartlarda ince gren.
+        Positioned.fill(child: radius == 0 && perde ? RepaintBoundary(child: PerdeOverlay(isik: theme.accent)) : const GrainOverlay(opacity: 0.8)),
         child,
       ],
     ),

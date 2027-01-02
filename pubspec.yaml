@@ -82,6 +82,7 @@ flutter:
   assets:
     - assets/data/
     - assets/branding/
+    - assets/salon/
     - assets/covers/
     - assets/items/
     - assets/sfx/

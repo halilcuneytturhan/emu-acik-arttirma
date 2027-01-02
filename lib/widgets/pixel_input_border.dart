@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import 'salon.dart' show plakaYolu;
+
 /// Yazı kutuları için emote tarzı piksel çerçeve: basamaklı köşe, koyu dış
 /// kontur, renkli iç çizgi ve altta gölge. Dolgu da aynı basamaklı şekli izler.
 class PixelInputBorder extends InputBorder {
@@ -13,28 +15,7 @@ class PixelInputBorder extends InputBorder {
   /// Piksel boyutu.
   final double u;
 
-  static Path _stepped(Rect r, double s) => Path()
-    ..moveTo(r.left + 2 * s, r.top)
-    ..lineTo(r.right - 2 * s, r.top)
-    ..lineTo(r.right - 2 * s, r.top + s)
-    ..lineTo(r.right - s, r.top + s)
-    ..lineTo(r.right - s, r.top + 2 * s)
-    ..lineTo(r.right, r.top + 2 * s)
-    ..lineTo(r.right, r.bottom - 2 * s)
-    ..lineTo(r.right - s, r.bottom - 2 * s)
-    ..lineTo(r.right - s, r.bottom - s)
-    ..lineTo(r.right - 2 * s, r.bottom - s)
-    ..lineTo(r.right - 2 * s, r.bottom)
-    ..lineTo(r.left + 2 * s, r.bottom)
-    ..lineTo(r.left + 2 * s, r.bottom - s)
-    ..lineTo(r.left + s, r.bottom - s)
-    ..lineTo(r.left + s, r.bottom - 2 * s)
-    ..lineTo(r.left, r.bottom - 2 * s)
-    ..lineTo(r.left, r.top + 2 * s)
-    ..lineTo(r.left + s, r.top + 2 * s)
-    ..lineTo(r.left + s, r.top + s)
-    ..lineTo(r.left + 2 * s, r.top + s)
-    ..close();
+  static Path _stepped(Rect r, double s) => plakaYolu(r, 2 * s);
 
   @override
   bool get isOutline => true;
